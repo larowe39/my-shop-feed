@@ -22,16 +22,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Visible photo wall contextual spelling on off
+          - group: Older public label success schema recovery and session retirement
             engine: chromium
-            suites: --suite contextualCreatorLabelOn --suite contextualCreatorLabelOff
-          - group: Linux WebKit visible photo wall contextual spelling on off
+            suites: --suite olderProductLabelSearch --suite olderProductLabelSchemaRecovery --suite olderProductLabelAccountRetirement
+          - group: Linux WebKit older label and visible contextual recovery
             engine: webkit
-            suites: --suite webkitContextualCreatorLabelOn --suite webkitContextualCreatorLabelOff
-          - group: Older public label and indexed search continuation
+            suites: --suite webkitOlderProductLabelSearch --suite webkitContextualCreatorLabelOn
+          - group: Indexed public labels exact continuation and duplicate rejection
             engine: chromium
-            suites: --suite olderProductLabelSearch --suite indexedPublicLabelSearch
-          - group: Eligible photo ranking policy and native Discover source
+            suites: --suite indexedPublicLabelSearch --suite indexedPublicLabelSearchDuplicate
+          - group: Exact older hydrated label provenance and native Discover source
             engine: native
             suites: ""
     steps:
@@ -2900,6 +2900,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 4-file eligible-photo-wall-ranking overlay.")
           PYOVERLAY
+      - name: Verify exact older-label-provenance overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/older-label-provenance")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="7f06fb820985615b51b5f846f7a339c36787b61da1e08ba2fcec563be02b2507" and len(m["files"])==4
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="717aeb9928521aaeb2dcb60ba51e88b3493113661b2a7318d9020f80c60ad5d6"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 4-file older-label-provenance overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2913,9 +2934,9 @@ jobs:
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-contextual-creator-photo-label-search.mjs scripts/test-search-ranking.mjs scripts/test-photo-product-label-search.mjs scripts/test-pilot-regressions.mjs
+          node --experimental-strip-types --test scripts/test-older-public-photo-label-hydration.mjs scripts/test-contextual-creator-photo-label-search.mjs scripts/test-search-ranking.mjs scripts/test-photo-product-label-search.mjs scripts/test-pilot-regressions.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture "app/(tabs)/search.tsx" lib/searchRanking.ts
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture "app/(tabs)/search.tsx" lib/searchRanking.ts lib/olderPublicPhotoLabelHydration.ts
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'

@@ -1,0 +1,85 @@
+diff --git a/app/(tabs)/search.tsx b/app/(tabs)/search.tsx
+index 9ecaf8c9..148f58b6 100644
+--- a/app/(tabs)/search.tsx
++++ b/app/(tabs)/search.tsx
+@@ -45,7 +45,7 @@ import { canSortDiscoveryPrices } from "../../lib/discoveryPricePresentation";
+ import { stagingCatalogRequiresSignIn } from "../../lib/stagingEnvironment";
+ import { searchSignInHref, sellerSignInHref } from "../../lib/authReturn";
+ import { trackEvent } from "../../lib/analytics";
+-import {olderPublicPhotoLabelPilotEnabled} from "../../lib/olderPublicPhotoLabelHydration";
++import {olderPublicPhotoLabelPilotEnabled,olderPublicSearchLabelFields} from "../../lib/olderPublicPhotoLabelHydration";
+ import { PHOTO_PRODUCT_LABEL_ENABLED } from "../../lib/photoProductLabel";
+ import { PHOTO_POST_CAPTION_ENABLED } from "../../lib/photoPostCaption";
+ import { recentSearchesStore } from "../../lib/recentSearches";
+@@ -414,7 +414,7 @@ function SearchContent() {
+   const canShowPhotoInWall=useCallback((item:Product)=>
+     canShowHeadPhotoInWall(item)||(canShowSeller(item.user_id)&&(reviewedOlder.isEligible(item)||scopedReviewed.isEligible(item))),[canShowHeadPhotoInWall,canShowSeller,reviewedOlder.isEligible,scopedReviewed.isEligible]);
+   const visibleOlderBatches=useMemo(()=>laterPhotos.batches.map(batch=>batch.filter(row=>!knownCatalogIds.has(row.id)).map((row):Product=>({...row,price:null,url:null,moderation:discoveryPageModeration(row),
+-      ...(hydrateOlderProductLabels?{product_label:laterPhotos.labelsById.get(row.id)??null}:{} )}))
++      ...(hydrateOlderProductLabels?olderPublicSearchLabelFields(row,laterPhotos.labelsById):{} )}))
+     .filter(row=>!wallEnabled||canShowPhotoInWall(row))),[laterPhotos.batches,knownCatalogIds,wallEnabled,canShowPhotoInWall,hydrateOlderProductLabels,laterPhotos.labelsById]);
+   const visibleOlderRows=useMemo(()=>visibleOlderBatches.flat(),[visibleOlderBatches]);
+   const visibleScopedRows=useMemo(()=>{
+diff --git a/lib/olderPublicPhotoLabelHydration.ts b/lib/olderPublicPhotoLabelHydration.ts
+index 6b26aa77..f76f8ade 100644
+--- a/lib/olderPublicPhotoLabelHydration.ts
++++ b/lib/olderPublicPhotoLabelHydration.ts
+@@ -7,7 +7,7 @@ import {readCreatorFashionDetails,type CreatorFashionDetails} from "./creatorFas
+ import {displayPhotoProductLabel} from "./photoProductLabel.ts";
+ import {isPrivateStagingListingPhoto,STAGING_LISTING_PHOTO_ORIGIN} from "./stagingListingPhotos.ts";
+ type Moderation={product_id?:unknown;status?:unknown;is_hidden?:unknown;is_blurred?:unknown};
+-export type VisiblePhoto=CatalogReference&{user_id?:unknown;image_url?:unknown;product_moderation?:unknown;brand?:unknown;category?:unknown;catalog_product_id?:unknown};
++export type VisiblePhoto=CatalogReference&{user_id?:unknown;image_url?:unknown;product_moderation?:unknown;brand?:unknown;category?:unknown;catalog_product_id?:unknown;catalog_variant_id?:unknown};
+ type Scope={id:string;owner:string;image:string;createdAt:string;brand?:string};
+ export type OlderPublicClothingDetails=CreatorFashionDetails&{brand:string};
+ const uuid=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
+@@ -77,6 +77,19 @@ export function bindOlderPublicPhotoLabels(plan:NonNullable<ReturnType<typeof pl
+  return result;
+ }
+ 
++// The primary discovery page intentionally omits canonical fields. A
++// nonempty label from its exact account/session/photo-scoped secondary
++// receipt proves both fields were null; missing or conflicting evidence
++// must never be promoted into an unlinked identity.
++export function olderPublicSearchLabelFields(row:VisiblePhoto, bound:ReadonlyMap<string,string>): {
++ product_label:string|null;catalog_product_id?:null;catalog_variant_id?:null;
++}{
++ const ref=approved(row);
++ const label=ref&&displayPhotoProductLabel(bound.get(ref.id));
++ if(!label||row.catalog_product_id!=null||row.catalog_variant_id!=null)return {product_label:null};
++ return {product_label:label,catalog_product_id:null,catalog_variant_id:null};
++}
++
+ // Pair only a label already bound by the complete public identity check.
+ export function bindOlderPublicClothingDetails(plan:NonNullable<ReturnType<typeof planOlderPublicPhotoLabelHydration>>,response:unknown,labels:ReadonlyMap<string,string>):ReadonlyMap<string,OlderPublicClothingDetails>{
+  const result=new Map<string,OlderPublicClothingDetails>();
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 88af3891..33250831 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -16,6 +16,7 @@ const suites = Object.freeze({
+   indexedPublicLabelSearchOff:{PENCHANT_SMOKE_PUBLIC_LABEL_INDEX:"off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   indexedPublicLabelSession:{PENCHANT_SMOKE_PUBLIC_LABEL_INDEX:"session",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   olderProductLabelSearch:{PENCHANT_SMOKE_OLDER_PRODUCT_LABELS:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitOlderProductLabelSearch:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_OLDER_PRODUCT_LABELS:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   olderProductLabelSchemaRecovery:{PENCHANT_SMOKE_OLDER_PRODUCT_LABELS:"retry",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   olderProductLabelAccountRetirement:{PENCHANT_SMOKE_OLDER_PRODUCT_LABELS:"session",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   olderProductLabelSearchOff:{PENCHANT_SMOKE_OLDER_PRODUCT_LABELS:"off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-older-public-photo-label-hydration.mjs b/scripts/test-older-public-photo-label-hydration.mjs
+index 1aedcdf1..ab51a318 100644
+--- a/scripts/test-older-public-photo-label-hydration.mjs
++++ b/scripts/test-older-public-photo-label-hydration.mjs
+@@ -90,3 +90,13 @@ test("older public clothing read couples exact maker and both declared fields wi
+    initialRows:[original],currentRows:()=>[original],isCurrentlyVisible:eligible,clothing:true,readSession:async()=>({viewerId:id(99),token:"fixture-token"}),request:async()=>new Response(JSON.stringify([base]))});
+  assert.equal(result.state,"ready");assert.deepEqual([...result.clothingDetails],[[id(1),{brand:"Dickies",audience:"men",garment:"pants"}]]);
+ });
++test("only exact bound hydration proves absent canonical identity on a narrow page projection",async()=>{
++ const {olderPublicSearchLabelFields}=await import("../lib/olderPublicPhotoLabelHydration.ts");
++ const row=photo(1),receipt=bind(plan([row],eligible),[label(1)], [row],eligible);
++ assert.deepEqual(olderPublicSearchLabelFields(row,receipt),{product_label:"Fixture workbench mug",catalog_product_id:null,catalog_variant_id:null});
++ assert.deepEqual(olderPublicSearchLabelFields(photo(2),receipt),{product_label:null});
++ for(const conflict of [photo(1,{catalog_product_id:id(99)}),photo(1,{catalog_variant_id:id(98)}),photo(1,{product_moderation:{product_id:id(99),status:"approved",is_hidden:false,is_blurred:false}}),photo(1,{image_url:"https://public.example.invalid/photo.jpg?token=offline"})]){
++  assert.deepEqual(olderPublicSearchLabelFields(conflict,receipt),{product_label:null});
++ }
++ assert.deepEqual(olderPublicSearchLabelFields(row,new Map()),{product_label:null});
++});
