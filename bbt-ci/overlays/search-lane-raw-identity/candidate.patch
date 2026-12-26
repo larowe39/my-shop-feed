@@ -1,0 +1,137 @@
+diff --git a/lib/feedPagePresentation.ts b/lib/feedPagePresentation.ts
+index b68065d..23d05f0 100644
+--- a/lib/feedPagePresentation.ts
++++ b/lib/feedPagePresentation.ts
+@@ -22,10 +22,12 @@ export type FeedPageRow = Pick<Product, "id" | "title" | "category" | "brand" |
+ export function initialFeedCatalogBoundary(rows: readonly CatalogReference[]): CatalogMarker | undefined {
+   if (!rows.length || rows.length > 10_000) return undefined;
+   let prior: CatalogMarker | undefined;
++  const seen=new Set<string>();
+   for (const row of rows) {
+-    const current = catalogMarker(row);
+-    if (!current || (prior && !(current.createdAt < prior.createdAt ||
++    const current = row&&catalogMarker(row);
++    if (!current || seen.has(current.id) || (prior && !(current.createdAt < prior.createdAt ||
+       current.createdAt === prior.createdAt && current.id < prior.id))) return undefined;
++    seen.add(current.id);
+     prior = current;
+   }
+   return prior;
+diff --git a/lib/indexedPublicLabelSearch.ts b/lib/indexedPublicLabelSearch.ts
+index a37c9c1..52ebffa 100644
+--- a/lib/indexedPublicLabelSearch.ts
++++ b/lib/indexedPublicLabelSearch.ts
+@@ -64,6 +64,9 @@ export function createIndexedPublicLabelSearchFlow<Row extends PublicRow>(
+     const result=await catalogReadWithDeadline(async signal=>{
+      const page=readPublicLabelIndexPage(await read({scope:request,after,signal}),after);
+      if(!page||!current()||signal.aborted)throw Error("Unavailable label page");
++     // Match identities are immutable across a viewer's cursor, including
++     // omitted or withdrawn hydration results. Never merge contradictory pages.
++     if(page.matches.some(row=>seen.has(row.id)))throw Error("Contradictory label page");
+      if(!page.matches.length)return {page,rows:[] as Row[]};
+      const wanted=new Map(page.matches.map(row=>[row.id,row]));
+      const value=await hydrate({scope:request,ids:[...wanted.keys()],signal});
+@@ -82,9 +85,9 @@ export function createIndexedPublicLabelSearchFlow<Row extends PublicRow>(
+      return {page,rows:page.matches.flatMap(match=>{const row=byId.get(match.id);return row?[row]:[];})};
+     },deadlineMs,owner.signal);
+     if(!current())return {status:"stale"};
+-    const rows=result.rows.filter(row=>{const id=catalogMarker(row)!.id;if(seen.has(id))return false;seen.add(id);return true;});
++    for(const marker of result.page.matches)seen.add(marker.id);
+     after=result.page.after??after;complete=!result.page.more;
+-    return {status:"merged",rows,more:result.page.more};
++    return {status:"merged",rows:result.rows,more:result.page.more};
+   }catch{return current()?{status:"retry"}:{status:"stale"};}
+   finally{if(running===owner)running=null;}
+  }
+diff --git a/lib/privatePhotoWordScan.ts b/lib/privatePhotoWordScan.ts
+index 08ccb90..5c07b02 100644
+--- a/lib/privatePhotoWordScan.ts
++++ b/lib/privatePhotoWordScan.ts
+@@ -82,6 +82,11 @@ export function createPrivatePhotoWordScanFlow<Row extends Hydrated>(
+     const page=readPrivatePhotoWordScan(await read({scope:request,after,signal}),after);
+     if(!page)throw Error("Invalid private photo word scan.");
+     if(!current()||signal.aborted)throw Error("Retired read.");
++    // Even a withheld match or sparse seed is an observed raw identity.
++    // A contradictory older timestamp must not resurrect it or move the
++    // cursor past potentially skipped valid photos. Do not hydrate the page.
++    if(page.matches.some(row=>seen.has(row.id))||page.after&&seen.has(page.after.id))
++      throw Error("Contradictory private photo word scan.");
+     if(!page.matches.length)return {page,rows:[] as Row[]};
+     const wanted=new Map(page.matches.map(row=>[row.id,row]));
+     const rawHydration=await hydrate({scope:request,ids:page.matches.map(row=>row.id),signal});
+@@ -95,10 +100,10 @@ export function createPrivatePhotoWordScanFlow<Row extends Hydrated>(
+     return {page,rows:page.matches.flatMap(match=>{const row=byId.get(match.id);return row&&canShow(row,request)?[row]:[];})};
+    },deadlineMs,active.signal);
+    if(!current())return {status:"stale"};
+-   const nextSeen=new Set(seen),rows:Row[]=[];
+-   for(const row of result.rows){const marker=catalogMarker(row)!;if(!nextSeen.has(marker.id)){nextSeen.add(marker.id);rows.push(row);}}
+-   seen=nextSeen;after=result.page.after??after;complete=!result.page.more;
+-   return {status:"merged",rows,more:result.page.more,scanned:result.page.scanned};
++   for(const marker of result.page.matches)seen.add(marker.id);
++   if(result.page.after)seen.add(result.page.after.id);
++   after=result.page.after??after;complete=!result.page.more;
++   return {status:"merged",rows:result.rows,more:result.page.more,scanned:result.page.scanned};
+   }catch{return current()?{status:"retry"}:{status:"stale"};}
+   finally{if(running===active)running=null;}
+  }
+diff --git a/scripts/test-feed-page-presentation.mjs b/scripts/test-feed-page-presentation.mjs
+index 1acb68b..761aae8 100644
+--- a/scripts/test-feed-page-presentation.mjs
++++ b/scripts/test-feed-page-presentation.mjs
+@@ -8,6 +8,7 @@ test("initial raw catalog boundary retains microsecond ties and hidden tail",()=
+   assert.deepEqual(initialFeedCatalogBoundary(head),{id:id(7),createdAt:"2026-12-21T08:00:00.011112Z"});
+   assert.equal(initialFeedCatalogBoundary([head[1],head[0]]),undefined);
+   assert.equal(initialFeedCatalogBoundary([head[0],head[0]]),undefined);
++  assert.equal(initialFeedCatalogBoundary([head[0],head[1],{...head[0],id:head[0].id.toUpperCase(),created_at:"2026-12-20T08:00:00.011112Z"}]),undefined);
+   assert.equal(initialFeedCatalogBoundary([row(8,{created_at:null})]),undefined);
+   assert.equal(initialFeedCatalogBoundary([]),undefined);
+ });
+diff --git a/scripts/test-indexed-public-label-search.mjs b/scripts/test-indexed-public-label-search.mjs
+index 15e6f79..4ec6c6e 100644
+--- a/scripts/test-indexed-public-label-search.mjs
++++ b/scripts/test-indexed-public-label-search.mjs
+@@ -49,3 +49,18 @@ test("indexed matches are additive; head/withheld IDs remain authoritative, dupl
+  assert.deepEqual(merge([], [newRow],new Set(),scope.query,()=>false),[]);
+  assert.deepEqual(merge([], [newRow],new Set([newRow.id.toUpperCase()]),scope.query,()=>true),[]);
+ });
++
++test("a withdrawn indexed candidate cannot reappear under a conflicting older time before hydration",async()=>{
++ const older="2026-12-19T01:00:00.000001Z";
++ const first=page(Array.from({length:24},(_,i)=>40-i),true);
++ const forged={...page([16]),matches:[mark(16),{...mark(40),created_at:older}],after:{...mark(40),created_at:older}};
++ let pages=[first,forged,page([16])],requests=[],reads=[];
++ const f=flow(async({after})=>{requests.push(after?.id);return pages.shift();},async({ids})=>{
++  reads.push(ids);return {complete:true,rows:ids.includes(id(16))?[row(16)]:[]};},()=>true);
++ f.reset(scope);assert.deepEqual(await f.next(scope),{status:"merged",rows:[],more:true});
++ assert.deepEqual(await f.next(scope),{status:"retry"});
++ assert.deepEqual(await f.next(scope),{status:"merged",rows:[row(16)],more:false});
++ assert.equal(reads.length,2);assert.deepEqual(requests,[undefined,id(17),id(17)]);
++ pages=[page([40])];f.reset({...scope,sessionMarker:"other"});
++ assert.equal((await f.next({...scope,sessionMarker:"other"})).status,"merged");
++});
+diff --git a/scripts/test-private-photo-word-flow.mjs b/scripts/test-private-photo-word-flow.mjs
+index fef331b..94bcf9a 100644
+--- a/scripts/test-private-photo-word-flow.mjs
++++ b/scripts/test-private-photo-word-flow.mjs
+@@ -45,3 +45,21 @@ test("deadline and missing candidates preserve safe retries and no global fallba
+  flow.reset(a);assert.deepEqual(await flow.next(a),{status:"retry"});assert.equal(signal.aborted,true);hanging=false;
+  assert.deepEqual(await flow.next(a),{status:"merged",rows:[],more:false,scanned:12});flow.reset({...a,query:"unsafe*"});assert.deepEqual(await flow.next(a),{status:"ignored"});
+ });
++
++test("withheld raw match and earlier sparse cursor identities cannot return with contradictory older time",async()=>{
++ const older="2026-12-22T00:00:00.123455Z";
++ const first={format:1,state:"ready",matches:[marker(120)],scanned:24,more:true,after:marker(100)};
++ const second={format:1,state:"ready",matches:[],scanned:24,more:true,after:marker(90)};
++ const badMatch={format:1,state:"ready",matches:[{...marker(120),created_at:older}],scanned:1,more:false,after:{...marker(120),created_at:older}};
++ const badSeed={format:1,state:"ready",matches:[],scanned:1,more:false,after:{...marker(100),created_at:older}};
++ const good={format:1,state:"ready",matches:[marker(80)],scanned:1,more:false,after:marker(80)};
++ let pages=[first,second,badMatch,badSeed,good];const cursor=[],hydrations=[];
++ const flow=createPrivatePhotoWordScanFlow(async({after})=>{cursor.push(after?.id);return pages.shift();},async({ids})=>{hydrations.push(ids);return {complete:true,rows:ids.includes(id(80))?[row(80)]:[]};},()=>true);
++ flow.reset(a);assert.deepEqual(await flow.next(a),{status:"merged",rows:[],more:true,scanned:24});
++ assert.deepEqual(await flow.next(a),{status:"merged",rows:[],more:true,scanned:24});
++ assert.deepEqual(await flow.next(a),{status:"retry"});assert.deepEqual(await flow.next(a),{status:"retry"});
++ assert.deepEqual(await flow.next(a),{status:"merged",rows:[row(80)],more:false,scanned:1});
++ assert.deepEqual(hydrations,[[id(120)],[id(80)]]);assert.deepEqual(cursor,[undefined,id(100),id(90),id(90),id(90)]);
++ pages=[{format:1,state:"ready",matches:[marker(120)],scanned:1,more:false,after:marker(120)}];
++ flow.reset(b);assert.equal((await flow.next(b)).status,"merged");
++});

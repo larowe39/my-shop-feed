@@ -22,16 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium complete window and continuation recovery
+          - group: Indexed search withheld identity retry
             engine: chromium
-            suites: --suite pagedDiscoverWithheldLookahead --suite pagedDiscoverWithheldDuplicate
-          - group: WebKit complete window retry
-            engine: webkit
-            suites: --suite webkitPagedDiscoverWithheldLookahead
-          - group: WebKit credential rotation and startup trace
+            suites: --suite indexedPublicLabelSearchDuplicate
+          - group: Indexed search ordinary and account retirement
+            engine: chromium
+            suites: --suite indexedPublicLabelSearch --suite indexedPublicLabelSession
+          - group: WebKit credential rotation from root gate
             engine: webkit
             suites: --suite webkitCollectionCredentialRotation
-          - group: Exact window policy and both native source maps
+          - group: WebKit credential rotation direct sign-in
+            engine: webkit
+            suites: --suite webkitCollectionCredentialDirectSignin
+          - group: Exact raw search policies and native source maps
             engine: native
             suites: ""
     steps:
@@ -1472,6 +1475,48 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact two-file Fashion composer roster pin overlay.")
           PYOVERLAY
+      - name: Verify exact search-lane-raw-identity overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/search-lane-raw-identity")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="e510df4ac8b2e5ea9e9c9598ee981d0189a8be89b26dbfd94d86c0a707125f04" and len(m["files"])==6
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="46ff64b2c4f0e3217e9670eb7296330d57b764408ac72ad468b93014bb597f33"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 6-file search-lane-raw-identity overlay.")
+          PYOVERLAY
+      - name: Verify exact label-index-webkit-entry-proof overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/label-index-webkit-entry-proof")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="46ff64b2c4f0e3217e9670eb7296330d57b764408ac72ad468b93014bb597f33" and len(m["files"])==2
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="02fa775a5cd024bc4b763f44279186c69676b67dfab1101e82a40ce69fe1537b"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 2-file label-index-webkit-entry-proof overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1485,9 +1530,9 @@ jobs:
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-discovery-catalog-page-flow.mjs scripts/test-discovery-catalog-cursor.mjs scripts/test-discovery-catalog-page-query.mjs scripts/test-discovery-catalog-page-adapter.mjs scripts/test-pilot-regressions.mjs scripts/test-fashion-composer-metadata-review.mjs scripts/test-review-parent-catalog-metadata.mjs scripts/test-reviewed-fashion-readiness.mjs
+          node --experimental-strip-types --test scripts/test-private-photo-word-flow.mjs scripts/test-indexed-public-label-search.mjs scripts/test-feed-page-presentation.mjs scripts/test-discovery-catalog-page-flow.mjs scripts/test-discovery-catalog-page-adapter.mjs scripts/test-pilot-regressions.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture lib/discoveryCatalogPageFlow.ts lib/discoveryCatalogPageAdapter.ts lib/discoveryCatalogPageQuery.ts hooks/useDiscoveryCatalogPages.ts
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture lib/feedPagePresentation.ts lib/indexedPublicLabelSearch.ts lib/privatePhotoWordScan.ts "app/(tabs)/search.tsx"
 
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6

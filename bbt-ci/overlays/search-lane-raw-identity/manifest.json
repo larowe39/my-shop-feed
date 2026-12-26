@@ -1,0 +1,38 @@
+{
+  "baseSource": "f78abb0081271981444667638c5c4b84562af057",
+  "candidateSource": "ec406280b000205548f47038cbae8fa133ab35ac",
+  "baseOverlaySha256": "e510df4ac8b2e5ea9e9c9598ee981d0189a8be89b26dbfd94d86c0a707125f04",
+  "patchSha256": "46ff64b2c4f0e3217e9670eb7296330d57b764408ac72ad468b93014bb597f33",
+  "files": [
+    {
+      "path": "lib/feedPagePresentation.ts",
+      "beforeSha256": "848b5c224ec07ec412b1643e64d5e14b0a18e593e8fc08d36300487298087e72",
+      "afterSha256": "1ed77ad8e6a356478e1a1a321deb7f7ee6f6dae509e3283ce89e890ec225c991"
+    },
+    {
+      "path": "lib/indexedPublicLabelSearch.ts",
+      "beforeSha256": "154538be1ae111d527764f41b88111613267689dc1ca5e63a1e20946dfdccf7c",
+      "afterSha256": "50aae62b2b2d1b54db9c26bbc245e849f5fba1d372fe58a8c552f34a133ce694"
+    },
+    {
+      "path": "lib/privatePhotoWordScan.ts",
+      "beforeSha256": "9970e43de9f0d4f3955c539273e6011c6b02e048b8bb225549e5bdcfda0b8c54",
+      "afterSha256": "7d45ff5aa578c4f34d7c30eb2a0cab9aa974af16a986cc910c1200565da809b8"
+    },
+    {
+      "path": "scripts/test-feed-page-presentation.mjs",
+      "beforeSha256": "1d007ccac1ec4af376d1312da61dd658283aed31e88a2185857ac79071b7023b",
+      "afterSha256": "622783fe16347dcb6d687f1f5e53f5e40a33e9f92511380dd761876c3480b038"
+    },
+    {
+      "path": "scripts/test-indexed-public-label-search.mjs",
+      "beforeSha256": "525cfcc6904f1483d5a178e517f2f671b55e24fb23d7148bfbb9c101243bc882",
+      "afterSha256": "b1d2c3144304bf9ebc2ed024dada4a6652238ba01f777f29d97d8fbcae898b05"
+    },
+    {
+      "path": "scripts/test-private-photo-word-flow.mjs",
+      "beforeSha256": "335af78733ace7304ad9abcc4c2fcc74fb7ce8822ca6775704a90c0ff778145d",
+      "afterSha256": "19761384740d9a7ed54ff27519775b9aae8558bf757f6f759e71cc5b42e0f0fd"
+    }
+  ]
+}

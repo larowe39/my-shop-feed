@@ -1,0 +1,124 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 2b0b797..4570374 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -8,6 +8,7 @@ import { requireOfflineScratch } from "./fixtures/offline-scratch.mjs";
+ 
+ const suites = Object.freeze({
+   indexedPublicLabelSearch:{PENCHANT_SMOKE_PUBLIC_LABEL_INDEX:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  indexedPublicLabelSearchDuplicate:{PENCHANT_SMOKE_PUBLIC_LABEL_INDEX:"duplicate",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   indexedPublicLabelSearchOff:{PENCHANT_SMOKE_PUBLIC_LABEL_INDEX:"off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   indexedPublicLabelSession:{PENCHANT_SMOKE_PUBLIC_LABEL_INDEX:"session",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   olderProductLabelSearch:{PENCHANT_SMOKE_OLDER_PRODUCT_LABELS:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+@@ -1261,6 +1262,10 @@ const suites = Object.freeze({
+     PENCHANT_SMOKE_FEED_COLLECTION_WEB_DRAG:"1",PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD:"1",
+     PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_PHOTO_KEYBOARD_SURFACES:"1",
+     PENCHANT_SMOKE_ORGANIZER_SCOPE_ROTATION:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
++  webkitCollectionCredentialDirectSignin: { PENCHANT_SMOKE_WEBKIT_APP:"1", PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_FEED_COLLECTION_HOLD:"1",
++    PENCHANT_SMOKE_FEED_COLLECTION_WEB_DRAG:"1",PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD:"1",
++    PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_PHOTO_KEYBOARD_SURFACES:"1",
++    PENCHANT_SMOKE_ORGANIZER_SCOPE_ROTATION:"1",PENCHANT_SMOKE_WEBKIT_DIRECT_SIGNIN:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+   webkitLocalSchemeLegacyProbe: { PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_WEBKIT_SCHEME_PROBE:"legacy",PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+   webkitLocalSchemeNumericStatus: { PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_WEBKIT_SCHEME_PROBE:"local",PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_STORAGE_CAPTURE:"status-conflict",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+   webkitLocalSchemeJpegDerivative: { PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_WEBKIT_SCHEME_PROBE:"local",PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_STAGED_WEB_JPEG_DERIVATIVE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 9917bf8..9008ad7 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -1856,15 +1856,18 @@ test(discoveryPhotoRecovery
+     page.setDefaultTimeout(12_000);
+     const rotationWebKit=appWebKit&&process.env.PENCHANT_SMOKE_ORGANIZER_SCOPE_ROTATION==="1";
+     const rotationTrace={failed:[],badResponses:[],pageErrors:[]};
++    let rotationPhase="created page";
++    const rotationModuleStarts=new WeakMap();
+     const isFixtureModule=url=>{const u=new URL(url);return u.origin===origin&&u.pathname.startsWith("/_expo/static/js/web/");};
+     const fixturePath=()=>new URL(page.url()).pathname;
+     if(rotationWebKit){
+-      page.on("requestfailed",r=>{if(isFixtureModule(r.url()))rotationTrace.failed.push({route:fixturePath(),asset:new URL(r.url()).pathname,error:r.failure()?.errorText??"unknown"});});
++      page.on("request",r=>{if(isFixtureModule(r.url()))rotationModuleStarts.set(r,rotationPhase);});
++      page.on("requestfailed",r=>{if(isFixtureModule(r.url()))rotationTrace.failed.push({route:fixturePath(),startPhase:rotationModuleStarts.get(r)??"unknown",failurePhase:rotationPhase,asset:new URL(r.url()).pathname,error:r.failure()?.errorText??"unknown"});});
+       page.on("response",r=>{if(isFixtureModule(r.url())&&r.status()>=400)rotationTrace.badResponses.push({route:fixturePath(),status:r.status(),asset:new URL(r.url()).pathname});});
+     }
+     page.on("pageerror", (error) => {
+       failures.push(error.message);
+-      if(rotationWebKit)rotationTrace.pageErrors.push({route:fixturePath(),localModule:error.message.includes("/_expo/static/js/web/")});
++      if(rotationWebKit)rotationTrace.pageErrors.push({route:fixturePath(),phase:rotationPhase,localModule:error.message.includes("/_expo/static/js/web/")});
+     });
+     const visibleText = (label) => page.getByText(label, { exact: true }).filter({ visible: true });
+     const signInFromProfile = async () => {
+@@ -4271,6 +4274,10 @@ test(discoveryPhotoRecovery
+           if(calls.length===1)return r.fulfill({json:{...firstPage,after:mark(570)}}).catch(()=>{});
+           return r.fulfill({json:firstPage}).catch(()=>{});}
+         assert.equal(body.after_id,key(firstIds.at(-1)));assert.equal(body.after_created_at,when);
++        if(mode==="duplicate"&&calls.length===4){
++          const withdrawn={...mark(569),created_at:"2026-12-21T08:00:00.011111Z"};
++          return r.fulfill({json:{format:1,state:"ready",matches:[mark(540),withdrawn],more:false,after:withdrawn}});
++        }
+         return r.fulfill({json:{format:1,state:"ready",matches:[mark(540)],more:false,after:mark(540)}});
+       });
+       await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products"&&u.searchParams.has("image_url")&&u.searchParams.get("select")?.includes("product_label"),r=>{
+@@ -4296,7 +4303,13 @@ test(discoveryPhotoRecovery
+       }finally{heldRelease();}}
+       await retry.waitFor();assert.equal(hydrations,0);await retry.press("Enter");await retry.waitFor();assert.equal(hydrations,1);assert.equal(await tile(match.title).count(),0);
+       await retry.press("Enter");await tile(match.title).waitFor();await tile(same.title).waitFor();assert.equal(await tile("Changed indexed title").count(),0);assert.equal(await tile(hidden.title).count(),0);assert.equal(await tile(privateRow.title).count(),0);assert.equal(await tile(canonical.title).count(),0);
+-      await control.press("Enter");await tile(tail.title).waitFor();await control.waitFor({state:"hidden"});assert.equal(hydrations,3);assert.equal(pages,1);assert.equal(calls.length,4);
++      await control.press("Enter");
++      if(mode==="duplicate"){
++        await retry.waitFor();assert.equal(hydrations,2,"contradictory raw indexed candidates never hydrate");
++        assert.equal(await tile(tail.title).count(),0);assert.equal(await tile(hidden.title).count(),0);
++        await retry.press("Enter");
++      }
++      await tile(tail.title).waitFor();await control.waitFor({state:"hidden"});assert.equal(hydrations,3);assert.equal(pages,1);assert.equal(calls.length,mode==="duplicate"?5:4);
+       assert.ok(!readImages.includes("/fixture-569.jpg")&&!readImages.includes("/fixture-568.jpg")&&!readImages.includes("/fixture-567.jpg"));
+       await tile(match.title).press("Enter");await page.waitForURL(u=>u.pathname==="/"+match.id&&u.searchParams.get("fromDiscover")==="1");await page.getByRole("heading",{name:match.title,exact:true}).waitFor();await visibleText("Product named by creator: Jade spindle model").waitFor();assert.ok(detailReads>0);
+       await page.getByRole("button",{name:"Back from listing",exact:true}).press("Enter");await page.waitForURL(origin+"/search");await tile(match.title).waitFor();assert.equal(await search.inputValue(),"Jade spindle");
+@@ -12677,12 +12690,16 @@ test(discoveryPhotoRecovery
+       });
+       await page.setViewportSize({ width: 367, height: 720 });
+       if ((categoryPhotoGestures || feedDoubleTap || feedCollectionWebDrag) && appAccountGateSmoke) {
+-        await page.goto(origin);
++        rotationPhase="initial account gate";
++        const direct=rotationWebKit&&process.env.PENCHANT_SMOKE_WEBKIT_DIRECT_SIGNIN==="1";
++        await page.goto(origin+(direct?"/sign-in":""),rotationWebKit?{waitUntil:"networkidle"}:undefined);
+         await page.getByRole("heading", { name: "PENCHANT · Account required", exact: true }).waitFor();
++        if(rotationWebKit)await page.waitForLoadState("networkidle");
+         assert.equal(await page.getByRole("tab").count(), 0);
+         assert.equal(state.catalogReads, 0);
+         await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+         await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
++        rotationPhase="sign in and enter Feed";
+         await page.getByRole("button", { name: "Sign in", exact: true }).press("Enter");
+         await page.waitForURL(origin + "/");
+       } else {
+@@ -12728,6 +12745,7 @@ test(discoveryPhotoRecovery
+       }
+       if (collectionWebDrag) {
+         if(rotationWebKit)await page.waitForLoadState("networkidle");
++        rotationPhase="cold profile and create collection";
+         await page.goto(origin + "/profile",rotationWebKit?{waitUntil:"networkidle"}:undefined);
+         await page.getByRole("tab", { name: "Collections", exact: true }).tap();
+         await page.getByRole("button", { name: "New private list", exact: true }).tap();
+@@ -12737,6 +12755,7 @@ test(discoveryPhotoRecovery
+       }
+       const holdRoute = feedCollectionWebDrag ? "/" : categoryCollectionHold ? "/category/accessories" : discoverCollectionHold ? "/search" : "/";
+       if(rotationWebKit)await page.waitForLoadState("networkidle");
++      rotationPhase="select first photo surface";
+       if (holdRoute !== "/") await page.goto(origin + holdRoute,rotationWebKit?{waitUntil:"networkidle"}:undefined);
+       else await page.getByRole("tab", { name: /Feed$/ }).tap();
+       if(rotationWebKit)await page.waitForLoadState("networkidle");
+@@ -12758,6 +12777,7 @@ test(discoveryPhotoRecovery
+           // organizer assertions remain unchanged; fail on every page error.
+           const moveTo=async path=>{
+             if(appWebKit)await page.waitForLoadState("networkidle");
++            rotationPhase="move to "+path;
+             if(new URL(page.url()).pathname!==path)await page.goto(origin+path,appWebKit?{waitUntil:"networkidle"}:undefined);
+           };
+           for(const [path,label] of [["/","View details for "],["/category/accessories","Open "],["/search","Open "]]){
+@@ -12765,6 +12785,7 @@ test(discoveryPhotoRecovery
+             const tile=page.getByRole("button",{name:label+fixtureTitle,exact:true});
+             await tile.waitFor();await tile.press("Shift+F10");
+             await dialog.getByText("Organize photo",{exact:true}).waitFor();await add.waitFor();
++            rotationPhase="rotate credential on "+path;
+             await page.evaluate(async({origin,email,password})=>{
+               const key=Object.keys(localStorage).find(k=>/auth-token$/.test(k));if(!key)throw Error("No isolated session");
+               const previous=JSON.parse(localStorage.getItem(key));
