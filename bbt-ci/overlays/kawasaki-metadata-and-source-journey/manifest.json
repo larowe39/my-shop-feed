@@ -1,0 +1,28 @@
+{
+  "baseSource": "17794357230bfa23f8836a112fdaa80cb4068283",
+  "candidateSource": "f3bb2e830f0f1339843985b9d99349955782ea06",
+  "baseOverlaySha256": "3e901584ed513fa749c1d2d40b478494efd30adee6f404e3fdf113e2bc98c6af",
+  "patchSha256": "2d06aa1e428ce960f6fd277f3f53dd9899516001dccfcb709e84ad8d8df16b52",
+  "files": [
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "e1e226ea74d2c50468db954c169a1dee9ff20e5c210707d60aeba4b7477b5972",
+      "afterSha256": "9b815e323af9d69d613a35551045feeae5ee98b883d430bd82ad6a5f99faca70"
+    },
+    {
+      "path": "scripts/staging/read-kawasaki-motorcycle-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "533dbf4c83a8a9986ea49fb4902feb1cea19d5f690efce875850cfbe3cc770e8"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "0df8c1971e711e2e830055aaa90c5a5ea013a153927f32a47d218ee4cc758e06",
+      "afterSha256": "212dbd3eec4e42213e079459fb90fb5c621404422fe7a87ee1d4e5cf4f54f7ad"
+    },
+    {
+      "path": "scripts/test-staging-kawasaki-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "04476ad2234fb1013266bd42ab90c6170e393612b7a291b8642813bf8174a957"
+    }
+  ]
+}

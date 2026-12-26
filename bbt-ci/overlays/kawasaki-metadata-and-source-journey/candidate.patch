@@ -1,0 +1,171 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 4f1d1ec..e74f7a1 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -350,6 +350,8 @@ const suites = Object.freeze({
+   creatorTaggedHomeOff:{PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorTaggedWorkshopOlder:{PENCHANT_SMOKE_CREATOR_TAGGED_WORKSHOP:"older",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorTaggedWorkshopAccountSwitch:{PENCHANT_SMOKE_CREATOR_TAGGED_WORKSHOP:"switch",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  creatorKawasakiSourceViewerOn:{PENCHANT_SMOKE_VEHICLE_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_MOTORCYCLE_STARTER:"1",PENCHANT_SMOKE_KAWASAKI_STARTER:"1",PENCHANT_SMOKE_KAWASAKI_SOURCE_JOURNEY:"on",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  creatorKawasakiSourceViewerOff:{PENCHANT_SMOKE_VEHICLE_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_MOTORCYCLE_STARTER:"1",PENCHANT_SMOKE_KAWASAKI_STARTER:"1",PENCHANT_SMOKE_KAWASAKI_SOURCE_JOURNEY:"off",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorKawasakiPublishViewer:{PENCHANT_SMOKE_VEHICLE_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_MOTORCYCLE_STARTER:"1",PENCHANT_SMOKE_KAWASAKI_STARTER:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   kawasakiOfficialSourceOn:{PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"kawasaki",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   kawasakiOfficialSourceOff:{PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"kawasaki-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/staging/read-kawasaki-motorcycle-readiness.sql b/scripts/staging/read-kawasaki-motorcycle-readiness.sql
+new file mode 100644
+index 0000000..9ca5592
+--- /dev/null
++++ b/scripts/staging/read-kawasaki-motorcycle-readiness.sql
+@@ -0,0 +1,54 @@
++-- Exact reviewed Kawasaki 2026 model-year labels; public metadata only.
++-- Run in designated Staging SQL editor only after explicit authorization.
++-- No private records, vehicle VIN, fitment, actual manufacture date or photo identity.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected(product_slug,product_name,family_slug,family_name) as (
++ values
++  ('kawasaki-2026-ninja-500','2026 Ninja 500','ninja','Ninja'),
++  ('kawasaki-2026-ninja-650','2026 Ninja 650','ninja','Ninja'),
++  ('kawasaki-2026-z500-abs','2026 Z500 ABS','z','Z'),
++  ('kawasaki-2026-z650-s-abs','2026 Z650 S ABS','z','Z'),
++  ('kawasaki-2026-vulcan-s','2026 Vulcan S','vulcan','Vulcan'),
++  ('kawasaki-2026-versys-650-lt-abs','2026 Versys 650 LT ABS','versys','Versys')
++), inspection as (
++ select e.*,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++  (select count(*) from public.catalog_brands b where b.slug='kawasaki' and b.name='Kawasaki') as maker_count,
++  (select count(*) from public.catalog_subcategories s join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++    join public.catalog_categories c on c.id=s.category_id where c.slug='automotive' and c.name='Automotive'
++    and s.slug='motorcycles' and s.name='Motorcycles' and root.slug='vehicles' and root.name='Vehicles'
++    and root.category_id=s.category_id and root.parent_subcategory_id is null) as path_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++    where b.slug='kawasaki' and regexp_replace(lower(p.name),'[^a-z0-9]','','g')=regexp_replace(lower(e.product_name),'[^a-z0-9]','','g')) as label_claims,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++    where p.slug=e.product_slug and b.slug='kawasaki' and b.name='Kawasaki' and p.name=e.product_name and p.release_year=2026 and p.model_number is null) as exact_identity,
++  (select count(*) from public.catalog_products p join public.catalog_subcategories s on s.id=p.subcategory_id
++    join public.catalog_subcategories root on root.id=s.parent_subcategory_id join public.catalog_categories c on c.id=s.category_id
++    join public.catalog_product_families f on f.id=p.family_id where p.slug=e.product_slug and c.slug='automotive'
++    and c.name='Automotive' and s.slug='motorcycles' and s.name='Motorcycles' and root.slug='vehicles' and root.name='Vehicles'
++    and root.category_id=s.category_id and root.parent_subcategory_id is null
++    and f.brand_id=p.brand_id and f.slug=e.family_slug and f.name=e.family_name and f.subcategory_id=s.id) as exact_path_family,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug and p.status='active'
++    and p.upc is null and p.gtin is null and p.mpn is null
++    and not exists(select 1 from public.catalog_product_variants v where v.product_id=p.id)) as exact_parent
++ from expected e
++), outcomes as (
++ select product_slug,product_name,
++ case when slug_count=0 then 'missing-parent'
++      when slug_count<>1 or maker_count<>1 then 'ambiguous-identity'
++      when exact_identity<>1 then 'identity-mismatch'
++      when label_claims<>1 then 'label-collision'
++      when path_count<>1 or exact_path_family<>1 then 'path-family-mismatch'
++      when exact_parent<>1 then 'unexpected-package-or-status'
++      else 'exact-reviewed-selection' end as outcome
++ from inspection
++)
++select jsonb_build_object('scope','public Kawasaki model-year metadata only, not photo, fitment, package or device identity',
++ 'expected_count',count(*),'exact_count',count(*) filter(where outcome='exact-reviewed-selection'),
++ 'kawasaki_selections_present',count(*)=6 and bool_and(outcome='exact-reviewed-selection'),
++ 'apply_approved',false,'physical_device_tested',false,
++ 'rows',jsonb_agg(to_jsonb(outcomes) order by product_slug)) as kawasaki_readiness
++from outcomes;
++rollback;
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 568fdeb..2dbf28e 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -223,6 +223,7 @@ const creatorElectronicsMode=process.env.PENCHANT_SMOKE_CREATOR_TAGGED_ELECTRONI
+ const electronicsCreatorJourney=process.env.PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY==="1";
+ const fragranceSourceJourney=process.env.PENCHANT_SMOKE_FRAGRANCE_SOURCE_JOURNEY;
+ const watchSourceJourney=process.env.PENCHANT_SMOKE_WATCH_SOURCE_JOURNEY;
++const kawasakiSourceJourney=process.env.PENCHANT_SMOKE_KAWASAKI_SOURCE_JOURNEY;
+ const fishingSourceJourney=process.env.PENCHANT_SMOKE_FISHING_SOURCE_JOURNEY;
+ const fishingPrintedMode=process.env.PENCHANT_SMOKE_FISHING_PRINTED_PARENT;
+ const expandedNameHints=process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS?.startsWith("expanded");
+@@ -787,7 +788,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(stagePngCopyMode==="preflight"?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_SIZE_PREFLIGHT:"1"}:{}),
+       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+-      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","oxo-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","oxo-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(["on","conflict","oversize","status-conflict"].includes(stageStorageCaptureMode)?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+       ...(stageOptionalDiagnosticLedger?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
+       ...((recognitionDiagnosticMode==="on"||barcodeRecognitionDiagnosticMode||typedBarcodeLedgerMode==="on"||typedCatalogGapMode==="on")?{EXPO_PUBLIC_PENCHANT_LEDGER_RECOGNITION_DIAGNOSTIC:"1"}:{}),
+@@ -13735,7 +13736,9 @@ test(discoveryPhotoRecovery
+           await visibleText(categoryName+" · Filled from the product").waitFor();
+           await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
+           assert.equal(await caption.inputValue(),captionText);assert.equal(await link.inputValue(),"");
+-          assert.equal(await button("Add official product page").count(),0);assert.equal(publishWrites,0);
++          if(kawasakiSourceJourney==="on"&&maker==="Kawasaki")await button("Add official product page").waitFor();
++          else assert.equal(await button("Add official product page").count(),0);
++          assert.equal(publishWrites,0);
+         }
+         if(vehicleCreatorJourney||fishingCreatorJourney||watchCreatorJourney||fragranceCreatorJourney){
+           const maker=fragranceCreatorJourney?"Le Labo":watchCreatorJourney?"Citizen":fishingCreatorJourney?"Daiwa":snowmobile?"Polaris":kawasaki?"Kawasaki":"Triumph Motorcycles",parent=fragranceCreatorJourney?"Santal 33 Eau de Parfum":watchCreatorJourney?"Promaster Tough BN0211-50E":fishingCreatorJourney?"Fuego LT":snowmobile?"2027 INDY 200":kawasaki?"2026 Ninja 500":"Bonneville T120",otherParent=fragranceCreatorJourney?"Bergamote 22 Eau de Parfum":watchCreatorJourney?"Tsuyosa NJ0150-56E":fishingCreatorJourney?"Regal LT":snowmobile?"2027 INDY XC":kawasaki?"2026 Ninja 650":"Bonneville T120 Black",leaf=fragranceCreatorJourney?"Fragrance":watchCreatorJourney?"Sport Watches":fishingCreatorJourney?"Spinning Reels":snowmobile?"Snowmobiles":"Motorcycles";
+@@ -13744,21 +13747,23 @@ test(discoveryPhotoRecovery
+           if(!fishingPrintedMode&&!watchPrintedMode&&!fragrancePrintedMode){const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").press("Enter")]);
+           await chooser.setFiles({name:"synthetic-vehicle.png",mimeType:"image/png",buffer:publicationPhoto});await visibleText("Photo Ready").waitFor();}
+           assert.equal(await caption.inputValue(),captionText);assert.equal(await link.inputValue(),"");assert.equal(publishWrites,0);
+-          const expectedSource=fragranceSourceJourney==="on"?"https://www.lelabofragrances.com/santal-33-147.html":watchSourceJourney==="on"?"https://www.citizenwatch.com/us/en/product/BN0211-50E":fishingSourceJourney==="on"?"https://daiwa.us/products/23-fuego-lt":null;
+-          if(fishingSourceJourney||watchSourceJourney||fragranceSourceJourney){
++          const expectedSource=kawasakiSourceJourney==="on"?"https://www.kawasaki.com/en-us/motorcycle/ninja/sport/ninja-500/2026-ninja-500":fragranceSourceJourney==="on"?"https://www.lelabofragrances.com/santal-33-147.html":watchSourceJourney==="on"?"https://www.citizenwatch.com/us/en/product/BN0211-50E":fishingSourceJourney==="on"?"https://daiwa.us/products/23-fuego-lt":null;
++          if(kawasakiSourceJourney||fishingSourceJourney||watchSourceJourney||fragranceSourceJourney){
+             const add=button("Add official product page"),replace=button("Replace with current official product page"),change=button("Change selected product");
+             if(expectedSource){
+               if(fragranceSourceJourney)await visibleText("Official fragrance format page only. The maker may show a default bottle size; your photo does not establish a size or package.").waitFor();
+               await add.press("Enter");assert.equal(await link.inputValue(),expectedSource);
+               await change.press("Enter");
+-              if(fragranceSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("Bergamote 22");await button("Product suggestion: Bergamote 22 Eau de Parfum").press("Enter");}
++              if(kawasakiSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("2026 Ninja 650");await button("Product suggestion: 2026 Ninja 650").press("Enter");}
++              else if(fragranceSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("Bergamote 22");await button("Product suggestion: Bergamote 22 Eau de Parfum").press("Enter");}
+               else if(watchSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("NJ0150-56E");await button("Product suggestion: Tsuyosa NJ0150-56E, NJ0150-56E").press("Enter");}
+               else await button("Product suggestion: Regal LT").press("Enter");
+               assert.equal(await link.inputValue(),expectedSource);await visibleText("This official page may describe a different item. Review or remove it before posting.").waitFor();
+-              await replace.press("Enter");assert.equal(await link.inputValue(),fragranceSourceJourney?"https://www.lelabofragrances.com/bergamote-22-131.html":watchSourceJourney?"https://www.citizenwatch.com/us/en/product/NJ0150-56E":"https://daiwa.us/products/24-regal-lt");
++              await replace.press("Enter");assert.equal(await link.inputValue(),kawasakiSourceJourney?"https://www.kawasaki.com/en-us/motorcycle/ninja/sport/ninja-650/2026-ninja-650":fragranceSourceJourney?"https://www.lelabofragrances.com/bergamote-22-131.html":watchSourceJourney?"https://www.citizenwatch.com/us/en/product/NJ0150-56E":"https://daiwa.us/products/24-regal-lt");
+               await link.fill("https://example.invalid/creator-fishing-source");
+               await change.press("Enter");
+-              if(fragranceSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("Santal 33");await button("Product suggestion: Santal 33 Eau de Parfum").press("Enter");}
++              if(kawasakiSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("2026 Ninja 500");await button("Product suggestion: 2026 Ninja 500").press("Enter");}
++              else if(fragranceSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("Santal 33");await button("Product suggestion: Santal 33 Eau de Parfum").press("Enter");}
+               else if(watchSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("BN0211-50E");await button("Product suggestion: Promaster Tough BN0211-50E, BN0211-50E").press("Enter");}
+               else await button("Product suggestion: Fuego LT").press("Enter");
+               assert.equal(await link.inputValue(),"https://example.invalid/creator-fishing-source");assert.equal(await add.count(),0);assert.equal(await replace.count(),0);
+diff --git a/scripts/test-staging-kawasaki-readiness.mjs b/scripts/test-staging-kawasaki-readiness.mjs
+new file mode 100644
+index 0000000..07b888c
+--- /dev/null
++++ b/scripts/test-staging-kawasaki-readiness.mjs
+@@ -0,0 +1,31 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++import doc from "../catalog-data/automotive/kawasaki.json" with {type:"json"};
++const sql=readFileSync(new URL("./staging/read-kawasaki-motorcycle-readiness.sql",import.meta.url),"utf8");
++test("Kawasaki metadata worksheet is read-only, exact year, named trim and scoped without private records",async t=>{
++ const db=new PGlite();t.after(()=>db.close());
++ assert.match(sql,/begin transaction read only;/i);assert.match(sql,/rollback;\s*$/i);
++ assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);
++ assert.doesNotMatch(sql,/public\.(?:products|profiles|user_events|feedback_ledger|listing_photos)\b/);
++ for(const p of doc.products){assert.ok(sql.includes("'"+p.slug+"'"));assert.ok(sql.includes("'"+p.name+"'"));}
++ await db.exec("create table catalog_categories(id serial primary key,slug text,name text);create table catalog_subcategories(id serial primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id serial primary key,slug text,name text);create table catalog_product_families(id serial primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id serial primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id serial primary key,product_id int,slug text);insert into catalog_categories values(1,'automotive','Automotive');insert into catalog_subcategories values(1,1,null,'vehicles','Vehicles'),(2,1,1,'motorcycles','Motorcycles'),(3,1,1,'snowmobiles','Snowmobiles');insert into catalog_brands values(1,'kawasaki','Kawasaki'),(2,'fixture-other','Fixture Other');");
++ const read=async()=>{const out=(await db.exec(sql)).flatMap(r=>r.rows??[]);assert.equal(out.length,1);return out[0].kawasaki_readiness;};
++ let r=await read();assert.equal(r.exact_count,0);assert.ok(r.rows.every(x=>x.outcome==="missing-parent"));
++ const families=new Map();
++ for(const [i,f] of doc.families.entries()){families.set(f.slug,i+1);await db.query("insert into catalog_product_families values($1,1,2,$2,$3)",[i+1,f.slug,f.name]);}
++ for(const [i,p] of doc.products.entries())await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,status,release_year) values($1,$2,$3,1,2,$4,'active',2026)",[i+1,p.slug,p.name,families.get(p.family)]);
++ r=await read();assert.equal(r.kawasaki_selections_present,true);assert.deepEqual([r.expected_count,r.exact_count],[6,6]);assert.equal(r.apply_approved,false);assert.equal(r.physical_device_tested,false);
++ await db.query("insert into catalog_products(id,slug,name,brand_id,status) values(100,'other-maker','2026 Ninja 500',2,'active')");
++ assert.equal((await read()).kawasaki_selections_present,true);
++ await db.query("insert into catalog_products(id,slug,name,brand_id,status) values(101,'same-maker','2026 NINJA-500',1,'active')");
++ await db.query("update catalog_products set release_year=2027 where id=2");
++ await db.query("update catalog_products set subcategory_id=3 where id=3");
++ await db.query("insert into catalog_product_variants(product_id,slug) values(4,'invented-package')");
++ await db.query("update catalog_products set name='Wrong trim' where id=5");
++ r=await read();assert.equal(r.kawasaki_selections_present,false);assert.equal(r.exact_count,1);
++ assert.deepEqual(r.rows.map(x=>x.outcome).sort(),["exact-reviewed-selection","identity-mismatch","identity-mismatch","label-collision","path-family-mismatch","unexpected-package-or-status"]);
++ assert.doesNotMatch(JSON.stringify(r),/invented-package|Wrong trim|same-maker|other-maker/);
++ assert.ok(r.rows.every(x=>Object.keys(x).sort().join(",")==="outcome,product_name,product_slug"));
++});

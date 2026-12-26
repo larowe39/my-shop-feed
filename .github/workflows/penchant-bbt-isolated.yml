@@ -22,13 +22,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Kawasaki creator photo to returning viewer save
+          - group: Kawasaki photo source to returning viewer on
             engine: chromium
-            suites: --suite creatorKawasakiPublishViewer
-          - group: Exact Kawasaki official reference on and off
+            suites: --suite creatorKawasakiSourceViewerOn
+          - group: Kawasaki photo source to returning viewer off
             engine: chromium
-            suites: --suite kawasakiOfficialSourceOn --suite kawasakiOfficialSourceOff
-          - group: Reviewed Kawasaki catalog and paired native source maps
+            suites: --suite creatorKawasakiSourceViewerOff
+          - group: Disposable Kawasaki and prior public metadata worksheets
             engine: native
             suites: ""
     steps:
@@ -1973,6 +1973,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 14-file kawasaki-model-year-parents overlay.")
           PYOVERLAY
+      - name: Verify exact kawasaki-metadata-and-source-journey overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/kawasaki-metadata-and-source-journey")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="3e901584ed513fa749c1d2d40b478494efd30adee6f404e3fdf113e2bc98c6af" and len(m["files"])==4
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="2d06aa1e428ce960f6fd277f3f53dd9899516001dccfcb709e84ad8d8df16b52"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 4-file kawasaki-metadata-and-source-journey overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1982,17 +2003,11 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
-      - name: Verify exact Kawasaki catalog and native maps
+      - name: Verify public metadata worksheet in disposable database
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-reviewed-kawasaki-starter-catalog.mjs scripts/test-reviewed-motorcycle-starter-catalog.mjs scripts/test-reviewed-snowmobile-starter-catalog.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-official-product-source.mjs scripts/test-pilot-regressions.mjs scripts/test-loopback-route-transport.mjs
-          node scripts/validate-catalog-data.js
-          node scripts/sync-upload-catalog-starter.mjs --check
-          node scripts/reviewed-catalog-baseline.mjs --check
-          npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs lib/creatorTaggedFitnessBrowse.ts lib/officialProductSource.ts lib/uploadCatalog.ts app/category/\[category\].tsx
-
+          node --experimental-strip-types --test scripts/test-staging-kawasaki-readiness.mjs scripts/test-staging-milwaukee-m12-readiness.mjs scripts/test-staging-snowmobile-catalog-readiness.mjs scripts/test-staging-stanley-tools-readiness.mjs scripts/test-pilot-regressions.mjs
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'
