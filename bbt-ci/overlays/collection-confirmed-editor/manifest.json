@@ -1,0 +1,33 @@
+{
+  "baseSource": "806d57020e93743654845b4c49e7a37267913a62",
+  "candidateSource": "1881c5d3925abe698f47cb794030a68994cc604d",
+  "baseOverlaySha256": "3c27fe0ff3d811f153aabef0951810eff9b7a138b63133d99a1d5b19d2682f86",
+  "patchSha256": "1d41e17943093efcb7098fdb2d6e17001e471448bd38f6db3b3874f4d69a86ff",
+  "files": [
+    {
+      "path": "components/SavedListControls.tsx",
+      "beforeSha256": "83fac3fe92afa1a58b39b7ed5b89f4c3144449ee0e3686af7d1889ae60c2875b",
+      "afterSha256": "db411f9f365714fadd7cac2c8b4eca8064c55efd4785d7c07095febec7f7aaf8"
+    },
+    {
+      "path": "hooks/use-cloud-saved-photo-lists.ts",
+      "beforeSha256": "adb25ed967db0a6583fa8c7315151f712c1992afdf0cc4e363be7ada8ae58749",
+      "afterSha256": "bd44cb307a00b4fef68b4c3df94874ff817a2b6698ea28f33cda34e43d7b2fbb"
+    },
+    {
+      "path": "lib/collectionConfirmationPolicy.ts",
+      "beforeSha256": "95bdcda055fff6a7f456094b30eb246fa00326cd72c8550af8040bcf82b01cde",
+      "afterSha256": "3eb7b56a4d32390fa35d0595acdd6d7c7d67a621f2b86ab1b240e86f4c73dfed"
+    },
+    {
+      "path": "scripts/test-collection-confirmation-policy.mjs",
+      "beforeSha256": "157d0f271bdf38842de67106d4f24a9623379d6b42064614aa85bfa830cd4a63",
+      "afterSha256": "6c5b4e7ce0fdf18ae8f6b8f9fd38f4fe72f3bbe19931f81aae007cec365b6aad"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "d01090b37606bff58e0af3017c756e74a8f2976f81aebb35c1e0dd3ba0af0ba1",
+      "afterSha256": "24b5df9d960393cbd4c83b7c35de4277ec9564318924098347a53d0ae9a007fe"
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+diff --git a/components/SavedListControls.tsx b/components/SavedListControls.tsx
+index 104e8ab..1d7a154 100644
+--- a/components/SavedListControls.tsx
++++ b/components/SavedListControls.tsx
+@@ -42,6 +42,10 @@ export function SavedListControls({ state, onChoose, standalone = false, indepen
+   const mutationDisabled=!policy.mutate;
+ 
+   const resetEditor = () => { setEditor(null); setName(""); };
++  const confirmPending=async(retry:boolean)=>{
++    const confirmed=await run<boolean|void>("check",current=>retry?current.retryUnconfirmed():current.load());
++    if(confirmed===true&&mounted.current){resetEditor();setConfirming(null);}
++  };
+   const changeList = (id: number | null) => {
+     resetEditor();
+     setConfirming(null);
+@@ -59,15 +63,15 @@ export function SavedListControls({ state, onChoose, standalone = false, indepen
+         {state.phase === "loading" && <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Opening private lists…</Text>}
+         {state.message && <Text accessibilityRole="alert" style={themedText(styles.hint)}>{state.message}</Text>}
+         {state.phase === "error" && !policy.unknown && (
+-          <Pressable accessibilityRole="button" style={styles.action} disabled={working||state.pending} onPress={() => void run("load",current=>current.load())}>
++          <Pressable accessibilityRole="button" style={styles.action} disabled={working||state.pending} onPress={() => void run<boolean|void>("load",current=>current.load())}>
+             <Text style={themedText(styles.actionText)}>Retry private lists</Text>
+           </Pressable>
+         )}
+         {policy.cloudBusy&&<Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Waiting for collection confirmation…</Text>}
+         {policy.unknown&&<View style={styles.section}>
+           <Text style={themedText(styles.hint)}>Check your saved collections before making another change.</Text>
+-          <Pressable accessibilityRole="button" disabled={!policy.check} style={styles.action} onPress={()=>void run("check",current=>current.load())}><Text style={themedText(styles.actionText)}>Check collection change</Text></Pressable>
+-          <Pressable accessibilityRole="button" disabled={!policy.check} style={styles.action} onPress={()=>void run("check",current=>current.retryUnconfirmed())}><Text style={themedText(styles.actionText)}>Retry unconfirmed collection change</Text></Pressable>
++          <Pressable accessibilityRole="button" disabled={!policy.check} style={styles.action} onPress={()=>void confirmPending(false)}><Text style={themedText(styles.actionText)}>Check collection change</Text></Pressable>
++          <Pressable accessibilityRole="button" disabled={!policy.check} style={styles.action} onPress={()=>void confirmPending(true)}><Text style={themedText(styles.actionText)}>Retry unconfirmed collection change</Text></Pressable>
+         </View>}
+         {state.cloud&&state.canImportLocal&&standalone&&<Pressable accessibilityRole="button" disabled={mutationDisabled} style={styles.action} onPress={()=>void run("mutate",current=>current.importLocal())}><Text style={themedText(styles.actionText)}>Import lists from this device</Text></Pressable>}
+         {state.phase === "ready" && <>
+@@ -269,12 +273,12 @@ export function SavedPhotoListPicker({ product, state, onClose, allowCreateList
+             {cloudBusy&&<Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Waiting for collection confirmation…</Text>}
+             {unknownCloud&&<View style={styles.section}>
+               <Text style={themedText(styles.hint)}>Check your saved collections before making another change. You can still close without confirming.</Text>
+-              <Pressable accessibilityRole="button" disabled={cloudBusy} style={styles.action} onPress={()=>{if(currentPolicy().check)void runCloudWork(()=>actions.current.load());}}><Text style={themedText(styles.actionText)}>Check collection change</Text></Pressable>
+-              <Pressable accessibilityRole="button" disabled={cloudBusy} style={styles.action} onPress={()=>{if(currentPolicy().check)void runCloudWork(()=>actions.current.retryUnconfirmed?.()??Promise.resolve());}}><Text style={themedText(styles.actionText)}>Retry unconfirmed collection change</Text></Pressable>
++              <Pressable accessibilityRole="button" disabled={cloudBusy} style={styles.action} onPress={()=>{if(currentPolicy().check)void runCloudWork<boolean|void>(()=>actions.current.load());}}><Text style={themedText(styles.actionText)}>Check collection change</Text></Pressable>
++              <Pressable accessibilityRole="button" disabled={cloudBusy} style={styles.action} onPress={()=>{if(currentPolicy().check)void runCloudWork<boolean|void>(()=>actions.current.retryUnconfirmed?.()??Promise.resolve());}}><Text style={themedText(styles.actionText)}>Retry unconfirmed collection change</Text></Pressable>
+             </View>}
+             {state.phase === "loading" && <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Opening private lists…</Text>}
+             {state.phase === "error" && !unknownCloud && (
+-              <Pressable accessibilityRole="button" style={styles.action} disabled={cloudBusy} onPress={()=>void runCloudWork(()=>actions.current.load())}>
++              <Pressable accessibilityRole="button" style={styles.action} disabled={cloudBusy} onPress={()=>void runCloudWork<boolean|void>(()=>actions.current.load())}>
+                 <Text style={themedText(styles.actionText)}>Retry private lists</Text>
+               </Pressable>
+             )}
+diff --git a/hooks/use-cloud-saved-photo-lists.ts b/hooks/use-cloud-saved-photo-lists.ts
+index afab1cb..adade79 100644
+--- a/hooks/use-cloud-saved-photo-lists.ts
++++ b/hooks/use-cloud-saved-photo-lists.ts
+@@ -4,6 +4,7 @@ import {savedPhotoLists} from "../lib/savedPhotoLists";
+ import {PRIVATE_CLOUD_COLLECTIONS,privateCloudCollectionTransport,privateCollectionMutationId} from "../lib/privateCloudCollectionsApp";
+ import {createCloudCollectionClient,type CloudCollectionSnapshot} from "../lib/privateCloudCollectionSnapshot";
+ import type {SavedPhotoList} from "../lib/savedPhotoListStore";
++import {collectionReadConfirmation} from "../lib/collectionConfirmationPolicy";
+ type Client=ReturnType<typeof createCloudCollectionClient>;
+ type Owner=Parameters<Client["read"]>[0];
+ type Result=Awaited<ReturnType<Client["read"]>>;
+@@ -32,21 +33,24 @@ export function useCloudSavedPhotoLists(accountId:string){
+   retire();setStateOwner(owner);setRows([]);setSelected(null);setPhase("idle");setHasUnconfirmed(false);setPending(false);setMessage(null);
+  },[owner]);
+  const load=async()=>{
+-  if(!PRIVATE_CLOUD_COLLECTIONS)return;
++  if(!PRIVATE_CLOUD_COLLECTIONS)return false;
+   resumeRead.current=true;const actor=owner,controller=start();
+-  if(!actor||!controller){if(!actor){setPhase("error");setMessage("Sign in to open your private collections.");}return;}
++  if(!actor||!controller){if(!actor){setPhase("error");setMessage("Sign in to open your private collections.");}return false;}
+   setPhase("loading");setMessage(null);
+   try{
+    const result=await client.read(actor,controller.signal);
+-   if(!alive(controller,actor))return;
+-   if(result.state!=="ready"){snapshot.current=null;setRows([]);setPhase("error");setMessage("Couldn’t sync your private collections. Retry without changing device-local lists.");return;}
++   if(!alive(controller,actor))return false;
++   if(result.state!=="ready"){snapshot.current=null;setRows([]);setPhase("error");setMessage("Couldn’t sync your private collections. Retry without changing device-local lists.");return false;}
+    remember(result.snapshot);
+    const p=unconfirmed.current;
+    if(p){
+-    if(BigInt(result.snapshot.revision)===BigInt(p.expectedRevision)+1n&&JSON.stringify(result.snapshot.document)===JSON.stringify(p.document)){clearUnconfirmed();setMessage("Collection change confirmed.");}
+-    else if(result.snapshot.revision!==p.expectedRevision){clearUnconfirmed();setMessage(conflictCopy);}
++    const outcome=collectionReadConfirmation(result.snapshot,p);
++    if(outcome==="confirmed"){clearUnconfirmed();setMessage("Collection change confirmed.");return true;}
++    else if(outcome==="conflict"){clearUnconfirmed();setMessage(conflictCopy);}
+     else setMessage(uncertainCopy);
+    }
++   // An ordinary read, conflict or still-unknown receipt is not confirmation.
++   return false;
+   }finally{finish(controller);}
+  };
+  useEffect(()=>{if(PRIVATE_CLOUD_COLLECTIONS&&owner&&resumeRead.current)void load();},[owner]);
+@@ -72,9 +76,9 @@ export function useCloudSavedPhotoLists(accountId:string){
+   }finally{finish(controller);}
+  };
+  const retryUnconfirmed=async()=>{
+-  const actor=owner,p=unconfirmed.current;if(!actor||!p)return;
+-  const controller=start();if(!controller)return;setPending(true);setMessage(null);
+-  try{const result=await client.retry(p,controller.signal);if(alive(controller,actor))applyResult(result);}finally{finish(controller);}
++  const actor=owner,p=unconfirmed.current;if(!actor||!p)return false;
++  const controller=start();if(!controller)return false;setPending(true);setMessage(null);
++  try{const result=await client.retry(p,controller.signal);return alive(controller,actor)?applyResult(result):false;}finally{finish(controller);}
+  };
+  const importLocal=async()=>{
+   const actor=owner,base=snapshot.current;
+diff --git a/lib/collectionConfirmationPolicy.ts b/lib/collectionConfirmationPolicy.ts
+index 9d8d66c..154e642 100644
+--- a/lib/collectionConfirmationPolicy.ts
++++ b/lib/collectionConfirmationPolicy.ts
+@@ -18,3 +18,11 @@ export function collectionConfirmationPolicy({
+   check:unknown&&!cloudBusy,
+  };
+ }
++
++/** A read confirms the desired document only at the exact next revision.
++ * A revision conflict or an ordinary unchanged read must not close a draft. */
++export function collectionReadConfirmation(current:{revision:string;document:unknown},pending:{expectedRevision:string;document:unknown}):"confirmed"|"conflict"|"unknown"{
++ if(!/^(0|[1-9][0-9]{0,18})$/.test(current.revision)||!/^(0|[1-9][0-9]{0,18})$/.test(pending.expectedRevision))return "unknown";
++ if(BigInt(current.revision)===BigInt(pending.expectedRevision)+1n&&JSON.stringify(current.document)===JSON.stringify(pending.document))return "confirmed";
++ return current.revision===pending.expectedRevision?"unknown":"conflict";
++}
+diff --git a/scripts/test-collection-confirmation-policy.mjs b/scripts/test-collection-confirmation-policy.mjs
+index ca52c62..c2532ab 100644
+--- a/scripts/test-collection-confirmation-policy.mjs
++++ b/scripts/test-collection-confirmation-policy.mjs
+@@ -1,6 +1,6 @@
+ import {test} from "node:test";
+ import assert from "node:assert/strict";
+-import {collectionConfirmationPolicy as policy} from "../lib/collectionConfirmationPolicy.ts";
++import {collectionConfirmationPolicy as policy,collectionReadConfirmation} from "../lib/collectionConfirmationPolicy.ts";
+ const cloud={cloud:true,pending:false,unconfirmed:false,inFlight:false,mediaReady:true};
+ test("ordinary ready cloud picker allows deliberate membership and normal close",()=>{
+  assert.deepEqual(policy(cloud),{cloudBusy:false,unknown:false,mutate:true,close:true,closeWithoutConfirmation:false,check:false});
+@@ -18,3 +18,12 @@ test("unknown cloud receipt admits read-only check/exact existing retry or expli
+ test("device-local storage lane remains escapable even while local write is pending",()=>{
+  assert.deepEqual(policy({...cloud,cloud:false,pending:true}),{cloudBusy:false,unknown:false,mutate:false,close:true,closeWithoutConfirmation:false,check:false});
+ });
++
++test("only exact next revision and desired document confirms a profile editor",()=>{
++ const document={nextId:2,lists:[{id:1,name:"Fixture",photoIds:[]}]},pending={expectedRevision:"4",document};
++ assert.equal(collectionReadConfirmation({revision:"5",document},pending),"confirmed");
++ assert.equal(collectionReadConfirmation({revision:"4",document},pending),"unknown");
++ assert.equal(collectionReadConfirmation({revision:"5",document:{nextId:1,lists:[]}},pending),"conflict");
++ assert.equal(collectionReadConfirmation({revision:"6",document},pending),"conflict");
++ assert.equal(collectionReadConfirmation({revision:"05",document},pending),"unknown");
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 6ff4c2b..b3daf2e 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -13943,6 +13943,8 @@ test(discoveryPhotoRecovery
+           }
+           await page.getByRole("button",{name:"Retry unconfirmed collection change",exact:true}).waitFor({state:"hidden"});
+           if(process.env.PENCHANT_SMOKE_CLOUD_PROFILE_READ_ONLY!=="1")assert.equal(cloudCollectionFixture.retriedExactly,true);
++          await saveName.waitFor({state:"hidden"});
++          assert.equal(await page.getByRole("textbox",{name:"Private list name",exact:true}).count(),0);
+           // A fresh browser context has no device-local collection storage.
+           // It signs in independently, opens the same account collection, then
+           // signs into a second account which must see only its own collection.
