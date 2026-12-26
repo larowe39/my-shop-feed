@@ -1,0 +1,217 @@
+diff --git a/app/(tabs)/search.tsx b/app/(tabs)/search.tsx
+index a32baa0..02dcc09 100644
+--- a/app/(tabs)/search.tsx
++++ b/app/(tabs)/search.tsx
+@@ -39,6 +39,7 @@ import {
+ } from "react-native";
+ import { CATEGORIES, publicDiscoveryDisplaysPost } from "../../constants/categories";
+ import { type Product, type SellerProfile, useProducts } from "../../hooks/ProductsContext";
++import {FOLLOW_UNCONFIRMED} from "../../lib/reactionWriteDeadline";
+ import { sortListingsByPrice, type ListingSortOrder } from "../../lib/listingPrice";
+ import { canSortDiscoveryPrices } from "../../lib/discoveryPricePresentation";
+ import { stagingCatalogRequiresSignIn } from "../../lib/stagingEnvironment";
+@@ -699,7 +700,8 @@ function SearchContent() {
+                 suggestionFocus.current = ownedFocus;
+                 setSuggestionConfirmation({ name, sellerId });
+               }
+-              if (result === "error") {
++              if(result==="unconfirmed")setFollowFeedback(previous=>({...previous,[sellerId]:FOLLOW_UNCONFIRMED}));
++              else if (result === "error") {
+                 const verb = following ? "unfollow" : "follow";
+                 setFollowFeedback((previous) => ({ ...previous, [sellerId]: `Couldn’t ${verb} this seller. Try again.` }));
+               }
+@@ -709,7 +711,7 @@ function SearchContent() {
+             <Text style={themedText([styles.followText, following && styles.followingText])}>{following ? "Following" : "Follow"}</Text>
+           </Pressable>}
+         </View>
+-        {!!feedback && <Text accessibilityRole="alert" style={themedText(styles.followError)}>{feedback}</Text>}
++        {!!feedback && (feedback!==FOLLOW_UNCONFIRMED||followsStatus!=="ready") && <Text accessibilityRole="alert" style={themedText(styles.followError)}>{feedback}</Text>}
+       </View>
+     );
+   };
+diff --git a/app/seller/[userId].tsx b/app/seller/[userId].tsx
+index 9262266..e845198 100644
+--- a/app/seller/[userId].tsx
++++ b/app/seller/[userId].tsx
+@@ -46,6 +46,7 @@ import { sellerSignInHref } from "../../lib/authReturn";
+ import { collectionBackPlan } from "../../lib/collectionBack";
+ import { stagingCatalogRequiresSignIn } from "../../lib/stagingEnvironment";
+ import { type Product, useProducts } from "../../hooks/ProductsContext";
++import {FOLLOW_UNCONFIRMED} from "../../lib/reactionWriteDeadline";
+ import { createImpressionTracker, trackEvent } from "../../lib/analytics";
+ import { approvedCollectionCaptionWords, collectionCaptionContainsWords, normalizeSearchQuery, searchPhotoCaptionExcerpt } from "../../lib/searchRanking";
+ import { PHOTO_POST_CAPTION_ENABLED } from "../../lib/photoPostCaption";
+@@ -423,7 +424,11 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
+ 
+     try {
+       const result = await toggleFollow(sellerId);
+-      if (result !== "updated") {
++      if(result==="unconfirmed"){
++        // The write may have committed. Do not present a fabricated count;
++        // membership retry and the separate count retry stay available.
++        setFollowerCount(null);setFollowError(FOLLOW_UNCONFIRMED);
++      }else if (result !== "updated") {
+         updateCount(-delta);
+         if (result === "error") setFollowError("Couldn’t update this follow. Try again.");
+       }
+@@ -648,7 +653,7 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
+           </Pressable>
+         ) : null}
+ 
+-        {followError && <Text accessibilityRole="alert" style={themedText(styles.errorText)}>{followError}</Text>}
++        {followError && (followError!==FOLLOW_UNCONFIRMED||followsStatus!=="ready") && <Text accessibilityRole="alert" style={themedText(styles.errorText)}>{followError}</Text>}
+         {(followerCount === null || followingCount === null || countsRecovered) && (
+           <View style={styles.countNotice}>
+             <Text accessibilityLiveRegion="polite" style={themedText(styles.muted)}>
+diff --git a/hooks/ProductsContext.tsx b/hooks/ProductsContext.tsx
+index 8359cea..cd9c574 100644
+--- a/hooks/ProductsContext.tsx
++++ b/hooks/ProductsContext.tsx
+@@ -494,7 +494,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
+     if (viewerId) await loadUserReactions(viewerId, only);
+   }, [viewerId, loadUserReactions]);
+ 
+-  const loadUserFollows = useCallback(async (userId: string) => {
++  const loadUserFollows = useCallback(async (userId: string,checkSellerId?:string) => {
+     if (viewerRef.current !== userId) return;
+     const requestId = ++followLoadRequestIdRef.current;
+     const isCurrent = () => viewerRef.current === userId && requestId === followLoadRequestIdRef.current;
+@@ -514,6 +514,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
+         const {data,error,count}=await request;if(error)throw error;return {data,count};
+       },"following_id",signal,isCurrent),8_000);
+       if (!isCurrent()) return;
++      const confirmed=checkSellerId===undefined?undefined:nextIds.has(checkSellerId);
+       for (const [sellerId, isActive] of pendingFollowValuesRef.current.entries()) {
+         if (isActive) nextIds.add(sellerId);
+         else nextIds.delete(sellerId);
+@@ -525,11 +526,13 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
+       const ready = { viewerId: userId, status: "ready" } as const;
+       followsLoadRef.current = ready;
+       setFollowsLoad(ready);
++      return confirmed;
+     } catch {
+       if (isCurrent()) {
+         const failed = { viewerId: userId, status: "error" } as const;
+         followsLoadRef.current = failed;
+         setFollowsLoad(failed);
++        return null;
+       }
+     }
+   }, []);
+@@ -861,27 +864,26 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
+       followingIdsRef.current = nextFollowingIds;
+       setFollowingIds(nextFollowingIds);
+ 
++      let checkedUnconfirmedWrite=false;
+       try {
+-        if (wasFollowing) {
+-          const { error: deleteError } = await supabase
+-            .from("user_follows")
+-            .delete()
+-            .eq("follower_id", user.id)
+-            .eq("following_id", sellerId);
+-
+-          if (deleteError) throw deleteError;
+-        } else {
+-          const { error: insertError } = await supabase
+-            .from("user_follows")
+-            .insert({
+-              follower_id: user.id,
+-              following_id: sellerId,
+-            });
+-
+-          if (insertError) throw insertError;
++        const receipt=await readReactionWriteReceipt(signal=>wasFollowing
++          ?supabase.from("user_follows").delete().eq("follower_id",user.id).eq("following_id",sellerId).abortSignal(signal)
++          :supabase.from("user_follows").insert({follower_id:user.id,following_id:sellerId}).abortSignal(signal));
++        if(!sameActor())return "auth_required";
++        if(receipt.state==="unconfirmed"){
++          checkedUnconfirmedWrite=true;
++          pendingFollowValuesRef.current.delete(sellerId);
++          const actual=await loadUserFollows(user.id,sellerId);
++          if(!sameActor())return "auth_required";
++          if(actual===null){
++            const rollback=wasFollowing?[...followingIdsRef.current.filter(id=>id!==sellerId),sellerId]:followingIdsRef.current.filter(id=>id!==sellerId);
++            followingIdsRef.current=rollback;setFollowingIds(rollback);
++          }
++          if(actual==null)return "unconfirmed";
++          return actual===nextFollowing?"updated":"error";
+         }
+-
+-        return sameActor() ? "updated" : "error";
++        if(receipt.response.error)throw receipt.response.error;
++        return "updated";
+       } catch (mutationError) {
+         if (!sameActor()) return "error";
+         console.log("Error toggling follow", mutationError);
+@@ -893,7 +895,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
+         pendingFollowValuesRef.current.set(sellerId, wasFollowing);
+         return "error";
+       } finally {
+-        if (sameActor()) await loadUserFollows(user.id);
++        if (sameActor()&&!checkedUnconfirmedWrite) await loadUserFollows(user.id);
+         if (sameActor()) {
+           pendingFollowValuesRef.current.delete(sellerId);
+           pendingFollowsRef.current.delete(sellerId);
+diff --git a/lib/reactionWriteDeadline.ts b/lib/reactionWriteDeadline.ts
+index cda6554..68ea1b6 100644
+--- a/lib/reactionWriteDeadline.ts
++++ b/lib/reactionWriteDeadline.ts
+@@ -1,5 +1,6 @@
+ import {catalogReadWithDeadline} from "./catalogReadDeadline.ts";
+ export const REACTION_WRITE_DEADLINE_MS=5_000;
++export const FOLLOW_UNCONFIRMED="Couldn’t confirm this follow. Check following status before trying again.";
+ export const LIKE_UNCONFIRMED="Couldn’t confirm your like. Check likes before trying again.";
+ export type ReactionWriteReceipt<T>={state:"receipt";response:T}|{state:"unconfirmed"};
+ // A failed transport or expired deadline does not prove that a mutation
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 01927a3..efe485a 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1039,6 +1039,7 @@ const suites = Object.freeze({
+   reactionReadGuard: { PENCHANT_SMOKE_REACTION_READ_GUARD: "1" },
+   completeMembershipPaging: { PENCHANT_SMOKE_COMPLETE_MEMBERSHIP_PAGING: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   reactionWriteDeadline: { PENCHANT_SMOKE_REACTION_WRITE_DEADLINE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  followWriteDeadline: { PENCHANT_SMOKE_FOLLOW_WRITE_DEADLINE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   savedRetry: { PENCHANT_SMOKE_SAVED_READ_RETRY: "1" },
+   savedPhotoDetailCreatePrivateList: { PENCHANT_SMOKE_SAVED_COLLECTION: "1", PENCHANT_SMOKE_SAVED_PRIVATE_LISTS: "1", PENCHANT_SMOKE_DETAIL_PRIVATE_LISTS: "1", PENCHANT_SMOKE_DETAIL_PRIVATE_LIST_CREATE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   savedPhotoDetailPrivateLists: { PENCHANT_SMOKE_SAVED_COLLECTION: "1", PENCHANT_SMOKE_SAVED_PRIVATE_LISTS: "1", PENCHANT_SMOKE_DETAIL_PRIVATE_LISTS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 654ae5f..cf99f37 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -24673,6 +24673,34 @@ test(discoveryPhotoRecovery
+       }
+       return;
+     }
++    if(process.env.PENCHANT_SMOKE_FOLLOW_WRITE_DEADLINE==="1"){
++      await signInFromProfile();await page.goto(origin+"/seller/"+sellerId);
++      const btn=name=>page.getByRole("button",{name,exact:true});await btn("Follow creator").waitFor();
++      let releaseAdd,releaseRemove,seenAdd,seenRemove;const addHold=new Promise(r=>releaseAdd=r),removeHold=new Promise(r=>releaseRemove=r),addSeen=new Promise(r=>seenAdd=r),removeSeen=new Promise(r=>seenRemove=r);const writes=[];
++      const path=u=>u.origin===origin&&u.pathname==="/rest/v1/user_follows";
++      testContext.after(()=>{releaseAdd();releaseRemove();});
++      await page.route(path,async r=>{
++        const req=r.request();if(req.method()==="GET"||req.method()==="HEAD")return r.fallback();
++        if(req.method()==="POST"){
++          assert.deepEqual(req.postDataJSON(),{follower_id:commerceCreatorId,following_id:sellerId});assert.deepEqual(writes,[]);writes.push("POST");
++          state.followingSeller=true;state.failFollowReads=true;seenAdd();await addHold;return r.fulfill({status:201}).catch(()=>{});
++        }
++        assert.equal(req.method(),"DELETE");assert.deepEqual(writes,["POST"]);writes.push("DELETE");const q=new URL(req.url()).searchParams;assert.equal(q.get("follower_id"),"eq."+commerceCreatorId);assert.equal(q.get("following_id"),"eq."+sellerId);
++        state.followingSeller=false;seenRemove();await removeHold;return r.fulfill({status:204}).catch(()=>{});
++      });
++      try{
++        await btn("Follow creator").click();await addSeen;
++        await page.getByRole("alert").filter({hasText:"Couldn’t confirm this follow. Check following status before trying again."}).waitFor({timeout:15_000});
++        assert.equal(await btn("Follow creator").count()+await btn("Unfollow creator").count(),0);
++        assert.deepEqual(writes,["POST"]);releaseAdd();state.failFollowReads=false;
++        await btn("Retry follow status").press("Enter");await btn("Unfollow creator").waitFor();
++        assert.equal(await page.getByText("Couldn’t confirm this follow. Check following status before trying again.",{exact:true}).count(),0);
++        await btn("Retry counts").press("Enter");await btn("View 1 followers").waitFor();
++        await btn("Unfollow creator").click();await removeSeen;
++        await page.waitForFunction(()=>{const b=document.querySelector('[aria-label="Follow creator"]');return b&&b.getAttribute("aria-disabled")!=="true"&&!b.disabled;});
++        assert.deepEqual(writes,["POST","DELETE"]);releaseRemove();assert.equal(state.followingSeller,false);assert.deepEqual(failures,[]);return;
++      }finally{releaseAdd();releaseRemove();}
++    }
+     if(process.env.PENCHANT_SMOKE_REACTION_WRITE_DEADLINE==="1"){
+       await signInFromProfile();await page.goto(origin+"/"+productId);
+       const btn=name=>page.getByRole("button",{name,exact:true});await btn("Like product").waitFor();await btn("Save product").waitFor();
