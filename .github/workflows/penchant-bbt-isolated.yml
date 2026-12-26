@@ -15,19 +15,19 @@ env:
   PENCHANT_METRO_WORKERS: "1"
 jobs:
   overlay-check:
-    name: Web account recovery isolation - ${{ matrix.group }}
+    name: Signed-in account lifecycle - ${{ matrix.group }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: Disabled and invalid recovery callback isolation
-            suites: --suite webPasswordRecoveryOff --suite webPasswordRecoveryInvalid
-          - group: Successful recovery and existing ordinary account
-            suites: --suite webPasswordRecoverySuccess --suite webPasswordRecoveryOrdinaryAccount
-          - group: Expired and unconfirmed recovery
-            suites: --suite webPasswordRecoveryExpired --suite webPasswordRecoveryUnconfirmed
+          - group: Signup and private failed sign-in feedback
+            suites: --suite buyerSignupConfirmation --suite accountAuthFeedbackRecoversToSignIn
+          - group: Signed-out history and shared photo return
+            suites: --suite accountGateKeepsBackAndReloadSignedOut --suite sharedPhotoAfterRequiredSignIn
+          - group: Sign-out retry and profile onboarding return
+            suites: --suite signOutRetry --suite profileOnboarding
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -248,11 +248,11 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact three-file disabled recovery isolation source overlay.")
           PY
-      - name: Verify account recovery and internal sign-in return policies
-        if: matrix.group == 'Disabled and invalid recovery callback isolation'
+      - name: Verify bounded auth attempts and account-gate policies
+        if: matrix.group == 'Signup and private failed sign-in feedback'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-password-recovery-policy.mjs scripts/test-listing-sign-in-return.mjs scripts/test-seller-sign-in-return.mjs
+          node --experimental-strip-types --test scripts/test-app-account-route-coverage.mjs scripts/test-account-check-notice.mjs scripts/test-auth-attempt-feedback.mjs scripts/test-browser-auth-attempt-deadline.mjs
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -266,7 +266,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify synthetic web account recovery journeys
+      - name: Verify synthetic signed-in account lifecycle journeys
         env:
           SUITES: ${{ matrix.suites }}
         run: |
