@@ -15,19 +15,19 @@ env:
   PENCHANT_METRO_WORKERS: "1"
 jobs:
   overlay-check:
-    name: Post-publish editing recovery - ${{ matrix.group }}
+    name: Private photo lifecycle - ${{ matrix.group }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: Caption deadline while feedback is pending
-            suites: --suite captionEditPendingPrivateLedger
-          - group: Read recovery and private feedback
-            suites: --suite editProfileRecoveryPrivateLedger
-          - group: Standard conflict and pending receipt
-            suites: --suite captionEditConflict --suite captionEditPending
+          - group: Private photo replacement receipt recovery
+            suites: --suite mockTaggedReplacementHeldReceipt --suite mockTaggedReplacementLostReceipt
+          - group: Replaced and withdrawn photo cache
+            suites: --suite replacedGridPhotoRace --suite privateCollectionOlderPhotoWithdrawalOnReturn
+          - group: Account retirement and thumbnail re-entry
+            suites: --suite privateCollectionOlderPhotoLateResponseAcrossAccounts --suite windowedReviewedThumbnailDiscoverOn
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -240,7 +240,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify synthetic post-publish recovery journeys
+      - name: Verify synthetic private photo lifecycle journeys
         env:
           SUITES: ${{ matrix.suites }}
         run: |
