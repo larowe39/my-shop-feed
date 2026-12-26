@@ -1,0 +1,201 @@
+diff --git a/app/[id].tsx b/app/[id].tsx
+index b3bf5d2..6a543b0 100644
+--- a/app/[id].tsx
++++ b/app/[id].tsx
+@@ -227,7 +227,7 @@ export default function ProductDetailsScreen() {
+   } | null>(null);
+ 
+   const storeLink = resolveStoreLink(product?.url);
+-  const { openStore, storeLaunchFailed } = useListingStoreLaunch(product?.id, storeLink, user?.id, () => {
++  const { openStore, storeLaunchFailed,storeLaunchUnconfirmed } = useListingStoreLaunch(product?.id, storeLink, user?.id, () => {
+     if (!product || !user?.id || ownerRestricted) return; // Track only the viewer who initiated the handoff.
+     void trackEvent({
+       eventType: "shop_click",
+@@ -907,10 +907,10 @@ export default function ProductDetailsScreen() {
+               )}
+             </View>
+           )}
+-          {storeLink && !sourceCheck.retrying && storeLaunchFailed && (
++          {storeLink && !sourceCheck.retrying && (storeLaunchFailed||storeLaunchUnconfirmed) && (
+             <>
+               <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={themedText(styles.reactionError)}>
+-                Couldn’t open the store link. Try again.
++                {storeLaunchUnconfirmed?"Couldn’t confirm the link opened. If it didn’t open, try again.":"Couldn’t open the store link. Try again."}
+               </Text>
+               {viewerId && ledger && (
+                 <Pressable ref={reportSourceFailure} style={styles.sourceCheck} accessibilityRole="button"
+diff --git a/components/ProductFeedCard.tsx b/components/ProductFeedCard.tsx
+index 82cd4a5..3bb1fc8 100644
+--- a/components/ProductFeedCard.tsx
++++ b/components/ProductFeedCard.tsx
+@@ -211,7 +211,7 @@ export function ProductFeedCard({
+   const canOpenSeller = Boolean(product.user_id && onSellerPress);
+   const pendingSaveLabel = isSavePending ? "Updating Saved" : null;
+ 
+-  const { openStore, storeLaunchFailed } = useListingStoreLaunch(product.id, storeLink, viewerId, () => {
++  const { openStore, storeLaunchFailed,storeLaunchUnconfirmed } = useListingStoreLaunch(product.id, storeLink, viewerId, () => {
+     if (!viewerId) return; // Guests keep the external link, without attribution.
+     void trackEvent({
+       eventType: "shop_click",
+@@ -469,9 +469,9 @@ export function ProductFeedCard({
+         {captionPreview && <Text style={themedText(styles.captionPreview)} numberOfLines={2}>{captionPreview}</Text>}
+ 
+       </View>
+-      {storeLaunchFailed && (
++      {(storeLaunchFailed||storeLaunchUnconfirmed) && (
+         <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={themedText(styles.storeError)}>
+-          Couldn’t open the store link. Try again.
++          {storeLaunchUnconfirmed?"Couldn’t confirm the link opened. If it didn’t open, try again.":"Couldn’t open the store link. Try again."}
+         </Text>
+       )}
+       {canReport && showReport && (
+diff --git a/hooks/use-listing-store-launch.ts b/hooks/use-listing-store-launch.ts
+index 81f3235..bb5f84c 100644
+--- a/hooks/use-listing-store-launch.ts
++++ b/hooks/use-listing-store-launch.ts
+@@ -14,7 +14,7 @@ export function useListingStoreLaunch(
+   const key = href ? JSON.stringify([viewerId ?? null, listingId, href]) : null;
+   const scope = useMemo(() => key ? { key, launch: createStoreLaunchGuard() } : null, [key]);
+   const current = useRef<typeof scope>(null);
+-  const [failedScope, setFailedScope] = useState<typeof scope>(null);
++  const [feedback, setFeedback] = useState<{scope:NonNullable<typeof scope>;kind:"failed"|"unconfirmed"}|null>(null);
+   useLayoutEffect(() => {
+     current.current = scope;
+     return () => { current.current = null; };
+@@ -22,11 +22,11 @@ export function useListingStoreLaunch(
+   const openStore = async () => {
+     if (!href || !scope || current.current !== scope) return;
+     const result = await scope.launch(scope.key, () => {
+-      setFailedScope(null);
++      setFeedback(null);
+       recordClick();
+       return Linking.openURL(href);
+     });
+-    if (result === "failed" && current.current === scope) setFailedScope(scope);
++    if ((result === "failed"||result==="unconfirmed") && current.current === scope) setFeedback({scope,kind:result});
+   };
+-  return { openStore, storeLaunchFailed: scope !== null && failedScope === scope };
++  return { openStore, storeLaunchFailed: scope !== null && feedback?.scope === scope&&feedback.kind==="failed",storeLaunchUnconfirmed:scope!==null&&feedback?.scope===scope&&feedback.kind==="unconfirmed" };
+ }
+diff --git a/lib/storeLaunchGuard.ts b/lib/storeLaunchGuard.ts
+index c96f9c4..e3003fe 100644
+--- a/lib/storeLaunchGuard.ts
++++ b/lib/storeLaunchGuard.ts
+@@ -1,11 +1,18 @@
+ // Keep the opening call inside the user's press, but do not launch duplicate
+ // windows while it is pending or during an accidental double tap.
+ const DOUBLE_TAP_MS = 650;
++export const STORE_LAUNCH_DEADLINE_MS=8000;
++type Timer=ReturnType<typeof setTimeout>;
++type LaunchTimers={setTimer?:(fn:()=>void,delay:number)=>Timer;clearTimer?:(timer:Timer)=>void};
++export type StoreLaunchOutcome="opened"|"failed"|"ignored"|"unconfirmed";
+ 
+-export function createStoreLaunchGuard(now = Date.now) {
++export function createStoreLaunchGuard(now = Date.now,{
++  setTimer=(callback,delay)=>setTimeout(callback,delay),
++  clearTimer=timer=>clearTimeout(timer),
++}:LaunchTimers={}) {
+   let latest: { key: string; openedAt: number | null } | null = null;
+ 
+-  return async (key: string, open: () => Promise<unknown>): Promise<"opened" | "failed" | "ignored"> => {
++  return async (key: string, open: () => Promise<unknown>): Promise<StoreLaunchOutcome> => {
+     if (latest?.key === key) {
+       if (latest.openedAt === null) return "ignored";
+       const elapsed = now() - latest.openedAt;
+@@ -14,15 +21,25 @@ export function createStoreLaunchGuard(now = Date.now) {
+ 
+     const attempt: NonNullable<typeof latest> = { key, openedAt: null };
+     latest = attempt;
++    let timer:Timer|undefined;
+     try {
+-      await open();
+-      if (latest !== attempt) return "ignored";
+-      attempt.openedAt = now();
+-      return "opened";
++      // The OS call remains synchronous with the press. Promise settlement
++      // does not establish a retailer visit; a lost receipt is not a failure
++      // claim and never triggers an automatic second external navigation.
++      const opened=Promise.resolve(open()).then(()=>"opened" as const,()=>"failed" as const);
++      const result=await Promise.race([opened,new Promise<"unconfirmed">(resolve=>{
++        timer=setTimer(()=>resolve("unconfirmed"),STORE_LAUNCH_DEADLINE_MS);
++      })]);
++      if(latest!==attempt)return "ignored";
++      if(result==="opened")attempt.openedAt=now();
++      else latest=null; // Only another deliberate press can make a new attempt.
++      return result;
+     } catch {
+       if (latest !== attempt) return "ignored";
+-      latest = null; // Failed launches can be retried immediately.
++      latest = null;
+       return "failed";
++    } finally{
++      if(timer!==undefined)clearTimer(timer);
+     }
+   };
+ }
+diff --git a/scripts/test-browser-mitutoyo-model-label.mjs b/scripts/test-browser-mitutoyo-model-label.mjs
+index b1b45e0..7e58dc1 100644
+--- a/scripts/test-browser-mitutoyo-model-label.mjs
++++ b/scripts/test-browser-mitutoyo-model-label.mjs
+@@ -54,6 +54,7 @@ test("actual isolated local OCR reviews complete precision model fields only",{t
+    console.log(JSON.stringify({synthetic:entry.lines,lines:result.labels,matched:pick?.product.key??null}));
+    if(entry.key===null)assert.equal(pick,null,JSON.stringify(result.labels));
+    else if(pick){assert.equal(pick.product.key,entry.key,JSON.stringify(result.labels));confirmed++;}
++   if(entry.key==="mitutoyo-500-197-32")assert.equal(pick?.product.key,entry.key,"Same actual positive used by the app journey.");
+    if(pick){assert.equal(pick.product.id,null);assert.equal(pick.product.barcodeVariant,undefined);}
+    assert.equal(localAutomaticLabelPick(result.labels),null);
+   }
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 8e8bc37..4808f28 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -16206,7 +16206,7 @@ test(discoveryPhotoRecovery
+             await publishPhotoOnlyFromUnrecognizedLabel(fixtureAvatarPng,true,maker,product,{id:null,category:"home",url:officialUrl,...(air?{creatorLeaf:"Air Fryers"}:collect?{creatorLeaf:"Ice Cream Makers",creatorCollection:true}:{})});assert.equal(state.shopClicks,0);assert.deepEqual(failures,[]);completeCreatorEndpoint(manufacturerModelMode);return;
+           }
+           if(manufacturerModelMode.startsWith("mitutoyo-model-")){
+-            const maker="Mitutoyo",model="500-196-32",product="ABSOLUTE Digimatic Caliper "+model;
++            const maker="Mitutoyo",model="500-197-32",product="ABSOLUTE Digimatic Caliper "+model;
+             const render=async wording=>Buffer.from(await page.evaluate(wording=>{
+               const c=document.createElement("canvas");c.width=1900;c.height=650;
+               const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.fillStyle="#000";g.textAlign="center";
+@@ -16219,7 +16219,7 @@ test(discoveryPhotoRecovery
+               await scan(text);await noMatch.waitFor();assert.equal(await apply.count(),0);assert.equal(await brand.inputValue(),"");
+               assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
+             }
+-            await scan("MITUTOYO MODEL NO "+model);
++            await scan("MITUTOYO MODEL NO. "+model);
+             if(manufacturerModelMode.endsWith("-off")){
+               await noMatch.waitFor();assert.equal(await apply.count(),0);assert.equal(await brand.inputValue(),"");
+               await brand.fill(maker);await page.getByRole("button",{name:"Brand suggestion: "+maker,exact:true}).press("Enter");
+diff --git a/scripts/test-store-launch-guard.mjs b/scripts/test-store-launch-guard.mjs
+index 8da22fe..66eb36d 100644
+--- a/scripts/test-store-launch-guard.mjs
++++ b/scripts/test-store-launch-guard.mjs
+@@ -32,3 +32,27 @@ test("another listing can open and ignores the stale outcome of the previous lis
+   assert.equal(await old, "ignored");
+   assert.equal(await launch("store B", async () => assert.fail("duplicate launch")), "ignored");
+ });
++
++test("an unconfirmed launch retires at its deadline, never retries itself, and cannot corrupt a later deliberate launch", async () => {
++ let timeout,cleared=0,attempts=0,lateReject;
++ const launch=createStoreLaunchGuard(()=>100,{setTimer:f=>{timeout=f;return 1;},clearTimer:()=>{cleared++;}});
++ const pending=launch("store A",()=>{attempts++;return new Promise((_,reject)=>{lateReject=reject;});});
++ assert.equal(attempts,1,"the OS call remains synchronous with the press");
++ assert.equal(await launch("store A",async()=>assert.fail("duplicate pending")),"ignored");
++ timeout();
++ assert.equal(await pending,"unconfirmed");assert.equal(attempts,1);assert.equal(cleared,1);
++ assert.equal(await launch("store A",async()=>{attempts++;}),"opened");
++ lateReject(new Error("Late launch outcome"));
++ await Promise.resolve();
++ assert.equal(attempts,2);assert.equal(await launch("store A",async()=>assert.fail("duplicate retry")),"ignored");
++});
++
++test("the earlier pending destination cannot report a timeout in a newer destination context",async()=>{
++ const deadlines=[];
++ const launch=createStoreLaunchGuard(()=>100,{setTimer:f=>{deadlines.push(f);return deadlines.length;},clearTimer:()=>{}});
++ const old=launch("old",()=>new Promise(()=>{}));
++ assert.equal(await launch("new",async()=>{}),"opened");
++ deadlines[0]();
++ assert.equal(await old,"ignored");
++ assert.equal(await launch("new",async()=>assert.fail("duplicate launch")),"ignored");
++});

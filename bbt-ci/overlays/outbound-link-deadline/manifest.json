@@ -1,0 +1,43 @@
+{
+  "baseSource": "a5a1d6cdd3e6a7f88a10672917735d30074f2871",
+  "candidateSource": "1eaeea7398a6298d6bdf90c13bfaaf148662c992",
+  "baseOverlaySha256": "99e15fef47bd4ebef53a4a94ea7318a56f66aa30b77bf6ca9bc3459077e8703e",
+  "patchSha256": "7e620cde23f637563f7e1563606b5e2adc3640102f4704c715639ac8673bb51b",
+  "files": [
+    {
+      "path": "app/[id].tsx",
+      "beforeSha256": "4ccc7967b17ca61389efed9ff6d35adbe7c94c914f3b9737733623d4992e3981",
+      "afterSha256": "f06aab29851303aa6fd0a1f8917524640cde3fc6f40b6b3d5b08ad298cae4d90"
+    },
+    {
+      "path": "components/ProductFeedCard.tsx",
+      "beforeSha256": "a714d303938e9ab7f4c54d1828ef8c9962504d8087b45e87a918532c5387083c",
+      "afterSha256": "52c6e51e4ae9acffeecbd830bfc2cd13f2a48021720daa1367951fcdb983e264"
+    },
+    {
+      "path": "hooks/use-listing-store-launch.ts",
+      "beforeSha256": "9ea6f9193f65e658270eecae99418fe9294b2bfbb6b9aac3b044228f2bacee37",
+      "afterSha256": "d99b04c022f491806a660e155e8ab1aff46dcd861214d3664bbab30135dccf02"
+    },
+    {
+      "path": "lib/storeLaunchGuard.ts",
+      "beforeSha256": "7b44195d37dda4152bd7d41baf53c62b59ca8e2a689761c80b833fe6afe900c4",
+      "afterSha256": "7ce49965926584f458ea59c9bb59224f2fea4f135c030f3b19f5186fd8ac8c10"
+    },
+    {
+      "path": "scripts/test-browser-mitutoyo-model-label.mjs",
+      "beforeSha256": "14a1ddacef690eeab2bb1e06de6571e49b56a87f2850d48d86c5d77f0450e3a4",
+      "afterSha256": "a3e2a27843975a0ad3eb957ba557a2fd2e1c978b88f868e55ec7f6914c645292"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "b5bfd491baf2d88d16c6b23404ae449d00d1952b72f75dd64464ebf2fe14b785",
+      "afterSha256": "85ccfdc317b67aea0d4ee8c1a11f91c1c5811f605afb62e4474581b3187184d0"
+    },
+    {
+      "path": "scripts/test-store-launch-guard.mjs",
+      "beforeSha256": "7302c1c43084eb02c60d8d6b6b8ec9c9347985d6923ba86f0f9411dda4041ca5",
+      "afterSha256": "2edcd3410213a765ca1cc40fc563f3babaec301c81f63760e8f75e0471935bd0"
+    }
+  ]
+}
