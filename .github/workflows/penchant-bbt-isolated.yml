@@ -15,17 +15,15 @@ env:
   PENCHANT_METRO_WORKERS: "1"
 jobs:
   overlay-check:
-    name: OXO weak competing-maker safety - ${{ matrix.group }}
+    name: OXO weak maker veto and typed creator recovery - ${{ matrix.group }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: Actual isolated weak and strong short-maker readings
-            suites: worker
-          - group: Weak maker veto and manual maker policies
-            suites: ""
+          - group: Actual competing weak OXO then typed creator recovery
+            suites: --suite oxoWeakMakerVetoCreatorViewer
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -918,6 +916,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact three-file OXO short maker veto overlay.")
           PYOVERLAY
+      - name: Verify exact OXO weak maker creator journey overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/oxo-weak-maker-creator")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="6bc3e27f89729b16f48f81833de09557a7e52b64506aa65120229566de1a03f2" and len(m["files"])==2
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="fb8d3bafe4a45f7532d95d46ca0afebe2662ca14e470d3bace2c0cc54492f8c2"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact two-file OXO weak maker creator journey overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -927,20 +946,14 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
-      - name: Verify weak maker-veto policies and native source maps
-        if: matrix.group == 'Weak maker veto and manual maker policies'
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-reviewed-oxo-catalog.mjs scripts/test-reviewed-riedel-catalog.mjs scripts/test-reviewed-local-code-fence.mjs
-          npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture --reviewed-brand-name-hint-fixture lib/localKnownPrintedBrand.ts
       - name: Install Playwright Chromium
         if: matrix.suites != ''
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Rehearse actual local synthetic short maker label
-        if: matrix.suites == 'worker'
+      - name: Verify actual weak competing maker and typed recovery
+        env:
+          SUITES: ${{ matrix.suites }}
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-browser-oxo-maker-label.mjs
+          node scripts/pilot-regressions.mjs $SUITES

@@ -1,0 +1,65 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 48af47b..3fc9d36 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -245,6 +245,7 @@ const suites = Object.freeze({
+   snowmobilePrintedMakerReview:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"snowmobile",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   riedelExactSetSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"riedel-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"riedel-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   oxoExactSkuSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"oxo-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"oxo-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  oxoWeakMakerVetoCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"oxo-weak-veto",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"oxo-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   oxoExactSkuSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"oxo-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"oxo-source-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   riedelConfirmedMakerSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"riedel-manual",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"riedel-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   riedelExactSetSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"riedel-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"riedel-source-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 7104e15..25a855e 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -701,7 +701,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(["on","soda-on","sports-on","edition-on","water-coffee-on","water-coffee-source-on","water-coffee-source-off"].includes(reviewedDrinkLabelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_DRINK_LABEL_REVIEW:"1"}:{}),
+       ...(reviewedDrinkLabelMode==="snack-on"?{EXPO_PUBLIC_PENCHANT_LOCAL_SNACK_LABEL_REVIEW:"1"}:{}),
+       ...(reviewedPersonalCareLabelMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_PERSONAL_CARE_LABEL_REVIEW:"1"}:{}),
+-      ...(["on","harvey","snowmobile","bosch","mitutoyo-legacy","starrett-manual","libbey-manual","ikea-manual","riedel-manual","llbean-manual","maker-veto-on","namehint","namehint-off"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
++      ...(["on","harvey","snowmobile","bosch","mitutoyo-legacy","starrett-manual","libbey-manual","ikea-manual","riedel-manual","oxo-weak-veto","llbean-manual","maker-veto-on","namehint","namehint-off"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
+       ...(["namehint","namehint-off","llbean-manual","llbean-manual-off","maker-veto-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_BRAND_NAME_HINTS:"1"}:{}),
+       ...(["namehint","llbean-manual","maker-veto-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_PRINTED_NAME_HINT_REVIEW:"1"}:{}),
+       ...(["on","sparse"].includes(process.env.PENCHANT_SMOKE_FOREGROUND_LABEL)?{EXPO_PUBLIC_PENCHANT_FOREGROUND_PRINTED_PRODUCT_REVIEW:"1"}:{}),
+@@ -15415,10 +15415,36 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(original,true,"RIEDEL",otherName,{id:null,category:"home",creatorLeaf:"Drinkware",...(enabled?{url:rocks,sourceAttempt:true}:{})});
+           completeCreatorEndpoint(officialPageMode);return;
+         }
+-        if(knownBrandMode==="oxo-manual-off"){
+-          const original=await labelBytes(["OXO","8718800"]);
++        if(knownBrandMode==="oxo-manual-off"||knownBrandMode==="oxo-weak-veto"){
++          const original=knownBrandMode==="oxo-weak-veto"?Buffer.from(await page.evaluate(()=>{
++            const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");
++            g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";g.font="bold 118px Arial";
++            g.fillText("OXO",850,210);g.fillText("8718800",850,360);return c.toDataURL("image/png").split(",")[1];
++          }),"base64"):await labelBytes(["OXO","8718800"]);
+           const button=name=>page.getByRole("button",{name,exact:true});
+-          await pickPhoto(original,"fixture-oxo-sku.png");await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
++          const negative=visibleText("No supported product label was recognized. Your photo and caption are unchanged.");
++          if(knownBrandMode==="oxo-weak-veto"){
++            await page.evaluate(()=>{
++              globalThis.__weakMakerReads=[];const NativeWorker=globalThis.Worker;
++              globalThis.Worker=class extends NativeWorker{
++                constructor(url,options){super(url,options);if(String(url).includes("/penchant-local-label-v1/recognize-worker.js"))
++                  this.addEventListener("message",event=>{if(event.data?.type==="complete")globalThis.__weakMakerReads.push(event.data.labels);});}
++              };
++            });
++            const mixed=Buffer.from(await page.evaluate(()=>{
++              const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");
++              g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";g.font="bold 120px Arial";
++              g.fillText("OXO",850,210);g.fillText("LIBBEY",850,360);return c.toDataURL("image/png").split(",")[1];
++            }),"base64");
++            await pickPhoto(mixed,"fixture-oxo-libbey-weak.png");
++            await page.waitForFunction(()=>globalThis.__weakMakerReads.length>0);
++            const labels=await page.evaluate(()=>globalThis.__weakMakerReads.at(-1));
++            assert.ok(labels.some(l=>l.text==="OXO"&&l.confidence>=.60&&l.confidence<.75),JSON.stringify(labels));
++            assert.ok(labels.some(l=>l.text==="LIBBEY"&&l.confidence>=.94),JSON.stringify(labels));
++            await negative.waitFor();assert.equal(await button("Use printed brand: Libbey").count(),0);
++            assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
++          }
++          await pickPhoto(original,"fixture-oxo-sku.png");await negative.waitFor();
+           assert.equal(await button("Use label suggestion").count(),0);
+           await brand.fill("OXO");await button("Brand suggestion: OXO").press("Enter");
+           const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await search.waitFor();assert.equal(await search.inputValue(),"");
