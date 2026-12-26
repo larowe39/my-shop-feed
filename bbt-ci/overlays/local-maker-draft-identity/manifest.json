@@ -1,0 +1,33 @@
+{
+  "baseSource": "987540ba7dcc60ee6eca06528dc9db483f1c057c",
+  "candidateSource": "209ef66f39341ed987e06e76e6b332a880b931d0",
+  "baseOverlaySha256": "6001bf87b6e57ce058244889438f97e4fbd79d837fbd6b8f74028004adf43c0a",
+  "patchSha256": "edaf15a74c8fab7cad92c881011dacbb2155fb4b9fa7c9332ed3d83c416add40",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "108a9615e915ed5f15e746bf4f17f5e2aee243887e969e33033f426207ce0b05",
+      "afterSha256": "8c86b60072b37b23eb3f344ac109e7e44efd75cb8a960d0351363620de1622f8"
+    },
+    {
+      "path": "lib/creatorDraftContextReview.ts",
+      "beforeSha256": "c5553fd3b433efc6a3d1010d442d59c0d5803d8b3258a9e776026bbd83e2c56a",
+      "afterSha256": "a00f6879fa2d2c152a8ff2336334413d066b8047c4369296645a66182356716c"
+    },
+    {
+      "path": "scripts/fixtures/creator-draft-context-review.mjs",
+      "beforeSha256": "3d62d90b936ca7f6d6186cf3bd270c56626b8060a9e735adb9d3f0bdac63fb63",
+      "afterSha256": "85aa97eca3d188091b2d3993edc9609e61f5917e1fea4649cd7d9be0ed31be72"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "610d91e4ece868242a830eae1ec6f9c8c48a2d3d09e492e80f12e2320f3959cf",
+      "afterSha256": "f6a37d5106417dc89853b9f7a6c35c709e8ae93180ddce05a58cac52225225df"
+    },
+    {
+      "path": "scripts/test-creator-draft-context-review.mjs",
+      "beforeSha256": "71a09b4ec82ba47c8b87a99d793d7793dfbdbec9142102b98ddd2042622aa0a9",
+      "afterSha256": "9280799385170e2602920519c066e2804e182355b15f06b897c43dc27a188b19"
+    }
+  ]
+}

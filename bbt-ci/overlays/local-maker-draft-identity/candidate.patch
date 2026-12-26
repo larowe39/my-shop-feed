@@ -1,0 +1,127 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index 20e4e84..e12917c 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -98,7 +98,7 @@ import { photoPublishDiagnostic } from "../../lib/photoPublishDiagnostic";
+ import { AUTHOR_REVIEW_NOTICE_DEADLINE_MS, applyAuthorReviewOutcome, expireAuthorReviewNotice,
+   runAuthorPhotoReview, type AuthorReviewOutcome } from "../../lib/authorReviewReceipt";
+ import { catalogReadWithDeadline } from "../../lib/catalogReadDeadline";
+-import {creatorDraftContextReviewEnabled,CREATOR_DRAFT_REVIEW_MESSAGE,EMPTY_CREATOR_DRAFT_REVIEW,reviewCreatorDraft,keepCreatorDraftField,type CreatorDraftReviewState} from "../../lib/creatorDraftContextReview";
++import {creatorDraftContextReviewEnabled,CREATOR_DRAFT_REVIEW_MESSAGE,EMPTY_CREATOR_DRAFT_REVIEW,reviewCreatorDraft,keepCreatorDraftField,creatorDraftBrandKey,type CreatorDraftReviewState} from "../../lib/creatorDraftContextReview";
+ import {confirmsPhotoPublishCore,publishProductDetailsReceiptEnabled,PUBLISH_PRODUCT_DETAILS_RECEIPT_COLUMNS,unconfirmedPublishedProductDetails} from "../../lib/photoPublishReceipt";
+ import { boundedEarlierPostLookup } from "../../lib/earlierPostLookup";
+ import { getListingPhotoFormat, listingInsertLostCatalogTag, listingInsertWasRejected, listingPhotoPermissionRecovery, prepareListingDraft, UNASSIGNED_PHOTO_CATEGORY } from "../../lib/listingDraft";
+@@ -364,7 +364,7 @@ function SignedInUpload() {
+   const [categoryEntryFocused,setCategoryEntryFocused]=useState(false);
+   const reviewPhoto=preparedCopy&&preparedCopy.copy===photo?preparedCopy.original:photo;
+   const reviewName=PHOTO_PRODUCT_LABEL_ENABLED&&!taggedProduct&&!omitProductLabel?manualProductLabel:"";
+-  const reviewContext={brand,brandKey:taggedBrand?.id??"",category:taggedProduct?.category||(selectedCategory==="other"?customCategory:selectedCategory),product:taggedProduct?.name??reviewName,catalogKey:taggedProduct?JSON.stringify([taggedProduct.key,taggedProduct.barcodeVariant?.id??null]):"",photo:reviewPhoto};
++  const reviewContext={brand,brandKey:creatorDraftBrandKey(taggedBrand),category:taggedProduct?.category||(selectedCategory==="other"?customCategory:selectedCategory),product:taggedProduct?.name??reviewName,catalogKey:taggedProduct?JSON.stringify([taggedProduct.key,taggedProduct.barcodeVariant?.id??null]):"",photo:reviewPhoto};
+   const draftContextReview=reviewCreatorDraft(draftReviewBasis,reviewContext,reviewName,url,CREATOR_DRAFT_CONTEXT_REVIEW,
+     {brand:brandEntryFocused&&!taggedBrand,category:categoryEntryFocused&&selectedCategory==="other"&&!taggedProduct?.category,product:nameEntryFocused&&!taggedProduct});
+   const draftContextAction=useRef({review:draftContextReview,ownerId,marker:session?.access_token});
+diff --git a/lib/creatorDraftContextReview.ts b/lib/creatorDraftContextReview.ts
+index a3fd2b6..25c6f87 100644
+--- a/lib/creatorDraftContextReview.ts
++++ b/lib/creatorDraftContextReview.ts
+@@ -7,6 +7,14 @@ import {olderPublicPhotoLabelPilotEnabled} from "./olderPublicPhotoLabelHydratio
+ export function creatorDraftContextReviewEnabled(o:{flag?:string;accountRequired?:string;backend?:string;key?:string;tagged:boolean}){
+  return o.tagged&&olderPublicPhotoLabelPilotEnabled({enabled:o.flag,accountRequired:o.accountRequired,backend:o.backend,key:o.key});
+ }
++// Explicit local starter choices have a scope even without a hosted ID.
++// Namespace them separately so a same-spelling canonical row or unselected
++// free-form text cannot silently take over a retained product name or link.
++export function creatorDraftBrandKey(brand:{id:string|null;slug:string}|null|undefined):string{
++ if(brand?.id)return "catalog:"+brand.id;
++ if(brand?.slug)return "local:"+brand.slug;
++ return "";
++}
+ type Identity=object;
+ export type DraftContext={brand:string;brandKey?:string;category:string;product:string;catalogKey:string;photo:Identity|null};
+ type Field="name"|"source";
+diff --git a/scripts/fixtures/creator-draft-context-review.mjs b/scripts/fixtures/creator-draft-context-review.mjs
+index 4392f54..df2aa9a 100644
+--- a/scripts/fixtures/creator-draft-context-review.mjs
++++ b/scripts/fixtures/creator-draft-context-review.mjs
+@@ -7,7 +7,7 @@ export async function exerciseCreatorDraftContextReview({page,origin,mode,photoB
+  const id=publishedSellerListingId,title="Synthetic creator draft context photo",
+   oldSource="https://example.invalid/sony/wh1000xm6?origin=fixture",newSource="https://example.invalid/jbl/boombox4?origin=fixture",
+   oldName="WH-1000XM6",newName="Boombox 4";
+- const on=mode!=="off",photoChange=mode==="photo",firstDetails=mode==="first",copyMode=mode==="copy";
++ const on=mode!=="off",photoChange=mode==="photo",firstDetails=mode==="first",copyMode=mode==="copy",selectedLocal=mode==="local-scope";
+  const expected={brand:mode==="brand"||mode==="off"?"JBL":"Sony",category:"electronics",url:photoChange?null:mode==="brand"?newSource:oldSource,
+   label:photoChange?null:mode==="brand"?newName:oldName};
+  const storage="/storage/v1/object/product-images/",publicStorage="/storage/v1/object/public/product-images/";
+@@ -69,6 +69,7 @@ export async function exerciseCreatorDraftContextReview({page,origin,mode,photoB
+  }else await choosePhoto("Photo Library",photoBytes,"image/png","draft-original.png");
+  if(firstDetails){await brand.pressSequentially("Sony",{delay:12});assert.equal(await panel.count(),0);}
+  else await brand.fill("Sony");
++ if(selectedLocal){await b("Brand suggestion: Sony").press("Enter");}
+  await b("Category: Electronics").press("Enter");
+  if(!firstDetails){await label.fill(oldName);await source.fill(oldSource);}
+  assert.equal(await panel.count(),0);
+@@ -81,6 +82,11 @@ export async function exerciseCreatorDraftContextReview({page,origin,mode,photoB
+    await label.fill(newName);await source.fill(newSource);
+    assert.equal(await panel.count(),0);
+   }else assert.equal(await panel.count(),0);
++ }else if(selectedLocal){
++  await brand.fill("Son");await brand.fill("Sony");
++  await b("Keep retained product name").waitFor();await b("Keep retained source link").waitFor();await blocked();
++  await b("Brand suggestion: Sony").press("Enter");
++  await panel.waitFor({state:"hidden"});assert.equal(await label.inputValue(),oldName);assert.equal(await source.inputValue(),oldSource);
+  }else if(photoChange){
+   await choosePhoto("Change photo",replacementJpeg,"image/jpeg","replacement.jpg");
+   await b("Keep retained product name").waitFor();await b("Keep retained source link").waitFor();await blocked();
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 0374e38..2394cb2 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1568,6 +1568,7 @@ const baseSuites = Object.freeze({
+   postEditWriteGateway: { PENCHANT_SMOKE_POST_EDIT_LOST_RECEIPT: "gateway", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   creatorPostContextEditReview:{PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorDraftContextBrand:{PENCHANT_SMOKE_CREATOR_DRAFT_CONTEXT:"brand",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  creatorDraftContextLocalScope:{PENCHANT_SMOKE_CREATOR_DRAFT_CONTEXT:"local-scope",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorDraftContextPhoto:{PENCHANT_SMOKE_CREATOR_DRAFT_CONTEXT:"photo",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorDraftContextFirst:{PENCHANT_SMOKE_CREATOR_DRAFT_CONTEXT:"first",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorDraftContextCopy:{PENCHANT_SMOKE_CREATOR_DRAFT_CONTEXT:"copy",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+@@ -1734,6 +1735,7 @@ const webkitPhotoPilotParity = Object.freeze({
+   webkitParityStudioPublishEditViewerReceipts: "studioPublishEditViewerReceipts",
+   webkitParityPhotoDiscoveryKeepsSourceNotPrice: "photoDiscoveryKeepsSourceNotPrice",
+   webkitParityExternalSourceSession: "externalSourceSession",
++  webkitParityCreatorDraftContextLocalScope: "creatorDraftContextLocalScope",
+ });
+ const paritySuites = Object.fromEntries(Object.entries(webkitPhotoPilotParity).map(([name, source]) => {
+   if (!Object.hasOwn(baseSuites, source) || Object.hasOwn(baseSuites, name) || baseSuites[source].PENCHANT_SMOKE_WEBKIT_APP) {
+diff --git a/scripts/test-creator-draft-context-review.mjs b/scripts/test-creator-draft-context-review.mjs
+index 45574d0..2111a77 100644
+--- a/scripts/test-creator-draft-context-review.mjs
++++ b/scripts/test-creator-draft-context-review.mjs
+@@ -1,6 +1,6 @@
+ import {test} from "node:test";
+ import assert from "node:assert/strict";
+-import {creatorDraftContextReviewEnabled,EMPTY_CREATOR_DRAFT_REVIEW,reviewCreatorDraft,keepCreatorDraftField} from "../lib/creatorDraftContextReview.ts";
++import {creatorDraftContextReviewEnabled,EMPTY_CREATOR_DRAFT_REVIEW,reviewCreatorDraft,keepCreatorDraftField,creatorDraftBrandKey} from "../lib/creatorDraftContextReview.ts";
+ const first={},second={},scope={brand:"Sony",brandKey:"",category:"electronics",product:"WH-1000XM6",catalogKey:"",photo:first};
+ const name="WH-1000XM6",link="https://example.invalid/sony/item?variant=a";
+ const initial=reviewCreatorDraft(EMPTY_CREATOR_DRAFT_REVIEW,scope,name,link,true);
+@@ -71,3 +71,20 @@ test("same displayed maker and product text cannot keep a different selected cat
+  const c=reviewCreatorDraft(a.state,{...scope,brandKey:"brand-a",catalogKey:"model-b"},name,link,true);
+  assert.equal(c.nameRequired,false);assert.equal(c.sourceRequired,true);
+ });
++
++test("local selected maker retains scope after name text does not change",()=>{
++ const local={id:null,slug:"sony"},canonical={id:"sony",slug:"sony"},other={id:null,slug:"sony-other"};
++ const key=creatorDraftBrandKey(local),initialScope={...scope,brandKey:key};
++ assert.equal(key,"local:sony");assert.equal(creatorDraftBrandKey(canonical),"catalog:sony");assert.equal(creatorDraftBrandKey(null),"");
++ const initial=reviewCreatorDraft(EMPTY_CREATOR_DRAFT_REVIEW,initialScope,name,link,true);
++ for(const choice of [null,canonical,other]){
++  const changed=reviewCreatorDraft(initial.state,{...scope,brandKey:creatorDraftBrandKey(choice)},name,link,true);
++  assert.equal(changed.nameRequired,true);assert.equal(changed.sourceRequired,true);
++  const reverted=reviewCreatorDraft(changed.state,initialScope,name,link,true);
++  assert.equal(reverted.nameRequired||reverted.sourceRequired,false);
++ }
++ const typed=reviewCreatorDraft(EMPTY_CREATOR_DRAFT_REVIEW,scope,name,link,true);
++ const completed=reviewCreatorDraft(typed.state,initialScope,name,link,true);
++ assert.equal(completed.sourceRequired||completed.nameRequired,false);
++ assert.equal(completed.state.source.context.brandKey,key);
++});
