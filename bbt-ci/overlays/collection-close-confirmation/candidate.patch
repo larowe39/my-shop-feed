@@ -1,0 +1,205 @@
+diff --git a/components/SavedListControls.tsx b/components/SavedListControls.tsx
+index 123dcad..3477cbe 100644
+--- a/components/SavedListControls.tsx
++++ b/components/SavedListControls.tsx
+@@ -163,22 +163,48 @@ export function SavedPhotoListPicker({ product, state, onClose, allowCreateList
+   const mounted = useRef(false);
+   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+   const canMutateCurrent=()=>mounted.current&&mediaReadyRef.current&&(!publicRequired||currentPublicScope.current===publicScope);
++  // A cloud mutation has a bounded confirmation window. Closing during it
++  // would retire its captured receipt and let a second surface read stale data.
++  // Keep the picker available for an explicit read-only check or exact retry.
++  const cloudWork=useRef(false);
++  const [cloudWorking,setCloudWorking]=useState(false);
++  const runCloudWork=async<T,>(work:()=>Promise<T>):Promise<T|undefined>=>{
++    if(!actions.current.cloud)return work();
++    if(cloudWork.current||actions.current.pending)return undefined;
++    cloudWork.current=true;setCloudWorking(true);
++    try{return await work();}
++    finally{cloudWork.current=false;if(mounted.current)setCloudWorking(false);}
++  };
++  const canStartMutation=()=>canMutateCurrent()&&!actions.current.hasUnconfirmed&&!actions.current.pending&&!cloudWork.current;
++  const changeFromPicker=(action:Parameters<Lists["change"]>[0])=>canStartMutation()?runCloudWork(()=>actions.current.change(action)):Promise.resolve(false);
++  const cloudBusy=state.cloud&&(state.pending||cloudWorking);
++  const unknownCloud=state.cloud&&state.hasUnconfirmed;
++  const mutationDisabled=state.pending||cloudWorking||unknownCloud||!mediaReady;
+   const drop = (id:number) => {
+     const current = actions.current;
+     const list = current.lists.find((choice) => choice.id === id);
+-    if (!canMutateCurrent() || !list || current.phase !== "ready" || current.pending || list.photoIds.includes(product.id)) return;
+-    void current.change({ kind: "membership", listId: id, photoId: product.id, included: true }).then((ok) => {
++    if (!canStartMutation() || !list || current.phase !== "ready" || list.photoIds.includes(product.id)) return;
++    void changeFromPicker({ kind: "membership", listId: id, photoId: product.id, included: true }).then((ok) => {
+       if (ok && canMutateCurrent()) setCreatedName(list.name);
+     });
+   };
+   const drag = useCollectionWebDrag(dragStart,panel,drop,publicRequired?publicScope:undefined);
+   const nativeFeature=Platform.OS!=="web"&&process.env.EXPO_PUBLIC_PENCHANT_NATIVE_COLLECTION_DRAG==="1"&&independent;
+   const nativeEnabled=nativeFeature&&mediaReady&&
+-    (reviewedPrivate?!!privateSource:publicRequired?mediaReady:showPreview&&publicDecoded===publicPreviewKey&&!!publicPreviewKey)&&state.phase==="ready"&&!state.pending&&!creating;
++    (reviewedPrivate?!!privateSource:publicRequired?mediaReady:showPreview&&publicDecoded===publicPreviewKey&&!!publicPreviewKey)&&state.phase==="ready"&&!mutationDisabled&&!creating;
+   const nativeScope=useMemo(()=>({}),[product.id,product.image_url,reviewedPrivate,privateSource,publicPreviewKey,publicRequired?publicScope:null]);
+   const nativeDrag=useCollectionNativeDrag({enabled:nativeEnabled,scope:nativeScope,
+     eligibleIds:state.lists.filter(list=>!list.photoIds.includes(product.id)).map(list=>list.id),onDrop:drop});
+-  const close=()=>{nativeDrag.cancel();onClose();};
++  const close=()=>{
++    const current=actions.current;
++    if(current.cloud&&(cloudWork.current||current.pending||current.hasUnconfirmed))return;
++    nativeDrag.cancel();onClose();
++  };
++  const closeWithoutConfirmation=()=>{
++    const current=actions.current;
++    if(!current.cloud||!current.hasUnconfirmed||current.pending||cloudWork.current)return;
++    nativeDrag.cancel();onClose();
++  };
+   const closeEditor = () => {
+     setCreating(false);
+     setName("");
+@@ -219,6 +245,12 @@ export function SavedPhotoListPicker({ product, state, onClose, allowCreateList
+             {nativeFeature?<View {...nativeDrag.panHandlers} collapsable={false}
+               onTouchStart={event=>{if(event.nativeEvent.touches.length!==1)nativeDrag.cancel();}} onTouchCancel={nativeDrag.cancel}>{preview}</View>:preview}
+             {state.message && <Text accessibilityRole="alert" style={themedText(styles.hint)}>{state.message}</Text>}
++            {cloudBusy&&<Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Waiting for collection confirmation…</Text>}
++            {unknownCloud&&<View style={styles.section}>
++              <Text style={themedText(styles.hint)}>Check your saved collections before making another change. You can still close without confirming.</Text>
++              <Pressable accessibilityRole="button" disabled={cloudBusy} style={styles.action} onPress={()=>void runCloudWork(()=>actions.current.load())}><Text style={themedText(styles.actionText)}>Check collection change</Text></Pressable>
++              <Pressable accessibilityRole="button" disabled={cloudBusy} style={styles.action} onPress={()=>void runCloudWork(()=>actions.current.retryUnconfirmed?.()??Promise.resolve())}><Text style={themedText(styles.actionText)}>Retry unconfirmed collection change</Text></Pressable>
++            </View>}
+             {state.phase === "loading" && <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Opening private lists…</Text>}
+             {state.phase === "error" && (
+               <Pressable accessibilityRole="button" style={styles.action} onPress={() => void state.load()}>
+@@ -230,19 +262,18 @@ export function SavedPhotoListPicker({ product, state, onClose, allowCreateList
+             {allowCreateList && privateReady && state.phase === "ready" && (
+               <View style={styles.section}>
+                 <Text style={themedText(styles.hint)}>{practicePreview ? "Practice collections are temporary and are never saved to your account." : privateCollectionStorageCopy({ web: Platform.OS === "web", independent, cloud:state.cloud, surface: "picker" })}</Text>
+-                {!practicePreview&&state.cloud&&state.hasUnconfirmed&&<Pressable accessibilityRole="button" disabled={state.pending} style={styles.action} onPress={()=>void state.retryUnconfirmed?.()}><Text style={themedText(styles.actionText)}>Retry unconfirmed collection change</Text></Pressable>}
+                 {!!createdName && <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Added to {createdName}.</Text>}
+                 {creating ? (
+                   <View style={styles.section}>
+                     <TextInput ref={listName} autoFocus accessibilityLabel="Name for the new private list"
+-                      value={name} onChangeText={setName} maxLength={72} editable={!state.pending&&mediaReady} style={themedText(styles.name)}
++                      value={name} onChangeText={setName} maxLength={72} editable={!mutationDisabled} style={themedText(styles.name)}
+                       placeholder="For example, Workshop ideas" placeholderTextColor={color("#666")} />
+                     <View style={styles.choices}>
+-                      <Pressable accessibilityRole="button" disabled={!name.trim() || state.pending||!mediaReady} style={styles.action}
++                      <Pressable accessibilityRole="button" disabled={!name.trim() || mutationDisabled} style={styles.action}
+                         onPress={async () => {
+-                          if(!canMutateCurrent())return;
++                          if(!canStartMutation())return;
+                           const trimmed = name.normalize("NFKC").trim().replace(/\s+/g, " ");
+-                          if (await state.change({ kind: "create-and-add", name, photoId: product.id })&&canMutateCurrent()) {
++                          if (await changeFromPicker({ kind: "create-and-add", name, photoId: product.id })&&canMutateCurrent()) {
+                             setCreatedName(trimmed);
+                             closeEditor();
+                           }
+@@ -255,7 +286,7 @@ export function SavedPhotoListPicker({ product, state, onClose, allowCreateList
+                     </View>
+                   </View>
+                 ) : (
+-                  <Pressable ref={createButton} accessibilityRole="button" style={styles.action} disabled={state.pending||!mediaReady}
++                  <Pressable ref={createButton} accessibilityRole="button" style={styles.action} disabled={mutationDisabled}
+                     onPress={() => { nativeDrag.cancel(); setCreatedName(null); setCreating(true); }}>
+                     <Text style={themedText(styles.actionText)}>New list for this photo</Text>
+                   </Pressable>
+@@ -265,20 +296,21 @@ export function SavedPhotoListPicker({ product, state, onClose, allowCreateList
+             {privateReady && state.phase === "ready" && state.lists.map((list) => {
+               const included = list.photoIds.includes(product.id);
+               return (
+-                <Pressable ref={nativeFeature?node=>nativeDrag.target(list.id,node):undefined} key={list.id} accessibilityRole="button" disabled={state.pending||!mediaReady}
+-                  nativeID={dragStart && !included && !state.pending && mediaReady ? `collection-drop-${list.id}` : undefined}
++                <Pressable ref={nativeFeature?node=>nativeDrag.target(list.id,node):undefined} key={list.id} accessibilityRole="button" disabled={mutationDisabled}
++                  nativeID={dragStart && !included && !mutationDisabled ? `collection-drop-${list.id}` : undefined}
+                   accessibilityLabel={`${included ? "Remove from" : "Add to"} list: ${list.name}`}
+-                  accessibilityState={{ selected: included, disabled: state.pending||!mediaReady }}
++                  accessibilityState={{ selected: included, disabled: mutationDisabled }}
+                   style={[styles.pill, (included || drag?.overId === list.id) && styles.selected]}
+-                  onPress={() => {nativeDrag.cancel();if(canMutateCurrent())void state.change({ kind: "membership", listId: list.id, photoId: product.id, included: !included });}}>
++                  onPress={() => {nativeDrag.cancel();void changeFromPicker({ kind: "membership", listId: list.id, photoId: product.id, included: !included });}}>
+                   <Text style={themedText(styles.actionText)}>{list.name}{included ? " · Added" : ""}</Text>
+                 </Pressable>
+               );
+             })}
+           </ScrollView>
+-          <Pressable ref={done} accessibilityRole="button" style={styles.action} onPress={close}>
++          <Pressable ref={done} accessibilityRole="button" disabled={cloudBusy||unknownCloud} accessibilityState={{disabled:cloudBusy||unknownCloud}} style={styles.action} onPress={close}>
+             <Text style={themedText(styles.actionText)}>Done organizing</Text>
+           </Pressable>
++          {unknownCloud&&<Pressable accessibilityRole="button" disabled={cloudBusy} style={styles.action} onPress={closeWithoutConfirmation}><Text style={themedText(styles.actionText)}>Close without confirmation</Text></Pressable>}
+         </View>
+         {nativeDrag.display.point&&(reviewedPrivate&&privateSource?<CollectedPhotoDragGhost point={nativeDrag.display.point} source={{uri:privateSource}} />:
+           showPreview&&!reviewedPrivate?<CollectedPhotoDragGhost point={nativeDrag.display.point} source={practicePreview ?? {uri:previewUri}} />:null)}
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 576cf49..4ebcf8a 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -933,6 +933,8 @@ const suites = Object.freeze({
+   touchDiscoverCollectionDrop: { PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   touchDiscoverCollectionRawContact:{PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG:"1",PENCHANT_SMOKE_COLLECTION_RAW_CONTACT:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   cloudPrivateCollectionRawContact:{PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG:"1",PENCHANT_SMOKE_COLLECTION_RAW_CONTACT:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  cloudPrivateCollectionPendingCheck:{PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG:"1",PENCHANT_SMOKE_COLLECTION_PENDING_CLOSE:"check",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  cloudPrivateCollectionPendingDismiss:{PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG:"1",PENCHANT_SMOKE_COLLECTION_PENDING_CLOSE:"dismiss",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   touchMainFeedHeldSecondContact:{PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_FEED_COLLECTION_HOLD:"1",
+     PENCHANT_SMOKE_FEED_DOUBLE_TAP_LIKE:"1",PENCHANT_SMOKE_FEED_HELD_SECOND:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   touchMainFeedInterruptedContact:{PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_FEED_COLLECTION_HOLD:"1",
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 6c86d32..ad2f01f 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -13713,9 +13713,44 @@ test(discoveryPhotoRecovery
+         await dialog.waitFor({ state: "hidden" });
+         await hold(true);
+         await moveToList();
+-        await cdp.send("Input.dispatchTouchEvent", {type: "touchEnd", touchPoints: []});
+-        await dialog.getByRole("button", { name: "Remove from list: Fixture Drag List", exact: true }).waitFor();
+-        await dialog.getByText("Added to Fixture Drag List.", { exact: true }).waitFor();
++        const pendingCloseMode=process.env.PENCHANT_SMOKE_COLLECTION_PENDING_CLOSE;
++        let explicitlyClosed=false;
++        if(pendingCloseMode){
++          assert.ok(cloudCollectionFixture);assert.ok(["check","dismiss"].includes(pendingCloseMode));
++          const matcher=u=>u.origin===origin&&u.pathname==="/rest/v1/rpc/write_private_photo_collections_v1";
++          let release,observed;const held=new Promise(r=>release=r),sawWrite=new Promise(r=>observed=r);
++          let writes=0;
++          const handler=async route=>{
++            assert.equal(route.request().method(),"POST");assert.equal(++writes,1);
++            const result=await fetchRoute(route),body=await result.text();assert.equal(result.status,200);observed();
++            await held;return route.fulfill({status:200,contentType:"application/json",body}).catch(()=>{});
++          };
++          await page.route(matcher,handler);
++          try{
++            await page.clock.install();
++            await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await sawWrite;
++            await dialog.getByText("Waiting for collection confirmation…",{exact:true}).waitFor();
++            assert.equal(await done.isDisabled(),true);
++            await done.evaluate(node=>node.click());assert.equal(await dialog.isVisible(),true);
++            assert.equal((await cloudCollectionFixture.readFor(commerceCreatorId)).revision,"2");
++            await page.clock.runFor(6_250);
++            await dialog.getByRole("alert").filter({hasText:"Couldn’t confirm your last collection change."}).waitFor();
++            assert.equal(await done.isDisabled(),true);assert.equal(await writes,1);
++            if(pendingCloseMode==="check"){
++              await dialog.getByRole("button",{name:"Check collection change",exact:true}).tap();
++              await dialog.getByText("Collection change confirmed.",{exact:true}).waitFor();
++              await dialog.getByRole("button",{name:"Remove from list: Fixture Drag List",exact:true}).waitFor();
++              assert.equal(await done.isEnabled(),true);assert.equal(writes,1);
++            }else{
++              await dialog.getByRole("button",{name:"Close without confirmation",exact:true}).tap();
++              await dialog.waitFor({state:"hidden"});explicitlyClosed=true;assert.equal(writes,1);
++            }
++          }finally{release();await page.unroute(matcher,handler);}
++        }else{
++          await cdp.send("Input.dispatchTouchEvent", {type: "touchEnd", touchPoints: []});
++          await dialog.getByRole("button", { name: "Remove from list: Fixture Drag List", exact: true }).waitFor();
++          await dialog.getByText("Added to Fixture Drag List.", { exact: true }).waitFor();
++        }
+         if(cloudCollectionFixture){
+           const owner=await cloudCollectionFixture.readFor(commerceCreatorId);
+           assert.deepEqual(owner.document.lists.map(l=>({name:l.name,photoIds:l.photoIds})),[{name:"Fixture Drag List",photoIds:[productId]}]);
+@@ -13723,8 +13758,7 @@ test(discoveryPhotoRecovery
+           assert.equal(cloudCollectionFixture.requests.filter(r=>r.writing).length,2,"only explicit create and accepted drop write");
+           assert.equal((await cloudCollectionFixture.readFor(commerceBuyerId)).revision,"0");
+         }
+-        await done.tap();
+-        await dialog.waitFor({ state: "hidden" });
++        if(!explicitlyClosed){await done.tap();await dialog.waitFor({state:"hidden"});}
+         await photo.tap();
+         await page.waitForURL(origin + "/" + productId);
+         await page.goto(origin + "/profile");

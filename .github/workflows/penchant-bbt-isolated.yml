@@ -22,16 +22,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Discover collection gesture rejects raw contact aliases
+          - group: Held cloud collection confirmation with explicit read-only check
             engine: chromium
-            suites: '--suite touchDiscoverCollectionRawContact'
-          - group: Private cloud collection rejects interrupted touch before one accepted drop
+            suites: '--suite cloudPrivateCollectionPendingCheck'
+          - group: Held cloud collection confirmation with deliberate uncertain closure
             engine: chromium
-            suites: '--suite cloudPrivateCollectionRawContact'
+            suites: '--suite cloudPrivateCollectionPendingDismiss'
           - group: Independent collection gesture without automatic Save
             engine: chromium
             suites: '--suite touchCollectionWithoutSave'
-          - group: Collection gesture policies and paired native source checks
+          - group: Collection confirmation policy and paired native source checks
             engine: native
             suites: ''
     steps:
@@ -4097,6 +4097,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 5-file collection-raw-contact overlay.")
           PYOVERLAY
+      - name: Verify exact collection-close-confirmation overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/collection-close-confirmation")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="0ccea29bc2c5bd0f4e8bda08706de9e2ad6bbc475d87d2c018592158bba62b47" and len(m["files"])==3
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="f47b389e1a08b4b9fd0118dcedb5a4f8c7f8aef8b8394cfc776f946b0218e6ff"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 3-file collection-close-confirmation overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -4110,9 +4131,9 @@ jobs:
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/private-collection-drop.test.mjs scripts/test-native-collection-drag.mjs scripts/test-public-collection-receipt.mjs scripts/test-reviewed-collection-gesture.mjs scripts/test-pilot-regressions.mjs
+          node --experimental-strip-types --test scripts/private-collection-drop.test.mjs scripts/test-native-collection-drag.mjs scripts/test-public-collection-receipt.mjs scripts/test-reviewed-collection-gesture.mjs scripts/test-pilot-regressions.mjs scripts/test-private-cloud-collection-client.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --retail-barcode-fixture components/CollectionWebDrag.tsx lib/privateCollectionDrop.ts
+          node scripts/check-native-pilot.mjs --retail-barcode-fixture components/SavedListControls.tsx lib/privateCloudCollectionSnapshot.ts hooks/use-cloud-saved-photo-lists.ts
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'
