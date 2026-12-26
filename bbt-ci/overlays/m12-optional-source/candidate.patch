@@ -1,0 +1,195 @@
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index 5b36cf4..971fcf0 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -294,6 +294,12 @@ const reiCoopParentPages:Readonly<Record<string,string>>=Object.freeze({
+ export function reviewedREICoopParentSource(url:string):boolean{
+  return Object.values(reiCoopParentPages).includes(url);
+ }
++const reviewedMilwaukeeM12Paths:Readonly<Record<string,readonly [string,string]>>=Object.freeze({
++  "milwaukee-3404-20":["3404-20","/products/details/m12-fuel-1-2-hammer-drill-driver/3404-20"],
++  "milwaukee-3453-20":["3453-20","/3453-20"],
++  "milwaukee-3453-22":["3453-22","/products/details/m12-fuel-1-4-hex-impact-driver-kit/3453-22"],
++  "milwaukee-3497-22":["3497-22","/3497-22"],
++});
+ const reviewedStanleyToolPaths:Readonly<Record<string,readonly [string,string]>>=Object.freeze({
+   "stanley-tools-fmht38316s":["FMHT38316S","/en-us/product/fmht38316s/16-ft-x-1-14-in-premium-tape-measure"],
+   "stanley-tools-33-740":["33-740","/en-us/product/33-740/fatmax-40-ft-classic-tape-measure"],
+@@ -366,6 +372,7 @@ function verifiedUrl(row:Row):string|null{
+  if(row.brand==="bosch"&&row.category==="automotive"&&host==="www.boschtools.com"&&reviewedBoschPaths[row.key]===url.pathname)return row.url;
+  if(row.brand==="harvey-tool"&&row.category==="automotive"&&host==="www.harveytool.com"&&path==="/products/tool-details-"+key)return row.url;
+  if(row.brand==="dewalt"&&host==="www.dewalt.com"&&path.startsWith("/en-us/product/"+key+"/"))return row.url;
++ if(Object.hasOwn(reviewedMilwaukeeM12Paths,row.key)){const exact=reviewedMilwaukeeM12Paths[row.key];return row.brand==="milwaukee"&&row.category==="automotive"&&row.model===exact[0]&&host==="www.milwaukeetool.com"&&url.pathname===exact[1]?row.url:null;}
+  if(row.brand==="milwaukee"&&host==="www.milwaukeetool.com"&&(path==="/"+key||path.startsWith("/products/details/")&&path.endsWith("/"+key)))return row.url;
+  if(row.brand==="makita"&&(host==="makitatools.com"||host==="www.makitatools.com")&&(path==="/products/details/"+key||path==="/products/details/"+key+"/"))return row.url;
+  return null;
+@@ -379,7 +386,7 @@ export function officialProductSource(brand:UploadBrand|null,product:UploadProdu
+   row.name===product.name&&row.model===product.model&&row.category===product.category&&
+   (product.id!==null?product.key===product.id:product.key===row.key));
+  if(matching.length!==1)return null;
+- if(product.id!==null&&Object.hasOwn(carharttDetroitParentPaths,matching[0].key))return null;
++ if(product.id!==null&&(Object.hasOwn(carharttDetroitParentPaths,matching[0].key)||Object.hasOwn(reviewedMilwaukeeM12Paths,matching[0].key)))return null;
+  return verifiedUrl(matching[0]);
+ }
+ export function reviewedSourceForDifferentProduct(value:string,expected:string|null){
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index 4c238ab..c380280 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -1915,5 +1915,41 @@
+     "model": "46-123",
+     "category": "automotive",
+     "url": "https://www.stanleytools.com/en-us/product/46-123/12-combination-square"
++  },
++  {
++    "brand": "milwaukee",
++    "brandName": "Milwaukee",
++    "key": "milwaukee-3404-20",
++    "name": "M12 FUEL Hammer Drill/Driver 3404-20",
++    "model": "3404-20",
++    "category": "automotive",
++    "url": "https://www.milwaukeetool.com/products/details/m12-fuel-1-2-hammer-drill-driver/3404-20"
++  },
++  {
++    "brand": "milwaukee",
++    "brandName": "Milwaukee",
++    "key": "milwaukee-3453-20",
++    "name": "M12 FUEL Impact Driver 3453-20",
++    "model": "3453-20",
++    "category": "automotive",
++    "url": "https://www.milwaukeetool.com/3453-20"
++  },
++  {
++    "brand": "milwaukee",
++    "brandName": "Milwaukee",
++    "key": "milwaukee-3453-22",
++    "name": "M12 FUEL Impact Driver Kit 3453-22",
++    "model": "3453-22",
++    "category": "automotive",
++    "url": "https://www.milwaukeetool.com/products/details/m12-fuel-1-4-hex-impact-driver-kit/3453-22"
++  },
++  {
++    "brand": "milwaukee",
++    "brandName": "Milwaukee",
++    "key": "milwaukee-3497-22",
++    "name": "M12 FUEL 2-Tool Combo Kit 3497-22",
++    "model": "3497-22",
++    "category": "automotive",
++    "url": "https://www.milwaukeetool.com/3497-22"
+   }
+ ]
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 4551f0f..90b12f7 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -296,6 +296,8 @@ const suites = Object.freeze({
+   reviewedMakitaWorkshopSourceOff:{PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"makita-workshop-off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedStanleyWorkshopCreatorViewerJourney:{PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"stanley-workshop",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedStanleyWorkshopSourceOff:{PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"stanley-workshop-off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  reviewedMilwaukeeM12WorkshopCreatorViewerJourney:{PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"milwaukee-m12-workshop",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  reviewedMilwaukeeM12WorkshopSourceOff:{PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"milwaukee-m12-workshop-off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorTaggedHomeOlder:{PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"older",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorTaggedHomeAccountSwitch:{PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"switch",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorTaggedClothingPublishViewer:{PENCHANT_SMOKE_CLOTHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING:"starter",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 994fb8e..1e807fd 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -784,7 +784,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(stagePngCopyMode==="preflight"?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_SIZE_PREFLIGHT:"1"}:{}),
+       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+-      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","bosch","rep-fitness","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","oxo-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","bosch","rep-fitness","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","oxo-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(["on","conflict","oversize","status-conflict"].includes(stageStorageCaptureMode)?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+       ...(stageOptionalDiagnosticLedger?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
+       ...((recognitionDiagnosticMode==="on"||barcodeRecognitionDiagnosticMode||typedBarcodeLedgerMode==="on"||typedCatalogGapMode==="on")?{EXPO_PUBLIC_PENCHANT_LEDGER_RECOGNITION_DIAGNOSTIC:"1"}:{}),
+@@ -13337,13 +13337,13 @@ test(discoveryPhotoRecovery
+             [{catalog_brand_id:"85000000-0000-4000-8000-000000000001"}]:[]});
+         });
+       }
+-      if(["makita-workshop","makita-workshop-off","knipex-workshop","knipex-workshop-off","stanley-workshop","stanley-workshop-off"].includes(officialPageMode)){
++      if(["makita-workshop","makita-workshop-off","knipex-workshop","knipex-workshop-off","stanley-workshop","stanley-workshop-off","milwaukee-m12-workshop","milwaukee-m12-workshop-off"].includes(officialPageMode)){
+         const button=name=>page.getByRole("button",{name,exact:true});
+-        const knipex=officialPageMode.startsWith("knipex"),stanley=officialPageMode.startsWith("stanley"),maker=stanley?"STANLEY Tools":knipex?"Knipex":"Makita",leaf=stanley?"Tape Measures":knipex?"Pliers":"Circular Saws";
+-        const text=stanley?"Synthetic workshop tape photo":knipex?"Synthetic workshop pliers photo":"Synthetic workshop saw photo",bare=stanley?"FATMAX 40-ft Classic Tape Measure":knipex?"Pliers Wrench 86 01 250":"LXT Circular Saw XSH06Z",kit=stanley?"FATMAX 25-ft Classic Tape Measure":knipex?"Chrome Pliers Wrench 86 03 250":"LXT Circular Saw Kit XSH06PT";
++        const m12=officialPageMode.startsWith("milwaukee-m12"),knipex=officialPageMode.startsWith("knipex"),stanley=officialPageMode.startsWith("stanley"),maker=m12?"Milwaukee":stanley?"STANLEY Tools":knipex?"Knipex":"Makita",leaf=m12?"Impact Drivers":stanley?"Tape Measures":knipex?"Pliers":"Circular Saws";
++        const text=m12?"Synthetic M12 impact photo":stanley?"Synthetic workshop tape photo":knipex?"Synthetic workshop pliers photo":"Synthetic workshop saw photo",bare=m12?"M12 FUEL Impact Driver 3453-20":stanley?"FATMAX 40-ft Classic Tape Measure":knipex?"Pliers Wrench 86 01 250":"LXT Circular Saw XSH06Z",kit=m12?"M12 FUEL Impact Driver Kit 3453-22":stanley?"FATMAX 25-ft Classic Tape Measure":knipex?"Chrome Pliers Wrench 86 03 250":"LXT Circular Saw Kit XSH06PT";
+         const urlRoot="https://www.knipex-tools.com/products/pipe-wrenches-and-water-pump-pliers/pliers-wrenches/jaw-protectors-pliers-wrench/";
+-        const bareUrl=stanley?"https://www.stanleytools.com/en-us/product/33-740/fatmax-40-ft-classic-tape-measure":knipex?urlRoot+"8601250":"https://makitatools.com/products/details/XSH06Z",kitUrl=stanley?"https://www.stanleytools.com/en-us/product/33-725/25-ft-classic-tape-measure":knipex?urlRoot+"8603250":"https://makitatools.com/products/details/XSH06PT";
+-        const baseQuery=stanley?"33-7":knipex?"86":"XSH06",bareQuery=stanley?"33-740":knipex?"86 01 250":"XSH06Z",kitQuery=stanley?"33-725":knipex?"86 03 250":"XSH06PT";
++        const bareUrl=m12?"https://www.milwaukeetool.com/3453-20":stanley?"https://www.stanleytools.com/en-us/product/33-740/fatmax-40-ft-classic-tape-measure":knipex?urlRoot+"8601250":"https://makitatools.com/products/details/XSH06Z",kitUrl=m12?"https://www.milwaukeetool.com/products/details/m12-fuel-1-4-hex-impact-driver-kit/3453-22":stanley?"https://www.stanleytools.com/en-us/product/33-725/25-ft-classic-tape-measure":knipex?urlRoot+"8603250":"https://makitatools.com/products/details/XSH06PT";
++        const baseQuery=m12?"3453":stanley?"33-7":knipex?"86":"XSH06",bareQuery=m12?"3453-20":stanley?"33-740":knipex?"86 01 250":"XSH06Z",kitQuery=m12?"3453-22":stanley?"33-725":knipex?"86 03 250":"XSH06PT";
+         const on=!officialPageMode.endsWith("-off");
+         const caption=page.getByRole("textbox",{name:"Caption",exact:true}),link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
+         const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});
+@@ -13418,7 +13418,7 @@ test(discoveryPhotoRecovery
+           if(event?.event_type==="shop_click"){assert.equal(event.user_id,commerceBuyerId);assert.equal(event.product_id,publishedSellerListingId);buyerAttempts++;return r.fulfill({status:201,body:""});}return r.fallback();
+         });
+         await button("Save product").press("Enter");await button("Remove saved product").waitFor();await page.reload();await button("Remove saved product").waitFor();
+-        await visibleText("Product named by creator: "+kit).waitFor();await visibleText("Optional product source").waitFor();await visibleText("External site: "+(stanley?"www.stanleytools.com":knipex?"www.knipex-tools.com":"makitatools.com")).waitFor();
++        await visibleText("Product named by creator: "+kit).waitFor();await visibleText("Optional product source").waitFor();await visibleText("External site: "+(m12?"www.milwaukeetool.com":stanley?"www.stanleytools.com":knipex?"www.knipex-tools.com":"makitatools.com")).waitFor();
+         assert.equal(buyerAttempts,0);assert.equal(state.shopClicks+state.commerceBuyerShopClicks,0);
+         await page.evaluate(()=>{globalThis.__workshopSourceOpens=[];window.open=url=>{globalThis.__workshopSourceOpens.push(String(url));return null;};});
+         const clicked=page.waitForResponse(r=>r.url()===origin+"/rest/v1/user_events"&&r.request().method()==="POST"&&r.request().postDataJSON().event_type==="shop_click");
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index 3c8df45..3f13f7e 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -7,8 +7,8 @@ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,213);
+- assert.equal(new Set(rows.map(r=>r.url)).size,213);
++ assert.equal(rows.length,217);
++ assert.equal(new Set(rows.map(r=>r.url)).size,217);
+  for(const r of rows){
+    const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+@@ -300,3 +300,23 @@ test("Stanley measuring-tool reference requires the separate exact tool maker an
+   assert.equal(reviewedSourceForDifferentProduct(r.url,picks.find(x=>x!==r).url),true);
+  }
+ });
++
++test("exact M12 source offers stay manually selected, distinct from canonical tags, variants and other kit models",()=>{
++ const selected=["3404-20","3453-20","3453-22","3497-22"].map(model=>get("milwaukee-"+model));
++ for(const r of selected){
++  const b=brand(r),p=product(r);
++  assert.equal(officialProductSource(b,p),r.url);
++  assert.equal(officialProductSource({...b,id:"90000000-0000-4000-8000-000000000001"},{...p,id:"90000000-0000-4000-8000-000000000002",key:"90000000-0000-4000-8000-000000000002"}),null);
++  assert.equal(officialProductSource(b,{...p,barcodeVariant:{id:"fictional",name:"Kit"}}),null);
++  assert.equal(officialProductSource({...b,slug:"makita"},p),null);
++  assert.equal(officialProductSource(b,{...p,category:"home"}),null);
++  for(const other of selected.filter(x=>x!==r)){
++   assert.equal(officialProductSource(b,{...p,key:other.key}),null);
++   assert.equal(officialProductSource(b,{...p,model:other.model}),null);
++   assert.equal(officialProductSource(b,{...p,name:other.name}),null);
++   assert.equal(reviewedSourceForDifferentProduct(r.url,other.url),true);
++  }
++  assert.equal(reviewedSourceForDifferentProduct(r.url,r.url),false);
++  assert.equal(reviewedSourceForDifferentProduct(r.url+"?campaign=private",null),false);
++ }
++});
+diff --git a/scripts/test-reviewed-milwaukee-m12-starter.mjs b/scripts/test-reviewed-milwaukee-m12-starter.mjs
+index d401309..2d045a8 100644
+--- a/scripts/test-reviewed-milwaukee-m12-starter.mjs
++++ b/scripts/test-reviewed-milwaukee-m12-starter.mjs
+@@ -20,7 +20,7 @@ const fromStarter=row=>({id:null,key:row.slug,name:row.name,model:row.model,cate
+ const index=indexUploadStarterProducts(starter);
+ const search=(brand,term)=>rankUploadProductSuggestions({brand,term,live:[],starter:index,fromStarter});
+ const id=n=>"95100000-0000-4000-8000-"+String(n).padStart(12,"0");
+-test("four distinct source-reviewed M12 manual tool and kit choices with no inferred barcode or optional destination",()=>{
++test("four distinct source-reviewed M12 manual tool and kit choices with no inferred barcode and exact optional destination",()=>{
+  assert.equal(doc.products.filter(p=>p.family==="m12").length,4);
+  for(const [model,name,leaf,url] of exact){
+   const key="milwaukee-"+model,p=doc.products.find(x=>x.slug===key);
+@@ -28,7 +28,7 @@ test("four distinct source-reviewed M12 manual tool and kit choices with no infe
+   assert.deepEqual(p.subcategoryPath,["tools",leaf]);assert.deepEqual(p.variants,[]);assert.equal(p.upc,undefined);assert.equal(p.gtin,undefined);
+   const choice=search(maker.slug,model)[0];assert.deepEqual(choice,{...fromStarter(starter.find(x=>x.slug===key))});
+   assert.equal(choice.key,key);assert.equal(choice.name,name);assert.equal(choice.id,null);assert.deepEqual(search("dewalt",model),[]);
+-  assert.equal(officialProductSource(maker,choice),null);
++  assert.equal(officialProductSource(maker,choice),url);
+   assert.ok(workshop.some(r=>r.product===key&&r.equipment===leaf&&r.productName===name));
+   assert.equal(modelRoster.some(r=>r.product===key),false);
+   const evidence=[{text:"MILWAUKEE",confidence:.99},{text:"MODEL NO. "+model,confidence:.99}];

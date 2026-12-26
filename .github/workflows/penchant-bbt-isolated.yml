@@ -22,13 +22,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium confirmed private Ledger triage
+          - group: M12 optional source creator-to-returning-viewer
             engine: chromium
-            suites: --suite ledgerCollectionTriage
-          - group: WebKit confirmed private Ledger triage
-            engine: webkit
-            suites: --suite webkitLedgerCollectionTriage
-          - group: Exact private Ledger guidance policy
+            suites: --suite reviewedMilwaukeeM12WorkshopCreatorViewerJourney
+          - group: M12 optional source disabled
+            engine: chromium
+            suites: --suite reviewedMilwaukeeM12WorkshopSourceOff
+          - group: M12 optional source exact policy and paired native maps
             engine: native
             suites: ""
     steps:
@@ -1721,6 +1721,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file ledger-photo-safety-note overlay.")
           PYOVERLAY
+      - name: Verify exact m12-optional-source overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/m12-optional-source")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="ddead47435f70cea7ddfbb52e0a7183312d2106694479f03fc9c4d442ebeb6e4" and len(m["files"])==6
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="914a656b0512971a0e82af06611811873bab6388280f0530068f82072262d9c9"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 6-file m12-optional-source overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1730,12 +1751,13 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
-      - name: Verify private Ledger policy and type boundaries
+      - name: Verify M12 source offer policy and native maps
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-summarize-feedback-ledger.mjs scripts/test-pilot-regressions.mjs
+          node --experimental-strip-types --test scripts/test-official-product-source.mjs scripts/test-reviewed-milwaukee-m12-starter.mjs scripts/test-upload-product-suggestion-rank.mjs scripts/test-pilot-regressions.mjs
           npx --no-install tsc --noEmit
+          node scripts/check-native-pilot.mjs --creator-tagged-workshop-fixture lib/officialProductSource.ts lib/creatorTaggedFitnessBrowse.ts "app/(tabs)/upload.tsx" "app/[id].tsx"
 
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6

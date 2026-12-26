@@ -1,0 +1,38 @@
+{
+  "baseSource": "74fc7c16a14cfe43d3a5653f6c4720a6f218de4a",
+  "candidateSource": "d22a74eefdd2313bc929fa9b39a55ce587ec7b5d",
+  "baseOverlaySha256": "ddead47435f70cea7ddfbb52e0a7183312d2106694479f03fc9c4d442ebeb6e4",
+  "patchSha256": "914a656b0512971a0e82af06611811873bab6388280f0530068f82072262d9c9",
+  "files": [
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "1b1e64a25c9753ba4c95ed45cc8cea76ef50fcde2720fa3e96520032af0de004",
+      "afterSha256": "5b92b0faa7b51a23f4528881ec6ec7aa68205d814bc5595707c51f43042cd2ae"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "a38ccf06af2755aef91a9c58dac5e97e8ac5ea82e577b61ea1e43c665b66b59a",
+      "afterSha256": "51bc0999a2b61333d50ac135bd086ae09f2dd5adfc1eb4fe56f300aa894e852d"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "b7f0725ff75e396e1c42e9a8801e5e70872d984a95d0531c4b0302a937c2862e",
+      "afterSha256": "84a4c3a19a6b4462359dad4b0e64fff60196fef5795512aaba06c8a4751febc4"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "afa4bb5aa7ce0189dcae84b0b92add359f8c94d2a0cf4b3c91344a5200158d4c",
+      "afterSha256": "a086529f5f2b69b8a0b87b69793ae92eaa74f2d4ee6b27fa7654486682de5ebc"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "49f16c51c8924bca1cc709b82cbea888e3d1414832542bccb5ad0fa8e599bcaf",
+      "afterSha256": "911d36ee660b5f7a06195dbae093eaed0a4defd69ac74dbf58790bdcf15f9f43"
+    },
+    {
+      "path": "scripts/test-reviewed-milwaukee-m12-starter.mjs",
+      "beforeSha256": "16c80adc17d0cc453b670e363fd3868b12621f2c6d3465b8969ec747728435eb",
+      "afterSha256": "49cd8366a1eb9fd6ea480ec1c3dc7d5389d275ccfb6bcce82b453fc9494445c8"
+    }
+  ]
+}
