@@ -1,0 +1,693 @@
+diff --git a/components/FeedSavedPhotoOrganizer.tsx b/components/FeedSavedPhotoOrganizer.tsx
+index 2b8b857..805bcba 100644
+--- a/components/FeedSavedPhotoOrganizer.tsx
++++ b/components/FeedSavedPhotoOrganizer.tsx
+@@ -1,15 +1,22 @@
+-import React, { useEffect, useRef } from "react";
++import React, { useEffect, useMemo, useRef } from "react";
+ import { useSavedPhotoLists } from "../hooks/use-saved-photo-lists";
+ import type { Product } from "../hooks/ProductsContext";
+ import type { CollectionTouch } from "../lib/privateCollectionDrop";
+ import { relatedPhotoPreview } from "../lib/relatedListings";
++import { useGestureEpoch } from "../hooks/use-gesture-epoch";
+ import { SavedPhotoListPicker } from "./SavedListControls";
+ 
+ // The caller confirms the photo is eligible for the current viewer. The
+ // picker writes device-local list membership, not a Save or a Like.
+-export function FeedSavedPhotoOrganizer({ accountId, product, onClose, independent = false, dragStart,reviewedPrivate=false }: {
++type OrganizerProps={
+   accountId: string; product: Product; onClose: () => void; independent?: boolean; dragStart?: CollectionTouch;reviewedPrivate?:boolean;
+-}) {
++};
++export function FeedSavedPhotoOrganizer(props:OrganizerProps){
++  const generation=useMemo(()=>({}),[props.accountId,props.product.id,props.product.image_url,props.independent,props.reviewedPrivate]);
++  const epoch=useGestureEpoch(generation);
++  return <ScopedFeedSavedPhotoOrganizer key={epoch} {...props}/>;
++}
++function ScopedFeedSavedPhotoOrganizer({ accountId, product, onClose, independent = false, dragStart,reviewedPrivate=false }:OrganizerProps) {
+   const lists = useSavedPhotoLists(accountId);
+   const loadOnMount = useRef(lists.load);
+   useEffect(() => { void loadOnMount.current(); }, []);
+diff --git a/components/ProfileCollections.tsx b/components/ProfileCollections.tsx
+index 93672b1..fc50301 100644
+--- a/components/ProfileCollections.tsx
++++ b/components/ProfileCollections.tsx
+@@ -1,5 +1,6 @@
+ import {CollectionOverview} from "./CollectionOverview";
+ import {collectionCoverTargets,collectionOverviewRows,collectionOverviewEnabled} from "../lib/collectionOverview";
++import {collectionMissingMembers,collectionMemberCandidates} from "../lib/collectionMemberIdentity";
+ import {isAppForeground,subscribeAppForeground} from "../hooks/foregroundVisibility";
+ import {useGestureEpoch} from "../hooks/use-gesture-epoch";
+ import {useReviewedViewerPhotoWallEligibility} from "../hooks/useReviewedViewerPhotoWallEligibility";
+@@ -51,8 +52,7 @@ export function ProfileCollections({ accountId, products, photosReady, photosFai
+   const photoIds = lists.activeList?.photoIds;
+   const missing = useMemo(() => {
+     if (!independent || !photosReady || !photoIds) return [];
+-    const known = new Set(products.map((item) => item.id));
+-    return photoIds.filter((id) => !known.has(id) && !withheld.has(id));
++    return collectionMissingMembers(photoIds,products,withheld);
+   }, [independent, photoIds, photosReady, products, withheld]);
+   // A verified older photo may have been withdrawn while its detail was open.
+   // Stop the read on blur and start a fresh check when this collection returns.
+@@ -60,17 +60,15 @@ export function ProfileCollections({ accountId, products, photosReady, photosFai
+   const signedIn = useOlderCollectionPhotos(missing, independent && signedInOlder && photosReady && focused, accountId, marker);
+   const older = signedInOlder ? signedIn : publicOlder;
+   const reviewedCollectionCandidates=useMemo(()=>{
+-    const members=new Set(photoIds??[]);
+-    return products.filter(item=>members.has(item.id)&&isPrivateStagingListingPhoto(item.image_url)&&
+-      !withheld.has(item.id)&&canShowSeller(item.user_id)&&publicDiscoveryDisplaysPost(item));
++    return collectionMemberCandidates(photoIds??[],products,[],withheld).filter(item=>isPrivateStagingListingPhoto(item.image_url)&&
++      canShowSeller(item.user_id)&&publicDiscoveryDisplaysPost(item));
+   },[photoIds,products,withheld,canShowSeller]);
+   const reviewedCollection=useReviewedViewerPhotoWallEligibility(reviewedCollectionCandidates,
+     independent&&photosReady&&focused&&process.env.EXPO_PUBLIC_PENCHANT_REVIEWED_VIEWER_PHOTO_GESTURES==="1");
+   const photos = useMemo(() => {
+     if (!photosReady || !photoIds) return [];
+-    const members = new Set(photoIds);
+-    return [...products, ...older.products].filter((item) =>
+-      members.has(item.id) && !withheld.has(item.id) && canShowSeller(item.user_id) && publicDiscoveryDisplaysPost(item) && (relatedPhotoPreview(item)||reviewedCollection.isEligible(item)||signedInOlder&&signedIn.reviewedPrivateIds.includes(item.id)));
++    return collectionMemberCandidates(photoIds,products,older.products,withheld).filter((item) =>
++      canShowSeller(item.user_id) && publicDiscoveryDisplaysPost(item) && (relatedPhotoPreview(item)||reviewedCollection.isEligible(item)||signedInOlder&&signedIn.reviewedPrivateIds.includes(item.id)));
+   }, [photoIds, photosReady, products, older.products, canShowSeller, withheld,reviewedCollection.isEligible,signedInOlder,signedIn.reviewedPrivateIds]);
+   const reviewedGestures = process.env.EXPO_PUBLIC_PENCHANT_REVIEWED_COLLECTION_GESTURES === "1";
+   const canReviewed = (row:Product) => reviewedCollectionGestureEligible(row, {
+diff --git a/components/SavedListControls.tsx b/components/SavedListControls.tsx
+index 3477cbe..8031828 100644
+--- a/components/SavedListControls.tsx
++++ b/components/SavedListControls.tsx
+@@ -12,6 +12,8 @@ import { CollectedPhotoDragGhost, useCollectionWebDrag } from "./CollectionWebDr
+ import type { CollectionTouch } from "../lib/privateCollectionDrop";
+ import type { Product } from "../hooks/ProductsContext";
+ import { privateCollectionStorageCopy } from "../lib/privateCollectionCopy";
++import {collectionConfirmationPolicy} from "../lib/collectionConfirmationPolicy";
++import {canonicalCollectionPhotoId,collectionHasPhoto} from "../lib/collectionMemberIdentity";
+ 
+ type Lists = ReturnType<typeof useSavedPhotoLists>;
+ 
+@@ -175,16 +177,16 @@ export function SavedPhotoListPicker({ product, state, onClose, allowCreateList
+     try{return await work();}
+     finally{cloudWork.current=false;if(mounted.current)setCloudWorking(false);}
+   };
+-  const canStartMutation=()=>canMutateCurrent()&&!actions.current.hasUnconfirmed&&!actions.current.pending&&!cloudWork.current;
++  const currentPolicy=()=>collectionConfirmationPolicy({cloud:actions.current.cloud,pending:actions.current.pending,unconfirmed:actions.current.hasUnconfirmed,inFlight:cloudWork.current,mediaReady:canMutateCurrent()});
++  const canStartMutation=()=>currentPolicy().mutate;
+   const changeFromPicker=(action:Parameters<Lists["change"]>[0])=>canStartMutation()?runCloudWork(()=>actions.current.change(action)):Promise.resolve(false);
+-  const cloudBusy=state.cloud&&(state.pending||cloudWorking);
+-  const unknownCloud=state.cloud&&state.hasUnconfirmed;
+-  const mutationDisabled=state.pending||cloudWorking||unknownCloud||!mediaReady;
++  const policy=collectionConfirmationPolicy({cloud:state.cloud,pending:state.pending,unconfirmed:state.hasUnconfirmed,inFlight:cloudWorking,mediaReady});
++  const cloudBusy=policy.cloudBusy,unknownCloud=policy.unknown,mutationDisabled=!policy.mutate;
+   const drop = (id:number) => {
+     const current = actions.current;
+     const list = current.lists.find((choice) => choice.id === id);
+-    if (!canStartMutation() || !list || current.phase !== "ready" || list.photoIds.includes(product.id)) return;
+-    void changeFromPicker({ kind: "membership", listId: id, photoId: product.id, included: true }).then((ok) => {
++    if (!canStartMutation() || !list || current.phase !== "ready" || collectionHasPhoto(list.photoIds,product.id)) return;
++    void changeFromPicker({ kind: "membership", listId: id, photoId: canonicalCollectionPhotoId(product.id), included: true }).then((ok) => {
+       if (ok && canMutateCurrent()) setCreatedName(list.name);
+     });
+   };
+@@ -194,15 +196,13 @@ export function SavedPhotoListPicker({ product, state, onClose, allowCreateList
+     (reviewedPrivate?!!privateSource:publicRequired?mediaReady:showPreview&&publicDecoded===publicPreviewKey&&!!publicPreviewKey)&&state.phase==="ready"&&!mutationDisabled&&!creating;
+   const nativeScope=useMemo(()=>({}),[product.id,product.image_url,reviewedPrivate,privateSource,publicPreviewKey,publicRequired?publicScope:null]);
+   const nativeDrag=useCollectionNativeDrag({enabled:nativeEnabled,scope:nativeScope,
+-    eligibleIds:state.lists.filter(list=>!list.photoIds.includes(product.id)).map(list=>list.id),onDrop:drop});
++    eligibleIds:state.lists.filter(list=>!collectionHasPhoto(list.photoIds,product.id)).map(list=>list.id),onDrop:drop});
+   const close=()=>{
+-    const current=actions.current;
+-    if(current.cloud&&(cloudWork.current||current.pending||current.hasUnconfirmed))return;
++    if(!currentPolicy().close)return;
+     nativeDrag.cancel();onClose();
+   };
+   const closeWithoutConfirmation=()=>{
+-    const current=actions.current;
+-    if(!current.cloud||!current.hasUnconfirmed||current.pending||cloudWork.current)return;
++    if(!currentPolicy().closeWithoutConfirmation)return;
+     nativeDrag.cancel();onClose();
+   };
+   const closeEditor = () => {
+@@ -248,8 +248,8 @@ export function SavedPhotoListPicker({ product, state, onClose, allowCreateList
+             {cloudBusy&&<Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Waiting for collection confirmation…</Text>}
+             {unknownCloud&&<View style={styles.section}>
+               <Text style={themedText(styles.hint)}>Check your saved collections before making another change. You can still close without confirming.</Text>
+-              <Pressable accessibilityRole="button" disabled={cloudBusy} style={styles.action} onPress={()=>void runCloudWork(()=>actions.current.load())}><Text style={themedText(styles.actionText)}>Check collection change</Text></Pressable>
+-              <Pressable accessibilityRole="button" disabled={cloudBusy} style={styles.action} onPress={()=>void runCloudWork(()=>actions.current.retryUnconfirmed?.()??Promise.resolve())}><Text style={themedText(styles.actionText)}>Retry unconfirmed collection change</Text></Pressable>
++              <Pressable accessibilityRole="button" disabled={cloudBusy} style={styles.action} onPress={()=>{if(currentPolicy().check)void runCloudWork(()=>actions.current.load());}}><Text style={themedText(styles.actionText)}>Check collection change</Text></Pressable>
++              <Pressable accessibilityRole="button" disabled={cloudBusy} style={styles.action} onPress={()=>{if(currentPolicy().check)void runCloudWork(()=>actions.current.retryUnconfirmed?.()??Promise.resolve());}}><Text style={themedText(styles.actionText)}>Retry unconfirmed collection change</Text></Pressable>
+             </View>}
+             {state.phase === "loading" && <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Opening private lists…</Text>}
+             {state.phase === "error" && (
+@@ -273,7 +273,7 @@ export function SavedPhotoListPicker({ product, state, onClose, allowCreateList
+                         onPress={async () => {
+                           if(!canStartMutation())return;
+                           const trimmed = name.normalize("NFKC").trim().replace(/\s+/g, " ");
+-                          if (await changeFromPicker({ kind: "create-and-add", name, photoId: product.id })&&canMutateCurrent()) {
++                          if (await changeFromPicker({ kind: "create-and-add", name, photoId: canonicalCollectionPhotoId(product.id) })&&canMutateCurrent()) {
+                             setCreatedName(trimmed);
+                             closeEditor();
+                           }
+@@ -294,14 +294,14 @@ export function SavedPhotoListPicker({ product, state, onClose, allowCreateList
+               </View>
+             )}
+             {privateReady && state.phase === "ready" && state.lists.map((list) => {
+-              const included = list.photoIds.includes(product.id);
++              const included = collectionHasPhoto(list.photoIds,product.id);
+               return (
+                 <Pressable ref={nativeFeature?node=>nativeDrag.target(list.id,node):undefined} key={list.id} accessibilityRole="button" disabled={mutationDisabled}
+                   nativeID={dragStart && !included && !mutationDisabled ? `collection-drop-${list.id}` : undefined}
+                   accessibilityLabel={`${included ? "Remove from" : "Add to"} list: ${list.name}`}
+                   accessibilityState={{ selected: included, disabled: mutationDisabled }}
+                   style={[styles.pill, (included || drag?.overId === list.id) && styles.selected]}
+-                  onPress={() => {nativeDrag.cancel();void changeFromPicker({ kind: "membership", listId: list.id, photoId: product.id, included: !included });}}>
++                  onPress={() => {nativeDrag.cancel();void changeFromPicker({ kind: "membership", listId: list.id, photoId: canonicalCollectionPhotoId(product.id), included: !included });}}>
+                   <Text style={themedText(styles.actionText)}>{list.name}{included ? " · Added" : ""}</Text>
+                 </Pressable>
+               );
+diff --git a/hooks/use-saved-photo-lists.ts b/hooks/use-saved-photo-lists.ts
+index d941d63..bac8f24 100644
+--- a/hooks/use-saved-photo-lists.ts
++++ b/hooks/use-saved-photo-lists.ts
+@@ -1,8 +1,9 @@
+-import { useRef, useState } from "react";
++import { useLayoutEffect, useMemo, useState } from "react";
+ import { savedPhotoLists } from "../lib/savedPhotoLists";
+ import {useCloudSavedPhotoLists} from "./use-cloud-saved-photo-lists";
+ import {PRIVATE_CLOUD_COLLECTIONS} from "../lib/privateCloudCollectionsApp";
+ import type { SavedPhotoList } from "../lib/savedPhotoListStore";
++import {createLocalCollectionScope} from "../lib/localCollectionScope";
+ 
+ const messages = {
+   invalid: "Use a different list name or retry the action.",
+@@ -12,53 +13,63 @@ const messages = {
+ };
+ 
+ function useLocalSavedPhotoLists(accountId: string) {
++  const scope=useMemo(()=>({}),[accountId]);
++  const guard=useMemo(()=>createLocalCollectionScope(),[]);
++  const [stateScope,setStateScope]=useState(scope);
+   const [expanded, setExpanded] = useState(false);
+   const [phase, setPhase] = useState<"idle" | "loading" | "ready" | "error">("idle");
+-  const [lists, setLists] = useState<SavedPhotoList[]>([]);
+-  const [selected, setSelected] = useState<number | null>(null);
++  const [rows, setLists] = useState<SavedPhotoList[]>([]);
++  const [selected, setSelectedState] = useState<number | null>(null);
+   const [pending, setPending] = useState(false);
+   const [message, setMessage] = useState<string | null>(null);
+-  const lock = useRef(false);
++  useLayoutEffect(()=>{
++    guard.activate(scope);setStateScope(scope);setExpanded(false);setPhase("idle");setLists([]);setSelectedState(null);setPending(false);setMessage(null);
++    return ()=>guard.retire(scope);
++  },[guard,scope]);
++  const valid=stateScope===scope;
++  const setSelected=(id:number|null)=>{if(guard.isCurrent(scope))setSelectedState(id);};
+   const load = async () => {
+-    if (lock.current) return;
+-    lock.current = true;
++    const ticket=guard.start(scope);if(!ticket)return;
+     setPhase("loading");
+     setMessage(null);
+     try {
+-      setLists(await savedPhotoLists.load(accountId));
+-      setPhase("ready");
++      const result=await savedPhotoLists.load(accountId);
++      if(guard.accepts(scope,ticket)){
++        setLists(result);setSelectedState(prev=>result.some(l=>l.id===prev)?prev:null);setPhase("ready");
++      }
+     } catch {
+-      setPhase("error");
+-      setMessage("Couldn’t open your private lists on this device.");
+-    } finally { lock.current = false; }
++      if(guard.accepts(scope,ticket)){setLists([]);setSelectedState(null);setPhase("error");setMessage("Couldn’t open your private lists on this device.");}
++    } finally {guard.finish(scope,ticket);}
+   };
+   const toggle = () => {
++    if(!guard.isCurrent(scope)||!valid)return;
+     setExpanded(!expanded);
+     if (!expanded && phase === "idle") void load();
+   };
+   const change = async (action: Parameters<typeof savedPhotoLists.change>[1]) => {
+-    if (lock.current || phase !== "ready") return false;
+-    lock.current = true;
++    if(!valid||phase!=="ready")return false;
++    const ticket=guard.start(scope);if(!ticket)return false;
+     setPending(true);
+     setMessage(null);
+     try {
+       const result = await savedPhotoLists.change(accountId, action);
++      if(!guard.accepts(scope,ticket))return false;
+       if (!result.ok) {
+         setMessage(messages[result.reason]);
+         return false;
+       }
+       setLists(result.lists);
+-      if (result.selected !== undefined) setSelected(result.selected);
+-      else if (action.kind === "delete") setSelected((prev) => prev === action.listId ? null : prev);
++      if (result.selected !== undefined) setSelectedState(result.selected);
++      else if (action.kind === "delete") setSelectedState((prev) => prev === action.listId ? null : prev);
+       return true;
+     } finally {
+-      lock.current = false;
+-      setPending(false);
++      if(guard.finish(scope,ticket))setPending(false);
+     }
+   };
++  const lists=valid?rows:[];
+   return {
+-    expanded, toggle, phase, load, lists, selected, setSelected,
+-    activeList: lists.find((l) => l.id === selected) ?? null, pending, message, change,
++    expanded:valid&&expanded,toggle,phase:valid?phase:"idle" as const,load,lists,selected:valid?selected:null,setSelected,
++    activeList: lists.find((l) => l.id === selected) ?? null,pending:valid&&pending,message:valid?message:null,change,
+     cloud:false,hasUnconfirmed:false,retryUnconfirmed:async()=>{},canImportLocal:false,importLocal:async()=>{},
+   };
+ }
+diff --git a/lib/collectionConfirmationPolicy.ts b/lib/collectionConfirmationPolicy.ts
+new file mode 100644
+index 0000000..9d8d66c
+--- /dev/null
++++ b/lib/collectionConfirmationPolicy.ts
+@@ -0,0 +1,20 @@
++/** A bounded cloud confirmation may be lost after the database commit.
++ * Never silently retire it through Done or admit a second mutation while
++ * unknown. Explicit uncertain closure is distinct from confirmation.
++ * Device-local closure remains available; its account storage lane is
++ * serialized independently. */
++export function collectionConfirmationPolicy({
++ cloud,pending,unconfirmed,inFlight,mediaReady,
++}:{
++ cloud?:boolean;pending:boolean;unconfirmed?:boolean;inFlight:boolean;mediaReady:boolean;
++}){
++ const cloudBusy=cloud===true&&(pending||inFlight);
++ const unknown=cloud===true&&unconfirmed===true;
++ return {
++  cloudBusy,unknown,
++  mutate:!pending&&!inFlight&&!unknown&&mediaReady,
++  close:!cloudBusy&&!unknown,
++  closeWithoutConfirmation:unknown&&!cloudBusy,
++  check:unknown&&!cloudBusy,
++ };
++}
+diff --git a/lib/collectionMemberIdentity.ts b/lib/collectionMemberIdentity.ts
+new file mode 100644
+index 0000000..425ad5c
+--- /dev/null
++++ b/lib/collectionMemberIdentity.ts
+@@ -0,0 +1,26 @@
++const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
++/** Listing UUIDs are case-insensitive, but older local fixture IDs are opaque. */
++export const canonicalCollectionPhotoId=(id:string)=>uuid.test(id)?id.toLowerCase():id;
++export const collectionPhotoIsUuid=(id:string)=>uuid.test(id);
++export const canonicalCollectionIds=(ids:Iterable<string>)=>new Set([...ids].map(canonicalCollectionPhotoId));
++export const collectionHasPhoto=(ids:readonly string[],id:string)=>{const key=canonicalCollectionPhotoId(id);return ids.some(member=>canonicalCollectionPhotoId(member)===key);};
++
++export function collectionMissingMembers(ids:readonly string[],head:readonly {id:string}[],withheld:ReadonlySet<string>){
++ const known=canonicalCollectionIds(head.map(row=>row.id)),denied=canonicalCollectionIds(withheld);
++ return [...canonicalCollectionIds(ids)].filter(id=>!known.has(id)&&!denied.has(id));
++}
++function exactByIdentity<T extends {id:string}>(rows:readonly T[]){
++ const by=new Map<string,T|null>();
++ for(const row of rows){const id=canonicalCollectionPhotoId(row.id);by.set(id,by.has(id)?null:row);}
++ return by;
++}
++// A head receipt is authoritative even if a caller subsequently withholds
++// it. A cached older duplicate must never rescue a rejected current listing.
++// Conflicting identity rows in either lane are withheld, not arbitrarily chosen.
++export function collectionMemberCandidates<T extends {id:string}>(ids:readonly string[],head:readonly T[],older:readonly T[],withheld:ReadonlySet<string>):T[]{
++ const members=canonicalCollectionIds(ids),denied=canonicalCollectionIds(withheld),headBy=exactByIdentity(head),olderBy=exactByIdentity(older);
++ const rows:T[]=[];
++ for(const [id,row] of headBy)if(row&&members.has(id)&&!denied.has(id))rows.push(row);
++ for(const [id,row] of olderBy)if(row&&!headBy.has(id)&&members.has(id)&&!denied.has(id))rows.push(row);
++ return rows;
++}
+diff --git a/lib/collectionOverview.ts b/lib/collectionOverview.ts
+index 7870829..3680d74 100644
+--- a/lib/collectionOverview.ts
++++ b/lib/collectionOverview.ts
+@@ -3,7 +3,7 @@ import type {SavedPhotoList} from "./savedPhotoListStore.ts";
+ import {olderPublicPhotoLabelPilotEnabled} from "./olderPublicPhotoLabelHydration.ts";
+ import {relatedPhotoPreview} from "./relatedListings.ts";
+ import {publicDiscoveryDisplaysPost} from "../constants/categories.ts";
+-const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
++import {canonicalCollectionIds,canonicalCollectionPhotoId,collectionPhotoIsUuid} from "./collectionMemberIdentity.ts";
+ export const MAX_COLLECTION_COVER_IDS=24;
+ const MAX_MISSING_PER_LIST=2;
+ const MAX_VISIBLE_COVER_CANDIDATES=2;
+@@ -13,24 +13,25 @@ export function collectionOverviewEnabled(o:{flag?:string;accountRequired?:strin
+ function exactRows(rows:readonly Product[]){
+  const seen=new Map<string,Product|null>();
+  for(const row of rows){
+-  if(!uuid.test(row.id))continue;
+-  const id=row.id.toLowerCase();seen.set(id,seen.has(id)?null:row);
++  if(!collectionPhotoIsUuid(row.id))continue;
++  const id=canonicalCollectionPhotoId(row.id);seen.set(id,seen.has(id)?null:row);
+  }
+  return seen;
+ }
+ type Visibility={withheld:ReadonlySet<string>;canShowSeller:(seller?:string|null)=>boolean};
+ function visibleCover(row:Product|null|undefined,visibility:Visibility):row is Product{
+- return !!row&&!visibility.withheld.has(row.id)&&!visibility.withheld.has(row.id.toLowerCase())&&
++ return !!row&&!visibility.withheld.has(canonicalCollectionPhotoId(row.id))&&
+   !!row.user_id&&visibility.canShowSeller(row.user_id)&&row.moderation?.product_id===row.id&&
+   row.moderation.status==="approved"&&row.moderation.is_hidden===false&&row.moderation.is_blurred===false&&
+   publicDiscoveryDisplaysPost(row)&&!!relatedPhotoPreview(row);
+ }
+-const lastMembers=(list:SavedPhotoList)=>[...list.photoIds].reverse().filter(id=>uuid.test(id)).map(id=>id.toLowerCase());
++const lastMembers=(list:SavedPhotoList)=>[...canonicalCollectionIds([...list.photoIds].reverse().filter(collectionPhotoIsUuid))];
+ /** Overview never reads a collection's complete history. At most two recent
+  * absent members per list, 24 total, only where no eligible head cover exists.
+  * No list names or IDs leave the account-local membership model. */
+ export function collectionCoverTargets(lists:readonly SavedPhotoList[],head:readonly Product[],visibility:Visibility){
+  const headBy=exactRows(head),targets=new Set<string>();
++ visibility={...visibility,withheld:canonicalCollectionIds(visibility.withheld)};
+  for(const list of lists){
+   const members=lastMembers(list);
+   if(members.some(id=>visibleCover(headBy.get(id),visibility)))continue;
+@@ -45,6 +46,7 @@ export function collectionCoverTargets(lists:readonly SavedPhotoList[],head:read
+ }
+ export function collectionOverviewRows(lists:readonly SavedPhotoList[],head:readonly Product[],older:readonly Product[],visibility:Visibility){
+  const headBy=exactRows(head),olderBy=exactRows(older);
++ visibility={...visibility,withheld:canonicalCollectionIds(visibility.withheld)};
+  return lists.map(list=>{
+   const covers:Product[]=[],seenUri=new Set<string>();
+   for(const id of lastMembers(list)){
+@@ -57,6 +59,6 @@ export function collectionOverviewRows(lists:readonly SavedPhotoList[],head:read
+   }
+   // A failed current cover can hand off to one already-authorized member
+   // with a distinct URI. No new metadata query or private fallback.
+-  return {id:list.id,name:list.name,count:list.photoIds.length,cover:covers[0]??null,covers};
++  return {id:list.id,name:list.name,count:canonicalCollectionIds(list.photoIds).size,cover:covers[0]??null,covers};
+  });
+ }
+diff --git a/lib/localCollectionScope.ts b/lib/localCollectionScope.ts
+new file mode 100644
+index 0000000..8b6c195
+--- /dev/null
++++ b/lib/localCollectionScope.ts
+@@ -0,0 +1,20 @@
++// Device-local collection storage is keyed separately from the mounted
++// picker. Guard the visible snapshot and all async completion callbacks
++// independently, even when a parent accidentally reuses the component.
++export function createLocalCollectionScope(){
++ let active:object|null=null,operation:object|null=null;
++ return {
++  activate(scope:object){active=scope;operation=null;},
++  retire(scope:object){if(active===scope){active=null;operation=null;}},
++  isCurrent(scope:object){return active===scope;},
++  start(scope:object){
++   if(active!==scope||operation)return null;
++   operation={};return operation;
++  },
++  accepts(scope:object,ticket:object){return active===scope&&operation===ticket;},
++  finish(scope:object,ticket:object){
++   if(active!==scope||operation!==ticket)return false;
++   operation=null;return true;
++  },
++ };
++}
+diff --git a/lib/savedPhotoListStore.ts b/lib/savedPhotoListStore.ts
+index 95e353a..372bd22 100644
+--- a/lib/savedPhotoListStore.ts
++++ b/lib/savedPhotoListStore.ts
+@@ -1,3 +1,4 @@
++import {canonicalCollectionPhotoId as canonicalPhotoId} from "./collectionMemberIdentity.ts";
+ export type SavedPhotoList = { id: number; name: string; photoIds: string[] };
+ type Document = { nextId: number; lists: SavedPhotoList[] };
+ type Storage = {
+@@ -12,6 +13,9 @@ export type ListUpdate = { ok: true; lists: SavedPhotoList[]; selected?: number
+ 
+ const key = (account: string) => /^[a-z0-9_-]{1,100}$/i.test(account) ? "penchant.saved-photo-lists.v1." + account : null;
+ const photoKey = /^[a-z0-9-]{1,64}$/i;
++// Real listing UUIDs are case-insensitive. Legacy synthetic/device IDs are
++// opaque and keep their exact spelling. Collapse aliases only in the visible
++// local projection; a read never rewrites or imports stored membership.
+ const reserved = new Set(["all saved", "all saved photos"]);
+ const maxLists = 6;
+ const maxBytes = 1750;
+@@ -43,7 +47,7 @@ function decode(raw: string | null): Document {
+     names.add(nameKey(list.name));
+   }
+   // Only list titles and ids, never cached photos, captions, or URLs.
+-  return { nextId: value.nextId, lists: value.lists.map(({ id, name, photoIds }) => ({ id, name, photoIds })) };
++  return { nextId: value.nextId, lists: value.lists.map(({ id, name, photoIds }) => ({ id, name, photoIds:[...new Set(photoIds.map(canonicalPhotoId))] })) };
+ }
+ 
+ export function createSavedPhotoListStore(storage: Storage) {
+@@ -78,7 +82,7 @@ export function createSavedPhotoListStore(storage: Storage) {
+             if (value.lists.some((l) => nameKey(l.name) === nameKey(name))) return { ok: false, reason: "duplicate" };
+             if (value.lists.length >= maxLists || value.nextId >= Number.MAX_SAFE_INTEGER) return { ok: false, reason: "limit" };
+             selected = value.nextId++;
+-            value.lists.push({ id: selected, name, photoIds: action.kind === "create-and-add" ? [action.photoId] : [] });
++            value.lists.push({ id: selected, name, photoIds: action.kind === "create-and-add" ? [canonicalPhotoId(action.photoId)] : [] });
+           } else {
+             const list = value.lists.find((l) => l.id === action.listId);
+             if (!list) return { ok: false, reason: "invalid" };
+@@ -92,9 +96,10 @@ export function createSavedPhotoListStore(storage: Storage) {
+               list.name = name;
+             } else {
+               if (!photoKey.test(action.photoId)) return { ok: false, reason: "invalid" };
++              const photoId=canonicalPhotoId(action.photoId);
+               if (action.included) {
+-                if (!list.photoIds.includes(action.photoId)) list.photoIds.push(action.photoId);
+-              } else list.photoIds = list.photoIds.filter((id) => id !== action.photoId);
++                if (!list.photoIds.includes(photoId)) list.photoIds.push(photoId);
++              } else list.photoIds = list.photoIds.filter((id) => id !== photoId);
+             }
+           }
+           const serialized = JSON.stringify(value);
+diff --git a/scripts/fixtures/collection-overview-browser.mjs b/scripts/fixtures/collection-overview-browser.mjs
+index 5d2d582..69e493a 100644
+--- a/scripts/fixtures/collection-overview-browser.mjs
++++ b/scripts/fixtures/collection-overview-browser.mjs
+@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
+ import {testerEmail,testerPassword,commerceCreatorId,commerceBuyerEmail,commerceBuyerId,sellerId,fixtureAvatarPng} from "./iphone-beta-backend.mjs";
+ 
+ export async function exerciseCollectionOverview({page,origin,mode,state}){
+- const id=n=>"93700000-0000-4000-8000-"+String(n).padStart(12,"0"),blockedOwner=id(90);
++ const id=n=>(mode==="canonical"?"9370ab00":"93700000")+"-0000-4000-8000-"+String(n).padStart(12,"0"),blockedOwner=id(90);
+  const row=(n,title,extra={})=>({id:id(n),title,category:"electronics",brand:"Fixture",price:null,url:null,user_id:sellerId,
+   image_url:origin+"/fixture-collection-overview-"+n+".png",created_at:"2026-12-24T08:00:00Z",catalog_product_id:null,catalog_variant_id:null,
+   product_moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
+@@ -37,8 +37,8 @@ export async function exerciseCollectionOverview({page,origin,mode,state}){
+   return r.fulfill({json:head});
+  });
+  const lists=[
+-  {id:1,name:"Workshop ideas",photoIds:[current.id,hidden.id,blocked.id,privateRow.id,broken.id]},
+-  {id:2,name:"Older inspiration",photoIds:[pending.id,older.id]},
++  {id:1,name:"Workshop ideas",photoIds:[...(mode==="canonical"?[current.id.toUpperCase()]:[]),current.id,hidden.id,blocked.id,privateRow.id,broken.id]},
++  {id:2,name:"Older inspiration",photoIds:[pending.id,mode==="canonical"?older.id.toUpperCase():older.id]},
+   {id:3,name:"Private only",photoIds:[privateRow.id]},
+   {id:4,name:"Broken cover",photoIds:[broken.id]},
+   {id:5,name:"Empty ideas",photoIds:[]},
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 4ebcf8a..02d9276 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -362,6 +362,7 @@ const suites = Object.freeze({
+   publicCollectionDecodeRecovery:{PENCHANT_SMOKE_PUBLIC_COLLECTION_DECODE:"recovery",PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"electronics-gestures",PENCHANT_SMOKE_INDEPENDENT_COLLECTIONS:"1",PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   collectionOverviewGestureJourney:{PENCHANT_SMOKE_PUBLIC_COLLECTION_DECODE:"album",PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"electronics-gestures",PENCHANT_SMOKE_INDEPENDENT_COLLECTIONS:"1",PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   collectionOverviewOn:{PENCHANT_SMOKE_COLLECTION_OVERVIEW:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  collectionCanonicalUuidOverview:{PENCHANT_SMOKE_COLLECTION_OVERVIEW:"canonical",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   collectionOverviewOff:{PENCHANT_SMOKE_COLLECTION_OVERVIEW:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   publicCollectionDecodeRetire:{PENCHANT_SMOKE_PUBLIC_COLLECTION_DECODE:"retire",PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"electronics-gestures",PENCHANT_SMOKE_INDEPENDENT_COLLECTIONS:"1",PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   publicCollectionDecodeOff:{PENCHANT_SMOKE_PUBLIC_COLLECTION_DECODE:"off",PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"electronics-gestures",PENCHANT_SMOKE_INDEPENDENT_COLLECTIONS:"1",PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+@@ -907,6 +908,7 @@ const suites = Object.freeze({
+     PENCHANT_SMOKE_WITHDRAWN_SHARE_LEDGER: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   guestPhotoShareCompatibility: { PENCHANT_SMOKE_SHARE_PUBLIC_POST: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   touchCollectionAccountBoundary: { PENCHANT_SMOKE_FEED_COLLECTION_HOLD: "1", PENCHANT_SMOKE_FEED_COLLECTION_OWNER_SWITCH: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  touchCollectionLocalReadRetirement:{PENCHANT_SMOKE_FEED_COLLECTION_HOLD:"1",PENCHANT_SMOKE_FEED_COLLECTION_OWNER_SWITCH:"1",PENCHANT_SMOKE_COLLECTION_LOCAL_READ_SCOPE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   touchCategoryToProfileCollection: { PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD: "1", PENCHANT_SMOKE_PROFILE_COLLECTIONS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   cloudPrivateCollectionsDrag:{PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   cloudPrivateCollectionsImportConflict:{PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_CLOUD_COLLECTION_IMPORT_CONFLICT:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-collection-confirmation-policy.mjs b/scripts/test-collection-confirmation-policy.mjs
+new file mode 100644
+index 0000000..ca52c62
+--- /dev/null
++++ b/scripts/test-collection-confirmation-policy.mjs
+@@ -0,0 +1,20 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {collectionConfirmationPolicy as policy} from "../lib/collectionConfirmationPolicy.ts";
++const cloud={cloud:true,pending:false,unconfirmed:false,inFlight:false,mediaReady:true};
++test("ordinary ready cloud picker allows deliberate membership and normal close",()=>{
++ assert.deepEqual(policy(cloud),{cloudBusy:false,unknown:false,mutate:true,close:true,closeWithoutConfirmation:false,check:false});
++});
++test("same-frame in-flight or reported pending confirmation prevents any closure or new mutation",()=>{
++ for(const update of [{inFlight:true},{pending:true},{pending:true,unconfirmed:true},{inFlight:true,unconfirmed:true}]){
++  const r=policy({...cloud,...update});assert.equal(r.cloudBusy,true);assert.equal(r.mutate,false);assert.equal(r.close,false);assert.equal(r.closeWithoutConfirmation,false);assert.equal(r.check,false);
++ }
++});
++test("unknown cloud receipt admits read-only check/exact existing retry or explicit uncertain closure only",()=>{
++ assert.deepEqual(policy({...cloud,unconfirmed:true}),{cloudBusy:false,unknown:true,mutate:false,close:false,closeWithoutConfirmation:true,check:true});
++ assert.equal(policy({...cloud,unconfirmed:true,mediaReady:false}).check,true);
++ assert.equal(policy({...cloud,mediaReady:false}).mutate,false);
++});
++test("device-local storage lane remains escapable even while local write is pending",()=>{
++ assert.deepEqual(policy({...cloud,cloud:false,pending:true}),{cloudBusy:false,unknown:false,mutate:false,close:true,closeWithoutConfirmation:false,check:false});
++});
+diff --git a/scripts/test-collection-member-identity.mjs b/scripts/test-collection-member-identity.mjs
+new file mode 100644
+index 0000000..1bbdb83
+--- /dev/null
++++ b/scripts/test-collection-member-identity.mjs
+@@ -0,0 +1,32 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {collectionMissingMembers,collectionMemberCandidates,canonicalCollectionPhotoId,collectionHasPhoto} from "../lib/collectionMemberIdentity.ts";
++import {collectionCoverTargets,collectionOverviewRows} from "../lib/collectionOverview.ts";
++const id=n=>"a0000000-0000-4000-8000-"+String(n).padStart(12,"0");
++const row=(n,extra={})=>({id:id(n),user_id:id(99),title:"Synthetic "+n,category:"electronics",image_url:"https://fixture.invalid/"+n+".png",moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++test("canonical member IDs avoid missing reads or duplicate rows, preserve legacy IDs exactly",()=>{
++ assert.equal(canonicalCollectionPhotoId("Legacy-A"),"Legacy-A");
++ assert.deepEqual(collectionMissingMembers([id(1).toUpperCase(),id(1),id(2),id(3).toUpperCase(),id(3),"Legacy-A","legacy-a"],[row(1)],new Set([id(2).toUpperCase()])),[id(3),"Legacy-A","legacy-a"]);
++});
++test("withheld alias, ambiguous head or older duplicate and stale older fallback fail closed",()=>{
++ const hidden=row(1,{moderation:{product_id:id(1),status:"hidden",is_hidden:true,is_blurred:false}});
++ const dup=row(2,{id:id(2).toUpperCase()});
++ const head=[hidden,row(2),dup,row(3)],older=[row(1),row(2),row(3),row(4),row(4),row(5),row(6)];
++ const members=[id(1),id(2),id(3),id(4),id(5),id(6)];
++ const candidates=collectionMemberCandidates(members,head,older,new Set([id(5).toUpperCase()]));
++ assert.deepEqual(candidates,[hidden,head[3],older[6]]);
++});
++test("collection covers refuse case-variant withheld membership, never read or resurrect it",()=>{
++ const only=[{id:1,name:"Fixture",photoIds:[id(1),id(1).toUpperCase()]}];
++ const vis={withheld:new Set([id(1).toUpperCase()]),canShowSeller:()=>true};
++ assert.deepEqual(collectionCoverTargets(only,[],vis),[]);
++ assert.deepEqual(collectionOverviewRows(only,[row(1)],[row(1)],vis).map(x=>[x.count,x.cover]),[[1,null]]);
++});
++
++test("membership picker recognizes UUID aliases but never equates opaque IDs",()=>{
++ assert.equal(collectionHasPhoto([id(1)],id(1).toUpperCase()),true);
++ assert.equal(collectionHasPhoto([id(1).toUpperCase()],id(1)),true);
++ assert.equal(collectionHasPhoto([id(2)],id(1)),false);
++ assert.equal(collectionHasPhoto(["Legacy-A"],"legacy-a"),false);
++ assert.equal(collectionHasPhoto(["Legacy-A"],"Legacy-A"),true);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index ad2f01f..d7cc688 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -13727,14 +13727,19 @@ test(discoveryPhotoRecovery
+           };
+           await page.route(matcher,handler);
+           try{
+-            await page.clock.install();
+-            await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await sawWrite;
++            // This case exercises the pending receipt, independent of a
++            // synthetic CDP contact or a fake browser clock. Cancel the
++            // provisional drag and use the actual explicit membership tap.
++            await cdp.send("Input.dispatchTouchEvent",{type:"touchCancel",touchPoints:[]});
++            await add.tap();
++            let deadline;
++            try{await Promise.race([sawWrite,new Promise((_,reject)=>deadline=setTimeout(()=>reject(Error("Fixture collection write did not reach the disposable DB")),10_000))]);}
++            finally{clearTimeout(deadline);}
+             await dialog.getByText("Waiting for collection confirmation…",{exact:true}).waitFor();
+             assert.equal(await done.isDisabled(),true);
+-            await done.evaluate(node=>node.click());assert.equal(await dialog.isVisible(),true);
++            await done.evaluate(node=>node.click());await page.keyboard.press("Escape");assert.equal(await dialog.isVisible(),true);
+             assert.equal((await cloudCollectionFixture.readFor(commerceCreatorId)).revision,"2");
+-            await page.clock.runFor(6_250);
+-            await dialog.getByRole("alert").filter({hasText:"Couldn’t confirm your last collection change."}).waitFor();
++            await dialog.getByRole("alert").filter({hasText:"Couldn’t confirm your last collection change."}).waitFor({timeout:12_000});
+             assert.equal(await done.isDisabled(),true);assert.equal(await writes,1);
+             if(pendingCloseMode==="check"){
+               await dialog.getByRole("button",{name:"Check collection change",exact:true}).tap();
+@@ -13806,6 +13811,39 @@ test(discoveryPhotoRecovery
+         assert.deepEqual(failures, []);
+         return;
+       }
++      if(process.env.PENCHANT_SMOKE_COLLECTION_LOCAL_READ_SCOPE==="1"){
++        const keys={owner:"penchant.saved-photo-lists.v1."+commerceCreatorId,other:"penchant.saved-photo-lists.v1."+commerceBuyerId};
++        const original={nextId:2,lists:[{id:1,name:"Retired viewer private fixture",photoIds:[productId]}]},second={nextId:2,lists:[{id:1,name:"Current viewer private fixture",photoIds:[]}]};
++        await page.evaluate(({keys,original,second})=>{
++          sessionStorage.setItem(keys.owner,JSON.stringify(original));sessionStorage.setItem(keys.other,JSON.stringify(second));
++          const actual=Storage.prototype.getItem;
++          window.fixtureLocalReadStarted=false;window.fixtureHoldLocalRead=true;
++          Storage.prototype.getItem=function(key){
++            const value=actual.call(this,key);
++            if(this===sessionStorage&&key===keys.owner&&window.fixtureHoldLocalRead){
++              window.fixtureLocalReadStarted=true;
++              return new Promise(resolve=>window.releaseLocalRead=()=>resolve(value));
++            }
++            return value;
++          };
++        },{keys,original,second});
++        await hold();await page.waitForFunction(()=>window.fixtureLocalReadStarted===true);
++        const control=await context.newPage();
++        const signOut=async()=>{await control.goto(origin+"/profile");await control.getByRole("button",{name:"Sign Out",exact:true}).click();};
++        const signIn=async email=>{await control.goto(origin+"/sign-in");await control.getByPlaceholder("Email",{exact:true}).fill(email);await control.getByPlaceholder("Password",{exact:true}).fill(testerPassword);await control.getByRole("button",{name:"Sign in",exact:true}).click();await control.getByRole("tab",{name:/Feed$/}).waitFor();};
++        try{
++          await signOut();await dialog.waitFor({state:"hidden"});await signIn(commerceBuyerEmail);await hold();
++          await dialog.getByRole("button",{name:"Add to list: Current viewer private fixture",exact:true}).waitFor();
++          await page.evaluate(()=>{window.fixtureHoldLocalRead=false;window.releaseLocalRead();});
++          await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
++          assert.equal(await dialog.getByRole("button",{name:/Retired viewer private fixture/}).count(),0);
++          await dialog.getByRole("button",{name:"Add to list: Current viewer private fixture",exact:true}).tap();
++          await dialog.getByRole("button",{name:"Remove from list: Current viewer private fixture",exact:true}).waitFor();
++          const stored=await page.evaluate(keys=>({owner:JSON.parse(sessionStorage.getItem(keys.owner)),other:JSON.parse(sessionStorage.getItem(keys.other))}),keys);
++          assert.deepEqual(stored.owner,original);assert.deepEqual(stored.other,{nextId:2,lists:[{id:1,name:"Current viewer private fixture",photoIds:[productId]}]});
++          assert.equal(state.saveWrites+state.likeWrites,0);assert.deepEqual(failures,[]);return;
++        }finally{await control.close();}
++      }
+       await hold();
+       assert.equal(new URL(page.url()).pathname, holdRoute,
+         "holding does not open the details route");
+diff --git a/scripts/test-local-collection-scope.mjs b/scripts/test-local-collection-scope.mjs
+new file mode 100644
+index 0000000..52fe29e
+--- /dev/null
++++ b/scripts/test-local-collection-scope.mjs
+@@ -0,0 +1,30 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import {createLocalCollectionScope} from "../lib/localCollectionScope.ts";
++import {createSavedPhotoListStore} from "../lib/savedPhotoListStore.ts";
++test("account scope retires old read/write completions and cannot unlock a newer operation",()=>{
++ const guard=createLocalCollectionScope(),a={},b={};
++ guard.activate(a);const old=guard.start(a);assert.ok(old);assert.equal(guard.start(a),null);
++ guard.retire(a);guard.activate(b);const next=guard.start(b);assert.ok(next);
++ assert.equal(guard.accepts(a,old),false);assert.equal(guard.finish(a,old),false);assert.equal(guard.start(a),null);
++ assert.equal(guard.accepts(b,next),true);assert.equal(guard.start(b),null);
++ guard.retire(a);assert.equal(guard.accepts(b,next),true);assert.equal(guard.finish(b,next),true);assert.ok(guard.start(b));
++});
++test("same viewer ID after remount still has new scope, old completion cannot be presented",()=>{
++ const guard=createLocalCollectionScope(),old={},fresh={};
++ guard.activate(old);const a=guard.start(old);guard.retire(old);guard.activate(fresh);const b=guard.start(fresh);
++ assert.equal(guard.accepts(old,a),false);assert.equal(guard.accepts(fresh,b),true);
++ guard.retire(fresh);assert.equal(guard.accepts(fresh,b),false);assert.equal(guard.finish(fresh,b),false);
++});
++test("held original-account storage write is isolated from other account read and stale UI",async()=>{
++ const guard=createLocalCollectionScope(),a={},b={},storage=new Map();let finish,started;
++ const begin=new Promise(r=>started=r),held=new Promise(r=>finish=r);
++ const owner="00000000-0000-4000-8000-000000000001",other="00000000-0000-4000-8000-000000000002";
++ const store=createSavedPhotoListStore({read:async key=>storage.get(key)??null,write:async(key,value)=>{started();await held;storage.set(key,value);},remove:async key=>{storage.delete(key);}});
++ guard.activate(a);const ticket=guard.start(a);
++ const original=store.change(owner,{kind:"create",name:"Original private list"});await begin;
++ guard.retire(a);guard.activate(b);const read=guard.start(b);
++ const rows=await store.load(other);assert.deepEqual(rows,[]);assert.equal(guard.accepts(b,read),true);assert.equal(guard.finish(b,read),true);
++ finish();const result=await original;assert.equal(result.ok,true);assert.equal(guard.accepts(a,ticket),false);
++ assert.deepEqual(await store.load(other),[]);assert.equal((await store.load(owner))[0].name,"Original private list");
++});
+diff --git a/scripts/test-saved-photo-list-store.mjs b/scripts/test-saved-photo-list-store.mjs
+index 25ae4b7..198b085 100644
+--- a/scripts/test-saved-photo-list-store.mjs
++++ b/scripts/test-saved-photo-list-store.mjs
+@@ -91,3 +91,20 @@ test("creating a private list with this photo commits both together, or neither"
+   assert.deepEqual(await store.load("a"), created.lists);
+   assert.deepEqual(await store.load("b"), []);
+ });
++
++test("local UUID case aliases collapse for visible membership without rewriting storage on read",async()=>{
++ const {store,data}=fixture(),key="penchant.saved-photo-lists.v1.owner-a";
++ const lower="a0000000-0000-4000-8000-00000000000f",upper=lower.toUpperCase();
++ const before=JSON.stringify({nextId:2,lists:[{id:1,name:"Alias fixture",photoIds:[upper,"Legacy-A",lower,"legacy-a"]}]});
++ data.set(key,before);
++ assert.deepEqual(await store.load("owner-a"),[{id:1,name:"Alias fixture",photoIds:[lower,"Legacy-A","legacy-a"]}]);
++ assert.equal(data.get(key),before);
++ assert.deepEqual(await store.change("owner-a",{kind:"membership",listId:1,photoId:upper,included:true}),{ok:true,lists:[{id:1,name:"Alias fixture",photoIds:[lower,"Legacy-A","legacy-a"]}]});
++ assert.deepEqual(await store.change("owner-a",{kind:"membership",listId:1,photoId:upper,included:false}),{ok:true,lists:[{id:1,name:"Alias fixture",photoIds:["Legacy-A","legacy-a"]}]});
++ assert.deepEqual((await store.change("owner-a",{kind:"create-and-add",name:"New list",photoId:upper})).lists[1].photoIds,[lower]);
++});
++test("exact duplicate IDs remain invalid and no implicit storage repair occurs",async()=>{
++ const {store,data}=fixture(),key="penchant.saved-photo-lists.v1.a",p="a0000000-0000-4000-8000-00000000000f";
++ const doc=JSON.stringify({nextId:2,lists:[{id:1,name:"Invalid fixture",photoIds:[p,p]}]});data.set(key,doc);
++ await assert.rejects(store.load("a"));assert.equal(data.get(key),doc);
++});

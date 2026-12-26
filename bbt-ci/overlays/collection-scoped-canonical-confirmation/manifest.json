@@ -1,0 +1,88 @@
+{
+  "baseSource": "730d3345d8946c9761abc2532972ea15b44c4a2f",
+  "candidateSource": "cd312f6dd5fd3aed0a918dd536d0609b8f48fd3b",
+  "baseOverlaySha256": "f47b389e1a08b4b9fd0118dcedb5a4f8c7f8aef8b8394cfc776f946b0218e6ff",
+  "patchSha256": "2bf54932af0cef22ecd8e76d6ecf1f0c6f20546efd7a2f83320a64e554f2c0d3",
+  "files": [
+    {
+      "path": "components/FeedSavedPhotoOrganizer.tsx",
+      "beforeSha256": "f8dd46ce8cfb6a6d6b89e0b72ab1368d6e59b06ca01eb5d1aca79714e8b6bc20",
+      "afterSha256": "120b2e7d166de463b760c9cdba8e7fee962537e6f9ad29c3e900bc77d92d54fa"
+    },
+    {
+      "path": "components/ProfileCollections.tsx",
+      "beforeSha256": "fe83119f59b21a15920119f6d6d5f5650fb74d31b35732c04a980d4ef00b0694",
+      "afterSha256": "017f935c6b632c2b33f94ffd76528583e3574e0521b6fd45a021ca6ca2426025"
+    },
+    {
+      "path": "components/SavedListControls.tsx",
+      "beforeSha256": "ee67aedb98d39bb9f0579ae21b18b552f85baf9f32cdf08359e8de695450a366",
+      "afterSha256": "85fa7ca75d1f037dfada4b4f0b06698b9b2803fa251af1fc90fecbbec4acbc3e"
+    },
+    {
+      "path": "hooks/use-saved-photo-lists.ts",
+      "beforeSha256": "df6fe6efb07c12f2cbedc829b86a2c18f815d5cf4962732cdd6bbec6a7752665",
+      "afterSha256": "101719fff63715a05ed6b3f59de938897a88a2f20916dc485c1012be56af33d3"
+    },
+    {
+      "path": "lib/collectionConfirmationPolicy.ts",
+      "beforeSha256": null,
+      "afterSha256": "95bdcda055fff6a7f456094b30eb246fa00326cd72c8550af8040bcf82b01cde"
+    },
+    {
+      "path": "lib/collectionMemberIdentity.ts",
+      "beforeSha256": null,
+      "afterSha256": "3071ee2b3d4e009be013f6f9b96b1fdd7674b165a85106c56b5f25efcea6cc43"
+    },
+    {
+      "path": "lib/collectionOverview.ts",
+      "beforeSha256": "bd11406c4d628b776c4cd0f80d1765826af6d08b0707a5d6124b90c539e1463e",
+      "afterSha256": "e88c54c9d5b3eab9dcc462f85ce0f7b9296a5250aa888e51b2c9409eff0b6d09"
+    },
+    {
+      "path": "lib/localCollectionScope.ts",
+      "beforeSha256": null,
+      "afterSha256": "025c334a819a39f2e3ce3805eb457c4c3875f7a4cbb0b464e9ec46dafb254bb5"
+    },
+    {
+      "path": "lib/savedPhotoListStore.ts",
+      "beforeSha256": "1d3b0ba6a19133896d295859663c25f973d3d1f218d688e1cb247cc948b78eb2",
+      "afterSha256": "876b42d3059fd5f645350897593655561c2444bd8382402c047e3587e4f69933"
+    },
+    {
+      "path": "scripts/fixtures/collection-overview-browser.mjs",
+      "beforeSha256": "9846259ca9bebfaa813595d7816053eab65f66b541b17487153ea0d300f7943e",
+      "afterSha256": "f50c1d5e905f8e21c2f11e5b7963db36b2f38b54ecd3885071445d8ab05cb686"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "809359132d0d6cdf740a4f373db96c6b913168f9b6d27f82ff6a76f4133267b2",
+      "afterSha256": "40636ac00dcc7b1a72c25ebcf7c39e0844fcda7ac46409e896b5464ce9585408"
+    },
+    {
+      "path": "scripts/test-collection-confirmation-policy.mjs",
+      "beforeSha256": null,
+      "afterSha256": "157d0f271bdf38842de67106d4f24a9623379d6b42064614aa85bfa830cd4a63"
+    },
+    {
+      "path": "scripts/test-collection-member-identity.mjs",
+      "beforeSha256": null,
+      "afterSha256": "7cb17a7b247cf5b3cfd9b0e7c311eab73becf08fcfacddf9b7e95f242927511d"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "dcd9d13c022c16d0803ea85beb08e306d7d6886b9ab3fc329519255ea966d3e5",
+      "afterSha256": "ae07ec19d2a267bc00b7e5728011f354bac5f273a6823c0fba38625443d439cd"
+    },
+    {
+      "path": "scripts/test-local-collection-scope.mjs",
+      "beforeSha256": null,
+      "afterSha256": "405796978436c28d95cb7eb6d50656e8163ac769d6b859d48314ed3bdde5e4cf"
+    },
+    {
+      "path": "scripts/test-saved-photo-list-store.mjs",
+      "beforeSha256": "5070de85f270a14b2dff48130d5dca553417ad282358036b4dd0a79ac9edf3c0",
+      "afterSha256": "311ca3ca38fe2efa9ec74e9105a59b23e5e8a7bc2a0b12cbd7e77fb1c617ba64"
+    }
+  ]
+}
