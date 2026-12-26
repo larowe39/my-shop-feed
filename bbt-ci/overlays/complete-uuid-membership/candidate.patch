@@ -1,0 +1,193 @@
+diff --git a/hooks/ProductsContext.tsx b/hooks/ProductsContext.tsx
+index a79bb98..a32a2a0 100644
+--- a/hooks/ProductsContext.tsx
++++ b/hooks/ProductsContext.tsx
+@@ -9,6 +9,7 @@ import { PHOTO_POST_CAPTION_ENABLED } from "../lib/photoPostCaption";
+ import { listingMediaPolicy } from "../lib/listingMediaPolicy";
+ import { confirmListingEditWrite,listingEditReceiptMatchesPatch } from "../lib/listingEditWrite";
+ import { catalogReadWithDeadline } from "../lib/catalogReadDeadline";
++import {MEMBERSHIP_PAGE_SIZE,readCompleteUuidMembership} from "../lib/completeUuidMembership";
+ import { optionalCatalogRead } from "../lib/optionalCatalogRead";
+ import {readOwnerBoundSearchTerms,type CatalogTermsScope} from "../lib/ownerBoundSearchTerms";
+ import {readOwnerBoundFashionFacets} from "../lib/ownerBoundCategoryFacets";
+@@ -129,10 +130,6 @@ type ProductReactionRow = {
+   product_id: string;
+ };
+ 
+-type UserFollowRow = {
+-  following_id: string;
+-};
+-
+ const ProductsContext = createContext<ProductsContextType | undefined>(undefined);
+ 
+ // TasteAffinityStore (lib/tasteAffinities.ts) over the real Supabase client.
+@@ -401,10 +398,13 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
+         const ids = await catalogReadWithDeadline(async (signal) => {
+           const result = new Set<string>();
+           if (reaction === "like") {
+-            const { data, error } = await supabase.from("product_likes").select("product_id")
+-              .eq("user_id", userId).abortSignal(signal);
+-            if (error || !Array.isArray(data)) throw error ?? new Error("No liked rows");
+-            for (const row of data as ProductReactionRow[]) result.add(row.product_id);
++            const likes=await readCompleteUuidMembership(async(after,child,first)=>{
++              let request=supabase.from("product_likes").select("product_id",first?{count:"exact"}:undefined)
++                .eq("user_id",userId).order("product_id",{ascending:true}).limit(MEMBERSHIP_PAGE_SIZE).abortSignal(child);
++              if(after)request=request.gt("product_id",after);
++              const {data,error,count}=await request;if(error)throw error;return {data,count};
++            },"product_id",signal,isCurrent);
++            for(const id of likes)result.add(id);
+           } else {
+             // Return all known membership or leave the previous collection
+             // intact. An incomplete load is not an empty or complete list.
+@@ -506,16 +506,13 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
+     }
+ 
+     try {
+-      const { data: followsData, error: followsError } = await catalogReadWithDeadline((signal) => supabase
+-        .from("user_follows")
+-        .select("following_id")
+-        .eq("follower_id", userId)
+-        .abortSignal(signal), 8_000);
+-
++      const nextIds=await catalogReadWithDeadline(signal=>readCompleteUuidMembership(async(after,child,first)=>{
++        let request=supabase.from("user_follows").select("following_id",first?{count:"exact"}:undefined)
++          .eq("follower_id",userId).order("following_id",{ascending:true}).limit(MEMBERSHIP_PAGE_SIZE).abortSignal(child);
++        if(after)request=request.gt("following_id",after);
++        const {data,error,count}=await request;if(error)throw error;return {data,count};
++      },"following_id",signal,isCurrent),8_000);
+       if (!isCurrent()) return;
+-      if (followsError) throw followsError;
+-      const nextIds = new Set(((followsData as UserFollowRow[] | null) ?? [])
+-        .map((row) => row.following_id).filter(Boolean));
+       for (const [sellerId, isActive] of pendingFollowValuesRef.current.entries()) {
+         if (isActive) nextIds.add(sellerId);
+         else nextIds.delete(sellerId);
+diff --git a/lib/completeUuidMembership.ts b/lib/completeUuidMembership.ts
+new file mode 100644
+index 0000000..151f552
+--- /dev/null
++++ b/lib/completeUuidMembership.ts
+@@ -0,0 +1,36 @@
++// Like and Follow membership must not silently stop at PostgREST's default
++// row cap. Page on the stable unique ID, within one caller-owned deadline.
++export const MEMBERSHIP_PAGE_SIZE=200;
++export const MEMBERSHIP_MAX_PAGES=64;
++const uuid=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
++type Page={data:unknown;count?:number|null};
++export async function readCompleteUuidMembership(
++ read:(after:string|undefined,signal:AbortSignal,first:boolean)=>PromiseLike<Page>,
++ key:"product_id"|"following_id",signal:AbortSignal,isCurrent:()=>boolean,
++):Promise<Set<string>>{
++ const unavailable=()=>new Error("Membership read was incomplete.");
++ const result=new Set<string>();let after:string|undefined;let count:number|null=null;
++ for(let p=0;p<MEMBERSHIP_MAX_PAGES;p++){
++  if(signal.aborted||!isCurrent())throw unavailable();
++  const page=await read(after,signal,p===0);
++  if(signal.aborted||!isCurrent()||!Array.isArray(page.data)||page.data.length>MEMBERSHIP_PAGE_SIZE)throw unavailable();
++  if(p===0&&page.count!=null){
++   if(!Number.isSafeInteger(page.count)||page.count<0||page.count>MEMBERSHIP_PAGE_SIZE*MEMBERSHIP_MAX_PAGES)throw unavailable();
++   count=page.count;
++  }
++  for(const row of page.data){
++   const id=row?.[key];
++   if(typeof id!=="string"||!uuid.test(id)||(after&&id<=after))throw unavailable();
++   result.add(id);after=id;
++  }
++  // An exact count makes a prematurely short page continue instead of
++  // falsely declaring membership complete. An empty/inconsistent count is
++  // refused. Legacy transports without a count retain the usual short-page
++  // finish rule, below the normal server row limit.
++  if(count!==null){
++   if(result.size===count)return result;
++   if(result.size>count||page.data.length===0)throw unavailable();
++  }else if(page.data.length<MEMBERSHIP_PAGE_SIZE)return result;
++ }
++ throw unavailable();
++}
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index b438539..bd9bf58 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1037,6 +1037,7 @@ const suites = Object.freeze({
+   bookmarkLostReceiptRemoved: { PENCHANT_SMOKE_BOOKMARK_LOST_RECEIPT: "removed", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   bookmarkLostReceiptProfileRemove: { PENCHANT_SMOKE_BOOKMARK_LOST_RECEIPT: "profile-remove", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   reactionReadGuard: { PENCHANT_SMOKE_REACTION_READ_GUARD: "1" },
++  completeMembershipPaging: { PENCHANT_SMOKE_COMPLETE_MEMBERSHIP_PAGING: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   savedRetry: { PENCHANT_SMOKE_SAVED_READ_RETRY: "1" },
+   savedPhotoDetailCreatePrivateList: { PENCHANT_SMOKE_SAVED_COLLECTION: "1", PENCHANT_SMOKE_SAVED_PRIVATE_LISTS: "1", PENCHANT_SMOKE_DETAIL_PRIVATE_LISTS: "1", PENCHANT_SMOKE_DETAIL_PRIVATE_LIST_CREATE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   savedPhotoDetailPrivateLists: { PENCHANT_SMOKE_SAVED_COLLECTION: "1", PENCHANT_SMOKE_SAVED_PRIVATE_LISTS: "1", PENCHANT_SMOKE_DETAIL_PRIVATE_LISTS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+diff --git a/scripts/test-complete-uuid-membership.mjs b/scripts/test-complete-uuid-membership.mjs
+new file mode 100644
+index 0000000..1adbebd
+--- /dev/null
++++ b/scripts/test-complete-uuid-membership.mjs
+@@ -0,0 +1,30 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {readCompleteUuidMembership,MEMBERSHIP_PAGE_SIZE,MEMBERSHIP_MAX_PAGES} from "../lib/completeUuidMembership.ts";
++const id=n=>"00000000-0000-4000-8000-"+String(n).padStart(12,"0");
++const rows=(start,n,key="product_id")=>Array.from({length:n},(_,i)=>({[key]:id(start+i)}));
++const signal=()=>new AbortController().signal;
++const alive=()=>true;
++test("large membership crosses the default row cap with an exact ordered cursor",async()=>{
++ const total=1201;let requests=[];
++ const result=await readCompleteUuidMembership(async(after,s,first)=>{requests.push([after,first]);const start=after?Number(after.slice(-12))+1:1;return {data:rows(start,Math.min(MEMBERSHIP_PAGE_SIZE,total-start+1)),count:first?total:null};},"product_id",signal(),alive);
++ assert.equal(result.size,total);assert.equal(requests.length,7);assert.deepEqual(requests[0],[undefined,true]);assert.deepEqual(requests[6],[id(1200),false]);assert(result.has(id(1201)));
++});
++test("short capped Follow page continues until reported total; no-count ordinary legacy results remain supported",async()=>{
++ let calls=0;const result=await readCompleteUuidMembership(async(after,s,first)=>{calls++;const start=after?Number(after.slice(-12))+1:1;return {data:rows(start,Math.min(70,201-start+1),"following_id"),count:first?201:null};},"following_id",signal(),alive);
++ assert.equal(result.size,201);assert.equal(calls,3);
++ assert.deepEqual([...await readCompleteUuidMembership(async()=>({data:rows(1,1,"following_id"),count:null}),"following_id",signal(),alive)],[id(1)]);
++});
++test("malformed, unsorted, repeated, over-wide or inconsistent pages fail without a partial result",async()=>{
++ for(const data of [null,[{product_id:"bad"}],rows(1,MEMBERSHIP_PAGE_SIZE+1),[...rows(2,1),...rows(1,1)], [...rows(1,1),...rows(1,1)]])await assert.rejects(readCompleteUuidMembership(async()=>({data}),"product_id",signal(),alive));
++ await assert.rejects(readCompleteUuidMembership(async(after,s,first)=>({data:first?rows(1,100):[],count:first?101:null}),"product_id",signal(),alive));
++ await assert.rejects(readCompleteUuidMembership(async()=>({data:rows(1,2),count:1}),"product_id",signal(),alive));
++ await assert.rejects(readCompleteUuidMembership(async()=>({data:[],count:MEMBERSHIP_PAGE_SIZE*MEMBERSHIP_MAX_PAGES+1}),"product_id",signal(),alive));
++ await assert.rejects(readCompleteUuidMembership(async(after,s,first)=>({data:first?rows(1,MEMBERSHIP_PAGE_SIZE):rows(200,1),count:first?201:null}),"product_id",signal(),alive));
++});
++test("late retired or aborted page, failed continuation, and exhausted budget cannot publish earlier IDs",async()=>{
++ let current=true;await assert.rejects(readCompleteUuidMembership(async()=>{current=false;return {data:rows(1,1),count:1}},"product_id",signal(),()=>current));
++ const a=new AbortController();await assert.rejects(readCompleteUuidMembership(async()=>{a.abort();return {data:rows(1,1)}},"product_id",a.signal,alive));
++ await assert.rejects(readCompleteUuidMembership(async(after)=>{if(after)throw Error("outage");return {data:rows(1,MEMBERSHIP_PAGE_SIZE),count:201}},"product_id",signal(),alive));
++ let n=0;await assert.rejects(readCompleteUuidMembership(async()=>({data:rows((n++)*MEMBERSHIP_PAGE_SIZE+1,MEMBERSHIP_PAGE_SIZE)}),"product_id",signal(),alive));assert.equal(n,MEMBERSHIP_MAX_PAGES);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 193c99e..d7dca86 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -24673,6 +24673,34 @@ test(discoveryPhotoRecovery
+       }
+       return;
+     }
++    if(process.env.PENCHANT_SMOKE_COMPLETE_MEMBERSHIP_PAGING==="1"){
++      const id=n=>"00000000-0000-0000-0000-"+String(n).padStart(12,"0");
++      const reads={like:[],follow:[]},fail={like:true,follow:true};
++      const pageSize=200,firstIds=Array.from({length:pageSize},(_,n)=>id(n+1));
++      const path=u=>u.origin===origin&&["/rest/v1/product_likes","/rest/v1/user_follows"].includes(u.pathname);
++      await page.route(path,r=>{
++        const req=r.request(),u=new URL(req.url()),key=u.pathname.endsWith("product_likes")?"product_id":"following_id",kind=key==="product_id"?"like":"follow",owner=kind==="like"?"user_id":"follower_id",cursor=u.searchParams.get(key);
++        if(req.method()!=="GET"||u.searchParams.get("select")!==key||u.searchParams.get(owner)!=="eq."+commerceCreatorId||cursor&&!cursor.startsWith("gt."))return r.fallback();
++        assert.equal(u.searchParams.get("limit"),String(pageSize));assert.match(u.searchParams.get("order")??"",new RegExp("^"+key+"\\.asc"));
++        reads[kind].push(cursor);
++        if(!cursor){assert.match(req.headers().prefer??"",/count=exact/);return r.fulfill({json:firstIds.map(v=>({[key]:v})),headers:{"content-range":"0-199/201"}});}
++        assert.equal(cursor,"gt."+firstIds.at(-1));
++        if(fail[kind])return r.fulfill({status:503,json:{message:"Synthetic membership continuation outage"}});
++        return r.fulfill({json:[{[key]:kind==="like"?productId:sellerId}]});
++      });
++      await signInFromProfile();await page.goto(origin+"/"+productId);
++      await page.getByRole("button",{name:"Like status unavailable",exact:true}).waitFor();
++      const retryLike=page.getByRole("button",{name:"Retry likes",exact:true});await retryLike.waitFor();
++      assert.equal(await page.getByRole("button",{name:"Unlike product",exact:true}).count(),0);
++      fail.like=false;await retryLike.press("Enter");await page.getByRole("button",{name:"Unlike product",exact:true}).waitFor();
++      await page.goto(origin);await page.getByLabel("Following feed",{exact:true}).click();
++      const retryFollow=page.getByRole("button",{name:"Retry Following",exact:true});await retryFollow.waitFor();
++      const followed=page.getByTestId(`feed-listing-${productId}`),notFollowed=page.getByTestId(`feed-listing-${otherProductId}`);
++      assert.equal(await followed.count()+await notFollowed.count(),0);
++      fail.follow=false;await retryFollow.press("Enter");await followed.waitFor();assert.equal(await notFollowed.count(),0);
++      assert.ok(reads.like.filter(v=>v!==null).length>=2);assert.ok(reads.follow.filter(v=>v!==null).length>=2);
++      assert.equal(state.likeWrites+state.saveWrites+state.shopClicks,0);assert.deepEqual(failures,[]);return;
++    }
+     if(process.env.PENCHANT_SMOKE_SELLER_BLOCK_SESSION_RACE==="1"){
+       await signInFromProfile();await page.goto(origin);
+       const tile=page.getByTestId(`feed-listing-${productId}`),allowed=page.getByTestId(`feed-listing-${otherProductId}`);

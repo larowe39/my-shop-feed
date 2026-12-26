@@ -15,20 +15,20 @@ env:
   PENCHANT_METRO_WORKERS: "1"
 jobs:
   overlay-check:
-    name: Seller block session safety - ${{ matrix.group }}
+    name: Complete social membership - ${{ matrix.group }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: Same-account refresh while read and block are pending
-            suites: --suite sellerBlockSessionRace
-          - group: Held block read and write receipt recovery
-            suites: --suite sellerBlockReadDeadline --suite sellerBlockWriteReceipt
-          - group: Existing community safety and Feed recovery
-            suites: --suite communitySafetyPilot --suite buyerFeedSafeRecovery
-          - group: Block session policy and native source
+          - group: Multi-page membership and outage retry
+            suites: --suite completeMembershipPaging
+          - group: Reaction and Saved read recovery
+            suites: --suite reactionReadGuard --suite savedReadDeadline
+          - group: Following deadline and community loop
+            suites: --suite followingReadDeadline --suite socialCommunityPilot
+          - group: Membership policies and native source
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -418,6 +418,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact six-file seller block session overlay.")
           PYOVERLAY
+      - name: Verify exact complete social membership overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/complete-uuid-membership")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="ed1d880c7dc02adfc9a0c191524ce729832297560e48447af3b8bd0edde7d3ae" and len(m["files"])==5
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="31fb4a9839ab012407dfd370e5a4b646d7897942e483a5eb131383a5bf27d8dc"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact five-file complete membership overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -427,19 +448,19 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
-      - name: Verify seller block session policy and native source maps
-        if: matrix.group == 'Block session policy and native source'
+      - name: Verify membership policy and native source maps
+        if: matrix.group == 'Membership policies and native source'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-seller-block-read-deadline.mjs scripts/test-seller-block-write.mjs scripts/test-seller-block-session.mjs scripts/test-own-social-activity.mjs scripts/test-own-social-activity-read.mjs scripts/test-own-social-activity-transport.mjs
+          node --experimental-strip-types --test scripts/test-complete-uuid-membership.mjs scripts/test-seller-block-read-deadline.mjs scripts/test-seller-block-session.mjs scripts/test-saved-collection.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs hooks/SellerBlocksContext.tsx lib/sellerBlockSession.ts lib/sellerBlocksRead.ts lib/supabase.ts
+          node scripts/check-native-pilot.mjs hooks/ProductsContext.tsx lib/completeUuidMembership.ts lib/catalogReadDeadline.ts
       - name: Install Playwright Chromium
         if: matrix.suites != ''
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify synthetic seller block visibility and session recovery
+      - name: Verify complete synthetic membership and read recovery
         if: matrix.suites != ''
         env:
           SUITES: ${{ matrix.suites }}
