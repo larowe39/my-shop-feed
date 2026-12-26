@@ -1,0 +1,125 @@
+diff --git a/components/LocalWebLabelReview.web.tsx b/components/LocalWebLabelReview.web.tsx
+index 03f5056..07f4c60 100644
+--- a/components/LocalWebLabelReview.web.tsx
++++ b/components/LocalWebLabelReview.web.tsx
+@@ -1,3 +1,4 @@
++import {showDirectCropRecovery} from "../lib/localDirectCropRecovery";
+ import {isReviewedBrandNameHint} from "../lib/reviewedBrandNameHints";
+ import {LOCAL_POSSIBLE_PRINTED_BRAND_REVIEW,localPossiblePrintedBrand} from "../lib/localPossiblePrintedBrand";
+ import {prepareWidePrintedInkContrast,preparePaddedPrintedInkContrast,type PrintedInkColor} from "../lib/widePrintedInkContrast";
+@@ -30,6 +31,7 @@ import {PHOTO_PRODUCT_LABEL_ENABLED} from "../lib/photoProductLabel";
+ import type { LocalWebLabelReviewProps } from "./LocalWebLabelReview";
+ 
+ const COMPACT_LOCAL_LABEL_RECOVERY=process.env.EXPO_PUBLIC_PENCHANT_COMPACT_LOCAL_LABEL_RECOVERY==="1";
++const DIRECT_LOCAL_CROP_RECOVERY=process.env.EXPO_PUBLIC_PENCHANT_DIRECT_LOCAL_CROP_RECOVERY==="1";
+ const SPARSE_LABEL_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_SPARSE_LABEL_REVIEW==="1";
+ type Status = "idle" | "reading" | "same-photo" | "unsupported" | "unavailable" | "empty" | "review";
+ const hints: Partial<Record<Status, string>> = {
+@@ -349,6 +351,8 @@ export function LocalWebLabelReview({ postPhoto, disabled, selectedCategory, aut
+   const sourceFile = (postPhoto as { file?: File }).file;
+   const canCrop = typeof Blob !== "undefined" && sourceFile instanceof Blob &&
+     ["image/jpeg", "image/png"].includes(sourceFile.type);
++  const directCrop=showDirectCropRecovery({enabled:DIRECT_LOCAL_CROP_RECOVERY,compact:compactRecovery,optionsVisible:recoveryVisible,canCrop,status,hasProposal:!!pick||!!knownBrand||!!possibleBrand||competingBrands.length>0||!!foregroundPick||!!exactPick,checking:exactState==="checking"});
++  const openCrop=()=>{if(!active.current||disabled)return;clear();setCropMode(true);setShowRecovery(true);};
+   return (
+     <View style={styles.panel}>
+       <Text accessibilityRole="header" style={themedText(styles.title)}>{compactRecovery?"Recognize the product":"Read a printed product label"}</Text>
+@@ -357,6 +361,9 @@ export function LocalWebLabelReview({ postPhoto, disabled, selectedCategory, aut
+         onPress={()=>{if(active.current&&!request.current&&!disabled)setShowRecovery(current=>!current);}}>
+         <Text style={themedText(styles.actionText)}>{showRecovery?"Hide recognition options":"Improve photo recognition"}</Text>
+       </Pressable>}
++      {directCrop&&<Pressable accessibilityRole="button" style={styles.action} disabled={disabled} onPress={openCrop}>
++        <Text style={themedText(styles.actionText)}>Crop a label from this photo</Text>
++      </Pressable>}
+       {recoveryVisible&&<>
+       <input ref={input} type="file" accept="image/jpeg,image/png" aria-label="Separate product label file" tabIndex={-1}
+         hidden disabled={disabled} onChange={(event) => choose(event.currentTarget.files?.[0] ?? null)} />
+@@ -376,10 +383,7 @@ export function LocalWebLabelReview({ postPhoto, disabled, selectedCategory, aut
+         </Pressable>
+       )}
+       {canCrop && !cropMode && (
+-        <Pressable accessibilityRole="button" style={styles.action} disabled={disabled} onPress={() => {
+-          clear();
+-          setCropMode(true);setShowRecovery(true);
+-        }}>
++        <Pressable accessibilityRole="button" style={styles.action} disabled={disabled} onPress={openCrop}>
+           <Text style={themedText(styles.actionText)}>Crop a label from this photo</Text>
+         </Pressable>
+       )}
+diff --git a/lib/localDirectCropRecovery.ts b/lib/localDirectCropRecovery.ts
+new file mode 100644
+index 0000000..9a4c766
+--- /dev/null
++++ b/lib/localDirectCropRecovery.ts
+@@ -0,0 +1,9 @@
++// UI policy only. This does not crop, scan, modify or upload a photo.
++export type DirectCropRecoveryState={
++ enabled:boolean;compact:boolean;optionsVisible:boolean;canCrop:boolean;
++ status:string;hasProposal:boolean;checking:boolean;
++};
++export function showDirectCropRecovery(s:DirectCropRecoveryState):boolean{
++ return s.enabled===true&&s.compact===true&&s.optionsVisible===false&&s.canCrop===true&&
++  s.status==="empty"&&s.hasProposal===false&&s.checking===false;
++}
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 7807e1d..7abf61e 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -646,6 +646,9 @@ const suites = Object.freeze({
+     PENCHANT_SMOKE_LOCAL_WEB_LABEL_RETIRE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off",
+   },
+   compactLocalLabelRecoveryOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_COMPACT_LOCAL_LABEL_RECOVERY:"on",PENCHANT_SMOKE_LOCAL_LABEL_FRAME_HINTS:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  directLocalCropRecoveryOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_COMPACT_LOCAL_LABEL_RECOVERY:"on",PENCHANT_SMOKE_DIRECT_LOCAL_CROP_RECOVERY:"on",PENCHANT_SMOKE_LOCAL_LABEL_FRAME_HINTS:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  directLocalCropRecoveryOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_COMPACT_LOCAL_LABEL_RECOVERY:"on",PENCHANT_SMOKE_DIRECT_LOCAL_CROP_RECOVERY:"off",PENCHANT_SMOKE_LOCAL_LABEL_FRAME_HINTS:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitDirectLocalCropRecoveryOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_COMPACT_LOCAL_LABEL_RECOVERY:"on",PENCHANT_SMOKE_DIRECT_LOCAL_CROP_RECOVERY:"on",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_LOCAL_LABEL_FRAME_HINTS:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   compactLocalLabelRecoveryOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_COMPACT_LOCAL_LABEL_RECOVERY:"off",PENCHANT_SMOKE_LOCAL_LABEL_FRAME_HINTS:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   localLabelCropControlsDark:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL_CROP:"1",PENCHANT_SMOKE_LOCAL_LABEL_FRAME_HINTS:"on",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_LABEL_CROP_CONTROL_THEME:"dark",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   localLabelCropControlsLight:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL_CROP:"1",PENCHANT_SMOKE_LOCAL_LABEL_FRAME_HINTS:"on",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_LABEL_CROP_CONTROL_THEME:"light",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 2e97d8d..575449e 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -741,6 +741,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(localWebLabelReview ? { EXPO_PUBLIC_PENCHANT_LOCAL_WEB_LABEL: "1" } : {}),
+       ...(process.env.PENCHANT_SMOKE_LOCAL_LABEL_FRAME_HINTS==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_LABEL_FRAME_HINTS:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_LABEL_CROP_CONTROL_THEME?{EXPO_PUBLIC_PENCHANT_LOCAL_WEB_LABEL_ORIENTATION_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_POSSIBLE_PRINTED_BRAND_REVIEW:"1",EXPO_PUBLIC_PENCHANT_SPARSE_LABEL_REVIEW:"1"}:{}),
++      ...(process.env.PENCHANT_SMOKE_DIRECT_LOCAL_CROP_RECOVERY==="on"?{EXPO_PUBLIC_PENCHANT_DIRECT_LOCAL_CROP_RECOVERY:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_COMPACT_LOCAL_LABEL_RECOVERY==="on"?{EXPO_PUBLIC_PENCHANT_COMPACT_LOCAL_LABEL_RECOVERY:"1"}:{}),
+       ...(["crop","separate"].includes(localLabelOrientationMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_WEB_LABEL_ORIENTATION_REVIEW:"1"}:{}),
+       ...(["on","soda-on","sports-on","edition-on","water-coffee-on","water-coffee-source-on","water-coffee-source-off"].includes(reviewedDrinkLabelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_DRINK_LABEL_REVIEW:"1"}:{}),
+@@ -16444,6 +16445,21 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(big,true,"Red Bull","Red Bull Energy Drink",{id:null,category:"food-drink"});
+           return;
+         }
++        if(process.env.PENCHANT_SMOKE_DIRECT_LOCAL_CROP_RECOVERY==="on"){
++          const unknown=await labelBytes(["NOVA FORGE","WORKBENCH FIXTURE"]),red=await labelBytes(["RED BULL ENERGY DRINK"]);
++          const noMatch=visibleText("No supported product label was recognized. Your photo and caption are unchanged.");
++          const button=name=>page.getByRole("button",{name,exact:true}),more=button("Improve photo recognition"),frame=button("Crop a label from this photo"),separate=button("Choose a separate label close-up");
++          await pickPhoto(unknown,"fixture-direct-crop-first.png");await noMatch.waitFor();await frame.waitFor();assert.equal(await frame.count(),1);assert.equal(await separate.count(),0);assert.equal(await more.getAttribute("aria-expanded"),"false");
++          const previous=state.syntheticLocalLabelRequests?.length??0;assert.ok(previous>0);
++          await frame.press("Enter");const crop=page.getByRole("region",{name:"Crop a label from the post photo",exact:true});await crop.waitFor();await crop.getByRole("button",{name:"Centered wide label",exact:true}).press("Enter");
++          assert.equal(state.syntheticLocalLabelRequests?.length??0,previous);assert.equal(await frame.count(),0);assert.equal(await separate.count(),1);
++          await button("Clear label crop").press("Enter");await more.waitFor();assert.equal(await frame.count(),0);assert.equal(state.syntheticLocalLabelRequests?.length??0,previous);
++          await pickPhoto(unknown,"fixture-direct-crop-replacement.png");await noMatch.waitFor();await frame.waitFor();assert.equal(await separate.count(),0);assert.equal(await frame.count(),1);
++          await more.press("Enter");await separate.waitFor();assert.equal(await frame.count(),1);await button("Hide recognition options").press("Enter");await more.waitFor();assert.equal(await frame.count(),1);assert.equal(await separate.count(),0);
++          assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
++          await pickPhoto(red,"fixture-direct-crop-known.png");await visibleText("Food & Drink · Filled from the product").waitFor();assert.equal(await brand.inputValue(),"Red Bull");assert.equal(await frame.count(),0);
++          assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;
++        }
+         if(process.env.PENCHANT_SMOKE_COMPACT_LOCAL_LABEL_RECOVERY&&!process.env.PENCHANT_SMOKE_INTEGRATED_COMPACT_RECOGNITION&&!process.env.PENCHANT_SMOKE_QUICK_CURVED_BRAND){
+           const mode=process.env.PENCHANT_SMOKE_COMPACT_LOCAL_LABEL_RECOVERY;
+           const unknown=await labelBytes(["NOVA FORGE","WORKBENCH FIXTURE"]);
+diff --git a/scripts/test-local-direct-crop-recovery.mjs b/scripts/test-local-direct-crop-recovery.mjs
+new file mode 100644
+index 0000000..5e27e77
+--- /dev/null
++++ b/scripts/test-local-direct-crop-recovery.mjs
+@@ -0,0 +1,8 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import {showDirectCropRecovery} from "../lib/localDirectCropRecovery.ts";
++const base={enabled:true,compact:true,optionsVisible:false,canCrop:true,status:"empty",hasProposal:false,checking:false};
++test("only compact empty read with locally crop-capable current photo and no active suggestion surfaces direct CTA",()=>{
++ assert.equal(showDirectCropRecovery(base),true);
++ for(const change of [{enabled:false},{compact:false},{optionsVisible:true},{canCrop:false},{hasProposal:true},{checking:true},...["idle","reading","review","unsupported","unavailable","same-photo"].map(status=>({status}))])assert.equal(showDirectCropRecovery({...base,...change}),false);
++});
