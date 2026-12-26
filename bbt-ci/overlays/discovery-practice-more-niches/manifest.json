@@ -1,0 +1,108 @@
+{
+  "baseSource": "0c1bbdfb067bc199c4a61267b047a713c6184392",
+  "candidateSource": "4518593de2d271fc722fc7c20773e99bc86a2ee4",
+  "baseOverlaySha256": "3fb9e24324dde321de596011b6cd33731a71bd33ba5173f95162b8f7464cb93b",
+  "patchSha256": "886d8f3cb8431dd9c70a8b1959c3a5be40ba57aa6fab95948c62c646105bef8b",
+  "files": [
+    {
+      "path": "assets/discovery-practice/discovery-25.png",
+      "beforeSha256": null,
+      "afterSha256": "2b52638eda89c8f215ad357e795b2830f20326b60aa80e5512ae4a3892c91617"
+    },
+    {
+      "path": "assets/discovery-practice/discovery-26.png",
+      "beforeSha256": null,
+      "afterSha256": "44b3d9fd222cedefa598ec5004dd517b4f357855d4f5be2e183c9f7f2e8ab8ee"
+    },
+    {
+      "path": "assets/discovery-practice/discovery-27.png",
+      "beforeSha256": null,
+      "afterSha256": "8bc67d27c475114357188cd3c03ee89b537439abd1fcc2e7308e7998b215918e"
+    },
+    {
+      "path": "assets/discovery-practice/discovery-28.png",
+      "beforeSha256": null,
+      "afterSha256": "66334e307c353097cff45245b63a20331f2e60e914c0f487189970ea31a131e2"
+    },
+    {
+      "path": "assets/discovery-practice/discovery-29.png",
+      "beforeSha256": null,
+      "afterSha256": "dd7987b8d1a590dee73c8fb22cd5de50a71252d550ce42902952d9912818db36"
+    },
+    {
+      "path": "assets/discovery-practice/discovery-30.png",
+      "beforeSha256": null,
+      "afterSha256": "dfd75e88402d7062f85bebf19557d8bfcf89c185fbcb64d13fbbe57d36bd07f3"
+    },
+    {
+      "path": "assets/discovery-practice/discovery-31.png",
+      "beforeSha256": null,
+      "afterSha256": "62a151eb55436ecd7ed91dcaaa23d2383dea42838ed85860a43955959ffad5dd"
+    },
+    {
+      "path": "assets/discovery-practice/discovery-32.png",
+      "beforeSha256": null,
+      "afterSha256": "c57a6a9cabb6c0e5b8d9e2833136b8ffd2a6275423e05258e152134affd65f66"
+    },
+    {
+      "path": "assets/discovery-practice/manifest.json",
+      "beforeSha256": "076c128b462b68c7493668d071493d3f6673fb6e7f600087134a752c4eb97703",
+      "afterSha256": "319462f0086adbe5c401109b39c38b30dd3b5771856e7ccd0577fe5e271c39c5"
+    },
+    {
+      "path": "components/DiscoveryPracticePanel.tsx",
+      "beforeSha256": "8623425649eda5bcf8fbb2261afd5a340a350f007591688b14bd6c89f17f857e",
+      "afterSha256": "fc6cb386bcb303abc6ef1055d5121f84108583b4eaa855fe542d9d05c192d571"
+    },
+    {
+      "path": "lib/discoveryPractice.ts",
+      "beforeSha256": "f9a2bdb6210c1fb65aad904fd6b6379da84d64748475437cf7449b8bb8b1bfee",
+      "afterSha256": "a602bb8eab6ed7444938a4d9f1f651e8a3c633756ea74518eabf2ff8236f7981"
+    },
+    {
+      "path": "lib/discoveryPracticeArtwork.ts",
+      "beforeSha256": "e991efdfa48e6e1a376f2022845e31cfa142dda74264e18004def8c9ad5a33c7",
+      "afterSha256": "184a91960de5cd5fade928eb0dbfbe715e9738aaa5d5097efb23f975fe26546e"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "4eb5386fdef7d090680480b85fe91ff472863bfee5dfc95305358ea68855a9ef",
+      "afterSha256": "7cbcaa4c6261e275b4283abcb0e69c7c2e83de141493b70099136759dee74f82"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "c30f21737251ea1421e4b5a948c8cf2b763480ffb7bdcfc62ba349584640126a",
+      "afterSha256": "80ddc7d0a9f1a0edf8223210b061892c3ba111701771eb3d73636d97961f7973"
+    },
+    {
+      "path": "scripts/check-native-pilot.mjs",
+      "beforeSha256": "9256fb260460d81d67af418bcc4d552e2c93fa5f2c607870138f553714d031d7",
+      "afterSha256": "2bb1834967f27d92c502359a9b3e72d5bdb7b081ebf7d1b25df5ee36001d927a"
+    },
+    {
+      "path": "scripts/generate-discovery-practice-art.py",
+      "beforeSha256": "54c675b95a97b3f4ca16a1dc3cbd5b772ba7b33e46324d47ca503af14657560f",
+      "afterSha256": "064b478912e1cfcea8245ea889ed2f41a56e9a030bc618792e46a472e59de864"
+    },
+    {
+      "path": "scripts/test-discovery-practice.mjs",
+      "beforeSha256": "62d3b28915993310c9fbd7c3401f86b9d5ba45fae4571c3a83e79f4774e976b7",
+      "afterSha256": "08dc72060ae19b624e003d60e4dbdf24d4f7390094b0df5970986f692fd646e8"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "1aac827d52eaeb97c0532fbbe2dec74f3d4600b2e0478b5ca4984af1b5214a4b",
+      "afterSha256": "7ab55f6cd788243717fe001d62c819d17b309a23e4dd9819b6904f027f33a215"
+    },
+    {
+      "path": "scripts/test-verify-fashion-practice-artwork.mjs",
+      "beforeSha256": "5f4b5926a14a771fe9221e8a297ca2d0b65a284f288fb4ddff42579194cc90fa",
+      "afterSha256": "0b97ed613b630e5544bf29d36c7b5e98d46c256dfe62607952770fe602719c38"
+    },
+    {
+      "path": "scripts/verify-fashion-practice-artwork.mjs",
+      "beforeSha256": "1b7447c0ca5c91fb2f2b7528350e77e4e4fa2ef06e5d65b0cd3240ab3a4f86b4",
+      "afterSha256": "df55f8832c0510b0d88745d967edb2acdb27f37bb0105c2b8aa8b28b3b1d5e8b"
+    }
+  ]
+}
