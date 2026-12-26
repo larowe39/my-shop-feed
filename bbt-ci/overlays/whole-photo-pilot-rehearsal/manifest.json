@@ -1,0 +1,18 @@
+{
+  "baseSource": "eacb0e6aea81de807a4ca3aa144f856b34980ed3",
+  "candidateSource": "dfc1211e5e9594ede0c9ea9c2f65192fb77cf0ba",
+  "baseOverlaySha256": "2153ab0fcf27327328dbc59f6a09b34a4200ab382194bb3b4b479ad96b672f4c",
+  "patchSha256": "e738d724edfe14abca9b1ce90b1727e18dae22137ba68bfd81f3040f77b1a5d7",
+  "files": [
+    {
+      "path": "scripts/fixtures/whole-photo-pilot-rehearsal.json",
+      "beforeSha256": null,
+      "afterSha256": "2f4e96ffbde9d0f9844fa97059d4b35b59abc99a82722010602bec37bd745016"
+    },
+    {
+      "path": "scripts/test-whole-photo-pilot-rehearsal.mjs",
+      "beforeSha256": null,
+      "afterSha256": "56f3ee4fdb5dba2265640563d6307d50dd3b29e7b97eb54c78de55b1cd0b7598"
+    }
+  ]
+}

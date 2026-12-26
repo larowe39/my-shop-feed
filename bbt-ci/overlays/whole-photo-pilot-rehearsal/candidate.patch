@@ -1,0 +1,163 @@
+diff --git a/scripts/fixtures/whole-photo-pilot-rehearsal.json b/scripts/fixtures/whole-photo-pilot-rehearsal.json
+new file mode 100644
+index 0000000..61001a9
+--- /dev/null
++++ b/scripts/fixtures/whole-photo-pilot-rehearsal.json
+@@ -0,0 +1,116 @@
++{
++  "schema": "penchant-private-whole-photo-pilot-v1",
++  "scope": "isolated browser fixtures with synthetic accounts, photos, and loopback services; no hosted data, physical device, or deployment",
++  "lanes": [
++    {
++      "name": "Account gate and share boundary",
++      "engine": "chromium",
++      "suites": [
++        "accountGateKeepsBackAndReloadSignedOut",
++        "sharedPhotoAfterRequiredSignIn",
++        "withdrawnSharedPhotoPrivateLedger"
++      ],
++      "proves": "require sign-in on ordinary and direct-link paths; withdrawn share is not visible and feedback stays private"
++    },
++    {
++      "name": "Photo-first Feed and ongoing niche mix",
++      "engine": "chromium",
++      "suites": [
++        "signedInFeedPinnedWordmark",
++        "continuedFeedNicheMix",
++        "continuousFeedReviewBoundary"
++      ],
++      "proves": "wordmark stays accessible while other controls scroll, feed continues with varied approved creator photos"
++    },
++    {
++      "name": "Three-column Discover continuation and return",
++      "engine": "chromium",
++      "suites": [
++        "pagedDiscoverWallKeyboardReturn",
++        "pagedDiscoverRetriesAndContinues"
++      ],
++      "proves": "photo-only discovery wall, loading and retry, focus/navigation without a purchase funnel"
++    },
++    {
++      "name": "Category funnel, fashion and collection entry",
++      "engine": "chromium",
++      "suites": [
++        "canonicalCategoryBrowseDark",
++        "recoveredFashionCatalog",
++        "categoryPagedWallCollections"
++      ],
++      "proves": "category selection and photo wall narrow appropriately; appearance and held collection entry remain usable"
++    },
++    {
++      "name": "Creator photo-only publishing and receipt recovery",
++      "engine": "chromium",
++      "suites": [
++        "studioUnreadableBarcodePhotoOnlyViewer",
++        "studioPublishEditViewerReceipts"
++      ],
++      "proves": "photo with optional caption can publish even when recognition abstains; bounded write and edit receipts preserve viewer visibility"
++    },
++    {
++      "name": "Token-free corroborated creator-to-viewer journey",
++      "engine": "chromium",
++      "suites": [
++        "cumulativeRootClassicalCorroborationJourney"
++      ],
++      "proves": "synthetic local photo evidence, explicit creator confirmation and downstream preselected discovery without paid token calls"
++    },
++    {
++      "name": "Photo touch gestures and private collection isolation",
++      "engine": "chromium",
++      "suites": [
++        "touchDiscoverDoubleLike",
++        "touchDiscoverCollectionDrop",
++        "touchCollectionAccountBoundary"
++      ],
++      "proves": "double tap is Like, hold and deliberate drag are private collection membership, never an automatic Save; account change retires old membership"
++    },
++    {
++      "name": "Signed-in private Ledger and appearance",
++      "engine": "chromium",
++      "suites": [
++        "ledgerBrowseTriage",
++        "ledgerSessionBoundary",
++        "appearanceCrossTab"
++      ],
++      "proves": "private feedback on relevant surfaces without cross-account leak, appearance survives tab navigation"
++    },
++    {
++      "name": "Offline WebKit appearance and home-screen shell",
++      "engine": "webkit",
++      "suites": [
++        "webkitAppearanceCrossTab",
++        "webkitInstallShellAppearance"
++      ],
++      "proves": "Linux WebKit browser compatibility and local appearance/install-shell behavior, not iPhone operating-system installation"
++    }
++  ],
++  "deviceGate": [
++    "Verify on the user's actual iPhone and the explicitly authorized Staging account only; no guest bypass.",
++    "Upload a real HEIC/JPEG photo and caption, with and without optional product details; confirm persisted photo is visible to the intended signed-in viewer.",
++    "Review actual on-device OCR/barcode/visual suggestions for varied products and accept or correct rather than inferring unsupported variants.",
++    "Use a physical double tap, long press, drag and scroll on Feed, Discover, Categories and Collections; verify dark mode and accessibility.",
++    "Check real account sign-out, private feedback permissions, and optional outbound page only with approved Staging authorization; never treat a click attempt as payment."
++  ],
++  "nativeScope": {
++    "flags": [
++      "--catalog-navigation-fixture",
++      "--native-collection-drag-fixture",
++      "--retail-barcode-fixture",
++      "--recognition-ledger-fixture",
++      "--ios-vision-adapter-fixture"
++    ],
++    "commonSources": [
++      "app/(tabs)/upload.tsx",
++      "components/SavedListControls.tsx",
++      "components/FeedbackLedger.tsx",
++      "lib/recognitionDiagnosticLedger.ts",
++      "components/ProductGrid.tsx",
++      "app/(tabs)/search.tsx"
++    ],
++    "proof": "Paired offline source exports and platform-specific iPhone Vision adapter; no Swift, physical iPhone/Android gesture, hosted account, storage or sale proof."
++  }
++}
+diff --git a/scripts/test-whole-photo-pilot-rehearsal.mjs b/scripts/test-whole-photo-pilot-rehearsal.mjs
+new file mode 100644
+index 0000000..9b51182
+--- /dev/null
++++ b/scripts/test-whole-photo-pilot-rehearsal.mjs
+@@ -0,0 +1,35 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import rehearsal from "./fixtures/whole-photo-pilot-rehearsal.json" with {type:"json"};
++import {environmentForCheck,selectChecks} from "./pilot-regressions.mjs";
++import {offlineNativeEnvironment,parseNativePilotArgs,CATALOG_NAVIGATION_FLAGS} from "./check-native-pilot.mjs";
++
++const inherited={SUPABASE_ACCESS_TOKEN:"not-a-fixture",EXPO_PUBLIC_SUPABASE_URL:"not-a-fixture",EXPO_PUBLIC_SUPABASE_ANON_KEY:"not-a-fixture",EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_LEDGER:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1"};
++test("twenty-two isolated journeys map whole pilot requirements without claiming a deployed app",()=>{
++ assert.equal(rehearsal.schema,"penchant-private-whole-photo-pilot-v1");assert.equal(rehearsal.lanes.length,9);
++ assert.match(rehearsal.scope,/synthetic accounts/);assert.match(rehearsal.scope,/no hosted data, physical device, or deployment/);
++ const suites=rehearsal.lanes.flatMap(l=>l.suites);assert.equal(suites.length,22);assert.equal(new Set(suites).size,suites.length);
++ for(const lane of rehearsal.lanes){assert.ok(lane.suites.length>=1&&lane.suites.length<=3);assert.ok(lane.proves.length>40);assert.ok(["chromium","webkit"].includes(lane.engine));
++  const plan=selectChecks(lane.suites.flatMap(s=>["--suite",s]).concat("--plan"));assert.deepEqual(plan.names,lane.suites);assert.equal(plan.plan,true);
++  for(const suite of lane.suites){const env=environmentForCheck(inherited,suite);assert.equal(env.EXPO_OFFLINE,"1");assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_ANON_KEY,undefined);assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS,undefined);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,lane.engine==="webkit"?"1":undefined);}
++ }
++ assert.equal(rehearsal.deviceGate.length,5);assert.match(rehearsal.deviceGate.join(" "),/physical double tap/);assert.match(rehearsal.deviceGate.join(" "),/HEIC\/JPEG/);
++});
++test("critical journeys use explicit independent gate, wordmark, category, creator-only, touch and Ledger switches",()=>{
++ const check=(suite,flags)=>{const env=environmentForCheck({},suite);for(const [key,value]of Object.entries(flags))assert.equal(env[key],value,suite+":"+key);};
++ check("accountGateKeepsBackAndReloadSignedOut",{PENCHANT_SMOKE_ACCOUNT_GATE:"history"});
++ check("signedInFeedPinnedWordmark",{PENCHANT_SMOKE_FEED_WORDMARK_SCROLL:"1"});
++ check("canonicalCategoryBrowseDark",{PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"1",PENCHANT_SMOKE_APPEARANCE:"1"});
++ check("touchDiscoverDoubleLike",{PENCHANT_SMOKE_DISCOVER_WEB_DOUBLE_TAP_LIKE:"1"});
++ check("touchDiscoverCollectionDrop",{PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG:"1"});
++ check("ledgerBrowseTriage",{PENCHANT_SMOKE_LEDGER:"1",PENCHANT_SMOKE_LEDGER_COLLECTION_TRIAGE:"browse"});
++ check("appearanceCrossTab",{PENCHANT_SMOKE_APPEARANCE_CROSS_TAB:"1"});
++ check("cumulativeRootClassicalCorroborationJourney",{PENCHANT_SMOKE_VISUAL_REVIEW:"local-classical-corroborated-match",PENCHANT_SMOKE_CUMULATIVE_ROOT_CLASSICAL:"1"});
++});
++
++
++test("native source-only rehearsal keeps common navigation and privacy separate from actual iPhone claims",()=>{
++ const n=rehearsal.nativeScope;const args=parseNativePilotArgs([...n.flags,...n.commonSources]);assert.equal(args.catalogNavigationFixture,true);assert.equal(args.nativeCollectionDragFixture,true);assert.equal(args.retailBarcodeFixture,true);assert.equal(args.recognitionLedgerFixture,true);assert.equal(args.iosVisionAdapterFixture,true);assert.deepEqual(args.paths,n.commonSources);
++ const env=offlineNativeEnvironment(inherited,"/tmp/fixture",args);for(const name of CATALOG_NAVIGATION_FLAGS)assert.equal(env["EXPO_PUBLIC_PENCHANT_"+name],"1");
++ assert.equal(env.EXPO_PUBLIC_PENCHANT_NATIVE_COLLECTION_DRAG,"1");assert.equal(env.EXPO_PUBLIC_PENCHANT_LOCAL_RETAIL_BARCODE,"1");assert.equal(env.EXPO_PUBLIC_PENCHANT_LEDGER_RECOGNITION_DIAGNOSTIC,"1");assert.equal(env.EXPO_PUBLIC_PENCHANT_LOCAL_IOS_VISION_LABEL,"1");assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,"http://127.0.0.1:54321");assert.equal(env.EXPO_PUBLIC_SUPABASE_ANON_KEY,"offline-test-only");assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS,undefined);assert.match(n.proof,/no Swift, physical iPhone/);
++});
