@@ -1,0 +1,221 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index 50db4362..a2c46ae7 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -49,6 +49,7 @@ import {isNameHintSlug,isReviewedBrandNameHint} from "../../lib/reviewedBrandNam
+ import {LOCAL_PRINTED_NAME_HINT_REVIEW,LOCAL_KNOWN_BRAND_REVIEW} from "../../lib/localKnownPrintedBrand";
+ import {LOCAL_FRAGRANCE_PRINTED_FORMAT_REVIEW} from "../../lib/reviewedFragrancePrintedFormat";
+ import {LOCAL_WATCH_PRINTED_REFERENCE_REVIEW} from "../../lib/reviewedWatchPrintedReference";
++import {LOCAL_COFFEE_PRINTED_PARENT_REVIEW} from "../../lib/reviewedCoffeePrintedParent";
+ import {LOCAL_YETI_PRINTED_PARENT_REVIEW} from "../../lib/reviewedYetiPrintedParent";
+ import {LOCAL_MILWAUKEE_M12_PRINTED_MODEL_REVIEW} from "../../lib/reviewedMilwaukeeM12PrintedModel";
+ import {LOCAL_MICHELIN_PRINTED_PARENT_REVIEW} from "../../lib/reviewedMichelinPrintedParent";
+@@ -1684,7 +1685,7 @@ function SignedInUpload() {
+                       }}/>
+                   )}
+                 {LOCAL_WEB_LABEL_PILOT && photo && !needsPublishReview && !brand.trim() && !taggedBrand && !taggedProduct && (!PHOTO_PRODUCT_LABEL_ENABLED||!manualProductLabel.trim()) &&
+-                  (!selectedCategory || selectedCategory === FOOD_DRINK_DEPARTMENT || selectedCategory === "electronics" || LOCAL_PERSONAL_CARE_LABEL_REVIEW&&selectedCategory==="beauty" || LOCAL_KNOWN_BRAND_REVIEW || LOCAL_WORKSHOP_LABEL_REVIEW&&selectedCategory==="automotive" || LOCAL_FRAGRANCE_PRINTED_FORMAT_REVIEW&&selectedCategory==="beauty" || LOCAL_WATCH_PRINTED_REFERENCE_REVIEW&&selectedCategory==="watches" || (LOCAL_FISHING_PRINTED_PARENT_REVIEW||LOCAL_YETI_PRINTED_PARENT_REVIEW)&&selectedCategory==="outdoors" || (LOCAL_MICHELIN_PRINTED_PARENT_REVIEW||LOCAL_MILWAUKEE_M12_PRINTED_MODEL_REVIEW)&&selectedCategory==="automotive" || LOCAL_MANUFACTURER_MODEL_REVIEW&&(selectedCategory==="automotive"||selectedCategory==="fashion") || LEVIS_CARE_LABEL_REVIEW&&PHOTO_PRODUCT_LABEL_ENABLED&&selectedCategory==="fashion" || LOCAL_PRINTED_TEXT_REVIEW&&LOCAL_PRINTED_PRODUCT_TEXT_REVIEW&&PHOTO_PRODUCT_LABEL_ENABLED) && (
++                  (!selectedCategory || selectedCategory === FOOD_DRINK_DEPARTMENT || selectedCategory === "electronics" || LOCAL_COFFEE_PRINTED_PARENT_REVIEW&&selectedCategory==="home" || LOCAL_PERSONAL_CARE_LABEL_REVIEW&&selectedCategory==="beauty" || LOCAL_KNOWN_BRAND_REVIEW || LOCAL_WORKSHOP_LABEL_REVIEW&&selectedCategory==="automotive" || LOCAL_FRAGRANCE_PRINTED_FORMAT_REVIEW&&selectedCategory==="beauty" || LOCAL_WATCH_PRINTED_REFERENCE_REVIEW&&selectedCategory==="watches" || (LOCAL_FISHING_PRINTED_PARENT_REVIEW||LOCAL_YETI_PRINTED_PARENT_REVIEW)&&selectedCategory==="outdoors" || (LOCAL_MICHELIN_PRINTED_PARENT_REVIEW||LOCAL_MILWAUKEE_M12_PRINTED_MODEL_REVIEW)&&selectedCategory==="automotive" || LOCAL_MANUFACTURER_MODEL_REVIEW&&(selectedCategory==="automotive"||selectedCategory==="fashion") || LEVIS_CARE_LABEL_REVIEW&&PHOTO_PRODUCT_LABEL_ENABLED&&selectedCategory==="fashion" || LOCAL_PRINTED_TEXT_REVIEW&&LOCAL_PRINTED_PRODUCT_TEXT_REVIEW&&PHOTO_PRODUCT_LABEL_ENABLED) && (
+                     <LocalWebLabelReview onManualBrandEntry={enterBrandManually} postPhoto={photo} disabled={submitting || pickerPending || webLabelOrder.waiting} selectedCategory={selectedCategory}
+                       autoReadSelectedPhoto={webLabelOrder.automatic} autoFillSelectedPhoto={LOCAL_WEB_LABEL_AUTO_FILL} allowSelectedPhotoRead={webLabelOrder.manual}
+                       claimAutoRead={() => {
+diff --git a/components/LocalWebLabelReview.web.tsx b/components/LocalWebLabelReview.web.tsx
+index 912af0df..3c67766e 100644
+--- a/components/LocalWebLabelReview.web.tsx
++++ b/components/LocalWebLabelReview.web.tsx
+@@ -548,7 +548,7 @@ export function LocalWebLabelReview({ postPhoto, disabled, selectedCategory, aut
+       {pick && status === "review" ? (
+         <View>
+           {extraReview&&<Text style={themedText(styles.hint)}>A possible printed label was recovered locally. Confirm the product before using this suggestion.</Text>}
+-          <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Suggested from the label: {pick.product.name} · {LOCAL_LABEL_CATEGORY_TITLES[pick.product.category]}. {("source" in pick&&pick.source==="knipex-printed-part")?"Exact printed part number; confirm the tool. No package or link is inferred.":("source" in pick&&pick.source==="manufacturer-model")?(pick.brand.slug==="ikea"?"Exact printed IKEA article number; confirm your furniture configuration. No link is inferred.":"Exact printed manufacturer model; confirm the object. No variant or link is inferred."):("source" in pick&&pick.source==="fishing-printed-parent")?"Exact printed parent name; confirm the reel. No size, variant or link is inferred.":("source" in pick&&pick.source==="milwaukee-m12-printed-model")?"Exact marked tool model; confirm the individual tool. No kit, package or link is inferred.":("source" in pick&&pick.source==="yeti-printed-parent")?"Exact printed drinkware name; confirm capacity and format. No color, variant, package or link is inferred.":("source" in pick&&pick.source==="michelin-printed-parent")?"Exact printed tire line; confirm it on your tire. No size, fitment, variant or link is inferred.":("source" in pick&&pick.source==="watch-printed-reference")?"Exact printed reference; confirm the watch. This does not verify authenticity or value.":("source" in pick&&pick.source==="fragrance-printed-format")?"Exact printed fragrance format; confirm the item. No bottle size, variant or link is inferred.":"No product link will be added."}</Text>
++          <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Suggested from the label: {pick.product.name} · {LOCAL_LABEL_CATEGORY_TITLES[pick.product.category]}. {("source" in pick&&pick.source==="knipex-printed-part")?"Exact printed part number; confirm the tool. No package or link is inferred.":("source" in pick&&pick.source==="manufacturer-model")?(pick.brand.slug==="ikea"?"Exact printed IKEA article number; confirm your furniture configuration. No link is inferred.":"Exact printed manufacturer model; confirm the object. No variant or link is inferred."):("source" in pick&&pick.source==="fishing-printed-parent")?"Exact printed parent name; confirm the reel. No size, variant or link is inferred.":("source" in pick&&pick.source==="milwaukee-m12-printed-model")?"Exact marked tool model; confirm the individual tool. No kit, package or link is inferred.":("source" in pick&&pick.source==="coffee-printed-parent")?"Exact printed coffee equipment name; confirm the product. No color, package, SKU or link is inferred.":("source" in pick&&pick.source==="yeti-printed-parent")?"Exact printed drinkware name; confirm capacity and format. No color, variant, package or link is inferred.":("source" in pick&&pick.source==="michelin-printed-parent")?"Exact printed tire line; confirm it on your tire. No size, fitment, variant or link is inferred.":("source" in pick&&pick.source==="watch-printed-reference")?"Exact printed reference; confirm the watch. This does not verify authenticity or value.":("source" in pick&&pick.source==="fragrance-printed-format")?"Exact printed fragrance format; confirm the item. No bottle size, variant or link is inferred.":"No product link will be added."}</Text>
+           <Pressable accessibilityRole="button" disabled={disabled} style={styles.action} onPress={() => {
+             if (!active.current || disabled) return;
+             onApply(pick);
+diff --git a/lib/localWebLabelSuggestion.ts b/lib/localWebLabelSuggestion.ts
+index d1a84eb6..8b8136c7 100644
+--- a/lib/localWebLabelSuggestion.ts
++++ b/lib/localWebLabelSuggestion.ts
+@@ -3,6 +3,7 @@ import {hasKnipexPrintedMaker,reviewedKnipexPrintedPart,type KnipexPrintedPartPi
+ import {LOCAL_FRAGRANCE_PRINTED_FORMAT_REVIEW,reviewedFragrancePrintedFormat,type FragrancePrintedFormatPick} from "./reviewedFragrancePrintedFormat.ts";
+ import {LOCAL_WATCH_PRINTED_REFERENCE_REVIEW,reviewedWatchPrintedReference,type WatchPrintedReferencePick} from "./reviewedWatchPrintedReference.ts";
+ import {LOCAL_FISHING_PRINTED_PARENT_REVIEW,reviewedFishingPrintedParent,type FishingPrintedParentPick} from "./reviewedFishingPrintedParent.ts";
++import {LOCAL_COFFEE_PRINTED_PARENT_REVIEW,reviewedCoffeePrintedParent,type CoffeePrintedParentPick} from "./reviewedCoffeePrintedParent.ts";
+ import {LOCAL_YETI_PRINTED_PARENT_REVIEW,reviewedYetiPrintedParent,type YetiPrintedParentPick} from "./reviewedYetiPrintedParent.ts";
+ import {LOCAL_MILWAUKEE_M12_PRINTED_MODEL_REVIEW,reviewedMilwaukeeM12PrintedModel,type MilwaukeeM12PrintedModelPick} from "./reviewedMilwaukeeM12PrintedModel.ts";
+ import {LOCAL_MICHELIN_PRINTED_PARENT_REVIEW,reviewedMichelinPrintedParent,type MichelinPrintedParentPick} from "./reviewedMichelinPrintedParent.ts";
+@@ -60,7 +61,7 @@ export function hasOtherKnownPrintedBrand(lines:readonly WebLabelLine[], except:
+     names.some(name=>normalized(line.text)===name||(name.length>=4&&(" "+normalized(line.text)+" ").includes(" "+name+" "))));
+ }
+ export const LOCAL_LABEL_CATEGORY_TITLES = { "food-drink": "Food & Drink", electronics: "Electronics", automotive: "Automotive", fashion: "Fashion", beauty: "Beauty", home: "Home", outdoors:"Outdoors", watches:"Watches" } as const;
+-export type LocalWebLabelPick = KnipexPrintedPartPick | FragrancePrintedFormatPick | WatchPrintedReferencePick | FishingPrintedParentPick | MichelinPrintedParentPick | YetiPrintedParentPick | MilwaukeeM12PrintedModelPick | ReviewedWaterCoffeeLabelPick | ReviewedSnackLabelPick | PersonalCareLabelPick | WorkshopLabelPick | ReviewedDrinkLabelPick | ManufacturerModelPick | {
++export type LocalWebLabelPick = KnipexPrintedPartPick | FragrancePrintedFormatPick | WatchPrintedReferencePick | FishingPrintedParentPick | MichelinPrintedParentPick | YetiPrintedParentPick | CoffeePrintedParentPick | MilwaukeeM12PrintedModelPick | ReviewedWaterCoffeeLabelPick | ReviewedSnackLabelPick | PersonalCareLabelPick | WorkshopLabelPick | ReviewedDrinkLabelPick | ManufacturerModelPick | {
+   brand: { id: null; slug: (typeof approvedBrands)[number]["key"]; name: (typeof approvedBrands)[number]["name"] };
+   product: { id: null; key: string; name: string; category: keyof typeof LOCAL_LABEL_CATEGORY_TITLES; model: string | null };
+ };
+@@ -72,6 +73,7 @@ function localWebLabelSuggestionCandidate(
+   if(LOCAL_FRAGRANCE_PRINTED_FORMAT_REVIEW){const fragrance=reviewedFragrancePrintedFormat(lines,selectedCategory);if(fragrance)return fragrance;}
+   if(LOCAL_WATCH_PRINTED_REFERENCE_REVIEW){const watch=reviewedWatchPrintedReference(lines,selectedCategory);if(watch)return watch;}
+   if(LOCAL_FISHING_PRINTED_PARENT_REVIEW){const parent=reviewedFishingPrintedParent(lines,selectedCategory);if(parent)return parent;}
++  if(LOCAL_COFFEE_PRINTED_PARENT_REVIEW){const parent=reviewedCoffeePrintedParent(lines,selectedCategory);if(parent)return parent;}
+   if(LOCAL_YETI_PRINTED_PARENT_REVIEW){const parent=reviewedYetiPrintedParent(lines,selectedCategory);if(parent)return parent;}
+   if(LOCAL_MICHELIN_PRINTED_PARENT_REVIEW){const parent=reviewedMichelinPrintedParent(lines,selectedCategory);if(parent)return parent;}
+   if(LOCAL_MILWAUKEE_M12_PRINTED_MODEL_REVIEW){const model=reviewedMilwaukeeM12PrintedModel(lines,selectedCategory);if(model)return model;}
+diff --git a/lib/reviewedCoffeePrintedParent.ts b/lib/reviewedCoffeePrintedParent.ts
+new file mode 100644
+index 00000000..ef060fe8
+--- /dev/null
++++ b/lib/reviewedCoffeePrintedParent.ts
+@@ -0,0 +1,38 @@
++import baratza from "../catalog-data/home/baratza.json" with {type:"json"};
++import cuisinart from "../catalog-data/home/cuisinart.json" with {type:"json"};
++import brands from "./uploadCatalogBrands.json" with {type:"json"};
++import products from "./uploadCatalogProducts.json" with {type:"json"};
++import type {WebLabelLine,WebLabelBounds} from "./readLocalWebLabel.ts";
++
++// Manual confirmation only. A partly visible Encore or Sette 270 could be
++// the ESP or Wi sibling. Do not guess or infer a model from a silhouette.
++export const LOCAL_COFFEE_PRINTED_PARENT_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_COFFEE_PRINTED_PARENT_REVIEW==="1";
++export type CoffeePrintedParentPick={source:"coffee-printed-parent";brand:{id:null;slug:string;name:string};product:{id:null;key:string;name:string;category:"home";model:null}};
++const allowed=new Set(["baratza-encore-esp","baratza-virtuoso-plus","baratza-sette-30","baratza-sette-270wi","baratza-vario-plus","baratza-vario-w-plus","cuisinart-brew-central-12-cup","cuisinart-14-cup-programmable"]);
++const word=(text:string)=>text.trim().replace(/\s+/gu," ").toLowerCase();
++const roster=[baratza,cuisinart].flatMap(doc=>doc.products.flatMap(p=>{
++ if(!allowed.has(p.slug)||p.status!=="active"||p.source.type!=="manufacturer"||p.source.market!=="US"||p.subcategoryPath.join("/")!==(doc===baratza?"kitchen/coffee-grinders":"kitchen/coffee-makers"))return [];
++ const brand=brands.find(b=>b.slug===doc.brand.slug&&b.name===doc.brand.name),product=products.find(r=>r.brand===doc.brand.slug&&r.slug===p.slug&&r.name===p.name&&r.category==="home"&&r.model===null);
++ return brand&&product?[{brand:{id:null as null,slug:brand.slug,name:brand.name},product:{id:null as null,key:product.slug,name:product.name,category:"home" as const,model:null}}]:[];
++}));
++const bounds=(b:WebLabelBounds|undefined)=>b&&[b.left,b.top,b.right,b.bottom].every(Number.isFinite)&&b.left>=0&&b.top>=0&&b.right<=1&&b.bottom<=1&&b.left<b.right&&b.top<b.bottom?b:null;
++function aligned(a:WebLabelLine,b:WebLabelLine){
++ const x=bounds(a.bounds),y=bounds(b.bounds);if(!x||!y)return false;
++ const gap=y.top-x.bottom,overlap=Math.min(x.right,y.right)-Math.max(x.left,y.left);
++ return gap>=0&&gap<=Math.min(.10,1.25*Math.max(x.bottom-x.top,y.bottom-y.top))&&overlap>=.65*Math.min(x.right-x.left,y.right-y.left);
++}
++export function reviewedCoffeePrintedParent(lines:readonly WebLabelLine[],category?:string):CoffeePrintedParentPick|null{
++ if(category&&category!=="home"||!Array.isArray(lines)||!lines.length||lines.length>32)return null;
++ if(lines.some(l=>!l||typeof l.text!=="string"||l.text.length>160||!Number.isFinite(l.confidence)||l.confidence<0||l.confidence>1))return null;
++ const relevant=lines.filter(l=>l.text.trim()).map(line=>({line,text:word(line.text)}));
++ // Plus is part of the identity: neither loss nor replacement with an
++ // OCR lookalike, nor additional text, is treated as a reviewed label.
++ if(!relevant.length||relevant.length>2||relevant.some(r=>r.line.confidence<.94||!(/^[a-z0-9 +]+$/.test(r.text))||/[\p{C}]/u.test(r.line.text)))return null;
++ const matches=roster.filter(row=>{
++  const maker=word(row.brand.name),parent=word(row.product.name);
++  if(relevant.length===1)return relevant[0].text===maker+" "+parent;
++  const a=relevant.find(r=>r.text===maker),b=relevant.find(r=>r.text===parent);
++  return !!a&&!!b&&aligned(a.line,b.line);
++ });
++ return matches.length===1?{source:"coffee-printed-parent",...matches[0]}:null;
++}
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 923b061e..c510c5f7 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -400,6 +400,9 @@ const suites = Object.freeze({
+   webkitJblHomeAudioSourceOn:{PENCHANT_SMOKE_JBL_HOME_AUDIO_SOURCE:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   jblHomeAudioBrowse:{PENCHANT_SMOKE_CREATOR_TAGGED_ELECTRONICS:"audio",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitJblHomeAudioBrowse:{PENCHANT_SMOKE_CREATOR_TAGGED_ELECTRONICS:"audio",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  coffeePrintedParentOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_COFFEE_PRINTED_PARENT:"on"},
++  coffeePrintedParentOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_COFFEE_PRINTED_PARENT:"off"},
++  webkitCoffeePrintedParentOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_COFFEE_PRINTED_PARENT:"on"},
+   coffeeEquipmentCreatorOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_COFFEE_EQUIPMENT_CREATOR:"on"},
+   coffeeEquipmentCreatorOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_COFFEE_EQUIPMENT_CREATOR:"off"},
+   coffeeEquipmentTypedSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_COFFEE_EQUIPMENT_TYPED_SOURCE:"on"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 2d0d9985..6935d31c 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -231,6 +231,7 @@ const sharkSourceJourney=process.env.PENCHANT_SMOKE_SHARK_SOURCE_JOURNEY;
+ const sharkPrintedMode=process.env.PENCHANT_SMOKE_SHARK_PRINTED_MODEL;
+ const keurigTypedSource=process.env.PENCHANT_SMOKE_KEURIG_TYPED_SOURCE;
+ const coffeeEquipmentTypedSource=process.env.PENCHANT_SMOKE_COFFEE_EQUIPMENT_TYPED_SOURCE;
++const coffeePrintedMode=process.env.PENCHANT_SMOKE_COFFEE_PRINTED_PARENT;
+ const jblHomeAudioSource=process.env.PENCHANT_SMOKE_JBL_HOME_AUDIO_SOURCE;
+ const jblHomeAudioCreator=process.env.PENCHANT_SMOKE_JBL_HOME_AUDIO_CREATOR;
+ const keurigCreatorJourney=process.env.PENCHANT_SMOKE_KEURIG_CREATOR_JOURNEY;
+@@ -688,6 +689,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(creatorFishingMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorFishingMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FISHING_BROWSE:"1"}:{}),...(creatorFishingMode==="older"?{EXPO_PUBLIC_PENCHANT_PAGED_FOR_YOU_FEED:"1",EXPO_PUBLIC_PENCHANT_PAGED_CATEGORY_PHOTOS:"1"}:{})}:{}),
+       ...(process.env.PENCHANT_SMOKE_OUTDOOR_PACKAGE_VIEWER==="1"?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CAMPING_BROWSE:"1"}:{}),
+       ...(yetiSourceJourney==="on"||otterBoxSourceJourney==="on"||sharkSourceJourney==="on"||coffeeEquipmentTypedSource==="on"||keurigTypedSource==="on"||jblHomeAudioSource==="on"||jblHomeAudioCreator==="on"||keurigCreatorJourney==="on"||coffeeEquipmentCreator==="on"?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...(coffeePrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_COFFEE_PRINTED_PARENT_REVIEW:"1"}:{}),
+       ...(yetiCreatorJourney?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CAMPING_BROWSE:"1",...(yetiPrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_YETI_PRINTED_PARENT_REVIEW:"1"}:{})}:{}),
+       ...(m12PrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_MILWAUKEE_M12_PRINTED_MODEL_REVIEW:"1"}:{}),
+       ...(michelinPrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_MICHELIN_PRINTED_PARENT_REVIEW:"1"}:{}),
+@@ -13750,7 +13752,7 @@ test(discoveryPhotoRecovery
+         }
+         return route.fallback();
+       });
+-      if(coffeeEquipmentTypedSource||keurigTypedSource||jblHomeAudioSource||jblHomeAudioCreator||keurigCreatorJourney||coffeeEquipmentCreator||sharkMode||otterBoxMode||yetiCreatorJourney||process.env.PENCHANT_SMOKE_MALFORMED_LOCAL_RECEIPT==="1"||workshopLabelMode.startsWith("review-knipex")||workshopLabelMode.startsWith("off-knipex")||(knownBrandMode.startsWith("namehint")||knownBrandMode.startsWith("mitutoyo-legacy")||knownBrandMode.startsWith("starrett-manual")||knownBrandMode.startsWith("libbey-manual")||knownBrandMode.startsWith("ikea-manual")||knownBrandMode.startsWith("llbean-manual")||knownBrandMode.startsWith("maker-veto"))||fragranceCreatorJourney||watchCreatorJourney||fishingCreatorJourney||electronicsCreatorJourney||energyCreatorJourney||officialPageMode||manufacturerModelMode.startsWith("stanley-model-")||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode.startsWith("home-model-")||manufacturerModelMode.startsWith("ikea-article-")||(manufacturerModelMode==="home-ninja-on"||manufacturerModelMode==="home-ninja-air-on"||manufacturerModelMode==="home-ninja-collection-on")||process.env.PENCHANT_SMOKE_MOTORCYCLE_STARTER||process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER||process.env.PENCHANT_SMOKE_DICKIES_STARTER||process.env.PENCHANT_SMOKE_REP_STARTER||process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS||process.env.PENCHANT_SMOKE_SHORT_EXACT_BRAND||process.env.PENCHANT_SMOKE_SHORT_BRAND_PREFIX||process.env.PENCHANT_SMOKE_BRAND_SUGGESTION_COHERENCE||process.env.PENCHANT_SMOKE_BRAND_CROSS_INDEX_CONFLICT||process.env.PENCHANT_SMOKE_STARTER_BRAND_IDENTITY_FENCE||process.env.PENCHANT_SMOKE_LOCAL_PRODUCT_SPELLING||process.env.PENCHANT_SMOKE_LOCAL_BRAND_SPELLING||process.env.PENCHANT_SMOKE_UPLOAD_CATALOG_SESSION_ROTATION||process.env.PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE||process.env.PENCHANT_SMOKE_MAKER_BARCODE_FENCE||process.env.PENCHANT_SMOKE_CATALOG_ALIAS_FENCE||process.env.PENCHANT_SMOKE_REVIEWED_STARTER_PRIVATE==="1"||process.env.PENCHANT_SMOKE_SNACK_TYPED_CATALOG||process.env.PENCHANT_SMOKE_FEVER_TREE_TYPED_CATALOG){
++      if(coffeePrintedMode||coffeeEquipmentTypedSource||keurigTypedSource||jblHomeAudioSource||jblHomeAudioCreator||keurigCreatorJourney||coffeeEquipmentCreator||sharkMode||otterBoxMode||yetiCreatorJourney||process.env.PENCHANT_SMOKE_MALFORMED_LOCAL_RECEIPT==="1"||workshopLabelMode.startsWith("review-knipex")||workshopLabelMode.startsWith("off-knipex")||(knownBrandMode.startsWith("namehint")||knownBrandMode.startsWith("mitutoyo-legacy")||knownBrandMode.startsWith("starrett-manual")||knownBrandMode.startsWith("libbey-manual")||knownBrandMode.startsWith("ikea-manual")||knownBrandMode.startsWith("llbean-manual")||knownBrandMode.startsWith("maker-veto"))||fragranceCreatorJourney||watchCreatorJourney||fishingCreatorJourney||electronicsCreatorJourney||energyCreatorJourney||officialPageMode||manufacturerModelMode.startsWith("stanley-model-")||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode.startsWith("home-model-")||manufacturerModelMode.startsWith("ikea-article-")||(manufacturerModelMode==="home-ninja-on"||manufacturerModelMode==="home-ninja-air-on"||manufacturerModelMode==="home-ninja-collection-on")||process.env.PENCHANT_SMOKE_MOTORCYCLE_STARTER||process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER||process.env.PENCHANT_SMOKE_DICKIES_STARTER||process.env.PENCHANT_SMOKE_REP_STARTER||process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS||process.env.PENCHANT_SMOKE_SHORT_EXACT_BRAND||process.env.PENCHANT_SMOKE_SHORT_BRAND_PREFIX||process.env.PENCHANT_SMOKE_BRAND_SUGGESTION_COHERENCE||process.env.PENCHANT_SMOKE_BRAND_CROSS_INDEX_CONFLICT||process.env.PENCHANT_SMOKE_STARTER_BRAND_IDENTITY_FENCE||process.env.PENCHANT_SMOKE_LOCAL_PRODUCT_SPELLING||process.env.PENCHANT_SMOKE_LOCAL_BRAND_SPELLING||process.env.PENCHANT_SMOKE_UPLOAD_CATALOG_SESSION_ROTATION||process.env.PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE||process.env.PENCHANT_SMOKE_MAKER_BARCODE_FENCE||process.env.PENCHANT_SMOKE_CATALOG_ALIAS_FENCE||process.env.PENCHANT_SMOKE_REVIEWED_STARTER_PRIVATE==="1"||process.env.PENCHANT_SMOKE_SNACK_TYPED_CATALOG||process.env.PENCHANT_SMOKE_FEVER_TREE_TYPED_CATALOG){
+         await page.goto(origin+(energyColdUpload?"/upload":process.env.PENCHANT_SMOKE_REVIEWED_STARTER_SNACK==="1"?"/":"/sign-in"));
+         if(energyColdUpload){
+           await page.waitForURL(u=>u.pathname==="/sign-in"&&u.searchParams.get("upload")==="1");
+@@ -15042,6 +15044,32 @@ test(discoveryPhotoRecovery
+         }else{assert.equal(await add.count(),0);assert.equal(await replace.count(),0);}
+         assert.equal(await caption.inputValue(),"Synthetic home speaker photo");assert.equal(await brand.inputValue(),"JBL");assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;
+       }
++      if(coffeePrintedMode){
++        const button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true}),link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
++        const labelBytes=async label=>Buffer.from(await page.evaluate(text=>{
++          const canvas=document.createElement("canvas");canvas.width=1400;canvas.height=620;const ctx=canvas.getContext("2d");
++          ctx.fillStyle="white";ctx.fillRect(0,0,1400,620);ctx.fillStyle="black";ctx.textAlign="center";
++          let size=118;ctx.font="bold "+size+"px Arial";while(ctx.measureText(text).width>1320){size-=4;ctx.font="bold "+size+"px Arial";}
++          ctx.fillText(text,700,320);return canvas.toDataURL("image/png").split(",")[1];
++        },label),"base64");
++        const select=async(text,change=false)=>{const bytes=await labelBytes(text);const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button(change?"Change photo":"Photo Library").press("Enter")]);await chooser.setFiles({name:"synthetic-grinder-label.png",mimeType:"image/png",buffer:bytes});await visibleText("Photo Ready").waitFor();};
++        const denied=visibleText("No supported product label was recognized. Your photo and caption are unchanged."),suggest=button("Use label suggestion");
++        const hint=name=>visibleText("Suggested from the label: "+name+" · Home. Exact printed coffee equipment name; confirm the product. No color, package, SKU or link is inferred.");
++        await caption.fill("Synthetic grinder label caption");await select("BARATZA ENCORE");await denied.waitFor();
++        assert.equal(await suggest.count(),0);assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),"Synthetic grinder label caption");
++        await select("BARATZA ENCORE ESP",true);
++        if(coffeePrintedMode==="off"){
++          await denied.waitFor();assert.equal(await suggest.count(),0);assert.equal(await brand.inputValue(),"");
++          await brand.fill("Baratza");await button("Brand suggestion: Baratza").press("Enter");await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("Encore ESP");
++          await button("Product suggestion: Encore ESP").press("Enter");
++        }else{
++          await hint("Encore ESP").waitFor();assert.equal(await brand.inputValue(),"");await select("BARATZA SETTE 30",true);
++          await hint("Sette 30").waitFor();assert.equal(await hint("Encore ESP").count(),0);assert.equal(await brand.inputValue(),"");await suggest.press("Enter");
++        }
++        await visibleText("Home · Filled from the product").waitFor();await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
++        assert.equal(await brand.inputValue(),"Baratza");assert.equal(await caption.inputValue(),"Synthetic grinder label caption");assert.equal(await link.inputValue(),"");assert.equal(publishWrites,0);
++        assert.ok(state.syntheticLocalLabelRequests?.some(path=>path.endsWith("/eng.traineddata.gz")));assert.deepEqual(failures,[]);return;
++      }
+       if(coffeeEquipmentTypedSource){
+         const button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true}),link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
+         const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").press("Enter")]);await chooser.setFiles({name:"synthetic-coffee-equipment-photo.png",mimeType:"image/png",buffer:fixtureAvatarPng});await visibleText("Photo Ready").waitFor();
+diff --git a/scripts/test-reviewed-coffee-printed-parent.mjs b/scripts/test-reviewed-coffee-printed-parent.mjs
+new file mode 100644
+index 00000000..2bd1031b
+--- /dev/null
++++ b/scripts/test-reviewed-coffee-printed-parent.mjs
+@@ -0,0 +1,32 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import {reviewedCoffeePrintedParent} from "../lib/reviewedCoffeePrintedParent.ts";
++const L=(text,confidence=.99,bounds)=>({text,confidence,bounds});
++test("explicit maker and distinctive complete coffee parent yield manual starter suggestion only",()=>{
++ for(const [maker,name,key] of [
++  ["Baratza","Encore ESP","baratza-encore-esp"],["Baratza","Virtuoso+","baratza-virtuoso-plus"],["Baratza","Vario+","baratza-vario-plus"],["Baratza","Vario W+","baratza-vario-w-plus"],["Baratza","Sette 270Wi","baratza-sette-270wi"],["Baratza","Sette 30","baratza-sette-30"],
++  ["Cuisinart","Brew Central 12 Cup Programmable Coffee Maker","cuisinart-brew-central-12-cup"],["Cuisinart","14 Cup Programmable Coffee Maker","cuisinart-14-cup-programmable"]
++ ]){const r=reviewedCoffeePrintedParent([L(maker+" "+name)],"home");assert.deepEqual(r,{source:"coffee-printed-parent",brand:{id:null,slug:maker.toLowerCase(),name:maker},product:{id:null,key,name,category:"home",model:null}});}
++});
++test("abstain on truncated sibling names, plus loss, source conflicts, format or variant hints",()=>{
++ for(const lines of [
++  [L("Baratza Encore")],[L("Baratza Sette 270")],[L("Baratza Virtuoso")],[L("Baratza Vario W")],[L("Baratza Vario plus")],[L("Baratza Sette 270Wl")],[L("Baratza Encore ESP White")],[L("Cuisinart Brew Central")],[L("Encore ESP")],[L("Cuisinart Encore ESP")],[L("Baratza Encore ESP",.93)],[L("Baratza Encore ESP"),L("Yellow",.4)],[L("Baratza Encore ESP"),L("Fellow")],[L("Baratza Encore ESP\u0000")]
++ ])assert.equal(reviewedCoffeePrintedParent(lines),null);
++ assert.equal(reviewedCoffeePrintedParent([L("Baratza Encore ESP")],"electronics"),null);
++});
++test("two-line corroboration requires aligned bounded geometry",()=>{
++ const maker=L("BARATZA",.99,{left:.2,right:.8,top:.25,bottom:.35}),name=L("Encore ESP",.99,{left:.2,right:.8,top:.38,bottom:.48});
++ assert.equal(reviewedCoffeePrintedParent([maker,name]).product.key,"baratza-encore-esp");
++ for(const bad of [L("Encore ESP"),{...name,bounds:{...name.bounds,top:.7,bottom:.8}},{...name,bounds:{...name.bounds,left:.84,right:.95}},{...name,bounds:{...name.bounds,right:1.01}},{...name,bounds:{...name.bounds,top:.21,bottom:.24}}])assert.equal(reviewedCoffeePrintedParent([maker,bad]),null);
++});
++
++test("explicit feature gate offers manual review but never automatic filling",async()=>{
++ const {spawnSync}=await import("node:child_process");
++ const script=`import {localWebLabelSuggestion,localAutomaticLabelPick} from './lib/localWebLabelSuggestion.ts';const lines=[{text:'BARATZA ENCORE ESP',confidence:.99}];console.log(JSON.stringify([localWebLabelSuggestion(lines,'home'),localAutomaticLabelPick(lines,'home')]));`;
++ for(const flag of ["0","1"]){
++  const result=spawnSync(process.execPath,["--experimental-strip-types","--input-type=module","-e",script],{encoding:"utf8",env:{PATH:process.env.PATH??"",EXPO_PUBLIC_PENCHANT_LOCAL_COFFEE_PRINTED_PARENT_REVIEW:flag}});
++  assert.equal(result.status,0,result.stderr);const [manual,automatic]=JSON.parse(result.stdout);assert.equal(automatic,null);
++  if(flag==="1")assert.equal(manual.product.key,"baratza-encore-esp");
++  else assert.equal(manual,null);
++ }
++});
