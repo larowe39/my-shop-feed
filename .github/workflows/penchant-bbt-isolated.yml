@@ -15,20 +15,20 @@ env:
   PENCHANT_METRO_WORKERS: "1"
 jobs:
   overlay-check:
-    name: Maker product index scope - ${{ matrix.group }}
+    name: Brand index scope - ${{ matrix.group }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: Product search name model slug scope and safe retry
-            suites: --suite productReplyCoherence
-          - group: Direct UPC and variant hydration scope conflict
-            suites: --suite makerBarcodeReplyFence
-          - group: Alias and typed product picker fallback
-            suites: --suite catalogAliasReceiptFence --suite taggedComposerProductSuggestionRank
-          - group: Exact identity policy and native maker picker
+          - group: Name and slug maker scope conflict and retry
+            suites: --suite brandCrossIndexConflict --suite brandSuggestionCoherence
+          - group: Short exact and indexed maker resolution
+            suites: --suite shortExactBrandIndexed --suite shortExactBrandOn
+          - group: Starter identity and alias picker
+            suites: --suite starterBrandIdentityFence --suite catalogAliasReceiptFence
+          - group: Brand and product identity policies and native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -1195,6 +1195,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact three-file maker product index scope fence and synthetic retry overlay.")
           PYOVERLAY
+      - name: Verify exact brand index scope overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/brand-index-scope-fence")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="5748a152051bd1eeb63c27ed4457a23a9e1300f05bbf0f11e2e507c4927fa943" and len(m["files"])==3
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="a092ec2f4c2f5dfbda4fdbb956a65c646261d99c2af3d02b9cc81c8d90475a6e"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact three-file brand index scope fence and synthetic retry overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1208,9 +1229,9 @@ jobs:
         if: matrix.suites == ''
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-upload-product-response-coherence.mjs scripts/test-upload-catalog-alias-receipt.mjs scripts/test-upload-catalog-suggestion-index.mjs
+          node --experimental-strip-types --test scripts/test-upload-brand-suggestion-rank.mjs scripts/test-upload-product-response-coherence.mjs scripts/test-upload-catalog-alias-receipt.mjs scripts/test-upload-catalog-suggestion-index.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture lib/uploadProductResponseCoherence.ts lib/uploadCatalog.ts
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture lib/uploadBrandSuggestionRank.ts lib/uploadProductResponseCoherence.ts lib/uploadCatalog.ts
       - name: Install Playwright Chromium
         if: matrix.suites != ''
         run: |

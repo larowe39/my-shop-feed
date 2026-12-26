@@ -1,0 +1,103 @@
+diff --git a/lib/uploadBrandSuggestionRank.ts b/lib/uploadBrandSuggestionRank.ts
+index 6c1c64fae96bcffa8eb15c5ff852a4fd2ecae0f5..d010422e8d865f87038fa488c1ca909264de82bb 100644
+--- a/lib/uploadBrandSuggestionRank.ts
++++ b/lib/uploadBrandSuggestionRank.ts
+@@ -112,7 +112,9 @@ export function canSearchUploadBrand(value:string,enabled=EXACT_BRAND_SUGGESTION
+ export function shortExactBrandRows<T extends BrandIdentityRow>(rows:readonly T[],term:string,limit:number){
+   if(!shortExactBrandName(term)||!Number.isInteger(limit)||limit<1)return {rows:[] as T[],complete:false};
+   const literal=rows.filter(row=>row.id&&row.slug&&exactTypedBrandName(row.name,term));
+-  const merged=mergeUploadBrandIdentities(literal,[]);
++  const outOfScope=rows.filter(row=>!row.id||!row.slug||!exactTypedBrandName(row.name,term));
++  const ids=new Set(outOfScope.map(row=>row.id)),slugs=new Set(outOfScope.map(row=>row.slug));
++  const merged=mergeUploadBrandIdentities(literal,[]).filter(row=>!ids.has(row.id)&&!slugs.has(row.slug));
+   return {rows:merged,complete:rows.length<limit&&literal.length===rows.length&&merged.length===rows.length};
+ }
+ 
+@@ -149,7 +151,11 @@ export function verifyUploadBrandPage(value:unknown,scope:BrandReadScope,limit:n
+       scope.kind==="slug-exact"?row.slug===scope.term:
+       scope.kind==="prefix"?literalBrandWords(row.name).startsWith(literalBrandWords(scope.term)):
+       literalBrandWords(row.name).includes(literalBrandWords(scope.term));
+-    if(!match){coherent=false;if(scope.kind==="exact-name-ids"&&scope.ids.includes(row.id)){taintedIds.add(row.id);taintedSlugs.add(row.slug);}continue;}
++    if(!match){
++      // A result outside its exact requested index must not silently
++      // reappear as that ID or slug from a different settled index.
++      coherent=false;taintedIds.add(row.id);taintedSlugs.add(row.slug);continue;
++    }
+     if(seen.has(row.id))coherent=false;
+     seen.add(row.id);items.push(row);
+   }
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 281842e9f3ca6b4b78d78a7b400c3fb992741ce7..d0418d77a24f70653eeada05e21d21beade8cb48 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -14225,6 +14225,7 @@ test(discoveryPhotoRecovery
+             if(q.get("name")==="ilike.%Zyq%")return r.fulfill({json:[good,safe]});
+             if(q.get("slug")==="like.zyq%"){
+               if(mode==="conflict"){slugStart();await slugHeld;return r.fulfill({json:[{...good,slug:"zyq-rename",name:"Zyq Rename"},{...good,id:good.id.toUpperCase(),slug:"zyq-mirror",name:"Zyq Mirror"}]}).catch(()=>{});}
++              if(mode==="scope")return r.fulfill({json:[{...good,slug:"unrelated-revision",name:"Unrelated maker revision"}]});
+               return r.fulfill({json:[good,safe]});
+             }
+           }
+@@ -14241,6 +14242,9 @@ test(discoveryPhotoRecovery
+         assert.equal(await choice(good.name).count(),0,"canonical result cannot become selectable while another index is unsettled");
+         releaseSlug();await retry.waitFor();await choice(safe.name).waitFor();assert.equal(await choice(good.name).count(),0);
+         assert.equal(await choice("Zyq Rename").count()+await choice("Zyq Mirror").count(),0);
++        mode="scope";await retry.click();await retry.waitFor();await choice(safe.name).waitFor();
++        assert.equal(await choice(good.name).count(),0,"same maker ID outside slug scope cannot reappear from the name index");
++        assert.equal(await choice("Unrelated maker revision").count(),0);
+         mode="correct";await retry.click();await choice(good.name).waitFor();assert.equal(await retry.count(),0);
+         await choice(good.name).click();await page.getByRole("button",{name:"Product suggestion: Fixture product",exact:true}).waitFor();
+         assert.ok(productReads.length>0);assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;
+diff --git a/scripts/test-upload-brand-suggestion-rank.mjs b/scripts/test-upload-brand-suggestion-rank.mjs
+index 95c0369f5386fe73dd05cd5b9ed67e5c837f2a2a..b651dc979aa86bc2d8b5f7609de7c9a078388639 100644
+--- a/scripts/test-upload-brand-suggestion-rank.mjs
++++ b/scripts/test-upload-brand-suggestion-rank.mjs
+@@ -65,6 +65,8 @@ test("single-character names permit only the bounded exact search in the opt-in
+  const a={id:"a",slug:"a",name:"X"},b={id:"b",slug:"other-x",name:"x"},prefix={id:"c",slug:"x-ray",name:"X-Ray"};
+  assert.deepEqual(shortExactBrandRows([a,b],"X",13),{rows:[a,b],complete:true});
+  assert.deepEqual(shortExactBrandRows([a,prefix],"X",13),{rows:[a],complete:false});
++ assert.deepEqual(shortExactBrandRows([a,{...prefix,id:a.id}],"X",13),{rows:[],complete:false});
++ assert.deepEqual(shortExactBrandRows([a,{...prefix,slug:a.slug}],"X",13),{rows:[],complete:false});
+  assert.deepEqual(shortExactBrandRows([a,a],"X",13),{rows:[a],complete:false});
+  assert.deepEqual(shortExactBrandRows([a,{...b,slug:"a"}],"X",13),{rows:[],complete:false});
+  assert.equal(shortExactBrandRows([a,b],"X",2).complete,false);
+@@ -84,13 +86,13 @@ test("scoped brand pages reject unrelated, malformed or contradictory identities
+  const id=n=>"00000000-0000-4000-8000-"+String(n).padStart(12,"0");
+  const good={id:id(1),slug:"zephyrium",name:"Zephyrium"},inner={id:id(2),slug:"a-zephyrium",name:"A Zephyrium"},
+    other={id:id(3),slug:"other",name:"Other maker"};
+- assert.deepEqual(verifyUploadBrandPage([good,inner],{kind:"prefix",term:"Ze"},16),{rows:[good],coherent:false,limited:false});
++ assert.deepEqual(verifyUploadBrandPage([good,inner],{kind:"prefix",term:"Ze"},16),{rows:[good],coherent:false,limited:false,conflictedIds:[inner.id],conflictedSlugs:[inner.slug]});
+  assert.deepEqual(verifyUploadBrandPage([good,inner],{kind:"contains",term:"Ze"},16),{rows:[good,inner],coherent:true,limited:false});
+- assert.deepEqual(verifyUploadBrandPage([other,{}],{kind:"contains",term:"Ze"},16),{rows:[],coherent:false,limited:false});
++ assert.deepEqual(verifyUploadBrandPage([other,{}],{kind:"contains",term:"Ze"},16),{rows:[],coherent:false,limited:false,conflictedIds:[other.id],conflictedSlugs:[other.slug]});
+  assert.equal(verifyUploadBrandPage([good,good],{kind:"prefix",term:"Ze"},16).coherent,false);
+  assert.equal(verifyUploadBrandPage([good,{...good,name:"Zephyr renamed"}],{kind:"prefix",term:"Ze"},16).rows.length,0);
+  assert.equal(verifyUploadBrandPage([good],{kind:"ids",ids:[good.id,other.id]},8).coherent,false);
+- assert.deepEqual(verifyUploadBrandPage([good,other],{kind:"ids",ids:[good.id]},8),{rows:[good],coherent:false,limited:false});
++ assert.deepEqual(verifyUploadBrandPage([good,other],{kind:"ids",ids:[good.id]},8),{rows:[good],coherent:false,limited:false,conflictedIds:[other.id],conflictedSlugs:[other.slug]});
+  assert.equal(verifyUploadBrandPage([good],{kind:"prefix",term:"Ze"},1).limited,true);
+  assert.equal(verifyUploadBrandPage([good,inner],{kind:"contains",term:"Ze"},1).coherent,false);
+ });
+@@ -128,3 +130,22 @@ test("an exact-name identity contradiction fences the same ID but matching same-
+  const malformed=verify([{...a,name:"bad\u0000name"}],{kind:"contains",term:"bad"},13);
+  assert.deepEqual(merge([first,malformed]).rows,[b]);
+ });
++
++test("wrong-scope brand identity stays fenced across independent name, slug and alias indexes",async()=>{
++ const {verifyUploadBrandPage:verify,mergeUploadBrandPages:merge}=await import("../lib/uploadBrandSuggestionRank.ts");
++ const id=n=>"7c200000-0000-4000-8000-"+String(n).padStart(12,"0");
++ const a={id:id(1),slug:"zyq-maker",name:"Zyq Maker"},b={id:id(2),slug:"zyq-other",name:"Zyq Other"};
++ const good=verify([a,b],{kind:"contains",term:"Zyq"},16);
++ for(const wrong of [
++  verify([{...a,name:"Unrelated revised name"}],{kind:"contains",term:"Zyq"},16),
++  verify([{...a,slug:"unrelated"}],{kind:"slug-prefix",term:"zyq"},8),
++  verify([a],{kind:"ids",ids:[id(99)]},8),
++  verify([{...a,name:"Other maker"}],{kind:"exact-name",term:"Zyq Maker"},8)
++ ]){
++  assert.equal(wrong.coherent,false);
++  assert.deepEqual(merge([good,wrong]).rows,[b]);
++  assert.deepEqual(merge([wrong,good]).rows,[b]);
++ }
++ const slugConflict=verify([{id:id(99),slug:a.slug,name:"Unrelated"}],{kind:"contains",term:"Zyq"},16);
++ assert.deepEqual(merge([good,slugConflict]).rows,[b]);
++});
