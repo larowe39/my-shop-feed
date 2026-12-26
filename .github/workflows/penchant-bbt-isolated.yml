@@ -22,16 +22,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Hydro Flask exact cap choice creator and returning viewer
+          - group: Controlled Hydro Flask manual label review on and off
             engine: chromium
-            suites: '--suite hydroFlaskCreatorOn'
-          - group: Hydro Flask creator without optional source
-            engine: chromium
-            suites: '--suite hydroFlaskCreatorOff'
-          - group: Hydro Flask exact cap choice in WebKit
+            suites: '--suite hydroFlaskControlledPrintedOn --suite hydroFlaskControlledPrintedOff'
+          - group: Actual local Hydro Flask synthetic label in WebKit
             engine: webkit
-            suites: '--suite webkitHydroFlaskCreatorOn'
-          - group: Hydro Flask parent catalog readiness and native sources
+            suites: '--suite webkitHydroFlaskActualPrinted'
+          - group: Shared named parent Hario and Yeti regression
+            engine: chromium
+            suites: '--suite harioControlledParentOn --suite yetiPrintedParentCreatorViewer'
+          - group: Shared exact printed parent policy and isolated native Vision sources
             engine: native
             suites: ''
     steps:
@@ -4034,6 +4034,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 16-file hydro-flask-reviewed-parents overlay.")
           PYOVERLAY
+      - name: Verify exact hydro-flask-printed-review overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/hydro-flask-printed-review")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="4bafecfb29cb5bf1dfe1e73fe1fc7e0dc01552878db53e41d250444d27ee1748" and len(m["files"])==12
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="739ec60fef5b48fe5bc5dfe79ba3723e9530051d8cef87f2d99222ca773b3f12"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 12-file hydro-flask-printed-review overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -4047,9 +4068,9 @@ jobs:
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-reviewed-hydro-flask-readiness.mjs scripts/test-reviewed-hydro-flask-parents.mjs scripts/test-official-product-source.mjs scripts/test-local-known-printed-brand.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-recovered-label-autofill.mjs scripts/test-local-photo-review-evidence.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-pilot-regressions.mjs
+          node --experimental-strip-types --test scripts/test-reviewed-hydro-flask-printed-parent.mjs scripts/test-reviewed-hario-printed-parent.mjs scripts/test-native-reviewed-hario-label-policy.mjs scripts/test-reviewed-yeti-printed-parent.mjs scripts/test-local-known-printed-brand.mjs scripts/test-recovered-label-autofill.mjs scripts/test-pilot-regressions.mjs scripts/test-check-native-pilot.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --retail-barcode-fixture "app/(tabs)/upload.tsx" lib/creatorTaggedFitnessBrowse.ts lib/officialProductSource.ts
+          node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture --reviewed-coffee-parent-label-fixture "app/(tabs)/upload.tsx"
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'
