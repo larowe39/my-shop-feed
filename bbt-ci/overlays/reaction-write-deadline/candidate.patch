@@ -1,0 +1,224 @@
+diff --git a/app/(tabs)/index.tsx b/app/(tabs)/index.tsx
+index e87eee5..7b2e01f 100644
+--- a/app/(tabs)/index.tsx
++++ b/app/(tabs)/index.tsx
+@@ -15,6 +15,7 @@ import { FOOD_DRINK_DISCOVERY_PILOT } from "../../lib/discoveryTaxonomy";
+ import { TAGGED_PHOTO_COMPOSER } from "../../lib/taggedComposerMode";
+ import { publicDiscoveryDisplaysPost } from "../../constants/categories";
+ import { BOOKMARK_UNCONFIRMED } from "../../lib/bookmarkReceipt";
++import {LIKE_UNCONFIRMED} from "../../lib/reactionWriteDeadline";
+ import { StagingEnvironmentNotice } from "../../components/StagingEnvironmentNotice";
+ import { stagingCatalogRequiresSignIn } from "../../lib/stagingEnvironment";
+ import { SafeAreaView } from "react-native-safe-area-context";
+@@ -227,7 +228,7 @@ export default function FeedScreen() {
+     async (productId: string) => {
+       if (!requireAuth(productId)) return null;
+       const result = await toggleLike(productId);
+-      return result === "error" ? "Couldn’t update your like. Try again." : null;
++      return result === "unconfirmed" ? LIKE_UNCONFIRMED : result === "error" ? "Couldn’t update your like. Try again." : null;
+     },
+     [requireAuth, toggleLike]
+   );
+diff --git a/app/[id].tsx b/app/[id].tsx
+index 28437b4..b3bf5d2 100644
+--- a/app/[id].tsx
++++ b/app/[id].tsx
+@@ -19,6 +19,7 @@ import {isPrivateStagingListingPhoto} from "../lib/stagingListingPhotos";
+ import {reviewedViewerPhotoRequest} from "../lib/stagingReviewedViewerPhotos";
+ import { PAGED_DISCOVERY_WALL, usePagedDiscoveryPhoto } from "../hooks/usePagedDiscoveryPhoto";
+ import { BOOKMARK_UNCONFIRMED } from "../lib/bookmarkReceipt";
++import {LIKE_UNCONFIRMED} from "../lib/reactionWriteDeadline";
+ import { PHOTO_POST_CAPTION_ENABLED, photoPostCaption, publicPhotoPostCaption, reviewedPrivatePhotoPostCaption } from "../lib/photoPostCaption";
+ import { SafeAreaView } from "react-native-safe-area-context";
+ import { ReactionReadNotice } from "../components/ReactionReadNotice";
+@@ -217,7 +218,7 @@ export default function ProductDetailsScreen() {
+   };
+ 
+   const [mutationMessage, setMutationMessage] = React.useState<{
+-    viewerId: string; listingId: string; message: string; unconfirmedSave?: boolean;
++    viewerId: string; listingId: string; message: string; unconfirmedSave?: boolean; unconfirmedLike?:boolean;
+   } | null>(null);
+   const sharingRef = React.useRef<{ scope: symbol } | null>(null);
+   const [sharingRequest, setSharingRequest] = React.useState<{ scope: symbol } | null>(null);
+@@ -751,8 +752,8 @@ export default function ProductDetailsScreen() {
+                 if (!requireAuth()) return;
+                 setMutationMessage(null);
+                 const result = await toggleLike(product.id);
+-                if (result === "error" && viewerId) {
+-                  setMutationMessage({ viewerId, listingId: product.id, message: "Couldn’t update your like. Try again." });
++                if ((result === "error"||result==="unconfirmed") && viewerId) {
++                  setMutationMessage({ viewerId, listingId: product.id, message: result==="unconfirmed"?LIKE_UNCONFIRMED:"Couldn’t update your like. Try again.",unconfirmedLike:result==="unconfirmed" });
+                 }
+               }}
+             >
+@@ -797,7 +798,7 @@ export default function ProductDetailsScreen() {
+           <SharePublicPost key={JSON.stringify([viewerId, product.id, product.image_url, product.moderation?.status,
+             product.moderation?.is_hidden, product.moderation?.is_blurred])} post={product} />
+           {mutationMessage && mutationMessage.viewerId === viewerId && mutationMessage.listingId === product.id &&
+-            (!mutationMessage.unconfirmedSave || savedReadStatus !== "ready") && (
++            (!mutationMessage.unconfirmedSave || savedReadStatus !== "ready") && (!mutationMessage.unconfirmedLike||likesReadStatus!=="ready") && (
+             <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={themedText(styles.reactionError)}>
+               {mutationMessage.message}
+             </Text>
+diff --git a/components/ProductFeedCard.tsx b/components/ProductFeedCard.tsx
+index c770f6c..82cd4a5 100644
+--- a/components/ProductFeedCard.tsx
++++ b/components/ProductFeedCard.tsx
+@@ -6,6 +6,7 @@ import { useAppearanceStyles } from "../hooks/PenchantAppearance";
+ import { photoOrganizerAccessibility } from "../lib/photoOrganizerAccessibility";
+ import type { CollectionTouch } from "../lib/privateCollectionDrop";
+ import { BOOKMARK_UNCONFIRMED } from "../lib/bookmarkReceipt";
++import {LIKE_UNCONFIRMED} from "../lib/reactionWriteDeadline";
+ import { feedPhotoAttempt, feedPhotoCachePolicy, feedPhotoScope, type FeedPhotoRetry } from "../lib/feedPhotoRetry";
+ import { listingMediaPolicy } from "../lib/listingMediaPolicy";
+ import { relatedPhotoPreview } from "../lib/relatedListings";
+@@ -430,7 +431,7 @@ export function ProductFeedCard({
+           {pendingSaveLabel}…
+         </Text>
+       )}
+-      {reactionMessage && (reactionMessage !== BOOKMARK_UNCONFIRMED || !canChangeSave) && (
++      {reactionMessage && (reactionMessage !== BOOKMARK_UNCONFIRMED || !canChangeSave) && (reactionMessage!==LIKE_UNCONFIRMED||!canChangeLike) && (
+         <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={themedText(styles.storeError)}>
+           {reactionMessage}
+         </Text>
+diff --git a/hooks/ProductsContext.tsx b/hooks/ProductsContext.tsx
+index a32a2a0..8359cea 100644
+--- a/hooks/ProductsContext.tsx
++++ b/hooks/ProductsContext.tsx
+@@ -10,6 +10,7 @@ import { listingMediaPolicy } from "../lib/listingMediaPolicy";
+ import { confirmListingEditWrite,listingEditReceiptMatchesPatch } from "../lib/listingEditWrite";
+ import { catalogReadWithDeadline } from "../lib/catalogReadDeadline";
+ import {MEMBERSHIP_PAGE_SIZE,readCompleteUuidMembership} from "../lib/completeUuidMembership";
++import {readReactionWriteReceipt} from "../lib/reactionWriteDeadline";
+ import { optionalCatalogRead } from "../lib/optionalCatalogRead";
+ import {readOwnerBoundSearchTerms,type CatalogTermsScope} from "../lib/ownerBoundSearchTerms";
+ import {readOwnerBoundFashionFacets} from "../lib/ownerBoundCategoryFacets";
+@@ -762,29 +763,29 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
+       let checkedUnconfirmedWrite = false;
+       try {
+         const record = { user_id: viewerId, product_id: productId };
+-        const response = !nextActive
+-          ? await supabase.from(table).delete().eq("user_id", viewerId).eq("product_id", productId)
++        const receipt=await readReactionWriteReceipt(signal=>!nextActive
++          ? supabase.from(table).delete().eq("user_id", viewerId).eq("product_id", productId).abortSignal(signal)
+           // Restoring a saved item is an explicit, idempotent add. An item
+           // saved on another device is not removed by choosing Restore.
+           : desiredActive === true
+-            ? await supabase.from(table).upsert(record, { onConflict: "user_id,product_id", ignoreDuplicates: true })
+-            : await supabase.from(table).insert(record);
++            ? supabase.from(table).upsert(record, { onConflict: "user_id,product_id", ignoreDuplicates: true }).abortSignal(signal)
++            : supabase.from(table).insert(record).abortSignal(signal));
+ 
+         if (!sameActor()) return "auth_required";
+-        if (reaction === "save" && response.error && response.status === 0) {
+-          // A transport failure has no write receipt. Keep the action lock,
+-          // but let an authoritative read verify this product without its
++        if (receipt.state==="unconfirmed") {
++          // A transport failure or held write has no receipt. Keep the lock
++          // while checking authoritative membership without this operation's
+           // optimistic override. Never resend the original operation.
+           checkedUnconfirmedWrite = true;
+-          unconfirmedSavedIdsRef.current.add(productId);
+-          pendingReactionValuesRef.current.save.delete(productId);
+-          const actual = await loadUserReactions(viewerId, "save", productId);
++          if(reaction==="save")unconfirmedSavedIdsRef.current.add(productId);
++          pendingReactionValuesRef.current[reaction].delete(productId);
++          const actual = await loadUserReactions(viewerId,reaction,productId);
+           if (!sameActor()) return "auth_required";
+           if (actual === null) setReactionActive(reaction, productId, wasActive, Math.max(0, originalPosition));
+           if (actual == null) return "unconfirmed";
+           return actual === nextActive ? "updated" : "error";
+         }
+-        if (response.error) throw response.error;
++        if (receipt.response.error) throw receipt.response.error;
+ 
+         return "updated";
+       } catch (mutationError) {
+diff --git a/lib/reactionWriteDeadline.ts b/lib/reactionWriteDeadline.ts
+new file mode 100644
+index 0000000..cda6554
+--- /dev/null
++++ b/lib/reactionWriteDeadline.ts
+@@ -0,0 +1,12 @@
++import {catalogReadWithDeadline} from "./catalogReadDeadline.ts";
++export const REACTION_WRITE_DEADLINE_MS=5_000;
++export const LIKE_UNCONFIRMED="Couldn’t confirm your like. Check likes before trying again.";
++export type ReactionWriteReceipt<T>={state:"receipt";response:T}|{state:"unconfirmed"};
++// A failed transport or expired deadline does not prove that a mutation
++// was rejected. Do not replay it; let the caller perform a fresh readback.
++export async function readReactionWriteReceipt<T extends {error:unknown;status:number}>(write:(signal:AbortSignal)=>PromiseLike<T>,timeoutMs=REACTION_WRITE_DEADLINE_MS):Promise<ReactionWriteReceipt<T>>{
++ try{
++  const response=await catalogReadWithDeadline(write,timeoutMs);
++  return response.error&&response.status===0?{state:"unconfirmed"}:{state:"receipt",response};
++ }catch{return {state:"unconfirmed"};}
++}
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index bd9bf58..01927a3 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1038,6 +1038,7 @@ const suites = Object.freeze({
+   bookmarkLostReceiptProfileRemove: { PENCHANT_SMOKE_BOOKMARK_LOST_RECEIPT: "profile-remove", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   reactionReadGuard: { PENCHANT_SMOKE_REACTION_READ_GUARD: "1" },
+   completeMembershipPaging: { PENCHANT_SMOKE_COMPLETE_MEMBERSHIP_PAGING: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  reactionWriteDeadline: { PENCHANT_SMOKE_REACTION_WRITE_DEADLINE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   savedRetry: { PENCHANT_SMOKE_SAVED_READ_RETRY: "1" },
+   savedPhotoDetailCreatePrivateList: { PENCHANT_SMOKE_SAVED_COLLECTION: "1", PENCHANT_SMOKE_SAVED_PRIVATE_LISTS: "1", PENCHANT_SMOKE_DETAIL_PRIVATE_LISTS: "1", PENCHANT_SMOKE_DETAIL_PRIVATE_LIST_CREATE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   savedPhotoDetailPrivateLists: { PENCHANT_SMOKE_SAVED_COLLECTION: "1", PENCHANT_SMOKE_SAVED_PRIVATE_LISTS: "1", PENCHANT_SMOKE_DETAIL_PRIVATE_LISTS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index d7dca86..654ae5f 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -24673,6 +24673,34 @@ test(discoveryPhotoRecovery
+       }
+       return;
+     }
++    if(process.env.PENCHANT_SMOKE_REACTION_WRITE_DEADLINE==="1"){
++      await signInFromProfile();await page.goto(origin+"/"+productId);
++      const btn=name=>page.getByRole("button",{name,exact:true});await btn("Like product").waitFor();await btn("Save product").waitFor();
++      const path=u=>u.origin===origin&&["/rest/v1/product_likes","/rest/v1/product_saves"].includes(u.pathname);
++      let releaseLike,releaseSave,seenLike,seenSave;const likeHeld=new Promise(r=>releaseLike=r),saveHeld=new Promise(r=>releaseSave=r),likeSeen=new Promise(r=>seenLike=r),saveSeen=new Promise(r=>seenSave=r);
++      const writes=[],readback={like:0,save:0};
++      testContext.after(()=>{releaseLike();releaseSave();});
++      await page.route(path,async r=>{
++        const req=r.request(),kind=new URL(req.url()).pathname.endsWith("product_likes")?"like":"save";
++        if(req.method()==="GET"){if(writes.includes(kind))readback[kind]++;return r.fallback();}
++        assert.equal(req.method(),"POST");assert.deepEqual(req.postDataJSON(),{user_id:commerceCreatorId,product_id:productId});
++        assert.ok(!writes.includes(kind),"held operation must never be replayed");writes.push(kind);
++        if(kind==="like"){state.liked=true;seenLike();await likeHeld;}
++        else{state.saved=true;state.failSavedReads=true;seenSave();await saveHeld;}
++        return r.fulfill({status:201}).catch(()=>{});
++      });
++      try{
++        await btn("Like product").press("Enter");await likeSeen;
++        await page.waitForFunction(()=>{const b=document.querySelector('[aria-label="Unlike product"]');return b&&b.getAttribute("aria-disabled")!=="true"&&!b.disabled;});
++        assert.ok(readback.like>0);assert.deepEqual(writes,["like"]);releaseLike();
++        await btn("Save product").press("Enter");await saveSeen;
++        await page.getByRole("alert").filter({hasText:"Couldn’t confirm the change in Saved. Check Saved before trying again."}).waitFor({timeout:15_000});
++        await btn("Save status unavailable").waitFor();assert.equal(await btn("Save status unavailable").isDisabled(),true);
++        assert.ok(readback.save>0);assert.deepEqual(writes,["like","save"]);releaseSave();
++        state.failSavedReads=false;await btn("Retry saves").press("Enter");await btn("Remove saved product").waitFor();
++        assert.equal(await btn("Unlike product").isEnabled(),true);assert.deepEqual(writes,["like","save"]);assert.deepEqual(failures,[]);return;
++      }finally{releaseLike();releaseSave();}
++    }
+     if(process.env.PENCHANT_SMOKE_COMPLETE_MEMBERSHIP_PAGING==="1"){
+       const id=n=>"00000000-0000-0000-0000-"+String(n).padStart(12,"0");
+       const reads={like:[],follow:[]},fail={like:true,follow:true};
+diff --git a/scripts/test-reaction-write-deadline.mjs b/scripts/test-reaction-write-deadline.mjs
+new file mode 100644
+index 0000000..3650231
+--- /dev/null
++++ b/scripts/test-reaction-write-deadline.mjs
+@@ -0,0 +1,13 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {readReactionWriteReceipt} from "../lib/reactionWriteDeadline.ts";
++test("a held reaction write retires once at the deadline, without replaying",async()=>{
++ let calls=0,child,release;const pending=readReactionWriteReceipt(signal=>{calls++;child=signal;return new Promise(resolve=>release=resolve);},15);
++ assert.deepEqual(await pending,{state:"unconfirmed"});assert.equal(calls,1);assert.equal(child.aborted,true);release({error:null,status:201});assert.equal(calls,1);
++});
++test("transport-status zero and thrown network loss remain unknown, while an explicit server reply is preserved",async()=>{
++ assert.deepEqual(await readReactionWriteReceipt(async()=>({error:{message:"network"},status:0})),{state:"unconfirmed"});
++ assert.deepEqual(await readReactionWriteReceipt(async()=>{throw Error("offline")}),{state:"unconfirmed"});
++ const rejected={error:{code:"42501"},status:403};assert.deepEqual(await readReactionWriteReceipt(async()=>rejected),{state:"receipt",response:rejected});
++ const applied={error:null,status:204};assert.deepEqual(await readReactionWriteReceipt(async()=>applied),{state:"receipt",response:applied});
++});

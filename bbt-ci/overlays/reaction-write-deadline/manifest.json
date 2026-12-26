@@ -1,0 +1,48 @@
+{
+  "baseSource": "4cabe4ca62ecf33a8e981be2f9ad9540f1c3b694",
+  "candidateSource": "2c4c9087f8a11d7f5982813a122ecc9dc2a5e188",
+  "baseOverlaySha256": "31fb4a9839ab012407dfd370e5a4b646d7897942e483a5eb131383a5bf27d8dc",
+  "patchSha256": "cacc04366686d1d81a9474b5a41b3e68158d14c0bddf9bb4f4c5232a25e006f3",
+  "files": [
+    {
+      "path": "app/(tabs)/index.tsx",
+      "beforeSha256": "979e3bcfd61469169700b1950291ebf02064cd62920db1dadc8c80d915dd6bcc",
+      "afterSha256": "96d2968ee8db3e905c2f77632b7d335f9e26ed5fbf25e2cfa72c8ebd9f125525"
+    },
+    {
+      "path": "app/[id].tsx",
+      "beforeSha256": "ec0a55b79c8e1b02300c118cd39cca51fd23b92fcf3253d34f4446d96fada9b9",
+      "afterSha256": "4ccc7967b17ca61389efed9ff6d35adbe7c94c914f3b9737733623d4992e3981"
+    },
+    {
+      "path": "components/ProductFeedCard.tsx",
+      "beforeSha256": "6645ff4fd9278e12d0dce8006090dd828de5619454a3ec472b357d9ba38293dd",
+      "afterSha256": "a714d303938e9ab7f4c54d1828ef8c9962504d8087b45e87a918532c5387083c"
+    },
+    {
+      "path": "hooks/ProductsContext.tsx",
+      "beforeSha256": "60f785fcc908e8aed4cd9fc8a44cf1d270f19c3d40dc84f31a697c6a35cdc2e7",
+      "afterSha256": "1e04d3338974d501e5b983bfa4f8efc0318cec09e6e89e0943c22611d964b580"
+    },
+    {
+      "path": "lib/reactionWriteDeadline.ts",
+      "beforeSha256": null,
+      "afterSha256": "e32e482ab57f8f3a7585ee67491afecec0a102467b406c0019bd16670632b84f"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "6a69e1de88aa006ff267c2781f2b8057f518715518484d18238020b8922f49fa",
+      "afterSha256": "c2cac1513d9c0a39061952b09a34611bb97b7a6ffd281ed437214e8b612ce5cd"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "fe18c0671cd49e8baba39052df31311d0d8325aa757cb7003fbba4153e0821df",
+      "afterSha256": "ac453851e7baaed43b2eb029dcde8cccaf98847a09f6405fea7e390fe18981bd"
+    },
+    {
+      "path": "scripts/test-reaction-write-deadline.mjs",
+      "beforeSha256": null,
+      "afterSha256": "203117c83dd549ee9f2051c69a6a526b92c83278fd63c65008e458229500e663"
+    }
+  ]
+}
