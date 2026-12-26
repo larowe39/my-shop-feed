@@ -1,0 +1,34 @@
+diff --git a/scripts/test-browser-ikea-article-label.mjs b/scripts/test-browser-ikea-article-label.mjs
+index a6c4c2a..aaba480 100644
+--- a/scripts/test-browser-ikea-article-label.mjs
++++ b/scripts/test-browser-ikea-article-label.mjs
+@@ -50,6 +50,7 @@ test("actual isolated local OCR reviews exact IKEA article fields only",{timeout
+    console.log(JSON.stringify({synthetic:entry.lines,lines:result.labels,matched:pick?.product.key??null}));
+    if(entry.key===null)assert.equal(pick,null,JSON.stringify(result.labels));
+    else if(pick){assert.equal(pick.product.key,entry.key,JSON.stringify(result.labels));confirmed++;}
++   if(entry.key==="ikea-alex-00473546")assert.equal(pick?.product.key,entry.key,"The same reviewed positive powers the app fixture.");
+    if(pick){assert.equal(pick.product.id,null);assert.equal(pick.product.barcodeVariant,undefined);}
+    assert.equal(localAutomaticLabelPick(result.labels),null);
+   }
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 421d75d..8e8bc37 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -16146,14 +16146,14 @@ test(discoveryPhotoRecovery
+           }
+ 
+           if(manufacturerModelMode.startsWith("ikea-article-")){
+-            const maker="IKEA",model="205.220.46",product="BILLY Bookcase, white, 31 1/2 x 11 x 79 1/2 in";
++            const maker="IKEA",model="004.735.46",product="ALEX Drawer Unit, white, 14 1/8 x 27 1/2 in";
+             const render=async wording=>Buffer.from(await page.evaluate(wording=>{
+               const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";
+-              let n=120;g.font="bold "+n+"px Arial";while(g.measureText(wording).width>1590){n-=4;g.font="bold "+n+"px Arial";}g.fillText(wording,850,350);return c.toDataURL("image/png").split(",")[1];
++              let n=120;g.font="bold "+n+"px Arial";while(g.measureText(wording).width>1590){n-=4;g.font="bold "+n+"px Arial";}g.fillText(wording,850,210);return c.toDataURL("image/png").split(",")[1];
+             },wording),"base64");
+             const read=page.getByRole("button",{name:"Read label privately",exact:true}),noMatch=visibleText("No supported product label was recognized. Your photo and caption are unchanged.");
+             const scan=async(text)=>{await labelFile.setInputFiles({name:"fixture-ikea-article.png",mimeType:"image/png",buffer:await render(text)});await read.press("Enter");};
+-            for(const text of ["IKEA "+model,"IKEA SERIAL NO. "+model,"IKEA ARTICLE NO. 205.220.45"]){
++            for(const text of ["IKEA "+model,"IKEA SERIAL NO. "+model,"IKEA ARTICLE NO. 004.735.45"]){
+               await scan(text);await noMatch.waitFor();assert.equal(await apply.count(),0);assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
+             }
+             await scan("IKEA ARTICLE NO. "+model);

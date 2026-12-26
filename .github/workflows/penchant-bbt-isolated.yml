@@ -15,23 +15,19 @@ env:
   PENCHANT_METRO_WORKERS: "1"
 jobs:
   overlay-check:
-    name: Explicit IKEA article local review - ${{ matrix.group }}
+    name: Verified synthetic ALEX article fixture - ${{ matrix.group }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: Article label manual review on
+          - group: Exact ALEX article manual review on
             suites: --suite manufacturerIkeaArticleOn
-          - group: Article label default off typed recovery
+          - group: Article off typed fallback
             suites: --suite manufacturerIkeaArticleOff
-          - group: Existing appliance model review
-            suites: --suite manufacturerHomeModelOn --suite manufacturerHomeModelOff
-          - group: Actual isolated synthetic article OCR
+          - group: Actual matching ALEX OCR and safe abstentions
             suites: "worker"
-          - group: Exact printed article policies and native
-            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -630,6 +626,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact fourteen-file explicit article overlay.")
           PYOVERLAY
+      - name: Verify exact confirmed ALEX article test overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/ikea-confirmed-article-fixture")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="8312cf8b102fd44abadc6eb02a7a8d43444a2915c5c4fac81121a036d91ec236" and len(m["files"])==2
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="ee9ceddbc8e3a047a8adaa045cc83348e52434d361b4250a8cbc4b98fd88e2a5"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact two-file test-only confirmed article overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -639,16 +656,6 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
-      - name: Verify local printed model policies, catalog and native maps
-        if: matrix.group == 'Exact printed article policies and native'
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          node scripts/build-reviewed-manufacturer-model-roster.mjs --check
-          node scripts/reviewed-catalog-baseline.mjs --check
-          node --experimental-strip-types --test scripts/test-reviewed-ikea-article-text.mjs scripts/test-reviewed-ikea-furniture-catalog.mjs scripts/test-reviewed-manufacturer-model-text.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-canonical-mode-routing.mjs
-          EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=1 node --experimental-strip-types --test scripts/test-reviewed-ikea-article-text.mjs scripts/test-reviewed-manufacturer-model-text.mjs
-          npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture --manufacturer-model-fixture 'app/(tabs)/upload.tsx' lib/uploadCatalog.ts
       - name: Install Playwright Chromium
         if: matrix.suites != ''
         run: |

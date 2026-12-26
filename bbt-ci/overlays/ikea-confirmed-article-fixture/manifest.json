@@ -1,0 +1,18 @@
+{
+  "baseSource": "5769d5b252ee4aa8997266bfe02ebff10cceefcc",
+  "candidateSource": "a392cd57286bfe47208b610902cd889336ca918d",
+  "baseOverlaySha256": "8312cf8b102fd44abadc6eb02a7a8d43444a2915c5c4fac81121a036d91ec236",
+  "patchSha256": "ee9ceddbc8e3a047a8adaa045cc83348e52434d361b4250a8cbc4b98fd88e2a5",
+  "files": [
+    {
+      "path": "scripts/test-browser-ikea-article-label.mjs",
+      "beforeSha256": "82291d22a6d397ef3e9998f54e32e8cdb37600e8d40419c48a8f573088b577d4",
+      "afterSha256": "5aa4ce9fcbaa3ac81ed1d63ade552404955e47ea6e3a3dff45b2ecbf28835c14"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "8c6b7f093542da4d58bf93c2e6198457b9d1914dca932203c9bfcd5a036e1898",
+      "afterSha256": "b5bfd491baf2d88d16c6b23404ae449d00d1952b72f75dd64464ebf2fe14b785"
+    }
+  ]
+}
