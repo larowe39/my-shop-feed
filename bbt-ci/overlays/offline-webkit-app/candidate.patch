@@ -1,0 +1,36 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 7ffeff0ac9aeab5642ea09cd7ba81d50ce1390de..a6390a197d782521c7db175be36bc404356a3d44 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1237,6 +1237,10 @@ const suites = Object.freeze({
+     PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   stageStorageCaptureModernCodeOn: { PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_STORAGE_CAPTURE:"on",PENCHANT_SMOKE_STAGE_COPY_UPLOAD_DETAILS:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+   stageStorageCaptureModernCodeOff: { PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_STORAGE_CAPTURE:"off",PENCHANT_SMOKE_STAGE_COPY_UPLOAD_DETAILS:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
++  webkitStorageNumericStatusConflict: { PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_STORAGE_CAPTURE:"status-conflict",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
++  webkitStagedBrowserJpegDerivative: { PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_STAGED_WEB_JPEG_DERIVATIVE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
++  webkitProductReplyCoherence: { PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
++  webkitRedBullCreatorViewer: { PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_ENERGY_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL_PUBLISH:"1",PENCHANT_SMOKE_FOOD_DRINK_PUBLISH:"1",PENCHANT_SMOKE_FOOD_DRINK_RETURNING_VIEWER:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+   stageStorageNumericStatusConflict: { PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_STORAGE_CAPTURE:"status-conflict",PENCHANT_SMOKE_STAGE_COPY_UPLOAD_DETAILS:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+   stageStorageConflictPrivateLedger: { PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_STORAGE_CAPTURE:"conflict",PENCHANT_SMOKE_STAGE_UPLOAD_DETAILS_LEDGER:"1",PENCHANT_SMOKE_STAGE_OPTIONAL_DIAGNOSTIC_LEDGER:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+   stageStorageOversizeRetiresCopy: { PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_STORAGE_CAPTURE:"oversize",PENCHANT_SMOKE_STAGE_COPY_RETIRED_UPLOAD_DETAILS:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index d0418d77a24f70653eeada05e21d21beade8cb48..0fbf44e0f9a826446a0cfedde39079aa14289901 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -1778,9 +1778,14 @@ test(discoveryPhotoRecovery
+       assert.equal(receipt.serviceWorkerAdded,false);
+     }else await exportWeb(dist, backendOrigin, tmp);
+     const labelWebKitPath = localWebLabelReview ? process.env.PENCHANT_LOCAL_LABEL_WEBKIT_PATH : undefined;
+-    browser = labelWebKitPath
+-      ? await webkit.launch({ executablePath: labelWebKitPath, headless: true })
++    const appWebKit = process.env.PENCHANT_SMOKE_WEBKIT_APP === "1";
++    browser = appWebKit || labelWebKitPath
++      ? await webkit.launch({ ...(labelWebKitPath ? { executablePath: labelWebKitPath } : {}), headless: true })
+       : await chromium.launch({ executablePath: process.env.PENCHANT_CHROMIUM_PATH || undefined });
++    if(appWebKit){
++      assert.equal(browser.browserType().name(),"webkit");
++      console.log("Actual offline app engine: WebKit (desktop Linux, not physical iPhone Safari)");
++    }
+     const context = await browser.newContext({
+       viewport: { width: 390, height: 844 },
+       hasTouch: true,
