@@ -6,7 +6,7 @@ permissions:
   contents: read
 concurrency:
   group: penchant-bbt-ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 env:
   CI: "1"
   EXPO_NO_TELEMETRY: "1"
@@ -25,6 +25,9 @@ jobs:
           - group: Current credential rotation in Feed and Discover
             engine: chromium
             suites: --suite windowedDiscoverContactCredentialRotation --suite feedPhotoContactCredentialRotation
+          - group: Retired physical holds and fresh collection membership
+            engine: chromium
+            suites: --suite windowedDiscoverHoldCredentialRotation --suite feedPhotoHoldCredentialRotation
           - group: Held second and canceled contacts across grid and Feed
             engine: chromium
             suites: --suite windowedDiscoverHeldSecondContact --suite windowedDiscoverCancelledTap --suite touchMainFeedHeldSecondContact
@@ -33,7 +36,7 @@ jobs:
             suites: ""
           - group: Joint keyboard collection and credential retirement in WebKit
             engine: webkit
-            suites: --suite webkitCollectionCredentialRotation
+            suites: --suite webkitCollectionCredentialRootTabs
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -3025,6 +3028,27 @@ jobs:
           for f in m["files"]:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 6-file contact-credential-fence overlay.")
+          PYOVERLAY
+      - name: Verify exact physical-compatibility-click-fence overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/physical-compatibility-click-fence")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="2d7fec67ac07657a8166bd56af654d8f33d4b3a1a4e0406d790bb109bd373705" and len(m["files"])==3
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="11bca38f085f7d2ed94a243f46496abd8d2cf3b5f5676b1e0d986d5a06c90281"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 3-file physical-compatibility-click-fence overlay.")
           PYOVERLAY
       - name: Install locked candidate dependencies
         run: |

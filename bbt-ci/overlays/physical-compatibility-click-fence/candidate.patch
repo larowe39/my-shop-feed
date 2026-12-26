@@ -1,0 +1,134 @@
+diff --git a/components/ProductGrid.tsx b/components/ProductGrid.tsx
+index ebdc596f..4c5cffc7 100644
+--- a/components/ProductGrid.tsx
++++ b/components/ProductGrid.tsx
+@@ -258,7 +258,7 @@ export function ProductGrid({
+   const physicalPress=useRef<{controlId:string;scope:object}|null>(null);
+   const consumedHold = useRef<string | null>(null);
+   const recentTouch = useRef<PhotoGridContact | null>(null);
+-  const retiredTouch=useRef<{controlId:string;until:number}|null>(null);
++  const retiredTouch=useRef<{controlId:string}|null>(null);
+   const usesQuickTouch = Boolean(onDoubleTapPhoto);
+   const listensForQuickTouch = Platform.OS === "web" && usesQuickTouch;
+   const pendingTap = useRef<{ id:string;controlId:string;releasedAt:number;token:object;timer:ReturnType<typeof setTimeout> }|null>(null);
+@@ -273,7 +273,7 @@ export function ProductGrid({
+   }, []);
+   const clearTouch = useCallback(() => {
+     const contact=recentTouch.current?.controlId??physicalPress.current?.controlId;
+-    if(contact)retiredTouch.current={controlId:contact,until:Date.now()+700};
++    if(contact)retiredTouch.current={controlId:contact};
+     recentTouch.current = null;
+     physicalPress.current=null;
+     cancelTap();
+@@ -305,16 +305,32 @@ export function ProductGrid({
+       if (!node) { clearTouch(); return; }
+       beginTouch(node.id,event.touches.length);
+     };
++    // Only an actual new pointer/contact clears a retired release. RN Web's
++    // compatibility click can call onPressIn again after the credential change.
++    const mouseBegin = (event: PointerEvent) => {
++      if(event.pointerType!=="mouse")return;
++      const node=event.target instanceof Element?event.target.closest('[role="button"][id]'):null;
++      if(node&&retiredTouch.current?.controlId===node.id)retiredTouch.current=null;
++    };
++    const retireClick = (event: MouseEvent) => {
++      const node=event.target instanceof Element?event.target.closest('[role="button"][id]'):null;
++      if(event.detail===0||!node||retiredTouch.current?.controlId!==node.id)return;
++      retiredTouch.current=null;cancelTap();event.preventDefault();event.stopImmediatePropagation();
++    };
++    document.addEventListener("pointerdown",mouseBegin,true);
++    document.addEventListener("click",retireClick,true);
+     document.addEventListener("touchstart", begin, true);
+     document.addEventListener("touchcancel", clearTouch, true);
+     window.addEventListener("blur", clearTouch);
+     return () => {
++      document.removeEventListener("pointerdown",mouseBegin,true);
++      document.removeEventListener("click",retireClick,true);
+       document.removeEventListener("touchstart", begin, true);
+       document.removeEventListener("touchcancel", clearTouch, true);
+       window.removeEventListener("blur", clearTouch);
+       clearTouch();
+     };
+-  }, [beginTouch,clearTouch,listensForQuickTouch]);
++  }, [beginTouch,cancelTap,clearTouch,listensForQuickTouch]);
+   useEffect(() => {
+     if (!usesQuickTouch) return;
+     return subscribeAppForeground((active) => {
+@@ -520,8 +536,8 @@ export function ProductGrid({
+                       consumedHold.current = null;
+                       if(!currentScope())return;
+                       if(Platform.OS!=="web")beginTouch(listingControlId,event.nativeEvent.touches?.length);
++                      if(retiredTouch.current?.controlId===listingControlId)return;
+                       physicalPress.current={controlId:listingControlId,scope:contactScope};
+-                      retiredTouch.current=null;
+                     } : undefined}
+                     onTouchCancel={doubleTapEnabled && Platform.OS !== "web" ? clearTouch : undefined}
+                     onLongPress={holdEnabled ? (event) => {
+@@ -561,7 +577,7 @@ export function ProductGrid({
+                       recentTouch.current = null;
+                       const clicks = (event.nativeEvent as { detail?: number }).detail;
+                       const now=Date.now(),keyboard=Platform.OS==="web"&&clicks===0;
+-                      if(!keyboard&&retiredTouch.current?.controlId===listingControlId&&now<=retiredTouch.current.until){
++                      if(!keyboard&&retiredTouch.current?.controlId===listingControlId){
+                         retiredTouch.current=null;cancelTap();return;
+                       }
+                       const intent=photoGridTouchIntent(touch,listingControlId,now,Platform.OS==="web"?clicks:undefined,doubleTapEnabled);
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index d2f8e6c5..9c214790 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -827,6 +827,8 @@ const suites = Object.freeze({
+     PENCHANT_SMOKE_FEED_COLLECTION_WEB_DRAG: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   windowedDiscoverCollectionDrop:{PENCHANT_SMOKE_WINDOWED_DISCOVER:"1",PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   windowedDiscoverDoubleLike:{PENCHANT_SMOKE_WINDOWED_DISCOVER:"1",PENCHANT_SMOKE_DISCOVER_WEB_DOUBLE_TAP_LIKE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  windowedDiscoverHoldCredentialRotation:{PENCHANT_SMOKE_WINDOWED_DISCOVER:"1",PENCHANT_SMOKE_DISCOVER_WEB_DOUBLE_TAP_LIKE:"1",PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG:"1",PENCHANT_SMOKE_GRID_CONTACT_CREDENTIAL_ROTATION:"hold",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  feedPhotoHoldCredentialRotation:{PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_FEED_COLLECTION_HOLD:"1",PENCHANT_SMOKE_FEED_DOUBLE_TAP_LIKE:"1",PENCHANT_SMOKE_FEED_COLLECTION_WEB_DRAG:"1",PENCHANT_SMOKE_GRID_CONTACT_CREDENTIAL_ROTATION:"hold",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   windowedDiscoverContactCredentialRotation:{PENCHANT_SMOKE_WINDOWED_DISCOVER:"1",PENCHANT_SMOKE_DISCOVER_WEB_DOUBLE_TAP_LIKE:"1",PENCHANT_SMOKE_GRID_CONTACT_CREDENTIAL_ROTATION:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   feedPhotoContactCredentialRotation:{PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_FEED_COLLECTION_HOLD:"1",PENCHANT_SMOKE_FEED_DOUBLE_TAP_LIKE:"1",PENCHANT_SMOKE_GRID_CONTACT_CREDENTIAL_ROTATION:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   windowedDiscoverHeldSecondContact:{PENCHANT_SMOKE_WINDOWED_DISCOVER:"1",PENCHANT_SMOKE_DISCOVER_WEB_DOUBLE_TAP_LIKE:"1",PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG:"1",PENCHANT_SMOKE_GRID_HELD_SECOND:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 89228d75..a71f9ab5 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -13349,7 +13349,8 @@ test(discoveryPhotoRecovery
+           await cdp.send("Input.dispatchTouchEvent", {type: "touchStart", touchPoints: [{x, y}]});
+           await cdp.send("Input.dispatchTouchEvent", {type: "touchEnd", touchPoints: []});
+         };
+-        if(process.env.PENCHANT_SMOKE_GRID_CONTACT_CREDENTIAL_ROTATION==="1"){
++        if(["1","hold"].includes(process.env.PENCHANT_SMOKE_GRID_CONTACT_CREDENTIAL_ROTATION)){
++          const holdMode=process.env.PENCHANT_SMOKE_GRID_CONTACT_CREDENTIAL_ROTATION==="hold";
+           // Reserve the first physical touch, then change the actual
+           // same-viewer synthetic session before the second contact releases.
+           const replacement=await page.evaluate(async({origin,email,password})=>{
+@@ -13360,18 +13361,29 @@ test(discoveryPhotoRecovery
+             const issued=await response.json();if(issued.user.id!==previous.user.id||issued.access_token===previous.access_token)throw Error("Expected fresh same-viewer synthetic session");
+             return {key,next:{...issued,expires_at:Math.floor(Date.now()/1000)+issued.expires_in}};
+           },{origin,email:testerEmail,password:testerPassword});
+-          await fastTouch();
++          if(!holdMode)await fastTouch();
+           await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y}]});
+           await page.evaluate(async({key,next})=>{
+             localStorage.setItem(key,JSON.stringify(next));
+             const channel=new BroadcastChannel(key);channel.postMessage({event:"TOKEN_REFRESHED",session:next});
+             await new Promise(resolve=>setTimeout(resolve,100));channel.close();
+           },replacement);
++          if(holdMode){
++            await page.waitForTimeout(650);
++            assert.equal(await dialog.count(),0,"a retired hold cannot open a collection picker");
++          }
+           await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+           await page.waitForTimeout(450);
+           assert.equal(page.url(),origin+holdRoute,"a retired contact may not open a listing after credential rotation");
+           assert.equal(state.likeAttempts+state.saveWrites,0,"a retired contact may not Like or Save");
+-          await photo.waitFor();await photo.scrollIntoViewIfNeeded();await photo.tap();await page.waitForURL(u=>u.pathname==="/"+productId);
++          await photo.waitFor();await photo.scrollIntoViewIfNeeded();
++          if(holdMode){
++            await hold();const add=dialog.getByRole("button",{name:"Add to list: Fixture Drag List",exact:true});
++            await add.waitFor();await add.tap();await dialog.getByRole("button",{name:"Remove from list: Fixture Drag List",exact:true}).waitFor();
++            await dialog.getByRole("button",{name:"Done organizing",exact:true}).tap();await dialog.waitFor({state:"hidden"});
++            await page.goto(origin+"/profile");await page.getByRole("tab",{name:"Collections",exact:true}).tap();
++            await page.getByRole("button",{name:"Open private list: Fixture Drag List",exact:true}).tap();await page.getByRole("button",{name:"Open "+fixtureTitle,exact:true}).waitFor();
++          }else{await photo.tap();await page.waitForURL(u=>u.pathname==="/"+productId);}
+           assert.equal(state.likeAttempts+state.saveWrites,0);assert.deepEqual(failures,[]);return;
+         }
+         if (process.env.PENCHANT_SMOKE_FEED_HELD_SECOND === "1" || process.env.PENCHANT_SMOKE_GRID_HELD_SECOND === "1") {
