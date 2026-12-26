@@ -1,0 +1,220 @@
+diff --git a/components/AppearancePicker.tsx b/components/AppearancePicker.tsx
+index e7e0b67..ad7b369 100644
+--- a/components/AppearancePicker.tsx
++++ b/components/AppearancePicker.tsx
+@@ -7,7 +7,7 @@ const choices: { key: AppearanceChoice; label: string }[] = [
+   { key: "light", label: "Light" }, { key: "dark", label: "Dark" }, { key: "system", label: "System" },
+ ];
+ export function AppearancePicker() {
+-  const { enabled, dark, choice, setChoice } = useAppearance();
++  const { enabled, dark, choice, setChoice, persistenceError } = useAppearance();
+   if (!enabled) return null;
+   return <View accessibilityRole="group" accessibilityLabel="Appearance" style={{ gap: 7, marginVertical: 14 }}>
+     <Text style={{ fontSize: 15, fontWeight: "700", color: dark ? darkPalette.text : "#111" }}>Appearance</Text>
+@@ -19,6 +19,8 @@ export function AppearancePicker() {
+           backgroundColor: choice === key ? dark ? darkPalette.action : "#e2ebdf" : dark ? darkPalette.surface : "#fff" }}>
+         <Text style={{ fontWeight: choice === key ? "800" : "500", color: dark ? darkPalette.text : "#111" }}>{label}</Text>
+       </Pressable>)}</View>
+-    <Text style={{ fontSize: 12, color: dark ? darkPalette.muted : "#555" }}>Saved on this device. System follows your device setting.</Text>
++    <Text accessibilityLiveRegion="polite" style={{ fontSize: 12, color: dark ? darkPalette.muted : "#555" }}>
++      {persistenceError ? "Couldn’t save appearance on this device. Choose again to retry." : "Saved on this device. System follows your device setting."}
++    </Text>
+   </View>;
+ }
+diff --git a/hooks/PenchantAppearance.tsx b/hooks/PenchantAppearance.tsx
+index 4b2f308..45495b2 100644
+--- a/hooks/PenchantAppearance.tsx
++++ b/hooks/PenchantAppearance.tsx
+@@ -1,41 +1,70 @@
+ import AsyncStorage from "@react-native-async-storage/async-storage";
+ import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+-import { useColorScheme, type StyleProp, type TextStyle } from "react-native";
+-import { appearanceColor, type AppearanceChoice, type ColorRole } from "../lib/penchantAppearance";
++import { Platform, useColorScheme, type StyleProp, type TextStyle } from "react-native";
++import { appearanceColor, APPEARANCE_STORAGE_KEY, storedAppearance, changedBrowserAppearance, type AppearanceChoice, type ColorRole } from "../lib/penchantAppearance";
+ 
+ export const APPEARANCE_PILOT = process.env.EXPO_PUBLIC_PENCHANT_APPEARANCE_PILOT === "1";
+-const KEY = "penchant:device-appearance:v1";
++const KEY = APPEARANCE_STORAGE_KEY;
+ const initialChoice = "system" as const;
+ const AppearanceContext = createContext({
+   enabled: false, choice: initialChoice as AppearanceChoice, dark: false,
+-  setChoice: (_choice: AppearanceChoice) => {},
++  setChoice: (_choice: AppearanceChoice) => {}, persistenceError: false,
+ });
+ 
+ export function AppearanceProvider({ children }: { children: React.ReactNode }) {
+   const system = useColorScheme();
+   const [choice, setPreference] = useState<AppearanceChoice>(initialChoice);
+   const revision = useRef(0);
++  const writeRevision = useRef(0);
++  const [persistenceError, setPersistenceError] = useState(false);
+   const writes = useRef<Promise<unknown>>(Promise.resolve());
+   useEffect(() => {
+     if (!APPEARANCE_PILOT) return;
+     let alive = true;
+     const start = revision.current;
+     void AsyncStorage.getItem(KEY).then((stored) => {
+-      if (alive && revision.current === start && (stored === "light" || stored === "dark" || stored === "system")) {
+-        setPreference(stored);
+-      }
++      const checked = storedAppearance(stored);
++      if (alive && revision.current === start && checked) setPreference(checked);
+     }).catch(() => {});
+-    return () => { alive = false; };
++    const syncBrowserChoice = (event: StorageEvent) => {
++      if (!alive || (event.key !== KEY && event.key !== null)) return;
++      try {
++        if (event.storageArea !== window.localStorage) return;
++        // Event payloads can arrive out of date if two tabs change rapidly.
++        const next = changedBrowserAppearance(event.key, window.localStorage.getItem(KEY));
++        if (!next) return;
++        revision.current += 1;
++        setPreference(next);
++        setPersistenceError(false);
++      } catch { /* inaccessible browser storage is not a new choice */ }
++    };
++    if (Platform.OS === "web" && typeof window !== "undefined") window.addEventListener("storage", syncBrowserChoice);
++    return () => {
++      alive = false;
++      if (Platform.OS === "web" && typeof window !== "undefined") window.removeEventListener("storage", syncBrowserChoice);
++    };
+   }, []);
+   const setChoice = useCallback((next: AppearanceChoice) => {
+     if (!APPEARANCE_PILOT) return;
+     revision.current += 1;
++    const write = ++writeRevision.current;
+     setPreference(next);
+-    // Serialize writes so quick changes always persist the last preference.
+-    writes.current = writes.current.catch(() => {}).then(() => AsyncStorage.setItem(KEY, next)).catch(() => {});
++    setPersistenceError(false);
++    // Serialize this tab's writes. Re-read the actual browser value after
++    // the last pending write; a competing tab may have changed it meanwhile.
++    writes.current = writes.current.catch(() => {}).then(() => AsyncStorage.setItem(KEY, next)).then(() => {
++      if (writeRevision.current !== write) return;
++      if (Platform.OS === "web" && typeof window !== "undefined") {
++        const stored = changedBrowserAppearance(KEY, window.localStorage.getItem(KEY));
++        if (stored) { revision.current += 1; setPreference(stored); }
++      }
++      setPersistenceError(false);
++    }).catch(() => {
++      if (writeRevision.current === write) setPersistenceError(true);
++    });
+   }, []);
+   const dark = APPEARANCE_PILOT && (choice === "dark" || (choice === "system" && system === "dark"));
+-  const value = useMemo(() => ({ enabled: APPEARANCE_PILOT, choice, dark, setChoice }), [choice, dark, setChoice]);
++  const value = useMemo(() => ({ enabled: APPEARANCE_PILOT, choice, dark, setChoice, persistenceError }), [choice, dark, setChoice, persistenceError]);
+   return <AppearanceContext.Provider value={value}>{children}</AppearanceContext.Provider>;
+ }
+ 
+diff --git a/lib/penchantAppearance.ts b/lib/penchantAppearance.ts
+index 9bbdfa5..104907a 100644
+--- a/lib/penchantAppearance.ts
++++ b/lib/penchantAppearance.ts
+@@ -44,3 +44,14 @@ export function appearanceColor(value: string, role: ColorRole, dark: boolean):
+   if (g > r + 10) return darkPalette.success;
+   return lightness < 0.65 ? darkPalette.text : value;
+ }
++
++// Same-origin preference only. Do not consume unrelated storage events or
++// allow arbitrary values to become an appearance option.
++export const APPEARANCE_STORAGE_KEY = "penchant:device-appearance:v1";
++export function storedAppearance(value: unknown): AppearanceChoice | undefined {
++  return value === "light" || value === "dark" || value === "system" ? value : undefined;
++}
++export function changedBrowserAppearance(key: string | null, current: string | null): AppearanceChoice | undefined {
++  if (key !== APPEARANCE_STORAGE_KEY && key !== null) return undefined;
++  return current === null ? "system" : storedAppearance(current);
++}
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index e74f7a1..877c4c0 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1265,6 +1265,8 @@ const suites = Object.freeze({
+   stageStorageCaptureModernCodeOn: { PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_STORAGE_CAPTURE:"on",PENCHANT_SMOKE_STAGE_COPY_UPLOAD_DETAILS:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+   stageStorageCaptureModernCodeOff: { PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_STORAGE_CAPTURE:"off",PENCHANT_SMOKE_STAGE_COPY_UPLOAD_DETAILS:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+   webkitPhoneTabContrast: { PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_PHONE_TAB_SYMBOLS:"1",PENCHANT_SMOKE_PHONE_TAB_CONTRAST:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
++  appearanceCrossTab:{PENCHANT_SMOKE_APPEARANCE:"1",PENCHANT_SMOKE_APPEARANCE_CROSS_TAB:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitAppearanceCrossTab:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_APPEARANCE:"1",PENCHANT_SMOKE_APPEARANCE_CROSS_TAB:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitInstallShellAppearance: { PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_APPEARANCE:"1",PENCHANT_SMOKE_RICHMOND_BRAND:"1",PENCHANT_SMOKE_WEB_INSTALL_SHELL:"on",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+   webkitInstallShellAppearanceOff: { PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_APPEARANCE:"1",PENCHANT_SMOKE_RICHMOND_BRAND:"1",PENCHANT_SMOKE_WEB_INSTALL_SHELL:"off",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+   webkitAuthorPendingEdit: { PENCHANT_SMOKE_WEBKIT_APP:"1", PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT: "1", PENCHANT_SMOKE_STAGE_AUTHOR_PENDING_TEXT: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 2dbf28e..3308beb 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -509,6 +509,7 @@ const detailPhotoGestureMode=process.env.PENCHANT_SMOKE_DETAIL_PHOTO_GESTURES;
+ const feedWordmarkScroll = process.env.PENCHANT_SMOKE_FEED_WORDMARK_SCROLL === "1";
+ const appAccountHistory = process.env.PENCHANT_SMOKE_ACCOUNT_GATE === "history";
+ const webInstallSmoke=process.env.PENCHANT_SMOKE_WEB_INSTALL_SHELL;
++const appearanceCrossTab = process.env.PENCHANT_SMOKE_APPEARANCE_CROSS_TAB === "1";
+ const appearanceSmoke = process.env.PENCHANT_SMOKE_APPEARANCE === "1";
+ const actionPanelDark=process.env.PENCHANT_SMOKE_ACTION_PANEL_DARK==="1";
+ const appAccountGateSmoke = appearanceSmoke || process.env.PENCHANT_SMOKE_ACCOUNT_GATE === "1" || appAccountHistory;
+@@ -20780,6 +20781,45 @@ test(discoveryPhotoRecovery
+       }else if(process.env.PENCHANT_SMOKE_RICHMOND_BRAND==="off"){assert.equal(await page.getByTestId("richmond-sign-in-mark").count(),0);}
+       await option("System").waitFor();
+       await waitForBackground(required, "rgb(255, 255, 255)");
++      if(appearanceCrossTab) {
++        const other=await context.newPage();
++        const otherOption=name=>other.getByRole("radio",{name,exact:true});
++        const otherHeading=other.getByRole("heading",{name:"PENCHANT · Account required",exact:true});
++        const key="penchant:device-appearance:v1";
++        try {
++          await other.emulateMedia({colorScheme:"dark"});await other.goto(origin+"/sign-in");await otherHeading.waitFor();
++          await waitForBackground(otherHeading,"rgb(20, 27, 23)");
++          await option("Dark").click();await otherOption("Dark").and(other.locator('[aria-checked="true"]')).waitFor();
++          await waitForBackground(required,"rgb(20, 27, 23)");
++          await otherOption("Light").click();await option("Light").and(page.locator('[aria-checked="true"]')).waitFor();
++          await waitForBackground(required,"rgb(255, 255, 255)");await waitForBackground(otherHeading,"rgb(255, 255, 255)");
++          await other.evaluate(()=>localStorage.setItem("unrelated-fixture","dark"));
++          assert.equal(await option("Light").getAttribute("aria-checked"),"true");
++          // The current stored value, not a stale event payload, is authoritative.
++          await other.evaluate(key=>localStorage.setItem(key,"invalid-fixture"),key);
++          assert.equal(await option("Light").getAttribute("aria-checked"),"true");
++          await other.evaluate(key=>localStorage.removeItem(key),key);
++          await option("System").and(page.locator('[aria-checked="true"]')).waitFor();
++          await waitForBackground(required,"rgb(255, 255, 255)");
++          await otherOption("Dark").click();await option("Dark").and(page.locator('[aria-checked="true"]')).waitFor();
++          await page.evaluate(key=>{
++            const original=Storage.prototype.setItem;
++            Storage.prototype.setItem=function(name,value){
++              if(name===key){Storage.prototype.setItem=original;throw Error("Synthetic preference storage unavailable");}
++              return original.call(this,name,value);
++            };
++          },key);
++          await option("Light").click();
++          await visibleText("Couldn’t save appearance on this device. Choose again to retry.").waitFor();
++          assert.equal(await otherOption("Dark").getAttribute("aria-checked"),"true");
++          await option("Light").click();
++          await visibleText("Saved on this device. System follows your device setting.").waitFor();
++          await otherOption("Light").and(other.locator('[aria-checked="true"]')).waitFor();
++          await waitForBackground(otherHeading,"rgb(255, 255, 255)");
++          assert.equal(state.catalogReads,0);assert.equal(state.signIns,0);assert.equal(state.saveWrites,0);
++          assert.deepEqual(failures,[]);
++        } finally {await other.close();}
++      }
+       await option("Dark").click();
+       await waitForBackground(required, "rgb(20, 27, 23)");
+       assert.equal(await page.getByPlaceholder("Email").evaluate(el => getComputedStyle(el).color), "rgb(236, 238, 230)");
+diff --git a/scripts/test-penchant-appearance.mjs b/scripts/test-penchant-appearance.mjs
+index a3a7079..1689fba 100644
+--- a/scripts/test-penchant-appearance.mjs
++++ b/scripts/test-penchant-appearance.mjs
+@@ -39,3 +39,16 @@ test("appearance-enabled navigation labels meet readable small-text contrast in
+  assert.ok(contrast("#007aff","#ffffff")<4.5,"pinned router light primary is below small-label contrast");
+  assert.ok(contrast("#8e8e8f","#ffffff")<4.5,"50% default text alpha on white is below small-label contrast");
+ });
++
++test("browser appearance accepts only the exact key and current valid preference, including a storage clear",async()=>{
++ const {APPEARANCE_STORAGE_KEY,storedAppearance,changedBrowserAppearance}=await import("../lib/penchantAppearance.ts");
++ for(const choice of ["dark","light","system"]){
++   assert.equal(storedAppearance(choice),choice);
++   assert.equal(changedBrowserAppearance(APPEARANCE_STORAGE_KEY,choice),choice);
++ }
++ assert.equal(changedBrowserAppearance("unrelated-key","dark"),undefined);
++ assert.equal(changedBrowserAppearance(APPEARANCE_STORAGE_KEY+"-other","dark"),undefined);
++ assert.equal(changedBrowserAppearance(APPEARANCE_STORAGE_KEY,null),"system");
++ assert.equal(changedBrowserAppearance(null,null),"system");
++ for(const malformed of ["Dark"," dark","invalid",true,null,undefined,{}]) assert.equal(storedAppearance(malformed),undefined);
++});
