@@ -1,0 +1,33 @@
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index a626245..c8eb4af 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -12624,7 +12624,12 @@ test(discoveryPhotoRecovery
+       });
+       await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/user_profiles",route=>{
+         if(route.request().method()!=="POST")return route.fallback();
+-        const req=route.request(),body=req.postDataJSON();confirmOwner(req);assert.equal(++writes,1);assert.equal(paths.length,3);
++        const req=route.request(),body=req.postDataJSON();confirmOwner(req);
++        // Authentication prepares a missing profile independently of the explicit edit.
++        // Only the exact non-overwriting bootstrap insert may bypass this receipt assertion.
++        if(body.user_id===commerceCreatorId&&body.display_name==="Creator"&&body.avatar_url===null&&body.bio===null&&!Object.hasOwn(body,"updated_at"))
++          return route.fallback();
++        assert.equal(++writes,1);assert.equal(paths.length,3);
+         assert.equal(body.user_id,commerceCreatorId);assert.equal(body.display_name,"Fixture updated name");assert.equal(body.bio,"Fixture updated bio");assert.equal(body.avatar_url,origin+"/storage/v1/object/public/"+paths[2]);
+         return route.fulfill({status:201,json:[]});
+       });
+@@ -12638,7 +12643,13 @@ test(discoveryPhotoRecovery
+     }
+ 
+     if (process.env.PENCHANT_SMOKE_STUDIO_STORAGE_SUCCESS_RECEIPT === "1") {
+-      await signInFromProfile();await exerciseStudioPhotoStorageSuccessReceipt(page,origin,{diagnostic:storageUnknownLedger});
++      if(storageUnknownLedger){
++        await page.goto(origin+"/sign-in");await page.getByPlaceholder("Email",{exact:true}).fill(testerEmail);
++        await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);
++        await page.getByRole("button",{name:"Sign in",exact:true}).press("Enter");
++        await page.getByRole("tab",{name:/Feed$/}).waitFor();
++      }else await signInFromProfile();
++      await exerciseStudioPhotoStorageSuccessReceipt(page,origin,{diagnostic:storageUnknownLedger});
+       assert.equal(state.signIns,1);assert.deepEqual(failures,[]);return;
+     }
+ 
