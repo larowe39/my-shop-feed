@@ -15,14 +15,19 @@ env:
   PENCHANT_METRO_WORKERS: "1"
 jobs:
   overlay-check:
-    name: Read-only mixer operator readiness - ${{ matrix.group }}
+    name: Post-publish editing recovery - ${{ matrix.group }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: Exact parent and package metadata collision fixture
+          - group: Lost receipt and returning viewer
+            suites: --suite postEditLostReceiptViewer --suite postEditLostReceiptReadRetry
+          - group: Edit context races and wrong receipt
+            suites: --suite creatorPostContextEditRace --suite creatorPostContextEditWrongEcho
+          - group: Private feedback after caption or profile recovery
+            suites: --suite captionEditPendingPrivateLedger --suite editProfileRecoveryPrivateLedger
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -205,8 +210,18 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --ignore-scripts --no-audit --no-fund
-      - name: Verify disposable public metadata review and collision handling
+      - name: Stage pinned local OCR fixtures
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-staging-fever-tree-catalog-readiness.mjs
-          sha256sum scripts/staging/read-fever-tree-catalog-readiness.sql
+          npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
+          node tools/local-label-ocr/stage-assets.mjs
+      - name: Install Playwright Chromium
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          npx --no-install playwright-core install --with-deps --only-shell chromium
+      - name: Verify synthetic post-publish recovery journeys
+        env:
+          SUITES: ${{ matrix.suites }}
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node scripts/pilot-regressions.mjs $SUITES
