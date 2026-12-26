@@ -1,0 +1,23 @@
+{
+  "baseSource": "fe37e2f264b4e4ab484eee378a7a6381b08c0016",
+  "candidateSource": "fdfc3a1d11ed01f3587a210b9d51da349acad641",
+  "baseOverlaySha256": "05b3475abd4988a1b7231ed672156b95d29cb15cc7b7597c2f0d35a2dbe5fb63",
+  "patchSha256": "6bc3e27f89729b16f48f81833de09557a7e52b64506aa65120229566de1a03f2",
+  "files": [
+    {
+      "path": "lib/localKnownPrintedBrand.ts",
+      "beforeSha256": "0b20f2e3565fe71d7d9f7b3635ba1e2f2eba5c5437fbb982ebcad9cd87921a40",
+      "afterSha256": "6769514ba0135f778426ae26e06b0c14049880bac3c8bee43f45f5c80c31692e"
+    },
+    {
+      "path": "scripts/test-browser-oxo-maker-label.mjs",
+      "beforeSha256": "dc6933b043d1a3da0fc763b5db7fedb1496d9c46a914d68e994bc82088c9e92c",
+      "afterSha256": "c1bef13c85a27ab47ad985e85bee1629596e01150c57aedb42be8c83a0e0f547"
+    },
+    {
+      "path": "scripts/test-reviewed-oxo-catalog.mjs",
+      "beforeSha256": "dc58e29e7e0faedd61630af5097d1dbce9b3ab671af1460bbf9a468f9eb05801",
+      "afterSha256": "ee4e16126ac4b5565551a8c6b0418d0dfae19d1f344003fee3cc9ccde42468ac"
+    }
+  ]
+}
