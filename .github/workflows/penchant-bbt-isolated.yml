@@ -22,16 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Actual local Bang and Olufsen printed family on and off
-            engine: chromium
-            suites: --suite boPrintedParentOn --suite boPrintedParentOff
-          - group: Actual Bang and Olufsen printed family in Linux WebKit
-            engine: webkit
-            suites: --suite webkitBoPrintedParentOn
-          - group: Controlled complete printed family selection
-            engine: chromium
-            suites: --suite boControlledParentOn
-          - group: Conservative printed audio parent and diagnostic policies
+          - group: iPhone audio manual decision and bounded guidance with isolated native sources
             engine: native
             suites: ''
     steps:
@@ -3719,6 +3710,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 6-file bang-olufsen-printed-audio overlay.")
           PYOVERLAY
+      - name: Verify exact native-reviewed-audio-guidance overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/native-reviewed-audio-guidance")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="71189dafd8add78274c351c4d6ac383f59b3d90dd0c6572644904a1f7d843b80" and len(m["files"])==9
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="d32efcd02f383525c7a34cf348dedc51da5d11ba6c584125ae79e75b069dd026"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 9-file native-reviewed-audio-guidance overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -3732,8 +3744,9 @@ jobs:
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-reviewed-bang-olufsen-printed-parent.mjs scripts/test-reviewed-bang-olufsen-parents.mjs scripts/test-local-web-label-input.mjs scripts/test-recognition-diagnostic-ledger.mjs scripts/test-pilot-regressions.mjs scripts/test-creator-tagged-fitness-browse.mjs
+          node --experimental-strip-types --test scripts/test-native-reviewed-audio-label-policy.mjs scripts/test-native-vision-label-policy.mjs scripts/test-check-native-pilot.mjs scripts/test-native-export-sources.mjs scripts/test-recognition-diagnostic-ledger.mjs scripts/test-reviewed-bang-olufsen-printed-parent.mjs
           npx --no-install tsc --noEmit
+          node scripts/check-native-pilot.mjs --reviewed-audio-label-fixture --ios-vision-adapter-fixture --retail-barcode-fixture --recognition-ledger-fixture "app/(tabs)/upload.tsx" lib/recognitionDiagnosticLedger.ts
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'

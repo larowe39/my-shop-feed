@@ -1,0 +1,53 @@
+{
+  "baseSource": "2a7b5526a44bb3eb5ab935004b20eb7e070f7388",
+  "candidateSource": "3b05e6dfd5ef6426d2a66e203c5c841000345662",
+  "baseOverlaySha256": "71189dafd8add78274c351c4d6ac383f59b3d90dd0c6572644904a1f7d843b80",
+  "patchSha256": "d32efcd02f383525c7a34cf348dedc51da5d11ba6c584125ae79e75b069dd026",
+  "files": [
+    {
+      "path": "components/LocalNativeLabelReview.ios.tsx",
+      "beforeSha256": "a28f4af819db26e76daffcca05c17fad0c6da20e4876acf6c319574b06d36818",
+      "afterSha256": "487cae94712b4d1e84ce4e1d89de2647ded980df44a174a99101d601ab2ec3a7"
+    },
+    {
+      "path": "lib/nativeVisionLabelPolicy.ts",
+      "beforeSha256": "95d0a6b9a1cac08d19c6449edcebc33b2c97bf2efabec01d42c6491cfa82a6f3",
+      "afterSha256": "4262021f9079357029ed3cf055ac57b874ae1f626e94dc299c2d90b9dec059a1"
+    },
+    {
+      "path": "lib/nativeVisionMode.ts",
+      "beforeSha256": "310f5c12fe31c7cba95666a6f53585948e99d65d39e7b8962bc3058acad22ae8",
+      "afterSha256": "39ec1f91a85f0b90081d4cc561732486512039ed80f1e48a969d234198e1aec9"
+    },
+    {
+      "path": "lib/recognitionDiagnosticLedger.ts",
+      "beforeSha256": "a9368e1ef6d054897f17b5e914a733e9cbfcee234ece447fc5bcfe7567e13cdc",
+      "afterSha256": "aa1be32a6e16300762312e722be07fec3c5357735a74ad6d33124cd7304ed805"
+    },
+    {
+      "path": "lib/reviewedBangOlufsenPrintedParent.ts",
+      "beforeSha256": "9ec40dae706767d56e8e7980e291c2a262bed4fb09a6303d3640dcdd9763c6fe",
+      "afterSha256": "8aa72f59f4865f99c651e0e581b7a8eba26ff488bf965622638ab2954e59fdc9"
+    },
+    {
+      "path": "scripts/check-native-pilot.mjs",
+      "beforeSha256": "816d44b27bad7cf5f52ba11c19385f91a14073d8b1403fdce6af23ca74ff7abb",
+      "afterSha256": "a261bcb222537bbf18adfa011edfef2a5b83277d0e9c46dd6249fffb68b7198c"
+    },
+    {
+      "path": "scripts/test-check-native-pilot.mjs",
+      "beforeSha256": "c60f5dd3b3d92931d1c58c841ae882d3a91df9c2f5c7b2c605acd558b6b1e08f",
+      "afterSha256": "10d05250b3f0cdc59d3133644a5d483e0c6553cdb181db9750c8f6134b85bf90"
+    },
+    {
+      "path": "scripts/test-native-reviewed-audio-label-policy.mjs",
+      "beforeSha256": null,
+      "afterSha256": "89256b68290d02f73ea2472a7fc24357faf7cc9e52c2df21d11022eb5b778936"
+    },
+    {
+      "path": "scripts/test-recognition-diagnostic-ledger.mjs",
+      "beforeSha256": "80503ff3f826a1830eb2257ecae4b01c251020f526b1b1251e7d2a5c8dd9bf81",
+      "afterSha256": "0065fb04f5eb7365c442504176f2fd1cb61a64940f4c637099ba2351d8b039e4"
+    }
+  ]
+}

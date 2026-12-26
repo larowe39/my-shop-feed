@@ -1,0 +1,415 @@
+diff --git a/components/LocalNativeLabelReview.ios.tsx b/components/LocalNativeLabelReview.ios.tsx
+index 7406840..7f5b4fb 100644
+--- a/components/LocalNativeLabelReview.ios.tsx
++++ b/components/LocalNativeLabelReview.ios.tsx
+@@ -2,7 +2,7 @@ import {isReviewedBrandNameHint} from "../lib/reviewedBrandNameHints";
+ import {FOREGROUND_PRINTED_PRODUCT_REVIEW} from "../lib/foregroundPrintedProductReview";
+ import {RecognitionFeedbackAction} from "./RecognitionFeedbackAction";
+ import {nativeAutoRecognitionForeground} from "../lib/orderedWebPhotoRecognition";
+-import {labelRecognitionDiagnostic} from "../lib/recognitionDiagnosticLedger";
++import {labelRecognitionDiagnostic,type NativeAudioGuidance} from "../lib/recognitionDiagnosticLedger";
+ import {LOCAL_KNOWN_BRAND_REVIEW,type LocalKnownPrintedBrand} from "../lib/localKnownPrintedBrand";
+ import React,{useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState} from "react";
+ import {AppState,Image,Pressable,StyleSheet,Text,View} from "react-native";
+@@ -12,7 +12,7 @@ import {requestPrintedExactCatalogReview} from "../lib/printedExactCatalogReview
+ import {createUploadVisualExactCatalog,type UploadBrand,type UploadProduct} from "../lib/uploadCatalog";
+ import type {ReviewScope} from "../lib/photoSuggestionReview";
+ import {validatePrintedTextDetails,type PrintedTextDetails} from "../lib/localPrintedProductReview";
+-import {LOCAL_IOS_VISION_AUTO_FILL,LOCAL_IOS_VISION_PRINTED_PAIR,LOCAL_IOS_VISION_EXACT_CATALOG} from "../lib/nativeVisionMode";
++import {LOCAL_IOS_VISION_AUTO_FILL,LOCAL_IOS_VISION_PRINTED_PAIR,LOCAL_IOS_VISION_EXACT_CATALOG,LOCAL_IOS_AUDIO_LABEL_GUIDANCE} from "../lib/nativeVisionMode";
+ import {canInspectNativeVisionPhoto,reviewNativeVisionPhoto,reviewNativeVisionRegion,type NativePrintedChoices} from "../lib/nativeVisionLabelPolicy";
+ import {readNativeVisionLabel,readNativeVisionLabelRegion,supportsNativeVisionLabel,supportsNativeVisionRegion} from "../lib/nativeVisionLabel";
+ import {NATIVE_LABEL_REGION_PRESETS,nativeLabelRegionPreview,type NativeLabelRegionPreset,type NativeLabelRegion} from "../lib/nativeLabelRegion";
+@@ -37,6 +37,7 @@ export function LocalNativeLabelReview({photo,accountMarker,disabled:externallyD
+  const [status,setStatus]=useState<"idle"|"reading"|"empty"|"unavailable"|"review">("idle");
+  const [knownBrand,setKnownBrand]=useState<LocalKnownPrintedBrand|null>(null);
+  const [uncertainName,setUncertainName]=useState(false);
++ const [audioGuidance,setAudioGuidance]=useState<NativeAudioGuidance|undefined>(undefined);
+  const [competingBrands,setCompetingBrands]=useState<readonly LocalKnownPrintedBrand[]>([]);
+  const currentCompetingBrands=useRef<readonly LocalKnownPrintedBrand[]>([]);
+  const [foregroundPick,setForegroundPick]=useState<LocalWebLabelPick|null>(null);
+@@ -61,7 +62,7 @@ export function LocalNativeLabelReview({photo,accountMarker,disabled:externallyD
+    setExactStatus("idle");setExactPick(null);
+  },[]);
+  const clearPrinted=useCallback(()=>{cancelExact();setChoices(null);setPrintedDraft({brand:null,product:null});setShowChoices(false);},[cancelExact]);
+- const cancel=useCallback(()=>{request.current?.abort();request.current=null;setStatus("idle");setPick(null);setKnownBrand(null);setUncertainName(false);setCompetingReview();setRegionMode(false);setRegionPreset("center");clearPrinted();},[clearPrinted,setCompetingReview]);
++ const cancel=useCallback(()=>{request.current?.abort();request.current=null;setStatus("idle");setPick(null);setKnownBrand(null);setUncertainName(false);setAudioGuidance(undefined);setCompetingReview();setRegionMode(false);setRegionPreset("center");clearPrinted();},[clearPrinted,setCompetingReview]);
+  useFocusEffect(useCallback(()=>{active.current=true;setFocused(true);return()=>{active.current=false;setFocused(false);cancel();};},[cancel]));
+  useLayoutEffect(()=>{currentPhotoScope.current={photo,accountMarker};cancel();},[photo,accountMarker,disabled,selectedCategory,printedEnabled,exactEnabled,Boolean(onUseKnownBrand),cancel]);
+  useEffect(()=>{
+@@ -77,10 +78,10 @@ export function LocalNativeLabelReview({photo,accountMarker,disabled:externallyD
+  const read=async(automatic=false,region?:NativeLabelRegion)=>{
+   if(!scopeCurrent()||automatic&&explicitlyFocusing()||region&&(!regionReady||!previewConfirmed))return;
+   if(!ready||!active.current||disabled||request.current||AppState.currentState!=="active")return;
+-  clearPrinted();const controller=new AbortController();request.current=controller;setStatus("reading");setPick(null);setKnownBrand(null);setUncertainName(false);setCompetingReview();
++  clearPrinted();const controller=new AbortController();request.current=controller;setStatus("reading");setPick(null);setKnownBrand(null);setUncertainName(false);setAudioGuidance(undefined);setCompetingReview();
+   const stillCurrent=()=>scopeCurrent()&&active.current&&!controller.signal.aborted&&request.current===controller&&AppState.currentState==="active";
+   const options={photo,stillCurrent,signal:controller.signal,
+-    allowPrintedReview:printedEnabled,allowKnownBrandReview:LOCAL_KNOWN_BRAND_REVIEW&&!!onUseKnownBrand,allowForegroundProductReview:FOREGROUND_PRINTED_PRODUCT_REVIEW,selectedCategory};
++    allowPrintedReview:printedEnabled,allowKnownBrandReview:LOCAL_KNOWN_BRAND_REVIEW&&!!onUseKnownBrand,allowForegroundProductReview:FOREGROUND_PRINTED_PRODUCT_REVIEW,allowAudioGuidance:LOCAL_IOS_AUDIO_LABEL_GUIDANCE,selectedCategory};
+   const result=region?await reviewNativeVisionRegion({...options,region,read:readNativeVisionLabelRegion}):
+     await reviewNativeVisionPhoto({...options,read:readNativeVisionLabel,automatic,autoFill:LOCAL_IOS_VISION_AUTO_FILL});
+   if(!stillCurrent())return;
+@@ -89,7 +90,7 @@ export function LocalNativeLabelReview({photo,accountMarker,disabled:externallyD
+     if(result.automatic&&onApply(result.pick,true)){cancel();return;}
+     setPick(result.pick);setStatus("review");
+   }else if(result.state==="unavailable")setStatus("unavailable");
+-  else {if(result.state==="empty"){if(result.printedChoices)setChoices(result.printedChoices);if(result.knownBrand)setKnownBrand(result.knownBrand);setUncertainName(result.uncertainPrintedName===true);if(result.knownBrandChoices)setCompetingReview(result.knownBrandChoices,result.foregroundPick??null);}setStatus("empty");}
++  else {if(result.state==="empty"){if(result.printedChoices)setChoices(result.printedChoices);if(result.knownBrand)setKnownBrand(result.knownBrand);setUncertainName(result.uncertainPrintedName===true);setAudioGuidance(result.audioGuidance);if(result.knownBrandChoices)setCompetingReview(result.knownBrandChoices,result.foregroundPick??null);}setStatus("empty");}
+  };
+  const checkExact=async()=>{
+    const details=validatePrintedTextDetails(printedDraft);
+@@ -118,8 +119,9 @@ export function LocalNativeLabelReview({photo,accountMarker,disabled:externallyD
+    <Text style={themedText(styles.title)}>Read a printed product label</Text>
+    <Text style={themedText(styles.hint)}>{ready?"Reads supported printed labels on this iPhone. It does not read every logo or send your image anywhere.":"The native reader requires a custom PENCHANT development build. You can still enter product details."}</Text>
+    {waitingForBarcode&&<Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Checking the barcode first. You can review the printed label afterward if needed.</Text>}
+-   <RecognitionFeedbackAction details={labelRecognitionDiagnostic("iphone-label",status,exactStatus,competingBrands.length>1,ready,!!knownBrand,uncertainName)}
++   <RecognitionFeedbackAction details={labelRecognitionDiagnostic("iphone-label",status,exactStatus,competingBrands.length>1,ready,!!knownBrand,uncertainName,false,false,audioGuidance)}
+       disabled={disabled||status==="reading"||exactStatus==="checking"} isCurrent={()=>scopeCurrent()&&active.current&&!request.current&&AppState.currentState==="active"} />
++   {status==="empty"&&audioGuidance&&<Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>{audioGuidance==="native-audio-generation-confirmation-needed"?"This audio family may have more than one generation. Check the full model name or focus on the label before choosing a product.":"The printed audio label was not clear enough to confirm. Focus closer or type the details."}</Text>}
+    {status==="empty"&&uncertainName&&<Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Printed names were uncertain or competing. Enter product details yourself.</Text>}
+    {onManualBrandEntry&&(!ready||status==="empty"||status==="unavailable")&&
+      <Pressable accessibilityRole="button" disabled={disabled||exactStatus==="checking"} style={styles.button} onPress={()=>{
+@@ -161,7 +163,7 @@ export function LocalNativeLabelReview({photo,accountMarker,disabled:externallyD
+      </View>}
+      {status==="reading"&&<><Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Reading the local label…</Text>
+        <Pressable accessibilityRole="button" onPress={cancel} style={styles.button}><Text style={themedText(styles.buttonText)}>Cancel label read</Text></Pressable></>}
+-     {status==="empty"&&!(onUseKnownBrand&&(knownBrand||competingBrands.length>1))&&<Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>No reviewed product label matched. Enter details yourself or skip them.</Text>}
++     {status==="empty"&&!audioGuidance&&!(onUseKnownBrand&&(knownBrand||competingBrands.length>1))&&<Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>No reviewed product label matched. Enter details yourself or skip them.</Text>}
+      {status==="empty"&&competingBrands.length>1&&onUseKnownBrand&&<>
+        <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>{foregroundPick?"Several printed labels were read. Review the larger foreground product or choose a brand; nothing has been filled.":"Several supported printed brand names were read. Choose the brand of your post; no product was inferred."}</Text>
+        <Text accessibilityRole="header" style={themedText(styles.title)}>Choose the printed brand for this photo</Text>
+diff --git a/lib/nativeVisionLabelPolicy.ts b/lib/nativeVisionLabelPolicy.ts
+index fe78340..fdb59f5 100644
+--- a/lib/nativeVisionLabelPolicy.ts
++++ b/lib/nativeVisionLabelPolicy.ts
+@@ -1,3 +1,6 @@
++import {LOCAL_KLIPSCH_PRINTED_PARENT_REVIEW,hasWeakKlipschPrintedParent,needsKlipschGenerationConfirmation} from "./reviewedKlipschPrintedParent.ts";
++import {LOCAL_BANG_OLUFSEN_PRINTED_PARENT_REVIEW,hasWeakBangOlufsenPrintedParent,needsBangOlufsenGenerationConfirmation} from "./reviewedBangOlufsenPrintedParent.ts";
++import type {NativeAudioGuidance} from "./recognitionDiagnosticLedger.ts";
+ import {foregroundPrintedProductReview} from "./foregroundPrintedProductReview.ts";
+ import {validNativeLabelRegion,type NativeLabelRegion} from "./nativeLabelRegion.ts";
+ import {LOCAL_KNOWN_BRAND_REVIEW,localKnownPrintedBrand,localCompetingPrintedBrands,hasCompetingReviewedMakerEvidence,reviewPrintedNameHint,type LocalKnownPrintedBrand} from "./localKnownPrintedBrand.ts";
+@@ -10,7 +13,7 @@ import type {WebLabelLine,WebLabelBounds} from "./readLocalWebLabel.ts";
+ import type {PickedListingPhoto} from "./storeListingPhoto";
+ 
+ export type NativePrintedChoices={brands:readonly string[];products:readonly string[]};
+-type Result={state:"unavailable"|"stale"}|{state:"empty";printedChoices?:NativePrintedChoices;knownBrand?:LocalKnownPrintedBrand;uncertainPrintedName?:true;knownBrandChoices?:readonly LocalKnownPrintedBrand[];foregroundPick?:LocalWebLabelPick}|{state:"ready";pick:LocalWebLabelPick;automatic:boolean};
++type Result={state:"unavailable"|"stale"}|{state:"empty";printedChoices?:NativePrintedChoices;knownBrand?:LocalKnownPrintedBrand;uncertainPrintedName?:true;knownBrandChoices?:readonly LocalKnownPrintedBrand[];foregroundPick?:LocalWebLabelPick;audioGuidance?:NativeAudioGuidance}|{state:"ready";pick:LocalWebLabelPick;automatic:boolean};
+ const record=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==="object"&&!Array.isArray(v);
+ 
+ export function canInspectNativeVisionPhoto(photo:PickedListingPhoto):boolean{
+@@ -41,12 +44,23 @@ export function sanitizeNativeVisionLines(raw:unknown):readonly WebLabelLine[]{
+  return lines;
+ }
+ 
++// Fixed guidance only, no product identity or original OCR lines. Competing
++// evidence always takes precedence; never relax the manual selection gate.
++function nativeAudioGuidanceFromLines(lines:readonly WebLabelLine[],category?:string):NativeAudioGuidance|undefined{
++ if(hasCompetingReviewedMakerEvidence(lines))return undefined;
++ if((LOCAL_KLIPSCH_PRINTED_PARENT_REVIEW&&needsKlipschGenerationConfirmation(lines,category))||
++    (LOCAL_BANG_OLUFSEN_PRINTED_PARENT_REVIEW&&needsBangOlufsenGenerationConfirmation(lines,category)))return "native-audio-generation-confirmation-needed";
++ if((LOCAL_KLIPSCH_PRINTED_PARENT_REVIEW&&hasWeakKlipschPrintedParent(lines,category))||
++    (LOCAL_BANG_OLUFSEN_PRINTED_PARENT_REVIEW&&hasWeakBangOlufsenPrintedParent(lines,category)))return "native-audio-weak-label";
++ return undefined;
++}
++
+ /** The injected native operation only reads a bounded picked device file.
+  * No OCR lines are sent to a service or retained by this adapter. A native
+  * decode may outlive the local deadline; its late answer cannot apply. */
+-export async function reviewNativeVisionPhoto({photo,stillCurrent,signal,read,automatic=false,autoFill=false,allowPrintedReview=false,allowKnownBrandReview=false,allowForegroundProductReview=false,selectedCategory,deadlineMs=8_000}:{
++export async function reviewNativeVisionPhoto({photo,stillCurrent,signal,read,automatic=false,autoFill=false,allowPrintedReview=false,allowKnownBrandReview=false,allowForegroundProductReview=false,allowAudioGuidance=false,selectedCategory,deadlineMs=8_000}:{
+  photo:PickedListingPhoto;stillCurrent:()=>boolean;signal:AbortSignal;read:(uri:string)=>Promise<unknown>;
+- automatic?:boolean;autoFill?:boolean;allowPrintedReview?:boolean;allowKnownBrandReview?:boolean;allowForegroundProductReview?:boolean;selectedCategory?:string;deadlineMs?:number;
++ automatic?:boolean;autoFill?:boolean;allowPrintedReview?:boolean;allowKnownBrandReview?:boolean;allowForegroundProductReview?:boolean;allowAudioGuidance?:boolean;selectedCategory?:string;deadlineMs?:number;
+ }):Promise<Result>{
+  if(signal.aborted||!stillCurrent())return {state:"stale"};
+  if(!canInspectNativeVisionPhoto(photo)||!Number.isFinite(deadlineMs)||deadlineMs<1||deadlineMs>15_000)return {state:"unavailable"};
+@@ -74,8 +88,9 @@ export async function reviewNativeVisionPhoto({photo,stillCurrent,signal,read,au
+    if(auto)return {state:"ready",pick:auto,automatic:true};
+    const pick=localWebLabelSuggestion(lines,selectedCategory);
+    const knownBrand=!pick&&LOCAL_KNOWN_BRAND_REVIEW&&allowKnownBrandReview?localKnownPrintedBrand(lines):null;
++   const audioGuidance=allowAudioGuidance===true&&!pick&&!knownBrand?nativeAudioGuidanceFromLines(lines,selectedCategory):undefined;
+    return pick?{state:"ready",pick,automatic:false}:{
+-     state:"empty",...(knownBrand?{knownBrand}:{}),...(!knownBrand&&hasCompetingReviewedMakerEvidence(lines)?{uncertainPrintedName:true as const}:{}),...(allowPrintedReview?{printedChoices:{brands:localPrintedTextChoices(lines),products:localPrintedProductChoices(lines)}}:{})};
++     state:"empty",...(audioGuidance?{audioGuidance}:{}),...(knownBrand?{knownBrand}:{}),...(!knownBrand&&hasCompetingReviewedMakerEvidence(lines)?{uncertainPrintedName:true as const}:{}),...(allowPrintedReview?{printedChoices:{brands:localPrintedTextChoices(lines),products:localPrintedProductChoices(lines)}}:{})};
+  }catch(error){
+    if(signal.aborted||!stillCurrent())return {state:"stale"};
+    return {state:"unavailable"};
+diff --git a/lib/nativeVisionMode.ts b/lib/nativeVisionMode.ts
+index 4f41f1b..26e1f04 100644
+--- a/lib/nativeVisionMode.ts
++++ b/lib/nativeVisionMode.ts
+@@ -4,3 +4,6 @@ export const LOCAL_IOS_VISION_AUTO_PHOTO=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_
+ export const LOCAL_IOS_VISION_AUTO_FILL=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_IOS_VISION_AUTO_FILL==="1";
+ export const LOCAL_IOS_VISION_PRINTED_PAIR=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_IOS_VISION_PRINTED_PAIR==="1";
+ export const LOCAL_IOS_VISION_EXACT_CATALOG=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_IOS_VISION_EXACT_CATALOG==="1";
++
++// Guidance only; no new recognition or automatic product identity.
++export const LOCAL_IOS_AUDIO_LABEL_GUIDANCE=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_IOS_AUDIO_LABEL_GUIDANCE==="1";
+diff --git a/lib/recognitionDiagnosticLedger.ts b/lib/recognitionDiagnosticLedger.ts
+index f548b11..ce8bfee 100644
+--- a/lib/recognitionDiagnosticLedger.ts
++++ b/lib/recognitionDiagnosticLedger.ts
+@@ -2,12 +2,15 @@ import type {LedgerSurface} from "./feedbackLedger.ts";
+ 
+ export const LEDGER_RECOGNITION_DIAGNOSTIC=process.env.EXPO_PUBLIC_PENCHANT_LEDGER_RECOGNITION_DIAGNOSTIC==="1";
+ export type RecognitionReader="browser-label"|"iphone-label"|"printed-catalog"|"browser-barcode"|"iphone-barcode"|"typed-barcode"|"browser-classical"|"browser-care-label"|"browser-curved-label"|"typed-brand-catalog"|"typed-product-catalog";
+-export type RecognitionOutcome="generation-confirmation-needed"|"weak-reviewed-label"|"no-reviewed-label"|"unavailable"|"unsupported"|"ambiguous"|"no-unique-catalog-match"|"category-conflict"|"no-readable-barcode"|"catalog-incomplete"|"independent-evidence-missing"|"independent-evidence-conflict"|"marker-confirmation-needed"|"brand-confirmation-needed"|"printed-brand-confirmation-needed"|"printed-name-uncertain"|"no-catalog-suggestion";
++export type NativeAudioGuidance="native-audio-generation-confirmation-needed"|"native-audio-weak-label";
++export type RecognitionOutcome=NativeAudioGuidance|"generation-confirmation-needed"|"weak-reviewed-label"|"no-reviewed-label"|"unavailable"|"unsupported"|"ambiguous"|"no-unique-catalog-match"|"category-conflict"|"no-readable-barcode"|"catalog-incomplete"|"independent-evidence-missing"|"independent-evidence-conflict"|"marker-confirmation-needed"|"brand-confirmation-needed"|"printed-brand-confirmation-needed"|"printed-name-uncertain"|"no-catalog-suggestion";
+ export type RecognitionDiagnosticInvitation={kind:"recognition";viewerId:string;details:{reader:RecognitionReader;outcome:RecognitionOutcome}};
+ const readers:Readonly<Record<RecognitionReader,string>>=Object.freeze({"browser-label":"Browser label reader","iphone-label":"iPhone label reader","printed-catalog":"Selected-word catalog check","browser-barcode":"Browser barcode reader","iphone-barcode":"iPhone barcode reader","typed-barcode":"Entered barcode lookup","browser-classical":"Browser visual reference review","browser-care-label":"Browser inside-label reader","browser-curved-label":"Browser curved-label reader","typed-brand-catalog":"Typed brand suggestions","typed-product-catalog":"Typed product suggestions"});
+ const outcomes:Readonly<Record<RecognitionOutcome,string>>=Object.freeze({
+  "no-catalog-suggestion":"No suggestions offered after completed check",
+  "no-reviewed-label":"No reviewed label offered",
++ "native-audio-generation-confirmation-needed":"Audio generation requires confirmation",
++ "native-audio-weak-label":"Reviewed audio label not clear enough to confirm",
+  "generation-confirmation-needed":"Exact product generation requires confirmation",
+  "weak-reviewed-label":"Complete reviewed label not clear enough to confirm","unavailable":"Reader or check could not finish","unsupported":"Unsupported local photo preparation",
+  "independent-evidence-missing":"Independent printed evidence did not confirm the visual candidate",
+@@ -31,7 +34,7 @@ export function formatRecognitionDiagnostic(value:unknown):string|null{
+   reader==="typed-barcode"?["ambiguous","unavailable","no-unique-catalog-match","catalog-incomplete"]:
+   reader==="browser-barcode"||reader==="iphone-barcode"?["no-readable-barcode","unsupported","ambiguous","unavailable","no-unique-catalog-match","catalog-incomplete"]:
+   reader==="browser-label"?["no-reviewed-label","unavailable","unsupported","ambiguous","printed-brand-confirmation-needed","printed-name-uncertain","weak-reviewed-label","generation-confirmation-needed"]:
+-  ["no-reviewed-label","unavailable","unsupported","ambiguous","printed-brand-confirmation-needed","printed-name-uncertain"];
++  reader==="iphone-label"?["no-reviewed-label","unavailable","unsupported","ambiguous","printed-brand-confirmation-needed","printed-name-uncertain","native-audio-generation-confirmation-needed","native-audio-weak-label"]:[];
+  if(!allowed.includes(outcome))return null;
+  return `Product recognition · ${readers[reader]} · ${outcomes[outcome]}`;
+ }
+@@ -43,7 +46,7 @@ export function ledgerRecognitionDiagnosticPreview(value:unknown,{viewerId,surfa
+  return formatRecognitionDiagnostic(value.details);
+ }
+ // Map observed terminal UI states rather than asserting a root cause.
+-export function labelRecognitionDiagnostic(reader:"browser-label"|"iphone-label",status:string,exactStatus:string,competing=false,ready=true,knownBrand=false,uncertainName=false,weakReviewedName=false,needsGenerationConfirmation=false):RecognitionDiagnosticInvitation["details"]|null{
++export function labelRecognitionDiagnostic(reader:"browser-label"|"iphone-label",status:string,exactStatus:string,competing=false,ready=true,knownBrand=false,uncertainName=false,weakReviewedName=false,needsGenerationConfirmation=false,nativeAudioGuidance?:NativeAudioGuidance):RecognitionDiagnosticInvitation["details"]|null{
+  if(status==="reading"||exactStatus==="checking"||status==="review"||exactStatus==="review"||exactStatus==="ready")return null;
+  if(exactStatus==="ambiguous")return {reader:"printed-catalog",outcome:"ambiguous"};
+  if(exactStatus==="category-conflict"||exactStatus==="conflict")return {reader:"printed-catalog",outcome:"category-conflict"};
+@@ -51,7 +54,7 @@ export function labelRecognitionDiagnostic(reader:"browser-label"|"iphone-label"
+  if(exactStatus==="unavailable")return {reader:"printed-catalog",outcome:"unavailable"};
+  if(!ready||status==="unavailable")return {reader,outcome:"unavailable"};
+  if(status==="unsupported")return {reader,outcome:"unsupported"};
+- if(status==="empty")return {reader,outcome:uncertainName?"printed-name-uncertain":competing?"ambiguous":knownBrand?"printed-brand-confirmation-needed":reader==="browser-label"&&needsGenerationConfirmation?"generation-confirmation-needed":reader==="browser-label"&&weakReviewedName?"weak-reviewed-label":"no-reviewed-label"};
++ if(status==="empty")return {reader,outcome:uncertainName?"printed-name-uncertain":competing?"ambiguous":knownBrand?"printed-brand-confirmation-needed":reader==="iphone-label"&&(nativeAudioGuidance==="native-audio-generation-confirmation-needed"||nativeAudioGuidance==="native-audio-weak-label")?nativeAudioGuidance:reader==="browser-label"&&needsGenerationConfirmation?"generation-confirmation-needed":reader==="browser-label"&&weakReviewedName?"weak-reviewed-label":"no-reviewed-label"};
+  return null;
+ }
+ 
+diff --git a/lib/reviewedBangOlufsenPrintedParent.ts b/lib/reviewedBangOlufsenPrintedParent.ts
+index c4f4ec5..c6da908 100644
+--- a/lib/reviewedBangOlufsenPrintedParent.ts
++++ b/lib/reviewedBangOlufsenPrintedParent.ts
+@@ -28,18 +28,21 @@ function aligned(a:WebLabelLine,b:WebLabelLine){
+ }
+ /** Exact complete named family + full maker only. No "B&O", inferred generation, fuzzy
+  * characters, missing suffix, colour, edition or inferred model. */
+-function matchExactParent(lines:readonly WebLabelLine[],category:string|undefined,minConfidence:number):BangOlufsenPrintedParentPick|null{
++function matchExactLabel(lines:readonly WebLabelLine[],category:string|undefined,minConfidence:number,labels:readonly string[]):string|null{
+  if(category&&category!=="electronics"||!Array.isArray(lines)||!lines.length||lines.length>32)return null;
+  if(lines.some(l=>!l||typeof l.text!=="string"||l.text.length>160||!Number.isFinite(l.confidence)||l.confidence<0||l.confidence>1||/[\p{C}]/u.test(l.text)))return null;
+  const relevant=lines.filter(l=>l.text.trim()).map(line=>({line,text:word(line.text)}));
+  if(!relevant.length||relevant.length>2||relevant.some(r=>r.line.confidence<minConfidence||!/^[a-z0-9 &]+$/.test(r.text)))return null;
+- const matches=roster.filter(row=>{
+-  if(relevant.length===1)return makerForms.some(maker=>relevant[0].text===maker+" "+row.label);
+-  const a=relevant.find(r=>makerForms.includes(r.text)),b=relevant.find(r=>row.label===r.text);
++ const matches=labels.filter(label=>{
++  if(relevant.length===1)return makerForms.some(maker=>relevant[0].text===maker+" "+label);
++  const a=relevant.find(r=>makerForms.includes(r.text)),b=relevant.find(r=>label===r.text);
+   return !!a&&!!b&&aligned(a.line,b.line);
+  });
+- if(matches.length!==1)return null;
+- const {brand,product}=matches[0];return {source:"bang-olufsen-printed-parent",brand,product};
++ return matches.length===1?matches[0]:null;
++}
++function matchExactParent(lines:readonly WebLabelLine[],category:string|undefined,minConfidence:number):BangOlufsenPrintedParentPick|null{
++ const label=matchExactLabel(lines,category,minConfidence,roster.map(row=>row.label));
++ const row=roster.find(row=>row.label===label);return row?{source:"bang-olufsen-printed-parent",brand:row.brand,product:row.product}:null;
+ }
+ 
+ export function reviewedBangOlufsenPrintedParent(lines:readonly WebLabelLine[],category?:string):BangOlufsenPrintedParentPick|null{return matchExactParent(lines,category,.94);}
+@@ -47,3 +50,8 @@ export function reviewedBangOlufsenPrintedParent(lines:readonly WebLabelLine[],c
+ export function hasWeakBangOlufsenPrintedParent(lines:readonly WebLabelLine[],category?:string):boolean{
+  return !matchExactParent(lines,category,.94)&&!!matchExactParent(lines,category,.85);
+ }
++
++// Exact complete family text may omit a generation. No product identity.
++export function needsBangOlufsenGenerationConfirmation(lines:readonly WebLabelLine[],category?:string):boolean{
++ return !!matchExactLabel(lines,category,.94,["beosound a1","beosound 2"]);
++}
+diff --git a/scripts/check-native-pilot.mjs b/scripts/check-native-pilot.mjs
+index 04aca73..b6c06a5 100644
+--- a/scripts/check-native-pilot.mjs
++++ b/scripts/check-native-pilot.mjs
+@@ -32,7 +32,7 @@ export const CATALOG_NAVIGATION_SOURCES=Object.freeze([
+   "lib/ownerBoundCategoryFacets.ts","lib/ownerBoundPhotoRead.ts","lib/ownerBoundSearchTerms.ts",
+ ]);
+ 
+-export function offlineNativeEnvironment(base, temp, { captionFixture = false, taggedComposerFixture = false, retailBarcodeFixture = false, automaticRetailBarcodeFixture = false, reviewedNativeNonFoodFixture=false,typedBarcodeReviewFixture=false,syntheticNativeVisualFixture=false,typedBarcodeLedgerFixture=false,officialProductSourceFixture=false,reviewedWaterCoffeeLabelFixture=false,reviewedStarterClothingFixture=false,reviewedBrandNameHintFixture=false, nativeSizeCopyFixture=false,iosVisionAdapterFixture=false,iosVisionCatalogFixture=false,creatorPhotoToolsFixture=false,discoveryPracticeFixture=false,fashionContinuationFixture=false,catalogNavigationFixture=false,analyticsSessionFenceFixture=false,photoFirstAffinityFixture=false,productSuggestionRankFixture=false,cloudPrivateCollectionsFixture=false,reviewedViewerPhotoFixture=false,reviewedViewerWallFixture=false,reviewedCommunityFixture=false,manufacturerModelFixture=false,publicSourceHostFixture=false,photoFirstFeedCardFixture=false,rootCategoryDirectoryFixture=false,rootCategoryContinuationFixture=false,followingContinuationFixture=false,creatorWallFixture=false,creatorWallExpansionFixture=false,creatorWallServerPagesFixture=false,brandWallFixture=false,brandWallServerPagesFixture=false,relatedWallFixture=false,recognitionLedgerFixture=false,scopedTypedDiscoverFixture=false,searchLedgerFixture=false,categoryLedgerFixture=false,windowedDiscoverFixture=false,windowedTypedDiscoverFixture=false,foregroundPrintedProductFixture=false,windowedCategoryFixture=false,olderPublicLabelFixture=false,creatorTaggedFitnessFixture=false,creatorTaggedWorkshopFixture=false,creatorTaggedHomeFixture=false,reviewedPrivateCreatorTagsFixture=false,creatorTaggedEnergyFixture=false,creatorTaggedFoodFixture=false,creatorTaggedClothingFixture=false,creatorTaggedVehicleFixture=false,fragrancePrintedFormatFixture=false,watchPrintedReferenceFixture=false,fishingPrintedParentFixture=false,creatorTaggedFragranceFixture=false,creatorTaggedWatchFixture=false,creatorTaggedFishingFixture=false,creatorTaggedElectronicsFixture=false,creatorPostContextEditFixture=false,creatorLabelRelatedFixture=false,catalogAliasReceiptFixture=false,fallbackCanonicalAffinityFixture=false,publicPhotoGesturesFixture=false,nativeCollectionDragFixture=false,reviewedGalleryGesturesFixture=false } = {}) {
++export function offlineNativeEnvironment(base, temp, { captionFixture = false, taggedComposerFixture = false, retailBarcodeFixture = false, automaticRetailBarcodeFixture = false, reviewedNativeNonFoodFixture=false,typedBarcodeReviewFixture=false,syntheticNativeVisualFixture=false,typedBarcodeLedgerFixture=false,officialProductSourceFixture=false,reviewedWaterCoffeeLabelFixture=false,reviewedAudioLabelFixture=false,reviewedStarterClothingFixture=false,reviewedBrandNameHintFixture=false, nativeSizeCopyFixture=false,iosVisionAdapterFixture=false,iosVisionCatalogFixture=false,creatorPhotoToolsFixture=false,discoveryPracticeFixture=false,fashionContinuationFixture=false,catalogNavigationFixture=false,analyticsSessionFenceFixture=false,photoFirstAffinityFixture=false,productSuggestionRankFixture=false,cloudPrivateCollectionsFixture=false,reviewedViewerPhotoFixture=false,reviewedViewerWallFixture=false,reviewedCommunityFixture=false,manufacturerModelFixture=false,publicSourceHostFixture=false,photoFirstFeedCardFixture=false,rootCategoryDirectoryFixture=false,rootCategoryContinuationFixture=false,followingContinuationFixture=false,creatorWallFixture=false,creatorWallExpansionFixture=false,creatorWallServerPagesFixture=false,brandWallFixture=false,brandWallServerPagesFixture=false,relatedWallFixture=false,recognitionLedgerFixture=false,scopedTypedDiscoverFixture=false,searchLedgerFixture=false,categoryLedgerFixture=false,windowedDiscoverFixture=false,windowedTypedDiscoverFixture=false,foregroundPrintedProductFixture=false,windowedCategoryFixture=false,olderPublicLabelFixture=false,creatorTaggedFitnessFixture=false,creatorTaggedWorkshopFixture=false,creatorTaggedHomeFixture=false,reviewedPrivateCreatorTagsFixture=false,creatorTaggedEnergyFixture=false,creatorTaggedFoodFixture=false,creatorTaggedClothingFixture=false,creatorTaggedVehicleFixture=false,fragrancePrintedFormatFixture=false,watchPrintedReferenceFixture=false,fishingPrintedParentFixture=false,creatorTaggedFragranceFixture=false,creatorTaggedWatchFixture=false,creatorTaggedFishingFixture=false,creatorTaggedElectronicsFixture=false,creatorPostContextEditFixture=false,creatorLabelRelatedFixture=false,catalogAliasReceiptFixture=false,fallbackCanonicalAffinityFixture=false,publicPhotoGesturesFixture=false,nativeCollectionDragFixture=false,reviewedGalleryGesturesFixture=false } = {}) {
+   const filtered = offlineFixtureParentEnvironment(base, { isolateTemp: true });
+   return {
+     ...filtered,
+@@ -91,6 +91,7 @@ export function offlineNativeEnvironment(base, temp, { captionFixture = false, t
+     ...(reviewedBrandNameHintFixture&&creatorPhotoToolsFixture?{EXPO_PUBLIC_PENCHANT_LOCAL_PRINTED_NAME_HINT_REVIEW:"1"}:{}),
+     ...(reviewedBrandNameHintFixture?Object.fromEntries(["REQUIRE_APP_ACCOUNT","TAGGED_COMPOSER","FOOD_DRINK_DISCOVERY","PHOTO_PRODUCT_LABEL","EXACT_BRAND_SUGGESTION_RANK","LOCAL_BRAND_NAME_HINTS"].map(name=>["EXPO_PUBLIC_PENCHANT_"+name,"1"])):{}),
+     ...(reviewedWaterCoffeeLabelFixture?{EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT:"1",EXPO_PUBLIC_PENCHANT_LOCAL_DRINK_LABEL_REVIEW:"1"}:{}),
++    ...(reviewedAudioLabelFixture?{EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT:"1",EXPO_PUBLIC_PENCHANT_LOCAL_KLIPSCH_PRINTED_PARENT_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_BANG_OLUFSEN_PRINTED_PARENT_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_IOS_AUDIO_LABEL_GUIDANCE:"1"}:{}),
+     ...(officialProductSourceFixture?{EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT:"1",EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER:"1",EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY:"1",EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+     ...(syntheticNativeVisualFixture?{EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT:"1",EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER:"1",EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY:"1",EXPO_PUBLIC_PENCHANT_SYNTHETIC_NATIVE_VISUAL_REVIEW:"1"}:{}),
+     ...(typedBarcodeReviewFixture?{EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT:"1",EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER:"1",EXPO_PUBLIC_PENCHANT_LOCAL_RETAIL_BARCODE:"1",EXPO_PUBLIC_PENCHANT_INDEXED_VARIANT_BARCODE:"1",EXPO_PUBLIC_PENCHANT_LOCAL_TYPED_BARCODE_REVIEW:"1"}:{}),
+@@ -127,7 +128,7 @@ export async function checkNativePilot(paths, {
+   taggedComposerFixture = false,
+   retailBarcodeFixture = false,
+   automaticRetailBarcodeFixture = false,
+-  reviewedNativeNonFoodFixture=false,typedBarcodeReviewFixture=false,syntheticNativeVisualFixture=false,typedBarcodeLedgerFixture=false,officialProductSourceFixture=false,reviewedWaterCoffeeLabelFixture=false,reviewedStarterClothingFixture=false,reviewedBrandNameHintFixture=false,
++  reviewedNativeNonFoodFixture=false,typedBarcodeReviewFixture=false,syntheticNativeVisualFixture=false,typedBarcodeLedgerFixture=false,officialProductSourceFixture=false,reviewedWaterCoffeeLabelFixture=false,reviewedAudioLabelFixture=false,reviewedStarterClothingFixture=false,reviewedBrandNameHintFixture=false,
+   nativeSizeCopyFixture=false,
+   iosVisionAdapterFixture=false,iosVisionCatalogFixture=false,creatorPhotoToolsFixture=false,discoveryPracticeFixture=false,fashionContinuationFixture=false,catalogNavigationFixture=false,analyticsSessionFenceFixture=false,photoFirstAffinityFixture=false,productSuggestionRankFixture=false,cloudPrivateCollectionsFixture=false,reviewedViewerPhotoFixture=false,reviewedViewerWallFixture=false,reviewedCommunityFixture=false,manufacturerModelFixture=false,publicSourceHostFixture=false,photoFirstFeedCardFixture=false,rootCategoryDirectoryFixture=false,rootCategoryContinuationFixture=false,followingContinuationFixture=false,creatorWallFixture=false,creatorWallExpansionFixture=false,creatorWallServerPagesFixture=false,brandWallFixture=false,brandWallServerPagesFixture=false,relatedWallFixture=false,recognitionLedgerFixture=false,scopedTypedDiscoverFixture=false,searchLedgerFixture=false,categoryLedgerFixture=false,windowedDiscoverFixture=false,windowedTypedDiscoverFixture=false,foregroundPrintedProductFixture=false,windowedCategoryFixture=false,olderPublicLabelFixture=false,creatorTaggedFitnessFixture=false,creatorTaggedWorkshopFixture=false,creatorTaggedHomeFixture=false,reviewedPrivateCreatorTagsFixture=false,creatorTaggedEnergyFixture=false,creatorTaggedFoodFixture=false,creatorTaggedClothingFixture=false,creatorTaggedVehicleFixture=false,fragrancePrintedFormatFixture=false,watchPrintedReferenceFixture=false,fishingPrintedParentFixture=false,creatorTaggedFragranceFixture=false,creatorTaggedWatchFixture=false,creatorTaggedFishingFixture=false,creatorTaggedElectronicsFixture=false,creatorPostContextEditFixture=false,creatorLabelRelatedFixture=false,catalogAliasReceiptFixture=false,fallbackCanonicalAffinityFixture=false,publicPhotoGesturesFixture=false,nativeCollectionDragFixture=false,reviewedGalleryGesturesFixture=false,
+   run = spawnSync,
+@@ -135,6 +136,7 @@ export async function checkNativePilot(paths, {
+ } = {}) {
+   if(reviewedPrivateCreatorTagsFixture&&(!creatorTaggedHomeFixture||!reviewedViewerWallFixture))throw new Error("Private creator labels need independent Home and reviewed viewer wall fixtures.");
+   if(reviewedWaterCoffeeLabelFixture&&!iosVisionAdapterFixture)throw new Error("Water and coffee label review needs the independent iPhone Vision adapter fixture.");
++  if(reviewedAudioLabelFixture&&!iosVisionAdapterFixture)throw new Error("Reviewed audio label review needs the independent iPhone Vision adapter fixture.");
+   if(typedBarcodeLedgerFixture&&!typedBarcodeReviewFixture)throw new Error("Typed barcode Ledger needs the independent typed barcode fixture.");
+   if(reviewedGalleryGesturesFixture&&!reviewedCommunityFixture)throw new Error("Reviewed gallery gestures need the proven reviewed community policy fixture.");
+   if(foregroundPrintedProductFixture&&!iosVisionAdapterFixture)throw new Error("Foreground printed product needs the explicit iPhone Vision adapter fixture.");
+@@ -146,7 +148,7 @@ export async function checkNativePilot(paths, {
+   if(brandWallServerPagesFixture&&!brandWallFixture)throw new Error("Brand server pages need a brand wall fixture.");
+   if(creatorWallServerPagesFixture&&!creatorWallExpansionFixture)throw new Error("Creator server pages need a creator expansion fixture.");
+   if(creatorWallExpansionFixture&&(!creatorWallFixture||!reviewedCommunityFixture))throw new Error("Creator wall expansion needs creator wall and reviewed community fixtures.");
+-  if (!paths.length) throw new Error("Usage: node scripts/check-native-pilot.mjs [--caption-fixture] [--tagged-composer-fixture] [--retail-barcode-fixture] [--automatic-retail-barcode-fixture] [--reviewed-native-nonfood-fixture] [--typed-barcode-review-fixture] [--synthetic-native-visual-fixture] [--typed-barcode-ledger-fixture] [--official-product-source-fixture] [--reviewed-water-coffee-label-fixture] [--reviewed-brand-name-hint-fixture] [--native-size-copy-fixture] [--ios-vision-adapter-fixture] [--ios-vision-catalog-fixture] [--creator-photo-tools-fixture] [--discovery-practice-fixture] [--fashion-continuation-fixture] [--catalog-navigation-fixture] [--analytics-session-fence-fixture] [--photo-first-affinity-fixture] [--product-suggestion-rank-fixture] [--cloud-private-collections-fixture] [--reviewed-viewer-photo-fixture] [--reviewed-viewer-wall-fixture] [--reviewed-community-photo-fixture] [--manufacturer-model-fixture] [--public-source-host-fixture] [--photo-first-feed-card-fixture] [--root-category-directory-fixture] [--root-category-continuation-fixture] [--following-continuation-fixture] [--creator-wall-fixture] [--creator-wall-expansion-fixture] [--creator-wall-server-pages-fixture] [--brand-wall-fixture] [--brand-wall-server-pages-fixture] [--photo-first-related-wall-fixture] [--recognition-ledger-fixture] [--scoped-typed-discover-fixture] [--search-ledger-fixture] [--receipt FILE --evidence-for REVISION] SOURCE_PATH [SOURCE_PATH...]");
++  if (!paths.length) throw new Error("Usage: node scripts/check-native-pilot.mjs [--caption-fixture] [--tagged-composer-fixture] [--retail-barcode-fixture] [--automatic-retail-barcode-fixture] [--reviewed-native-nonfood-fixture] [--typed-barcode-review-fixture] [--synthetic-native-visual-fixture] [--typed-barcode-ledger-fixture] [--official-product-source-fixture] [--reviewed-water-coffee-label-fixture] [--reviewed-audio-label-fixture] [--reviewed-brand-name-hint-fixture] [--native-size-copy-fixture] [--ios-vision-adapter-fixture] [--ios-vision-catalog-fixture] [--creator-photo-tools-fixture] [--discovery-practice-fixture] [--fashion-continuation-fixture] [--catalog-navigation-fixture] [--analytics-session-fence-fixture] [--photo-first-affinity-fixture] [--product-suggestion-rank-fixture] [--cloud-private-collections-fixture] [--reviewed-viewer-photo-fixture] [--reviewed-viewer-wall-fixture] [--reviewed-community-photo-fixture] [--manufacturer-model-fixture] [--public-source-host-fixture] [--photo-first-feed-card-fixture] [--root-category-directory-fixture] [--root-category-continuation-fixture] [--following-continuation-fixture] [--creator-wall-fixture] [--creator-wall-expansion-fixture] [--creator-wall-server-pages-fixture] [--brand-wall-fixture] [--brand-wall-server-pages-fixture] [--photo-first-related-wall-fixture] [--recognition-ledger-fixture] [--scoped-typed-discover-fixture] [--search-ledger-fixture] [--receipt FILE --evidence-for REVISION] SOURCE_PATH [SOURCE_PATH...]");
+   for (const path of paths) {
+     if (path.includes("\\") || path.includes(":") ||
+         path.split("/").some((part) => !part || part === "." || part === "..")) {
+@@ -168,7 +170,7 @@ export async function checkNativePilot(paths, {
+       join(root, "node_modules", "expo", "bin", "cli"),
+       "export", "--clear", "--dump-sourcemap", "--platform", "ios", "--platform", "android",
+       "--output-dir", output, "--max-workers", baseEnv.PENCHANT_METRO_WORKERS === "1" ? "1" : "2",
+-    ], { cwd: root, env: offlineNativeEnvironment(baseEnv, temp, { captionFixture, taggedComposerFixture, retailBarcodeFixture, automaticRetailBarcodeFixture,reviewedNativeNonFoodFixture,typedBarcodeReviewFixture,syntheticNativeVisualFixture,typedBarcodeLedgerFixture,officialProductSourceFixture,reviewedWaterCoffeeLabelFixture,reviewedStarterClothingFixture,reviewedBrandNameHintFixture,nativeSizeCopyFixture,iosVisionAdapterFixture,iosVisionCatalogFixture,creatorPhotoToolsFixture,discoveryPracticeFixture,fashionContinuationFixture,catalogNavigationFixture,analyticsSessionFenceFixture,photoFirstAffinityFixture,productSuggestionRankFixture,cloudPrivateCollectionsFixture,reviewedViewerPhotoFixture,reviewedViewerWallFixture,reviewedCommunityFixture,manufacturerModelFixture,publicSourceHostFixture,photoFirstFeedCardFixture,rootCategoryDirectoryFixture,rootCategoryContinuationFixture,followingContinuationFixture,creatorWallFixture,creatorWallExpansionFixture,creatorWallServerPagesFixture,brandWallFixture,brandWallServerPagesFixture,relatedWallFixture,recognitionLedgerFixture,scopedTypedDiscoverFixture,searchLedgerFixture,categoryLedgerFixture,windowedDiscoverFixture,windowedTypedDiscoverFixture,foregroundPrintedProductFixture,windowedCategoryFixture,olderPublicLabelFixture,creatorTaggedFitnessFixture,creatorTaggedWorkshopFixture,creatorTaggedHomeFixture,reviewedPrivateCreatorTagsFixture,creatorTaggedEnergyFixture,creatorTaggedFoodFixture,creatorTaggedClothingFixture,creatorTaggedVehicleFixture,fragrancePrintedFormatFixture,watchPrintedReferenceFixture,fishingPrintedParentFixture,creatorTaggedFragranceFixture,creatorTaggedWatchFixture,creatorTaggedFishingFixture,creatorTaggedElectronicsFixture,creatorPostContextEditFixture,creatorLabelRelatedFixture,catalogAliasReceiptFixture,fallbackCanonicalAffinityFixture,publicPhotoGesturesFixture,nativeCollectionDragFixture,reviewedGalleryGesturesFixture }), stdio: "inherit" });
++    ], { cwd: root, env: offlineNativeEnvironment(baseEnv, temp, { captionFixture, taggedComposerFixture, retailBarcodeFixture, automaticRetailBarcodeFixture,reviewedNativeNonFoodFixture,typedBarcodeReviewFixture,syntheticNativeVisualFixture,typedBarcodeLedgerFixture,officialProductSourceFixture,reviewedWaterCoffeeLabelFixture,reviewedAudioLabelFixture,reviewedStarterClothingFixture,reviewedBrandNameHintFixture,nativeSizeCopyFixture,iosVisionAdapterFixture,iosVisionCatalogFixture,creatorPhotoToolsFixture,discoveryPracticeFixture,fashionContinuationFixture,catalogNavigationFixture,analyticsSessionFenceFixture,photoFirstAffinityFixture,productSuggestionRankFixture,cloudPrivateCollectionsFixture,reviewedViewerPhotoFixture,reviewedViewerWallFixture,reviewedCommunityFixture,manufacturerModelFixture,publicSourceHostFixture,photoFirstFeedCardFixture,rootCategoryDirectoryFixture,rootCategoryContinuationFixture,followingContinuationFixture,creatorWallFixture,creatorWallExpansionFixture,creatorWallServerPagesFixture,brandWallFixture,brandWallServerPagesFixture,relatedWallFixture,recognitionLedgerFixture,scopedTypedDiscoverFixture,searchLedgerFixture,categoryLedgerFixture,windowedDiscoverFixture,windowedTypedDiscoverFixture,foregroundPrintedProductFixture,windowedCategoryFixture,olderPublicLabelFixture,creatorTaggedFitnessFixture,creatorTaggedWorkshopFixture,creatorTaggedHomeFixture,reviewedPrivateCreatorTagsFixture,creatorTaggedEnergyFixture,creatorTaggedFoodFixture,creatorTaggedClothingFixture,creatorTaggedVehicleFixture,fragrancePrintedFormatFixture,watchPrintedReferenceFixture,fishingPrintedParentFixture,creatorTaggedFragranceFixture,creatorTaggedWatchFixture,creatorTaggedFishingFixture,creatorTaggedElectronicsFixture,creatorPostContextEditFixture,creatorLabelRelatedFixture,catalogAliasReceiptFixture,fallbackCanonicalAffinityFixture,publicPhotoGesturesFixture,nativeCollectionDragFixture,reviewedGalleryGesturesFixture }), stdio: "inherit" });
+     if (result.error) throw result.error;
+     if (result.status !== 0) {
+       throw new Error(result.signal ? `Expo export interrupted: ${result.signal}` : `Expo export failed: ${result.status}`);
+@@ -190,6 +192,11 @@ export async function checkNativePilot(paths, {
+     }
+     if(reviewedStarterClothingFixture)await verifyNativeExportSources(output,["app/(tabs)/upload.tsx","components/CreatorFashionDetailsFields.tsx","lib/reviewedFashionStarterDetails.ts","lib/creatorFashionDetails.ts","app/category/[category].tsx"],root,{onlyPlatforms:["ios","android"]});
+     if(reviewedBrandNameHintFixture)await verifyNativeExportSources(output,["app/(tabs)/upload.tsx","components/TaggedUploadFields.tsx","lib/uploadCatalog.ts","lib/reviewedBrandNameHints.ts"],root,{onlyPlatforms:["ios","android"]});
++    if(reviewedAudioLabelFixture){
++      const iphoneOnly=["lib/reviewedBangOlufsenPrintedParent.ts","lib/reviewedKlipschPrintedParent.ts","lib/localWebLabelSuggestion.ts","lib/nativeVisionLabelPolicy.ts"];
++      await verifyNativeExportSources(output,iphoneOnly,root,{onlyPlatforms:["ios"]});
++      await verifyNativeExportSources(output,paths,root,{onlyPlatforms:["android"],absent:iphoneOnly});
++    }
+     if(reviewedWaterCoffeeLabelFixture){
+       const iphoneOnly=["lib/reviewedWaterCoffeePrintedLabel.ts","lib/localWebLabelSuggestion.ts","lib/nativeVisionLabelPolicy.ts"];
+       await verifyNativeExportSources(output,iphoneOnly,root,{onlyPlatforms:["ios"]});
+@@ -301,7 +308,7 @@ export function parseNativePilotArgs(args) {
+   let captionFixture = false;
+   let taggedComposerFixture = false;
+   let retailBarcodeFixture = false;
+-  let automaticRetailBarcodeFixture=false,reviewedNativeNonFoodFixture=false,typedBarcodeReviewFixture=false,syntheticNativeVisualFixture=false,typedBarcodeLedgerFixture=false,officialProductSourceFixture=false,reviewedWaterCoffeeLabelFixture=false,reviewedStarterClothingFixture=false,reviewedBrandNameHintFixture=false;
++  let automaticRetailBarcodeFixture=false,reviewedNativeNonFoodFixture=false,typedBarcodeReviewFixture=false,syntheticNativeVisualFixture=false,typedBarcodeLedgerFixture=false,officialProductSourceFixture=false,reviewedWaterCoffeeLabelFixture=false,reviewedAudioLabelFixture=false,reviewedStarterClothingFixture=false,reviewedBrandNameHintFixture=false;
+   let nativeSizeCopyFixture=false;
+   let iosVisionAdapterFixture=false,iosVisionCatalogFixture=false,creatorPhotoToolsFixture=false,discoveryPracticeFixture=false,fashionContinuationFixture=false,catalogNavigationFixture=false,analyticsSessionFenceFixture=false,photoFirstAffinityFixture=false,productSuggestionRankFixture=false,cloudPrivateCollectionsFixture=false,reviewedViewerPhotoFixture=false,reviewedViewerWallFixture=false,reviewedCommunityFixture=false,manufacturerModelFixture=false,publicSourceHostFixture=false,photoFirstFeedCardFixture=false,rootCategoryDirectoryFixture=false,rootCategoryContinuationFixture=false,followingContinuationFixture=false,creatorWallFixture=false,creatorWallExpansionFixture=false,creatorWallServerPagesFixture=false,brandWallFixture=false,brandWallServerPagesFixture=false,relatedWallFixture=false,recognitionLedgerFixture=false,scopedTypedDiscoverFixture=false,searchLedgerFixture=false,categoryLedgerFixture=false,windowedDiscoverFixture=false,windowedTypedDiscoverFixture=false,foregroundPrintedProductFixture=false,windowedCategoryFixture=false,olderPublicLabelFixture=false,creatorTaggedFitnessFixture=false,creatorTaggedWorkshopFixture=false,creatorTaggedHomeFixture=false,reviewedPrivateCreatorTagsFixture=false,creatorTaggedEnergyFixture=false,creatorTaggedFoodFixture=false,creatorTaggedClothingFixture=false,creatorTaggedVehicleFixture=false,fragrancePrintedFormatFixture=false,watchPrintedReferenceFixture=false,fishingPrintedParentFixture=false,creatorTaggedFragranceFixture=false,creatorTaggedWatchFixture=false,creatorTaggedFishingFixture=false,creatorTaggedElectronicsFixture=false,creatorPostContextEditFixture=false,creatorLabelRelatedFixture=false,catalogAliasReceiptFixture=false,fallbackCanonicalAffinityFixture=false,publicPhotoGesturesFixture=false,nativeCollectionDragFixture=false,reviewedGalleryGesturesFixture=false;
+   const paths = [];
+@@ -319,6 +326,7 @@ export function parseNativePilotArgs(args) {
+     else if(arg==="--reviewed-starter-clothing-fixture"&&!reviewedStarterClothingFixture)reviewedStarterClothingFixture=true;
+     else if(arg==="--reviewed-brand-name-hint-fixture"&&!reviewedBrandNameHintFixture)reviewedBrandNameHintFixture=true;
+     else if(arg==="--reviewed-water-coffee-label-fixture"&&!reviewedWaterCoffeeLabelFixture)reviewedWaterCoffeeLabelFixture=true;
++    else if(arg==="--reviewed-audio-label-fixture"&&!reviewedAudioLabelFixture)reviewedAudioLabelFixture=true;
+     else if(arg==="--official-product-source-fixture"&&!officialProductSourceFixture)officialProductSourceFixture=true;
+     else if(arg==="--native-size-copy-fixture"&&!nativeSizeCopyFixture)nativeSizeCopyFixture=true;
+     else if(arg==="--ios-vision-adapter-fixture"&&!iosVisionAdapterFixture)iosVisionAdapterFixture=true;
+@@ -387,13 +395,13 @@ export function parseNativePilotArgs(args) {
+   }
+   if (Boolean(receipt) !== Boolean(evidenceFor)) throw new Error("--receipt and --evidence-for must be used together.");
+   return { paths, captionFixture, ...(taggedComposerFixture ? { taggedComposerFixture } : {}),
+-    ...(retailBarcodeFixture ? { retailBarcodeFixture } : {}), ...(automaticRetailBarcodeFixture ? { automaticRetailBarcodeFixture } : {}), ...(reviewedNativeNonFoodFixture?{reviewedNativeNonFoodFixture}:{}), ...(typedBarcodeReviewFixture?{typedBarcodeReviewFixture}:{}), ...(syntheticNativeVisualFixture?{syntheticNativeVisualFixture}:{}), ...(typedBarcodeLedgerFixture?{typedBarcodeLedgerFixture}:{}), ...(officialProductSourceFixture?{officialProductSourceFixture}:{}), ...(reviewedWaterCoffeeLabelFixture?{reviewedWaterCoffeeLabelFixture}:{}), ...(reviewedStarterClothingFixture?{reviewedStarterClothingFixture}:{}), ...(reviewedBrandNameHintFixture?{reviewedBrandNameHintFixture}:{}), ...(nativeSizeCopyFixture?{nativeSizeCopyFixture}:{}), ...(iosVisionAdapterFixture?{iosVisionAdapterFixture}:{}), ...(iosVisionCatalogFixture?{iosVisionCatalogFixture}:{}), ...(creatorPhotoToolsFixture?{creatorPhotoToolsFixture}:{}), ...(discoveryPracticeFixture?{discoveryPracticeFixture}:{}), ...(fashionContinuationFixture?{fashionContinuationFixture}:{}), ...(catalogNavigationFixture?{catalogNavigationFixture}:{}), ...(analyticsSessionFenceFixture?{analyticsSessionFenceFixture}:{}),...(photoFirstAffinityFixture?{photoFirstAffinityFixture}:{}), ...(productSuggestionRankFixture?{productSuggestionRankFixture}:{}), ...(cloudPrivateCollectionsFixture?{cloudPrivateCollectionsFixture}:{}), ...(reviewedViewerPhotoFixture?{reviewedViewerPhotoFixture}:{}), ...(reviewedViewerWallFixture?{reviewedViewerWallFixture}:{}), ...(reviewedCommunityFixture?{reviewedCommunityFixture}:{}), ...(manufacturerModelFixture?{manufacturerModelFixture}:{}), ...(publicSourceHostFixture?{publicSourceHostFixture}:{}), ...(photoFirstFeedCardFixture?{photoFirstFeedCardFixture}:{}), ...(rootCategoryDirectoryFixture?{rootCategoryDirectoryFixture}:{}), ...(rootCategoryContinuationFixture?{rootCategoryContinuationFixture}:{}), ...(followingContinuationFixture?{followingContinuationFixture}:{}), ...(creatorWallFixture?{creatorWallFixture}:{}), ...(creatorWallExpansionFixture?{creatorWallExpansionFixture}:{}), ...(creatorWallServerPagesFixture?{creatorWallServerPagesFixture}:{}), ...(brandWallFixture?{brandWallFixture}:{}), ...(brandWallServerPagesFixture?{brandWallServerPagesFixture}:{}), ...(relatedWallFixture?{relatedWallFixture}:{}), ...(recognitionLedgerFixture?{recognitionLedgerFixture}:{}), ...(scopedTypedDiscoverFixture?{scopedTypedDiscoverFixture}:{}), ...(searchLedgerFixture?{searchLedgerFixture}:{}), ...(categoryLedgerFixture?{categoryLedgerFixture}:{}), ...(windowedDiscoverFixture?{windowedDiscoverFixture}:{}), ...(windowedTypedDiscoverFixture?{windowedTypedDiscoverFixture}:{}), ...(foregroundPrintedProductFixture?{foregroundPrintedProductFixture}:{}),...(windowedCategoryFixture?{windowedCategoryFixture}:{}), ...(olderPublicLabelFixture?{olderPublicLabelFixture}:{}), ...(creatorTaggedFitnessFixture?{creatorTaggedFitnessFixture}:{}), ...(creatorTaggedWorkshopFixture?{creatorTaggedWorkshopFixture}:{}), ...(creatorTaggedHomeFixture?{creatorTaggedHomeFixture}:{}), ...(reviewedPrivateCreatorTagsFixture?{reviewedPrivateCreatorTagsFixture}:{}), ...(creatorTaggedEnergyFixture?{creatorTaggedEnergyFixture}:{}), ...(creatorTaggedFoodFixture?{creatorTaggedFoodFixture}:{}), ...(creatorTaggedClothingFixture?{creatorTaggedClothingFixture}:{}), ...(creatorTaggedVehicleFixture?{creatorTaggedVehicleFixture}:{}), ...(fragrancePrintedFormatFixture?{fragrancePrintedFormatFixture}:{}), ...(watchPrintedReferenceFixture?{watchPrintedReferenceFixture}:{}), ...(fishingPrintedParentFixture?{fishingPrintedParentFixture}:{}), ...(creatorTaggedFragranceFixture?{creatorTaggedFragranceFixture}:{}), ...(creatorTaggedWatchFixture?{creatorTaggedWatchFixture}:{}), ...(creatorTaggedFishingFixture?{creatorTaggedFishingFixture}:{}), ...(creatorTaggedElectronicsFixture?{creatorTaggedElectronicsFixture}:{}), ...(creatorPostContextEditFixture?{creatorPostContextEditFixture}:{}), ...(creatorLabelRelatedFixture?{creatorLabelRelatedFixture}:{}),...(catalogAliasReceiptFixture?{catalogAliasReceiptFixture}:{}), ...(fallbackCanonicalAffinityFixture?{fallbackCanonicalAffinityFixture}:{}), ...(publicPhotoGesturesFixture?{publicPhotoGesturesFixture}:{}), ...(nativeCollectionDragFixture?{nativeCollectionDragFixture}:{}), ...(reviewedGalleryGesturesFixture?{reviewedGalleryGesturesFixture}:{}), ...(receipt ? { receipt, evidenceFor } : {}) };
++    ...(retailBarcodeFixture ? { retailBarcodeFixture } : {}), ...(automaticRetailBarcodeFixture ? { automaticRetailBarcodeFixture } : {}), ...(reviewedNativeNonFoodFixture?{reviewedNativeNonFoodFixture}:{}), ...(typedBarcodeReviewFixture?{typedBarcodeReviewFixture}:{}), ...(syntheticNativeVisualFixture?{syntheticNativeVisualFixture}:{}), ...(typedBarcodeLedgerFixture?{typedBarcodeLedgerFixture}:{}), ...(officialProductSourceFixture?{officialProductSourceFixture}:{}), ...(reviewedWaterCoffeeLabelFixture?{reviewedWaterCoffeeLabelFixture}:{}), ...(reviewedAudioLabelFixture?{reviewedAudioLabelFixture}:{}), ...(reviewedStarterClothingFixture?{reviewedStarterClothingFixture}:{}), ...(reviewedBrandNameHintFixture?{reviewedBrandNameHintFixture}:{}), ...(nativeSizeCopyFixture?{nativeSizeCopyFixture}:{}), ...(iosVisionAdapterFixture?{iosVisionAdapterFixture}:{}), ...(iosVisionCatalogFixture?{iosVisionCatalogFixture}:{}), ...(creatorPhotoToolsFixture?{creatorPhotoToolsFixture}:{}), ...(discoveryPracticeFixture?{discoveryPracticeFixture}:{}), ...(fashionContinuationFixture?{fashionContinuationFixture}:{}), ...(catalogNavigationFixture?{catalogNavigationFixture}:{}), ...(analyticsSessionFenceFixture?{analyticsSessionFenceFixture}:{}),...(photoFirstAffinityFixture?{photoFirstAffinityFixture}:{}), ...(productSuggestionRankFixture?{productSuggestionRankFixture}:{}), ...(cloudPrivateCollectionsFixture?{cloudPrivateCollectionsFixture}:{}), ...(reviewedViewerPhotoFixture?{reviewedViewerPhotoFixture}:{}), ...(reviewedViewerWallFixture?{reviewedViewerWallFixture}:{}), ...(reviewedCommunityFixture?{reviewedCommunityFixture}:{}), ...(manufacturerModelFixture?{manufacturerModelFixture}:{}), ...(publicSourceHostFixture?{publicSourceHostFixture}:{}), ...(photoFirstFeedCardFixture?{photoFirstFeedCardFixture}:{}), ...(rootCategoryDirectoryFixture?{rootCategoryDirectoryFixture}:{}), ...(rootCategoryContinuationFixture?{rootCategoryContinuationFixture}:{}), ...(followingContinuationFixture?{followingContinuationFixture}:{}), ...(creatorWallFixture?{creatorWallFixture}:{}), ...(creatorWallExpansionFixture?{creatorWallExpansionFixture}:{}), ...(creatorWallServerPagesFixture?{creatorWallServerPagesFixture}:{}), ...(brandWallFixture?{brandWallFixture}:{}), ...(brandWallServerPagesFixture?{brandWallServerPagesFixture}:{}), ...(relatedWallFixture?{relatedWallFixture}:{}), ...(recognitionLedgerFixture?{recognitionLedgerFixture}:{}), ...(scopedTypedDiscoverFixture?{scopedTypedDiscoverFixture}:{}), ...(searchLedgerFixture?{searchLedgerFixture}:{}), ...(categoryLedgerFixture?{categoryLedgerFixture}:{}), ...(windowedDiscoverFixture?{windowedDiscoverFixture}:{}), ...(windowedTypedDiscoverFixture?{windowedTypedDiscoverFixture}:{}), ...(foregroundPrintedProductFixture?{foregroundPrintedProductFixture}:{}),...(windowedCategoryFixture?{windowedCategoryFixture}:{}), ...(olderPublicLabelFixture?{olderPublicLabelFixture}:{}), ...(creatorTaggedFitnessFixture?{creatorTaggedFitnessFixture}:{}), ...(creatorTaggedWorkshopFixture?{creatorTaggedWorkshopFixture}:{}), ...(creatorTaggedHomeFixture?{creatorTaggedHomeFixture}:{}), ...(reviewedPrivateCreatorTagsFixture?{reviewedPrivateCreatorTagsFixture}:{}), ...(creatorTaggedEnergyFixture?{creatorTaggedEnergyFixture}:{}), ...(creatorTaggedFoodFixture?{creatorTaggedFoodFixture}:{}), ...(creatorTaggedClothingFixture?{creatorTaggedClothingFixture}:{}), ...(creatorTaggedVehicleFixture?{creatorTaggedVehicleFixture}:{}), ...(fragrancePrintedFormatFixture?{fragrancePrintedFormatFixture}:{}), ...(watchPrintedReferenceFixture?{watchPrintedReferenceFixture}:{}), ...(fishingPrintedParentFixture?{fishingPrintedParentFixture}:{}), ...(creatorTaggedFragranceFixture?{creatorTaggedFragranceFixture}:{}), ...(creatorTaggedWatchFixture?{creatorTaggedWatchFixture}:{}), ...(creatorTaggedFishingFixture?{creatorTaggedFishingFixture}:{}), ...(creatorTaggedElectronicsFixture?{creatorTaggedElectronicsFixture}:{}), ...(creatorPostContextEditFixture?{creatorPostContextEditFixture}:{}), ...(creatorLabelRelatedFixture?{creatorLabelRelatedFixture}:{}),...(catalogAliasReceiptFixture?{catalogAliasReceiptFixture}:{}), ...(fallbackCanonicalAffinityFixture?{fallbackCanonicalAffinityFixture}:{}), ...(publicPhotoGesturesFixture?{publicPhotoGesturesFixture}:{}), ...(nativeCollectionDragFixture?{nativeCollectionDragFixture}:{}), ...(reviewedGalleryGesturesFixture?{reviewedGalleryGesturesFixture}:{}), ...(receipt ? { receipt, evidenceFor } : {}) };
+ }
+ 
+ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+   Promise.resolve().then(async () => {
+-    const { paths, captionFixture, taggedComposerFixture, retailBarcodeFixture, automaticRetailBarcodeFixture, reviewedNativeNonFoodFixture, typedBarcodeReviewFixture, syntheticNativeVisualFixture, typedBarcodeLedgerFixture, officialProductSourceFixture, reviewedWaterCoffeeLabelFixture, reviewedStarterClothingFixture,reviewedBrandNameHintFixture, nativeSizeCopyFixture,iosVisionAdapterFixture,iosVisionCatalogFixture,creatorPhotoToolsFixture,discoveryPracticeFixture,fashionContinuationFixture,catalogNavigationFixture,analyticsSessionFenceFixture,photoFirstAffinityFixture,productSuggestionRankFixture,cloudPrivateCollectionsFixture,reviewedViewerPhotoFixture,reviewedViewerWallFixture,reviewedCommunityFixture,manufacturerModelFixture,publicSourceHostFixture,photoFirstFeedCardFixture,rootCategoryDirectoryFixture,rootCategoryContinuationFixture,followingContinuationFixture,creatorWallFixture,creatorWallExpansionFixture,creatorWallServerPagesFixture,brandWallFixture,brandWallServerPagesFixture,relatedWallFixture,recognitionLedgerFixture,scopedTypedDiscoverFixture,searchLedgerFixture,categoryLedgerFixture,windowedDiscoverFixture,windowedTypedDiscoverFixture,foregroundPrintedProductFixture,windowedCategoryFixture,olderPublicLabelFixture,creatorTaggedFitnessFixture,creatorTaggedWorkshopFixture,creatorTaggedHomeFixture,reviewedPrivateCreatorTagsFixture,creatorTaggedEnergyFixture,creatorTaggedFoodFixture,creatorTaggedClothingFixture,creatorTaggedVehicleFixture,fragrancePrintedFormatFixture,watchPrintedReferenceFixture,fishingPrintedParentFixture,creatorTaggedFragranceFixture,creatorTaggedWatchFixture,creatorTaggedFishingFixture,creatorTaggedElectronicsFixture,creatorPostContextEditFixture,creatorLabelRelatedFixture,catalogAliasReceiptFixture,fallbackCanonicalAffinityFixture,publicPhotoGesturesFixture,nativeCollectionDragFixture,reviewedGalleryGesturesFixture, receipt, evidenceFor } = parseNativePilotArgs(process.argv.slice(2));
+-    const fixtures = { captionFixture, taggedComposerFixture, retailBarcodeFixture, automaticRetailBarcodeFixture,reviewedNativeNonFoodFixture,typedBarcodeReviewFixture,syntheticNativeVisualFixture,typedBarcodeLedgerFixture,officialProductSourceFixture,reviewedWaterCoffeeLabelFixture,reviewedStarterClothingFixture,reviewedBrandNameHintFixture,nativeSizeCopyFixture,iosVisionAdapterFixture,iosVisionCatalogFixture,creatorPhotoToolsFixture,discoveryPracticeFixture,fashionContinuationFixture,catalogNavigationFixture,analyticsSessionFenceFixture,photoFirstAffinityFixture,productSuggestionRankFixture,cloudPrivateCollectionsFixture,reviewedViewerPhotoFixture,reviewedViewerWallFixture,reviewedCommunityFixture,manufacturerModelFixture,publicSourceHostFixture,photoFirstFeedCardFixture,rootCategoryDirectoryFixture,rootCategoryContinuationFixture,followingContinuationFixture,creatorWallFixture,creatorWallExpansionFixture,creatorWallServerPagesFixture,brandWallFixture,brandWallServerPagesFixture,relatedWallFixture,recognitionLedgerFixture,scopedTypedDiscoverFixture,searchLedgerFixture,categoryLedgerFixture,windowedDiscoverFixture,windowedTypedDiscoverFixture,foregroundPrintedProductFixture,windowedCategoryFixture,olderPublicLabelFixture,creatorTaggedFitnessFixture,creatorTaggedWorkshopFixture,creatorTaggedHomeFixture,reviewedPrivateCreatorTagsFixture,creatorTaggedEnergyFixture,creatorTaggedFoodFixture,creatorTaggedClothingFixture,creatorTaggedVehicleFixture,fragrancePrintedFormatFixture,watchPrintedReferenceFixture,fishingPrintedParentFixture,creatorTaggedFragranceFixture,creatorTaggedWatchFixture,creatorTaggedFishingFixture,creatorTaggedElectronicsFixture,creatorPostContextEditFixture,creatorLabelRelatedFixture,catalogAliasReceiptFixture,fallbackCanonicalAffinityFixture,publicPhotoGesturesFixture,nativeCollectionDragFixture,reviewedGalleryGesturesFixture };
++    const { paths, captionFixture, taggedComposerFixture, retailBarcodeFixture, automaticRetailBarcodeFixture, reviewedNativeNonFoodFixture, typedBarcodeReviewFixture, syntheticNativeVisualFixture, typedBarcodeLedgerFixture, officialProductSourceFixture, reviewedWaterCoffeeLabelFixture,reviewedAudioLabelFixture, reviewedStarterClothingFixture,reviewedBrandNameHintFixture, nativeSizeCopyFixture,iosVisionAdapterFixture,iosVisionCatalogFixture,creatorPhotoToolsFixture,discoveryPracticeFixture,fashionContinuationFixture,catalogNavigationFixture,analyticsSessionFenceFixture,photoFirstAffinityFixture,productSuggestionRankFixture,cloudPrivateCollectionsFixture,reviewedViewerPhotoFixture,reviewedViewerWallFixture,reviewedCommunityFixture,manufacturerModelFixture,publicSourceHostFixture,photoFirstFeedCardFixture,rootCategoryDirectoryFixture,rootCategoryContinuationFixture,followingContinuationFixture,creatorWallFixture,creatorWallExpansionFixture,creatorWallServerPagesFixture,brandWallFixture,brandWallServerPagesFixture,relatedWallFixture,recognitionLedgerFixture,scopedTypedDiscoverFixture,searchLedgerFixture,categoryLedgerFixture,windowedDiscoverFixture,windowedTypedDiscoverFixture,foregroundPrintedProductFixture,windowedCategoryFixture,olderPublicLabelFixture,creatorTaggedFitnessFixture,creatorTaggedWorkshopFixture,creatorTaggedHomeFixture,reviewedPrivateCreatorTagsFixture,creatorTaggedEnergyFixture,creatorTaggedFoodFixture,creatorTaggedClothingFixture,creatorTaggedVehicleFixture,fragrancePrintedFormatFixture,watchPrintedReferenceFixture,fishingPrintedParentFixture,creatorTaggedFragranceFixture,creatorTaggedWatchFixture,creatorTaggedFishingFixture,creatorTaggedElectronicsFixture,creatorPostContextEditFixture,creatorLabelRelatedFixture,catalogAliasReceiptFixture,fallbackCanonicalAffinityFixture,publicPhotoGesturesFixture,nativeCollectionDragFixture,reviewedGalleryGesturesFixture, receipt, evidenceFor } = parseNativePilotArgs(process.argv.slice(2));
++    const fixtures = { captionFixture, taggedComposerFixture, retailBarcodeFixture, automaticRetailBarcodeFixture,reviewedNativeNonFoodFixture,typedBarcodeReviewFixture,syntheticNativeVisualFixture,typedBarcodeLedgerFixture,officialProductSourceFixture,reviewedWaterCoffeeLabelFixture,reviewedAudioLabelFixture,reviewedStarterClothingFixture,reviewedBrandNameHintFixture,nativeSizeCopyFixture,iosVisionAdapterFixture,iosVisionCatalogFixture,creatorPhotoToolsFixture,discoveryPracticeFixture,fashionContinuationFixture,catalogNavigationFixture,analyticsSessionFenceFixture,photoFirstAffinityFixture,productSuggestionRankFixture,cloudPrivateCollectionsFixture,reviewedViewerPhotoFixture,reviewedViewerWallFixture,reviewedCommunityFixture,manufacturerModelFixture,publicSourceHostFixture,photoFirstFeedCardFixture,rootCategoryDirectoryFixture,rootCategoryContinuationFixture,followingContinuationFixture,creatorWallFixture,creatorWallExpansionFixture,creatorWallServerPagesFixture,brandWallFixture,brandWallServerPagesFixture,relatedWallFixture,recognitionLedgerFixture,scopedTypedDiscoverFixture,searchLedgerFixture,categoryLedgerFixture,windowedDiscoverFixture,windowedTypedDiscoverFixture,foregroundPrintedProductFixture,windowedCategoryFixture,olderPublicLabelFixture,creatorTaggedFitnessFixture,creatorTaggedWorkshopFixture,creatorTaggedHomeFixture,reviewedPrivateCreatorTagsFixture,creatorTaggedEnergyFixture,creatorTaggedFoodFixture,creatorTaggedClothingFixture,creatorTaggedVehicleFixture,fragrancePrintedFormatFixture,watchPrintedReferenceFixture,fishingPrintedParentFixture,creatorTaggedFragranceFixture,creatorTaggedWatchFixture,creatorTaggedFishingFixture,creatorTaggedElectronicsFixture,creatorPostContextEditFixture,creatorLabelRelatedFixture,catalogAliasReceiptFixture,fallbackCanonicalAffinityFixture,publicPhotoGesturesFixture,nativeCollectionDragFixture,reviewedGalleryGesturesFixture };
+     const destination = receipt ? await nativeReceiptDestination(repo, receipt) : null;
+     const before = destination ? readNativePilotIdentity(repo, evidenceFor, paths) : null;
+     const verified = await checkNativePilot(paths, fixtures);
+diff --git a/scripts/test-check-native-pilot.mjs b/scripts/test-check-native-pilot.mjs
+index f36eb1e..266cbf4 100644
+--- a/scripts/test-check-native-pilot.mjs
++++ b/scripts/test-check-native-pilot.mjs
+@@ -438,3 +438,10 @@ test("category Ledger diagnostic native fixture is distinct and cannot inherit a
+  const env=offlineNativeEnvironment({EXPO_PUBLIC_SUPABASE_URL:"https://foreign.invalid"},"/tmp",opts);
+  assert.equal(env[flag],"1");assert.equal(env.EXPO_PUBLIC_ENABLE_LEDGER,"1");assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,"http://127.0.0.1:54321");
+ });
++
++test("reviewed audio iPhone fixture requires deliberate offline activation; inherited flags are cleared",()=>{
++ const inherited={EXPO_PUBLIC_PENCHANT_LOCAL_KLIPSCH_PRINTED_PARENT_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_BANG_OLUFSEN_PRINTED_PARENT_REVIEW:"1",EXPO_PUBLIC_SUPABASE_URL:"https://example.invalid"};
++ const off=offlineNativeEnvironment(inherited,"/tmp/fixture");assert.equal(off.EXPO_PUBLIC_PENCHANT_LOCAL_KLIPSCH_PRINTED_PARENT_REVIEW,undefined);assert.equal(off.EXPO_PUBLIC_PENCHANT_LOCAL_BANG_OLUFSEN_PRINTED_PARENT_REVIEW,undefined);
++ const args=parseNativePilotArgs(["--ios-vision-adapter-fixture","--reviewed-audio-label-fixture",sourcePath]);assert.equal(args.reviewedAudioLabelFixture,true);assert.equal(args.iosVisionAdapterFixture,true);
++ const env=offlineNativeEnvironment(inherited,"/tmp/fixture",args);assert.equal(env.EXPO_PUBLIC_PENCHANT_LOCAL_KLIPSCH_PRINTED_PARENT_REVIEW,"1");assert.equal(env.EXPO_PUBLIC_PENCHANT_LOCAL_BANG_OLUFSEN_PRINTED_PARENT_REVIEW,"1");assert.equal(off.EXPO_PUBLIC_PENCHANT_LOCAL_IOS_AUDIO_LABEL_GUIDANCE,undefined);assert.equal(env.EXPO_PUBLIC_PENCHANT_LOCAL_IOS_AUDIO_LABEL_GUIDANCE,"1");assert.equal(env.EXPO_PUBLIC_PENCHANT_LOCAL_IOS_VISION_LABEL,"1");assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,"http://127.0.0.1:54321");assert.equal(env.EXPO_PUBLIC_SUPABASE_ANON_KEY,"offline-test-only");
++});
+diff --git a/scripts/test-native-reviewed-audio-label-policy.mjs b/scripts/test-native-reviewed-audio-label-policy.mjs
+new file mode 100644
+index 0000000..11bb2a3
+--- /dev/null
++++ b/scripts/test-native-reviewed-audio-label-policy.mjs
+@@ -0,0 +1,39 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++process.env.EXPO_PUBLIC_PENCHANT_LOCAL_KLIPSCH_PRINTED_PARENT_REVIEW="1";
++process.env.EXPO_PUBLIC_PENCHANT_LOCAL_BANG_OLUFSEN_PRINTED_PARENT_REVIEW="1";
++const {reviewNativeVisionPhoto,reviewNativeVisionRegion}=await import("../lib/nativeVisionLabelPolicy.ts");
++const {default:klipsch}=await import("../catalog-data/electronics/klipsch.json",{with:{type:"json"}});
++const {default:bo}=await import("../catalog-data/electronics/bang-olufsen.json",{with:{type:"json"}});
++const photo={uri:"file:///cache/synthetic-label.jpg",width:1200,height:900,fileSize:1024};
++const base={photo,stillCurrent:()=>true,automatic:true,autoFill:true};const raw=(...texts)=>({labels:texts.map(text=>({text,confidence:.99}))});
++const signal=()=>new AbortController().signal;
++test("native Vision decision adapter offers 18 exact audio parents manually, never automatically or with a variant",async()=>{
++ const activeKlipsch=new Set(["The Fives II","The Sevens II","The Nines II","RP-500M II","RP-600M II","RP-5103M","RP-6103M"]);let count=0;
++ for(const doc of [klipsch,bo])for(const p of doc.products){const literal=doc.brand.name+" "+p.name,calls=[];const permitted=doc===klipsch?activeKlipsch.has(p.name):p.name!=="Beosound 2";
++ const r=await reviewNativeVisionPhoto({...base,signal:signal(),selectedCategory:"electronics",read:async uri=>{calls.push(uri);return raw(literal);}});
++ if(permitted){count++;assert.deepEqual(r,{state:"ready",automatic:false,pick:{source:doc===klipsch?"klipsch-printed-parent":"bang-olufsen-printed-parent",brand:{id:null,slug:doc.brand.slug,name:doc.brand.name},product:{id:null,key:p.slug,name:p.name,category:"electronics",model:null}}});}
++ else assert.deepEqual(r,{state:"empty"});assert.deepEqual(calls,[photo.uri]);
++ assert.equal((await reviewNativeVisionPhoto({...base,signal:signal(),selectedCategory:"home",read:async()=>raw(literal)})).state,"empty");
++ assert.equal((await reviewNativeVisionPhoto({...base,signal:signal(),read:async()=>raw(literal,"JBL")})).state,"empty");
++ }
++ assert.equal(count,18);
++});
++test("exact selected native region only; stale, malformed, ambiguous, weak or abbreviation receipts abstain",async()=>{
++ const region={left:.1,top:.2,width:.6,height:.3},calls=[];const ready=await reviewNativeVisionRegion({...base,signal:signal(),region,read:async(uri,crop)=>{calls.push([uri,crop]);return raw("BANG & OLUFSEN BEOSOUND A1 3RD GEN");}});
++ assert.equal(ready.state,"ready");assert.equal(ready.automatic,false);assert.equal(ready.pick.product.key,"bang-olufsen-beosound-a1-3rd-gen");assert.deepEqual(calls,[[photo.uri,region]]);
++ for(const receipt of [raw("B&O BEOPLAY H100"),raw("BANG OLUFSEN BEOSOUND A1"),raw("KLIPSCH THE FIVES"),{labels:[{text:"KLIPSCH RP-5103M",confidence:.90}]},{labels:[{text:"KLIPSCH RP-5103M",confidence:.99},{text:"JBL",confidence:2}]}])assert.equal((await reviewNativeVisionPhoto({...base,signal:signal(),read:async()=>receipt})).state,"empty");
++ let release,current=true;const pending=reviewNativeVisionPhoto({...base,signal:signal(),stillCurrent:()=>current,read:()=>new Promise(r=>release=r)});await new Promise(r=>setImmediate(r));current=false;release(raw("KLIPSCH RP-5103M"));assert.equal((await pending).state,"stale");
++ let invalid=0;assert.equal((await reviewNativeVisionRegion({...base,signal:signal(),region:{left:0,top:0,width:0,height:0},read:async()=>{invalid++;return raw("KLIPSCH RP-5103M");}})).state,"unavailable");assert.equal(invalid,0);
++});
++
++test("native audio generation and weak guidance are fixed, flag-scoped and never include a product guess",async()=>{
++ for(const [literal,confidence,expected] of [["KLIPSCH THE FIVES",.99,"native-audio-generation-confirmation-needed"],["BANG OLUFSEN BEOSOUND A1",.99,"native-audio-generation-confirmation-needed"],["BANG OLUFSEN BEOSOUND 2",.99,"native-audio-generation-confirmation-needed"],["KLIPSCH RP-5103M",.89,"native-audio-weak-label"],["BANG OLUFSEN BEOPLAY H100",.92,"native-audio-weak-label"]]){
++  const receipt={labels:[{text:literal,confidence}]},read=async()=>receipt;
++  assert.deepEqual(await reviewNativeVisionPhoto({...base,signal:signal(),read}),{state:"empty"});
++  const result=await reviewNativeVisionPhoto({...base,signal:signal(),read,allowAudioGuidance:true});assert.deepEqual(result,{state:"empty",audioGuidance:expected});
++  assert.deepEqual(await reviewNativeVisionPhoto({...base,signal:signal(),read,allowAudioGuidance:true,selectedCategory:"home"}),{state:"empty"});
++  assert.equal((await reviewNativeVisionPhoto({...base,signal:signal(),allowAudioGuidance:true,read:async()=>({labels:[...receipt.labels,{text:"JBL",confidence:.99}]})})).audioGuidance,undefined);
++ }
++ const positive=await reviewNativeVisionPhoto({...base,signal:signal(),allowAudioGuidance:true,read:async()=>raw("BANG OLUFSEN BEOSOUND A1 3RD GEN")});assert.equal(positive.state,"ready");assert.equal(positive.automatic,false);assert.equal(positive.audioGuidance,undefined);
++});
+diff --git a/scripts/test-recognition-diagnostic-ledger.mjs b/scripts/test-recognition-diagnostic-ledger.mjs
+index 1c321ad..64e28cc 100644
+--- a/scripts/test-recognition-diagnostic-ledger.mjs
++++ b/scripts/test-recognition-diagnostic-ledger.mjs
+@@ -162,3 +162,10 @@ test("weak reviewed label explicit private diagnostic is browser-only and contai
+ test("exact generation confirmation fixed status is private, browser-only and retires on successful review",()=>{
+  const details=labelRecognitionDiagnostic("browser-label","empty","idle",false,true,false,false,false,true);const line="Product recognition · Browser label reader · Exact product generation requires confirmation";assert.deepEqual(details,{reader:"browser-label",outcome:"generation-confirmation-needed"});assert.equal(formatRecognitionDiagnostic(details),line);assert.equal(ledgerRecognitionDiagnosticPreview({kind:"recognition",viewerId:"fixture",details},context),line);assert.equal(formatRecognitionDiagnostic({...details,reader:"iphone-label"}),null);assert.equal(formatRecognitionDiagnostic({...details,model:"RP-500M"}),null);assert.equal(labelRecognitionDiagnostic("browser-label","review","idle",false,true,false,false,false,true),null);assert.deepEqual(recognitionDiagnosticMentions(line,"post"),[details]);assert.deepEqual(recognitionDiagnosticMentions(line,"feed"),[]);
+ });
++
++test("native audio guidance uses separate fixed iPhone-only reasons, explicit account opt-in and no raw label",()=>{
++ for(const [outcome,title] of [["native-audio-generation-confirmation-needed","Audio generation requires confirmation"],["native-audio-weak-label","Reviewed audio label not clear enough to confirm"]]){
++  const d=labelRecognitionDiagnostic("iphone-label","empty","idle",false,true,false,false,false,false,outcome);assert.deepEqual(d,{reader:"iphone-label",outcome});const line="Product recognition · iPhone label reader · "+title;assert.equal(formatRecognitionDiagnostic(d),line);assert.equal(formatRecognitionDiagnostic({...d,reader:"browser-label"}),null);assert.equal(formatRecognitionDiagnostic({...d,rawText:"PRIVATE",score:.89}),null);
++  assert.equal(ledgerRecognitionDiagnosticPreview({kind:"recognition",viewerId:"fixture",details:d},context),line);assert.equal(ledgerRecognitionDiagnosticPreview({kind:"recognition",viewerId:"other",details:d},context),null);assert.equal(labelRecognitionDiagnostic("iphone-label","reading","idle",false,true,false,false,false,false,outcome),null);assert.equal(labelRecognitionDiagnostic("iphone-label","review","idle",false,true,false,false,false,false,outcome),null);assert.deepEqual(recognitionDiagnosticMentions(line,"post"),[d]);
++ }
++});
