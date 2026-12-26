@@ -22,16 +22,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Keurig exact named brewer typed and optional source on and off
+          - group: Keurig creator photo and returning viewer exact Home brewer on and off
             engine: chromium
-            suites: --suite keurigTypedSourceOn --suite keurigTypedSourceOff
-          - group: Keurig Home coffee maker creator-tagged photo lane on and off
-            engine: chromium
-            suites: --suite keurigHomeCreatorOn --suite keurigHomeCreatorOff
-          - group: Linux WebKit Keurig typed source and exact Home photo lane
+            suites: --suite keurigCreatorViewerOn --suite keurigCreatorViewerOff
+          - group: Linux WebKit Keurig photo posting and returning viewer
             engine: webkit
-            suites: --suite webkitKeurigTypedSourceOn --suite webkitKeurigHomeCreatorOn
-          - group: Reviewed manufacturer parent metadata, policy and paired native source
+            suites: --suite webkitKeurigCreatorViewerOn
+          - group: Generated read-only public named Home parent metadata proof
             engine: native
             suites: ""
     steps:
@@ -2774,6 +2771,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 12-file reviewed-keurig-coffee-parents overlay.")
           PYOVERLAY
+      - name: Verify exact named-home-readiness-keurig-creator overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/named-home-readiness-keurig-creator")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="25870205997956f106c4bbe6b9d2d4f3f997e9193dc1753b41d8ca30397b8583" and len(m["files"])==5
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="2f558d02e7b4e69f6a06356aa1c97178e9135cbed73bf6bdfc61f9b75d7a0157"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 5-file named-home-readiness-keurig-creator overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2783,16 +2801,12 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
-      - name: Verify exact brewer catalog, source and paired native maps
+      - name: Verify generated named Home metadata against disposable database
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/validate-catalog-data.js
-          node scripts/sync-upload-catalog-starter.mjs --check
-          node scripts/build-reviewed-manufacturer-model-roster.mjs --check
-          node --experimental-strip-types --test scripts/test-reviewed-keurig-coffee-parents.mjs scripts/test-reviewed-home-kitchen-catalog.mjs scripts/test-reviewed-shark-cleaning-parents.mjs scripts/test-official-product-source.mjs scripts/test-pilot-regressions.mjs
-          npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture --official-product-source-fixture "app/(tabs)/upload.tsx" lib/officialProductSource.ts lib/creatorTaggedFitnessBrowse.ts
+          node scripts/build-reviewed-named-home-readiness.mjs --check
+          node --experimental-strip-types --test scripts/test-reviewed-named-home-readiness.mjs scripts/test-pilot-regressions.mjs
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'

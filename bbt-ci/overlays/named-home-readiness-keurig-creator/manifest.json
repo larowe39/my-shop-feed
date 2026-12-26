@@ -1,0 +1,33 @@
+{
+  "baseSource": "0f6e2dc2d9c8d0f7532525a7833355214fb7ad5f",
+  "candidateSource": "48e4a62393d4986e994d5f15916c80c5708a94d8",
+  "baseOverlaySha256": "25870205997956f106c4bbe6b9d2d4f3f997e9193dc1753b41d8ca30397b8583",
+  "patchSha256": "2f558d02e7b4e69f6a06356aa1c97178e9135cbed73bf6bdfc61f9b75d7a0157",
+  "files": [
+    {
+      "path": "scripts/build-reviewed-named-home-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "504ad0633415bd271da0cdc52a2a65946513314d836985ec103cee1139ac36d3"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "a369c036ebe3e9bfe8019f541c346a8a0828fa01352789b3d6a2a1633e0ee0da",
+      "afterSha256": "dd43a541edd784ef9693c2135a5a209dc7927b4ffd5abd15a34e0898dc246c95"
+    },
+    {
+      "path": "scripts/staging/read-keurig-coffee-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "f57aafddc20f48ae72af3813d57b8d7bad98897d29e45f191fe855cee833f458"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "e02f6b14d587ebad14405295b0642e3ee39a47a74a4620aae1014bd41d074e3c",
+      "afterSha256": "c63ecf41eaff16f8fcb10b312f1e353ff5f45b62976fb074e6dc0c0077fe5f83"
+    },
+    {
+      "path": "scripts/test-reviewed-named-home-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "b1d63b75fe28245335563d51fb3e2876906f015c5ba5a9db71669d5f526d4a1a"
+    }
+  ]
+}

@@ -1,0 +1,356 @@
+diff --git a/scripts/build-reviewed-named-home-readiness.mjs b/scripts/build-reviewed-named-home-readiness.mjs
+new file mode 100644
+index 00000000..bc2158f2
+--- /dev/null
++++ b/scripts/build-reviewed-named-home-readiness.mjs
+@@ -0,0 +1,88 @@
++// Source-only public parent metadata review. Does not connect to any database.
++import {readFileSync,writeFileSync} from "node:fs";
++import {pathToFileURL} from "node:url";
++import keurig from "../catalog-data/home/keurig.json" with {type:"json"};
++import taxonomy from "../catalog-data/taxonomy.json" with {type:"json"};
++import pages from "../lib/reviewedOfficialProductPages.json" with {type:"json"};
++const slug=v=>typeof v==="string"&&/^[a-z0-9][a-z0-9-]{0,100}$/.test(v);
++const name=v=>typeof v==="string"&&v.length>0&&v.length<=120&&/^[A-Za-z0-9 .+&()/'-]+$/.test(v);
++const quote=v=>"'"+v.replaceAll("'","''")+"'";
++const normalize=v=>v.toLowerCase().replace(/[^a-z0-9]/g,"");
++const noIdentityFields=p=>["modelNumber","releaseYear","upc","gtin","mpn","imageUrl"].every(k=>p[k]==null);
++const distinct=(rows,key)=>new Set(rows.map(key)).size===rows.length;
++export function buildNamedHomeReadiness(doc,tree=taxonomy,reviewed=pages){
++ const brand=doc?.brand;
++ if(doc?.kind!=="catalog"||doc.category!=="home"||!slug(brand?.slug)||!name(brand?.name)||
++  !Array.isArray(doc.products)||doc.products.length<1||doc.products.length>40||!Array.isArray(doc.families)||!distinct(doc.products,p=>p.slug)||!distinct(doc.families,f=>f.slug))throw Error("Invalid bounded reviewed parent roster");
++ const category=tree.categories.filter(c=>c.slug==="home"&&c.name==="Home");
++ if(category.length!==1)throw Error("Invalid Home taxonomy");
++ const rows=doc.products.map(p=>{
++  if(!slug(p.slug)||!name(p.name)||!slug(p.family)||p.status!=="active"||!noIdentityFields(p)||!Array.isArray(p.variants)||p.variants.length||p.source?.type!=="manufacturer"||p.source.market!=="US"||!/^\d{4}-\d{2}-\d{2}$/.test(p.source.lastVerifiedAt))throw Error("Unreviewed parent identity");
++  const refs=reviewed.filter(r=>r.brand===brand.slug&&r.brandName===brand.name&&r.key===p.slug&&r.name===p.name&&r.model===null&&r.category==="home"&&r.url===p.source.url);
++  let url;try{url=new URL(p.source.url)}catch{throw Error("Invalid manufacturer reference")}
++  if(refs.length!==1||url.protocol!=="https:"||url.search||url.hash||url.username||url.password||url.port||url.href!==p.source.url)throw Error("Missing exact reviewed manufacturer reference");
++  if(!Array.isArray(p.subcategoryPath)||p.subcategoryPath.length!==2||!p.subcategoryPath.every(slug))throw Error("Expected exact root and leaf");
++  const [rootSlug,leafSlug]=p.subcategoryPath,roots=category[0].subcategories.filter(r=>r.slug===rootSlug);
++  const leaves=roots.length===1?roots[0].subcategories?.filter(l=>l.slug===leafSlug):null;
++  const families=doc.families.filter(f=>f.slug===p.family&&name(f.name)&&JSON.stringify(f.subcategoryPath)===JSON.stringify(p.subcategoryPath));
++  if(roots.length!==1||leaves?.length!==1||families.length!==1||!name(roots[0].name)||!name(leaves[0].name))throw Error("Unreviewed family or taxonomy path");
++  return [brand.slug,brand.name,p.slug,p.name,families[0].slug,families[0].name,rootSlug,roots[0].name,leafSlug,leaves[0].name];
++ });
++ if(!distinct(rows,r=>normalize(r[3])))throw Error("Ambiguous normalized parent labels");
++ const values=rows.map(r=>" ("+r.map(quote).join(",")+")").join(",\n");
++ return `-- Public reviewed named Home parent metadata only; designated Staging
++-- requires separate authorization. No model, variant, actual photo or device proof.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected(maker_slug,maker_name,product_slug,product_name,family_slug,family_name,root_slug,root_name,leaf_slug,leaf_name) as (
++ values
++${values}
++), counts as (
++ select e.*,
++ (select p.id from public.catalog_products p where p.slug=e.product_slug limit 1) as parent_id,
++ (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++ (select count(*) from public.catalog_brands b where b.slug=e.maker_slug) as maker_count,
++ (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++  where b.slug=e.maker_slug and regexp_replace(lower(p.name),'[^a-z0-9]','','g')=regexp_replace(lower(e.product_name),'[^a-z0-9]','','g')) as label_count,
++ (select count(*) from public.catalog_product_families f join public.catalog_brands b on b.id=f.brand_id where b.slug=e.maker_slug and f.slug=e.family_slug) as family_count,
++ (select count(*) from public.catalog_subcategories s join public.catalog_categories c on c.id=s.category_id
++  join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++  where c.slug='home' and c.name='Home' and s.slug=e.leaf_slug and s.name=e.leaf_name and root.slug=e.root_slug and root.name=e.root_name and root.category_id=c.id and root.parent_subcategory_id is null) as path_count,
++ (select count(*) from public.catalog_subcategories root join public.catalog_categories c on c.id=root.category_id where c.slug='home' and root.slug=e.root_slug and root.parent_subcategory_id is null) as root_count
++ from expected e
++), observed as (
++ select e.maker_slug,e.product_slug,e.product_name,e.family_slug,e.root_slug,e.leaf_slug,
++ case when e.slug_count=0 then 'missing-parent'
++ when e.slug_count<>1 or e.maker_count<>1 then 'ambiguous-identity'
++ when (b.slug=e.maker_slug and b.name=e.maker_name and p.name=e.product_name and p.model_number is null and p.release_year is null) is not true then 'identity-mismatch'
++ when e.label_count<>1 then 'label-collision'
++ when e.path_count<>1 or e.root_count<>1 or e.family_count<>1 or
++ (c.slug='home' and c.name='Home' and s.slug=e.leaf_slug and s.name=e.leaf_name and root.slug=e.root_slug and root.name=e.root_name and root.category_id=c.id and root.parent_subcategory_id is null
++  and f.brand_id=p.brand_id and f.slug=e.family_slug and f.name=e.family_name and f.subcategory_id=s.id) is not true then 'path-family-mismatch'
++ when (p.status='active' and p.upc is null and p.gtin is null and p.mpn is null) is not true then 'parent-code-or-status'
++ when exists(select 1 from public.catalog_product_variants v where v.product_id=e.parent_id) then 'unexpected-variant'
++ else 'exact-parent' end as outcome
++ from counts e left join public.catalog_products p on p.id=e.parent_id
++ left join public.catalog_brands b on b.id=p.brand_id
++ left join public.catalog_subcategories s on s.id=p.subcategory_id
++ left join public.catalog_categories c on c.id=s.category_id
++ left join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++ left join public.catalog_product_families f on f.id=p.family_id
++)
++select jsonb_build_object('scope','reviewed public named Home parent metadata only; no model, color, package, photo or device identity',
++ 'expected_parents',${rows.length},'exact_parents',count(*) filter(where outcome='exact-parent'),
++ 'ready',count(*)=${rows.length} and bool_and(outcome='exact-parent'),'apply_approved',false,'physical_device_tested',false,
++ 'parents',jsonb_agg(to_jsonb(observed) order by product_slug)) as named_home_parent_readiness
++from observed;
++rollback;
++`;
++}
++if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
++ const output=new URL("./staging/read-keurig-coffee-readiness.sql",import.meta.url),sql=buildNamedHomeReadiness(keurig);
++ if(process.argv.length!==3)throw Error("Use --check or --write");
++ if(process.argv[2]==="--check"){if(readFileSync(output,"utf8")!==sql)throw Error("Read-only named Home worksheet changed");}
++ else if(process.argv[2]==="--write")writeFileSync(output,sql);
++ else throw Error("Use --check or --write");
++ console.log("Verified bounded named Home parent review, no SQL executed.");
++}
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 41fdcd25..b774a949 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -377,6 +377,9 @@ const suites = Object.freeze({
+   keurigHomeCreatorOn:{PENCHANT_SMOKE_KEURIG_HOME_FIXTURE:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"on"},
+   keurigHomeCreatorOff:{PENCHANT_SMOKE_KEURIG_HOME_FIXTURE:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"off"},
+   webkitKeurigHomeCreatorOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_KEURIG_HOME_FIXTURE:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"on"},
++  keurigCreatorViewerOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KEURIG_CREATOR_JOURNEY:"on"},
++  keurigCreatorViewerOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KEURIG_CREATOR_JOURNEY:"off"},
++  webkitKeurigCreatorViewerOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KEURIG_CREATOR_JOURNEY:"on"},
+   keurigTypedSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KEURIG_TYPED_SOURCE:"on"},
+   keurigTypedSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KEURIG_TYPED_SOURCE:"off"},
+   webkitKeurigTypedSourceOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KEURIG_TYPED_SOURCE:"on"},
+diff --git a/scripts/staging/read-keurig-coffee-readiness.sql b/scripts/staging/read-keurig-coffee-readiness.sql
+new file mode 100644
+index 00000000..ad0852e0
+--- /dev/null
++++ b/scripts/staging/read-keurig-coffee-readiness.sql
+@@ -0,0 +1,49 @@
++-- Public reviewed named Home parent metadata only; designated Staging
++-- requires separate authorization. No model, variant, actual photo or device proof.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected(maker_slug,maker_name,product_slug,product_name,family_slug,family_name,root_slug,root_name,leaf_slug,leaf_name) as (
++ values
++ ('keurig','Keurig','keurig-k-mini','K-Mini Single Serve Coffee Maker','single-serve-coffee-makers','Single Serve Coffee Makers','kitchen','Kitchen','coffee-makers','Coffee Makers'),
++ ('keurig','Keurig','keurig-k-mini-plus','K-Mini Plus Single Serve Coffee Maker','single-serve-coffee-makers','Single Serve Coffee Makers','kitchen','Kitchen','coffee-makers','Coffee Makers'),
++ ('keurig','Keurig','keurig-k-elite','K-Elite Single Serve Coffee Maker','single-serve-coffee-makers','Single Serve Coffee Makers','kitchen','Kitchen','coffee-makers','Coffee Makers'),
++ ('keurig','Keurig','keurig-k-mini-mate','K-Mini Mate Coffee Maker','single-serve-coffee-makers','Single Serve Coffee Makers','kitchen','Kitchen','coffee-makers','Coffee Makers')
++), counts as (
++ select e.*,
++ (select p.id from public.catalog_products p where p.slug=e.product_slug limit 1) as parent_id,
++ (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++ (select count(*) from public.catalog_brands b where b.slug=e.maker_slug) as maker_count,
++ (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++  where b.slug=e.maker_slug and regexp_replace(lower(p.name),'[^a-z0-9]','','g')=regexp_replace(lower(e.product_name),'[^a-z0-9]','','g')) as label_count,
++ (select count(*) from public.catalog_product_families f join public.catalog_brands b on b.id=f.brand_id where b.slug=e.maker_slug and f.slug=e.family_slug) as family_count,
++ (select count(*) from public.catalog_subcategories s join public.catalog_categories c on c.id=s.category_id
++  join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++  where c.slug='home' and c.name='Home' and s.slug=e.leaf_slug and s.name=e.leaf_name and root.slug=e.root_slug and root.name=e.root_name and root.category_id=c.id and root.parent_subcategory_id is null) as path_count,
++ (select count(*) from public.catalog_subcategories root join public.catalog_categories c on c.id=root.category_id where c.slug='home' and root.slug=e.root_slug and root.parent_subcategory_id is null) as root_count
++ from expected e
++), observed as (
++ select e.maker_slug,e.product_slug,e.product_name,e.family_slug,e.root_slug,e.leaf_slug,
++ case when e.slug_count=0 then 'missing-parent'
++ when e.slug_count<>1 or e.maker_count<>1 then 'ambiguous-identity'
++ when (b.slug=e.maker_slug and b.name=e.maker_name and p.name=e.product_name and p.model_number is null and p.release_year is null) is not true then 'identity-mismatch'
++ when e.label_count<>1 then 'label-collision'
++ when e.path_count<>1 or e.root_count<>1 or e.family_count<>1 or
++ (c.slug='home' and c.name='Home' and s.slug=e.leaf_slug and s.name=e.leaf_name and root.slug=e.root_slug and root.name=e.root_name and root.category_id=c.id and root.parent_subcategory_id is null
++  and f.brand_id=p.brand_id and f.slug=e.family_slug and f.name=e.family_name and f.subcategory_id=s.id) is not true then 'path-family-mismatch'
++ when (p.status='active' and p.upc is null and p.gtin is null and p.mpn is null) is not true then 'parent-code-or-status'
++ when exists(select 1 from public.catalog_product_variants v where v.product_id=e.parent_id) then 'unexpected-variant'
++ else 'exact-parent' end as outcome
++ from counts e left join public.catalog_products p on p.id=e.parent_id
++ left join public.catalog_brands b on b.id=p.brand_id
++ left join public.catalog_subcategories s on s.id=p.subcategory_id
++ left join public.catalog_categories c on c.id=s.category_id
++ left join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++ left join public.catalog_product_families f on f.id=p.family_id
++)
++select jsonb_build_object('scope','reviewed public named Home parent metadata only; no model, color, package, photo or device identity',
++ 'expected_parents',4,'exact_parents',count(*) filter(where outcome='exact-parent'),
++ 'ready',count(*)=4 and bool_and(outcome='exact-parent'),'apply_approved',false,'physical_device_tested',false,
++ 'parents',jsonb_agg(to_jsonb(observed) order by product_slug)) as named_home_parent_readiness
++from observed;
++rollback;
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index d0578131..060ea2e3 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -230,6 +230,7 @@ const otterBoxMode=!!otterBoxSourceJourney;
+ const sharkSourceJourney=process.env.PENCHANT_SMOKE_SHARK_SOURCE_JOURNEY;
+ const sharkPrintedMode=process.env.PENCHANT_SMOKE_SHARK_PRINTED_MODEL;
+ const keurigTypedSource=process.env.PENCHANT_SMOKE_KEURIG_TYPED_SOURCE;
++const keurigCreatorJourney=process.env.PENCHANT_SMOKE_KEURIG_CREATOR_JOURNEY;
+ const sharkMode=!!sharkSourceJourney;
+ const yetiSourceJourney=process.env.PENCHANT_SMOKE_YETI_SOURCE_JOURNEY;
+ const yetiPrintedMode=process.env.PENCHANT_SMOKE_YETI_PRINTED_PARENT;
+@@ -681,7 +682,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(creatorCampingMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorCampingMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CAMPING_BROWSE:"1"}:{}),...(creatorCampingMode==="both"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FISHING_BROWSE:"1"}:{})}:{}),
+       ...(creatorFishingMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorFishingMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FISHING_BROWSE:"1"}:{}),...(creatorFishingMode==="older"?{EXPO_PUBLIC_PENCHANT_PAGED_FOR_YOU_FEED:"1",EXPO_PUBLIC_PENCHANT_PAGED_CATEGORY_PHOTOS:"1"}:{})}:{}),
+       ...(process.env.PENCHANT_SMOKE_OUTDOOR_PACKAGE_VIEWER==="1"?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CAMPING_BROWSE:"1"}:{}),
+-      ...(yetiSourceJourney==="on"||otterBoxSourceJourney==="on"||sharkSourceJourney==="on"||keurigTypedSource==="on"?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...(yetiSourceJourney==="on"||otterBoxSourceJourney==="on"||sharkSourceJourney==="on"||keurigTypedSource==="on"||keurigCreatorJourney==="on"?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(yetiCreatorJourney?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CAMPING_BROWSE:"1",...(yetiPrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_YETI_PRINTED_PARENT_REVIEW:"1"}:{})}:{}),
+       ...(m12PrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_MILWAUKEE_M12_PRINTED_MODEL_REVIEW:"1"}:{}),
+       ...(michelinPrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_MICHELIN_PRINTED_PARENT_REVIEW:"1"}:{}),
+@@ -689,7 +690,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(fishingCreatorJourney?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FISHING_BROWSE:"1"}:{}),
+       ...(partsCreatorJourney?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(partsCreatorJourney==="on"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_PARTS_BROWSE:"1"}:{})}:{}),
+       ...(vehicleCreatorJourney?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_VEHICLE_BROWSE:"1"}:{}),
+-      ...(sharkMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_HOME_BROWSE:"1"}:{}),
++      ...((sharkMode||keurigCreatorJourney)?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_HOME_BROWSE:"1"}:{}),
+       ...(electronicsCreatorJourney||otterBoxMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_ELECTRONICS_BROWSE:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_PUBLISH_DETAILS_ECHO&&process.env.PENCHANT_SMOKE_PUBLISH_DETAILS_ECHO!=="off"?{EXPO_PUBLIC_PENCHANT_PUBLISH_DETAILS_RECEIPT:"1"}:{}),
+       ...(creatorDraftContextMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_ELECTRONICS_BROWSE:"1",EXPO_PUBLIC_PENCHANT_PUBLISH_DETAILS_RECEIPT:"1",...(creatorDraftContextMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_DRAFT_CONTEXT_REVIEW:"1"}:{})}:{}),
+@@ -13638,7 +13639,7 @@ test(discoveryPhotoRecovery
+         }
+         return route.fallback();
+       });
+-      if(keurigTypedSource||sharkMode||otterBoxMode||yetiCreatorJourney||process.env.PENCHANT_SMOKE_MALFORMED_LOCAL_RECEIPT==="1"||workshopLabelMode.startsWith("review-knipex")||workshopLabelMode.startsWith("off-knipex")||(knownBrandMode.startsWith("namehint")||knownBrandMode.startsWith("mitutoyo-legacy")||knownBrandMode.startsWith("starrett-manual")||knownBrandMode.startsWith("libbey-manual")||knownBrandMode.startsWith("ikea-manual")||knownBrandMode.startsWith("llbean-manual")||knownBrandMode.startsWith("maker-veto"))||fragranceCreatorJourney||watchCreatorJourney||fishingCreatorJourney||electronicsCreatorJourney||energyCreatorJourney||officialPageMode||manufacturerModelMode.startsWith("stanley-model-")||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode.startsWith("home-model-")||manufacturerModelMode.startsWith("ikea-article-")||(manufacturerModelMode==="home-ninja-on"||manufacturerModelMode==="home-ninja-air-on"||manufacturerModelMode==="home-ninja-collection-on")||process.env.PENCHANT_SMOKE_MOTORCYCLE_STARTER||process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER||process.env.PENCHANT_SMOKE_DICKIES_STARTER||process.env.PENCHANT_SMOKE_REP_STARTER||process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS||process.env.PENCHANT_SMOKE_SHORT_EXACT_BRAND||process.env.PENCHANT_SMOKE_SHORT_BRAND_PREFIX||process.env.PENCHANT_SMOKE_BRAND_SUGGESTION_COHERENCE||process.env.PENCHANT_SMOKE_BRAND_CROSS_INDEX_CONFLICT||process.env.PENCHANT_SMOKE_STARTER_BRAND_IDENTITY_FENCE||process.env.PENCHANT_SMOKE_UPLOAD_CATALOG_SESSION_ROTATION||process.env.PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE||process.env.PENCHANT_SMOKE_MAKER_BARCODE_FENCE||process.env.PENCHANT_SMOKE_CATALOG_ALIAS_FENCE||process.env.PENCHANT_SMOKE_REVIEWED_STARTER_PRIVATE==="1"||process.env.PENCHANT_SMOKE_SNACK_TYPED_CATALOG||process.env.PENCHANT_SMOKE_FEVER_TREE_TYPED_CATALOG){
++      if(keurigTypedSource||keurigCreatorJourney||sharkMode||otterBoxMode||yetiCreatorJourney||process.env.PENCHANT_SMOKE_MALFORMED_LOCAL_RECEIPT==="1"||workshopLabelMode.startsWith("review-knipex")||workshopLabelMode.startsWith("off-knipex")||(knownBrandMode.startsWith("namehint")||knownBrandMode.startsWith("mitutoyo-legacy")||knownBrandMode.startsWith("starrett-manual")||knownBrandMode.startsWith("libbey-manual")||knownBrandMode.startsWith("ikea-manual")||knownBrandMode.startsWith("llbean-manual")||knownBrandMode.startsWith("maker-veto"))||fragranceCreatorJourney||watchCreatorJourney||fishingCreatorJourney||electronicsCreatorJourney||energyCreatorJourney||officialPageMode||manufacturerModelMode.startsWith("stanley-model-")||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode.startsWith("home-model-")||manufacturerModelMode.startsWith("ikea-article-")||(manufacturerModelMode==="home-ninja-on"||manufacturerModelMode==="home-ninja-air-on"||manufacturerModelMode==="home-ninja-collection-on")||process.env.PENCHANT_SMOKE_MOTORCYCLE_STARTER||process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER||process.env.PENCHANT_SMOKE_DICKIES_STARTER||process.env.PENCHANT_SMOKE_REP_STARTER||process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS||process.env.PENCHANT_SMOKE_SHORT_EXACT_BRAND||process.env.PENCHANT_SMOKE_SHORT_BRAND_PREFIX||process.env.PENCHANT_SMOKE_BRAND_SUGGESTION_COHERENCE||process.env.PENCHANT_SMOKE_BRAND_CROSS_INDEX_CONFLICT||process.env.PENCHANT_SMOKE_STARTER_BRAND_IDENTITY_FENCE||process.env.PENCHANT_SMOKE_UPLOAD_CATALOG_SESSION_ROTATION||process.env.PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE||process.env.PENCHANT_SMOKE_MAKER_BARCODE_FENCE||process.env.PENCHANT_SMOKE_CATALOG_ALIAS_FENCE||process.env.PENCHANT_SMOKE_REVIEWED_STARTER_PRIVATE==="1"||process.env.PENCHANT_SMOKE_SNACK_TYPED_CATALOG||process.env.PENCHANT_SMOKE_FEVER_TREE_TYPED_CATALOG){
+         await page.goto(origin+(energyColdUpload?"/upload":process.env.PENCHANT_SMOKE_REVIEWED_STARTER_SNACK==="1"?"/":"/sign-in"));
+         if(energyColdUpload){
+           await page.waitForURL(u=>u.pathname==="/sign-in"&&u.searchParams.get("upload")==="1");
+@@ -13660,7 +13661,7 @@ test(discoveryPhotoRecovery
+       }else await signInFromProfile();
+       await page.getByRole("tab", { name: /Upload$/ }).click();
+       const brand = page.getByRole("textbox", { name: "Brand", exact: true });
+-      if(sharkMode||otterBoxMode||yetiCreatorJourney||fragranceCreatorJourney||watchCreatorJourney||fishingCreatorJourney||(process.env.PENCHANT_SMOKE_MOTORCYCLE_STARTER==="1"||process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER==="1"||(process.env.PENCHANT_SMOKE_DICKIES_STARTER==="1"||process.env.PENCHANT_SMOKE_REP_STARTER==="1"))||process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS){
++      if(keurigCreatorJourney||sharkMode||otterBoxMode||yetiCreatorJourney||fragranceCreatorJourney||watchCreatorJourney||fishingCreatorJourney||(process.env.PENCHANT_SMOKE_MOTORCYCLE_STARTER==="1"||process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER==="1"||(process.env.PENCHANT_SMOKE_DICKIES_STARTER==="1"||process.env.PENCHANT_SMOKE_REP_STARTER==="1"))||process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS){
+         await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/rpc/catalog_exact_brand_name_ids_v1",r=>{
+           assert.equal(r.request().method(),"POST");
+           const body=r.request().postDataJSON();assert.equal(typeof body.p_name,"string");
+@@ -13899,15 +13900,26 @@ test(discoveryPhotoRecovery
+         assert.equal(await caption.inputValue(),text);assert.equal(await page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}).inputValue(),"");
+         assert.equal(await button("Add official product page").count(),0);assert.equal(publishWrites,0);assert.equal(state.shopClicks,0);assert.deepEqual(failures,[]);return;
+       }
+-      if(sharkMode||otterBoxMode||yetiCreatorJourney||fragranceCreatorJourney||watchCreatorJourney||fishingCreatorJourney||(process.env.PENCHANT_SMOKE_MOTORCYCLE_STARTER==="1"||process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER==="1")){
++      if(keurigCreatorJourney||sharkMode||otterBoxMode||yetiCreatorJourney||fragranceCreatorJourney||watchCreatorJourney||fishingCreatorJourney||(process.env.PENCHANT_SMOKE_MOTORCYCLE_STARTER==="1"||process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER==="1")){
+         const button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true});
+         const snowmobile=process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER==="1",kawasaki=process.env.PENCHANT_SMOKE_KAWASAKI_STARTER==="1";
+-        const category=sharkMode?"home":otterBoxMode?"electronics":fragranceCreatorJourney?"beauty":watchCreatorJourney?"watches":(fishingCreatorJourney||yetiCreatorJourney)?"outdoors":"automotive",categoryName=sharkMode?"Home":otterBoxMode?"Electronics":fragranceCreatorJourney?"Beauty":watchCreatorJourney?"Watches":(fishingCreatorJourney||yetiCreatorJourney)?"Outdoors":"Automotive";
+-        const captionText=sharkMode?"Fictional home vacuum photo":otterBoxMode?"Fictional phone case photo":yetiCoolerMode?"Fictional camping cooler photo":yetiCreatorJourney?"Fictional camping drinkware photo":fragranceCreatorJourney?"Fictional fragrance shelf photo":watchCreatorJourney?"Fictional watch collection photo":fishingCreatorJourney?"Fictional fishing reel photo":snowmobile?"Fictional garage snowmobile photo":"Fictional garage motorcycle photo";await caption.fill(captionText);
++        const category=(sharkMode||keurigCreatorJourney)?"home":otterBoxMode?"electronics":fragranceCreatorJourney?"beauty":watchCreatorJourney?"watches":(fishingCreatorJourney||yetiCreatorJourney)?"outdoors":"automotive",categoryName=(sharkMode||keurigCreatorJourney)?"Home":otterBoxMode?"Electronics":fragranceCreatorJourney?"Beauty":watchCreatorJourney?"Watches":(fishingCreatorJourney||yetiCreatorJourney)?"Outdoors":"Automotive";
++        const captionText=keurigCreatorJourney?"Fictional kitchen brewer photo":sharkMode?"Fictional home vacuum photo":otterBoxMode?"Fictional phone case photo":yetiCoolerMode?"Fictional camping cooler photo":yetiCreatorJourney?"Fictional camping drinkware photo":fragranceCreatorJourney?"Fictional fragrance shelf photo":watchCreatorJourney?"Fictional watch collection photo":fishingCreatorJourney?"Fictional fishing reel photo":snowmobile?"Fictional garage snowmobile photo":"Fictional garage motorcycle photo";await caption.fill(captionText);
+         const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
+         const choices=page.getByRole("button",{name:/^Product suggestion:/});
+         let publicationPhoto=fixtureAvatarPng;
+-        if(sharkMode){
++        if(keurigCreatorJourney){
++          const select=async(bytes,name,change=false)=>{const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button(change?"Change photo":"Photo Library").press("Enter")]);await chooser.setFiles({name,mimeType:"image/png",buffer:bytes});await visibleText("Photo Ready").waitFor();};
++          await select(fixtureAvatarPng,"synthetic-brewer-first.png");
++          assert.equal(await brand.inputValue(),"");await brand.fill("Keurig");await button("Brand suggestion: Keurig").press("Enter");
++          const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await search.fill("K-Mini");
++          for(const name of ["K-Mini Single Serve Coffee Maker","K-Mini Plus Single Serve Coffee Maker","K-Mini Mate Coffee Maker"])await button("Product suggestion: "+name).waitFor();
++          await button("Product suggestion: K-Mini Single Serve Coffee Maker").press("Enter");
++          publicationPhoto=Buffer.from(await page.evaluate(()=>{const canvas=document.createElement("canvas");canvas.width=400;canvas.height=240;const ctx=canvas.getContext("2d");ctx.fillStyle="#334d51";ctx.fillRect(0,0,400,240);ctx.fillStyle="#efd7b5";ctx.fillRect(123,45,150,160);ctx.fillStyle="#455052";ctx.fillRect(151,71,94,26);ctx.fillRect(162,114,71,71);return canvas.toDataURL("image/png").split(",")[1];}),"base64");
++          await select(publicationPhoto,"synthetic-brewer-replacement.png",true);await visibleText("K-Mini Single Serve Coffee Maker · Change").waitFor();await visibleText("Home · Filled from the product").waitFor();
++          await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
++          assert.equal(await caption.inputValue(),captionText);assert.equal(await brand.inputValue(),"Keurig");assert.equal(await link.inputValue(),"");assert.equal(publishWrites,0);
++        }else if(sharkMode){
+           const select=async(bytes,name,change=false)=>{const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button(change?"Change photo":"Photo Library").press("Enter")]);await chooser.setFiles({name,mimeType:"image/png",buffer:bytes});await visibleText("Photo Ready").waitFor();};
+           const exact="Navigator Deluxe Upright Vacuum NV360",robot="Navigator Self-Emptying Robot Vacuum RV2120AE",other="Detect Upright Vacuum LA492";
+           const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});
+@@ -14129,17 +14141,18 @@ test(discoveryPhotoRecovery
+           else assert.equal(await button("Add official product page").count(),0);
+           assert.equal(publishWrites,0);
+         }
+-        if(sharkMode||otterBoxMode||yetiCreatorJourney||vehicleCreatorJourney||partsCreatorJourney||fishingCreatorJourney||watchCreatorJourney||fragranceCreatorJourney){
+-          const maker=sharkMode?"Shark":otterBoxMode?"OtterBox":yetiCreatorJourney?"YETI":fragranceCreatorJourney?"Le Labo":watchCreatorJourney?"Citizen":fishingCreatorJourney?"Daiwa":snowmobile?"Polaris":kawasaki?"Kawasaki":partsCreatorJourney?"Michelin":"Triumph Motorcycles",parent=sharkMode?"Navigator Deluxe Upright Vacuum NV360":otterBoxMode?"iPhone 17 Commuter Series Case":yetiCoolerMode?"Tundra 45 Hard Cooler":yetiCreatorJourney?"Rambler 20 oz Stackable Cup":fragranceCreatorJourney?"Santal 33 Eau de Parfum":watchCreatorJourney?"Promaster Tough BN0211-50E":fishingCreatorJourney?"Fuego LT":snowmobile?"2027 INDY 200":kawasaki?"2026 Ninja 500":partsCreatorJourney?"Road 6":"Bonneville T120",otherParent=sharkMode?"Detect Upright Vacuum LA492":otterBoxMode?"iPhone 17 Symmetry Series Case":yetiCoolerMode?"Tundra 65 Hard Cooler":yetiCreatorJourney?"Rambler 20 oz Tumbler":fragranceCreatorJourney?"Bergamote 22 Eau de Parfum":watchCreatorJourney?"Tsuyosa NJ0150-56E":fishingCreatorJourney?"Regal LT":snowmobile?"2027 INDY XC":kawasaki?"2026 Ninja 650":partsCreatorJourney?"Road 6 GT":"Bonneville T120 Black",leaf=sharkMode?"Upright Vacuums":otterBoxMode?"Phone Cases":yetiCoolerMode?"Coolers":yetiCreatorJourney?"Drinkware":fragranceCreatorJourney?"Fragrance":watchCreatorJourney?"Sport Watches":fishingCreatorJourney?"Spinning Reels":snowmobile?"Snowmobiles":partsCreatorJourney?"Motorcycle tires":"Motorcycles";
++        if(keurigCreatorJourney||sharkMode||otterBoxMode||yetiCreatorJourney||vehicleCreatorJourney||partsCreatorJourney||fishingCreatorJourney||watchCreatorJourney||fragranceCreatorJourney){
++          const maker=keurigCreatorJourney?"Keurig":sharkMode?"Shark":otterBoxMode?"OtterBox":yetiCreatorJourney?"YETI":fragranceCreatorJourney?"Le Labo":watchCreatorJourney?"Citizen":fishingCreatorJourney?"Daiwa":snowmobile?"Polaris":kawasaki?"Kawasaki":partsCreatorJourney?"Michelin":"Triumph Motorcycles",parent=keurigCreatorJourney?"K-Mini Single Serve Coffee Maker":sharkMode?"Navigator Deluxe Upright Vacuum NV360":otterBoxMode?"iPhone 17 Commuter Series Case":yetiCoolerMode?"Tundra 45 Hard Cooler":yetiCreatorJourney?"Rambler 20 oz Stackable Cup":fragranceCreatorJourney?"Santal 33 Eau de Parfum":watchCreatorJourney?"Promaster Tough BN0211-50E":fishingCreatorJourney?"Fuego LT":snowmobile?"2027 INDY 200":kawasaki?"2026 Ninja 500":partsCreatorJourney?"Road 6":"Bonneville T120",otherParent=keurigCreatorJourney?"K-Mini Plus Single Serve Coffee Maker":sharkMode?"Detect Upright Vacuum LA492":otterBoxMode?"iPhone 17 Symmetry Series Case":yetiCoolerMode?"Tundra 65 Hard Cooler":yetiCreatorJourney?"Rambler 20 oz Tumbler":fragranceCreatorJourney?"Bergamote 22 Eau de Parfum":watchCreatorJourney?"Tsuyosa NJ0150-56E":fishingCreatorJourney?"Regal LT":snowmobile?"2027 INDY XC":kawasaki?"2026 Ninja 650":partsCreatorJourney?"Road 6 GT":"Bonneville T120 Black",leaf=keurigCreatorJourney?"Coffee Makers":sharkMode?"Upright Vacuums":otterBoxMode?"Phone Cases":yetiCoolerMode?"Coolers":yetiCreatorJourney?"Drinkware":fragranceCreatorJourney?"Fragrance":watchCreatorJourney?"Sport Watches":fishingCreatorJourney?"Spinning Reels":snowmobile?"Snowmobiles":partsCreatorJourney?"Motorcycle tires":"Motorcycles";
+           // The final starter selection is explicit after changing makers. Its
+           // photo and caption stay independent, and no retailer link is guessed.
+-          if(!sharkMode&&!otterBoxMode&&!yetiCoolerMode&&!yetiPrintedMode&&!michelinPrintedMode&&!fishingPrintedMode&&!watchPrintedMode&&!fragrancePrintedMode){const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").press("Enter")]);
++          if(!keurigCreatorJourney&&!sharkMode&&!otterBoxMode&&!yetiCoolerMode&&!yetiPrintedMode&&!michelinPrintedMode&&!fishingPrintedMode&&!watchPrintedMode&&!fragrancePrintedMode){const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").press("Enter")]);
+           await chooser.setFiles({name:"synthetic-vehicle.png",mimeType:"image/png",buffer:publicationPhoto});await visibleText("Photo Ready").waitFor();}
+           assert.equal(await caption.inputValue(),captionText);assert.equal(await link.inputValue(),"");assert.equal(publishWrites,0);
+-          const expectedSource=sharkSourceJourney==="on"?"https://www.sharkninja.com/shark-navigator-lift-away-deluxe-upright-vacuum/NV360.html":otterBoxSourceJourney==="on"?"https://www.otterbox.com/products/iphone-17-commuter-series-case":yetiCoolerMode&&yetiSourceJourney==="on"?"https://www.yeti.com/coolers/hard-coolers/tundra/tundra-45.html":yetiSourceJourney==="on"?"https://www.yeti.com/drinkware/tumblers/rambler-stackable-20oz.html":michelinSourceJourney==="on"?"https://www.michelinman.com/motorcycle/tires/michelin-road-6":kawasakiSourceJourney==="on"?"https://www.kawasaki.com/en-us/motorcycle/ninja/sport/ninja-500/2026-ninja-500":fragranceSourceJourney==="on"?"https://www.lelabofragrances.com/santal-33-147.html":watchSourceJourney==="on"?"https://www.citizenwatch.com/us/en/product/BN0211-50E":fishingSourceJourney==="on"?"https://daiwa.us/products/23-fuego-lt":null;
+-          if(sharkSourceJourney||otterBoxSourceJourney||yetiSourceJourney||michelinSourceJourney||kawasakiSourceJourney||fishingSourceJourney||watchSourceJourney||fragranceSourceJourney){
++          const expectedSource=keurigCreatorJourney==="on"?"https://www.keurig.com/Brewers/Compact/K-Mini/p/K-Mini-Coffee-Maker":sharkSourceJourney==="on"?"https://www.sharkninja.com/shark-navigator-lift-away-deluxe-upright-vacuum/NV360.html":otterBoxSourceJourney==="on"?"https://www.otterbox.com/products/iphone-17-commuter-series-case":yetiCoolerMode&&yetiSourceJourney==="on"?"https://www.yeti.com/coolers/hard-coolers/tundra/tundra-45.html":yetiSourceJourney==="on"?"https://www.yeti.com/drinkware/tumblers/rambler-stackable-20oz.html":michelinSourceJourney==="on"?"https://www.michelinman.com/motorcycle/tires/michelin-road-6":kawasakiSourceJourney==="on"?"https://www.kawasaki.com/en-us/motorcycle/ninja/sport/ninja-500/2026-ninja-500":fragranceSourceJourney==="on"?"https://www.lelabofragrances.com/santal-33-147.html":watchSourceJourney==="on"?"https://www.citizenwatch.com/us/en/product/BN0211-50E":fishingSourceJourney==="on"?"https://daiwa.us/products/23-fuego-lt":null;
++          if(keurigCreatorJourney||sharkSourceJourney||otterBoxSourceJourney||yetiSourceJourney||michelinSourceJourney||kawasakiSourceJourney||fishingSourceJourney||watchSourceJourney||fragranceSourceJourney){
+             const add=button("Add official product page"),replace=button("Replace with current official product page"),change=button("Change selected product");
+             if(expectedSource){
++              if(keurigCreatorJourney)await visibleText("Official brewer family page only. Confirm the exact named brewer yourself; a photo does not establish the generation, color or bundle.").waitFor();
+               if(sharkMode)await visibleText("Official page for this exact vacuum model. Check the maker model number yourself; a photo does not establish the color, package or configuration.").waitFor();
+               if(otterBoxMode)await visibleText("Official case family page only. Confirm the compatible phone model yourself. Your photo does not establish compatibility, color or variant.").waitFor();
+               else if(yetiCoolerMode)await visibleText("Official hard cooler parent page only. The maker may display a default color; confirm the model family. Your photo does not establish a color, capacity or variant.").waitFor();
+@@ -14147,7 +14160,8 @@ test(discoveryPhotoRecovery
+               if(fragranceSourceJourney)await visibleText("Official fragrance format page only. The maker may show a default bottle size; your photo does not establish a size or package.").waitFor();
+               await add.press("Enter");assert.equal(await link.inputValue(),expectedSource);
+               await change.press("Enter");
+-              if(sharkMode){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("LA492");await button("Product suggestion: Detect Upright Vacuum LA492, LA492").press("Enter");}
++              if(keurigCreatorJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("K-Mini Plus");await button("Product suggestion: K-Mini Plus Single Serve Coffee Maker").press("Enter");}
++              else if(sharkMode){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("LA492");await button("Product suggestion: Detect Upright Vacuum LA492, LA492").press("Enter");}
+               else if(otterBoxMode){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("Symmetry");await button("Product suggestion: iPhone 17 Symmetry Series Case").press("Enter");}
+               else if(yetiCoolerMode){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("Tundra 65");await button("Product suggestion: Tundra 65 Hard Cooler").press("Enter");}
+               else if(yetiSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("Rambler 20 oz Tumbler");await button("Product suggestion: Rambler 20 oz Tumbler").press("Enter");}
+@@ -14157,10 +14171,11 @@ test(discoveryPhotoRecovery
+               else if(watchSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("NJ0150-56E");await button("Product suggestion: Tsuyosa NJ0150-56E, NJ0150-56E").press("Enter");}
+               else await button("Product suggestion: Regal LT").press("Enter");
+               assert.equal(await link.inputValue(),expectedSource);await visibleText("This official page may describe a different item. Review or remove it before posting.").waitFor();
+-              await replace.press("Enter");assert.equal(await link.inputValue(),sharkMode?"https://www.sharkninja.com/shark-detect-lift-away-adv-corded-upright-vacuum/LA492.html":otterBoxMode?"https://www.otterbox.com/products/iphone-17-symmetry-series-case":yetiCoolerMode?"https://www.yeti.com/coolers/hard-coolers/tundra/tundra-65.html":yetiSourceJourney?"https://www.yeti.com/drinkware/tumblers/rambler-20oz.html":michelinSourceJourney?"https://www.michelinman.com/motorcycle/tires/michelin-road-6-gt":kawasakiSourceJourney?"https://www.kawasaki.com/en-us/motorcycle/ninja/sport/ninja-650/2026-ninja-650":fragranceSourceJourney?"https://www.lelabofragrances.com/bergamote-22-131.html":watchSourceJourney?"https://www.citizenwatch.com/us/en/product/NJ0150-56E":"https://daiwa.us/products/24-regal-lt");
++              await replace.press("Enter");assert.equal(await link.inputValue(),keurigCreatorJourney?"https://www.keurig.com/Coffee-Makers/K-Mini-Plus-Single-Serve-Coffee-Maker/p/K-Mini-Plus-Coffee-Maker":sharkMode?"https://www.sharkninja.com/shark-detect-lift-away-adv-corded-upright-vacuum/LA492.html":otterBoxMode?"https://www.otterbox.com/products/iphone-17-symmetry-series-case":yetiCoolerMode?"https://www.yeti.com/coolers/hard-coolers/tundra/tundra-65.html":yetiSourceJourney?"https://www.yeti.com/drinkware/tumblers/rambler-20oz.html":michelinSourceJourney?"https://www.michelinman.com/motorcycle/tires/michelin-road-6-gt":kawasakiSourceJourney?"https://www.kawasaki.com/en-us/motorcycle/ninja/sport/ninja-650/2026-ninja-650":fragranceSourceJourney?"https://www.lelabofragrances.com/bergamote-22-131.html":watchSourceJourney?"https://www.citizenwatch.com/us/en/product/NJ0150-56E":"https://daiwa.us/products/24-regal-lt");
+               await link.fill("https://example.invalid/creator-fishing-source");
+               await change.press("Enter");
+-              if(sharkMode){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("NV360");await button("Product suggestion: Navigator Deluxe Upright Vacuum NV360, NV360").press("Enter");}
++              if(keurigCreatorJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("K-Mini");await button("Product suggestion: K-Mini Single Serve Coffee Maker").press("Enter");}
++              else if(sharkMode){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("NV360");await button("Product suggestion: Navigator Deluxe Upright Vacuum NV360, NV360").press("Enter");}
+               else if(otterBoxMode){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("Commuter");await button("Product suggestion: iPhone 17 Commuter Series Case").press("Enter");}
+               else if(yetiCoolerMode){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("Tundra 45");await button("Product suggestion: Tundra 45 Hard Cooler").press("Enter");}
+               else if(yetiSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("Rambler 20 oz Stackable Cup");await button("Product suggestion: Rambler 20 oz Stackable Cup").press("Enter");}
+@@ -14197,11 +14212,12 @@ test(discoveryPhotoRecovery
+           state.collectionAdditions=[published,
+             {...published,id:alt,title:"Synthetic different model family",product_label:otherParent,url:null,product_moderation:{...published.product_moderation,product_id:alt}},
+             {...published,id:linked,title:"Synthetic canonical comparison",catalog_product_id:other,url:null,product_moderation:{...published.product_moderation,product_id:linked}},
+-            ...(sharkMode?[{...published,id:"93600000-0000-4000-8000-000000001104",title:"Synthetic robot vacuum photo",product_label:"Navigator Self-Emptying Robot Vacuum RV2120AE",url:null,product_moderation:{...published.product_moderation,product_id:"93600000-0000-4000-8000-000000001104"}}]:[])];
++            ...(sharkMode?[{...published,id:"93600000-0000-4000-8000-000000001104",title:"Synthetic robot vacuum photo",product_label:"Navigator Self-Emptying Robot Vacuum RV2120AE",url:null,product_moderation:{...published.product_moderation,product_id:"93600000-0000-4000-8000-000000001104"}}]:[]),
++            ...(keurigCreatorJourney?[{...published,id:"93600000-0000-4000-8000-000000001105",title:"Synthetic separate coffee grinder",brand:"OXO",product_label:"Brew Conical Burr Coffee Grinder",url:null,product_moderation:{...published.product_moderation,product_id:"93600000-0000-4000-8000-000000001105"}}]:[])];
+           await page.goto(origin+"/profile");await button("Sign Out").press("Enter");await page.getByRole("heading",{name:"PENCHANT · Account required",exact:true}).waitFor();
+           await page.goto(origin+"/sign-in");await page.getByPlaceholder("Email",{exact:true}).fill(commerceBuyerEmail);await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);await button("Sign in").press("Enter");
+           await page.getByRole("tab",{name:/Categories$/}).click();await button("Browse "+categoryName+" category").click();await button("Open Synthetic canonical comparison").waitFor();
+-          const lane=button("Browse "+categoryName+": "+(sharkMode?"Creator-tagged home items":otterBoxMode?"Creator-tagged electronics":yetiCreatorJourney?"Creator-tagged camping gear":fragranceCreatorJourney?"Creator-tagged fragrances":watchCreatorJourney?"Creator-tagged watches":fishingCreatorJourney?"Creator-tagged fishing reels":partsCreatorJourney?"Creator-tagged parts":"Creator-tagged vehicles"));
++          const lane=button("Browse "+categoryName+": "+((sharkMode||keurigCreatorJourney)?"Creator-tagged home items":otterBoxMode?"Creator-tagged electronics":yetiCreatorJourney?"Creator-tagged camping gear":fragranceCreatorJourney?"Creator-tagged fragrances":watchCreatorJourney?"Creator-tagged watches":fishingCreatorJourney?"Creator-tagged fishing reels":partsCreatorJourney?"Creator-tagged parts":"Creator-tagged vehicles"));
+           if(partsCreatorJourney==="off"){
+             assert.equal(await lane.count(),0);
+             await button("Open Synthetic canonical comparison").waitFor();
+@@ -14210,8 +14226,9 @@ test(discoveryPhotoRecovery
+             if(fishingCreatorJourney)await button("Browse creator-tagged Outdoors: Fishing").press("Enter");
+             if(yetiCreatorJourney)await button("Browse creator-tagged Outdoors: Camping").press("Enter");
+             if(otterBoxMode)await button("Browse creator-tagged Electronics: Phones").press("Enter");
++            if(keurigCreatorJourney)await button("Open Synthetic separate coffee grinder").waitFor();
+             if(sharkMode)await button("Open Synthetic robot vacuum photo").waitFor();
+-            await button("Browse creator-tagged "+categoryName+": "+leaf).press("Enter");if(sharkMode)assert.equal(await button("Open Synthetic robot vacuum photo").count(),0);await button("Browse creator-tagged "+categoryName+": "+maker).press("Enter");await button("Open Synthetic different model family").waitFor();
++            await button("Browse creator-tagged "+categoryName+": "+leaf).press("Enter");if(sharkMode)assert.equal(await button("Open Synthetic robot vacuum photo").count(),0);if(keurigCreatorJourney)assert.equal(await button("Open Synthetic separate coffee grinder").count(),0);await button("Browse creator-tagged "+categoryName+": "+maker).press("Enter");await button("Open Synthetic different model family").waitFor();
+             await button("Browse creator-tagged "+categoryName+": "+parent).press("Enter");assert.equal(await button("Open Synthetic different model family").count(),0);
+           }
+           const tile=button("Open "+captionText);await tile.waitFor();await tile.locator("img").evaluate(img=>img.decode());await tile.press("Enter");await page.waitForURL(u=>u.pathname==="/"+publishedSellerListingId);
+diff --git a/scripts/test-reviewed-named-home-readiness.mjs b/scripts/test-reviewed-named-home-readiness.mjs
+new file mode 100644
+index 00000000..d1316dcd
+--- /dev/null
++++ b/scripts/test-reviewed-named-home-readiness.mjs
+@@ -0,0 +1,34 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++import doc from "../catalog-data/home/keurig.json" with {type:"json"};
++import {buildNamedHomeReadiness} from "./build-reviewed-named-home-readiness.mjs";
++const sql=readFileSync(new URL("./staging/read-keurig-coffee-readiness.sql",import.meta.url),"utf8");
++test("generator requires exact reviewed parent reference, bounded identity, valid taxonomy and no variant or model",()=>{
++ assert.equal(buildNamedHomeReadiness(doc),sql);
++ assert.match(sql,/begin transaction read only;/i);assert.match(sql,/rollback;\s*$/i);
++ assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);assert.doesNotMatch(sql,/public\.(?:products|profiles|user_events|feedback_ledger|listing_photos)\b/);
++ for(const bad of [
++  {...doc,products:[...doc.products,doc.products[0]]},
++  {...doc,brand:{...doc.brand,slug:"keurig'); drop table catalog_products;--"}},
++  ...[{name:"Unreviewed name"},{modelNumber:"OTHER"},{variants:[{slug:"blue"}]},{subcategoryPath:["kitchen","blenders"]},{source:{...doc.products[0].source,url:"https://www.keurig.com/foreign"}},{source:{...doc.products[0].source,url:doc.products[0].source.url+"?fixture=true"}}].map(changes=>({...doc,products:[{...doc.products[0],...changes}]}))
++ ])assert.throws(()=>buildNamedHomeReadiness(bad));
++});
++test("disposable read-only metadata proof rejects maker, label, family, leaf, code and variant mismatches without raw actual values",async t=>{
++ const db=new PGlite();t.after(()=>db.close());
++ await db.exec("create table catalog_categories(id int primary key,slug text,name text);create table catalog_subcategories(id int primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id int primary key,slug text,name text);create table catalog_product_families(id int primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id int primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id int primary key,product_id int,slug text,name text);insert into catalog_categories values(1,'home','Home'),(2,'electronics','Electronics');insert into catalog_subcategories values(1,1,null,'kitchen','Kitchen'),(2,1,1,'coffee-makers','Coffee Makers'),(3,1,1,'coffee-grinders','Coffee Grinders'),(4,2,null,'kitchen','Kitchen');insert into catalog_brands values(1,'keurig','Keurig'),(2,'other','Other');insert into catalog_product_families values(1,1,2,'single-serve-coffee-makers','Single Serve Coffee Makers');");
++ const read=async()=>{const rows=(await db.exec(sql)).flatMap(r=>r.rows??[]);assert.equal(rows.length,1);return rows[0].named_home_parent_readiness;};
++ let r=await read();assert.equal(r.exact_parents,0);assert.equal(r.ready,false);
++ for(const [i,p] of doc.products.entries())await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,status) values($1,$2,$3,1,2,1,'active')",[i+1,p.slug,p.name]);
++ r=await read();assert.deepEqual([r.exact_parents,r.ready,r.apply_approved,r.physical_device_tested],[4,true,false,false]);
++ const outcomes=()=>doc.products.map(p=>r.parents.find(x=>x.product_slug===p.slug).outcome);
++ await db.exec("update catalog_products set model_number='unexpected-model' where id=1;update catalog_products set subcategory_id=3 where id=2;insert into catalog_product_variants values(1,3,'unexpected-variant-name','unexpected-color');update catalog_products set mpn='unexpected-code' where id=4");
++ r=await read();assert.deepEqual(outcomes(),["identity-mismatch","path-family-mismatch","unexpected-variant","parent-code-or-status"]);assert.doesNotMatch(JSON.stringify(r),/unexpected-model|unexpected-color|unexpected-code|unexpected-variant-name/);
++ await db.exec("update catalog_products set model_number=null,mpn=null,subcategory_id=2;delete from catalog_product_variants;update catalog_subcategories set parent_subcategory_id=4 where id=2");
++ r=await read();assert.ok(outcomes().every(x=>x==="path-family-mismatch"));
++ await db.exec("update catalog_subcategories set parent_subcategory_id=1 where id=2;insert into catalog_brands values(9,'keurig','Wrong maker')");
++ r=await read();assert.ok(outcomes().every(x=>x==="ambiguous-identity"));
++ await db.exec("delete from catalog_brands where id=9;insert into catalog_products(id,slug,name,brand_id,status) values(90,'fixture-collision','K MINI SINGLE SERVE COFFEE MAKER',1,'active')");
++ r=await read();assert.deepEqual(outcomes(),["label-collision","exact-parent","exact-parent","exact-parent"]);assert.doesNotMatch(JSON.stringify(r),/fixture-collision/);
++});
