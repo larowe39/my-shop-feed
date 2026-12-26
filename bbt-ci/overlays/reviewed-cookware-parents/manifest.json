@@ -1,0 +1,93 @@
+{
+  "baseSource": "39a85e68a802a57e68b32cafa5acedc30809733b",
+  "candidateSource": "27edf15aa49b7bb1c540093a85582b30222ff344",
+  "baseOverlaySha256": "b986f91f02cad4602b9dfc2ffcec07f242e34e58be2de81cca9c3d97e0645d1c",
+  "patchSha256": "0f6534d4269e02a2fd2e4141293ff6e5128b27022a3744926358d03d239d0bd0",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "ec5444e299980ec91079b3728b287f6ba82b6b3105107fa4541ecb4d1cfe74ed",
+      "afterSha256": "108a9615e915ed5f15e746bf4f17f5e2aee243887e969e33033f426207ce0b05"
+    },
+    {
+      "path": "catalog-data/home/all-clad.json",
+      "beforeSha256": null,
+      "afterSha256": "ffaf4d3f3f8ec9a4050f6519a18417f55fe2b386330e2f745ee9d3a0dd09d735"
+    },
+    {
+      "path": "catalog-data/home/lodge-cast-iron.json",
+      "beforeSha256": null,
+      "afterSha256": "384faf2afb716afaa92af9579a154795bf974554a9e744683a7426ebb1176551"
+    },
+    {
+      "path": "catalog-data/taxonomy.json",
+      "beforeSha256": "541e08d5f5b87b4e2d302527bbacdd506fbb843e703fb36b22a3b0a008071e51",
+      "afterSha256": "9b9691adf5c39622b89964f2f43527bcf8b6e09575e718a4da16f7083f4b6db3"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "2da7a43f7c32863f54b7be2d3afc0de86155d153ff6934a4c68db9a7501c9ab2",
+      "afterSha256": "588a01a566692e47fb0c255a49e06b2e14c1ea1d59e906f47c9b6bb36549aba0"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "2faa79822a7d61c629cbe75527e39a64df013ce566256c5678f58e5c0007cc9d",
+      "afterSha256": "13c7144179ef91eb186ce648d14ff226ecea43056934d28058734d6b9860a7fa"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "a5c92070b371259a2d1f9d0aff9085b101a5129bc0262e62826e00ee605783ae",
+      "afterSha256": "977585d76f7456669f826a43f8361b5de235f2a741ac33b67dc483ced2dc9899"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "f6e3f1112eab06a53976905a6b027e2cfa00c3b95655bca83352f22997ec5c63",
+      "afterSha256": "0f7bd89a94a0deb4bad0a76d74243d72d7c80be1c2cf6dcbbcccdaca314e39a0"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "33bb646a052247fd632861edcf700f8ed90f869b09564746cf29bfb2e422cbab",
+      "afterSha256": "84e1bdf2efa67c848e4e35b3647c966b6a5ca37b8e0480672ed6d3517e7577c2"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "f820900d4a16ca1f4ed4026e5b452e57bcf4e0edec68d049b4d055888aebd151",
+      "afterSha256": "1ce93ccfc2ddc2e478c55c8ebd72bcf6d84eb4ca88ba62f313a42b6d911435d8"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "4f840f26f63a4282c81433e522711a49a6c242767366e090da71f0be6a25304c",
+      "afterSha256": "fbdc87613b3dee980f16569e54da73ad2f1bd797e38c5b22b66ff36f77963a15"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "1368ed65aec3075ea099b516b3a39cc1fc5307e1c1e54e72718eed19ed6eadbf",
+      "afterSha256": "dbbdc2f29ed8dcf6b63570c096e73e37b48517b18e515f0762b74061b9b7aa1a"
+    },
+    {
+      "path": "scripts/test-local-known-printed-brand.mjs",
+      "beforeSha256": "d70dd545eadf8426c9a302723af166983aa54e6e4ef1c743bfef810f12b84115",
+      "afterSha256": "548be6236065dec1e27ceb22c0a51575424cda2f14d3fec097ed08c16c6578fb"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "4a3995435443f76185ba33d0e7960eef85b794cf45f7165b274e75229078462b",
+      "afterSha256": "0eeb47d2687970f5512ee66edf546acfe57ce5b2fbbd0be0f4588ec5c211fe8d"
+    },
+    {
+      "path": "scripts/test-reviewed-brand-name-hints.mjs",
+      "beforeSha256": "3862657ef8938a15e3388b4efa4a30a9f08c7458971cab6cfe8ef84b84a471f8",
+      "afterSha256": "46c3bf67505e6fd19bde33eb8527318753451849dbc784bcd3379f9f6ab50bb2"
+    },
+    {
+      "path": "scripts/test-reviewed-cookware-parents.mjs",
+      "beforeSha256": null,
+      "afterSha256": "28d38720db8d664c90bbeabc7816fba48b507d964776124e1dbd16149855fb5b"
+    },
+    {
+      "path": "scripts/test-reviewed-home-kitchen-catalog.mjs",
+      "beforeSha256": "7ed472cba7e1f5b448b56c6d2c2fb493d86478567e158cd73c3ea59864deb26d",
+      "afterSha256": "c24a28f008f24977d1c79d2b2b9d71cace53d15d759b5d2cb293590234c2451c"
+    }
+  ]
+}
