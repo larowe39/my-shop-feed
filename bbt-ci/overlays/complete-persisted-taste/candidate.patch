@@ -1,0 +1,274 @@
+diff --git a/hooks/ProductsContext.tsx b/hooks/ProductsContext.tsx
+index e0a61ef3..ccd75693 100644
+--- a/hooks/ProductsContext.tsx
++++ b/hooks/ProductsContext.tsx
+@@ -32,7 +32,7 @@ import { useSellerBlocks } from "./SellerBlocksContext";
+ import { supabase,createOwnerBoundPhotoWriteClient } from "../lib/supabase";
+ import type { ProductModeration } from "../lib/moderation";
+ import {
+-  loadTasteAffinities,
++  loadTasteAffinities, COMPLETE_PERSISTED_TASTE_READ, requireCompleteTastePage,
+   type TasteAffinityLookup,
+   type TasteAffinityStore,
+   type TasteAffinitySnapshot,
+@@ -142,23 +142,24 @@ const ProductsContext = createContext<ProductsContextType | undefined>(undefined
+ // Read-only: no client write policies exist on either table.
+ const tasteAffinityStore: TasteAffinityStore = {
+   async fetchUserAffinities(userId, signal) {
+-    const { data, error } = await supabase
++    const { data, error, count } = await supabase
+       .from("user_taste_affinities")
+       .select(
+-        "taste_entity_id, recent_score, long_term_score, positive_signal_count, negative_signal_count, last_interaction_at, updated_at"
++        "taste_entity_id, recent_score, long_term_score, positive_signal_count, negative_signal_count, last_interaction_at, updated_at",
++        COMPLETE_PERSISTED_TASTE_READ ? {count:"exact"} : undefined
+       )
+       .eq("user_id", userId).abortSignal(signal);
+     if (error) throw error;
+-    return data ?? [];
++    return COMPLETE_PERSISTED_TASTE_READ ? requireCompleteTastePage(data,count) : data ?? [];
+   },
+   async fetchTasteEntities(ids, signal) {
+     if (ids.length === 0) return [];
+-    const { data, error } = await supabase
++    const { data, error, count } = await supabase
+       .from("taste_entities")
+-      .select("id, entity_type, entity_key, display_name")
++      .select("id, entity_type, entity_key, display_name", COMPLETE_PERSISTED_TASTE_READ ? {count:"exact"} : undefined)
+       .in("id", ids).abortSignal(signal);
+     if (error) throw error;
+-    return data ?? [];
++    return COMPLETE_PERSISTED_TASTE_READ ? requireCompleteTastePage(data,count) : data ?? [];
+   },
+ };
+ 
+diff --git a/lib/tasteAffinities.ts b/lib/tasteAffinities.ts
+index 834e4438..fea3d80e 100644
+--- a/lib/tasteAffinities.ts
++++ b/lib/tasteAffinities.ts
+@@ -159,6 +159,56 @@ export function buildTasteAffinityLookup(
+   return lookup;
+ }
+ 
++// The canonical fallback candidate relies on one complete preference receipt.
++// Preserve the legacy reader when the opt-in is disabled. Do not use a
++// partial, truncated or conflicting persisted snapshot in preference to
++// currently confirmed local reactions.
++export const COMPLETE_PERSISTED_TASTE_READ =
++  process.env.EXPO_PUBLIC_PENCHANT_FALLBACK_CANONICAL_AFFINITY === "1";
++const persistedTypes = new Set(["product", "canonical_product", "brand", "category", "seller"]);
++const canonicalUuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
++const finiteNumber = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
++const validCount = (value: unknown): value is number => typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
++const optionalDate = (value: unknown): boolean => value === null || (typeof value === "string" && Number.isFinite(Date.parse(value)));
++
++// Supabase reports an exact matching row count on the same two reads.
++// Never mistake a server range cap, missing header or partial result for a
++// complete snapshot. No additional query is required.
++export function requireCompleteTastePage<T>(data: T[] | null, count: number | null): T[] {
++  if (!Array.isArray(data) || !validCount(count) || count !== data.length || count > 1000) {
++    throw new Error("Optional personalization receipt incomplete");
++  }
++  return data;
++}
++function strictAffinityIds(rows: TasteAffinityRow[]): string[] | null {
++  if (!Array.isArray(rows) || rows.length > 1000) return null;
++  const ids = new Set<string>();
++  for (const row of rows) {
++    if (!row || typeof row.taste_entity_id !== "string" || !canonicalUuid.test(row.taste_entity_id) ||
++        ids.has(row.taste_entity_id) || !finiteNumber(row.recent_score) || !finiteNumber(row.long_term_score) ||
++        !validCount(row.positive_signal_count) || !validCount(row.negative_signal_count) ||
++        !optionalDate(row.last_interaction_at) || !optionalDate(row.updated_at)) return null;
++    ids.add(row.taste_entity_id);
++  }
++  return [...ids].sort();
++}
++function strictEntityJoin(ids: string[], entities: TasteEntityRow[]): boolean {
++  if (!Array.isArray(entities) || entities.length !== ids.length) return false;
++  const requested = new Set(ids), observed = new Set<string>(), keys = new Set<string>();
++  for (const entity of entities) {
++    if (!entity || typeof entity.id !== "string" || !requested.has(entity.id) || observed.has(entity.id) ||
++        !persistedTypes.has(entity.entity_type) || typeof entity.entity_key !== "string" ||
++        entity.entity_key.length > 200 || /\p{C}/u.test(entity.entity_key)) return false;
++    const key = normalizeEntityKey(entity.entity_type as TasteEntityType, entity.entity_key);
++    if (!key) return false;
++    const identity = affinityLookupKey(entity.entity_type, key);
++    if (keys.has(identity)) return false;
++    observed.add(entity.id);
++    keys.add(identity);
++  }
++  return observed.size === requested.size;
++}
++
+ // One full best-effort load: affinities -> ONE batched entity fetch ->
+ // resolved lookup + freshness metadata. Returns null on ANY failure (the
+ // caller then falls back to V1 ranking) and a valid empty snapshot when the
+@@ -168,13 +218,17 @@ export async function loadTasteAffinities(
+   userId: string,
+   deadlineMs = 3_500,
+   owner?:AbortSignal,
++  requireComplete = COMPLETE_PERSISTED_TASTE_READ,
+ ): Promise<TasteAffinitySnapshot | null> {
+   if (!userId || typeof userId !== "string") return null;
+   try {
+     return await catalogReadWithDeadline(async (signal) => {
+-      const rows = (await store.fetchUserAffinities(userId, signal)) ?? [];
++      const rawRows = await store.fetchUserAffinities(userId, signal);
+       if (signal.aborted) throw new Error("Optional personalization read stopped");
+-      const entityIds = [
++      const rows = rawRows ?? [];
++      const strictIds = requireComplete ? strictAffinityIds(rawRows) : null;
++      if (requireComplete && strictIds === null) return null;
++      const entityIds = strictIds ?? [
+         ...new Set(
+           rows
+             .map((row) => row?.taste_entity_id)
+@@ -184,7 +238,9 @@ export async function loadTasteAffinities(
+       const entities =
+         entityIds.length > 0 ? ((await store.fetchTasteEntities(entityIds, signal)) ?? []) : [];
+ 
++      if (signal.aborted || (requireComplete && !strictEntityJoin(entityIds, entities))) return null;
+       const lookup = buildTasteAffinityLookup(rows, entities);
++      if (requireComplete && lookup.size !== rows.length) return null;
+ 
+       let latestUpdatedAt: string | null = null;
+       for (const row of rows) {
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 09c08ff0..6aa7f1bf 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1091,6 +1091,13 @@ const suites = Object.freeze({
+     PENCHANT_SMOKE_TAGGED_COMPOSER: "food-drink-pilot", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   fallbackCanonicalAffinity:{PENCHANT_SMOKE_FALLBACK_CANONICAL_AFFINITY:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   fallbackCanonicalAffinityOff:{PENCHANT_SMOKE_FALLBACK_CANONICAL_AFFINITY:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitFallbackCanonicalAffinity:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_FALLBACK_CANONICAL_AFFINITY:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitFallbackCanonicalAffinityOff:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_FALLBACK_CANONICAL_AFFINITY:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  persistedTasteIncompleteJoin:{PENCHANT_SMOKE_FALLBACK_CANONICAL_AFFINITY:"on",PENCHANT_SMOKE_PERSISTED_TASTE_FIXTURE:"partial",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  persistedTasteTruncatedReceipt:{PENCHANT_SMOKE_FALLBACK_CANONICAL_AFFINITY:"on",PENCHANT_SMOKE_PERSISTED_TASTE_FIXTURE:"truncated",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  persistedTasteComplete:{PENCHANT_SMOKE_FALLBACK_CANONICAL_AFFINITY:"on",PENCHANT_SMOKE_PERSISTED_TASTE_FIXTURE:"complete",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  persistedTasteIncompleteJoinOff:{PENCHANT_SMOKE_FALLBACK_CANONICAL_AFFINITY:"off",PENCHANT_SMOKE_PERSISTED_TASTE_FIXTURE:"partial",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitPersistedTasteIncompleteJoin:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_FALLBACK_CANONICAL_AFFINITY:"on",PENCHANT_SMOKE_PERSISTED_TASTE_FIXTURE:"partial",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   fallbackDiscoveryNiches: { PENCHANT_SMOKE_FALLBACK_NICHES: "1", PENCHANT_SMOKE_DISCOVERY_NICHE_FLAGS: "1",
+     PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_PAGED_DISCOVER: "1", PENCHANT_SMOKE_PAGED_DISCOVER_WALL: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   stablePagedDiscoveryNiches: { PENCHANT_SMOKE_PAGED_NICHE_MIX: "1", PENCHANT_SMOKE_ACCOUNT_GATE: "1",
+diff --git a/scripts/test-complete-persisted-taste.mjs b/scripts/test-complete-persisted-taste.mjs
+new file mode 100644
+index 00000000..2f81819c
+--- /dev/null
++++ b/scripts/test-complete-persisted-taste.mjs
+@@ -0,0 +1,43 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import {loadTasteAffinities,requireCompleteTastePage} from "../lib/tasteAffinities.ts";
++const id=i=>"86000000-0000-4000-8100-"+String(i).padStart(12,"0");
++const viewer=id(999);
++const stamp="2026-12-26T00:00:00Z";
++const row=i=>({taste_entity_id:id(i),recent_score:5,long_term_score:3,positive_signal_count:2,negative_signal_count:0,last_interaction_at:stamp,updated_at:stamp});
++const entity=(i,key,type="category")=>({id:id(i),entity_type:type,entity_key:key,display_name:null});
++function store(rows,entities){let reads=0;return {fetchUserAffinities:async()=>rows,fetchTasteEntities:async ids=>{reads++;assert.deepEqual(ids,[...new Set(rows.map(r=>r.taste_entity_id))].sort());return entities;},get reads(){return reads;}};}
++test("strict persisted taste load refuses an incomplete join rather than suppressing local reaction fallback",async()=>{
++ const s=store([row(1),row(2)],[entity(1,"fashion")]);
++ const legacy=await loadTasteAffinities(s,viewer,3500,undefined,false);
++ assert.equal(legacy.rowCount,1);
++ assert.equal(await loadTasteAffinities(s,viewer,3500,undefined,true),null);
++});
++test("strict persisted taste load rejects conflicting canonical identities and malformed score rows without partially ranking",async()=>{
++ const a=row(1),b=row(2);
++ for(const [rows,entities] of [
++  [[a,b],[entity(1,"fashion"),entity(2," FASHION ")]],
++  [[a,b],[entity(1,"fashion"),entity(1,"shoes")]],
++  [[a,b],[entity(1,"fashion"),entity(2,"shoes","unsupported")]],
++  [[a,{...b,recent_score:"10"}],[entity(1,"fashion"),entity(2,"shoes")]],
++  [[a,{...b,positive_signal_count:-1}],[entity(1,"fashion"),entity(2,"shoes")]],
++  [[a,b],[entity(1,"fashion"),entity(2,"shoes"),entity(3,"electronics")]],
++  [[a,a],[entity(1,"fashion")]]
++ ])assert.equal(await loadTasteAffinities(store(rows,entities),viewer,3500,undefined,true),null);
++});
++test("strict complete persisted taste retains exact negative, zero and positive entries with one entity read",async()=>{
++ const a={...row(1),recent_score:-5,long_term_score:-3,negative_signal_count:2},b={...row(2),recent_score:0,long_term_score:0},c=row(3);
++ const s=store([a,b,c],[entity(3,"  New Balance  ","brand"),entity(2,"Fashion"),entity(1,"shoes")]);
++ const r=await loadTasteAffinities(s,viewer,3500,undefined,true);
++ assert.equal(r.rowCount,3);assert.equal(r.lookup.get("category:shoes").recentScore,-5);
++ assert.equal(r.lookup.get("category:fashion").recentScore,0);
++ assert.equal(r.lookup.get("brand:new balance").recentScore,5);assert.equal(s.reads,1);
++ const empty=store([],[]);assert.equal((await loadTasteAffinities(empty,viewer,3500,undefined,true)).rowCount,0);assert.equal(empty.reads,0);
++});
++
++test("same-request exact counts reject missing, truncated or excessive response pages",()=>{
++ const data=[row(1)];
++ assert.equal(requireCompleteTastePage(data,1),data);
++ assert.deepEqual(requireCompleteTastePage([],0),[]);
++ for(const [rows,count] of [[data,null],[data,2],[data,0],[data,1.5],[data,-1],[null,0],[Array(1001).fill(row(1)),1001]])assert.throws(()=>requireCompleteTastePage(rows,count),/receipt incomplete/);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 9733b68a..2a6e6726 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -9553,9 +9553,33 @@ test(discoveryPhotoRecovery
+       const enabled=process.env.PENCHANT_SMOKE_FALLBACK_CANONICAL_AFFINITY==="on";
+       const photo=origin+"/fixture-fallback-affinity.png";
+       await page.route(photo,route=>route.fulfill({contentType:"image/png",body:fixtureAvatarPng}));
+-      let tasteReads=0,likeReads=0;
++      let tasteReads=0,likeReads=0,entityReads=0;
++      const graphMode=process.env.PENCHANT_SMOKE_PERSISTED_TASTE_FIXTURE;
++      const graphIds=["86000000-0000-4000-8200-000000000001","86000000-0000-4000-8200-000000000002"];
++      const stamp=new Date(0).toISOString();
++      const graphRows=graphIds.map(taste_entity_id=>({taste_entity_id,
++        recent_score:12,long_term_score:12,positive_signal_count:3,negative_signal_count:0,last_interaction_at:stamp,updated_at:stamp}));
++      const expectShoes=enabled&&graphMode!=="complete";
+       await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/user_taste_affinities",route=>{
+-        tasteReads++;return route.fulfill({status:404,json:{code:"PGRST205",message:"Synthetic missing taste fixture"}});
++        tasteReads++;
++        assert.equal(route.request().method(),"GET");
++        assert.equal(new URL(route.request().url()).searchParams.get("user_id"),"eq."+commerceCreatorId);
++        if(!graphMode)return route.fulfill({status:404,json:{code:"PGRST205",message:"Synthetic missing taste fixture"}});
++        assert.equal(route.request().headers().prefer?.includes("count=exact")??false,enabled);
++        const rows=graphMode==="truncated"?graphRows.slice(0,1):graphRows;
++        return route.fulfill({headers:{"content-range":`0-${rows.length-1}/2`},json:rows});
++      });
++      if(graphMode)await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/taste_entities",route=>{
++        entityReads++;
++        assert.equal(route.request().method(),"GET");
++        assert.equal(route.request().headers().prefer?.includes("count=exact")??false,enabled);
++        const ids=new URL(route.request().url()).searchParams.get("id")??"";
++        assert.ok(ids.includes(graphIds[0]));
++        if(graphMode!=="truncated")assert.ok(ids.includes(graphIds[1]));
++        const entities=[{id:graphIds[0],entity_type:"category",entity_key:"fashion",display_name:null},
++          {id:graphIds[1],entity_type:"category",entity_key:"outdoors",display_name:null}];
++        const rows=graphMode==="complete"?entities:entities.slice(0,1);
++        return route.fulfill({headers:{"content-range":`0-${rows.length-1}/${rows.length}`},json:rows});
+       });
+       const id=i=>"86000000-0000-4000-8000-"+String(i+1).padStart(12,"0");
+       const post=(i,title,category,age)=>({id:id(i),title,category,brand:"",price:null,url:null,
+@@ -9584,8 +9608,12 @@ test(discoveryPhotoRecovery
+         await page.getByTestId("feed-listing-"+legacy.id).getByRole("button",{name:"Unlike product",exact:true}).waitFor();
+         await page.getByTestId("feed-listing-"+shoes.id).waitFor();
+         await page.getByTestId("feed-listing-"+neutral.id).waitFor();
++        await page.waitForFunction(({shoe,apparel,expected})=>{
++          const order=[...document.querySelectorAll('[data-testid^="feed-listing-"]')].map(n=>n.getAttribute("data-testid"));
++          return order.includes(shoe)&&order.includes(apparel)&&(order.indexOf(shoe)<order.indexOf(apparel))===expected;
++        },{shoe:"feed-listing-"+shoes.id,apparel:"feed-listing-"+neutral.id,expected:expectShoes});
+         const order=await page.locator('[data-testid^="feed-listing-"]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute("data-testid")));
+-        assert.equal(order.indexOf("feed-listing-"+shoes.id)<order.indexOf("feed-listing-"+neutral.id),enabled);
++        assert.equal(order.indexOf("feed-listing-"+shoes.id)<order.indexOf("feed-listing-"+neutral.id),expectShoes);
+       };
+       await awaitFeedOrder();
+       await page.getByRole("tab",{name:/Search$/}).click();
+@@ -9596,7 +9624,7 @@ test(discoveryPhotoRecovery
+       const order=await wall.getByTestId("discover-wall-tile").evaluateAll(nodes=>nodes.map(n=>n.querySelector('[role="button"]')?.getAttribute("aria-label")??n.getAttribute("aria-label")));
+       // Both surfaces share the same caller-supplied confirmed local reactions.
+       assert.ok(order.includes("Open "+shoes.title)&&order.includes("Open "+neutral.title));
+-      assert.equal(order.indexOf("Open "+shoes.title)<order.indexOf("Open "+neutral.title),enabled);
++      assert.equal(order.indexOf("Open "+shoes.title)<order.indexOf("Open "+neutral.title),expectShoes);
+       await page.getByRole("tab",{name:/Feed$/}).click();
+       // Tab navigation can commit asynchronously. Verify the actual Feed
+       // destination and confirmed order before reloading that destination.
+@@ -9606,6 +9634,8 @@ test(discoveryPhotoRecovery
+       await page.waitForURL(origin+"/");
+       await awaitFeedOrder();
+       assert.ok(tasteReads>0&&likeReads>=2);
++      if(graphMode==="truncated"&&enabled)assert.equal(entityReads,0,"an incomplete first receipt never queries entity identities");
++      if(graphMode&&graphMode!=="truncated")assert.ok(entityReads>0,"the complete or incomplete join was actually exercised");
+       assert.equal(state.saveWrites+state.shopClicks+state.likeWrites,0);
+       assert.deepEqual(failures,[]);
+       return;
