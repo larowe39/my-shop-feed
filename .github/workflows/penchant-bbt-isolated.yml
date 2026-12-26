@@ -15,16 +15,20 @@ env:
   PENCHANT_METRO_WORKERS: "1"
 jobs:
   overlay-check:
-    name: Stanley distinct maker scope - ${{ matrix.group }}
+    name: Stanley workshop facets - ${{ matrix.group }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: Actual typed Stanley drinkware and tool scopes
-            suites: --suite stanleyDistinctMakerScopes
-          - group: Printed maker boundaries, catalog, TypeScript and native sources
+          - group: Actual local printed maker ambiguity
+            suites: worker
+          - group: Workshop creator tags enabled
+            suites: --suite creatorTaggedWorkshopHead
+          - group: Workshop creator tags disabled
+            suites: --suite creatorTaggedWorkshopOff
+          - group: Taxonomy, maker scope and creator tag policies
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -1023,6 +1027,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact seven-file Stanley distinct maker overlay.")
           PYOVERLAY
+      - name: Verify exact Stanley workshop facets overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/stanley-workshop-facets")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="a4abbe3020dca91c398a55eb0d3dca31b1fc65132d0e0dd5120729cb43ac165d" and len(m["files"])==8
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="aabf6a6754af41446e25709bf8dfe8f07c400ec7d03b101a30bd921f92565356"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact eight-file Stanley workshop facets and synthetic OCR overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1032,22 +1057,28 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
-      - name: Verify distinct maker boundaries and native sources
+      - name: Verify exact catalog and creator tag policies
         if: matrix.suites == ''
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
           node scripts/sync-upload-catalog-starter.mjs --check
-          node --experimental-strip-types --test scripts/test-reviewed-stanley-tools-catalog.mjs scripts/test-local-known-printed-brand.mjs scripts/test-local-possible-printed-brand.mjs scripts/test-quick-printed-brand-review.mjs scripts/test-upload-brand-suggestion-rank.mjs scripts/test-upload-product-suggestion-rank.mjs
+          node scripts/sync-creator-tagged-workshop-roster.mjs --check
+          node --experimental-strip-types --test scripts/test-reviewed-stanley-tools-catalog.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-reviewed-starrett-catalog.mjs scripts/test-reviewed-mitutoyo-catalog.mjs scripts/test-reviewed-knipex-catalog.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture --reviewed-brand-name-hint-fixture --product-suggestion-rank-fixture lib/localKnownPrintedBrand.ts lib/uploadBrandSuggestionRank.ts lib/uploadCatalog.ts
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture lib/creatorTaggedFitnessBrowse.ts lib/canonicalCategoryFunnel.ts
       - name: Install Playwright Chromium
         if: matrix.suites != ''
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify two separate typed Stanley maker scopes
-        if: matrix.suites != ''
+      - name: Verify actual local OCR worker
+        if: matrix.suites == 'worker'
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --experimental-strip-types --test scripts/test-browser-stanley-maker-label.mjs
+      - name: Verify independent workshop browser on or off
+        if: matrix.suites != '' && matrix.suites != 'worker'
         env:
           SUITES: ${{ matrix.suites }}
         run: |

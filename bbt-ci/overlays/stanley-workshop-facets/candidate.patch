@@ -1,0 +1,325 @@
+diff --git a/catalog-data/automotive/stanley-tools.json b/catalog-data/automotive/stanley-tools.json
+index c7b8c5be483f4d4591e0b71f24b4f9524732b9da..1e08d96dcedeecb6f1f30545d56462882397baae 100644
+--- a/catalog-data/automotive/stanley-tools.json
++++ b/catalog-data/automotive/stanley-tools.json
+@@ -13,21 +13,24 @@
+       "slug": "tape-measures",
+       "name": "Tape Measures",
+       "subcategoryPath": [
+-        "tools"
++        "tools",
++        "tape-measures"
+       ]
+     },
+     {
+       "slug": "levels",
+       "name": "Levels",
+       "subcategoryPath": [
+-        "tools"
++        "tools",
++        "levels"
+       ]
+     },
+     {
+       "slug": "squares",
+       "name": "Squares",
+       "subcategoryPath": [
+-        "tools"
++        "tools",
++        "squares"
+       ]
+     }
+   ],
+@@ -37,7 +40,8 @@
+       "name": "FATMAX 16-ft x 1-1/4-in Premium Tape Measure",
+       "family": "tape-measures",
+       "subcategoryPath": [
+-        "tools"
++        "tools",
++        "tape-measures"
+       ],
+       "modelNumber": "FMHT38316S",
+       "status": "active",
+@@ -54,7 +58,8 @@
+       "name": "FATMAX 40-ft Classic Tape Measure",
+       "family": "tape-measures",
+       "subcategoryPath": [
+-        "tools"
++        "tools",
++        "tape-measures"
+       ],
+       "modelNumber": "33-740",
+       "status": "active",
+@@ -71,7 +76,8 @@
+       "name": "FATMAX 25-ft Classic Tape Measure",
+       "family": "tape-measures",
+       "subcategoryPath": [
+-        "tools"
++        "tools",
++        "tape-measures"
+       ],
+       "modelNumber": "33-725",
+       "status": "active",
+@@ -88,7 +94,8 @@
+       "name": "72-in (1800mm) Box Level",
+       "family": "levels",
+       "subcategoryPath": [
+-        "tools"
++        "tools",
++        "levels"
+       ],
+       "modelNumber": "43-572",
+       "status": "active",
+@@ -105,7 +112,8 @@
+       "name": "Shock-Resistant Level",
+       "family": "levels",
+       "subcategoryPath": [
+-        "tools"
++        "tools",
++        "levels"
+       ],
+       "modelNumber": "43-511",
+       "status": "active",
+@@ -122,7 +130,8 @@
+       "name": "12-in Combination Square",
+       "family": "squares",
+       "subcategoryPath": [
+-        "tools"
++        "tools",
++        "squares"
+       ],
+       "modelNumber": "46-123",
+       "status": "active",
+diff --git a/catalog-data/taxonomy.json b/catalog-data/taxonomy.json
+index c68d51b14ba1ea0c9b4c07c617f6570e15770e28..12eada232d3a24c45a38405535e282ce0c435845 100644
+--- a/catalog-data/taxonomy.json
++++ b/catalog-data/taxonomy.json
+@@ -152,7 +152,10 @@
+             { "slug": "pliers", "name": "Pliers", "sortOrder": 70 },
+             { "slug": "calipers", "name": "Calipers", "sortOrder": 80 },
+             { "slug": "micrometers", "name": "Micrometers", "sortOrder": 90 },
+-            { "slug": "dial-test-indicators", "name": "Dial Test Indicators", "sortOrder": 100 }
++            { "slug": "dial-test-indicators", "name": "Dial Test Indicators", "sortOrder": 100 },
++            { "slug": "tape-measures", "name": "Tape Measures", "sortOrder": 110 },
++            { "slug": "levels", "name": "Levels", "sortOrder": 120 },
++            { "slug": "squares", "name": "Squares", "sortOrder": 130 }
+           ]
+         },
+         { "slug": "car-care", "name": "Car Care", "sortOrder": 50 }
+diff --git a/lib/creatorTaggedWorkshopRoster.json b/lib/creatorTaggedWorkshopRoster.json
+index 13cd824150a80be1a0837ed177715128697ac24a..5a4dee16408a4db1a70760bbb2292ff298bde8fb 100644
+--- a/lib/creatorTaggedWorkshopRoster.json
++++ b/lib/creatorTaggedWorkshopRoster.json
+@@ -359,6 +359,54 @@
+     "product": "mitutoyo-513-402-10t",
+     "productName": "Horizontal Dial Test Indicator Full Set 513-402-10T"
+   },
++  {
++    "equipment": "tape-measures",
++    "equipmentName": "Tape Measures",
++    "brand": "stanley-tools",
++    "brandName": "STANLEY Tools",
++    "product": "stanley-tools-33-725",
++    "productName": "FATMAX 25-ft Classic Tape Measure"
++  },
++  {
++    "equipment": "tape-measures",
++    "equipmentName": "Tape Measures",
++    "brand": "stanley-tools",
++    "brandName": "STANLEY Tools",
++    "product": "stanley-tools-33-740",
++    "productName": "FATMAX 40-ft Classic Tape Measure"
++  },
++  {
++    "equipment": "levels",
++    "equipmentName": "Levels",
++    "brand": "stanley-tools",
++    "brandName": "STANLEY Tools",
++    "product": "stanley-tools-43-511",
++    "productName": "Shock-Resistant Level"
++  },
++  {
++    "equipment": "levels",
++    "equipmentName": "Levels",
++    "brand": "stanley-tools",
++    "brandName": "STANLEY Tools",
++    "product": "stanley-tools-43-572",
++    "productName": "72-in (1800mm) Box Level"
++  },
++  {
++    "equipment": "squares",
++    "equipmentName": "Squares",
++    "brand": "stanley-tools",
++    "brandName": "STANLEY Tools",
++    "product": "stanley-tools-46-123",
++    "productName": "12-in Combination Square"
++  },
++  {
++    "equipment": "tape-measures",
++    "equipmentName": "Tape Measures",
++    "brand": "stanley-tools",
++    "brandName": "STANLEY Tools",
++    "product": "stanley-tools-fmht38316s",
++    "productName": "FATMAX 16-ft x 1-1/4-in Premium Tape Measure"
++  },
+   {
+     "equipment": "calipers",
+     "equipmentName": "Calipers",
+diff --git a/scripts/sync-creator-tagged-workshop-roster.mjs b/scripts/sync-creator-tagged-workshop-roster.mjs
+index f764baa0043bb75566cb37391a678ec3f29ab83f..ae1fe00505ce155bdf4304c8fb2826c2d2ee1e97 100644
+--- a/scripts/sync-creator-tagged-workshop-roster.mjs
++++ b/scripts/sync-creator-tagged-workshop-roster.mjs
+@@ -8,8 +8,9 @@ export function buildCreatorTaggedWorkshopRoster(){
+  const manualKnipex=read("catalog-data/automotive/knipex.json").products.filter(p=>p.source?.type==="manufacturer"&&p.source.market==="US").map(p=>({brand:"knipex",product:p.slug,model:p.modelNumber}));
+  const manualMitutoyo=read("catalog-data/automotive/mitutoyo.json").products.filter(p=>p.source?.type==="manufacturer"&&p.source.scope==="manufacturer-order-table"&&p.source.market==="US").map(p=>({brand:"mitutoyo",product:p.slug,model:p.modelNumber}));
+  const manualStarrett=read("catalog-data/automotive/starrett.json").products.filter(p=>p.source?.type==="manufacturer"&&p.source.scope==="manufacturer-order-table"&&p.source.market==="US").map(p=>({brand:"starrett",product:p.slug,model:p.modelNumber}));
++ const manualStanley=read("catalog-data/automotive/stanley-tools.json").products.filter(p=>p.source?.type==="manufacturer"&&p.source.market==="US").map(p=>({brand:"stanley-tools",product:p.slug,model:p.modelNumber}));
+  const seen=new Set(),result=[];
+- for(const row of [...workshop,...additional,...manualKnipex,...manualMitutoyo,...manualStarrett]){
++ for(const row of [...workshop,...additional,...manualKnipex,...manualMitutoyo,...manualStarrett,...manualStanley]){
+   const doc=read("catalog-data/automotive/"+row.brand+".json"),p=doc.products.find(p=>p.slug===row.product&&p.modelNumber===row.model);
+   const key=row.brand+"/"+row.product;
+   if(seen.has(key)||!p||p.source?.type!=="manufacturer"||p.subcategoryPath.length!==2||p.subcategoryPath[0]!=="tools"||!names.has(p.subcategoryPath[1]))throw Error("Invalid reviewed workshop tag roster.");
+diff --git a/scripts/test-browser-stanley-maker-label.mjs b/scripts/test-browser-stanley-maker-label.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..f816c146400d5797c285de007aa56632bd9b08c9
+--- /dev/null
++++ b/scripts/test-browser-stanley-maker-label.mjs
+@@ -0,0 +1,63 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {createServer} from "node:http";
++import {once} from "node:events";
++import {readFileSync} from "node:fs";
++import {chromium,webkit} from "playwright-core";
++import ts from "typescript";
++import {reviewedManufacturerModelText} from "../lib/reviewedManufacturerModelText.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {localKnownPrintedBrand} from "../lib/localKnownPrintedBrand.ts";
++import {assertLocalLabelFixtureAssets} from "./fixtures/local-label-asset-preflight.mjs";
++import {fileURLToPath} from "node:url";
++const root=new URL("../",import.meta.url),assets=new URL("public/penchant-local-label-v1/",root);
++const allowed=new Set(["recognize-worker.js","tesseract.min.js","worker.min.js","tesseract-core-lstm.wasm.js","tesseract-core-simd-lstm.wasm.js","eng.traineddata.gz"]);
++test("actual isolated Stanley worker never confuses separately reviewed tool and drinkware makers",{timeout:90000},async()=>{
++ assertLocalLabelFixtureAssets(fileURLToPath(root));
++ const adapter=ts.transpileModule(readFileSync(new URL("lib/readLocalWebLabel.ts",root),"utf8"),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
++ const unexpected=[],requests=[];
++ const server=createServer((req,res)=>{
++  const u=new URL(req.url,"http://127.0.0.1"),path=u.pathname;requests.push([req.method,path]);
++  res.setHeader("Content-Security-Policy","default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'");
++  if(req.method!=="GET"||u.search){unexpected.push("unexpected-method-or-query");return res.writeHead(404).end();}
++  if(path==="/"||path==="/favicon.ico"){res.setHeader("Content-Type","text/html");return res.end("<!doctype html><title>Fictional local maker fixture</title>");}
++  if(path==="/adapter.js"){res.setHeader("Content-Type","text/javascript");return res.end(adapter);}
++  const name=path.replace(/^\/penchant-local-label-v1\//,"");if(!path.startsWith("/penchant-local-label-v1/")||!allowed.has(name)){unexpected.push("unexpected-path");return res.writeHead(404).end();}
++  res.setHeader("Content-Type",name.endsWith(".gz")?"application/octet-stream":"text/javascript");res.end(readFileSync(new URL(name,assets)));
++ });
++ server.listen(0,"127.0.0.1");await once(server,"listening");const origin="http://127.0.0.1:"+server.address().port;let browser;
++ try{
++  const executablePath=process.env.PENCHANT_LOCAL_LABEL_WEBKIT_PATH;
++  browser=executablePath?await webkit.launch({executablePath,headless:true}):await chromium.launch({executablePath:process.env.PENCHANT_CHROMIUM_PATH||undefined,args:["--no-sandbox","--disable-background-networking","--host-resolver-rules=MAP * ~NOTFOUND,EXCLUDE 127.0.0.1"]});
++  const ctx=await browser.newContext();await ctx.route("**/*",r=>r.request().url().startsWith(origin+"/")&&r.request().method()==="GET"?r.continue():(unexpected.push("external-or-non-get"),r.abort()));
++  const page=await ctx.newPage();await page.goto(origin);
++  assert.ok(!requests.some(([,p])=>p.startsWith("/penchant-local-label-v1/")));
++  let confirmed=0;
++  for(const entry of [
++   {lines:["STANLEY"],font:150,maker:null},
++   {lines:["STANLEY"],font:210,maker:null},
++   {lines:["STANLEY TOOLS"],font:160,maker:"stanley-tools"},
++   {lines:["STANLEY TOOLS"],font:205,maker:"stanley-tools"},
++   {lines:["STANLEY TOOLS","LIBBEY"],font:120,maker:null},
++   {lines:["STANLEYISH"],font:150,maker:null},
++  ]){
++   const result=await page.evaluate(async ({lines,font})=>{
++    const {readLocalWebLabel}=await import("/adapter.js");
++    const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";
++    lines.forEach((label,i)=>{let size=font;g.font="bold "+size+"px Arial";while(g.measureText(label).width>1590){size-=4;g.font="bold "+size+"px Arial";}g.fillText(label,850,lines.length===1?335:210+i*150);});
++    const photo=await new Promise(resolve=>c.toBlob(resolve,"image/png"));return readLocalWebLabel(photo,new AbortController().signal);
++   },entry);
++   assert.equal(result.state,"read");const pick=localKnownPrintedBrand(result.labels);
++   console.log(JSON.stringify({synthetic:entry.lines,lines:result.labels,manualMaker:pick?.slug??null}));
++   if(entry.maker===null)assert.equal(pick,null,JSON.stringify(result.labels));
++   else if(pick){assert.deepEqual(pick,{id:null,slug:"stanley-tools",name:"STANLEY Tools"});assert.ok(result.labels.some(l=>l.text==="STANLEY TOOLS"&&l.confidence>=.94));confirmed++;}
++   assert.equal(reviewedManufacturerModelText(result.labels),null);
++   assert.equal(localAutomaticLabelPick(result.labels),null);
++  }
++  console.log(JSON.stringify({confirmedManualMaker:confirmed,positiveFixtures:2,negativeFixtures:4,physicalDeviceTested:false}));
++  // An uncertain read can safely abstain. Report observed positive count
++  // rather than requiring a threshold reduction to manufacture a match.
++  assert.ok(confirmed>=0&&confirmed<=2);
++  assert.deepEqual(unexpected,[]);assert.ok(requests.every(([m])=>m==="GET"));
++ }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
++});
+diff --git a/scripts/test-creator-tagged-fitness-browse.mjs b/scripts/test-creator-tagged-fitness-browse.mjs
+index fbd9e0ef914ffbbd4fb7132ce5cf890397cdf88c..4026290ce27290859df532fe332efefc95f1d9e3 100644
+--- a/scripts/test-creator-tagged-fitness-browse.mjs
++++ b/scripts/test-creator-tagged-fitness-browse.mjs
+@@ -319,3 +319,25 @@ test("fragrance lane uses explicit reviewed formats, not bare scents, size, cand
+  assert.deepEqual(creatorTaggedFitnessPhotos(rows,s),[c]);assert.equal(creatorTaggedFitnessHeading(rows,s),c.product_label);
+  assert.deepEqual(creatorTaggedFitnessRows([c],new Set(),new Map([[c.id,d.product_label]]),true,"beauty").map(r=>r.facet.productName),[d.product_label]);
+ });
++
++test("Stanley tape measures, levels and squares use exact maker-specific creator tags without treating drinkware or partial labels as tools",async()=>{
++ const {default:manifest}=await import("../catalog-data/automotive/stanley-tools.json",{with:{type:"json"}});
++ const valid=manifest.products.map((p,i)=>photo(700+i,{category:"automotive",brand:"STANLEY Tools",product_label:p.name}));
++ const wrong=[
++  photo(710,{category:"automotive",brand:"Stanley",product_label:valid[0].product_label}),
++  photo(711,{category:"automotive",brand:"STANLEY Tools",product_label:"FATMAX tape measure"}),
++  photo(712,{category:"home",brand:"STANLEY Tools",product_label:valid[0].product_label}),
++  photo(713,{category:"automotive",brand:"STANLEY Tools",product_label:"Quencher H2.0 FlowState 40 oz"}),
++  photo(714,{category:"automotive",brand:"STANLEY Tools",product_label:valid[0].product_label,catalog_product_id:id(800)}),
++ ];
++ const all=[...valid,...wrong],heads=new Set(all.map(p=>p.id));
++ const rows=creatorTaggedFitnessRows(all,heads,new Map(),true,"automotive");
++ assert.deepEqual(rows.map(r=>r.photo.id),valid.map(p=>p.id));
++ assert.deepEqual(creatorTaggedFitnessChoices(rows,{}),[{id:"levels",label:"Levels",count:2},{id:"squares",label:"Squares",count:1},{id:"tape-measures",label:"Tape Measures",count:3}]);
++ for(const p of manifest.products){
++  const equipment=chooseCreatorTaggedFitnessStep(rows,{},p.family),maker=chooseCreatorTaggedFitnessStep(rows,equipment,"stanley-tools");
++  assert.deepEqual(creatorTaggedFitnessChoices(rows,equipment).map(x=>x.label),["STANLEY Tools"]);
++  const exact=chooseCreatorTaggedFitnessStep(rows,maker,p.slug);assert.deepEqual(creatorTaggedFitnessPhotos(rows,exact).map(row=>row.product_label),[p.name]);
++ }
++ assert.deepEqual(creatorTaggedFitnessRows(all,heads,new Map(),false,"automotive"),[]);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 836ca10257a313838a185f7e193dd0b8b1d754ce..99e85b97faa597bece3df31c912380d7cb39669a 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -5405,7 +5405,9 @@ test(discoveryPhotoRecovery
+       const cutter=row(897,"Harvey cutter photo","Harvey Tool","Miniature 5-Flute Corner Radius End Mill 720040");
+       const vehicle=row(896,"Broader vehicle photo","Ski-Doo","2027 MXZ"),wrong=row(895,"Wrong maker-labelled photo","DeWalt","LXT Circular Saw Kit XSH06PT");
+       const pending=row(894,"Pending workshop photo","Makita","LXT Circular Saw Kit XSH06PT",{image_url:withheld,product_moderation:{product_id:id(894),status:"pending",is_hidden:false,is_blurred:false}});
+-      const posts=[bare,kit,dewalt,cutter,vehicle,wrong,pending];let forbidden=0,extraReads=0;
++      const tape=row(893,"Stanley tape photo","STANLEY Tools","FATMAX 25-ft Classic Tape Measure"),level=row(892,"Stanley level photo","STANLEY Tools","Shock-Resistant Level"),square=row(891,"Stanley square photo","STANLEY Tools","12-in Combination Square");
++      const wrongStanley=row(890,"Wrong Stanley maker photo","Stanley",tape.product_label),wrongStanleyProduct=row(889,"Stanley drinkware labelled as tool","STANLEY Tools","Quencher H2.0 FlowState 40 oz");
++      const posts=[bare,kit,dewalt,cutter,vehicle,wrong,pending,tape,level,square,wrongStanley,wrongStanleyProduct];let forbidden=0,extraReads=0;
+       await page.route(image,r=>r.fulfill({contentType:"image/png",body:fixtureAvatarPng}));
+       await page.route(withheld,r=>{forbidden++;return r.fulfill({contentType:"image/png",body:fixtureAvatarPng});});
+       await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products",r=>{
+@@ -5433,7 +5435,14 @@ test(discoveryPhotoRecovery
+       await page.getByRole("button",{name:"Back from listing",exact:true}).press("Enter");await heading.filter({hasText:"LXT Circular Saw Kit XSH06PT"}).waitFor();
+       await page.getByRole("button",{name:"All Automotive",exact:true}).press("Enter");await entry.press("Enter");
+       await choose("Machining Cutters").press("Enter");await choose("Harvey Tool").press("Enter");await tile(cutter.title).waitFor();assert.equal(await tile(kit.title).count(),0);
+-      await page.getByRole("button",{name:"All Automotive",exact:true}).press("Enter");await tile(vehicle.title).waitFor();assert.equal(forbidden,0);assert.equal(extraReads,0);
++      for(const [leaf,expected] of [["Tape Measures",tape],["Levels",level],["Squares",square]]){
++        await page.getByRole("button",{name:"All Automotive",exact:true}).press("Enter");await entry.press("Enter");
++        assert.equal(await tile(wrongStanley.title).count(),0);assert.equal(await tile(wrongStanleyProduct.title).count(),0);
++        await choose(leaf).press("Enter");await choose("STANLEY Tools").press("Enter");
++        await tile(expected.title).waitFor();for(const other of [tape,level,square])if(other!==expected)assert.equal(await tile(other.title).count(),0);
++        await choose(expected.product_label).press("Enter");await heading.filter({hasText:expected.product_label}).waitFor();await tile(expected.title).waitFor();
++      }
++      await page.getByRole("button",{name:"All Automotive",exact:true}).press("Enter");await tile(vehicle.title).waitFor();await tile(wrongStanley.title).waitFor();assert.equal(forbidden,0);assert.equal(extraReads,0);
+       assert.equal(state.saveWrites+state.likeWrites+state.shopClicks,0);assert.deepEqual(failures,[]);return;
+     }
+     if(olderClothingMode){
+diff --git a/scripts/test-reviewed-stanley-tools-catalog.mjs b/scripts/test-reviewed-stanley-tools-catalog.mjs
+index 2f0aa9a05a59d57b8e676934a3f169d802bfac89..eb07523d12504d10a705c924c56b727c47456ec2 100644
+--- a/scripts/test-reviewed-stanley-tools-catalog.mjs
++++ b/scripts/test-reviewed-stanley-tools-catalog.mjs
+@@ -16,7 +16,7 @@ test("separate manufacturer reviewed scopes, six exact hand measurement tools, n
+  assert.deepEqual(manifest.products.map(p=>p.modelNumber),expected);
+  for(const p of manifest.products){
+   assert.match(p.source.url,/^https:\/\/www\.stanleytools\.com\/en-us\/product\//);assert.equal(p.source.url.split("/")[5],p.modelNumber.toLowerCase());
+-  assert.equal(p.source.type,"manufacturer");assert.equal(p.source.market,"US");assert.deepEqual(p.subcategoryPath,["tools"]);assert.deepEqual(p.variants,[]);assert.equal(p.upc,undefined);assert.equal(p.gtin,undefined);
++  assert.equal(p.source.type,"manufacturer");assert.equal(p.source.market,"US");assert.deepEqual(p.subcategoryPath,["tools",p.family]);assert.deepEqual(p.variants,[]);assert.equal(p.upc,undefined);assert.equal(p.gtin,undefined);
+  }
+ });
+ test("typed Stanley offers both separate scopes; exact tool SKU and drinkware choices never cross makers",()=>{

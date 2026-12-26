@@ -1,0 +1,48 @@
+{
+  "baseSource": "d711687e3d48d543f88f0c299a3669220f791187",
+  "candidateSource": "ed78077681ccb9b60fee82e025d0138a43440041",
+  "baseOverlaySha256": "a4abbe3020dca91c398a55eb0d3dca31b1fc65132d0e0dd5120729cb43ac165d",
+  "patchSha256": "aabf6a6754af41446e25709bf8dfe8f07c400ec7d03b101a30bd921f92565356",
+  "files": [
+    {
+      "path": "catalog-data/automotive/stanley-tools.json",
+      "beforeSha256": "06275b9bc6a355418f1885f7e37a90da1f6c54cb3327e0b4e125a2d636136fb9",
+      "afterSha256": "719cea17c8f11e2eb3f5018a59643874035caa0d8c74698e77fdb8d50ac72388"
+    },
+    {
+      "path": "catalog-data/taxonomy.json",
+      "beforeSha256": "21b0d51ec40d31fdda0d74993d9e6720155910bd2cec47def71cbd60055f0f7b",
+      "afterSha256": "ee1d2ee4ee2ab16bd25e1770e4829d32b91ce176b79f377024a86be383d4ac1e"
+    },
+    {
+      "path": "lib/creatorTaggedWorkshopRoster.json",
+      "beforeSha256": "784a8c9393980f5833023b3286d01039a76244a1d3dda500f30889135ff6bf62",
+      "afterSha256": "8440ec5ed692401dae4b9f55c740643472923481306281368f2294ca2097660e"
+    },
+    {
+      "path": "scripts/sync-creator-tagged-workshop-roster.mjs",
+      "beforeSha256": "2491cf60d055271b19334fb59250c312134783f6d037548148edf6753a25fafb",
+      "afterSha256": "74301d2e0b6dfdcf6309f34bbb2a83b1746c47b80fbfa91617dc1b1324c1e03c"
+    },
+    {
+      "path": "scripts/test-browser-stanley-maker-label.mjs",
+      "beforeSha256": null,
+      "afterSha256": "fbdeeaefd32d5859b59d8637d76583050028a1cc6ab211afc339805ac4a315e2"
+    },
+    {
+      "path": "scripts/test-creator-tagged-fitness-browse.mjs",
+      "beforeSha256": "b55cb15f58550cb77ff9eae23efce998a2789045993f6e5a6020ee7c8cc17e0d",
+      "afterSha256": "10c7c864fb1e29966c4fa4fc186cb0103cd6d1a2783e763291f2db6c76f9ccc2"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "54b7295b6a57abe63b4ff9b9bbe38e87699cf5874ff14e2d63aef15dba3d1a12",
+      "afterSha256": "dd161710c89308b84e50d78c000092f0a63566676d552c4fea5f3b8e973d4dea"
+    },
+    {
+      "path": "scripts/test-reviewed-stanley-tools-catalog.mjs",
+      "beforeSha256": "f38be2e32b09a5495f12ad7a027ce3b87d4eaf223b918b863d299e755876ddce",
+      "afterSha256": "475911ebb51dd83991e1cd75981eafcaacc522b56cd6088789b2a738bf584c3c"
+    }
+  ]
+}
