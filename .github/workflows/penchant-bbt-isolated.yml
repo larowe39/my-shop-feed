@@ -15,21 +15,19 @@ env:
   PENCHANT_METRO_WORKERS: "1"
 jobs:
   overlay-check:
-    name: Integrated native and fallback verification - ${{ matrix.group }}
+    name: Optional source and photo-led trust - ${{ matrix.group }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: Paired native source export
-            suites: native
-          - group: TypeScript and source compatibility
-            suites: types
-          - group: Wordmark focus handoff and cross-tab refresh
-            suites: --suite feedRefreshAlsoResetsDiscover --suite signedInFeedPinnedWordmarkReturnToTop
-          - group: Disabled pagination and niche fallback
-            suites: --suite continuedFeedNicheFlagOff --suite continuousFeedFlagOff
+          - group: Optional source safety on and off
+            suites: --suite publicSourceHostReviewOn --suite publicSourceHostReviewOff
+          - group: Creator and owner source recovery
+            suites: --suite publicSourceHostCreator --suite publicSourceHostOwnerRecovery
+          - group: Private feedback and reviewed viewer source
+            suites: --suite publicSourceHostPrivateLedgerAccountGate --suite reviewedViewerPhotoWithPublicSource
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -301,23 +299,16 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
-      - name: Verify TypeScript against exact candidate
-        if: matrix.suites == 'types'
+      - name: Verify optional source and photo-led copy policies
+        if: matrix.group == 'Optional source safety on and off'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          npx --no-install tsc --noEmit
-      - name: Verify paired offline iOS and Android source maps
-        if: matrix.suites == 'native'
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture --catalog-navigation-fixture lib/feedPagePresentation.ts lib/discoveryPageNicheMix.ts lib/passwordRecoveryPolicy.ts lib/webRecoveryEntry.ts lib/supabase.ts
+          node --experimental-strip-types --test scripts/test-store-link.mjs scripts/test-public-source-host-review.mjs scripts/test-photo-social-copy.mjs
       - name: Install Playwright Chromium
-        if: matrix.suites != 'native' && matrix.suites != 'types'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify wordmark and fallback browser journeys
-        if: matrix.suites != 'native' && matrix.suites != 'types'
+      - name: Verify synthetic optional source and photo-led trust journeys
         env:
           SUITES: ${{ matrix.suites }}
         run: |
