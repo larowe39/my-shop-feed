@@ -1,0 +1,13 @@
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index c3a633a..614573f 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -15664,7 +15664,7 @@ test(discoveryPhotoRecovery
+           await pickPhoto(await labelBytes(["RED BULL ENERGY DRINK"]),"synthetic-clean-red-bull-after-short-veto.png");
+           await visibleText("Food & Drink · Filled from the product").waitFor();assert.equal(await brand.inputValue(),"Red Bull");
+           assert.equal(await caption.inputValue(),postTitle);assert.equal(state.syntheticShortMakerResponses,3);assert.ok(state.syntheticLocalLabelRequests?.some(p=>p.endsWith("/eng.traineddata.gz")));
+-          assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;
++          assert.equal(publishWrites,0);assert.deepEqual(failures,[]);completeCreatorEndpoint(knownBrandMode);return;
+         }
+         if(knownBrandMode==="maker-veto-on"||knownBrandMode==="maker-veto-off"){
+           await page.evaluate(()=>{
