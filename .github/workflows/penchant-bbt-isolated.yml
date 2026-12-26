@@ -24,13 +24,10 @@ jobs:
         include:
           - group: broader typed brand hints and generic words without false veto
             engine: chromium
-            suites: 'broadCrossNicheHintsViewer broadCrossNicheHintsOff genericTypedOnlyNameNoFalseVeto'
+            suites: '--suite broadCrossNicheHintsViewer --suite broadCrossNicheHintsOff --suite genericTypedOnlyNameNoFalseVeto'
           - group: broader typed brand hints and no false veto in WebKit
             engine: webkit
-            suites: 'webkitBroadCrossNicheHintsViewer webkitGenericTypedOnlyNameNoFalseVeto'
-          - group: broader typed hints and generic OCR words policy
-            engine: native
-            suites: ''
+            suites: '--suite webkitBroadCrossNicheHintsViewer --suite webkitGenericTypedOnlyNameNoFalseVeto'
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
