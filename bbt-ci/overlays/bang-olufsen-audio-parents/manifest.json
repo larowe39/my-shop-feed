@@ -1,0 +1,73 @@
+{
+  "baseSource": "f35f45cd9a256402b62eb5a1d82e53c26cf92061",
+  "candidateSource": "302b521e8ba3d5b3d8f2976e1b6609fa315fe789",
+  "baseOverlaySha256": "b8b9efbbea2938a88c99969a8075abacb55acd94e8d620f895de6760862b5ec6",
+  "patchSha256": "dcd8d226988618217b8ff4bbfa4deebd5dfccdf6f6ac128211001b8495ade339",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "34628b1c583389b9ab8ce15b9119251f4f38831143abf7c83ed62efddf164fd5",
+      "afterSha256": "4102606f53cf85032a7a8da64090a4edabe23afaf7b22dab396bde817217a316"
+    },
+    {
+      "path": "catalog-data/electronics/bang-olufsen.json",
+      "beforeSha256": null,
+      "afterSha256": "a665de59c60e07cc641c708f5321dc68d7ca64a696055729c81ae6d574d772a8"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "8d6f4f085a3038a982ad985ab620e073660b99bf2d314b57f67a9345615859a5",
+      "afterSha256": "5b394a4124ee2cea7346669b1b604a99cd6c4a00e924d1fa02bf2d4a171dc0e9"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "732b7636d5b44f248e20f9a3c1713b59372628a0c803583021150b623fa9e85b",
+      "afterSha256": "03989a33be7603139a5a03d2344c24983e29e7ea6288e0586b88de6e33e12c6b"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "ec70aea0a26419775ed57e0857e89374233f7c2692a9403cec9fc702bb7e195c",
+      "afterSha256": "f44a36095a26de5c96613f819271dccd04b758c07d02d78a5b36d8619ad29a96"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "9f764568895e8d277eea1cfd3c3cda97243d5459e0cef06351ed1b4f96adb57b",
+      "afterSha256": "b77cdbbdafb014ecc2445543f04ea8891f1febd2dff19ec3746675fb4bb72372"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "9ccda705425dc0976f6ed2e4796898ff7e0f583f397592d511ffffa052ae5ba0",
+      "afterSha256": "aa0ea2470b677467343114f1dd9ead23a998400a61bee490551ff09b8214da7f"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "b2557f2e3f6858c671989137ee62b2b3fef8e5c173e53df42a3665e8c2f65894",
+      "afterSha256": "4726c322079cc5baa26a0474694d49f373057f9d565d115c42d845cb429b479f"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "084e5514139f97c4a69ce861d1a70297bee659821204ec181415c59120960206",
+      "afterSha256": "b0a403c32d1711f1b315e534806491c925811ae52fb65b7f29c8f83fc5c4307d"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "451b9aa7b926abef8f86b3b35c581644e2706dc68202e046149984abefa0d8e9",
+      "afterSha256": "ea068b7956fcb05b4d711ff021a1d6d13287b4dfcb52b16f2999c13adf8ce44b"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "4fe5a2c33a4617ff6f920c4ad095d3ec5ae9394b0a20b4c86a71cc540e76f4de",
+      "afterSha256": "c25b57a5f295503dfa0359442e67bbf07cbce4990f0feb1102cf92d6b5c8e9fd"
+    },
+    {
+      "path": "scripts/test-reviewed-bang-olufsen-parents.mjs",
+      "beforeSha256": null,
+      "afterSha256": "ab7c06006cb18df024e2d2720add72bc37fb2ae4bc6508757ea8d9081cc2cb46"
+    },
+    {
+      "path": "scripts/test-reviewed-brand-name-hints.mjs",
+      "beforeSha256": "5b6746894f3c087155d65c051e66e01cea4e4d2cccccbba8c7299d600393b01c",
+      "afterSha256": "6c0fbc9d4a4fd8d337c439802e08864e032fe84996742bd23edcab5231d4ed1e"
+    }
+  ]
+}

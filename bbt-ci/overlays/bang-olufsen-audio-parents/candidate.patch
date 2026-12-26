@@ -1,0 +1,664 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index 9f06fc7..951dad4 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -1978,6 +1978,8 @@ function SignedInUpload() {
+                   <Text style={themedText(styles.captionHint)}>Official named coffee equipment page only. Confirm the exact product; the maker may display a default color or configuration. No variant is inferred from your photo.</Text>}
+                 {officialSource&&taggedBrand?.slug==="jbl"&&taggedProduct?.model===null&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official home-audio family page only. Confirm the named speaker or soundbar yourself; a photo does not establish color, package or configuration.</Text>}
++                {officialSource&&taggedBrand?.slug==="bang-olufsen"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
++                  <Text style={themedText(styles.captionHint)}>Official audio family page only. Confirm the exact generation and format yourself; a photo does not establish finish, edition or package.</Text>}
+                 {officialSource&&taggedBrand?.slug==="klipsch"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official speaker family page only. Confirm the exact generation yourself; a photo does not establish finish, pair or package.</Text>}
+                 {officialSource&&taggedBrand?.slug==="bowers-wilkins"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+diff --git a/catalog-data/electronics/bang-olufsen.json b/catalog-data/electronics/bang-olufsen.json
+new file mode 100644
+index 0000000..7266d76
+--- /dev/null
++++ b/catalog-data/electronics/bang-olufsen.json
+@@ -0,0 +1,266 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "electronics",
++  "brand": {
++    "slug": "bang-olufsen",
++    "name": "Bang & Olufsen",
++    "websiteUrl": "https://www.bang-olufsen.com"
++  },
++  "families": [
++    {
++      "slug": "beoplay-headphones",
++      "name": "Beoplay Headphones",
++      "subcategoryPath": [
++        "audio",
++        "headphones"
++      ]
++    },
++    {
++      "slug": "beoplay-earbuds",
++      "name": "Beoplay Earbuds",
++      "subcategoryPath": [
++        "audio",
++        "headphones"
++      ]
++    },
++    {
++      "slug": "beosound-portable",
++      "name": "Beosound Portable",
++      "subcategoryPath": [
++        "audio",
++        "portable-speakers"
++      ]
++    },
++    {
++      "slug": "beolit-portable",
++      "name": "Beolit Portable",
++      "subcategoryPath": [
++        "audio",
++        "portable-speakers"
++      ]
++    },
++    {
++      "slug": "beosound-home",
++      "name": "Beosound Home",
++      "subcategoryPath": [
++        "audio",
++        "home-audio"
++      ]
++    },
++    {
++      "slug": "beosound-soundbars",
++      "name": "Beosound Soundbars",
++      "subcategoryPath": [
++        "audio",
++        "home-audio"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "bang-olufsen-beoplay-h100",
++      "name": "Beoplay H100",
++      "family": "beoplay-headphones",
++      "subcategoryPath": [
++        "audio",
++        "headphones"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.bang-olufsen.com/en/us/headphones/beoplay-h100",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "bang-olufsen-beoplay-hx",
++      "name": "Beoplay HX",
++      "family": "beoplay-headphones",
++      "subcategoryPath": [
++        "audio",
++        "headphones"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.bang-olufsen.com/en/us/headphones/beoplay-hx",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "bang-olufsen-beoplay-h95",
++      "name": "Beoplay H95",
++      "family": "beoplay-headphones",
++      "subcategoryPath": [
++        "audio",
++        "headphones"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.bang-olufsen.com/en/us/headphones/beoplay-h95",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "bang-olufsen-beoplay-eleven",
++      "name": "Beoplay Eleven",
++      "family": "beoplay-earbuds",
++      "subcategoryPath": [
++        "audio",
++        "headphones"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.bang-olufsen.com/en/us/earphones/beoplay-eleven",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "bang-olufsen-beosound-a1-3rd-gen",
++      "name": "Beosound A1 3rd Gen",
++      "family": "beosound-portable",
++      "subcategoryPath": [
++        "audio",
++        "portable-speakers"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.bang-olufsen.com/en/us/speakers/beosound-a1",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "bang-olufsen-beosound-explore",
++      "name": "Beosound Explore",
++      "family": "beosound-portable",
++      "subcategoryPath": [
++        "audio",
++        "portable-speakers"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.bang-olufsen.com/en/us/speakers/beosound-explore",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "bang-olufsen-beosound-a5",
++      "name": "Beosound A5",
++      "family": "beosound-portable",
++      "subcategoryPath": [
++        "audio",
++        "portable-speakers"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.bang-olufsen.com/en/us/speakers/beosound-a5",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "bang-olufsen-beolit-20",
++      "name": "Beolit 20",
++      "family": "beolit-portable",
++      "subcategoryPath": [
++        "audio",
++        "portable-speakers"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.bang-olufsen.com/en/us/speakers/beolit-20",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "bang-olufsen-beosound-balance",
++      "name": "Beosound Balance",
++      "family": "beosound-home",
++      "subcategoryPath": [
++        "audio",
++        "home-audio"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.bang-olufsen.com/en/us/speakers/beosound-balance",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "bang-olufsen-beosound-2",
++      "name": "Beosound 2",
++      "family": "beosound-home",
++      "subcategoryPath": [
++        "audio",
++        "home-audio"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.bang-olufsen.com/en/us/speakers/beosound-2",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "bang-olufsen-beosound-level",
++      "name": "Beosound Level",
++      "family": "beosound-home",
++      "subcategoryPath": [
++        "audio",
++        "home-audio"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.bang-olufsen.com/en/us/speakers/beosound-level",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "bang-olufsen-beosound-stage",
++      "name": "Beosound Stage",
++      "family": "beosound-soundbars",
++      "subcategoryPath": [
++        "audio",
++        "home-audio"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.bang-olufsen.com/en/us/soundbars/beosound-stage",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index e570e2d..f4953e9 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -6,6 +6,7 @@ import tissot from "../catalog-data/watches/zz-batch-2/tissot.json" with {type:"
+ import yeti from "../catalog-data/outdoors/yeti.json" with {type:"json"};
+ import shimano from "../catalog-data/outdoors/shimano.json" with {type:"json"};
+ import daiwa from "../catalog-data/outdoors/daiwa.json" with {type:"json"};
++import bangOlufsen from "../catalog-data/electronics/bang-olufsen.json" with {type:"json"};
+ import klipsch from "../catalog-data/electronics/klipsch.json" with {type:"json"};
+ import bowers from "../catalog-data/electronics/bowers-wilkins.json" with {type:"json"};
+ import jbl from "../catalog-data/electronics/jbl.json" with {type:"json"};
+@@ -213,7 +214,7 @@ function automotiveFacet(identity:string,mode:CreatorAutomotiveMode):Facet|null|
+ 
+ const electronicsTaxonomy=taxonomy.categories.find(c=>c.slug==="electronics");
+ const electronicsDepartments=new Map(electronicsTaxonomy?.subcategories?.filter(d=>d.slug==="audio"||d.slug==="cameras"||d.slug==="phones").map(d=>[d.slug,d])??[]);
+-const reviewedElectronicsMakers:typeof reviewedMakers=[jbl,sony,canon,nikon,otterbox,bowers,klipsch];
++const reviewedElectronicsMakers:typeof reviewedMakers=[jbl,sony,canon,nikon,otterbox,bowers,klipsch,bangOlufsen];
+ for(const maker of reviewedElectronicsMakers)for(const p of maker.products){
+  const department=electronicsDepartments.get(p.subcategoryPath[0]),leaf=department?.subcategories?.find(x=>x.slug===p.subcategoryPath[1]);
+  if(!department||!leaf||p.subcategoryPath.length!==2||p.source?.type!=="manufacturer"||p.source.market!=="US")continue;
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index 7398f97..3240c0e 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -203,6 +203,20 @@ const reviewedBoschPaths:Readonly<Record<string,string>>=Object.freeze({
+ // Exact PowerBlock parent pages: expansion stages, installed capacity,
+ // handle, color and included weights are not established by the parent.
+ // Manufacturer parent pages only; finish and limited editions stay unconfirmed.
++const reviewedBangOlufsenPaths:Readonly<Record<string,string>>=Object.freeze({
++  "bang-olufsen-beoplay-h100":"/en/us/headphones/beoplay-h100",
++  "bang-olufsen-beoplay-hx":"/en/us/headphones/beoplay-hx",
++  "bang-olufsen-beoplay-h95":"/en/us/headphones/beoplay-h95",
++  "bang-olufsen-beoplay-eleven":"/en/us/earphones/beoplay-eleven",
++  "bang-olufsen-beosound-a1-3rd-gen":"/en/us/speakers/beosound-a1",
++  "bang-olufsen-beosound-explore":"/en/us/speakers/beosound-explore",
++  "bang-olufsen-beosound-a5":"/en/us/speakers/beosound-a5",
++  "bang-olufsen-beolit-20":"/en/us/speakers/beolit-20",
++  "bang-olufsen-beosound-balance":"/en/us/speakers/beosound-balance",
++  "bang-olufsen-beosound-2":"/en/us/speakers/beosound-2",
++  "bang-olufsen-beosound-level":"/en/us/speakers/beosound-level",
++  "bang-olufsen-beosound-stage":"/en/us/soundbars/beosound-stage",
++});
+ const reviewedKlipschPaths:Readonly<Record<string,string>>=Object.freeze({
+   "klipsch-the-fives":"/products/the-fives-powered-speakers",
+   "klipsch-the-fives-ii":"/products/the-fives-ii-powered-speakers/",
+@@ -440,6 +454,7 @@ function verifiedUrl(row:Row):string|null{
+  if(row.brand==="kawasaki"&&row.category==="automotive"&&row.model===null&&host==="www.kawasaki.com"&&kawasaki2026Paths[row.key]===url.pathname)return row.url;
+  if(row.brand==="arctic-cat"&&row.category==="automotive"&&row.model===null&&host==="www.arcticcat.com"&&arcticCat2027Paths[row.key]===path)return row.url;
+  if(row.brand==="rogue-fitness"&&row.category==="fitness"&&row.model===null&&host==="www.roguefitness.com"&&reviewedRogueFitnessPaths[row.key]===url.pathname)return row.url;
++ if(row.brand==="bang-olufsen"&&row.category==="electronics"&&row.model===null&&host==="www.bang-olufsen.com"&&reviewedBangOlufsenPaths[row.key]===url.pathname)return row.url;
+  if(row.brand==="klipsch"&&row.category==="electronics"&&row.model===null&&host==="www.klipsch.com"&&reviewedKlipschPaths[row.key]===url.pathname)return row.url;
+  if(row.brand==="bowers-wilkins"&&row.category==="electronics"&&row.model===null&&host==="www.bowerswilkins.com"&&reviewedBowersWilkinsPaths[row.key]===url.pathname)return row.url;
+  if(row.brand==="powerblock"&&row.category==="fitness"&&row.model===null&&host==="powerblock.com"&&reviewedPowerBlockPaths[row.key]===url.pathname)return row.url;
+@@ -485,7 +500,7 @@ function verifiedUrl(row:Row):string|null{
+ }
+ export function officialProductSource(brand:UploadBrand|null,product:UploadProduct|null){
+  if(!brand||!product||product.barcodeVariant)return null;
+- if(["baratza","cuisinart","keurig","shark","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","rep-fitness","rogue-fitness","powerblock","bowers-wilkins","klipsch","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op"].includes(brand.slug)&&product.id!==null)return null;
++ if(["baratza","cuisinart","keurig","shark","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","rep-fitness","rogue-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op"].includes(brand.slug)&&product.id!==null)return null;
+  const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  if(brand.id!==null&&!uuid.test(brand.id)||product.id!==null&&(!brand.id||!uuid.test(product.id)))return null;
+  const matching=rows.filter(row=>row.brand===brand.slug&&row.brandName===brand.name&&
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index 90b0767..ed1e1e6 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -2518,5 +2518,113 @@
+     "model": null,
+     "category": "electronics",
+     "url": "https://www.klipsch.com/products/rp-6103m-horn-loaded-two-way-monitor/"
++  },
++  {
++    "brand": "bang-olufsen",
++    "brandName": "Bang & Olufsen",
++    "key": "bang-olufsen-beoplay-h100",
++    "name": "Beoplay H100",
++    "model": null,
++    "category": "electronics",
++    "url": "https://www.bang-olufsen.com/en/us/headphones/beoplay-h100"
++  },
++  {
++    "brand": "bang-olufsen",
++    "brandName": "Bang & Olufsen",
++    "key": "bang-olufsen-beoplay-hx",
++    "name": "Beoplay HX",
++    "model": null,
++    "category": "electronics",
++    "url": "https://www.bang-olufsen.com/en/us/headphones/beoplay-hx"
++  },
++  {
++    "brand": "bang-olufsen",
++    "brandName": "Bang & Olufsen",
++    "key": "bang-olufsen-beoplay-h95",
++    "name": "Beoplay H95",
++    "model": null,
++    "category": "electronics",
++    "url": "https://www.bang-olufsen.com/en/us/headphones/beoplay-h95"
++  },
++  {
++    "brand": "bang-olufsen",
++    "brandName": "Bang & Olufsen",
++    "key": "bang-olufsen-beoplay-eleven",
++    "name": "Beoplay Eleven",
++    "model": null,
++    "category": "electronics",
++    "url": "https://www.bang-olufsen.com/en/us/earphones/beoplay-eleven"
++  },
++  {
++    "brand": "bang-olufsen",
++    "brandName": "Bang & Olufsen",
++    "key": "bang-olufsen-beosound-a1-3rd-gen",
++    "name": "Beosound A1 3rd Gen",
++    "model": null,
++    "category": "electronics",
++    "url": "https://www.bang-olufsen.com/en/us/speakers/beosound-a1"
++  },
++  {
++    "brand": "bang-olufsen",
++    "brandName": "Bang & Olufsen",
++    "key": "bang-olufsen-beosound-explore",
++    "name": "Beosound Explore",
++    "model": null,
++    "category": "electronics",
++    "url": "https://www.bang-olufsen.com/en/us/speakers/beosound-explore"
++  },
++  {
++    "brand": "bang-olufsen",
++    "brandName": "Bang & Olufsen",
++    "key": "bang-olufsen-beosound-a5",
++    "name": "Beosound A5",
++    "model": null,
++    "category": "electronics",
++    "url": "https://www.bang-olufsen.com/en/us/speakers/beosound-a5"
++  },
++  {
++    "brand": "bang-olufsen",
++    "brandName": "Bang & Olufsen",
++    "key": "bang-olufsen-beolit-20",
++    "name": "Beolit 20",
++    "model": null,
++    "category": "electronics",
++    "url": "https://www.bang-olufsen.com/en/us/speakers/beolit-20"
++  },
++  {
++    "brand": "bang-olufsen",
++    "brandName": "Bang & Olufsen",
++    "key": "bang-olufsen-beosound-balance",
++    "name": "Beosound Balance",
++    "model": null,
++    "category": "electronics",
++    "url": "https://www.bang-olufsen.com/en/us/speakers/beosound-balance"
++  },
++  {
++    "brand": "bang-olufsen",
++    "brandName": "Bang & Olufsen",
++    "key": "bang-olufsen-beosound-2",
++    "name": "Beosound 2",
++    "model": null,
++    "category": "electronics",
++    "url": "https://www.bang-olufsen.com/en/us/speakers/beosound-2"
++  },
++  {
++    "brand": "bang-olufsen",
++    "brandName": "Bang & Olufsen",
++    "key": "bang-olufsen-beosound-level",
++    "name": "Beosound Level",
++    "model": null,
++    "category": "electronics",
++    "url": "https://www.bang-olufsen.com/en/us/speakers/beosound-level"
++  },
++  {
++    "brand": "bang-olufsen",
++    "brandName": "Bang & Olufsen",
++    "key": "bang-olufsen-beosound-stage",
++    "name": "Beosound Stage",
++    "model": null,
++    "category": "electronics",
++    "url": "https://www.bang-olufsen.com/en/us/soundbars/beosound-stage"
+   }
+ ]
+diff --git a/lib/uploadCatalogBrands.json b/lib/uploadCatalogBrands.json
+index 18cf77b..83b2389 100644
+--- a/lib/uploadCatalogBrands.json
++++ b/lib/uploadCatalogBrands.json
+@@ -59,6 +59,10 @@
+     "slug": "audio-technica",
+     "name": "Audio-Technica"
+   },
++  {
++    "slug": "bang-olufsen",
++    "name": "Bang & Olufsen"
++  },
+   {
+     "slug": "baratza",
+     "name": "Baratza"
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index 6fecaa1..e0814d9 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -177,6 +177,18 @@
+   {"brand":"audio-technica","slug":"audio-technica-ath-anc900bt","name":"ATH-ANC900BT","model":"ATH-ANC900BT","category":"electronics"},
+   {"brand":"audio-technica","slug":"audio-technica-ath-m40x","name":"ATH-M40x","model":"ATH-M40x","category":"electronics"},
+   {"brand":"audio-technica","slug":"audio-technica-ath-m50x","name":"ATH-M50x","model":null,"category":"electronics"},
++  {"brand":"bang-olufsen","slug":"bang-olufsen-beolit-20","name":"Beolit 20","model":null,"category":"electronics"},
++  {"brand":"bang-olufsen","slug":"bang-olufsen-beoplay-eleven","name":"Beoplay Eleven","model":null,"category":"electronics"},
++  {"brand":"bang-olufsen","slug":"bang-olufsen-beoplay-h100","name":"Beoplay H100","model":null,"category":"electronics"},
++  {"brand":"bang-olufsen","slug":"bang-olufsen-beoplay-h95","name":"Beoplay H95","model":null,"category":"electronics"},
++  {"brand":"bang-olufsen","slug":"bang-olufsen-beoplay-hx","name":"Beoplay HX","model":null,"category":"electronics"},
++  {"brand":"bang-olufsen","slug":"bang-olufsen-beosound-2","name":"Beosound 2","model":null,"category":"electronics"},
++  {"brand":"bang-olufsen","slug":"bang-olufsen-beosound-a1-3rd-gen","name":"Beosound A1 3rd Gen","model":null,"category":"electronics"},
++  {"brand":"bang-olufsen","slug":"bang-olufsen-beosound-a5","name":"Beosound A5","model":null,"category":"electronics"},
++  {"brand":"bang-olufsen","slug":"bang-olufsen-beosound-balance","name":"Beosound Balance","model":null,"category":"electronics"},
++  {"brand":"bang-olufsen","slug":"bang-olufsen-beosound-explore","name":"Beosound Explore","model":null,"category":"electronics"},
++  {"brand":"bang-olufsen","slug":"bang-olufsen-beosound-level","name":"Beosound Level","model":null,"category":"electronics"},
++  {"brand":"bang-olufsen","slug":"bang-olufsen-beosound-stage","name":"Beosound Stage","model":null,"category":"electronics"},
+   {"brand":"baratza","slug":"baratza-encore","name":"Encore","model":null,"category":"home"},
+   {"brand":"baratza","slug":"baratza-encore-esp","name":"Encore ESP","model":null,"category":"home"},
+   {"brand":"baratza","slug":"baratza-sette-270","name":"Sette 270","model":null,"category":"home"},
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index c23cff1..3254474 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "853048591058976375e43738509de0918c606b315e8f928f0a1ee05fcb14492d",
+-  "starterSha256": "83e14a586e41f41bbf1c41d111d924fac32e4cc7148489827be75a631a7caf33",
++  "manifestSha256": "8a82401d20f5beb0acf05bb7780e04a9b4fbcab19c1aadb6252f1e743fb7a3dc",
++  "starterSha256": "435ff6d35a14f69316fb0282a00b52636539bc471d2e1cb7d882a06769b16f63",
+   "manifest": {
+-    "files": 231,
+-    "brands": 225,
+-    "products": 1474,
+-    "sourceBackedProducts": 412,
++    "files": 232,
++    "brands": 226,
++    "products": 1486,
++    "sourceBackedProducts": 424,
+     "directCodeProducts": 22,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+-    "brands": 225,
+-    "products": 1474,
++    "brands": 226,
++    "products": 1486,
+     "directCodeProducts": 22,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1353,
++    "noSupportedCodes": 1365,
+     "globallySuggestible": 22,
+     "globallySuggestibleWithVariantIndexes": 121,
+     "suggestibleWithinBrand": 121,
+@@ -61,10 +61,10 @@
+       },
+       {
+         "category": "electronics",
+-        "products": 580,
++        "products": 592,
+         "directCodeProducts": 0,
+         "variantOnlyProducts": 12,
+-        "noSupportedCodes": 568,
++        "noSupportedCodes": 580,
+         "globallySuggestible": 0,
+         "globallySuggestibleWithVariantIndexes": 12,
+         "suggestibleWithinBrand": 12
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 3da2630..a9ffc15 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -214,6 +214,9 @@ const suites = Object.freeze({
+   klipschTypedOn:{PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"klipsch",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   klipschTypedOff:{PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"klipsch-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitKlipschTypedOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"klipsch",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  bangOlufsenTypedOn:{PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bang-olufsen",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  bangOlufsenTypedOff:{PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bang-olufsen-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitBangOlufsenTypedOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bang-olufsen",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   powerBlockCreatorViewerOff:{PENCHANT_SMOKE_REP_STARTER:"1",PENCHANT_SMOKE_POWERBLOCK:"1",PENCHANT_SMOKE_REP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"powerblock-off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"rep-fitness-tagged",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   powerBlockPrintedCreatorViewerOn:{PENCHANT_SMOKE_REP_STARTER:"1",PENCHANT_SMOKE_POWERBLOCK:"1",PENCHANT_SMOKE_POWERBLOCK_PRINTED_CREATOR:"1",PENCHANT_SMOKE_POWERBLOCK_PRINTED_PARENT:"on",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_REP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"powerblock",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"rep-fitness-tagged",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   powerBlockPrintedCreatorViewerOff:{PENCHANT_SMOKE_REP_STARTER:"1",PENCHANT_SMOKE_POWERBLOCK:"1",PENCHANT_SMOKE_POWERBLOCK_PRINTED_CREATOR:"1",PENCHANT_SMOKE_POWERBLOCK_PRINTED_PARENT:"on",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_REP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"powerblock-off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"rep-fitness-tagged",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 1f15657..c0e1eb4 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -834,7 +834,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(stagePngCopyMode==="preflight"?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_SIZE_PREFLIGHT:"1"}:{}),
+       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+-      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","oxo-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","oxo-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(["on","conflict","oversize","status-conflict"].includes(stageStorageCaptureMode)?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+       ...(stageOptionalDiagnosticLedger?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
+       ...((recognitionDiagnosticMode==="on"||barcodeRecognitionDiagnosticMode||typedBarcodeLedgerMode==="on"||typedCatalogGapMode==="on")?{EXPO_PUBLIC_PENCHANT_LEDGER_RECOGNITION_DIAGNOSTIC:"1"}:{}),
+@@ -13923,6 +13923,22 @@ test(discoveryPhotoRecovery
+         }
+         assert.equal(buyerAttempts,finalSource?1:0);assert.equal(buyerSaves,1);assert.equal(state.commerceBuyerSignIns,1);assert.deepEqual([uploads,posts,moderation,publishWrites],[1,1,1,0]);assert.deepEqual(failures,[]);completeCreatorEndpoint(officialPageMode);return;
+       }
++      if(officialPageMode==="bang-olufsen"||officialPageMode==="bang-olufsen-off"){
++        const button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true}),link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}),on=officialPageMode==="bang-olufsen";
++        const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").press("Enter")]);await chooser.setFiles({name:"synthetic-audio-photo.png",mimeType:"image/png",buffer:fixtureAvatarPng});await visibleText("Photo Ready").waitFor();await caption.fill("Synthetic audio photo");
++        await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/rpc/catalog_exact_brand_name_ids_v1",r=>r.fulfill({json:[]}));await brand.fill("Bang Olufsen");await button("Brand suggestion: Bang & Olufsen").waitFor();assert.equal(await button("Brand suggestion: Bang & Olufsen · name only").count(),0);await button("Brand suggestion: Bang & Olufsen").press("Enter");
++        const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true}),choices=page.getByRole("button",{name:/^Product suggestion:/});
++        for(const name of ["Beoplay H100","Beoplay HX","Beoplay H95","Beoplay Eleven","Beosound A1 3rd Gen","Beosound Explore","Beosound A5","Beolit 20","Beosound Balance","Beosound 2","Beosound Level","Beosound Stage"])await button("Product suggestion: "+name).waitFor();assert.equal(await choices.count(),12);
++        await search.fill("Beoplay");await button("Product suggestion: Beoplay H100").waitFor();await button("Product suggestion: Beoplay Eleven").waitFor();assert.equal(await choices.count(),4);assert.equal(await button("Product suggestion: Beosound Stage").count(),0);
++        await search.fill("Beosound A1 2nd Gen");await visibleText("No matching products for Bang & Olufsen. You can still post.").waitFor();
++        await search.fill("Beosound A1 3rd Gen Granite");await visibleText("No matching products for Bang & Olufsen. You can still post.").waitFor();
++        await search.fill("Beosound A1 3rd Gen");await button("Product suggestion: Beosound A1 3rd Gen").press("Enter");await visibleText("Electronics · Filled from the product").waitFor();
++        const add=button("Add official product page"),replace=button("Replace with current official product page"),change=button("Change selected product");assert.equal(await link.inputValue(),"");
++        if(on){await visibleText("Official audio family page only. Confirm the exact generation and format yourself; a photo does not establish finish, edition or package.").waitFor();await add.press("Enter");assert.equal(await link.inputValue(),"https://www.bang-olufsen.com/en/us/speakers/beosound-a1");}else assert.equal(await add.count(),0);
++        await change.press("Enter");await search.fill("Beosound Stage");await button("Product suggestion: Beosound Stage").press("Enter");
++        if(on){await visibleText("This official page may describe a different item. Review or remove it before posting.").waitFor();await replace.press("Enter");assert.equal(await link.inputValue(),"https://www.bang-olufsen.com/en/us/soundbars/beosound-stage");await button("Remove source link").press("Enter");}else assert.equal(await replace.count(),0);
++        assert.equal(await link.inputValue(),"");assert.equal(await caption.inputValue(),"Synthetic audio photo");assert.equal(publishWrites,0);assert.equal(state.shopClicks,0);assert.deepEqual(failures,[]);return;
++      }
+       if(officialPageMode==="klipsch"||officialPageMode==="klipsch-off"){
+         const button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true}),link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}),on=officialPageMode==="klipsch";
+         const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").press("Enter")]);await chooser.setFiles({name:"synthetic-speaker.png",mimeType:"image/png",buffer:fixtureAvatarPng});await visibleText("Photo Ready").waitFor();await caption.fill("Synthetic speaker photo");
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index 4fe8ea3..2425642 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -7,8 +7,8 @@ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,280);
+- assert.equal(new Set(rows.map(r=>r.url)).size,280);
++ assert.equal(rows.length,292);
++ assert.equal(new Set(rows.map(r=>r.url)).size,292);
+  for(const r of rows){
+    const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+diff --git a/scripts/test-reviewed-bang-olufsen-parents.mjs b/scripts/test-reviewed-bang-olufsen-parents.mjs
+new file mode 100644
+index 0000000..ca8bcb3
+--- /dev/null
++++ b/scripts/test-reviewed-bang-olufsen-parents.mjs
+@@ -0,0 +1,26 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import doc from "../catalog-data/electronics/bang-olufsen.json" with {type:"json"};
++import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
++import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import {officialProductSource,reviewedSourceForDifferentProduct} from "../lib/officialProductSource.ts";
++import {localKnownPrintedBrand,reviewPrintedNameHint} from "../lib/localKnownPrintedBrand.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {creatorTaggedFitnessRows,creatorTaggedFitnessPhotos,chooseCreatorTaggedFitnessStep} from "../lib/creatorTaggedFitnessBrowse.ts";
++const id=n=>"93000000-0000-4000-8000-"+String(n).padStart(12,"0");const brand={id:null,slug:"bang-olufsen",name:"Bang & Olufsen"};
++test("twelve source-reviewed audio parents distinguish portable, headphone and room audio, no variant or auto identity",()=>{
++ assert.deepEqual(doc.products.map(p=>p.name),["Beoplay H100","Beoplay HX","Beoplay H95","Beoplay Eleven","Beosound A1 3rd Gen","Beosound Explore","Beosound A5","Beolit 20","Beosound Balance","Beosound 2","Beosound Level","Beosound Stage"]);
++ assert.deepEqual(brands.filter(b=>b.slug===brand.slug),[{slug:brand.slug,name:brand.name}]);assert.deepEqual(localKnownPrintedBrand([{text:"BANG & OLUFSEN",confidence:.99}]),brand);assert.deepEqual(reviewPrintedNameHint([{text:"BANG & OLUFSEN",confidence:.99}],true),{state:"none"});
++ assert.deepEqual(doc.products.map(p=>p.subcategoryPath[1]),[...Array(4).fill("headphones"),...Array(4).fill("portable-speakers"),...Array(4).fill("home-audio")]);
++ for(const p of doc.products){const exact={id:null,key:p.slug,name:p.name,model:null,category:"electronics"};assert.deepEqual(products.find(r=>r.slug===p.slug),{brand:brand.slug,slug:p.slug,name:p.name,model:null,category:"electronics"});assert.deepEqual(p.variants,[]);assert.equal(p.modelNumber,undefined);assert.equal(p.upc,undefined);assert.equal(officialProductSource(brand,exact),p.source.url);
++ for(const bad of [{...exact,name:p.name+" Gold Tone"},{...exact,name:p.name+" Edition"},{...exact,model:"fixture"},{...exact,category:"home"},{...exact,id:id(1),key:id(1)}])assert.equal(officialProductSource(brand,bad),null);
++ assert.equal(officialProductSource({...brand,id:id(2)},{...exact,id:id(3),key:id(3)}),null);assert.equal(localAutomaticLabelPick([{text:brand.name,confidence:.99},{text:p.name,confidence:.99}]),null);}
++ assert.equal(reviewedSourceForDifferentProduct(doc.products[4].source.url,doc.products[11].source.url),true);
++});
++test("creator-named audio photo wall exact leaf, brand and generation without linked or edition inference",()=>{
++ let i=0;const photo=(label,extra={})=>{const pid=id(++i);return {id:pid,title:"Synthetic audio photo",category:"electronics",brand:brand.name,user_id:id(999),price:null,url:null,image_url:"https://fixture.invalid/fixture.png",catalog_product_id:null,catalog_variant_id:null,product_label:label,moderation:{product_id:pid,status:"approved",is_hidden:false,is_blurred:false},...extra};};
++ const good=doc.products.map(p=>photo(p.name));const bad=[photo("Beosound A1 2nd Gen"),photo("Beosound 2 Vollebak Edition"),photo("Beoplay H100",{brand:"Klipsch"}),photo("Beosound A5",{catalog_product_id:id(988)}),photo("Beosound Stage",{category:"home"})];const hidden=photo("Beolit 20");hidden.moderation.is_hidden=true;
++ const all=[...good,...bad,hidden],heads=new Set(all.map(p=>p.id)),rows=creatorTaggedFitnessRows(all,heads,new Map(),true,"electronics");assert.deepEqual(rows.map(x=>x.photo.id),good.map(x=>x.id));
++ for(const [leaf,start] of [["headphones",0],["portable-speakers",4],["home-audio",8]]){let step=chooseCreatorTaggedFitnessStep(rows,{},"audio");step=chooseCreatorTaggedFitnessStep(rows,step,leaf);step=chooseCreatorTaggedFitnessStep(rows,step,brand.slug);assert.deepEqual(creatorTaggedFitnessPhotos(rows,step),good.slice(start,start+4));step=chooseCreatorTaggedFitnessStep(rows,step,doc.products[start].slug);assert.deepEqual(creatorTaggedFitnessPhotos(rows,step),[good[start]]);}
++ assert.deepEqual(creatorTaggedFitnessRows(all,heads,new Map(),false,"electronics"),[]);
++});
+diff --git a/scripts/test-reviewed-brand-name-hints.mjs b/scripts/test-reviewed-brand-name-hints.mjs
+index a180bfa..dcd73d7 100644
+--- a/scripts/test-reviewed-brand-name-hints.mjs
++++ b/scripts/test-reviewed-brand-name-hints.mjs
+@@ -12,7 +12,7 @@ test("69 manufacturer names have source evidence but no runtime URL, product or
+  assert.deepEqual(roster,sources.map(r=>({slug:"name-hint-"+r.slug,name:r.name})));
+  const catalogRows=[...brands,...food.brands].map(r=>({...r,id:null}));
+  const occupied=new Set(catalogRows.map(r=>key(r.name)));
+- const promoted=new Set(["Harley-Davidson","Indian Motorcycle","Triumph Motorcycles","Arctic Cat","Ski-Doo","Polaris","Dickies","Ralph Lauren","L.L.Bean","REI Co-op","Buck Mason","Kawasaki","OtterBox","PowerBlock","Bowers & Wilkins","Klipsch"]);
++ const promoted=new Set(["Harley-Davidson","Indian Motorcycle","Triumph Motorcycles","Arctic Cat","Ski-Doo","Polaris","Dickies","Ralph Lauren","L.L.Bean","REI Co-op","Buck Mason","Kawasaki","OtterBox","PowerBlock","Bowers & Wilkins","Klipsch","Bang & Olufsen"]);
+  assert.equal(new Set(roster.map(r=>key(r.name))).size,69);
+  for(const row of roster){
+   assert.equal(occupied.has(key(row.name)),promoted.has(row.name));
