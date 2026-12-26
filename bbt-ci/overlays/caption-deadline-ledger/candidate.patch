@@ -1,0 +1,33 @@
+diff --git a/scripts/fixtures/iphone-beta-seller-edit.mjs b/scripts/fixtures/iphone-beta-seller-edit.mjs
+--- a/scripts/fixtures/iphone-beta-seller-edit.mjs
++++ b/scripts/fixtures/iphone-beta-seller-edit.mjs
+@@ -455,9 +455,17 @@
+         await waiting.waitFor({ timeout: 9_000 });
+       }
+       if (pendingSave === "ledger" && startAttempts === 1) {
++        assert.equal(await waiting.isVisible(), true, "feedback begins while the original write is pending");
+         await reportPostEditConfirmationProblem(page, { origin, viewerId: userId });
+-        assert.equal(await waiting.isVisible(), true);
++        // The bounded edit deadline expires before the deliberately delayed
++        // Ledger receipt and retry finish. That does not authorize another save.
++        await story(page, "We couldn’t confirm the post save. Your edits are still here.").waitFor();
++        assert.equal(await waiting.count(), 0);
++        await story(page, "The latest post doesn’t match your draft. Review it before choosing whether to save again.").waitFor();
++        assert.equal(await save(page).isDisabled(), true);
+         assert.equal(await caption(page).inputValue(), competingCaption);
++        assert.equal(attempted.length, startAttempts + 1, "private feedback cannot repeat the post write");
++        assert.equal(applied.length, writesAlreadyApplied, "an expired conflicting write cannot overwrite the latest caption");
+       }
+       assert.equal(page.url(), editUrl);
+       assert.equal(attempted.length, startAttempts + 1);
+@@ -490,7 +498,9 @@
+     assert.deepEqual(attempted[0], { patch: { caption: otherCaption }, priorCaption: "is.null", priorTitle: null });
+ 
+     await submitWithPendingReceipt(1);
+-    await story(page, "This post changed before your save. Your edits are still here.").waitFor();
++    await story(page, pendingSave === "ledger"
++      ? "We couldn’t confirm the post save. Your edits are still here."
++      : "This post changed before your save. Your edits are still here.").waitFor();
+     assert.equal(await page.getByRole("status").filter({ hasText: "Still waiting for post save" }).count(), 0);
+     await story(page, "Latest Photo caption (optional): " + otherCaption).waitFor();
+     await story(page, "Your Photo caption (optional): " + competingCaption).waitFor();

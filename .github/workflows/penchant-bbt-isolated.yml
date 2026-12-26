@@ -22,12 +22,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Lost receipt and returning viewer
-            suites: --suite postEditLostReceiptViewer --suite postEditLostReceiptReadRetry
-          - group: Edit context races and wrong receipt
-            suites: --suite creatorPostContextEditRace --suite creatorPostContextEditWrongEcho
-          - group: Private feedback after caption or profile recovery
-            suites: --suite captionEditPendingPrivateLedger --suite editProfileRecoveryPrivateLedger
+          - group: Caption deadline while feedback is pending
+            suites: --suite captionEditPendingPrivateLedger
+          - group: Read recovery and private feedback
+            suites: --suite editProfileRecoveryPrivateLedger
+          - group: Standard conflict and pending receipt
+            suites: --suite captionEditConflict --suite captionEditPending
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -206,6 +206,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact two-file read-only metadata worksheet; no hosted service access.")
           PY
+      - name: Verify exact caption deadline Ledger test overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/caption-deadline-ledger")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="1cc0e65778437db62e8c50ee48620860752ca327da24a17bd3e226ee3b3ecc9c" and len(m["files"])==1
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="3af0334eb77e9d975a2bce325b8e62a25d66852bc0e39d1ff65e8e71d3b207e2"
+          for f in m["files"]:
+            p=root/f["path"]
+            assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(p.read_bytes())==f["beforeSha256"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact caption deadline test-only overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
