@@ -1,0 +1,107 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 7d8be02..c774cd9 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1348,6 +1348,8 @@ const suites = Object.freeze({
+   viewingHistoryLoadedPhoto: { PENCHANT_SMOKE_HISTORY_LOADED_PHOTO: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   viewingHistoryAccountSwitch: { PENCHANT_SMOKE_HISTORY_ACCOUNT_SWITCH: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   viewingHistoryUnavailable: { PENCHANT_SMOKE_HISTORY_UNAVAILABLE: "1" },
++  viewingHistoryLockRetry: { PENCHANT_SMOKE_HISTORY_LOCK_RETRY: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  webkitViewingHistoryLockRetry: { PENCHANT_SMOKE_WEBKIT_APP: "1", PENCHANT_SMOKE_HISTORY_LOCK_RETRY: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   webkitViewingHistorySimultaneousViews: { PENCHANT_SMOKE_WEBKIT_APP: "1", PENCHANT_SMOKE_HISTORY_SIMULTANEOUS_VIEWS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   viewingHistorySimultaneousViews: { PENCHANT_SMOKE_HISTORY_SIMULTANEOUS_VIEWS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   viewingHistoryTabClear: { PENCHANT_SMOKE_HISTORY_TAB_CLEAR: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index a354c7c..d67edfc 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -348,9 +348,10 @@ const historyBlockReturn = process.env.PENCHANT_SMOKE_HISTORY_BLOCK_RETURN === "
+ const historyLoadedPhoto = process.env.PENCHANT_SMOKE_HISTORY_LOADED_PHOTO === "1";
+ const historyUnavailableSmoke = process.env.PENCHANT_SMOKE_HISTORY_UNAVAILABLE === "1";
+ const historyTabClearSmoke = process.env.PENCHANT_SMOKE_HISTORY_TAB_CLEAR === "1";
++const historyLockRetry = process.env.PENCHANT_SMOKE_HISTORY_LOCK_RETRY === "1";
+ const historySimultaneousViews = process.env.PENCHANT_SMOKE_HISTORY_SIMULTANEOUS_VIEWS === "1";
+ const historyCollectionGestureMode = process.env.PENCHANT_SMOKE_HISTORY_COLLECTION_GESTURES;
+-const recentlyViewedSmoke = historySimultaneousViews || historyTabClearSmoke || historyAccountSwitchSmoke || historyUnavailableSmoke || historyRecoverySmoke || process.env.PENCHANT_SMOKE_RECENTLY_VIEWED === "1";
++const recentlyViewedSmoke = historyLockRetry || historySimultaneousViews || historyTabClearSmoke || historyAccountSwitchSmoke || historyUnavailableSmoke || historyRecoverySmoke || process.env.PENCHANT_SMOKE_RECENTLY_VIEWED === "1";
+ const savedEmptySmoke = process.env.PENCHANT_SMOKE_SAVED_EMPTY === "1";
+ const searchPrivacySmoke = process.env.PENCHANT_SMOKE_SEARCH_PRIVACY === "1";
+ const listingPriceSmoke = process.env.PENCHANT_SMOKE_LISTING_PRICE === "1";
+@@ -1086,6 +1087,8 @@ test(discoveryPhotoRecovery
+   ? "local history records a public photo after a successful load, not a failed or covered image"
+   : historyAccountSwitchSmoke
+   ? "separate people sharing a browser see only their own separately enabled local history"
++  : historyLockRetry
++  ? "a held browser history lock cannot claim cleanup succeeded and recovery never re-enables history"
+   : historySimultaneousViews
+   ? "two open tabs preserve both simultaneous photo views, then disable history without resurrection"
+   : historyTabClearSmoke
+@@ -19277,6 +19280,68 @@ test(discoveryPhotoRecovery
+         return;
+       }
+ 
++      if (historyLockRetry) {
++        const key = "penchant.recently-viewed.v1.00000000-0000-4000-8000-000000000001";
++        const blocker = await context.newPage();
++        await blocker.goto(origin);
++        const hold = () => blocker.evaluate(async key => {
++          if (!navigator.locks) throw Error("Expected Web Locks in isolated browser");
++          await new Promise(resolve => {
++            void navigator.locks.request(key, () => new Promise(release => {
++              window.releaseFixtureHistoryLock = release;
++              resolve();
++            }));
++          });
++        }, key);
++        const release = () => blocker.evaluate(() => window.releaseFixtureHistoryLock?.());
++        const read = name => page.evaluate(key => localStorage.getItem(key), name);
++        try {
++          for (const action of ["clear", "disable"]) {
++            const before = await read(key);
++            const consent = await read(key + ".permission");
++            assert.ok(before && consent);
++            await hold();
++            if (action === "clear") {
++              await page.getByRole("button", { name: "Clear history", exact: true }).click();
++              await page.getByRole("button", { name: "Confirm clear history", exact: true }).click();
++            } else {
++              await page.getByRole("button", { name: "Turn off and clear", exact: true }).click();
++            }
++            const error = action === "clear" ? "Couldn’t finish clearing history" : "Couldn’t finish turning off and clearing history";
++            const success = action === "clear" ? "History cleared on this device." : "History turned off and cleared on this device.";
++            await page.getByRole("alert").filter({ hasText: error }).waitFor();
++            assert.equal(await visibleText(success).count(), 0);
++            assert.equal(await read(key), before);
++            assert.equal(await read(key + ".permission"), consent);
++            await release();
++            const retry = page.getByRole("button", { name: action === "clear" ? "Retry clearing history" : "Retry turning off and clearing history", exact: true });
++            await retry.click();
++            await visibleText(success).waitFor();
++            assert.equal(await read(key), null);
++            if (action === "clear") {
++              assert.ok(await read(key + ".permission"));
++              await browseFeed.click();
++              await page.waitForURL(origin + "/");
++              await viewItem(fixtureTitle, productId);
++              await openHistory();
++              await row(fixtureTitle).waitFor();
++            } else {
++              assert.equal(await read(key + ".permission"), null);
++              await page.reload();
++              await page.getByRole("button", { name: "Turn on history", exact: true }).waitFor();
++              assert.equal(await row(fixtureTitle).count(), 0);
++            }
++          }
++          assert.equal(state.saveWrites, 0);
++          assert.equal(state.shopClicks, 0);
++          assert.deepEqual(failures, []);
++        } finally {
++          await release().catch(() => {});
++          await blocker.close();
++        }
++        return;
++      }
++
+       if (historySimultaneousViews) {
+         const key = "penchant.recently-viewed.v1.00000000-0000-4000-8000-000000000001";
+         await page.getByRole("button", { name: "Clear history", exact: true }).press("Enter");
