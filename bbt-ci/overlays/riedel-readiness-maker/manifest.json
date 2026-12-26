@@ -1,0 +1,23 @@
+{
+  "baseSource": "efb05b60b9e4aea8fd4977db409a6a9ba24ac376",
+  "candidateSource": "84084a79c77115086167cb304bb662d14011c56c",
+  "baseOverlaySha256": "e6b4c3c6dd0ec7aa5d1653724c8f5bb8401bd94d3018d921a367e07b4a1173c2",
+  "patchSha256": "5e9ef3d56dd443c64f84efa667314354098f966b9234fab99725f744858dabfb",
+  "files": [
+    {
+      "path": "scripts/staging/read-riedel-drinkware-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "9556682eac8c74804d42fcabd60e22cddbce62b971e6a9192540b61fab6a207c"
+    },
+    {
+      "path": "scripts/test-browser-riedel-maker-label.mjs",
+      "beforeSha256": null,
+      "afterSha256": "88dd937f2a9a655f944b66167aaf84dac5923b6ea69f4f35779e2387b4b0869f"
+    },
+    {
+      "path": "scripts/test-staging-riedel-drinkware-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "988eaf31ef8780f7b97350dbfd2fc341f9d6d523d21424b506dafd62af3e535d"
+    }
+  ]
+}
