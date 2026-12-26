@@ -1,0 +1,280 @@
+diff --git a/components/DeviceCleanupNotice.tsx b/components/DeviceCleanupNotice.tsx
+index af8ce3c..65ad315 100644
+--- a/components/DeviceCleanupNotice.tsx
++++ b/components/DeviceCleanupNotice.tsx
+@@ -1,4 +1,4 @@
+-import React,{useSyncExternalStore} from "react";
++import React,{useEffect,useSyncExternalStore} from "react";
+ import {Pressable,StyleSheet,Text,View} from "react-native";
+ import {deletedAccountDeviceCleanup} from "../lib/accountDeviceMaintenance";
+ import {useAppearanceStyles} from "../hooks/PenchantAppearance";
+@@ -6,6 +6,7 @@ import {useAppearanceStyles} from "../hooks/PenchantAppearance";
+ export function DeviceCleanupNotice(){
+  const status=useSyncExternalStore(deletedAccountDeviceCleanup.subscribe,deletedAccountDeviceCleanup.status,deletedAccountDeviceCleanup.status);
+  const {styles,themedText}=useAppearanceStyles(baseStyles);
++ useEffect(()=>{void deletedAccountDeviceCleanup.restore();},[]);
+  if(status==="idle")return null;
+  return <View style={styles.panel}>
+   <Text accessibilityRole={status==="pending"?"alert":undefined} accessibilityLiveRegion="polite" style={themedText(styles.text)}>
+diff --git a/lib/accountDeviceMaintenance.ts b/lib/accountDeviceMaintenance.ts
+index a858a6b..0aae1de 100644
+--- a/lib/accountDeviceMaintenance.ts
++++ b/lib/accountDeviceMaintenance.ts
+@@ -1,4 +1,5 @@
+ import {Platform} from "react-native";
++import {deletedAccountDeviceJournal} from "./deletedAccountDeviceJournal";
+ import {createDeletedAccountDeviceCleanup} from "./deletedAccountDeviceCleanup";
+ import {recentlyViewed} from "./recentlyViewed";
+ import {recentSearchesStore} from "./recentSearches";
+@@ -24,4 +25,4 @@ export const deletedAccountDeviceCleanup=createDeletedAccountDeviceCleanup({
+   if(native())await nativePublishReview.clear(owner);
+   else if(loopbackFixture()&&process.env.EXPO_PUBLIC_PENCHANT_PUBLISH_REVIEW_FIXTURE==="1")await publishReviewFixture.clear(owner);
+  },
+-});
++},6_000,deletedAccountDeviceJournal);
+diff --git a/lib/deletedAccountDeviceCleanup.ts b/lib/deletedAccountDeviceCleanup.ts
+index 926f189..993c1c6 100644
+--- a/lib/deletedAccountDeviceCleanup.ts
++++ b/lib/deletedAccountDeviceCleanup.ts
+@@ -3,42 +3,72 @@
+ // an owner. The retry path never calls an auth or hosted service.
+ type CleanupTask = (owner: string) => Promise<unknown>;
+ type CleanupTasks = Readonly<Record<string,CleanupTask>>;
++export type DeletedDeviceJournal={
++ list:()=>Promise<readonly string[]>;
++ add:(owner:string)=>Promise<void>;
++ remove:(owner:string)=>Promise<void>;
++};
++const JOURNAL_ONLY="$journal";
++
+ const ownerPattern=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+ export type CleanupStatus="idle"|"working"|"pending";
+ 
+-export function createDeletedAccountDeviceCleanup(tasks:CleanupTasks, deadlineMs=6_000) {
++export function createDeletedAccountDeviceCleanup(tasks:CleanupTasks, deadlineMs=6_000, journal?:DeletedDeviceJournal) {
++ if(Object.hasOwn(tasks,JOURNAL_ONLY))throw Error("Reserved cleanup task");
++ let restoration:Promise<void>|undefined;
++
+  const pending=new Map<string,Set<string>>();
+  const lanes=new Map<string,Promise<void>>();
+  const listeners=new Set<()=>void>();
+  const status=():CleanupStatus=>lanes.size?"working":pending.size?"pending":"idle";
+  const emit=()=>listeners.forEach(fn=>fn());
+  const canonical=(owner:string)=>ownerPattern.test(owner)?owner.toLowerCase():null;
++ const bounded=<T,>(work:()=>Promise<T>,ms=deadlineMs)=>new Promise<T>((resolve,reject)=>{
++  const timer=setTimeout(()=>reject(Error("Local cleanup timed out")),ms);
++  Promise.resolve().then(work).then(value=>{clearTimeout(timer);resolve(value);},error=>{clearTimeout(timer);reject(error);});
++ });
++ const restore=()=>restoration??=(async()=>{
++  if(!journal)return;
++  try{
++   const rows=await bounded(()=>journal.list(),Math.min(1500,deadlineMs));
++   // A journal stores only already confirmed deleted-owner IDs, never user
++   // content. Invalid rows are not actionable. No auth/hosted work here.
++   if(!Array.isArray(rows)||rows.length>64)return;
++   for(const owner of rows){const id=typeof owner==="string"?canonical(owner):null;
++    if(id&&!pending.has(id)&&!lanes.has(id))pending.set(id,new Set(Object.keys(tasks)));
++   }
++   emit();
++  }catch{/* unreadable journal cannot authorize a deletion or erase another owner's data */}
++ })();
+  const run=(owner:string)=>{
+   const existing=lanes.get(owner);if(existing)return existing;
+   const names=[...(pending.get(owner)??[])];
+   if(!names.length)return Promise.resolve();
+   // Local storage APIs may stall on a locked device. Keep sign-out moving
+   // and leave only failed/unfinished owner-scoped removals for retry.
+-  const bounded=(name:string)=>new Promise<unknown>((resolve,reject)=>{
+-   const timer=setTimeout(()=>reject(Error("Local cleanup timed out")),deadlineMs);
+-   Promise.resolve().then(()=>tasks[name](owner)).then(value=>{clearTimeout(timer);resolve(value);},error=>{clearTimeout(timer);reject(error);});
+-  });
+-  const work=Promise.allSettled(names.map(bounded)).then(results=>{
+-   const failures=new Set(names.filter((_,i)=>results[i].status==="rejected"));
++  const removals=names.filter(name=>name!==JOURNAL_ONLY);
++  const work=Promise.allSettled(removals.map(name=>bounded(()=>tasks[name](owner)))).then(async results=>{
++   const failures=new Set(removals.filter((_,i)=>results[i].status==="rejected"));
++   if(!failures.size&&journal){
++    try{await bounded(()=>journal.remove(owner),Math.min(1500,deadlineMs));}
++    catch{failures.add(JOURNAL_ONLY);}
++   }
+    if(failures.size)pending.set(owner,failures);else pending.delete(owner);
+   }).finally(()=>{lanes.delete(owner);emit();});
+   lanes.set(owner,work);emit();return work;
+  };
+  return {
+-  status,
++  status,restore,
+   subscribe(fn:()=>void){listeners.add(fn);return()=>{listeners.delete(fn);};},
+   // Must be called only after the exact server deletion receipt is confirmed.
+-  afterConfirmedDeletion(owner:string){
+-   const id=canonical(owner);if(!id)return Promise.reject(Error("Invalid deleted account"));
++  async afterConfirmedDeletion(owner:string){
++   const id=canonical(owner);if(!id)throw Error("Invalid deleted account");
++   await restore();
++   if(journal){try{await bounded(()=>journal.add(id),Math.min(1500,deadlineMs));}catch{/* still clear local data and retry in memory if needed */}}
+    if(!pending.has(id)&&!lanes.has(id))pending.set(id,new Set(Object.keys(tasks)));
+    return run(id);
+   },
+-  async retry(){await Promise.all([...pending.keys()].map(run));},
++  async retry(){await restore();await Promise.all([...pending.keys()].map(run));},
+  };
+ }
+ 
+diff --git a/lib/deletedAccountDeviceJournal.ts b/lib/deletedAccountDeviceJournal.ts
+new file mode 100644
+index 0000000..502c18f
+--- /dev/null
++++ b/lib/deletedAccountDeviceJournal.ts
+@@ -0,0 +1,50 @@
++import * as SecureStore from "expo-secure-store";
++import {Platform} from "react-native";
++import type {DeletedDeviceJournal} from "./deletedAccountDeviceCleanup";
++
++// This is a local cleanup marker, NOT an account deletion instruction for the
++// backend. Persist only confirmed owner IDs until local removal succeeds.
++const PREFIX="penchant.deleted-account-cleanup.v1.";
++const NATIVE_KEY="penchant.deleted-account-cleanup.v1";
++const valid=(id:string)=>/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id);
++const options={keychainAccessible:SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY};
++let lane:Promise<unknown>=Promise.resolve();
++function nativeRun<T>(work:()=>Promise<T>){
++ const next=lane.catch(()=>{}).then(work);lane=next;return next;
++}
++async function nativeRead(){
++ const raw=await SecureStore.getItemAsync(NATIVE_KEY,options);
++ if(raw===null)return [] as string[];
++ if(raw.length>3000)throw Error("Invalid local cleanup marker");
++ const rows:unknown=JSON.parse(raw);
++ if(!Array.isArray(rows)||rows.length>64||rows.some(id=>typeof id!=="string"||!valid(id)))throw Error("Invalid local cleanup marker");
++ return [...new Set(rows as string[])];
++}
++async function nativeWrite(rows:string[]){
++ if(rows.length>64)throw Error("Local cleanup marker is full");
++ if(rows.length)await SecureStore.setItemAsync(NATIVE_KEY,JSON.stringify(rows),options);
++ else await SecureStore.deleteItemAsync(NATIVE_KEY,options);
++}
++export const deletedAccountDeviceJournal:DeletedDeviceJournal={
++ list:async()=>{
++  if(Platform.OS!=="web")return nativeRun(nativeRead);
++  const store=window.localStorage,ids:string[]=[];
++  for(let i=0;i<store.length;i++){
++   const key=store.key(i);if(!key?.startsWith(PREFIX))continue;
++   const id=key.slice(PREFIX.length);
++   if(valid(id)&&store.getItem(key)==="1")ids.push(id);
++   if(ids.length>64)throw Error("Local cleanup marker is full");
++  }
++  return [...new Set(ids)];
++ },
++ add:async owner=>{
++  if(!valid(owner))throw Error("Invalid local cleanup owner");
++  if(Platform.OS==="web"){window.localStorage.setItem(PREFIX+owner,"1");return;}
++  await nativeRun(async()=>{const rows=await nativeRead();if(!rows.includes(owner))await nativeWrite([...rows,owner]);});
++ },
++ remove:async owner=>{
++  if(!valid(owner))throw Error("Invalid local cleanup owner");
++  if(Platform.OS==="web"){window.localStorage.removeItem(PREFIX+owner);return;}
++  await nativeRun(async()=>{await nativeWrite((await nativeRead()).filter(id=>id!==owner));});
++ },
++};
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index f7de11a..120fb31 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -634,6 +634,8 @@ const suites = Object.freeze({
+     PENCHANT_SMOKE_JOINED_BRAND_CAPTION: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   core: {},
+   deletedAccountDeviceCleanup:{PENCHANT_SMOKE_DELETED_DEVICE_CLEANUP:"normal",PENCHANT_SMOKE_ACCOUNT_DELETION:"on"},
++  deletedAccountDeviceCleanupGatedReload:{PENCHANT_SMOKE_DELETED_DEVICE_CLEANUP:"gated-reload",PENCHANT_SMOKE_ACCOUNT_DELETION:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
++  webkitDeletedAccountDeviceCleanupGatedReload:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_DELETED_DEVICE_CLEANUP:"gated-reload",PENCHANT_SMOKE_ACCOUNT_DELETION:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
+   deletedAccountDeviceCleanupGatedRetry:{PENCHANT_SMOKE_DELETED_DEVICE_CLEANUP:"gated-retry",PENCHANT_SMOKE_ACCOUNT_DELETION:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
+   collectionBrowserTabScope: {
+     PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES: "1",
+diff --git a/scripts/test-deleted-account-device-cleanup.mjs b/scripts/test-deleted-account-device-cleanup.mjs
+index 7aed5e6..5a5c4d3 100644
+--- a/scripts/test-deleted-account-device-cleanup.mjs
++++ b/scripts/test-deleted-account-device-cleanup.mjs
+@@ -39,3 +39,23 @@ test("local session cleanup never signs out an observed different or absent acco
+  assert.equal(await finishDeletedAccountSession(owner,async()=>owner,async()=>{throw Error("logout failed");}),false);
+  assert.equal(await finishDeletedAccountSession(owner,async()=>owner,signOut),true);assert.equal(signOuts,1);
+ });
++
++test("a confirmed deletion retry marker survives reload without captions or authentication",async()=>{
++ const markers=new Set();const journal={list:async()=>[...markers],add:async id=>{markers.add(id);},remove:async id=>{markers.delete(id);}};
++ let blocked=true, calls=[];
++ const tasks={caption:async id=>{calls.push(id);if(blocked)throw Error("storage locked");}};
++ const original=createDeletedAccountDeviceCleanup(tasks,100,journal);
++ await original.afterConfirmedDeletion(owner);
++ assert.deepEqual([...markers],[owner]);assert.equal(original.status(),"pending");
++ const reloaded=createDeletedAccountDeviceCleanup(tasks,100,journal);await reloaded.restore();
++ assert.equal(reloaded.status(),"pending");assert.deepEqual(calls,[owner]);
++ blocked=false;await reloaded.retry();assert.equal(reloaded.status(),"idle");assert.equal(markers.size,0);
++ assert.deepEqual(calls,[owner,owner]);
++});
++test("a failed journal retirement repeats only the marker and not already cleared local data",async()=>{
++ let fail=true,writes=0;const markers=new Set();
++ const journal={list:async()=>[...markers],add:async id=>{markers.add(id);},remove:async id=>{if(fail)throw Error("locked");markers.delete(id);}};
++ const cleanup=createDeletedAccountDeviceCleanup({caption:async()=>{writes++;}},100,journal);
++ await cleanup.afterConfirmedDeletion(owner);assert.equal(cleanup.status(),"pending");assert.equal(writes,1);
++ fail=false;await cleanup.retry();assert.equal(cleanup.status(),"idle");assert.equal(writes,1);assert.equal(markers.size,0);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 2e61717..4675ca8 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -1915,7 +1915,7 @@ test(discoveryPhotoRecovery
+     };
+ 
+     if(deletedDeviceSmoke){
+-      const gated=deletedDeviceSmoke==="gated-retry";
++      const gated=deletedDeviceSmoke.startsWith("gated"),reloadCleanup=deletedDeviceSmoke==="gated-reload";
+       if(gated){
+         await page.goto(origin+"/sign-in");
+         await page.getByRole("heading",{name:"PENCHANT · Account required",exact:true}).waitFor();
+@@ -1941,6 +1941,9 @@ test(discoveryPhotoRecovery
+       },{owner,other,localPrefix,captionPrefix,reviewPrefix,listPrefix});
+       const read=async id=>page.evaluate(({local,session})=>[...local.map(k=>localStorage.getItem(k)),...session.map(k=>sessionStorage.getItem(k))],{local:localKeys(id),session:sessionKeys(id)});
+       const before=await read(owner),otherBefore=await read(other);
++      const marker="penchant.deleted-account-cleanup.v1."+owner;
++      const readMarker=()=>page.evaluate(key=>localStorage.getItem(key),marker);
++      assert.equal(await readMarker(),null);
+       assert.ok(before.every(Boolean));assert.ok(otherBefore.every(Boolean));
+       const enter=async()=>{const button=page.getByRole("button",{name:"Delete account",exact:true});await button.press("Enter");
+         await page.getByPlaceholder("DELETE",{exact:true}).fill("DELETE");await page.getByPlaceholder("Account password",{exact:true}).fill(testerPassword);
+@@ -1948,6 +1951,7 @@ test(discoveryPhotoRecovery
+       for(let i=1;i<=2;i++){
+         await enter();await visibleText("Deletion not confirmed").waitFor();assert.equal(state.deletionAttempts,i);
+         assert.deepEqual(await read(owner),before);assert.deepEqual(await read(other),otherBefore);
++        assert.equal(await readMarker(),null);
+         assert.equal(state.localSignOuts,0);
+         await page.getByRole("button",{name:"Back to profile",exact:true}).press("Enter");
+       }
+@@ -1966,8 +1970,10 @@ test(discoveryPhotoRecovery
+       if(gated){
+         await visibleText("Some local app data still needs to be cleared on this device. Retry local cleanup.").waitFor();
+         assert.deepEqual(await read(owner),[null,null,null,before[3],null,null]);
++        assert.equal(await readMarker(),"1");
+       }else{
+         assert.deepEqual(await read(owner),[null,null,null,null,null,null]);
++        assert.equal(await readMarker(),null);
+         assert.equal(await page.getByRole("button",{name:"Retry device cleanup",exact:true}).count(),0);
+       }
+       await page.getByRole("button",{name:"Retry sign out",exact:true}).press("Enter");
+@@ -1975,10 +1981,17 @@ test(discoveryPhotoRecovery
+         await page.getByRole("heading",{name:"PENCHANT · Account required",exact:true}).waitFor();
+         await page.getByRole("button",{name:"Retry device cleanup",exact:true}).waitFor();
+         assert.equal(await page.getByRole("tab").count(),0);
+-        await page.evaluate(()=>{window.fixtureCaptionCleanupBlocked=false;});
++        if(reloadCleanup){
++          await page.reload();
++          await page.getByRole("heading",{name:"PENCHANT · Account required",exact:true}).waitFor();
++          await page.getByRole("button",{name:"Retry device cleanup",exact:true}).waitFor();
++          assert.equal(await readMarker(),"1");
++          assert.deepEqual(await read(owner),[null,null,null,before[3],null,null]);
++        }else await page.evaluate(()=>{window.fixtureCaptionCleanupBlocked=false;});
+         await page.getByRole("button",{name:"Retry device cleanup",exact:true}).press("Enter");
+         await page.getByRole("button",{name:"Retry device cleanup",exact:true}).waitFor({state:"hidden"});
+         assert.deepEqual(await read(owner),[null,null,null,null,null,null]);
++        assert.equal(await readMarker(),null);
+         assert.equal(await page.getByRole("tab").count(),0);
+       }else await page.getByRole("button",{name:"Done",exact:true}).waitFor();
+       assert.deepEqual(await read(other),otherBefore);assert.equal(state.localSignOuts,2);assert.equal(state.deletionAttempts,3);

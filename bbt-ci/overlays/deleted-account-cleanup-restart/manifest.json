@@ -1,0 +1,43 @@
+{
+  "baseSource": "5eb1f31d50102766b20330a4b81187719c391355",
+  "candidateSource": "d953e8bb827093fb2c50a883cfae29134d0b7f54",
+  "baseOverlaySha256": "761c7c49a3ba465f2102d1b23949c3cbf4ce786d680d602e14f49b58066d1758",
+  "patchSha256": "58f91ae25b71a2d6ec89ef920fb3c722786b75480226b08c4cdfe8424c2036be",
+  "files": [
+    {
+      "path": "components/DeviceCleanupNotice.tsx",
+      "beforeSha256": "4ef5d5334a50bd7f9bfecd5a46829ad1654d36c9d27aaac9a29cfaadfa34bdec",
+      "afterSha256": "5611524ffed7ad880c8f03f9058c7958f3945e11ff866d6489aa7ec502303956"
+    },
+    {
+      "path": "lib/accountDeviceMaintenance.ts",
+      "beforeSha256": "9754bcf28b494bffb079e86d45aecc0929a06cf3ae427834aa6d094572eca79e",
+      "afterSha256": "85f94030f555ee62e2774a15f861303bc3e6adade7af9a375c8bcd348739efed"
+    },
+    {
+      "path": "lib/deletedAccountDeviceCleanup.ts",
+      "beforeSha256": "97d12c7e5f274479becab5e938c81f61d3c073470053f83bca2ba1c1a12cb7b2",
+      "afterSha256": "de61eae4e91d625922f0e2298ddb6731944837a9904804ff9d617d9e9ab6ae28"
+    },
+    {
+      "path": "lib/deletedAccountDeviceJournal.ts",
+      "beforeSha256": null,
+      "afterSha256": "e2744557f8dc6e5da8488cebdca092fd35bc84f1cc10d9d538852a085cbae09d"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "3821d008d249abc6c521db9f5bf48d9c54cc7db02d7bc4f7e66c89379530687c",
+      "afterSha256": "3d1f9f07a55ac285bed0a63d659be769f48f184a64dfb8d57961fd3c1f3910bd"
+    },
+    {
+      "path": "scripts/test-deleted-account-device-cleanup.mjs",
+      "beforeSha256": "c7e9eb8e417b6130fd88518f73810ed9150d42b96aa7d3b5c5d445a81e6a0fb1",
+      "afterSha256": "286d57e66c847a914e1355a2289807644c55860eb18ef78dbca2bbfc7a24a5dc"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "9db1dc6f87de4d28ab83efbc6e31c15a1ca2835a08ae64877b0b38b7910e1600",
+      "afterSha256": "154c9dbe8a60f1902c3fa7ae48b99b3fb2301f78901775870c00c3c2a6233f0a"
+    }
+  ]
+}

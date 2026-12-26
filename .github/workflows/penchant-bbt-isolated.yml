@@ -22,13 +22,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Confirmed account deletion clears synthetic local backups
+          - group: Chromium local cleanup retry after reload
+            engine: chromium
+            suites: --suite deletedAccountDeviceCleanupGatedReload
+          - group: WebKit local cleanup retry after reload
+            engine: webkit
+            suites: --suite webkitDeletedAccountDeviceCleanupGatedReload
+          - group: Ordinary confirmed deletion removes pending marker
             engine: chromium
             suites: --suite deletedAccountDeviceCleanup
-          - group: Account-gated local cleanup retry with no second deletion
-            engine: chromium
-            suites: --suite deletedAccountDeviceCleanupGatedRetry
-          - group: Device cleanup policies and paired native source maps
+          - group: Local cleanup journal policies and paired native source maps
             engine: native
             suites: ""
     steps:
@@ -2036,6 +2039,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 8-file deleted-account-local-backups overlay.")
           PYOVERLAY
+      - name: Verify exact deleted-account-cleanup-restart overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/deleted-account-cleanup-restart")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="761c7c49a3ba465f2102d1b23949c3cbf4ce786d680d602e14f49b58066d1758" and len(m["files"])==7
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="58f91ae25b71a2d6ec89ef920fb3c722786b75480226b08c4cdfe8424c2036be"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 7-file deleted-account-cleanup-restart overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2051,7 +2075,7 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           node --experimental-strip-types --test scripts/test-deleted-account-device-cleanup.mjs scripts/test-device-caption-draft.mjs scripts/test-device-publish-review.mjs scripts/test-account-deletion-ui.mjs scripts/test-pilot-regressions.mjs scripts/test-loopback-route-transport.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs app/delete-account.tsx app/sign-in.tsx lib/accountDeviceMaintenance.ts lib/deletedAccountDeviceCleanup.ts components/DeviceCleanupNotice.tsx
+          node scripts/check-native-pilot.mjs lib/deletedAccountDeviceJournal.ts lib/accountDeviceMaintenance.ts lib/deletedAccountDeviceCleanup.ts components/DeviceCleanupNotice.tsx
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'
