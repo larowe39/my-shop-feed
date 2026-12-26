@@ -1,0 +1,104 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 04bc75d..bd8c31c 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -179,6 +179,8 @@ const suites = Object.freeze({
+   starterBrandIdentityFence:{PENCHANT_SMOKE_STARTER_BRAND_IDENTITY_FENCE:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   brandSuggestionCoherence:{PENCHANT_SMOKE_BRAND_SUGGESTION_COHERENCE:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   brandCrossIndexConflict:{PENCHANT_SMOKE_BRAND_CROSS_INDEX_CONFLICT:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  crossNicheTypedHintViewer:{PENCHANT_SMOKE_BRAND_NAME_HINTS:"expanded-on",PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  crossNicheTypedHintOff:{PENCHANT_SMOKE_BRAND_NAME_HINTS:"expanded-off",PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   expandedBrandNameHintsViewer:{PENCHANT_SMOKE_BRAND_NAME_HINTS:"expanded-on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   expandedBrandNameHintsOff:{PENCHANT_SMOKE_BRAND_NAME_HINTS:"expanded-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedBrandNameHintsOn:{PENCHANT_SMOKE_BRAND_NAME_HINTS:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index f8b1047..f437366 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -14089,11 +14089,11 @@ test(discoveryPhotoRecovery
+       }
+       if(process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS){
+         const on=["on","expanded-on"].includes(process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS);
+-        const name=expandedNameHints?"Taylor Stitch":"Yamaha",manualName=expandedNameHints?"Fixture Cable Knit Sweater":"Fixture Trail Sled",category=expandedNameHints?"fashion":"automotive",categoryName=expandedNameHints?"Fashion":"Automotive",canonicalName=expandedNameHints?"PUMA":"Ducati";
++        const crossNiche=process.env.PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT==="1",name=crossNiche?"OtterBox":expandedNameHints?"Taylor Stitch":"Yamaha",manualName=crossNiche?"Fixture phone case":expandedNameHints?"Fixture Cable Knit Sweater":"Fixture Trail Sled",category=crossNiche?"electronics":expandedNameHints?"fashion":"automotive",categoryName=crossNiche?"Electronics":expandedNameHints?"Fashion":"Automotive",canonicalName=expandedNameHints?"PUMA":"Ducati";
+         const button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true});
+         const textName=page.getByRole("textbox",{name:"Product name (optional)",exact:true});
+         const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
+-        const captionText=expandedNameHints?"A fictional sweater on the shelf":"A fictional sled in the garage";await caption.fill(captionText);
++        const captionText=crossNiche?"A fictional phone case on the desk":expandedNameHints?"A fictional sweater on the shelf":"A fictional sled in the garage";await caption.fill(captionText);
+         const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").press("Enter")]);
+         await chooser.setFiles({name:"synthetic-sled.png",mimeType:"image/png",buffer:fixtureAvatarPng});await visibleText("Photo Ready").waitFor();
+         let productReads=0,brandReads=0;
+@@ -14107,7 +14107,7 @@ test(discoveryPhotoRecovery
+           productReads++;return r.fulfill({json:[]});
+         });
+         const hint=button("Brand suggestion: "+name+" · name only");
+-        await brand.fill(name);
++        await brand.fill(crossNiche?"otter box":name);
+         if(!on){await visibleText("Can’t find it? Keep what you typed. You can still post without a product.").waitFor();assert.equal(await hint.count(),0);assert.equal(await caption.inputValue(),captionText);assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;}
+         await hint.waitFor();await hint.press("Enter");
+         await visibleText("Brand name only. No catalog product is linked. Enter an optional product name below, or keep the photo and caption.").waitFor();
+@@ -14147,16 +14147,16 @@ test(discoveryPhotoRecovery
+           assert.ok(published);state.collectionAdditions=[published];
+           await page.goto(origin+"/profile");await button("Sign Out").press("Enter");await page.getByRole("heading",{name:"PENCHANT · Account required",exact:true}).waitFor();
+           await page.goto(origin+"/sign-in");await page.getByPlaceholder("Email",{exact:true}).fill(commerceBuyerEmail);await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);await button("Sign in").press("Enter");
+-          await page.getByRole("tab",{name:/Categories$/}).click();await button("Browse Fashion category").click();
++          await page.getByRole("tab",{name:/Categories$/}).click();await button("Browse "+categoryName+" category").click();
+           const tile=button("Open "+captionText);await tile.waitFor();await tile.locator("img").evaluate(i=>i.decode());await tile.press("Enter");await page.waitForURL(u=>u.pathname==="/"+publishedSellerListingId);
+           await visibleText("Product named by creator: "+manualName).waitFor();assert.equal(await button("Show tagged product").count(),0);assert.equal(await button("Open Link").count(),0);assert.equal(await button("Edit Post").count(),0);
+-          let saved=false,writes=0;
++          let saved=false,writes=0,attempts=0;
+           await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/product_saves",r=>{
+             const req=r.request();if(req.method()==="GET"){assert.equal(new URL(req.url()).searchParams.get("user_id"),"eq."+commerceBuyerId);return r.fulfill({json:saved?[{product_id:publishedSellerListingId}]:[]});}
+-            if(req.method()==="POST"){const v=req.postDataJSON();assert.equal(v.user_id,commerceBuyerId);assert.equal(v.product_id,publishedSellerListingId);saved=true;writes++;return r.fulfill({status:201,json:[]});}return r.fallback();
++            if(req.method()==="POST"){const v=req.postDataJSON();assert.equal(v.user_id,commerceBuyerId);assert.equal(v.product_id,publishedSellerListingId);attempts++;if(crossNiche&&attempts===1)return r.fulfill({status:503,json:{message:"Synthetic retry"}});saved=true;writes++;return r.fulfill({status:201,json:[]});}return r.fallback();
+           });
+-          await button("Save product").press("Enter");await button("Remove saved product").waitFor();await page.reload();await button("Remove saved product").waitFor();
+-          assert.equal(writes,1);assert.equal(state.shopClicks+state.commerceBuyerShopClicks,0);
++          await button("Save product").press("Enter");if(crossNiche){await page.getByRole("alert").filter({hasText:/save/i}).waitFor();assert.equal(writes,0);await button("Save product").press("Enter");}await button("Remove saved product").waitFor();await page.reload();await button("Remove saved product").waitFor();
++          assert.equal(writes,1);assert.equal(attempts,crossNiche?2:1);assert.equal(state.shopClicks+state.commerceBuyerShopClicks,0);
+         }
+         assert.deepEqual(failures,[]);return;
+       }
+@@ -16320,7 +16320,7 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Bosch",name,{id:null,category:"automotive"});return;
+         }
+         if(knownBrandMode==="namehint"||knownBrandMode==="namehint-off"){
+-          const crossNiche=process.env.PENCHANT_SMOKE_CROSS_NICHE_NAME_HINT==="1",makerName=crossNiche?"Owala":"Taylor Stitch",printedName=makerName.toUpperCase();
++          const crossNiche=process.env.PENCHANT_SMOKE_CROSS_NICHE_NAME_HINT==="1",makerName=crossNiche?"Lodge Cast Iron":"Taylor Stitch",printedName=makerName.toUpperCase();
+           const exact=await labelBytes([printedName]),competing=await labelBytes([printedName,"PUMA"]),known=await labelBytes(["NIKE"]);
+           const button=name=>page.getByRole("button",{name,exact:true});
+           const useName=button("Use printed brand: "+makerName),useNike=button("Use printed brand: Nike");
+@@ -16333,7 +16333,16 @@ test(discoveryPhotoRecovery
+                this.addEventListener("message",event=>{if(event.data?.type==="complete")globalThis.__syntheticNameHints.push(event.data.labels);});}
+             };
+           });
+-          await pickPhoto(exact,"fixture-taylor-stitch.png");
++          if(crossNiche&&knownBrandMode!=="namehint-off"){
++            // Actual isolated OWALA read previously produced .91. Keep the
++            // strict confidence floor and prove it abstains rather than tagging.
++            const weak=await labelBytes(["OWALA"]);await pickPhoto(weak,"fixture-owala-weak.png");
++            await visibleText("Printed names were uncertain or competing. Enter product details yourself.").waitFor();
++            assert.equal(await button("Use printed brand: Owala").count(),0);assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),postTitle);
++            const readings=await page.evaluate(()=>globalThis.__syntheticNameHints.flat());
++            assert.ok(readings.some(r=>r.text==="OWALA"&&r.confidence<.94));
++          }
++          await pickPhoto(exact,"fixture-name-hint-exact.png");
+           if(knownBrandMode==="namehint-off"){
+             await negative.waitFor();assert.equal(await useName.count(),0);assert.equal(await brand.inputValue(),"");
+             await pickPhoto(known,"fixture-known-maker.png");await useNike.waitFor();
+@@ -16392,11 +16401,11 @@ test(discoveryPhotoRecovery
+           await useName.press("Enter");await visibleText("Brand name only. No catalog product is linked. Enter an optional product name below, or keep the photo and caption.").waitFor();
+           assert.equal(await brand.inputValue(),makerName);assert.equal(await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).count(),0);
+           assert.equal(await button("Use label suggestion").count(),0);
+-          const productName=crossNiche?"Synthetic water bottle":"Synthetic cable sweater";await page.getByRole("textbox",{name:"Product name (optional)",exact:true}).fill(productName);
+-          await button(crossNiche?"Category: Outdoors":"Category: Fashion").press("Enter");assert.equal(productReads,0);assert.equal(await caption.inputValue(),postTitle);
++          const productName=crossNiche?"Synthetic cast iron pan":"Synthetic cable sweater";await page.getByRole("textbox",{name:"Product name (optional)",exact:true}).fill(productName);
++          await button(crossNiche?"Category: Home":"Category: Fashion").press("Enter");assert.equal(productReads,0);assert.equal(await caption.inputValue(),postTitle);
+           assert.equal(await page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}).inputValue(),"");
+           assert.equal(publishWrites,0);
+-          await publishPhotoOnlyFromUnrecognizedLabel(exact,true,makerName,productName,{id:null,category:crossNiche?"outdoors":"fashion"});return;
++          await publishPhotoOnlyFromUnrecognizedLabel(exact,true,makerName,productName,{id:null,category:crossNiche?"home":"fashion"});return;
+         }
+         if(knownBrandMode==="snowmobile"||knownBrandMode==="snowmobile-off"){
+           // Diagnostics contain only generated isolated fixture text, not real photo data.
