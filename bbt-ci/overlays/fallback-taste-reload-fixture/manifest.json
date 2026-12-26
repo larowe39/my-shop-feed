@@ -1,0 +1,13 @@
+{
+  "baseSource": "b90487af9dfa9af418e4576032e6ec18a519b5cc",
+  "candidateSource": "7172d74a06cec02827f5673185a78096ed8910ef",
+  "baseOverlaySha256": "5a9d6ef58ef465c9cbc41c405a3c444c62254fc209b690638c57633d8672aa9e",
+  "patchSha256": "9d573e7ebfb15b39ece00e6dc75ceb0cf3edd85a6215b5949a0d948b6f9be235",
+  "files": [
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "25c49b7edd2107c7988d2d4dbe0308a428bcb824437107cee0190a5a669d56b7",
+      "afterSha256": "2c040f62f83ec6f23d8db74fd112cfada89f583f5bdc92c06c9784fed1407e3d"
+    }
+  ]
+}

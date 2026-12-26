@@ -1,0 +1,19 @@
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 4d28ac94..9733b68a 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -9598,7 +9598,13 @@ test(discoveryPhotoRecovery
+       assert.ok(order.includes("Open "+shoes.title)&&order.includes("Open "+neutral.title));
+       assert.equal(order.indexOf("Open "+shoes.title)<order.indexOf("Open "+neutral.title),enabled);
+       await page.getByRole("tab",{name:/Feed$/}).click();
+-      await page.reload();await awaitFeedOrder();
++      // Tab navigation can commit asynchronously. Verify the actual Feed
++      // destination and confirmed order before reloading that destination.
++      await page.waitForURL(origin+"/");
++      await awaitFeedOrder();
++      await page.reload();
++      await page.waitForURL(origin+"/");
++      await awaitFeedOrder();
+       assert.ok(tasteReads>0&&likeReads>=2);
+       assert.equal(state.saveWrites+state.shopClicks+state.likeWrites,0);
+       assert.deepEqual(failures,[]);

@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Home and Discover approved reaction fallback on and off
+          - group: Canonical reaction fallback after Feed navigation and reload
             engine: chromium
+            suites: --suite fallbackCanonicalAffinity
+          - group: Canonical reaction fallback disabled legacy order and reload
+            engine: chromium
+            suites: --suite fallbackCanonicalAffinityOff
+          - group: Local WebKit reaction fallback on and off
+            engine: webkit
             suites: --suite fallbackCanonicalAffinity --suite fallbackCanonicalAffinityOff
-          - group: Structural niche fallback and existing feed preference
-            engine: chromium
-            suites: --suite fallbackDiscoveryNiches
-          - group: Local canonical affinity policies and paired native source
-            engine: native
-            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -2539,6 +2539,27 @@ jobs:
           for f in m["files"]:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 3-file fallback-taste-identity overlay.")
+          PYOVERLAY
+      - name: Verify exact fallback-taste-reload-fixture overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/fallback-taste-reload-fixture")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="5a9d6ef58ef465c9cbc41c405a3c444c62254fc209b690638c57633d8672aa9e" and len(m["files"])==1
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="9d573e7ebfb15b39ece00e6dc75ceb0cf3edd85a6215b5949a0d948b6f9be235"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 1-file fallback-taste-reload-fixture overlay.")
           PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
