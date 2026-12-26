@@ -1,0 +1,78 @@
+{
+  "baseSource": "970de5e6fef64cd158a1dca6c83f254b0d5851bc",
+  "candidateSource": "17794357230bfa23f8836a112fdaa80cb4068283",
+  "baseOverlaySha256": "d3ef561a33216d6a974f0a351598e547397375434aae36f34a09107b26cd457b",
+  "patchSha256": "3e901584ed513fa749c1d2d40b478494efd30adee6f404e3fdf113e2bc98c6af",
+  "files": [
+    {
+      "path": "catalog-data/automotive/kawasaki.json",
+      "beforeSha256": null,
+      "afterSha256": "818f1a2809651b0a15eca60265de6fd19347b1e21e19ed015528c24903c6a99a"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "aafa4c8081b4d457017757639202339e8531823f5eb6c2ab52092d26d0d4fcf7",
+      "afterSha256": "cf8a02709cb60dce149b5fe6ddbf5b967f4d38f498f2818b9f46dd84b2035372"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "5b92b0faa7b51a23f4528881ec6ec7aa68205d814bc5595707c51f43042cd2ae",
+      "afterSha256": "636cb662cca15e32f4dd246203aacd9656a8b1582b5f0a2b70cede68aae5fe24"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "51bc0999a2b61333d50ac135bd086ae09f2dd5adfc1eb4fe56f300aa894e852d",
+      "afterSha256": "8ca305f7c984ab925d83f3bbbc21bdd8d0a4539d3b8a245c93d2ae075c3cd8f8"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "76b18994f4de7ab80a905d62a91a7c1023cd8eb2627cfe4f90c2685ab08e946f",
+      "afterSha256": "bced5a0515b7de0b79dadf6f12bfdf3e001b8009903f37a48b410ce6feb4463e"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "c26fe28e2c5b7ffd8f55d677f9ec05ff9bbcb8e474f17af322e91c8bdb770e0b",
+      "afterSha256": "a01541aaef374d8916040a19257c12f7ef22ed70c268d8a4fe65a36d7a0f6987"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "bc52b470b4832df90d879ef5fcbb7915e790d99df3f5c4e44ca4715d24f7bc66",
+      "afterSha256": "c0d02d8315794dff6e347ac0ef5c5f8b508fc192a184d4c902d4a52bf3cb25c5"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "ae107104812483c0975bd56c1223af45e5ddd02f0e89ea24e5b789239f55e8a6",
+      "afterSha256": "e1e226ea74d2c50468db954c169a1dee9ff20e5c210707d60aeba4b7477b5972"
+    },
+    {
+      "path": "scripts/test-creator-tagged-fitness-browse.mjs",
+      "beforeSha256": "c5e50a6cb6eac6b8cccbc7427b40761fd5f8fae3806590feb7426af8c8d093bc",
+      "afterSha256": "4864558dc3a557f376e7a4ba24cd1657d7e09009f937a542edb15360402465f5"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "90a84cc3e8f2a0b7e2f65c90c0aea75bb016263365a9121e92046e8c2ec002ca",
+      "afterSha256": "0df8c1971e711e2e830055aaa90c5a5ea013a153927f32a47d218ee4cc758e06"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "911d36ee660b5f7a06195dbae093eaed0a4defd69ac74dbf58790bdcf15f9f43",
+      "afterSha256": "e7b54aff0d21a80cde0d0310fe7867f0aa0357134acdbf6f966d9c8067867fa2"
+    },
+    {
+      "path": "scripts/test-reviewed-brand-name-hints.mjs",
+      "beforeSha256": "0247a1202abb3d5469665e9de80e7e35a4c871266c749631df59e1ad42b16fc4",
+      "afterSha256": "94770d00c220aeb8bc6f75cb0cfadb0088def640539d26631f2dfa42fa6c6511"
+    },
+    {
+      "path": "scripts/test-reviewed-kawasaki-starter-catalog.mjs",
+      "beforeSha256": null,
+      "afterSha256": "b20c87a7a52d62969797a4ca9ee3d41b7970b267abb2b27a911f12bedf1124c1"
+    },
+    {
+      "path": "docs/reviewed-brand-name-hints.json",
+      "beforeSha256": null,
+      "afterSha256": "10db172c8caf6ac874f0d2e9a4f21bb22dc2aac3d2582b23984bc6e2d1fa9b6f"
+    }
+  ]
+}

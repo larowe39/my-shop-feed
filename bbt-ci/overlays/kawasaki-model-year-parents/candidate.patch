@@ -1,0 +1,871 @@
+diff --git a/catalog-data/automotive/kawasaki.json b/catalog-data/automotive/kawasaki.json
+new file mode 100644
+index 0000000..78a4f39
+--- /dev/null
++++ b/catalog-data/automotive/kawasaki.json
+@@ -0,0 +1,172 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "automotive",
++  "brand": {
++    "slug": "kawasaki",
++    "name": "Kawasaki",
++    "websiteUrl": "https://www.kawasaki.com/en-us/"
++  },
++  "families": [
++    {
++      "slug": "ninja",
++      "name": "Ninja",
++      "subcategoryPath": [
++        "vehicles",
++        "motorcycles"
++      ]
++    },
++    {
++      "slug": "z",
++      "name": "Z",
++      "subcategoryPath": [
++        "vehicles",
++        "motorcycles"
++      ]
++    },
++    {
++      "slug": "vulcan",
++      "name": "Vulcan",
++      "subcategoryPath": [
++        "vehicles",
++        "motorcycles"
++      ]
++    },
++    {
++      "slug": "versys",
++      "name": "Versys",
++      "subcategoryPath": [
++        "vehicles",
++        "motorcycles"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "kawasaki-2026-ninja-500",
++      "name": "2026 Ninja 500",
++      "family": "ninja",
++      "subcategoryPath": [
++        "vehicles",
++        "motorcycles"
++      ],
++      "releaseYear": 2026,
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.kawasaki.com/en-us/motorcycle/ninja/sport/ninja-500/2026-ninja-500",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "aliases": [
++        "Kawasaki 2026 Ninja 500"
++      ],
++      "variants": []
++    },
++    {
++      "slug": "kawasaki-2026-ninja-650",
++      "name": "2026 Ninja 650",
++      "family": "ninja",
++      "subcategoryPath": [
++        "vehicles",
++        "motorcycles"
++      ],
++      "releaseYear": 2026,
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.kawasaki.com/en-us/motorcycle/ninja/sport/ninja-650/2026-ninja-650",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "aliases": [
++        "Kawasaki 2026 Ninja 650"
++      ],
++      "variants": []
++    },
++    {
++      "slug": "kawasaki-2026-z500-abs",
++      "name": "2026 Z500 ABS",
++      "family": "z",
++      "subcategoryPath": [
++        "vehicles",
++        "motorcycles"
++      ],
++      "releaseYear": 2026,
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.kawasaki.com/en-us/motorcycle/z/supernaked/z500/2026-z500-abs",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "aliases": [
++        "Kawasaki 2026 Z500 ABS"
++      ],
++      "variants": []
++    },
++    {
++      "slug": "kawasaki-2026-z650-s-abs",
++      "name": "2026 Z650 S ABS",
++      "family": "z",
++      "subcategoryPath": [
++        "vehicles",
++        "motorcycles"
++      ],
++      "releaseYear": 2026,
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.kawasaki.com/en-us/motorcycle/z/supernaked/z650/2026-z650-s-abs",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "aliases": [
++        "Kawasaki 2026 Z650 S ABS"
++      ],
++      "variants": []
++    },
++    {
++      "slug": "kawasaki-2026-vulcan-s",
++      "name": "2026 Vulcan S",
++      "family": "vulcan",
++      "subcategoryPath": [
++        "vehicles",
++        "motorcycles"
++      ],
++      "releaseYear": 2026,
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.kawasaki.com/en-us/motorcycle/vulcan/sport-cruiser/vulcan-s/2026-vulcan-s",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "aliases": [
++        "Kawasaki 2026 Vulcan S"
++      ],
++      "variants": []
++    },
++    {
++      "slug": "kawasaki-2026-versys-650-lt-abs",
++      "name": "2026 Versys 650 LT ABS",
++      "family": "versys",
++      "subcategoryPath": [
++        "vehicles",
++        "motorcycles"
++      ],
++      "releaseYear": 2026,
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.kawasaki.com/en-us/motorcycle/versys/adventure-touring/versys-650/2026-versys-650-lt-abs",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "aliases": [
++        "Kawasaki 2026 Versys 650 LT ABS"
++      ],
++      "variants": []
++    }
++  ]
++}
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index 4f69529..2fa1d0e 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -11,6 +11,7 @@ import canon from "../catalog-data/electronics/canon.json" with {type:"json"};
+ import nikon from "../catalog-data/electronics/nikon.json" with {type:"json"};
+ import harley from "../catalog-data/automotive/harley-davidson.json" with {type:"json"};
+ import indian from "../catalog-data/automotive/indian-motorcycle.json" with {type:"json"};
++import kawasaki from "../catalog-data/automotive/kawasaki.json" with {type:"json"};
+ import triumph from "../catalog-data/automotive/triumph-motorcycles.json" with {type:"json"};
+ import skiDoo from "../catalog-data/automotive/ski-doo.json" with {type:"json"};
+ import polaris from "../catalog-data/automotive/polaris.json" with {type:"json"};
+@@ -144,7 +145,7 @@ for(const row of workshop){
+ }
+ const vehicleDepartment=taxonomy.categories.find(c=>c.slug==="automotive")?.subcategories?.find(c=>c.slug==="vehicles");
+ const vehicleLeaves=new Map(vehicleDepartment?.subcategories?.map(c=>[c.slug,c.name])??[]);
+-const reviewedVehicleMakers:typeof reviewedMakers=[harley,indian,triumph,skiDoo,polaris,arcticCat];
++const reviewedVehicleMakers:typeof reviewedMakers=[harley,indian,triumph,skiDoo,polaris,arcticCat,kawasaki];
+ for(const maker of reviewedVehicleMakers)for(const p of maker.products){
+  const equipment=p.subcategoryPath[1],equipmentName=vehicleLeaves.get(equipment);
+  if(!equipmentName||p.subcategoryPath.length!==2||p.subcategoryPath[0]!=="vehicles"||p.source?.type!=="manufacturer"||p.source.market!=="US")continue;
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index 971fcf0..6b84821 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -145,6 +145,17 @@ const arcticCat2027Paths:Readonly<Record<string,string>>=Object.freeze({
+   "arctic-cat-2027-m-858-sno-pro-alpha-one":"/snowmobile/2027/m-858-sno-pro-alpha-one",
+ });
+ 
++// Exact model-year pages, including marketed ABS/trim names where specified.
++// No VIN, fitment, manufacture date, or variant is inferred.
++const kawasaki2026Paths:Readonly<Record<string,string>>=Object.freeze({
++  "kawasaki-2026-ninja-500":"/en-us/motorcycle/ninja/sport/ninja-500/2026-ninja-500",
++  "kawasaki-2026-ninja-650":"/en-us/motorcycle/ninja/sport/ninja-650/2026-ninja-650",
++  "kawasaki-2026-z500-abs":"/en-us/motorcycle/z/supernaked/z500/2026-z500-abs",
++  "kawasaki-2026-z650-s-abs":"/en-us/motorcycle/z/supernaked/z650/2026-z650-s-abs",
++  "kawasaki-2026-vulcan-s":"/en-us/motorcycle/vulcan/sport-cruiser/vulcan-s/2026-vulcan-s",
++  "kawasaki-2026-versys-650-lt-abs":"/en-us/motorcycle/versys/adventure-touring/versys-650/2026-versys-650-lt-abs",
++});
++
+ // Direct US bare-tool pages independently checked for the complete marketed
+ // code. Different switch models have different product pages.
+ const reviewedBoschPaths:Readonly<Record<string,string>>=Object.freeze({
+@@ -339,6 +350,7 @@ function verifiedUrl(row:Row):string|null{
+    if(key&&row.brand==="carhartt"&&host==="www.carhartt.com"&&(path==="/product/"+key||path.startsWith("/product/"+key+"/")))return row.url;
+    return null;
+  }
++ if(row.brand==="kawasaki"&&row.category==="automotive"&&row.model===null&&host==="www.kawasaki.com"&&kawasaki2026Paths[row.key]===url.pathname)return row.url;
+  if(row.brand==="arctic-cat"&&row.category==="automotive"&&row.model===null&&host==="www.arcticcat.com"&&arcticCat2027Paths[row.key]===path)return row.url;
+  if(row.brand==="rogue-fitness"&&row.category==="fitness"&&row.model===null&&host==="www.roguefitness.com"&&reviewedRogueFitnessPaths[row.key]===url.pathname)return row.url;
+  if(row.brand==="rep-fitness"&&row.category==="fitness"&&row.model===null&&host==="repfitness.com"&&reviewedRepFitnessPaths[row.key]===url.pathname)return row.url;
+@@ -379,7 +391,7 @@ function verifiedUrl(row:Row):string|null{
+ }
+ export function officialProductSource(brand:UploadBrand|null,product:UploadProduct|null){
+  if(!brand||!product||product.barcodeVariant)return null;
+- if(["fever-tree","knipex","stanley-tools","rep-fitness","rogue-fitness","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op"].includes(brand.slug)&&product.id!==null)return null;
++ if(["kawasaki","fever-tree","knipex","stanley-tools","rep-fitness","rogue-fitness","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op"].includes(brand.slug)&&product.id!==null)return null;
+  const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  if(brand.id!==null&&!uuid.test(brand.id)||product.id!==null&&(!brand.id||!uuid.test(product.id)))return null;
+  const matching=rows.filter(row=>row.brand===brand.slug&&row.brandName===brand.name&&
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index c380280..fed33b5 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -1951,5 +1951,59 @@
+     "model": "3497-22",
+     "category": "automotive",
+     "url": "https://www.milwaukeetool.com/3497-22"
++  },
++  {
++    "brand": "kawasaki",
++    "brandName": "Kawasaki",
++    "key": "kawasaki-2026-ninja-500",
++    "name": "2026 Ninja 500",
++    "model": null,
++    "category": "automotive",
++    "url": "https://www.kawasaki.com/en-us/motorcycle/ninja/sport/ninja-500/2026-ninja-500"
++  },
++  {
++    "brand": "kawasaki",
++    "brandName": "Kawasaki",
++    "key": "kawasaki-2026-ninja-650",
++    "name": "2026 Ninja 650",
++    "model": null,
++    "category": "automotive",
++    "url": "https://www.kawasaki.com/en-us/motorcycle/ninja/sport/ninja-650/2026-ninja-650"
++  },
++  {
++    "brand": "kawasaki",
++    "brandName": "Kawasaki",
++    "key": "kawasaki-2026-z500-abs",
++    "name": "2026 Z500 ABS",
++    "model": null,
++    "category": "automotive",
++    "url": "https://www.kawasaki.com/en-us/motorcycle/z/supernaked/z500/2026-z500-abs"
++  },
++  {
++    "brand": "kawasaki",
++    "brandName": "Kawasaki",
++    "key": "kawasaki-2026-z650-s-abs",
++    "name": "2026 Z650 S ABS",
++    "model": null,
++    "category": "automotive",
++    "url": "https://www.kawasaki.com/en-us/motorcycle/z/supernaked/z650/2026-z650-s-abs"
++  },
++  {
++    "brand": "kawasaki",
++    "brandName": "Kawasaki",
++    "key": "kawasaki-2026-vulcan-s",
++    "name": "2026 Vulcan S",
++    "model": null,
++    "category": "automotive",
++    "url": "https://www.kawasaki.com/en-us/motorcycle/vulcan/sport-cruiser/vulcan-s/2026-vulcan-s"
++  },
++  {
++    "brand": "kawasaki",
++    "brandName": "Kawasaki",
++    "key": "kawasaki-2026-versys-650-lt-abs",
++    "name": "2026 Versys 650 LT ABS",
++    "model": null,
++    "category": "automotive",
++    "url": "https://www.kawasaki.com/en-us/motorcycle/versys/adventure-touring/versys-650/2026-versys-650-lt-abs"
+   }
+ ]
+diff --git a/lib/uploadCatalogBrands.json b/lib/uploadCatalogBrands.json
+index 49f2eaa..e2b1a62 100644
+--- a/lib/uploadCatalogBrands.json
++++ b/lib/uploadCatalogBrands.json
+@@ -347,6 +347,10 @@
+     "slug": "jordan",
+     "name": "Jordan"
+   },
++  {
++    "slug": "kawasaki",
++    "name": "Kawasaki"
++  },
+   {
+     "slug": "keychron",
+     "name": "Keychron"
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index c633a05..4aa182c 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -616,6 +616,12 @@
+   {"brand":"jordan","slug":"jordan-air-jordan-5-retro","name":"Air Jordan 5 Retro","model":null,"category":"shoes"},
+   {"brand":"jordan","slug":"jordan-luka-3","name":"Luka 3","model":null,"category":"shoes"},
+   {"brand":"jordan","slug":"jordan-tatum-2","name":"Tatum 2","model":null,"category":"shoes"},
++  {"brand":"kawasaki","slug":"kawasaki-2026-ninja-500","name":"2026 Ninja 500","model":null,"category":"automotive"},
++  {"brand":"kawasaki","slug":"kawasaki-2026-ninja-650","name":"2026 Ninja 650","model":null,"category":"automotive"},
++  {"brand":"kawasaki","slug":"kawasaki-2026-versys-650-lt-abs","name":"2026 Versys 650 LT ABS","model":null,"category":"automotive"},
++  {"brand":"kawasaki","slug":"kawasaki-2026-vulcan-s","name":"2026 Vulcan S","model":null,"category":"automotive"},
++  {"brand":"kawasaki","slug":"kawasaki-2026-z500-abs","name":"2026 Z500 ABS","model":null,"category":"automotive"},
++  {"brand":"kawasaki","slug":"kawasaki-2026-z650-s-abs","name":"2026 Z650 S ABS","model":null,"category":"automotive"},
+   {"brand":"keychron","slug":"keychron-k2-pro","name":"K2 Pro","model":"K2 Pro","category":"electronics"},
+   {"brand":"keychron","slug":"keychron-k8-pro","name":"K8 Pro","model":"K8 Pro","category":"electronics"},
+   {"brand":"keychron","slug":"keychron-q1-pro","name":"Q1 Pro","model":"Q1 Pro","category":"electronics"},
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index 8ff0804..b5f8a26 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "b10b13c55da9cf896862372cf293f33b92de9016dbe5a528eb2835918d2ee178",
+-  "starterSha256": "2c70e4316cff4017e673b580d9ba18ca8e619600a94943230b7e818573f70aa4",
++  "manifestSha256": "4f174b1897e8c367ce6c11c9692f5dfec10459e6e8614d61a35eb41c3da0a36a",
++  "starterSha256": "451e5881f79c9931ddd40cee92de15bc666e4f5ab9cbe9d076f114c568d1dcde",
+   "manifest": {
+-    "files": 217,
+-    "brands": 211,
+-    "products": 1384,
+-    "sourceBackedProducts": 320,
++    "files": 222,
++    "brands": 216,
++    "products": 1422,
++    "sourceBackedProducts": 358,
+     "directCodeProducts": 22,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+-    "brands": 211,
+-    "products": 1384,
++    "brands": 216,
++    "products": 1422,
+     "directCodeProducts": 22,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1263,
++    "noSupportedCodes": 1301,
+     "globallySuggestible": 22,
+     "globallySuggestibleWithVariantIndexes": 121,
+     "suggestibleWithinBrand": 121,
+@@ -41,10 +41,10 @@
+       },
+       {
+         "category": "automotive",
+-        "products": 165,
++        "products": 181,
+         "directCodeProducts": 22,
+         "variantOnlyProducts": 0,
+-        "noSupportedCodes": 143,
++        "noSupportedCodes": 159,
+         "globallySuggestible": 22,
+         "globallySuggestibleWithVariantIndexes": 22,
+         "suggestibleWithinBrand": 22
+@@ -71,10 +71,10 @@
+       },
+       {
+         "category": "fashion",
+-        "products": 135,
++        "products": 145,
+         "directCodeProducts": 0,
+         "variantOnlyProducts": 0,
+-        "noSupportedCodes": 135,
++        "noSupportedCodes": 145,
+         "globallySuggestible": 0,
+         "globallySuggestibleWithVariantIndexes": 0,
+         "suggestibleWithinBrand": 0
+@@ -101,10 +101,10 @@
+       },
+       {
+         "category": "home",
+-        "products": 77,
++        "products": 89,
+         "directCodeProducts": 0,
+         "variantOnlyProducts": 5,
+-        "noSupportedCodes": 72,
++        "noSupportedCodes": 84,
+         "globallySuggestible": 0,
+         "globallySuggestibleWithVariantIndexes": 5,
+         "suggestibleWithinBrand": 5
+@@ -197,15 +197,15 @@
+     ]
+   },
+   "modelReviewed": {
+-    "parents": 87,
+-    "brands": 18,
++    "parents": 93,
++    "brands": 19,
+     "byCategory": {
+-      "automotive": 35,
++      "automotive": 41,
+       "electronics": 18,
+       "fashion": 25,
+       "home": 9
+     },
+-    "sha256": "ca1bf086dbac598f7d7ed39762035517f5fbd761a85b75da5000603b59155117"
++    "sha256": "2566aea173c89e5d0b3d489b0ecefcc6f162ba566dd328c39148566915497c1c"
+   },
+   "providerRead": false,
+   "databaseRead": false,
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index c774cd9..4f1d1ec 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -350,6 +350,9 @@ const suites = Object.freeze({
+   creatorTaggedHomeOff:{PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorTaggedWorkshopOlder:{PENCHANT_SMOKE_CREATOR_TAGGED_WORKSHOP:"older",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorTaggedWorkshopAccountSwitch:{PENCHANT_SMOKE_CREATOR_TAGGED_WORKSHOP:"switch",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  creatorKawasakiPublishViewer:{PENCHANT_SMOKE_VEHICLE_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_MOTORCYCLE_STARTER:"1",PENCHANT_SMOKE_KAWASAKI_STARTER:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  kawasakiOfficialSourceOn:{PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"kawasaki",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  kawasakiOfficialSourceOff:{PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"kawasaki-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorMotorcyclePublishViewer:{PENCHANT_SMOKE_VEHICLE_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_MOTORCYCLE_STARTER:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorWatchOptionalSourceViewer:{PENCHANT_SMOKE_WATCH_SOURCE_JOURNEY:"on",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"watch",PENCHANT_SMOKE_WATCH_PRINTED_REFERENCE:"on",PENCHANT_SMOKE_WATCH_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorWatchOptionalSourceOff:{PENCHANT_SMOKE_WATCH_SOURCE_JOURNEY:"off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"watch-off",PENCHANT_SMOKE_WATCH_PRINTED_REFERENCE:"on",PENCHANT_SMOKE_WATCH_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-creator-tagged-fitness-browse.mjs b/scripts/test-creator-tagged-fitness-browse.mjs
+index c6e085d..ab32088 100644
+--- a/scripts/test-creator-tagged-fitness-browse.mjs
++++ b/scripts/test-creator-tagged-fitness-browse.mjs
+@@ -361,3 +361,17 @@ test("Stanley tape measures, levels and squares use exact maker-specific creator
+  }
+  assert.deepEqual(creatorTaggedFitnessRows(all,heads,new Map(),false,"automotive"),[]);
+ });
++
++test("Kawasaki model-year and trim labels stay exact, not inferred from a photo, VIN or another maker", ()=>{
++ const v=(n,brand,label,extra={})=>photo(n,{category:"automotive",brand,product_label:label,...extra});
++ const names=["2026 Ninja 500","2026 Ninja 650","2026 Z500 ABS","2026 Z650 S ABS","2026 Vulcan S","2026 Versys 650 LT ABS"];
++ const reviewed=names.map((name,i)=>v(i+1,"Kawasaki",name));
++ const rejected=[v(7,"Kawasaki","Ninja 500"),v(8,"Kawasaki","2027 Ninja 500"),v(9,"Kawasaki","2026 Z500"),v(10,"Other","2026 Ninja 500"),v(11,"Kawasaki","2026 Ninja 500",{catalog_product_id:id(99)}),v(12,"Kawasaki","2026 Ninja 500",{moderation:{product_id:id(12),status:"pending",is_hidden:false,is_blurred:false}})];
++ const all=[...reviewed,...rejected],head=new Set(all.map(x=>x.id));
++ const rows=creatorTaggedFitnessRows(all,head,new Map(),true,"automotive",undefined,false,undefined,"vehicles");
++ assert.deepEqual(rows.map(r=>r.photo),reviewed);
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,{equipment:"motorcycles",brand:"kawasaki"}),reviewed);
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,{equipment:"motorcycles",brand:"kawasaki",product:"kawasaki-2026-ninja-500"}),[reviewed[0]]);
++ assert.deepEqual(creatorTaggedFitnessRows(all,head,new Map(),true,"automotive",undefined,false,undefined,"workshop"),[]);
++ assert.deepEqual(creatorTaggedFitnessRows(all,head,new Map(),false,"automotive",undefined,false,undefined,"vehicles"),[]);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index d67edfc..568fdeb 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -787,7 +787,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(stagePngCopyMode==="preflight"?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_SIZE_PREFLIGHT:"1"}:{}),
+       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+-      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","bosch","rep-fitness","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","oxo-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","oxo-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(["on","conflict","oversize","status-conflict"].includes(stageStorageCaptureMode)?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+       ...(stageOptionalDiagnosticLedger?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
+       ...((recognitionDiagnosticMode==="on"||barcodeRecognitionDiagnosticMode||typedBarcodeLedgerMode==="on"||typedCatalogGapMode==="on")?{EXPO_PUBLIC_PENCHANT_LEDGER_RECOGNITION_DIAGNOSTIC:"1"}:{}),
+@@ -13628,7 +13628,7 @@ test(discoveryPhotoRecovery
+       }
+       if(fragranceCreatorJourney||watchCreatorJourney||fishingCreatorJourney||(process.env.PENCHANT_SMOKE_MOTORCYCLE_STARTER==="1"||process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER==="1")){
+         const button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true});
+-        const snowmobile=process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER==="1";
++        const snowmobile=process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER==="1",kawasaki=process.env.PENCHANT_SMOKE_KAWASAKI_STARTER==="1";
+         const category=fragranceCreatorJourney?"beauty":watchCreatorJourney?"watches":fishingCreatorJourney?"outdoors":"automotive",categoryName=fragranceCreatorJourney?"Beauty":watchCreatorJourney?"Watches":fishingCreatorJourney?"Outdoors":"Automotive";
+         const captionText=fragranceCreatorJourney?"Fictional fragrance shelf photo":watchCreatorJourney?"Fictional watch collection photo":fishingCreatorJourney?"Fictional fishing reel photo":snowmobile?"Fictional garage snowmobile photo":"Fictional garage motorcycle photo";await caption.fill(captionText);
+         const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
+@@ -13723,6 +13723,7 @@ test(discoveryPhotoRecovery
+           ["Harley Davidson","Harley-Davidson",["Street Glide","Road Glide","Low Rider S"],"Low Rider S"],
+           ["Indian Motorcycle","Indian Motorcycle",["Scout Bobber","Sport Scout","Chief Bobber"],"Chief Bobber"],
+           ["Triumph Motorcycles","Triumph Motorcycles",["Bonneville T120","Bonneville T120 Black","Trident 660","Speed Triple 1200 RS"],"Bonneville T120"],
++          ...(kawasaki?[["Kawasaki","Kawasaki",["2026 Ninja 500","2026 Ninja 650","2026 Z500 ABS","2026 Z650 S ABS","2026 Vulcan S","2026 Versys 650 LT ABS"],"2026 Ninja 500"]]:[]),
+         ])){
+           await brand.fill(typed);
+           await button("Brand suggestion: "+maker).waitFor();
+@@ -13737,7 +13738,7 @@ test(discoveryPhotoRecovery
+           assert.equal(await button("Add official product page").count(),0);assert.equal(publishWrites,0);
+         }
+         if(vehicleCreatorJourney||fishingCreatorJourney||watchCreatorJourney||fragranceCreatorJourney){
+-          const maker=fragranceCreatorJourney?"Le Labo":watchCreatorJourney?"Citizen":fishingCreatorJourney?"Daiwa":snowmobile?"Polaris":"Triumph Motorcycles",parent=fragranceCreatorJourney?"Santal 33 Eau de Parfum":watchCreatorJourney?"Promaster Tough BN0211-50E":fishingCreatorJourney?"Fuego LT":snowmobile?"2027 INDY 200":"Bonneville T120",otherParent=fragranceCreatorJourney?"Bergamote 22 Eau de Parfum":watchCreatorJourney?"Tsuyosa NJ0150-56E":fishingCreatorJourney?"Regal LT":snowmobile?"2027 INDY XC":"Bonneville T120 Black",leaf=fragranceCreatorJourney?"Fragrance":watchCreatorJourney?"Sport Watches":fishingCreatorJourney?"Spinning Reels":snowmobile?"Snowmobiles":"Motorcycles";
++          const maker=fragranceCreatorJourney?"Le Labo":watchCreatorJourney?"Citizen":fishingCreatorJourney?"Daiwa":snowmobile?"Polaris":kawasaki?"Kawasaki":"Triumph Motorcycles",parent=fragranceCreatorJourney?"Santal 33 Eau de Parfum":watchCreatorJourney?"Promaster Tough BN0211-50E":fishingCreatorJourney?"Fuego LT":snowmobile?"2027 INDY 200":kawasaki?"2026 Ninja 500":"Bonneville T120",otherParent=fragranceCreatorJourney?"Bergamote 22 Eau de Parfum":watchCreatorJourney?"Tsuyosa NJ0150-56E":fishingCreatorJourney?"Regal LT":snowmobile?"2027 INDY XC":kawasaki?"2026 Ninja 650":"Bonneville T120 Black",leaf=fragranceCreatorJourney?"Fragrance":watchCreatorJourney?"Sport Watches":fishingCreatorJourney?"Spinning Reels":snowmobile?"Snowmobiles":"Motorcycles";
+           // The final starter selection is explicit after changing makers. Its
+           // photo and caption stay independent, and no retailer link is guessed.
+           if(!fishingPrintedMode&&!watchPrintedMode&&!fragrancePrintedMode){const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").press("Enter")]);
+@@ -14095,6 +14096,28 @@ test(discoveryPhotoRecovery
+         await button("Remove source link").press("Enter");await add.waitFor();assert.equal(await link.inputValue(),"");
+         assert.equal(await caption.inputValue(),"Synthetic Rogue equipment");assert.equal(publishWrites,0);assert.equal(state.shopClicks,0);assert.deepEqual(failures,[]);return;
+       }
++      if(["kawasaki","kawasaki-off"].includes(officialPageMode)){
++        const button=name=>page.getByRole("button",{name,exact:true});
++        const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
++        const add=button("Add official product page"),replace=button("Replace with current official product page");
++        const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});
++        const caption=page.getByRole("textbox",{name:"Caption",exact:true});
++        const text="Synthetic motorcycle photo";await caption.fill(text);
++        const old="https://www.kawasaki.com/en-us/motorcycle/ninja/sport/ninja-500/2026-ninja-500",next="https://www.kawasaki.com/en-us/motorcycle/ninja/sport/ninja-650/2026-ninja-650";
++        const maker=async name=>{await brand.fill(name);await button("Brand suggestion: "+name).press("Enter");};
++        const choose=async name=>{await search.fill(name);await button("Product suggestion: "+name).press("Enter");await visibleText("Automotive · Filled from the product").waitFor();};
++        await maker("Kawasaki");assert.equal(await add.count(),0);
++        await choose("2026 Ninja 500");assert.equal(await link.inputValue(),"");
++        if(officialPageMode==="kawasaki-off"){assert.equal(await add.count(),0);assert.equal(await replace.count(),0);assert.equal(publishWrites,0);assert.equal(await caption.inputValue(),text);assert.deepEqual(failures,[]);return;}
++        await add.press("Enter");assert.equal(await link.inputValue(),old);
++        await button("Change selected product").press("Enter");await choose("2026 Ninja 650");assert.equal(await link.inputValue(),old);
++        await visibleText("This official page may describe a different item. Review or remove it before posting.").waitFor();
++        await replace.press("Enter");assert.equal(await link.inputValue(),next);
++        await link.fill("https://example.invalid/my-motorcycle");await maker("Triumph Motorcycles");await choose("Bonneville T120");
++        assert.equal(await link.inputValue(),"https://example.invalid/my-motorcycle");assert.equal(await add.count(),0);assert.equal(await replace.count(),0);
++        await button("Remove source link").press("Enter");assert.equal(await link.inputValue(),"");assert.equal(await add.count(),0);
++        assert.equal(await caption.inputValue(),text);assert.equal(publishWrites,0);assert.equal(state.shopClicks,0);assert.deepEqual(failures,[]);return;
++      }
+       if(officialPageMode==="arctic-cat"||officialPageMode==="arctic-cat-off"){
+         const button=name=>page.getByRole("button",{name,exact:true});
+         const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index 3f13f7e..c1ee960 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -7,8 +7,8 @@ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,217);
+- assert.equal(new Set(rows.map(r=>r.url)).size,217);
++ assert.equal(rows.length,223);
++ assert.equal(new Set(rows.map(r=>r.url)).size,223);
+  for(const r of rows){
+    const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+@@ -320,3 +320,17 @@ test("exact M12 source offers stay manually selected, distinct from canonical ta
+   assert.equal(reviewedSourceForDifferentProduct(r.url+"?campaign=private",null),false);
+  }
+ });
++
++test("Kawasaki year-specific reviewed references reject yearless, other-year, trim, variant and canonical guesses",()=>{
++ const kawasaki=rows.filter(r=>r.brand==="kawasaki");
++ assert.equal(kawasaki.length,6);
++ for(const r of kawasaki){
++   const b=brand(r),p=product(r);
++   assert.equal(officialProductSource(b,p),r.url);
++   for(const name of [r.name.replace("2026 ",""),r.name.replace("2026","2027"),r.name+" Special Edition"])assert.equal(officialProductSource(b,{...p,name}),null);
++   assert.equal(officialProductSource(b,{...p,barcodeVariant:{id:"fake",name:"color"}}),null);
++   const key="00000000-0000-4000-8000-000000000001";
++   assert.equal(officialProductSource({...b,id:key},{...p,id:key,key}),null);
++ }
++ assert.equal(reviewedSourceForDifferentProduct(kawasaki[0].url,kawasaki[1].url),true);
++});
+diff --git a/scripts/test-reviewed-brand-name-hints.mjs b/scripts/test-reviewed-brand-name-hints.mjs
+index 9d9c1d2..5affbd1 100644
+--- a/scripts/test-reviewed-brand-name-hints.mjs
++++ b/scripts/test-reviewed-brand-name-hints.mjs
+@@ -12,7 +12,7 @@ test("33 manufacturer names have source evidence but no runtime URL, product or
+  assert.deepEqual(roster,sources.map(r=>({slug:"name-hint-"+r.slug,name:r.name})));
+  const catalogRows=[...brands,...food.brands].map(r=>({...r,id:null}));
+  const occupied=new Set(catalogRows.map(r=>key(r.name)));
+- const promoted=new Set(["Harley-Davidson","Indian Motorcycle","Triumph Motorcycles","Arctic Cat","Ski-Doo","Polaris","Dickies","Ralph Lauren","L.L.Bean","REI Co-op","Buck Mason"]);
++ const promoted=new Set(["Harley-Davidson","Indian Motorcycle","Triumph Motorcycles","Arctic Cat","Ski-Doo","Polaris","Dickies","Ralph Lauren","L.L.Bean","REI Co-op","Buck Mason","Kawasaki"]);
+  assert.equal(new Set(roster.map(r=>key(r.name))).size,33);
+  for(const row of roster){
+   assert.equal(occupied.has(key(row.name)),promoted.has(row.name));
+diff --git a/scripts/test-reviewed-kawasaki-starter-catalog.mjs b/scripts/test-reviewed-kawasaki-starter-catalog.mjs
+new file mode 100644
+index 0000000..384bdce
+--- /dev/null
++++ b/scripts/test-reviewed-kawasaki-starter-catalog.mjs
+@@ -0,0 +1,46 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import doc from "../catalog-data/automotive/kawasaki.json" with {type:"json"};
++import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
++import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import official from "../lib/reviewedOfficialProductPages.json" with {type:"json"};
++import roster from "../lib/reviewedManufacturerModelRoster.json" with {type:"json"};
++import {mergeReviewedBrandNameHints} from "../lib/reviewedBrandNameHints.ts";
++import {readCanonicalCategoryFacet,canonicalPhotosAt,canonicalCategoryChoices,chooseCanonicalCategoryStep} from "../lib/canonicalCategoryFunnel.ts";
++
++test("six exact marketed model-year choices use manufacturer pages and suppress the former name-only hint",()=>{
++ const names=["2026 Ninja 500","2026 Ninja 650","2026 Z500 ABS","2026 Z650 S ABS","2026 Vulcan S","2026 Versys 650 LT ABS"];
++ assert.deepEqual(doc.products.map(p=>p.name),names);
++ const brand=brands.find(b=>b.slug==="kawasaki");assert.deepEqual(brand,{slug:"kawasaki",name:"Kawasaki"});
++ assert.deepEqual(mergeReviewedBrandNameHints("Kawasaki",[{...brand,id:null}],[{...brand,id:null}],true),[{...brand,id:null}]);
++ assert.equal(products.filter(p=>p.brand==="kawasaki").length,6);
++ for(const p of doc.products){
++  assert.equal(p.releaseYear,2026);
++  assert.deepEqual(p.subcategoryPath,["vehicles","motorcycles"]);
++  assert.equal(p.source.type,"manufacturer");assert.equal(p.source.market,"US");
++  assert.match(p.source.url,/^https:\/\/www\.kawasaki\.com\/en-us\/motorcycle\/.+\/2026-[a-z0-9-]+$/);
++  assert.equal(p.modelNumber,undefined);assert.equal(p.upc,undefined);assert.equal(p.gtin,undefined);assert.deepEqual(p.variants,[]);
++  assert.deepEqual(products.find(x=>x.slug===p.slug),{brand:"kawasaki",slug:p.slug,name:p.name,model:null,category:"automotive"});
++  assert.equal(official.find(x=>x.key===p.slug)?.url,p.source.url);
++  assert.ok(!roster.some(x=>x.product===p.slug),"typed choice does not add automatic model recognition");
++ }
++});
++const id=n=>"87600000-0000-4000-8000-"+String(n).padStart(12,"0");
++test("canonical Motorcycle wall stays distinct from Workshop and Snowmobiles; linked parents remain separate",()=>{
++ const cat={id:id(1),slug:"automotive",name:"Automotive"};
++ const root={id:id(2),slug:"vehicles",name:"Vehicles",parent_subcategory_id:null,category_id:cat.id};
++ const leaf={id:id(3),slug:"motorcycles",name:"Motorcycles",category_id:cat.id,parent_subcategory_id:root.id,parent_subcategory:root,catalog_categories:cat};
++ const sled={...leaf,id:id(4),slug:"snowmobiles",name:"Snowmobiles"};
++ const brand={id:id(10),name:"Kawasaki",slug:"kawasaki"};
++ const raw=doc.products.map((p,i)=>({id:id(100+i),name:p.name,slug:p.slug,brand_id:brand.id,subcategory_id:leaf.id,catalog_brands:brand,catalog_subcategories:leaf}));
++ const other={id:id(200),name:"Fixture snowmobile",slug:"fixture-snowmobile",brand_id:id(11),subcategory_id:sled.id,catalog_brands:{id:id(11),name:"Fixture maker",slug:"fixture-maker"},catalog_subcategories:sled};
++ const photos=[...raw,other].map((r,i)=>({id:id(300+i),catalog_product_id:r.id,canonicalCategoryFacet:readCanonicalCategoryFacet(r)}));
++ let selection=chooseCanonicalCategoryStep(photos,"automotive",{},root.id);
++ assert.deepEqual(canonicalCategoryChoices(photos,"automotive",selection).choices.map(c=>[c.label,c.count]),[["Motorcycles",6],["Snowmobiles",1]]);
++ selection=chooseCanonicalCategoryStep(photos,"automotive",selection,leaf.id);
++ selection=chooseCanonicalCategoryStep(photos,"automotive",selection,brand.id);
++ assert.equal(canonicalPhotosAt(photos,"automotive",selection).length,6);
++ selection=chooseCanonicalCategoryStep(photos,"automotive",selection,raw[0].id);
++ assert.deepEqual(canonicalPhotosAt(photos,"automotive",selection),[photos[0]]);
++ assert.deepEqual(canonicalPhotosAt(photos,"automotive",{...selection,productId:other.id}),[]);
++});
+diff --git a/docs/reviewed-brand-name-hints.json b/docs/reviewed-brand-name-hints.json
+new file mode 100644
+index 0000000..35f3ab5
+--- /dev/null
++++ b/docs/reviewed-brand-name-hints.json
+@@ -0,0 +1,233 @@
++[
++  {
++    "slug": "abercrombie-fitch",
++    "name": "Abercrombie & Fitch",
++    "source": "https://www.abercrombie.com/shop/us",
++    "lastVerifiedAt": "2026-12-24",
++    "kind": "manufacturer-name-only"
++  },
++  {
++    "slug": "arctic-cat",
++    "name": "Arctic Cat",
++    "source": "https://www.arcticcat.com/",
++    "lastVerifiedAt": "2026-12-24",
++    "kind": "manufacturer-name-only"
++  },
++  {
++    "slug": "banana-republic",
++    "name": "Banana Republic",
++    "source": "https://bananarepublic.gap.com/",
++    "lastVerifiedAt": "2026-12-24",
++    "kind": "manufacturer-name-only"
++  },
++  {
++    "slug": "brooks-brothers",
++    "name": "Brooks Brothers",
++    "source": "https://www.brooksbrothers.com/",
++    "lastVerifiedAt": "2026-12-24",
++    "kind": "manufacturer-name-only"
++  },
++  {
++    "slug": "buck-mason",
++    "name": "Buck Mason",
++    "source": "https://www.buckmason.com/",
++    "lastVerifiedAt": "2026-12-24",
++    "kind": "manufacturer-name-only"
++  },
++  {
++    "slug": "camelbak",
++    "name": "CamelBak",
++    "source": "https://www.camelbak.com/",
++    "lastVerifiedAt": "2026-12-24",
++    "kind": "manufacturer-name-only"
++  },
++  {
++    "slug": "dickies",
++    "name": "Dickies",
++    "source": "https://www.dickies.com/en-us",
++    "lastVerifiedAt": "2026-12-24",
++    "kind": "manufacturer-name-only"
++  },
++  {
++    "slug": "ducati",
++    "name": "Ducati",
++    "source": "https://www.ducati.com/us/en/home",
++    "lastVerifiedAt": "2026-12-24",
++    "kind": "manufacturer-name-only"
++  },
++  {
++    "slug": "duluth-trading",
++    "name": "Duluth Trading Company",
++    "source": "https://www.duluthtrading.com/",
++    "lastVerifiedAt": "2026-12-24",
++    "kind": "manufacturer-name-only"
++  },
++  {
++    "slug": "eddie-bauer",
++    "name": "Eddie Bauer",
++    "source": "https://www.eddiebauer.com/",
++    "lastVerifiedAt": "2026-12-24",
++    "kind": "manufacturer-name-only"
++  },
++  {
++    "slug": "everlane",
++    "name": "Everlane",
++    "source": "https://www.everlane.com/",
++    "lastVerifiedAt": "2026-12-24",
++    "kind": "manufacturer-name-only"
++  },
++  {
++    "slug": "gap",
++    "name": "Gap",
++    "source": "https://www.gap.com/",
++    "lastVerifiedAt": "2026-12-24",
++    "kind": "manufacturer-name-only"
++  },
++  {
++    "slug": "harley-davidson",
++    "name": "Harley-Davidson",
++    "source": "https://www.harley-davidson.com/us/en/index.html",
++    "lastVerifiedAt": "2026-12-24",
++    "kind": "manufacturer-name-only"
++  },
++  {
++    "slug": "honda",
++    "name": "Honda",
++    "source": "https://powersports.honda.com/",
++    "lastVerifiedAt": "2026-12-24",
++    "kind": "manufacturer-name-only"
++  },
++  {
++    "slug": "hydro-flask",
++    "name": "Hydro Flask",
++    "source": "https://www.hydroflask.com/",
++    "lastVerifiedAt": "2026-12-24",
++    "kind": "manufacturer-name-only"
++  },
++  {
++    "slug": "indian-motorcycle",
++    "name": "Indian Motorcycle",
++    "source": "https://www.indianmotorcycle.com/en-us/",
++    "lastVerifiedAt": "2026-12-24",
++    "kind": "manufacturer-name-only"
++  },
++  {
++    "slug": "j-crew",
++    "name": "J.Crew",
++    "source": "https://www.jcrew.com/",
++    "lastVerifiedAt": "2026-12-24",
++    "kind": "manufacturer-name-only"
++  },
++  {
++    "slug": "kawasaki",
++    "name": "Kawasaki",
++    "source": "https://www.kawasaki.com/en-us/",
++    "lastVerifiedAt": "2026-12-24",
++    "kind": "manufacturer-name-only"
++  },
++  {
++    "slug": "ktm",
++    "name": "KTM",
++    "source": "https://www.ktm.com/en-us.html",
++    "lastVerifiedAt": "2026-12-24",
++    "kind": "manufacturer-name-only"
++  },
++  {
++    "slug": "ll-bean",
++    "name": "L.L.Bean",
++    "source": "https://www.llbean.com/",
++    "lastVerifiedAt": "2026-12-24",
++    "kind": "manufacturer-name-only"
++  },
++  {
++    "slug": "nalgene",
++    "name": "Nalgene",
++    "source": "https://nalgene.com/",
++    "lastVerifiedAt": "2026-12-24",
++    "kind": "manufacturer-name-only"
++  },
++  {
++    "slug": "old-navy",
++    "name": "Old Navy",
++    "source": "https://oldnavy.gap.com/",
++    "lastVerifiedAt": "2026-12-24",
++    "kind": "manufacturer-name-only"
++  },
++  {
++    "slug": "polaris",
++    "name": "Polaris",
++    "source": "https://www.polaris.com/en-us/",
++    "lastVerifiedAt": "2026-12-24",
++    "kind": "manufacturer-name-only"
++  },
++  {
++    "slug": "puma",
++    "name": "PUMA",
++    "source": "https://us.puma.com/us/en",
++    "lastVerifiedAt": "2026-12-24",
++    "kind": "manufacturer-name-only"
++  },
++  {
++    "slug": "ralph-lauren",
++    "name": "Ralph Lauren",
++    "source": "https://www.ralphlauren.com/",
++    "lastVerifiedAt": "2026-12-24",
++    "kind": "manufacturer-name-only"
++  },
++  {
++    "slug": "rei-co-op",
++    "name": "REI Co-op",
++    "source": "https://www.rei.com/b/rei-co-op",
++    "lastVerifiedAt": "2026-12-24",
++    "kind": "manufacturer-name-only"
++  },
++  {
++    "slug": "ski-doo",
++    "name": "Ski-Doo",
++    "source": "https://ski-doo.brp.com/us/en/",
++    "lastVerifiedAt": "2026-12-24",
++    "kind": "manufacturer-name-only"
++  },
++  {
++    "slug": "taylor-stitch",
++    "name": "Taylor Stitch",
++    "source": "https://www.taylorstitch.com/collections/mens-shirts",
++    "lastVerifiedAt": "2026-12-24",
++    "kind": "manufacturer-name-only"
++  },
++  {
++    "slug": "triumph-motorcycles",
++    "name": "Triumph Motorcycles",
++    "source": "https://www.triumphmotorcycles.com/",
++    "lastVerifiedAt": "2026-12-24",
++    "kind": "manufacturer-name-only"
++  },
++  {
++    "slug": "under-armour",
++    "name": "Under Armour",
++    "source": "https://www.underarmour.com/en-us/",
++    "lastVerifiedAt": "2026-12-24",
++    "kind": "manufacturer-name-only"
++  },
++  {
++    "slug": "uniqlo",
++    "name": "UNIQLO",
++    "source": "https://www.uniqlo.com/us/en/",
++    "lastVerifiedAt": "2026-12-24",
++    "kind": "manufacturer-name-only"
++  },
++  {
++    "slug": "wrangler",
++    "name": "Wrangler",
++    "source": "https://www.wrangler.com/",
++    "lastVerifiedAt": "2026-12-24",
++    "kind": "manufacturer-name-only"
++  },
++  {
++    "slug": "yamaha",
++    "name": "Yamaha",
++    "source": "https://www.yamahamotorsports.com/",
++    "lastVerifiedAt": "2026-12-24",
++    "kind": "manufacturer-name-only"
++  }
++]

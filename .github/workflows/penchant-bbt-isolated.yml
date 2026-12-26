@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: History contention and explicit retry in Chromium
+          - group: Kawasaki creator photo to returning viewer save
             engine: chromium
-            suites: --suite viewingHistoryLockRetry
-          - group: History contention and explicit retry in WebKit
-            engine: webkit
-            suites: --suite webkitViewingHistoryLockRetry
-          - group: Partial local cleanup and collection separation
+            suites: --suite creatorKawasakiPublishViewer
+          - group: Exact Kawasaki official reference on and off
             engine: chromium
-            suites: --suite historyRecovery --suite historyCollectionGesturesOn
+            suites: --suite kawasakiOfficialSourceOn --suite kawasakiOfficialSourceOff
+          - group: Reviewed Kawasaki catalog and paired native source maps
+            engine: native
+            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -1952,6 +1952,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file private-history-lock-retry overlay.")
           PYOVERLAY
+      - name: Verify exact kawasaki-model-year-parents overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/kawasaki-model-year-parents")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="d3ef561a33216d6a974f0a351598e547397375434aae36f34a09107b26cd457b" and len(m["files"])==14
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="3e901584ed513fa749c1d2d40b478494efd30adee6f404e3fdf113e2bc98c6af"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 14-file kawasaki-model-year-parents overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1961,13 +1982,16 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
-      - name: Verify private history boundary and native maps
+      - name: Verify exact Kawasaki catalog and native maps
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-recently-viewed.mjs scripts/test-recent-search-store.mjs scripts/test-pilot-regressions.mjs scripts/test-loopback-route-transport.mjs
+          node --experimental-strip-types --test scripts/test-reviewed-kawasaki-starter-catalog.mjs scripts/test-reviewed-motorcycle-starter-catalog.mjs scripts/test-reviewed-snowmobile-starter-catalog.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-official-product-source.mjs scripts/test-pilot-regressions.mjs scripts/test-loopback-route-transport.mjs
+          node scripts/validate-catalog-data.js
+          node scripts/sync-upload-catalog-starter.mjs --check
+          node scripts/reviewed-catalog-baseline.mjs --check
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs lib/recentlyViewed.ts lib/recentlyViewedStore.ts app/recently-viewed.tsx
+          node scripts/check-native-pilot.mjs lib/creatorTaggedFitnessBrowse.ts lib/officialProductSource.ts lib/uploadCatalog.ts app/category/\[category\].tsx
 
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
