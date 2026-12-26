@@ -1,0 +1,49 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 387aa092..d2f8e6c5 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -827,6 +827,8 @@ const suites = Object.freeze({
+     PENCHANT_SMOKE_FEED_COLLECTION_WEB_DRAG: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   windowedDiscoverCollectionDrop:{PENCHANT_SMOKE_WINDOWED_DISCOVER:"1",PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   windowedDiscoverDoubleLike:{PENCHANT_SMOKE_WINDOWED_DISCOVER:"1",PENCHANT_SMOKE_DISCOVER_WEB_DOUBLE_TAP_LIKE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  windowedDiscoverContactCredentialRotation:{PENCHANT_SMOKE_WINDOWED_DISCOVER:"1",PENCHANT_SMOKE_DISCOVER_WEB_DOUBLE_TAP_LIKE:"1",PENCHANT_SMOKE_GRID_CONTACT_CREDENTIAL_ROTATION:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  feedPhotoContactCredentialRotation:{PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_FEED_COLLECTION_HOLD:"1",PENCHANT_SMOKE_FEED_DOUBLE_TAP_LIKE:"1",PENCHANT_SMOKE_GRID_CONTACT_CREDENTIAL_ROTATION:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   windowedDiscoverHeldSecondContact:{PENCHANT_SMOKE_WINDOWED_DISCOVER:"1",PENCHANT_SMOKE_DISCOVER_WEB_DOUBLE_TAP_LIKE:"1",PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG:"1",PENCHANT_SMOKE_GRID_HELD_SECOND:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   windowedDiscoverCancelledTap:{PENCHANT_SMOKE_WINDOWED_DISCOVER:"1",PENCHANT_SMOKE_DISCOVER_WEB_DOUBLE_TAP_LIKE:"1",PENCHANT_SMOKE_DISCOVER_INTERRUPTED_TAP:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   touchDiscoverCollectionDrop: { PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 715af60d..89228d75 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -13349,6 +13349,31 @@ test(discoveryPhotoRecovery
+           await cdp.send("Input.dispatchTouchEvent", {type: "touchStart", touchPoints: [{x, y}]});
+           await cdp.send("Input.dispatchTouchEvent", {type: "touchEnd", touchPoints: []});
+         };
++        if(process.env.PENCHANT_SMOKE_GRID_CONTACT_CREDENTIAL_ROTATION==="1"){
++          // Reserve the first physical touch, then change the actual
++          // same-viewer synthetic session before the second contact releases.
++          const replacement=await page.evaluate(async({origin,email,password})=>{
++            const key=Object.keys(localStorage).find(k=>/auth-token$/.test(k));if(!key)throw Error("No isolated session");
++            const previous=JSON.parse(localStorage.getItem(key));
++            const response=await fetch(origin+"/auth/v1/token?grant_type=password",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password})});
++            if(!response.ok)throw Error("Synthetic credential rotation failed");
++            const issued=await response.json();if(issued.user.id!==previous.user.id||issued.access_token===previous.access_token)throw Error("Expected fresh same-viewer synthetic session");
++            return {key,next:{...issued,expires_at:Math.floor(Date.now()/1000)+issued.expires_in}};
++          },{origin,email:testerEmail,password:testerPassword});
++          await fastTouch();
++          await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y}]});
++          await page.evaluate(async({key,next})=>{
++            localStorage.setItem(key,JSON.stringify(next));
++            const channel=new BroadcastChannel(key);channel.postMessage({event:"TOKEN_REFRESHED",session:next});
++            await new Promise(resolve=>setTimeout(resolve,100));channel.close();
++          },replacement);
++          await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
++          await page.waitForTimeout(450);
++          assert.equal(page.url(),origin+holdRoute,"a retired contact may not open a listing after credential rotation");
++          assert.equal(state.likeAttempts+state.saveWrites,0,"a retired contact may not Like or Save");
++          await photo.waitFor();await photo.scrollIntoViewIfNeeded();await photo.tap();await page.waitForURL(u=>u.pathname==="/"+productId);
++          assert.equal(state.likeAttempts+state.saveWrites,0);assert.deepEqual(failures,[]);return;
++        }
+         if (process.env.PENCHANT_SMOKE_FEED_HELD_SECOND === "1" || process.env.PENCHANT_SMOKE_GRID_HELD_SECOND === "1") {
+           await fastTouch();
+           await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y}]});
