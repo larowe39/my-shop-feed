@@ -1,0 +1,88 @@
+{
+  "baseSource": "ec6c7814112d5681769a6eedf34f5850da79f244",
+  "candidateSource": "fc9a06ec9cca4ce4eeec90e4c98ca5773aa47c36",
+  "baseOverlaySha256": "be40bf48a80ba91abfd4ed81e47061bf6be0dafbc94cf56436cfa9b5000704c8",
+  "patchSha256": "4bafecfb29cb5bf1dfe1e73fe1fc7e0dc01552878db53e41d250444d27ee1748",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "a1d02c7e7ddda3aa60d9235857de69589e84125ec4dd7c52e265ce0dcf72c481",
+      "afterSha256": "ad0736933a77921bf0edd38e88eb78b6e4582920c0fe9e5b882834e0af7e7cda"
+    },
+    {
+      "path": "catalog-data/home/hydro-flask.json",
+      "beforeSha256": null,
+      "afterSha256": "7bbe76fc25a4addbbb15638887d8dfc7c9b5cc844d5e767fdb2f7cb83cd8d190"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "ed82e2158e4c16700e3774b25afadc23a0db8a732ac5c9eee10989aad3b02db9",
+      "afterSha256": "e15ab6a842b4acea3aae8723165e2ddb809c1cc0173ba77d2b22b0eec77b32cd"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "7b82b4164a29d501eb8f37149c9798aff4b26794d8848061fcf33413df8e8027",
+      "afterSha256": "3d64165821a93f235510712e84e8b18dc52f8aab2f67cbcedb99bc5f83747c6f"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "72f67a38173330f6fab4b7a45c8e992433e0ec01c4db2ea5c277b03917ed682b",
+      "afterSha256": "0ff7ee0a6d6c0fb1c3b4aa725098fdb1940df64318dd3185b9921cf974c9cade"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "651cc9da5df60df519b49b647cd489e9771c717ec70120f6042eff68365a0d4b",
+      "afterSha256": "b8549e8bd1d0db99da7b8702655a687b37f95da983177ecb2ed4f2cca346c8c1"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "de83114f668e0e713723979f2357289628b4ca4640acca347affa8f821e3f344",
+      "afterSha256": "f0e19417313111c3793f89e54d2409417105fabb4aa9573dc876a17199cd8c4b"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "a81f3c36260ac5ee15ec78f952ceb64624fe48c397db5d8327162644724eadef",
+      "afterSha256": "54297661582393f95fb70cd4ac87ad1e8e57b6581db258bc9b336a0f80c81681"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "101119c7a66b60365910a18cd3f8572b272f55e9e98e0aeac0190b7de2a6e82a",
+      "afterSha256": "1e1c538d77b757398bdcd07fbb8d1707305aec2b21689d5b7c842273100b39fa"
+    },
+    {
+      "path": "scripts/staging/read-hydro-flask-drinkware-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "670786e9b17c17c2f41b1217080ba7b6d3e9e9b855ac0c6fc2837202c4193fda"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "55f002d886d13d7cd00504e619ec99b94e1d2a62be5c9b752b6b35a825d05827",
+      "afterSha256": "f65a52547012180d20cfabe8e64babfc7438d5c3f313849c00b67116e145bdfe"
+    },
+    {
+      "path": "scripts/test-local-known-printed-brand.mjs",
+      "beforeSha256": "f70d46cd33ba513a93dd8d083a629a410042d89dc53bbbecc80bf20b108ff574",
+      "afterSha256": "d70dd545eadf8426c9a302723af166983aa54e6e4ef1c743bfef810f12b84115"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "a64bdebaaa5dabc0e23ca8b6b2136cd8146f51fefa1c26698010ad9309486908",
+      "afterSha256": "e13f4a58962c0f4622fd6c79d5528e688bd830d2721d329ed5f1601a9e06929c"
+    },
+    {
+      "path": "scripts/test-reviewed-brand-name-hints.mjs",
+      "beforeSha256": "ca1e919e94d212e20c9ba81d5bc9ef585238479d439a901451b2b611000bfaf9",
+      "afterSha256": "2a506891de11b9a6cbdaed604e3b861be92ebb61d68788dababb92cbabcff26f"
+    },
+    {
+      "path": "scripts/test-reviewed-hydro-flask-parents.mjs",
+      "beforeSha256": null,
+      "afterSha256": "aa0aed9f3ef7a1f8b45ed22ff6d630cb4f66bbfcd93e88cd9087a818d2832bf2"
+    },
+    {
+      "path": "scripts/test-reviewed-hydro-flask-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "1f20894ccef8a9aca934c700bdbb3e482b93b43a7dc22bd97beb483661b85cba"
+    }
+  ]
+}

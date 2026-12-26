@@ -22,19 +22,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Ambiguous gateway profile save exact readback
+          - group: Hydro Flask exact cap choice creator and returning viewer
             engine: chromium
-            suites: '--suite editProfileGatewaySaveReadback'
-          - group: Ambiguous gateway profile save exact readback in WebKit
-            engine: webkit
-            suites: '--suite webkitEditProfileGatewaySaveReadback'
-          - group: Explicit rejection and editable draft regression
+            suites: '--suite hydroFlaskCreatorOn'
+          - group: Hydro Flask creator without optional source
             engine: chromium
-            suites: '--suite editProfilePendingSave'
-          - group: Late explicit client rejection in WebKit
+            suites: '--suite hydroFlaskCreatorOff'
+          - group: Hydro Flask exact cap choice in WebKit
             engine: webkit
-            suites: '--suite webkitEditProfileUnknownSaveLateRejection'
-          - group: Profile confirmation gateway policies and native sources
+            suites: '--suite webkitHydroFlaskCreatorOn'
+          - group: Hydro Flask parent catalog readiness and native sources
             engine: native
             suites: ''
     steps:
@@ -4016,6 +4013,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 5-file profile-gateway-unknown overlay.")
           PYOVERLAY
+      - name: Verify exact hydro-flask-reviewed-parents overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/hydro-flask-reviewed-parents")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="be40bf48a80ba91abfd4ed81e47061bf6be0dafbc94cf56436cfa9b5000704c8" and len(m["files"])==16
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="4bafecfb29cb5bf1dfe1e73fe1fc7e0dc01552878db53e41d250444d27ee1748"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 16-file hydro-flask-reviewed-parents overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -4029,9 +4047,9 @@ jobs:
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-profile-write-confirmation.mjs scripts/test-avatar-photo-read.mjs scripts/test-catalog-read-deadline.mjs scripts/test-photo-upload-transport.mjs scripts/test-pilot-regressions.mjs scripts/test-web-picked-photo-read.mjs
+          node --experimental-strip-types --test scripts/test-reviewed-hydro-flask-readiness.mjs scripts/test-reviewed-hydro-flask-parents.mjs scripts/test-official-product-source.mjs scripts/test-local-known-printed-brand.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-recovered-label-autofill.mjs scripts/test-local-photo-review-evidence.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-pilot-regressions.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --retail-barcode-fixture app/edit-profile.tsx lib/readAvatarPhoto.ts lib/webPickedPhotoRead.ts lib/profileWriteConfirmation.ts
+          node scripts/check-native-pilot.mjs --retail-barcode-fixture "app/(tabs)/upload.tsx" lib/creatorTaggedFitnessBrowse.ts lib/officialProductSource.ts
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'
