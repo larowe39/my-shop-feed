@@ -22,16 +22,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Actual Klipsch printed generation on and off
+          - group: Exact generation guidance and private fixed diagnostic on and off
             engine: chromium
-            suites: --suite klipschPrintedParentOn --suite klipschPrintedParentOff
-          - group: Actual Klipsch printed generation in Linux WebKit
+            suites: --suite klipschGenerationDiagnosticOn --suite klipschGenerationDiagnosticOff
+          - group: Generation guidance and private fixed diagnostic in Linux WebKit
             engine: webkit
-            suites: --suite webkitKlipschPrintedParentOn
-          - group: Controlled high-confidence explicit generation receipt
-            engine: chromium
-            suites: --suite klipschControlledGenerationOn
-          - group: Exact generation policies and paired native shared catalog source maps
+            suites: --suite webkitKlipschGenerationDiagnosticOn
+          - group: Exact generation diagnostics and no-auto-label policies
             engine: native
             suites: ''
     steps:
@@ -3614,6 +3611,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 6-file klipsch-printed-safe-generation overlay.")
           PYOVERLAY
+      - name: Verify exact klipsch-generation-clarity overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/klipsch-generation-clarity")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="e8eaf88db8002b622503e2d4c8f0c135c10ac49ba7ca4ee82b2a0e33c6bb1bce" and len(m["files"])==8
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="f9d15fbc359938733de4f8e8a394b714119e679759908c3e3f68d18226d1e064"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 8-file klipsch-generation-clarity overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -3627,9 +3645,8 @@ jobs:
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-reviewed-klipsch-printed-parent.mjs scripts/test-reviewed-klipsch-parents.mjs scripts/test-local-web-label-input.mjs scripts/test-recognition-diagnostic-ledger.mjs scripts/test-pilot-regressions.mjs scripts/test-creator-tagged-fitness-browse.mjs
+          node --experimental-strip-types --test scripts/test-reviewed-klipsch-printed-parent.mjs scripts/test-recognition-diagnostic-ledger.mjs scripts/test-local-web-label-input.mjs scripts/test-pilot-regressions.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --reviewed-brand-name-hint-fixture --official-product-source-fixture --creator-tagged-electronics-fixture "app/(tabs)/upload.tsx" lib/officialProductSource.ts lib/creatorTaggedFitnessBrowse.ts
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'

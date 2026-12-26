@@ -1,0 +1,48 @@
+{
+  "baseSource": "fe9afc90336cd4488c29e8ad5094cc41f85c7c50",
+  "candidateSource": "58d9a5e09bb78d1b34cfc4a2be4615cb4245fe5c",
+  "baseOverlaySha256": "e8eaf88db8002b622503e2d4c8f0c135c10ac49ba7ca4ee82b2a0e33c6bb1bce",
+  "patchSha256": "f9d15fbc359938733de4f8e8a394b714119e679759908c3e3f68d18226d1e064",
+  "files": [
+    {
+      "path": "components/LocalWebLabelReview.web.tsx",
+      "beforeSha256": "fe4bf9d441255119f10dcf34d68bfe5d821d4da68f9fd64028b3785aaa203bfc",
+      "afterSha256": "d2127229a10ba21660371c064b5db2fe9afbb526b3ebd5137c192b35322a1b9c"
+    },
+    {
+      "path": "lib/localWebLabelSuggestion.ts",
+      "beforeSha256": "ee8c2297bf92b3479de6e9a518ab566f13e86ac264aeb5a5607100b5e601b0ee",
+      "afterSha256": "881a8de72061af9e401946fe74beccae7b71cc240eaf4b4eb5e5c617fdfa405b"
+    },
+    {
+      "path": "lib/recognitionDiagnosticLedger.ts",
+      "beforeSha256": "cc81c2fc9b06f790d3cc44c7404d72b2e1c2b4832b07e9763c0d990093cafe08",
+      "afterSha256": "a9368e1ef6d054897f17b5e914a733e9cbfcee234ece447fc5bcfe7567e13cdc"
+    },
+    {
+      "path": "lib/reviewedKlipschPrintedParent.ts",
+      "beforeSha256": "ff87819caa331a6d51c5c7c664f47f22833fd71379cf86c5fd247819af02b636",
+      "afterSha256": "b7ce45cd2fd23f8cd87f23672f7c2b258ec6f4eb16b338725010c1fcc573c77e"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "38bb0bc8f5b1cec0ebcd7fad1298efe24837a3be117bdf0739b946888ca58f1d",
+      "afterSha256": "67f39bb965cc7688622438c0d77fc4382a0f297e2deadfa1cede65ba2e367586"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "c08a1d623622fbd53a7db661978f280e247ee38652138b8f8c258b0a6ee84596",
+      "afterSha256": "3723df2ab23cfb8635b5d8853fff40060a7152d2a054adcf50de7ce0c3662fd8"
+    },
+    {
+      "path": "scripts/test-recognition-diagnostic-ledger.mjs",
+      "beforeSha256": "b046c5bc9cadfb525b565910b75977fa78343894e45432e4383ba8fcde862cd0",
+      "afterSha256": "80503ff3f826a1830eb2257ecae4b01c251020f526b1b1251e7d2a5c8dd9bf81"
+    },
+    {
+      "path": "scripts/test-reviewed-klipsch-printed-parent.mjs",
+      "beforeSha256": "8408504a210a2acea9c51958dba30735c166ecf9e427d30d06b806ee46006224",
+      "afterSha256": "c962709010fef3d8d91ceeecaac6b0f4ef7efcdfa5a1529be8637de9fd1ba7d7"
+    }
+  ]
+}

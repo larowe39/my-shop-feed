@@ -1,0 +1,269 @@
+diff --git a/components/LocalWebLabelReview.web.tsx b/components/LocalWebLabelReview.web.tsx
+index e3f1db2..ba312bb 100644
+--- a/components/LocalWebLabelReview.web.tsx
++++ b/components/LocalWebLabelReview.web.tsx
+@@ -64,6 +64,7 @@ export function LocalWebLabelReview({ postPhoto, disabled, selectedCategory, aut
+   const [knownBrand,setKnownBrand]=useState<LocalKnownPrintedBrand|null>(null);
+   const [uncertainName,setUncertainName]=useState(false);
+   const [weakReviewedName,setWeakReviewedName]=useState(false);
++  const [needsGenerationConfirmation,setNeedsGenerationConfirmation]=useState(false);
+   const [competingBrands,setCompetingBrands]=useState<readonly LocalKnownPrintedBrand[]>([]);
+   const currentCompetingBrands=useRef<readonly LocalKnownPrintedBrand[]>([]);
+   const [foregroundPick,setForegroundPick]=useState<LocalWebLabelPick|null>(null);
+@@ -100,7 +101,7 @@ export function LocalWebLabelReview({ postPhoto, disabled, selectedCategory, aut
+     cancelExact();retireContrast();retireQuick();
+     setFile(null);setFileTurns(0);
+     setCropMode(false);setShowRecovery(false);
+-    setPick(null);setKnownBrand(null);setUncertainName(false);setWeakReviewedName(false);setPossibleBrand(null);setCurvedOutcome("idle");setCompetingReview();
++    setPick(null);setKnownBrand(null);setUncertainName(false);setWeakReviewedName(false);setNeedsGenerationConfirmation(false);setPossibleBrand(null);setCurvedOutcome("idle");setCompetingReview();
+     setExtraReview(false);
+     setTextChoices([]); setShowTextChoices(false); setProductTextChoices([]); setPrintedDraft({brand:null,product:null});
+     setStatus("idle");setHelp(null);
+@@ -140,7 +141,7 @@ export function LocalWebLabelReview({ postPhoto, disabled, selectedCategory, aut
+ 
+   const invalidateCrop = () => {
+     cancelExact();retireContrast();retireQuick();
+-    setPick(null);setKnownBrand(null);setUncertainName(false);setWeakReviewedName(false);setPossibleBrand(null);setCurvedOutcome("idle");setCompetingReview();
++    setPick(null);setKnownBrand(null);setUncertainName(false);setWeakReviewedName(false);setNeedsGenerationConfirmation(false);setPossibleBrand(null);setCurvedOutcome("idle");setCompetingReview();
+     setExtraReview(false);
+     setTextChoices([]); setShowTextChoices(false); setProductTextChoices([]); setPrintedDraft({brand:null,product:null});
+     setStatus("idle");setHelp(null);
+@@ -151,7 +152,7 @@ export function LocalWebLabelReview({ postPhoto, disabled, selectedCategory, aut
+     const controller = new AbortController();
+     const started=Date.now();
+     request.current = controller;
+-    setPick(null);setKnownBrand(null);setUncertainName(false);setWeakReviewedName(false);setPossibleBrand(null);setCurvedOutcome("idle");setCompetingReview();
++    setPick(null);setKnownBrand(null);setUncertainName(false);setWeakReviewedName(false);setNeedsGenerationConfirmation(false);setPossibleBrand(null);setCurvedOutcome("idle");setCompetingReview();
+     setExtraReview(false);
+     setTextChoices([]); setShowTextChoices(false); setProductTextChoices([]); setPrintedDraft({brand:null,product:null});
+     setStatus("reading");setHelp(null);
+@@ -235,7 +236,7 @@ export function LocalWebLabelReview({ postPhoto, disabled, selectedCategory, aut
+       setStatus(next ? "review" : "empty");
+       if(!next){
+         const reason=localLabelNoMatchReason(result.labels,selectedCategory);
+-        setUncertainName(reason==="competing-maker");setWeakReviewedName(reason==="weak-reviewed-label");setHelp(localLabelNoMatchHelp[reason]);
++        setUncertainName(reason==="competing-maker");setWeakReviewedName(reason==="weak-reviewed-label");setNeedsGenerationConfirmation(reason==="generation-confirmation-needed");setHelp(localLabelNoMatchHelp[reason]);
+         if(LOCAL_EXPLICIT_COLOR_CONTRAST_RETRY&&canOfferExplicitColorContrast(result.labels,selectedCategory)){
+           retryContrast.current={blob,labels:result.labels};setRetryContrastReady(true);
+         }
+@@ -437,7 +438,7 @@ export function LocalWebLabelReview({ postPhoto, disabled, selectedCategory, aut
+         </View>
+       </View>}
+ 
+-      <RecognitionFeedbackAction details={curvedLabelRecognitionDiagnostic(curvedOutcome)??labelRecognitionDiagnostic("browser-label",status,exactState,competingBrands.length>1,true,!!knownBrand,uncertainName,weakReviewedName)}
++      <RecognitionFeedbackAction details={curvedLabelRecognitionDiagnostic(curvedOutcome)??labelRecognitionDiagnostic("browser-label",status,exactState,competingBrands.length>1,true,!!knownBrand,uncertainName,weakReviewedName,needsGenerationConfirmation)}
+         disabled={disabled||status==="reading"||exactState==="checking"} isCurrent={()=>active.current&&!request.current&&!document.hidden} />
+ 
+       {recoveryVisible&&LOCAL_EXPLICIT_COLOR_CONTRAST_RETRY&&retryContrastReady&&status==="empty"&&
+diff --git a/lib/localWebLabelSuggestion.ts b/lib/localWebLabelSuggestion.ts
+index eedb2fb..1c8ca74 100644
+--- a/lib/localWebLabelSuggestion.ts
++++ b/lib/localWebLabelSuggestion.ts
+@@ -3,7 +3,7 @@ import {hasKnipexPrintedMaker,reviewedKnipexPrintedPart,type KnipexPrintedPartPi
+ import {LOCAL_FRAGRANCE_PRINTED_FORMAT_REVIEW,reviewedFragrancePrintedFormat,type FragrancePrintedFormatPick} from "./reviewedFragrancePrintedFormat.ts";
+ import {LOCAL_WATCH_PRINTED_REFERENCE_REVIEW,reviewedWatchPrintedReference,type WatchPrintedReferencePick} from "./reviewedWatchPrintedReference.ts";
+ import {LOCAL_FISHING_PRINTED_PARENT_REVIEW,reviewedFishingPrintedParent,type FishingPrintedParentPick} from "./reviewedFishingPrintedParent.ts";
+-import {LOCAL_KLIPSCH_PRINTED_PARENT_REVIEW,reviewedKlipschPrintedParent,hasWeakKlipschPrintedParent,type KlipschPrintedParentPick} from "./reviewedKlipschPrintedParent.ts";
++import {LOCAL_KLIPSCH_PRINTED_PARENT_REVIEW,reviewedKlipschPrintedParent,hasWeakKlipschPrintedParent,needsKlipschGenerationConfirmation,type KlipschPrintedParentPick} from "./reviewedKlipschPrintedParent.ts";
+ import {LOCAL_BOWERS_PRINTED_PARENT_REVIEW,reviewedBowersWilkinsPrintedParent,hasWeakBowersPrintedParent,type BowersPrintedParentPick} from "./reviewedBowersWilkinsPrintedParent.ts";
+ import {LOCAL_POWERBLOCK_PRINTED_PARENT_REVIEW,reviewedPowerBlockPrintedParent,hasWeakPowerBlockPrintedParent,type PowerBlockPrintedParentPick} from "./reviewedPowerBlockPrintedParent.ts";
+ import {LOCAL_COFFEE_PRINTED_PARENT_REVIEW,reviewedCoffeePrintedParent,hasWeakCoffeePrintedParent,type CoffeePrintedParentPick} from "./reviewedCoffeePrintedParent.ts";
+@@ -141,7 +141,8 @@ export const localWebLabelReviewSuggestion=(lines:readonly WebLabelLine[],catego
+ 
+ // Bounded, local-only failure explanations; never expose raw OCR or confidence.
+ export const LOCAL_WEAK_REVIEWED_LABEL_DIAGNOSTIC=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_WEAK_REVIEWED_LABEL_DIAGNOSTIC==="1";
+-export type LocalLabelNoMatch="weak-reviewed-label"|"no-text"|"unclear-text"|"category-conflict"|"competing-maker"|"unreviewed-match";
++export const LOCAL_KLIPSCH_GENERATION_DIAGNOSTIC=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_KLIPSCH_GENERATION_DIAGNOSTIC==="1";
++export type LocalLabelNoMatch="generation-confirmation-needed"|"weak-reviewed-label"|"no-text"|"unclear-text"|"category-conflict"|"competing-maker"|"unreviewed-match";
+ export function localLabelNoMatchReason(lines:readonly WebLabelLine[],selectedCategory?:string):LocalLabelNoMatch{
+   const usable=lines.filter(line=>typeof line.text==="string"&&line.text.trim()&&line.text.length<=160&&Number.isFinite(line.confidence)&&line.confidence>=0&&line.confidence<=1);
+   if(!usable.length)return "no-text";
+@@ -151,6 +152,7 @@ export function localLabelNoMatchReason(lines:readonly WebLabelLine[],selectedCa
+     const withoutCategory=localWebLabelSuggestion(lines);
+     if(withoutCategory&&withoutCategory.product.category!==selectedCategory)return "category-conflict";
+   }
++  if(LOCAL_KLIPSCH_GENERATION_DIAGNOSTIC&&LOCAL_KLIPSCH_PRINTED_PARENT_REVIEW&&needsKlipschGenerationConfirmation(lines,selectedCategory))return "generation-confirmation-needed";
+   if(LOCAL_WEAK_REVIEWED_LABEL_DIAGNOSTIC&&(
+     LOCAL_KLIPSCH_PRINTED_PARENT_REVIEW&&hasWeakKlipschPrintedParent(lines,selectedCategory)||
+     LOCAL_BOWERS_PRINTED_PARENT_REVIEW&&hasWeakBowersPrintedParent(lines,selectedCategory)||
+@@ -159,6 +161,7 @@ export function localLabelNoMatchReason(lines:readonly WebLabelLine[],selectedCa
+   return "unreviewed-match";
+ }
+ export const localLabelNoMatchHelp:Readonly<Record<LocalLabelNoMatch,string>>={
++  "generation-confirmation-needed":"This speaker family has more than one generation. Check the full model name or crop its label before choosing a product.",
+   "weak-reviewed-label":"The printed words resemble a reviewed product, but the read was not clear enough to confirm it. Crop closer or type the details.",
+   "no-text":"No readable printed text was found. Crop tightly around the label or type the brand.",
+   "unclear-text":"Some text was detected, but it was not clear enough to trust. Try a closer, well-lit crop.",
+diff --git a/lib/recognitionDiagnosticLedger.ts b/lib/recognitionDiagnosticLedger.ts
+index e9fbb53..f548b11 100644
+--- a/lib/recognitionDiagnosticLedger.ts
++++ b/lib/recognitionDiagnosticLedger.ts
+@@ -2,12 +2,13 @@ import type {LedgerSurface} from "./feedbackLedger.ts";
+ 
+ export const LEDGER_RECOGNITION_DIAGNOSTIC=process.env.EXPO_PUBLIC_PENCHANT_LEDGER_RECOGNITION_DIAGNOSTIC==="1";
+ export type RecognitionReader="browser-label"|"iphone-label"|"printed-catalog"|"browser-barcode"|"iphone-barcode"|"typed-barcode"|"browser-classical"|"browser-care-label"|"browser-curved-label"|"typed-brand-catalog"|"typed-product-catalog";
+-export type RecognitionOutcome="weak-reviewed-label"|"no-reviewed-label"|"unavailable"|"unsupported"|"ambiguous"|"no-unique-catalog-match"|"category-conflict"|"no-readable-barcode"|"catalog-incomplete"|"independent-evidence-missing"|"independent-evidence-conflict"|"marker-confirmation-needed"|"brand-confirmation-needed"|"printed-brand-confirmation-needed"|"printed-name-uncertain"|"no-catalog-suggestion";
++export type RecognitionOutcome="generation-confirmation-needed"|"weak-reviewed-label"|"no-reviewed-label"|"unavailable"|"unsupported"|"ambiguous"|"no-unique-catalog-match"|"category-conflict"|"no-readable-barcode"|"catalog-incomplete"|"independent-evidence-missing"|"independent-evidence-conflict"|"marker-confirmation-needed"|"brand-confirmation-needed"|"printed-brand-confirmation-needed"|"printed-name-uncertain"|"no-catalog-suggestion";
+ export type RecognitionDiagnosticInvitation={kind:"recognition";viewerId:string;details:{reader:RecognitionReader;outcome:RecognitionOutcome}};
+ const readers:Readonly<Record<RecognitionReader,string>>=Object.freeze({"browser-label":"Browser label reader","iphone-label":"iPhone label reader","printed-catalog":"Selected-word catalog check","browser-barcode":"Browser barcode reader","iphone-barcode":"iPhone barcode reader","typed-barcode":"Entered barcode lookup","browser-classical":"Browser visual reference review","browser-care-label":"Browser inside-label reader","browser-curved-label":"Browser curved-label reader","typed-brand-catalog":"Typed brand suggestions","typed-product-catalog":"Typed product suggestions"});
+ const outcomes:Readonly<Record<RecognitionOutcome,string>>=Object.freeze({
+  "no-catalog-suggestion":"No suggestions offered after completed check",
+  "no-reviewed-label":"No reviewed label offered",
++ "generation-confirmation-needed":"Exact product generation requires confirmation",
+  "weak-reviewed-label":"Complete reviewed label not clear enough to confirm","unavailable":"Reader or check could not finish","unsupported":"Unsupported local photo preparation",
+  "independent-evidence-missing":"Independent printed evidence did not confirm the visual candidate",
+  "independent-evidence-conflict":"Independent printed evidence conflicted with the visual candidate",
+@@ -29,7 +30,7 @@ export function formatRecognitionDiagnostic(value:unknown):string|null{
+   reader==="printed-catalog"?["unavailable","ambiguous","no-unique-catalog-match","category-conflict"]:
+   reader==="typed-barcode"?["ambiguous","unavailable","no-unique-catalog-match","catalog-incomplete"]:
+   reader==="browser-barcode"||reader==="iphone-barcode"?["no-readable-barcode","unsupported","ambiguous","unavailable","no-unique-catalog-match","catalog-incomplete"]:
+-  reader==="browser-label"?["no-reviewed-label","unavailable","unsupported","ambiguous","printed-brand-confirmation-needed","printed-name-uncertain","weak-reviewed-label"]:
++  reader==="browser-label"?["no-reviewed-label","unavailable","unsupported","ambiguous","printed-brand-confirmation-needed","printed-name-uncertain","weak-reviewed-label","generation-confirmation-needed"]:
+   ["no-reviewed-label","unavailable","unsupported","ambiguous","printed-brand-confirmation-needed","printed-name-uncertain"];
+  if(!allowed.includes(outcome))return null;
+  return `Product recognition · ${readers[reader]} · ${outcomes[outcome]}`;
+@@ -42,7 +43,7 @@ export function ledgerRecognitionDiagnosticPreview(value:unknown,{viewerId,surfa
+  return formatRecognitionDiagnostic(value.details);
+ }
+ // Map observed terminal UI states rather than asserting a root cause.
+-export function labelRecognitionDiagnostic(reader:"browser-label"|"iphone-label",status:string,exactStatus:string,competing=false,ready=true,knownBrand=false,uncertainName=false,weakReviewedName=false):RecognitionDiagnosticInvitation["details"]|null{
++export function labelRecognitionDiagnostic(reader:"browser-label"|"iphone-label",status:string,exactStatus:string,competing=false,ready=true,knownBrand=false,uncertainName=false,weakReviewedName=false,needsGenerationConfirmation=false):RecognitionDiagnosticInvitation["details"]|null{
+  if(status==="reading"||exactStatus==="checking"||status==="review"||exactStatus==="review"||exactStatus==="ready")return null;
+  if(exactStatus==="ambiguous")return {reader:"printed-catalog",outcome:"ambiguous"};
+  if(exactStatus==="category-conflict"||exactStatus==="conflict")return {reader:"printed-catalog",outcome:"category-conflict"};
+@@ -50,7 +51,7 @@ export function labelRecognitionDiagnostic(reader:"browser-label"|"iphone-label"
+  if(exactStatus==="unavailable")return {reader:"printed-catalog",outcome:"unavailable"};
+  if(!ready||status==="unavailable")return {reader,outcome:"unavailable"};
+  if(status==="unsupported")return {reader,outcome:"unsupported"};
+- if(status==="empty")return {reader,outcome:uncertainName?"printed-name-uncertain":competing?"ambiguous":knownBrand?"printed-brand-confirmation-needed":reader==="browser-label"&&weakReviewedName?"weak-reviewed-label":"no-reviewed-label"};
++ if(status==="empty")return {reader,outcome:uncertainName?"printed-name-uncertain":competing?"ambiguous":knownBrand?"printed-brand-confirmation-needed":reader==="browser-label"&&needsGenerationConfirmation?"generation-confirmation-needed":reader==="browser-label"&&weakReviewedName?"weak-reviewed-label":"no-reviewed-label"};
+  return null;
+ }
+ 
+diff --git a/lib/reviewedKlipschPrintedParent.ts b/lib/reviewedKlipschPrintedParent.ts
+index ba73d63..43255bb 100644
+--- a/lib/reviewedKlipschPrintedParent.ts
++++ b/lib/reviewedKlipschPrintedParent.ts
+@@ -13,12 +13,14 @@ const exact:Readonly<Record<string,string>>=Object.freeze({
+ });
+ const word=(text:string)=>text.trim().replace(/[‐‑]/gu,"-").replace(/\s+/gu," ").toLowerCase();
+ const makerForms=["klipsch"];
+-const roster=klipsch.products.flatMap(p=>{
+- const label=exact[p.slug];
++const buildRoster=(labels:Readonly<Record<string,string>>)=>klipsch.products.flatMap(p=>{
++ const label=labels[p.slug];
+  if(!label||word(p.name)!==label||p.status!=="active"||p.source.type!=="manufacturer"||p.source.market!=="US"||p.subcategoryPath.join("/")!=="audio/home-audio"||p.variants.length)return [];
+  const brand=brands.find(b=>b.slug==="klipsch"&&b.name==="Klipsch"),product=products.find(r=>r.brand==="klipsch"&&r.slug===p.slug&&r.name===p.name&&r.category==="electronics"&&r.model===null);
+  return brand&&product?[{label,brand:{id:null as null,slug:brand.slug,name:brand.name},product:{id:null as null,key:product.slug,name:product.name,category:"electronics" as const,model:null}}]:[];
+ });
++const roster=buildRoster(exact);
++const ambiguousOriginals=buildRoster(Object.freeze({"klipsch-the-fives":"the fives","klipsch-the-sevens":"the sevens","klipsch-the-nines":"the nines","klipsch-rp-500m":"rp-500m","klipsch-rp-600m":"rp-600m"}));
+ const bounds=(b:WebLabelBounds|undefined)=>b&&[b.left,b.top,b.right,b.bottom].every(Number.isFinite)&&b.left>=0&&b.top>=0&&b.right<=1&&b.bottom<=1&&b.left<b.right&&b.top<b.bottom?b:null;
+ function aligned(a:WebLabelLine,b:WebLabelLine){
+  const x=bounds(a.bounds),y=bounds(b.bounds);if(!x||!y)return false;
+@@ -27,12 +29,12 @@ function aligned(a:WebLabelLine,b:WebLabelLine){
+ }
+ /** Exact complete named family + full maker only. No shortened maker, fuzzy
+  * characters, missing suffix, colour, edition or inferred model. */
+-function matchExactParent(lines:readonly WebLabelLine[],category:string|undefined,minConfidence:number):KlipschPrintedParentPick|null{
++function matchExactParent(lines:readonly WebLabelLine[],category:string|undefined,minConfidence:number,choices=roster):KlipschPrintedParentPick|null{
+  if(category&&category!=="electronics"||!Array.isArray(lines)||!lines.length||lines.length>32)return null;
+  if(lines.some(l=>!l||typeof l.text!=="string"||l.text.length>160||!Number.isFinite(l.confidence)||l.confidence<0||l.confidence>1||/[\p{C}]/u.test(l.text)))return null;
+  const relevant=lines.filter(l=>l.text.trim()).map(line=>({line,text:word(line.text)}));
+  if(!relevant.length||relevant.length>2||relevant.some(r=>r.line.confidence<minConfidence||!/^[a-z0-9 -]+$/.test(r.text)))return null;
+- const matches=roster.filter(row=>{
++ const matches=choices.filter(row=>{
+   if(relevant.length===1)return makerForms.some(maker=>relevant[0].text===maker+" "+row.label);
+   const a=relevant.find(r=>makerForms.includes(r.text)),b=relevant.find(r=>row.label===r.text);
+   return !!a&&!!b&&aligned(a.line,b.line);
+@@ -46,3 +48,9 @@ export function reviewedKlipschPrintedParent(lines:readonly WebLabelLine[],categ
+ export function hasWeakKlipschPrintedParent(lines:readonly WebLabelLine[],category?:string):boolean{
+  return !matchExactParent(lines,category,.94)&&!!matchExactParent(lines,category,.85);
+ }
++
++// Diagnostic only: a clearly read original-form name can have a newer
++// generation with an omitted suffix. Never return its product identity.
++export function needsKlipschGenerationConfirmation(lines:readonly WebLabelLine[],category?:string):boolean{
++ return !!matchExactParent(lines,category,.94,ambiguousOriginals);
++}
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index afa6ad8..f920e69 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -438,6 +438,9 @@ const suites = Object.freeze({
+   klipschPrintedParentOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KLIPSCH_PRINTED_PARENT:"off"},
+   webkitKlipschPrintedParentOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KLIPSCH_PRINTED_PARENT:"on",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   klipschControlledGenerationOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KLIPSCH_PRINTED_PARENT:"on",PENCHANT_SMOKE_KLIPSCH_CONTROLLED_RECEIPT:"1"},
++  klipschGenerationDiagnosticOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KLIPSCH_PRINTED_PARENT:"on",PENCHANT_SMOKE_KLIPSCH_CONTROLLED_RECEIPT:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL_NO_MATCH_VIEWER:"1",PENCHANT_SMOKE_LEDGER_RECOGNITION_DIAGNOSTIC:"on",PENCHANT_SMOKE_KLIPSCH_GENERATION_DIAGNOSTIC:"on"},
++  klipschGenerationDiagnosticOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KLIPSCH_PRINTED_PARENT:"on",PENCHANT_SMOKE_KLIPSCH_CONTROLLED_RECEIPT:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL_NO_MATCH_VIEWER:"1",PENCHANT_SMOKE_LEDGER_RECOGNITION_DIAGNOSTIC:"on",PENCHANT_SMOKE_KLIPSCH_GENERATION_DIAGNOSTIC:"off"},
++  webkitKlipschGenerationDiagnosticOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KLIPSCH_PRINTED_PARENT:"on",PENCHANT_SMOKE_KLIPSCH_CONTROLLED_RECEIPT:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL_NO_MATCH_VIEWER:"1",PENCHANT_SMOKE_LEDGER_RECOGNITION_DIAGNOSTIC:"on",PENCHANT_SMOKE_KLIPSCH_GENERATION_DIAGNOSTIC:"on",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   weakReviewedLabelLedgerOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_BOWERS_PRINTED_PARENT:"on",PENCHANT_SMOKE_LOCAL_WEB_LABEL_NO_MATCH_VIEWER:"1",PENCHANT_SMOKE_LEDGER_RECOGNITION_DIAGNOSTIC:"on",PENCHANT_SMOKE_WEAK_REVIEWED_LABEL_DIAGNOSTIC:"on"},
+   weakReviewedLabelRetirement:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_BOWERS_PRINTED_PARENT:"on",PENCHANT_SMOKE_LOCAL_WEB_LABEL_NO_MATCH_VIEWER:"1",PENCHANT_SMOKE_LEDGER_RECOGNITION_DIAGNOSTIC:"on",PENCHANT_SMOKE_WEAK_REVIEWED_LABEL_DIAGNOSTIC:"on",PENCHANT_SMOKE_WEAK_LABEL_RETIREMENT:"1"},
+   webkitWeakReviewedLabelRetirement:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_BOWERS_PRINTED_PARENT:"on",PENCHANT_SMOKE_LOCAL_WEB_LABEL_NO_MATCH_VIEWER:"1",PENCHANT_SMOKE_LEDGER_RECOGNITION_DIAGNOSTIC:"on",PENCHANT_SMOKE_WEAK_REVIEWED_LABEL_DIAGNOSTIC:"on",PENCHANT_SMOKE_WEAK_LABEL_RETIREMENT:"1",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index b4da6dc..dd9eede 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -696,6 +696,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(process.env.PENCHANT_SMOKE_OUTDOOR_PACKAGE_VIEWER==="1"?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CAMPING_BROWSE:"1"}:{}),
+       ...(yetiSourceJourney==="on"||otterBoxSourceJourney==="on"||sharkSourceJourney==="on"||coffeeEquipmentTypedSource==="on"||keurigTypedSource==="on"||jblHomeAudioSource==="on"||jblHomeAudioCreator==="on"||keurigCreatorJourney==="on"||coffeeEquipmentCreator==="on"?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_WEAK_REVIEWED_LABEL_DIAGNOSTIC==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_WEAK_REVIEWED_LABEL_DIAGNOSTIC:"1"}:{}),
++      ...(process.env.PENCHANT_SMOKE_KLIPSCH_GENERATION_DIAGNOSTIC==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_KLIPSCH_GENERATION_DIAGNOSTIC:"1"}:{}),
+       ...(klipschPrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_KLIPSCH_PRINTED_PARENT_REVIEW:"1"}:{}),
+       ...(bowersPrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_BOWERS_PRINTED_PARENT_REVIEW:"1"}:{}),
+       ...(powerBlockPrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_POWERBLOCK_PRINTED_PARENT_REVIEW:"1"}:{}),
+@@ -15171,8 +15172,17 @@ test(discoveryPhotoRecovery
+         const select=async(text,change=false,offset=0)=>{const before=await page.evaluate(()=>globalThis.__klipschWorkerReceipts.length);if(controlled)state.syntheticKlipschLabelReceipt=text;const bytes=await labelBytes(text,offset);const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button(change?"Change photo":"Photo Library").press("Enter")]);await chooser.setFiles({name:"synthetic-speaker-label.png",mimeType:"image/png",buffer:bytes});await visibleText("Photo Ready").waitFor();await page.waitForFunction(n=>globalThis.__klipschWorkerReceipts.length>n,before);return await page.evaluate(()=>globalThis.__klipschWorkerReceipts.at(-1));};
+         const denied=visibleText("No supported product label was recognized. Your photo and caption are unchanged."),suggest=button("Use label suggestion"),hint=visibleText("Suggested from the label: RP-5103M · Electronics. Exact printed speaker generation; confirm the product. No finish, pair, package or link is inferred.");
+         await caption.fill("Synthetic speaker generation caption");const original=await select("KLIPSCH RP-500M");assert.equal(reviewedKlipschPrintedParent(original,"electronics"),null);await denied.waitFor();assert.equal(await suggest.count(),0);assert.equal(await brand.inputValue(),"");
++        if(process.env.PENCHANT_SMOKE_KLIPSCH_GENERATION_DIAGNOSTIC){
++          const diagnosticOn=process.env.PENCHANT_SMOKE_KLIPSCH_GENERATION_DIAGNOSTIC==="on",expected="Product recognition · Browser label reader · "+(diagnosticOn?"Exact product generation requires confirmation":"No reviewed label offered");
++          assert.equal(controlled,true);await visibleText(diagnosticOn?"This speaker family has more than one generation. Check the full model name or crop its label before choosing a product.":"Text was detected, but no reviewed product matched confidently. Review extracted words or type the details.").waitFor();
++          const db=await openFeedbackLedgerFixture();testContext.after(()=>db.close());let mints=0,sends=0,receiptId;
++          await page.route(u=>u.origin===backendOrigin&&u.pathname==="/rest/v1/rpc/new_ledger_request_id",async route=>{if(route.request().method()!=="POST")return route.fallback();mints++;const {rows}=await asLedgerViewer(db,commerceCreatorId,"select public.new_ledger_request_id() as id");receiptId=rows[0].id;return route.fulfill({json:receiptId,headers:{"Access-Control-Allow-Origin":origin}});});
++          await page.route(u=>u.origin===backendOrigin&&u.pathname==="/rest/v1/rpc/accept_ledger_feedback",async route=>{if(route.request().method()!=="POST")return route.fallback();sends++;assert.deepEqual(route.request().postDataJSON(),{p_request_id:receiptId,p_surface:"post",p_kind:"blocked",p_body:expected});const {rows}=await asLedgerViewer(db,commerceCreatorId,"select public.accept_ledger_feedback($1,$2,$3,$4) as accepted",[receiptId,"post","blocked",expected]);return route.fulfill({json:rows[0].accepted,headers:{"Access-Control-Allow-Origin":origin}});});
++          const heading=page.getByRole("heading",{name:"PENCHANT Ledger",exact:true}),feedback=page.getByRole("textbox",{name:"Your feedback",exact:true}),include=button("Include recognition diagnostic");await button("Ledger").press("Enter");await heading.waitFor();assert.equal(await feedback.inputValue(),"");assert.equal(await include.count(),0);await button("Close").press("Enter");await heading.waitFor({state:"hidden"});
++          await button("Report recognition problem privately").press("Enter");await heading.waitFor();await visibleText(expected).waitFor();assert.equal(await feedback.inputValue(),"");await include.press("Enter");assert.equal(await feedback.inputValue(),expected);assert.doesNotMatch(expected,/KLIPSCH|RP-500M|confidence|base64/i);await button("I got stuck").press("Enter");assert.deepEqual([mints,sends],[0,0]);await button("Send privately").press("Enter");await visibleText("Feedback sent privately. Thanks for helping improve PENCHANT.").waitFor();assert.deepEqual([mints,sends],[1,1]);const rows=await readOperatorLedger(db);assert.equal(rows.length,1);assert.equal(rows[0].body,expected);await assert.rejects(asLedgerViewer(db,commerceCreatorId,"select * from public.feedback_ledger"),{code:"42501"});await assert.rejects(asLedgerViewer(db,commerceBuyerId,"select * from public.feedback_ledger"),{code:"42501"});await button("Close").press("Enter");await heading.waitFor({state:"hidden"});
++        }
+         const actual=await select("KLIPSCH RP-5103M",true);const allowed=reviewedKlipschPrintedParent(actual,"electronics");if(controlled)assert.equal(allowed?.product.key,"klipsch-rp-5103m");console.log(JSON.stringify({syntheticKlipschFixture:controlled?"controlled receipt":"actual local raster",recognized:allowed?.product.key??null,labels:actual.map(r=>({text:r.text,confidence:r.confidence}))}));
+-        if(klipschPrintedMode==="on"&&allowed){await hint.waitFor();assert.equal(await brand.inputValue(),"");await select("KLIPSCH RP-500M",true);await denied.waitFor();assert.equal(await hint.count(),0);assert.equal(await suggest.count(),0);const fresh=await select("KLIPSCH RP-5103M",true,9);if(reviewedKlipschPrintedParent(fresh,"electronics")){await hint.waitFor();assert.equal(await brand.inputValue(),"");await suggest.press("Enter");}else await denied.waitFor();}
++        if(klipschPrintedMode==="on"&&allowed){await hint.waitFor();assert.equal(await button("Report recognition problem privately").count(),0);assert.equal(await brand.inputValue(),"");await select("KLIPSCH RP-500M",true);await denied.waitFor();assert.equal(await hint.count(),0);assert.equal(await suggest.count(),0);const fresh=await select("KLIPSCH RP-5103M",true,9);if(reviewedKlipschPrintedParent(fresh,"electronics")){await hint.waitFor();assert.equal(await brand.inputValue(),"");await suggest.press("Enter");}else await denied.waitFor();}
+         else await denied.waitFor();
+         if(await brand.inputValue()===""){assert.equal(await suggest.count(),0);await brand.fill("Klipsch");await button("Brand suggestion: Klipsch").press("Enter");await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("RP-5103M");await button("Product suggestion: RP-5103M").press("Enter");}
+         await visibleText("Electronics · Filled from the product").waitFor();assert.equal(await brand.inputValue(),"Klipsch");assert.equal(await link.inputValue(),"");assert.equal(await caption.inputValue(),"Synthetic speaker generation caption");assert.equal(publishWrites,0);if(controlled)assert.ok(state.syntheticKlipschLabelResponses>=2);else assert.ok(state.syntheticLocalLabelRequests?.some(path=>path.endsWith("/eng.traineddata.gz")));assert.deepEqual(failures,[]);return;
+diff --git a/scripts/test-recognition-diagnostic-ledger.mjs b/scripts/test-recognition-diagnostic-ledger.mjs
+index 585d1b3..1c321ad 100644
+--- a/scripts/test-recognition-diagnostic-ledger.mjs
++++ b/scripts/test-recognition-diagnostic-ledger.mjs
+@@ -158,3 +158,7 @@ test("weak reviewed label explicit private diagnostic is browser-only and contai
+  assert.deepEqual(labelRecognitionDiagnostic("browser-label","empty","idle",true,true,false,true,true),{reader:"browser-label",outcome:"printed-name-uncertain"});
+  assert.deepEqual(recognitionDiagnosticMentions(text,"post"),[d]);assert.deepEqual(recognitionDiagnosticMentions(text,"photo"),[]);
+ });
++
++test("exact generation confirmation fixed status is private, browser-only and retires on successful review",()=>{
++ const details=labelRecognitionDiagnostic("browser-label","empty","idle",false,true,false,false,false,true);const line="Product recognition · Browser label reader · Exact product generation requires confirmation";assert.deepEqual(details,{reader:"browser-label",outcome:"generation-confirmation-needed"});assert.equal(formatRecognitionDiagnostic(details),line);assert.equal(ledgerRecognitionDiagnosticPreview({kind:"recognition",viewerId:"fixture",details},context),line);assert.equal(formatRecognitionDiagnostic({...details,reader:"iphone-label"}),null);assert.equal(formatRecognitionDiagnostic({...details,model:"RP-500M"}),null);assert.equal(labelRecognitionDiagnostic("browser-label","review","idle",false,true,false,false,false,true),null);assert.deepEqual(recognitionDiagnosticMentions(line,"post"),[details]);assert.deepEqual(recognitionDiagnosticMentions(line,"feed"),[]);
++});
+diff --git a/scripts/test-reviewed-klipsch-printed-parent.mjs b/scripts/test-reviewed-klipsch-printed-parent.mjs
+index 8114bf0..60bd465 100644
+--- a/scripts/test-reviewed-klipsch-printed-parent.mjs
++++ b/scripts/test-reviewed-klipsch-printed-parent.mjs
+@@ -2,7 +2,7 @@ import test from "node:test";
+ import assert from "node:assert/strict";
+ import {spawnSync} from "node:child_process";
+ import doc from "../catalog-data/electronics/klipsch.json" with {type:"json"};
+-import {reviewedKlipschPrintedParent,hasWeakKlipschPrintedParent} from "../lib/reviewedKlipschPrintedParent.ts";
++import {reviewedKlipschPrintedParent,hasWeakKlipschPrintedParent,needsKlipschGenerationConfirmation} from "../lib/reviewedKlipschPrintedParent.ts";
+ const L=(text,confidence=.99,bounds)=>({text,confidence,...(bounds?{bounds}:{})});
+ const selected=new Set(["The Fives II","The Sevens II","The Nines II","RP-500M II","RP-600M II","RP-5103M","RP-6103M"]);
+ test("exact complete speaker generation names only; shorter original candidates withheld",()=>{
+@@ -22,3 +22,10 @@ test("feature on offers explicit local review only, never automatic product or w
+  const script=`import {localWebLabelSuggestion,localAutomaticLabelPick,localLabelNoMatchReason} from './lib/localWebLabelSuggestion.ts';const line=(text,confidence)=>[{text,confidence}];console.log(JSON.stringify({manual:localWebLabelSuggestion(line('KLIPSCH THE FIVES II',.99))?.product.key??null,auto:localAutomaticLabelPick(line('KLIPSCH THE FIVES II',.99)),original:localWebLabelSuggestion(line('KLIPSCH THE FIVES',.99)),weak:localLabelNoMatchReason(line('KLIPSCH THE FIVES II',.91))}));`;
+  for(const flag of ["0","1"]){const r=spawnSync(process.execPath,["--experimental-strip-types","--input-type=module","-e",script],{encoding:"utf8",env:{PATH:process.env.PATH,EXPO_PUBLIC_PENCHANT_LOCAL_KLIPSCH_PRINTED_PARENT_REVIEW:flag,EXPO_PUBLIC_PENCHANT_LOCAL_WEAK_REVIEWED_LABEL_DIAGNOSTIC:"1"}});assert.equal(r.status,0,r.stderr);const x=JSON.parse(r.stdout);assert.deepEqual(x,{manual:flag==="1"?"klipsch-the-fives-ii":null,auto:null,original:null,weak:flag==="1"?"weak-reviewed-label":"unreviewed-match"});}
+ });
++
++ test("clearly read ambiguous original name yields boolean only, never unlocked product",()=>{
++ for(const p of doc.products){const line=[L("KLIPSCH "+p.name)];assert.equal(needsKlipschGenerationConfirmation(line,"electronics"),!selected.has(p.name));}
++ assert.equal(needsKlipschGenerationConfirmation([L("KLIPSCH RP-500M",.93)]),false);assert.equal(needsKlipschGenerationConfirmation([L("KLIPSCH RP-500M"),L("JBL")]),false);assert.equal(needsKlipschGenerationConfirmation([L("KLIPSCH RP-500M")],"home"),false);
++ const script=`import {localWebLabelSuggestion,localLabelNoMatchReason} from './lib/localWebLabelSuggestion.ts';const lines=[{text:'KLIPSCH RP-500M',confidence:.99}];console.log(JSON.stringify([localWebLabelSuggestion(lines),localLabelNoMatchReason(lines)]));`;
++ for(const flag of ["0","1"]){const r=spawnSync(process.execPath,["--experimental-strip-types","--input-type=module","-e",script],{encoding:"utf8",env:{PATH:process.env.PATH,EXPO_PUBLIC_PENCHANT_LOCAL_KLIPSCH_PRINTED_PARENT_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_KLIPSCH_GENERATION_DIAGNOSTIC:flag}});assert.equal(r.status,0,r.stderr);assert.deepEqual(JSON.parse(r.stdout),[null,flag==="1"?"generation-confirmation-needed":"unreviewed-match"]);}
++ });
