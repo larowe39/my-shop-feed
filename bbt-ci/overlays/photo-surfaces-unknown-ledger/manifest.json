@@ -1,0 +1,78 @@
+{
+  "baseSource": "3879dad83db3bf8c8c2a8234b51cccd41eeab879",
+  "candidateSource": "3008c0296b901e993d48e053fa4aea8a2b16601c",
+  "baseOverlaySha256": "58193c373591b0bc3e4bcb671e87d2f0d388b1cb515d09b53dc452f1ecf39e48",
+  "patchSha256": "f2cf9411be21c0ada5c9eed93ed75b36e0f3d3caca937be140c223ad9118f577",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "1af3ba15b6f4bd00c286a41ec83043ac0c2ff935a960c74afc1cb2869e70bbde",
+      "afterSha256": "a1d02c7e7ddda3aa60d9235857de69589e84125ec4dd7c52e265ce0dcf72c481"
+    },
+    {
+      "path": "app/edit-profile.tsx",
+      "beforeSha256": "3132da38165317013a194bb16952782f81d203efbcd8ae93484320be11594323",
+      "afterSha256": "0123eff5f32d1429ebad1371db1bfc4ace54203439a775539d9987d1e0ca4796"
+    },
+    {
+      "path": "components/FeedbackLedger.tsx",
+      "beforeSha256": "47609182979b4cd563f3903c07a8765800c3e869dab9b3d33983a4de04427ce2",
+      "afterSha256": "70a468bf2b198a68fd6dfde846ec40d7cc3e3b80cd1bb7719195cfbe657246a9"
+    },
+    {
+      "path": "components/StagingListingPhotoReplacement.tsx",
+      "beforeSha256": "91e5fb47672f6083b8cdcdb3509082ed3fb55bc3a6431ad3d2c46b416523fee8",
+      "afterSha256": "040d7fdb79fa235e283c3bbcdfa690008e899ddb8cdbaf801432391c365c52d7"
+    },
+    {
+      "path": "lib/feedbackTopics.mjs",
+      "beforeSha256": "c7df2d042666b6c6a27bce342048f07f86517e63ca4e9c511589d47c087c14d2",
+      "afterSha256": "d857155da7fb1096cc952ad3ff6a0094f2effd5729d7f7abe031fbbac224499f"
+    },
+    {
+      "path": "lib/photoPublishDiagnostic.ts",
+      "beforeSha256": "a0ca8f90307beac9c767d85da45b397856c66f507392d62588e4b83c269ace74",
+      "afterSha256": "d23dfead4a7170fec4ae8504271611a4e88d472169834650b45c5f3668bf0c49"
+    },
+    {
+      "path": "lib/uploadDiagnosticLedger.ts",
+      "beforeSha256": "017045628e4d9d714360ebd38b7473a9dad4b818c16c9fc949b95964aed2c260",
+      "afterSha256": "e077226d019f6cb4ef777c66738675d928fb63b1a6fe3c4a5099bbd946a65ed7"
+    },
+    {
+      "path": "scripts/fixtures/studio-publish-receipt-deadline.mjs",
+      "beforeSha256": "06ea2fa5cd423c3e794364b872ed3ad6914c0529f51157b80660476d7dd9d6af",
+      "afterSha256": "bfa31947ded2f2ea11a3f38da2aa67042acb357987c6e1aa53f0f00f8fabdbf0"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "116b724a113d1334b4e9a72a098a60dc61bb567ba19c2be372c7438099a9f9e8",
+      "afterSha256": "ac65257e57eef0875d1a754b95e81699f01720b06cc70419140b4f94cbbe21d2"
+    },
+    {
+      "path": "scripts/summarize-feedback-ledger.mjs",
+      "beforeSha256": "e8b5956809753545c0976a67ed21916bc8ff6e9bb7f1c48ff476d26c859638d3",
+      "afterSha256": "194a321e60bbb9d8a52dd45e7ee48b1a813ae8c55260127aa45b9fccf0093b68"
+    },
+    {
+      "path": "scripts/test-feedback-topic-mentions.mjs",
+      "beforeSha256": "4874e091b6a4f7897aac6ef9cb77e1be952c73bb7f402f07c61a3f04b3e9fc01",
+      "afterSha256": "745ab54e96d4a73f3ed10ae593101ac3318fd136d8c9f6a546a13700ba23f777"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "ec5cef58e93e8ccceec9a8fd60b44698c3716265dcbc236487ea42e0390ecd9b",
+      "afterSha256": "b1205e236b58d8eb6d9e74dbd05ce753079dd23e3f53660d55679198f1c783f6"
+    },
+    {
+      "path": "scripts/test-summarize-feedback-ledger.mjs",
+      "beforeSha256": "35b6c41a05b58fe3362564599e6572a202e5c1523a172835eb55fec35d3e08b9",
+      "afterSha256": "51520bb9aaee7a1c6a88cf691f69017d7a6138f9573961bddb20d7cef582e6cb"
+    },
+    {
+      "path": "scripts/test-upload-diagnostic-ledger.mjs",
+      "beforeSha256": "a7f0238ded98e92ae95d1eb63b875bf393ab6fce938aa5de825b3758569dc4e5",
+      "afterSha256": "52852065290085cbaae76781af392bc12af1f6fae27f8082af9ab3768f6c9225"
+    }
+  ]
+}

@@ -22,16 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact Storage object receipt and explicit unknown retry
+          - group: Exact replacement photo receipt and lost update recovery
             engine: chromium
-            suites: '--suite studioPhotoStorageSuccessReceipt --suite studioPhotoStorageDeadline'
-          - group: Exact Storage response after account switch
+            suites: '--suite mockReplacementStorageReceipt --suite mockTaggedReplacementLostReceipt'
+          - group: Exact profile avatar receipt before saving edits
             engine: chromium
-            suites: '--suite studioStorageSuccessAfterAccountSwitch --suite studioStorageRefusalAfterAccountSwitch'
-          - group: Exact Storage object receipt in WebKit
+            suites: '--suite editProfileAvatarStorageReceipt'
+          - group: Private upload confirmation diagnostic and feedback
+            engine: chromium
+            suites: '--suite studioStorageUnknownReceiptPrivateLedger'
+          - group: Exact replacement and avatar receipts in WebKit
             engine: webkit
-            suites: '--suite webkitStudioPhotoStorageSuccessReceipt'
-          - group: Storage SDK exact confirmation and native source proof
+            suites: '--suite webkitMockReplacementStorageReceipt --suite webkitEditProfileAvatarStorageReceipt'
+          - group: Photo surface receipts and fixed private diagnostics native sources
             engine: native
             suites: ''
     steps:
@@ -3845,6 +3848,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 6-file exact-storage-object-receipt overlay.")
           PYOVERLAY
+      - name: Verify exact photo-surfaces-unknown-ledger overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/photo-surfaces-unknown-ledger")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="58193c373591b0bc3e4bcb671e87d2f0d388b1cb515d09b53dc452f1ecf39e48" and len(m["files"])==14
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="f2cf9411be21c0ada5c9eed93ed75b36e0f3d3caca937be140c223ad9118f577"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 14-file photo-surfaces-unknown-ledger overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -3858,9 +3882,9 @@ jobs:
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-photo-upload-transport.mjs scripts/test-photo-storage-receipt-capture.mjs scripts/test-photo-storage-receipt-code.mjs scripts/test-photo-storage-receipt-bounds.mjs scripts/test-pilot-regressions.mjs scripts/test-photo-publish-receipt.mjs scripts/test-photo-publish-diagnostic.mjs
+          node --experimental-strip-types --test scripts/test-upload-diagnostic-ledger.mjs scripts/test-feedback-topic-mentions.mjs scripts/test-photo-publish-diagnostic.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-staging-photo-replacement-client.mjs scripts/test-staging-replace-listing-photo.mjs scripts/test-owner-bound-photo-write.mjs scripts/test-owner-bound-photo-receipt.mjs scripts/test-photo-upload-transport.mjs scripts/test-pilot-regressions.mjs scripts/test-profile-read-window.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --retail-barcode-fixture "app/(tabs)/upload.tsx" lib/storeListingPhoto.ts lib/photoUploadTransport.ts
+          node scripts/check-native-pilot.mjs --retail-barcode-fixture "app/(tabs)/upload.tsx" app/edit-profile.tsx components/StagingListingPhotoReplacement.tsx lib/uploadDiagnosticLedger.ts components/FeedbackLedger.tsx
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'

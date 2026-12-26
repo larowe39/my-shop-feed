@@ -1,0 +1,506 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index 6d62111..bc5d9b2 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -1,7 +1,6 @@
+ import {REVIEWED_STARTER_CLOTHING_DETAILS,reviewedStarterClothingDetails,currentClothingDraft,clothingDetailsOfferLabel,createStarterClothingChoiceFence} from "../../lib/reviewedFashionStarterDetails";
+ import {OFFICIAL_PRODUCT_SOURCE,officialProductSource,reviewedCarharttDetroitParentSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedSourceForDifferentProduct,createOfficialSourceChoiceFence} from "../../lib/officialProductSource";
+-import {LEDGER_UPLOAD_DIAGNOSTIC,formatStagingUploadDetails} from "../../lib/uploadDiagnosticLedger";
+-import type { PhotoStorageCode } from "../../lib/photoStorageReceiptCode";
++import {LEDGER_UPLOAD_DIAGNOSTIC,formatStagingUploadDetails,type SafeStagingUploadDetails} from "../../lib/uploadDiagnosticLedger";
+ import { useAppearanceStyles } from "../../hooks/PenchantAppearance";
+ import {PRINTED_EXACT_CATALOG_REVIEW} from "../../lib/printedExactCatalogReview";
+ import {LOCAL_PRINTED_PRODUCT_TEXT_REVIEW,validatePrintedTextDetails} from "../../lib/localPrintedProductReview";
+@@ -402,17 +401,18 @@ function SignedInUpload() {
+     return()=>subscription.remove();
+   },[]);
+   const [photoFailureHint, setPhotoFailureHint] = useState<string | null>(null);
+-  const [storageDetails, setStorageDetails] = useState<{
+-    ownerId: string; photo: PickedPhoto; status: number; utcMinute: string; expanded: boolean; storageCode?:PhotoStorageCode;
++  const [storageDetails, setStorageDetails] = useState<({
++    ownerId: string; photo: PickedPhoto; expanded: boolean;
+     copyState?: "copying" | "copied" | "select";
+-  } | null>(null);
++  } & SafeStagingUploadDetails) | null>(null);
+   const shownStorageDetails = storageDetails?.ownerId === ownerId && storageDetails?.photo === photo &&
+     photoFailed && !submitting ? storageDetails : null;
+   const activeStorageDetails=useRef(shownStorageDetails);
+   useLayoutEffect(()=>{activeStorageDetails.current=shownStorageDetails;},[shownStorageDetails]);
+-  const uploadDetailsText = shownStorageDetails?.expanded
+-    ? formatStagingUploadDetails({status:shownStorageDetails.status,utcMinute:shownStorageDetails.utcMinute,storageCode:shownStorageDetails.storageCode})
+-    : null;
++  const safeStorageDetails:SafeStagingUploadDetails|null=shownStorageDetails
++    ? shownStorageDetails.confirmationUnknown ? {confirmationUnknown:true,utcMinute:shownStorageDetails.utcMinute}
++      : {status:shownStorageDetails.status,utcMinute:shownStorageDetails.utcMinute,storageCode:shownStorageDetails.storageCode} : null;
++  const uploadDetailsText=shownStorageDetails?.expanded&&safeStorageDetails?formatStagingUploadDetails(safeStorageDetails):null;
+   const copyStorageDetails = async () => {
+     const details = shownStorageDetails;
+     if (Platform.OS !== "web" || !details?.expanded || !uploadDetailsText ||
+@@ -1245,10 +1245,11 @@ function SignedInUpload() {
+         if (currentOwnerId.current !== session.user.id) return;
+         setPhotoFailed(true);
+         if (isStagingPhotoUpload(process.env.EXPO_PUBLIC_SUPABASE_URL) &&
+-            error instanceof PhotoUploadTransferError && error.phase === "storage" && !error.confirmationUnknown &&
+-            typeof error.status === "number" && Number.isInteger(error.status) && error.status >= 400 && error.status <= 599) {
+-          setStorageDetails({ ownerId: session.user.id, photo, status: error.status,
+-            storageCode:error.storageCode, utcMinute: new Date().toISOString().slice(0, 16).replace("T", " "), expanded: false });
++            error instanceof PhotoUploadTransferError && error.phase === "storage") {
++          const detailScope={ownerId:session.user.id,photo,utcMinute:new Date().toISOString().slice(0,16).replace("T"," "),expanded:false};
++          if(error.confirmationUnknown)setStorageDetails({...detailScope,confirmationUnknown:true});
++          else if(typeof error.status==="number"&&Number.isInteger(error.status)&&error.status>=400&&error.status<=599)
++            setStorageDetails({...detailScope,status:error.status,storageCode:error.storageCode});
+         }
+         const refusedSize = (error instanceof PhotoUploadTransferError && error.status === 413) ||
+           (error instanceof StagingHeicUploadError &&
+@@ -2231,18 +2232,18 @@ function SignedInUpload() {
+                       <Text selectable testID="staging-storage-diagnostic" style={themedText(styles.captionHint)}>{uploadDetailsText}</Text>
+                       {LEDGER_UPLOAD_DIAGNOSTIC&&ledgerEntry&&ownerId&&(
+                         <TouchableOpacity ref={diagnosticFeedbackButton} accessibilityRole="button" style={styles.reviewButton}
+-                          accessibilityHint="Opens a blank private form with an optional preview of just the error status and time."
++                          accessibilityHint="Opens a blank private form with an optional preview of the upload result and time."
+                           onPress={()=>{
+                             if(!uploadFocused.current||currentOwnerId.current!==ownerId||activeStorageDetails.current!==shownStorageDetails||!shownStorageDetails.expanded||
+                               shownStorageDetails.ownerId!==ownerId||shownStorageDetails.photo!==photo||submitLock.current)return;
+-                            ledgerEntry.open(diagnosticFeedbackButton.current,{viewerId:ownerId,details:{status:shownStorageDetails.status,
+-                              utcMinute:shownStorageDetails.utcMinute,storageCode:shownStorageDetails.storageCode}});
++                            if(!safeStorageDetails)return;
++                            ledgerEntry.open(diagnosticFeedbackButton.current,{viewerId:ownerId,details:safeStorageDetails});
+                           }}><Text style={themedText(styles.reviewLink)}>Report with upload diagnostic</Text></TouchableOpacity>
+                       )}
+                       {Platform.OS === "web" && (
+                         <>
+                           <TouchableOpacity accessibilityRole="button" style={styles.reviewButton}
+-                            accessibilityHint="Copies only the Staging upload status and time, not your draft."
++                            accessibilityHint="Copies only the Staging upload result and time, not your draft."
+                             disabled={shownStorageDetails.copyState === "copying"} onPress={() => void copyStorageDetails()}>
+                             <Text style={themedText(styles.reviewLink)}>Copy upload details</Text>
+                           </TouchableOpacity>
+diff --git a/app/edit-profile.tsx b/app/edit-profile.tsx
+index 86d23fb..8e0eeee 100644
+--- a/app/edit-profile.tsx
++++ b/app/edit-profile.tsx
+@@ -26,6 +26,7 @@ import { useAuth } from "../hooks/AuthContext";
+ import { useProducts } from "../hooks/ProductsContext";
+ import { supabase } from "../lib/supabase";
+ import { getListingPhotoFormat } from "../lib/listingDraft";
++import { confirmsPhotoStorageObject, PhotoUploadTransferError, photoUploadBody, waitForPhotoStorageReceipt } from "../lib/photoUploadTransport";
+ import { draftExitDecision } from "../lib/draftExit";
+ import { startProfileReadWindow } from "../lib/profileReadWindow";
+ 
+@@ -126,7 +127,7 @@ function OwnedProfileEditor({ user }: { user: User }) {
+   const [loadAttempt, setLoadAttempt] = useState(0);
+   const [saving, setSaving] = useState(false);
+   const [slowSave, setSlowSave] = useState(false);
+-  const [saveFeedback, setSaveFeedback] = useState<"missing-name" | "bad-avatar" | "bad-photo" | "upload-error" | "error" | "saved" | null>(null);
++  const [saveFeedback, setSaveFeedback] = useState<"missing-name" | "bad-avatar" | "bad-photo" | "upload-error" | "upload-unconfirmed" | "error" | "saved" | null>(null);
+   const saveLock = useRef(false);
+   const nameInput = useRef<React.ComponentRef<typeof TextInput>>(null);
+   const avatarInput = useRef<React.ComponentRef<typeof TextInput>>(null);
+@@ -272,8 +273,13 @@ function OwnedProfileEditor({ user }: { user: User }) {
+ 
+     const path = `${userId}/${makeFileName(format.extension)}`;
+     const bucket = supabase.storage.from("product-images");
+-    const { error } = await bucket.upload(path, bytes, { contentType: format.contentType, cacheControl: "3600" });
+-    if (error || !editorActive.current) throw new Error("Could not finish the upload");
++    const result = await waitForPhotoStorageReceipt(bucket.upload(path,photoUploadBody(bytes), {
++      contentType: format.contentType, cacheControl: "3600",upsert:false,
++    }),format.contentType);
++    if (result?.error || !editorActive.current) throw new Error("Could not finish the upload");
++    // A public URL is synthesized by the SDK; it cannot prove that a 2xx
++    // reply saved this exact owner's selected avatar object.
++    if(!confirmsPhotoStorageObject(result,"product-images",path))throw new PhotoUploadTransferError("storage",undefined,format.contentType,true);
+     const url = avatarImageUrl(bucket.getPublicUrl(path).data.publicUrl);
+     if (!url) throw new Error("Could not confirm the photo address");
+     storedDraft.current = { photo: selected, url };
+@@ -326,8 +332,8 @@ function OwnedProfileEditor({ user }: { user: User }) {
+       setSaveFeedback("saved");
+       // A follow-up feed refresh cannot turn a confirmed write into a failure.
+       void refresh().catch(() => {});
+-    } catch {
+-      if (editorActive.current) setSaveFeedback(awaitingAvatar ? "upload-error" : "error");
++    } catch (error) {
++      if (editorActive.current) setSaveFeedback(awaitingAvatar ? error instanceof PhotoUploadTransferError&&error.confirmationUnknown ? "upload-unconfirmed" : "upload-error" : "error");
+     } finally {
+       saveLock.current = false;
+       if (editorActive.current) {
+@@ -508,6 +514,7 @@ function OwnedProfileEditor({ user }: { user: User }) {
+                 : saveFeedback === "missing-name" ? "Enter a display name before saving."
+                 : saveFeedback === "bad-avatar" ? "Enter a full HTTP or HTTPS image URL, or leave it blank."
+                 : saveFeedback === "bad-photo" ? "Choose a supported photo from your library."
++                : saveFeedback === "upload-unconfirmed" ? "Couldn’t confirm the photo upload. Your profile edits and selected photo are still here."
+                 : saveFeedback === "upload-error" ? "Couldn’t upload the photo. Your edits are still here. Try again."
+                 : "Couldn’t save your profile. Your edits are still here. Try again."}
+             </Text>
+diff --git a/components/FeedbackLedger.tsx b/components/FeedbackLedger.tsx
+index e084f9f..b838960 100644
+--- a/components/FeedbackLedger.tsx
++++ b/components/FeedbackLedger.tsx
+@@ -263,7 +263,7 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
+                     ))}
+                   </View>
+                   {diagnosticPreview&&<View>
+-                    <Text style={themedText(styles.copy)}>{diagnosticKind==="recognition"?"Optional recognition diagnostic. Only the reader and fixed outcome below can be included. Your photo, extracted words, barcode number, caption and account details are not included.":diagnosticKind==="search"?"Optional search diagnostic. Only the fixed status below can be included. Your search words, photos, result IDs and account details are not included.":diagnosticKind==="category"?"Optional category diagnostic. Only the fixed status below can be included. Your category, search words, creator labels, photos, result IDs and account details are not included.":"Optional upload diagnostic. Only the status and time below can be included. Your photo, caption and account details are not included."}</Text>
++                    <Text style={themedText(styles.copy)}>{diagnosticKind==="recognition"?"Optional recognition diagnostic. Only the reader and fixed outcome below can be included. Your photo, extracted words, barcode number, caption and account details are not included.":diagnosticKind==="search"?"Optional search diagnostic. Only the fixed status below can be included. Your search words, photos, result IDs and account details are not included.":diagnosticKind==="category"?"Optional category diagnostic. Only the fixed status below can be included. Your category, search words, creator labels, photos, result IDs and account details are not included.":"Optional upload diagnostic. Only the fixed upload result and time below can be included. Your photo, caption and account details are not included."}</Text>
+                     <Text selectable style={themedText(styles.sectionContext)}>{diagnosticPreview}</Text>
+                     <Pressable accessibilityRole="button" disabled={sending} style={styles.choice}
+                       onPress={()=>{
+diff --git a/components/StagingListingPhotoReplacement.tsx b/components/StagingListingPhotoReplacement.tsx
+index a5c124c..1b68019 100644
+--- a/components/StagingListingPhotoReplacement.tsx
++++ b/components/StagingListingPhotoReplacement.tsx
+@@ -14,6 +14,7 @@ import { expectedReplacementPhoto, photoReplacementConfirmed, photoReplacementEn
+ import { catalogReadWithDeadline } from "../lib/catalogReadDeadline";
+ import { boundedEarlierPostLookup } from "../lib/earlierPostLookup";
+ import { StagingHeicUploadError } from "../lib/stagingHeicUpload";
++import { PhotoUploadTransferError } from "../lib/photoUploadTransport";
+ import { createOwnerBoundPhotoWriteClient,createOwnerBoundPhotoReceiptReader } from "../lib/supabase";
+ 
+ const REPLACEMENT_RECEIPT_DEADLINE_MS = 8_000;
+@@ -191,7 +192,7 @@ export function StagingListingPhotoReplacement({
+       const writeClient=createOwnerBoundPhotoWriteClient(viewerId,token,"replacement",()=>writeActive&&current(),kind=>{if(kind==="replacement")replacementDispatched=true;});
+       let candidate = uploaded.current;
+       if (!candidate || candidate.draft !== draft || candidate.token !== token) {
+-        const stored = await storeListingPhoto(draft.photo, viewerId, current,writeClient, "0");
++        const stored = await storeListingPhoto(draft.photo, viewerId, current,writeClient, "0",undefined,true);
+         if (!current()) return;
+         candidate = { ...stored, draft, token };
+         uploaded.current = candidate;
+@@ -235,7 +236,9 @@ export function StagingListingPhotoReplacement({
+         setAlert("The replacement wasn’t sent. The old photo is still in place. Check your sign-in and try again.");
+       } else {
+         setAlert(error instanceof StagingHeicUploadError ? error.message :
+-          "Couldn’t upload the replacement. The old photo is still in place. Try again.");
++          error instanceof PhotoUploadTransferError && error.confirmationUnknown
++            ? "Couldn’t confirm the replacement upload. The old photo is still in place. Your selected replacement is unchanged."
++            : "Couldn’t upload the replacement. The old photo is still in place. Try again.");
+       }
+     } finally {
+       writeActive=false;
+diff --git a/lib/feedbackTopics.mjs b/lib/feedbackTopics.mjs
+index 80d3c73..d6bcff5 100644
+--- a/lib/feedbackTopics.mjs
++++ b/lib/feedbackTopics.mjs
+@@ -131,6 +131,7 @@ export function ledgerTopicMentions(body, { surface } = {}) {
+       ["post-photo-size-limit", /\b(?:this post photo is too large to upload|(?:my |the |this )?(?:photo|png|image) (?:was|is) too large to upload|the photo wasn[’']t uploaded[.! ]+choose a photo under 5 mb|upload (?:was )?rejected (?:because |as )?(?:the |my )?(?:photo|image) was too large)\b/i],
+       ["post-local-copy-failed", /\b(?:couldn[’']t|could not|can[’']t|cannot) make (?:a |the )?(?:smaller )?(?:still )?jpeg(?: format)? copy\b/i],
+       ["post-local-label-preparation-failed", /\b(?:the selected photo could not be prepared for the local reader|preparing or reading the local label took too long|the selected local file could not be read|the local label reader could not start or finish)\b/i],
++      ["post-photo-transfer-unconfirmed", /\b(?:(?:couldn|can)[’']t confirm the photo upload|storage (?:object |upload )?(?:receipt|confirmation) (?:was |is )?(?:unavailable|not confirmed)|staging photo upload · confirmation unavailable)\b/i],
+       ["post-photo-transfer-rejected", /\b(?:photo storage (?:rejected|refused) (?:the |this |my )?upload|(?:couldn|can|wouldn)[’']t upload (?:the |this |my )?(?:photo|image)|(?:the |my )?photo was rejected)\b/i],
+       ["post-publish-reminder-unavailable", /\b(?:(?:couldn[’']t|can[’']t|could not|cannot) (?:check or save|check|read|save) (?:the |my )?publish reminder|(?:the )?publish reminder (?:could not be read|is unavailable|was unavailable))\b/i],
+       ["post-product-tag-unavailable", /\b(?:(?:selected|proposed|this) product tag (?:is|was) no longer available|(?:the )?product tag was unavailable when (?:i |we )?(?:published|saved my edits))\b/i],
+diff --git a/lib/photoPublishDiagnostic.ts b/lib/photoPublishDiagnostic.ts
+index 6e48a57..c12d3e8 100644
+--- a/lib/photoPublishDiagnostic.ts
++++ b/lib/photoPublishDiagnostic.ts
+@@ -10,7 +10,7 @@ export function photoPublishDiagnostic(stage: Stage, error: unknown) {
+     const preparation: StagingPhotoPreparationReason = error.reason;
+     return { stage, photoPhase: "prepare", preparation } as const;
+   }
+-  const info: { stage: Stage; status?: number; sqlState?: string; photoPhase?: "read" | "storage"; storageCode?:PhotoStorageCode } = { stage };
++  const info: { stage: Stage; status?: number; sqlState?: string; photoPhase?: "read" | "storage"; storageCode?:PhotoStorageCode; confirmationUnknown?:true } = { stage };
+   const fields = error && typeof error === "object" ? error as Record<string, unknown> : {};
+   const status = photoStorageStatus(error) ?? photoStorageStatus(fields.context);
+   if (status) info.status = status;
+@@ -20,6 +20,7 @@ export function photoPublishDiagnostic(stage: Stage, error: unknown) {
+   }
+   if (stage === "photo" && error instanceof PhotoUploadTransferError) {
+     info.photoPhase = error.phase;
++    if(error.phase==="storage"&&error.confirmationUnknown)info.confirmationUnknown=true;
+     if(error.storageCode)info.storageCode=error.storageCode;
+   }
+   return info;
+diff --git a/lib/uploadDiagnosticLedger.ts b/lib/uploadDiagnosticLedger.ts
+index a6e4135..7a2a5c4 100644
+--- a/lib/uploadDiagnosticLedger.ts
++++ b/lib/uploadDiagnosticLedger.ts
+@@ -2,7 +2,7 @@ import {safePhotoStorageCode,type PhotoStorageCode} from "./photoStorageReceiptC
+ import {LEDGER_MAX_LENGTH,type LedgerSurface} from "./feedbackLedger.ts";
+ 
+ export const LEDGER_UPLOAD_DIAGNOSTIC=process.env.EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC==="1";
+-export type SafeStagingUploadDetails={status:number;utcMinute:string;storageCode?:PhotoStorageCode};
++export type SafeStagingUploadDetails={status:number;utcMinute:string;storageCode?:PhotoStorageCode;confirmationUnknown?:never}|{confirmationUnknown:true;utcMinute:string;status?:never;storageCode?:never};
+ export type UploadDiagnosticInvitation={viewerId:string;details:SafeStagingUploadDetails};
+ 
+ function object(value:unknown):value is Record<string,unknown>{return !!value&&typeof value==="object"&&!Array.isArray(value);}
+@@ -15,8 +15,15 @@ function utcMinute(value:unknown):value is string{
+ /** Fixed, visible fields only. Never accept the raw Storage error, photo ID,
+  * path, caption, auth token or any arbitrary diagnostic text. */
+ export function formatStagingUploadDetails(value:unknown):string|null{
+- if(!object(value)||Object.keys(value).some(key=>!["status","utcMinute","storageCode"].includes(key))||
+-   typeof value.status!=="number"||!Number.isInteger(value.status)||value.status<400||value.status>599||!utcMinute(value.utcMinute))return null;
++ if(!object(value)||!utcMinute(value.utcMinute))return null;
++ if(Object.hasOwn(value,"confirmationUnknown")){
++   // A missing or mismatched object receipt has no reliable HTTP failure
++   // status or diagnostic code. Never accept a guessed status or raw Key.
++   if(Object.keys(value).length!==2||value.confirmationUnknown!==true||!Object.hasOwn(value,"utcMinute"))return null;
++   return `Staging photo upload · Confirmation unavailable · ${value.utcMinute} UTC · No post attempted`;
++ }
++ if(Object.keys(value).some(key=>!["status","utcMinute","storageCode"].includes(key))||
++   typeof value.status!=="number"||!Number.isInteger(value.status)||value.status<400||value.status>599)return null;
+  const code=safePhotoStorageCode(value.storageCode);
+  if(value.storageCode!==undefined&&!code)return null;
+  return `Staging photo upload · HTTP ${value.status}${code?` · Code ${code}`:""} · ${value.utcMinute} UTC · No post attempted`;
+diff --git a/scripts/fixtures/studio-publish-receipt-deadline.mjs b/scripts/fixtures/studio-publish-receipt-deadline.mjs
+index 4285a18..dab5aa7 100644
+--- a/scripts/fixtures/studio-publish-receipt-deadline.mjs
++++ b/scripts/fixtures/studio-publish-receipt-deadline.mjs
+@@ -586,7 +586,7 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
+   }
+ }
+ 
+-export async function exerciseStudioPhotoStorageSuccessReceipt(page,origin){
++export async function exerciseStudioPhotoStorageSuccessReceipt(page,origin,{diagnostic=false}={}){
+   const title="Synthetic photo with exact storage receipt",storage="/storage/v1/object/product-images/";
+   const button=name=>page.getByRole("button",{name,exact:true});
+   const paths=[];let posts=0,moderation=0;
+@@ -623,6 +623,28 @@ export async function exerciseStudioPhotoStorageSuccessReceipt(page,origin){
+     await button("Publish to Feed").press("Enter");await started;await notice.waitFor();
+     assert.equal(paths.length,n);assert.equal(posts,0);assert.equal(moderation,0);assert.equal(await ready.count(),1);assert.equal(await draft.inputValue(),title);
+     assert.equal(await page.getByText("Post saved.",{exact:true}).count(),0);
++    if(diagnostic&&n===1){
++      const shown=page.getByTestId("staging-storage-diagnostic");
++      assert.equal(await shown.count(),0);await button("Show upload details").press("Enter");await shown.waitFor();
++      const summary=await shown.innerText();assert.match(summary,/^Staging photo upload · Confirmation unavailable · \d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC · No post attempted$/);
++      assert.doesNotMatch(summary,/HTTP|Key|product-images|Synthetic photo/);
++      let mints=0,sends=0;
++      const requestId="00000000-0000-4000-8000-000000009997";
++      await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/rpc/new_ledger_request_id",route=>{mints++;return route.fulfill({status:200,json:requestId});});
++      await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/rpc/accept_ledger_feedback",route=>{
++        sends++;assert.deepEqual(route.request().postDataJSON(),{p_request_id:requestId,p_surface:"post",p_kind:"blocked",p_body:"Fixture report\n"+summary});
++        return route.fulfill({status:200,json:true});
++      });
++      const attach=button("Report with upload diagnostic");await attach.press("Enter");
++      const heading=page.getByRole("heading",{name:"PENCHANT Ledger",exact:true});await heading.waitFor();
++      const feedback=page.getByRole("textbox",{name:"Your feedback",exact:true});assert.equal(await feedback.inputValue(),"");assert.deepEqual([mints,sends],[0,0]);
++      await page.getByText(summary,{exact:true}).last().waitFor();await button("Include upload diagnostic").press("Enter");assert.equal(await feedback.inputValue(),summary);
++      await button("Remove upload diagnostic").press("Enter");assert.equal(await feedback.inputValue(),"");
++      await feedback.fill("Fixture report");await button("Include upload diagnostic").press("Enter");assert.equal(await feedback.inputValue(),"Fixture report\n"+summary);
++      await button("I got stuck").press("Enter");assert.deepEqual([mints,sends],[0,0]);await button("Send privately").press("Enter");
++      await page.getByText("Feedback sent privately. Thanks for helping improve PENCHANT.",{exact:true}).waitFor();assert.deepEqual([mints,sends],[1,1]);
++      await button("Close").press("Enter");await heading.waitFor({state:"hidden"});await shown.waitFor();assert.equal(posts,0);
++    }else if(diagnostic)assert.equal(await page.getByTestId("staging-storage-diagnostic").count(),0,"a retry must retire the previous optional diagnostic");
+   }
+   const marker=page.waitForResponse(r=>new URL(r.url()).pathname==="/rest/v1/product_moderation"&&r.request().method()==="POST");
+   await button("Publish to Feed").press("Enter");await page.getByText("Post saved.",{exact:true}).waitFor();await marker;
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 40a2940..7dcb8d1 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1356,6 +1356,7 @@ const suites = Object.freeze({
+   studioLocalPhotoReadAccountSwitch: { PENCHANT_SMOKE_STUDIO_LOCAL_PHOTO_READ_DEADLINE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"read-deadline",PENCHANT_SMOKE_STUDIO_STORAGE_ACCOUNT_SWITCH:"before",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+   studioLocalPhotoReadDeadline: { PENCHANT_SMOKE_STUDIO_LOCAL_PHOTO_READ_DEADLINE: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "read-deadline", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   studioRepickAfterFailure: { PENCHANT_SMOKE_STUDIO_REPICK_AFTER_FAILURE: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "failure-repick", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  studioStorageUnknownReceiptPrivateLedger:{PENCHANT_SMOKE_STUDIO_STORAGE_SUCCESS_RECEIPT:"1",PENCHANT_SMOKE_STUDIO_STORAGE_UNKNOWN_LEDGER:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"storage-deadline",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   studioPhotoStorageSuccessReceipt:{PENCHANT_SMOKE_STUDIO_STORAGE_SUCCESS_RECEIPT:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"storage-deadline",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitStudioPhotoStorageSuccessReceipt:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_STUDIO_STORAGE_SUCCESS_RECEIPT:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"storage-deadline",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   studioPhotoStorageDeadline: { PENCHANT_SMOKE_STUDIO_PHOTO_STORAGE_DEADLINE: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "storage-deadline", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+@@ -1576,6 +1577,8 @@ const suites = Object.freeze({
+   profileOnboarding: { PENCHANT_SMOKE_PROFILE_RETURN: "1", PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN: "1" },
+   profileControls: { PENCHANT_SMOKE_PROFILE_CONTROLS: "1" },
+   profileReadDeadline: { PENCHANT_SMOKE_PROFILE_READ_DEADLINE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  editProfileAvatarStorageReceipt:{PENCHANT_SMOKE_PROFILE_AVATAR_STORAGE_RECEIPT:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitEditProfileAvatarStorageReceipt:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_PROFILE_AVATAR_STORAGE_RECEIPT:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   editProfilePendingSave: { PENCHANT_SMOKE_EDIT_PROFILE_PENDING_SAVE: "reject", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   editProfilePendingSavePrivateLedger: { PENCHANT_SMOKE_EDIT_PROFILE_PENDING_SAVE: "ledger", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   editProfilePendingSaveConfirmed: { PENCHANT_SMOKE_EDIT_PROFILE_PENDING_SAVE: "success", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+@@ -1671,6 +1674,8 @@ const suites = Object.freeze({
+   privatePhotoAppearanceContrast:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_PRIVATE_PHOTO_CONTRAST:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitPrivatePhotoAppearanceContrast:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_PRIVATE_PHOTO_CONTRAST:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   privatePhotoIgnoredAbortDeadline:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_PRIVATE_PHOTO_DEADLINE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  mockReplacementStorageReceipt:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT:"1",PENCHANT_SMOKE_STAGING_REPLACEMENT_STORAGE_RECEIPT:"1",PENCHANT_SMOKE_TAGGED_REPLACEMENT:"1"},
++  webkitMockReplacementStorageReceipt:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT:"1",PENCHANT_SMOKE_STAGING_REPLACEMENT_STORAGE_RECEIPT:"1",PENCHANT_SMOKE_TAGGED_REPLACEMENT:"1"},
+   mockPrivatePhoto: { PENCHANT_SMOKE_STAGING_LISTING_PHOTOS: "1", PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT: "1" },
+   mockReplacementDarkPanel:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT:"1",PENCHANT_SMOKE_ACTION_PANEL_DARK:"1"},
+   mockTaggedReplacementLostReceiptDarkPanel:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT:"1",PENCHANT_SMOKE_STAGING_REPLACEMENT_LOST_ACK:"1",PENCHANT_SMOKE_TAGGED_REPLACEMENT:"1",PENCHANT_SMOKE_ACTION_PANEL_DARK:"1"},
+diff --git a/scripts/summarize-feedback-ledger.mjs b/scripts/summarize-feedback-ledger.mjs
+index d307c66..c505c0d 100644
+--- a/scripts/summarize-feedback-ledger.mjs
++++ b/scripts/summarize-feedback-ledger.mjs
+@@ -224,6 +224,7 @@ const TOPIC_LABELS = Object.freeze({
+   "photo-source-launch-failed": "Optional source did not open",
+   "source-launch-unconfirmed": "Optional source launch unconfirmed",
+   "post-photo-transfer-rejected": "Photo upload rejected",
++  "post-photo-transfer-unconfirmed":"Photo upload confirmation unavailable",
+   "post-publish-unconfirmed": "Publication awaiting confirmation",
+   "post-publish-reminder-unavailable": "Publish reminder unavailable",
+   "post-product-tag-unavailable": "Selected product tag unavailable",
+@@ -311,6 +312,7 @@ const STUDIO_FIRST_CHECKS = Object.freeze({
+   "post:post-photo-size-limit": "Use a disposable still PNG below the local preparation cap, check the definite size rejection and explicit smaller copy or replacement; do not infer this from generic HTTP 400.",
+   "post:post-local-copy-failed": "Keep the original and caption. On the actual permitted device, check the supported still image and explicit local copy; do not silently convert or repeatedly submit it.",
+   "post:post-local-label-preparation-failed": "Verify the local File, reader startup and bounded crop. Do not infer a missing brand or failed post from a label reader preparation problem.",
++  "post:post-photo-transfer-unconfirmed":"Use a disposable creator, check that no post was attempted when the Storage object receipt is absent or unconfirmed; preserve the selected photo and caption and retry explicitly.",
+   "post:post-photo-transfer-rejected": "With a disposable creator, check the upload response, verify no post was saved, then retry a supported copy without clearing the caption.",
+   "post:post-publish-unconfirmed": "With a disposable creator, check the profile for the original post before retrying. An unclear response does not mean publishing failed.",
+   "post:post-publish-reminder-unavailable": "With a disposable creator, check whether the local reminder can be read after reopening Studio. Check their earlier posts before retrying; this warning does not say what the server saved.",
+diff --git a/scripts/test-feedback-topic-mentions.mjs b/scripts/test-feedback-topic-mentions.mjs
+index 40d9528..d9d1155 100644
+--- a/scripts/test-feedback-topic-mentions.mjs
++++ b/scripts/test-feedback-topic-mentions.mjs
+@@ -148,3 +148,9 @@ test("private feedback distinguishes PNG size, preparation, optional source abse
+  assert.ok(result.topicMentions.some(x=>x.topic==="post-local-copy-failed"));
+  assert.doesNotMatch(JSON.stringify(result),/private-secret|do not repeat/);
+ });
++
++test("uncertain Storage acceptance is separately reported from refusal and post-row confirmation",()=>{
++ for(const line of ["Couldn’t confirm the photo upload. No post was attempted. Your draft is still here.","Staging photo upload · Confirmation unavailable · 2026-12-26 20:40 UTC · No post attempted"]){
++  const mentions=ledgerTopicMentions(line,{surface:"post"});assert.ok(mentions.includes("post-photo-transfer-unconfirmed"));assert.ok(!mentions.includes("post-photo-transfer-rejected"));assert.ok(!mentions.includes("post-publish-unconfirmed"));assert.ok(!ledgerTopicMentions(line,{surface:"feed"}).includes("post-photo-transfer-unconfirmed"));
++ }
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index f344431..a626245 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -509,6 +509,7 @@ const heldRelatedThumbJourney = photoRecoveryJourney && process.env.PENCHANT_SMO
+ const missingListingId = "00000000-0000-4000-8000-000000000099";
+ const photoReplacementSmoke = process.env.PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT === "1";
+ const combinedPhotoSmoke = photoReplacementSmoke && privatePhotoSmoke;
++const replacementStorageReceipt=photoReplacementSmoke&&process.env.PENCHANT_SMOKE_STAGING_REPLACEMENT_STORAGE_RECEIPT==="1";
+ const replacementHeldReceipt = photoReplacementSmoke && process.env.PENCHANT_SMOKE_STAGING_REPLACEMENT_HELD_RECEIPT === "1";
+ const replacementLostAck = replacementHeldReceipt || (photoReplacementSmoke && process.env.PENCHANT_SMOKE_STAGING_REPLACEMENT_LOST_ACK === "1");
+ const taggedReplacement = photoReplacementSmoke && process.env.PENCHANT_SMOKE_TAGGED_REPLACEMENT === "1";
+@@ -521,7 +522,8 @@ const categoryDiagnosticMode=process.env.PENCHANT_SMOKE_CATEGORY_DIAGNOSTIC_LEDG
+ const searchDiagnosticMode=process.env.PENCHANT_SMOKE_SEARCH_DIAGNOSTIC_LEDGER;
+ const typedBarcodeLedgerMode=process.env.PENCHANT_SMOKE_TYPED_BARCODE_LEDGER??"";
+ const typedCatalogGapMode=process.env.PENCHANT_SMOKE_TYPED_CATALOG_GAP_DIAGNOSTIC??"";
+-const mockStagingHost = creatorLabelRelatedMode?.startsWith("private") || !!categoryDiagnosticMode || !!typedBarcodeLedgerMode || !!typedCatalogGapMode || process.env.PENCHANT_SMOKE_REVIEWED_STARTER_PRIVATE==="1" || !!searchDiagnosticMode || barcodeRecognitionDiagnosticMode || !!recognitionDiagnosticMode || stagingGuestCreator || stageCollectionSignIn || stageBrowserHeicDraft || stagingGuestSearchSmoke || stagingSetupDiagnosticSmoke || stagingGuestFeedSmoke || stagingGuestListingSmoke || stagingIndicatorSmoke || privatePhotoSmoke || sellerAccentSmoke || photoReplacementSmoke;
++const storageUnknownLedger=process.env.PENCHANT_SMOKE_STUDIO_STORAGE_UNKNOWN_LEDGER==="1";
++const mockStagingHost = storageUnknownLedger||creatorLabelRelatedMode?.startsWith("private") || !!categoryDiagnosticMode || !!typedBarcodeLedgerMode || !!typedCatalogGapMode || process.env.PENCHANT_SMOKE_REVIEWED_STARTER_PRIVATE==="1" || !!searchDiagnosticMode || barcodeRecognitionDiagnosticMode || !!recognitionDiagnosticMode || stagingGuestCreator || stageCollectionSignIn || stageBrowserHeicDraft || stagingGuestSearchSmoke || stagingSetupDiagnosticSmoke || stagingGuestFeedSmoke || stagingGuestListingSmoke || stagingIndicatorSmoke || privatePhotoSmoke || sellerAccentSmoke || photoReplacementSmoke;
+ const brandEncodingSmoke = process.env.PENCHANT_SMOKE_BRAND_ENCODING === "1";
+ const searchFollowSmoke = process.env.PENCHANT_SMOKE_SEARCH_FOLLOW === "1";
+ const authShortViewportSmoke = process.env.PENCHANT_SMOKE_AUTH_SHORT_VIEWPORT === "1";
+@@ -844,7 +846,8 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+       ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","oxo-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(["on","conflict","oversize","status-conflict"].includes(stageStorageCaptureMode)?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+-      ...(stageOptionalDiagnosticLedger?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
++      ...((stageOptionalDiagnosticLedger||storageUnknownLedger)?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
++      ...(storageUnknownLedger?{EXPO_PUBLIC_ENABLE_LEDGER:"1"}:{}),
+       ...((recognitionDiagnosticMode==="on"||barcodeRecognitionDiagnosticMode||typedBarcodeLedgerMode==="on"||typedCatalogGapMode==="on")?{EXPO_PUBLIC_PENCHANT_LEDGER_RECOGNITION_DIAGNOSTIC:"1"}:{}),
+       ...(barcodeRecognitionDiagnosticMode?{EXPO_PUBLIC_PENCHANT_LOCAL_WEB_RETAIL_BARCODE:"1"}:{}),
+       ...((recognitionDiagnosticMode||typedBarcodeLedgerMode)?{EXPO_PUBLIC_ENABLE_LEDGER:"1"}:{}),
+@@ -1531,6 +1534,10 @@ test(discoveryPhotoRecovery
+         for await (const chunk of request) chunks.push(chunk);
+         assert.deepEqual(Buffer.concat(chunks), combinedPhotoSmoke ? replacementJpeg : png);
+         replacementCounts.uploads++;
++        if(replacementStorageReceipt&&replacementCounts.uploads<3){
++          response.writeHead(200,{"Content-Type":"application/json"});
++          response.end(JSON.stringify(replacementCounts.uploads===1?{Id:"synthetic-missing-key"}:{Key:"product-images/"+path.replace(owner,otherOwner)}));return;
++        }
+         if (replacementCounts.uploads === 1) {
+           response.writeHead(503, { "Content-Type": "application/json" });
+           response.end(JSON.stringify({ error: "synthetic upload interruption" }));
+@@ -12604,8 +12611,34 @@ test(discoveryPhotoRecovery
+       assert.deepEqual(failures, []);
+       return;
+     }
++    if(process.env.PENCHANT_SMOKE_PROFILE_AVATAR_STORAGE_RECEIPT==="1"){
++      await signInFromProfile();
++      const prefix="/storage/v1/object/product-images/"+commerceCreatorId+"/avatar-",paths=[];let writes=0;
++      const confirmOwner=req=>{const token=req.headers().authorization??"";assert.match(token,/^Bearer [^.]+\.[^.]+\.local-fixture-not-a-signature$/);assert.equal(JSON.parse(Buffer.from(token.split(".")[1],"base64url").toString("utf8")).sub,commerceCreatorId);};
++      await page.route(u=>u.origin===origin&&u.pathname.startsWith(prefix),route=>{
++        const req=route.request();confirmOwner(req);assert.equal(req.method(),"POST");assert.deepEqual(req.postDataBuffer(),fixtureAvatarPng);
++        const path=new URL(req.url()).pathname.split("/object/")[1];paths.push(path);assert.equal(new Set(paths).size,paths.length);
++        if(paths.length===1)return route.fulfill({status:200,json:{Id:"fixture-missing-key"}});
++        if(paths.length===2)return route.fulfill({status:200,json:{Key:path.replace(commerceCreatorId,commerceBuyerId)}});
++        assert.equal(paths.length,3);return route.fulfill({status:200,json:{Key:path}});
++      });
++      await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/user_profiles",route=>{
++        if(route.request().method()!=="POST")return route.fallback();
++        const req=route.request(),body=req.postDataJSON();confirmOwner(req);assert.equal(++writes,1);assert.equal(paths.length,3);
++        assert.equal(body.user_id,commerceCreatorId);assert.equal(body.display_name,"Fixture updated name");assert.equal(body.bio,"Fixture updated bio");assert.equal(body.avatar_url,origin+"/storage/v1/object/public/"+paths[2]);
++        return route.fulfill({status:201,json:[]});
++      });
++      await page.goto(origin+"/edit-profile");const name=page.getByRole("textbox",{name:"Display Name",exact:true}),bio=page.getByRole("textbox",{name:"Bio",exact:true});await name.waitFor();
++      await name.fill("Fixture updated name");await bio.fill("Fixture updated bio");
++      const [chooser]=await Promise.all([page.waitForEvent("filechooser"),page.getByRole("button",{name:"Change Photo",exact:true}).click()]);await chooser.setFiles({name:"avatar.png",mimeType:"image/png",buffer:fixtureAvatarPng});
++      await visibleText("Photo selected. It uploads when you save.").waitFor();
++      const save=page.getByRole("button",{name:"Save Changes",exact:true}),notice=visibleText("Couldn’t confirm the photo upload. Your profile edits and selected photo are still here.");
++      for(let n=1;n<=2;n++){await save.click();await notice.waitFor();assert.equal(paths.length,n);assert.equal(writes,0);assert.equal(await name.inputValue(),"Fixture updated name");assert.equal(await bio.inputValue(),"Fixture updated bio");await visibleText("Photo selected. It uploads when you save.").waitFor();}
++      await save.click();await visibleText("Profile saved.").waitFor();assert.equal(paths.length,3);assert.equal(writes,1);assert.equal(await notice.count(),0);assert.deepEqual(failures,[]);return;
++    }
++
+     if (process.env.PENCHANT_SMOKE_STUDIO_STORAGE_SUCCESS_RECEIPT === "1") {
+-      await signInFromProfile();await exerciseStudioPhotoStorageSuccessReceipt(page,origin);
++      await signInFromProfile();await exerciseStudioPhotoStorageSuccessReceipt(page,origin,{diagnostic:storageUnknownLedger});
+       assert.equal(state.signIns,1);assert.deepEqual(failures,[]);return;
+     }
+ 
+@@ -28484,11 +28517,16 @@ test(discoveryPhotoRecovery
+       assert.deepEqual(replacementCounts, { uploads: 0, requests: 0, commits: 0 });
+       await titleField.fill("Unsaved text edits");
+       const savePhoto = page.getByRole("button", { name: "Save replacement photo", exact: true });
+-      await savePhoto.click();
+-      await visibleText("Couldn’t upload the replacement. The old photo is still in place. Try again.").waitFor();
+-      if(actionPanelDark)await actionPanelContrast(visibleText("Couldn’t upload the replacement. The old photo is still in place. Try again."),"Replacement transfer error","dark");
+-      assert.deepEqual(replacementCounts, { uploads: 1, requests: 0, commits: 0 });
+-      assert.equal(photoFixture.ownerUrl, oldPhoto);
++      const storageFailure=replacementStorageReceipt?"Couldn’t confirm the replacement upload. The old photo is still in place. Your selected replacement is unchanged.":"Couldn’t upload the replacement. The old photo is still in place. Try again.";
++      await savePhoto.click();await visibleText(storageFailure).waitFor();
++      if(actionPanelDark)await actionPanelContrast(visibleText(storageFailure),"Replacement transfer error","dark");
++      assert.deepEqual(replacementCounts,{uploads:1,requests:0,commits:0});assert.equal(photoFixture.ownerUrl,oldPhoto);
++      if(replacementStorageReceipt){
++        assert.equal(await titleField.inputValue(),"Unsaved text edits");
++        await savePhoto.click();await visibleText(storageFailure).waitFor();
++        assert.deepEqual(replacementCounts,{uploads:2,requests:0,commits:0});assert.equal(photoFixture.ownerUrl,oldPhoto);
++        assert.equal(await titleField.inputValue(),"Unsaved text edits");assert.equal(await page.getByRole("button",{name:"Choose a different photo",exact:true}).count(),1);
++      }
+       await savePhoto.evaluate((button) => { button.click(); button.click(); });
+       if (replacementLostAck) {
+         await visibleText("Couldn’t confirm the replacement. Check the current photo before trying again.").waitFor({ timeout: 12000 });
+@@ -28508,7 +28546,7 @@ test(discoveryPhotoRecovery
+       } else {
+         await visibleText("Replacement photo saved.").waitFor();
+       }
+-      assert.deepEqual(replacementCounts, { uploads: 2, requests: 1, commits: 1 });
++      assert.deepEqual(replacementCounts, { uploads: replacementStorageReceipt?3:2, requests: 1, commits: 1 });
+       assert.notEqual(photoFixture.ownerUrl, oldPhoto);
+       assert.equal(await titleField.inputValue(), "Unsaved text edits");
+ 
+@@ -28557,7 +28595,7 @@ test(discoveryPhotoRecovery
+       await visibleText("The listing photo changed elsewhere. Reopen this listing and check the current photo before trying again.").waitFor();
+       assert.equal(photoFixture.ownerUrl, concurrent);
+       assert.equal(await savePhoto.count(), 0);
+-      assert.deepEqual(replacementCounts, { uploads: 3, requests: 2, commits: 1 });
++      assert.deepEqual(replacementCounts, { uploads: replacementStorageReceipt?4:3, requests: 2, commits: 1 });
+       assert.deepEqual(replacementBaselines, [oldPhoto, observed], "a new selection uses the visibly refreshed baseline");
+       assert.deepEqual(failures, []);
+       return;
+diff --git a/scripts/test-summarize-feedback-ledger.mjs b/scripts/test-summarize-feedback-ledger.mjs
+index a2a18b2..2d7fecf 100644
+--- a/scripts/test-summarize-feedback-ledger.mjs
++++ b/scripts/test-summarize-feedback-ledger.mjs
+@@ -923,3 +923,18 @@ test("private weak coffee recognition counts once per signed-in post feedback en
+  assert.deepEqual(comparison.recognitionDiagnosticReports[0].byKind.blocked,{current:1,previous:1,change:0});
+  for(const value of [report,comparison])assert.doesNotMatch(JSON.stringify(value),/PRIVATE_FIXTURE|HARIO MINI-SLIM|\.91/);
+ });
++
++test("unknown Storage confirmation reports are separate from transfer refusal or post-row uncertainty",()=>{
++ const fixed="Staging photo upload · Confirmation unavailable · 2026-12-26 20:40 UTC · No post attempted";
++ const rows=[
++  {...entry(9201,"blocked",2,"post"),body:fixed+"\n"+fixed+"\nPRIVATE_FIXTURE"},
++  {...entry(9202,"blocked",2,"post"),body:"Photo storage rejected the upload (400)."},
++  {...entry(9203,"blocked",2,"post"),body:"Couldn’t confirm whether your post was published."},
++  {...entry(9204,"disliked",2,"search"),body:fixed},
++ ];
++ const report=summarizeLedger(rows,{from:"2026-10-02T00:00:00Z",until:"2026-10-03T00:00:00Z",expected:4});
++ for(const topic of ["post-photo-transfer-unconfirmed","post-photo-transfer-rejected","post-publish-unconfirmed"]){
++  const match=report.topicMentions.find(r=>r.topic===topic);assert.equal(match?.count,1);assert.equal(match?.blocked,1);
++ }
++ assert.doesNotMatch(JSON.stringify(report),/PRIVATE_FIXTURE|2026-12-26 20:40/);
++});
+diff --git a/scripts/test-upload-diagnostic-ledger.mjs b/scripts/test-upload-diagnostic-ledger.mjs
+index 7bcc080..368b0a9 100644
+--- a/scripts/test-upload-diagnostic-ledger.mjs
++++ b/scripts/test-upload-diagnostic-ledger.mjs
+@@ -26,3 +26,11 @@ test("explicit insertion keeps typed feedback, no duplicate, optional removal an
+  assert.equal(removeUploadDiagnostic("Before "+expected,expected),"Before "+expected);
+  assert.equal(appendUploadDiagnostic("x".repeat(1000),expected),null);
+ });
++
++test("unconfirmed Storage object receipt has fixed private details, never guessed HTTP status or raw Key",()=>{
++ const unknown={confirmationUnknown:true,utcMinute:"2026-12-26 20:40"},line="Staging photo upload · Confirmation unavailable · 2026-12-26 20:40 UTC · No post attempted";
++ assert.equal(formatStagingUploadDetails(unknown),line);
++ assert.equal(ledgerUploadDiagnosticPreview({viewerId:ctx.viewerId,details:unknown},ctx),line);
++ for(const bad of [{...unknown,status:200},{...unknown,status:503},{...unknown,storageCode:"InvalidMimeType"},{...unknown,Key:"private object"},{...unknown,confirmationUnknown:false},{...unknown,utcMinute:"2026-12-26 20:40\nsecret"}])assert.equal(formatStagingUploadDetails(bad),null);
++ for(const other of [{viewerId:"other"},{surface:"photo"},{enabled:false},{confirmedStaging:false}])assert.equal(ledgerUploadDiagnosticPreview({viewerId:ctx.viewerId,details:unknown},{...ctx,...other}),null);
++});
