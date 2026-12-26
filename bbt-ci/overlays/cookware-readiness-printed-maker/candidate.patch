@@ -1,0 +1,301 @@
+diff --git a/scripts/build-reviewed-cookware-readiness.mjs b/scripts/build-reviewed-cookware-readiness.mjs
+new file mode 100644
+index 0000000..8057d80
+--- /dev/null
++++ b/scripts/build-reviewed-cookware-readiness.mjs
+@@ -0,0 +1,34 @@
++// Read-only reviewed Home cookware metadata. No database, device or user access.
++import {readFileSync,writeFileSync,openSync,readSync,closeSync,fstatSync} from "node:fs";
++import {pathToFileURL} from "node:url";
++import allClad from "../catalog-data/home/all-clad.json" with {type:"json"};
++import lodge from "../catalog-data/home/lodge-cast-iron.json" with {type:"json"};
++import {buildNamedHomeReadiness,summarizeNamedHomeReadiness} from "./build-reviewed-named-home-readiness.mjs";
++const docs=Object.freeze({"all-clad":allClad,"lodge-cast-iron":lodge});
++export function cookwareRoster(maker){
++ if(!Object.hasOwn(docs,maker))throw Error("Unsupported reviewed cookware maker");
++ return docs[maker];
++}
++export function buildCookwareReadiness(maker){return buildNamedHomeReadiness(cookwareRoster(maker));}
++export function summarizeCookwareReadiness(maker,input){return summarizeNamedHomeReadiness(input,cookwareRoster(maker));}
++if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
++ try{
++  const maker=process.argv[2],mode=process.argv[3],sql=buildCookwareReadiness(maker);
++  const output=new URL("./staging/read-"+maker+"-cookware-readiness.sql",import.meta.url);
++  if(mode==="--summarize"&&process.argv.length===5){
++   const fd=openSync(process.argv[4],"r");let input;
++   try{
++    if(!fstatSync(fd).isFile())throw Error();
++    const buffer=Buffer.alloc(65537);let size=0,n;
++    while(size<buffer.length&&(n=readSync(fd,buffer,size,buffer.length-size,null))>0)size+=n;
++    if(size>65536)throw Error();
++    input=new TextDecoder("utf-8",{fatal:true}).decode(buffer.subarray(0,size));
++   }finally{closeSync(fd);}
++   console.log(JSON.stringify(summarizeCookwareReadiness(maker,JSON.parse(input)),null,2));
++  }else if(process.argv.length===4&&(mode==="--check"||mode==="--write")){
++   if(mode==="--check"){if(readFileSync(output,"utf8")!==sql)throw Error();}
++   else writeFileSync(output,sql);
++   console.log("Verified public named Home cookware worksheet. No SQL executed.");
++  }else throw Error();
++ }catch{console.error("Invalid maker, command or unreadable reviewed cookware metadata receipt.");process.exitCode=1;}
++}
+diff --git a/scripts/staging/read-all-clad-cookware-readiness.sql b/scripts/staging/read-all-clad-cookware-readiness.sql
+new file mode 100644
+index 0000000..b94427f
+--- /dev/null
++++ b/scripts/staging/read-all-clad-cookware-readiness.sql
+@@ -0,0 +1,48 @@
++-- Public reviewed named Home parent metadata only; designated Staging
++-- requires separate authorization. No model, variant, actual photo or device proof.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected(maker_slug,maker_name,product_slug,product_name,family_slug,family_name,root_slug,root_name,leaf_slug,leaf_name) as (
++ values
++ ('all-clad','All-Clad','all-clad-d3-stainless-12-inch-fry-pan-with-lid','D3 Stainless 12 Inch Fry Pan with Lid','d3-stainless','D3 Stainless','kitchen','Kitchen','cookware','Cookware'),
++ ('all-clad','All-Clad','all-clad-d3-stainless-4-quart-saute-pan-with-lid','D3 Stainless 4 Quart Saute Pan with Lid','d3-stainless','D3 Stainless','kitchen','Kitchen','cookware','Cookware'),
++ ('all-clad','All-Clad','all-clad-d3-stainless-3-quart-sauce-pan-with-lid','D3 Stainless 3 Quart Sauce Pan with Lid','d3-stainless','D3 Stainless','kitchen','Kitchen','cookware','Cookware')
++), counts as (
++ select e.*,
++ (select p.id from public.catalog_products p where p.slug=e.product_slug limit 1) as parent_id,
++ (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++ (select count(*) from public.catalog_brands b where b.slug=e.maker_slug) as maker_count,
++ (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++  where b.slug=e.maker_slug and regexp_replace(lower(p.name),'[^a-z0-9]','','g')=regexp_replace(lower(e.product_name),'[^a-z0-9]','','g')) as label_count,
++ (select count(*) from public.catalog_product_families f join public.catalog_brands b on b.id=f.brand_id where b.slug=e.maker_slug and f.slug=e.family_slug) as family_count,
++ (select count(*) from public.catalog_subcategories s join public.catalog_categories c on c.id=s.category_id
++  join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++  where c.slug='home' and c.name='Home' and s.slug=e.leaf_slug and s.name=e.leaf_name and root.slug=e.root_slug and root.name=e.root_name and root.category_id=c.id and root.parent_subcategory_id is null) as path_count,
++ (select count(*) from public.catalog_subcategories root join public.catalog_categories c on c.id=root.category_id where c.slug='home' and root.slug=e.root_slug and root.parent_subcategory_id is null) as root_count
++ from expected e
++), observed as (
++ select e.maker_slug,e.product_slug,e.product_name,e.family_slug,e.root_slug,e.leaf_slug,
++ case when e.slug_count=0 then 'missing-parent'
++ when e.slug_count<>1 or e.maker_count<>1 then 'ambiguous-identity'
++ when (b.slug=e.maker_slug and b.name=e.maker_name and p.name=e.product_name and p.model_number is null and p.release_year is null) is not true then 'identity-mismatch'
++ when e.label_count<>1 then 'label-collision'
++ when e.path_count<>1 or e.root_count<>1 or e.family_count<>1 or
++ (c.slug='home' and c.name='Home' and s.slug=e.leaf_slug and s.name=e.leaf_name and root.slug=e.root_slug and root.name=e.root_name and root.category_id=c.id and root.parent_subcategory_id is null
++  and f.brand_id=p.brand_id and f.slug=e.family_slug and f.name=e.family_name and f.subcategory_id=s.id) is not true then 'path-family-mismatch'
++ when (p.status='active' and p.upc is null and p.gtin is null and p.mpn is null) is not true then 'parent-code-or-status'
++ when exists(select 1 from public.catalog_product_variants v where v.product_id=e.parent_id) then 'unexpected-variant'
++ else 'exact-parent' end as outcome
++ from counts e left join public.catalog_products p on p.id=e.parent_id
++ left join public.catalog_brands b on b.id=p.brand_id
++ left join public.catalog_subcategories s on s.id=p.subcategory_id
++ left join public.catalog_categories c on c.id=s.category_id
++ left join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++ left join public.catalog_product_families f on f.id=p.family_id
++)
++select jsonb_build_object('scope','reviewed public named Home parent metadata only; no model, color, package, photo or device identity',
++ 'expected_parents',3,'exact_parents',count(*) filter(where outcome='exact-parent'),
++ 'ready',count(*)=3 and bool_and(outcome='exact-parent'),'apply_approved',false,'physical_device_tested',false,
++ 'parents',jsonb_agg(to_jsonb(observed) order by product_slug)) as named_home_parent_readiness
++from observed;
++rollback;
+diff --git a/scripts/staging/read-lodge-cast-iron-cookware-readiness.sql b/scripts/staging/read-lodge-cast-iron-cookware-readiness.sql
+new file mode 100644
+index 0000000..f702ad9
+--- /dev/null
++++ b/scripts/staging/read-lodge-cast-iron-cookware-readiness.sql
+@@ -0,0 +1,48 @@
++-- Public reviewed named Home parent metadata only; designated Staging
++-- requires separate authorization. No model, variant, actual photo or device proof.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected(maker_slug,maker_name,product_slug,product_name,family_slug,family_name,root_slug,root_name,leaf_slug,leaf_name) as (
++ values
++ ('lodge-cast-iron','Lodge Cast Iron','lodge-cast-iron-classic-cast-iron-skillet','Classic Cast Iron Skillet','seasoned-cast-iron','Seasoned Cast Iron','kitchen','Kitchen','cookware','Cookware'),
++ ('lodge-cast-iron','Lodge Cast Iron','lodge-cast-iron-round-cast-iron-griddle','Round Cast Iron Griddle','seasoned-cast-iron','Seasoned Cast Iron','kitchen','Kitchen','cookware','Cookware'),
++ ('lodge-cast-iron','Lodge Cast Iron','lodge-cast-iron-cast-iron-dutch-oven','Cast Iron Dutch Oven','seasoned-cast-iron','Seasoned Cast Iron','kitchen','Kitchen','cookware','Cookware')
++), counts as (
++ select e.*,
++ (select p.id from public.catalog_products p where p.slug=e.product_slug limit 1) as parent_id,
++ (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++ (select count(*) from public.catalog_brands b where b.slug=e.maker_slug) as maker_count,
++ (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++  where b.slug=e.maker_slug and regexp_replace(lower(p.name),'[^a-z0-9]','','g')=regexp_replace(lower(e.product_name),'[^a-z0-9]','','g')) as label_count,
++ (select count(*) from public.catalog_product_families f join public.catalog_brands b on b.id=f.brand_id where b.slug=e.maker_slug and f.slug=e.family_slug) as family_count,
++ (select count(*) from public.catalog_subcategories s join public.catalog_categories c on c.id=s.category_id
++  join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++  where c.slug='home' and c.name='Home' and s.slug=e.leaf_slug and s.name=e.leaf_name and root.slug=e.root_slug and root.name=e.root_name and root.category_id=c.id and root.parent_subcategory_id is null) as path_count,
++ (select count(*) from public.catalog_subcategories root join public.catalog_categories c on c.id=root.category_id where c.slug='home' and root.slug=e.root_slug and root.parent_subcategory_id is null) as root_count
++ from expected e
++), observed as (
++ select e.maker_slug,e.product_slug,e.product_name,e.family_slug,e.root_slug,e.leaf_slug,
++ case when e.slug_count=0 then 'missing-parent'
++ when e.slug_count<>1 or e.maker_count<>1 then 'ambiguous-identity'
++ when (b.slug=e.maker_slug and b.name=e.maker_name and p.name=e.product_name and p.model_number is null and p.release_year is null) is not true then 'identity-mismatch'
++ when e.label_count<>1 then 'label-collision'
++ when e.path_count<>1 or e.root_count<>1 or e.family_count<>1 or
++ (c.slug='home' and c.name='Home' and s.slug=e.leaf_slug and s.name=e.leaf_name and root.slug=e.root_slug and root.name=e.root_name and root.category_id=c.id and root.parent_subcategory_id is null
++  and f.brand_id=p.brand_id and f.slug=e.family_slug and f.name=e.family_name and f.subcategory_id=s.id) is not true then 'path-family-mismatch'
++ when (p.status='active' and p.upc is null and p.gtin is null and p.mpn is null) is not true then 'parent-code-or-status'
++ when exists(select 1 from public.catalog_product_variants v where v.product_id=e.parent_id) then 'unexpected-variant'
++ else 'exact-parent' end as outcome
++ from counts e left join public.catalog_products p on p.id=e.parent_id
++ left join public.catalog_brands b on b.id=p.brand_id
++ left join public.catalog_subcategories s on s.id=p.subcategory_id
++ left join public.catalog_categories c on c.id=s.category_id
++ left join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++ left join public.catalog_product_families f on f.id=p.family_id
++)
++select jsonb_build_object('scope','reviewed public named Home parent metadata only; no model, color, package, photo or device identity',
++ 'expected_parents',3,'exact_parents',count(*) filter(where outcome='exact-parent'),
++ 'ready',count(*)=3 and bool_and(outcome='exact-parent'),'apply_approved',false,'physical_device_tested',false,
++ 'parents',jsonb_agg(to_jsonb(observed) order by product_slug)) as named_home_parent_readiness
++from observed;
++rollback;
+diff --git a/scripts/test-browser-cookware-printed-maker.mjs b/scripts/test-browser-cookware-printed-maker.mjs
+new file mode 100644
+index 0000000..9101d1c
+--- /dev/null
++++ b/scripts/test-browser-cookware-printed-maker.mjs
+@@ -0,0 +1,67 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {createServer} from "node:http";
++import {once} from "node:events";
++import {readFileSync} from "node:fs";
++import {chromium,webkit} from "playwright-core";
++import ts from "typescript";
++import {reviewedManufacturerModelText} from "../lib/reviewedManufacturerModelText.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {localKnownPrintedBrand,localCompetingPrintedBrands,hasCompetingReviewedMakerEvidence} from "../lib/localKnownPrintedBrand.ts";
++import {assertLocalLabelFixtureAssets} from "./fixtures/local-label-asset-preflight.mjs";
++import {fileURLToPath} from "node:url";
++const root=new URL("../",import.meta.url),assets=new URL("public/penchant-local-label-v1/",root);
++const allowed=new Set(["recognize-worker.js","tesseract.min.js","worker.min.js","tesseract-core-lstm.wasm.js","tesseract-core-simd-lstm.wasm.js","eng.traineddata.gz"]);
++test("actual pinned local raster OCR keeps cookware makers manual and never infers size", {timeout:120000}, async()=>{
++ assertLocalLabelFixtureAssets(fileURLToPath(root));
++ const adapter=ts.transpileModule(readFileSync(new URL("lib/readLocalWebLabel.ts",root),"utf8"),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
++ const unexpected=[],requests=[];
++ const server=createServer((req,res)=>{
++  const u=new URL(req.url,"http://127.0.0.1"),path=u.pathname;requests.push([req.method,path]);
++  res.setHeader("Content-Security-Policy","default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'");
++  if(req.method!=="GET"||u.search){unexpected.push("unexpected-method-or-query");return res.writeHead(404).end();}
++  if(path==="/"||path==="/favicon.ico"){res.setHeader("Content-Type","text/html");return res.end("<!doctype html><title>Synthetic cookware maker fixture</title>");}
++  if(path==="/adapter.js"){res.setHeader("Content-Type","text/javascript");return res.end(adapter);}
++  const name=path.replace(/^\/penchant-local-label-v1\//,"");if(!path.startsWith("/penchant-local-label-v1/")||!allowed.has(name)){unexpected.push("unexpected-path");return res.writeHead(404).end();}
++  res.setHeader("Content-Type",name.endsWith(".gz")?"application/octet-stream":"text/javascript");res.end(readFileSync(new URL(name,assets)));
++ });
++ server.listen(0,"127.0.0.1");await once(server,"listening");const origin="http://127.0.0.1:"+server.address().port;let browser;
++ try{
++  const useWebKit=process.env.PENCHANT_COOKWARE_WORKER_WEBKIT==="1";
++  browser=useWebKit?await webkit.launch({headless:true}):await chromium.launch({executablePath:process.env.PENCHANT_CHROMIUM_PATH||undefined,args:["--no-sandbox","--disable-background-networking","--host-resolver-rules=MAP * ~NOTFOUND,EXCLUDE 127.0.0.1"]});
++  assert.equal(browser.browserType().name(),useWebKit?"webkit":"chromium");
++  const ctx=await browser.newContext();await ctx.route("**/*",r=>r.request().url().startsWith(origin+"/")&&r.request().method()==="GET"?r.continue():(unexpected.push("external-or-non-get"),r.abort()));
++  const page=await ctx.newPage();await page.goto(origin);
++  assert.ok(!requests.some(([,p])=>p.startsWith("/penchant-local-label-v1/")));
++  const cases=[
++   {lines:["ALL-CLAD"],maker:"all-clad",font:120},
++   {lines:["ALL CLAD","D3 STAINLESS"],maker:"all-clad",font:112},
++   {lines:["LODGE CAST IRON"],maker:"lodge-cast-iron",font:120},
++   {lines:["LODGE CAST IRON","CLASSIC SKILLET"],maker:"lodge-cast-iron",font:110},
++   {lines:["LODGE"],maker:null,font:120},
++   {lines:["CAST IRON"],maker:null,font:120},
++   {lines:["D3 STAINLESS 12 INCH"],maker:null,font:105},
++   {lines:["ALL-CLAD","LODGE CAST IRON"],maker:null,font:112,competing:true}
++  ];
++  const confirmed=new Set();
++  for(const entry of cases){
++   const result=await page.evaluate(async ({lines,font})=>{
++    const {readLocalWebLabel}=await import("/adapter.js");
++    const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";
++    lines.forEach((label,i)=>{let size=font;g.font="bold "+size+"px Arial";while(g.measureText(label).width>1590){size-=4;g.font="bold "+size+"px Arial";}g.fillText(label,850,lines.length===1?335:210+i*150);});
++    const photo=await new Promise(resolve=>c.toBlob(resolve,"image/png"));return readLocalWebLabel(photo,new AbortController().signal);
++   },entry);
++   assert.equal(result.state,"read");const pick=localKnownPrintedBrand(result.labels);
++   console.log(JSON.stringify({engine:browser.browserType().name(),synthetic:entry.lines,lines:result.labels,manualMaker:pick?.slug??null}));
++   if(entry.maker===null)assert.equal(pick,null,JSON.stringify(result.labels));
++   else if(pick){assert.equal(pick.slug,entry.maker);assert.equal(pick.id,null);assert.deepEqual(Object.keys(pick).sort(),["id","name","slug"]);confirmed.add(pick.slug);}
++   if(entry.competing){assert.ok(hasCompetingReviewedMakerEvidence(result.labels),"both complete maker labels must actually be observed");const alternatives=localCompetingPrintedBrands(result.labels);if(alternatives.length)assert.deepEqual(new Set(alternatives.map(x=>x.slug)),new Set(["all-clad","lodge-cast-iron"]));}
++   assert.equal(reviewedManufacturerModelText(result.labels),null);
++   assert.equal(localAutomaticLabelPick(result.labels),null);
++  }
++  console.log(JSON.stringify({actualBrowserEngine:browser.browserType().name(),confirmedManualMakers:[...confirmed],physicalDeviceTested:false}));
++  assert.deepEqual(confirmed,new Set(["all-clad","lodge-cast-iron"]),"positive complete maker label must be independently read; no threshold relaxation");
++  assert.deepEqual(unexpected,[]);assert.ok(requests.every(([m])=>m==="GET"));
++  assert.ok(requests.some(([,path])=>path.endsWith("/eng.traineddata.gz")));
++ }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
++});
+diff --git a/scripts/test-reviewed-cookware-parents.mjs b/scripts/test-reviewed-cookware-parents.mjs
+index 6518c20..57db81f 100644
+--- a/scripts/test-reviewed-cookware-parents.mjs
++++ b/scripts/test-reviewed-cookware-parents.mjs
+@@ -81,3 +81,20 @@ test("explicit on/off creator journeys isolate source and browser engine from in
+   assert.equal(e.PENCHANT_SMOKE_COOKWARE_CREATOR,mode);assert.equal(e.PENCHANT_SMOKE_COOKWARE_MAKER,maker);assert.equal(e.PENCHANT_SMOKE_WEBKIT_APP,webkit);assert.equal(e.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(e.EXPO_PUBLIC_SUPABASE_URL,undefined);
+  }
+ });
++
++test("native-style exact cookware maker review remains manual, and unrelated product autofill abstains",async()=>{
++ const {reviewNativeVisionPhoto}=await import("../lib/nativeVisionLabelPolicy.ts");
++ const {LOCAL_KNOWN_BRAND_REVIEW}=await import("../lib/localKnownPrintedBrand.ts");
++ const photo={uri:"file:///cache/synthetic-cookware.jpg",width:640,height:480,fileSize:8192};
++ const opts={photo,signal:new AbortController().signal,stillCurrent:()=>true,automatic:true,autoFill:true};
++ for(const doc of docs){
++  const labels=[{text:doc.brand.name.toUpperCase(),confidence:.99}];
++  const off=await reviewNativeVisionPhoto({...opts,read:async()=>({labels}),allowKnownBrandReview:false});
++  const on=await reviewNativeVisionPhoto({...opts,read:async()=>({labels}),allowKnownBrandReview:true});
++  assert.equal(off.state,"empty");assert.equal(off.knownBrand,undefined);
++  assert.equal(on.state,"empty");assert.equal(on.pick,undefined);assert.equal(on.knownBrand?.slug,LOCAL_KNOWN_BRAND_REVIEW?doc.brand.slug:undefined);
++  const mixed=await reviewNativeVisionPhoto({...opts,read:async()=>({labels:[{text:"RED BULL ENERGY DRINK",confidence:.99},...labels]}),allowKnownBrandReview:false});
++  assert.deepEqual(mixed,{state:"empty",uncertainPrintedName:true});
++ }
++ assert.equal(localAutomaticLabelPick([{text:"LODGE",confidence:.99}]),null);
++});
+diff --git a/scripts/test-reviewed-cookware-readiness.mjs b/scripts/test-reviewed-cookware-readiness.mjs
+new file mode 100644
+index 0000000..0714f3b
+--- /dev/null
++++ b/scripts/test-reviewed-cookware-readiness.mjs
+@@ -0,0 +1,49 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {readFileSync,mkdtempSync,writeFileSync,rmSync} from "node:fs";
++import {tmpdir} from "node:os";
++import {join} from "node:path";
++import {spawnSync} from "node:child_process";
++import {fileURLToPath} from "node:url";
++import {PGlite} from "@electric-sql/pglite";
++import {cookwareRoster,buildCookwareReadiness,summarizeCookwareReadiness} from "./build-reviewed-cookware-readiness.mjs";
++const makers=["all-clad","lodge-cast-iron"];
++test("two exact maker worksheets are bounded to read-only public catalog metadata",()=>{
++ assert.throws(()=>buildCookwareReadiness("../unreviewed"));
++ for(const maker of makers){
++  const sql=readFileSync(new URL("./staging/read-"+maker+"-cookware-readiness.sql",import.meta.url),"utf8");
++  assert.equal(sql,buildCookwareReadiness(maker));assert.match(sql,/begin transaction read only;/i);assert.match(sql,/rollback;\s*$/i);
++  assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);
++  assert.doesNotMatch(sql,/public\.(?:products|profiles|user_events|feedback_ledger|listing_photos)\b/);
++ }
++});
++test("disposable exact six-parent receipts reject wrong maker, wrong family, wrong path, code and variant",async t=>{
++ const db=new PGlite();t.after(()=>db.close());
++ await db.exec("create table catalog_categories(id int primary key,slug text,name text);create table catalog_subcategories(id int primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id int primary key,slug text,name text);create table catalog_product_families(id int primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id int primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id int primary key,product_id int,slug text,name text);insert into catalog_categories values(1,'home','Home');insert into catalog_subcategories values(1,1,null,'kitchen','Kitchen'),(2,1,1,'cookware','Cookware'),(3,1,1,'coffee-makers','Coffee Makers');insert into catalog_brands values(1,'all-clad','All-Clad'),(2,'lodge-cast-iron','Lodge Cast Iron');insert into catalog_product_families values(1,1,2,'d3-stainless','D3 Stainless'),(2,2,2,'seasoned-cast-iron','Seasoned Cast Iron');");
++ const read=async maker=>{const rows=(await db.exec(buildCookwareReadiness(maker))).flatMap(r=>r.rows??[]);assert.equal(rows.length,1);return rows[0].named_home_parent_readiness;};
++ for(const maker of makers){const r=await read(maker);assert.deepEqual([r.exact_parents,r.ready],[0,false]);}
++ let n=0;for(const [i,m] of makers.entries())for(const p of cookwareRoster(m).products)
++   await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,status) values($1,$2,$3,$4,2,$4,'active')",[++n,p.slug,p.name,i+1]);
++ let a=await read(makers[0]),b=await read(makers[1]);
++ assert.deepEqual([a.exact_parents,b.exact_parents,a.ready,b.ready,a.apply_approved,b.physical_device_tested],[3,3,true,true,false,false]);
++ assert.throws(()=>summarizeCookwareReadiness(makers[0],b));assert.throws(()=>summarizeCookwareReadiness(makers[1],a));
++ for(const [maker,r] of [[makers[0],a],[makers[1],b]]) {
++  const summary=summarizeCookwareReadiness(maker,r);assert.deepEqual([summary.exactProducts,summary.reportedMetadataMatches,summary.projectVerified,summary.functionalAuthorizationVerified,summary.physicalDeviceVerified,summary.deploymentAuthorized],[3,true,false,false,false,false]);
++ }
++ await db.exec("update catalog_products set brand_id=2 where id=1;update catalog_products set model_number='unknown-private-model' where id=2;update catalog_products set subcategory_id=3 where id=3;update catalog_products set family_id=1 where id=4;update catalog_products set mpn='unknown-private-code' where id=5;insert into catalog_product_variants values(1,6,'unknown-private-variant','unknown-private-variant')");
++ a=await read(makers[0]);b=await read(makers[1]);
++ const outcomes=(m,r)=>cookwareRoster(m).products.map(p=>r.parents.find(x=>x.product_slug===p.slug).outcome);
++ assert.deepEqual(outcomes(makers[0],a),["identity-mismatch","identity-mismatch","path-family-mismatch"]);
++ assert.deepEqual(outcomes(makers[1],b),["path-family-mismatch","parent-code-or-status","unexpected-variant"]);
++ assert.equal(a.ready||b.ready,false);assert.doesNotMatch(JSON.stringify([a,b]),/unknown-private-/);
++ await db.exec("update catalog_products set subcategory_id=2,model_number=null,mpn=null;update catalog_products set brand_id=1 where id=1;update catalog_products set family_id=2 where id=4;delete from catalog_product_variants;update catalog_subcategories set name='Wrong Leaf' where id=2");
++ a=await read(makers[0]);b=await read(makers[1]);assert.ok([...outcomes(makers[0],a),...outcomes(makers[1],b)].every(x=>x==="path-family-mismatch"));
++});
++test("receipt CLI refuses unsupported maker, invalid UTF-8 and oversized input without reflecting content",t=>{
++ const folder=mkdtempSync(join(tmpdir(),"cookware-fixture-"));t.after(()=>rmSync(folder,{recursive:true,force:true}));
++ const file=join(folder,"receipt.json"),script=fileURLToPath(new URL("./build-reviewed-cookware-readiness.mjs",import.meta.url));
++ const run=maker=>spawnSync(process.execPath,[script,maker,"--summarize",file],{encoding:"utf8"});
++ writeFileSync(file,'{"marker":"synthetic-secret-marker"}');const r=run(makers[0]);assert.equal(r.status,1);assert.doesNotMatch(r.stdout+r.stderr,/synthetic-secret-marker/);
++ writeFileSync(file,Buffer.from([0xc3,0x28]));assert.equal(run(makers[1]).status,1);
++ writeFileSync(file," ".repeat(65537));assert.equal(run(makers[0]).status,1);assert.equal(run("../unreviewed").status,1);
++});

@@ -1,0 +1,38 @@
+{
+  "baseSource": "27edf15aa49b7bb1c540093a85582b30222ff344",
+  "candidateSource": "73153ee48c0dfa21a29c2193ddc56b0e01557939",
+  "baseOverlaySha256": "0f6534d4269e02a2fd2e4141293ff6e5128b27022a3744926358d03d239d0bd0",
+  "patchSha256": "97ea7cc8a0ac0d8b557ad4879596faab0a1dd9e0c2c9f095941e024c4c814fd9",
+  "files": [
+    {
+      "path": "scripts/build-reviewed-cookware-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "098161bf39f717e0176aec70ee744e1ce759928cc8ae20ffed2a271f70dfb274"
+    },
+    {
+      "path": "scripts/staging/read-all-clad-cookware-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "8148c99613c8ae31305749894c1ed7ade209f026adc4f33864180325c8aa585a"
+    },
+    {
+      "path": "scripts/staging/read-lodge-cast-iron-cookware-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "ac96853f7617846274d165bf9e0ff67ca241ff16f29eff2373b5b8a62f047ad5"
+    },
+    {
+      "path": "scripts/test-browser-cookware-printed-maker.mjs",
+      "beforeSha256": null,
+      "afterSha256": "3661a06f6214e5804ffd1d9d92d1c12cf95dbea581798d8d24bc296fa1286164"
+    },
+    {
+      "path": "scripts/test-reviewed-cookware-parents.mjs",
+      "beforeSha256": "28d38720db8d664c90bbeabc7816fba48b507d964776124e1dbd16149855fb5b",
+      "afterSha256": "513e1720842492a79ffbfbccd95cf3fb0ef7975774b1dec5c797b3824ab35410"
+    },
+    {
+      "path": "scripts/test-reviewed-cookware-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "1ee351a794b8d865a43d57dd0cdeb09448e15755c79dd28670c9e706cf833b56"
+    }
+  ]
+}
