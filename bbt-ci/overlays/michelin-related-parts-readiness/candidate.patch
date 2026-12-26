@@ -1,0 +1,206 @@
+diff --git a/components/RelatedPhotoWall.tsx b/components/RelatedPhotoWall.tsx
+index de8a3cd..c2e484f 100644
+--- a/components/RelatedPhotoWall.tsx
++++ b/components/RelatedPhotoWall.tsx
+@@ -26,12 +26,13 @@ export function RelatedPhotoWall({anchor,creatorLabelEnabled=false,decodedPrivat
+  useFocusEffect(useCallback(()=>{setFocused(true);return()=>setFocused(false);},[]));
+  const ready=!!user?.id&&focused&&!loading&&!error&&status==="ready";
+  const vehicleRelated=creatorLabelEnabled&&process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_VEHICLE_BROWSE==="1"&&!!session?.access_token&&session.user.id===user?.id;
++ const partsRelated=creatorLabelEnabled&&process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_PARTS_BROWSE==="1"&&!!session?.access_token&&session.user.id===user?.id;
+  const electronicsRelated=creatorLabelEnabled&&process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_ELECTRONICS_BROWSE==="1"&&!!session?.access_token&&session.user.id===user?.id;
+  const fishingRelated=creatorLabelEnabled&&process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FISHING_BROWSE==="1"&&!!session?.access_token&&session.user.id===user?.id;
+  const watchRelated=creatorLabelEnabled&&process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_WATCH_BROWSE==="1"&&!!session?.access_token&&session.user.id===user?.id;
+  const fragranceRelated=creatorLabelEnabled&&process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FRAGRANCE_BROWSE==="1"&&!!session?.access_token&&session.user.id===user?.id;
+- const exactNamedPhotos=useMemo(()=>ready?creatorLabelRelatedPhotos(anchor,products,withheldCatalogProductIds,canShowSeller,decodedPrivateAnchorLabel,creatorLabelEnabled,vehicleRelated,electronicsRelated,fishingRelated,watchRelated,fragranceRelated):[],
+-  [ready,anchor,products,withheldCatalogProductIds,canShowSeller,decodedPrivateAnchorLabel,creatorLabelEnabled,vehicleRelated,electronicsRelated,fishingRelated,watchRelated,fragranceRelated]);
++ const exactNamedPhotos=useMemo(()=>ready?creatorLabelRelatedPhotos(anchor,products,withheldCatalogProductIds,canShowSeller,decodedPrivateAnchorLabel,creatorLabelEnabled,vehicleRelated,electronicsRelated,fishingRelated,watchRelated,fragranceRelated,partsRelated):[],
++  [ready,anchor,products,withheldCatalogProductIds,canShowSeller,decodedPrivateAnchorLabel,creatorLabelEnabled,vehicleRelated,electronicsRelated,fishingRelated,watchRelated,fragranceRelated,partsRelated]);
+  const exactIds=useMemo(()=>relatedPhotoIdentitySet(exactNamedPhotos.map(row=>row.id)),[exactNamedPhotos]);
+  const exactUris=useMemo(()=>new Set(exactNamedPhotos.map(row=>row.image_url?.trim()).filter(Boolean)),[exactNamedPhotos]);
+  const candidates=useMemo(()=>ready?relatedPhotoCandidates(anchor,products,withheldCatalogProductIds,canShowSeller).filter(row=>!exactIds.has(relatedPhotoIdentity(row.id))&&!exactUris.has(row.image_url?.trim())):[],[ready,anchor,products,withheldCatalogProductIds,canShowSeller,exactIds,exactUris]);
+diff --git a/lib/creatorLabelRelatedPhotos.ts b/lib/creatorLabelRelatedPhotos.ts
+index cbc90fe..d0456b3 100644
+--- a/lib/creatorLabelRelatedPhotos.ts
++++ b/lib/creatorLabelRelatedPhotos.ts
+@@ -1,5 +1,5 @@
+ import type {Product} from "../hooks/ProductsContext";
+-import {creatorTaggedFitnessRows} from "./creatorTaggedFitnessBrowse.ts";
++import {creatorTaggedFitnessRows,creatorAutomotiveMode} from "./creatorTaggedFitnessBrowse.ts";
+ import {olderPublicPhotoLabelPilotEnabled} from "./olderPublicPhotoLabelHydration.ts";
+ import {isPrivateStagingListingPhoto} from "./stagingListingPhotos.ts";
+ import {relatedPhotoPreview} from "./relatedListings.ts";
+@@ -15,15 +15,15 @@ export function creatorLabelRelatedEnabled(o:{flag?:string;accountRequired?:stri
+ // its current original decoded label passed by the existing detail surface.
+ // Sibling candidates are public approved head photos only: no new reads,
+ // private labels, owner trials, older pages or authorization expansion.
+-export function creatorLabelRelatedPhotos(anchor:Product,rows:readonly Product[],withheld:ReadonlySet<string>,canShow:(seller?:string|null)=>boolean,decodedPrivateAnchorLabel:string|null,enabled:boolean,vehiclesEnabled=false,electronicsEnabled=false,fishingEnabled=false,watchEnabled=false,fragranceEnabled=false):Product[]{
++export function creatorLabelRelatedPhotos(anchor:Product,rows:readonly Product[],withheld:ReadonlySet<string>,canShow:(seller?:string|null)=>boolean,decodedPrivateAnchorLabel:string|null,enabled:boolean,vehiclesEnabled=false,electronicsEnabled=false,fishingEnabled=false,watchEnabled=false,fragranceEnabled=false,partsEnabled=false):Product[]{
+  const withheldKeys=relatedPhotoIdentitySet(withheld),anchorIdentity=relatedPhotoIdentity(anchor.id);
+  if(!enabled||!categories.includes(anchor.category as Category)||anchor.category==="electronics"&&!electronicsEnabled||anchor.category==="outdoors"&&!fishingEnabled||anchor.category==="watches"&&!watchEnabled||anchor.category==="beauty"&&!fragranceEnabled||!canShow(anchor.user_id)||withheldKeys.has(anchorIdentity))return [];
+  const category=anchor.category as Category,privateAnchor=isPrivateStagingListingPhoto(anchor.image_url);
+  if(privateAnchor&&(category==="outdoors"||category==="watches"||category==="beauty"||!decodedPrivateAnchorLabel))return [];
+- const exactAnchor=creatorTaggedFitnessRows([anchor],new Set([anchor.id]),new Map(),true,category,privateAnchor?()=>decodedPrivateAnchorLabel:undefined,true,undefined,vehiclesEnabled?"both":"workshop")[0]?.facet;
++ const exactAnchor=creatorTaggedFitnessRows([anchor],new Set([anchor.id]),new Map(),true,category,privateAnchor?()=>decodedPrivateAnchorLabel:undefined,true,undefined,creatorAutomotiveMode(true,vehiclesEnabled,partsEnabled))[0]?.facet;
+  if(!exactAnchor)return [];
+  const allIds=new Set(rows.map(p=>p.id));
+- const current=creatorTaggedFitnessRows(rows,allIds,new Map(),true,category,undefined,true,undefined,vehiclesEnabled?"both":"workshop");
++ const current=creatorTaggedFitnessRows(rows,allIds,new Map(),true,category,undefined,true,undefined,creatorAutomotiveMode(true,vehiclesEnabled,partsEnabled));
+  const match=current.filter(({photo,facet})=>relatedPhotoIdentity(photo.id)!==anchorIdentity&&!withheldKeys.has(relatedPhotoIdentity(photo.id))&&canShow(photo.user_id)&&!!relatedPhotoPreview(photo)&&
+    facet.brand===exactAnchor.brand&&facet.product===exactAnchor.product&&facet.equipment===exactAnchor.equipment&&facet.department===exactAnchor.department).map(x=>x.photo);
+  return selectRelatedPhotos(anchor,match,()=>false,9);
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 4472ad4..691af3b 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -321,6 +321,9 @@ const suites = Object.freeze({
+   creatorLabelVehicleRelated:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"vehicle",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorLabelVehicleRelatedDisabled:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"vehicle-disabled",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorLabelVehicleRelatedPrivate:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"private-vehicle",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  creatorLabelRelatedPartsOn:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"parts",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  creatorLabelRelatedPartsOff:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"parts-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  creatorLabelRelatedPrivateParts:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"private-parts",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorLabelRelatedIdentityOn:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"identity",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorLabelRelatedIdentityOff:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"identity-disabled",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorLabelRelatedWallOn:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/staging/read-michelin-motorcycle-tires-readiness.sql b/scripts/staging/read-michelin-motorcycle-tires-readiness.sql
+new file mode 100644
+index 0000000..7ac2274
+--- /dev/null
++++ b/scripts/staging/read-michelin-motorcycle-tires-readiness.sql
+@@ -0,0 +1,54 @@
++-- Exact reviewed Michelin motorcycle-tire line labels; public metadata only.
++-- Run in designated Staging SQL editor only after explicit authorization.
++-- No private records, tire size, axle, load, fitment or photo identity.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected(product_slug,product_name,family_slug,family_name) as (
++ values
++  ('michelin-motorcycle-road-6','Road 6','road','Road'),
++  ('michelin-motorcycle-road-6-gt','Road 6 GT','road','Road'),
++  ('michelin-motorcycle-power-6','Power 6','power','Power'),
++  ('michelin-motorcycle-power-gp2','Power GP2','power','Power'),
++  ('michelin-motorcycle-anakee-adventure','Anakee Adventure','anakee','Anakee'),
++  ('michelin-motorcycle-commander-iii-cruiser','Commander III Cruiser','commander','Commander')
++), inspection as (
++ select e.*,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++  (select count(*) from public.catalog_brands b where b.slug='michelin' and b.name='Michelin') as maker_count,
++  (select count(*) from public.catalog_subcategories s join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++    join public.catalog_categories c on c.id=s.category_id where c.slug='automotive' and c.name='Automotive'
++    and s.slug='motorcycle-tires' and s.name='Motorcycle tires' and root.slug='parts' and root.name='Parts'
++    and root.category_id=s.category_id and root.parent_subcategory_id is null) as path_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++    where b.slug='michelin' and regexp_replace(lower(p.name),'[^a-z0-9]','','g')=regexp_replace(lower(e.product_name),'[^a-z0-9]','','g')) as label_claims,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++    where p.slug=e.product_slug and b.slug='michelin' and b.name='Michelin' and p.name=e.product_name and p.release_year is null and p.model_number is null) as exact_identity,
++  (select count(*) from public.catalog_products p join public.catalog_subcategories s on s.id=p.subcategory_id
++    join public.catalog_subcategories root on root.id=s.parent_subcategory_id join public.catalog_categories c on c.id=s.category_id
++    join public.catalog_product_families f on f.id=p.family_id where p.slug=e.product_slug and c.slug='automotive'
++    and c.name='Automotive' and s.slug='motorcycle-tires' and s.name='Motorcycle tires' and root.slug='parts' and root.name='Parts'
++    and root.category_id=s.category_id and root.parent_subcategory_id is null
++    and f.brand_id=p.brand_id and f.slug=e.family_slug and f.name=e.family_name and f.subcategory_id=s.id) as exact_path_family,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug and p.status='active'
++    and p.upc is null and p.gtin is null and p.mpn is null
++    and not exists(select 1 from public.catalog_product_variants v where v.product_id=p.id)) as exact_parent
++ from expected e
++), outcomes as (
++ select product_slug,product_name,
++ case when slug_count=0 then 'missing-parent'
++      when slug_count<>1 or maker_count<>1 then 'ambiguous-identity'
++      when exact_identity<>1 then 'identity-mismatch'
++      when label_claims<>1 then 'label-collision'
++      when path_count<>1 or exact_path_family<>1 then 'path-family-mismatch'
++      when exact_parent<>1 then 'unexpected-package-or-status'
++      else 'exact-reviewed-selection' end as outcome
++ from inspection
++)
++select jsonb_build_object('scope','public Michelin motorcycle-tire line metadata only, not photo, fitment, package or device identity',
++ 'expected_count',count(*),'exact_count',count(*) filter(where outcome='exact-reviewed-selection'),
++ 'michelin_selections_present',count(*)=6 and bool_and(outcome='exact-reviewed-selection'),
++ 'apply_approved',false,'physical_device_tested',false,
++ 'rows',jsonb_agg(to_jsonb(outcomes) order by product_slug)) as michelin_readiness
++from outcomes;
++rollback;
+diff --git a/scripts/test-creator-label-related-photos.mjs b/scripts/test-creator-label-related-photos.mjs
+index 67d75f0..d585bf2 100644
+--- a/scripts/test-creator-label-related-photos.mjs
++++ b/scripts/test-creator-label-related-photos.mjs
+@@ -112,3 +112,14 @@ test("creator label siblings reject case-variant conflicts and withhold IDs acro
+  assert.deepEqual(creatorLabelRelatedPhotos(anchor,data,new Set([other.id.toUpperCase()]),()=>true,null,true),[safe]);
+  assert.deepEqual(creatorLabelRelatedPhotos(anchor,data,new Set([anchor.id.toUpperCase()]),()=>true,null,true),[]);
+ });
++
++test("parts-related photos require the independent lane and exact tire line; no size/fitment inference or private sibling expansion",()=>{
++ const a=row(1,{category:"automotive",brand:"Michelin",product_label:"Road 6"}),b=row(2,{category:a.category,brand:a.brand,product_label:a.product_label});
++ const other=row(3,{category:a.category,brand:a.brand,product_label:"Road 6 GT"}),size=row(4,{category:a.category,brand:a.brand,product_label:"Road 6 120/70 ZR17"});
++ const privateSibling=row(5,{category:a.category,brand:a.brand,product_label:a.product_label,image_url:stage+"/storage/v1/object/public/product-images/"+id(105)+"/1797850000000-a1.png"});
++ const wrong=row(6,{category:a.category,brand:"Other",product_label:"Road 6"}),data=[a,b,other,size,privateSibling,wrong],show=()=>true,withheld=new Set();
++ const read=(anchor,decoded,parts)=>creatorLabelRelatedPhotos(anchor,data,withheld,show,decoded,true,false,false,false,false,false,parts);
++ assert.deepEqual(read(a,null,false),[]);assert.deepEqual(read(a,null,true),[b]);
++ const privateAnchor={...a,image_url:stage+"/storage/v1/object/public/product-images/"+id(101)+"/1797850000000-a1.png"};
++ assert.deepEqual(read(privateAnchor,null,true),[]);assert.deepEqual(read(privateAnchor,"Road 6 GT",true),[]);assert.deepEqual(read(privateAnchor,a.product_label,true),[b]);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index a225a14..5aa26f8 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -816,7 +816,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(creatorLabelRelatedMode==="fragrance"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FRAGRANCE_BROWSE:"1"}:{}),
+       ...(creatorLabelRelatedMode==="watch"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_WATCH_BROWSE:"1"}:{}),
+       ...(creatorLabelRelatedMode==="fishing"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FISHING_BROWSE:"1"}:{}),
+-      ...(creatorLabelRelatedMode?{EXPO_PUBLIC_PENCHANT_PHOTO_FIRST_RELATED_WALL:"1",...(creatorLabelRelatedMode!=="off"&&!creatorLabelRelatedMode.endsWith("-disabled")?{EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_RELATED_WALL:"1"}:{}),...(["vehicle","private-vehicle"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_VEHICLE_BROWSE:"1"}:{}),...(["electronics","private-electronics","electronics-gestures","electronics-gesture-switch"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_ELECTRONICS_BROWSE:"1"}:{}),...(creatorLabelRelatedMode.startsWith("private")?{EXPO_PUBLIC_PENCHANT_REVIEWED_VIEWER_PHOTOS:"1"}:{})}:{}),
++      ...(creatorLabelRelatedMode?{EXPO_PUBLIC_PENCHANT_PHOTO_FIRST_RELATED_WALL:"1",...(creatorLabelRelatedMode!=="off"&&!creatorLabelRelatedMode.endsWith("-disabled")?{EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_RELATED_WALL:"1"}:{}),...(["vehicle","private-vehicle"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_VEHICLE_BROWSE:"1"}:{}),...(["parts","private-parts"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_PARTS_BROWSE:"1"}:{}),...(["electronics","private-electronics","electronics-gestures","electronics-gesture-switch"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_ELECTRONICS_BROWSE:"1"}:{}),...(creatorLabelRelatedMode.startsWith("private")?{EXPO_PUBLIC_PENCHANT_REVIEWED_VIEWER_PHOTOS:"1"}:{})}:{}),
+       ...(["on","return","gestures","cold"].includes(reviewedRelatedWallMode)?{EXPO_PUBLIC_PENCHANT_PHOTO_FIRST_RELATED_WALL:"1"}:{}),
+       ...(reviewedRelatedWallMode==="gestures"?{EXPO_PUBLIC_PENCHANT_RELATED_WALL_GESTURES:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_CREATOR_WALL_GESTURES==="1"?{EXPO_PUBLIC_PENCHANT_CREATOR_WALL_GESTURES:"1"}:{}),
+@@ -2428,10 +2428,10 @@ test(discoveryPhotoRecovery
+       return;
+     }
+     if(creatorLabelRelatedMode){
+-      const fragrance=creatorLabelRelatedMode.includes("fragrance"),watch=creatorLabelRelatedMode.includes("watch"),fishing=creatorLabelRelatedMode.includes("fishing"),electronics=creatorLabelRelatedMode.includes("electronics"),vehicle=creatorLabelRelatedMode.includes("vehicle"),on=creatorLabelRelatedMode!=="off"&&!creatorLabelRelatedMode.endsWith("-disabled"),privateAnchor=creatorLabelRelatedMode.startsWith("private"),refreshCase=creatorLabelRelatedMode==="private-refresh",id=n=>"93400000-0000-4000-8000-"+String(n).padStart(12,"0");
++      const fragrance=creatorLabelRelatedMode.includes("fragrance"),watch=creatorLabelRelatedMode.includes("watch"),fishing=creatorLabelRelatedMode.includes("fishing"),electronics=creatorLabelRelatedMode.includes("electronics"),vehicle=creatorLabelRelatedMode.includes("vehicle"),parts=creatorLabelRelatedMode.includes("parts"),on=creatorLabelRelatedMode!=="off"&&creatorLabelRelatedMode!=="parts-off"&&!creatorLabelRelatedMode.endsWith("-disabled"),privateAnchor=creatorLabelRelatedMode.startsWith("private"),refreshCase=creatorLabelRelatedMode==="private-refresh",id=n=>"93400000-0000-4000-8000-"+String(n).padStart(12,"0");
+       let gatewayReads=0,entered,release,refreshGate=null,changed=false;const enteredPromise=new Promise(r=>entered=r),hold=new Promise(r=>release=r);
+-      const row=(n,title,extra={})=>({id:id(n),title,category:fragrance?"beauty":watch?"watches":fishing?"outdoors":electronics?"electronics":vehicle?"automotive":"food-drink",brand:fragrance?"Le Labo":watch?"Citizen":fishing?"Shimano":electronics?"Sony":vehicle?"Harley-Davidson":"Red Bull",product_label:fragrance?"Santal 33 Eau de Parfum":watch?"Promaster Tough BN0211-50E":fishing?"Stradic FM":electronics?"WH-1000XM6":vehicle?"Street Glide":"Red Bull Energy Drink",price:null,url:null,image_url:origin+"/creator-related-photo-"+n+".png",user_id:sellerId,created_at:"2026-12-24T00:00:00Z",catalog_product_id:null,catalog_variant_id:null,product_moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
+-      const anchor=row(1,"Fixture anchor photo",privateAnchor?{image_url:stagingPath(otherOwner),user_id:otherOwner}:{}),same=row(2,"Exact public sibling",{user_id:otherOwner}),same2=row(3,"Another exact public sibling"),wrong=row(4,"Different parent public photo",{product_label:fragrance?"Bergamote 22 Eau de Parfum":watch?"Tsuyosa NJ0150-56E":fishing?"Vanford FA":electronics?"WH-1000XM5":vehicle?"Road Glide":"Red Bull Sugarfree"}),wrongMaker=row(5,"Wrong maker photo",{brand:fragrance?"Jo Malone London":watch?"Rolex":fishing?"Daiwa":electronics?"JBL":vehicle?"Indian Motorcycle":"Monster Energy"}),linked=row(6,"Linked public photo",{catalog_product_id:id(19)}),unknown=row(7,"Unconfirmed public label",{product_label:null});
++      const row=(n,title,extra={})=>({id:id(n),title,category:fragrance?"beauty":watch?"watches":fishing?"outdoors":electronics?"electronics":vehicle||parts?"automotive":"food-drink",brand:fragrance?"Le Labo":watch?"Citizen":fishing?"Shimano":electronics?"Sony":vehicle?"Harley-Davidson":parts?"Michelin":"Red Bull",product_label:fragrance?"Santal 33 Eau de Parfum":watch?"Promaster Tough BN0211-50E":fishing?"Stradic FM":electronics?"WH-1000XM6":vehicle?"Street Glide":parts?"Road 6":"Red Bull Energy Drink",price:null,url:null,image_url:origin+"/creator-related-photo-"+n+".png",user_id:sellerId,created_at:"2026-12-24T00:00:00Z",catalog_product_id:null,catalog_variant_id:null,product_moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++      const anchor=row(1,"Fixture anchor photo",privateAnchor?{image_url:stagingPath(otherOwner),user_id:otherOwner}:{}),same=row(2,"Exact public sibling",{user_id:otherOwner}),same2=row(3,"Another exact public sibling"),wrong=row(4,"Different parent public photo",{product_label:fragrance?"Bergamote 22 Eau de Parfum":watch?"Tsuyosa NJ0150-56E":fishing?"Vanford FA":electronics?"WH-1000XM5":vehicle?"Road Glide":parts?"Road 6 GT":"Red Bull Sugarfree"}),wrongMaker=row(5,"Wrong maker photo",{brand:fragrance?"Jo Malone London":watch?"Rolex":fishing?"Daiwa":electronics?"JBL":vehicle?"Indian Motorcycle":parts?"Other tire maker":"Monster Energy"}),linked=row(6,"Linked public photo",{catalog_product_id:id(19)}),unknown=row(7,"Unconfirmed public label",{product_label:null});
+       const sameUri=row(8,"Duplicated sibling image",{image_url:same.image_url}),privateOther=row(9,"Private sibling",{user_id:otherOwner,image_url:stagingPath(otherOwner).replace("-a1.png","-a2.png")});
+       const hidden=row(10,"Hidden sibling",{product_moderation:{product_id:id(10),status:"hidden",is_hidden:true,is_blurred:false}});
+       const identityCase=creatorLabelRelatedMode.startsWith("identity");
+diff --git a/scripts/test-staging-michelin-tires-readiness.mjs b/scripts/test-staging-michelin-tires-readiness.mjs
+new file mode 100644
+index 0000000..5af37b5
+--- /dev/null
++++ b/scripts/test-staging-michelin-tires-readiness.mjs
+@@ -0,0 +1,30 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++import doc from "../catalog-data/automotive/michelin.json" with {type:"json"};
++const sql=readFileSync(new URL("./staging/read-michelin-motorcycle-tires-readiness.sql",import.meta.url),"utf8");
++test("read-only Michelin tire line metadata differentiates name collision, size drift, wrong path and package without private rows",async t=>{
++ const db=new PGlite();t.after(()=>db.close());
++ assert.match(sql,/begin transaction read only;/i);assert.match(sql,/rollback;\s*$/i);
++ assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);
++ assert.doesNotMatch(sql,/public\.(?:products|profiles|user_events|feedback_ledger|listing_photos)\b/);
++ for(const p of doc.products){assert.ok(sql.includes("'"+p.slug+"'"));assert.ok(sql.includes("'"+p.name+"'"));}
++ await db.exec("create table catalog_categories(id serial primary key,slug text,name text);create table catalog_subcategories(id serial primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id serial primary key,slug text,name text);create table catalog_product_families(id serial primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id serial primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id serial primary key,product_id int,slug text);insert into catalog_categories values(1,'automotive','Automotive');insert into catalog_subcategories values(1,1,null,'parts','Parts'),(2,1,1,'motorcycle-tires','Motorcycle tires'),(3,1,null,'vehicles','Vehicles');insert into catalog_brands values(1,'michelin','Michelin'),(2,'fixture-other','Fixture Other');");
++ const read=async()=>{const out=(await db.exec(sql)).flatMap(r=>r.rows??[]);assert.equal(out.length,1);return out[0].michelin_readiness;};
++ let r=await read();assert.equal(r.exact_count,0);assert.ok(r.rows.every(x=>x.outcome==="missing-parent"));
++ const families=new Map();
++ for(const [i,f] of doc.families.entries()){families.set(f.slug,i+1);await db.query("insert into catalog_product_families values($1,1,2,$2,$3)",[i+1,f.slug,f.name]);}
++ for(const [i,p] of doc.products.entries())await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,status) values($1,$2,$3,1,2,$4,'active')",[i+1,p.slug,p.name,families.get(p.family)]);
++ r=await read();assert.equal(r.michelin_selections_present,true);assert.deepEqual([r.expected_count,r.exact_count],[6,6]);assert.equal(r.apply_approved,false);assert.equal(r.physical_device_tested,false);
++ await db.query("insert into catalog_products(id,slug,name,brand_id,status) values(100,'other-maker','Road 6',2,'active')");
++ assert.equal((await read()).michelin_selections_present,true);
++ await db.query("insert into catalog_products(id,slug,name,brand_id,status) values(101,'same-maker','Road-6',1,'active')");
++ await db.query("update catalog_products set model_number='fixture-size' where id=2");
++ await db.query("update catalog_products set subcategory_id=3 where id=3");
++ await db.query("insert into catalog_product_variants(product_id,slug) values(4,'invented-package')");
++ await db.query("update catalog_products set release_year=2026 where id=5");
++ r=await read();assert.equal(r.michelin_selections_present,false);assert.equal(r.exact_count,1);
++ assert.deepEqual(r.rows.map(x=>x.outcome).sort(),["exact-reviewed-selection","identity-mismatch","identity-mismatch","label-collision","path-family-mismatch","unexpected-package-or-status"]);
++ assert.doesNotMatch(JSON.stringify(r),/invented-package|fixture-size|same-maker|other-maker/);
++});
