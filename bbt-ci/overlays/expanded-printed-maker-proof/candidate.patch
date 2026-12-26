@@ -1,0 +1,107 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index d067793..d8bc516 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -275,6 +275,9 @@ const suites = Object.freeze({
+   printedNameHintLedgerOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"namehint",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL_NO_MATCH_VIEWER:"1",PENCHANT_SMOKE_LEDGER_RECOGNITION_DIAGNOSTIC:"off"},
+   printedCrossNicheNameHintReview:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"namehint",PENCHANT_SMOKE_CROSS_NICHE_NAME_HINT:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
+   printedCrossNicheNameHintOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"namehint-off",PENCHANT_SMOKE_CROSS_NICHE_NAME_HINT:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
++  printedExpandedNameHintReview:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"namehint",PENCHANT_SMOKE_CROSS_NICHE_NAME_HINT:"2",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
++  printedExpandedNameHintOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"namehint-off",PENCHANT_SMOKE_CROSS_NICHE_NAME_HINT:"2",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
++  webkitPrintedExpandedNameHintReview:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"namehint",PENCHANT_SMOKE_CROSS_NICHE_NAME_HINT:"2",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
+   printedNameHintReview:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"namehint",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
+   printedNameHintReviewOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"namehint-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
+   snowmobilePrintedMakerReview:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"snowmobile",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+@@ -293,6 +296,8 @@ const suites = Object.freeze({
+   llbeanManualPrintedBrandOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"llbean-manual",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   distinctiveShortMakerVeto:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"maker-veto-off",PENCHANT_SMOKE_SHORT_MAKER_VETO:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitDistinctiveShortMakerVeto:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"maker-veto-off",PENCHANT_SMOKE_SHORT_MAKER_VETO:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  expandedDistinctiveShortMakerVeto:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"maker-veto-off",PENCHANT_SMOKE_SHORT_MAKER_VETO:"2",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitExpandedDistinctiveShortMakerVeto:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"maker-veto-off",PENCHANT_SMOKE_SHORT_MAKER_VETO:"2",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   completeCompetingMakerVetoOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"maker-veto-on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   completeCompetingMakerVetoOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"maker-veto-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   completeCompetingMakerLedgerOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"maker-veto-off",PENCHANT_SMOKE_LOCAL_WEB_LABEL_NO_MATCH_VIEWER:"1",PENCHANT_SMOKE_LEDGER_RECOGNITION_DIAGNOSTIC:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index ab82262..f1a4b52 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -1780,8 +1780,8 @@ test(discoveryPhotoRecovery
+         response.writeHead(404).end();
+         return;
+       }
+-      if(process.env.PENCHANT_SMOKE_SHORT_MAKER_VETO==="1"&&state.syntheticShortMakerReceipt&&url.pathname==="/penchant-local-label-v1/recognize-worker.js"){
+-        const name=state.syntheticShortMakerReceipt;state.syntheticShortMakerReceipt=null;assert.ok(["OWALA","WIHA","WERA"].includes(name));
++      if(["1","2"].includes(process.env.PENCHANT_SMOKE_SHORT_MAKER_VETO)&&state.syntheticShortMakerReceipt&&url.pathname==="/penchant-local-label-v1/recognize-worker.js"){
++        const name=state.syntheticShortMakerReceipt;state.syntheticShortMakerReceipt=null;assert.ok(["OWALA","WIHA","WERA","VUORI","BODUM"].includes(name));
+         state.syntheticShortMakerResponses=(state.syntheticShortMakerResponses??0)+1;
+         const labels=[{text:"RED BULL ENERGY DRINK",confidence:.98,bounds:{left:.15,right:.85,top:.1,bottom:.2}},{text:name,confidence:.96,bounds:{left:.15,right:.85,top:.3,bottom:.4}}];
+         response.writeHead(200,{"Content-Type":"text/javascript","Cache-Control":"no-store","Content-Security-Policy":"default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self'; object-src 'none'"});
+@@ -16219,10 +16219,11 @@ test(discoveryPhotoRecovery
+           assert.ok(state.syntheticLocalLabelRequests?.some(p=>p.endsWith("/eng.traineddata.gz")));assert.equal(state.syntheticMalformedLabelResponses,1);
+           assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;
+         }
+-        if(process.env.PENCHANT_SMOKE_SHORT_MAKER_VETO==="1"){
++        if(["1","2"].includes(process.env.PENCHANT_SMOKE_SHORT_MAKER_VETO)){
+           // The three exact receipts deliberately isolate the UI confidence
+           // policy from a camera/OCR model; a later clean photo uses real OCR.
+-          for(const name of ["OWALA","WIHA","WERA"]){
++          const names=process.env.PENCHANT_SMOKE_SHORT_MAKER_VETO==="2"?["VUORI","BODUM"]:["OWALA","WIHA","WERA"];
++          for(const name of names){
+             state.syntheticShortMakerReceipt=name;
+             const before=state.syntheticShortMakerResponses??0;
+             await pickPhoto(await labelBytes(["RED BULL ENERGY DRINK",name]),"synthetic-competing-short-"+name.toLowerCase()+".png");
+@@ -16232,7 +16233,7 @@ test(discoveryPhotoRecovery
+           }
+           await pickPhoto(await labelBytes(["RED BULL ENERGY DRINK"]),"synthetic-clean-red-bull-after-short-veto.png");
+           await visibleText("Food & Drink · Filled from the product").waitFor();assert.equal(await brand.inputValue(),"Red Bull");
+-          assert.equal(await caption.inputValue(),postTitle);assert.equal(state.syntheticShortMakerResponses,3);assert.ok(state.syntheticLocalLabelRequests?.some(p=>p.endsWith("/eng.traineddata.gz")));
++          assert.equal(await caption.inputValue(),postTitle);assert.equal(state.syntheticShortMakerResponses,names.length);assert.ok(state.syntheticLocalLabelRequests?.some(p=>p.endsWith("/eng.traineddata.gz")));
+           assert.equal(publishWrites,0);assert.deepEqual(failures,[]);completeCreatorEndpoint(knownBrandMode);return;
+         }
+         if(knownBrandMode==="maker-veto-on"||knownBrandMode==="maker-veto-off"){
+@@ -16912,7 +16913,7 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Bosch",name,{id:null,category:"automotive"});return;
+         }
+         if(knownBrandMode==="namehint"||knownBrandMode==="namehint-off"){
+-          const crossNiche=process.env.PENCHANT_SMOKE_CROSS_NICHE_NAME_HINT==="1",makerName=crossNiche?"Lodge Cast Iron":"Taylor Stitch",printedName=makerName.toUpperCase();
++          const newMaker=process.env.PENCHANT_SMOKE_CROSS_NICHE_NAME_HINT==="2",crossNiche=process.env.PENCHANT_SMOKE_CROSS_NICHE_NAME_HINT==="1",makerName=newMaker?"Matco Tools":crossNiche?"Lodge Cast Iron":"Taylor Stitch",printedName=makerName.toUpperCase();
+           const exact=await labelBytes([printedName]),competing=await labelBytes([printedName,"PUMA"]),known=await labelBytes(["NIKE"]);
+           const button=name=>page.getByRole("button",{name,exact:true});
+           const useName=button("Use printed brand: "+makerName),useNike=button("Use printed brand: Nike");
+@@ -16993,11 +16994,11 @@ test(discoveryPhotoRecovery
+           await useName.press("Enter");await visibleText("Brand name only. No catalog product is linked. Enter an optional product name below, or keep the photo and caption.").waitFor();
+           assert.equal(await brand.inputValue(),makerName);assert.equal(await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).count(),0);
+           assert.equal(await button("Use label suggestion").count(),0);
+-          const productName=crossNiche?"Synthetic cast iron pan":"Synthetic cable sweater";await page.getByRole("textbox",{name:"Product name (optional)",exact:true}).fill(productName);
+-          await button(crossNiche?"Category: Home":"Category: Fashion").press("Enter");assert.equal(productReads,0);assert.equal(await caption.inputValue(),postTitle);
++          const productName=newMaker?"Synthetic tool case":crossNiche?"Synthetic cast iron pan":"Synthetic cable sweater";await page.getByRole("textbox",{name:"Product name (optional)",exact:true}).fill(productName);
++          await button(newMaker?"Category: Automotive":crossNiche?"Category: Home":"Category: Fashion").press("Enter");assert.equal(productReads,0);assert.equal(await caption.inputValue(),postTitle);
+           assert.equal(await page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}).inputValue(),"");
+           assert.equal(publishWrites,0);
+-          await publishPhotoOnlyFromUnrecognizedLabel(exact,true,makerName,productName,{id:null,category:crossNiche?"home":"fashion"});return;
++          await publishPhotoOnlyFromUnrecognizedLabel(exact,true,makerName,productName,{id:null,category:newMaker?"automotive":crossNiche?"home":"fashion"});return;
+         }
+         if(knownBrandMode==="snowmobile"||knownBrandMode==="snowmobile-off"){
+           // Diagnostics contain only generated isolated fixture text, not real photo data.
+diff --git a/scripts/test-recovered-label-autofill.mjs b/scripts/test-recovered-label-autofill.mjs
+index 116d223..a475ef6 100644
+--- a/scripts/test-recovered-label-autofill.mjs
++++ b/scripts/test-recovered-label-autofill.mjs
+@@ -32,7 +32,7 @@ test("complete competing aliases and independently reviewed name-only brands vet
+ 
+ test("complete distinctive short reviewed makers veto automatic Red Bull without widening generic word vetoes",async()=>{
+  const {hasOtherKnownPrintedBrand}=await import("../lib/localWebLabelSuggestion.ts");
+- for(const maker of ["OWALA","WIHA","WERA"]){
++ for(const maker of ["OWALA","WIHA","WERA","VUORI","BODUM"]){
+   const mixed=[line("RED BULL ENERGY DRINK"),line(maker,.96,.3)];
+   assert.equal(hasOtherKnownPrintedBrand(mixed,"red-bull"),true,maker);
+   assert.equal(localAutomaticLabelPick(mixed),null,maker);
+@@ -40,7 +40,7 @@ test("complete distinctive short reviewed makers veto automatic Red Bull without
+    assert.equal(localAutomaticLabelPick([line("RED BULL ENERGY DRINK"),weaker])?.product.key,"red-bull-energy-drink");
+   }
+  }
+- for(const generic of ["GAP","IGLOO","LODGE"]){
++ for(const generic of ["GAP","IGLOO","LODGE","ALO","TONAL"]){
+   assert.equal(localAutomaticLabelPick([line("RED BULL ENERGY DRINK"),line(generic,.99,.3)])?.product.key,"red-bull-energy-drink",generic);
+  }
+ });
