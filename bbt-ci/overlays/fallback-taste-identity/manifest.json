@@ -1,0 +1,23 @@
+{
+  "baseSource": "4866fb986f058b20e84c9a35977670d6b1ae5415",
+  "candidateSource": "b90487af9dfa9af418e4576032e6ec18a519b5cc",
+  "baseOverlaySha256": "a7228870a7f92a76f92e653ee11f57d153be43b99bb3e1bff8ff295e7670f8d3",
+  "patchSha256": "5a9d6ef58ef465c9cbc41c405a3c444c62254fc209b690638c57633d8672aa9e",
+  "files": [
+    {
+      "path": "lib/feedRanking.ts",
+      "beforeSha256": "277a06ea6399a9d4f33704177362ccfd7169e9ff7ded56c9dcd5656578980459",
+      "afterSha256": "52491be2eb445cf94097c65a651a91a2970225503c59bf6310089ed10e8fa8f6"
+    },
+    {
+      "path": "scripts/test-fallback-canonical-affinity.mjs",
+      "beforeSha256": "440166f8b45f43d5fcbd511f1e8489c390393b883b4dcf83ef08a244d3f9f863",
+      "afterSha256": "692b120e7e1e3a3ff7f0fc31086f55a2dea5221207adbb87b13c78a7a94aef8c"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "084bfce99454ba1f935c8de34b32ea04fd1ccbcebeb5159eeed75754370d738c",
+      "afterSha256": "25c49b7edd2107c7988d2d4dbe0308a428bcb824437107cee0190a5a669d56b7"
+    }
+  ]
+}

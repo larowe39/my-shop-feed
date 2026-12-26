@@ -1,0 +1,120 @@
+diff --git a/lib/feedRanking.ts b/lib/feedRanking.ts
+index a3f2b97..c728b0a 100644
+--- a/lib/feedRanking.ts
++++ b/lib/feedRanking.ts
+@@ -2,6 +2,7 @@
+ import type { Product } from "../hooks/ProductsContext";
+ import { publicDiscoveryDisplaysPost, resolveListingDepartment } from "../constants/categories.ts";
+ import { relatedPhotoPreview } from "./relatedListings.ts";
++import {relatedPhotoIdentity,relatedPhotoIdentitySet,relatedPhotoModerationAgrees} from "./relatedPhotoIdentity.ts";
+ 
+ export interface RankFeedOptions {
+   likedIds?: readonly string[];
+@@ -98,23 +99,35 @@ export function computeUserCategoryAffinity(
+   keyFor: (product: Product) => string = product => fallbackCategoryKey(product.category, canonical),
+ ): ReadonlyMap<string, number> {
+   const categoryScores = new Map<string, number>();
+-  const seen = new Set<string>();
+   let maxScore = 0;
+-  if (canonical && !currentUserId) return categoryScores;
+-  for (const product of products) {
+-    const cat = keyFor(product);
+-    if (!cat) continue;
+-    if (canonical && (seen.has(product.id) || product.user_id === currentUserId ||
+-        !publicDiscoveryDisplaysPost(product) || !relatedPhotoPreview(product))) continue;
+-    let weight = 0;
+-    if (likedSet.has(product.id)) weight += 1;
+-    if (savedSet.has(product.id)) weight += 1.5; // Explicit curation signal, not purchase intent.
+-    if (weight > 0) {
+-      if (canonical) seen.add(product.id);
+-      const score = (categoryScores.get(cat) ?? 0) + weight;
+-      categoryScores.set(cat, score);
+-      maxScore = Math.max(maxScore, score);
++  const add=(cat:string,weight:number)=>{
++    if(!cat||weight<=0)return;
++    const score=(categoryScores.get(cat)??0)+weight;
++    categoryScores.set(cat,score);maxScore=Math.max(maxScore,score);
++  };
++  if(canonical){
++    if(!currentUserId)return categoryScores;
++    const viewer=relatedPhotoIdentity(currentUserId),likes=relatedPhotoIdentitySet(likedSet),saves=relatedPhotoIdentitySet(savedSet);
++    // A reaction is one listing identity, not one copy of a row. Evaluate
++    // all observed copies before admitting a signal. A contradictory or
++    // unavailable receipt cannot win just by arriving earlier in the array.
++    const receipts=new Map<string,{cat:string;owner:string;preview:string}|null>();
++    for(const product of products){
++      if(!product.id)continue;
++      const id=relatedPhotoIdentity(product.id);
++      if(!likes.has(id)&&!saves.has(id))continue;
++      const cat=keyFor(product),owner=product.user_id?relatedPhotoIdentity(product.user_id):"";
++      const preview=relatedPhotoPreview(product);
++      const current=cat&&owner&&owner!==viewer&&product.moderation?.status==="approved"&&
++        relatedPhotoModerationAgrees(product)&&publicDiscoveryDisplaysPost(product)&&preview?{cat,owner,preview}:null;
++      if(!receipts.has(id)){receipts.set(id,current);continue;}
++      const before=receipts.get(id);
++      if(!before||!current||before.cat!==current.cat||before.owner!==current.owner||before.preview!==current.preview)receipts.set(id,null);
+     }
++    for(const [id,resolved] of receipts)if(resolved)add(resolved.cat,Number(likes.has(id))+1.5*Number(saves.has(id)));
++  }else for(const product of products){
++    // Preserve historical literal fallback when the reviewed pilot is off.
++    add(keyFor(product),Number(likedSet.has(product.id))+1.5*Number(savedSet.has(product.id)));
+   }
+   // Normalize scores to [0, 1]. No network, persistence or new tracking.
+   if (maxScore > 0) for (const [cat, raw] of categoryScores) categoryScores.set(cat, raw / maxScore);
+diff --git a/scripts/test-fallback-canonical-affinity.mjs b/scripts/test-fallback-canonical-affinity.mjs
+index ec24dfb..24d62ef 100644
+--- a/scripts/test-fallback-canonical-affinity.mjs
++++ b/scripts/test-fallback-canonical-affinity.mjs
+@@ -61,3 +61,22 @@ test("shared Home/Discover fallback uses the opt-in while a usable Taste Graph r
+  const links=rows.map(x=>({...x,url:"https://example.invalid/shop",price:"99.00"}));
+  assert.deepEqual(rankForYouFeed(links,{...viewer,canonicalFallbackAffinity:true}).map(x=>x.id),rankForYouFeed(rows,{...viewer,canonicalFallbackAffinity:true}).map(x=>x.id));
+ });
++
++test("canonical fallback uses one confirmed UUID reaction identity and refuses conflicting visibility or ownership receipts",()=>{
++ const shared="a0000000-0000-4000-8000-000000000001",owner="b0000000-0000-4000-8000-000000000001",viewerId="c0000000-0000-4000-8000-000000000001";
++ const a=post(shared,"home",0,{user_id:owner,moderation:{product_id:shared,status:"approved"}});
++ const same={...a,id:shared.toUpperCase(),moderation:{...a.moderation,product_id:shared.toUpperCase()}};
++ const b=post("other-valid","fashion"),likes=new Set([shared,shared.toUpperCase(),"other-valid"]),saves=new Set([shared.toUpperCase()]);
++ const actual=computeUserCategoryAffinity([a,same,b],likes,saves,true,viewerId);
++ assert.equal(actual.get("home"),1);assert.equal(actual.get("fashion"),.4);
++ const conflict=[{...same,category:"electronics"},{...same,user_id:"different-owner"},{...same,image_url:"https://example.invalid/changed.jpg"},{...same,moderation:{product_id:same.id,status:"hidden"}},{...same,moderation:null}];
++ for(const bad of conflict){
++  for(const rows of [[a,bad,b],[bad,a,b]])assert.deepEqual([...computeUserCategoryAffinity(rows,likes,saves,true,viewerId)],[["fashion",1]]);
++ }
++ const invalid=[post("legacy-unreviewed","electronics",0,{moderation:null}),post("wrong-owner-proof","fitness",0,{moderation:{status:"approved",product_id:"different-photo"}}),
++  post("missing-author","beauty",0,{user_id:null}),post("same-user-different-case","outdoors",0,{user_id:viewerId.toUpperCase()})];
++ const all=new Set([b.id,...invalid.map(x=>x.id)]);
++ assert.deepEqual([...computeUserCategoryAffinity([b,...invalid],all,new Set(),true,viewerId)],[["fashion",1]]);
++ // Flag-off compatibility remains literal and does not invent a new UUID normalization path.
++ assert.equal(computeUserCategoryAffinity([invalid[0]],all,new Set(),false,viewerId).get("electronics"),1);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 465b87b..4d28ac9 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -9565,12 +9565,15 @@ test(discoveryPhotoRecovery
+       const seed=post(1,"Fixture previously liked sneaker","Sneakers",365);
+       const shoes=post(2,"Fixture older shoe photo","shoes",5);
+       const neutral=post(3,"Fixture fresh apparel photo","fashion",0);
+-      state.collectionAdditions=[neutral,seed,shoes];
++      // Legacy visible photo can still be displayed and liked; its missing
++      // approval is not a current proven taste-affinity receipt.
++      const legacy={...post(4,"Fixture legacy apparel reaction","fashion",365),product_moderation:null};
++      state.collectionAdditions=[neutral,seed,shoes,legacy];
+       await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/product_likes",route=>{
+         if(route.request().method()!=="GET")return route.fallback();
+         likeReads++;assert.equal(new URL(route.request().url()).searchParams.get("user_id"),"eq."+commerceCreatorId);
+         assert.ok(route.request().headers().authorization?.startsWith("Bearer "));
+-        return route.fulfill({json:[{product_id:seed.id}]});
++        return route.fulfill({json:[{product_id:seed.id},{product_id:legacy.id}]});
+       });
+       await page.goto(origin+"/sign-in");
+       await page.getByPlaceholder("Email",{exact:true}).fill(testerEmail);
+@@ -9578,6 +9581,7 @@ test(discoveryPhotoRecovery
+       await page.getByRole("button",{name:"Sign in",exact:true}).click();
+       const awaitFeedOrder=async()=>{
+         await page.getByTestId("feed-listing-"+seed.id).getByRole("button",{name:"Unlike product",exact:true}).waitFor();
++        await page.getByTestId("feed-listing-"+legacy.id).getByRole("button",{name:"Unlike product",exact:true}).waitFor();
+         await page.getByTestId("feed-listing-"+shoes.id).waitFor();
+         await page.getByTestId("feed-listing-"+neutral.id).waitFor();
+         const order=await page.locator('[data-testid^="feed-listing-"]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute("data-testid")));
