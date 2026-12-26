@@ -1,0 +1,73 @@
+{
+  "baseSource": "cb2ed563424d23eccb7b8edfdabf4a8339beb7ae",
+  "candidateSource": "0bff698992c874bdd9555e18eb337c9431ef1a99",
+  "baseOverlaySha256": "d8157381f014c0027fb34753c1e04cb09476547b1a94babfa1093355dd840b96",
+  "patchSha256": "6cacd7dd48a66bae5f9545a4e43c6ab3526025cc1b59c44399d5d56a02987b34",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "f996e300740de54f6da1a507ba24ea4d2bd74d4ecd9beb76f1b394dd78e158d9",
+      "afterSha256": "bbd3860c4f61a220c3cf8b5aebc49cb01136ed30b18436ae4fd86e744cb46265"
+    },
+    {
+      "path": "catalog-data/electronics/bowers-wilkins.json",
+      "beforeSha256": null,
+      "afterSha256": "03fb777daa79d6a2997e3e76876708d0d7ffd2117dc97f321e0c4d9e5dd0e5ae"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "36080f899dd0452a7ec320cacd1b88be03eee85ba9d1bc6aba8b9fa43bd34e5c",
+      "afterSha256": "d9bc06a5bd00551a8b609c94f5ddf02d8c41d6acdb31767a8cec29a337bfe2e6"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "246f16ee81e5045848d64921734563f0fcf600b6fa6dd3f3320daf13c2c016c0",
+      "afterSha256": "b18c0be582076c01488e5dfce3dd59e00a236e852aca9e7469729dec00493e2f"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "59115edd6301477ba2514d8d448beb6cb7ab24f7724417ecd36fe08afc3f9857",
+      "afterSha256": "577cf04bc2921b57c5e9a2880c6ff207ac6d39cc68c638969079cbe9cc21de53"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "091f99c7294b3c8dd59ae549593860d0ab769ae990e1c4f5772fcc22929f6da7",
+      "afterSha256": "d34f495617453cec4e1a635cb9ec7885089c75929074f2f0a70681ddca8a4bbb"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "db85debc5c082e4a8b8dda6c405a550e622850e4a22068a85c7dbe55b06118a1",
+      "afterSha256": "2d88fc536c3d5d52676907f6633a5356dc7533883dfdd7ec1a966f41e32a84e6"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "3897dfa3ffa97705991b94e8176f3b85b9678ece15a42acd8c551128e6e85532",
+      "afterSha256": "997bf3c3ecdce9d7fb9c33ba8d061c6adc19fa7fac1873af91333e40d50917bd"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "c00363b3674662db22206d3205081d51f48718fa88fdf0e6df1b9a91157a5ab1",
+      "afterSha256": "a46a133fabba183071aad39dde6a19c5731d5319101bc6a274a3245986d3cf61"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "9bf976265d412b34887abb8d1e41fc19b0a2db4f48cfccc0bf4e9530a8604254",
+      "afterSha256": "9ef4a8abd9cf187db56eb7b602011439cf6288f10b23e3ada3c74a4b248451ef"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "1a2111d91a16bcd3594fcee0551cf3ab08c7c16821f195b8a452f410c0920756",
+      "afterSha256": "bf67377c4a49bba6c69222b8a85c84a4d4c1b6785cf0efa54f99449fbe83ed3c"
+    },
+    {
+      "path": "scripts/test-reviewed-bowers-wilkins-parents.mjs",
+      "beforeSha256": null,
+      "afterSha256": "3c1b5b9bcc7408204d9498466f79f321512a983cdea676bf6204961b3eb9882c"
+    },
+    {
+      "path": "scripts/test-reviewed-brand-name-hints.mjs",
+      "beforeSha256": "c9d56fd155cb6da842bcd043bf74a76f0a6c8bb1c0da80a8db4714826d3b6b01",
+      "afterSha256": "c931f4bb4ea7e411744e13af7a136c458c6bcc3c767d6b49ac5886616910700e"
+    }
+  ]
+}

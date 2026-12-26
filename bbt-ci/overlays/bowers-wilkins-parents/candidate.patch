@@ -1,0 +1,416 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index ec163e4..e26f6d8 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -1978,6 +1978,8 @@ function SignedInUpload() {
+                   <Text style={themedText(styles.captionHint)}>Official named coffee equipment page only. Confirm the exact product; the maker may display a default color or configuration. No variant is inferred from your photo.</Text>}
+                 {officialSource&&taggedBrand?.slug==="jbl"&&taggedProduct?.model===null&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official home-audio family page only. Confirm the named speaker or soundbar yourself; a photo does not establish color, package or configuration.</Text>}
++                {officialSource&&taggedBrand?.slug==="bowers-wilkins"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
++                  <Text style={themedText(styles.captionHint)}>Official headphone family page only. Your photo does not establish finish, limited edition or package.</Text>}
+                 {officialSource&&taggedBrand?.slug==="powerblock"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official adjustable dumbbell family page only. Your photo does not establish installed weight, expansion stage, handle or color.</Text>}
+                 {officialSource&&taggedBrand?.slug==="shark"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+diff --git a/catalog-data/electronics/bowers-wilkins.json b/catalog-data/electronics/bowers-wilkins.json
+new file mode 100644
+index 0000000..e7dba49
+--- /dev/null
++++ b/catalog-data/electronics/bowers-wilkins.json
+@@ -0,0 +1,90 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "electronics",
++  "brand": {
++    "slug": "bowers-wilkins",
++    "name": "Bowers & Wilkins",
++    "websiteUrl": "https://www.bowerswilkins.com"
++  },
++  "families": [
++    {
++      "slug": "headphones",
++      "name": "Headphones",
++      "subcategoryPath": [
++        "audio",
++        "headphones"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "bowers-wilkins-px7-s2e",
++      "name": "Px7 S2e",
++      "family": "headphones",
++      "subcategoryPath": [
++        "audio",
++        "headphones"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.bowerswilkins.com/en-us/product/over-ear-headphones/px7-s2e/300866.html",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "bowers-wilkins-px7-s3",
++      "name": "Px7 S3",
++      "family": "headphones",
++      "subcategoryPath": [
++        "audio",
++        "headphones"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.bowerswilkins.com/en-us/product/over-ear-headphones/px7-s3/301020.html",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "bowers-wilkins-px8-s2",
++      "name": "Px8 S2",
++      "family": "headphones",
++      "subcategoryPath": [
++        "audio",
++        "headphones"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.bowerswilkins.com/en-us/product/over-ear-headphones/px8-s2/301021.html",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "bowers-wilkins-pi8",
++      "name": "Pi8",
++      "family": "headphones",
++      "subcategoryPath": [
++        "audio",
++        "headphones"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.bowerswilkins.com/en-us/product/wireless-earbuds/pi8/300965.html",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index 09eddc3..e5152cd 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -6,6 +6,7 @@ import tissot from "../catalog-data/watches/zz-batch-2/tissot.json" with {type:"
+ import yeti from "../catalog-data/outdoors/yeti.json" with {type:"json"};
+ import shimano from "../catalog-data/outdoors/shimano.json" with {type:"json"};
+ import daiwa from "../catalog-data/outdoors/daiwa.json" with {type:"json"};
++import bowers from "../catalog-data/electronics/bowers-wilkins.json" with {type:"json"};
+ import jbl from "../catalog-data/electronics/jbl.json" with {type:"json"};
+ import sony from "../catalog-data/electronics/sony.json" with {type:"json"};
+ import canon from "../catalog-data/electronics/canon.json" with {type:"json"};
+@@ -211,7 +212,7 @@ function automotiveFacet(identity:string,mode:CreatorAutomotiveMode):Facet|null|
+ 
+ const electronicsTaxonomy=taxonomy.categories.find(c=>c.slug==="electronics");
+ const electronicsDepartments=new Map(electronicsTaxonomy?.subcategories?.filter(d=>d.slug==="audio"||d.slug==="cameras"||d.slug==="phones").map(d=>[d.slug,d])??[]);
+-const reviewedElectronicsMakers:typeof reviewedMakers=[jbl,sony,canon,nikon,otterbox];
++const reviewedElectronicsMakers:typeof reviewedMakers=[jbl,sony,canon,nikon,otterbox,bowers];
+ for(const maker of reviewedElectronicsMakers)for(const p of maker.products){
+  const department=electronicsDepartments.get(p.subcategoryPath[0]),leaf=department?.subcategories?.find(x=>x.slug===p.subcategoryPath[1]);
+  if(!department||!leaf||p.subcategoryPath.length!==2||p.source?.type!=="manufacturer"||p.source.market!=="US")continue;
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index 28c3d67..7670983 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -202,6 +202,13 @@ const reviewedBoschPaths:Readonly<Record<string,string>>=Object.freeze({
+ // arbitrary linked canonical row is inferred from an ambiguous parent label.
+ // Exact PowerBlock parent pages: expansion stages, installed capacity,
+ // handle, color and included weights are not established by the parent.
++// Manufacturer parent pages only; finish and limited editions stay unconfirmed.
++const reviewedBowersWilkinsPaths:Readonly<Record<string,string>>=Object.freeze({
++  "bowers-wilkins-px7-s2e":"/en-us/product/over-ear-headphones/px7-s2e/300866.html",
++  "bowers-wilkins-px7-s3":"/en-us/product/over-ear-headphones/px7-s3/301020.html",
++  "bowers-wilkins-px8-s2":"/en-us/product/over-ear-headphones/px8-s2/301021.html",
++  "bowers-wilkins-pi8":"/en-us/product/wireless-earbuds/pi8/300965.html",
++});
+ const reviewedPowerBlockPaths:Readonly<Record<string,string>>=Object.freeze({
+   "powerblock-pro-100-exp":"/products/pro-100-exp-adjustable-dumbbells",
+   "powerblock-elite-usa-90-exp":"/products/elite-usa-90-adjustable-dumbbells",
+@@ -419,6 +426,7 @@ function verifiedUrl(row:Row):string|null{
+  if(row.brand==="kawasaki"&&row.category==="automotive"&&row.model===null&&host==="www.kawasaki.com"&&kawasaki2026Paths[row.key]===url.pathname)return row.url;
+  if(row.brand==="arctic-cat"&&row.category==="automotive"&&row.model===null&&host==="www.arcticcat.com"&&arcticCat2027Paths[row.key]===path)return row.url;
+  if(row.brand==="rogue-fitness"&&row.category==="fitness"&&row.model===null&&host==="www.roguefitness.com"&&reviewedRogueFitnessPaths[row.key]===url.pathname)return row.url;
++ if(row.brand==="bowers-wilkins"&&row.category==="electronics"&&row.model===null&&host==="www.bowerswilkins.com"&&reviewedBowersWilkinsPaths[row.key]===url.pathname)return row.url;
+  if(row.brand==="powerblock"&&row.category==="fitness"&&row.model===null&&host==="powerblock.com"&&reviewedPowerBlockPaths[row.key]===url.pathname)return row.url;
+  if(row.brand==="rep-fitness"&&row.category==="fitness"&&row.model===null&&host==="repfitness.com"&&reviewedRepFitnessPaths[row.key]===url.pathname)return row.url;
+  if(row.category==="beauty"&&row.model===null){
+@@ -462,7 +470,7 @@ function verifiedUrl(row:Row):string|null{
+ }
+ export function officialProductSource(brand:UploadBrand|null,product:UploadProduct|null){
+  if(!brand||!product||product.barcodeVariant)return null;
+- if(["baratza","cuisinart","keurig","shark","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","rep-fitness","rogue-fitness","powerblock","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op"].includes(brand.slug)&&product.id!==null)return null;
++ if(["baratza","cuisinart","keurig","shark","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","rep-fitness","rogue-fitness","powerblock","bowers-wilkins","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op"].includes(brand.slug)&&product.id!==null)return null;
+  const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  if(brand.id!==null&&!uuid.test(brand.id)||product.id!==null&&(!brand.id||!uuid.test(product.id)))return null;
+  const matching=rows.filter(row=>row.brand===brand.slug&&row.brandName===brand.name&&
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index 4125075..07eb1ae 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -2374,5 +2374,41 @@
+     "model": null,
+     "category": "fitness",
+     "url": "https://powerblock.com/products/sport-24-adjustable-dumbbells"
++  },
++  {
++    "brand": "bowers-wilkins",
++    "brandName": "Bowers & Wilkins",
++    "key": "bowers-wilkins-px7-s2e",
++    "name": "Px7 S2e",
++    "model": null,
++    "category": "electronics",
++    "url": "https://www.bowerswilkins.com/en-us/product/over-ear-headphones/px7-s2e/300866.html"
++  },
++  {
++    "brand": "bowers-wilkins",
++    "brandName": "Bowers & Wilkins",
++    "key": "bowers-wilkins-px7-s3",
++    "name": "Px7 S3",
++    "model": null,
++    "category": "electronics",
++    "url": "https://www.bowerswilkins.com/en-us/product/over-ear-headphones/px7-s3/301020.html"
++  },
++  {
++    "brand": "bowers-wilkins",
++    "brandName": "Bowers & Wilkins",
++    "key": "bowers-wilkins-px8-s2",
++    "name": "Px8 S2",
++    "model": null,
++    "category": "electronics",
++    "url": "https://www.bowerswilkins.com/en-us/product/over-ear-headphones/px8-s2/301021.html"
++  },
++  {
++    "brand": "bowers-wilkins",
++    "brandName": "Bowers & Wilkins",
++    "key": "bowers-wilkins-pi8",
++    "name": "Pi8",
++    "model": null,
++    "category": "electronics",
++    "url": "https://www.bowerswilkins.com/en-us/product/wireless-earbuds/pi8/300965.html"
+   }
+ ]
+diff --git a/lib/uploadCatalogBrands.json b/lib/uploadCatalogBrands.json
+index 074a5c4..d8114f8 100644
+--- a/lib/uploadCatalogBrands.json
++++ b/lib/uploadCatalogBrands.json
+@@ -103,6 +103,10 @@
+     "slug": "bose",
+     "name": "Bose"
+   },
++  {
++    "slug": "bowers-wilkins",
++    "name": "Bowers & Wilkins"
++  },
+   {
+     "slug": "bowflex",
+     "name": "BowFlex"
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index 80d7718..dcac67b 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -251,6 +251,10 @@
+   {"brand":"bose","slug":"bose-soundlink-flex","name":"SoundLink Flex","model":null,"category":"electronics"},
+   {"brand":"bose","slug":"bose-soundlink-max","name":"SoundLink Max","model":null,"category":"electronics"},
+   {"brand":"bose","slug":"bose-soundlink-revolve-plus-ii","name":"SoundLink Revolve+ II","model":"Revolve+ II","category":"electronics"},
++  {"brand":"bowers-wilkins","slug":"bowers-wilkins-pi8","name":"Pi8","model":null,"category":"electronics"},
++  {"brand":"bowers-wilkins","slug":"bowers-wilkins-px7-s2e","name":"Px7 S2e","model":null,"category":"electronics"},
++  {"brand":"bowers-wilkins","slug":"bowers-wilkins-px7-s3","name":"Px7 S3","model":null,"category":"electronics"},
++  {"brand":"bowers-wilkins","slug":"bowers-wilkins-px8-s2","name":"Px8 S2","model":null,"category":"electronics"},
+   {"brand":"bowflex","slug":"bowflex-max-trainer-m6","name":"Max Trainer M6","model":"M6","category":"fitness"},
+   {"brand":"bowflex","slug":"bowflex-max-trainer-m9","name":"Max Trainer M9","model":"M9","category":"fitness"},
+   {"brand":"bowflex","slug":"bowflex-selecttech-1090","name":"SelectTech 1090 Dumbbells","model":"1090","category":"fitness"},
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index 2ec059a..7614dc6 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "73f03fd36fadda81dee8f940dca35fd20aa5f049883eda1dd78c49c1a65668eb",
+-  "starterSha256": "0acdeccc70eaa8531876f0bd356bea439691bbfff2eae98a54fe7fe4d52e9397",
++  "manifestSha256": "a503be26736c5511e65d35628e6e203aeaf9d65f28be821fd1a17cabd6de93c2",
++  "starterSha256": "4f71f9d241120c721df135ac92e5256ed0092597f0e0a6596f02e8230fa12e19",
+   "manifest": {
+-    "files": 229,
+-    "brands": 223,
+-    "products": 1458,
+-    "sourceBackedProducts": 396,
++    "files": 230,
++    "brands": 224,
++    "products": 1462,
++    "sourceBackedProducts": 400,
+     "directCodeProducts": 22,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+-    "brands": 223,
+-    "products": 1458,
++    "brands": 224,
++    "products": 1462,
+     "directCodeProducts": 22,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1337,
++    "noSupportedCodes": 1341,
+     "globallySuggestible": 22,
+     "globallySuggestibleWithVariantIndexes": 121,
+     "suggestibleWithinBrand": 121,
+@@ -61,10 +61,10 @@
+       },
+       {
+         "category": "electronics",
+-        "products": 564,
++        "products": 568,
+         "directCodeProducts": 0,
+         "variantOnlyProducts": 12,
+-        "noSupportedCodes": 552,
++        "noSupportedCodes": 556,
+         "globallySuggestible": 0,
+         "globallySuggestibleWithVariantIndexes": 12,
+         "suggestibleWithinBrand": 12
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 2f33dd7..0aca8b2 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -205,6 +205,9 @@ const suites = Object.freeze({
+   reviewedSnowmobileStarterChoices:{PENCHANT_SMOKE_SNOWMOBILE_STARTER:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedRepCreatorViewerJourney:{PENCHANT_SMOKE_REP_STARTER:"1",PENCHANT_SMOKE_REP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"rep-fitness",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"rep-fitness-tagged",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   powerBlockCreatorViewerOn:{PENCHANT_SMOKE_REP_STARTER:"1",PENCHANT_SMOKE_POWERBLOCK:"1",PENCHANT_SMOKE_REP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"powerblock",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"rep-fitness-tagged",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  bowersWilkinsTypedOn:{PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bowers-wilkins",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  bowersWilkinsTypedOff:{PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bowers-wilkins-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitBowersWilkinsTypedOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bowers-wilkins",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   powerBlockCreatorViewerOff:{PENCHANT_SMOKE_REP_STARTER:"1",PENCHANT_SMOKE_POWERBLOCK:"1",PENCHANT_SMOKE_REP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"powerblock-off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"rep-fitness-tagged",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   powerBlockPrintedCreatorViewerOn:{PENCHANT_SMOKE_REP_STARTER:"1",PENCHANT_SMOKE_POWERBLOCK:"1",PENCHANT_SMOKE_POWERBLOCK_PRINTED_CREATOR:"1",PENCHANT_SMOKE_POWERBLOCK_PRINTED_PARENT:"on",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_REP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"powerblock",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"rep-fitness-tagged",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   powerBlockPrintedCreatorViewerOff:{PENCHANT_SMOKE_REP_STARTER:"1",PENCHANT_SMOKE_POWERBLOCK:"1",PENCHANT_SMOKE_POWERBLOCK_PRINTED_CREATOR:"1",PENCHANT_SMOKE_POWERBLOCK_PRINTED_PARENT:"on",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_REP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"powerblock-off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"rep-fitness-tagged",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 4b3095e..6f3de99 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -825,7 +825,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(stagePngCopyMode==="preflight"?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_SIZE_PREFLIGHT:"1"}:{}),
+       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+-      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","oxo-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","oxo-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(["on","conflict","oversize","status-conflict"].includes(stageStorageCaptureMode)?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+       ...(stageOptionalDiagnosticLedger?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
+       ...((recognitionDiagnosticMode==="on"||barcodeRecognitionDiagnosticMode||typedBarcodeLedgerMode==="on"||typedCatalogGapMode==="on")?{EXPO_PUBLIC_PENCHANT_LEDGER_RECOGNITION_DIAGNOSTIC:"1"}:{}),
+@@ -13900,6 +13900,24 @@ test(discoveryPhotoRecovery
+         }
+         assert.equal(buyerAttempts,finalSource?1:0);assert.equal(buyerSaves,1);assert.equal(state.commerceBuyerSignIns,1);assert.deepEqual([uploads,posts,moderation,publishWrites],[1,1,1,0]);assert.deepEqual(failures,[]);completeCreatorEndpoint(officialPageMode);return;
+       }
++      if(officialPageMode==="bowers-wilkins"||officialPageMode==="bowers-wilkins-off"){
++        const button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true}),link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}),on=officialPageMode==="bowers-wilkins";
++        const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").press("Enter")]);await chooser.setFiles({name:"synthetic-headphone.png",mimeType:"image/png",buffer:fixtureAvatarPng});await visibleText("Photo Ready").waitFor();
++        await caption.fill("Synthetic headphone photo");
++        await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/rpc/catalog_exact_brand_name_ids_v1",r=>r.fulfill({json:[]}));
++        await brand.fill("Bowers Wilkins");await button("Brand suggestion: Bowers & Wilkins").waitFor();assert.equal(await button("Brand suggestion: Bowers & Wilkins · name only").count(),0);await button("Brand suggestion: Bowers & Wilkins").press("Enter");
++        const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true}),choices=page.getByRole("button",{name:/^Product suggestion:/});
++        for(const name of ["Px7 S2e","Px7 S3","Px8 S2","Pi8"])await button("Product suggestion: "+name).waitFor();assert.equal(await choices.count(),4);
++        await search.fill("Px7");await button("Product suggestion: Px7 S2e").waitFor();await button("Product suggestion: Px7 S3").waitFor();assert.equal(await choices.count(),2);
++        await search.fill("Px8 S2 McLaren");await visibleText("No matching products for Bowers & Wilkins. You can still post.").waitFor();
++        await search.fill("Px7 S2e");await button("Product suggestion: Px7 S2e").press("Enter");await visibleText("Electronics · Filled from the product").waitFor();
++        const add=button("Add official product page"),replace=button("Replace with current official product page"),change=button("Change selected product");assert.equal(await link.inputValue(),"");
++        if(on){await visibleText("Official headphone family page only. Your photo does not establish finish, limited edition or package.").waitFor();await add.press("Enter");assert.equal(await link.inputValue(),"https://www.bowerswilkins.com/en-us/product/over-ear-headphones/px7-s2e/300866.html");}else assert.equal(await add.count(),0);
++        await change.press("Enter");await search.fill("Px7 S3");await button("Product suggestion: Px7 S3").press("Enter");
++        if(on){await visibleText("This official page may describe a different item. Review or remove it before posting.").waitFor();await replace.press("Enter");assert.equal(await link.inputValue(),"https://www.bowerswilkins.com/en-us/product/over-ear-headphones/px7-s3/301020.html");await button("Remove source link").press("Enter");}
++        else assert.equal(await replace.count(),0);
++        assert.equal(await link.inputValue(),"");assert.equal(await caption.inputValue(),"Synthetic headphone photo");assert.equal(publishWrites,0);assert.equal(state.shopClicks,0);assert.deepEqual(failures,[]);return;
++      }
+       if(process.env.PENCHANT_SMOKE_REP_STARTER==="1"){
+         const button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true});
+         const printedCreator=process.env.PENCHANT_SMOKE_POWERBLOCK_PRINTED_CREATOR==="1",powerBlock=process.env.PENCHANT_SMOKE_POWERBLOCK==="1",maker=powerBlock?"PowerBlock":"REP Fitness";
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index a0a42e5..968d713 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -7,8 +7,8 @@ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,264);
+- assert.equal(new Set(rows.map(r=>r.url)).size,264);
++ assert.equal(rows.length,268);
++ assert.equal(new Set(rows.map(r=>r.url)).size,268);
+  for(const r of rows){
+    const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+diff --git a/scripts/test-reviewed-bowers-wilkins-parents.mjs b/scripts/test-reviewed-bowers-wilkins-parents.mjs
+new file mode 100644
+index 0000000..d7dc33e
+--- /dev/null
++++ b/scripts/test-reviewed-bowers-wilkins-parents.mjs
+@@ -0,0 +1,39 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import doc from "../catalog-data/electronics/bowers-wilkins.json" with {type:"json"};
++import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
++import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import models from "../lib/reviewedManufacturerModelRoster.json" with {type:"json"};
++import {officialProductSource,reviewedSourceForDifferentProduct} from "../lib/officialProductSource.ts";
++import {localKnownPrintedBrand,reviewPrintedNameHint} from "../lib/localKnownPrintedBrand.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {creatorTaggedFitnessRows,creatorTaggedFitnessChoices,creatorTaggedFitnessPhotos,chooseCreatorTaggedFitnessStep} from "../lib/creatorTaggedFitnessBrowse.ts";
++const id=n=>"93000000-0000-4000-8000-"+String(n).padStart(12,"0");
++const brand={id:null,slug:"bowers-wilkins",name:"Bowers & Wilkins"};
++test("four exact source-reviewed maker parents only; no edition, finish, code or automatic product",()=>{
++ assert.deepEqual(doc.products.map(p=>p.name),["Px7 S2e","Px7 S3","Px8 S2","Pi8"]);
++ assert.deepEqual(brands.filter(b=>b.slug===brand.slug),[{slug:brand.slug,name:brand.name}]);
++ assert.deepEqual(localKnownPrintedBrand([{text:"BOWERS & WILKINS",confidence:.99}]),brand);
++ assert.deepEqual(reviewPrintedNameHint([{text:"BOWERS & WILKINS",confidence:.99}],true),{state:"none"});
++ assert.ok(!models.some(m=>m.brand===brand.slug));
++ for(const p of doc.products){
++ const exact={id:null,key:p.slug,name:p.name,model:null,category:"electronics"};
++ assert.deepEqual(products.find(r=>r.slug===p.slug),{brand:brand.slug,slug:p.slug,name:p.name,model:null,category:"electronics"});
++ assert.deepEqual(p.subcategoryPath,["audio","headphones"]);assert.deepEqual(p.variants,[]);
++ assert.equal(p.modelNumber,undefined);assert.equal(p.upc,undefined);assert.equal(p.gtin,undefined);
++ assert.equal(officialProductSource(brand,exact),p.source.url);
++ for(const bad of [{...exact,name:p.name+" McLaren Edition"},{...exact,name:p.name+" black"},{...exact,model:"fixture"},{...exact,category:"home"},{...exact,id:id(1),key:id(1)}])assert.equal(officialProductSource(brand,bad),null);
++ assert.equal(officialProductSource({...brand,id:id(2)},{...exact,id:id(3),key:id(3)}),null);
++ assert.equal(localAutomaticLabelPick([{text:brand.name,confidence:.99},{text:p.name,confidence:.99}]),null);
++ }
++ assert.equal(reviewedSourceForDifferentProduct(doc.products[0].source.url,doc.products[1].source.url),true);
++});
++test("creator-tagged Audio/Headphones exact names exclude sibling confusion, unreviewed editions, linked and hidden",()=>{
++ let i=0;const photo=(label,extra={})=>{const pid=id(++i);return {id:pid,title:"Synthetic headphone photo",category:"electronics",brand:brand.name,user_id:id(999),price:null,url:null,image_url:"https://fixture.invalid/fixture.png",catalog_product_id:null,catalog_variant_id:null,product_label:label,moderation:{product_id:pid,status:"approved",is_hidden:false,is_blurred:false},...extra};};
++ const good=doc.products.map(p=>photo(p.name));const bad=[photo("Px7"),photo("Px8 S2 McLaren Edition"),photo("Pi8",{brand:"JBL"}),photo("Px7 S3",{catalog_product_id:id(988)}),photo("Px7 S2e",{category:"home"})];const hidden=photo("Pi8");hidden.moderation.is_hidden=true;
++ const all=[...good,...bad,hidden],heads=new Set(all.map(p=>p.id)),rows=creatorTaggedFitnessRows(all,heads,new Map(),true,"electronics");
++ assert.deepEqual(rows.map(x=>x.photo.id),good.map(x=>x.id));
++ let step=chooseCreatorTaggedFitnessStep(rows,{},"audio");step=chooseCreatorTaggedFitnessStep(rows,step,"headphones");step=chooseCreatorTaggedFitnessStep(rows,step,brand.slug);step=chooseCreatorTaggedFitnessStep(rows,step,"bowers-wilkins-px7-s3");
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,step),[good[1]]);
++ assert.deepEqual(creatorTaggedFitnessRows(all,heads,new Map(),false,"electronics"),[]);
++});
+diff --git a/scripts/test-reviewed-brand-name-hints.mjs b/scripts/test-reviewed-brand-name-hints.mjs
+index 59c3b36..f6ba4d1 100644
+--- a/scripts/test-reviewed-brand-name-hints.mjs
++++ b/scripts/test-reviewed-brand-name-hints.mjs
+@@ -12,7 +12,7 @@ test("69 manufacturer names have source evidence but no runtime URL, product or
+  assert.deepEqual(roster,sources.map(r=>({slug:"name-hint-"+r.slug,name:r.name})));
+  const catalogRows=[...brands,...food.brands].map(r=>({...r,id:null}));
+  const occupied=new Set(catalogRows.map(r=>key(r.name)));
+- const promoted=new Set(["Harley-Davidson","Indian Motorcycle","Triumph Motorcycles","Arctic Cat","Ski-Doo","Polaris","Dickies","Ralph Lauren","L.L.Bean","REI Co-op","Buck Mason","Kawasaki","OtterBox","PowerBlock"]);
++ const promoted=new Set(["Harley-Davidson","Indian Motorcycle","Triumph Motorcycles","Arctic Cat","Ski-Doo","Polaris","Dickies","Ralph Lauren","L.L.Bean","REI Co-op","Buck Mason","Kawasaki","OtterBox","PowerBlock","Bowers & Wilkins"]);
+  assert.equal(new Set(roster.map(r=>key(r.name))).size,69);
+  for(const row of roster){
+   assert.equal(occupied.has(key(row.name)),promoted.has(row.name));
