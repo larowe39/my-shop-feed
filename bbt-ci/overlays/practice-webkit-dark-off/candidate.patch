@@ -1,0 +1,55 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 2d5c440..1be6748 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -220,6 +220,8 @@ const suites = Object.freeze({
+   sourceReviewedStussyUnisexFashionFunnel:{PENCHANT_SMOKE_FASHION_CATALOG_FUNNEL:"1",PENCHANT_SMOKE_REVIEWED_FASHION_FACETS:"stussy",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot"},
+   discoveryPracticePhotoWall:{PENCHANT_SMOKE_DISCOVERY_PRACTICE:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   fashionPracticePhotoWall:{PENCHANT_SMOKE_RECOVERED_FASHION:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitDiscoveryPracticeOff:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_DISCOVERY_PRACTICE:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitDiscoveryPracticeDark:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_DISCOVERY_PRACTICE:"on",PENCHANT_SMOKE_DISCOVERY_PRACTICE_DARK:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitDiscoveryPracticeKeyboard:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_DISCOVERY_PRACTICE:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   discoveryPracticePhotoWallOff:{PENCHANT_SMOKE_DISCOVERY_PRACTICE:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorBrandPngPublishLoop:{PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_STATIC_PNG_COPY:"brand",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 118a688..8a197c7 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -639,7 +639,7 @@ function exportWeb(dir, origin, tempRoot) {
+         EXPO_PUBLIC_PENCHANT_DISCOVER_COLLECTION_HOLD: "1", EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS: "1",
+         EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS: "1",
+       } : {}),
+-      ...(appearanceSmoke||privatePhotoContrast||process.env.PENCHANT_SMOKE_LABEL_CROP_CONTROL_THEME||process.env.PENCHANT_SMOKE_PHONE_TAB_CONTRAST==="1" ? { EXPO_PUBLIC_PENCHANT_APPEARANCE_PILOT: "1" } : {}),
++      ...(appearanceSmoke||privatePhotoContrast||process.env.PENCHANT_SMOKE_DISCOVERY_PRACTICE_DARK==="1"||process.env.PENCHANT_SMOKE_LABEL_CROP_CONTROL_THEME||process.env.PENCHANT_SMOKE_PHONE_TAB_CONTRAST==="1" ? { EXPO_PUBLIC_PENCHANT_APPEARANCE_PILOT: "1" } : {}),
+       ...(process.env.PENCHANT_SMOKE_RICHMOND_BRAND==="1"?{EXPO_PUBLIC_PENCHANT_RICHMOND_BRAND:"1"}:{}),
+       ...(categoryPhotoWall || categoryPhotoGestures ? { EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL: "1" } : {}),
+       ...(rootCategoryDirectoryMode&&rootCategoryDirectoryMode!=="off"?{EXPO_PUBLIC_PENCHANT_ROOT_CATEGORY_PHOTO_WALL:"1"}:{}),
+@@ -6992,6 +6992,8 @@ test(discoveryPhotoRecovery
+     }
+     if(process.env.PENCHANT_SMOKE_DISCOVERY_PRACTICE){
+       const mode=process.env.PENCHANT_SMOKE_DISCOVERY_PRACTICE;
++      const darkPractice=process.env.PENCHANT_SMOKE_DISCOVERY_PRACTICE_DARK==="1";
++      if(darkPractice)await page.emulateMedia({colorScheme:"dark"});
+       await page.setViewportSize({width:360,height:640});
+       await page.goto(origin+"/practice-discover");
+       await page.getByPlaceholder("Email",{exact:true}).waitFor();
+@@ -7006,6 +7008,19 @@ test(discoveryPhotoRecovery
+         await visibleText("Practice wall unavailable.").waitFor();assert.equal(await practice.count(),0);return;
+       }
+       await open.waitFor();await open.click();await practice.waitFor();
++      if(darkPractice){
++        const heading=practice.getByRole("heading",{name:"Practice Discover",exact:true});
++        await heading.waitFor();
++        const palette=await heading.evaluate(el=>{
++          let node=el,bg="";
++          while(node){const color=getComputedStyle(node).backgroundColor;if(color!=="rgba(0, 0, 0, 0)"&&color!=="transparent"){bg=color;break;}node=node.parentElement;}
++          return {ink:getComputedStyle(el).color,bg};
++        });
++        assert.equal(palette.bg,"rgb(20, 27, 23)");
++        const luminance=css=>{const rgb=css.match(/\d+/g).map(Number);return rgb.reduce((sum,v,i)=>{const x=v/255;return sum+[.2126,.7152,.0722][i]*(x<=.04045?x/12.92:((x+.055)/1.055)**2.4);},0);};
++        const a=luminance(palette.ink),b=luminance(palette.bg);
++        assert.ok((Math.max(a,b)+.05)/(Math.min(a,b)+.05)>=4.5);
++      }
+       let practicing=true;const writes=[],fixtureReads=[];
+       page.on("request",r=>{if(!practicing)return;const u=new URL(r.url());
+         if(/^\/(rest|storage|functions|realtime)\//.test(u.pathname)&&r.method()!=="GET")writes.push(u.pathname);

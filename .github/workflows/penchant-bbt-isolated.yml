@@ -22,9 +22,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: WebKit expanded practice wall keyboard collections
+          - group: WebKit dark practice and keyboard collections
             engine: webkit
-            suites: --suite webkitDiscoveryPracticeKeyboard
+            suites: --suite webkitDiscoveryPracticeDark
+          - group: WebKit disabled practice account boundary
+            engine: webkit
+            suites: --suite webkitDiscoveryPracticeOff
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -1588,6 +1591,27 @@ jobs:
           for f in m["files"]:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file practice-webkit-keyboard-proof overlay.")
+          PYOVERLAY
+      - name: Verify exact practice-webkit-dark-off overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/practice-webkit-dark-off")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="017592bfae3ebecbbac708e169b49172344338acc60f1e8565e6e0b189479b26" and len(m["files"])==2
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="0a4b3027763fec65c36dcc273cb9c79461555846bba3db75bd69363d8c8b7376"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 2-file practice-webkit-dark-off overlay.")
           PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
