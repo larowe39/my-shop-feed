@@ -1,0 +1,141 @@
+diff --git a/hooks/ProductsContext.tsx b/hooks/ProductsContext.tsx
+index cd9c574..cfd2a8d 100644
+--- a/hooks/ProductsContext.tsx
++++ b/hooks/ProductsContext.tsx
+@@ -11,6 +11,7 @@ import { confirmListingEditWrite,listingEditReceiptMatchesPatch } from "../lib/l
+ import { catalogReadWithDeadline } from "../lib/catalogReadDeadline";
+ import {MEMBERSHIP_PAGE_SIZE,readCompleteUuidMembership} from "../lib/completeUuidMembership";
+ import {readReactionWriteReceipt} from "../lib/reactionWriteDeadline";
++import {reconcileSavedPointChunk} from "../lib/savedReceiptPointRead";
+ import { optionalCatalogRead } from "../lib/optionalCatalogRead";
+ import {readOwnerBoundSearchTerms,type CatalogTermsScope} from "../lib/ownerBoundSearchTerms";
+ import {readOwnerBoundFashionFacets} from "../lib/ownerBoundCategoryFacets";
+@@ -438,23 +439,19 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
+             }
+             if (!finished) throw new Error("Saved read exceeded its page budget");
+           }
+-          const unresolved = targets.filter((id) => !result.has(id));
+-          if (unresolved.length && isCurrent()) {
+-            // A list page can omit an existing row. Confirm only the
+-            // uncertain products, within the same deadline and actor.
+-            // Chunk requests so the query string stays bounded.
+-            for (let offset = 0; offset < unresolved.length; offset += 24) {
++          if (targets.length && isCurrent()) {
++            // A list page can lag both an add and a remove. Every uncertain
++            // product needs the exact account-scoped read, even if the page
++            // still contains it. Chunk for a bounded query string.
++            for (let offset = 0; offset < targets.length; offset += 24) {
+               if (!isCurrent()) break;
+-              const chunk = unresolved.slice(offset, offset + 24);
++              const chunk = targets.slice(offset, offset + 24);
+               const point = supabase.from("product_saves").select("product_id")
+                 .eq("user_id", userId).abortSignal(signal);
+               const exact = await (chunk.length === 1
+                 ? point.eq("product_id", chunk[0]).limit(1)
+                 : point.in("product_id", chunk).limit(chunk.length));
+-              if (exact.error || !Array.isArray(exact.data)) throw exact.error ?? new Error("No verified Saved rows");
+-              for (const row of exact.data as ProductReactionRow[]) {
+-                if (chunk.includes(row.product_id)) result.add(row.product_id);
+-              }
++              if(exact.error||!reconcileSavedPointChunk(result,chunk,exact.data))throw exact.error??new Error("No verified Saved rows");
+             }
+           }
+           return result;
+diff --git a/lib/savedReceiptPointRead.ts b/lib/savedReceiptPointRead.ts
+new file mode 100644
+index 0000000..cb81c4d
+--- /dev/null
++++ b/lib/savedReceiptPointRead.ts
+@@ -0,0 +1,15 @@
++// A list page can lag the exact Saved row in either direction. Confirm both
++// an uncertain add and an uncertain remove from the exact account-scoped
++// point query; reject the entire response if it includes unrelated rows.
++export function reconcileSavedPointChunk(membership:Set<string>,requested:readonly string[],rows:unknown):boolean{
++ if(requested.length<1||requested.length>24||new Set(requested).size!==requested.length||!Array.isArray(rows)||rows.length>requested.length)return false;
++ const allowed=new Set(requested),found=new Set<string>();
++ for(const row of rows){
++  const id=row?.product_id;
++  if(typeof id!=="string"||!allowed.has(id)||found.has(id))return false;
++  found.add(id);
++ }
++ // No partial mutation until every row has passed the identity check.
++ for(const id of requested){if(found.has(id))membership.add(id);else membership.delete(id);}
++ return true;
++}
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index efe485a..0395669 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1031,6 +1031,7 @@ const suites = Object.freeze({
+   bookmarkReceiptNavigation: { PENCHANT_SMOKE_BOOKMARK_NAVIGATION: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   bookmarkPointReceipt: { PENCHANT_SMOKE_BOOKMARK_LOST_RECEIPT: "page-targeted", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   bookmarkPointReceiptReadRetry: { PENCHANT_SMOKE_BOOKMARK_LOST_RECEIPT: "page-read-retry", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  bookmarkStalePresentRemovalReceipt: { PENCHANT_SMOKE_BOOKMARK_LOST_RECEIPT: "page-stale-present-removed", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   bookmarkLostReceiptApplied: { PENCHANT_SMOKE_BOOKMARK_LOST_RECEIPT: "applied", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   bookmarkLostReceiptNotApplied: { PENCHANT_SMOKE_BOOKMARK_LOST_RECEIPT: "not-applied", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   bookmarkLostReceiptReadRetry: { PENCHANT_SMOKE_BOOKMARK_LOST_RECEIPT: "read-retry", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index cf99f37..85d3939 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -21060,7 +21060,8 @@ test(discoveryPhotoRecovery
+     if (bookmarkLostReceipt) {
+       await page.setViewportSize({ width: 320, height: 560 });
+       const profileRemove = bookmarkLostReceipt === "profile-remove";
+-      const removing = bookmarkLostReceipt === "removed" || profileRemove;
++      const stalePresentRemoval=bookmarkLostReceipt==="page-stale-present-removed";
++      const removing = bookmarkLostReceipt === "removed" || profileRemove || stalePresentRemoval;
+       const outcomeApplied = bookmarkLostReceipt !== "not-applied";
+       const willFailRead = bookmarkLostReceipt === "read-retry" || bookmarkLostReceipt === "page-read-retry" || profileRemove || bookmarkReceiptPrivateLedger;
+       state.saved = removing;
+@@ -21073,7 +21074,7 @@ test(discoveryPhotoRecovery
+       let attempts = 0;
+       let verificationReads = 0;
+       let exactReads = 0;
+-      const sparsePage = ["page-baseline", "page-targeted", "page-read-retry"].includes(bookmarkLostReceipt);
++      const sparsePage = ["page-baseline", "page-targeted", "page-read-retry", "page-stale-present-removed"].includes(bookmarkLostReceipt);
+       let allowRead = !willFailRead;
+       let method;
+       const handle = async (route) => {
+@@ -21088,9 +21089,9 @@ test(discoveryPhotoRecovery
+                 exactReads++;
+                 if (!allowRead) return route.fulfill({ status: 503, json: { message: "Synthetic point read outage" } });
+               }
+-              // The normal listing response lacks this row, but the account
+-              // still has it. The fixture models an incomplete first page.
+-              return route.fulfill({ status: 200, json: exact && state.saved ? [{ product_id: productId }] : [] });
++              // The list page can lag in either direction. An exact point
++              // read, not the retained/missing page row, decides the result.
++              return route.fulfill({status:200,json:(exact?state.saved:stalePresentRemoval)?[{product_id:productId}]:[]});
+             }
+           }
+           return route.fallback();
+@@ -24695,7 +24696,7 @@ test(discoveryPhotoRecovery
+         assert.deepEqual(writes,["POST"]);releaseAdd();state.failFollowReads=false;
+         await btn("Retry follow status").press("Enter");await btn("Unfollow creator").waitFor();
+         assert.equal(await page.getByText("Couldn’t confirm this follow. Check following status before trying again.",{exact:true}).count(),0);
+-        await btn("Retry counts").press("Enter");await btn("View 1 followers").waitFor();
++        await btn("View followers").waitFor();await btn("Retry counts").press("Enter");await btn("View 1 follower").waitFor();
+         await btn("Unfollow creator").click();await removeSeen;
+         await page.waitForFunction(()=>{const b=document.querySelector('[aria-label="Follow creator"]');return b&&b.getAttribute("aria-disabled")!=="true"&&!b.disabled;});
+         assert.deepEqual(writes,["POST","DELETE"]);releaseRemove();assert.equal(state.followingSeller,false);assert.deepEqual(failures,[]);return;
+diff --git a/scripts/test-saved-receipt-point-read.mjs b/scripts/test-saved-receipt-point-read.mjs
+new file mode 100644
+index 0000000..d3b811f
+--- /dev/null
++++ b/scripts/test-saved-receipt-point-read.mjs
+@@ -0,0 +1,14 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {reconcileSavedPointChunk} from "../lib/savedReceiptPointRead.ts";
++test("exact point read replaces both stale-present and stale-absent page membership without changing unrelated rows",()=>{
++ const ids=new Set(["removed","untouched"]);
++ assert.equal(reconcileSavedPointChunk(ids,["removed","added"],[{product_id:"added"}]),true);
++ assert.deepEqual([...ids],["untouched","added"]);
++});
++test("foreign, duplicate, over-wide and malformed point replies make no partial membership mutation",()=>{
++ for(const reply of [null,[{product_id:"foreign"}],[{product_id:"added"},{product_id:"foreign"}],[{product_id:"added"},{product_id:"added"}],[{}]]){
++  const ids=new Set(["removed","untouched"]);assert.equal(reconcileSavedPointChunk(ids,["removed","added"],reply),false);assert.deepEqual([...ids],["removed","untouched"]);
++ }
++ const ids=new Set(["one"]);assert.equal(reconcileSavedPointChunk(ids,["one","one"],[]),false);assert.equal(reconcileSavedPointChunk(ids,Array.from({length:25},(_,n)=>String(n)),[]),false);assert.deepEqual([...ids],["one"]);
++});
