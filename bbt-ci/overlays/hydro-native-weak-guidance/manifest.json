@@ -1,0 +1,53 @@
+{
+  "baseSource": "2275d63c3777c98ba7eeb4d3849855b0f87c811b",
+  "candidateSource": "7a308007082f1596db0a9b0056b388885c378f6b",
+  "baseOverlaySha256": "739ec60fef5b48fe5bc5dfe79ba3723e9530051d8cef87f2d99222ca773b3f12",
+  "patchSha256": "e2d4dca3524ec13675056e4b24aacda55a28075c69d20afdb4ec63e97a0c9823",
+  "files": [
+    {
+      "path": "components/LocalNativeLabelReview.ios.tsx",
+      "beforeSha256": "57597c449854804741fd91a787be0c303a4b1fede3b83b64b3316d36bcb902d8",
+      "afterSha256": "9c3ce576535dea28e57b8ba1243e25c11c13e06adf9903580f618510d9a067d6"
+    },
+    {
+      "path": "lib/nativeVisionLabelPolicy.ts",
+      "beforeSha256": "2bec1b8ba69f54ac9611a8991138e1c82c0a5e9bfae7d9e59c7187d63d3f0ff8",
+      "afterSha256": "a963f8894fd3355640c81ade0b0560ea17cafff988170d94ca813e757ab5a3bf"
+    },
+    {
+      "path": "lib/nativeVisionMode.ts",
+      "beforeSha256": "4703edaedf1ceee9410d2275b24ff4565f173ad4d907ca313eaf62a89dbc7f6d",
+      "afterSha256": "89696a1ce23a210fd88a449631e4cebdd54aaf64fa9bbf8c7e54c5afe9810313"
+    },
+    {
+      "path": "lib/recognitionDiagnosticLedger.ts",
+      "beforeSha256": "e2daa380d9d90096c311787ac866b1456491bd307cc244d57e0cf36b6cb208a2",
+      "afterSha256": "a9ffd45c89ad19efa6c4937b7ba9adb3fd7789875206778862136460e9bc4acd"
+    },
+    {
+      "path": "scripts/check-native-pilot.mjs",
+      "beforeSha256": "0656c635d54a4d1bc8de66e3bc8de4b035f487a291ed2bd10172c8dab3999f6c",
+      "afterSha256": "4161ec146cadc8495635f73a86d321a4b4a5ff18d5345651f4c2e856801f1e71"
+    },
+    {
+      "path": "scripts/test-check-native-pilot.mjs",
+      "beforeSha256": "cdd40c5fb416199f57bc92332053fccdb26ff095cfa4280a4e8271e10f80e40b",
+      "afterSha256": "2593a3e2f9bf5a53d920b3fc0ca17df123835372789c19dc7b154d5caf6d4b5a"
+    },
+    {
+      "path": "scripts/test-recognition-diagnostic-ledger.mjs",
+      "beforeSha256": "6a16af984321d3c08192faa12de90bd3d46a4dc6e926736e4d778378cca998b3",
+      "afterSha256": "01388f52fca23e8d37bc49a4d5c4e05fd82f07930d8d2c789ab4395229856136"
+    },
+    {
+      "path": "scripts/test-reviewed-hydro-flask-printed-parent.mjs",
+      "beforeSha256": "bdcf01f03bcb6e9010de36c6806d986a426288394160ff4a7334a1439a32607e",
+      "afterSha256": "47b91fc283fa3b0f46f2e534bc20ea4fcd543df0a54caff973db91d7ee776d4b"
+    },
+    {
+      "path": "scripts/test-summarize-feedback-ledger.mjs",
+      "beforeSha256": "51520bb9aaee7a1c6a88cf691f69017d7a6138f9573961bddb20d7cef582e6cb",
+      "afterSha256": "a645e0719604e576c4e89cdc614eacb8138010c84afb0078d243386c78f1c419"
+    }
+  ]
+}

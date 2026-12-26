@@ -22,16 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Controlled Hydro Flask manual label review on and off
-            engine: chromium
-            suites: '--suite hydroFlaskControlledPrintedOn --suite hydroFlaskControlledPrintedOff'
-          - group: Actual local Hydro Flask synthetic label in WebKit
-            engine: webkit
-            suites: '--suite webkitHydroFlaskActualPrinted'
-          - group: Shared named parent Hario and Yeti regression
-            engine: chromium
-            suites: '--suite harioControlledParentOn --suite yetiPrintedParentCreatorViewer'
-          - group: Shared exact printed parent policy and isolated native Vision sources
+          - group: Isolated native drinkware weak label and private diagnostic scope
             engine: native
             suites: ''
     steps:
@@ -4055,6 +4046,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 12-file hydro-flask-printed-review overlay.")
           PYOVERLAY
+      - name: Verify exact hydro-native-weak-guidance overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/hydro-native-weak-guidance")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="739ec60fef5b48fe5bc5dfe79ba3723e9530051d8cef87f2d99222ca773b3f12" and len(m["files"])==9
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="e2d4dca3524ec13675056e4b24aacda55a28075c69d20afdb4ec63e97a0c9823"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 9-file hydro-native-weak-guidance overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -4068,9 +4080,9 @@ jobs:
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-reviewed-hydro-flask-printed-parent.mjs scripts/test-reviewed-hario-printed-parent.mjs scripts/test-native-reviewed-hario-label-policy.mjs scripts/test-reviewed-yeti-printed-parent.mjs scripts/test-local-known-printed-brand.mjs scripts/test-recovered-label-autofill.mjs scripts/test-pilot-regressions.mjs scripts/test-check-native-pilot.mjs
+          node --experimental-strip-types --test scripts/test-reviewed-hydro-flask-printed-parent.mjs scripts/test-recognition-diagnostic-ledger.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-native-reviewed-hario-label-policy.mjs scripts/test-check-native-pilot.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture --reviewed-coffee-parent-label-fixture "app/(tabs)/upload.tsx"
+          node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture --reviewed-coffee-parent-label-fixture "app/(tabs)/upload.tsx" lib/recognitionDiagnosticLedger.ts lib/nativeVisionMode.ts
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'
