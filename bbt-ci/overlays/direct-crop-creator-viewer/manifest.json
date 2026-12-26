@@ -1,0 +1,18 @@
+{
+  "baseSource": "4fcd5657c4244dfeb4375d4284058523673e4b38",
+  "candidateSource": "b97fab9fbc2b8e56e9aae066dd19f296bfae2d3f",
+  "baseOverlaySha256": "165e5ee3a7ecd97ec460c8da97fbb53726e7cc8eefbbee78e10a3b1f23af396e",
+  "patchSha256": "4dca96e71f047f71d9d7c7e8f26a1d2557a4df190595f18bf6642e5aef6abffe",
+  "files": [
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "5246565c367037ec582660d6da0ed03bf4fa83cc2bf626ea1dfe12bdf741237c",
+      "afterSha256": "ad9ce01f33eb140c0bfb51d2fce1d6ed1b754f6ee7d7ebdce42b7f239d2c8bd9"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "ed7a7d39f632a23190205a5b8f905241ddbf98d6765b7264abadee5a93d0c2a1",
+      "afterSha256": "fd1e68d069fbcd9bd8d6a1872edb528076ae320bcdd4e87ccda50e4c3dbcacc5"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 28969d2..03f909b 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -649,6 +649,8 @@ const suites = Object.freeze({
+   },
+   compactLocalLabelRecoveryOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_COMPACT_LOCAL_LABEL_RECOVERY:"on",PENCHANT_SMOKE_LOCAL_LABEL_FRAME_HINTS:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   directLocalCropRecoveryOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_COMPACT_LOCAL_LABEL_RECOVERY:"on",PENCHANT_SMOKE_DIRECT_LOCAL_CROP_RECOVERY:"on",PENCHANT_SMOKE_LOCAL_LABEL_FRAME_HINTS:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  directCropCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_COMPACT_LOCAL_LABEL_RECOVERY:"on",PENCHANT_SMOKE_DIRECT_LOCAL_CROP_RECOVERY:"on",PENCHANT_SMOKE_DIRECT_CROP_CREATOR:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_LOCAL_LABEL_FRAME_HINTS:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitDirectCropCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_COMPACT_LOCAL_LABEL_RECOVERY:"on",PENCHANT_SMOKE_DIRECT_LOCAL_CROP_RECOVERY:"on",PENCHANT_SMOKE_DIRECT_CROP_CREATOR:"1",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_LOCAL_LABEL_FRAME_HINTS:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   directLocalCropRecoveryOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_COMPACT_LOCAL_LABEL_RECOVERY:"on",PENCHANT_SMOKE_DIRECT_LOCAL_CROP_RECOVERY:"off",PENCHANT_SMOKE_LOCAL_LABEL_FRAME_HINTS:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitDirectLocalCropRecoveryOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_COMPACT_LOCAL_LABEL_RECOVERY:"on",PENCHANT_SMOKE_DIRECT_LOCAL_CROP_RECOVERY:"on",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_LOCAL_LABEL_FRAME_HINTS:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   compactLocalLabelRecoveryOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_COMPACT_LOCAL_LABEL_RECOVERY:"off",PENCHANT_SMOKE_LOCAL_LABEL_FRAME_HINTS:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index dd56d53..81e1b88 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -16261,7 +16261,7 @@ test(discoveryPhotoRecovery
+           assert.equal(await page.getByRole("button", {name,exact:true}).count(),0);
+         }
+         if(expectedCatalog?.url)await page.getByRole("button",{name:"Open Link",exact:true}).waitFor();
+-        if(expectedCatalog?.creatorLeaf&&!expectedCatalog.creatorCollection){
++        if((expectedCatalog?.creatorLeaf||expectedCatalog?.saveAfterDiscovery)&&!expectedCatalog.creatorCollection){
+           await page.getByRole("button",{name:"Save product",exact:true}).press("Enter");
+           // The isolated backend deliberately refuses the first buyer Save
+           // for every creator-photo workflow, not just electronics.
+@@ -16469,6 +16469,24 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(big,true,"Red Bull","Red Bull Energy Drink",{id:null,category:"food-drink"});
+           return;
+         }
++        if(process.env.PENCHANT_SMOKE_DIRECT_CROP_CREATOR==="1"){
++          const original=Buffer.from(await page.evaluate(()=>{
++            const c=document.createElement("canvas");c.width=1800;c.height=880;const ctx=c.getContext("2d");
++            ctx.fillStyle="white";ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle="black";ctx.textAlign="center";ctx.font="bold 118px Arial";ctx.fillText("RED BULL",500,275);ctx.fillText("ENERGY DRINK",500,420);ctx.fillText("NIKE",1460,380);
++            return c.toDataURL("image/png").split(",")[1];
++          }),"base64");
++          const button=name=>page.getByRole("button",{name,exact:true}),suggest=button("Use label suggestion");
++          await pickPhoto(original,"synthetic-crop-creator-original.png");await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
++          assert.equal(await brand.inputValue(),"");assert.equal(await suggest.count(),0);const oldReads=state.syntheticLocalLabelRequests?.length??0;assert.ok(oldReads>0);
++          await button("Crop a label from this photo").press("Enter");
++          const crop=page.getByRole("region",{name:"Crop a label from the post photo",exact:true}),dimension=name=>crop.getByRole("spinbutton",{name:"Crop "+name,exact:true});
++          await dimension("left").fill("0");await dimension("top").fill("0");await dimension("width").fill("60");await dimension("height").fill("100");
++          assert.equal(state.syntheticLocalLabelRequests?.length??0,oldReads);assert.equal(await caption.inputValue(),postTitle);
++          await crop.getByRole("button",{name:"Read this label crop privately",exact:true}).press("Enter");await visibleText("Suggested from the label: Red Bull Energy Drink · Food & Drink. No product link will be added.").waitFor();assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
++          await suggest.press("Enter");await visibleText("Food & Drink · Filled from the product").waitFor();assert.equal(await brand.inputValue(),"Red Bull");assert.equal(await caption.inputValue(),postTitle);
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Red Bull","Red Bull Energy Drink",{id:null,category:"food-drink",saveAfterDiscovery:true});
++          return;
++        }
+         if(process.env.PENCHANT_SMOKE_DIRECT_LOCAL_CROP_RECOVERY==="on"){
+           const unknown=await labelBytes(["NOVA FORGE","WORKBENCH FIXTURE"]),red=await labelBytes(["RED BULL ENERGY DRINK"]);
+           const noMatch=visibleText("No supported product label was recognized. Your photo and caption are unchanged.");
