@@ -1,0 +1,356 @@
+diff --git a/lib/uploadBrandSuggestionRank.ts b/lib/uploadBrandSuggestionRank.ts
+index 6fda175..6c1c64f 100644
+--- a/lib/uploadBrandSuggestionRank.ts
++++ b/lib/uploadBrandSuggestionRank.ts
+@@ -49,22 +49,36 @@ export function rankUploadBrandSuggestions<T extends { name: string }>(term: str
+ // names are not unique in the catalog. Never collapse two catalog IDs or
+ // promote a same-name starter into an unrelated canonical brand.
+ export type BrandIdentityRow = {id:string|null;slug:string;name:string};
++type BrandConflicts={ids:Set<string>;slugs:Set<string>};
++function brandIdentityConflicts<T extends BrandIdentityRow>(rows:readonly T[]):BrandConflicts{
++  const byId=new Map<string,T>(),bySlug=new Map<string,string>(),ids=new Set<string>(),slugs=new Set<string>();
++  for(const row of rows){
++    if(!row.id||!row.slug||!row.name.trim())continue;
++    const prior=byId.get(row.id);
++    if(prior&&(prior.slug!==row.slug||prior.name!==row.name)){
++      ids.add(row.id);slugs.add(prior.slug);slugs.add(row.slug);
++    }else if(!prior)byId.set(row.id,row);
++    const slugOwner=bySlug.get(row.slug);
++    if(slugOwner&&slugOwner!==row.id){slugs.add(row.slug);ids.add(slugOwner);ids.add(row.id);}
++    else bySlug.set(row.slug,row.id);
++  }
++  // A conflicting slug fences every observed identity using it, even if
++  // the conflict was found before a duplicate read of the same maker.
++  for(const row of rows)if(row.id&&slugs.has(row.slug))ids.add(row.id);
++  return {ids,slugs};
++}
+ export function mergeUploadBrandIdentities<T extends BrandIdentityRow>(live:readonly T[],starter:readonly T[]):T[]{
+-  const canonical=new Map<string,T>(),conflictingIds=new Set<string>();
+-  const slugs=new Map<string,string>(),conflictingSlugs=new Set<string>();
++  const canonical=new Map<string,T>(),observedSlugs=new Set<string>();
++  const conflicts=brandIdentityConflicts(live);
+   for(const row of live){
+     if(!row.id||!row.slug||!row.name.trim())continue;
+-    const previous=canonical.get(row.id);
+-    if(previous&&(previous.slug!==row.slug||previous.name!==row.name))conflictingIds.add(row.id);
+-    else if(!previous)canonical.set(row.id,row);
+-    const priorId=slugs.get(row.slug);
+-    if(priorId&&priorId!==row.id)conflictingSlugs.add(row.slug);
+-    else slugs.set(row.slug,row.id);
++    observedSlugs.add(row.slug);
++    if(!canonical.has(row.id))canonical.set(row.id,row);
+   }
+-  const rows=[...canonical.values()].filter(row=>!conflictingIds.has(row.id!)&&!conflictingSlugs.has(row.slug));
++  const rows=[...canonical.values()].filter(row=>!conflicts.ids.has(row.id!)&&!conflicts.slugs.has(row.slug));
+   const seenStarter=new Set<string>();
+   for(const row of starter){
+-    if(row.id!==null||!row.slug||!row.name.trim()||slugs.has(row.slug)||seenStarter.has(row.slug))continue;
++    if(row.id!==null||!row.slug||!row.name.trim()||observedSlugs.has(row.slug)||seenStarter.has(row.slug))continue;
+     seenStarter.add(row.slug);rows.push(row);
+   }
+   return rows;
+@@ -102,37 +116,55 @@ export function shortExactBrandRows<T extends BrandIdentityRow>(rows:readonly T[
+   return {rows:merged,complete:rows.length<limit&&literal.length===rows.length&&merged.length===rows.length};
+ }
+ 
+-type BrandReadScope={kind:"contains"|"prefix"|"slug-prefix"|"slug-exact";term:string}|{kind:"ids";ids:readonly string[]};
+-const catalogUuid=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
++type BrandReadScope={kind:"contains"|"prefix"|"slug-prefix"|"slug-exact"|"exact-name";term:string}|{kind:"ids";ids:readonly string[]}|{kind:"exact-name-ids";ids:readonly string[];term:string};
++const catalogUuid=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
+ const literalBrandWords=(value:string)=>value.normalize("NFC").toLocaleLowerCase("en-US");
++const safeBrandText=(value:unknown,max:number):value is string=>typeof value==="string"&&!!value.trim()&&value.length<=max&&!/[\p{C}]/u.test(value);
++export type UploadBrandPage={rows:BrandIdentityRow[];coherent:boolean;limited:boolean;conflictedIds?:string[];conflictedSlugs?:string[]};
+ export function brandLiteralLookupTerm(term:string){
+   return term.trim().slice(0,80).replace(/[\u0000-\u001f*]/g," ").trim();
+ }
+-// Query results are positive suggestions only when the returned brand
+-// identity and the exact query scope agree. Invalid/foreign/duplicate rows
+-// are not evidence that a missing brand does not exist.
+-export function verifyUploadBrandPage(value:unknown,scope:BrandReadScope,limit:number):{rows:BrandIdentityRow[];coherent:boolean;limited:boolean}{
++// Preserve conflict evidence from every source page. A later clean-looking
++// result must not resurrect an identity that another index contradicted.
++export function verifyUploadBrandPage(value:unknown,scope:BrandReadScope,limit:number):UploadBrandPage{
+   if(!Array.isArray(value)||!Number.isInteger(limit)||limit<1)return {rows:[],coherent:false,limited:false};
+   let coherent=value.length<=limit;
+-  const items:BrandIdentityRow[]=[],seen=new Set<string>();
++  const items:BrandIdentityRow[]=[],observed:BrandIdentityRow[]=[],seen=new Set<string>();
++  const taintedIds=new Set<string>(),taintedSlugs=new Set<string>();
++  const byIds=scope.kind==="ids"||scope.kind==="exact-name-ids";
+   for(const raw of value.slice(0,limit)){
+-    if(!raw||typeof raw!=="object"||typeof raw.id!=="string"||!catalogUuid.test(raw.id)||
+-      typeof raw.slug!=="string"||!raw.slug.trim()||typeof raw.name!=="string"||!raw.name.trim()){
+-      coherent=false;continue;
++    const canonical=typeof raw?.id==="string"&&catalogUuid.test(raw.id.toLowerCase())?raw.id.toLowerCase():null;
++    if(!raw||typeof raw!=="object"||!canonical||raw.id!==canonical||!safeBrandText(raw.slug,160)||!safeBrandText(raw.name,240)){
++      coherent=false;
++      // PostgreSQL UUIDs are lower-case. A case variant is not another
++      // maker, and must fence the canonical identity across other indexes.
++      if(canonical){taintedIds.add(canonical);if(safeBrandText(raw.slug,160))taintedSlugs.add(raw.slug);}
++      continue;
+     }
+-    const match=scope.kind==="ids"?scope.ids.includes(raw.id):
+-      scope.kind==="slug-prefix"?raw.slug.startsWith(scope.term):
+-      scope.kind==="slug-exact"?raw.slug===scope.term:
+-      scope.kind==="prefix"?literalBrandWords(raw.name).startsWith(literalBrandWords(scope.term)):
+-      literalBrandWords(raw.name).includes(literalBrandWords(scope.term));
+-    if(!match){coherent=false;continue;}
+-    if(seen.has(raw.id))coherent=false;
+-    seen.add(raw.id);items.push({id:raw.id,slug:raw.slug,name:raw.name});
++    const row={id:canonical,slug:raw.slug,name:raw.name};observed.push(row);
++    const match=scope.kind==="ids"?scope.ids.includes(row.id):
++      scope.kind==="exact-name-ids"?scope.ids.includes(row.id)&&exactTypedBrandName(row.name,scope.term):
++      scope.kind==="exact-name"?exactTypedBrandName(row.name,scope.term):
++      scope.kind==="slug-prefix"?row.slug.startsWith(scope.term):
++      scope.kind==="slug-exact"?row.slug===scope.term:
++      scope.kind==="prefix"?literalBrandWords(row.name).startsWith(literalBrandWords(scope.term)):
++      literalBrandWords(row.name).includes(literalBrandWords(scope.term));
++    if(!match){coherent=false;if(scope.kind==="exact-name-ids"&&scope.ids.includes(row.id)){taintedIds.add(row.id);taintedSlugs.add(row.slug);}continue;}
++    if(seen.has(row.id))coherent=false;
++    seen.add(row.id);items.push(row);
+   }
+-  const rows=mergeUploadBrandIdentities(items,[]);
++  const conflicts=brandIdentityConflicts(observed);
++  for(const id of conflicts.ids)taintedIds.add(id);for(const slug of conflicts.slugs)taintedSlugs.add(slug);
++  const rows=mergeUploadBrandIdentities(items,[]).filter(row=>!taintedIds.has(row.id!)&&!taintedSlugs.has(row.slug));
+   if(rows.length!==seen.size)coherent=false;
+-  if(scope.kind==="ids"&&rows.length!==scope.ids.length)coherent=false;
+-  return {rows,coherent,limited:scope.kind!=="ids"&&value.length>=limit};
++  if(byIds&&rows.length!==scope.ids.length)coherent=false;
++  return {rows,coherent,limited:!byIds&&value.length>=limit,...(taintedIds.size?{conflictedIds:[...taintedIds]}:{}),...(taintedSlugs.size?{conflictedSlugs:[...taintedSlugs]}:{})};
++}
++export function mergeUploadBrandPages(pages:readonly UploadBrandPage[]){
++ const all=pages.flatMap(page=>page.rows),conflicts=brandIdentityConflicts(all);
++ for(const page of pages){for(const id of page.conflictedIds??[])conflicts.ids.add(id);for(const slug of page.conflictedSlugs??[])conflicts.slugs.add(slug);}
++ const rows=mergeUploadBrandIdentities(all,[]).filter(row=>!conflicts.ids.has(row.id!)&&!conflicts.slugs.has(row.slug));
++ return {rows,complete:pages.every(p=>p.coherent)&&!conflicts.ids.size&&!conflicts.slugs.size,limited:pages.some(p=>p.limited)};
+ }
+ 
+ // An offline starter's slug is a lookup key, not proof of a canonical
+@@ -142,6 +174,6 @@ export function verifiedStarterBrandId(starter:BrandIdentityRow,response:unknown
+   if(starter.id!==null||!starter.slug.trim()||!starter.name.trim()||!Array.isArray(response)||response.length!==1)return null;
+   const row=response[0];
+   if(!row||typeof row!=="object"||typeof row.id!=="string"||!catalogUuid.test(row.id)||
+-     row.slug!==starter.slug||typeof row.name!=="string"||!exactTypedBrandName(row.name,starter.name))return null;
++     row.slug!==starter.slug||!safeBrandText(row.name,240)||!exactTypedBrandName(row.name,starter.name))return null;
+   return row.id;
+ }
+diff --git a/lib/uploadCatalog.ts b/lib/uploadCatalog.ts
+index b1c970c..595152d 100644
+--- a/lib/uploadCatalog.ts
++++ b/lib/uploadCatalog.ts
+@@ -6,7 +6,7 @@ import {reviewedLocalBarcodeFallbackForPlatform,type LocalReviewedBarcodePick} f
+ import {INDEXED_VARIANT_BARCODE,reconcileIndexedBarcodeCandidates,type IndexedBarcodeCandidate} from "./indexedVariantBarcode";
+ import {createVisualExactCatalog} from "./visualExactCatalogAdapter";
+ import { EXACT_BRAND_INDEX_LOOKUP,EXACT_SHORT_BRAND_INDEX_LOOKUP,exactBrandIndexTerm,parseExactBrandIds,verifiedExactBrandRows,EXACT_BRAND_ID_LIMIT } from "./exactBrandNameLookup";
+-import { EXACT_BRAND_SUGGESTION_RANK,exactTypedBrandName,foldedBrandWords,matchesFoldedStarterBrand,mergeUploadBrandIdentities,rankUploadBrandSuggestions,typedCompactBrandSlug,shortExactBrandName,shortExactBrandRows,shortBrandPrefixSearch,verifyUploadBrandPage,brandLiteralLookupTerm,verifiedStarterBrandId } from "./uploadBrandSuggestionRank";
++import { EXACT_BRAND_SUGGESTION_RANK,exactTypedBrandName,foldedBrandWords,matchesFoldedStarterBrand,mergeUploadBrandIdentities,rankUploadBrandSuggestions,typedCompactBrandSlug,shortExactBrandName,shortExactBrandRows,shortBrandPrefixSearch,verifyUploadBrandPage,mergeUploadBrandPages,type UploadBrandPage,brandLiteralLookupTerm,verifiedStarterBrandId } from "./uploadBrandSuggestionRank";
+ import { findStarterCaptionTag, indexStarterCaptionTags } from "./captionStarterTag";
+ import { resolveListingDepartment } from "../constants/categories";
+ import { catalogTradeItemForms } from "./catalogTradeItemCode";
+@@ -28,7 +28,7 @@ export type UploadBrand = { id: string | null; slug: string; name: string };
+ export type UploadProduct = { id: string | null; key: string; name: string; model: string | null; category: string | null; barcodeVariant?: {id:string;name:string} };
+ export type UploadCatalogOptions<T> = { rows: T[]; complete: boolean; limited?:boolean };
+ 
+-const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
++const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
+ const maxOptions = 12;
+ const starterCaptionIndex = indexStarterCaptionTags(seeds, starterProducts);
+ const rankedStarterProducts=indexUploadStarterProducts(starterProducts);
+@@ -59,8 +59,8 @@ function compactToken(text: string | null | undefined) {
+ function readBrand(row: unknown): UploadBrand | null {
+   if (!row || typeof row !== "object") return null;
+   const value = row as Record<string, unknown>;
+-  return typeof value.id === "string" && uuid.test(value.id) && typeof value.slug === "string" &&
+-    typeof value.name === "string" && value.name.trim() ? { id: value.id, slug: value.slug, name: value.name } : null;
++  return typeof value.id === "string" && uuid.test(value.id) && typeof value.slug === "string" && value.slug.trim() && value.slug.length<=160 && !/[\p{C}]/u.test(value.slug) &&
++    typeof value.name === "string" && value.name.trim() && value.name.length<=240 && !/[\p{C}]/u.test(value.name) ? { id: value.id, slug: value.slug, name: value.name } : null;
+ }
+ 
+ function combineCatalogUploadBrands(term: string, live: readonly UploadBrand[] = []): UploadBrand[] {
+@@ -191,22 +191,24 @@ export async function findUploadBrands(
+   // An indexed slug can match a name typed without accents or with hyphens.
+   const slugPrefix = slugPrefixFor(EXACT_BRAND_SUGGESTION_RANK ? foldedBrandWords(term.slice(0,80)) : normalizedTerm);
+   const compactSlug = EXACT_BRAND_SUGGESTION_RANK ? typedCompactBrandSlug(term.slice(0,80)) : null;
+-  const preview = verifiedPreview(signal, onAvailable);
+-  async function exactNames():Promise<UploadCatalogOptions<UploadBrand>|null>{
++  // Ranked catalog identities become selectable only after all relevant
++  // indexes settle. Offline starters still appear immediately; an early
++  // canonical row cannot be chosen before a conflicting index responds.
++  const preview = verifiedPreview(signal,EXACT_BRAND_SUGGESTION_RANK?undefined:onAvailable);
++  async function exactNames():Promise<UploadBrandPage|null>{
+     if(!EXACT_BRAND_SUGGESTION_RANK||!pattern)return null;
+     const indexTerm=EXACT_BRAND_INDEX_LOOKUP?exactBrandIndexTerm(term):null;
+     if(indexTerm){
+       const lookup=await boundedCatalogRead(signal,abort=>supabase.rpc("catalog_exact_brand_name_ids_v1",{p_name:indexTerm}).abortSignal(abort),1100);
+       const parsed=lookup&&!lookup.error?parseExactBrandIds(lookup.data):null;
+-      if(signal.aborted)return {rows:[],complete:false};
++      if(signal.aborted)return {rows:[],coherent:false,limited:false};
+       if(parsed){
+-        if(!parsed.ids.length)return {rows:[],complete:parsed.complete};
++        if(!parsed.ids.length)return {rows:[],coherent:parsed.complete,limited:!parsed.complete};
+         const resolved=await boundedCatalogRead(signal,abort=>supabase.from("catalog_brands").select("id, slug, name").in("id",parsed.ids).limit(EXACT_BRAND_ID_LIMIT).abortSignal(abort),800);
+-        if(signal.aborted)return {rows:[],complete:false};
++        if(signal.aborted)return {rows:[],coherent:false,limited:false};
+         if(resolved&&!resolved.error&&Array.isArray(resolved.data)){
+-          const check=verifiedExactBrandRows(resolved.data,parsed.ids,indexTerm);
+-          const rows=check.rows.flatMap(row=>{const brand=readBrand(row);return brand?[brand]:[];});
+-          return {rows,complete:parsed.complete&&check.complete&&rows.length===parsed.ids.length};
++          const page=verifyUploadBrandPage(resolved.data,{kind:"exact-name-ids",ids:parsed.ids,term:indexTerm},EXACT_BRAND_ID_LIMIT);
++          return {...page,coherent:parsed.complete&&page.coherent,limited:!parsed.complete||page.limited};
+         }
+       }
+     }
+@@ -215,9 +217,9 @@ export async function findUploadBrands(
+     const exactPattern=pattern.slice(1,-1);
+     const fallback=await boundedCatalogRead(signal,abort=>supabase.from("catalog_brands").select("id, slug, name")
+       .ilike("name",exactPattern).order("id").limit(EXACT_BRAND_ID_LIMIT).abortSignal(abort),1100);
+-    if(!fallback||fallback.error||!Array.isArray(fallback.data)||signal.aborted)return {rows:[],complete:false};
+-    const rows=fallback.data.flatMap(row=>{const brand=readBrand(row);return brand&&exactTypedBrandName(brand.name,term)?[brand]:[];});
+-    return {rows,complete:rows.length===fallback.data.length&&rows.length<EXACT_BRAND_ID_LIMIT};
++    if(!fallback||fallback.error||!Array.isArray(fallback.data)||signal.aborted)return {rows:[],coherent:false,limited:false};
++    const page=verifyUploadBrandPage(fallback.data,{kind:"exact-name",term},EXACT_BRAND_ID_LIMIT);
++    return {...page,coherent:page.coherent&&!page.limited};
+   }
+   const prefixOnly=shortBrandPrefixSearch(term),literalTerm=brandLiteralLookupTerm(term);
+   const namePattern=prefixOnly?pattern.slice(1):pattern;
+@@ -242,34 +244,24 @@ export async function findUploadBrands(
+   ]);
+   if (signal.aborted) return { rows: [], complete: false };
+   let complete = catalogRowsAvailable(names) && catalogRowsAvailable(aliases) && (!slugPrefix || catalogRowsAvailable(slugs)) &&
+-    (!compactSlug||catalogRowsAvailable(compactSlugs)) && (!EXACT_BRAND_SUGGESTION_RANK||exact?.complete===true);
++    (!compactSlug||catalogRowsAvailable(compactSlugs)) && (!EXACT_BRAND_SUGGESTION_RANK||exact?.coherent===true);
+   let limited=false;
+   if(EXACT_BRAND_SUGGESTION_RANK){
+-    const observed=verifyUploadBrandPage(names&&!names.error?names.data:null,nameScope,16);
+-    let brands=[...observed.rows];
+-    complete&&=observed.coherent;limited||=observed.limited;
+-    if(slugPrefix){
+-      const page=verifyUploadBrandPage(slugs&&!slugs.error?slugs.data:null,{kind:"slug-prefix",term:slugPrefix},8);
+-      brands.push(...page.rows);complete&&=page.coherent;limited||=page.limited;
+-    }
+-    if(compactSlug){
+-      const page=verifyUploadBrandPage(compactSlugs&&!compactSlugs.error?compactSlugs.data:null,{kind:"slug-exact",term:compactSlug},4);
+-      brands.push(...page.rows);complete&&=page.coherent;limited||=page.limited;
+-    }
+-    if(exact)brands.push(...exact.rows);
++    const pages:UploadBrandPage[]=[verifyUploadBrandPage(names&&!names.error?names.data:null,nameScope,16)];
++    if(slugPrefix)pages.push(verifyUploadBrandPage(slugs&&!slugs.error?slugs.data:null,{kind:"slug-prefix",term:slugPrefix},8));
++    if(compactSlug)pages.push(verifyUploadBrandPage(compactSlugs&&!compactSlugs.error?compactSlugs.data:null,{kind:"slug-exact",term:compactSlug},4));
++    if(exact)pages.push(exact);
+     const aliasCheck=verifyCatalogAliasReceipt(aliases&&!aliases.error?aliases.data:null,"brand",normalizedTerm,8);
+     const aliasIds=aliasCheck.ids;
+     complete&&=aliasCheck.coherent;limited||=aliasCheck.limited;
+     if(aliasIds.length&&!signal.aborted){
+       const resolved=await boundedCatalogRead(signal,abort=>supabase.from("catalog_brands").select("id, slug, name").in("id",aliasIds).limit(8).abortSignal(abort),800);
+       if(signal.aborted)return {rows:[],complete:false};
+-      const page=verifyUploadBrandPage(resolved&&!resolved.error?resolved.data:null,{kind:"ids",ids:aliasIds},8);
+-      brands.push(...page.rows);complete&&=page.coherent&&page.rows.length===aliasIds.length;
++      pages.push(verifyUploadBrandPage(resolved&&!resolved.error?resolved.data:null,{kind:"ids",ids:aliasIds},8));
+     }
+-    const distinct=new Set(brands.map(row=>row.id)).size,merged=mergeUploadBrandIdentities(brands,[]);
+-    if(merged.length!==distinct)complete=false;
+-    if(!merged.length&&!complete)throw Error("Catalog brand search is unavailable.");
+-    return {rows:merged,complete,limited};
++    const merged=mergeUploadBrandPages(pages);complete&&=merged.complete;limited||=merged.limited;
++    if(!merged.rows.length&&!complete)throw Error("Catalog brand search is unavailable.");
++    return {rows:merged.rows,complete,limited};
+   }
+   const brands = !names || names.error ? [] : (names.data ?? []).flatMap((row) => {
+     const brand = readBrand(row);
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 0395669..06fe6d3 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -169,6 +169,7 @@ const suites = Object.freeze({
+   productReplyCoherence:{PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   starterBrandIdentityFence:{PENCHANT_SMOKE_STARTER_BRAND_IDENTITY_FENCE:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   brandSuggestionCoherence:{PENCHANT_SMOKE_BRAND_SUGGESTION_COHERENCE:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  brandCrossIndexConflict:{PENCHANT_SMOKE_BRAND_CROSS_INDEX_CONFLICT:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   expandedBrandNameHintsViewer:{PENCHANT_SMOKE_BRAND_NAME_HINTS:"expanded-on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   expandedBrandNameHintsOff:{PENCHANT_SMOKE_BRAND_NAME_HINTS:"expanded-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedBrandNameHintsOn:{PENCHANT_SMOKE_BRAND_NAME_HINTS:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 85d3939..13ba747 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -13020,7 +13020,7 @@ test(discoveryPhotoRecovery
+         }
+         return route.fallback();
+       });
+-      if(workshopLabelMode.startsWith("review-knipex")||workshopLabelMode.startsWith("off-knipex")||(knownBrandMode.startsWith("namehint")||knownBrandMode.startsWith("mitutoyo-legacy")||knownBrandMode.startsWith("starrett-manual")||knownBrandMode.startsWith("libbey-manual")||knownBrandMode.startsWith("llbean-manual")||knownBrandMode.startsWith("maker-veto"))||fragranceCreatorJourney||watchCreatorJourney||fishingCreatorJourney||electronicsCreatorJourney||energyCreatorJourney||officialPageMode||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode.startsWith("home-model-")||(manufacturerModelMode==="home-ninja-on"||manufacturerModelMode==="home-ninja-air-on"||manufacturerModelMode==="home-ninja-collection-on")||process.env.PENCHANT_SMOKE_MOTORCYCLE_STARTER||process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER||process.env.PENCHANT_SMOKE_DICKIES_STARTER||process.env.PENCHANT_SMOKE_REP_STARTER||process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS||process.env.PENCHANT_SMOKE_SHORT_EXACT_BRAND||process.env.PENCHANT_SMOKE_SHORT_BRAND_PREFIX||process.env.PENCHANT_SMOKE_BRAND_SUGGESTION_COHERENCE||process.env.PENCHANT_SMOKE_STARTER_BRAND_IDENTITY_FENCE||process.env.PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE||process.env.PENCHANT_SMOKE_MAKER_BARCODE_FENCE||process.env.PENCHANT_SMOKE_CATALOG_ALIAS_FENCE||process.env.PENCHANT_SMOKE_REVIEWED_STARTER_PRIVATE==="1"||process.env.PENCHANT_SMOKE_SNACK_TYPED_CATALOG||process.env.PENCHANT_SMOKE_FEVER_TREE_TYPED_CATALOG){
++      if(workshopLabelMode.startsWith("review-knipex")||workshopLabelMode.startsWith("off-knipex")||(knownBrandMode.startsWith("namehint")||knownBrandMode.startsWith("mitutoyo-legacy")||knownBrandMode.startsWith("starrett-manual")||knownBrandMode.startsWith("libbey-manual")||knownBrandMode.startsWith("llbean-manual")||knownBrandMode.startsWith("maker-veto"))||fragranceCreatorJourney||watchCreatorJourney||fishingCreatorJourney||electronicsCreatorJourney||energyCreatorJourney||officialPageMode||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode.startsWith("home-model-")||(manufacturerModelMode==="home-ninja-on"||manufacturerModelMode==="home-ninja-air-on"||manufacturerModelMode==="home-ninja-collection-on")||process.env.PENCHANT_SMOKE_MOTORCYCLE_STARTER||process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER||process.env.PENCHANT_SMOKE_DICKIES_STARTER||process.env.PENCHANT_SMOKE_REP_STARTER||process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS||process.env.PENCHANT_SMOKE_SHORT_EXACT_BRAND||process.env.PENCHANT_SMOKE_SHORT_BRAND_PREFIX||process.env.PENCHANT_SMOKE_BRAND_SUGGESTION_COHERENCE||process.env.PENCHANT_SMOKE_BRAND_CROSS_INDEX_CONFLICT||process.env.PENCHANT_SMOKE_STARTER_BRAND_IDENTITY_FENCE||process.env.PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE||process.env.PENCHANT_SMOKE_MAKER_BARCODE_FENCE||process.env.PENCHANT_SMOKE_CATALOG_ALIAS_FENCE||process.env.PENCHANT_SMOKE_REVIEWED_STARTER_PRIVATE==="1"||process.env.PENCHANT_SMOKE_SNACK_TYPED_CATALOG||process.env.PENCHANT_SMOKE_FEVER_TREE_TYPED_CATALOG){
+         await page.goto(origin+(energyColdUpload?"/upload":process.env.PENCHANT_SMOKE_REVIEWED_STARTER_SNACK==="1"?"/":"/sign-in"));
+         if(energyColdUpload){
+           await page.waitForURL(u=>u.pathname==="/sign-in"&&u.searchParams.get("upload")==="1");
+@@ -14087,6 +14087,37 @@ test(discoveryPhotoRecovery
+         await visibleText("Food & Drink · Filled from the product").waitFor();
+         assert.equal(await brand.inputValue(),"Gatorade");assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;
+       }
++      if(process.env.PENCHANT_SMOKE_BRAND_CROSS_INDEX_CONFLICT){
++        const id=n=>"7c200000-0000-4000-8000-"+String(n).padStart(12,"0"),good={id:id(1),slug:"zyq-maker",name:"Zyq Maker"},safe={id:id(2),slug:"zyq-other",name:"Zyq Other"};
++        let releaseSlug,slugStart,mode="conflict";const slugHeld=new Promise(r=>releaseSlug=r),slugSeen=new Promise(r=>slugStart=r);testContext.after(()=>releaseSlug());
++        const productReads=[];
++        await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/rpc/catalog_exact_brand_name_ids_v1",r=>r.fulfill({json:[]}));
++        await page.route(u=>u.origin===origin&&u.pathname.startsWith("/rest/v1/catalog_"),async r=>{
++          const u=new URL(r.request().url()),q=u.searchParams;
++          if(u.pathname==="/rest/v1/catalog_brands"){
++            if(q.get("name")==="ilike.%Zyq%")return r.fulfill({json:[good,safe]});
++            if(q.get("slug")==="like.zyq%"){
++              if(mode==="conflict"){slugStart();await slugHeld;return r.fulfill({json:[{...good,slug:"zyq-rename",name:"Zyq Rename"},{...good,id:good.id.toUpperCase(),slug:"zyq-mirror",name:"Zyq Mirror"}]}).catch(()=>{});}
++              return r.fulfill({json:[good,safe]});
++            }
++          }
++          if(u.pathname==="/rest/v1/catalog_products"&&q.get("brand_id")==="eq."+good.id){
++            productReads.push(q.get("brand_id"));return r.fulfill({json:[{id:id(100),brand_id:good.id,name:"Fixture product",model_number:null,catalog_subcategories:{catalog_categories:{slug:"electronics",name:"Electronics"}}}]});
++          }
++          return r.fulfill({json:[]});
++        });
++        const choice=name=>page.getByRole("button",{name:"Brand suggestion: "+name,exact:true});
++        const retry=page.getByRole("button",{name:"Retry brand suggestions",exact:true});
++        const namesReturned=page.waitForResponse(r=>new URL(r.url()).pathname==="/rest/v1/catalog_brands"&&new URL(r.url()).searchParams.get("name")==="ilike.%Zyq%"&&r.ok());
++        await brand.fill("Zyq");await Promise.all([slugSeen,namesReturned]);
++        await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
++        assert.equal(await choice(good.name).count(),0,"canonical result cannot become selectable while another index is unsettled");
++        releaseSlug();await retry.waitFor();await choice(safe.name).waitFor();assert.equal(await choice(good.name).count(),0);
++        assert.equal(await choice("Zyq Rename").count()+await choice("Zyq Mirror").count(),0);
++        mode="correct";await retry.click();await choice(good.name).waitFor();assert.equal(await retry.count(),0);
++        await choice(good.name).click();await page.getByRole("button",{name:"Product suggestion: Fixture product",exact:true}).waitFor();
++        assert.ok(productReads.length>0);assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;
++      }
+       if(process.env.PENCHANT_SMOKE_BRAND_SUGGESTION_COHERENCE){
+         const id=n=>"7c200000-0000-4000-8000-"+String(n).padStart(12,"0");
+         const good={id:id(1),slug:"zyq-maker",name:"Zyq Maker"};
+diff --git a/scripts/test-upload-brand-suggestion-rank.mjs b/scripts/test-upload-brand-suggestion-rank.mjs
+index d0654d9..95c0369 100644
+--- a/scripts/test-upload-brand-suggestion-rank.mjs
++++ b/scripts/test-upload-brand-suggestion-rank.mjs
+@@ -102,3 +102,29 @@ test("starter hydration requires exact same name and slug, not a reused slug or
+  for(const result of [[],[good,good],[{...good,name:"Unrelated maker"}],[{...good,slug:"other"}],[{...good,id:"not-an-id"}]])assert.equal(verifiedStarterBrandId(starter,result),null);
+  assert.equal(verifiedStarterBrandId({...starter,id:good.id},[good]),null);
+ });
++
++test("conflicts within one ranked source survive later clean-looking sources and case variants",async()=>{
++ const {verifyUploadBrandPage:verify,mergeUploadBrandPages:merge}=await import("../lib/uploadBrandSuggestionRank.ts");
++ const id=n=>"7c200000-0000-4000-8000-"+String(n).padStart(12,"0");
++ const a={id:id(1),slug:"zyq-maker",name:"Zyq Maker"},b={id:id(2),slug:"zyq-other",name:"Zyq Other"};
++ const first=verify([a,b],{kind:"contains",term:"Zyq"},16);
++ const conflicting=verify([{...a,slug:"zyq-rename",name:"Zyq Rename"},{...a,slug:"zyq-mirror",name:"Zyq Mirror"}],{kind:"slug-prefix",term:"zyq"},8);
++ assert.equal(conflicting.coherent,false);assert.deepEqual(conflicting.rows,[]);assert.deepEqual(conflicting.conflictedIds,[a.id]);
++ assert.deepEqual(merge([first,conflicting]).rows,[b]);assert.equal(merge([first,conflicting]).complete,false);
++ const caseVariant=verify([{...a,id:a.id.toUpperCase()}],{kind:"slug-prefix",term:"zyq"},8);
++ assert.deepEqual(merge([first,caseVariant]).rows,[b]);
++ const slugCollision=verify([{...a,id:id(3)},a],{kind:"slug-prefix",term:"zyq"},8);
++ assert.deepEqual(merge([first,slugCollision]).rows,[b]);
++});
++test("an exact-name identity contradiction fences the same ID but matching same-name distinct makers remain",async()=>{
++ const {verifyUploadBrandPage:verify,mergeUploadBrandPages:merge}=await import("../lib/uploadBrandSuggestionRank.ts");
++ const id=n=>"7c200000-0000-4000-8000-"+String(n).padStart(12,"0");
++ const a={id:id(1),slug:"fixture-home",name:"Café Fixture"},b={id:id(2),slug:"fixture-outdoor",name:"Café Fixture"};
++ const first=verify([a,b],{kind:"contains",term:"Café"},16);
++ const wrong=verify([{...a,name:"Wrong exact maker"},b],{kind:"exact-name-ids",ids:[a.id,b.id],term:"Café Fixture"},13);
++ assert.deepEqual(merge([first,wrong]).rows,[b]);assert.equal(merge([first,wrong]).complete,false);
++ const correct=verify([a,b],{kind:"exact-name-ids",ids:[a.id,b.id],term:"Café Fixture"},13);
++ assert.deepEqual(merge([first,correct]).rows,[a,b]);assert.equal(merge([first,correct]).complete,true);
++ const malformed=verify([{...a,name:"bad\u0000name"}],{kind:"contains",term:"bad"},13);
++ assert.deepEqual(merge([first,malformed]).rows,[b]);
++});
