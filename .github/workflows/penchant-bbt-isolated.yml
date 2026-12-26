@@ -15,18 +15,18 @@ env:
   PENCHANT_METRO_WORKERS: "1"
 jobs:
   overlay-check:
-    name: Fjällräven reviewed apparel and creator discovery - ${{ matrix.group }}
+    name: Accent-folded creator product picker - ${{ matrix.group }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: Confirm suggested clothing then independent viewer
-            suites: --suite reviewedFjallravenCreatorJourneyOn
-          - group: Manual clothing then independent viewer
-            suites: --suite reviewedFjallravenCreatorJourneyOff
-          - group: Catalog, read-only readiness, TypeScript and native maps
+          - group: Actual ranked short accent fragments
+            suites: --suite foodDrinkExpandedStarterRankAccents
+          - group: Legacy picker and Food opt-in disabled
+            suites: --suite foodDrinkExpandedStarterOn --suite foodDrinkExpandedStarterOff
+          - group: Rank identity and literal catalog receipt plus native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -962,6 +962,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 15-file Fjallraven source-reviewed fashion overlay.")
           PYOVERLAY
+      - name: Verify exact accent product display overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/accent-product-display")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="2ad113f2cf0fb534a7dac2770d5554ce689ab9e702c4c1c7b5db8421e86d7770" and len(m["files"])==5
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="0195dd7a2c6d92b426d34d621482fd9ca9a305651921a498e77d0cf6eb52d499"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact five-file accent product display and Fashion worksheet overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -971,23 +992,19 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
-      - name: Verify catalog and read-only readiness, isolated TypeScript and native maps
+      - name: Verify display rank, literal receipt and native source maps
         if: matrix.suites == ''
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/validate-catalog-data.js
-          node scripts/sync-upload-catalog-starter.mjs --check
-          node scripts/build-reviewed-fashion-starter-details.mjs --check
-          node scripts/build-reviewed-fashion-readiness.mjs --check
-          node --experimental-strip-types --test scripts/test-reviewed-fjallraven-starter.mjs scripts/test-reviewed-fashion-source-facets.mjs scripts/test-reviewed-fashion-starter-details.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-reviewed-fashion-readiness.mjs scripts/test-review-parent-catalog-metadata.mjs
+          node --experimental-strip-types --test scripts/test-upload-product-suggestion-rank.mjs scripts/test-upload-product-response-coherence.mjs scripts/test-upload-brand-suggestion-rank.mjs scripts/test-fashion-composer-metadata-review.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture --reviewed-starter-clothing-fixture --creator-tagged-clothing-fixture lib/uploadCatalogBrands.json lib/uploadCatalogProducts.json lib/reviewedFashionStarterDetails.json
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture --product-suggestion-rank-fixture --reviewed-starter-clothing-fixture --creator-tagged-clothing-fixture lib/uploadProductSuggestionRank.ts lib/uploadCatalog.ts lib/reviewedFashionStarterDetails.ts lib/creatorTaggedFitnessBrowse.ts
       - name: Install Playwright Chromium
         if: matrix.suites != ''
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify accent-free typed maker and creator-to-viewer journey
+      - name: Verify maker-scoped accented product picker with explicit choice
         if: matrix.suites != ''
         env:
           SUITES: ${{ matrix.suites }}

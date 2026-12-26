@@ -1,0 +1,119 @@
+diff --git a/lib/uploadProductSuggestionRank.ts b/lib/uploadProductSuggestionRank.ts
+index b3e01d2057f9d1876d5b084f1f58f17ccb3c86c2..37b44c0c0537b8ea80013a303a6343de3026d36f 100644
+--- a/lib/uploadProductSuggestionRank.ts
++++ b/lib/uploadProductSuggestionRank.ts
+@@ -4,10 +4,17 @@ import {normalizeCatalogText} from "./catalogMatching.ts";
+ export const PRODUCT_SUGGESTION_RANK=process.env.EXPO_PUBLIC_PENCHANT_PRODUCT_SUGGESTION_RANK==="1";
+ type Starter={brand:string;slug:string;name:string;model:string|null;category:string};
+ type Product={id:string|null;key:string;name:string;model:string|null;category:string|null};
+-type Indexed<T extends Starter>={row:T;name:string;model:string;nameCompact:string;modelCompact:string};
++type Indexed<T extends Starter>={row:T}&ReturnType<typeof fields>;
+ const norm=(v:string|null|undefined)=>normalizeCatalogText(v??"");
+ const compact=(v:string)=>v.replace(/ /g,"");
+-function fields(v:Pick<Product,"name"|"model">){const name=norm(v.name),model=norm(v.model);return {name,model,nameCompact:compact(name),modelCompact:compact(model)};}
++// Fold only the search/ranking keys. The legacy exact identity keys remain
++// separate so accented, unaccented, and different model choices cannot be
++// merged merely because a creator typed a shared spelling.
++const displayNorm=(v:string|null|undefined)=>norm(v?.normalize("NFKD").replace(/\p{M}/gu,""));
++function fields(v:Pick<Product,"name"|"model">){
++ const identityName=norm(v.name),identityModel=norm(v.model),name=displayNorm(v.name),model=displayNorm(v.model);
++ return {identityName,identityModel,name,model,nameCompact:compact(name),modelCompact:compact(model)};
++}
+ export function indexUploadStarterProducts<T extends Starter>(products:readonly T[]){
+  const byBrand=new Map<string,Indexed<T>[]>();
+  for(const row of products){const bucket=byBrand.get(row.brand)??[];bucket.push({row,...fields(row)});byBrand.set(row.brand,bucket);}
+@@ -25,17 +32,17 @@ function rank(term:string,q:string,value:ReturnType<typeof fields>){
+ export function rankUploadProductSuggestions<T extends Starter,P extends Product>({brand,term,live,starter,fromStarter,limit=20}:{
+  brand:string;term:string;live:readonly P[];starter:ReturnType<typeof indexUploadStarterProducts<T>>;fromStarter:(row:T)=>P;limit?:number
+ }):P[]{
+- const q=norm(term.slice(0,80)),joined=compact(q);
++ const q=displayNorm(term.slice(0,80)),joined=compact(q);
+  if(!brand||!Number.isInteger(limit)||limit<1||limit>50)return [];
+  const seenKeys=new Set<string>(),liveNames=new Map<string,Set<string>>(),entries:{row:P;rank:number;local:boolean;order:number}[]=[];
+  for(const row of live){
+-  if(!row.key||seenKeys.has(row.key))continue;const value=fields(row);if(!value.name)continue;
+-  seenKeys.add(row.key);const models=liveNames.get(value.name)??new Set<string>();models.add(value.model);liveNames.set(value.name,models);
++  if(!row.key||seenKeys.has(row.key))continue;const value=fields(row);if(!value.identityName)continue;
++  seenKeys.add(row.key);const models=liveNames.get(value.identityName)??new Set<string>();models.add(value.identityModel);liveNames.set(value.identityName,models);
+   entries.push({row,rank:rank(q,joined,value),local:false,order:entries.length});
+  }
+  const localNames=new Set<string>();
+  for(const candidate of starter.get(brand)??[]){
+-  const {row,name,model}=candidate,score=rank(q,joined,candidate);
++  const {row,identityName:name,identityModel:model}=candidate,score=rank(q,joined,candidate);
+   if(!name||score===4||seenKeys.has(row.slug))continue;
+   // Preserve different known model numbers sharing one display name. A
+   // missing model cannot safely distinguish a duplicate display identity,
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 5ad58cb776112ed84b5b7e0b61a867906bb029f0..e8a3c6e79b0ce8900ee8dac8b6b062bec8a325f6 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -393,6 +393,7 @@ const suites = Object.freeze({
+   workshopMilwaukeePackagePublish:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_WORKSHOP_LABEL:"review-milwaukee-package",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   workshopPrintedPackageOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_WORKSHOP_LABEL:"off-package",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   foodDrinkExpandedStarterOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_FOOD_DRINK_EXPANDED_CATALOG:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  foodDrinkExpandedStarterRankAccents:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_FOOD_DRINK_EXPANDED_CATALOG:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   foodDrinkExpandedStarterOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot-off",PENCHANT_SMOKE_FOOD_DRINK_EXPANDED_CATALOG:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   stagingUploadDiagnosticOptionalLedger:{PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_STAGE_UPLOAD_DETAILS_LEDGER:"1",PENCHANT_SMOKE_STORAGE_STRUCTURED_REASON:"1",PENCHANT_SMOKE_STAGE_OPTIONAL_DIAGNOSTIC_LEDGER:"1"},
+   printedExactCatalogPublish:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PRINTED_PRODUCT_PAIR:"1",PENCHANT_SMOKE_PRINTED_EXACT_CATALOG:"match"},
+diff --git a/scripts/prepare-staging-metadata-review.mjs b/scripts/prepare-staging-metadata-review.mjs
+index 84bf6075a9e4d05674ba3b1419066db0b550ae2b..2d00be206f442ea151fab6cfe44d21b5f5b2f69a 100644
+--- a/scripts/prepare-staging-metadata-review.mjs
++++ b/scripts/prepare-staging-metadata-review.mjs
+@@ -20,7 +20,7 @@ const probes=Object.freeze([
+ const ledgerOwnerProbe=Object.freeze(["ledgerOwner","read-private-ledger-owner-metadata","3536a7b260efdf5c63b2f3f24fae1fe4117b946b12d8c71d744d513bf09808fb"]);
+ const workshopProbe=Object.freeze(["reviewedWorkshopCatalog","read-workshop-catalog-facets","306364dca470a02d04b9e73314dba69289fde9af5a5ec4d3ec3fe4ca8a0dfb48"]);
+ const boschProbe=Object.freeze(["reviewedBoschCatalog","read-bosch-workshop-catalog","b065699016f91fa7d31619d3150790fad06fb2c616e61d7073be6482f0226e5a"]);
+-const fashionProbe=Object.freeze(["reviewedFashionCatalog","read-reviewed-fashion-catalog-readiness","4f17bce9f433a07598235f131e4ddae3d4e93fcb945d2bea36e6af5ead8a6e67"]);
++const fashionProbe=Object.freeze(["reviewedFashionCatalog","read-reviewed-fashion-catalog-readiness","589b2273cbdd819f705bd8cc91d5a2efb35e9c8e65b0935851f9c184ae9a45e6"]);
+ const aliasProbe=Object.freeze(["catalogAliasReceipt","read-catalog-alias-receipt-capabilities","530f4c1581654e428655a855bb0c0d782316c15fd6eaabbe26e26a8ee208ae59"]);
+ export const stagingMetadataProbeNames=Object.freeze(probes.map(([key,name])=>Object.freeze({key,name})));
+ const sha=b=>createHash("sha256").update(b).digest("hex");
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index a40ca33de8a9fce1e3fa9b6e27fef3170de1ced6..d1452bca37bd1a28d325984ad8c8d9dd04a4425e 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -13946,6 +13946,17 @@ test(discoveryPhotoRecovery
+           for(const product of products)assert.equal(await page.getByRole("button",{name:"Product suggestion: "+product,exact:true}).count(),1);
+           for(const [another,otherProducts] of brands)if(another!==name)for(const product of otherProducts)
+             assert.equal(await page.getByRole("button",{name:"Product suggestion: "+product,exact:true}).count(),0);
++          if(["Liquid Death","STōK"].includes(name)){
++            const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});
++            await search.fill("no-such-product-9x7q");
++            await visibleText("No matching products for "+name+". You can still post.").waitFor();
++            assert.equal(await productButtons.count(),0);
++            await search.fill(name==="Liquid Death"?"na":"ok");
++            const expected=name==="Liquid Death"?[products.at(-1)]:products;
++            for(const product of expected)await page.getByRole("button",{name:"Product suggestion: "+product,exact:true}).waitFor();
++            assert.equal(await productButtons.count(),expected.length);
++            assert.equal(await page.getByRole("button",{name:"Change selected product",exact:true}).count(),0);
++          }
+           await page.getByRole("button",{name:"Product suggestion: "+products.at(-1),exact:true}).click();
+           await visibleText("Food & Drink · Filled from the product").waitFor();
+           await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
+diff --git a/scripts/test-upload-product-suggestion-rank.mjs b/scripts/test-upload-product-suggestion-rank.mjs
+index e854e7133af8603107200247a45e8e5eab3c1b99..f614fb50751d2ac302d8617f5812b1d940d3f415 100644
+--- a/scripts/test-upload-product-suggestion-rank.mjs
++++ b/scripts/test-upload-product-suggestion-rank.mjs
+@@ -25,3 +25,21 @@ test("empty search retains live-first ordering and starter cannot claim an ID",(
+  assert.equal(r[0].key,"a");
+  assert.throws(()=>rankUploadProductSuggestions({brand:"nike",term:"Air Max 1",live:[],starter:indexed,fromStarter:x=>({...fromStarter(x),id:"unsafe"})}),/cannot claim/);
+ });
++
++test("accent-folded short typed fragments match real maker-scoped starter names without altering display text",()=>{
++ const food=JSON.parse(readFileSync(new URL("../lib/uploadFoodDrinkCatalog.json",import.meta.url),"utf8")).products;
++ const index=indexUploadStarterProducts(food);
++ const picks=(brand,term)=>rankUploadProductSuggestions({brand,term,live:[],starter:index,fromStarter});
++ assert.deepEqual(picks("liquid-death","na").map(r=>r.name),["Liquid Death Piña Killada"]);
++ assert.equal(picks("stok","ok").length,5);
++ assert.ok(picks("stok","ok").every(r=>r.name.startsWith("STōK")&&r.id===null));
++ assert.deepEqual(picks("liquid-death","SToK"),[]);
++});
++test("folded display rank never merges distinct accented identities or changes literal response validation",()=>{
++ const rows=[{brand:"fictional",slug:"accented",name:"Café Crème",model:"AB-12",category:"food-drink"},{brand:"fictional",slug:"plain",name:"Cafe Creme",model:"AB-12",category:"food-drink"}];
++ const result=rankUploadProductSuggestions({brand:"fictional",term:"cafe creme",live:[live("canonical-accent","Café Crème","AB-12")],starter:indexUploadStarterProducts(rows),fromStarter});
++ assert.deepEqual(result.map(r=>r.key),["canonical-accent","plain"]);
++ assert.equal(result[1].id,null);
++ const other=rankUploadProductSuggestions({brand:"fictional",term:"cafe creme",live:[],starter:indexUploadStarterProducts(rows),fromStarter});
++ assert.deepEqual(other.map(r=>r.key),["accented","plain"]);
++});
