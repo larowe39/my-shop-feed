@@ -15,19 +15,19 @@ env:
   PENCHANT_METRO_WORKERS: "1"
 jobs:
   overlay-check:
-    name: Token-free visual reference review - ${{ matrix.group }}
+    name: Token-free reference boundary and transport - ${{ matrix.group }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: Local visual fallback publish and replacement
-            suites: --suite syntheticWebFallbackPublish --suite syntheticWebFallbackReplace
-          - group: Explicit ambiguity and decline
-            suites: --suite syntheticWebFallbackAmbiguous --suite syntheticWebFallbackDecline
-          - group: Detailed reference match and lookalike
-            suites: --suite detailedVisualReferencePublish --suite detailedVisualReferenceLookalike
+          - group: Packaged transport review and decline
+            suites: --suite syntheticWebTransportPublish --suite syntheticWebTransportDecline
+          - group: Detailed ambiguity and browser raster safety
+            suites: --suite detailedVisualReferenceAmbiguous
+          - group: Capture overlap and licensed cohort intake
+            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -358,20 +358,28 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --ignore-scripts --no-audit --no-fund
       - name: Stage pinned local OCR fixtures
+        if: matrix.suites != ''
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
-      - name: Verify local reference index bounds and review policies
-        if: matrix.group == 'Local visual fallback publish and replacement'
+      - name: Verify synthetic capture and provenance boundaries
+        if: matrix.group == 'Capture overlap and licensed cohort intake'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-local-visual-reference.mjs scripts/test-local-visual-detail-gate.mjs scripts/test-packed-visual-reference.mjs scripts/test-sharded-visual-reference.mjs scripts/test-paged-visual-reference.mjs
+          node --experimental-strip-types --test scripts/test-classical-camera-distortions.mjs scripts/test-classical-capture-overlap-review.mjs scripts/test-classical-foreground-stress.mjs scripts/test-licensed-classical-reference-intake.mjs scripts/test-plan-visual-reference-acquisition.mjs scripts/test-assess-classical-heldout-coverage.mjs
       - name: Install Playwright Chromium
+        if: matrix.suites != ''
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
+      - name: Verify actual local browser JPEG decode and comparison
+        if: matrix.group == 'Detailed ambiguity and browser raster safety'
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-browser-classical-reference.mjs scripts/test-browser-visual-reference.mjs
       - name: Verify synthetic local visual reference journeys
+        if: matrix.suites != ''
         env:
           SUITES: ${{ matrix.suites }}
         run: |
