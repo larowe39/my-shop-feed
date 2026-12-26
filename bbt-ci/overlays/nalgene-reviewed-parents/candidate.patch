@@ -1,0 +1,636 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index 8c0e8e1..ca87ecc 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -1976,7 +1976,7 @@ function SignedInUpload() {
+                   <Text style={themedText(styles.captionHint)}>Official case family page only. Confirm the compatible phone model yourself. Your photo does not establish compatibility, color or variant.</Text>}
+                 {officialSource&&taggedBrand?.slug==="keurig"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official brewer family page only. Confirm the exact named brewer yourself; a photo does not establish the generation, color or bundle.</Text>}
+-                {officialSource&&taggedBrand?.slug==="hydro-flask"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
++                {officialSource&&["hydro-flask","nalgene"].includes(taggedBrand?.slug??"")&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official named bottle or tumbler page only. Confirm the capacity and cap yourself; no color or accessory is inferred from your photo.</Text>}
+                 {officialSource&&["baratza","cuisinart","hario"].includes(taggedBrand?.slug??"")&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official named coffee equipment page only. Confirm the exact product; the maker may display a default color or configuration. No variant is inferred from your photo.</Text>}
+diff --git a/catalog-data/home/nalgene.json b/catalog-data/home/nalgene.json
+new file mode 100644
+index 0000000..daec65d
+--- /dev/null
++++ b/catalog-data/home/nalgene.json
+@@ -0,0 +1,141 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "home",
++  "brand": {
++    "slug": "nalgene",
++    "name": "Nalgene",
++    "websiteUrl": "https://nalgene.com/",
++    "description": "Reusable drink bottles"
++  },
++  "families": [
++    {
++      "slug": "wide-mouth",
++      "name": "Wide Mouth",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ]
++    },
++    {
++      "slug": "narrow-mouth",
++      "name": "Narrow Mouth",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ]
++    },
++    {
++      "slug": "lock-top",
++      "name": "On-The-Fly Lock-Top",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "nalgene-16-oz-wide-mouth",
++      "name": "16 oz Wide Mouth Bottle",
++      "family": "wide-mouth",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://nalgene.com/product/16oz-wide-mouth-bottle/",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "nalgene-32-oz-wide-mouth",
++      "name": "32 oz Wide Mouth Bottle",
++      "family": "wide-mouth",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://nalgene.com/product/32oz-wide-mouth-bottle/",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "nalgene-48-oz-wide-mouth-silo",
++      "name": "48 oz Wide Mouth Silo Bottle",
++      "family": "wide-mouth",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://nalgene.com/product/48oz-wide-mouth-silo-bottle/",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "nalgene-16-oz-narrow-mouth",
++      "name": "16 oz Narrow Mouth Bottle",
++      "family": "narrow-mouth",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://nalgene.com/product/16oz-narrow-mouth-bottle/",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "nalgene-32-oz-narrow-mouth",
++      "name": "32 oz Narrow Mouth Bottle",
++      "family": "narrow-mouth",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://nalgene.com/product/32oz-narrow-mouth-bottle/",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "nalgene-24-oz-on-the-fly",
++      "name": "24 oz On-The-Fly Lock-Top Bottle",
++      "family": "lock-top",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://nalgene.com/product/24oz-on-the-fly-lock-top-sustain-bottle/",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index eb14949..c08a07b 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -35,6 +35,7 @@ import baratza from "../catalog-data/home/baratza.json" with {type:"json"};
+ import cuisinart from "../catalog-data/home/cuisinart.json" with {type:"json"};
+ import hario from "../catalog-data/home/hario.json" with {type:"json"};
+ import hydroFlask from "../catalog-data/home/hydro-flask.json" with {type:"json"};
++import nalgene from "../catalog-data/home/nalgene.json" with {type:"json"};
+ import shark from "../catalog-data/home/shark.json" with {type:"json"};
+ import ninja from "../catalog-data/home/zz-batch-2/ninja.json" with {type:"json"};
+ import vitamix from "../catalog-data/home/zz-batch-2/vitamix.json" with {type:"json"};
+@@ -263,7 +264,7 @@ for(const maker of reviewedFragranceMakers)for(const p of maker.products){
+ }
+ const kitchen=taxonomy.categories.find(c=>c.slug==="home")?.subcategories?.find(c=>c.slug==="kitchen");
+ const kitchenLeaves=new Map(kitchen?.subcategories?.map(c=>[c.slug,c.name])??[]);
+-const reviewedHomeMakers:typeof reviewedMakers=[fellow,vitamix,ninja,libbey,riedel,oxo,keurig,baratza,cuisinart,hario,hydroFlask];
++const reviewedHomeMakers:typeof reviewedMakers=[fellow,vitamix,ninja,libbey,riedel,oxo,keurig,baratza,cuisinart,hario,hydroFlask,nalgene];
+ for(const maker of reviewedHomeMakers)for(const p of maker.products){
+  const type=p.subcategoryPath[1],equipmentName=kitchenLeaves.get(type);
+  if(!equipmentName||p.subcategoryPath.length!==2||p.subcategoryPath[0]!=="kitchen"||p.source?.type!=="manufacturer"||p.source.market!=="US")continue;
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index bb360e4..830d3f4 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -299,6 +299,13 @@ const reviewedHomeKitchenPages:Readonly<Record<string,readonly [string,string]>>
+   "hydro-flask-32-oz-wide-mouth-flex-straw-cap":["www.hydroflask.com","/32-oz-wide-mouth-with-flex-straw-cap"],
+   "hydro-flask-32-oz-wide-mouth-flex-chug-cap":["www.hydroflask.com","/32-oz-wide-mouth-with-flex-chug-cap"],
+   "hydro-flask-40-oz-travel-tumbler":["www.hydroflask.com","/40-oz-all-around-travel-tumbler"],
++  // Exact Nalgene named parent pages; no selected color, cap accessory or variant identity.
++  "nalgene-16-oz-wide-mouth":["nalgene.com","/product/16oz-wide-mouth-bottle/"],
++  "nalgene-32-oz-wide-mouth":["nalgene.com","/product/32oz-wide-mouth-bottle/"],
++  "nalgene-48-oz-wide-mouth-silo":["nalgene.com","/product/48oz-wide-mouth-silo-bottle/"],
++  "nalgene-16-oz-narrow-mouth":["nalgene.com","/product/16oz-narrow-mouth-bottle/"],
++  "nalgene-32-oz-narrow-mouth":["nalgene.com","/product/32oz-narrow-mouth-bottle/"],
++  "nalgene-24-oz-on-the-fly":["nalgene.com","/product/24oz-on-the-fly-lock-top-sustain-bottle/"],
+   // Explicit brewer parent pages only; no color, bundle or hardware model code.
+   "keurig-k-mini":["www.keurig.com","/Brewers/Compact/K-Mini/p/K-Mini-Coffee-Maker"],
+   "keurig-k-mini-plus":["www.keurig.com","/Coffee-Makers/K-Mini-Plus-Single-Serve-Coffee-Maker/p/K-Mini-Plus-Coffee-Maker"],
+@@ -486,7 +493,7 @@ function verifiedUrl(row:Row):string|null{
+   if(row.brand==="ikea"){const exact=reviewedIkeaArticlePaths[row.key];return exact&&row.model===exact[0]&&host==="www.ikea.com"&&url.pathname===exact[1]?row.url:null;}
+   if(row.brand==="riedel"){const exact=reviewedRiedelArticlePaths[row.key];return exact&&row.model===exact[0]&&host==="www.riedel.com"&&url.pathname===exact[1]?row.url:null;}
+   if(row.brand==="oxo"){const exact=reviewedOxoSkuPaths[row.key];return exact&&row.model===exact[0]&&host==="www.oxo.com"&&url.pathname===exact[1]?row.url:null;}
+-  const ref=reviewedHomeKitchenPages[row.key];return ref&&host===ref[0]&&url.pathname===ref[1]&&(!["keurig","baratza","cuisinart","hario","hydro-flask"].includes(row.brand)||row.model===null)?row.url:null;
++  const ref=reviewedHomeKitchenPages[row.key];return ref&&host===ref[0]&&url.pathname===ref[1]&&(!["keurig","baratza","cuisinart","hario","hydro-flask","nalgene"].includes(row.brand)||row.model===null)?row.url:null;
+  }
+  if(row.brand==="otterbox"&&row.category==="electronics"&&row.model===null&&host==="www.otterbox.com"&&reviewedOtterBoxCasePaths[row.key]===url.pathname)return row.url;
+  if(row.brand==="jbl"&&row.category==="electronics"&&row.model===null&&host==="www.jbl.com"&&reviewedJblHomeAudioPaths[row.key]===url.pathname)return row.url;
+@@ -512,7 +519,7 @@ function verifiedUrl(row:Row):string|null{
+ }
+ export function officialProductSource(brand:UploadBrand|null,product:UploadProduct|null){
+  if(!brand||!product||product.barcodeVariant)return null;
+- if(["baratza","cuisinart","hario","hydro-flask","keurig","shark","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","rep-fitness","rogue-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op"].includes(brand.slug)&&product.id!==null)return null;
++ if(["baratza","cuisinart","hario","hydro-flask","nalgene","keurig","shark","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","rep-fitness","rogue-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op"].includes(brand.slug)&&product.id!==null)return null;
+  const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  if(brand.id!==null&&!uuid.test(brand.id)||product.id!==null&&(!brand.id||!uuid.test(product.id)))return null;
+  const matching=rows.filter(row=>row.brand===brand.slug&&row.brandName===brand.name&&
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index 803c8d8..936780a 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -2734,5 +2734,59 @@
+     "model": null,
+     "category": "home",
+     "url": "https://www.hydroflask.com/40-oz-all-around-travel-tumbler"
++  },
++  {
++    "brand": "nalgene",
++    "brandName": "Nalgene",
++    "key": "nalgene-16-oz-wide-mouth",
++    "name": "16 oz Wide Mouth Bottle",
++    "model": null,
++    "category": "home",
++    "url": "https://nalgene.com/product/16oz-wide-mouth-bottle/"
++  },
++  {
++    "brand": "nalgene",
++    "brandName": "Nalgene",
++    "key": "nalgene-32-oz-wide-mouth",
++    "name": "32 oz Wide Mouth Bottle",
++    "model": null,
++    "category": "home",
++    "url": "https://nalgene.com/product/32oz-wide-mouth-bottle/"
++  },
++  {
++    "brand": "nalgene",
++    "brandName": "Nalgene",
++    "key": "nalgene-48-oz-wide-mouth-silo",
++    "name": "48 oz Wide Mouth Silo Bottle",
++    "model": null,
++    "category": "home",
++    "url": "https://nalgene.com/product/48oz-wide-mouth-silo-bottle/"
++  },
++  {
++    "brand": "nalgene",
++    "brandName": "Nalgene",
++    "key": "nalgene-16-oz-narrow-mouth",
++    "name": "16 oz Narrow Mouth Bottle",
++    "model": null,
++    "category": "home",
++    "url": "https://nalgene.com/product/16oz-narrow-mouth-bottle/"
++  },
++  {
++    "brand": "nalgene",
++    "brandName": "Nalgene",
++    "key": "nalgene-32-oz-narrow-mouth",
++    "name": "32 oz Narrow Mouth Bottle",
++    "model": null,
++    "category": "home",
++    "url": "https://nalgene.com/product/32oz-narrow-mouth-bottle/"
++  },
++  {
++    "brand": "nalgene",
++    "brandName": "Nalgene",
++    "key": "nalgene-24-oz-on-the-fly",
++    "name": "24 oz On-The-Fly Lock-Top Bottle",
++    "model": null,
++    "category": "home",
++    "url": "https://nalgene.com/product/24oz-on-the-fly-lock-top-sustain-bottle/"
+   }
+ ]
+diff --git a/lib/uploadCatalogBrands.json b/lib/uploadCatalogBrands.json
+index 01d9077..14726e8 100644
+--- a/lib/uploadCatalogBrands.json
++++ b/lib/uploadCatalogBrands.json
+@@ -503,6 +503,10 @@
+     "slug": "msr",
+     "name": "MSR"
+   },
++  {
++    "slug": "nalgene",
++    "name": "Nalgene"
++  },
+   {
+     "slug": "nespresso",
+     "name": "Nespresso"
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index dc73336..84f27e8 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -895,6 +895,12 @@
+   {"brand":"msr","slug":"msr-pocketrocket-deluxe","name":"PocketRocket Deluxe Stove","model":null,"category":"outdoors"},
+   {"brand":"msr","slug":"msr-trailshot-microfilter","name":"TrailShot Microfilter","model":null,"category":"outdoors"},
+   {"brand":"msr","slug":"msr-whisperlite","name":"WhisperLite Stove","model":null,"category":"outdoors"},
++  {"brand":"nalgene","slug":"nalgene-16-oz-narrow-mouth","name":"16 oz Narrow Mouth Bottle","model":null,"category":"home"},
++  {"brand":"nalgene","slug":"nalgene-16-oz-wide-mouth","name":"16 oz Wide Mouth Bottle","model":null,"category":"home"},
++  {"brand":"nalgene","slug":"nalgene-24-oz-on-the-fly","name":"24 oz On-The-Fly Lock-Top Bottle","model":null,"category":"home"},
++  {"brand":"nalgene","slug":"nalgene-32-oz-narrow-mouth","name":"32 oz Narrow Mouth Bottle","model":null,"category":"home"},
++  {"brand":"nalgene","slug":"nalgene-32-oz-wide-mouth","name":"32 oz Wide Mouth Bottle","model":null,"category":"home"},
++  {"brand":"nalgene","slug":"nalgene-48-oz-wide-mouth-silo","name":"48 oz Wide Mouth Silo Bottle","model":null,"category":"home"},
+   {"brand":"nespresso","slug":"nespresso-essenza-mini","name":"Essenza Mini","model":null,"category":"home"},
+   {"brand":"nespresso","slug":"nespresso-pixie","name":"Pixie","model":null,"category":"home"},
+   {"brand":"nespresso","slug":"nespresso-vertuo-creatista","name":"Vertuo Creatista","model":null,"category":"home"},
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index c8c199b..54b7035 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "0eb14bef311439a164320fdda4e5b1a101be7c5d51d49bfc2e0b929ceecf101e",
+-  "starterSha256": "def7324a47610bf07ca8a12c55d504a7bfce587380bd46f53d2ddf31b8780d65",
++  "manifestSha256": "cdec38f876147e70e5a67a7bfb48fd3ec61650e461523e03133d8453a34ee60e",
++  "starterSha256": "93f864e3d38e884a5f465d42690464801422b63f209c399133231b2fffe04218",
+   "manifest": {
+-    "files": 234,
+-    "brands": 228,
+-    "products": 1498,
+-    "sourceBackedProducts": 436,
++    "files": 235,
++    "brands": 229,
++    "products": 1504,
++    "sourceBackedProducts": 442,
+     "directCodeProducts": 22,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+-    "brands": 228,
+-    "products": 1498,
++    "brands": 229,
++    "products": 1504,
+     "directCodeProducts": 22,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1377,
++    "noSupportedCodes": 1383,
+     "globallySuggestible": 22,
+     "globallySuggestibleWithVariantIndexes": 121,
+     "suggestibleWithinBrand": 121,
+@@ -101,10 +101,10 @@
+       },
+       {
+         "category": "home",
+-        "products": 118,
++        "products": 124,
+         "directCodeProducts": 0,
+         "variantOnlyProducts": 5,
+-        "noSupportedCodes": 113,
++        "noSupportedCodes": 119,
+         "globallySuggestible": 0,
+         "globallySuggestibleWithVariantIndexes": 5,
+         "suggestibleWithinBrand": 5
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index e235080..48b98fb 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -481,6 +481,9 @@ const suites = Object.freeze({
+   harioGrinderCreatorOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_HARIO_CREATOR:"on",PENCHANT_SMOKE_HARIO_CREATOR_LEAF:"grinder"},
+   hydroFlaskCreatorOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_HYDRO_CREATOR:"on"},
+   hydroFlaskCreatorOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_HYDRO_CREATOR:"off"},
++  nalgeneCreatorOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_NALGENE_CREATOR:"on"},
++  webkitNalgeneCreatorOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_NALGENE_CREATOR:"on"},
++  nalgeneCreatorOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_NALGENE_CREATOR:"off"},
+   webkitHydroFlaskCreatorOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_HYDRO_CREATOR:"on"},
+   harioGrinderCreatorOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_HARIO_CREATOR:"off",PENCHANT_SMOKE_HARIO_CREATOR_LEAF:"grinder"},
+   harioKettleCreatorOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_HARIO_CREATOR:"on",PENCHANT_SMOKE_HARIO_CREATOR_LEAF:"kettle"},
+diff --git a/scripts/staging/read-nalgene-drinkware-readiness.sql b/scripts/staging/read-nalgene-drinkware-readiness.sql
+new file mode 100644
+index 0000000..361f7e5
+--- /dev/null
++++ b/scripts/staging/read-nalgene-drinkware-readiness.sql
+@@ -0,0 +1,51 @@
++-- Public reviewed named Home parent metadata only; designated Staging
++-- requires separate authorization. No model, variant, actual photo or device proof.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected(maker_slug,maker_name,product_slug,product_name,family_slug,family_name,root_slug,root_name,leaf_slug,leaf_name) as (
++ values
++ ('nalgene','Nalgene','nalgene-16-oz-wide-mouth','16 oz Wide Mouth Bottle','wide-mouth','Wide Mouth','kitchen','Kitchen','drinkware','Drinkware'),
++ ('nalgene','Nalgene','nalgene-32-oz-wide-mouth','32 oz Wide Mouth Bottle','wide-mouth','Wide Mouth','kitchen','Kitchen','drinkware','Drinkware'),
++ ('nalgene','Nalgene','nalgene-48-oz-wide-mouth-silo','48 oz Wide Mouth Silo Bottle','wide-mouth','Wide Mouth','kitchen','Kitchen','drinkware','Drinkware'),
++ ('nalgene','Nalgene','nalgene-16-oz-narrow-mouth','16 oz Narrow Mouth Bottle','narrow-mouth','Narrow Mouth','kitchen','Kitchen','drinkware','Drinkware'),
++ ('nalgene','Nalgene','nalgene-32-oz-narrow-mouth','32 oz Narrow Mouth Bottle','narrow-mouth','Narrow Mouth','kitchen','Kitchen','drinkware','Drinkware'),
++ ('nalgene','Nalgene','nalgene-24-oz-on-the-fly','24 oz On-The-Fly Lock-Top Bottle','lock-top','On-The-Fly Lock-Top','kitchen','Kitchen','drinkware','Drinkware')
++), counts as (
++ select e.*,
++ (select p.id from public.catalog_products p where p.slug=e.product_slug limit 1) as parent_id,
++ (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++ (select count(*) from public.catalog_brands b where b.slug=e.maker_slug) as maker_count,
++ (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++  where b.slug=e.maker_slug and regexp_replace(lower(p.name),'[^a-z0-9]','','g')=regexp_replace(lower(e.product_name),'[^a-z0-9]','','g')) as label_count,
++ (select count(*) from public.catalog_product_families f join public.catalog_brands b on b.id=f.brand_id where b.slug=e.maker_slug and f.slug=e.family_slug) as family_count,
++ (select count(*) from public.catalog_subcategories s join public.catalog_categories c on c.id=s.category_id
++  join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++  where c.slug='home' and c.name='Home' and s.slug=e.leaf_slug and s.name=e.leaf_name and root.slug=e.root_slug and root.name=e.root_name and root.category_id=c.id and root.parent_subcategory_id is null) as path_count,
++ (select count(*) from public.catalog_subcategories root join public.catalog_categories c on c.id=root.category_id where c.slug='home' and root.slug=e.root_slug and root.parent_subcategory_id is null) as root_count
++ from expected e
++), observed as (
++ select e.maker_slug,e.product_slug,e.product_name,e.family_slug,e.root_slug,e.leaf_slug,
++ case when e.slug_count=0 then 'missing-parent'
++ when e.slug_count<>1 or e.maker_count<>1 then 'ambiguous-identity'
++ when (b.slug=e.maker_slug and b.name=e.maker_name and p.name=e.product_name and p.model_number is null and p.release_year is null) is not true then 'identity-mismatch'
++ when e.label_count<>1 then 'label-collision'
++ when e.path_count<>1 or e.root_count<>1 or e.family_count<>1 or
++ (c.slug='home' and c.name='Home' and s.slug=e.leaf_slug and s.name=e.leaf_name and root.slug=e.root_slug and root.name=e.root_name and root.category_id=c.id and root.parent_subcategory_id is null
++  and f.brand_id=p.brand_id and f.slug=e.family_slug and f.name=e.family_name and f.subcategory_id=s.id) is not true then 'path-family-mismatch'
++ when (p.status='active' and p.upc is null and p.gtin is null and p.mpn is null) is not true then 'parent-code-or-status'
++ when exists(select 1 from public.catalog_product_variants v where v.product_id=e.parent_id) then 'unexpected-variant'
++ else 'exact-parent' end as outcome
++ from counts e left join public.catalog_products p on p.id=e.parent_id
++ left join public.catalog_brands b on b.id=p.brand_id
++ left join public.catalog_subcategories s on s.id=p.subcategory_id
++ left join public.catalog_categories c on c.id=s.category_id
++ left join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++ left join public.catalog_product_families f on f.id=p.family_id
++)
++select jsonb_build_object('scope','reviewed public named Home parent metadata only; no model, color, package, photo or device identity',
++ 'expected_parents',6,'exact_parents',count(*) filter(where outcome='exact-parent'),
++ 'ready',count(*)=6 and bool_and(outcome='exact-parent'),'apply_approved',false,'physical_device_tested',false,
++ 'parents',jsonb_agg(to_jsonb(observed) order by product_slug)) as named_home_parent_readiness
++from observed;
++rollback;
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index b3daf2e..67dec98 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -247,8 +247,9 @@ if(boAudioCreator&&!boAudioPlan)throw Error("Unknown synthetic Bang & Olufsen au
+ const jblHomeAudioCreator=process.env.PENCHANT_SMOKE_JBL_HOME_AUDIO_CREATOR??bowersHeadphoneCreator??klipschAudioCreator??boAudioCreator;
+ const keurigCreatorJourney=process.env.PENCHANT_SMOKE_KEURIG_CREATOR_JOURNEY;
+ const harioCreator=process.env.PENCHANT_SMOKE_HARIO_CREATOR;
+-const hydroCreator=process.env.PENCHANT_SMOKE_HYDRO_CREATOR;
+-const harioCreatorPlan=hydroCreator?{parent:"32 oz Wide Mouth with Flex Straw Cap",other:"32 oz Wide Mouth with Flex Chug Cap",query:"32 oz Wide Mouth",leaf:"Drinkware",url:"https://www.hydroflask.com/32-oz-wide-mouth-with-flex-straw-cap",otherUrl:"https://www.hydroflask.com/32-oz-wide-mouth-with-flex-chug-cap",separate:"V60 Drip Coffee Decanter"}:harioCreator?({grinder:{parent:"Mini-Slim+ Ceramic Coffee Mill",other:"Mini-Slim Pro Ceramic Coffee Mill",query:"Mini-Slim",leaf:"Coffee Grinders",url:"https://www.hario-usa.com/products/ceramic-coffee-mill-mini-plus",otherUrl:"https://www.hario-usa.com/products/ceramic-coffee-mill-mini-pro",separate:"V60 Buono Electric Drip Kettle"},brewer:{parent:"V60 Drip Coffee Decanter",other:"Cold Brew Coffee Wine Bottle",query:"V60 Drip Coffee Decanter",leaf:"Coffee Makers",url:"https://www.hario-usa.com/products/v60-drip-decanter",otherUrl:"https://www.hario-usa.com/products/cold-brew-coffee-wine-bottle-650ml",separate:"Skerton Pro Ceramic Coffee Mill"},kettle:{parent:"V60 Buono Electric Drip Kettle",other:"Skerton Pro Ceramic Coffee Mill",query:"V60 Buono Electric",leaf:"Electric Kettles",url:"https://www.hario-usa.com/products/v60-buono-electric-drip-kettle",otherUrl:"https://www.hario-usa.com/products/ceramic-coffee-mill-skerton-pro",separate:"V60 Drip Coffee Decanter"}}[process.env.PENCHANT_SMOKE_HARIO_CREATOR_LEAF??"grinder"]):null;
++const nalgeneCreator=process.env.PENCHANT_SMOKE_NALGENE_CREATOR;
++const hydroCreator=process.env.PENCHANT_SMOKE_HYDRO_CREATOR??nalgeneCreator;
++const harioCreatorPlan=nalgeneCreator?{parent:"32 oz Wide Mouth Bottle",other:"32 oz Narrow Mouth Bottle",query:"32 oz",leaf:"Drinkware",url:"https://nalgene.com/product/32oz-wide-mouth-bottle/",otherUrl:"https://nalgene.com/product/32oz-narrow-mouth-bottle/",separate:"V60 Drip Coffee Decanter"}:hydroCreator?{parent:"32 oz Wide Mouth with Flex Straw Cap",other:"32 oz Wide Mouth with Flex Chug Cap",query:"32 oz Wide Mouth",leaf:"Drinkware",url:"https://www.hydroflask.com/32-oz-wide-mouth-with-flex-straw-cap",otherUrl:"https://www.hydroflask.com/32-oz-wide-mouth-with-flex-chug-cap",separate:"V60 Drip Coffee Decanter"}:harioCreator?({grinder:{parent:"Mini-Slim+ Ceramic Coffee Mill",other:"Mini-Slim Pro Ceramic Coffee Mill",query:"Mini-Slim",leaf:"Coffee Grinders",url:"https://www.hario-usa.com/products/ceramic-coffee-mill-mini-plus",otherUrl:"https://www.hario-usa.com/products/ceramic-coffee-mill-mini-pro",separate:"V60 Buono Electric Drip Kettle"},brewer:{parent:"V60 Drip Coffee Decanter",other:"Cold Brew Coffee Wine Bottle",query:"V60 Drip Coffee Decanter",leaf:"Coffee Makers",url:"https://www.hario-usa.com/products/v60-drip-decanter",otherUrl:"https://www.hario-usa.com/products/cold-brew-coffee-wine-bottle-650ml",separate:"Skerton Pro Ceramic Coffee Mill"},kettle:{parent:"V60 Buono Electric Drip Kettle",other:"Skerton Pro Ceramic Coffee Mill",query:"V60 Buono Electric",leaf:"Electric Kettles",url:"https://www.hario-usa.com/products/v60-buono-electric-drip-kettle",otherUrl:"https://www.hario-usa.com/products/ceramic-coffee-mill-skerton-pro",separate:"V60 Drip Coffee Decanter"}}[process.env.PENCHANT_SMOKE_HARIO_CREATOR_LEAF??"grinder"]):null;
+ if(harioCreator&&!harioCreatorPlan)throw Error("Unknown synthetic Hario equipment leaf");
+ const coffeeEquipmentCreator=process.env.PENCHANT_SMOKE_COFFEE_EQUIPMENT_CREATOR??coffeePrintedCreator??harioCreator??hydroCreator;
+ const sharkMode=!!sharkSourceJourney;
+@@ -14356,7 +14357,7 @@ test(discoveryPhotoRecovery
+         const button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true});
+         const snowmobile=process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER==="1",kawasaki=process.env.PENCHANT_SMOKE_KAWASAKI_STARTER==="1";
+         const category=(sharkMode||keurigCreatorJourney||coffeeEquipmentCreator)?"home":(otterBoxMode||jblHomeAudioCreator)?"electronics":fragranceCreatorJourney?"beauty":watchCreatorJourney?"watches":(fishingCreatorJourney||yetiCreatorJourney)?"outdoors":"automotive",categoryName=(sharkMode||keurigCreatorJourney||coffeeEquipmentCreator)?"Home":(otterBoxMode||jblHomeAudioCreator)?"Electronics":fragranceCreatorJourney?"Beauty":watchCreatorJourney?"Watches":(fishingCreatorJourney||yetiCreatorJourney)?"Outdoors":"Automotive";
+-        const captionText=hydroCreator?"Synthetic Hydro Flask bottle photo":harioCreator?"Synthetic Hario equipment photo":coffeeEquipmentCreator?"Fictional coffee grinder photo":bowersHeadphoneCreator?"Fictional headphone photo":jblHomeAudioCreator?"Fictional whole-home speaker photo":keurigCreatorJourney?"Fictional kitchen brewer photo":sharkMode?"Fictional home vacuum photo":otterBoxMode?"Fictional phone case photo":yetiCoolerMode?"Fictional camping cooler photo":yetiCreatorJourney?"Fictional camping drinkware photo":fragranceCreatorJourney?"Fictional fragrance shelf photo":watchCreatorJourney?"Fictional watch collection photo":fishingCreatorJourney?"Fictional fishing reel photo":snowmobile?"Fictional garage snowmobile photo":"Fictional garage motorcycle photo";await caption.fill(captionText);
++        const captionText=nalgeneCreator?"Synthetic Nalgene bottle photo":hydroCreator?"Synthetic Hydro Flask bottle photo":harioCreator?"Synthetic Hario equipment photo":coffeeEquipmentCreator?"Fictional coffee grinder photo":bowersHeadphoneCreator?"Fictional headphone photo":jblHomeAudioCreator?"Fictional whole-home speaker photo":keurigCreatorJourney?"Fictional kitchen brewer photo":sharkMode?"Fictional home vacuum photo":otterBoxMode?"Fictional phone case photo":yetiCoolerMode?"Fictional camping cooler photo":yetiCreatorJourney?"Fictional camping drinkware photo":fragranceCreatorJourney?"Fictional fragrance shelf photo":watchCreatorJourney?"Fictional watch collection photo":fishingCreatorJourney?"Fictional fishing reel photo":snowmobile?"Fictional garage snowmobile photo":"Fictional garage motorcycle photo";await caption.fill(captionText);
+         const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
+         const choices=page.getByRole("button",{name:/^Product suggestion:/});
+         let publicationPhoto=fixtureAvatarPng;
+@@ -14388,7 +14389,7 @@ test(discoveryPhotoRecovery
+         }else if(coffeeEquipmentCreator){
+           const select=async(bytes,name,change=false)=>{const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button(change?"Change photo":"Photo Library").press("Enter")]);await chooser.setFiles({name,mimeType:"image/png",buffer:bytes});await visibleText("Photo Ready").waitFor();};
+           await select(fixtureAvatarPng,"synthetic-grinder-first.png");
+-          const maker=hydroCreator?"Hydro Flask":harioCreator?"Hario":"Baratza",parent=harioCreatorPlan?.parent??"Encore",other=harioCreatorPlan?.other??"Encore ESP";
++          const maker=nalgeneCreator?"Nalgene":hydroCreator?"Hydro Flask":harioCreator?"Hario":"Baratza",parent=harioCreatorPlan?.parent??"Encore",other=harioCreatorPlan?.other??"Encore ESP";
+           assert.equal(await brand.inputValue(),"");await brand.fill(maker);await button("Brand suggestion: "+maker).press("Enter");
+           const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await search.fill(harioCreatorPlan?.query??"Encore");
+           await button("Product suggestion: "+parent).waitFor();if(!harioCreatorPlan||["Coffee Grinders","Drinkware"].includes(harioCreatorPlan.leaf))await button("Product suggestion: "+other).waitFor();
+@@ -14631,7 +14632,7 @@ test(discoveryPhotoRecovery
+           assert.equal(publishWrites,0);
+         }
+         if(jblHomeAudioCreator||keurigCreatorJourney||coffeeEquipmentCreator||sharkMode||otterBoxMode||yetiCreatorJourney||vehicleCreatorJourney||partsCreatorJourney||fishingCreatorJourney||watchCreatorJourney||fragranceCreatorJourney){
+-          const maker=hydroCreator?"Hydro Flask":harioCreator?"Hario":coffeeEquipmentCreator?"Baratza":bowersHeadphoneCreator?"Bowers & Wilkins":klipschAudioCreator?"Klipsch":boAudioCreator?"Bang & Olufsen":jblHomeAudioCreator?"JBL":keurigCreatorJourney?"Keurig":sharkMode?"Shark":otterBoxMode?"OtterBox":yetiCreatorJourney?"YETI":fragranceCreatorJourney?"Le Labo":watchCreatorJourney?"Citizen":fishingCreatorJourney?"Daiwa":snowmobile?"Polaris":kawasaki?"Kawasaki":partsCreatorJourney?"Michelin":"Triumph Motorcycles",parent=harioCreatorPlan?harioCreatorPlan.parent:coffeePrintedCreator?"Encore ESP":coffeeEquipmentCreator?"Encore":bowersHeadphoneCreator?"Px7 S3":klipschAudioCreator?"The Fives II":boAudioPlan?boAudioPlan.parent:jblHomeAudioCreator?"Cove M1":keurigCreatorJourney?"K-Mini Single Serve Coffee Maker":sharkMode?"Navigator Deluxe Upright Vacuum NV360":otterBoxMode?"iPhone 17 Commuter Series Case":yetiCoolerMode?"Tundra 45 Hard Cooler":yetiCreatorJourney?"Rambler 20 oz Stackable Cup":fragranceCreatorJourney?"Santal 33 Eau de Parfum":watchCreatorJourney?"Promaster Tough BN0211-50E":fishingCreatorJourney?"Fuego LT":snowmobile?"2027 INDY 200":kawasaki?"2026 Ninja 500":partsCreatorJourney?"Road 6":"Bonneville T120",otherParent=harioCreatorPlan?harioCreatorPlan.other:coffeePrintedCreator?"Encore":coffeeEquipmentCreator?"Encore ESP":bowersHeadphoneCreator?"Px7 S2e":klipschAudioCreator?"The Fives":boAudioPlan?boAudioPlan.other:jblHomeAudioCreator?"Cove P1":keurigCreatorJourney?"K-Mini Plus Single Serve Coffee Maker":sharkMode?"Detect Upright Vacuum LA492":otterBoxMode?"iPhone 17 Symmetry Series Case":yetiCoolerMode?"Tundra 65 Hard Cooler":yetiCreatorJourney?"Rambler 20 oz Tumbler":fragranceCreatorJourney?"Bergamote 22 Eau de Parfum":watchCreatorJourney?"Tsuyosa NJ0150-56E":fishingCreatorJourney?"Regal LT":snowmobile?"2027 INDY XC":kawasaki?"2026 Ninja 650":partsCreatorJourney?"Road 6 GT":"Bonneville T120 Black",leaf=harioCreatorPlan?harioCreatorPlan.leaf:coffeeEquipmentCreator?"Coffee Grinders":bowersHeadphoneCreator?"Headphones":boAudioPlan?boAudioPlan.leaf:jblHomeAudioCreator?"Home Audio":keurigCreatorJourney?"Coffee Makers":sharkMode?"Upright Vacuums":otterBoxMode?"Phone Cases":yetiCoolerMode?"Coolers":yetiCreatorJourney?"Drinkware":fragranceCreatorJourney?"Fragrance":watchCreatorJourney?"Sport Watches":fishingCreatorJourney?"Spinning Reels":snowmobile?"Snowmobiles":partsCreatorJourney?"Motorcycle tires":"Motorcycles";
++          const maker=nalgeneCreator?"Nalgene":hydroCreator?"Hydro Flask":harioCreator?"Hario":coffeeEquipmentCreator?"Baratza":bowersHeadphoneCreator?"Bowers & Wilkins":klipschAudioCreator?"Klipsch":boAudioCreator?"Bang & Olufsen":jblHomeAudioCreator?"JBL":keurigCreatorJourney?"Keurig":sharkMode?"Shark":otterBoxMode?"OtterBox":yetiCreatorJourney?"YETI":fragranceCreatorJourney?"Le Labo":watchCreatorJourney?"Citizen":fishingCreatorJourney?"Daiwa":snowmobile?"Polaris":kawasaki?"Kawasaki":partsCreatorJourney?"Michelin":"Triumph Motorcycles",parent=harioCreatorPlan?harioCreatorPlan.parent:coffeePrintedCreator?"Encore ESP":coffeeEquipmentCreator?"Encore":bowersHeadphoneCreator?"Px7 S3":klipschAudioCreator?"The Fives II":boAudioPlan?boAudioPlan.parent:jblHomeAudioCreator?"Cove M1":keurigCreatorJourney?"K-Mini Single Serve Coffee Maker":sharkMode?"Navigator Deluxe Upright Vacuum NV360":otterBoxMode?"iPhone 17 Commuter Series Case":yetiCoolerMode?"Tundra 45 Hard Cooler":yetiCreatorJourney?"Rambler 20 oz Stackable Cup":fragranceCreatorJourney?"Santal 33 Eau de Parfum":watchCreatorJourney?"Promaster Tough BN0211-50E":fishingCreatorJourney?"Fuego LT":snowmobile?"2027 INDY 200":kawasaki?"2026 Ninja 500":partsCreatorJourney?"Road 6":"Bonneville T120",otherParent=harioCreatorPlan?harioCreatorPlan.other:coffeePrintedCreator?"Encore":coffeeEquipmentCreator?"Encore ESP":bowersHeadphoneCreator?"Px7 S2e":klipschAudioCreator?"The Fives":boAudioPlan?boAudioPlan.other:jblHomeAudioCreator?"Cove P1":keurigCreatorJourney?"K-Mini Plus Single Serve Coffee Maker":sharkMode?"Detect Upright Vacuum LA492":otterBoxMode?"iPhone 17 Symmetry Series Case":yetiCoolerMode?"Tundra 65 Hard Cooler":yetiCreatorJourney?"Rambler 20 oz Tumbler":fragranceCreatorJourney?"Bergamote 22 Eau de Parfum":watchCreatorJourney?"Tsuyosa NJ0150-56E":fishingCreatorJourney?"Regal LT":snowmobile?"2027 INDY XC":kawasaki?"2026 Ninja 650":partsCreatorJourney?"Road 6 GT":"Bonneville T120 Black",leaf=harioCreatorPlan?harioCreatorPlan.leaf:coffeeEquipmentCreator?"Coffee Grinders":bowersHeadphoneCreator?"Headphones":boAudioPlan?boAudioPlan.leaf:jblHomeAudioCreator?"Home Audio":keurigCreatorJourney?"Coffee Makers":sharkMode?"Upright Vacuums":otterBoxMode?"Phone Cases":yetiCoolerMode?"Coolers":yetiCreatorJourney?"Drinkware":fragranceCreatorJourney?"Fragrance":watchCreatorJourney?"Sport Watches":fishingCreatorJourney?"Spinning Reels":snowmobile?"Snowmobiles":partsCreatorJourney?"Motorcycle tires":"Motorcycles";
+           // The final starter selection is explicit after changing makers. Its
+           // photo and caption stay independent, and no retailer link is guessed.
+           if(!jblHomeAudioCreator&&!keurigCreatorJourney&&!coffeeEquipmentCreator&&!sharkMode&&!otterBoxMode&&!yetiCoolerMode&&!yetiPrintedMode&&!michelinPrintedMode&&!fishingPrintedMode&&!watchPrintedMode&&!fragrancePrintedMode){const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").press("Enter")]);
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index 520588d..4755967 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -7,8 +7,8 @@ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,304);
+- assert.equal(new Set(rows.map(r=>r.url)).size,304);
++ assert.equal(rows.length,310);
++ assert.equal(new Set(rows.map(r=>r.url)).size,310);
+  for(const r of rows){
+    const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+@@ -180,7 +180,7 @@ test("Rogue Fitness source choices require exact reviewed parent, not finish, cu
+ });
+ 
+ test("Home maker references keep specific kitchen and furniture choices separate",()=>{
+- const home=rows.filter(r=>r.category==="home");assert.equal(home.length,61);
++ const home=rows.filter(r=>r.category==="home");assert.equal(home.length,67);
+  for(const r of home){
+   const b=brand(r),p=product(r);
+   assert.equal(officialProductSource(b,p),r.url);
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index 3b8d534..987245f 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1264,3 +1264,12 @@ test("private profile confirmation separates read-only proof from exact retry an
+  assert.equal(check.PENCHANT_SMOKE_CLOUD_PROFILE_READ_ONLY,"1");assert.equal(retry.PENCHANT_SMOKE_CLOUD_PROFILE_READ_ONLY,undefined);
+  for(const env of [check,retry]){assert.equal(env.PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS,"1");assert.equal(env.PENCHANT_SMOKE_PROFILE_COLLECTIONS,"1");assert.equal(env.EXPO_OFFLINE,"1");assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);}
+ });
++
++test("Nalgene named parent creator on and off journeys use isolated fixture switches",()=>{
++ const parent={SUPABASE_ACCESS_TOKEN:"not-for-fixture",EXPO_PUBLIC_SUPABASE_URL:"not-for-fixture",PENCHANT_SMOKE_NALGENE_CREATOR:"on"};
++ for(const [suite,mode] of [["nalgeneCreatorOn","on"],["nalgeneCreatorOff","off"],["webkitNalgeneCreatorOn","on"]]){
++  const env=environmentForCheck(parent,suite);assert.equal(env.PENCHANT_SMOKE_NALGENE_CREATOR,mode);assert.equal(env.PENCHANT_SMOKE_HYDRO_CREATOR,undefined);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,suite==="webkitNalgeneCreatorOn"?"1":undefined);
++  assert.equal(env.PENCHANT_SMOKE_TAGGED_COMPOSER,"food-drink-pilot");assert.equal(env.PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL,"1");assert.equal(env.EXPO_OFFLINE,"1");
++  assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);
++ }
++});
+diff --git a/scripts/test-reviewed-brand-name-hints.mjs b/scripts/test-reviewed-brand-name-hints.mjs
+index da02ff0..5a1002e 100644
+--- a/scripts/test-reviewed-brand-name-hints.mjs
++++ b/scripts/test-reviewed-brand-name-hints.mjs
+@@ -12,7 +12,7 @@ test("93 manufacturer names have source evidence but no runtime URL, product or
+  assert.deepEqual(roster,sources.map(r=>({slug:"name-hint-"+r.slug,name:r.name})));
+  const catalogRows=[...brands,...food.brands].map(r=>({...r,id:null}));
+  const occupied=new Set(catalogRows.map(r=>key(r.name)));
+- const promoted=new Set(["Harley-Davidson","Indian Motorcycle","Triumph Motorcycles","Arctic Cat","Ski-Doo","Polaris","Dickies","Ralph Lauren","L.L.Bean","REI Co-op","Buck Mason","Kawasaki","OtterBox","PowerBlock","Bowers & Wilkins","Klipsch","Bang & Olufsen","Hario","Hydro Flask"]);
++ const promoted=new Set(["Harley-Davidson","Indian Motorcycle","Triumph Motorcycles","Arctic Cat","Ski-Doo","Polaris","Dickies","Ralph Lauren","L.L.Bean","REI Co-op","Buck Mason","Kawasaki","OtterBox","PowerBlock","Bowers & Wilkins","Klipsch","Bang & Olufsen","Hario","Hydro Flask","Nalgene"]);
+  assert.equal(new Set(roster.map(r=>key(r.name))).size,93);
+  for(const row of roster){
+   assert.equal(occupied.has(key(row.name)),promoted.has(row.name));
+diff --git a/scripts/test-reviewed-home-kitchen-catalog.mjs b/scripts/test-reviewed-home-kitchen-catalog.mjs
+index 49f7c8b..3495b66 100644
+--- a/scripts/test-reviewed-home-kitchen-catalog.mjs
++++ b/scripts/test-reviewed-home-kitchen-catalog.mjs
+@@ -4,12 +4,12 @@ import {homeKitchenCategoryFixture} from "./fixtures/home-kitchen-category-facet
+ import {readCanonicalCategoryFacet,canonicalPhotosAt,canonicalCategoryChoices} from "../lib/canonicalCategoryFunnel.ts";
+ import sources from "../lib/reviewedOfficialProductPages.json" with {type:"json"};
+ import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
+-test("57 reviewed Home parent names match starter rows, not unreviewed variants",()=>{
+- const cohort=sources.filter(r=>r.category==="home");assert.equal(cohort.length,57);
++test("67 reviewed Home parent names match starter rows, not unreviewed variants",()=>{
++ const cohort=sources.filter(r=>r.category==="home");assert.equal(cohort.length,67);
+  for(const row of cohort){const p=products.filter(p=>p.brand===row.brand&&p.slug===row.key);
+   assert.deepEqual(p,[{brand:row.brand,slug:row.key,name:row.name,model:row.model,category:"home"}]);
+  }
+- assert.equal(new Set(cohort.map(r=>r.url)).size,57);
++ assert.equal(new Set(cohort.map(r=>r.url)).size,67);
+ });
+ test("four kitchen leaves narrow only linked canonical photos; general and furniture remain available",()=>{
+  const {root,canonical,posts}=homeKitchenCategoryFixture();
+diff --git a/scripts/test-reviewed-nalgene-parents.mjs b/scripts/test-reviewed-nalgene-parents.mjs
+new file mode 100644
+index 0000000..24d6a34
+--- /dev/null
++++ b/scripts/test-reviewed-nalgene-parents.mjs
+@@ -0,0 +1,48 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import nalgene from "../catalog-data/home/nalgene.json" with {type:"json"};
++import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
++import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import reviewedModels from "../lib/reviewedManufacturerModelRoster.json" with {type:"json"};
++import {officialProductSource,reviewedSourceForDifferentProduct} from "../lib/officialProductSource.ts";
++import {localKnownPrintedBrand,reviewPrintedNameHint} from "../lib/localKnownPrintedBrand.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {creatorTaggedFitnessRows,creatorTaggedFitnessChoices,creatorTaggedFitnessPhotos,chooseCreatorTaggedFitnessStep} from "../lib/creatorTaggedFitnessBrowse.ts";
++import {creatorLabelRelatedPhotos} from "../lib/creatorLabelRelatedPhotos.ts";
++import {reviewedNamedHomeExpectedRows} from "./build-reviewed-named-home-readiness.mjs";
++import {mergeReviewedBrandNameHints,isReviewedBrandNameHint} from "../lib/reviewedBrandNameHints.ts";
++const brand={id:null,slug:"nalgene",name:"Nalgene"},id=n=>"87a00000-0000-4000-8000-"+String(n).padStart(12,"0");
++test("six exact Nalgene drinkware parents; source pages only, no guessed color, code or model",()=>{
++ assert.deepEqual(brands.find(r=>r.slug==="nalgene"),{slug:"nalgene",name:"Nalgene"});
++ assert.equal(reviewedNamedHomeExpectedRows(nalgene).length,6);
++ assert.equal(reviewedModels.some(r=>r.brand==="nalgene"),false);
++ assert.deepEqual(mergeReviewedBrandNameHints("Nalgene",[brand],[brand],true),[brand]);assert.equal(isReviewedBrandNameHint(brand),false);
++ assert.deepEqual(reviewPrintedNameHint([{text:"NALGENE",confidence:.99}],true),{state:"none"});
++ assert.deepEqual(localKnownPrintedBrand([{text:"NALGENE",confidence:.99}]),brand);
++ assert.equal(localAutomaticLabelPick([{text:"NALGENE",confidence:.99},{text:"32 OZ WIDE MOUTH",confidence:.99}]),null);
++ for(const p of nalgene.products){
++  assert.deepEqual(p.subcategoryPath,["kitchen","drinkware"]);assert.deepEqual(p.variants,[]);
++  assert.equal(p.source.type,"manufacturer");assert.equal(p.source.market,"US");
++  assert.equal(new URL(p.source.url).host,"nalgene.com");assert.equal(new URL(p.source.url).search,"");
++  for(const k of ["modelNumber","releaseYear","upc","gtin","mpn","imageUrl"])assert.equal(p[k],undefined);
++  assert.deepEqual(products.find(r=>r.slug===p.slug),{brand:"nalgene",slug:p.slug,name:p.name,model:null,category:"home"});
++  const exact={id:null,key:p.slug,name:p.name,model:null,category:"home"};
++  assert.equal(officialProductSource(brand,exact),p.source.url);
++  for(const wrong of [{...exact,name:p.name+" Blue"},{...exact,model:"fixture"},{...exact,barcodeVariant:{id:"fixture",name:"Blue"}},{...exact,category:"outdoors"},{...exact,id:id(1),key:id(1)}])assert.equal(officialProductSource(brand,wrong),null);
++  assert.equal(localAutomaticLabelPick([{text:"NALGENE",confidence:.99},{text:p.name.toUpperCase(),confidence:.99}]),null);
++ }
++ assert.equal(reviewedSourceForDifferentProduct(nalgene.products[1].source.url,nalgene.products[4].source.url),true);
++});
++test("creator named drinkware separates same capacity different mouth styles and rejects guesses",()=>{
++ let n=0;const photo=(label,extra={})=>{const pid=id(++n);return {id:pid,title:"Synthetic bottle photo "+n,category:"home",brand:"Nalgene",price:null,url:null,image_url:"https://fixture.invalid/bottle-"+n+".png",user_id:id(99),catalog_product_id:null,catalog_variant_id:null,product_label:label,moderation:{product_id:pid,status:"approved",is_hidden:false,is_blurred:false},...extra};};
++ const valid=nalgene.products.map(p=>photo(p.name)),same=photo(nalgene.products[1].name),hidden=photo(nalgene.products[1].name);hidden.moderation.is_hidden=true;
++ const all=[...valid,same,hidden,photo("32 oz Wide Mouth"),photo("32 oz Wide Mouth Bottle Blue"),photo("32 oz Wide Mouth Bottle",{brand:"YETI"}),photo(nalgene.products[1].name,{catalog_product_id:id(55)})];
++ const rows=creatorTaggedFitnessRows(all,new Set(all.map(x=>x.id)),new Map(),true,"home");
++ assert.equal(rows.length,7);assert.deepEqual(creatorTaggedFitnessChoices(rows,{}).map(x=>[x.label,x.count]),[["Drinkware",7]]);
++ let state=chooseCreatorTaggedFitnessStep(rows,{},"drinkware");state=chooseCreatorTaggedFitnessStep(rows,state,"nalgene");
++ state=chooseCreatorTaggedFitnessStep(rows,state,nalgene.products[1].slug);
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,state).map(x=>x.id),[valid[1].id,same.id]);
++ assert.deepEqual(creatorLabelRelatedPhotos(valid[1],all,new Set(),()=>true,null,true),[same]);
++ assert.deepEqual(creatorLabelRelatedPhotos(valid[4],all,new Set(),()=>true,null,true),[]);
++ assert.deepEqual(creatorTaggedFitnessRows(all,new Set(all.map(x=>x.id)),new Map(),false,"home"),[]);
++});
+diff --git a/scripts/test-reviewed-nalgene-readiness.mjs b/scripts/test-reviewed-nalgene-readiness.mjs
+new file mode 100644
+index 0000000..aab1e34
+--- /dev/null
++++ b/scripts/test-reviewed-nalgene-readiness.mjs
+@@ -0,0 +1,25 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++import nalgene from "../catalog-data/home/nalgene.json" with {type:"json"};
++import {buildNamedHomeReadiness,summarizeNamedHomeReadiness} from "./build-reviewed-named-home-readiness.mjs";
++const sql=buildNamedHomeReadiness(nalgene);
++test("Nalgene catalog worksheet is only read-only named parent metadata",()=>{
++ assert.equal(readFileSync(new URL("./staging/read-nalgene-drinkware-readiness.sql",import.meta.url),"utf8"),sql);
++ assert.match(sql,/begin transaction read only;/i);assert.match(sql,/rollback;\s*$/i);
++ assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);
++ assert.doesNotMatch(sql,/public\.(?:products|profiles|user_events|feedback_ledger|listing_photos)\b/);
++});
++test("disposable specific mouth style and parent drift, wrong maker, unsupported variants and codes fail closed",async t=>{
++ const db=new PGlite();t.after(()=>db.close());
++ await db.exec("create table catalog_categories(id int primary key,slug text,name text);create table catalog_subcategories(id int primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id int primary key,slug text,name text);create table catalog_product_families(id int primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id int primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id int primary key,product_id int,slug text,name text);insert into catalog_categories values(1,'home','Home');insert into catalog_subcategories values(1,1,null,'kitchen','Kitchen'),(2,1,1,'drinkware','Drinkware'),(3,1,1,'coffee-makers','Coffee Makers');insert into catalog_brands values(1,'nalgene','Nalgene'),(2,'fixture','Fixture')");
++ const fam=new Map(nalgene.families.map((f,i)=>[f.slug,i+1]));
++ for(const f of nalgene.families)await db.query("insert into catalog_product_families values($1,1,2,$2,$3)",[fam.get(f.slug),f.slug,f.name]);
++ const read=async()=>{const rows=(await db.exec(sql)).flatMap(r=>r.rows??[]);assert.equal(rows.length,1);return rows[0].named_home_parent_readiness;};
++ let r=await read();assert.equal(r.exact_parents,0);assert.equal(r.ready,false);
++ for(const [i,p] of nalgene.products.entries())await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,status) values($1,$2,$3,1,2,$4,'active')",[i+1,p.slug,p.name,fam.get(p.family)]);
++ r=await read();assert.deepEqual([r.expected_parents,r.exact_parents,r.ready,r.apply_approved,r.physical_device_tested],[6,6,true,false,false]);assert.equal(summarizeNamedHomeReadiness(r,nalgene).exactProducts,6);
++ await db.exec("update catalog_products set name='32 oz Wide Mouth' where id=2;update catalog_products set brand_id=2 where id=3;update catalog_products set upc='000000000000' where id=1;insert into catalog_product_variants values(1,4,'unverified-color','unverified-color')");
++ r=await read();assert.equal(r.ready,false);assert.equal(r.exact_parents,2);assert.deepEqual(new Set(r.parents.map(p=>p.outcome)),new Set(["identity-mismatch","parent-code-or-status","unexpected-variant","exact-parent"]));assert.doesNotMatch(JSON.stringify(r),/000000000000|unverified-color/);
++});

@@ -1,0 +1,93 @@
+{
+  "baseSource": "1881c5d3925abe698f47cb794030a68994cc604d",
+  "candidateSource": "78d8ccec0d362018c551d7a6f608923a030d3c1d",
+  "baseOverlaySha256": "1d41e17943093efcb7098fdb2d6e17001e471448bd38f6db3b3874f4d69a86ff",
+  "patchSha256": "0aeeb4fcde8f30cc5f19c0a9178cbbde0ab4a0e1e8e93a0e47379c0dda6581ca",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "8eefdcd2b672cae7853641882add7109fef6e1b09dfb9c7055bc7950dbf37e8c",
+      "afterSha256": "01a773903e3f2b1165799f6ffbd76bc6d003ef33817b3d41f58684189d628cba"
+    },
+    {
+      "path": "catalog-data/home/nalgene.json",
+      "beforeSha256": null,
+      "afterSha256": "c08f5f2d6d11fe19754c78c108b4d574661bd3e069694bc189d89d670242b529"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "e15ab6a842b4acea3aae8723165e2ddb809c1cc0173ba77d2b22b0eec77b32cd",
+      "afterSha256": "2da7a43f7c32863f54b7be2d3afc0de86155d153ff6934a4c68db9a7501c9ab2"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "3d64165821a93f235510712e84e8b18dc52f8aab2f67cbcedb99bc5f83747c6f",
+      "afterSha256": "2faa79822a7d61c629cbe75527e39a64df013ce566256c5678f58e5c0007cc9d"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "0ff7ee0a6d6c0fb1c3b4aa725098fdb1940df64318dd3185b9921cf974c9cade",
+      "afterSha256": "a5c92070b371259a2d1f9d0aff9085b101a5129bc0262e62826e00ee605783ae"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "b8549e8bd1d0db99da7b8702655a687b37f95da983177ecb2ed4f2cca346c8c1",
+      "afterSha256": "f6e3f1112eab06a53976905a6b027e2cfa00c3b95655bca83352f22997ec5c63"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "f0e19417313111c3793f89e54d2409417105fabb4aa9573dc876a17199cd8c4b",
+      "afterSha256": "33bb646a052247fd632861edcf700f8ed90f869b09564746cf29bfb2e422cbab"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "54297661582393f95fb70cd4ac87ad1e8e57b6581db258bc9b336a0f80c81681",
+      "afterSha256": "f820900d4a16ca1f4ed4026e5b452e57bcf4e0edec68d049b4d055888aebd151"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "706beac9d9706f03715c2d1b4901eda7b7097e460baeacf7f831af1a6ac9d44e",
+      "afterSha256": "fc4e47c712ace1496b8b47968478c13826f085dfb5fa557f2bdbd6f5e7cadea1"
+    },
+    {
+      "path": "scripts/staging/read-nalgene-drinkware-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "df4b4a4849a067d0fd24397958daab369baa1385bc7da02d87230ed854b9fd3d"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "24b5df9d960393cbd4c83b7c35de4277ec9564318924098347a53d0ae9a007fe",
+      "afterSha256": "99814f855a19b3f713a933ea6960803751e50ff8b34fb0ebb75395c59145417a"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "e13f4a58962c0f4622fd6c79d5528e688bd830d2721d329ed5f1601a9e06929c",
+      "afterSha256": "4a3995435443f76185ba33d0e7960eef85b794cf45f7165b274e75229078462b"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "ac3910242a7f0fa489cee0820cee4e98b09f76c947168329b537db0814fbcdb5",
+      "afterSha256": "3c408c8ae07e8d05d826b1f690fc6061eb0e3a8f879b115a9eb528bf718ff94a"
+    },
+    {
+      "path": "scripts/test-reviewed-brand-name-hints.mjs",
+      "beforeSha256": "2a506891de11b9a6cbdaed604e3b861be92ebb61d68788dababb92cbabcff26f",
+      "afterSha256": "3862657ef8938a15e3388b4efa4a30a9f08c7458971cab6cfe8ef84b84a471f8"
+    },
+    {
+      "path": "scripts/test-reviewed-home-kitchen-catalog.mjs",
+      "beforeSha256": "7871e94cd819cf1c8eec2305af89c55382a27bcacb93b9ab0e04629e229f071b",
+      "afterSha256": "7ed472cba7e1f5b448b56c6d2c2fb493d86478567e158cd73c3ea59864deb26d"
+    },
+    {
+      "path": "scripts/test-reviewed-nalgene-parents.mjs",
+      "beforeSha256": null,
+      "afterSha256": "a29462e84861ee9d62f97e2cae899e3ee56bd63a60ddec2991cdcf4858b4950f"
+    },
+    {
+      "path": "scripts/test-reviewed-nalgene-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "db61d49fba689cbada1ec5a40e9c4d1c1bff57508d5cfdc8e4959bf7bd73e674"
+    }
+  ]
+}
