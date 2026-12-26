@@ -1,0 +1,78 @@
+{
+  "baseSource": "2d1fe4b639ec45084ad66198a6f2d026a0b97814",
+  "candidateSource": "97daf8e214fe7e10a2828a8679e3f7c4263947f2",
+  "baseOverlaySha256": "45a278d8db8ec154675e5730ad87f9d6da735b089e5401bd6dbc84302e673c7e",
+  "patchSha256": "5bc9b7da60998314da54a73a1368be2b3973fb91f428f9e49a0da0f9056692d9",
+  "files": [
+    {
+      "path": "catalog-data/fitness/powerblock.json",
+      "beforeSha256": null,
+      "afterSha256": "218079ba5c51398c0672b603909d1973b47eb2c8c9696d98850960b1859f48b9"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "97d1c6f25d9c6f74384cd0afdb848014a77704702b467118fd46a9485c8a960d",
+      "afterSha256": "36080f899dd0452a7ec320cacd1b88be03eee85ba9d1bc6aba8b9fa43bd34e5c"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "8987acb7592c95454b1c3fe4e453e68b588eadf316fa5d7a90264792a0135a67",
+      "afterSha256": "246f16ee81e5045848d64921734563f0fcf600b6fa6dd3f3320daf13c2c016c0"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "60d5f874bd83dd7935fb6d2def22aa246fb873c9090984aee7912549bc4fd698",
+      "afterSha256": "59115edd6301477ba2514d8d448beb6cb7ab24f7724417ecd36fe08afc3f9857"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "33b2d7fbe2b986d4a2deeb971289c3b133818874bc04c742c6a535236a7771c8",
+      "afterSha256": "091f99c7294b3c8dd59ae549593860d0ab769ae990e1c4f5772fcc22929f6da7"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "be464b9f9d0863a12ee4144b92fd69bf6888681e0802b1b1fca6416f779856a1",
+      "afterSha256": "db85debc5c082e4a8b8dda6c405a550e622850e4a22068a85c7dbe55b06118a1"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "6f16197db2199528e6c32404c11541584c48ad286bacfaa7ced7f8cf249f487e",
+      "afterSha256": "2e595f4ac6fe3dc7910c6337fcc0a0b39a48fbaf786918679fe2713857bd72a9"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "6ea505fdd4acc75be6993f6f6635a3b84e98add8044db8655ec44504d7b4d5af",
+      "afterSha256": "3897dfa3ffa97705991b94e8176f3b85b9678ece15a42acd8c551128e6e85532"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "6d304716a7c826e4cc7db3d288ca7da2fa2bbff953ffb07b7cde26d59ca8c8e4",
+      "afterSha256": "acb82e1f29394706f17fea036bc507732971641ac4f4138fdc7ee414865a0841"
+    },
+    {
+      "path": "scripts/staging/read-powerblock-fitness-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "e1d625e0d00bea25411a8eda595910c37ae98441b6f1690ae50a5b19eb08f881"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "beb718f969e37313c0b86de763081fb05aa66612b2b4df9653e69ccd61a30236",
+      "afterSha256": "2b0edfd29aabed1dd8a3e59ffc5f32ea540712cfb34d50d81029aa0a3fd64e7f"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "ffb1b8aecdfa5a393862b6c424a673756797944257c57bc0823f1689447f3799",
+      "afterSha256": "1a2111d91a16bcd3594fcee0551cf3ab08c7c16821f195b8a452f410c0920756"
+    },
+    {
+      "path": "scripts/test-reviewed-brand-name-hints.mjs",
+      "beforeSha256": "c7e08e1d6444bd701b424da03f5666b9fd15c1c384240373855a0c2d16e1ac30",
+      "afterSha256": "c9d56fd155cb6da842bcd043bf74a76f0a6c8bb1c0da80a8db4714826d3b6b01"
+    },
+    {
+      "path": "scripts/test-reviewed-powerblock-fitness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "1c8fc39fc930a8db1c444fa31106fceae87eb17b49b4e88a7229d594d95cfaec"
+    }
+  ]
+}

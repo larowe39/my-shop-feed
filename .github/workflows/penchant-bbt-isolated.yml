@@ -22,19 +22,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Actual printed Matco name review and disabled fallback
+          - group: PowerBlock source on and returning viewer
             engine: chromium
-            suites: --suite printedExpandedNameHintReview --suite printedExpandedNameHintOff
-          - group: Actual printed Matco review in Linux WebKit
-            engine: webkit
-            suites: --suite webkitPrintedExpandedNameHintReview
-          - group: Expanded short competing maker synthetic receipt and actual clean retry
+            suites: --suite powerBlockCreatorViewerOn
+          - group: PowerBlock source off and returning viewer
             engine: chromium
-            suites: --suite expandedDistinctiveShortMakerVeto
-          - group: Expanded short competing maker WebKit receipt and actual clean retry
+            suites: --suite powerBlockCreatorViewerOff
+          - group: PowerBlock source and returning viewer in Linux WebKit
             engine: webkit
-            suites: --suite webkitExpandedDistinctiveShortMakerVeto
-          - group: Expanded maker policies and paired native sources
+            suites: --suite webkitPowerBlockCreatorViewerOn
+          - group: PowerBlock policies, disposable metadata and paired native sources
             engine: native
             suites: ""
     steps:
@@ -3260,6 +3257,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 3-file expanded-printed-maker-proof overlay.")
           PYOVERLAY
+      - name: Verify exact reviewed-powerblock-fitness overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/reviewed-powerblock-fitness")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="45a278d8db8ec154675e5730ad87f9d6da735b089e5401bd6dbc84302e673c7e" and len(m["files"])==14
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="5bc9b7da60998314da54a73a1368be2b3973fb91f428f9e49a0da0f9056692d9"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 14-file reviewed-powerblock-fitness overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -3273,9 +3291,11 @@ jobs:
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-reviewed-brand-name-hints.mjs scripts/test-local-known-printed-brand.mjs scripts/test-local-possible-printed-brand.mjs scripts/test-recovered-label-autofill.mjs scripts/test-pilot-regressions.mjs scripts/test-upload-brand-suggestion-rank.mjs
+          node --experimental-strip-types --test scripts/test-reviewed-powerblock-fitness.mjs scripts/test-official-product-source.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-reviewed-rep-fitness-catalog.mjs scripts/test-pilot-regressions.mjs
+          npm run catalog:validate
+          npm run catalog:review-baseline:check
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --reviewed-brand-name-hint-fixture --creator-photo-tools-fixture "app/(tabs)/upload.tsx" lib/localKnownPrintedBrand.ts lib/reviewedBrandNameHints.ts
+          node scripts/check-native-pilot.mjs --reviewed-brand-name-hint-fixture --official-product-source-fixture --creator-tagged-fitness-fixture "app/(tabs)/upload.tsx" lib/officialProductSource.ts lib/creatorTaggedFitnessBrowse.ts
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'

@@ -1,0 +1,604 @@
+diff --git a/catalog-data/fitness/powerblock.json b/catalog-data/fitness/powerblock.json
+new file mode 100644
+index 0000000..14048e1
+--- /dev/null
++++ b/catalog-data/fitness/powerblock.json
+@@ -0,0 +1,107 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "fitness",
++  "brand": {
++    "slug": "powerblock",
++    "name": "PowerBlock",
++    "websiteUrl": "https://powerblock.com"
++  },
++  "families": [
++    {
++      "slug": "free-weights",
++      "name": "Free Weights",
++      "subcategoryPath": [
++        "training",
++        "free-weights"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "powerblock-pro-100-exp",
++      "name": "Pro 100 EXP Adjustable Dumbbells",
++      "family": "free-weights",
++      "subcategoryPath": [
++        "training",
++        "free-weights"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://powerblock.com/products/pro-100-exp-adjustable-dumbbells",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "powerblock-elite-usa-90-exp",
++      "name": "Elite USA 90 EXP Adjustable Dumbbells",
++      "family": "free-weights",
++      "subcategoryPath": [
++        "training",
++        "free-weights"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://powerblock.com/products/elite-usa-90-adjustable-dumbbells",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "powerblock-pro-50",
++      "name": "Pro 50 Adjustable Dumbbells",
++      "family": "free-weights",
++      "subcategoryPath": [
++        "training",
++        "free-weights"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://powerblock.com/products/pro-50-adjustable-dumbbells",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "powerblock-pro-32",
++      "name": "Pro 32 Adjustable Dumbbells",
++      "family": "free-weights",
++      "subcategoryPath": [
++        "training",
++        "free-weights"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://powerblock.com/products/pro-32-adjustable-dumbbells",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "powerblock-sport-24",
++      "name": "Sport 24 Adjustable Dumbbells",
++      "family": "free-weights",
++      "subcategoryPath": [
++        "training",
++        "free-weights"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://powerblock.com/products/sport-24-adjustable-dumbbells",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index fc7fe79..09eddc3 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -19,6 +19,7 @@ import triumph from "../catalog-data/automotive/triumph-motorcycles.json" with {
+ import skiDoo from "../catalog-data/automotive/ski-doo.json" with {type:"json"};
+ import polaris from "../catalog-data/automotive/polaris.json" with {type:"json"};
+ import arcticCat from "../catalog-data/automotive/arctic-cat.json" with {type:"json"};
++import powerblock from "../catalog-data/fitness/powerblock.json" with {type:"json"};
+ import rep from "../catalog-data/fitness/rep-fitness.json" with {type:"json"};
+ import rogue from "../catalog-data/fitness/rogue-fitness.json" with {type:"json"};
+ import fellow from "../catalog-data/home/fellow.json" with {type:"json"};
+@@ -165,7 +166,7 @@ const homeRows=new Map<string,Facet|null>();
+ const energyRows=new Map<string,Facet|null>();
+ const foodRows=new Map<string,Facet|null>();
+ const clothingRows=new Map<string,Facet|null>();
+-const reviewedMakers:readonly {brand:{name:string;slug:string};products:readonly {slug:string;name:string;subcategoryPath:readonly string[];source?:{type:string;market?:string}}[]}[]=[rep,rogue];
++const reviewedMakers:readonly {brand:{name:string;slug:string};products:readonly {slug:string;name:string;subcategoryPath:readonly string[];source?:{type:string;market?:string}}[]}[]=[rep,rogue,powerblock];
+ for(const maker of reviewedMakers)for(const p of maker.products){
+  const type=p.subcategoryPath[1],equipmentName=equipment.get(type);
+  if(!equipmentName||p.subcategoryPath[0]!=="training"||p.source?.type!=="manufacturer")continue;
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index 5f0a7ce..28c3d67 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -200,6 +200,15 @@ const reviewedBoschPaths:Readonly<Record<string,string>>=Object.freeze({
+ 
+ // Direct REP Fitness parent pages: no dimensions, finish, weight set, or
+ // arbitrary linked canonical row is inferred from an ambiguous parent label.
++// Exact PowerBlock parent pages: expansion stages, installed capacity,
++// handle, color and included weights are not established by the parent.
++const reviewedPowerBlockPaths:Readonly<Record<string,string>>=Object.freeze({
++  "powerblock-pro-100-exp":"/products/pro-100-exp-adjustable-dumbbells",
++  "powerblock-elite-usa-90-exp":"/products/elite-usa-90-adjustable-dumbbells",
++  "powerblock-pro-50":"/products/pro-50-adjustable-dumbbells",
++  "powerblock-pro-32":"/products/pro-32-adjustable-dumbbells",
++  "powerblock-sport-24":"/products/sport-24-adjustable-dumbbells",
++});
+ const reviewedRepFitnessPaths:Readonly<Record<string,string>>=Object.freeze({
+   "rep-fitness-ab-5200-2-0":"/products/ab-5200-2-0",
+   "rep-fitness-blackwing":"/products/blackwing-adjustable-bench",
+@@ -410,6 +419,7 @@ function verifiedUrl(row:Row):string|null{
+  if(row.brand==="kawasaki"&&row.category==="automotive"&&row.model===null&&host==="www.kawasaki.com"&&kawasaki2026Paths[row.key]===url.pathname)return row.url;
+  if(row.brand==="arctic-cat"&&row.category==="automotive"&&row.model===null&&host==="www.arcticcat.com"&&arcticCat2027Paths[row.key]===path)return row.url;
+  if(row.brand==="rogue-fitness"&&row.category==="fitness"&&row.model===null&&host==="www.roguefitness.com"&&reviewedRogueFitnessPaths[row.key]===url.pathname)return row.url;
++ if(row.brand==="powerblock"&&row.category==="fitness"&&row.model===null&&host==="powerblock.com"&&reviewedPowerBlockPaths[row.key]===url.pathname)return row.url;
+  if(row.brand==="rep-fitness"&&row.category==="fitness"&&row.model===null&&host==="repfitness.com"&&reviewedRepFitnessPaths[row.key]===url.pathname)return row.url;
+  if(row.category==="beauty"&&row.model===null){
+   const ref=reviewedFragranceFormatPages[row.key];return ref&&host===ref[0]&&url.pathname===ref[1]?row.url:null;
+@@ -452,7 +462,7 @@ function verifiedUrl(row:Row):string|null{
+ }
+ export function officialProductSource(brand:UploadBrand|null,product:UploadProduct|null){
+  if(!brand||!product||product.barcodeVariant)return null;
+- if(["baratza","cuisinart","keurig","shark","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","rep-fitness","rogue-fitness","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op"].includes(brand.slug)&&product.id!==null)return null;
++ if(["baratza","cuisinart","keurig","shark","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","rep-fitness","rogue-fitness","powerblock","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op"].includes(brand.slug)&&product.id!==null)return null;
+  const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  if(brand.id!==null&&!uuid.test(brand.id)||product.id!==null&&(!brand.id||!uuid.test(product.id)))return null;
+  const matching=rows.filter(row=>row.brand===brand.slug&&row.brandName===brand.name&&
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index 6d6cd92..4125075 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -2329,5 +2329,50 @@
+     "model": null,
+     "category": "home",
+     "url": "https://www.cuisinart.com/brew-central-12-cup-programmable-coffee-maker/DCC-1200NAS.html"
++  },
++  {
++    "brand": "powerblock",
++    "brandName": "PowerBlock",
++    "key": "powerblock-pro-100-exp",
++    "name": "Pro 100 EXP Adjustable Dumbbells",
++    "model": null,
++    "category": "fitness",
++    "url": "https://powerblock.com/products/pro-100-exp-adjustable-dumbbells"
++  },
++  {
++    "brand": "powerblock",
++    "brandName": "PowerBlock",
++    "key": "powerblock-elite-usa-90-exp",
++    "name": "Elite USA 90 EXP Adjustable Dumbbells",
++    "model": null,
++    "category": "fitness",
++    "url": "https://powerblock.com/products/elite-usa-90-adjustable-dumbbells"
++  },
++  {
++    "brand": "powerblock",
++    "brandName": "PowerBlock",
++    "key": "powerblock-pro-50",
++    "name": "Pro 50 Adjustable Dumbbells",
++    "model": null,
++    "category": "fitness",
++    "url": "https://powerblock.com/products/pro-50-adjustable-dumbbells"
++  },
++  {
++    "brand": "powerblock",
++    "brandName": "PowerBlock",
++    "key": "powerblock-pro-32",
++    "name": "Pro 32 Adjustable Dumbbells",
++    "model": null,
++    "category": "fitness",
++    "url": "https://powerblock.com/products/pro-32-adjustable-dumbbells"
++  },
++  {
++    "brand": "powerblock",
++    "brandName": "PowerBlock",
++    "key": "powerblock-sport-24",
++    "name": "Sport 24 Adjustable Dumbbells",
++    "model": null,
++    "category": "fitness",
++    "url": "https://powerblock.com/products/sport-24-adjustable-dumbbells"
+   }
+ ]
+diff --git a/lib/uploadCatalogBrands.json b/lib/uploadCatalogBrands.json
+index 9391201..074a5c4 100644
+--- a/lib/uploadCatalogBrands.json
++++ b/lib/uploadCatalogBrands.json
+@@ -583,6 +583,10 @@
+     "slug": "porter-yoshida",
+     "name": "Porter-Yoshida"
+   },
++  {
++    "slug": "powerblock",
++    "name": "PowerBlock"
++  },
+   {
+     "slug": "ralph-lauren",
+     "name": "Ralph Lauren"
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index 767e79f..80d7718 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -1001,6 +1001,11 @@
+   {"brand":"porter-yoshida","slug":"porter-yoshida-tanker-2way-briefcase","name":"Tanker 2Way Briefcase","model":null,"category":"accessories"},
+   {"brand":"porter-yoshida","slug":"porter-yoshida-tanker-daypack","name":"Tanker Daypack","model":null,"category":"accessories"},
+   {"brand":"porter-yoshida","slug":"porter-yoshida-tanker-shoulder-bag","name":"Tanker Shoulder Bag","model":null,"category":"accessories"},
++  {"brand":"powerblock","slug":"powerblock-elite-usa-90-exp","name":"Elite USA 90 EXP Adjustable Dumbbells","model":null,"category":"fitness"},
++  {"brand":"powerblock","slug":"powerblock-pro-100-exp","name":"Pro 100 EXP Adjustable Dumbbells","model":null,"category":"fitness"},
++  {"brand":"powerblock","slug":"powerblock-pro-32","name":"Pro 32 Adjustable Dumbbells","model":null,"category":"fitness"},
++  {"brand":"powerblock","slug":"powerblock-pro-50","name":"Pro 50 Adjustable Dumbbells","model":null,"category":"fitness"},
++  {"brand":"powerblock","slug":"powerblock-sport-24","name":"Sport 24 Adjustable Dumbbells","model":null,"category":"fitness"},
+   {"brand":"ralph-lauren","slug":"ralph-lauren-polo-mens-big-bayport-jacket-100047442","name":"Polo Men's The Big Bayport Jacket","model":"100047442","category":"fashion"},
+   {"brand":"ralph-lauren","slug":"ralph-lauren-polo-mens-classic-fit-oxford-shirt-100111436","name":"Polo Men's Classic Fit Oxford Shirt","model":"100111436","category":"fashion"},
+   {"brand":"ralph-lauren","slug":"ralph-lauren-polo-mens-stretch-slim-fit-chino-pant-397955","name":"Polo Men's Stretch Slim Fit Chino Pant","model":"397955","category":"fashion"},
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index ff34163..2169349 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -26,6 +26,6 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+   if(["home-ninja-air-on","home-ninja-collection-on","ikea-article-on","ikea-article-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+   if(officialPageMode==="home-kitchen")return officialPageMode;
+  }
+- if(mode==="rep-fitness-tagged"&&repCreatorViewerJourney&&officialPageMode==="rep-fitness")return officialPageMode;
++ if(mode==="rep-fitness-tagged"&&repCreatorViewerJourney&&["rep-fitness","powerblock","powerblock-off"].includes(officialPageMode))return officialPageMode;
+  return null;
+ }
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index df5d6f1..2ec059a 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "7a821d35047971bf96f7d5f9d5ffeac89ccc7c1f3832dc1d17d5cc03d1c8349c",
+-  "starterSha256": "12c14805c68e303264362dc6db2fc89d46a32d5e6b83d394f8220c6fea33f937",
++  "manifestSha256": "73f03fd36fadda81dee8f940dca35fd20aa5f049883eda1dd78c49c1a65668eb",
++  "starterSha256": "0acdeccc70eaa8531876f0bd356bea439691bbfff2eae98a54fe7fe4d52e9397",
+   "manifest": {
+-    "files": 228,
+-    "brands": 222,
+-    "products": 1453,
+-    "sourceBackedProducts": 391,
++    "files": 229,
++    "brands": 223,
++    "products": 1458,
++    "sourceBackedProducts": 396,
+     "directCodeProducts": 22,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+-    "brands": 222,
+-    "products": 1453,
++    "brands": 223,
++    "products": 1458,
+     "directCodeProducts": 22,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1332,
++    "noSupportedCodes": 1337,
+     "globallySuggestible": 22,
+     "globallySuggestibleWithVariantIndexes": 121,
+     "suggestibleWithinBrand": 121,
+@@ -81,10 +81,10 @@
+       },
+       {
+         "category": "fitness",
+-        "products": 40,
++        "products": 45,
+         "directCodeProducts": 0,
+         "variantOnlyProducts": 0,
+-        "noSupportedCodes": 40,
++        "noSupportedCodes": 45,
+         "globallySuggestible": 0,
+         "globallySuggestibleWithVariantIndexes": 0,
+         "suggestibleWithinBrand": 0
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index d8bc516..527453b 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -204,6 +204,9 @@ const suites = Object.freeze({
+   reviewedMotorcycleStarterChoices:{PENCHANT_SMOKE_MOTORCYCLE_STARTER:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedSnowmobileStarterChoices:{PENCHANT_SMOKE_SNOWMOBILE_STARTER:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedRepCreatorViewerJourney:{PENCHANT_SMOKE_REP_STARTER:"1",PENCHANT_SMOKE_REP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"rep-fitness",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"rep-fitness-tagged",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  powerBlockCreatorViewerOn:{PENCHANT_SMOKE_REP_STARTER:"1",PENCHANT_SMOKE_POWERBLOCK:"1",PENCHANT_SMOKE_REP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"powerblock",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"rep-fitness-tagged",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  powerBlockCreatorViewerOff:{PENCHANT_SMOKE_REP_STARTER:"1",PENCHANT_SMOKE_POWERBLOCK:"1",PENCHANT_SMOKE_REP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"powerblock-off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"rep-fitness-tagged",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitPowerBlockCreatorViewerOn:{PENCHANT_SMOKE_REP_STARTER:"1",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_POWERBLOCK:"1",PENCHANT_SMOKE_REP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"powerblock",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"rep-fitness-tagged",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedRepFitnessSourcePublish:{PENCHANT_SMOKE_REP_STARTER:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"rep-fitness",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedRepFitnessStarterPublish:{PENCHANT_SMOKE_REP_STARTER:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedDickiesStarterChoices:{PENCHANT_SMOKE_DICKIES_STARTER:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/staging/read-powerblock-fitness-readiness.sql b/scripts/staging/read-powerblock-fitness-readiness.sql
+new file mode 100644
+index 0000000..abb4e0a
+--- /dev/null
++++ b/scripts/staging/read-powerblock-fitness-readiness.sql
+@@ -0,0 +1,50 @@
++-- Public reviewed named Fitness parent metadata only; designated Staging
++-- requires separate authorization. No model, variant, actual photo or device proof.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected(maker_slug,maker_name,product_slug,product_name,family_slug,family_name,root_slug,root_name,leaf_slug,leaf_name) as (
++ values
++ ('powerblock','PowerBlock','powerblock-pro-100-exp','Pro 100 EXP Adjustable Dumbbells','free-weights','Free Weights','training','Training','free-weights','Free Weights'),
++ ('powerblock','PowerBlock','powerblock-elite-usa-90-exp','Elite USA 90 EXP Adjustable Dumbbells','free-weights','Free Weights','training','Training','free-weights','Free Weights'),
++ ('powerblock','PowerBlock','powerblock-pro-50','Pro 50 Adjustable Dumbbells','free-weights','Free Weights','training','Training','free-weights','Free Weights'),
++ ('powerblock','PowerBlock','powerblock-pro-32','Pro 32 Adjustable Dumbbells','free-weights','Free Weights','training','Training','free-weights','Free Weights'),
++ ('powerblock','PowerBlock','powerblock-sport-24','Sport 24 Adjustable Dumbbells','free-weights','Free Weights','training','Training','free-weights','Free Weights')
++), counts as (
++ select e.*,
++ (select p.id from public.catalog_products p where p.slug=e.product_slug limit 1) as parent_id,
++ (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++ (select count(*) from public.catalog_brands b where b.slug=e.maker_slug) as maker_count,
++ (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++  where b.slug=e.maker_slug and regexp_replace(lower(p.name),'[^a-z0-9]','','g')=regexp_replace(lower(e.product_name),'[^a-z0-9]','','g')) as label_count,
++ (select count(*) from public.catalog_product_families f join public.catalog_brands b on b.id=f.brand_id where b.slug=e.maker_slug and f.slug=e.family_slug) as family_count,
++ (select count(*) from public.catalog_subcategories s join public.catalog_categories c on c.id=s.category_id
++  join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++  where c.slug='fitness' and c.name='Fitness' and s.slug=e.leaf_slug and s.name=e.leaf_name and root.slug=e.root_slug and root.name=e.root_name and root.category_id=c.id and root.parent_subcategory_id is null) as path_count,
++ (select count(*) from public.catalog_subcategories root join public.catalog_categories c on c.id=root.category_id where c.slug='fitness' and root.slug=e.root_slug and root.parent_subcategory_id is null) as root_count
++ from expected e
++), observed as (
++ select e.maker_slug,e.product_slug,e.product_name,e.family_slug,e.root_slug,e.leaf_slug,
++ case when e.slug_count=0 then 'missing-parent'
++ when e.slug_count<>1 or e.maker_count<>1 then 'ambiguous-identity'
++ when (b.slug=e.maker_slug and b.name=e.maker_name and p.name=e.product_name and p.model_number is null and p.release_year is null) is not true then 'identity-mismatch'
++ when e.label_count<>1 then 'label-collision'
++ when e.path_count<>1 or e.root_count<>1 or e.family_count<>1 or
++ (c.slug='fitness' and c.name='Fitness' and s.slug=e.leaf_slug and s.name=e.leaf_name and root.slug=e.root_slug and root.name=e.root_name and root.category_id=c.id and root.parent_subcategory_id is null
++  and f.brand_id=p.brand_id and f.slug=e.family_slug and f.name=e.family_name and f.subcategory_id=s.id) is not true then 'path-family-mismatch'
++ when (p.status='active' and p.upc is null and p.gtin is null and p.mpn is null) is not true then 'parent-code-or-status'
++ when exists(select 1 from public.catalog_product_variants v where v.product_id=e.parent_id) then 'unexpected-variant'
++ else 'exact-parent' end as outcome
++ from counts e left join public.catalog_products p on p.id=e.parent_id
++ left join public.catalog_brands b on b.id=p.brand_id
++ left join public.catalog_subcategories s on s.id=p.subcategory_id
++ left join public.catalog_categories c on c.id=s.category_id
++ left join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++ left join public.catalog_product_families f on f.id=p.family_id
++)
++select jsonb_build_object('scope','reviewed public named Fitness parent metadata only; no model, color, package, photo or device identity',
++ 'expected_parents',5,'exact_parents',count(*) filter(where outcome='exact-parent'),
++ 'ready',count(*)=5 and bool_and(outcome='exact-parent'),'apply_approved',false,'physical_device_tested',false,
++ 'parents',jsonb_agg(to_jsonb(observed) order by product_slug)) as named_fitness_parent_readiness
++from observed;
++rollback;
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index f1a4b52..883ec05 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -823,7 +823,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(stagePngCopyMode==="preflight"?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_SIZE_PREFLIGHT:"1"}:{}),
+       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+-      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","oxo-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","oxo-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(["on","conflict","oversize","status-conflict"].includes(stageStorageCaptureMode)?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+       ...(stageOptionalDiagnosticLedger?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
+       ...((recognitionDiagnosticMode==="on"||barcodeRecognitionDiagnosticMode||typedBarcodeLedgerMode==="on"||typedCatalogGapMode==="on")?{EXPO_PUBLIC_PENCHANT_LEDGER_RECOGNITION_DIAGNOSTIC:"1"}:{}),
+@@ -13900,37 +13900,40 @@ test(discoveryPhotoRecovery
+       }
+       if(process.env.PENCHANT_SMOKE_REP_STARTER==="1"){
+         const button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true});
+-        const sourceOn=officialPageMode==="rep-fitness",expectedUrl="https://repfitness.com/products/blackwing-adjustable-bench";
+-        const text="Synthetic home gym photo";await caption.fill(text);
++        const powerBlock=process.env.PENCHANT_SMOKE_POWERBLOCK==="1",maker=powerBlock?"PowerBlock":"REP Fitness";
++        const sourceOn=officialPageMode===(powerBlock?"powerblock":"rep-fitness"),expectedUrl=powerBlock?"https://powerblock.com/products/pro-100-exp-adjustable-dumbbells":"https://repfitness.com/products/blackwing-adjustable-bench";
++        const firstUrl=powerBlock?"https://powerblock.com/products/pro-32-adjustable-dumbbells":"https://repfitness.com/products/pr-4000-power-rack-pre-selected";
++        const secondUrl=powerBlock?"https://powerblock.com/products/pro-50-adjustable-dumbbells":"https://repfitness.com/products/pr-5000-power-rack-pre-selected";
++        const text=powerBlock?"Synthetic adjustable dumbbell photo":"Synthetic home gym photo";await caption.fill(text);
+         const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").press("Enter")]);
+         await chooser.setFiles({name:"synthetic-gym.png",mimeType:"image/png",buffer:fixtureAvatarPng});await visibleText("Photo Ready").waitFor();
+-        await brand.fill("REP Fitness");await button("Brand suggestion: REP Fitness").waitFor();
+-        assert.equal(await button("Brand suggestion: REP Fitness · name only").count(),0);
+-        await button("Brand suggestion: REP Fitness").press("Enter");
+-        const names=["AB-5200 2.0 Adjustable Weight Bench","BlackWing Adjustable Weight Bench","Nighthawk Adjustable Bench","PR-4000 Power Rack (Pre-Selected)","PR-5000 Power Rack (Pre-Selected)","Ares 2.0 Cable Machine Attachment (6-Post Series)","Colorado Bar - 20kg","Rubber Coated Dumbbells 2.0"];
++        await brand.fill(maker);await button("Brand suggestion: "+maker).waitFor();
++        assert.equal(await button("Brand suggestion: "+maker+" · name only").count(),0);
++        await button("Brand suggestion: "+maker).press("Enter");
++        const names=powerBlock?["Elite USA 90 EXP Adjustable Dumbbells","Pro 100 EXP Adjustable Dumbbells","Sport 24 Adjustable Dumbbells","Pro 32 Adjustable Dumbbells","Pro 50 Adjustable Dumbbells"]:["AB-5200 2.0 Adjustable Weight Bench","BlackWing Adjustable Weight Bench","Nighthawk Adjustable Bench","PR-4000 Power Rack (Pre-Selected)","PR-5000 Power Rack (Pre-Selected)","Ares 2.0 Cable Machine Attachment (6-Post Series)","Colorado Bar - 20kg","Rubber Coated Dumbbells 2.0"];
+         const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});
+         const choices=page.getByRole("button",{name:/^Product suggestion:/});
+-        for(const n of names)await button("Product suggestion: "+n).waitFor();assert.equal(await choices.count(),8);
+-        await search.fill("power rack");await button("Product suggestion: "+names[3]).waitFor();await button("Product suggestion: "+names[4]).waitFor();assert.equal(await choices.count(),2);
++        for(const n of names)await button("Product suggestion: "+n).waitFor();assert.equal(await choices.count(),names.length);
++        await search.fill(powerBlock?"Pro":"power rack");await button("Product suggestion: "+names[3]).waitFor();await button("Product suggestion: "+names[4]).waitFor();assert.equal(await choices.count(),powerBlock?3:2);
+         await button("Product suggestion: "+names[3]).press("Enter");await visibleText("Fitness · Filled from the product").waitFor();
+         const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
+         await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
+         assert.equal(await caption.inputValue(),text);assert.equal(await link.inputValue(),"");
+         const add=button("Add official product page"),replace=button("Replace with current official product page");
+         if(sourceOn){
+-          await add.press("Enter");const first="https://repfitness.com/products/pr-4000-power-rack-pre-selected";
++          await add.press("Enter");const first=firstUrl;
+           assert.equal(await link.inputValue(),first);
+-          await button("Change selected product").press("Enter");await search.fill("PR-5000");await button("Product suggestion: "+names[4]).press("Enter");
++          await button("Change selected product").press("Enter");await search.fill(powerBlock?"Pro 50":"PR-5000");await button("Product suggestion: "+names[4]).press("Enter");
+           assert.equal(await link.inputValue(),first);
+           await visibleText("This official page may describe a different item. Review or remove it before posting.").waitFor();
+-          await replace.press("Enter");assert.equal(await link.inputValue(),"https://repfitness.com/products/pr-5000-power-rack-pre-selected");
++          await replace.press("Enter");assert.equal(await link.inputValue(),secondUrl);
+           await link.fill("https://example.invalid/my-gym-source");
+         }else assert.equal(await add.count(),0);
+         await brand.fill("Rogue Fitness");await button("Brand suggestion: Rogue Fitness").press("Enter");
+         await button("Product suggestion: Cast Iron Kettlebell 24kg, 24kg").waitFor();
+         assert.equal(await button("Product suggestion: "+names[3]).count(),0);
+         if(sourceOn){assert.equal(await link.inputValue(),"https://example.invalid/my-gym-source");assert.equal(await add.count(),0);assert.equal(await replace.count(),0);await button("Remove source link").press("Enter");}
+-        await brand.fill("REP Fitness");await button("Brand suggestion: REP Fitness").press("Enter");await search.fill("BlackWing");
++        await brand.fill(maker);await button("Brand suggestion: "+maker).press("Enter");await search.fill(powerBlock?"Pro 100 EXP":"BlackWing");
+         await button("Product suggestion: "+names[1]).press("Enter");await visibleText("Fitness · Filled from the product").waitFor();
+         assert.equal(await link.inputValue(),"");assert.equal(await caption.inputValue(),text);assert.equal(publishWrites,0);
+         if(sourceOn){await add.press("Enter");assert.equal(await link.inputValue(),expectedUrl);}else assert.equal(await add.count(),0);
+@@ -13943,7 +13946,7 @@ test(discoveryPhotoRecovery
+         await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products",r=>{
+           if(r.request().method()!=="POST")return r.fallback();
+           const value=r.request().postDataJSON();posts++;
+-          assert.equal(value.title,text);assert.equal(value.brand,"REP Fitness");assert.equal(value.category,"fitness");assert.equal(value.product_label,names[1]);
++          assert.equal(value.title,text);assert.equal(value.brand,maker);assert.equal(value.category,"fitness");assert.equal(value.product_label,names[1]);
+           assert.equal(value.image_url,locator);assert.equal(value.url??null,sourceOn?expectedUrl:null);for(const field of ["price","catalog_product_id","catalog_variant_id"])assert.equal(value[field]??null,null);
+           published={...value,id:publishedSellerListingId,price:null,url:value.url??null,catalog_product_id:null,catalog_variant_id:null,created_at:"2026-12-21T08:00:00.000000Z",
+             product_moderation:{product_id:publishedSellerListingId,status:"approved",is_hidden:false,is_blurred:false}};
+@@ -13956,7 +13959,7 @@ test(discoveryPhotoRecovery
+         await button("Publish to Feed").press("Enter");await visibleText("Post saved.").waitFor();await marked;
+         assert.equal(uploads,1);assert.equal(posts,1);assert.equal(moderation,1);assert.equal(publishWrites,0);assert.equal(state.shopClicks,0);
+         if(repCreatorViewerJourney){
+-          assert.ok(sourceOn&&published&&published.user_id===commerceCreatorId);
++          assert.ok(published&&published.user_id===commerceCreatorId);
+           // Isolated fixture grants synthetic approved moderation after the
+           // creator's successful post. This never exercises a live moderator.
+           const linkedId="93000000-0000-4000-8000-000000001001";
+@@ -13970,13 +13973,13 @@ test(discoveryPhotoRecovery
+           await button("Open Synthetic linked bench comparison").waitFor();
+           await button("Browse Fitness: Creator-tagged equipment").press("Enter");
+           assert.equal(await button("Open Synthetic linked bench comparison").count(),0);await visibleText("Creator labels, not verified product identities.").waitFor();
+-          await button("Browse creator-tagged Fitness: Weight Benches").press("Enter");
+-          await button("Browse creator-tagged Fitness: REP Fitness").press("Enter");
++          await button("Browse creator-tagged Fitness: "+(powerBlock?"Free Weights":"Weight Benches")).press("Enter");
++          await button("Browse creator-tagged Fitness: "+maker).press("Enter");
+           await button("Browse creator-tagged Fitness: "+names[1]).press("Enter");
+           const tile=button("Open "+text);await tile.waitFor();await tile.locator("img").evaluate(img=>img.decode());
+           await tile.press("Enter");await page.waitForURL(u=>u.pathname==="/"+publishedSellerListingId);
+           await page.getByRole("heading",{name:text,exact:true}).waitFor();
+-          await visibleText("Product named by creator: "+names[1]).waitFor();await visibleText("Optional product source").waitFor();
++          await visibleText("Product named by creator: "+names[1]).waitFor();if(sourceOn)await visibleText("Optional product source").waitFor();else assert.equal(await button("Open Link").count(),0);
+           assert.equal(await button("Edit Post").count(),0);assert.equal(await button("Show tagged product").count(),0);
+           let buyerSaved=false,buyerSaves=0;
+           await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/product_saves",r=>{
+@@ -13986,15 +13989,15 @@ test(discoveryPhotoRecovery
+           });
+           await button("Save product").press("Enter");await button("Remove saved product").waitFor();
+           await page.reload();await button("Remove saved product").waitFor();await visibleText("Product named by creator: "+names[1]).waitFor();
+-          await visibleText("Optional product source").waitFor();await visibleText("External site: repfitness.com").waitFor();
++          if(sourceOn){await visibleText("Optional product source").waitFor();await visibleText("External site: "+new URL(expectedUrl).hostname).waitFor();}else assert.equal(await button("Open Link").count(),0);
+           assert.equal(state.shopClicks+state.commerceBuyerShopClicks,0,"view and save are not outbound attempts");
+           // Preserve the exact user-approved destination while intercepting
+           // the browser open locally: no actual merchant request or visit.
+-          await page.evaluate(()=>{globalThis.__repSourceOpens=[];window.open=(url)=>{globalThis.__repSourceOpens.push(String(url));return null;};});
++          if(sourceOn){await page.evaluate(()=>{globalThis.__repSourceOpens=[];window.open=(url)=>{globalThis.__repSourceOpens.push(String(url));return null;};});
+           const clicked=page.waitForResponse(r=>r.url()===origin+"/rest/v1/user_events"&&r.request().method()==="POST"&&r.request().postDataJSON().event_type==="shop_click");
+           await button("Open Link").press("Enter");await clicked;
+-          assert.deepEqual(await page.evaluate(()=>globalThis.__repSourceOpens),[expectedUrl]);
+-          assert.equal(state.shopClicks,0);assert.equal(state.commerceBuyerShopClicks,1);assert.equal(state.commerceBuyerSignIns,1);assert.equal(buyerSaves,1);
++          assert.deepEqual(await page.evaluate(()=>globalThis.__repSourceOpens),[expectedUrl]);}
++          assert.equal(state.shopClicks,0);assert.equal(state.commerceBuyerShopClicks,sourceOn?1:0);assert.equal(state.commerceBuyerSignIns,1);assert.equal(buyerSaves,1);
+           assert.deepEqual([uploads,posts,moderation,publishWrites],[1,1,1,0]);
+         }
+         assert.deepEqual(failures,[]);completeCreatorEndpoint(officialPageMode);return;
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index 3ae968b..a0a42e5 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -7,8 +7,8 @@ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,259);
+- assert.equal(new Set(rows.map(r=>r.url)).size,259);
++ assert.equal(rows.length,264);
++ assert.equal(new Set(rows.map(r=>r.url)).size,264);
+  for(const r of rows){
+    const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+diff --git a/scripts/test-reviewed-brand-name-hints.mjs b/scripts/test-reviewed-brand-name-hints.mjs
+index 3b361b7..59c3b36 100644
+--- a/scripts/test-reviewed-brand-name-hints.mjs
++++ b/scripts/test-reviewed-brand-name-hints.mjs
+@@ -12,7 +12,7 @@ test("69 manufacturer names have source evidence but no runtime URL, product or
+  assert.deepEqual(roster,sources.map(r=>({slug:"name-hint-"+r.slug,name:r.name})));
+  const catalogRows=[...brands,...food.brands].map(r=>({...r,id:null}));
+  const occupied=new Set(catalogRows.map(r=>key(r.name)));
+- const promoted=new Set(["Harley-Davidson","Indian Motorcycle","Triumph Motorcycles","Arctic Cat","Ski-Doo","Polaris","Dickies","Ralph Lauren","L.L.Bean","REI Co-op","Buck Mason","Kawasaki","OtterBox"]);
++ const promoted=new Set(["Harley-Davidson","Indian Motorcycle","Triumph Motorcycles","Arctic Cat","Ski-Doo","Polaris","Dickies","Ralph Lauren","L.L.Bean","REI Co-op","Buck Mason","Kawasaki","OtterBox","PowerBlock"]);
+  assert.equal(new Set(roster.map(r=>key(r.name))).size,69);
+  for(const row of roster){
+   assert.equal(occupied.has(key(row.name)),promoted.has(row.name));
+diff --git a/scripts/test-reviewed-powerblock-fitness.mjs b/scripts/test-reviewed-powerblock-fitness.mjs
+new file mode 100644
+index 0000000..cc2749b
+--- /dev/null
++++ b/scripts/test-reviewed-powerblock-fitness.mjs
+@@ -0,0 +1,60 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++import doc from "../catalog-data/fitness/powerblock.json" with {type:"json"};
++import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
++import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import models from "../lib/reviewedManufacturerModelRoster.json" with {type:"json"};
++import {officialProductSource,reviewedSourceForDifferentProduct} from "../lib/officialProductSource.ts";
++import {localKnownPrintedBrand,reviewPrintedNameHint} from "../lib/localKnownPrintedBrand.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {mergeReviewedBrandNameHints} from "../lib/reviewedBrandNameHints.ts";
++import {creatorTaggedFitnessRows,creatorTaggedFitnessChoices,creatorTaggedFitnessPhotos,chooseCreatorTaggedFitnessStep} from "../lib/creatorTaggedFitnessBrowse.ts";
++const id=n=>"93000000-0000-4000-8000-"+String(n).padStart(12,"0");
++const brand={id:null,...{slug:doc.brand.slug,name:doc.brand.name}};
++test("five exact PowerBlock parent choices, never installed weight, expansion kit, handle, color, variant, price or canonical ID",()=>{
++ assert.deepEqual(doc.products.map(p=>p.name),["Pro 100 EXP Adjustable Dumbbells","Elite USA 90 EXP Adjustable Dumbbells","Pro 50 Adjustable Dumbbells","Pro 32 Adjustable Dumbbells","Sport 24 Adjustable Dumbbells"]);
++ assert.deepEqual(brands.filter(b=>b.slug==="powerblock"),[{slug:"powerblock",name:"PowerBlock"}]);
++ assert.deepEqual(mergeReviewedBrandNameHints("powerblock",[brand],[brand],true),[brand]);
++ assert.deepEqual(localKnownPrintedBrand([{text:"POWERBLOCK",confidence:.99}]),brand);
++ assert.deepEqual(reviewPrintedNameHint([{text:"POWERBLOCK",confidence:.99}],true),{state:"none"});
++ assert.ok(!models.some(r=>r.brand==="powerblock"));
++ for(const p of doc.products){
++  assert.deepEqual(p.subcategoryPath,["training","free-weights"]);assert.deepEqual(p.variants,[]);
++  for(const field of ["modelNumber","upc","gtin","mpn","imageUrl","price"])assert.equal(p[field],undefined);
++  assert.deepEqual(products.find(r=>r.slug===p.slug),{brand:"powerblock",slug:p.slug,name:p.name,model:null,category:"fitness"});
++  assert.equal(new URL(p.source.url).origin,"https://powerblock.com");assert.equal(new URL(p.source.url).search+new URL(p.source.url).hash,"");
++  const exact={id:null,key:p.slug,name:p.name,model:null,category:"fitness"};
++  assert.equal(officialProductSource(brand,exact),p.source.url);
++  for(const wrong of [{...exact,model:"fixture"},{...exact,name:p.name+" 40 lb kit"},{...exact,category:"home"},{...exact,id:id(1),key:id(1)},{...exact,barcodeVariant:{id:"fixture",name:"Blue"}}])assert.equal(officialProductSource(brand,wrong),null);
++  assert.equal(officialProductSource({...brand,id:id(2)},{...exact,id:id(3),key:id(3)}),null);
++  assert.equal(localAutomaticLabelPick([{text:"POWERBLOCK",confidence:.99},{text:p.name.toUpperCase(),confidence:.99}]),null);
++ }
++ assert.equal(reviewedSourceForDifferentProduct(doc.products[0].source.url,doc.products[1].source.url),true);
++});
++test("creator fitness funnel uses complete exact maker and parent; partial, linked, hidden, wrong brand and variants excluded",()=>{
++ let i=0;const photo=(label,extra={})=>{const pid=id(++i);return {id:pid,title:"Synthetic training photo",category:"fitness",brand:"PowerBlock",user_id:id(999),price:null,url:null,image_url:"https://fixture.invalid/fixture.png",catalog_product_id:null,catalog_variant_id:null,product_label:label,moderation:{product_id:pid,status:"approved",is_hidden:false,is_blurred:false},...extra};};
++ const good=doc.products.map(p=>photo(p.name));
++ const invalid=[photo("Pro 100"),photo(doc.products[0].name+" 40 lb kit"),photo(doc.products[0].name,{brand:"REP Fitness"}),photo(doc.products[0].name,{catalog_product_id:id(888)}),photo(doc.products[1].name,{catalog_variant_id:id(889)}),photo(doc.products[0].name,{category:"home"})];
++ const hidden=photo(doc.products[0].name);hidden.moderation.is_hidden=true;
++ const all=[...good,...invalid,hidden],head=new Set(all.map(p=>p.id)),rows=creatorTaggedFitnessRows(all,head,new Map(),true,"fitness");
++ assert.deepEqual(rows.map(x=>x.photo.id),good.map(x=>x.id));
++ assert.deepEqual(creatorTaggedFitnessChoices(rows,{}).map(x=>[x.label,x.count]),[["Free Weights",5]]);
++ let step=chooseCreatorTaggedFitnessStep(rows,{},"free-weights");step=chooseCreatorTaggedFitnessStep(rows,step,"powerblock");step=chooseCreatorTaggedFitnessStep(rows,step,doc.products[0].slug);
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,step),[good[0]]);
++ assert.deepEqual(creatorTaggedFitnessRows(all,head,new Map(),false,"fitness"),[]);
++});
++test("read-only source-reviewed Fitness worksheet rejects extra variants, installed weight claims, collisions, wrong category and missing rows",async t=>{
++ const db=new PGlite();t.after(()=>db.close());
++ const sql=readFileSync(new URL("./staging/read-powerblock-fitness-readiness.sql",import.meta.url),"utf8");
++ assert.match(sql,/begin transaction read only;/);assert.match(sql,/rollback;\s*$/);
++ assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);assert.doesNotMatch(sql,/public\.(?:products|profiles|user_events|feedback_ledger|listing_photos)\b/);
++ await db.exec("create table catalog_categories(id int primary key,slug text,name text);create table catalog_subcategories(id int primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id int primary key,slug text,name text);create table catalog_product_families(id int primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id int primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id int primary key,product_id int,slug text,name text);insert into catalog_categories values(1,'fitness','Fitness'),(2,'home','Home');insert into catalog_subcategories values(1,1,null,'training','Training'),(2,1,1,'free-weights','Free Weights'),(3,1,1,'weight-benches','Weight Benches');insert into catalog_brands values(1,'powerblock','PowerBlock');insert into catalog_product_families values(1,1,2,'free-weights','Free Weights');");
++ const read=async()=>{const rows=(await db.exec(sql)).flatMap(r=>r.rows??[]);assert.equal(rows.length,1);return rows[0].named_fitness_parent_readiness;};
++ let r=await read();assert.equal(r.exact_parents,0);assert.equal(r.ready,false);
++ for(const [i,p] of doc.products.entries())await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,status) values($1,$2,$3,1,2,1,'active')",[i+1,p.slug,p.name]);
++ r=await read();assert.deepEqual([r.expected_parents,r.exact_parents,r.ready,r.apply_approved,r.physical_device_tested],[5,5,true,false,false]);
++ await db.exec("update catalog_products set model_number='unreviewed-stage' where id=1;update catalog_products set subcategory_id=3 where id=2;insert into catalog_product_variants values(1,3,'unreviewed-variant','unreviewed-grip');update catalog_products set mpn='unreviewed-code' where id=4;insert into catalog_products(id,slug,name,brand_id,status) values(90,'fixture-collision','Sport 24 Adjustable Dumbbells',1,'active')");
++ r=await read();assert.deepEqual(doc.products.map(p=>r.parents.find(x=>x.product_slug===p.slug).outcome),["identity-mismatch","path-family-mismatch","unexpected-variant","parent-code-or-status","label-collision"]);assert.equal(r.ready,false);assert.doesNotMatch(JSON.stringify(r),/unreviewed-stage|unreviewed-grip|unreviewed-code|fixture-collision/);
++});
