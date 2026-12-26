@@ -1,0 +1,675 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index 0732da1..7a2e883 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -1972,6 +1972,8 @@ function SignedInUpload() {
+                   <Text style={themedText(styles.captionHint)}>Official garment style page only. The maker may show a default color or size; your photo does not establish either.</Text>}
+                 {officialSource&&taggedProduct?.category==="beauty"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official fragrance format page only. The maker may show a default bottle size; your photo does not establish a size or package.</Text>}
++                {officialSource&&taggedBrand?.slug==="minn-kota"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
++                  <Text style={themedText(styles.captionHint)}>Official trolling motor family page only. Confirm the exact generation and configuration yourself; a photo does not establish shaft length, voltage, thrust or sonar package.</Text>}
+                 {officialSource&&taggedBrand?.slug==="yeti"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>{officialSource.startsWith("https://www.yeti.com/coolers/hard-coolers/")?"Official hard cooler parent page only. The maker may display a default color; confirm the model family. Your photo does not establish a color, capacity or variant.":"Official drinkware parent page only. The maker may display a default color; your photo does not establish a color, package or variant."}</Text>}
+                 {officialSource&&taggedBrand?.slug==="otterbox"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+diff --git a/app/category/[category].tsx b/app/category/[category].tsx
+index 907112c..e85a743 100644
+--- a/app/category/[category].tsx
++++ b/app/category/[category].tsx
+@@ -211,7 +211,7 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId,onFashi
+     canonicalEnabled:realCanonical,category:categoryParam,
+   });
+   const automotiveMode=creatorAutomotiveMode(workshopEnabled,vehicleCreatorTag,partsCreatorTag);
+-  const creatorTaggedRoot=fragranceCreatorTag?"Creator-tagged fragrances":watchCreatorTag?"Creator-tagged watches":campingCreatorTag?(fishingCreatorTag?"Creator-tagged camping & fishing":"Creator-tagged camping gear"):fishingCreatorTag?"Creator-tagged fishing reels":electronicsCreatorTag?"Creator-tagged electronics":clothingCreatorTag?"Creator-tagged clothing":fullFoodCreatorTag?"Creator-tagged food & drinks":energyCreatorTag?"Creator-tagged energy drinks":homeCreatorTag?"Creator-tagged home items":workshopCreatorTag?creatorAutomotiveRoot(automotiveMode):"Creator-tagged equipment";
++  const creatorTaggedRoot=fragranceCreatorTag?"Creator-tagged fragrances":watchCreatorTag?"Creator-tagged watches":campingCreatorTag?(fishingCreatorTag?"Creator-tagged camping & fishing":"Creator-tagged camping gear"):fishingCreatorTag?"Creator-tagged fishing gear":electronicsCreatorTag?"Creator-tagged electronics":clothingCreatorTag?"Creator-tagged clothing":fullFoodCreatorTag?"Creator-tagged food & drinks":energyCreatorTag?"Creator-tagged energy drinks":homeCreatorTag?"Creator-tagged home items":workshopCreatorTag?creatorAutomotiveRoot(automotiveMode):"Creator-tagged equipment";
+   const creatorTaggedCategory=fragranceCreatorTag?"beauty":watchCreatorTag?"watches":(fishingCreatorTag||campingCreatorTag)?"outdoors":electronicsCreatorTag?"electronics":clothingCreatorTag?"fashion":energyCreatorTag?"food-drink":homeCreatorTag?"home":workshopCreatorTag?"automotive":"fitness";
+   const creatorTaggedEnabled=fragranceCreatorTag||watchCreatorTag||fishingCreatorTag||campingCreatorTag||electronicsCreatorTag||vehicleCreatorTag||partsCreatorTag||clothingCreatorTag||fullFoodCreatorTag||!!viewerId&&!!sessionMarker&&(energyCreatorTag?creatorTaggedEnergyBrowseEnabled:homeCreatorTag?creatorTaggedHomeBrowseEnabled:workshopCreatorTag?creatorTaggedWorkshopBrowseEnabled:creatorTaggedFitnessBrowseEnabled)({
+     flag:energyCreatorTag?process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_ENERGY_BROWSE:homeCreatorTag?process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_HOME_BROWSE:workshopCreatorTag?process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_WORKSHOP_BROWSE:process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FITNESS_BROWSE,
+diff --git a/catalog-data/outdoors/minn-kota.json b/catalog-data/outdoors/minn-kota.json
+new file mode 100644
+index 0000000..5b4c5e6
+--- /dev/null
++++ b/catalog-data/outdoors/minn-kota.json
+@@ -0,0 +1,91 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "outdoors",
++  "brand": {
++    "slug": "minn-kota",
++    "name": "Minn Kota",
++    "websiteUrl": "https://minnkota.johnsonoutdoors.com/us/",
++    "description": "Fishing trolling motors"
++  },
++  "families": [
++    {
++      "slug": "trolling-motors",
++      "name": "Trolling Motors",
++      "subcategoryPath": [
++        "fishing",
++        "trolling-motors"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "minn-kota-ultrex-family",
++      "name": "Ultrex Family",
++      "family": "trolling-motors",
++      "subcategoryPath": [
++        "fishing",
++        "trolling-motors"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://minnkota.johnsonoutdoors.com/us/shop/freshwater-trolling-motors/ultrex",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "minn-kota-ulterra-family",
++      "name": "Ulterra Family",
++      "family": "trolling-motors",
++      "subcategoryPath": [
++        "fishing",
++        "trolling-motors"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://minnkota.johnsonoutdoors.com/us/shop/freshwater-trolling-motors/ulterra",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "minn-kota-terrova-family",
++      "name": "Terrova Family",
++      "family": "trolling-motors",
++      "subcategoryPath": [
++        "fishing",
++        "trolling-motors"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://minnkota.johnsonoutdoors.com/us/shop/freshwater-trolling-motors/terrova",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "minn-kota-riptide-terrova-family",
++      "name": "Riptide Terrova Family",
++      "family": "trolling-motors",
++      "subcategoryPath": [
++        "fishing",
++        "trolling-motors"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://minnkota.johnsonoutdoors.com/us/shop/saltwater-trolling-motors/riptide-terrova",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/catalog-data/taxonomy.json b/catalog-data/taxonomy.json
+index acca9d6..a1a57e5 100644
+--- a/catalog-data/taxonomy.json
++++ b/catalog-data/taxonomy.json
+@@ -208,7 +208,8 @@
+         { "slug": "camping", "name": "Camping", "sortOrder": 10 },
+         { "slug": "hiking", "name": "Hiking", "sortOrder": 20 },
+         { "slug": "fishing", "name": "Fishing", "sortOrder": 30, "subcategories": [
+-          { "slug": "spinning-reels", "name": "Spinning Reels", "sortOrder": 10 }
++          { "slug": "spinning-reels", "name": "Spinning Reels", "sortOrder": 10 },
++          { "slug": "trolling-motors", "name": "Trolling Motors", "sortOrder": 20 }
+         ] }
+       ]
+     },
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index 3df1ab2..0195961 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -6,6 +6,7 @@ import tissot from "../catalog-data/watches/zz-batch-2/tissot.json" with {type:"
+ import yeti from "../catalog-data/outdoors/yeti.json" with {type:"json"};
+ import shimano from "../catalog-data/outdoors/shimano.json" with {type:"json"};
+ import daiwa from "../catalog-data/outdoors/daiwa.json" with {type:"json"};
++import minnKota from "../catalog-data/outdoors/minn-kota.json" with {type:"json"};
+ import bangOlufsen from "../catalog-data/electronics/bang-olufsen.json" with {type:"json"};
+ import klipsch from "../catalog-data/electronics/klipsch.json" with {type:"json"};
+ import bowers from "../catalog-data/electronics/bowers-wilkins.json" with {type:"json"};
+@@ -230,11 +231,13 @@ for(const maker of reviewedElectronicsMakers)for(const p of maker.products){
+ }
+ const fishingDepartment=taxonomy.categories.find(c=>c.slug==="outdoors")?.subcategories?.find(d=>d.slug==="fishing");
+ const spinningLeaf=fishingDepartment?.subcategories?.find(d=>d.slug==="spinning-reels");
+-const reviewedFishingMakers:typeof reviewedMakers=[shimano,daiwa];
++const trollingLeaf=fishingDepartment?.subcategories?.find(d=>d.slug==="trolling-motors");
++const reviewedFishingMakers:typeof reviewedMakers=[shimano,daiwa,minnKota];
+ for(const maker of reviewedFishingMakers)for(const p of maker.products){
+- if(!fishingDepartment||!spinningLeaf||p.subcategoryPath.length!==2||p.subcategoryPath[0]!==fishingDepartment.slug||p.subcategoryPath[1]!==spinningLeaf.slug||p.source?.type!=="manufacturer"||p.source.market!=="US")continue;
++ const leaf=maker===minnKota?trollingLeaf:spinningLeaf;
++ if(!fishingDepartment||!leaf||p.subcategoryPath.length!==2||p.subcategoryPath[0]!==fishingDepartment.slug||p.subcategoryPath[1]!==leaf.slug||p.source?.type!=="manufacturer"||p.source.market!=="US")continue;
+  const identity=key(maker.brand.name)+"\u0000"+key(p.name);
+- fishingRows.set(identity,fishingRows.has(identity)?null:{department:fishingDepartment.slug,departmentName:fishingDepartment.name,equipment:spinningLeaf.slug,equipmentName:spinningLeaf.name,brand:maker.brand.slug,brandName:maker.brand.name,product:p.slug,productName:p.name});
++ fishingRows.set(identity,fishingRows.has(identity)?null:{department:fishingDepartment.slug,departmentName:fishingDepartment.name,equipment:leaf.slug,equipmentName:leaf.name,brand:maker.brand.slug,brandName:maker.brand.name,product:p.slug,productName:p.name});
+ }
+ const campingDepartment=taxonomy.categories.find(c=>c.slug==="outdoors")?.subcategories?.find(d=>d.slug==="camping");
+ const reviewedCampingDrinkwareParents=new Set(["yeti-rambler-20-oz-tumbler","yeti-rambler-30-oz-tumbler","yeti-rambler-20-oz-stackable-cup"]);
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index 8dad7f7..ff5da86 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -364,6 +364,10 @@ const reviewedHomeKitchenPages:Readonly<Record<string,readonly [string,string]>>
+ // Six separately manufacturer-reviewed parent pages. The exact clean
+ // source manifest is not a size/SKU claim or permission to track a retailer.
+ const reviewedFishingParentPages:Readonly<Record<string,readonly [string,string]>>=Object.freeze({
++  "minn-kota-ultrex-family":["minnkota.johnsonoutdoors.com","/us/shop/freshwater-trolling-motors/ultrex"],
++  "minn-kota-ulterra-family":["minnkota.johnsonoutdoors.com","/us/shop/freshwater-trolling-motors/ulterra"],
++  "minn-kota-terrova-family":["minnkota.johnsonoutdoors.com","/us/shop/freshwater-trolling-motors/terrova"],
++  "minn-kota-riptide-terrova-family":["minnkota.johnsonoutdoors.com","/us/shop/saltwater-trolling-motors/riptide-terrova"],
+   "shimano-stradic-fm":["fish.shimano.com","/en-US/product/reels/spinning/frontdrag/a075f00003slvodqas.html"],
+   "shimano-vanford-fa":["fish.shimano.com","/en-US/product/reels/spinning/frontdrag/a075f00003slwfsqac.html"],
+   "shimano-nasci-fc":["fish.shimano.com","/en-US/product/reels/spinning/frontdrag/a075f000035yx1uqaa.html"],
+@@ -531,7 +535,7 @@ function verifiedUrl(row:Row):string|null{
+ }
+ export function officialProductSource(brand:UploadBrand|null,product:UploadProduct|null){
+  if(!brand||!product||product.barcodeVariant)return null;
+- if(["all-clad","lodge-cast-iron","baratza","cuisinart","hario","bialetti","hydro-flask","nalgene","keurig","shark","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","rep-fitness","rogue-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op"].includes(brand.slug)&&product.id!==null)return null;
++ if(["all-clad","lodge-cast-iron","baratza","cuisinart","hario","bialetti","hydro-flask","nalgene","keurig","shark","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","rep-fitness","rogue-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","minn-kota","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op"].includes(brand.slug)&&product.id!==null)return null;
+  const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  if(brand.id!==null&&!uuid.test(brand.id)||product.id!==null&&(!brand.id||!uuid.test(product.id)))return null;
+  const matching=rows.filter(row=>row.brand===brand.slug&&row.brandName===brand.name&&
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index eff8b19..5ee08ff 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -2887,5 +2887,41 @@
+     "model": null,
+     "category": "home",
+     "url": "https://www.bialetti.com/us_en/french-press-coffee-maker-preziosa.html"
++  },
++  {
++    "brand": "minn-kota",
++    "brandName": "Minn Kota",
++    "key": "minn-kota-ultrex-family",
++    "name": "Ultrex Family",
++    "model": null,
++    "category": "outdoors",
++    "url": "https://minnkota.johnsonoutdoors.com/us/shop/freshwater-trolling-motors/ultrex"
++  },
++  {
++    "brand": "minn-kota",
++    "brandName": "Minn Kota",
++    "key": "minn-kota-ulterra-family",
++    "name": "Ulterra Family",
++    "model": null,
++    "category": "outdoors",
++    "url": "https://minnkota.johnsonoutdoors.com/us/shop/freshwater-trolling-motors/ulterra"
++  },
++  {
++    "brand": "minn-kota",
++    "brandName": "Minn Kota",
++    "key": "minn-kota-terrova-family",
++    "name": "Terrova Family",
++    "model": null,
++    "category": "outdoors",
++    "url": "https://minnkota.johnsonoutdoors.com/us/shop/freshwater-trolling-motors/terrova"
++  },
++  {
++    "brand": "minn-kota",
++    "brandName": "Minn Kota",
++    "key": "minn-kota-riptide-terrova-family",
++    "name": "Riptide Terrova Family",
++    "model": null,
++    "category": "outdoors",
++    "url": "https://minnkota.johnsonoutdoors.com/us/shop/saltwater-trolling-motors/riptide-terrova"
+   }
+ ]
+diff --git a/lib/uploadCatalogBrands.json b/lib/uploadCatalogBrands.json
+index 38cb418..2d99ea8 100644
+--- a/lib/uploadCatalogBrands.json
++++ b/lib/uploadCatalogBrands.json
+@@ -499,6 +499,10 @@
+     "slug": "milwaukee",
+     "name": "Milwaukee"
+   },
++  {
++    "slug": "minn-kota",
++    "name": "Minn Kota"
++  },
+   {
+     "slug": "mitutoyo",
+     "name": "Mitutoyo"
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index fcb4944..513ca4c 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -872,6 +872,10 @@
+   {"brand":"milwaukee","slug":"milwaukee-m18-compact-drill","name":"M18 Compact Drill","model":"2804-20","category":"automotive"},
+   {"brand":"milwaukee","slug":"milwaukee-m18-compact-saw","name":"M18 Compact Circular Saw","model":"2731-20","category":"automotive"},
+   {"brand":"milwaukee","slug":"milwaukee-m18-impact-driver","name":"M18 Impact Driver","model":"2853-20","category":"automotive"},
++  {"brand":"minn-kota","slug":"minn-kota-riptide-terrova-family","name":"Riptide Terrova Family","model":null,"category":"outdoors"},
++  {"brand":"minn-kota","slug":"minn-kota-terrova-family","name":"Terrova Family","model":null,"category":"outdoors"},
++  {"brand":"minn-kota","slug":"minn-kota-ulterra-family","name":"Ulterra Family","model":null,"category":"outdoors"},
++  {"brand":"minn-kota","slug":"minn-kota-ultrex-family","name":"Ultrex Family","model":null,"category":"outdoors"},
+   {"brand":"mitutoyo","slug":"mitutoyo-293-340-30","name":"Digimatic Ratchet Stop Micrometer 293-340-30","model":"293-340-30","category":"automotive"},
+   {"brand":"mitutoyo","slug":"mitutoyo-293-340-32","name":"Coolant Proof Digital Micrometer 293-340-32","model":"293-340-32","category":"automotive"},
+   {"brand":"mitutoyo","slug":"mitutoyo-293-341-32","name":"Coolant Proof Digital Micrometer 293-341-32","model":"293-341-32","category":"automotive"},
+diff --git a/scripts/README-photo-led-core-review.md b/scripts/README-photo-led-core-review.md
+index a3d57b5..6081479 100644
+--- a/scripts/README-photo-led-core-review.md
++++ b/scripts/README-photo-led-core-review.md
+@@ -19,7 +19,7 @@ Do not paste credentials, request URLs, user IDs, photos, feedback or server log
+    shapes (the first summary must report catalogPhaseShapeReportedReady true), use `scripts/staging/read-photo-led-core-catalog.sql`.
+    It reads public catalog metadata and aggregate code counts only. One JSON
+    result counts direct/variant barcode coverage and collisions, exact
+-   reviewed Fashion identities, and the 99 exact taxonomy paths (including
++   reviewed Fashion identities, and the 100 exact taxonomy paths (including
+    depth-three paths). No public post, user, storage object or feedback row
+    is read. Interpret the result locally with:
+    `cmd /d /c "node scripts/photo-led-core-review.mjs summarize catalog < core-catalog-receipt.json"`.
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index 2c20730..8ae137a 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "e8e4c3d0339d4da499595858ddc2e54964fff993e587d483e99c7eb6aba8936a",
+-  "starterSha256": "b04496c460f2352af30f7e04888afa52bd113fba4c5ab87f4a151ba15b74684d",
++  "manifestSha256": "3ca3a44d5688c660c8e8e7be0959b72d24b3c095cfa96b9d1f88fee2a3252cf3",
++  "starterSha256": "35b376b7f0cf192ecff47b57098173e618f4178cad78cd72fd01734e903e275a",
+   "manifest": {
+-    "files": 238,
+-    "brands": 232,
+-    "products": 1515,
+-    "sourceBackedProducts": 453,
++    "files": 239,
++    "brands": 233,
++    "products": 1519,
++    "sourceBackedProducts": 457,
+     "directCodeProducts": 22,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+-    "brands": 232,
+-    "products": 1515,
++    "brands": 233,
++    "products": 1519,
+     "directCodeProducts": 22,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1394,
++    "noSupportedCodes": 1398,
+     "globallySuggestible": 22,
+     "globallySuggestibleWithVariantIndexes": 121,
+     "suggestibleWithinBrand": 121,
+@@ -111,10 +111,10 @@
+       },
+       {
+         "category": "outdoors",
+-        "products": 51,
++        "products": 55,
+         "directCodeProducts": 0,
+         "variantOnlyProducts": 3,
+-        "noSupportedCodes": 48,
++        "noSupportedCodes": 52,
+         "globallySuggestible": 0,
+         "globallySuggestibleWithVariantIndexes": 3,
+         "suggestibleWithinBrand": 3
+diff --git a/scripts/photo-led-core-review.mjs b/scripts/photo-led-core-review.mjs
+index da0d9f7..98eaf81 100644
+--- a/scripts/photo-led-core-review.mjs
++++ b/scripts/photo-led-core-review.mjs
+@@ -19,7 +19,7 @@ const catalogProbes=Object.freeze([
+  ["variantBarcode","scripts/staging-variant-barcode-readiness.sql","8a9ee3dc3e5d74ffcd9fcaaf13435fd0de6f43bd71c5d7c3cae29c0201c0e275"],
+  ["fashion","scripts/staging/read-reviewed-fashion-catalog-readiness.sql","77eca60262d6ed3a79470e8c658931a710a7dba6db6ad0ef863c2aee4bd5e64e"],
+ ].map(Object.freeze));
+-const taxonomyPath="catalog-data/taxonomy.json",taxonomySha="9b9691adf5c39622b89964f2f43527bcf8b6e09575e718a4da16f7083f4b6db3";
++const taxonomyPath="catalog-data/taxonomy.json",taxonomySha="a0dd4eadc16336185f273c382dd3ffe05da4120015cde28624b894cd043a73f9";
+ const sourceRead=path=>readFileSync(new URL("../"+path,import.meta.url));
+ const flags=["projectVerified","functionalAuthorizationVerified","physicalDeviceVerified","deploymentAuthorized"];
+ const noAttestations=()=>Object.fromEntries(flags.map(k=>[k,false]));
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index a962f95..011e6b1 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -550,6 +550,9 @@ const baseSuites = Object.freeze({
+   creatorTaggedWatchOff:{PENCHANT_SMOKE_CREATOR_TAGGED_WATCH:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorTaggedFishingOlder:{PENCHANT_SMOKE_CREATOR_TAGGED_FISHING:"older",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorTaggedFishingOff:{PENCHANT_SMOKE_CREATOR_TAGGED_FISHING:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  minnKotaCreatorOn:{PENCHANT_SMOKE_FISHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_MINN_KOTA_CREATOR:"on",PENCHANT_SMOKE_FISHING_SOURCE_JOURNEY:"on",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"fishing"},
++  minnKotaCreatorOff:{PENCHANT_SMOKE_FISHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_MINN_KOTA_CREATOR:"off",PENCHANT_SMOKE_FISHING_SOURCE_JOURNEY:"off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"fishing-off"},
++  webkitMinnKotaCreatorOn:{PENCHANT_SMOKE_FISHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_MINN_KOTA_CREATOR:"on",PENCHANT_SMOKE_FISHING_SOURCE_JOURNEY:"on",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"fishing",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   creatorFishingOptionalSourceViewer:{PENCHANT_SMOKE_FISHING_SOURCE_JOURNEY:"on",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"fishing",PENCHANT_SMOKE_FISHING_PRINTED_PARENT:"on",PENCHANT_SMOKE_FISHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorFishingOptionalSourceOff:{PENCHANT_SMOKE_FISHING_SOURCE_JOURNEY:"off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"fishing-off",PENCHANT_SMOKE_FISHING_PRINTED_PARENT:"on",PENCHANT_SMOKE_FISHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   sharkPrintedModelCreatorViewer:{PENCHANT_SMOKE_SHARK_SOURCE_JOURNEY:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_SHARK_PRINTED_MODEL:"on",PENCHANT_SMOKE_MANUFACTURER_MODEL:"shark-model-on"},
+diff --git a/scripts/staging/read-photo-led-core-catalog.sql b/scripts/staging/read-photo-led-core-catalog.sql
+index 8e9395b..7d5890c 100644
+--- a/scripts/staging/read-photo-led-core-catalog.sql
++++ b/scripts/staging/read-photo-led-core-catalog.sql
+@@ -327,6 +327,7 @@ with recursive expected(category_slug,category_name,slugs,names) as (
+  ('outdoors','Outdoors',array['hiking']::text[],array['Hiking']::text[]),
+  ('outdoors','Outdoors',array['fishing']::text[],array['Fishing']::text[]),
+  ('outdoors','Outdoors',array['fishing','spinning-reels']::text[],array['Fishing','Spinning Reels']::text[]),
++ ('outdoors','Outdoors',array['fishing','trolling-motors']::text[],array['Fishing','Trolling Motors']::text[]),
+  ('beauty','Beauty',array['skincare']::text[],array['Skincare']::text[]),
+  ('beauty','Beauty',array['fragrance']::text[],array['Fragrance']::text[]),
+  ('fitness','Fitness',array['training']::text[],array['Training']::text[]),
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index b9189f6..4ca9451 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -225,6 +225,7 @@ const fragranceSourceJourney=process.env.PENCHANT_SMOKE_FRAGRANCE_SOURCE_JOURNEY
+ const watchSourceJourney=process.env.PENCHANT_SMOKE_WATCH_SOURCE_JOURNEY;
+ const kawasakiSourceJourney=process.env.PENCHANT_SMOKE_KAWASAKI_SOURCE_JOURNEY;
+ const fishingSourceJourney=process.env.PENCHANT_SMOKE_FISHING_SOURCE_JOURNEY;
++const minnKotaCreator=process.env.PENCHANT_SMOKE_MINN_KOTA_CREATOR;
+ const otterBoxSourceJourney=process.env.PENCHANT_SMOKE_OTTERBOX_SOURCE_JOURNEY;
+ const otterBoxMode=!!otterBoxSourceJourney;
+ const sharkSourceJourney=process.env.PENCHANT_SMOKE_SHARK_SOURCE_JOURNEY;
+@@ -5661,7 +5662,7 @@ test(discoveryPhotoRecovery
+       await page.route(u=>u.origin===origin&&u.pathname.startsWith("/rest/v1/catalog_"),r=>r.fulfill({json:[]}));
+       await page.goto(origin+"/sign-in");await page.getByPlaceholder("Email",{exact:true}).fill(testerEmail);await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);await page.getByRole("button",{name:"Sign in",exact:true}).press("Enter");
+       await page.getByRole("tab",{name:/Categories$/}).click();await page.getByRole("button",{name:"Browse Outdoors category",exact:true}).click();
+-      const tile=title=>page.getByRole("button",{name:"Open "+title,exact:true}),choose=label=>page.getByRole("button",{name:"Browse creator-tagged Outdoors: "+label,exact:true}),entry=page.getByRole("button",{name:"Browse Outdoors: Creator-tagged fishing reels",exact:true});
++      const tile=title=>page.getByRole("button",{name:"Open "+title,exact:true}),choose=label=>page.getByRole("button",{name:"Browse creator-tagged Outdoors: "+label,exact:true}),entry=page.getByRole("button",{name:"Browse Outdoors: Creator-tagged fishing gear",exact:true});
+       await tile(sony.title).waitFor();await tile(jbl.title).waitFor();await tile(linked.title).waitFor();assert.equal(await tile(hidden.title).count(),0);
+       if(!on){assert.equal(await entry.count(),0);assert.equal(pageReads+labelReads+forbidden,0);assert.deepEqual(failures,[]);return;}
+       const heading=page.getByTestId("creator-tagged-fishing-funnel").getByRole("heading");
+@@ -14407,7 +14408,7 @@ test(discoveryPhotoRecovery
+         const button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true});
+         const snowmobile=process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER==="1",kawasaki=process.env.PENCHANT_SMOKE_KAWASAKI_STARTER==="1";
+         const category=(sharkMode||keurigCreatorJourney||coffeeEquipmentCreator)?"home":(otterBoxMode||jblHomeAudioCreator)?"electronics":fragranceCreatorJourney?"beauty":watchCreatorJourney?"watches":(fishingCreatorJourney||yetiCreatorJourney)?"outdoors":"automotive",categoryName=(sharkMode||keurigCreatorJourney||coffeeEquipmentCreator)?"Home":(otterBoxMode||jblHomeAudioCreator)?"Electronics":fragranceCreatorJourney?"Beauty":watchCreatorJourney?"Watches":(fishingCreatorJourney||yetiCreatorJourney)?"Outdoors":"Automotive";
+-        const captionText=bialettiCreator?"Synthetic Bialetti coffee equipment photo":cookwareCreator?"Synthetic cookware photo":nalgeneCreator?"Synthetic Nalgene bottle photo":hydroCreator?"Synthetic Hydro Flask bottle photo":harioCreator?"Synthetic Hario equipment photo":coffeeEquipmentCreator?"Fictional coffee grinder photo":bowersHeadphoneCreator?"Fictional headphone photo":jblHomeAudioCreator?"Fictional whole-home speaker photo":keurigCreatorJourney?"Fictional kitchen brewer photo":sharkMode?"Fictional home vacuum photo":otterBoxMode?"Fictional phone case photo":yetiCoolerMode?"Fictional camping cooler photo":yetiCreatorJourney?"Fictional camping drinkware photo":fragranceCreatorJourney?"Fictional fragrance shelf photo":watchCreatorJourney?"Fictional watch collection photo":fishingCreatorJourney?"Fictional fishing reel photo":snowmobile?"Fictional garage snowmobile photo":"Fictional garage motorcycle photo";await caption.fill(captionText);
++        const captionText=minnKotaCreator?"Synthetic Minn Kota motor family photo":bialettiCreator?"Synthetic Bialetti coffee equipment photo":cookwareCreator?"Synthetic cookware photo":nalgeneCreator?"Synthetic Nalgene bottle photo":hydroCreator?"Synthetic Hydro Flask bottle photo":harioCreator?"Synthetic Hario equipment photo":coffeeEquipmentCreator?"Fictional coffee grinder photo":bowersHeadphoneCreator?"Fictional headphone photo":jblHomeAudioCreator?"Fictional whole-home speaker photo":keurigCreatorJourney?"Fictional kitchen brewer photo":sharkMode?"Fictional home vacuum photo":otterBoxMode?"Fictional phone case photo":yetiCoolerMode?"Fictional camping cooler photo":yetiCreatorJourney?"Fictional camping drinkware photo":fragranceCreatorJourney?"Fictional fragrance shelf photo":watchCreatorJourney?"Fictional watch collection photo":fishingCreatorJourney?"Fictional fishing reel photo":snowmobile?"Fictional garage snowmobile photo":"Fictional garage motorcycle photo";await caption.fill(captionText);
+         const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
+         const choices=page.getByRole("button",{name:/^Product suggestion:/});
+         let publicationPhoto=fixtureAvatarPng;
+@@ -14439,7 +14440,7 @@ test(discoveryPhotoRecovery
+         }else if(coffeeEquipmentCreator){
+           const select=async(bytes,name,change=false)=>{const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button(change?"Change photo":"Photo Library").press("Enter")]);await chooser.setFiles({name,mimeType:"image/png",buffer:bytes});await visibleText("Photo Ready").waitFor();};
+           await select(fixtureAvatarPng,"synthetic-grinder-first.png");
+-          const maker=bialettiCreator?"Bialetti":cookwareCreator?cookwareMaker:nalgeneCreator?"Nalgene":hydroCreator?"Hydro Flask":harioCreator?"Hario":"Baratza",parent=harioCreatorPlan?.parent??"Encore",other=harioCreatorPlan?.other??"Encore ESP";
++          const maker=minnKotaCreator?"Minn Kota":bialettiCreator?"Bialetti":cookwareCreator?cookwareMaker:nalgeneCreator?"Nalgene":hydroCreator?"Hydro Flask":harioCreator?"Hario":"Baratza",parent=harioCreatorPlan?.parent??"Encore",other=harioCreatorPlan?.other??"Encore ESP";
+           assert.equal(await brand.inputValue(),"");await brand.fill(maker);await button("Brand suggestion: "+maker).press("Enter");
+           const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await search.fill(harioCreatorPlan?.query??"Encore");
+           await button("Product suggestion: "+parent).waitFor();if(bialettiCreator||!harioCreatorPlan||["Coffee Grinders","Drinkware","Cookware"].includes(harioCreatorPlan.leaf))await button("Product suggestion: "+other).waitFor();
+@@ -14653,7 +14654,10 @@ test(discoveryPhotoRecovery
+           await suggest.press("Enter");assert.equal(await brand.inputValue(),"Daiwa");
+           await visibleText("Outdoors · Filled from the product").waitFor();await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
+           assert.equal(await link.inputValue(),"");assert.ok(state.syntheticLocalLabelRequests?.some(path=>path.endsWith("/eng.traineddata.gz")));
+-        }else for(const [typed,maker,products,selected] of (fishingCreatorJourney?[
++        }else for(const [typed,maker,products,selected] of (minnKotaCreator?[
++          ["Shimano","Shimano",["Stradic FM","Vanford FA","Nasci FC"],"Stradic FM"],
++          ["Minn Kota","Minn Kota",["Ultrex Family","Ulterra Family","Terrova Family","Riptide Terrova Family"],"Terrova Family"],
++        ]:fishingCreatorJourney?[
+           ["Shimano","Shimano",["Stradic FM","Vanford FA","Nasci FC"],"Stradic FM"],
+           ["Daiwa","Daiwa",["Tatula MQ LT","Fuego LT","Regal LT"],"Fuego LT"],
+         ]:snowmobile?[
+@@ -14677,18 +14681,18 @@ test(discoveryPhotoRecovery
+           await visibleText(categoryName+" · Filled from the product").waitFor();
+           await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
+           assert.equal(await caption.inputValue(),captionText);assert.equal(await link.inputValue(),"");
+-          if(kawasakiSourceJourney==="on"&&maker==="Kawasaki"||michelinSourceJourney==="on"&&maker==="Michelin")await button("Add official product page").waitFor();
++          if(minnKotaCreator==="on"||kawasakiSourceJourney==="on"&&maker==="Kawasaki"||michelinSourceJourney==="on"&&maker==="Michelin")await button("Add official product page").waitFor();
+           else assert.equal(await button("Add official product page").count(),0);
+           assert.equal(publishWrites,0);
+         }
+         if(jblHomeAudioCreator||keurigCreatorJourney||coffeeEquipmentCreator||sharkMode||otterBoxMode||yetiCreatorJourney||vehicleCreatorJourney||partsCreatorJourney||fishingCreatorJourney||watchCreatorJourney||fragranceCreatorJourney){
+-          const maker=bialettiCreator?"Bialetti":cookwareCreator?cookwareMaker:nalgeneCreator?"Nalgene":hydroCreator?"Hydro Flask":harioCreator?"Hario":coffeeEquipmentCreator?"Baratza":bowersHeadphoneCreator?"Bowers & Wilkins":klipschAudioCreator?"Klipsch":boAudioCreator?"Bang & Olufsen":jblHomeAudioCreator?"JBL":keurigCreatorJourney?"Keurig":sharkMode?"Shark":otterBoxMode?"OtterBox":yetiCreatorJourney?"YETI":fragranceCreatorJourney?"Le Labo":watchCreatorJourney?"Citizen":fishingCreatorJourney?"Daiwa":snowmobile?"Polaris":kawasaki?"Kawasaki":partsCreatorJourney?"Michelin":"Triumph Motorcycles",parent=harioCreatorPlan?harioCreatorPlan.parent:coffeePrintedCreator?"Encore ESP":coffeeEquipmentCreator?"Encore":bowersHeadphoneCreator?"Px7 S3":klipschAudioCreator?"The Fives II":boAudioPlan?boAudioPlan.parent:jblHomeAudioCreator?"Cove M1":keurigCreatorJourney?"K-Mini Single Serve Coffee Maker":sharkMode?"Navigator Deluxe Upright Vacuum NV360":otterBoxMode?"iPhone 17 Commuter Series Case":yetiCoolerMode?"Tundra 45 Hard Cooler":yetiCreatorJourney?"Rambler 20 oz Stackable Cup":fragranceCreatorJourney?"Santal 33 Eau de Parfum":watchCreatorJourney?"Promaster Tough BN0211-50E":fishingCreatorJourney?"Fuego LT":snowmobile?"2027 INDY 200":kawasaki?"2026 Ninja 500":partsCreatorJourney?"Road 6":"Bonneville T120",otherParent=harioCreatorPlan?harioCreatorPlan.other:coffeePrintedCreator?"Encore":coffeeEquipmentCreator?"Encore ESP":bowersHeadphoneCreator?"Px7 S2e":klipschAudioCreator?"The Fives":boAudioPlan?boAudioPlan.other:jblHomeAudioCreator?"Cove P1":keurigCreatorJourney?"K-Mini Plus Single Serve Coffee Maker":sharkMode?"Detect Upright Vacuum LA492":otterBoxMode?"iPhone 17 Symmetry Series Case":yetiCoolerMode?"Tundra 65 Hard Cooler":yetiCreatorJourney?"Rambler 20 oz Tumbler":fragranceCreatorJourney?"Bergamote 22 Eau de Parfum":watchCreatorJourney?"Tsuyosa NJ0150-56E":fishingCreatorJourney?"Regal LT":snowmobile?"2027 INDY XC":kawasaki?"2026 Ninja 650":partsCreatorJourney?"Road 6 GT":"Bonneville T120 Black",leaf=harioCreatorPlan?harioCreatorPlan.leaf:coffeeEquipmentCreator?"Coffee Grinders":bowersHeadphoneCreator?"Headphones":boAudioPlan?boAudioPlan.leaf:jblHomeAudioCreator?"Home Audio":keurigCreatorJourney?"Coffee Makers":sharkMode?"Upright Vacuums":otterBoxMode?"Phone Cases":yetiCoolerMode?"Coolers":yetiCreatorJourney?"Drinkware":fragranceCreatorJourney?"Fragrance":watchCreatorJourney?"Sport Watches":fishingCreatorJourney?"Spinning Reels":snowmobile?"Snowmobiles":partsCreatorJourney?"Motorcycle tires":"Motorcycles";
++          const maker=minnKotaCreator?"Minn Kota":bialettiCreator?"Bialetti":cookwareCreator?cookwareMaker:nalgeneCreator?"Nalgene":hydroCreator?"Hydro Flask":harioCreator?"Hario":coffeeEquipmentCreator?"Baratza":bowersHeadphoneCreator?"Bowers & Wilkins":klipschAudioCreator?"Klipsch":boAudioCreator?"Bang & Olufsen":jblHomeAudioCreator?"JBL":keurigCreatorJourney?"Keurig":sharkMode?"Shark":otterBoxMode?"OtterBox":yetiCreatorJourney?"YETI":fragranceCreatorJourney?"Le Labo":watchCreatorJourney?"Citizen":fishingCreatorJourney?"Daiwa":snowmobile?"Polaris":kawasaki?"Kawasaki":partsCreatorJourney?"Michelin":"Triumph Motorcycles",parent=minnKotaCreator?"Terrova Family":harioCreatorPlan?harioCreatorPlan.parent:coffeePrintedCreator?"Encore ESP":coffeeEquipmentCreator?"Encore":bowersHeadphoneCreator?"Px7 S3":klipschAudioCreator?"The Fives II":boAudioPlan?boAudioPlan.parent:jblHomeAudioCreator?"Cove M1":keurigCreatorJourney?"K-Mini Single Serve Coffee Maker":sharkMode?"Navigator Deluxe Upright Vacuum NV360":otterBoxMode?"iPhone 17 Commuter Series Case":yetiCoolerMode?"Tundra 45 Hard Cooler":yetiCreatorJourney?"Rambler 20 oz Stackable Cup":fragranceCreatorJourney?"Santal 33 Eau de Parfum":watchCreatorJourney?"Promaster Tough BN0211-50E":fishingCreatorJourney?"Fuego LT":snowmobile?"2027 INDY 200":kawasaki?"2026 Ninja 500":partsCreatorJourney?"Road 6":"Bonneville T120",otherParent=minnKotaCreator?"Riptide Terrova Family":harioCreatorPlan?harioCreatorPlan.other:coffeePrintedCreator?"Encore":coffeeEquipmentCreator?"Encore ESP":bowersHeadphoneCreator?"Px7 S2e":klipschAudioCreator?"The Fives":boAudioPlan?boAudioPlan.other:jblHomeAudioCreator?"Cove P1":keurigCreatorJourney?"K-Mini Plus Single Serve Coffee Maker":sharkMode?"Detect Upright Vacuum LA492":otterBoxMode?"iPhone 17 Symmetry Series Case":yetiCoolerMode?"Tundra 65 Hard Cooler":yetiCreatorJourney?"Rambler 20 oz Tumbler":fragranceCreatorJourney?"Bergamote 22 Eau de Parfum":watchCreatorJourney?"Tsuyosa NJ0150-56E":fishingCreatorJourney?"Regal LT":snowmobile?"2027 INDY XC":kawasaki?"2026 Ninja 650":partsCreatorJourney?"Road 6 GT":"Bonneville T120 Black",leaf=minnKotaCreator?"Trolling Motors":harioCreatorPlan?harioCreatorPlan.leaf:coffeeEquipmentCreator?"Coffee Grinders":bowersHeadphoneCreator?"Headphones":boAudioPlan?boAudioPlan.leaf:jblHomeAudioCreator?"Home Audio":keurigCreatorJourney?"Coffee Makers":sharkMode?"Upright Vacuums":otterBoxMode?"Phone Cases":yetiCoolerMode?"Coolers":yetiCreatorJourney?"Drinkware":fragranceCreatorJourney?"Fragrance":watchCreatorJourney?"Sport Watches":fishingCreatorJourney?"Spinning Reels":snowmobile?"Snowmobiles":partsCreatorJourney?"Motorcycle tires":"Motorcycles";
+           // The final starter selection is explicit after changing makers. Its
+           // photo and caption stay independent, and no retailer link is guessed.
+           if(!jblHomeAudioCreator&&!keurigCreatorJourney&&!coffeeEquipmentCreator&&!sharkMode&&!otterBoxMode&&!yetiCoolerMode&&!yetiPrintedMode&&!michelinPrintedMode&&!fishingPrintedMode&&!watchPrintedMode&&!fragrancePrintedMode){const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").press("Enter")]);
+           await chooser.setFiles({name:"synthetic-vehicle.png",mimeType:"image/png",buffer:publicationPhoto});await visibleText("Photo Ready").waitFor();}
+           assert.equal(await caption.inputValue(),captionText);assert.equal(await link.inputValue(),"");assert.equal(publishWrites,0);
+-          const expectedSource=harioCreatorPlan?((bialettiCreator??cookwareCreator??hydroCreator??harioCreator)==="on"?harioCreatorPlan.url:null):coffeePrintedCreator==="on"?"https://www.baratza.com/en-us/product/encore-esp-coffee-grinder-zcg495":coffeeEquipmentCreator==="on"?"https://www.baratza.com/en-us/product/encore-coffee-grinder-zcg485":bowersHeadphoneCreator==="on"?"https://www.bowerswilkins.com/en-us/product/over-ear-headphones/px7-s3/301020.html":klipschAudioCreator==="on"?"https://www.klipsch.com/products/the-fives-ii-powered-speakers/":boAudioCreator==="on"?boAudioPlan.url:jblHomeAudioCreator==="on"?"https://www.jbl.com/COVE-M1.html":keurigCreatorJourney==="on"?"https://www.keurig.com/Brewers/Compact/K-Mini/p/K-Mini-Coffee-Maker":sharkSourceJourney==="on"?"https://www.sharkninja.com/shark-navigator-lift-away-deluxe-upright-vacuum/NV360.html":otterBoxSourceJourney==="on"?"https://www.otterbox.com/products/iphone-17-commuter-series-case":yetiCoolerMode&&yetiSourceJourney==="on"?"https://www.yeti.com/coolers/hard-coolers/tundra/tundra-45.html":yetiSourceJourney==="on"?"https://www.yeti.com/drinkware/tumblers/rambler-stackable-20oz.html":michelinSourceJourney==="on"?"https://www.michelinman.com/motorcycle/tires/michelin-road-6":kawasakiSourceJourney==="on"?"https://www.kawasaki.com/en-us/motorcycle/ninja/sport/ninja-500/2026-ninja-500":fragranceSourceJourney==="on"?"https://www.lelabofragrances.com/santal-33-147.html":watchSourceJourney==="on"?"https://www.citizenwatch.com/us/en/product/BN0211-50E":fishingSourceJourney==="on"?"https://daiwa.us/products/23-fuego-lt":null;
++          const expectedSource=minnKotaCreator?(minnKotaCreator==="on"?"https://minnkota.johnsonoutdoors.com/us/shop/freshwater-trolling-motors/terrova":null):harioCreatorPlan?((bialettiCreator??cookwareCreator??hydroCreator??harioCreator)==="on"?harioCreatorPlan.url:null):coffeePrintedCreator==="on"?"https://www.baratza.com/en-us/product/encore-esp-coffee-grinder-zcg495":coffeeEquipmentCreator==="on"?"https://www.baratza.com/en-us/product/encore-coffee-grinder-zcg485":bowersHeadphoneCreator==="on"?"https://www.bowerswilkins.com/en-us/product/over-ear-headphones/px7-s3/301020.html":klipschAudioCreator==="on"?"https://www.klipsch.com/products/the-fives-ii-powered-speakers/":boAudioCreator==="on"?boAudioPlan.url:jblHomeAudioCreator==="on"?"https://www.jbl.com/COVE-M1.html":keurigCreatorJourney==="on"?"https://www.keurig.com/Brewers/Compact/K-Mini/p/K-Mini-Coffee-Maker":sharkSourceJourney==="on"?"https://www.sharkninja.com/shark-navigator-lift-away-deluxe-upright-vacuum/NV360.html":otterBoxSourceJourney==="on"?"https://www.otterbox.com/products/iphone-17-commuter-series-case":yetiCoolerMode&&yetiSourceJourney==="on"?"https://www.yeti.com/coolers/hard-coolers/tundra/tundra-45.html":yetiSourceJourney==="on"?"https://www.yeti.com/drinkware/tumblers/rambler-stackable-20oz.html":michelinSourceJourney==="on"?"https://www.michelinman.com/motorcycle/tires/michelin-road-6":kawasakiSourceJourney==="on"?"https://www.kawasaki.com/en-us/motorcycle/ninja/sport/ninja-500/2026-ninja-500":fragranceSourceJourney==="on"?"https://www.lelabofragrances.com/santal-33-147.html":watchSourceJourney==="on"?"https://www.citizenwatch.com/us/en/product/BN0211-50E":fishingSourceJourney==="on"?"https://daiwa.us/products/23-fuego-lt":null;
+           if(jblHomeAudioCreator||keurigCreatorJourney||coffeeEquipmentCreator||sharkSourceJourney||otterBoxSourceJourney||yetiSourceJourney||michelinSourceJourney||kawasakiSourceJourney||fishingSourceJourney||watchSourceJourney||fragranceSourceJourney){
+             const add=button("Add official product page"),replace=button("Replace with current official product page"),change=button("Change selected product");
+             if(expectedSource){
+@@ -14704,6 +14708,7 @@ test(discoveryPhotoRecovery
+               if(otterBoxMode)await visibleText("Official case family page only. Confirm the compatible phone model yourself. Your photo does not establish compatibility, color or variant.").waitFor();
+               else if(yetiCoolerMode)await visibleText("Official hard cooler parent page only. The maker may display a default color; confirm the model family. Your photo does not establish a color, capacity or variant.").waitFor();
+               else if(yetiSourceJourney)await visibleText("Official drinkware parent page only. The maker may display a default color; your photo does not establish a color, package or variant.").waitFor();
++              if(minnKotaCreator)await visibleText("Official trolling motor family page only. Confirm the exact generation and configuration yourself; a photo does not establish shaft length, voltage, thrust or sonar package.").waitFor();
+               if(fragranceSourceJourney)await visibleText("Official fragrance format page only. The maker may show a default bottle size; your photo does not establish a size or package.").waitFor();
+               await add.press("Enter");assert.equal(await link.inputValue(),expectedSource);
+               await change.press("Enter");
+@@ -14718,9 +14723,9 @@ test(discoveryPhotoRecovery
+               else if(kawasakiSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("2026 Ninja 650");await button("Product suggestion: 2026 Ninja 650").press("Enter");}
+               else if(fragranceSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("Bergamote 22");await button("Product suggestion: Bergamote 22 Eau de Parfum").press("Enter");}
+               else if(watchSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("NJ0150-56E");await button("Product suggestion: Tsuyosa NJ0150-56E, NJ0150-56E").press("Enter");}
+-              else await button("Product suggestion: Regal LT").press("Enter");
++              else await button("Product suggestion: "+(minnKotaCreator?"Riptide Terrova Family":"Regal LT")).press("Enter");
+               assert.equal(await link.inputValue(),expectedSource);await visibleText("This official page may describe a different item. Review or remove it before posting.").waitFor();
+-              await replace.press("Enter");assert.equal(await link.inputValue(),harioCreatorPlan?harioCreatorPlan.otherUrl:coffeePrintedCreator?"https://www.baratza.com/en-us/product/encore-coffee-grinder-zcg485":coffeeEquipmentCreator?"https://www.baratza.com/en-us/product/encore-esp-coffee-grinder-zcg495":bowersHeadphoneCreator?"https://www.bowerswilkins.com/en-us/product/over-ear-headphones/px7-s2e/300866.html":klipschAudioCreator?"https://www.klipsch.com/products/the-fives-powered-speakers":boAudioPlan?boAudioPlan.otherUrl:jblHomeAudioCreator?"https://www.jbl.com/COVE-P1.html":keurigCreatorJourney?"https://www.keurig.com/Coffee-Makers/K-Mini-Plus-Single-Serve-Coffee-Maker/p/K-Mini-Plus-Coffee-Maker":sharkMode?"https://www.sharkninja.com/shark-detect-lift-away-adv-corded-upright-vacuum/LA492.html":otterBoxMode?"https://www.otterbox.com/products/iphone-17-symmetry-series-case":yetiCoolerMode?"https://www.yeti.com/coolers/hard-coolers/tundra/tundra-65.html":yetiSourceJourney?"https://www.yeti.com/drinkware/tumblers/rambler-20oz.html":michelinSourceJourney?"https://www.michelinman.com/motorcycle/tires/michelin-road-6-gt":kawasakiSourceJourney?"https://www.kawasaki.com/en-us/motorcycle/ninja/sport/ninja-650/2026-ninja-650":fragranceSourceJourney?"https://www.lelabofragrances.com/bergamote-22-131.html":watchSourceJourney?"https://www.citizenwatch.com/us/en/product/NJ0150-56E":"https://daiwa.us/products/24-regal-lt");
++              await replace.press("Enter");assert.equal(await link.inputValue(),minnKotaCreator?"https://minnkota.johnsonoutdoors.com/us/shop/saltwater-trolling-motors/riptide-terrova":harioCreatorPlan?harioCreatorPlan.otherUrl:coffeePrintedCreator?"https://www.baratza.com/en-us/product/encore-coffee-grinder-zcg485":coffeeEquipmentCreator?"https://www.baratza.com/en-us/product/encore-esp-coffee-grinder-zcg495":bowersHeadphoneCreator?"https://www.bowerswilkins.com/en-us/product/over-ear-headphones/px7-s2e/300866.html":klipschAudioCreator?"https://www.klipsch.com/products/the-fives-powered-speakers":boAudioPlan?boAudioPlan.otherUrl:jblHomeAudioCreator?"https://www.jbl.com/COVE-P1.html":keurigCreatorJourney?"https://www.keurig.com/Coffee-Makers/K-Mini-Plus-Single-Serve-Coffee-Maker/p/K-Mini-Plus-Coffee-Maker":sharkMode?"https://www.sharkninja.com/shark-detect-lift-away-adv-corded-upright-vacuum/LA492.html":otterBoxMode?"https://www.otterbox.com/products/iphone-17-symmetry-series-case":yetiCoolerMode?"https://www.yeti.com/coolers/hard-coolers/tundra/tundra-65.html":yetiSourceJourney?"https://www.yeti.com/drinkware/tumblers/rambler-20oz.html":michelinSourceJourney?"https://www.michelinman.com/motorcycle/tires/michelin-road-6-gt":kawasakiSourceJourney?"https://www.kawasaki.com/en-us/motorcycle/ninja/sport/ninja-650/2026-ninja-650":fragranceSourceJourney?"https://www.lelabofragrances.com/bergamote-22-131.html":watchSourceJourney?"https://www.citizenwatch.com/us/en/product/NJ0150-56E":"https://daiwa.us/products/24-regal-lt");
+               await link.fill("https://example.invalid/creator-fishing-source");
+               await change.press("Enter");
+               if(jblHomeAudioCreator){const original=bowersHeadphoneCreator?"Px7 S3":klipschAudioCreator?"The Fives II":boAudioPlan?boAudioPlan.parent:"Cove M1";await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill(original);await button("Product suggestion: "+original).press("Enter");}
+@@ -14734,7 +14739,7 @@ test(discoveryPhotoRecovery
+               else if(kawasakiSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("2026 Ninja 500");await button("Product suggestion: 2026 Ninja 500").press("Enter");}
+               else if(fragranceSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("Santal 33");await button("Product suggestion: Santal 33 Eau de Parfum").press("Enter");}
+               else if(watchSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("BN0211-50E");await button("Product suggestion: Promaster Tough BN0211-50E, BN0211-50E").press("Enter");}
+-              else await button("Product suggestion: Fuego LT").press("Enter");
++              else await button("Product suggestion: "+(minnKotaCreator?"Terrova Family":"Fuego LT")).press("Enter");
+               assert.equal(await link.inputValue(),"https://example.invalid/creator-fishing-source");assert.equal(await add.count(),0);assert.equal(await replace.count(),0);
+               await button("Remove source link").press("Enter");assert.equal(await link.inputValue(),"");
+               await add.press("Enter");assert.equal(await link.inputValue(),expectedSource);
+@@ -14765,25 +14770,27 @@ test(discoveryPhotoRecovery
+             {...published,id:linked,title:"Synthetic canonical comparison",catalog_product_id:other,url:null,product_moderation:{...published.product_moderation,product_id:linked}},
+             ...(sharkMode?[{...published,id:"93600000-0000-4000-8000-000000001104",title:"Synthetic robot vacuum photo",product_label:"Navigator Self-Emptying Robot Vacuum RV2120AE",url:null,product_moderation:{...published.product_moderation,product_id:"93600000-0000-4000-8000-000000001104"}}]:[]),
+             ...(jblHomeAudioCreator?[{...published,id:"93600000-0000-4000-8000-000000001106",title:boAudioPlan?"Synthetic separate audio leaf":"Synthetic separate portable speaker",brand:boAudioPlan?"Bang & Olufsen":"JBL",product_label:boAudioPlan?boAudioPlan.separate:"Boombox 4",url:null,product_moderation:{...published.product_moderation,product_id:"93600000-0000-4000-8000-000000001106"}}]:[]),
++            ...(minnKotaCreator?[{...published,id:"93600000-0000-4000-8000-000000001109",title:"Synthetic separate spinning reel",brand:"Shimano",product_label:"Stradic FM",url:null,product_moderation:{...published.product_moderation,product_id:"93600000-0000-4000-8000-000000001109"}}]:[]),
+             ...(coffeeEquipmentCreator?[{...published,id:"93600000-0000-4000-8000-000000001107",title:harioCreatorPlan?"Synthetic separate Hario leaf":"Synthetic separate coffee maker",brand:harioCreatorPlan?"Hario":"Cuisinart",product_label:harioCreatorPlan?harioCreatorPlan.separate:"Brew Central 12 Cup Programmable Coffee Maker",url:null,product_moderation:{...published.product_moderation,product_id:"93600000-0000-4000-8000-000000001107"}}]:[]),
+             ...(keurigCreatorJourney?[{...published,id:"93600000-0000-4000-8000-000000001105",title:"Synthetic separate coffee grinder",brand:"OXO",product_label:"Brew Conical Burr Coffee Grinder",url:null,product_moderation:{...published.product_moderation,product_id:"93600000-0000-4000-8000-000000001105"}}]:[])];
+           await page.goto(origin+"/profile");await button("Sign Out").press("Enter");await page.getByRole("heading",{name:"PENCHANT · Account required",exact:true}).waitFor();
+           await page.goto(origin+"/sign-in");await page.getByPlaceholder("Email",{exact:true}).fill(commerceBuyerEmail);await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);await button("Sign in").press("Enter");
+           await page.getByRole("tab",{name:/Categories$/}).click();await button("Browse "+categoryName+" category").click();await button("Open Synthetic canonical comparison").waitFor();
+-          const lane=button("Browse "+categoryName+": "+((sharkMode||keurigCreatorJourney||coffeeEquipmentCreator)?"Creator-tagged home items":(otterBoxMode||jblHomeAudioCreator)?"Creator-tagged electronics":yetiCreatorJourney?"Creator-tagged camping gear":fragranceCreatorJourney?"Creator-tagged fragrances":watchCreatorJourney?"Creator-tagged watches":fishingCreatorJourney?"Creator-tagged fishing reels":partsCreatorJourney?"Creator-tagged parts":"Creator-tagged vehicles"));
++          const lane=button("Browse "+categoryName+": "+((sharkMode||keurigCreatorJourney||coffeeEquipmentCreator)?"Creator-tagged home items":(otterBoxMode||jblHomeAudioCreator)?"Creator-tagged electronics":yetiCreatorJourney?"Creator-tagged camping gear":fragranceCreatorJourney?"Creator-tagged fragrances":watchCreatorJourney?"Creator-tagged watches":fishingCreatorJourney?"Creator-tagged fishing gear":partsCreatorJourney?"Creator-tagged parts":"Creator-tagged vehicles"));
+           if(partsCreatorJourney==="off"){
+             assert.equal(await lane.count(),0);
+             await button("Open Synthetic canonical comparison").waitFor();
+           }else{
+             await lane.press("Enter");assert.equal(await button("Open Synthetic canonical comparison").count(),0);
+             if(fishingCreatorJourney)await button("Browse creator-tagged Outdoors: Fishing").press("Enter");
++            if(minnKotaCreator)await button("Open Synthetic separate spinning reel").waitFor();
+             if(yetiCreatorJourney)await button("Browse creator-tagged Outdoors: Camping").press("Enter");
+             if(jblHomeAudioCreator){await button("Browse creator-tagged Electronics: Audio").press("Enter");await button(boAudioPlan?"Open Synthetic separate audio leaf":"Open Synthetic separate portable speaker").waitFor();}
+             if(otterBoxMode)await button("Browse creator-tagged Electronics: Phones").press("Enter");
+             if(coffeeEquipmentCreator)await button(harioCreatorPlan?"Open Synthetic separate Hario leaf":"Open Synthetic separate coffee maker").waitFor();
+             if(keurigCreatorJourney)await button("Open Synthetic separate coffee grinder").waitFor();
+             if(sharkMode)await button("Open Synthetic robot vacuum photo").waitFor();
+-            await button("Browse creator-tagged "+categoryName+": "+leaf).press("Enter");if(jblHomeAudioCreator)assert.equal(await button(boAudioPlan?"Open Synthetic separate audio leaf":"Open Synthetic separate portable speaker").count(),0);if(sharkMode)assert.equal(await button("Open Synthetic robot vacuum photo").count(),0);if(coffeeEquipmentCreator)assert.equal(await button(harioCreatorPlan?"Open Synthetic separate Hario leaf":"Open Synthetic separate coffee maker").count(),0);if(keurigCreatorJourney)assert.equal(await button("Open Synthetic separate coffee grinder").count(),0);await button("Browse creator-tagged "+categoryName+": "+maker).press("Enter");if(harioCreatorPlan?.leaf==="Electric Kettles")assert.equal(await button("Open Synthetic different model family").count(),0);else await button("Open Synthetic different model family").waitFor();
++            await button("Browse creator-tagged "+categoryName+": "+leaf).press("Enter");if(minnKotaCreator)assert.equal(await button("Open Synthetic separate spinning reel").count(),0);if(jblHomeAudioCreator)assert.equal(await button(boAudioPlan?"Open Synthetic separate audio leaf":"Open Synthetic separate portable speaker").count(),0);if(sharkMode)assert.equal(await button("Open Synthetic robot vacuum photo").count(),0);if(coffeeEquipmentCreator)assert.equal(await button(harioCreatorPlan?"Open Synthetic separate Hario leaf":"Open Synthetic separate coffee maker").count(),0);if(keurigCreatorJourney)assert.equal(await button("Open Synthetic separate coffee grinder").count(),0);await button("Browse creator-tagged "+categoryName+": "+maker).press("Enter");if(harioCreatorPlan?.leaf==="Electric Kettles")assert.equal(await button("Open Synthetic different model family").count(),0);else await button("Open Synthetic different model family").waitFor();
+             await button("Browse creator-tagged "+categoryName+": "+parent).press("Enter");assert.equal(await button("Open Synthetic different model family").count(),0);
+           }
+           const tile=button("Open "+captionText);await tile.waitFor();await tile.locator("img").evaluate(img=>img.decode());await tile.press("Enter");await page.waitForURL(u=>u.pathname==="/"+publishedSellerListingId);
+@@ -14817,11 +14824,11 @@ test(discoveryPhotoRecovery
+       }
+       if(process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS){
+         const on=["on","expanded-on"].includes(process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS);
+-        const marineNames=process.env.PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT==="4",broadNames=process.env.PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT==="3",newNames=process.env.PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT==="2",crossNiche=marineNames||broadNames||newNames||process.env.PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT==="1",name=marineNames?"Minn Kota":broadNames?"CHEMEX":newNames?"Vuori":crossNiche?"Darn Tough":expandedNameHints?"Taylor Stitch":"Yamaha",manualName=marineNames?"Fixture trolling motor":broadNames?"Fixture pour-over carafe":newNames?"Fixture running shirt":crossNiche?"Fixture hiking socks":expandedNameHints?"Fixture Cable Knit Sweater":"Fixture Trail Sled",category=marineNames?"outdoors":broadNames?"home":crossNiche?"fashion":expandedNameHints?"fashion":"automotive",categoryName=marineNames?"Outdoors":broadNames?"Home":crossNiche?"Fashion":expandedNameHints?"Fashion":"Automotive",canonicalName=expandedNameHints?"PUMA":"Ducati";
++        const marineNames=process.env.PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT==="4",broadNames=process.env.PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT==="3",newNames=process.env.PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT==="2",crossNiche=marineNames||broadNames||newNames||process.env.PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT==="1",name=marineNames?"Mercury Marine":broadNames?"CHEMEX":newNames?"Vuori":crossNiche?"Darn Tough":expandedNameHints?"Taylor Stitch":"Yamaha",manualName=marineNames?"Fixture outboard motor":broadNames?"Fixture pour-over carafe":newNames?"Fixture running shirt":crossNiche?"Fixture hiking socks":expandedNameHints?"Fixture Cable Knit Sweater":"Fixture Trail Sled",category=marineNames?"outdoors":broadNames?"home":crossNiche?"fashion":expandedNameHints?"fashion":"automotive",categoryName=marineNames?"Outdoors":broadNames?"Home":crossNiche?"Fashion":expandedNameHints?"Fashion":"Automotive",canonicalName=expandedNameHints?"PUMA":"Ducati";
+         const button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true});
+         const textName=page.getByRole("textbox",{name:"Product name (optional)",exact:true});
+         const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
+-        const captionText=marineNames?"A fictional trolling motor":broadNames?"A fictional pour-over carafe":newNames?"A fictional running shirt":crossNiche?"A fictional pair of hiking socks":expandedNameHints?"A fictional sweater on the shelf":"A fictional sled in the garage";await caption.fill(captionText);
++        const captionText=marineNames?"A fictional outboard motor":broadNames?"A fictional pour-over carafe":newNames?"A fictional running shirt":crossNiche?"A fictional pair of hiking socks":expandedNameHints?"A fictional sweater on the shelf":"A fictional sled in the garage";await caption.fill(captionText);
+         const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").press("Enter")]);
+         await chooser.setFiles({name:"synthetic-sled.png",mimeType:"image/png",buffer:fixtureAvatarPng});await visibleText("Photo Ready").waitFor();
+         let productReads=0,brandReads=0;
+@@ -14846,7 +14853,7 @@ test(discoveryPhotoRecovery
+           }
+           assert.equal(productReads,before);assert.equal(publishWrites,0);
+         }
+-        await brand.fill(marineNames?"minn kota":broadNames?"chemex":newNames?"vuori":crossNiche?"darn tough":name);
++        await brand.fill(marineNames?"mercury marine":broadNames?"chemex":newNames?"vuori":crossNiche?"darn tough":name);
+         if(!on){await visibleText("Can’t find it? Keep what you typed. You can still post without a product.").waitFor();assert.equal(await hint.count(),0);assert.equal(await caption.inputValue(),captionText);assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;}
+         await hint.waitFor();await hint.press("Enter");
+         await visibleText("Brand name only. No catalog product is linked. Enter an optional product name below, or keep the photo and caption.").waitFor();
+diff --git a/scripts/test-local-known-printed-brand.mjs b/scripts/test-local-known-printed-brand.mjs
+index b47bf48..bb4bdc9 100644
+--- a/scripts/test-local-known-printed-brand.mjs
++++ b/scripts/test-local-known-printed-brand.mjs
+@@ -221,7 +221,7 @@ test("ordinary words in new brand hints stay typed only and do not suppress inde
+ 
+ test("new typed manufacturer hints do not infer identity from a photo or veto unrelated exact evidence",async()=>{
+  const {observedCompleteReviewedMakerSlugs}=await import("../lib/localKnownPrintedBrand.ts");
+- for(const name of ["ABU GARCIA","ARIENS","CAN-AM","COACH","MADEWELL","MERCURY MARINE","MINN KOTA","PENDLETON","RÖSLE","SEA-DOO","ST. CROIX ROD","TORO","TORY BURCH","VILLEROY & BOCH","ZWILLING"]){
++ for(const name of ["ABU GARCIA","ARIENS","CAN-AM","COACH","MADEWELL","MERCURY MARINE","PENDLETON","RÖSLE","SEA-DOO","ST. CROIX ROD","TORO","TORY BURCH","VILLEROY & BOCH","ZWILLING"]){
+   assert.deepEqual(reviewPrintedNameHint(lines(name),true),{state:"none"},name);
+   assert.equal(localKnownPrintedBrand(lines(name)),null,name);
+   assert.deepEqual(observedCompleteReviewedMakerSlugs(lines(name)),[],name);
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index 4514066..8d9e5b2 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -7,8 +7,8 @@ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,321);
+- assert.equal(new Set(rows.map(r=>r.url)).size,321);
++ assert.equal(rows.length,325);
++ assert.equal(new Set(rows.map(r=>r.url)).size,325);
+  for(const r of rows){
+    const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+diff --git a/scripts/test-photo-led-core-review.mjs b/scripts/test-photo-led-core-review.mjs
+index 37177a5..2ac1daa 100644
+--- a/scripts/test-photo-led-core-review.mjs
++++ b/scripts/test-photo-led-core-review.mjs
+@@ -21,7 +21,7 @@ test("two fixed offline phases are exact, byte-pinned and refuse tampered probe
+  for(const [phase,paths] of [["schema",["scripts/staging/read-optional-candidate-capabilities.sql","scripts/staging/read-private-ledger-owner-metadata.sql","scripts/staging/read-photo-upload-barcode-schema.sql","scripts/staging/read-photo-session-proof-readiness.sql","scripts/staging-photo-upload-readiness.sql"]],["catalog",["scripts/staging-photo-barcode-readiness.sql","scripts/staging-variant-barcode-readiness.sql","scripts/staging/read-reviewed-fashion-catalog-readiness.sql","catalog-data/taxonomy.json"]]]){
+   for(const path of paths)assert.throws(()=>preparePhotoLedCoreReview(phase,p=>p===path?Buffer.concat([read(p),Buffer.from("\n")]):read(p)),/source changed/);
+  }
+- assert.throws(()=>preparePhotoLedCoreReview("apply"));assert.equal(coreTaxonomyPaths().length,99);assert.ok(coreTaxonomyPaths().some(r=>r.path.length===3));
++ assert.throws(()=>preparePhotoLedCoreReview("apply"));assert.equal(coreTaxonomyPaths().length,100);assert.ok(coreTaxonomyPaths().some(r=>r.path.length===3));
+ });
+ test("schema phase works before catalog tables exist, flags bucket and grant drift without reading any private records",async t=>{
+  const db=await openFeedbackLedgerFixture();t.after(()=>db.close());
+@@ -78,7 +78,7 @@ test("catalog phase checks every depth-three taxonomy path, reviewed fashion ros
+  create index catalog_product_variants_gtin_idx on catalog_product_variants(gtin);`);
+  let receipt=await parse(db,"catalog");let summary=summarizePhotoLedCoreReview("catalog",receipt);
+  assert.equal(summary.groups.length,4);assert.ok(summary.groups.every(g=>g.status==="reported-mismatch"));
+- assert.ok(flags.every(k=>summary[k]===false));assert.equal(groups(summary)["Canonical taxonomy path coverage"].counts.expected_paths,99);
++ assert.ok(flags.every(k=>summary[k]===false));assert.equal(groups(summary)["Canonical taxonomy path coverage"].counts.expected_paths,100);
+  const categoryIds=new Map(),paths=new Map();
+  for(const p of coreTaxonomyPaths()){
+   if(!categoryIds.has(p.category)){const r=await db.query("insert into catalog_categories(slug,name) values($1,$2) returning id",[p.category,p.categoryName]);categoryIds.set(p.category,r.rows[0].id);}
+@@ -94,7 +94,7 @@ test("catalog phase checks every depth-three taxonomy path, reviewed fashion ros
+  const prod=(await db.query("insert into catalog_products(slug,name,brand_id,subcategory_id,status,upc) values('fixture-coded','Synthetic coded parent',$1,$2,'active',$3) returning id",[brand,paths.get("electronics/printers-and-scanners/printing-supplies/ink-cartridges"),c1])).rows[0].id;
+  await db.query("insert into catalog_product_variants(product_id,upc) values($1,$2)",[prod,c2]);
+  receipt=await parse(db,"catalog");summary=summarizePhotoLedCoreReview("catalog",[{private_photo_led_core_review:receipt}]);
+- assert.equal(summary.matching,4);assert.equal(groups(summary)["Canonical taxonomy path coverage"].counts.exact_paths,99);
++ assert.equal(summary.matching,4);assert.equal(groups(summary)["Canonical taxonomy path coverage"].counts.exact_paths,100);
+  assert.equal(groups(summary)["Reviewed Fashion catalog"].exactCount,fashionReadinessRoster(readRepositoryVisualCatalog()).length);
+  assert.equal(groups(summary)["Direct barcode catalog coverage"].counts.distinct_products_with_an_unambiguous_direct_code,1);
+  assert.equal(groups(summary)["Variant barcode catalog coverage"].counts.variant_rows_with_codes,1);
+@@ -104,13 +104,13 @@ test("catalog phase checks every depth-three taxonomy path, reviewed fashion ros
+  await db.query("update catalog_subcategories set name='Drift' where id=$1",[paths.get("electronics/printers-and-scanners/printing-supplies")]);
+  await db.query("insert into catalog_products(slug,name,brand_id,subcategory_id,status,upc) values('fixture-other','Other',$1,null,'active',$2)",[brand,c1]);
+  receipt=await parse(db,"catalog");summary=summarizePhotoLedCoreReview("catalog",receipt);
+- assert.ok(groups(summary)["Canonical taxonomy path coverage"].counts.exact_paths<99);
++ assert.ok(groups(summary)["Canonical taxonomy path coverage"].counts.exact_paths<100);
+  assert.ok(groups(summary)["Canonical taxonomy path coverage"].counts.active_products_outside_exact_paths>=2);
+  assert.equal(groups(summary)["Direct barcode catalog coverage"].status,"reported-mismatch");
+  assert.equal(groups(summary)["Variant barcode catalog coverage"].status,"reported-mismatch");
+  for(const altered of [
+   {...receipt,physicalDeviceVerified:true},
+-  {...receipt,probes:{...receipt.probes,taxonomyPaths:{...receipt.probes.taxonomyPaths,exact_paths:100}}},
++  {...receipt,probes:{...receipt.probes,taxonomyPaths:{...receipt.probes.taxonomyPaths,exact_paths:101}}},
+   {...receipt,probes:{...receipt.probes,directBarcode:{...receipt.probes.directBarcode,product_count:1}}},
+   {...receipt,probes:{...receipt.probes,variantBarcode:{...receipt.probes.variantBarcode,codes_with_conflicting_variants:"raw"}}}
+  ])assert.throws(()=>summarizePhotoLedCoreReview("catalog",altered));
+diff --git a/scripts/test-reviewed-brand-name-hints.mjs b/scripts/test-reviewed-brand-name-hints.mjs
+index 54c817b..313ec89 100644
+--- a/scripts/test-reviewed-brand-name-hints.mjs
++++ b/scripts/test-reviewed-brand-name-hints.mjs
+@@ -12,7 +12,7 @@ test("109 manufacturer names have source evidence but no runtime URL, product or
+  assert.deepEqual(roster,sources.map(r=>({slug:"name-hint-"+r.slug,name:r.name})));
+  const catalogRows=[...brands,...food.brands].map(r=>({...r,id:null}));
+  const occupied=new Set(catalogRows.map(r=>key(r.name)));
+- const promoted=new Set(["Harley-Davidson","Indian Motorcycle","Triumph Motorcycles","Arctic Cat","Ski-Doo","Polaris","Dickies","Ralph Lauren","L.L.Bean","REI Co-op","Buck Mason","Kawasaki","OtterBox","PowerBlock","Bowers & Wilkins","Klipsch","Bang & Olufsen","Hario","Hydro Flask","Nalgene","All-Clad","Lodge Cast Iron","Bialetti"]);
++ const promoted=new Set(["Harley-Davidson","Indian Motorcycle","Triumph Motorcycles","Arctic Cat","Ski-Doo","Polaris","Dickies","Ralph Lauren","L.L.Bean","REI Co-op","Buck Mason","Kawasaki","OtterBox","PowerBlock","Bowers & Wilkins","Klipsch","Bang & Olufsen","Hario","Hydro Flask","Nalgene","All-Clad","Lodge Cast Iron","Bialetti","Minn Kota"]);
+  assert.equal(new Set(roster.map(r=>key(r.name))).size,109);
+  for(const row of roster){
+   assert.equal(occupied.has(key(row.name)),promoted.has(row.name));
+diff --git a/scripts/test-reviewed-minn-kota-parents.mjs b/scripts/test-reviewed-minn-kota-parents.mjs
+new file mode 100644
+index 0000000..660e302
+--- /dev/null
++++ b/scripts/test-reviewed-minn-kota-parents.mjs
+@@ -0,0 +1,58 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import minn from "../catalog-data/outdoors/minn-kota.json" with {type:"json"};
++import taxonomy from "../catalog-data/taxonomy.json" with {type:"json"};
++import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
++import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import modelRoster from "../lib/reviewedManufacturerModelRoster.json" with {type:"json"};
++import {officialProductSource,reviewedSourceForDifferentProduct} from "../lib/officialProductSource.ts";
++import {localKnownPrintedBrand,reviewPrintedNameHint,hasCompetingReviewedMakerEvidence} from "../lib/localKnownPrintedBrand.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {mergeReviewedBrandNameHints,isReviewedBrandNameHint} from "../lib/reviewedBrandNameHints.ts";
++import {creatorTaggedFitnessRows,creatorTaggedFitnessChoices,creatorTaggedFitnessPhotos,chooseCreatorTaggedFitnessStep} from "../lib/creatorTaggedFitnessBrowse.ts";
++import {creatorLabelRelatedPhotos} from "../lib/creatorLabelRelatedPhotos.ts";
++import {environmentForCheck,selectChecks} from "./pilot-regressions.mjs";
++const maker={id:null,slug:"minn-kota",name:"Minn Kota"},id=n=>"85000000-0000-4000-8000-"+String(n).padStart(12,"0");
++const names=["Ultrex Family","Ulterra Family","Terrova Family","Riptide Terrova Family"];
++test("four manufacturer configurable family choices do not imply motor generation, shaft, voltage, capacity or sonar package",()=>{
++ assert.deepEqual(minn.products.map(p=>p.name),names);assert.deepEqual(brands.find(r=>r.slug==="minn-kota"),{slug:"minn-kota",name:"Minn Kota"});assert.equal(modelRoster.some(r=>r.brand==="minn-kota"),false);
++ const fishing=taxonomy.categories.find(c=>c.slug==="outdoors").subcategories.find(c=>c.slug==="fishing");
++ assert.deepEqual(fishing.subcategories.map(c=>c.slug),["spinning-reels","trolling-motors"]);
++ assert.deepEqual(mergeReviewedBrandNameHints("Minn Kota",[maker],[maker],true),[maker]);assert.equal(isReviewedBrandNameHint(maker),false);
++ for(const p of minn.products){
++  assert.deepEqual(p.subcategoryPath,["fishing","trolling-motors"]);assert.deepEqual(p.variants,[]);
++  for(const field of ["modelNumber","upc","gtin","mpn","imageUrl","releaseYear"])assert.equal(p[field],undefined);
++  assert.deepEqual(products.find(r=>r.slug===p.slug),{brand:"minn-kota",slug:p.slug,name:p.name,model:null,category:"outdoors"});
++  const u=new URL(p.source.url);assert.equal(u.host,"minnkota.johnsonoutdoors.com");assert.equal(u.search,"");assert.equal(p.source.market,"US");
++  const choice={id:null,key:p.slug,name:p.name,category:"outdoors",model:null};assert.equal(officialProductSource(maker,choice),p.source.url);
++  for(const wrong of [{...choice,name:p.name+" QUEST"},{...choice,model:"fixture"},{...choice,barcodeVariant:{id:"fixture",name:"36V"}},{...choice,category:"home"},{...choice,id:id(7),key:id(7)}])assert.equal(officialProductSource(maker,wrong),null);
++  assert.equal(officialProductSource({...maker,id:id(8)},{...choice,id:id(9),key:id(9)}),null);
++ }
++ assert.equal(reviewedSourceForDifferentProduct(minn.products[2].source.url,minn.products[3].source.url),true);
++});
++test("complete printed Minn Kota is only a confirmed local maker; generic motor and competing labels cannot auto-fill",()=>{
++ const l=(...a)=>a.map(text=>({text,confidence:.99}));
++ assert.deepEqual(localKnownPrintedBrand(l("MINN KOTA")),maker);assert.deepEqual(reviewPrintedNameHint(l("MINN KOTA"),true),{state:"none"});
++ assert.equal(localKnownPrintedBrand(l("TERROVA")),null);
++ for(const name of names)assert.equal(localAutomaticLabelPick(l("MINN KOTA",name)),null);
++ assert.equal(localKnownPrintedBrand(l("MINN KOTA","SHIMANO")),null);assert.equal(hasCompetingReviewedMakerEvidence(l("MINN KOTA","SHIMANO")),true);
++});
++test("Fishing retains spinning reels and gains independent exact trolling motor photos and related families",()=>{
++ let n=0;const photo=(label,brand="Minn Kota",extra={})=>{const pid=id(++n);return {id:pid,title:"Synthetic fishing photo "+n,category:"outdoors",brand,price:null,url:null,image_url:"https://fixture.invalid/fishing-"+n+".png",user_id:id(99),catalog_product_id:null,catalog_variant_id:null,product_label:label,moderation:{product_id:pid,status:"approved",is_hidden:false,is_blurred:false},...extra};};
++ const valid=names.map(p=>photo(p)),same=photo(names[2]),reel=photo("Stradic FM","Shimano"),hidden=photo(names[2]);hidden.moderation.is_hidden=true;
++ const all=[...valid,same,reel,hidden,photo("Terrova"),photo("Terrova Family 36V"),photo(names[2],"Daiwa"),photo(names[2],"Minn Kota",{catalog_product_id:id(90)})];
++ const rows=creatorTaggedFitnessRows(all,new Set(all.map(p=>p.id)),new Map(),true,"outdoors");assert.equal(rows.length,6);
++ assert.deepEqual(creatorTaggedFitnessChoices(rows,{}).map(x=>[x.label,x.count]),[["Fishing",6]]);
++ let s=chooseCreatorTaggedFitnessStep(rows,{},"fishing");assert.deepEqual(creatorTaggedFitnessChoices(rows,s).map(x=>[x.label,x.count]),[["Spinning Reels",1],["Trolling Motors",5]]);
++ s=chooseCreatorTaggedFitnessStep(rows,s,"trolling-motors");s=chooseCreatorTaggedFitnessStep(rows,s,"minn-kota");s=chooseCreatorTaggedFitnessStep(rows,s,"minn-kota-terrova-family");
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,s).map(r=>r.id),[valid[2].id,same.id]);
++ assert.deepEqual(creatorLabelRelatedPhotos(valid[2],all,new Set(),()=>true,null,true,false,false,true),[same]);
++ assert.deepEqual(creatorLabelRelatedPhotos(valid[2],all,new Set(),()=>true,null,true),[]);
++ assert.deepEqual(creatorLabelRelatedPhotos(valid[3],all,new Set(),()=>true,null,true,false,false,true),[]);
++});
++test("source-on/off and actual WebKit Minn Kota journeys isolate fixture environment",()=>{
++ for(const [name,mode,webkit] of [["minnKotaCreatorOn","on",undefined],["minnKotaCreatorOff","off",undefined],["webkitMinnKotaCreatorOn","on","1"]]){
++  const e=environmentForCheck({SUPABASE_ACCESS_TOKEN:"fixture-invalid",EXPO_PUBLIC_SUPABASE_URL:"fixture-invalid",PENCHANT_SMOKE_MINN_KOTA_CREATOR:"invalid"},name);assert.deepEqual(selectChecks(["--suite",name,"--plan"]).names,[name]);
++  assert.equal(e.PENCHANT_SMOKE_MINN_KOTA_CREATOR,mode);assert.equal(e.PENCHANT_SMOKE_FISHING_SOURCE_JOURNEY,mode);assert.equal(e.PENCHANT_SMOKE_WEBKIT_APP,webkit);assert.equal(e.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(e.EXPO_PUBLIC_SUPABASE_URL,undefined);
++ }
++});

@@ -1,0 +1,108 @@
+{
+  "baseSource": "b049edbc59f3c680f0e97753321097b685709667",
+  "candidateSource": "0103d6402891ce8461694c21df80403bbb2ad7c2",
+  "baseOverlaySha256": "f783398f7157afc5aded1bd099b08b9bb93f4b71cd53d8eb546b074ccf8302c1",
+  "patchSha256": "ebcb6fa8f59e7b1c8ec01aa8181fda2c7a21b85427a33e9cfd795ec1ad40aea9",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "f73a8bb0b84d6955c40ff5bb536d7323c6d2aa1cf7f6392f2e362b4c08ab624c",
+      "afterSha256": "b824da37db4656d948d2a1259d6332204fa7fc622746b375e4134a08d1b5de9b"
+    },
+    {
+      "path": "app/category/[category].tsx",
+      "beforeSha256": "5d25bc2566ace530953b31e9b083a5deebd93a9db3d97f49f86649df7cba0ab4",
+      "afterSha256": "399b993d3f484c64ed4d0f979daddd8ecc5127b52bb24e770e1a990d743dad33"
+    },
+    {
+      "path": "catalog-data/outdoors/minn-kota.json",
+      "beforeSha256": null,
+      "afterSha256": "8e42def79a6125ea9e159527005c7e28b429c54ee1fb2972ee45c11d8b3bbc7d"
+    },
+    {
+      "path": "catalog-data/taxonomy.json",
+      "beforeSha256": "9b9691adf5c39622b89964f2f43527bcf8b6e09575e718a4da16f7083f4b6db3",
+      "afterSha256": "a0dd4eadc16336185f273c382dd3ffe05da4120015cde28624b894cd043a73f9"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "70c7f72fd54c1ca97f00a7947ae0a1d3bcf1713f9dde9ff1d21973de048e577c",
+      "afterSha256": "2f866fed699d1ba6b7df7f60d9b4635ba4be13e0202b991d5bad9c368bb31202"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "50fa5751bd8ce3021e70de0ebe7cb79c3a1252063ca75293beffe9c54a2bce12",
+      "afterSha256": "8c88e639c00cd44463cbe8ad3e6c447751420949e5a6678962905e6242cb324c"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "e7cf03450555e4da9d98f4e3f33def8511a20aaa8e3c57bf6821c489821ce125",
+      "afterSha256": "c5c0823b30fac690b04db6992449e195dad1ef7a383b8c0e4a7f9c15905d1098"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "f9a4492bab56dd54880c3a077cc6458e0c8f90bd0b4b446269188c4bf26c9e65",
+      "afterSha256": "b96d27fe341391845d3584deb50ff876ba6bc42d9df83bb3c9335fff75bfa331"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "19f29fb77c6361b75c22f43ba68531ddc7982c06b624a4011028adbc84c19cd8",
+      "afterSha256": "300f33014301293eb640a99eeb6b7a47ca87bd5d98dc292ae45174b6caa03ca3"
+    },
+    {
+      "path": "scripts/README-photo-led-core-review.md",
+      "beforeSha256": "4750747bdf8b33b654406b36de39987e8e330ff83ff944a6ca62318f98506d73",
+      "afterSha256": "61fde2a87f51b7b0853bbe52273c62487c0d735014ba12886f60c3ec6c9baf1c"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "9aed6ad9299a8f5eaf7aea54667a0a4284ea99bb5d2b7bbebaf63c56fb9b9b1c",
+      "afterSha256": "3674d5c5a3d3443f88770d5e67312fce2b5861c65a99f887feb2574a26e3014f"
+    },
+    {
+      "path": "scripts/photo-led-core-review.mjs",
+      "beforeSha256": "60c7c8c6b68702d0169582c42e7b79a9d5d1013156dcdd8a19b0563f67da782a",
+      "afterSha256": "c4d459d133a53b654a40dbd66e2d515dda379a10d922f39a6b145e35784839fa"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "f794ba6943412e7ef84e5589c4bff32d86f0368d4fc92a721761382661d32773",
+      "afterSha256": "f36e6957d8be8bda7fb8933ea7b67b30b81239fc2242cc5ce3acef7a3d11b9ca"
+    },
+    {
+      "path": "scripts/staging/read-photo-led-core-catalog.sql",
+      "beforeSha256": "4ee9bb4d453e95e325c983f41ced08358a656a90c7b7cd763b96d543dde75b9f",
+      "afterSha256": "8b0d1e7bfe3421b20683441d9c7f956e2057be3b1bee6639b1729791659c88e5"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "a62014a9aaa93cf492121deee444f989559b1500296b0f84b80b50cfbd07afde",
+      "afterSha256": "f279801ac4a6469cbafedbde23b813c93dc7d8d97dbd2852bdcc1189eedf5f8a"
+    },
+    {
+      "path": "scripts/test-local-known-printed-brand.mjs",
+      "beforeSha256": "1e4fdaa7e8752cbb90a2056717e84fada48c485cbbbfcb429371d117baf088f8",
+      "afterSha256": "16c3cd168139d6d83967baf5a7efa480a64e3d9b9d9152e5f80e82d99998b059"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "5191df82623012094d938ec5d912aa3f48a426e6adc51f035fc442fa282c13a0",
+      "afterSha256": "591077adcfb7f374637ed806e0a4534ed6060d28e39b545e8f7a9dae6b1b5bba"
+    },
+    {
+      "path": "scripts/test-photo-led-core-review.mjs",
+      "beforeSha256": "b252d7faf65c3eb57a6e5bc1ed40ea6dc1eb66d3b43ddc9fe0b10095c9c542c7",
+      "afterSha256": "3c0f7fb2539f56feb529bd11649245daec96f3371a4b01af3ca231980660ba77"
+    },
+    {
+      "path": "scripts/test-reviewed-brand-name-hints.mjs",
+      "beforeSha256": "761b4756d9407513d99526287c97c4e1dad601e6d5cab79553c2da5cfd02b82f",
+      "afterSha256": "04f9633462b48424fc62ca3e0650ef8b06e6cbe794c43a68e190328e002cc22e"
+    },
+    {
+      "path": "scripts/test-reviewed-minn-kota-parents.mjs",
+      "beforeSha256": null,
+      "afterSha256": "2b82127fdac73163dd81e3d6e39363c1e63fa36cc184466b62e554e65a5c81e1"
+    }
+  ]
+}
