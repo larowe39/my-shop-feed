@@ -15,15 +15,19 @@ env:
   PENCHANT_METRO_WORKERS: "1"
 jobs:
   overlay-check:
-    name: Private local recognition compatibility - ${{ matrix.group }}
+    name: Private social activity recovery - ${{ matrix.group }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: WebKit local worker and retirement
-          - group: Native JPEG review and heldout capture seal
+          - group: Signed-in recovery and oversized response
+            suites: --suite privateSocialActivityRecovery
+          - group: Default-off activity isolation
+            suites: --suite privateSocialActivityDisabled
+          - group: Private activity policy and native source
+            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -370,24 +374,52 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact one-file expanded Red Bull capture cohort.")
           PY
+      - name: Verify exact private activity account-bound transport overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/private-activity-transport")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="70c4aa35d39d095e7bb7dc93cb455a0a1b267324d772a40a91e1eb67c2984e43" and len(m["files"])==6
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="84f7b270effdc69090f0916636fb1335fd1afc4335e4798149b46d648d7399fc"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact six-file account-bound activity overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --ignore-scripts --no-audit --no-fund
-      - name: Install Playwright WebKit (Linux proxy, not iPhone)
-        if: matrix.group == 'WebKit local worker and retirement'
+      - name: Stage pinned local OCR fixtures
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          npx --no-install playwright-core install --with-deps webkit
-      - name: Verify actual local worker in Linux WebKit
-        if: matrix.group == 'WebKit local worker and retirement'
+          npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
+          node tools/local-label-ocr/stage-assets.mjs
+      - name: Verify account activity policy, disposable DB and native source maps
+        if: matrix.group == 'Private activity policy and native source'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          export PENCHANT_CLASSICAL_WEBKIT_PATH="$(node -e 'process.stdout.write(require("playwright-core").webkit.executablePath())')"
-          test -x "$PENCHANT_CLASSICAL_WEBKIT_PATH"
-          node --test scripts/test-browser-classical-worker.mjs
-      - name: Verify private native sample and synthetic evaluation custody
-        if: matrix.group == 'Native JPEG review and heldout capture seal'
+          node --experimental-strip-types --test scripts/test-own-social-activity.mjs scripts/test-own-social-activity-read.mjs scripts/test-own-social-activity-transport.mjs scripts/test-own-social-activity-db.mjs
+          npx --no-install tsc --noEmit
+          node scripts/check-native-pilot.mjs --cloud-private-collections-fixture app/social-activity.tsx lib/ownSocialActivityRead.ts lib/ownSocialActivityTransport.ts
+      - name: Install Playwright Chromium
+        if: matrix.suites != ''
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-native-visual-reference-review.mjs scripts/test-evaluate-classical-heldout-cohort.mjs scripts/test-classical-capture-worksheet.mjs scripts/test-seal-classical-capture-worksheet.mjs
+          npx --no-install playwright-core install --with-deps --only-shell chromium
+      - name: Verify synthetic private activity recovery and session switch
+        if: matrix.suites != ''
+        env:
+          SUITES: ${{ matrix.suites }}
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node scripts/pilot-regressions.mjs $SUITES

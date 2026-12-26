@@ -1,0 +1,202 @@
+diff --git a/app/social-activity.tsx b/app/social-activity.tsx
+index 13a8f92..a5e0262 100644
+--- a/app/social-activity.tsx
++++ b/app/social-activity.tsx
+@@ -7,9 +7,11 @@ import {useAuth} from "../hooks/AuthContext";
+ import {useProducts} from "../hooks/ProductsContext";
+ import {OWN_SOCIAL_ACTIVITY_READY,type ActivitySession,type OwnActivityLoad} from "../lib/ownSocialActivity";
+ import {loadOwnSocialActivity} from "../lib/ownSocialActivityRead";
++import {createOwnSocialActivityTransport} from "../lib/ownSocialActivityTransport";
+ import {profileSignInHref} from "../lib/authReturn";
+ import {supabase} from "../lib/supabase";
+ 
++const readActivity=createOwnSocialActivityTransport({url:process.env.EXPO_PUBLIC_SUPABASE_URL??"",apiKey:process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY??""});
+ const labelFor=(time:string)=>new Date(time).toLocaleDateString(undefined,{month:"short",day:"numeric"});
+ export default function SocialActivityScreen(){
+   const {session,loading}=useAuth();
+@@ -54,7 +56,7 @@ function OwnActivityReader({recipientId,marker}:ActivitySession){
+     const controller=new AbortController();request.current=controller;
+     setResult(undefined);
+     void loadOwnSocialActivity({recipientId,marker},readSession,
+-      signal=>supabase.rpc("read_own_social_activity_v1").abortSignal(signal),controller.signal)
++      signal=>readActivity(signal,{recipientId,marker}),controller.signal)
+       .then(value=>{
+         if(request.current===controller&&!controller.signal.aborted)setResult({scope,outcome:value});
+       });
+diff --git a/lib/ownSocialActivityRead.ts b/lib/ownSocialActivityRead.ts
+index b7cfeaa..2ab0711 100644
+--- a/lib/ownSocialActivityRead.ts
++++ b/lib/ownSocialActivityRead.ts
+@@ -1,9 +1,9 @@
+ import {catalogReadWithDeadline} from "./catalogReadDeadline.ts";
+ import {missingOwnActivityRpc,parseOwnSocialActivity,sameActivitySession,type ActivitySession,type OwnActivityLoad} from "./ownSocialActivity.ts";
+ 
+-// No token is sent to the feature RPC as an argument; the authenticated
+-// Supabase client supplies its own existing bearer session. Match that
+-// session before and after each bounded read, even on same-account reauth.
++// No account or token is sent as a feature RPC argument. The transport
++// supplies the captured bearer; match the live account before and after
++// each bounded read, even on same-account reauth.
+ export async function loadOwnSocialActivity(
+   expected:ActivitySession,readSession:()=>Promise<ActivitySession|null>,
+   read:(signal:AbortSignal)=>PromiseLike<{data:unknown;error:unknown}>,
+diff --git a/lib/ownSocialActivityTransport.ts b/lib/ownSocialActivityTransport.ts
+new file mode 100644
+index 0000000..dd910bb
+--- /dev/null
++++ b/lib/ownSocialActivityTransport.ts
+@@ -0,0 +1,65 @@
++import type {ActivitySession} from "./ownSocialActivity.ts";
++
++// Fifty small aggregate groups fit well inside this cap. Refuse larger
++// network replies before JSON parsing, including chunked browser replies.
++export const MAX_OWN_ACTIVITY_RESPONSE_BYTES=16_384;
++const unavailable=()=>new Error("Private activity response unavailable");
++function reviewedOrigin(raw:string,key:string){
++ try {
++  const u=new URL(raw);
++  if(u.username||u.password||u.search||u.hash||u.pathname!=="/"||u.origin!==raw.replace(/\/$/,""))return null;
++  if(u.protocol==="https:")return u.origin;
++  if(u.protocol==="http:"&&u.hostname==="127.0.0.1"&&key==="offline-test-only")return u.origin;
++ }catch{/* unusable build configuration */}
++ return null;
++}
++function discard(response:Response){void response.body?.cancel?.().catch(()=>{});}
++async function readActivityBody(response:Response,signal:AbortSignal):Promise<unknown>{
++ const length=response.headers.get("content-length");
++ if(signal.aborted||(length!==null&&(!/^\d+$/.test(length)||Number(length)>MAX_OWN_ACTIVITY_RESPONSE_BYTES))){discard(response);throw unavailable();}
++ let text="";
++ if(typeof TextDecoder!=="undefined"&&typeof response.body?.getReader==="function"){
++  const reader=response.body.getReader(),decoder=new TextDecoder("utf-8",{fatal:true});
++  const cancel=()=>{void reader.cancel().catch(()=>{});};
++  signal.addEventListener("abort",cancel,{once:true});
++  let size=0;
++  try{
++   for(;;){
++    if(signal.aborted)throw unavailable();
++    const next=await reader.read();
++    if(signal.aborted)throw unavailable();
++    if(next.done)break;
++    size+=next.value.byteLength;
++    if(size>MAX_OWN_ACTIVITY_RESPONSE_BYTES)throw unavailable();
++    text+=decoder.decode(next.value,{stream:true});
++   }
++   text+=decoder.decode();
++  }catch(error){cancel();throw error;}
++  finally{signal.removeEventListener("abort",cancel);reader.releaseLock();}
++ }else{
++  // Native fetch can expose an already-buffered text response. Bound the
++  // actual UTF-8 size before decoding JSON; the buffer itself is platform-owned.
++  text=await response.text();
++  let size=0;
++  for(const char of text){
++   const cp=char.codePointAt(0)!;
++   size+=cp<0x80?1:cp<0x800?2:cp<0x10000?3:4;
++   if(size>MAX_OWN_ACTIVITY_RESPONSE_BYTES)throw unavailable();
++  }
++ }
++ if(signal.aborted)throw unavailable();
++ return JSON.parse(text);
++}
++export function createOwnSocialActivityTransport({url,apiKey,fetchImpl=fetch}:{url:string;apiKey:string;fetchImpl?:typeof fetch}){
++ const origin=reviewedOrigin(url,apiKey);
++ return async function read(signal:AbortSignal,owner:ActivitySession):Promise<{data:unknown;error:unknown}>{
++  // Capture the exact bearer at the beginning of this read, rather than
++  // letting the SDK resolve a changed singleton session at request time.
++  // The separately checked live account is still reverified after the reply.
++  if(!origin||!apiKey||signal.aborted||typeof owner.marker!=="string"||!owner.marker||owner.marker.length>8192||/[\r\n]/.test(owner.marker))throw unavailable();
++  const response=await fetchImpl(origin+"/rest/v1/rpc/read_own_social_activity_v1",{method:"POST",headers:{"Content-Type":"application/json",apikey:apiKey,Authorization:"Bearer "+owner.marker},body:"{}",signal,credentials:"omit",redirect:"error",cache:"no-store",referrerPolicy:"no-referrer"});
++  if(response.redirected||signal.aborted||(!response.ok&&response.status!==404)){discard(response);throw unavailable();}
++  const value=await readActivityBody(response,signal);
++  return response.ok?{data:value,error:null}:{data:null,error:value};
++ };
++}
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 543ab08..196bd8d 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1142,6 +1142,8 @@ const suites = Object.freeze({
+   sellerPublish: { PENCHANT_SMOKE_SELLER_PUBLISH: "1" },
+   communitySafetyPilot: { PENCHANT_SMOKE_COMMUNITY_SAFETY_PILOT: "1" },
+   socialCommunityPilot: { PENCHANT_SMOKE_SOCIAL_COMMUNITY_PILOT: "1" },
++  privateSocialActivityRecovery: { PENCHANT_SMOKE_RECOVERED_SOCIAL: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  privateSocialActivityDisabled: { PENCHANT_SMOKE_RECOVERED_SOCIAL: "0", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   creatorSearchCommunityPilot: { PENCHANT_SMOKE_CREATOR_SEARCH_COMMUNITY: "1" },
+   creatorSecondVisit: { PENCHANT_SMOKE_CREATOR_RETURN: "1" },
+   creatorPublishAndReturn: { PENCHANT_SMOKE_CREATOR_PUBLISH_AND_RETURN: "1" },
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index b008d68..9177359 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -6850,6 +6850,10 @@ test(discoveryPhotoRecovery
+         {kind:"creator_follows",photo_id:null,count:2,latest_at:"2026-12-22T07:00:00Z"}]};
+       await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/rpc/read_own_social_activity_v1",async r=>{
+         reads++;assert.equal(r.request().method(),"POST");assert.deepEqual(r.request().postDataJSON(),{});
++        const bearer=(r.request().headers().authorization??"").replace(/^Bearer /,"");
++        let actor=null;try{actor=JSON.parse(Buffer.from(bearer.split(".")[1],"base64url").toString("utf8")).sub;}catch{}
++        assert.equal(actor,mode==="buyer"?commerceBuyerId:commerceCreatorId);
++        if(mode==="oversized")return r.fulfill({json:{...envelope,unexpected:"é".repeat(9000)}});
+         if(mode==="missing")return r.fulfill({status:404,json:{code:"PGRST202",message:"Could not find the function public.read_own_social_activity_v1 in the schema cache"}});
+         if(mode==="foreign")return r.fulfill({json:{...envelope,recipient_id:commerceBuyerId}});
+         if(mode==="held"){started();await hold;return r.fulfill({json:envelope}).catch(()=>{});}
+@@ -6868,6 +6872,7 @@ test(discoveryPhotoRecovery
+       await btn("Your activity").click();await page.waitForURL(origin+"/social-activity");
+       await visibleText("Activity isn’t available on this preview yet.").waitFor();assert.equal(await visibleText("No recent likes or follows yet.").count(),0);
+       mode="foreign";await btn("Retry activity").click();await visibleText("Couldn’t load your activity. Try again.").waitFor();
++      mode="oversized";await btn("Retry activity").click();await visibleText("Couldn’t load your activity. Try again.").waitFor();assert.equal(await visibleText("No recent likes or follows yet.").count(),0);
+       mode="normal";await btn("Retry activity").click();await visibleText("3 recent likes on your photo").waitFor();await visibleText("2 recent followers").waitFor();
+       mode="held";await btn("Refresh activity").click();await seen;
+       await page.goto(origin+"/profile");await btn("Sign Out").click();
+diff --git a/scripts/test-own-social-activity-transport.mjs b/scripts/test-own-social-activity-transport.mjs
+new file mode 100644
+index 0000000..c4250d9
+--- /dev/null
++++ b/scripts/test-own-social-activity-transport.mjs
+@@ -0,0 +1,47 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {createOwnSocialActivityTransport,MAX_OWN_ACTIVITY_RESPONSE_BYTES} from "../lib/ownSocialActivityTransport.ts";
++import {loadOwnSocialActivity} from "../lib/ownSocialActivityRead.ts";
++const id=n=>"7e000000-0000-4000-8000-"+String(n).padStart(12,"0");
++const owner={recipientId:id(1),marker:"synthetic-old"},other={recipientId:id(2),marker:"synthetic-new"};
++const valid={recipient_id:id(1),window_days:7,complete:true,groups:[]};
++const signal=()=>new AbortController().signal;
++const make=fetchImpl=>createOwnSocialActivityTransport({url:"https://fixture.invalid",apiKey:"fixture-public",fetchImpl});
++test("activity sends only the captured session bearer, not identity arguments or singleton credentials",async()=>{
++ let live=owner,requests=[];
++ const read=make(async(url,init)=>{live=other;requests.push({url,init});return new Response(JSON.stringify(valid));});
++ const result=await loadOwnSocialActivity(owner,async()=>live,s=>read(s,owner));
++ assert.equal(result.status,"error");assert.equal(requests.length,1);
++ const {url,init}=requests[0];assert.equal(url,"https://fixture.invalid/rest/v1/rpc/read_own_social_activity_v1");assert.equal(init.headers.Authorization,"Bearer synthetic-old");assert.equal(init.headers.apikey,"fixture-public");assert.equal(init.body,"{}");assert.equal(init.credentials,"omit");assert.equal(init.redirect,"error");assert.equal(init.cache,"no-store");assert.equal(init.referrerPolicy,"no-referrer");
++ assert.deepEqual(await loadOwnSocialActivity(owner,async()=>owner,s=>read(s,owner)),{status:"ready",activity:valid});
++});
++test("unapproved endpoint and malformed or retired bearer make no request",async()=>{
++ let calls=0;const fake=async()=>{calls++;return new Response("{}");};
++ for(const url of ["http://fixture.invalid","https://fixture.invalid/extra","https://user@fixture.invalid","https://fixture.invalid/?q=1","http://127.0.0.1:4321"])await assert.rejects(createOwnSocialActivityTransport({url,apiKey:"fixture-public",fetchImpl:fake})(signal(),owner));
++ const read=make(fake),a=new AbortController();a.abort();
++ await assert.rejects(read(a.signal,owner));for(const marker of ["","x\ny","x".repeat(8193)])await assert.rejects(read(signal(),{...owner,marker}));assert.equal(calls,0);
++});
++test("missing exact function remains unavailable; permission and unexpected errors remain errors",async()=>{
++ const missing={code:"PGRST202",message:"Could not find the function public.read_own_social_activity_v1 in the schema cache"};
++ for(const [status,value,expected] of [[404,missing,"unavailable"],[401,missing,"error"],[404,{...missing,message:"other function"},"error"],[500,{code:"42501"},"error"],[200,{...valid,recipient_id:other.recipientId},"error"]]){
++  const read=make(async()=>new Response(JSON.stringify(value),{status}));assert.equal((await loadOwnSocialActivity(owner,async()=>owner,s=>read(s,owner))).status,expected);
++ }
++});
++test("bounds declared and actual streamed bytes, cancels the excess and rejects malformed UTF-8",async()=>{
++ let reads=0,canceled=0;const stream=new ReadableStream({pull(c){reads++;c.enqueue(new Uint8Array(8192).fill(32));},cancel(){canceled++;}},{highWaterMark:0});
++ await assert.rejects(make(async()=>new Response(stream))(signal(),owner));assert.equal(canceled,1);assert.equal(reads,3);
++ let declaredCanceled=0;const declared=new ReadableStream({cancel(){declaredCanceled++;}},{highWaterMark:0});
++ await assert.rejects(make(async()=>new Response(declared,{headers:{"content-length":String(MAX_OWN_ACTIVITY_RESPONSE_BYTES+1)}}))(signal(),owner));assert.equal(declaredCanceled,1);
++ await assert.rejects(make(async()=>new Response(new Uint8Array([0xff,0xfe])))(signal(),owner));
++});
++test("native buffered response is bounded by UTF-8 bytes before JSON parse",async()=>{
++ const read=text=>make(async()=>({ok:true,redirected:false,status:200,headers:new Headers(),body:null,text:async()=>text}));
++ assert.deepEqual(await read(JSON.stringify(valid))(signal(),owner),{data:valid,error:null});
++ const oversized=JSON.stringify({data:"é".repeat(9000)});assert(oversized.length<MAX_OWN_ACTIVITY_RESPONSE_BYTES);await assert.rejects(read(oversized)(signal(),owner));
++});
++test("retired read cancels a blocked body; redirect never parses an aggregate",async()=>{
++ let cancel=0,started;const beginning=new Promise(resolve=>started=resolve),a=new AbortController();
++ const stream=new ReadableStream({pull(){started();return new Promise(()=>{});},cancel(){cancel++;}},{highWaterMark:0});
++ const p=make(async()=>new Response(stream))(a.signal,owner);await beginning;a.abort();await assert.rejects(p);assert.equal(cancel,1);
++ let parsed=false;const r=make(async()=>({ok:true,redirected:true,status:200,headers:new Headers(),body:null,text:async()=>{parsed=true;return JSON.stringify(valid);}}));await assert.rejects(r(signal(),owner));assert.equal(parsed,false);
++});
