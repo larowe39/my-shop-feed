@@ -1,0 +1,20 @@
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index d336a2b..5653f71 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -12637,7 +12637,14 @@ test(discoveryPhotoRecovery
+         state.profileAvatarUrl=body.avatar_url;state.profileBio=body.bio;
+         return route.fulfill({status:201,json:[]});
+       });
+-      await page.goto(origin+"/edit-profile");const name=page.getByRole("textbox",{name:"Display Name",exact:true}),bio=page.getByRole("textbox",{name:"Bio",exact:true});await name.waitFor();
++      // Use the actual in-app route after the signed-in profile is ready, rather
++      // than tearing down the document while WebKit is still loading it.
++      await visibleText("Fixture Tester").waitFor();
++      await page.getByRole("button",{name:"Edit Profile",exact:true}).press("Enter");
++      await page.waitForURL(origin+"/edit-profile");
++      const name=page.getByRole("textbox",{name:"Display Name",exact:true}),bio=page.getByRole("textbox",{name:"Bio",exact:true});await name.waitFor();
++      await page.waitForFunction(()=>[...document.querySelectorAll("input")].some(el=>el.value==="Fixture Tester"));
++      assert.equal(await name.inputValue(),"Fixture Tester");assert.equal(await bio.inputValue(),"Fixture Bio");
+       await name.fill("Fixture updated name");await bio.fill("Fixture updated bio");
+       const [chooser]=await Promise.all([page.waitForEvent("filechooser"),page.getByRole("button",{name:"Change Photo",exact:true}).click()]);await chooser.setFiles({name:"avatar.png",mimeType:"image/png",buffer:fixtureAvatarPng});
+       await visibleText("Photo selected. It uploads when you save.").waitFor();
