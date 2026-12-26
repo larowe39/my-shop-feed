@@ -1,0 +1,38 @@
+{
+  "baseSource": "a55eea63baf478293b2149a3396954503740d12e",
+  "candidateSource": "f049639eb5d7451c5a05f57e83329b8ede3ffe6b",
+  "baseOverlaySha256": "78d42f223c1eb47492cd5539fc30b13fb0212506373fc1fa20a89f459e4b7177",
+  "patchSha256": "29c5640a909423c17c51fb5aa2854ed57c58769747a885f623b99218983df1df",
+  "files": [
+    {
+      "path": "scripts/build-reviewed-named-audio-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "f662dc9266e13049cc05f4d72d2a3ef8cf675bca04541234d81f1bade6cb73c4"
+    },
+    {
+      "path": "scripts/build-reviewed-named-home-readiness.mjs",
+      "beforeSha256": "e33928d88ed3d489399e1e816d549c502cb75502d665f47baa6ae64918a116b3",
+      "afterSha256": "f284440ea7bc7e757a85c6ddc9ff2299165050933fcce1415875083929bb8b88"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "420e3b2381cad955caf464faa72cad3093de4a611f858310dc14c59f627aea54",
+      "afterSha256": "976f7422c617e0c93cb6bc5afc59326d1c8d611847d91c06698f5eb2cac919b1"
+    },
+    {
+      "path": "scripts/staging/read-jbl-home-audio-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "d06072ac651ab66d5916ee8408255f052727bb8823c8f07b420cc563ca30fe7c"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "67b91bd04b0e050286dd9b62f90610015e788f1ee45161e8c39c09ecb1a16c47",
+      "afterSha256": "a555ef43292fb3d8e0c2933a4cf88d0c3bc00a63a140f94c99e5dc0ac436fd7e"
+    },
+    {
+      "path": "scripts/test-reviewed-named-audio-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "6fb13faee51b0a5018af623ba3608292fc46ea136e0f926e6431b6affcff8880"
+    }
+  ]
+}
