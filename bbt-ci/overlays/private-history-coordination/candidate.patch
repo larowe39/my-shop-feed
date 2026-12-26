@@ -1,0 +1,281 @@
+diff --git a/lib/browserHistoryCoordinator.ts b/lib/browserHistoryCoordinator.ts
+new file mode 100644
+index 0000000..da45388
+--- /dev/null
++++ b/lib/browserHistoryCoordinator.ts
+@@ -0,0 +1,24 @@
++import type { HistoryCoordinator } from "./recentlyViewedStore";
++
++// A private, same-origin browser lock prevents two tabs reading the same old
++// history and then overwriting each other's views or clear/consent decisions.
++// Older browsers retain the existing local queue and revision fence. Do not
++// retry a rejected acquired operation without the lock.
++export function browserHistoryCoordinator(
++  locks: LockManager | undefined = typeof navigator === "undefined" ? undefined : navigator.locks,
++  waitMs = 4000,
++): HistoryCoordinator | undefined {
++  if (!locks || typeof locks.request !== "function") return undefined;
++  return async (key, run) => {
++    const controller = new AbortController();
++    const waiting = setTimeout(() => controller.abort(), waitMs);
++    try {
++      return await locks.request(key, { mode: "exclusive", signal: controller.signal }, async () => {
++        clearTimeout(waiting);
++        return run();
++      });
++    } finally {
++      clearTimeout(waiting);
++    }
++  };
++}
+diff --git a/lib/recentlyViewed.ts b/lib/recentlyViewed.ts
+index a7476a9..8f176e4 100644
+--- a/lib/recentlyViewed.ts
++++ b/lib/recentlyViewed.ts
+@@ -1,4 +1,7 @@
+ import AsyncStorage from "@react-native-async-storage/async-storage";
++import { Platform } from "react-native";
++import { browserHistoryCoordinator } from "./browserHistoryCoordinator";
+ import { createRecentlyViewedStore } from "./recentlyViewedStore";
+ 
+-export const recentlyViewed = createRecentlyViewedStore(AsyncStorage);
++export const recentlyViewed = createRecentlyViewedStore(AsyncStorage,
++  Platform.OS === "web" ? browserHistoryCoordinator() : undefined);
+diff --git a/lib/recentlyViewedStore.ts b/lib/recentlyViewedStore.ts
+index ce70a6b..05a2eb9 100644
+--- a/lib/recentlyViewedStore.ts
++++ b/lib/recentlyViewedStore.ts
+@@ -32,7 +32,11 @@ function parse(raw: string | null, revision: string): string[] {
+   }
+ }
+ 
+-export function createRecentlyViewedStore(storage: Storage) {
++export type HistoryCoordinator = <T>(key: string, run: () => Promise<T>) => Promise<T>;
++
++const independent: HistoryCoordinator = (_key, run) => run();
++
++export function createRecentlyViewedStore(storage: Storage, coordinate: HistoryCoordinator = independent) {
+   const pending = new Map<string, Promise<void>>();
+   const revision = () => Date.now().toString(36) + "_" + Math.random().toString(36).slice(2);
+ 
+@@ -45,17 +49,19 @@ export function createRecentlyViewedStore(storage: Storage) {
+   async function read(userId: string): Promise<RecentlyViewed> {
+     if (!ID.test(userId)) return blank();
+     await pending.get(userId);
+-    const current = await version(userId);
+-    if (!current) return blank();
+-    const ids = parse(await storage.getItem(key(userId)), current);
+-    return (await version(userId)) === current ? { enabled: true, ids } : blank();
++    return coordinate(key(userId), async () => {
++      const current = await version(userId);
++      if (!current) return blank();
++      const ids = parse(await storage.getItem(key(userId)), current);
++      return (await version(userId)) === current ? { enabled: true, ids } : blank();
++    });
+   }
+ 
+   function enqueue(userId: string, run: () => Promise<RecentlyViewed>) {
+     if (!ID.test(userId)) return Promise.resolve(blank());
+     // Serialize changes from this app across screens. Separate consent from
+     // the list, so another tab with a stale view cannot turn tracking back on.
+-    const operation = (pending.get(userId) ?? Promise.resolve()).then(run);
++    const operation = (pending.get(userId) ?? Promise.resolve()).then(() => coordinate(key(userId), run));
+     const barrier = operation.then(() => {}, () => {});
+     pending.set(userId, barrier);
+     void barrier.then(() => {
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 5a4b7c4..7d8be02 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1348,6 +1348,8 @@ const suites = Object.freeze({
+   viewingHistoryLoadedPhoto: { PENCHANT_SMOKE_HISTORY_LOADED_PHOTO: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   viewingHistoryAccountSwitch: { PENCHANT_SMOKE_HISTORY_ACCOUNT_SWITCH: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   viewingHistoryUnavailable: { PENCHANT_SMOKE_HISTORY_UNAVAILABLE: "1" },
++  webkitViewingHistorySimultaneousViews: { PENCHANT_SMOKE_WEBKIT_APP: "1", PENCHANT_SMOKE_HISTORY_SIMULTANEOUS_VIEWS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  viewingHistorySimultaneousViews: { PENCHANT_SMOKE_HISTORY_SIMULTANEOUS_VIEWS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   viewingHistoryTabClear: { PENCHANT_SMOKE_HISTORY_TAB_CLEAR: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   historyCollectionGesturesOn: { PENCHANT_SMOKE_RECENTLY_VIEWED:"1",PENCHANT_SMOKE_HISTORY_COLLECTION_GESTURES:"on",PENCHANT_SMOKE_INDEPENDENT_COLLECTIONS:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+   historyCollectionGesturesOff: { PENCHANT_SMOKE_RECENTLY_VIEWED:"1",PENCHANT_SMOKE_HISTORY_COLLECTION_GESTURES:"off",PENCHANT_SMOKE_INDEPENDENT_COLLECTIONS:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index c77c04b..a354c7c 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -348,8 +348,9 @@ const historyBlockReturn = process.env.PENCHANT_SMOKE_HISTORY_BLOCK_RETURN === "
+ const historyLoadedPhoto = process.env.PENCHANT_SMOKE_HISTORY_LOADED_PHOTO === "1";
+ const historyUnavailableSmoke = process.env.PENCHANT_SMOKE_HISTORY_UNAVAILABLE === "1";
+ const historyTabClearSmoke = process.env.PENCHANT_SMOKE_HISTORY_TAB_CLEAR === "1";
++const historySimultaneousViews = process.env.PENCHANT_SMOKE_HISTORY_SIMULTANEOUS_VIEWS === "1";
+ const historyCollectionGestureMode = process.env.PENCHANT_SMOKE_HISTORY_COLLECTION_GESTURES;
+-const recentlyViewedSmoke = historyTabClearSmoke || historyAccountSwitchSmoke || historyUnavailableSmoke || historyRecoverySmoke || process.env.PENCHANT_SMOKE_RECENTLY_VIEWED === "1";
++const recentlyViewedSmoke = historySimultaneousViews || historyTabClearSmoke || historyAccountSwitchSmoke || historyUnavailableSmoke || historyRecoverySmoke || process.env.PENCHANT_SMOKE_RECENTLY_VIEWED === "1";
+ const savedEmptySmoke = process.env.PENCHANT_SMOKE_SAVED_EMPTY === "1";
+ const searchPrivacySmoke = process.env.PENCHANT_SMOKE_SEARCH_PRIVACY === "1";
+ const listingPriceSmoke = process.env.PENCHANT_SMOKE_LISTING_PRICE === "1";
+@@ -1085,6 +1086,8 @@ test(discoveryPhotoRecovery
+   ? "local history records a public photo after a successful load, not a failed or covered image"
+   : historyAccountSwitchSmoke
+   ? "separate people sharing a browser see only their own separately enabled local history"
++  : historySimultaneousViews
++  ? "two open tabs preserve both simultaneous photo views, then disable history without resurrection"
+   : historyTabClearSmoke
+   ? "clearing or disabling local history in another open tab updates the current history without a reload"
+   : historyUnavailableSmoke
+@@ -19274,6 +19277,66 @@ test(discoveryPhotoRecovery
+         return;
+       }
+ 
++      if (historySimultaneousViews) {
++        const key = "penchant.recently-viewed.v1.00000000-0000-4000-8000-000000000001";
++        await page.getByRole("button", { name: "Clear history", exact: true }).press("Enter");
++        await page.getByRole("button", { name: "Confirm clear history", exact: true }).press("Enter");
++        await visibleText("Nothing to show yet").waitFor();
++        const one = await context.newPage();
++        const two = await context.newPage();
++        try {
++          await Promise.all([one.goto(origin), two.goto(origin)]);
++          const onePhoto = one.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true });
++          const twoPhoto = two.getByRole("button", { name: `View details for ${otherFixtureTitle}`, exact: true });
++          await Promise.all([onePhoto.waitFor(), twoPhoto.waitFor()]);
++          // Hold the actual same-origin Web Lock, then request two different
++          // photo views. Neither may write before the previous operation exits.
++          await page.evaluate(async key => {
++            if (!navigator.locks) throw Error("Expected Web Locks in the isolated browser");
++            await new Promise(resolve => {
++              void navigator.locks.request(key, () => new Promise(release => {
++                window.releaseFixtureHistoryLock = release;
++                resolve();
++              }));
++            });
++          }, key);
++          const waitPending = n => page.waitForFunction(async ({ key, n }) =>
++            (await navigator.locks.query()).pending.filter(lock => lock.name === key).length >= n,
++            { key, n }, { timeout: 3500 });
++          await onePhoto.click();
++          await one.getByRole("heading", { name: fixtureTitle, exact: true }).waitFor();
++          await waitPending(1);
++          await twoPhoto.click();
++          await two.getByRole("heading", { name: otherFixtureTitle, exact: true }).waitFor();
++          await waitPending(2);
++          assert.equal(await page.evaluate(key => localStorage.getItem(key), key), null);
++          await page.evaluate(() => window.releaseFixtureHistoryLock());
++          await page.waitForFunction(({ key, ids }) => {
++            const stored = JSON.parse(localStorage.getItem(key) ?? "{}");
++            return JSON.stringify(stored.ids) === JSON.stringify(ids);
++          }, { key, ids: [otherProductId, productId] });
++          await page.reload();
++          await row(fixtureTitle).waitFor();
++          await row(otherFixtureTitle).waitFor();
++          assert.equal(await page.getByRole("button", { name: /^Open Fixture Trail/ }).first().getAttribute("aria-label"),
++            `Open ${otherFixtureTitle}`);
++          await page.getByRole("button", { name: "Turn off and clear", exact: true }).press("Enter");
++          await page.getByRole("button", { name: "Turn on history", exact: true }).waitFor();
++          await one.reload();
++          await one.getByRole("heading", { name: fixtureTitle, exact: true }).waitFor();
++          assert.equal(await page.evaluate(key => localStorage.getItem(key + ".permission"), key), null);
++          assert.equal(await page.evaluate(key => localStorage.getItem(key), key), null);
++          assert.equal(state.saveWrites, 0);
++          assert.equal(state.shopClicks, 0);
++          assert.deepEqual(failures, []);
++        } finally {
++          await page.evaluate(() => window.releaseFixtureHistoryLock?.()).catch(() => {});
++          await one.close();
++          await two.close();
++        }
++        return;
++      }
++
+       if (historyTabClearSmoke) {
+         const otherTab = await context.newPage();
+         try {
+diff --git a/scripts/test-recently-viewed.mjs b/scripts/test-recently-viewed.mjs
+index bd6c536..39228ef 100644
+--- a/scripts/test-recently-viewed.mjs
++++ b/scripts/test-recently-viewed.mjs
+@@ -142,3 +142,87 @@ test("browser storage updates are limited to the signed-in viewer’s exact hist
+   assert.equal(recentlyViewedStorageChange("buyer-a", key + ".other"), null);
+   assert.equal(recentlyViewedStorageChange("unknown/invalid", null), null);
+ });
++
++test("two tabs using the same account coordinator retain both simultaneous views", async () => {
++  const data = new Map();
++  const queue = new Map();
++  const coordinated = (key, run) => {
++    const task = (queue.get(key) ?? Promise.resolve()).then(run);
++    queue.set(key, task.catch(() => {}));
++    return task;
++  };
++  const storage = {
++    getItem: async key => data.get(key) ?? null,
++    setItem: async (key, value) => { data.set(key, value); },
++    removeItem: async key => { data.delete(key); },
++  };
++  const one = createRecentlyViewedStore(storage, coordinated);
++  const two = createRecentlyViewedStore(storage, coordinated);
++  await one.setEnabled("buyer-a", true);
++  await two.setEnabled("buyer-b", true);
++  await Promise.all([one.record("buyer-a", "photo-one"), two.record("buyer-a", "photo-two")]);
++  assert.deepEqual(await one.read("buyer-a"), { enabled: true, ids: ["photo-two", "photo-one"] });
++  assert.deepEqual(await two.read("buyer-b"), { enabled: true, ids: [] });
++});
++
++test("browser lock acquisition is bounded; rejected acquisition never falls back to an unlocked mutation", async () => {
++  const { browserHistoryCoordinator } = await import("../lib/browserHistoryCoordinator.ts");
++  let ran = false, requests = 0;
++  const locks = {
++    request(key, options, callback) {
++      assert.equal(key, "penchant.recently-viewed.v1.buyer-a");
++      assert.equal(options.mode, "exclusive");
++      requests++;
++      if (requests === 1) return new Promise((_, reject) =>
++        options.signal.addEventListener("abort", () => reject(new Error("Lock timeout")), { once: true }));
++      return callback();
++    },
++  };
++  const coordinate = browserHistoryCoordinator(locks, 10);
++  await assert.rejects(coordinate("penchant.recently-viewed.v1.buyer-a", async () => { ran = true; }), /Lock timeout/);
++  assert.equal(ran, false);
++  assert.equal(await coordinate("penchant.recently-viewed.v1.buyer-a", async () => "retry"), "retry");
++  assert.equal(requests, 2);
++  assert.equal(browserHistoryCoordinator(null), undefined);
++});
++
++test("acquired lock stays held until completion, and a failed mutation is never replayed", async () => {
++  const { browserHistoryCoordinator } = await import("../lib/browserHistoryCoordinator.ts");
++  let runs = 0, signal;
++  const coordinate = browserHistoryCoordinator({ request(_key, options, callback) {
++    signal = options.signal;
++    return callback();
++  } }, 5);
++  await assert.rejects(coordinate("history", async () => {
++    runs++;
++    await new Promise(resolve => setTimeout(resolve, 15));
++    assert.equal(signal.aborted, false);
++    throw new Error("storage error");
++  }), /storage error/);
++  assert.equal(runs, 1);
++});
++
++test("coordinated clear orders pending views and preserves only a genuinely later view", async () => {
++  const data = new Map();
++  const queue = new Map();
++  const coordinate = (key, run) => {
++    const task = (queue.get(key) ?? Promise.resolve()).then(run);
++    queue.set(key, task.catch(() => {}));
++    return task;
++  };
++  const storage = {
++    getItem: async key => data.get(key) ?? null,
++    setItem: async (key, value) => { data.set(key, value); },
++    removeItem: async key => { data.delete(key); },
++  };
++  const one = createRecentlyViewedStore(storage, coordinate);
++  const two = createRecentlyViewedStore(storage, coordinate);
++  await one.setEnabled("buyer-a", true);
++  const prior = one.record("buyer-a", "before-clear");
++  const clear = two.clear("buyer-a");
++  await Promise.all([prior, clear]);
++  await one.record("buyer-a", "after-clear");
++  assert.deepEqual(await two.read("buyer-a"), { enabled: true, ids: ["after-clear"] });
++  await Promise.all([one.setEnabled("buyer-a", false), two.record("buyer-a", "after-disable")]);
++  assert.deepEqual(await one.read("buyer-a"), { enabled: false, ids: [] });
++});
