@@ -1,0 +1,28 @@
+{
+  "baseSource": "fb7428d9ad35cf089751121c3f79da83a1404a1d",
+  "candidateSource": "79b035fac16a1c06bfcdc7a2cdc8ff0274b170fa",
+  "baseOverlaySha256": "be71d097e562bf14a79fa04f11cd98a9867861d81c5fb85fd01321b91f6e6cb3",
+  "patchSha256": "b11045dc22f45850d2581706040bf7565e69875443d2f21fa3b66dacbfabdc27",
+  "files": [
+    {
+      "path": "lib/feedRanking.ts",
+      "beforeSha256": "52491be2eb445cf94097c65a651a91a2970225503c59bf6310089ed10e8fa8f6",
+      "afterSha256": "db3db4ef70c288c755e92809a1c196e85618b764d6982d47dd8767c55ec5361d"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "c5440bb2d47913e9b46f091625935e998f3f533de0428b7f458fe589d320773c",
+      "afterSha256": "c7f7e8e45fced4a50e3eac1491863c88f6e0430c06f36c7cff79b0affeb6f0d8"
+    },
+    {
+      "path": "scripts/test-fallback-discovery-niches.mjs",
+      "beforeSha256": "2b6b223d02c00f8eac04bf3aa286ef11109f745f6442e17f7c244235f5aa91b1",
+      "afterSha256": "aa3af6e90ae555009bfb5b0c4838a94cd956cd38eae98fc95756bab9b22d3e29"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "205015757a1a0a2a83c3286e7e6ffe6fe36a8626df620f429c3c5eaf12da3f08",
+      "afterSha256": "4e7a56e858618bed0e9c6b5cca6382bff5ddc2e06a339cc21af53a5196c46575"
+    }
+  ]
+}

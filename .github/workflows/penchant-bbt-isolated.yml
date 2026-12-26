@@ -22,16 +22,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Complete and incomplete persisted graph joins
+          - group: Verified public fallback structural niche
             engine: chromium
-            suites: --suite persistedTasteIncompleteJoin --suite persistedTasteComplete
-          - group: Truncated and legacy opt-out persisted graph
-            engine: chromium
-            suites: --suite persistedTasteTruncatedReceipt --suite persistedTasteIncompleteJoinOff
-          - group: Explicit WebKit fallback and incomplete persisted join
+            suites: --suite fallbackDiscoveryNiches
+          - group: Verified WebKit public fallback structural niche
             engine: webkit
-            suites: --suite webkitFallbackCanonicalAffinity --suite webkitFallbackCanonicalAffinityOff --suite webkitPersistedTasteIncompleteJoin
-          - group: Complete taste policies and paired native sources
+            suites: --suite webkitFallbackDiscoveryNiches
+          - group: Exact niche policy and native source
             engine: native
             suites: ""
     steps:
@@ -2585,6 +2582,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 5-file complete-persisted-taste overlay.")
           PYOVERLAY
+      - name: Verify exact verified-niche-exploration overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/verified-niche-exploration")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="be71d097e562bf14a79fa04f11cd98a9867861d81c5fb85fd01321b91f6e6cb3" and len(m["files"])==4
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="b11045dc22f45850d2581706040bf7565e69875443d2f21fa3b66dacbfabdc27"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 4-file verified-niche-exploration overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2600,7 +2618,7 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           node --experimental-strip-types --test scripts/test-complete-persisted-taste.mjs scripts/test-fallback-canonical-affinity.mjs scripts/test-fallback-discovery-niches.mjs scripts/test-for-you-v2.js scripts/test-pilot-regressions.mjs scripts/test-loopback-route-transport.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs hooks/ProductsContext.tsx lib/tasteAffinities.ts
+          node scripts/check-native-pilot.mjs lib/feedRanking.ts lib/discoveryFeed.ts
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'
