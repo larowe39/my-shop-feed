@@ -1,0 +1,43 @@
+{
+  "baseSource": "2c976c9e1aa6c0a867926c649b24b06ea1c5fe53",
+  "candidateSource": "a2103814ae8be6a482755bd7120ae8e734232c4d",
+  "baseOverlaySha256": "b8b2098c43acd20aa172cb3503def3024912c2059b8fc72b38c5ddf6f445251d",
+  "patchSha256": "0b7152961ffd45beba7eee859a2d441647e2b9c682ac3327a19bfd3b6257b470",
+  "files": [
+    {
+      "path": "docs/reviewed-brand-name-hints.json",
+      "beforeSha256": "b6d561726b9db78f03aab18ff664ce88d1119bb808ab179ba4539c55af1cd4ca",
+      "afterSha256": "68d439c5ccc51f2a2a6736c7b3097eff9c566d00d00c420df89f6b55711d84c5"
+    },
+    {
+      "path": "lib/localKnownPrintedBrand.ts",
+      "beforeSha256": "ae77d52dced9d8f2ff0f17b6cb72034aa975250d405e5ba9d5e076082c8a18fa",
+      "afterSha256": "6e9a7c10eb1af7c31064681a5e3a45aa4484d474b05c1802597d6768831bc9f4"
+    },
+    {
+      "path": "lib/reviewedBrandNameHints.json",
+      "beforeSha256": "e60ed5ae7305c9efd807a1198f0a20672a524aae437264ebc21d37ec411909d5",
+      "afterSha256": "637ae6eabe55a1d2648d00e2bd92d1947d7169e0c552e283549d93589685b6a5"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "eb80d84fc1d68f8acaae2d5d5ca490815b9503774da2ddd925269b5814c2c0fb",
+      "afterSha256": "e4afada55e53bd26ad47ad58a80d30c9d769c9382a57e9f041446a6999aa0418"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "4a059a1b9ef87b1e7badcff99ae799406179cc5cab7a64d826f8c10b2c4576fe",
+      "afterSha256": "0049e86f76f87d23847d1eb12e7b97ac79fffd9c356a660d32d5d9daadeaa06b"
+    },
+    {
+      "path": "scripts/test-local-known-printed-brand.mjs",
+      "beforeSha256": "c1bdd29b727e1f8a704b02a391752ecfd096bfa8a27088fa32fb08bf55b15b44",
+      "afterSha256": "e2ac33402691f0cdbbf50f61efd3c27c3c9b3c009ee1fa265943f00b44476b4b"
+    },
+    {
+      "path": "scripts/test-reviewed-brand-name-hints.mjs",
+      "beforeSha256": "7f122f1e1c06131c50df75800257e349d3bdb11f53b72befa72eb05bdac603ba",
+      "afterSha256": "c7e08e1d6444bd701b424da03f5666b9fd15c1c384240373855a0c2d16e1ac30"
+    }
+  ]
+}
