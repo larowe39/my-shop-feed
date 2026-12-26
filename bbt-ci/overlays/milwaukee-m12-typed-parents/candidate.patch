@@ -1,0 +1,243 @@
+diff --git a/catalog-data/automotive/milwaukee.json b/catalog-data/automotive/milwaukee.json
+index 5ca9b9a..649cecf 100644
+--- a/catalog-data/automotive/milwaukee.json
++++ b/catalog-data/automotive/milwaukee.json
+@@ -15,6 +15,13 @@
+       "subcategoryPath": [
+         "tools"
+       ]
++    },
++    {
++      "slug": "m12",
++      "name": "M12",
++      "subcategoryPath": [
++        "tools"
++      ]
+     }
+   ],
+   "products": [
+@@ -230,6 +237,78 @@
+           "modelNumber": "3697-22"
+         }
+       }
++    },
++    {
++      "slug": "milwaukee-3404-20",
++      "name": "M12 FUEL Hammer Drill/Driver 3404-20",
++      "family": "m12",
++      "subcategoryPath": [
++        "tools",
++        "drill-drivers"
++      ],
++      "modelNumber": "3404-20",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.milwaukeetool.com/products/details/m12-fuel-1-2-hammer-drill-driver/3404-20",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "milwaukee-3453-20",
++      "name": "M12 FUEL Impact Driver 3453-20",
++      "family": "m12",
++      "subcategoryPath": [
++        "tools",
++        "impact-drivers"
++      ],
++      "modelNumber": "3453-20",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.milwaukeetool.com/3453-20",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "milwaukee-3453-22",
++      "name": "M12 FUEL Impact Driver Kit 3453-22",
++      "family": "m12",
++      "subcategoryPath": [
++        "tools",
++        "impact-drivers"
++      ],
++      "modelNumber": "3453-22",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.milwaukeetool.com/products/details/m12-fuel-1-4-hex-impact-driver-kit/3453-22",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "milwaukee-3497-22",
++      "name": "M12 FUEL 2-Tool Combo Kit 3497-22",
++      "family": "m12",
++      "subcategoryPath": [
++        "tools",
++        "tool-combo-kits"
++      ],
++      "modelNumber": "3497-22",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.milwaukeetool.com/3497-22",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
+     }
+   ]
+ }
+diff --git a/lib/creatorTaggedWorkshopRoster.json b/lib/creatorTaggedWorkshopRoster.json
+index 5a4dee1..106b550 100644
+--- a/lib/creatorTaggedWorkshopRoster.json
++++ b/lib/creatorTaggedWorkshopRoster.json
+@@ -271,6 +271,38 @@
+     "product": "milwaukee-2953-20",
+     "productName": "M18 FUEL Impact Driver 2953-20"
+   },
++  {
++    "equipment": "drill-drivers",
++    "equipmentName": "Drill/Drivers",
++    "brand": "milwaukee",
++    "brandName": "Milwaukee",
++    "product": "milwaukee-3404-20",
++    "productName": "M12 FUEL Hammer Drill/Driver 3404-20"
++  },
++  {
++    "equipment": "impact-drivers",
++    "equipmentName": "Impact Drivers",
++    "brand": "milwaukee",
++    "brandName": "Milwaukee",
++    "product": "milwaukee-3453-20",
++    "productName": "M12 FUEL Impact Driver 3453-20"
++  },
++  {
++    "equipment": "impact-drivers",
++    "equipmentName": "Impact Drivers",
++    "brand": "milwaukee",
++    "brandName": "Milwaukee",
++    "product": "milwaukee-3453-22",
++    "productName": "M12 FUEL Impact Driver Kit 3453-22"
++  },
++  {
++    "equipment": "tool-combo-kits",
++    "equipmentName": "Tool Combo Kits",
++    "brand": "milwaukee",
++    "brandName": "Milwaukee",
++    "product": "milwaukee-3497-22",
++    "productName": "M12 FUEL 2-Tool Combo Kit 3497-22"
++  },
+   {
+     "equipment": "tool-combo-kits",
+     "equipmentName": "Tool Combo Kits",
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index ad35e7f..c633a05 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -783,6 +783,10 @@
+   {"brand":"milwaukee","slug":"milwaukee-2880-22","name":"M18 FUEL Braking Grinder Kit 2880-22","model":"2880-22","category":"automotive"},
+   {"brand":"milwaukee","slug":"milwaukee-2904-20","name":"M18 FUEL Hammer Drill/Driver 2904-20","model":"2904-20","category":"automotive"},
+   {"brand":"milwaukee","slug":"milwaukee-2953-20","name":"M18 FUEL Impact Driver 2953-20","model":"2953-20","category":"automotive"},
++  {"brand":"milwaukee","slug":"milwaukee-3404-20","name":"M12 FUEL Hammer Drill/Driver 3404-20","model":"3404-20","category":"automotive"},
++  {"brand":"milwaukee","slug":"milwaukee-3453-20","name":"M12 FUEL Impact Driver 3453-20","model":"3453-20","category":"automotive"},
++  {"brand":"milwaukee","slug":"milwaukee-3453-22","name":"M12 FUEL Impact Driver Kit 3453-22","model":"3453-22","category":"automotive"},
++  {"brand":"milwaukee","slug":"milwaukee-3497-22","name":"M12 FUEL 2-Tool Combo Kit 3497-22","model":"3497-22","category":"automotive"},
+   {"brand":"milwaukee","slug":"milwaukee-3697-22","name":"M18 FUEL 2-Tool Combo Kit 3697-22","model":"3697-22","category":"automotive"},
+   {"brand":"milwaukee","slug":"milwaukee-m18-compact-drill","name":"M18 Compact Drill","model":"2804-20","category":"automotive"},
+   {"brand":"milwaukee","slug":"milwaukee-m18-compact-saw","name":"M18 Compact Circular Saw","model":"2731-20","category":"automotive"},
+diff --git a/scripts/build-reviewed-manufacturer-model-roster.mjs b/scripts/build-reviewed-manufacturer-model-roster.mjs
+index 2b9b0a0..7f79be3 100644
+--- a/scripts/build-reviewed-manufacturer-model-roster.mjs
++++ b/scripts/build-reviewed-manufacturer-model-roster.mjs
+@@ -11,7 +11,10 @@ const products=JSON.parse(readFileSync(new URL("../lib/uploadCatalogProducts.jso
+ // The initial JBL barcode expansion intentionally does not expand printed
+ // model recognition; Charge 5 and Boombox 3 have distinct Wi-Fi products.
+ // Newer generic speaker labels require a separate model-field review.
+-const WITHHELD_GENERIC_MODEL_KEYS=new Set(["jbl/jbl-charge-5","jbl/jbl-boombox-3","jbl/jbl-charge-6","jbl/jbl-boombox-4","jbl/jbl-flip-7"]);
++const WITHHELD_GENERIC_MODEL_KEYS=new Set(["jbl/jbl-charge-5","jbl/jbl-boombox-3","jbl/jbl-charge-6","jbl/jbl-boombox-4","jbl/jbl-flip-7",
++// M12 bare tools and kits can share the tool label. Source pages establish
++// distinct typed parent choices, not that a photo identifies the package.
++"milwaukee/milwaukee-3404-20","milwaukee/milwaukee-3453-20","milwaukee/milwaukee-3453-22","milwaukee/milwaukee-3497-22"]);
+ // Home source pages verify exact model fields, never a model from a generic
+ // product name or a package-specific page. Keep this first cohort explicit.
+ // The manufacturer order table proves these four complete measuring-tool
+diff --git a/scripts/sync-creator-tagged-workshop-roster.mjs b/scripts/sync-creator-tagged-workshop-roster.mjs
+index ae1fe00..74c01b8 100644
+--- a/scripts/sync-creator-tagged-workshop-roster.mjs
++++ b/scripts/sync-creator-tagged-workshop-roster.mjs
+@@ -8,9 +8,11 @@ export function buildCreatorTaggedWorkshopRoster(){
+  const manualKnipex=read("catalog-data/automotive/knipex.json").products.filter(p=>p.source?.type==="manufacturer"&&p.source.market==="US").map(p=>({brand:"knipex",product:p.slug,model:p.modelNumber}));
+  const manualMitutoyo=read("catalog-data/automotive/mitutoyo.json").products.filter(p=>p.source?.type==="manufacturer"&&p.source.scope==="manufacturer-order-table"&&p.source.market==="US").map(p=>({brand:"mitutoyo",product:p.slug,model:p.modelNumber}));
+  const manualStarrett=read("catalog-data/automotive/starrett.json").products.filter(p=>p.source?.type==="manufacturer"&&p.source.scope==="manufacturer-order-table"&&p.source.market==="US").map(p=>({brand:"starrett",product:p.slug,model:p.modelNumber}));
++ const manualM12=read("catalog-data/automotive/milwaukee.json").products.filter(p=>p.family==="m12"&&["3404-20","3453-20","3453-22","3497-22"].includes(p.modelNumber)&&p.source?.type==="manufacturer"&&p.source.market==="US").map(p=>({brand:"milwaukee",product:p.slug,model:p.modelNumber}));
++ if(manualM12.length!==4)throw Error("Expected four distinct source-reviewed typed M12 parents.");
+  const manualStanley=read("catalog-data/automotive/stanley-tools.json").products.filter(p=>p.source?.type==="manufacturer"&&p.source.market==="US").map(p=>({brand:"stanley-tools",product:p.slug,model:p.modelNumber}));
+  const seen=new Set(),result=[];
+- for(const row of [...workshop,...additional,...manualKnipex,...manualMitutoyo,...manualStarrett,...manualStanley]){
++ for(const row of [...workshop,...additional,...manualKnipex,...manualMitutoyo,...manualStarrett,...manualStanley,...manualM12]){
+   const doc=read("catalog-data/automotive/"+row.brand+".json"),p=doc.products.find(p=>p.slug===row.product&&p.modelNumber===row.model);
+   const key=row.brand+"/"+row.product;
+   if(seen.has(key)||!p||p.source?.type!=="manufacturer"||p.subcategoryPath.length!==2||p.subcategoryPath[0]!=="tools"||!names.has(p.subcategoryPath[1]))throw Error("Invalid reviewed workshop tag roster.");
+diff --git a/scripts/test-reviewed-milwaukee-m12-starter.mjs b/scripts/test-reviewed-milwaukee-m12-starter.mjs
+new file mode 100644
+index 0000000..d401309
+--- /dev/null
++++ b/scripts/test-reviewed-milwaukee-m12-starter.mjs
+@@ -0,0 +1,49 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import doc from "../catalog-data/automotive/milwaukee.json" with {type:"json"};
++import starter from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import workshop from "../lib/creatorTaggedWorkshopRoster.json" with {type:"json"};
++import modelRoster from "../lib/reviewedManufacturerModelRoster.json" with {type:"json"};
++import {indexUploadStarterProducts,rankUploadProductSuggestions} from "../lib/uploadProductSuggestionRank.ts";
++import {officialProductSource} from "../lib/officialProductSource.ts";
++import {reviewedManufacturerModelText} from "../lib/reviewedManufacturerModelText.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {creatorTaggedFitnessRows,creatorTaggedFitnessChoices,creatorTaggedFitnessPhotos,chooseCreatorTaggedFitnessStep} from "../lib/creatorTaggedFitnessBrowse.ts";
++const maker={id:null,slug:"milwaukee",name:"Milwaukee"};
++const exact=[
++ ["3404-20","M12 FUEL Hammer Drill/Driver 3404-20","drill-drivers","https://www.milwaukeetool.com/products/details/m12-fuel-1-2-hammer-drill-driver/3404-20"],
++ ["3453-20","M12 FUEL Impact Driver 3453-20","impact-drivers","https://www.milwaukeetool.com/3453-20"],
++ ["3453-22","M12 FUEL Impact Driver Kit 3453-22","impact-drivers","https://www.milwaukeetool.com/products/details/m12-fuel-1-4-hex-impact-driver-kit/3453-22"],
++ ["3497-22","M12 FUEL 2-Tool Combo Kit 3497-22","tool-combo-kits","https://www.milwaukeetool.com/3497-22"],
++];
++const fromStarter=row=>({id:null,key:row.slug,name:row.name,model:row.model,category:row.category});
++const index=indexUploadStarterProducts(starter);
++const search=(brand,term)=>rankUploadProductSuggestions({brand,term,live:[],starter:index,fromStarter});
++const id=n=>"95100000-0000-4000-8000-"+String(n).padStart(12,"0");
++test("four distinct source-reviewed M12 manual tool and kit choices with no inferred barcode or optional destination",()=>{
++ assert.equal(doc.products.filter(p=>p.family==="m12").length,4);
++ for(const [model,name,leaf,url] of exact){
++  const key="milwaukee-"+model,p=doc.products.find(x=>x.slug===key);
++  assert.deepEqual(p.source,{type:"manufacturer",url,lastVerifiedAt:"2026-12-26",market:"US"});
++  assert.deepEqual(p.subcategoryPath,["tools",leaf]);assert.deepEqual(p.variants,[]);assert.equal(p.upc,undefined);assert.equal(p.gtin,undefined);
++  const choice=search(maker.slug,model)[0];assert.deepEqual(choice,{...fromStarter(starter.find(x=>x.slug===key))});
++  assert.equal(choice.key,key);assert.equal(choice.name,name);assert.equal(choice.id,null);assert.deepEqual(search("dewalt",model),[]);
++  assert.equal(officialProductSource(maker,choice),null);
++  assert.ok(workshop.some(r=>r.product===key&&r.equipment===leaf&&r.productName===name));
++  assert.equal(modelRoster.some(r=>r.product===key),false);
++  const evidence=[{text:"MILWAUKEE",confidence:.99},{text:"MODEL NO. "+model,confidence:.99}];
++  assert.equal(reviewedManufacturerModelText(evidence),null);assert.equal(localAutomaticLabelPick(evidence),null);
++ }
++});
++test("creator-tagged M12 wall separates bare tool from kit, other brands, pending and canonical photos",()=>{
++ const row=(n,name,extra={})=>({id:id(n),title:"Synthetic M12 photo",category:"automotive",brand:"Milwaukee",user_id:id(99),image_url:"https://fixture.invalid/photo.png",price:null,url:null,catalog_product_id:null,catalog_variant_id:null,product_label:name,moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++ const eligible=exact.map(([,name],i)=>row(i+1,name));
++ const data=[...eligible,row(20,exact[1][1],{brand:"DeWalt"}),row(21,exact[1][1],{catalog_product_id:id(70)}),row(22,exact[2][1],{moderation:{product_id:id(22),status:"pending",is_hidden:false,is_blurred:false}}),row(23,"M12 FUEL Impact Driver")];
++ const heads=new Set(data.map(x=>x.id)),rows=creatorTaggedFitnessRows(data,heads,new Map(),true,"automotive");
++ assert.deepEqual(rows.map(r=>r.photo.id),eligible.map(x=>x.id));
++ const categories=creatorTaggedFitnessChoices(rows,{});assert.deepEqual(categories.map(x=>[x.id,x.count]).sort(),[["drill-drivers",1],["impact-drivers",2],["tool-combo-kits",1]]);
++ let chosen=chooseCreatorTaggedFitnessStep(rows,{},"impact-drivers");chosen=chooseCreatorTaggedFitnessStep(rows,chosen,"milwaukee");
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,chosen),[eligible[1],eligible[2]]);
++ for(const i of [1,2])assert.deepEqual(creatorTaggedFitnessPhotos(rows,chooseCreatorTaggedFitnessStep(rows,chosen,"milwaukee-"+exact[i][0])),[eligible[i]]);
++ assert.deepEqual(creatorTaggedFitnessRows(data,heads,new Map(),false,"automotive"),[]);
++});

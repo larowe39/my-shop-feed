@@ -22,13 +22,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium private Ledger surfaces and operator triage
+          - group: Chromium confirmed private Ledger triage
             engine: chromium
             suites: --suite ledgerCollectionTriage
-          - group: WebKit private Ledger surfaces and operator triage
+          - group: WebKit confirmed private Ledger triage
             engine: webkit
             suites: --suite webkitLedgerCollectionTriage
-          - group: Count-only weekly feedback and disposable Ledger policies
+          - group: Chromium exact typed M12 tool and kit photo wall
+            engine: chromium
+            suites: --suite m12CreatorTaggedWorkshop
+          - group: Exact M12 source checks and paired native source maps
             engine: native
             suites: ""
     steps:
@@ -1658,6 +1661,48 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file ledger-collection-browser-proof overlay.")
           PYOVERLAY
+      - name: Verify exact milwaukee-m12-typed-parents overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/milwaukee-m12-typed-parents")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="f248f85ba0e50c14901498585db2555d51bc24e968353dc8cb934f287b74b2fd" and len(m["files"])==6
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="c67d82e4ff460a9f61c13b88a0f999a0a713d29ba0e1e20af536380f7686ef67"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 6-file milwaukee-m12-typed-parents overlay.")
+          PYOVERLAY
+      - name: Verify exact m12-browse-ledger-receipt-proof overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/m12-browse-ledger-receipt-proof")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="c67d82e4ff460a9f61c13b88a0f999a0a713d29ba0e1e20af536380f7686ef67" and len(m["files"])==2
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="db2951371af40907d443ef1aab77a32e0e1f7bd6c7f525d5b600405ada5ab980"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 2-file m12-browse-ledger-receipt-proof overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1671,8 +1716,13 @@ jobs:
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-summarize-feedback-ledger.mjs scripts/test-private-weekly-operator-brief.mjs scripts/test-weekly-operator-file-brief.mjs scripts/test-compare-separate-ledger-exports.mjs scripts/test-feedback-ledger-db.mjs scripts/test-feedback-ledger.mjs scripts/test-pilot-regressions.mjs
+          node --experimental-strip-types --test scripts/test-reviewed-milwaukee-m12-starter.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-workshop-label-review.mjs scripts/test-upload-product-suggestion-rank.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-pilot-regressions.mjs
+          node scripts/validate-catalog-data.js
+          node scripts/sync-upload-catalog-starter.mjs --check
+          node scripts/build-reviewed-manufacturer-model-roster.mjs --check
+          node scripts/sync-creator-tagged-workshop-roster.mjs --check
           npx --no-install tsc --noEmit
+          node scripts/check-native-pilot.mjs --creator-tagged-workshop-fixture lib/creatorTaggedFitnessBrowse.ts lib/uploadProductSuggestionRank.ts "app/(tabs)/upload.tsx" "app/category/[category].tsx"
 
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6

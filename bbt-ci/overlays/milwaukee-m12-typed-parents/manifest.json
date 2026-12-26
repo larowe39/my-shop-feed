@@ -1,0 +1,38 @@
+{
+  "baseSource": "0ee3b54c827786c70687324a22688ecc9884bee7",
+  "candidateSource": "1ce12b578029acb9e23c384e0942724e4a13c953",
+  "baseOverlaySha256": "f248f85ba0e50c14901498585db2555d51bc24e968353dc8cb934f287b74b2fd",
+  "patchSha256": "c67d82e4ff460a9f61c13b88a0f999a0a713d29ba0e1e20af536380f7686ef67",
+  "files": [
+    {
+      "path": "catalog-data/automotive/milwaukee.json",
+      "beforeSha256": "2c64fe5e514f4f48d4e5ff270afaf6756527ed5be63a0d2677dea275c0ae746e",
+      "afterSha256": "fc286698d50b5381a5abc641f8e807a57f9e75b0aa5998fa35b630ee408998ca"
+    },
+    {
+      "path": "lib/creatorTaggedWorkshopRoster.json",
+      "beforeSha256": "8440ec5ed692401dae4b9f55c740643472923481306281368f2294ca2097660e",
+      "afterSha256": "fbf7bc76a4ea62747196acfe2a1d98e3ccc66243beac66f5916e848a7da32fcb"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "b9920c24600a88c5e0044c56331a2923d2291c5425970563d9898d0616240990",
+      "afterSha256": "c26fe28e2c5b7ffd8f55d677f9ec05ff9bbcb8e474f17af322e91c8bdb770e0b"
+    },
+    {
+      "path": "scripts/build-reviewed-manufacturer-model-roster.mjs",
+      "beforeSha256": "fa01ac9ad919c11750db20df8f880e6ce79d9833dd90f50d77543567223124ea",
+      "afterSha256": "901389be487216dedc574d56a91d61986de53041006fb83dfb6e5305ffde6da9"
+    },
+    {
+      "path": "scripts/sync-creator-tagged-workshop-roster.mjs",
+      "beforeSha256": "74301d2e0b6dfdcf6309f34bbb2a83b1746c47b80fbfa91617dc1b1324c1e03c",
+      "afterSha256": "cbf03852f040129d2d0081016805277a63ef5eee911fbb2d9033e7de3cea7fce"
+    },
+    {
+      "path": "scripts/test-reviewed-milwaukee-m12-starter.mjs",
+      "beforeSha256": null,
+      "afterSha256": "16c80adc17d0cc453b670e363fd3868b12621f2c6d3465b8969ec747728435eb"
+    }
+  ]
+}

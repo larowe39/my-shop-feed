@@ -1,0 +1,60 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 4eb4373..4551f0f 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -382,6 +382,7 @@ const suites = Object.freeze({
+   creatorTaggedVehicleOff:{PENCHANT_SMOKE_CREATOR_TAGGED_VEHICLE:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedPrivateCreatorVehicleTagsOn:{PENCHANT_SMOKE_REVIEWED_PRIVATE_CREATOR_TAGS:"vehicle",PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_REVIEWED_VIEWER_PHOTOS:"on",PENCHANT_SMOKE_REVIEWED_VIEWER_WALL:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1"},
+   creatorTaggedWorkshopHead:{PENCHANT_SMOKE_CREATOR_TAGGED_WORKSHOP:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  m12CreatorTaggedWorkshop:{PENCHANT_SMOKE_M12_CREATOR_TAGS:"1",PENCHANT_SMOKE_CREATOR_TAGGED_WORKSHOP:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorTaggedWorkshopOff:{PENCHANT_SMOKE_CREATOR_TAGGED_WORKSHOP:"off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorTaggedFitnessMultiMaker:{PENCHANT_SMOKE_CREATOR_TAGGED_FITNESS:"mixed",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"rep-fitness-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedHomeKitchenCreatorViewerJourney:{PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"home-kitchen",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index a1fa1d0..994fb8e 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -5442,7 +5442,13 @@ test(discoveryPhotoRecovery
+       const pending=row(894,"Pending workshop photo","Makita","LXT Circular Saw Kit XSH06PT",{image_url:withheld,product_moderation:{product_id:id(894),status:"pending",is_hidden:false,is_blurred:false}});
+       const tape=row(893,"Stanley tape photo","STANLEY Tools","FATMAX 25-ft Classic Tape Measure"),level=row(892,"Stanley level photo","STANLEY Tools","Shock-Resistant Level"),square=row(891,"Stanley square photo","STANLEY Tools","12-in Combination Square");
+       const wrongStanley=row(890,"Wrong Stanley maker photo","Stanley",tape.product_label),wrongStanleyProduct=row(889,"Stanley drinkware labelled as tool","STANLEY Tools","Quencher H2.0 FlowState 40 oz");
+-      const posts=[bare,kit,dewalt,cutter,vehicle,wrong,pending,tape,level,square,wrongStanley,wrongStanleyProduct];let forbidden=0,extraReads=0;
++      const m12Mode=process.env.PENCHANT_SMOKE_M12_CREATOR_TAGS==="1";
++      const m12Bare=row(888,"M12 bare impact photo","Milwaukee","M12 FUEL Impact Driver 3453-20");
++      const m12Kit=row(887,"M12 impact kit photo","Milwaukee","M12 FUEL Impact Driver Kit 3453-22");
++      const m12Combo=row(886,"M12 combo photo","Milwaukee","M12 FUEL 2-Tool Combo Kit 3497-22");
++      const m12Wrong=row(885,"Wrong M12 maker photo","DeWalt",m12Kit.product_label);
++      const m12Pending=row(884,"Pending M12 photo","Milwaukee",m12Kit.product_label,{image_url:withheld,product_moderation:{product_id:id(884),status:"pending",is_hidden:false,is_blurred:false}});
++      const posts=[bare,kit,dewalt,cutter,vehicle,wrong,pending,tape,level,square,wrongStanley,wrongStanleyProduct,...(m12Mode?[m12Bare,m12Kit,m12Combo,m12Wrong,m12Pending]:[])];let forbidden=0,extraReads=0;
+       await page.route(image,r=>r.fulfill({contentType:"image/png",body:fixtureAvatarPng}));
+       await page.route(withheld,r=>{forbidden++;return r.fulfill({contentType:"image/png",body:fixtureAvatarPng});});
+       await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products",r=>{
+@@ -5477,6 +5483,17 @@ test(discoveryPhotoRecovery
+         await tile(expected.title).waitFor();for(const other of [tape,level,square])if(other!==expected)assert.equal(await tile(other.title).count(),0);
+         await choose(expected.product_label).press("Enter");await heading.filter({hasText:expected.product_label}).waitFor();await tile(expected.title).waitFor();
+       }
++      if(m12Mode){
++        await page.getByRole("button",{name:"All Automotive",exact:true}).press("Enter");await entry.press("Enter");
++        await choose("Impact Drivers").press("Enter");await choose("Milwaukee").press("Enter");
++        await tile(m12Bare.title).waitFor();await tile(m12Kit.title).waitFor();
++        assert.equal(await tile(m12Wrong.title).count(),0);assert.equal(await tile(m12Pending.title).count(),0);
++        await choose(m12Kit.product_label).press("Enter");await heading.filter({hasText:m12Kit.product_label}).waitFor();
++        await tile(m12Kit.title).waitFor();assert.equal(await tile(m12Bare.title).count(),0);
++        await page.getByRole("button",{name:"All Automotive",exact:true}).press("Enter");await entry.press("Enter");await choose("Tool Combo Kits").press("Enter");await choose("Milwaukee").press("Enter");
++        await tile(m12Combo.title).waitFor();assert.equal(await tile(m12Kit.title).count(),0);
++        await choose(m12Combo.product_label).press("Enter");await tile(m12Combo.title).waitFor();
++      }
+       await page.getByRole("button",{name:"All Automotive",exact:true}).press("Enter");await tile(vehicle.title).waitFor();await tile(wrongStanley.title).waitFor();assert.equal(forbidden,0);assert.equal(extraReads,0);
+       assert.equal(state.saveWrites+state.likeWrites+state.shopClicks,0);assert.deepEqual(failures,[]);return;
+     }
+@@ -10809,9 +10826,9 @@ test(discoveryPhotoRecovery
+             await page.getByRole("button",{name:"Retry sending privately",exact:true}).waitFor();
+             assert.equal(await feedback.inputValue(),body);
+             await page.getByRole("button",{name:"Retry sending privately",exact:true}).press("Enter");
+-            assert.equal(requests[0].p_request_id,requests[1].p_request_id);
+           }
+           await visibleText("Feedback sent privately. Thanks for helping improve PENCHANT.").waitFor();
++          if(i===0){assert.equal(requests.length,2);assert.equal(requests[0].p_request_id,requests[1].p_request_id);}
+           assert.deepEqual(requests.at(-1),{p_request_id:minted.at(-1),p_surface:surface,p_kind:kind,p_body:body});
+           await page.getByRole("button",{name:"Close",exact:true}).press("Enter");await heading.waitFor({state:"hidden"});
+           assert.equal(await page.getByText(body,{exact:true}).count(),0);
