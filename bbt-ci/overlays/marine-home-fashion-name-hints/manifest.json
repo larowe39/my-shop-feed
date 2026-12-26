@@ -1,0 +1,48 @@
+{
+  "baseSource": "6e5129e21d3b7c335da06572233962f8ae2ef775",
+  "candidateSource": "987540ba7dcc60ee6eca06528dc9db483f1c057c",
+  "baseOverlaySha256": "04550fcae5878fdc16b04d7a5c951659faabcd555b9c216b22ada8ba5cda9eeb",
+  "patchSha256": "6001bf87b6e57ce058244889438f97e4fbd79d837fbd6b8f74028004adf43c0a",
+  "files": [
+    {
+      "path": "docs/reviewed-brand-name-hints.json",
+      "beforeSha256": "edef37cdeaa97f9c4ad32cd0c461be1d0c673e36478090fb041132e9921d6a39",
+      "afterSha256": "7297f82dc79cd32126bc9022bb6aa6695f7f42df5fee938fc3e27e2193e4033e"
+    },
+    {
+      "path": "lib/localKnownPrintedBrand.ts",
+      "beforeSha256": "1e96cb8d635dfdb5f0e3d2dadc57288cd52087b8eb221313fa518b359b462c6e",
+      "afterSha256": "8b9d2fdc1910210dfc5c386a3d96a0e3fcb5b5ef14fad4372c40a40653fdee48"
+    },
+    {
+      "path": "lib/reviewedBrandNameHints.json",
+      "beforeSha256": "de2c4fd2d6c524e6c745520de328222020b94b27b35cdc6c4bf70cd39631ce7a",
+      "afterSha256": "aa1ffa6d8d871ae049b3128213c8c26937665d8cb3e456a568b3a337eea85987"
+    },
+    {
+      "path": "lib/reviewedBrandNameHints.ts",
+      "beforeSha256": "5a141cd36e1097307d33ec41c4a9cb8d8b2f81448ecce4f0f750578e8561b5a2",
+      "afterSha256": "ae3a86383b1dec47bc278b05afde27f95e5edcad24c87fcfc7462f60bcc8f75f"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "fbdc87613b3dee980f16569e54da73ad2f1bd797e38c5b22b66ff36f77963a15",
+      "afterSha256": "610d91e4ece868242a830eae1ec6f9c8c48a2d3d09e492e80f12e2320f3959cf"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "851ab07f2894c0b3242e0425efc654b00eb5b83ac436433367c112f0ff74b69f",
+      "afterSha256": "da6c3dc0225d1a46857ddee3d5f67d8980192c7f2cecefb43e1d8ca983693e93"
+    },
+    {
+      "path": "scripts/test-local-known-printed-brand.mjs",
+      "beforeSha256": "548be6236065dec1e27ceb22c0a51575424cda2f14d3fec097ed08c16c6578fb",
+      "afterSha256": "c86b16ebbe8f66d004d582c9261ba9221dbd3199a39b548d3777d985e6339e3e"
+    },
+    {
+      "path": "scripts/test-reviewed-brand-name-hints.mjs",
+      "beforeSha256": "46c3bf67505e6fd19bde33eb8527318753451849dbc784bcd3379f9f6ab50bb2",
+      "afterSha256": "c3b31167c218d5f4c0d930900e121a9c8a363f60fc5f9d20f87c37d6ad72ec9c"
+    }
+  ]
+}
