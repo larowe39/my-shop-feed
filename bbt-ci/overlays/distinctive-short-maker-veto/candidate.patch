@@ -1,0 +1,122 @@
+diff --git a/lib/localKnownPrintedBrand.ts b/lib/localKnownPrintedBrand.ts
+index ce89d76..5563856 100644
+--- a/lib/localKnownPrintedBrand.ts
++++ b/lib/localKnownPrintedBrand.ts
+@@ -104,6 +104,11 @@ export const LOCAL_PRINTED_NAME_HINT_REVIEW=LOCAL_BRAND_NAME_HINTS&&LOCAL_KNOWN_
+ const catalogNameKeys=new Set(choices.flatMap(({brand,forms})=>[clean(brand.slug).replace(/ /g,""),...forms.map(form=>form.replace(/ /g,""))]));
+ const nameHints=roster.filter(row=>!catalogNameKeys.has(clean(row.name).replace(/ /g,"")))
+  .map(row=>({brand:{...row,id:null} as LocalKnownPrintedBrand,form:clean(row.name)}));
++// Distinctive short names verified against their own manufacturer pages.
++ // Generic short words (GAP, Igloo, Lodge) do not gain veto authority solely
++ // because they appear as typed/manual hints. Require the exact complete line
++ // and the same existing confidence threshold for the enumerated short names.
++const distinctiveShortNameHintSlugs=new Set(["name-hint-owala","name-hint-wiha","name-hint-wera"]);
+ // Complete competing reviewed maker lines are a recognition safety veto,
+ // independently of whether the name-only suggestion UI is enabled. Catalog
+ // aliases require an already-readable line; name-only hints must be strong
+@@ -117,7 +122,7 @@ export function observedCompleteReviewedMakerSlugs(lines:readonly WebLabelLine[]
+    if(ambiguousStanley(form)){found.add("stanley");found.add("stanley-tools");continue;}
+    for(const choice of choices)if(choice.forms.includes(form))found.add(choice.brand.slug);
+    if(line.confidence>=.94)for(const hint of nameHints){
+-     if(hint.form.replace(/ /g,"").length>=6&&form===hint.form)found.add(hint.brand.slug);
++     if((hint.form.replace(/ /g,"").length>=6||distinctiveShortNameHintSlugs.has(hint.brand.slug))&&form===hint.form)found.add(hint.brand.slug);
+    }
+  }
+  return [...found];
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index bd8c31c..e7a4f56 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -274,6 +274,8 @@ const suites = Object.freeze({
+   libbeyManualSetRecoveryOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"libbey-manual",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   libbeyManualSetRecoveryOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"libbey-manual-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   llbeanManualPrintedBrandOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"llbean-manual",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  distinctiveShortMakerVeto:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"maker-veto-off",PENCHANT_SMOKE_SHORT_MAKER_VETO:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitDistinctiveShortMakerVeto:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"maker-veto-off",PENCHANT_SMOKE_SHORT_MAKER_VETO:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   completeCompetingMakerVetoOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"maker-veto-on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   completeCompetingMakerVetoOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"maker-veto-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   completeCompetingMakerLedgerOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"maker-veto-off",PENCHANT_SMOKE_LOCAL_WEB_LABEL_NO_MATCH_VIEWER:"1",PENCHANT_SMOKE_LEDGER_RECOGNITION_DIAGNOSTIC:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index f437366..c3a633a 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -1764,6 +1764,13 @@ test(discoveryPhotoRecovery
+         response.writeHead(404).end();
+         return;
+       }
++      if(process.env.PENCHANT_SMOKE_SHORT_MAKER_VETO==="1"&&state.syntheticShortMakerReceipt&&url.pathname==="/penchant-local-label-v1/recognize-worker.js"){
++        const name=state.syntheticShortMakerReceipt;state.syntheticShortMakerReceipt=null;assert.ok(["OWALA","WIHA","WERA"].includes(name));
++        state.syntheticShortMakerResponses=(state.syntheticShortMakerResponses??0)+1;
++        const labels=[{text:"RED BULL ENERGY DRINK",confidence:.98,bounds:{left:.15,right:.85,top:.1,bottom:.2}},{text:name,confidence:.96,bounds:{left:.15,right:.85,top:.3,bottom:.4}}];
++        response.writeHead(200,{"Content-Type":"text/javascript","Cache-Control":"no-store","Content-Security-Policy":"default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self'; object-src 'none'"});
++        response.end("self.onmessage=()=>self.postMessage("+JSON.stringify({type:"complete",labels})+");");return;
++      }
+       if(process.env.PENCHANT_SMOKE_MALFORMED_LOCAL_RECEIPT==="1"&&state.syntheticMalformedLabelReceipt&&url.pathname==="/penchant-local-label-v1/recognize-worker.js"){
+         state.syntheticMalformedLabelReceipt=false;state.syntheticMalformedLabelResponses=(state.syntheticMalformedLabelResponses??0)+1;
+         response.writeHead(200,{"Content-Type":"text/javascript","Cache-Control":"no-store","Content-Security-Policy":"default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self'; object-src 'none'"});
+@@ -15643,6 +15650,22 @@ test(discoveryPhotoRecovery
+           assert.ok(state.syntheticLocalLabelRequests?.some(p=>p.endsWith("/eng.traineddata.gz")));assert.equal(state.syntheticMalformedLabelResponses,1);
+           assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;
+         }
++        if(process.env.PENCHANT_SMOKE_SHORT_MAKER_VETO==="1"){
++          // The three exact receipts deliberately isolate the UI confidence
++          // policy from a camera/OCR model; a later clean photo uses real OCR.
++          for(const name of ["OWALA","WIHA","WERA"]){
++            state.syntheticShortMakerReceipt=name;
++            const before=state.syntheticShortMakerResponses??0;
++            await pickPhoto(await labelBytes(["RED BULL ENERGY DRINK",name]),"synthetic-competing-short-"+name.toLowerCase()+".png");
++            await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
++            assert.equal(state.syntheticShortMakerResponses,before+1);
++            assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),postTitle);assert.equal(await page.getByRole("button",{name:"Use label suggestion",exact:true}).count(),0);assert.equal(publishWrites,0);
++          }
++          await pickPhoto(await labelBytes(["RED BULL ENERGY DRINK"]),"synthetic-clean-red-bull-after-short-veto.png");
++          await visibleText("Food & Drink · Filled from the product").waitFor();assert.equal(await brand.inputValue(),"Red Bull");
++          assert.equal(await caption.inputValue(),postTitle);assert.equal(state.syntheticShortMakerResponses,3);assert.ok(state.syntheticLocalLabelRequests?.some(p=>p.endsWith("/eng.traineddata.gz")));
++          assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;
++        }
+         if(knownBrandMode==="maker-veto-on"||knownBrandMode==="maker-veto-off"){
+           await page.evaluate(()=>{
+             globalThis.__syntheticMakerReads=[];const NativeWorker=globalThis.Worker;
+diff --git a/scripts/test-local-known-printed-brand.mjs b/scripts/test-local-known-printed-brand.mjs
+index 8ca498a..895c901 100644
+--- a/scripts/test-local-known-printed-brand.mjs
++++ b/scripts/test-local-known-printed-brand.mjs
+@@ -178,3 +178,15 @@ test("cross-niche maker hints require complete printed name and manual confirmat
+  assert.deepEqual(reviewPrintedNameHint(lines("LODGE"),true),{state:"none"});
+  assert.deepEqual(reviewPrintedNameHint(lines("OWALA BOTTLE"),true),{state:"ambiguous"});
+ });
++
++test("distinctive short reviewed competing names inhibit native automatic product pick, with hints disabled",async()=>{
++ const {observedCompleteReviewedMakerSlugs}=await import("../lib/localKnownPrintedBrand.ts");
++ const photo={uri:"file:///cache/fixture.png",width:640,height:480,fileSize:8192};
++ for(const [name,slug] of [["OWALA","owala"],["WIHA","wiha"],["WERA","wera"]]){
++  const mixed=[{text:"RED BULL ENERGY DRINK",confidence:.98},{text:name,confidence:.96}];
++  assert.ok(observedCompleteReviewedMakerSlugs(mixed).includes("name-hint-"+slug));
++  const result=await reviewNativeVisionPhoto({photo,signal:new AbortController().signal,stillCurrent:()=>true,read:async()=>({labels:mixed}),automatic:true,autoFill:true,allowKnownBrandReview:false});
++  assert.deepEqual(result,{state:"empty",uncertainPrintedName:true});
++ }
++ for(const name of ["GAP","IGLOO","LODGE"])assert.deepEqual(observedCompleteReviewedMakerSlugs(lines(name)),[]);
++});
+diff --git a/scripts/test-recovered-label-autofill.mjs b/scripts/test-recovered-label-autofill.mjs
+index 00fd791..116d223 100644
+--- a/scripts/test-recovered-label-autofill.mjs
++++ b/scripts/test-recovered-label-autofill.mjs
+@@ -29,3 +29,18 @@ test("complete competing aliases and independently reviewed name-only brands vet
+   assert.equal(localAutomaticLabelPick(lines)?.product.key,"red-bull-energy-drink",text);
+  }
+ });
++
++test("complete distinctive short reviewed makers veto automatic Red Bull without widening generic word vetoes",async()=>{
++ const {hasOtherKnownPrintedBrand}=await import("../lib/localWebLabelSuggestion.ts");
++ for(const maker of ["OWALA","WIHA","WERA"]){
++  const mixed=[line("RED BULL ENERGY DRINK"),line(maker,.96,.3)];
++  assert.equal(hasOtherKnownPrintedBrand(mixed,"red-bull"),true,maker);
++  assert.equal(localAutomaticLabelPick(mixed),null,maker);
++  for(const weaker of [line(maker,.93,.3),line(maker+" ACCESSORIES",.99,.3)]){
++   assert.equal(localAutomaticLabelPick([line("RED BULL ENERGY DRINK"),weaker])?.product.key,"red-bull-energy-drink");
++  }
++ }
++ for(const generic of ["GAP","IGLOO","LODGE"]){
++  assert.equal(localAutomaticLabelPick([line("RED BULL ENERGY DRINK"),line(generic,.99,.3)])?.product.key,"red-bull-energy-drink",generic);
++ }
++});
