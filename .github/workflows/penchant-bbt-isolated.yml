@@ -22,13 +22,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact OtterBox typed creator and returning viewer source on and off
+          - group: Exact public phone case related siblings on and off
             engine: chromium
-            suites: --suite otterBoxTypedCaseSourceOn --suite otterBoxTypedCaseSourceOff
-          - group: Linux WebKit exact phone case creator source choice
+            suites: --suite creatorLabelPhoneCaseRelated --suite creatorLabelPhoneCaseRelatedOff
+          - group: Linux WebKit exact public phone case siblings
             engine: webkit
-            suites: --suite webkitOtterBoxTypedCaseSourceOn
-          - group: Reviewed case and optional source policies paired native maps
+            suites: --suite webkitCreatorLabelPhoneCaseRelated
+          - group: Read-only phone case taxonomy metadata and paired native maps
             engine: native
             suites: ""
     steps:
@@ -2498,6 +2498,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file otterbox-creator-viewer overlay.")
           PYOVERLAY
+      - name: Verify exact otterbox-metadata-related overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/otterbox-metadata-related")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="40668e72e3b519bd12c99bc97e4f4af03cae54990b6db97ba53b07da59ba825e" and len(m["files"])==5
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="a7228870a7f92a76f92e653ee11f57d153be43b99bb3e1bff8ff295e7670f8d3"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 5-file otterbox-metadata-related overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2511,9 +2532,9 @@ jobs:
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-reviewed-otterbox-case-parents.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-local-known-printed-brand.mjs scripts/test-recovered-label-autofill.mjs scripts/test-official-product-source.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-pilot-regressions.mjs scripts/test-loopback-route-transport.mjs
+          node --experimental-strip-types --test scripts/test-staging-otterbox-case-readiness.mjs scripts/test-creator-label-related-photos.mjs scripts/test-reviewed-otterbox-case-parents.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-local-known-printed-brand.mjs scripts/test-recovered-label-autofill.mjs scripts/test-official-product-source.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-pilot-regressions.mjs scripts/test-loopback-route-transport.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs lib/creatorTaggedFitnessBrowse.ts lib/officialProductSource.ts "app/(tabs)/upload.tsx"
+          node scripts/check-native-pilot.mjs lib/creatorLabelRelatedPhotos.ts components/RelatedPhotoWall.tsx
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'

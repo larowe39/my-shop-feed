@@ -1,0 +1,165 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index def1f6a..09c08ff 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -327,6 +327,9 @@ const suites = Object.freeze({
+   creatorLabelWatchRelatedDisabled:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"watch-disabled",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorLabelFishingRelated:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"fishing",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorLabelFishingRelatedDisabled:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"fishing-disabled",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  creatorLabelPhoneCaseRelated:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"electronics-case",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  creatorLabelPhoneCaseRelatedOff:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"electronics-case-disabled",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitCreatorLabelPhoneCaseRelated:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"electronics-case",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorLabelElectronicsRelated:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"electronics",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorLabelElectronicsRelatedDisabled:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"electronics-disabled",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorLabelElectronicsRelatedPrivate:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"private-electronics",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/staging/read-otterbox-case-readiness.sql b/scripts/staging/read-otterbox-case-readiness.sql
+new file mode 100644
+index 0000000..d59dc7f
+--- /dev/null
++++ b/scripts/staging/read-otterbox-case-readiness.sql
+@@ -0,0 +1,47 @@
++-- Reviewed public phone-case parent metadata only. Execute against designated
++-- Staging only with separate authorization. No account, image or event data.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected(product_slug,product_name,family_slug,family_name) as (
++ values ('otterbox-iphone-17-commuter-series-case','iPhone 17 Commuter Series Case','commuter','Commuter Series'),
++ ('otterbox-iphone-17-symmetry-series-case','iPhone 17 Symmetry Series Case','symmetry','Symmetry Series'),
++ ('otterbox-iphone-17-defender-series-pro-case','iPhone 17 Defender Series Pro Case','defender-pro','Defender Series Pro')
++), counts as (
++ select e.*,
++ (select p.id from public.catalog_products p where p.slug=e.product_slug limit 1) as parent_id,
++ (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++ (select count(*) from public.catalog_brands b where b.slug='otterbox' and b.name='OtterBox') as maker_count,
++ (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++  where b.slug='otterbox' and regexp_replace(lower(p.name),'[^a-z0-9]','','g')=regexp_replace(lower(e.product_name),'[^a-z0-9]','','g')) as label_count,
++ (select count(*) from public.catalog_product_families f join public.catalog_brands b on b.id=f.brand_id where b.slug='otterbox' and f.slug=e.family_slug) as family_count,
++ (select count(*) from public.catalog_subcategories s join public.catalog_categories c on c.id=s.category_id
++  join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++  where c.slug='electronics' and c.name='Electronics' and s.slug='phone-cases' and s.name='Phone Cases' and root.slug='phones' and root.name='Phones' and root.category_id=c.id and root.parent_subcategory_id is null) as path_count,
++ (select count(*) from public.catalog_subcategories root join public.catalog_categories c on c.id=root.category_id where c.slug='electronics' and root.slug='phones' and root.parent_subcategory_id is null) as root_count
++ from expected e
++), observed as (
++ select e.product_slug,e.product_name,e.family_slug,
++ case when e.slug_count=0 then 'missing-parent'
++ when e.slug_count<>1 or e.maker_count<>1 then 'ambiguous-identity'
++ when (b.slug='otterbox' and b.name='OtterBox' and p.name=e.product_name and p.model_number is null and p.release_year is null) is not true then 'identity-mismatch'
++ when e.label_count<>1 then 'label-collision'
++ when e.path_count<>1 or e.root_count<>1 or e.family_count<>1 or
++ (c.slug='electronics' and c.name='Electronics' and s.slug='phone-cases' and s.name='Phone Cases' and root.slug='phones' and root.name='Phones' and root.category_id=c.id and root.parent_subcategory_id is null
++  and f.brand_id=p.brand_id and f.slug=e.family_slug and f.name=e.family_name and f.subcategory_id=s.id) is not true then 'path-family-mismatch'
++ when (p.status='active' and p.upc is null and p.gtin is null and p.mpn is null) is not true then 'parent-code-or-status'
++ when exists(select 1 from public.catalog_product_variants v where v.product_id=e.parent_id) then 'unexpected-variant'
++ else 'exact-parent' end as outcome
++ from counts e left join public.catalog_products p on p.id=e.parent_id
++ left join public.catalog_brands b on b.id=p.brand_id
++ left join public.catalog_subcategories s on s.id=p.subcategory_id
++ left join public.catalog_categories c on c.id=s.category_id
++ left join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++ left join public.catalog_product_families f on f.id=p.family_id
++)
++select jsonb_build_object('scope','reviewed public phone-case parent metadata only; no fitment, package, photo or device identity',
++ 'expected_parents',3,'exact_parents',count(*) filter(where outcome='exact-parent'),
++ 'ready',count(*)=3 and bool_and(outcome='exact-parent'),'apply_approved',false,'physical_device_tested',false,
++ 'parents',jsonb_agg(to_jsonb(observed) order by product_slug)) as otterbox_case_readiness
++from observed;
++rollback;
+diff --git a/scripts/test-creator-label-related-photos.mjs b/scripts/test-creator-label-related-photos.mjs
+index 2c46634..d30ec6a 100644
+--- a/scripts/test-creator-label-related-photos.mjs
++++ b/scripts/test-creator-label-related-photos.mjs
+@@ -143,3 +143,10 @@ test("cooler related photos require exact parent and never match size alone, can
+  const data=[a,b,c,d,e,f,g,h],read=(fishing,camping)=>creatorLabelRelatedPhotos(a,data,new Set(),()=>true,null,true,false,false,fishing,false,false,false,camping);
+  assert.deepEqual(read(true,false),[]);assert.deepEqual(read(false,true),[b]);assert.deepEqual(read(true,true),[b]);
+ });
++
++test("reviewed phone cases relate only the exact public case parent, not compatible device or another series",()=>{
++ const a=row(11,{category:"electronics",brand:"OtterBox",product_label:"iPhone 17 Commuter Series Case"}),b=row(12,{category:a.category,brand:a.brand,product_label:a.product_label});
++ const others=[row(13,{category:a.category,brand:a.brand,product_label:"iPhone 17 Symmetry Series Case"}),row(14,{category:a.category,brand:"Apple",product_label:"iPhone 17"}),row(15,{category:a.category,brand:a.brand,product_label:"iPhone 17 Pro Commuter Series Case"}),row(16,{category:a.category,brand:a.brand,product_label:a.product_label+" Black"}),row(17,{category:a.category,brand:a.brand,product_label:a.product_label,catalog_product_id:id(99)})];
++ const all=[a,b,...others],read=enabled=>creatorLabelRelatedPhotos(a,all,new Set(),()=>true,null,true,false,enabled);
++ assert.deepEqual(read(false),[]);assert.deepEqual(read(true),[b]);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 0ecc0f1..465b87b 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -833,7 +833,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(creatorLabelRelatedMode==="watch"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_WATCH_BROWSE:"1"}:{}),
+       ...(["camping","camping-fishing","camping-cooler","camping-cooler-fishing"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CAMPING_BROWSE:"1"}:{}),
+       ...(["fishing","camping-fishing","camping-cooler-fishing"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FISHING_BROWSE:"1"}:{}),
+-      ...(creatorLabelRelatedMode?{EXPO_PUBLIC_PENCHANT_PHOTO_FIRST_RELATED_WALL:"1",...(creatorLabelRelatedMode!=="off"&&!creatorLabelRelatedMode.endsWith("-disabled")?{EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_RELATED_WALL:"1"}:{}),...(["vehicle","private-vehicle"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_VEHICLE_BROWSE:"1"}:{}),...(["parts","private-parts"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_PARTS_BROWSE:"1"}:{}),...(["electronics","private-electronics","electronics-gestures","electronics-gesture-switch"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_ELECTRONICS_BROWSE:"1"}:{}),...(creatorLabelRelatedMode.startsWith("private")?{EXPO_PUBLIC_PENCHANT_REVIEWED_VIEWER_PHOTOS:"1"}:{})}:{}),
++      ...(creatorLabelRelatedMode?{EXPO_PUBLIC_PENCHANT_PHOTO_FIRST_RELATED_WALL:"1",...(creatorLabelRelatedMode!=="off"&&!creatorLabelRelatedMode.endsWith("-disabled")?{EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_RELATED_WALL:"1"}:{}),...(["vehicle","private-vehicle"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_VEHICLE_BROWSE:"1"}:{}),...(["parts","private-parts"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_PARTS_BROWSE:"1"}:{}),...(["electronics","private-electronics","electronics-gestures","electronics-gesture-switch","electronics-case"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_ELECTRONICS_BROWSE:"1"}:{}),...(creatorLabelRelatedMode.startsWith("private")?{EXPO_PUBLIC_PENCHANT_REVIEWED_VIEWER_PHOTOS:"1"}:{})}:{}),
+       ...(["on","return","gestures","cold"].includes(reviewedRelatedWallMode)?{EXPO_PUBLIC_PENCHANT_PHOTO_FIRST_RELATED_WALL:"1"}:{}),
+       ...(reviewedRelatedWallMode==="gestures"?{EXPO_PUBLIC_PENCHANT_RELATED_WALL_GESTURES:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_CREATOR_WALL_GESTURES==="1"?{EXPO_PUBLIC_PENCHANT_CREATOR_WALL_GESTURES:"1"}:{}),
+@@ -2458,10 +2458,10 @@ test(discoveryPhotoRecovery
+       return;
+     }
+     if(creatorLabelRelatedMode){
+-      const cooler=creatorLabelRelatedMode.includes("cooler"),camping=creatorLabelRelatedMode.includes("camping"),fragrance=creatorLabelRelatedMode.includes("fragrance"),watch=creatorLabelRelatedMode.includes("watch"),fishing=creatorLabelRelatedMode.includes("fishing"),electronics=creatorLabelRelatedMode.includes("electronics"),vehicle=creatorLabelRelatedMode.includes("vehicle"),parts=creatorLabelRelatedMode.includes("parts"),on=creatorLabelRelatedMode!=="off"&&creatorLabelRelatedMode!=="parts-off"&&creatorLabelRelatedMode!=="camping-off"&&creatorLabelRelatedMode!=="camping-cooler-off"&&!creatorLabelRelatedMode.endsWith("-disabled"),privateAnchor=creatorLabelRelatedMode.startsWith("private"),refreshCase=creatorLabelRelatedMode==="private-refresh",id=n=>"93400000-0000-4000-8000-"+String(n).padStart(12,"0");
++      const caseMode=creatorLabelRelatedMode.includes("electronics-case"),cooler=creatorLabelRelatedMode.includes("cooler"),camping=creatorLabelRelatedMode.includes("camping"),fragrance=creatorLabelRelatedMode.includes("fragrance"),watch=creatorLabelRelatedMode.includes("watch"),fishing=creatorLabelRelatedMode.includes("fishing"),electronics=creatorLabelRelatedMode.includes("electronics"),vehicle=creatorLabelRelatedMode.includes("vehicle"),parts=creatorLabelRelatedMode.includes("parts"),on=creatorLabelRelatedMode!=="off"&&creatorLabelRelatedMode!=="parts-off"&&creatorLabelRelatedMode!=="camping-off"&&creatorLabelRelatedMode!=="camping-cooler-off"&&!creatorLabelRelatedMode.endsWith("-disabled"),privateAnchor=creatorLabelRelatedMode.startsWith("private"),refreshCase=creatorLabelRelatedMode==="private-refresh",id=n=>"93400000-0000-4000-8000-"+String(n).padStart(12,"0");
+       let gatewayReads=0,entered,release,refreshGate=null,changed=false;const enteredPromise=new Promise(r=>entered=r),hold=new Promise(r=>release=r);
+-      const row=(n,title,extra={})=>({id:id(n),title,category:fragrance?"beauty":watch?"watches":camping||fishing?"outdoors":electronics?"electronics":vehicle||parts?"automotive":"food-drink",brand:fragrance?"Le Labo":watch?"Citizen":camping?"YETI":fishing?"Shimano":electronics?"Sony":vehicle?"Harley-Davidson":parts?"Michelin":"Red Bull",product_label:fragrance?"Santal 33 Eau de Parfum":watch?"Promaster Tough BN0211-50E":cooler?"Tundra 45 Hard Cooler":camping?"Rambler 20 oz Stackable Cup":fishing?"Stradic FM":electronics?"WH-1000XM6":vehicle?"Street Glide":parts?"Road 6":"Red Bull Energy Drink",price:null,url:null,image_url:origin+"/creator-related-photo-"+n+".png",user_id:sellerId,created_at:"2026-12-24T00:00:00Z",catalog_product_id:null,catalog_variant_id:null,product_moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
+-      const anchor=row(1,"Fixture anchor photo",privateAnchor?{image_url:stagingPath(otherOwner),user_id:otherOwner}:{}),same=row(2,"Exact public sibling",{user_id:otherOwner}),same2=row(3,"Another exact public sibling"),wrong=row(4,"Different parent public photo",{product_label:fragrance?"Bergamote 22 Eau de Parfum":watch?"Tsuyosa NJ0150-56E":cooler?"Tundra 65 Hard Cooler":camping?"Rambler 20 oz Tumbler":fishing?"Vanford FA":electronics?"WH-1000XM5":vehicle?"Road Glide":parts?"Road 6 GT":"Red Bull Sugarfree"}),wrongMaker=row(5,"Wrong maker photo",{brand:fragrance?"Jo Malone London":watch?"Rolex":camping?"STANLEY":fishing?"Daiwa":electronics?"JBL":vehicle?"Indian Motorcycle":parts?"Other tire maker":"Monster Energy"}),linked=row(6,"Linked public photo",{catalog_product_id:id(19)}),unknown=row(7,"Unconfirmed public label",{product_label:null});
++      const row=(n,title,extra={})=>({id:id(n),title,category:fragrance?"beauty":watch?"watches":camping||fishing?"outdoors":electronics?"electronics":vehicle||parts?"automotive":"food-drink",brand:fragrance?"Le Labo":watch?"Citizen":camping?"YETI":fishing?"Shimano":caseMode?"OtterBox":electronics?"Sony":vehicle?"Harley-Davidson":parts?"Michelin":"Red Bull",product_label:fragrance?"Santal 33 Eau de Parfum":watch?"Promaster Tough BN0211-50E":cooler?"Tundra 45 Hard Cooler":camping?"Rambler 20 oz Stackable Cup":fishing?"Stradic FM":caseMode?"iPhone 17 Commuter Series Case":electronics?"WH-1000XM6":vehicle?"Street Glide":parts?"Road 6":"Red Bull Energy Drink",price:null,url:null,image_url:origin+"/creator-related-photo-"+n+".png",user_id:sellerId,created_at:"2026-12-24T00:00:00Z",catalog_product_id:null,catalog_variant_id:null,product_moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++      const anchor=row(1,"Fixture anchor photo",privateAnchor?{image_url:stagingPath(otherOwner),user_id:otherOwner}:{}),same=row(2,"Exact public sibling",{user_id:otherOwner}),same2=row(3,"Another exact public sibling"),wrong=row(4,"Different parent public photo",{product_label:fragrance?"Bergamote 22 Eau de Parfum":watch?"Tsuyosa NJ0150-56E":cooler?"Tundra 65 Hard Cooler":camping?"Rambler 20 oz Tumbler":fishing?"Vanford FA":caseMode?"iPhone 17 Symmetry Series Case":electronics?"WH-1000XM5":vehicle?"Road Glide":parts?"Road 6 GT":"Red Bull Sugarfree"}),wrongMaker=row(5,"Wrong maker photo",{brand:fragrance?"Jo Malone London":watch?"Rolex":camping?"STANLEY":fishing?"Daiwa":caseMode?"Apple":electronics?"JBL":vehicle?"Indian Motorcycle":parts?"Other tire maker":"Monster Energy"}),linked=row(6,"Linked public photo",{catalog_product_id:id(19)}),unknown=row(7,"Unconfirmed public label",{product_label:null});
+       const sameUri=row(8,"Duplicated sibling image",{image_url:same.image_url}),privateOther=row(9,"Private sibling",{user_id:otherOwner,image_url:stagingPath(otherOwner).replace("-a1.png","-a2.png")});
+       const hidden=row(10,"Hidden sibling",{product_moderation:{product_id:id(10),status:"hidden",is_hidden:true,is_blurred:false}});
+       const identityCase=creatorLabelRelatedMode.startsWith("identity");
+@@ -2471,10 +2471,11 @@ test(discoveryPhotoRecovery
+       const mismatch=row(23,"Wrong approval listing",{id:mismatchId,product_moderation:{product_id:anchor.id,status:"approved",is_hidden:false,is_blurred:false}});
+       const signed=row(24,"Signed sibling must not be loaded",{image_url:origin+"/storage/v1/object/sign/product-images/private.png?token=synthetic-fixture"});
+       const coolerNegatives=cooler?[row(25,"Legacy partial cooler",{product_label:"Tundra 45"}),row(26,"Unreviewed cooler color",{product_label:"Tundra 45 Hard Cooler White"}),row(27,"Different equipment drinkware",{product_label:"Rambler 20 oz Tumbler"}),row(28,"Different department fishing",{brand:"Shimano",product_label:"Stradic FM"})]:[];
++      const caseNegatives=caseMode?[row(25,"Unconfirmed phone model",{product_label:"iPhone 17 Pro Commuter Series Case"}),row(26,"Unreviewed case color",{product_label:"iPhone 17 Commuter Series Case Black"}),row(27,"Direct phone photo",{brand:"Apple",product_label:"iPhone 17"}),row(28,"Bare case line",{product_label:"Commuter Series"})]:[];
+       const additions=identityCase?[collision,collision2,mismatch,signed]:[];
+       let detailBadReads=0,checkingDetail=identityCase;
+       if(identityCase)await page.route(u=>u.origin===origin&&u.pathname==="/storage/v1/object/sign/product-images/private.png",r=>{if(checkingDetail)detailBadReads++;return r.fulfill({contentType:"image/png",body:fixtureAvatarPng});});
+-      const posts=[anchor,same,same2,wrong,wrongMaker,linked,unknown,sameUri,...(privateAnchor?[privateOther]:[]),hidden,...additions,...coolerNegatives];
++      const posts=[anchor,same,same2,wrong,wrongMaker,linked,unknown,sameUri,...(privateAnchor?[privateOther]:[]),hidden,...additions,...coolerNegatives,...caseNegatives];
+       let pickerMediaGate=null;
+       await page.route(u=>u.origin===origin&&u.pathname.startsWith("/creator-related-photo-"),async r=>{
+         if(identityCase&&checkingDetail&&[collision.image_url,collision2.image_url,mismatch.image_url].includes(r.request().url()))detailBadReads++;
+@@ -2605,7 +2606,7 @@ test(discoveryPhotoRecovery
+         assert.equal(likes,1);assert.equal(state.saveWrites+state.shopClicks,0);assert.deepEqual(failures,[]);return;
+       }
+ 
+-      for(const excluded of [wrong,wrongMaker,linked,unknown,sameUri,privateOther,hidden,...coolerNegatives])assert.equal(await tile(excluded.title,exact).count(),0,excluded.title);
++      for(const excluded of [wrong,wrongMaker,linked,unknown,sameUri,privateOther,hidden,...coolerNegatives,...caseNegatives])assert.equal(await tile(excluded.title,exact).count(),0,excluded.title);
+       assert.equal(await tile(same.title).count(),1);assert.ok(await exact.getByText("Names supplied by creators, not verified product matches.",{exact:true}).isVisible());
+       if(privateAnchor){
+         const before=gatewayReads;
+diff --git a/scripts/test-staging-otterbox-case-readiness.mjs b/scripts/test-staging-otterbox-case-readiness.mjs
+new file mode 100644
+index 0000000..2f6a01d
+--- /dev/null
++++ b/scripts/test-staging-otterbox-case-readiness.mjs
+@@ -0,0 +1,28 @@
++import {test} from "node:test";import assert from "node:assert/strict";import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++import doc from "../catalog-data/electronics/otterbox.json" with {type:"json"};
++const sql=readFileSync(new URL("./staging/read-otterbox-case-readiness.sql",import.meta.url),"utf8");
++test("phone-case readiness requires the exact child taxonomy and parent metadata, never a live migration",async t=>{
++ const db=new PGlite();t.after(()=>db.close());
++ assert.match(sql,/begin transaction read only;/i);assert.match(sql,/rollback;\s*$/i);
++ assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);assert.doesNotMatch(sql,/public\.(?:products|profiles|user_events|feedback_ledger|listing_photos)\b/);
++ const parents=doc.products;assert.equal(parents.length,3);for(const p of parents){assert.ok(sql.includes("'"+p.slug+"'"));assert.ok(sql.includes("'"+p.name+"'"));}
++ await db.exec("create table catalog_categories(id int primary key,slug text,name text);create table catalog_subcategories(id int primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id int primary key,slug text,name text);create table catalog_product_families(id int primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id int primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id int primary key,product_id int,slug text,name text,upc text,gtin text);insert into catalog_categories values(1,'electronics','Electronics'),(2,'accessories','Accessories');insert into catalog_subcategories values(1,1,null,'phones','Phones'),(2,1,1,'phone-cases','Phone Cases'),(3,1,null,'audio','Audio'),(4,2,null,'phones','Phones');insert into catalog_brands values(1,'otterbox','OtterBox'),(2,'apple','Apple');");
++ const read=async()=>{const rows=(await db.exec(sql)).flatMap(r=>r.rows??[]);assert.equal(rows.length,1);return rows[0].otterbox_case_readiness;};
++ let r=await read();assert.deepEqual([r.exact_parents,r.ready],[0,false]);assert.ok(r.parents.every(p=>p.outcome==="missing-parent"));
++ for(const [i,p] of parents.entries()){
++  const f=doc.families.find(f=>f.slug===p.family);
++  await db.query("insert into catalog_product_families values($1,1,2,$2,$3)",[i+1,f.slug,f.name]);
++  await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,status) values($1,$2,$3,1,2,$1,'active')",[i+1,p.slug,p.name]);
++ }
++ r=await read();assert.deepEqual([r.exact_parents,r.ready,r.apply_approved,r.physical_device_tested],[3,true,false,false]);
++ const [first,second,third]=parents;const outcome=(r,p)=>r.parents.find(x=>x.product_slug===p.slug).outcome;
++ await db.exec("update catalog_products set name='iPhone 17 Pro Commuter Series Case' where id=1;update catalog_products set subcategory_id=1 where id=2;insert into catalog_product_variants values(1,3,'fixture-color','Unreviewed fixture color','000000000000',null)");
++ r=await read();assert.deepEqual([outcome(r,first),outcome(r,second),outcome(r,third)],["identity-mismatch","path-family-mismatch","unexpected-variant"]);assert.equal(r.ready,false);assert.doesNotMatch(JSON.stringify(r),/Unreviewed fixture color|000000000000|iPhone 17 Pro Commuter/);
++ await db.query("update catalog_products set name=$1 where id=1",[first.name]);await db.exec("update catalog_products set subcategory_id=2 where id=2;delete from catalog_product_variants;update catalog_subcategories set parent_subcategory_id=4 where id=2");
++ r=await read();assert.ok(r.parents.every(p=>p.outcome==="path-family-mismatch"));assert.equal(r.ready,false);
++ await db.exec("update catalog_subcategories set parent_subcategory_id=1 where id=2;insert into catalog_subcategories values(99,1,1,'phone-cases','Phone Cases')");
++ r=await read();assert.equal(r.ready,false);assert.ok(r.parents.every(p=>p.outcome==="path-family-mismatch"));
++ await db.exec("delete from catalog_subcategories where id=99;update catalog_products set mpn='fixture-not-reviewed' where id=2");await db.query("insert into catalog_products(id,slug,name,brand_id,status) values(77,'fixture-label',$1,1,'active')",[first.name.replaceAll(" ","-")]);
++ r=await read();assert.deepEqual([outcome(r,first),outcome(r,second),outcome(r,third)],["label-collision","parent-code-or-status","exact-parent"]);assert.equal(r.ready,false);assert.doesNotMatch(JSON.stringify(r),/fixture-label|fixture-not-reviewed/);
++});
