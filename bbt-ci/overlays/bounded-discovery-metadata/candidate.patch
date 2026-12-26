@@ -1,0 +1,126 @@
+diff --git a/lib/boundedPhotoJsonResponse.ts b/lib/boundedPhotoJsonResponse.ts
+index f351fff..d9d9ee7 100644
+--- a/lib/boundedPhotoJsonResponse.ts
++++ b/lib/boundedPhotoJsonResponse.ts
+@@ -3,6 +3,7 @@
+ // cancels immediately at the limit or when the owning read deadline expires.
+ export const PHOTO_METADATA_MAX_BYTES=256*1024;
+ export const PHOTO_RECEIPT_MAX_BYTES=32*1024;
++export const DISCOVERY_METADATA_MAX_BYTES=512*1024;
+ const unavailable=()=>new Error("Photo response unavailable.");
+ export async function boundedPhotoJsonResponse(response:Response,max:number,signal:AbortSignal):Promise<unknown>{
+  const length=response.headers.get("content-length");
+diff --git a/lib/ownerBoundCategoryFacets.ts b/lib/ownerBoundCategoryFacets.ts
+index 9af8d1d..95e44d1 100644
+--- a/lib/ownerBoundCategoryFacets.ts
++++ b/lib/ownerBoundCategoryFacets.ts
+@@ -1,3 +1,4 @@
++import {boundedPhotoJsonResponse,DISCOVERY_METADATA_MAX_BYTES} from "./boundedPhotoJsonResponse.ts";
+ import {catalogReadWithDeadline} from "./catalogReadDeadline.ts";
+ import {CANONICAL_CATEGORY_FACET_LIMIT,canonicalCategoryParentIds,parseCanonicalCategoryFacetParts} from "./canonicalCategoryFunnel.ts";
+ import {FASHION_FACET_LIMIT,parseFashionCatalogFacets} from "./fashionCatalogFunnel.ts";
+@@ -32,7 +33,8 @@ export function makeOwnerBoundFacetReader({endpoint,publicKey,viewerId,token,rea
+   try{
+    const response=await request(url,{method:"GET",credentials:"omit",redirect:"error",signal,
+      headers:{apikey:publicKey,authorization:"Bearer "+token,accept:"application/json"}});
+-   const data:unknown=response.ok?await response.json():null;
++   if(!response.ok)void response.body?.cancel?.().catch(()=>{});
++   const data:unknown=response.ok?await boundedPhotoJsonResponse(response,DISCOVERY_METADATA_MAX_BYTES,signal):null;
+    await check(signal);
+    return Array.isArray(data)&&data.length<=keys.length?data:null;
+   }catch(error){
+diff --git a/lib/ownerBoundSearchTerms.ts b/lib/ownerBoundSearchTerms.ts
+index 316e270..3b54d63 100644
+--- a/lib/ownerBoundSearchTerms.ts
++++ b/lib/ownerBoundSearchTerms.ts
+@@ -1,3 +1,4 @@
++import {boundedPhotoJsonResponse,DISCOVERY_METADATA_MAX_BYTES} from "./boundedPhotoJsonResponse.ts";
+ // Bounded optional metadata for the signed-in catalog head. A large head
+ // must not produce one enormous URL, or send its linked IDs as a new viewer.
+ import {catalogReadWithDeadline} from "./catalogReadDeadline.ts";
+@@ -47,7 +48,8 @@ export async function readOwnerBoundSearchTerms<K extends Kind>(kind:K,ids:reado
+       await check(signal);
+       const response=await request(url,{method:"GET",credentials:"omit",redirect:"error",signal,
+        headers:{apikey:publicKey,authorization:"Bearer "+token,accept:"application/json"}});
+-      const raw:unknown=response.ok?await response.json():null;
++      if(!response.ok)void response.body?.cancel?.().catch(()=>{});
++      const raw:unknown=response.ok?await boundedPhotoJsonResponse(response,DISCOVERY_METADATA_MAX_BYTES,signal):null;
+       await check(signal);
+       if(!Array.isArray(raw)||raw.length>limit){complete=false;continue;}
+       if(kind==="aliases"&&raw.length===limit)complete=false;
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index c01be27..56eebad 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -474,6 +474,7 @@ const suites = Object.freeze({
+   categoryCuratedFashion: { PENCHANT_SMOKE_CATEGORY_CURATION:"fashion",PENCHANT_SMOKE_FASHION_CATALOG_FUNNEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot" },
+   categoryCuratedPhotoOff: { PENCHANT_SMOKE_CATEGORY_CURATION:"off",PENCHANT_SMOKE_CATEGORY_PAGED_WALL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1" },
+   signedInHeadSearchMetadataBatches:{PENCHANT_SMOKE_HEAD_SEARCH_METADATA_BATCHES:"1",PENCHANT_SMOKE_PAGED_FOR_YOU_FEED:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  signedInHeadSearchOversizedMetadata:{PENCHANT_SMOKE_HEAD_SEARCH_METADATA_BATCHES:"1",PENCHANT_SMOKE_HEAD_SEARCH_OVERSIZED_METADATA:"1",PENCHANT_SMOKE_PAGED_FOR_YOU_FEED:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   signedInHeadCatalogOwnerSwitch:{PENCHANT_SMOKE_CATALOG_HEAD_OWNER_SCOPE:"1",PENCHANT_SMOKE_PAGED_FOR_YOU_FEED:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   categoryPagedWallCollections: { PENCHANT_SMOKE_CATEGORY_PAGED_WALL:"collections",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG:"1" },
+   categoryPagedWallBounded: { PENCHANT_SMOKE_CATEGORY_PAGED_WALL:"bound",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1" },
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index de08646..ef16fa2 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -4625,7 +4625,11 @@ test(discoveryPhotoRecovery
+       });
+       await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/catalog_products",r=>{
+         const ids=verify(r,"id","products");productRequests.push(ids);
+-        if(failMiddle&&ids.includes(linked[150]))return r.fulfill({status:503,json:{message:"Synthetic middle metadata outage"}});
++        if(failMiddle&&ids.includes(linked[150])){
++          if(process.env.PENCHANT_SMOKE_HEAD_SEARCH_OVERSIZED_METADATA==="1")
++            return r.fulfill({json:ids.map((key,index)=>({id:key,name:"Fixture catalog",model_number:key===linked[150]?"Midway Search Code":null,...(index===0?{unused:"é".repeat(270000)}:{})}))});
++          return r.fulfill({status:503,json:{message:"Synthetic middle metadata outage"}});
++        }
+         return r.fulfill({json:ids.map(key=>({id:key,name:"Fixture catalog",model_number:key===linked[150]?"Midway Search Code":null}))});
+       });
+       await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/catalog_aliases",r=>{
+diff --git a/scripts/test-owner-bound-category-facets.mjs b/scripts/test-owner-bound-category-facets.mjs
+index 2fe8cc6..8a3ec0e 100644
+--- a/scripts/test-owner-bound-category-facets.mjs
++++ b/scripts/test-owner-bound-category-facets.mjs
+@@ -75,3 +75,17 @@ test("overlarge, malformed or cancelled input cannot perform a fetch or query ar
+  for(const endpoint of ["http://outside.invalid","https://example.invalid/path","https://u@example.invalid","https://example.invalid?secret=1"])
+   assert.throws(()=>makeOwnerBoundFacetReader({...scope,endpoint}),/Invalid/);
+ });
++
++test("oversized nested parent metadata cannot invent a child facet, keeps only independently verified root",async()=>{
++ let canceled=false,chunks=0;
++ const result=await readOwnerBoundCanonicalFacets(ids,{...base,readSession:async()=>original,request:async(url,init)=>{
++  headers(url,init);
++  if(url.pathname.endsWith("catalog_products"))return Response.json(rows);
++  return new Response(new ReadableStream({pull(controller){
++   chunks++;if(chunks>20){controller.enqueue(new TextEncoder().encode(JSON.stringify([root])));controller.close();return;}
++   controller.enqueue(new Uint8Array(128*1024).fill(32));
++  },cancel(){canceled=true;}}));
++ }},sig());
++ assert.equal(result.incomplete,true);assert.deepEqual([...result.facets.keys()],[rows[1].id]);
++ assert.equal(canceled,true);assert.ok(chunks<20);
++});
+diff --git a/scripts/test-owner-bound-search-terms.mjs b/scripts/test-owner-bound-search-terms.mjs
+index d4d95bc..6b3d78c 100644
+--- a/scripts/test-owner-bound-search-terms.mjs
++++ b/scripts/test-owner-bound-search-terms.mjs
+@@ -61,3 +61,20 @@ test("deadline keeps only completed verified batches and no late additions after
+  }finally{release();}
+  const snapshot=JSON.stringify(result);await new Promise(r=>setTimeout(r,20));assert.equal(JSON.stringify(result),snapshot);
+ });
++
++test("oversized linked metadata batch is incomplete, retains exact good batches, and cancels its body",async()=>{
++ let canceled=false,chunks=0;
++ const result=await readOwnerBoundSearchTerms("products",ids,{...scope,request:async(url,init)=>{
++  requestCheck(url,init,"products");const batch=keys(url,"id");
++  if(batch.includes(ids[100])){
++   return new Response(new ReadableStream({pull(controller){
++    chunks++;if(chunks>20){controller.enqueue(new TextEncoder().encode("[]"));controller.close();return;}
++    controller.enqueue(new Uint8Array(128*1024).fill(32));
++   },cancel(){canceled=true;}}));
++  }
++  return Response.json(batch.map(id=>({id,name:"Fixture retained",model_number:null})));
++ }});
++ assert.equal(result.complete,false);assert.equal(result.data.length,105);
++ assert.ok(result.data.every(row=>!ids.slice(100,200).includes(row.id)));
++ assert.equal(canceled,true);assert.ok(chunks<20);
++});

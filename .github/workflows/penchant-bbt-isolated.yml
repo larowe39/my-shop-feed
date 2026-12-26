@@ -15,20 +15,20 @@ env:
   PENCHANT_METRO_WORKERS: "1"
 jobs:
   overlay-check:
-    name: Bounded photo metadata and earlier receipt recovery - ${{ matrix.group }}
+    name: Bounded discovery metadata and photo funnel - ${{ matrix.group }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: Earlier owner receipt on and off
-            suites: --suite stagingRecoveredPhotoOwnerReceiptRoute --suite stagingRecoveredPhotoOwnerReceiptRouteOff
-          - group: Private collection older photo recovery
-            suites: --suite privateCollectionOlderPhotoLateResponseAcrossAccounts --suite privateCollectionOlderPhotoWithdrawalOnReturn
-          - group: Replacement receipt recovery
-            suites: --suite mockTaggedReplacementHeldReceipt
-          - group: Bounded metadata and earlier receipt policies and native
+          - group: Oversized typed metadata and outage recovery
+            suites: --suite signedInHeadSearchOversizedMetadata --suite signedInHeadSearchMetadataBatches
+          - group: Canonical category and older creator metadata
+            suites: --suite canonicalCategoryBrowse --suite creatorTaggedHomeOlder
+          - group: Fashion facets and older workshop metadata
+            suites: --suite sourceReviewedDickiesFashionFunnel --suite creatorTaggedWorkshopOlder
+          - group: Bounded discovery metadata and native maps
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -775,6 +775,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact five-file bounded photo metadata overlay.")
           PYOVERLAY
+      - name: Verify exact bounded discovery metadata overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/bounded-discovery-metadata")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="0cfc43ede40451b5202428847f0638bf4efbb2a14570e8baf0785766d7e06b78" and len(m["files"])==7
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="da282888ec6a7f610f5d18b8570501cf74a169db4eee13e846131c234fca820b"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact seven-file bounded discovery metadata overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -784,19 +805,19 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
-      - name: Verify bounded metadata and earlier receipt policies and native maps
-        if: matrix.group == 'Bounded metadata and earlier receipt policies and native'
+      - name: Verify bounded discovery metadata and native maps
+        if: matrix.group == 'Bounded discovery metadata and native maps'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-owner-bound-photo-read.mjs scripts/test-owner-bound-photo-receipt.mjs scripts/test-earlier-post-lookup.mjs scripts/test-owner-profile-posts.mjs
+          node --experimental-strip-types --test scripts/test-owner-bound-search-terms.mjs scripts/test-owner-bound-category-facets.mjs scripts/test-owner-bound-photo-read.mjs scripts/test-owner-bound-photo-receipt.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --creator-label-related-fixture --tagged-composer-fixture lib/boundedPhotoJsonResponse.ts lib/ownerBoundPhotoRead.ts lib/ownerBoundPhotoReceipt.ts lib/earlierPostLookup.ts
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture --catalog-navigation-fixture --fashion-continuation-fixture lib/boundedPhotoJsonResponse.ts lib/ownerBoundSearchTerms.ts lib/ownerBoundCategoryFacets.ts
       - name: Install Playwright Chromium
         if: matrix.suites != ''
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify synthetic bounded photo recovery journeys
+      - name: Verify synthetic bounded discovery and funnel journeys
         if: matrix.suites != ''
         env:
           SUITES: ${{ matrix.suites }}

@@ -1,0 +1,43 @@
+{
+  "baseSource": "c0f33095c4e299e93b9edf31c4bb41cf7b240064",
+  "candidateSource": "6419f0cdea66ee11ea160b4b2e89a7c869588b36",
+  "baseOverlaySha256": "0cfc43ede40451b5202428847f0638bf4efbb2a14570e8baf0785766d7e06b78",
+  "patchSha256": "da282888ec6a7f610f5d18b8570501cf74a169db4eee13e846131c234fca820b",
+  "files": [
+    {
+      "path": "lib/boundedPhotoJsonResponse.ts",
+      "beforeSha256": "d107fa804474db1ec711aa695777edc70927c91ce77041805ed3ec3920afb570",
+      "afterSha256": "634b37dee60b2c14c289fdc9c5e4d333cc1308b29b0bcf9692fc92b5fc76cd9d"
+    },
+    {
+      "path": "lib/ownerBoundCategoryFacets.ts",
+      "beforeSha256": "b66b4fda3dfb124ddb506012dc96e6dd3b1de3f89f44a34a4221495997980dda",
+      "afterSha256": "39e996f4bc6de563daf7bb7b26eaba319889f9b0ee2c33ad7a3db1995ae57287"
+    },
+    {
+      "path": "lib/ownerBoundSearchTerms.ts",
+      "beforeSha256": "46e21f26bb1066bf800efa7560d1fb18781f5b0f844ec338af720792f8d7a188",
+      "afterSha256": "2f3fa6b810a39731806777ed15613e0a5954dd741a9d9213896db054ee9c1a9f"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "10ea2d3fb4c65e76797fe04d1e3890986248ad222422a109e427a04b7abeadbf",
+      "afterSha256": "00338bbdb7b17c71cee925e4a2ac13f27933bf4acc9d052c45a2dfb3c4b96c32"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "5016344d3a79838ee5d1fdbba14aeb021ca64613dc4bebd0ab24d751fa5ce073",
+      "afterSha256": "3f0d857026a5e9d8ed2f7be91aa9424ecdf64f1fa5cdd97cd4bd881387056ba8"
+    },
+    {
+      "path": "scripts/test-owner-bound-category-facets.mjs",
+      "beforeSha256": "1ac6b160f5ced81b14467d35ba88115fecb069ac44fecc1196381885d7dff143",
+      "afterSha256": "d77ee946e93e4f5834076b5e84dfc5324efabe8acdf0ccc6feda5ce7a9be76b9"
+    },
+    {
+      "path": "scripts/test-owner-bound-search-terms.mjs",
+      "beforeSha256": "2c5897b8c160c19f7d67028b0dfa0a3cdc62008b23607159cbede8287af9675f",
+      "afterSha256": "626bdeac0a73ef52e2305d644d61c401abff5636312be9129e810e6dd9f80d54"
+    }
+  ]
+}
