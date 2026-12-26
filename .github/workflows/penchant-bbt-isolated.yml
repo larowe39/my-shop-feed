@@ -22,12 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Actual direct crop to original photo creator and viewer
+          - group: Weak label retirement after replacement and successful read
             engine: chromium
-            suites: --suite directCropCreatorViewer
-          - group: Actual direct crop creator and viewer in Linux WebKit
+            suites: --suite weakReviewedLabelRetirement
+          - group: Weak label retirement in Linux WebKit
             engine: webkit
-            suites: --suite webkitDirectCropCreatorViewer
+            suites: --suite webkitWeakReviewedLabelRetirement
+          - group: Private fixed diagnostic and local label policies
+            engine: native
+            suites: ''
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -3482,6 +3485,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 1-file direct-crop-creator-entry overlay.")
           PYOVERLAY
+      - name: Verify exact weak-label-retirement overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/weak-label-retirement")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="b598edad3cf8b893ffef996c43968510f18f091d2b38366d5c8b6b0c2462aa1d" and len(m["files"])==2
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="ca85e6b4d9b97638c36aebaa9793255784a0489c2dedddfb525dc89404622985"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 2-file weak-label-retirement overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -3495,7 +3519,7 @@ jobs:
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-local-direct-crop-recovery.mjs scripts/test-local-web-label-input.mjs scripts/test-pilot-regressions.mjs
+          node --experimental-strip-types --test scripts/test-recognition-diagnostic-ledger.mjs scripts/test-local-web-label-input.mjs scripts/test-pilot-regressions.mjs
           npx --no-install tsc --noEmit
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6

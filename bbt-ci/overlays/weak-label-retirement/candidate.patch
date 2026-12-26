@@ -1,0 +1,55 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 03f909b..817a1c1 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -429,6 +429,8 @@ const suites = Object.freeze({
+   webkitPowerBlockPrintedParentOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_POWERBLOCK_PRINTED_PARENT:"on"},
+   bowersPrintedParentOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_BOWERS_PRINTED_PARENT:"on"},
+   weakReviewedLabelLedgerOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_BOWERS_PRINTED_PARENT:"on",PENCHANT_SMOKE_LOCAL_WEB_LABEL_NO_MATCH_VIEWER:"1",PENCHANT_SMOKE_LEDGER_RECOGNITION_DIAGNOSTIC:"on",PENCHANT_SMOKE_WEAK_REVIEWED_LABEL_DIAGNOSTIC:"on"},
++  weakReviewedLabelRetirement:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_BOWERS_PRINTED_PARENT:"on",PENCHANT_SMOKE_LOCAL_WEB_LABEL_NO_MATCH_VIEWER:"1",PENCHANT_SMOKE_LEDGER_RECOGNITION_DIAGNOSTIC:"on",PENCHANT_SMOKE_WEAK_REVIEWED_LABEL_DIAGNOSTIC:"on",PENCHANT_SMOKE_WEAK_LABEL_RETIREMENT:"1"},
++  webkitWeakReviewedLabelRetirement:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_BOWERS_PRINTED_PARENT:"on",PENCHANT_SMOKE_LOCAL_WEB_LABEL_NO_MATCH_VIEWER:"1",PENCHANT_SMOKE_LEDGER_RECOGNITION_DIAGNOSTIC:"on",PENCHANT_SMOKE_WEAK_REVIEWED_LABEL_DIAGNOSTIC:"on",PENCHANT_SMOKE_WEAK_LABEL_RETIREMENT:"1",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   weakReviewedLabelLedgerOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_BOWERS_PRINTED_PARENT:"on",PENCHANT_SMOKE_LOCAL_WEB_LABEL_NO_MATCH_VIEWER:"1",PENCHANT_SMOKE_LEDGER_RECOGNITION_DIAGNOSTIC:"on",PENCHANT_SMOKE_WEAK_REVIEWED_LABEL_DIAGNOSTIC:"off"},
+   bowersPrintedParentOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_BOWERS_PRINTED_PARENT:"off"},
+   bowersControlledPrintedParentOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_BOWERS_PRINTED_PARENT:"on",PENCHANT_SMOKE_BOWERS_CONTROLLED_RECEIPT:"1"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index bdadd85..228d9f9 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -15160,7 +15160,7 @@ test(discoveryPhotoRecovery
+           assert.equal(allowed,null);assert.equal(hasWeakBowersPrintedParent(actual,"electronics"),true);
+           await denied.waitFor();assert.equal(await suggest.count(),0);assert.equal(await brand.inputValue(),"");
+           await visibleText(diagnosticOn?"The printed words resemble a reviewed product, but the read was not clear enough to confirm it. Crop closer or type the details.":"Text was detected, but no reviewed product matched confidently. Review extracted words or type the details.").waitFor();
+-          const expected="Product recognition · Browser label reader · "+(diagnosticOn?"Complete reviewed label not clear enough to confirm":"No reviewed label offered");
++          let expected="Product recognition · Browser label reader · "+(diagnosticOn?"Complete reviewed label not clear enough to confirm":"No reviewed label offered");
+           const db=await openFeedbackLedgerFixture();testContext.after(()=>db.close());let mints=0,sends=0,receiptId;
+           await page.route(u=>u.origin===backendOrigin&&u.pathname==="/rest/v1/rpc/new_ledger_request_id",async route=>{
+             if(route.request().method()!=="POST")return route.fallback();mints++;const {rows}=await asLedgerViewer(db,commerceCreatorId,"select public.new_ledger_request_id() as id");receiptId=rows[0].id;return route.fulfill({json:receiptId,headers:{"Access-Control-Allow-Origin":origin}});
+@@ -15171,11 +15171,28 @@ test(discoveryPhotoRecovery
+           });
+           const heading=page.getByRole("heading",{name:"PENCHANT Ledger",exact:true}),feedback=page.getByRole("textbox",{name:"Your feedback",exact:true}),include=button("Include recognition diagnostic");
+           await button("Ledger").press("Enter");await heading.waitFor();assert.equal(await feedback.inputValue(),"");assert.equal(await include.count(),0);await button("Close").press("Enter");await heading.waitFor({state:"hidden"});assert.deepEqual([mints,sends],[0,0]);
++          if(process.env.PENCHANT_SMOKE_WEAK_LABEL_RETIREMENT==="1"){
++            const retired=expected,report=button("Report recognition problem privately");
++            await report.press("Enter");await heading.waitFor();await visibleText(retired).waitFor();await include.press("Enter");assert.equal(await feedback.inputValue(),retired);
++            await button("Close").press("Enter");await heading.waitFor({state:"hidden"});assert.deepEqual([mints,sends],[0,0]);
++            const replacement=await select("NOVA FORGE WORKBENCH",true);assert.equal(hasWeakBowersPrintedParent(replacement,"electronics"),false);
++            await denied.waitFor();await visibleText("Text was detected, but no reviewed product matched confidently. Review extracted words or type the details.").waitFor();
++            assert.equal(await visibleText("The printed words resemble a reviewed product, but the read was not clear enough to confirm it. Crop closer or type the details.").count(),0);
++            assert.equal(await brand.inputValue(),"");assert.equal(await suggest.count(),0);
++            await button("Ledger").press("Enter");await heading.waitFor();assert.equal(await feedback.inputValue(),"");assert.equal(await include.count(),0);await button("Close").press("Enter");await heading.waitFor({state:"hidden"});
++            expected="Product recognition · Browser label reader · No reviewed label offered";
++          }
+           await button("Report recognition problem privately").press("Enter");await heading.waitFor();await visibleText(expected).waitFor();assert.equal(await feedback.inputValue(),"");await include.press("Enter");assert.equal(await feedback.inputValue(),expected);
+           assert.doesNotMatch(await feedback.inputValue(),/BOWERS|PX7|0\.92|confidence|base64/i);await button("Remove recognition diagnostic").press("Enter");assert.equal(await feedback.inputValue(),"");await include.press("Enter");await button("I got stuck").press("Enter");
+           assert.deepEqual([mints,sends],[0,0]);assert.equal((await readOperatorLedger(db)).length,0);
+           await button("Send privately").press("Enter");await visibleText("Feedback sent privately. Thanks for helping improve PENCHANT.").waitFor();assert.deepEqual([mints,sends],[1,1]);
+           const rows=await readOperatorLedger(db);assert.equal(rows.length,1);assert.equal(rows[0].body,expected);await assert.rejects(asLedgerViewer(db,commerceCreatorId,"select * from public.feedback_ledger"),{code:"42501"});await assert.rejects(asLedgerViewer(db,commerceBuyerId,"select * from public.feedback_ledger"),{code:"42501"});
++          if(process.env.PENCHANT_SMOKE_WEAK_LABEL_RETIREMENT==="1"){
++            await button("Close").press("Enter");await heading.waitFor({state:"hidden"});
++            const red=await select("RED BULL ENERGY DRINK",true);assert.equal(hasWeakBowersPrintedParent(red,"electronics"),false);
++            await visibleText("Food & Drink · Filled from the product").waitFor();assert.equal(await brand.inputValue(),"Red Bull");assert.equal(await button("Report recognition problem privately").count(),0);
++            await button("Ledger").press("Enter");await heading.waitFor();assert.equal(await feedback.inputValue(),"");assert.equal(await include.count(),0);await button("Close").press("Enter");await heading.waitFor({state:"hidden"});assert.deepEqual([mints,sends],[1,1]);
++          }
+           assert.equal(await caption.inputValue(),"Synthetic headphone label caption");assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;
+         }
+         if(bowersPrintedMode==="off"||!allowed){
