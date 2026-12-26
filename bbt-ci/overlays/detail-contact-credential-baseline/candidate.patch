@@ -1,0 +1,48 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 9c214790..f558d7ba 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -44,6 +44,7 @@ const suites = Object.freeze({
+   reviewedFollowingPrivatePhotoOff:{PENCHANT_SMOKE_REVIEWED_FOLLOWING_PRIVATE_PHOTO:"off",PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_REVIEWED_VIEWER_PHOTOS:"off",PENCHANT_SMOKE_REVIEWED_VIEWER_WALL:"off",PENCHANT_SMOKE_REVIEWED_VIEWER_FEED:"off",PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_FOR_YOU_FEED:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   nativeCollectionDragWebBoundary:{PENCHANT_SMOKE_PHOTO_FIRST_FEED_CARD:"on",PENCHANT_SMOKE_DETAIL_PHOTO_GESTURES:"on",PENCHANT_SMOKE_NATIVE_COLLECTION_DRAG:"1",PENCHANT_SMOKE_INDEPENDENT_COLLECTIONS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   detailPhotoGesturesOn:{PENCHANT_SMOKE_PHOTO_FIRST_FEED_CARD:"on",PENCHANT_SMOKE_DETAIL_PHOTO_GESTURES:"on",PENCHANT_SMOKE_INDEPENDENT_COLLECTIONS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  detailPhotoGestureCredentialRotation:{PENCHANT_SMOKE_PHOTO_FIRST_FEED_CARD:"on",PENCHANT_SMOKE_DETAIL_PHOTO_GESTURES:"on",PENCHANT_SMOKE_DETAIL_CREDENTIAL_ROTATION:"1",PENCHANT_SMOKE_INDEPENDENT_COLLECTIONS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   detailPhotoGesturesOff:{PENCHANT_SMOKE_PHOTO_FIRST_FEED_CARD:"on",PENCHANT_SMOKE_DETAIL_PHOTO_GESTURES:"off",PENCHANT_SMOKE_INDEPENDENT_COLLECTIONS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   photoFirstFeedCaptionCardOn:{PENCHANT_SMOKE_PHOTO_FIRST_FEED_CARD:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   photoFirstFeedCaptionCardOff:{PENCHANT_SMOKE_PHOTO_FIRST_FEED_CARD:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index a71f9ab5..5ad49149 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -2421,6 +2421,31 @@ test(discoveryPhotoRecovery
+           const cdp = await context.newCDPSession(page);
+           const point = async locator => { await locator.scrollIntoViewIfNeeded(); const b = await locator.boundingBox(); assert.ok(b?.width && b?.height); return { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) }; };
+           const tap = async () => { const p = await point(surface); await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[p]}); await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]}); };
++          if(process.env.PENCHANT_SMOKE_DETAIL_CREDENTIAL_ROTATION==="1"){
++            const retire=async ()=>{
++              const replacement=await page.evaluate(async({origin,email,password})=>{
++                const key=Object.keys(localStorage).find(k=>/auth-token$/.test(k));if(!key)throw Error("No isolated session");
++                const previous=JSON.parse(localStorage.getItem(key));
++                const response=await fetch(origin+"/auth/v1/token?grant_type=password",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password})});
++                if(!response.ok)throw Error("Synthetic credential rotation failed");
++                const issued=await response.json();if(issued.user.id!==previous.user.id||issued.access_token===previous.access_token)throw Error("Expected fresh same-viewer synthetic session");
++                return {key,next:{...issued,expires_at:Math.floor(Date.now()/1000)+issued.expires_in}};
++              },{origin,email:testerEmail,password:testerPassword});
++              await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[await point(surface)]});
++              await page.evaluate(async({key,next})=>{
++                localStorage.setItem(key,JSON.stringify(next));
++                const channel=new BroadcastChannel(key);channel.postMessage({event:"TOKEN_REFRESHED",session:next});
++                await new Promise(resolve=>setTimeout(resolve,100));channel.close();
++              },replacement);
++              await page.waitForTimeout(800);
++              assert.equal(await page.getByRole("dialog").count(),0,"retired detail contact cannot organize the photo");
++              await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
++              await page.waitForTimeout(350);
++              assert.equal(page.url(),detailUrl);assert.equal(state.likeAttempts+state.saveWrites,0,"retired detail contact cannot change reactions");
++              await surface.waitFor();
++            };
++            await retire();
++          }
+           await tap(); await tap(); await page.getByText("Like not confirmed",{exact:true}).waitFor();
+           await page.waitForTimeout(350); await tap(); await tap();
+           await page.getByRole("button",{name:"Unlike product",exact:true}).waitFor();
