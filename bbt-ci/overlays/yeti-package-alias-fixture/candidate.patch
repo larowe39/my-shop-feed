@@ -1,0 +1,19 @@
+diff --git a/scripts/fixtures/web-local-reviewed-outdoor-drinkware-barcode.mjs b/scripts/fixtures/web-local-reviewed-outdoor-drinkware-barcode.mjs
+index 5a06a64..04049c6 100644
+--- a/scripts/fixtures/web-local-reviewed-outdoor-drinkware-barcode.mjs
++++ b/scripts/fixtures/web-local-reviewed-outdoor-drinkware-barcode.mjs
+@@ -67,6 +67,14 @@ export async function exerciseLocalReviewedOutdoorDrinkwareBarcode({page,origin,
+   state.collectionAdditions=[published,
+     {...published,id:alt,title:"Synthetic same capacity different format",product_label:item.name,product_moderation:{...published.product_moderation,product_id:alt}},
+     {...published,id:linked,title:"Synthetic canonical drinkware comparison",catalog_product_id:canonical,product_moderation:{...published.product_moderation,product_id:linked}}];
++  // The canonical comparison causes an optional public alias read from
++  // ProductsContext even though our creator photo is deliberately unlinked.
++  // Serve only this synthetic ID; the fixture must not reach a real index.
++  await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/catalog_aliases",r=>{
++   const req=r.request(),q=new URL(req.url()).searchParams;
++   assert.equal(req.method(),"GET");assert.equal(q.get("entity_type"),"eq.product");assert.equal(q.get("entity_id"),"in.("+canonical+")");assert.equal(req.postData(),null);
++   return r.fulfill({json:[]});
++  });
+   await page.goto(origin+"/profile");await button("Sign Out").press("Enter");await page.getByRole("heading",{name:"PENCHANT · Account required",exact:true}).waitFor();
+   await page.goto(origin+"/sign-in");await page.getByPlaceholder("Email",{exact:true}).fill(buyerEmail);await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);await button("Sign in").press("Enter");
+   await page.getByRole("tab",{name:/Categories$/}).click();await button("Browse Outdoors category").click();await button("Open Synthetic canonical drinkware comparison").waitFor();
