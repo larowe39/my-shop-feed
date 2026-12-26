@@ -1,0 +1,200 @@
+diff --git a/components/TaggedUploadFields.tsx b/components/TaggedUploadFields.tsx
+index 4733f886..bc143e80 100644
+--- a/components/TaggedUploadFields.tsx
++++ b/components/TaggedUploadFields.tsx
+@@ -26,12 +26,15 @@ const barcodeForegroundStore=nativeBarcodeForegroundStore(()=>Platform.OS,()=>Ap
+ });
+ 
+ function useOptions<T>(
+-  key: string, fetchRows: (signal: AbortSignal, onAvailable: (rows: readonly T[]) => void) => Promise<UploadCatalogOptions<T>>,
++  key: string, fetchRows: (signal: AbortSignal, onAvailable: (rows: readonly T[]) => void) => Promise<UploadCatalogOptions<T>>, accountScope: object,
+ ) {
+   const [attempt, setAttempt] = useState(0);
+   // Each visit to a query gets a separate identity. A → B → A must not
+   // flash a completed lookup from the first A while the new read is pending.
+-  const scope = useMemo(() => ({ key, attempt, fetchRows }), [attempt, fetchRows, key]);
++  // A token or account transition must retire the current view even if
++  // the exact same text stays in the creator's draft. The opaque scope
++  // is never serialized into a lookup key, log, or network request.
++  const scope = useMemo(() => ({ key, attempt, fetchRows, accountScope }), [attempt, fetchRows, key, accountScope]);
+   const [result, setResult] = useState<Result<T>>();
+   useEffect(() => {
+     if (!key) return;
+@@ -76,9 +79,9 @@ function useOptions<T>(
+ 
+ type InputKey = Parameters<NonNullable<React.ComponentProps<typeof TextInput>["onKeyPress"]>>[0];
+ 
+-function useSuggestionKeys<T>(scope: string, rows: readonly T[], keyFor: (row: T) => string, select: (row: T) => void) {
+-  const [cursor, setCursor] = useState<{ scope: string; key: string }>();
+-  const [closedScope, setClosedScope] = useState<string>();
++function useSuggestionKeys<T>(scope: object, rows: readonly T[], keyFor: (row: T) => string, select: (row: T) => void) {
++  const [cursor, setCursor] = useState<{ scope: object; key: string }>();
++  const [closedScope, setClosedScope] = useState<object>();
+   // Later catalog indexes can rebuild or reorder the list. Keep the
+   // highlighted identity, never the row that lands in its old position.
+   const active = cursor?.scope === scope && closedScope !== scope
+@@ -152,6 +155,10 @@ export function TaggedUploadFields({
+   }, []));
+   const [manualProductSearch, setManualProductSearch] = useState("");
+   const barcodeAccountCurrent=!!user?.id&&!!session?.access_token&&session.user?.id===user.id;
++  // The account may be unchanged while the credential rotates. Keep the
++  // manually entered draft, but discard any result or pending lookup from
++  // the previous authentication context.
++  const catalogAccountScope=useMemo(()=>({}),[user?.id,session?.user?.id,session?.access_token]);
+   const barcodeScope = useMemo(() => ({ barcodePhoto, postBarcodePhoto, allowAutomaticBarcode, brand, selectedBrand, selectedProduct, manualProductName, disabled, focused,nativeForeground,viewerId:user?.id,sessionUserId:session?.user?.id,marker:session?.access_token }),
+     [barcodePhoto,postBarcodePhoto,allowAutomaticBarcode,brand,selectedBrand,selectedProduct,manualProductName,disabled,focused,nativeForeground,user?.id,session?.user?.id,session?.access_token]);
+   const [typedCodeDraft,setTypedCodeDraft]=useState<{scope:typeof barcodeScope;value:string}>();
+@@ -241,7 +248,7 @@ export function TaggedUploadFields({
+     ? starterCatalogPickFromCaption(captionForTag) : null, [brandTerm, captionForTag, selectedBrand, selectedProduct]);
+   const searchBrands = useCallback((signal: AbortSignal, onAvailable: (rows: readonly UploadBrand[]) => void) =>
+     findUploadBrands(brandTerm, signal, onAvailable), [brandTerm]);
+-  const brandRead = useOptions(focused && !disabled && !selectedBrand && canSearchUploadBrand(brandTerm) ? brandTerm : "", searchBrands);
++  const brandRead = useOptions(barcodeAccountCurrent && focused && !disabled && !selectedBrand && canSearchUploadBrand(brandTerm) ? brandTerm : "", searchBrands, catalogAccountScope);
+   const brandChoices = useMemo(() => !selectedBrand && brandTerm ? combineUploadBrands(brandTerm, brandRead.rows) : [],
+     [brandRead.rows, brandTerm, selectedBrand]);
+   const nameOnlyBrand=!!selectedBrand&&isNameHintSlug(selectedBrand.slug);
+@@ -252,8 +259,8 @@ export function TaggedUploadFields({
+     selectedBrand ? findUploadProducts(selectedBrand, productSearch, signal, barcodeDecoded, onAvailable)
+       : Promise.resolve({ rows: [], complete: true }),
+     [barcodeDecoded, productSearch, selectedBrand]);
+-  const productRead = useOptions(focused && !disabled && selectedBrand && !nameOnlyBrand && !selectedProduct
+-    ? JSON.stringify([selectedBrand.id, selectedBrand.slug, productSearch, barcodeDecoded]) : "", searchProducts);
++  const productRead = useOptions(barcodeAccountCurrent && focused && !disabled && selectedBrand && !nameOnlyBrand && !selectedProduct
++    ? JSON.stringify([selectedBrand.id, selectedBrand.slug, productSearch, barcodeDecoded]) : "", searchProducts, catalogAccountScope);
+   const productChoices = useMemo(() => selectedBrand && productRead.state !== "idle"
+     ? barcodeDecoded ? productRead.rows : combineUploadProducts(selectedBrand, productSearch, productRead.rows)
+     : [], [barcodeDecoded, productRead.rows, productRead.state, productSearch, selectedBrand]);
+@@ -262,19 +269,19 @@ export function TaggedUploadFields({
+     selectedProduct:!!selectedProduct,choices:productChoices.length,
+     settled:productRead.state==="ready"||productRead.state==="error"||productRead.state==="partial",
+   }):null;
+-  const starterScope = useMemo(() => ({ disabled, focused, selectedBrand, selectedProduct, viewerId: user?.id }),
+-    [disabled, focused, selectedBrand, selectedProduct, user?.id]);
++  const starterScope = useMemo(() => ({ disabled, focused, selectedBrand, selectedProduct, catalogAccountScope }),
++    [disabled, focused, selectedBrand, selectedProduct, catalogAccountScope]);
+   const [requestedStarterScope, setRequestedStarterScope] = useState<object>();
+   const starterCheckControl = useRef<React.ComponentRef<typeof Pressable>>(null);
+   const starterFeedbackControl = useRef<React.ComponentRef<typeof Pressable>>(null);
+-  const canCheckStarter = !!(offerStarterCatalogReview && user && focused && !disabled &&
++  const canCheckStarter = !!(offerStarterCatalogReview && barcodeAccountCurrent && focused && !disabled &&
+     selectedBrand && selectedProduct && !selectedProduct.id);
+   const starterCheckActive = canCheckStarter && requestedStarterScope === starterScope;
+   const checkStarter = useCallback((signal: AbortSignal) => selectedBrand && selectedProduct
+     ? findUploadProducts(selectedBrand, selectedProduct.name, signal, false, undefined, { requireUncapped: true })
+     : Promise.resolve({ rows: [], complete: false }), [selectedBrand, selectedProduct]);
+   const starterRead = useOptions(starterCheckActive && selectedBrand && selectedProduct
+-    ? JSON.stringify([selectedBrand.slug, selectedProduct.key, user?.id]) : "", checkStarter);
++    ? JSON.stringify([selectedBrand.slug, selectedProduct.key]) : "", checkStarter, catalogAccountScope);
+   const starterReview = useMemo(() => selectedProduct && starterRead.state === "ready"
+     ? reviewStarterCatalogRows(selectedProduct, starterRead.rows, true) : null,
+   [selectedProduct, starterRead.rows, starterRead.state]);
+@@ -315,8 +322,16 @@ export function TaggedUploadFields({
+   const reportCurrentBarcode=()=>currentBarcode?.origin!=="typed"&&focused&&!disabled&&!activeBarcode.current&&!!currentBarcode&&
+     (Platform.OS==="web"?!document.hidden:AppState.currentState==="active");
+ 
++  const catalogActionScope=useMemo(()=>({catalogAccountScope,barcodeAccountCurrent,focused,disabled,brandTerm,selectedBrand,selectedProduct,productSearch,barcodeDecoded}),
++    [catalogAccountScope,barcodeAccountCurrent,focused,disabled,brandTerm,selectedBrand,selectedProduct,productSearch,barcodeDecoded]);
++  const currentCatalogAction=useRef<object|null>(null);
++  useLayoutEffect(()=>{
++    currentCatalogAction.current=catalogActionScope;
++    return()=>{if(currentCatalogAction.current===catalogActionScope)currentCatalogAction.current=null;};
++  },[catalogActionScope]);
++  const catalogActionCurrent=()=>barcodeAccountCurrent&&focused&&!disabled&&currentCatalogAction.current===catalogActionScope;
+   const chooseBrand = (item: UploadBrand, moveFocus: boolean) => {
+-    if (disabled) return;
++    if (!catalogActionCurrent()) return;
+     cancelBarcode();
+     if (moveFocus&&!isNameHintSlug(item.slug)) focusAfterChoice.current = "product-input";
+     setManualProductSearch("");
+@@ -324,15 +339,17 @@ export function TaggedUploadFields({
+     onBrand(item);
+   };
+   const chooseProduct = (item: UploadProduct, moveFocus: boolean) => {
+-    if (disabled) return;
++    if (!catalogActionCurrent()) return;
+     cancelBarcode();
+     if (moveFocus) focusAfterChoice.current = "change-product";
+     onProduct(item, barcodeDecoded);
+   };
+-  const brandKeys = useSuggestionKeys(brandTerm, !selectedBrand && !disabled ? brandChoices : [],
++  const brandKeyScope=useMemo(()=>({catalogAccountScope,brandTerm}),[catalogAccountScope,brandTerm]);
++  const productKeyScope=useMemo(()=>({catalogAccountScope,brand: selectedBrand?.id,slug:selectedBrand?.slug,productSearch,barcodeDecoded}),[catalogAccountScope,selectedBrand?.id,selectedBrand?.slug,productSearch,barcodeDecoded]);
++  const brandKeys = useSuggestionKeys(brandKeyScope, barcodeAccountCurrent && !selectedBrand && !disabled ? brandChoices : [],
+     (entry) => JSON.stringify([entry.slug, entry.id]), (entry) => chooseBrand(entry, true));
+-  const productKeys = useSuggestionKeys(JSON.stringify([selectedBrand?.id, selectedBrand?.slug, productSearch, barcodeDecoded]),
+-    !selectedProduct && !disabled ? productChoices : [], (entry) => entry.key, (entry) => chooseProduct(entry, true));
++  const productKeys = useSuggestionKeys(productKeyScope,
++    barcodeAccountCurrent && !selectedProduct && !disabled ? productChoices : [], (entry) => entry.key, (entry) => chooseProduct(entry, true));
+   const lookForBarcode = async (automatic=false) => {
+     if (activeBarcode.current || !barcodeAccountCurrent || !barcodePhoto || (!selectedBrand && brandTerm) || selectedProduct || nameOnlyBrand || disabled || !focused) return;
+     if (Platform.OS === "ios" && !nativeAutoRecognitionForeground(AppState.currentState)) return;
+@@ -566,7 +583,7 @@ export function TaggedUploadFields({
+                   style={styles.option} onPress={() => {
+                     // Keep the initiating control mounted and focused while
+                     // a result settles. A second press cannot start a read.
+-                    if (checkingStarter || disabled) return;
++                    if (checkingStarter || !catalogActionCurrent()) return;
+                     if (starterCheckActive) starterRead.retry();
+                     else setRequestedStarterScope(starterScope);
+                   }}>
+@@ -600,7 +617,7 @@ export function TaggedUploadFields({
+                     <Pressable accessibilityRole="button" style={styles.option}
+                       accessibilityLabel={`Use catalog match: ${starterReview.product.name}`}
+                       onPress={(event) => {
+-                        if (disabled || requestedStarterScope !== starterScope) return;
++                        if (!catalogActionCurrent() || requestedStarterScope !== starterScope) return;
+                         if (ownsWebFocus(event)) focusAfterChoice.current = "change-product";
+                         setRequestedStarterScope(undefined);
+                         onProduct(starterReview.product, false, selectedProduct);
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index d23034a0..a6627eea 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -14869,13 +14869,16 @@ test(discoveryPhotoRecovery
+         const id=n=>"7c410000-0000-4000-8000-"+String(n).padStart(12,"0"),oldMaker={id:id(1),slug:"fixture-rotation-retired",name:"Rotation Fixture Maker Retired"},newMaker={id:id(2),slug:"fixture-rotation-current",name:"Rotation Fixture Maker Current"};
+         const oldProduct={id:id(3),brand_id:newMaker.id,name:"Receiver Retired",model_number:null,catalog_subcategories:{catalog_categories:{slug:"electronics",name:"Electronics"}}},newProduct={...oldProduct,id:id(4),name:"Receiver Current"};
+         const btn=name=>page.getByRole("button",{name,exact:true});
++        const starterBrand={id:id(5),slug:"gatorade",name:"GATORADE"},starterName="Gatorade Thirst Quencher Lemon-Lime";
++        const starterMatch={id:id(6),brand_id:starterBrand.id,name:starterName,model_number:null,catalog_subcategories:{catalog_categories:{slug:"food-drink",name:"Food & Drink"}}};
++        const starterReadGenerations=[];
+         let generation=1,oldBrandReads=0,newBrandReads=0,oldProductReads=0,newProductReads=0,retiredProductReleased=false,begin,release;
+         const held=new Promise(resolve=>release=resolve),entered=new Promise(resolve=>begin=resolve);testContext.after(()=>release());
+         await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/rpc/catalog_exact_brand_name_ids_v1",r=>r.fulfill({json:[]}));
+         await page.route(u=>u.origin===origin&&u.pathname.startsWith("/rest/v1/catalog_"),async r=>{
+           const u=new URL(r.request().url()),q=u.searchParams,token=r.request().headers().authorization??"";
+           assert.match(token,/^Bearer .*local-fixture-not-a-signature(?:-reauth-\d+)?$/);
+-          const current=token.endsWith("-reauth-3")?3:token.endsWith("-reauth-2")?2:1;
++          const current=Number(token.match(/-reauth-(\d+)$/)?.[1]??1);
+           if(u.pathname==="/rest/v1/catalog_brands"&&q.get("name")==="ilike.%Rotation Fixture Maker%"){
+             if(current===1){oldBrandReads++;return r.fulfill({json:[oldMaker]});}
+             newBrandReads++;return r.fulfill({json:[newMaker]});
+@@ -14884,6 +14887,10 @@ test(discoveryPhotoRecovery
+             if(current===2){oldProductReads++;begin();await held;retiredProductReleased=true;return r.fulfill({json:[oldProduct]}).catch(()=>{});}
+             if(current===3){newProductReads++;return r.fulfill({json:[newProduct]});}
+           }
++          if(u.pathname==="/rest/v1/catalog_brands"&&q.get("slug")==="eq.gatorade")return r.fulfill({json:[starterBrand]});
++          if(u.pathname==="/rest/v1/catalog_products"&&q.get("brand_id")==="eq."+starterBrand.id&&q.get("name")==="ilike.%"+starterName+"%"){
++            starterReadGenerations.push(current);return r.fulfill({json:[starterMatch]});
++          }
+           return r.fulfill({json:[]});
+         });
+         const rotate=async()=>{
+@@ -14909,7 +14916,17 @@ test(discoveryPhotoRecovery
+         for(let n=0;n<30&&!retiredProductReleased;n++)await new Promise(r=>setTimeout(r,30));
+         assert.equal(retiredProductReleased,true);assert.equal(await btn("Product suggestion: Receiver Retired").count(),0);
+         await btn("Product suggestion: Receiver Current").press("Enter");await visibleText("Electronics · Filled from the product").waitFor();
+-        assert.equal(await brand.inputValue(),newMaker.name);assert.equal(await caption.inputValue(),"Synthetic retained draft");assert.equal(publishWrites,0);assert.equal(generation,3);assert.deepEqual(failures,[]);return;
++        assert.equal(await brand.inputValue(),newMaker.name);assert.equal(await caption.inputValue(),"Synthetic retained draft");
++        // The explicit starter review is not a standing authorization to
++        // repeat a lookup or use its prior catalog receipt after refresh.
++        await brand.fill("Gatorade");await btn("Brand suggestion: Gatorade").press("Enter");
++        await btn("Product suggestion: "+starterName).press("Enter");
++        const check=btn("Check for an exact catalog match"),use=btn("Use catalog match: "+starterName);
++        await check.press("Enter");await use.waitFor();assert.deepEqual(starterReadGenerations,[3]);
++        await rotate();await use.waitFor({state:"hidden"});await check.waitFor();assert.deepEqual(starterReadGenerations,[3],"the retired explicit check does not re-run");
++        await visibleText("Food & Drink · Filled from the product").waitFor();assert.equal(await caption.inputValue(),"Synthetic retained draft");assert.equal(await brand.inputValue(),"Gatorade");
++        await check.press("Enter");await use.waitFor();assert.deepEqual(starterReadGenerations,[3,4]);await use.press("Enter");await visibleText("Food & Drink · Filled from the product").waitFor();
++        assert.equal(await caption.inputValue(),"Synthetic retained draft");assert.equal(publishWrites,0);assert.equal(generation,4);assert.deepEqual(failures,[]);return;
+       }
+       if(process.env.PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE){
+         const id=n=>"7c400000-0000-4000-8000-"+String(n).padStart(12,"0");
