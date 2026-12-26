@@ -1,0 +1,487 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index d172372..3edebdc 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -1968,6 +1968,8 @@ function SignedInUpload() {
+                   <Text style={themedText(styles.captionHint)}>Official fragrance format page only. The maker may show a default bottle size; your photo does not establish a size or package.</Text>}
+                 {officialSource&&taggedBrand?.slug==="yeti"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>{officialSource.startsWith("https://www.yeti.com/coolers/hard-coolers/")?"Official hard cooler parent page only. The maker may display a default color; confirm the model family. Your photo does not establish a color, capacity or variant.":"Official drinkware parent page only. The maker may display a default color; your photo does not establish a color, package or variant."}</Text>}
++                {officialSource&&taggedBrand?.slug==="otterbox"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
++                  <Text style={themedText(styles.captionHint)}>Official case family page only. Confirm the compatible phone model yourself. Your photo does not establish compatibility, color or variant.</Text>}
+                 {officialSource&&taggedBrand?.slug==="ikea"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official page for this exact furniture configuration. Check the finish, size and article number against your item before adding it.</Text>}
+                 {officialSource&&taggedBrand?.slug==="riedel"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+diff --git a/catalog-data/electronics/otterbox.json b/catalog-data/electronics/otterbox.json
+new file mode 100644
+index 0000000..e5ba764
+--- /dev/null
++++ b/catalog-data/electronics/otterbox.json
+@@ -0,0 +1,90 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "electronics",
++  "brand": {
++    "slug": "otterbox",
++    "name": "OtterBox",
++    "websiteUrl": "https://www.otterbox.com/",
++    "description": "Phone cases and accessories"
++  },
++  "families": [
++    {
++      "slug": "commuter",
++      "name": "Commuter Series",
++      "subcategoryPath": [
++        "phones",
++        "phone-cases"
++      ]
++    },
++    {
++      "slug": "symmetry",
++      "name": "Symmetry Series",
++      "subcategoryPath": [
++        "phones",
++        "phone-cases"
++      ]
++    },
++    {
++      "slug": "defender-pro",
++      "name": "Defender Series Pro",
++      "subcategoryPath": [
++        "phones",
++        "phone-cases"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "otterbox-iphone-17-commuter-series-case",
++      "name": "iPhone 17 Commuter Series Case",
++      "family": "commuter",
++      "subcategoryPath": [
++        "phones",
++        "phone-cases"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.otterbox.com/products/iphone-17-commuter-series-case",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "otterbox-iphone-17-symmetry-series-case",
++      "name": "iPhone 17 Symmetry Series Case",
++      "family": "symmetry",
++      "subcategoryPath": [
++        "phones",
++        "phone-cases"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.otterbox.com/products/iphone-17-symmetry-series-case",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "otterbox-iphone-17-defender-series-pro-case",
++      "name": "iPhone 17 Defender Series Pro Case",
++      "family": "defender-pro",
++      "subcategoryPath": [
++        "phones",
++        "phone-cases"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.otterbox.com/products/iphone-17-defender-series-pro-case",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/catalog-data/taxonomy.json b/catalog-data/taxonomy.json
+index 9b433e1..2788449 100644
+--- a/catalog-data/taxonomy.json
++++ b/catalog-data/taxonomy.json
+@@ -19,7 +19,9 @@
+             { "slug": "smart-speakers", "name": "Smart Speakers", "sortOrder": 14 }
+           ]
+         },
+-        { "slug": "phones", "name": "Phones", "sortOrder": 20 },
++        { "slug": "phones", "name": "Phones", "sortOrder": 20, "subcategories": [
++          { "slug": "phone-cases", "name": "Phone Cases", "sortOrder": 21 }
++        ] },
+         { "slug": "televisions", "name": "Televisions", "sortOrder": 25 },
+         {
+           "slug": "computers",
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index 42a2335..aaf3d3f 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -10,6 +10,7 @@ import jbl from "../catalog-data/electronics/jbl.json" with {type:"json"};
+ import sony from "../catalog-data/electronics/sony.json" with {type:"json"};
+ import canon from "../catalog-data/electronics/canon.json" with {type:"json"};
+ import nikon from "../catalog-data/electronics/nikon.json" with {type:"json"};
++import otterbox from "../catalog-data/electronics/otterbox.json" with {type:"json"};
+ import harley from "../catalog-data/automotive/harley-davidson.json" with {type:"json"};
+ import indian from "../catalog-data/automotive/indian-motorcycle.json" with {type:"json"};
+ import michelin from "../catalog-data/automotive/michelin.json" with {type:"json"};
+@@ -204,8 +205,8 @@ function automotiveFacet(identity:string,mode:CreatorAutomotiveMode):Facet|null|
+ }
+ 
+ const electronicsTaxonomy=taxonomy.categories.find(c=>c.slug==="electronics");
+-const electronicsDepartments=new Map(electronicsTaxonomy?.subcategories?.filter(d=>d.slug==="audio"||d.slug==="cameras").map(d=>[d.slug,d])??[]);
+-const reviewedElectronicsMakers:typeof reviewedMakers=[jbl,sony,canon,nikon];
++const electronicsDepartments=new Map(electronicsTaxonomy?.subcategories?.filter(d=>d.slug==="audio"||d.slug==="cameras"||d.slug==="phones").map(d=>[d.slug,d])??[]);
++const reviewedElectronicsMakers:typeof reviewedMakers=[jbl,sony,canon,nikon,otterbox];
+ for(const maker of reviewedElectronicsMakers)for(const p of maker.products){
+  const department=electronicsDepartments.get(p.subcategoryPath[0]),leaf=department?.subcategories?.find(x=>x.slug===p.subcategoryPath[1]);
+  if(!department||!leaf||p.subcategoryPath.length!==2||p.source?.type!=="manufacturer"||p.source.market!=="US")continue;
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index 0b0a36c..a6cf762 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -145,6 +145,12 @@ const arcticCat2027Paths:Readonly<Record<string,string>>=Object.freeze({
+   "arctic-cat-2027-m-858-sno-pro-alpha-one":"/snowmobile/2027/m-858-sno-pro-alpha-one",
+ });
+ 
++// Exact maker parent pages for phone cases; no compatibility inferred from images.
++const reviewedOtterBoxCasePaths:Readonly<Record<string,string>>=Object.freeze({
++ "otterbox-iphone-17-commuter-series-case":"/products/iphone-17-commuter-series-case",
++ "otterbox-iphone-17-symmetry-series-case":"/products/iphone-17-symmetry-series-case",
++ "otterbox-iphone-17-defender-series-pro-case":"/products/iphone-17-defender-series-pro-case",
++});
+ // Parent-level drinkware pages, not the displayed default color or a package.
+ const reviewedYetiParentPaths:Readonly<Record<string,string>>=Object.freeze({
+   "yeti-rambler-20-oz-tumbler":"/drinkware/tumblers/rambler-20oz.html",
+@@ -390,6 +396,7 @@ function verifiedUrl(row:Row):string|null{
+   if(row.brand==="oxo"){const exact=reviewedOxoSkuPaths[row.key];return exact&&row.model===exact[0]&&host==="www.oxo.com"&&url.pathname===exact[1]?row.url:null;}
+   const ref=reviewedHomeKitchenPages[row.key];return ref&&host===ref[0]&&url.pathname===ref[1]?row.url:null;
+  }
++ if(row.brand==="otterbox"&&row.category==="electronics"&&row.model===null&&host==="www.otterbox.com"&&reviewedOtterBoxCasePaths[row.key]===url.pathname)return row.url;
+  if(!key)return null;
+  // Exact camera model reference only. No kit, color, refurbished or
+  // regional variant is inferred from a creator's parent product choice.
+@@ -412,7 +419,7 @@ function verifiedUrl(row:Row):string|null{
+ }
+ export function officialProductSource(brand:UploadBrand|null,product:UploadProduct|null){
+  if(!brand||!product||product.barcodeVariant)return null;
+- if(["yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","rep-fitness","rogue-fitness","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op"].includes(brand.slug)&&product.id!==null)return null;
++ if(["otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","rep-fitness","rogue-fitness","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op"].includes(brand.slug)&&product.id!==null)return null;
+  const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  if(brand.id!==null&&!uuid.test(brand.id)||product.id!==null&&(!brand.id||!uuid.test(product.id)))return null;
+  const matching=rows.filter(row=>row.brand===brand.slug&&row.brandName===brand.name&&
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index 2626e39..b4a45f5 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -2113,5 +2113,32 @@
+     "model": null,
+     "category": "outdoors",
+     "url": "https://www.yeti.com/coolers/hard-coolers/roadie/roadie-24.html"
++  },
++  {
++    "brand": "otterbox",
++    "brandName": "OtterBox",
++    "key": "otterbox-iphone-17-commuter-series-case",
++    "name": "iPhone 17 Commuter Series Case",
++    "model": null,
++    "category": "electronics",
++    "url": "https://www.otterbox.com/products/iphone-17-commuter-series-case"
++  },
++  {
++    "brand": "otterbox",
++    "brandName": "OtterBox",
++    "key": "otterbox-iphone-17-symmetry-series-case",
++    "name": "iPhone 17 Symmetry Series Case",
++    "model": null,
++    "category": "electronics",
++    "url": "https://www.otterbox.com/products/iphone-17-symmetry-series-case"
++  },
++  {
++    "brand": "otterbox",
++    "brandName": "OtterBox",
++    "key": "otterbox-iphone-17-defender-series-pro-case",
++    "name": "iPhone 17 Defender Series Pro Case",
++    "model": null,
++    "category": "electronics",
++    "url": "https://www.otterbox.com/products/iphone-17-defender-series-pro-case"
+   }
+ ]
+diff --git a/lib/uploadCatalogBrands.json b/lib/uploadCatalogBrands.json
+index 666f87b..5853713 100644
+--- a/lib/uploadCatalogBrands.json
++++ b/lib/uploadCatalogBrands.json
+@@ -531,6 +531,10 @@
+     "slug": "osprey",
+     "name": "Osprey"
+   },
++  {
++    "slug": "otterbox",
++    "name": "OtterBox"
++  },
+   {
+     "slug": "oxo",
+     "name": "OXO"
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index fb74a57..f80b23d 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -918,6 +918,9 @@
+   {"brand":"osprey","slug":"osprey-farpoint-40","name":"Farpoint 40","model":null,"category":"outdoors"},
+   {"brand":"osprey","slug":"osprey-talon-22","name":"Talon 22","model":null,"category":"outdoors"},
+   {"brand":"osprey","slug":"osprey-zealot-45","name":"Zealot 45","model":null,"category":"outdoors"},
++  {"brand":"otterbox","slug":"otterbox-iphone-17-commuter-series-case","name":"iPhone 17 Commuter Series Case","model":null,"category":"electronics"},
++  {"brand":"otterbox","slug":"otterbox-iphone-17-defender-series-pro-case","name":"iPhone 17 Defender Series Pro Case","model":null,"category":"electronics"},
++  {"brand":"otterbox","slug":"otterbox-iphone-17-symmetry-series-case","name":"iPhone 17 Symmetry Series Case","model":null,"category":"electronics"},
+   {"brand":"oxo","slug":"oxo-8-cup-coffee-maker","name":"Brew 8-Cup Coffee Maker","model":"8718800","category":"home"},
+   {"brand":"oxo","slug":"oxo-9-cup-coffee-maker","name":"Brew 9-Cup Coffee Maker","model":"8710100","category":"home"},
+   {"brand":"oxo","slug":"oxo-adjustable-pour-over-kettle","name":"Brew Adjustable Temperature Pour-Over Kettle","model":"8717100","category":"home"},
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index ac637a3..96ef726 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "147a03d3c6ede96fefcd2d66a600a1ee3b6301a30773b39a648d1b96c9ef70a7",
+-  "starterSha256": "fdff54322e63a681f3bea50c833e7a2f9bcd2025846dfc0b56890fb9750d2dc5",
++  "manifestSha256": "4e7f9bbab6dac3944b7eafafc0686bfa28403538d343576df5b01f73f60d834e",
++  "starterSha256": "b991cb80ff5455d7c03a51f540c173fd7e507d6b341b1cc1dd521ab9daafa0a8",
+   "manifest": {
+-    "files": 223,
+-    "brands": 217,
+-    "products": 1429,
+-    "sourceBackedProducts": 367,
++    "files": 224,
++    "brands": 218,
++    "products": 1432,
++    "sourceBackedProducts": 370,
+     "directCodeProducts": 22,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+-    "brands": 217,
+-    "products": 1429,
++    "brands": 218,
++    "products": 1432,
+     "directCodeProducts": 22,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1308,
++    "noSupportedCodes": 1311,
+     "globallySuggestible": 22,
+     "globallySuggestibleWithVariantIndexes": 121,
+     "suggestibleWithinBrand": 121,
+@@ -61,10 +61,10 @@
+       },
+       {
+         "category": "electronics",
+-        "products": 557,
++        "products": 560,
+         "directCodeProducts": 0,
+         "variantOnlyProducts": 12,
+-        "noSupportedCodes": 545,
++        "noSupportedCodes": 548,
+         "globallySuggestible": 0,
+         "globallySuggestibleWithVariantIndexes": 12,
+         "suggestibleWithinBrand": 12
+diff --git a/scripts/test-creator-tagged-fitness-browse.mjs b/scripts/test-creator-tagged-fitness-browse.mjs
+index 452e9b4..933353f 100644
+--- a/scripts/test-creator-tagged-fitness-browse.mjs
++++ b/scripts/test-creator-tagged-fitness-browse.mjs
+@@ -426,3 +426,13 @@ test("reviewed hard coolers preserve exact parent and equipment separation witho
+  s=chooseCreatorTaggedFitnessStep(both,s,"yeti");s=chooseCreatorTaggedFitnessStep(both,s,"yeti-tundra-45");assert.deepEqual(creatorTaggedFitnessPhotos(both,s),[a]);assert.equal(creatorTaggedFitnessHeading(both,s),"Tundra 45 Hard Cooler");
+  assert.deepEqual(creatorTaggedFitnessPhotos(rows("fishing"),s),[]);
+ });
++
++test("exact reviewed phone cases are distinct from direct phones, other electronics and unconfirmed device fitment",()=>{
++ const e=(n,brand,product_label,extra={})=>photo(n,{category:"electronics",brand,product_label,...extra});
++ const a=e(101,"OtterBox","iPhone 17 Commuter Series Case"),b=e(102,"OtterBox","iPhone 17 Symmetry Series Case"),c=e(103,"OtterBox","iPhone 17 Defender Series Pro Case"),j=e(104,"JBL","Boombox 4");
++ const invalid=[e(105,"Apple",a.product_label),e(106,"OtterBox","Commuter Series"),e(107,"OtterBox","iPhone 17 Pro Commuter Series Case"),e(108,"OtterBox",a.product_label+" Black"),e(109,"OtterBox",a.product_label,{catalog_product_id:id(999)}),e(110,"OtterBox",null,{title:a.product_label}),e(111,"OtterBox",a.product_label,{image_url:"https://vmyxehlsuxkgfebbbzmv.supabase.co/storage/v1/object/product-images/private.jpg"})];
++ const all=[a,b,c,j,...invalid],rows=creatorTaggedFitnessRows(all,new Set(all.map(x=>x.id)),new Map(),true,"electronics",()=>{throw Error("private photo label must not be read");});
++ assert.deepEqual(rows.map(x=>x.photo),[a,b,c,j]);assert.deepEqual(creatorTaggedFitnessChoices(rows,{}).map(x=>x.label),["Audio","Phones"]);
++ let s={};for(const step of ["phones","phone-cases","otterbox","otterbox-iphone-17-commuter-series-case"])s=chooseCreatorTaggedFitnessStep(rows,s,step);
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,s),[a]);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 614573f..2dc6edc 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -544,7 +544,7 @@ if(creatorFragranceMode){routes.add("/93510000-0000-4000-8000-000000000900");rou
+ if(creatorWatchMode){routes.add("/93900000-0000-4000-8000-000000000900");routes.add("/93900000-0000-4000-8000-000000000800");}
+ if(creatorCampingMode){routes.add("/93800000-0000-4000-8000-000000000900");routes.add("/93800000-0000-4000-8000-000000000891");}
+ if(creatorFishingMode){routes.add("/93800000-0000-4000-8000-000000000900");routes.add("/93800000-0000-4000-8000-000000000800");}
+-if(creatorElectronicsMode){routes.add("/category/electronics");routes.add("/93700000-0000-4000-8000-000000000900");routes.add("/93700000-0000-4000-8000-000000000800");}
++if(creatorElectronicsMode){routes.add("/category/electronics");routes.add("/93700000-0000-4000-8000-000000000900");routes.add("/93700000-0000-4000-8000-000000000800");routes.add("/93700000-0000-4000-8000-000000000889");}
+ if(creatorVehicleMode){routes.add("/category/automotive");routes.add("/93600000-0000-4000-8000-000000000900");}
+ if(privateCreatorTagMode)routes.add(privateCreatorTagMode==="electronics"?"/category/electronics":privateCreatorTagMode==="vehicle"?"/category/automotive":privateCreatorTagMode==="clothing"?"/category/fashion":["energy","food"].includes(privateCreatorTagMode)?"/category/food-drink":"/category/home");
+ if(categoryDiagnosticMode)routes.add(categoryDiagnosticMode==="selection"?"/category/food-drink":"/category/home");
+@@ -5531,7 +5531,9 @@ test(discoveryPhotoRecovery
+       const wrong=row(895,"Wrong electronics maker","JBL","WH-1000XM6"),unreviewed=row(894,"Unreviewed Sony parent","Sony","WH-1000XM4"),packageText=row(893,"Package not parent","Sony","WH-1000XM6 Black"),captionOnly=row(892,"WH-1000XM6","Sony",null),linked=row(891,"Canonical electronics photo","Sony","WH-1000XM6",{catalog_product_id:id(99)});
+       const hidden=row(890,"Hidden electronics photo","Sony","WH-1000XM6",{image_url:withheld,product_moderation:{product_id:id(890),status:"hidden",is_hidden:true,is_blurred:false}});
+       const older=row(800,"Older Sony headphones","Sony","WH-1000XM5"),olderHidden=row(799,"Older hidden electronics photo","Sony","WH-1000XM5",{image_url:withheld,product_moderation:{product_id:id(799),status:"hidden",is_hidden:true,is_blurred:false}});
+-      const head=[sony,jbl,canon,nikon,otherSony,wrong,unreviewed,packageText,captionOnly,linked,hidden];
++      const caseA=row(889,"Creator commuter case","OtterBox","iPhone 17 Commuter Series Case"),caseB=row(888,"Creator symmetry case","OtterBox","iPhone 17 Symmetry Series Case"),caseC=row(887,"Creator defender case","OtterBox","iPhone 17 Defender Series Pro Case");
++      const invalidCases=[row(886,"Creator ambiguous case","OtterBox","Commuter Series"),row(885,"Creator unreviewed phone fit","OtterBox","iPhone 17 Pro Commuter Series Case"),row(884,"Linked phone case","OtterBox",caseA.product_label,{catalog_product_id:id(98)}),row(883,"Unreviewed case color","OtterBox",caseA.product_label+" Black")];
++      const head=[sony,jbl,canon,nikon,otherSony,wrong,unreviewed,packageText,captionOnly,linked,hidden,...(paged?[]:[caseA,caseB,caseC,...invalidCases])];
+       let forbidden=0,pageReads=0,labelReads=0;await page.setViewportSize({width:360,height:590});await page.route(photo,r=>r.fulfill({contentType:"image/png",body:fixtureAvatarPng}));await page.route(withheld,r=>{forbidden++;return r.fulfill({contentType:"image/png",body:fixtureAvatarPng});});
+       await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products",r=>{
+         if(r.request().method()!=="GET")return r.fallback();const q=new URL(r.request().url()).searchParams,exact=q.get("id")??"",select=q.get("select")??"";
+@@ -5550,10 +5552,20 @@ test(discoveryPhotoRecovery
+       await page.goto(origin+"/sign-in");await page.getByPlaceholder("Email",{exact:true}).fill(testerEmail);await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);await page.getByRole("button",{name:"Sign in",exact:true}).press("Enter");
+       await page.getByRole("tab",{name:/Categories$/}).click();await page.getByRole("button",{name:"Browse Electronics category",exact:true}).click();
+       const tile=title=>page.getByRole("button",{name:"Open "+title,exact:true}),choose=label=>page.getByRole("button",{name:"Browse creator-tagged Electronics: "+label,exact:true}),entry=page.getByRole("button",{name:"Browse Electronics: Creator-tagged electronics",exact:true});
+-      await tile(sony.title).waitFor();await tile(jbl.title).waitFor();await tile(linked.title).waitFor();assert.equal(await tile(hidden.title).count(),0);
++      await tile(sony.title).waitFor();await tile(jbl.title).waitFor();await tile(linked.title).waitFor();assert.equal(await tile(hidden.title).count(),0);if(!paged)await tile(caseA.title).waitFor();
+       if(!on){assert.equal(await entry.count(),0);assert.equal(pageReads+labelReads+forbidden,0);assert.deepEqual(failures,[]);return;}
+       const heading=page.getByTestId("creator-tagged-electronics-funnel").getByRole("heading");
+       await entry.press("Enter");for(const p of [wrong,unreviewed,packageText,captionOnly,linked,hidden])assert.equal(await tile(p.title).count(),0,p.title);
++      if(!paged){
++        for(const invalid of invalidCases)assert.equal(await tile(invalid.title).count(),0);
++        await choose("Phones").press("Enter");await tile(caseA.title).waitFor();assert.equal(await tile(jbl.title).count(),0);
++        await choose("Phone Cases").press("Enter");await choose("OtterBox").press("Enter");await tile(caseB.title).waitFor();await tile(caseC.title).waitFor();
++        await choose("iPhone 17 Commuter Series Case").press("Enter");await tile(caseA.title).waitFor();assert.equal(await tile(caseB.title).count(),0);assert.equal(await tile(caseC.title).count(),0);
++        await tile(caseA.title).locator("img").evaluate(img=>img.decode());await tile(caseA.title).press("Enter");await page.waitForURL(u=>u.pathname==="/"+caseA.id);
++        await visibleText("Product named by creator: iPhone 17 Commuter Series Case").waitFor();assert.equal(await page.getByRole("button",{name:"Show tagged product",exact:true}).count(),0);
++        await page.getByRole("button",{name:"Back from listing",exact:true}).press("Enter");await heading.filter({hasText:"iPhone 17 Commuter Series Case"}).waitFor();
++        const retreat=page.getByRole("button",{name:"Back one creator label level",exact:true});for(let i=0;i<4;i++)await retreat.press("Enter");
++      }
+       await choose("Audio").press("Enter");await tile(jbl.title).waitFor();assert.equal(await tile(canon.title).count(),0);
+       await choose("Headphones").press("Enter");await choose("Sony").press("Enter");await tile(otherSony.title).waitFor();assert.equal(await tile(jbl.title).count(),0);
+       if(paged){
+@@ -14096,11 +14108,11 @@ test(discoveryPhotoRecovery
+       }
+       if(process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS){
+         const on=["on","expanded-on"].includes(process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS);
+-        const crossNiche=process.env.PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT==="1",name=crossNiche?"OtterBox":expandedNameHints?"Taylor Stitch":"Yamaha",manualName=crossNiche?"Fixture phone case":expandedNameHints?"Fixture Cable Knit Sweater":"Fixture Trail Sled",category=crossNiche?"electronics":expandedNameHints?"fashion":"automotive",categoryName=crossNiche?"Electronics":expandedNameHints?"Fashion":"Automotive",canonicalName=expandedNameHints?"PUMA":"Ducati";
++        const crossNiche=process.env.PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT==="1",name=crossNiche?"Darn Tough":expandedNameHints?"Taylor Stitch":"Yamaha",manualName=crossNiche?"Fixture hiking socks":expandedNameHints?"Fixture Cable Knit Sweater":"Fixture Trail Sled",category=crossNiche?"fashion":expandedNameHints?"fashion":"automotive",categoryName=crossNiche?"Fashion":expandedNameHints?"Fashion":"Automotive",canonicalName=expandedNameHints?"PUMA":"Ducati";
+         const button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true});
+         const textName=page.getByRole("textbox",{name:"Product name (optional)",exact:true});
+         const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
+-        const captionText=crossNiche?"A fictional phone case on the desk":expandedNameHints?"A fictional sweater on the shelf":"A fictional sled in the garage";await caption.fill(captionText);
++        const captionText=crossNiche?"A fictional pair of hiking socks":expandedNameHints?"A fictional sweater on the shelf":"A fictional sled in the garage";await caption.fill(captionText);
+         const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").press("Enter")]);
+         await chooser.setFiles({name:"synthetic-sled.png",mimeType:"image/png",buffer:fixtureAvatarPng});await visibleText("Photo Ready").waitFor();
+         let productReads=0,brandReads=0;
+@@ -14114,7 +14126,7 @@ test(discoveryPhotoRecovery
+           productReads++;return r.fulfill({json:[]});
+         });
+         const hint=button("Brand suggestion: "+name+" · name only");
+-        await brand.fill(crossNiche?"otter box":name);
++        await brand.fill(crossNiche?"darn tough":name);
+         if(!on){await visibleText("Can’t find it? Keep what you typed. You can still post without a product.").waitFor();assert.equal(await hint.count(),0);assert.equal(await caption.inputValue(),captionText);assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;}
+         await hint.waitFor();await hint.press("Enter");
+         await visibleText("Brand name only. No catalog product is linked. Enter an optional product name below, or keep the photo and caption.").waitFor();
+diff --git a/scripts/test-local-known-printed-brand.mjs b/scripts/test-local-known-printed-brand.mjs
+index 895c901..cdff032 100644
+--- a/scripts/test-local-known-printed-brand.mjs
++++ b/scripts/test-local-known-printed-brand.mjs
+@@ -168,7 +168,7 @@ test("native competing maker abstention reports uncertainty even without a name-
+ });
+ 
+ test("cross-niche maker hints require complete printed name and manual confirmation, not an automatic product match",()=>{
+- for(const [print,name,slug] of [["IGLOO","Igloo","igloo"],["OWALA","Owala","owala"],["WIHA","Wiha","wiha"],["WERA","Wera","wera"],["LODGE CAST IRON","Lodge Cast Iron","lodge-cast-iron"],["DARN TOUGH","Darn Tough","darn-tough"],["OTTERBOX","OtterBox","otterbox"],["PELICAN","Pelican","pelican"]]){
++ for(const [print,name,slug] of [["IGLOO","Igloo","igloo"],["OWALA","Owala","owala"],["WIHA","Wiha","wiha"],["WERA","Wera","wera"],["LODGE CAST IRON","Lodge Cast Iron","lodge-cast-iron"],["DARN TOUGH","Darn Tough","darn-tough"],["PELICAN","Pelican","pelican"]]){
+   assert.deepEqual(reviewPrintedNameHint(lines(print),true),{state:"review",brand:{id:null,name,slug:"name-hint-"+slug}});
+   assert.deepEqual(reviewPrintedNameHint(lines(print),false),{state:"none"});
+   assert.equal(localAutomaticLabelPick(lines(print)),null);
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index 74c1438..0a1f4f2 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -7,8 +7,8 @@ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,235);
+- assert.equal(new Set(rows.map(r=>r.url)).size,235);
++ assert.equal(rows.length,238);
++ assert.equal(new Set(rows.map(r=>r.url)).size,238);
+  for(const r of rows){
+    const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+@@ -66,7 +66,7 @@ test("reviewed Fashion references preserve exact garment and never claim variant
+ });
+ 
+ test("camera references distinguish exact parent models and never assign a package or link to unreviewed electronics",()=>{
+- const cameras=rows.filter(r=>r.category==="electronics"&&r.brand!=="jbl");
++ const cameras=rows.filter(r=>r.category==="electronics"&&["canon","nikon"].includes(r.brand));
+  assert.deepEqual(cameras.map(r=>r.key).sort(),["canon-eos-r10","canon-eos-r6-mark-ii","canon-eos-r7","canon-eos-r8","nikon-d850"]);
+  for(const r of cameras){
+   const b=brand(r),p=product(r);
+diff --git a/scripts/test-reviewed-brand-name-hints.mjs b/scripts/test-reviewed-brand-name-hints.mjs
+index 367d029..aa287a1 100644
+--- a/scripts/test-reviewed-brand-name-hints.mjs
++++ b/scripts/test-reviewed-brand-name-hints.mjs
+@@ -12,7 +12,7 @@ test("41 manufacturer names have source evidence but no runtime URL, product or
+  assert.deepEqual(roster,sources.map(r=>({slug:"name-hint-"+r.slug,name:r.name})));
+  const catalogRows=[...brands,...food.brands].map(r=>({...r,id:null}));
+  const occupied=new Set(catalogRows.map(r=>key(r.name)));
+- const promoted=new Set(["Harley-Davidson","Indian Motorcycle","Triumph Motorcycles","Arctic Cat","Ski-Doo","Polaris","Dickies","Ralph Lauren","L.L.Bean","REI Co-op","Buck Mason","Kawasaki"]);
++ const promoted=new Set(["Harley-Davidson","Indian Motorcycle","Triumph Motorcycles","Arctic Cat","Ski-Doo","Polaris","Dickies","Ralph Lauren","L.L.Bean","REI Co-op","Buck Mason","Kawasaki","OtterBox"]);
+  assert.equal(new Set(roster.map(r=>key(r.name))).size,41);
+  for(const row of roster){
+   assert.equal(occupied.has(key(row.name)),promoted.has(row.name));
+diff --git a/scripts/test-reviewed-otterbox-case-parents.mjs b/scripts/test-reviewed-otterbox-case-parents.mjs
+new file mode 100644
+index 0000000..c406494
+--- /dev/null
++++ b/scripts/test-reviewed-otterbox-case-parents.mjs
+@@ -0,0 +1,47 @@
++import {test} from "node:test";import assert from "node:assert/strict";
++import doc from "../catalog-data/electronics/otterbox.json" with {type:"json"};
++import taxonomy from "../catalog-data/taxonomy.json" with {type:"json"};
++import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
++import food from "../lib/uploadFoodDrinkCatalog.json" with {type:"json"};
++import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import {mergeReviewedBrandNameHints,isReviewedBrandNameHint} from "../lib/reviewedBrandNameHints.ts";
++import {localKnownPrintedBrand,reviewPrintedNameHint} from "../lib/localKnownPrintedBrand.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {officialProductSource} from "../lib/officialProductSource.ts";
++import {readCanonicalCategoryFacet,canonicalPhotosAt,canonicalCategoryChoices,chooseCanonicalCategoryStep} from "../lib/canonicalCategoryFunnel.ts";
++test("three reviewed phone case parent pages distinguish series and compatible phone family without SKU/color/variant guess",()=>{
++ const p=doc.products;assert.deepEqual(p.map(x=>x.name),["iPhone 17 Commuter Series Case","iPhone 17 Symmetry Series Case","iPhone 17 Defender Series Pro Case"]);
++ const leaf=taxonomy.categories.find(x=>x.slug==="electronics").subcategories.find(x=>x.slug==="phones").subcategories.find(x=>x.slug==="phone-cases");assert.equal(leaf.name,"Phone Cases");
++ const maker={id:null,slug:"otterbox",name:"OtterBox"};assert.deepEqual(brands.find(x=>x.slug==="otterbox"),{slug:maker.slug,name:maker.name});
++ for(const x of p){
++  assert.deepEqual(x.subcategoryPath,["phones","phone-cases"]);assert.equal(x.source.type,"manufacturer");assert.equal(x.source.market,"US");assert.equal(x.source.url,"https://www.otterbox.com/products/"+x.slug.slice("otterbox-".length));assert.deepEqual(x.variants,[]);
++  for(const k of ["modelNumber","releaseYear","upc","gtin","mpn","imageUrl"])assert.equal(x[k],undefined);
++  const selection=products.find(r=>r.slug===x.slug);assert.deepEqual(selection,{brand:"otterbox",slug:x.slug,name:x.name,model:null,category:"electronics"});
++  const selected={id:null,key:selection.slug,name:selection.name,model:null,category:"electronics"};
++  assert.equal(officialProductSource(maker,selected),x.source.url);
++  for(const changed of [{...selected,name:x.name.replace("iPhone 17","iPhone 17 Pro")},{...selected,name:x.name+" Black"},{...selected,barcodeVariant:{id:"fixture",name:"Black"}},{...selected,category:"accessories"}])assert.equal(officialProductSource(maker,changed),null);
++  const id="85000000-0000-4000-8000-000000000014";
++  assert.equal(officialProductSource({...maker,id},{...selected,id,key:id}),null);
++  // The iPhone text on packaging is not proof of case/phone compatibility.
++  assert.equal(localAutomaticLabelPick([{text:"OTTERBOX",confidence:.99},{text:x.name.toUpperCase(),confidence:.99}]),null);
++ }
++ const known=[...brands,...food.brands].map(r=>({...r,id:null}));
++ assert.deepEqual(mergeReviewedBrandNameHints("otter box",[maker],known,true),[maker]);assert.equal(isReviewedBrandNameHint(maker),false);
++ assert.deepEqual(reviewPrintedNameHint([{text:"OTTERBOX",confidence:.99}],true),{state:"none"});
++ assert.deepEqual(localKnownPrintedBrand([{text:"OTTERBOX",confidence:.99}]),maker);
++});
++const id=n=>"87c00000-0000-4000-8000-"+String(n).padStart(12,"0");
++test("canonical Phones root retains direct phone photos alongside exact child phone cases, never conflates them",()=>{
++ const cat={id:id(1),slug:"electronics",name:"Electronics"},root={id:id(2),slug:"phones",name:"Phones",category_id:cat.id,parent_subcategory_id:null,parent_subcategory:null,catalog_categories:cat};
++ const leaf={id:id(3),slug:"phone-cases",name:"Phone Cases",category_id:cat.id,parent_subcategory_id:root.id,parent_subcategory:root,catalog_categories:cat};
++ const apple={id:id(4),slug:"apple",name:"Apple"},maker={id:id(5),slug:"otterbox",name:"OtterBox"};
++ const make=(n,name,slug,brand,sub)=>({id:id(n),name,slug,brand_id:brand.id,subcategory_id:sub.id,catalog_brands:brand,catalog_subcategories:sub});
++ const rows=[make(10,"iPhone 16","apple-iphone-16",apple,root),...doc.products.map((x,i)=>make(11+i,x.name,x.slug,maker,leaf))];
++ const photos=rows.map((x,i)=>({id:id(20+i),catalog_product_id:x.id,canonicalCategoryFacet:readCanonicalCategoryFacet(x)}));
++ let s=chooseCanonicalCategoryStep(photos,"electronics",{},root.id);
++ assert.deepEqual(canonicalCategoryChoices(photos,"electronics",s).choices.map(x=>[x.label,x.count]),[["General Phones",1],["Phone Cases",3]]);
++ s=chooseCanonicalCategoryStep(photos,"electronics",s,leaf.id);assert.deepEqual(canonicalPhotosAt(photos,"electronics",s),photos.slice(1));
++ s=chooseCanonicalCategoryStep(photos,"electronics",s,maker.id);s=chooseCanonicalCategoryStep(photos,"electronics",s,rows[1].id);
++ assert.deepEqual(canonicalPhotosAt(photos,"electronics",s),[photos[1]]);
++ assert.deepEqual(canonicalPhotosAt(photos,"electronics",{...s,productId:rows[0].id}),[]);
++});
