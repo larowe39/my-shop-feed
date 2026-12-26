@@ -1,0 +1,23 @@
+{
+  "baseSource": "8583707a29927efa5e48ff78ea79329b6e048fb0",
+  "candidateSource": "d608a2be0931919fce9b61a1a059d32107fcea72",
+  "baseOverlaySha256": "7146d0d59ff79123a1f4e97e061cb9c724d5a2bbf82801dc118375926ad18f80",
+  "patchSha256": "dee5dc3691e46fc6e9e1d8e5c1d8b6f993f0e64f773dafa9768ca0eac229f932",
+  "files": [
+    {
+      "path": "scripts/fixtures/loopback-route-transport.mjs",
+      "beforeSha256": "a22fbb9c8342af584b980268ffc7fb2f76835af5cf18f76899b1305c0a47f69d",
+      "afterSha256": "bfae7cf42fa5e96154bd911814e2f678d21d25f340b840f83dc44a5a42f9e67c"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "740ff8290b1a9b6f2072a0c5e14e465b872f2363ac7f8ed8f418f389168c9fb1",
+      "afterSha256": "7cad16b5632036d068711259f15cb33fdf9f0bdcf533d2d234fe1d7708f79601"
+    },
+    {
+      "path": "scripts/test-loopback-route-transport.mjs",
+      "beforeSha256": "43a13df2556d49879acc8ddeb430b255a75a7eb2402f24c2b08da0dcb36390cf",
+      "afterSha256": "b93c7e4e41144abb11915e6031f542a3fe2f02699299d185a415ecfb3b4c65c9"
+    }
+  ]
+}

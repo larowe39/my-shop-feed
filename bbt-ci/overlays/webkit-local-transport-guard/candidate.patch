@@ -1,0 +1,76 @@
+diff --git a/scripts/fixtures/loopback-route-transport.mjs b/scripts/fixtures/loopback-route-transport.mjs
+index b961dc979c9b11707962d5c84aa9307b166e3994..f58730fa19875738f10cd49395708d9cbc56c4ed 100644
+--- a/scripts/fixtures/loopback-route-transport.mjs
++++ b/scripts/fixtures/loopback-route-transport.mjs
+@@ -15,6 +15,13 @@ export function fixtureRouteDestination(requestUrl,fixtureOrigin,allowedOrigins,
+     throw Error("Non-fixture transport refused");
+   return fixtureOrigin+target.pathname+target.search;
+ }
++// A browser-local data URI and a same-origin blob never make a remote
++// request. WebKit routes them through Playwright unlike Chromium. Preserve
++// the HTTP(S) fixture fence and all foreign-origin and unknown schemes.
++export function fixtureRequestNeedsInterception(url,origin,mockStagingHost=false,splitOrigin=false,allowLocalSchemes=false){
++  if(allowLocalSchemes&&(url.protocol==="data:"||(url.protocol==="blob:"&&url.origin===origin)))return false;
++  return (mockStagingHost&&!splitOrigin)||url.origin!==origin;
++}
+ export function loopbackRouteTransport(fixtureOrigin,allowedOrigins){
+   const fetchRoute=(route,overrideUrl)=>{
+     const url=fixtureRouteDestination(route.request().url(),fixtureOrigin,allowedOrigins,overrideUrl);
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 84a6b75687ad16550a3834a93a39649d3be9e46c..8bc00100d07a404a5a3729515800ca3a8aec870e 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -1,5 +1,5 @@
+ import {canonicalCategoryScenario,requiredCreatorJourneyEndpoint} from "./fixtures/canonical-mode-routing.mjs";
+-import {loopbackRouteTransport,assertGuardedFixtureRouteSources} from "./fixtures/loopback-route-transport.mjs";
++import {loopbackRouteTransport,assertGuardedFixtureRouteSources,fixtureRequestNeedsInterception} from "./fixtures/loopback-route-transport.mjs";
+ import { exerciseCollectionOverview } from "./fixtures/collection-overview-browser.mjs";
+ import { exerciseCreatorDraftContextReview } from "./fixtures/creator-draft-context-review.mjs";
+ import {fixturePhotoPublishCore} from "./fixtures/fixture-photo-publish-core.mjs";
+@@ -1795,13 +1795,7 @@ test(discoveryPhotoRecovery
+     // other destinations, including fake staging requests that need replay.
+     const webKitSchemeProbe=appWebKit?process.env.PENCHANT_SMOKE_WEBKIT_SCHEME_PROBE:"";
+     const localSchemeRoutes={data:0,blob:0};
+-    await context.route((url) => {
+-      // Data is inline, and a same-origin blob cannot issue a network request.
+-      // Keep the existing guard for HTTP(S), foreign blob URLs and every other
+-      // scheme. This explicit test-only comparison changes no app transport.
+-      if(webKitSchemeProbe==="local"&&(url.protocol==="data:"||(url.protocol==="blob:"&&url.origin===origin)))return false;
+-      return (mockStagingHost&&!splitRecognitionOrigin) || url.origin !== origin;
+-    }, async (route) => {
++    await context.route((url) => fixtureRequestNeedsInterception(url,origin,mockStagingHost,splitRecognitionOrigin,appWebKit&&webKitSchemeProbe!=="legacy"), async (route) => {
+       const url = new URL(route.request().url());
+       if(webKitSchemeProbe&&(url.protocol==="data:"||url.protocol==="blob:"))localSchemeRoutes[url.protocol.slice(0,-1)]++;
+ 
+diff --git a/scripts/test-loopback-route-transport.mjs b/scripts/test-loopback-route-transport.mjs
+index 133e5e3c13729673f627d7f6e81d26b39d3277e9..611cee0744d089a2fea4e274144042b3a73e4f3d 100644
+--- a/scripts/test-loopback-route-transport.mjs
++++ b/scripts/test-loopback-route-transport.mjs
+@@ -1,6 +1,6 @@
+ import test from "node:test";
+ import assert from "node:assert/strict";
+-import {fixtureRouteDestination,loopbackRouteTransport,assertGuardedFixtureRouteSources} from "./fixtures/loopback-route-transport.mjs";
++import {fixtureRouteDestination,loopbackRouteTransport,assertGuardedFixtureRouteSources,fixtureRequestNeedsInterception} from "./fixtures/loopback-route-transport.mjs";
+ const loop="http://127.0.0.1:18288",stage="https://stage-fixture.example.invalid";
+ const scoped=[loop,stage],path="/rest/v1/products?id=eq.1";
+ test("route base reads and explicit token fixture override never contact mocked Staging",async()=>{
+@@ -36,3 +36,19 @@ test("only local route can continue; mocked stage is fulfilled by a bounded loop
+ test("core browser fixtures never call raw page route transport methods",()=>{
+   assert.doesNotThrow(assertGuardedFixtureRouteSources);
+ });
++
++
++test("WebKit local data and same-origin blob bypass only the fixture interception, never network scope",()=>{
++ const origin="https://fixture-staging.example.invalid";
++ const should=(url,allow=true,split=false)=>fixtureRequestNeedsInterception(new URL(url),origin,true,split,allow);
++ for(const local of ["data:application/octet-stream;base64,AQID","blob:"+origin+"/synthetic-id"]){
++  assert.equal(should(local),false);
++  assert.equal(should(local,false),true,"legacy interception reproduced only in explicit diagnostic");
++ }
++ for(const remote of [origin+"/rest/v1/products","https://foreign.example.invalid/x","blob:https://foreign.example.invalid/synthetic-id","file:///tmp/fixture-only","ftp://foreign.example.invalid/x"]){
++  assert.equal(should(remote),true);
++ }
++ // Split loopback still leaves its own HTTP server alone and blocks foreign.
++ assert.equal(fixtureRequestNeedsInterception(new URL("http://127.0.0.1:9999/a"),"http://127.0.0.1:9999",true,true,true),false);
++ assert.equal(fixtureRequestNeedsInterception(new URL("https://foreign.example.invalid/a"),"http://127.0.0.1:9999",true,true,true),true);
++});
