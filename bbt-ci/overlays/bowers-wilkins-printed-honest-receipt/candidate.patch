@@ -1,0 +1,77 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 346eccb..7807e1d 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -429,6 +429,8 @@ const suites = Object.freeze({
+   webkitPowerBlockPrintedParentOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_POWERBLOCK_PRINTED_PARENT:"on"},
+   bowersPrintedParentOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_BOWERS_PRINTED_PARENT:"on"},
+   bowersPrintedParentOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_BOWERS_PRINTED_PARENT:"off"},
++  bowersControlledPrintedParentOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_BOWERS_PRINTED_PARENT:"on",PENCHANT_SMOKE_BOWERS_CONTROLLED_RECEIPT:"1"},
++  bowersControlledPrintedParentOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_BOWERS_PRINTED_PARENT:"off",PENCHANT_SMOKE_BOWERS_CONTROLLED_RECEIPT:"1"},
+   webkitBowersPrintedParentOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_BOWERS_PRINTED_PARENT:"on"},
+   coffeeEquipmentCreatorOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_COFFEE_EQUIPMENT_CREATOR:"on"},
+   coffeeEquipmentCreatorOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_COFFEE_EQUIPMENT_CREATOR:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 1f64284..2e97d8d 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -1785,6 +1785,14 @@ test(discoveryPhotoRecovery
+         response.writeHead(404).end();
+         return;
+       }
++      if(process.env.PENCHANT_SMOKE_BOWERS_CONTROLLED_RECEIPT==="1"&&state.syntheticBowersLabelReceipt&&url.pathname==="/penchant-local-label-v1/recognize-worker.js"){
++        const text=state.syntheticBowersLabelReceipt;state.syntheticBowersLabelReceipt=null;
++        assert.ok(["BOWERS & WILKINS PX7","BOWERS & WILKINS PX7 S3"].includes(text));
++        state.syntheticBowersLabelResponses=(state.syntheticBowersLabelResponses??0)+1;
++        const labels=[{text,confidence:.99,bounds:{left:.1,right:.9,top:.35,bottom:.55}}];
++        response.writeHead(200,{"Content-Type":"text/javascript","Cache-Control":"no-store","Content-Security-Policy":"default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self'; object-src 'none'"});
++        response.end("self.onmessage=()=>self.postMessage("+JSON.stringify({type:"complete",labels})+");");return;
++      }
+       if(["1","2"].includes(process.env.PENCHANT_SMOKE_SHORT_MAKER_VETO)&&state.syntheticShortMakerReceipt&&url.pathname==="/penchant-local-label-v1/recognize-worker.js"){
+         const name=state.syntheticShortMakerReceipt;state.syntheticShortMakerReceipt=null;assert.ok(["OWALA","WIHA","WERA","VUORI","BODUM"].includes(name));
+         state.syntheticShortMakerResponses=(state.syntheticShortMakerResponses??0)+1;
+@@ -15127,30 +15135,39 @@ test(discoveryPhotoRecovery
+       }
+       if(bowersPrintedMode){
+         const button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true}),link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
++        const controlled=process.env.PENCHANT_SMOKE_BOWERS_CONTROLLED_RECEIPT==="1";
++        const {reviewedBowersWilkinsPrintedParent}=await import("../lib/reviewedBowersWilkinsPrintedParent.ts");
++        await page.evaluate(()=>{globalThis.__bowersWorkerReceipts=[];const NativeWorker=globalThis.Worker;globalThis.Worker=class extends NativeWorker{constructor(url,options){super(url,options);if(String(url).includes("/penchant-local-label-v1/recognize-worker.js"))this.addEventListener("message",event=>{if(event.data?.type==="complete")globalThis.__bowersWorkerReceipts.push(event.data.labels);});}};});
+         const labelBytes=async (label,offset=0)=>Buffer.from(await page.evaluate(({text,offset})=>{
+           const canvas=document.createElement("canvas");canvas.width=1400;canvas.height=620;const ctx=canvas.getContext("2d");
+           ctx.fillStyle="white";ctx.fillRect(0,0,1400,620);ctx.fillStyle="black";ctx.textAlign="center";
+           let size=118;ctx.font="bold "+size+"px Arial";while(ctx.measureText(text).width>1320){size-=4;ctx.font="bold "+size+"px Arial";}
+           ctx.fillText(text,700,320+offset);return canvas.toDataURL("image/png").split(",")[1];
+         },{text:label,offset}),"base64");
+-        const select=async(text,change=false,offset=0)=>{const bytes=await labelBytes(text,offset);const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button(change?"Change photo":"Photo Library").press("Enter")]);await chooser.setFiles({name:"synthetic-headphone-label.png",mimeType:"image/png",buffer:bytes});await visibleText("Photo Ready").waitFor();};
++        const select=async(text,change=false,offset=0)=>{const before=await page.evaluate(()=>globalThis.__bowersWorkerReceipts.length);if(controlled)state.syntheticBowersLabelReceipt=text;const bytes=await labelBytes(text,offset);const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button(change?"Change photo":"Photo Library").press("Enter")]);await chooser.setFiles({name:"synthetic-headphone-label.png",mimeType:"image/png",buffer:bytes});await visibleText("Photo Ready").waitFor();await page.waitForFunction(n=>globalThis.__bowersWorkerReceipts.length>n,before);return await page.evaluate(()=>globalThis.__bowersWorkerReceipts.at(-1));};
+         const denied=visibleText("No supported product label was recognized. Your photo and caption are unchanged."),suggest=button("Use label suggestion");
+         const hint=name=>visibleText("Suggested from the label: "+name+" · Electronics. Exact printed headphone family; confirm the product. No finish, limited edition, package or link is inferred.");
+         await caption.fill("Synthetic headphone label caption");await select("BOWERS & WILKINS PX7");await denied.waitFor();
+         assert.equal(await suggest.count(),0);assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),"Synthetic headphone label caption");
+-        await select("BOWERS & WILKINS PX7 S3",true);
+-        if(bowersPrintedMode==="off"){
++        const actual=await select("BOWERS & WILKINS PX7 S3",true);
++        const allowed=reviewedBowersWilkinsPrintedParent(actual,"electronics");
++        if(controlled)assert.equal(allowed?.product.key,"bowers-wilkins-px7-s3");
++        console.log(JSON.stringify({syntheticBowersFixture:controlled?"controlled receipt":"actual local raster",recognized:allowed?.product.key??null,labels:actual.map(r=>({text:r.text,confidence:r.confidence}))}));
++        if(bowersPrintedMode==="off"||!allowed){
+           await denied.waitFor();assert.equal(await suggest.count(),0);assert.equal(await brand.inputValue(),"");
+           await brand.fill("Bowers & Wilkins");await button("Brand suggestion: Bowers & Wilkins").press("Enter");await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("Px7 S3");
+           await button("Product suggestion: Px7 S3").press("Enter");
+         }else{
+           await hint("Px7 S3").waitFor();assert.equal(await brand.inputValue(),"");await select("BOWERS & WILKINS PX7",true);
+           await denied.waitFor();assert.equal(await hint("Px7 S3").count(),0);assert.equal(await suggest.count(),0);assert.equal(await brand.inputValue(),"");
+-          await select("BOWERS & WILKINS PX7 S3",true,9);await hint("Px7 S3").waitFor();assert.equal(await brand.inputValue(),"");await suggest.press("Enter");
++          const fresh=await select("BOWERS & WILKINS PX7 S3",true,9);const freshAllowed=reviewedBowersWilkinsPrintedParent(fresh,"electronics");
++          if(controlled)assert.equal(freshAllowed?.product.key,"bowers-wilkins-px7-s3");
++          if(freshAllowed){await hint("Px7 S3").waitFor();assert.equal(await brand.inputValue(),"");await suggest.press("Enter");}
++          else{await denied.waitFor();assert.equal(await suggest.count(),0);assert.equal(await brand.inputValue(),"");await brand.fill("Bowers & Wilkins");await button("Brand suggestion: Bowers & Wilkins").press("Enter");await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("Px7 S3");await button("Product suggestion: Px7 S3").press("Enter");}
+         }
+         await visibleText("Electronics · Filled from the product").waitFor();await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
+         assert.equal(await brand.inputValue(),"Bowers & Wilkins");assert.equal(await caption.inputValue(),"Synthetic headphone label caption");assert.equal(await link.inputValue(),"");assert.equal(publishWrites,0);
+-        assert.ok(state.syntheticLocalLabelRequests?.some(path=>path.endsWith("/eng.traineddata.gz")));assert.deepEqual(failures,[]);return;
++        if(controlled)assert.ok(state.syntheticBowersLabelResponses>=2);else assert.ok(state.syntheticLocalLabelRequests?.some(path=>path.endsWith("/eng.traineddata.gz")));assert.deepEqual(failures,[]);return;
+       }
+       if(powerBlockPrintedMode){
+         const button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true}),link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
