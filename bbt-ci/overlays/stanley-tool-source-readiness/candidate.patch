@@ -1,0 +1,292 @@
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index a5b60a0bbf5d5646553db9862f513f0ab9803372..5b36cf4231e4415403a795ec77b474e1afeeccc0 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -294,6 +294,14 @@ const reiCoopParentPages:Readonly<Record<string,string>>=Object.freeze({
+ export function reviewedREICoopParentSource(url:string):boolean{
+  return Object.values(reiCoopParentPages).includes(url);
+ }
++const reviewedStanleyToolPaths:Readonly<Record<string,readonly [string,string]>>=Object.freeze({
++  "stanley-tools-fmht38316s":["FMHT38316S","/en-us/product/fmht38316s/16-ft-x-1-14-in-premium-tape-measure"],
++  "stanley-tools-33-740":["33-740","/en-us/product/33-740/fatmax-40-ft-classic-tape-measure"],
++  "stanley-tools-33-725":["33-725","/en-us/product/33-725/25-ft-classic-tape-measure"],
++  "stanley-tools-43-572":["43-572","/en-us/product/43-572/72-1800mm-box-level"],
++  "stanley-tools-43-511":["43-511","/en-us/product/43-511/shock-resistant-level"],
++  "stanley-tools-46-123":["46-123","/en-us/product/46-123/12-combination-square"],
++});
+ const reviewedKnipexPaths:Readonly<Record<string,string>>=Object.freeze({
+   "knipex-86-01-250":"/products/pipe-wrenches-and-water-pump-pliers/pliers-wrenches/jaw-protectors-pliers-wrench/8601250",
+   "knipex-86-03-250":"/products/pipe-wrenches-and-water-pump-pliers/pliers-wrenches/jaw-protectors-pliers-wrench/8603250",
+@@ -353,6 +361,7 @@ function verifiedUrl(row:Row):string|null{
+    if(row.brand==="nikon"&&host==="www.nikonusa.com"&&key==="d850"&&path==="/p/d850/1585/overview")return row.url;
+    return null;
+  }
++ if(row.brand==="stanley-tools"&&row.category==="automotive"){const exact=reviewedStanleyToolPaths[row.key];return exact&&row.model===exact[0]&&host==="www.stanleytools.com"&&url.pathname===exact[1]?row.url:null;}
+  if(row.brand==="knipex"&&row.category==="automotive"&&host==="www.knipex-tools.com"&&reviewedKnipexPaths[row.key]===url.pathname)return row.url;
+  if(row.brand==="bosch"&&row.category==="automotive"&&host==="www.boschtools.com"&&reviewedBoschPaths[row.key]===url.pathname)return row.url;
+  if(row.brand==="harvey-tool"&&row.category==="automotive"&&host==="www.harveytool.com"&&path==="/products/tool-details-"+key)return row.url;
+@@ -363,7 +372,7 @@ function verifiedUrl(row:Row):string|null{
+ }
+ export function officialProductSource(brand:UploadBrand|null,product:UploadProduct|null){
+  if(!brand||!product||product.barcodeVariant)return null;
+- if(["fever-tree","knipex","rep-fitness","rogue-fitness","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op"].includes(brand.slug)&&product.id!==null)return null;
++ if(["fever-tree","knipex","stanley-tools","rep-fitness","rogue-fitness","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op"].includes(brand.slug)&&product.id!==null)return null;
+  const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  if(brand.id!==null&&!uuid.test(brand.id)||product.id!==null&&(!brand.id||!uuid.test(product.id)))return null;
+  const matching=rows.filter(row=>row.brand===brand.slug&&row.brandName===brand.name&&
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index d73436fc8315b426c90a1d85aa2a548490b99729..4c238ab736586c45ef7e04ab1eb4d6e076d27e7b 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -1861,5 +1861,59 @@
+     "model": "8717100",
+     "category": "home",
+     "url": "https://www.oxo.com/shop/coffee-beverage/coffee-beverage/tea-kettles/adjustable-temperature-pour-over-kettle.html"
++  },
++  {
++    "brand": "stanley-tools",
++    "brandName": "STANLEY Tools",
++    "key": "stanley-tools-fmht38316s",
++    "name": "FATMAX 16-ft x 1-1/4-in Premium Tape Measure",
++    "model": "FMHT38316S",
++    "category": "automotive",
++    "url": "https://www.stanleytools.com/en-us/product/fmht38316s/16-ft-x-1-14-in-premium-tape-measure"
++  },
++  {
++    "brand": "stanley-tools",
++    "brandName": "STANLEY Tools",
++    "key": "stanley-tools-33-740",
++    "name": "FATMAX 40-ft Classic Tape Measure",
++    "model": "33-740",
++    "category": "automotive",
++    "url": "https://www.stanleytools.com/en-us/product/33-740/fatmax-40-ft-classic-tape-measure"
++  },
++  {
++    "brand": "stanley-tools",
++    "brandName": "STANLEY Tools",
++    "key": "stanley-tools-33-725",
++    "name": "FATMAX 25-ft Classic Tape Measure",
++    "model": "33-725",
++    "category": "automotive",
++    "url": "https://www.stanleytools.com/en-us/product/33-725/25-ft-classic-tape-measure"
++  },
++  {
++    "brand": "stanley-tools",
++    "brandName": "STANLEY Tools",
++    "key": "stanley-tools-43-572",
++    "name": "72-in (1800mm) Box Level",
++    "model": "43-572",
++    "category": "automotive",
++    "url": "https://www.stanleytools.com/en-us/product/43-572/72-1800mm-box-level"
++  },
++  {
++    "brand": "stanley-tools",
++    "brandName": "STANLEY Tools",
++    "key": "stanley-tools-43-511",
++    "name": "Shock-Resistant Level",
++    "model": "43-511",
++    "category": "automotive",
++    "url": "https://www.stanleytools.com/en-us/product/43-511/shock-resistant-level"
++  },
++  {
++    "brand": "stanley-tools",
++    "brandName": "STANLEY Tools",
++    "key": "stanley-tools-46-123",
++    "name": "12-in Combination Square",
++    "model": "46-123",
++    "category": "automotive",
++    "url": "https://www.stanleytools.com/en-us/product/46-123/12-combination-square"
+   }
+ ]
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index bf54a48986edb8891e85d45fec3bfe63086ac957..b3867aa181c31d43386ee7224a2e5d211ec874c6 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -18,7 +18,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(mode==="workshop-tagged"){
+   if(["mitutoyo-legacy","mitutoyo-legacy-off","starrett-manual","starrett-manual-off"].includes(knownBrandMode))return knownBrandMode;
+   if(["mitutoyo-model-on","mitutoyo-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+-  if(["knipex-workshop","knipex-workshop-off","makita-workshop","makita-workshop-off"].includes(officialPageMode))return officialPageMode;
++  if(["knipex-workshop","knipex-workshop-off","makita-workshop","makita-workshop-off","stanley-workshop","stanley-workshop-off"].includes(officialPageMode))return officialPageMode;
+  }
+  if(mode==="home-tagged"&&homeCreatorViewerJourney){
+   if(["libbey-source","libbey-source-off","ikea-source","ikea-source-off","riedel-source","riedel-source-off","oxo-source","oxo-source-off"].includes(officialPageMode))return officialPageMode;
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 529b6a3efda6a5701b359a870aeea01fcc61a0a0..91e1bc2f8118c1841851e4fee52131f9f82b96f5 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -286,6 +286,8 @@ const suites = Object.freeze({
+   reviewedKnipexPliersSourceOff:{PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"knipex-workshop-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedMakitaWorkshopCreatorViewerJourney:{PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"makita-workshop",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedMakitaWorkshopSourceOff:{PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"makita-workshop-off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  reviewedStanleyWorkshopCreatorViewerJourney:{PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"stanley-workshop",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  reviewedStanleyWorkshopSourceOff:{PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"stanley-workshop-off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorTaggedHomeOlder:{PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"older",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorTaggedHomeAccountSwitch:{PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"switch",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorTaggedClothingPublishViewer:{PENCHANT_SMOKE_CLOTHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING:"starter",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/staging/read-stanley-tools-readiness.sql b/scripts/staging/read-stanley-tools-readiness.sql
+new file mode 100644
+index 0000000000000000000000000000000000000000..d5f6746bed1dfca3dc1b7afd65ed9b737a54fa61
+--- /dev/null
++++ b/scripts/staging/read-stanley-tools-readiness.sql
+@@ -0,0 +1,54 @@
++-- Exact six maker-reviewed STANLEY measuring-tool model selections; public metadata only.
++-- Designated Staging SQL editor only after separate explicit approval.
++-- No posts, accounts, photos, feedback, user events, or mutation.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected(product_slug,product_name,article,leaf_slug,family_name,leaf_name) as (
++ values
++  ('stanley-tools-fmht38316s','FATMAX 16-ft x 1-1/4-in Premium Tape Measure','FMHT38316S','tape-measures','Tape Measures','Tape Measures'),
++  ('stanley-tools-33-740','FATMAX 40-ft Classic Tape Measure','33-740','tape-measures','Tape Measures','Tape Measures'),
++  ('stanley-tools-33-725','FATMAX 25-ft Classic Tape Measure','33-725','tape-measures','Tape Measures','Tape Measures'),
++  ('stanley-tools-43-572','72-in (1800mm) Box Level','43-572','levels','Levels','Levels'),
++  ('stanley-tools-43-511','Shock-Resistant Level','43-511','levels','Levels','Levels'),
++  ('stanley-tools-46-123','12-in Combination Square','46-123','squares','Squares','Squares')
++), inspection as (
++ select e.*,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++  (select count(*) from public.catalog_brands b where b.slug='stanley-tools' and b.name='STANLEY Tools') as maker_count,
++  (select count(*) from public.catalog_subcategories s join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++    join public.catalog_categories c on c.id=s.category_id where c.slug='automotive' and c.name='Automotive' and
++    s.slug=e.leaf_slug and s.name=e.leaf_name and root.slug='tools' and root.name='Tools' and
++    root.category_id=s.category_id and root.parent_subcategory_id is null) as path_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++    where b.slug='stanley-tools' and regexp_replace(upper(coalesce(p.model_number,'')),'[^A-Z0-9]','','g')=regexp_replace(e.article,'[^A-Z0-9]','','g')) as article_claims,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++    where p.slug=e.product_slug and b.slug='stanley-tools' and b.name='STANLEY Tools' and p.name=e.product_name and p.model_number=e.article) as exact_identity,
++  (select count(*) from public.catalog_products p join public.catalog_subcategories s on s.id=p.subcategory_id
++    join public.catalog_subcategories root on root.id=s.parent_subcategory_id join public.catalog_categories c on c.id=s.category_id
++    join public.catalog_product_families f on f.id=p.family_id where p.slug=e.product_slug and c.slug='automotive'
++    and c.name='Automotive' and s.slug=e.leaf_slug and s.name=e.leaf_name and root.slug='tools' and root.name='Tools'
++    and root.category_id=s.category_id and root.parent_subcategory_id is null
++    and f.brand_id=p.brand_id and f.slug=e.leaf_slug and f.name=e.family_name and f.subcategory_id=s.id) as exact_path_family,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug and p.status='active'
++    and p.release_year is null and p.upc is null and p.gtin is null and p.mpn is null
++    and not exists(select 1 from public.catalog_product_variants v where v.product_id=p.id)) as exact_parent
++ from expected e
++), outcomes as (
++ select product_slug,article,leaf_slug,
++ case when slug_count=0 then 'missing-parent'
++      when slug_count<>1 or maker_count<>1 then 'ambiguous-identity'
++      when exact_identity<>1 then 'identity-mismatch'
++      when article_claims<>1 then 'article-collision'
++      when path_count<>1 or exact_path_family<>1 then 'path-family-mismatch'
++      when exact_parent<>1 then 'unexpected-package-or-status'
++      else 'exact-reviewed-selection' end as outcome
++ from inspection
++)
++select jsonb_build_object('scope','public measuring-tool metadata only, not photo, package or device identity',
++ 'expected_count',count(*),'exact_count',count(*) filter(where outcome='exact-reviewed-selection'),
++ 'stanley_tools_selections_present',count(*)=6 and bool_and(outcome='exact-reviewed-selection'),
++ 'apply_approved',false,'physical_device_tested',false,
++ 'rows',jsonb_agg(to_jsonb(outcomes) order by product_slug)) as stanley_tools_readiness
++from outcomes;
++rollback;
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 99e85b97faa597bece3df31c912380d7cb39669a..361c9dd3fec99a4ab739220377b47e46093622c4 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -783,7 +783,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(stagePngCopyMode==="preflight"?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_SIZE_PREFLIGHT:"1"}:{}),
+       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+-      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","bosch","rep-fitness","rogue-fitness","makita-workshop","knipex-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","oxo-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","bosch","rep-fitness","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","oxo-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(stageStorageCaptureMode==="on"?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+       ...(stageOptionalDiagnosticLedger?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
+       ...((recognitionDiagnosticMode==="on"||barcodeRecognitionDiagnosticMode||typedBarcodeLedgerMode==="on"||typedCatalogGapMode==="on")?{EXPO_PUBLIC_PENCHANT_LEDGER_RECOGNITION_DIAGNOSTIC:"1"}:{}),
+@@ -13119,13 +13119,13 @@ test(discoveryPhotoRecovery
+             [{catalog_brand_id:"85000000-0000-4000-8000-000000000001"}]:[]});
+         });
+       }
+-      if(["makita-workshop","makita-workshop-off","knipex-workshop","knipex-workshop-off"].includes(officialPageMode)){
++      if(["makita-workshop","makita-workshop-off","knipex-workshop","knipex-workshop-off","stanley-workshop","stanley-workshop-off"].includes(officialPageMode)){
+         const button=name=>page.getByRole("button",{name,exact:true});
+-        const knipex=officialPageMode.startsWith("knipex"),maker=knipex?"Knipex":"Makita",leaf=knipex?"Pliers":"Circular Saws";
+-        const text=knipex?"Synthetic workshop pliers photo":"Synthetic workshop saw photo",bare=knipex?"Pliers Wrench 86 01 250":"LXT Circular Saw XSH06Z",kit=knipex?"Chrome Pliers Wrench 86 03 250":"LXT Circular Saw Kit XSH06PT";
++        const knipex=officialPageMode.startsWith("knipex"),stanley=officialPageMode.startsWith("stanley"),maker=stanley?"STANLEY Tools":knipex?"Knipex":"Makita",leaf=stanley?"Tape Measures":knipex?"Pliers":"Circular Saws";
++        const text=stanley?"Synthetic workshop tape photo":knipex?"Synthetic workshop pliers photo":"Synthetic workshop saw photo",bare=stanley?"FATMAX 40-ft Classic Tape Measure":knipex?"Pliers Wrench 86 01 250":"LXT Circular Saw XSH06Z",kit=stanley?"FATMAX 25-ft Classic Tape Measure":knipex?"Chrome Pliers Wrench 86 03 250":"LXT Circular Saw Kit XSH06PT";
+         const urlRoot="https://www.knipex-tools.com/products/pipe-wrenches-and-water-pump-pliers/pliers-wrenches/jaw-protectors-pliers-wrench/";
+-        const bareUrl=knipex?urlRoot+"8601250":"https://makitatools.com/products/details/XSH06Z",kitUrl=knipex?urlRoot+"8603250":"https://makitatools.com/products/details/XSH06PT";
+-        const baseQuery=knipex?"86":"XSH06",bareQuery=knipex?"86 01 250":"XSH06Z",kitQuery=knipex?"86 03 250":"XSH06PT";
++        const bareUrl=stanley?"https://www.stanleytools.com/en-us/product/33-740/fatmax-40-ft-classic-tape-measure":knipex?urlRoot+"8601250":"https://makitatools.com/products/details/XSH06Z",kitUrl=stanley?"https://www.stanleytools.com/en-us/product/33-725/25-ft-classic-tape-measure":knipex?urlRoot+"8603250":"https://makitatools.com/products/details/XSH06PT";
++        const baseQuery=stanley?"33-7":knipex?"86":"XSH06",bareQuery=stanley?"33-740":knipex?"86 01 250":"XSH06Z",kitQuery=stanley?"33-725":knipex?"86 03 250":"XSH06PT";
+         const on=!officialPageMode.endsWith("-off");
+         const caption=page.getByRole("textbox",{name:"Caption",exact:true}),link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
+         const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});
+@@ -13200,7 +13200,7 @@ test(discoveryPhotoRecovery
+           if(event?.event_type==="shop_click"){assert.equal(event.user_id,commerceBuyerId);assert.equal(event.product_id,publishedSellerListingId);buyerAttempts++;return r.fulfill({status:201,body:""});}return r.fallback();
+         });
+         await button("Save product").press("Enter");await button("Remove saved product").waitFor();await page.reload();await button("Remove saved product").waitFor();
+-        await visibleText("Product named by creator: "+kit).waitFor();await visibleText("Optional product source").waitFor();await visibleText("External site: "+(knipex?"www.knipex-tools.com":"makitatools.com")).waitFor();
++        await visibleText("Product named by creator: "+kit).waitFor();await visibleText("Optional product source").waitFor();await visibleText("External site: "+(stanley?"www.stanleytools.com":knipex?"www.knipex-tools.com":"makitatools.com")).waitFor();
+         assert.equal(buyerAttempts,0);assert.equal(state.shopClicks+state.commerceBuyerShopClicks,0);
+         await page.evaluate(()=>{globalThis.__workshopSourceOpens=[];window.open=url=>{globalThis.__workshopSourceOpens.push(String(url));return null;};});
+         const clicked=page.waitForResponse(r=>r.url()===origin+"/rest/v1/user_events"&&r.request().method()==="POST"&&r.request().postDataJSON().event_type==="shop_click");
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index 1ee6989876b79aa675e0d8e9ab0bcaf882e3ed74..3c8df454178f970718efdb06d49be475d0fdae80 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -7,8 +7,8 @@ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,207);
+- assert.equal(new Set(rows.map(r=>r.url)).size,207);
++ assert.equal(rows.length,213);
++ assert.equal(new Set(rows.map(r=>r.url)).size,213);
+  for(const r of rows){
+    const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+@@ -290,3 +290,13 @@ test("seven Fever-Tree exact parent references remain optional and never infer a
+  assert.equal(reviewedSourceForDifferentProduct(get("fever-tree-premium-tonic-water").url,get("fever-tree-light-premium-tonic-water").url),true);
+  assert.equal(reviewedSourceForDifferentProduct("https://fever-tree.com/en-us/range",get("fever-tree-premium-tonic-water").url),false);
+ });
++
++test("Stanley measuring-tool reference requires the separate exact tool maker and model; no drinkware or live identity inference",()=>{
++ const picks=rows.filter(r=>r.brand==="stanley-tools");assert.equal(picks.length,6);
++ for(const r of picks){
++  const b=brand(r),p=product(r);assert.equal(officialProductSource(b,p),r.url);
++  for(const candidate of [{...b,name:"Stanley"},{...b,slug:"stanley",name:"Stanley"}])assert.equal(officialProductSource(candidate,p),null);
++  for(const candidate of [{...p,model:null},{...p,model:p.model+"-wrong"},{...p,category:"home"},{...p,id:"95000000-0000-4000-8000-000000000001",key:"95000000-0000-4000-8000-000000000001"},{...p,barcodeVariant:{id:"fixture",name:"size"}}])assert.equal(officialProductSource(b,candidate),null);
++  assert.equal(reviewedSourceForDifferentProduct(r.url,picks.find(x=>x!==r).url),true);
++ }
++});
+diff --git a/scripts/test-staging-stanley-tools-readiness.mjs b/scripts/test-staging-stanley-tools-readiness.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..4e669d4368dd1019997bad4926acbd64b6491b2b
+--- /dev/null
++++ b/scripts/test-staging-stanley-tools-readiness.mjs
+@@ -0,0 +1,30 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++import doc from "../catalog-data/automotive/stanley-tools.json" with {type:"json"};
++test("public read-only STANLEY tool readiness distinguishes drinkware maker, exact tool family, punctuation collision and variant drift",async t=>{
++ const db=new PGlite();t.after(()=>db.close());
++ const sql=readFileSync(new URL("./staging/read-stanley-tools-readiness.sql",import.meta.url),"utf8");
++ for(const p of doc.products){assert.ok(sql.includes("\x27"+p.slug+"\x27"));assert.ok(sql.includes("\x27"+p.modelNumber+"\x27"));}
++ assert.match(sql,/begin transaction read only;/i);assert.match(sql,/rollback;\s*$/i);assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);
++ await db.exec("create table catalog_categories(id serial primary key,slug text,name text);create table catalog_subcategories(id serial primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id serial primary key,slug text,name text);create table catalog_product_families(id serial primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id serial primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id serial primary key,product_id int,slug text);insert into catalog_categories values(1,'automotive','Automotive');insert into catalog_subcategories values(1,1,null,'tools','Tools'),(2,1,1,'tape-measures','Tape Measures'),(3,1,1,'levels','Levels'),(4,1,1,'squares','Squares');insert into catalog_brands values(1,'stanley-tools','STANLEY Tools'),(2,'stanley','Stanley');");
++ for(const [i,f] of doc.families.entries())await db.query("insert into catalog_product_families values($1,1,$2,$3,$4)",[i+1,i+2,f.slug,f.name]);
++ const read=async()=>{const out=(await db.exec(sql)).flatMap(r=>r.rows??[]);assert.equal(out.length,1);return out[0].stanley_tools_readiness;};
++ let r=await read();assert.deepEqual([r.expected_count,r.exact_count],[6,0]);assert.ok(r.rows.every(x=>x.outcome==="missing-parent"));
++ for(const [i,p] of doc.products.entries()){
++  const family=doc.families.findIndex(f=>f.slug===p.family);
++  await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,model_number,status) values($1,$2,$3,1,$4,$5,$6,'active')",[i+1,p.slug,p.name,family+2,family+1,p.modelNumber]);
++ }
++ r=await read();assert.equal(r.stanley_tools_selections_present,true);assert.deepEqual([r.expected_count,r.exact_count],[6,6]);assert.equal(r.apply_approved,false);assert.equal(r.physical_device_tested,false);
++ assert.ok(r.rows.every(x=>Object.keys(x).sort().join(",")==="article,leaf_slug,outcome,product_slug"));
++ await db.query("insert into catalog_products(id,slug,name,brand_id,model_number,status) values(100,'fixture-other','Other maker',2,$1,'active')",[doc.products[0].modelNumber]);
++ assert.equal((await read()).stanley_tools_selections_present,true);
++ await db.query("insert into catalog_products(id,slug,name,brand_id,model_number,status) values(101,'fixture-collision','Same maker',1,$1,'active')",[doc.products[0].modelNumber.toLowerCase().replace("38316","-38316-")]);
++ await db.query("update catalog_products set model_number='0000' where id=2");
++ await db.query("update catalog_products set subcategory_id=4 where id=3");
++ await db.query("insert into catalog_product_variants(product_id,slug) values(4,'fixture-size')");
++ await db.query("delete from catalog_products where id=5");
++ r=await read();assert.equal(r.stanley_tools_selections_present,false);assert.equal(r.exact_count,1);
++ assert.deepEqual(r.rows.map(x=>x.outcome).sort(),["article-collision","exact-reviewed-selection","identity-mismatch","missing-parent","path-family-mismatch","unexpected-package-or-status"]);
++});

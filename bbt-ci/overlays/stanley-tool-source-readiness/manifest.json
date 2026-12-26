@@ -1,0 +1,48 @@
+{
+  "baseSource": "ed78077681ccb9b60fee82e025d0138a43440041",
+  "candidateSource": "95ad9461a201e3498439e87bf2cd92c9360d7e8d",
+  "baseOverlaySha256": "aabf6a6754af41446e25709bf8dfe8f07c400ec7d03b101a30bd921f92565356",
+  "patchSha256": "d5699f4275d3419b36affb22232d45260a79637c89f6cb22e8809485d70175b2",
+  "files": [
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "2a376e4cb13b2ca3a7c6b9ad10730a4e9442bb08a11e37e58a45cfeaa84740dc",
+      "afterSha256": "1b1e64a25c9753ba4c95ed45cc8cea76ef50fcde2720fa3e96520032af0de004"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "aa166184efe1cdb9c2b97aec54cbc5d3eb78e0952c77d2743c89c335e1f9b099",
+      "afterSha256": "a38ccf06af2755aef91a9c58dac5e97e8ac5ea82e577b61ea1e43c665b66b59a"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "09a2f1d2876f0d4873ff3f5da12b6312e49c73faef586c50d15b206592c6e8fb",
+      "afterSha256": "c89427cc85be87766440c25dcb2839fd0bb9e9a467a90e1d79773b010ba6192c"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "4f3c2026358a421fdc97e44c027fb80005107e43bafe74ec0fdb26da4041cc53",
+      "afterSha256": "d862c7c23ce6213b115228ea3689d55b708e98bf7cfc16749c4a40658f3867f7"
+    },
+    {
+      "path": "scripts/staging/read-stanley-tools-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "f86ff04141dbc366c27897e4124d73c490a6f1ee2f8cfcdb390d4ac0e1f2bcf6"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "dd161710c89308b84e50d78c000092f0a63566676d552c4fea5f3b8e973d4dea",
+      "afterSha256": "f28f535b2d107d6ae2c90a8baac199cc75d494fdb92a3e186c8e341c5b9e819b"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "3731f47761d53cae7d030d5a9ca1dbd8328b5d7250940d1428f7c075c02d0cdb",
+      "afterSha256": "49f16c51c8924bca1cc709b82cbea888e3d1414832542bccb5ad0fa8e599bcaf"
+    },
+    {
+      "path": "scripts/test-staging-stanley-tools-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "385ce1a64c2db219d4ec8335fb8e5cec557f74a467ae32b9744422cbc98cf736"
+    }
+  ]
+}

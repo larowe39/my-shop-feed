@@ -15,20 +15,18 @@ env:
   PENCHANT_METRO_WORKERS: "1"
 jobs:
   overlay-check:
-    name: Stanley workshop facets - ${{ matrix.group }}
+    name: Stanley tool sources - ${{ matrix.group }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: Actual local printed maker ambiguity
-            suites: worker
-          - group: Workshop creator tags enabled
-            suites: --suite creatorTaggedWorkshopHead
-          - group: Workshop creator tags disabled
-            suites: --suite creatorTaggedWorkshopOff
-          - group: Taxonomy, maker scope and creator tag policies
+          - group: Creator chooses source and returning viewer saves
+            suites: --suite reviewedStanleyWorkshopCreatorViewerJourney
+          - group: Source disabled and typed selection retained
+            suites: --suite reviewedStanleyWorkshopSourceOff
+          - group: Source policies and disposable metadata
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -1048,6 +1046,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact eight-file Stanley workshop facets and synthetic OCR overlay.")
           PYOVERLAY
+      - name: Verify exact Stanley tool source readiness overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/stanley-tool-source-readiness")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="aabf6a6754af41446e25709bf8dfe8f07c400ec7d03b101a30bd921f92565356" and len(m["files"])==8
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="d5699f4275d3419b36affb22232d45260a79637c89f6cb22e8809485d70175b2"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact eight-file Stanley exact source and read-only readiness overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1057,28 +1076,20 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
-      - name: Verify exact catalog and creator tag policies
+      - name: Verify source policy and read-only metadata
         if: matrix.suites == ''
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/validate-catalog-data.js
-          node scripts/sync-upload-catalog-starter.mjs --check
-          node scripts/sync-creator-tagged-workshop-roster.mjs --check
-          node --experimental-strip-types --test scripts/test-reviewed-stanley-tools-catalog.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-reviewed-starrett-catalog.mjs scripts/test-reviewed-mitutoyo-catalog.mjs scripts/test-reviewed-knipex-catalog.mjs
+          node --experimental-strip-types --test scripts/test-official-product-source.mjs scripts/test-staging-stanley-tools-readiness.mjs scripts/test-reviewed-stanley-tools-catalog.mjs scripts/test-canonical-mode-routing.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture lib/creatorTaggedFitnessBrowse.ts lib/canonicalCategoryFunnel.ts
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture lib/officialProductSource.ts lib/creatorTaggedFitnessBrowse.ts
       - name: Install Playwright Chromium
         if: matrix.suites != ''
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify actual local OCR worker
-        if: matrix.suites == 'worker'
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-browser-stanley-maker-label.mjs
-      - name: Verify independent workshop browser on or off
-        if: matrix.suites != '' && matrix.suites != 'worker'
+      - name: Verify source choice and creator viewer journey
+        if: matrix.suites != ''
         env:
           SUITES: ${{ matrix.suites }}
         run: |
