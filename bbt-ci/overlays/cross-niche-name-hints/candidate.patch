@@ -1,0 +1,279 @@
+diff --git a/docs/reviewed-brand-name-hints.json b/docs/reviewed-brand-name-hints.json
+index 35f3ab5..f26899f 100644
+--- a/docs/reviewed-brand-name-hints.json
++++ b/docs/reviewed-brand-name-hints.json
+@@ -41,6 +41,13 @@
+     "lastVerifiedAt": "2026-12-24",
+     "kind": "manufacturer-name-only"
+   },
++  {
++    "slug": "darn-tough",
++    "name": "Darn Tough",
++    "source": "https://darntough.com/pages/made-in-vermont-usa",
++    "lastVerifiedAt": "2026-12-26",
++    "kind": "manufacturer-name-only"
++  },
+   {
+     "slug": "dickies",
+     "name": "Dickies",
+@@ -104,6 +111,13 @@
+     "lastVerifiedAt": "2026-12-24",
+     "kind": "manufacturer-name-only"
+   },
++  {
++    "slug": "igloo",
++    "name": "Igloo",
++    "source": "https://www.igloocoolers.com/",
++    "lastVerifiedAt": "2026-12-26",
++    "kind": "manufacturer-name-only"
++  },
+   {
+     "slug": "indian-motorcycle",
+     "name": "Indian Motorcycle",
+@@ -139,6 +153,13 @@
+     "lastVerifiedAt": "2026-12-24",
+     "kind": "manufacturer-name-only"
+   },
++  {
++    "slug": "lodge-cast-iron",
++    "name": "Lodge Cast Iron",
++    "source": "https://www.lodgecastiron.com/",
++    "lastVerifiedAt": "2026-12-26",
++    "kind": "manufacturer-name-only"
++  },
+   {
+     "slug": "nalgene",
+     "name": "Nalgene",
+@@ -153,6 +174,27 @@
+     "lastVerifiedAt": "2026-12-24",
+     "kind": "manufacturer-name-only"
+   },
++  {
++    "slug": "otterbox",
++    "name": "OtterBox",
++    "source": "https://www.otterbox.com/",
++    "lastVerifiedAt": "2026-12-26",
++    "kind": "manufacturer-name-only"
++  },
++  {
++    "slug": "owala",
++    "name": "Owala",
++    "source": "https://owalalife.com/en-us",
++    "lastVerifiedAt": "2026-12-26",
++    "kind": "manufacturer-name-only"
++  },
++  {
++    "slug": "pelican",
++    "name": "Pelican",
++    "source": "https://www.pelican.com/us/en",
++    "lastVerifiedAt": "2026-12-26",
++    "kind": "manufacturer-name-only"
++  },
+   {
+     "slug": "polaris",
+     "name": "Polaris",
+@@ -216,6 +258,20 @@
+     "lastVerifiedAt": "2026-12-24",
+     "kind": "manufacturer-name-only"
+   },
++  {
++    "slug": "wera",
++    "name": "Wera",
++    "source": "https://www.weratools.com/en-us",
++    "lastVerifiedAt": "2026-12-26",
++    "kind": "manufacturer-name-only"
++  },
++  {
++    "slug": "wiha",
++    "name": "Wiha",
++    "source": "https://www.wihatools.com/pages/about-wiha",
++    "lastVerifiedAt": "2026-12-26",
++    "kind": "manufacturer-name-only"
++  },
+   {
+     "slug": "wrangler",
+     "name": "Wrangler",
+diff --git a/lib/reviewedBrandNameHints.json b/lib/reviewedBrandNameHints.json
+index 240b7e9..e0351a6 100644
+--- a/lib/reviewedBrandNameHints.json
++++ b/lib/reviewedBrandNameHints.json
+@@ -23,6 +23,10 @@
+     "slug": "name-hint-camelbak",
+     "name": "CamelBak"
+   },
++  {
++    "slug": "name-hint-darn-tough",
++    "name": "Darn Tough"
++  },
+   {
+     "slug": "name-hint-dickies",
+     "name": "Dickies"
+@@ -59,6 +63,10 @@
+     "slug": "name-hint-hydro-flask",
+     "name": "Hydro Flask"
+   },
++  {
++    "slug": "name-hint-igloo",
++    "name": "Igloo"
++  },
+   {
+     "slug": "name-hint-indian-motorcycle",
+     "name": "Indian Motorcycle"
+@@ -79,6 +87,10 @@
+     "slug": "name-hint-ll-bean",
+     "name": "L.L.Bean"
+   },
++  {
++    "slug": "name-hint-lodge-cast-iron",
++    "name": "Lodge Cast Iron"
++  },
+   {
+     "slug": "name-hint-nalgene",
+     "name": "Nalgene"
+@@ -87,6 +99,18 @@
+     "slug": "name-hint-old-navy",
+     "name": "Old Navy"
+   },
++  {
++    "slug": "name-hint-otterbox",
++    "name": "OtterBox"
++  },
++  {
++    "slug": "name-hint-owala",
++    "name": "Owala"
++  },
++  {
++    "slug": "name-hint-pelican",
++    "name": "Pelican"
++  },
+   {
+     "slug": "name-hint-polaris",
+     "name": "Polaris"
+@@ -123,6 +147,14 @@
+     "slug": "name-hint-uniqlo",
+     "name": "UNIQLO"
+   },
++  {
++    "slug": "name-hint-wera",
++    "name": "Wera"
++  },
++  {
++    "slug": "name-hint-wiha",
++    "name": "Wiha"
++  },
+   {
+     "slug": "name-hint-wrangler",
+     "name": "Wrangler"
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 3c272a7..04bc75d 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -254,6 +254,8 @@ const suites = Object.freeze({
+   knownPrintedBrandReviewOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   printedNameHintLedgerOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"namehint",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL_NO_MATCH_VIEWER:"1",PENCHANT_SMOKE_LEDGER_RECOGNITION_DIAGNOSTIC:"on"},
+   printedNameHintLedgerOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"namehint",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL_NO_MATCH_VIEWER:"1",PENCHANT_SMOKE_LEDGER_RECOGNITION_DIAGNOSTIC:"off"},
++  printedCrossNicheNameHintReview:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"namehint",PENCHANT_SMOKE_CROSS_NICHE_NAME_HINT:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
++  printedCrossNicheNameHintOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"namehint-off",PENCHANT_SMOKE_CROSS_NICHE_NAME_HINT:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
+   printedNameHintReview:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"namehint",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
+   printedNameHintReviewOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"namehint-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
+   snowmobilePrintedMakerReview:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"snowmobile",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 1c226dc..f8b1047 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -16320,9 +16320,10 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Bosch",name,{id:null,category:"automotive"});return;
+         }
+         if(knownBrandMode==="namehint"||knownBrandMode==="namehint-off"){
+-          const exact=await labelBytes(["TAYLOR STITCH"]),competing=await labelBytes(["TAYLOR STITCH","PUMA"]),known=await labelBytes(["NIKE"]);
++          const crossNiche=process.env.PENCHANT_SMOKE_CROSS_NICHE_NAME_HINT==="1",makerName=crossNiche?"Owala":"Taylor Stitch",printedName=makerName.toUpperCase();
++          const exact=await labelBytes([printedName]),competing=await labelBytes([printedName,"PUMA"]),known=await labelBytes(["NIKE"]);
+           const button=name=>page.getByRole("button",{name,exact:true});
+-          const useName=button("Use printed brand: Taylor Stitch"),useNike=button("Use printed brand: Nike");
++          const useName=button("Use printed brand: "+makerName),useNike=button("Use printed brand: Nike");
+           const negative=visibleText("No supported product label was recognized. Your photo and caption are unchanged.");
+           await page.evaluate(()=>{
+             globalThis.__syntheticNameHints=[];
+@@ -16339,7 +16340,7 @@ test(discoveryPhotoRecovery
+             assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;
+           }
+           try{await useName.waitFor();}catch(error){console.log(JSON.stringify({syntheticNameHints:await page.evaluate(()=>globalThis.__syntheticNameHints)}));throw error;}
+-          await visibleText("Printed brand name only: Taylor Stitch. No catalog product is linked.").waitFor();
++          await visibleText("Printed brand name only: "+makerName+". No catalog product is linked.").waitFor();
+           if(recognitionDiagnosticMode){
+             const report=button("Report recognition problem privately"),ordinary=button("Ledger");
+             const heading=page.getByRole("heading",{name:"PENCHANT Ledger",exact:true}),feedback=page.getByRole("textbox",{name:"Your feedback",exact:true});
+@@ -16389,13 +16390,13 @@ test(discoveryPhotoRecovery
+           let productReads=0;
+           await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/catalog_products",r=>{productReads++;return r.fulfill({json:[]});});
+           await useName.press("Enter");await visibleText("Brand name only. No catalog product is linked. Enter an optional product name below, or keep the photo and caption.").waitFor();
+-          assert.equal(await brand.inputValue(),"Taylor Stitch");assert.equal(await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).count(),0);
++          assert.equal(await brand.inputValue(),makerName);assert.equal(await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).count(),0);
+           assert.equal(await button("Use label suggestion").count(),0);
+-          const productName="Synthetic cable sweater";await page.getByRole("textbox",{name:"Product name (optional)",exact:true}).fill(productName);
+-          await button("Category: Fashion").press("Enter");assert.equal(productReads,0);assert.equal(await caption.inputValue(),postTitle);
++          const productName=crossNiche?"Synthetic water bottle":"Synthetic cable sweater";await page.getByRole("textbox",{name:"Product name (optional)",exact:true}).fill(productName);
++          await button(crossNiche?"Category: Outdoors":"Category: Fashion").press("Enter");assert.equal(productReads,0);assert.equal(await caption.inputValue(),postTitle);
+           assert.equal(await page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}).inputValue(),"");
+           assert.equal(publishWrites,0);
+-          await publishPhotoOnlyFromUnrecognizedLabel(exact,true,"Taylor Stitch",productName,{id:null,category:"fashion"});return;
++          await publishPhotoOnlyFromUnrecognizedLabel(exact,true,makerName,productName,{id:null,category:crossNiche?"outdoors":"fashion"});return;
+         }
+         if(knownBrandMode==="snowmobile"||knownBrandMode==="snowmobile-off"){
+           // Diagnostics contain only generated isolated fixture text, not real photo data.
+diff --git a/scripts/test-local-known-printed-brand.mjs b/scripts/test-local-known-printed-brand.mjs
+index c39d4cf..8ca498a 100644
+--- a/scripts/test-local-known-printed-brand.mjs
++++ b/scripts/test-local-known-printed-brand.mjs
+@@ -166,3 +166,15 @@ test("native competing maker abstention reports uncertainty even without a name-
+  const result=await reviewNativeVisionPhoto({photo,signal:new AbortController().signal,stillCurrent:()=>true,read:async()=>({labels:[{text:"RED BULL ENERGY DRINK",confidence:.98},{text:"LL BEAN",confidence:.8}]}),automatic:true,autoFill:true,allowKnownBrandReview:false});
+  assert.deepEqual(result,{state:"empty",uncertainPrintedName:true});
+ });
++
++test("cross-niche maker hints require complete printed name and manual confirmation, not an automatic product match",()=>{
++ for(const [print,name,slug] of [["IGLOO","Igloo","igloo"],["OWALA","Owala","owala"],["WIHA","Wiha","wiha"],["WERA","Wera","wera"],["LODGE CAST IRON","Lodge Cast Iron","lodge-cast-iron"],["DARN TOUGH","Darn Tough","darn-tough"],["OTTERBOX","OtterBox","otterbox"],["PELICAN","Pelican","pelican"]]){
++  assert.deepEqual(reviewPrintedNameHint(lines(print),true),{state:"review",brand:{id:null,name,slug:"name-hint-"+slug}});
++  assert.deepEqual(reviewPrintedNameHint(lines(print),false),{state:"none"});
++  assert.equal(localAutomaticLabelPick(lines(print)),null);
++  assert.deepEqual(reviewPrintedNameHint([{text:print,confidence:.93}],true),{state:"ambiguous"});
++  assert.deepEqual(reviewPrintedNameHint(lines(print,"RED BULL"),true),{state:"ambiguous"});
++ }
++ assert.deepEqual(reviewPrintedNameHint(lines("LODGE"),true),{state:"none"});
++ assert.deepEqual(reviewPrintedNameHint(lines("OWALA BOTTLE"),true),{state:"ambiguous"});
++});
+diff --git a/scripts/test-reviewed-brand-name-hints.mjs b/scripts/test-reviewed-brand-name-hints.mjs
+index 5affbd1..367d029 100644
+--- a/scripts/test-reviewed-brand-name-hints.mjs
++++ b/scripts/test-reviewed-brand-name-hints.mjs
+@@ -7,13 +7,13 @@ import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
+ import food from "../lib/uploadFoodDrinkCatalog.json" with {type:"json"};
+ import {foldedBrandWords,matchesFoldedStarterBrand,rankUploadBrandSuggestions} from "../lib/uploadBrandSuggestionRank.ts";
+ const key=s=>foldedBrandWords(s).replace(/ /g,"");
+-test("33 manufacturer names have source evidence but no runtime URL, product or ID",()=>{
+- assert.equal(roster.length,33);
++test("41 manufacturer names have source evidence but no runtime URL, product or ID",()=>{
++ assert.equal(roster.length,41);
+  assert.deepEqual(roster,sources.map(r=>({slug:"name-hint-"+r.slug,name:r.name})));
+  const catalogRows=[...brands,...food.brands].map(r=>({...r,id:null}));
+  const occupied=new Set(catalogRows.map(r=>key(r.name)));
+  const promoted=new Set(["Harley-Davidson","Indian Motorcycle","Triumph Motorcycles","Arctic Cat","Ski-Doo","Polaris","Dickies","Ralph Lauren","L.L.Bean","REI Co-op","Buck Mason","Kawasaki"]);
+- assert.equal(new Set(roster.map(r=>key(r.name))).size,33);
++ assert.equal(new Set(roster.map(r=>key(r.name))).size,41);
+  for(const row of roster){
+   assert.equal(occupied.has(key(row.name)),promoted.has(row.name));
+   if(promoted.has(row.name))assert.deepEqual(merge(row.name,[],catalogRows,true),[]);
+@@ -71,3 +71,14 @@ test("REI Co-op replaces its name-only hint with one product-backed maker choice
+   assert.equal(isReviewedBrandNameHint(starter),false);
+  }
+ });
++
++test("eight cross-niche typed maker names are only explicit unlinked text, and existing product-backed matches take precedence",()=>{
++ for(const name of ["Igloo","Owala","Wiha","Wera","Lodge Cast Iron","Darn Tough","OtterBox","Pelican"]){
++  const row=roster.find(r=>r.name===name);assert.ok(row);
++  assert.deepEqual(merge(name,[],[],true),[{...row,id:null}]);
++  const canonical={id:"85000000-0000-4000-8000-000000000012",slug:row.slug.slice(10),name};
++  assert.deepEqual(merge(name,[],[canonical],true),[]);
++  assert.deepEqual(merge(name,[canonical],[canonical],true),[canonical]);
++  assert.deepEqual(merge(name,[],[],false),[]);
++ }
++});

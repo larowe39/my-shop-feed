@@ -22,13 +22,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact public hard cooler related siblings on and off
+          - group: Actual Owala name-only printed review and off
             engine: chromium
-            suites: --suite creatorLabelRelatedCoolerOn --suite creatorLabelRelatedCoolerOff
-          - group: Linux WebKit combined cooler and fishing related
-            engine: webkit
-            suites: --suite webkitCreatorLabelRelatedCoolerFishing
-          - group: Read-only public cooler metadata and paired native maps
+            suites: --suite printedCrossNicheNameHintReview --suite printedCrossNicheNameHintOff
+          - group: Prior printed name-only and private Ledger diagnostics
+            engine: chromium
+            suites: --suite printedNameHintReview --suite printedNameHintLedgerOn
+          - group: Eight reviewed cross-niche name hints and paired native source
             engine: native
             suites: ""
     steps:
@@ -2372,6 +2372,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 4-file yeti-cooler-metadata overlay.")
           PYOVERLAY
+      - name: Verify exact cross-niche-name-hints overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/cross-niche-name-hints")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="167b6dabbdc9905d181cfc06b19495374d683d9560a59a600f5223955d1bb0a5" and len(m["files"])==6
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="9973125e0ca76de0e52f2cdae81b203cae7c7f09525255e3c9ebce794d1d3c2a"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 6-file cross-niche-name-hints overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2385,9 +2406,9 @@ jobs:
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-staging-yeti-cooler-readiness.mjs scripts/test-official-product-source.mjs scripts/test-reviewed-yeti-cooler-parents.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-creator-label-related-photos.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-pilot-regressions.mjs scripts/test-loopback-route-transport.mjs
+          node --experimental-strip-types --test scripts/test-reviewed-brand-name-hints.mjs scripts/test-local-known-printed-brand.mjs scripts/test-recovered-label-autofill.mjs scripts/test-pilot-regressions.mjs scripts/test-loopback-route-transport.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs lib/creatorLabelRelatedPhotos.ts components/RelatedPhotoWall.tsx
+          node scripts/check-native-pilot.mjs lib/localKnownPrintedBrand.ts lib/reviewedBrandNameHints.ts
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'
