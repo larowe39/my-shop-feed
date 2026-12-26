@@ -1,0 +1,28 @@
+{
+  "baseSource": "0bff698992c874bdd9555e18eb337c9431ef1a99",
+  "candidateSource": "34b33ae03973a67e16268d79a55932bb42244281",
+  "baseOverlaySha256": "6cacd7dd48a66bae5f9545a4e43c6ab3526025cc1b59c44399d5d56a02987b34",
+  "patchSha256": "322d2e6e7cbffa1272dde8310cb183817512949b8499a840309f1e2bc0e9c228",
+  "files": [
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "a46a133fabba183071aad39dde6a19c5731d5319101bc6a274a3245986d3cf61",
+      "afterSha256": "d02f28a276b8951cf4149aa847ce10929ebf0e3a6134d608555ecc79d778c24f"
+    },
+    {
+      "path": "scripts/staging/read-bowers-wilkins-audio-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "4a8c23e269274e82dae7f4b2226a4cac90562d839ef0c28ed92e4d63d7421330"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "9ef4a8abd9cf187db56eb7b602011439cf6288f10b23e3ada3c74a4b248451ef",
+      "afterSha256": "3a698ad0d0b0333b3fdf70ac3fb1b40820375f51d0ce658c79f9835842c7b92b"
+    },
+    {
+      "path": "scripts/test-reviewed-bowers-wilkins-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "1088c12c1367f3b156b2b13ed96d47d06148d17476702f52d567f3a1bfc3838d"
+    }
+  ]
+}
