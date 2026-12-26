@@ -1,0 +1,100 @@
+diff --git a/components/ProductFeedCard.tsx b/components/ProductFeedCard.tsx
+index 09311134..260722c4 100644
+--- a/components/ProductFeedCard.tsx
++++ b/components/ProductFeedCard.tsx
+@@ -375,9 +375,11 @@ export function ProductFeedCard({
+               if (canHoldToOrganize && heldPhoto.current) { heldPhoto.current = false; return; }
+               const origin = event.target;
+               const open = () => {if(sameActionScope())onProductPress(origin, photoDetailsId);};
+-              if (canDoubleTap && photoTap && onLikePhoto) {
+-                photoTap.press(photoControlId, event, open, () => void runReaction(async () =>
+-                  await onLikePhoto() ? "♥ Liked" : "Like not confirmed"));
++              if (photoTap) {
++                // Even if Like is temporarily unavailable after rotation,
++                // the route coordinator owns the old physical release.
++                photoTap.press(photoControlId, event, open, canDoubleTap && onLikePhoto ? () => void runReaction(async () =>
++                  await onLikePhoto() ? "♥ Liked" : "Like not confirmed") : undefined);
+               } else {
+                 photoTap?.clear();
+                 open();
+diff --git a/hooks/use-feed-photo-tap.ts b/hooks/use-feed-photo-tap.ts
+index 608bb1f7..ffe97f72 100644
+--- a/hooks/use-feed-photo-tap.ts
++++ b/hooks/use-feed-photo-tap.ts
+@@ -49,12 +49,19 @@ export function useFeedPhotoTap(scope: string | object, enabled: boolean) {
+     };
+     const retire=()=>{start=null;cancelContact();};
+     const end=()=>{start=null;};
++    // A real fresh mouse pointer is not a compatibility click from a
++    // previously retired touch. Never clear retirement on press-in alone.
++    const mouseBegin=(event:PointerEvent)=>{
++      if(event.pointerType==="mouse"){start=null;clear();}
++    };
++    document.addEventListener("pointerdown",mouseBegin,true);
+     document.addEventListener("touchstart",begin,true);
+     document.addEventListener("touchmove",move,true);
+     document.addEventListener("touchend",end,true);
+     document.addEventListener("touchcancel",retire,true);
+     window.addEventListener("blur",retire);
+     return ()=>{
++      document.removeEventListener("pointerdown",mouseBegin,true);
+       document.removeEventListener("touchstart",begin,true);
+       document.removeEventListener("touchmove",move,true);
+       document.removeEventListener("touchend",end,true);
+@@ -62,7 +69,7 @@ export function useFeedPhotoTap(scope: string | object, enabled: boolean) {
+       window.removeEventListener("blur",retire);
+       retire();
+     };
+-  },[cancelContact,coordinator,enabled]);
++  },[cancelContact,clear,coordinator,enabled]);
+   return useMemo(()=>({
+     clear,cancelContact,
+     begin(photoId:string,event:GestureResponderEvent){
+diff --git a/lib/feedPhotoTapCoordinator.ts b/lib/feedPhotoTapCoordinator.ts
+index e7149721..988c1bd0 100644
+--- a/lib/feedPhotoTapCoordinator.ts
++++ b/lib/feedPhotoTapCoordinator.ts
+@@ -6,14 +6,14 @@ export const FEED_DOUBLE_TAP_MS=280;
+ export type FeedTapClock<T>=Readonly<{now:()=>number;schedule:(fn:()=>void,delay:number)=>T;cancel:(timer:T)=>void}>;
+ export function createFeedPhotoTapCoordinator<T>(clock:FeedTapClock<T>,isActive:()=>boolean){
+  let contact:{photoId:string;beganAt:number;reserved:boolean}|null=null;
+- let retired:{photoId:string;until:number}|null=null;
++ let retired:{photoId:string}|null=null;
+  let pending:{photoId:string;timer:T;token:object;releasedAt:number}|null=null;
+  const clear=()=>{const previous=pending;pending=null;contact=null;retired=null;if(previous)clock.cancel(previous.timer);};
+  function cancelContact(){
+   const prior=contact;
+   const previousRetired=retired;
+   clear();
+-  retired=prior?{photoId:prior.photoId,until:clock.now()+700}:previousRetired;
++  retired=prior?{photoId:prior.photoId}:previousRetired;
+  }
+  function begin(photoId:string|null,singleTouch:boolean){
+   if(!photoId||!singleTouch){cancelContact();return;}
+@@ -25,7 +25,7 @@ export function createFeedPhotoTapCoordinator<T>(clock:FeedTapClock<T>,isActive:
+  }
+  function press(photoId:string,keyboard:boolean,open:()=>void,like?:()=>void){
+   const input=contact;contact=null;
+-  if(!keyboard&&retired?.photoId===photoId&&clock.now()<=retired.until){clear();return;}
++  if(!keyboard&&retired?.photoId===photoId){clear();return;}
+   if(keyboard||!like){clear();if(isActive())open();return;}
+   if(!input||input.photoId!==photoId){clear();if(isActive())open();return;}
+   if(!isActive()){clear();return;}
+diff --git a/scripts/test-feed-photo-tap-coordinator.mjs b/scripts/test-feed-photo-tap-coordinator.mjs
+index 1a6269bf..9cec6040 100644
+--- a/scripts/test-feed-photo-tap-coordinator.mjs
++++ b/scripts/test-feed-photo-tap-coordinator.mjs
+@@ -51,6 +51,12 @@ test("credential scope cleanup retains the physical-contact retirement guard",as
+  const f=fixture();f.c.begin("A",true);f.press();f.advance(10);f.c.begin("A",true);
+  // Effect cleanup and setup both cancel, so a subsequently delivered repeat
+  // press cannot run the old delayed navigation or Like.
+- f.c.cancelContact();f.c.cancelContact();f.press();f.advance(500);assert.deepEqual(f.actions,[]);
++ f.c.cancelContact();f.c.cancelContact();f.advance(1700);f.press();f.advance(500);assert.deepEqual(f.actions,[]);
++ f.c.begin("A",true);f.press();f.advance(280);assert.deepEqual(f.actions,["open:A"]);
++});
++
++test("credential-retired hold stays retired beyond any short-tap window, even while Like is unavailable",()=>{
++ const f=fixture();f.c.begin("A",true);f.advance(100);f.c.cancelContact();f.advance(2000);
++ f.c.press("A",false,()=>f.actions.push("retired"));assert.deepEqual(f.actions,[]);
+  f.c.begin("A",true);f.press();f.advance(280);assert.deepEqual(f.actions,["open:A"]);
+ });

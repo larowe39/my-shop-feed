@@ -1,0 +1,28 @@
+{
+  "baseSource": "481eff0a10ec54bf6f3850e4d0ed51ca5ed3310e",
+  "candidateSource": "c9bea1ef508d8751c4afe8676f68b5c1c3020616",
+  "baseOverlaySha256": "11bca38f085f7d2ed94a243f46496abd8d2cf3b5f5676b1e0d986d5a06c90281",
+  "patchSha256": "1f0eee139e6b696dfe093bbd2b6c3280c5faf5a2a0adc211ab47562b425374b7",
+  "files": [
+    {
+      "path": "components/ProductFeedCard.tsx",
+      "beforeSha256": "9775115f4e1b93cd6f321b49b6eed59fcc9296ad5baafc422da2951e6032aa0a",
+      "afterSha256": "3c7ffb66744472e4b2ff2077a36bcc8b13a36780445f0276e84fdcbcc1e5421c"
+    },
+    {
+      "path": "hooks/use-feed-photo-tap.ts",
+      "beforeSha256": "f2a07ca506e1fb17f2b26b676b9d5b805789b10583627937a0eb365fb0ddf3a7",
+      "afterSha256": "21dfff79dc16fe48f7b8565649b1d1994b81d664c9bfb62b052badaa4fc0e5ce"
+    },
+    {
+      "path": "lib/feedPhotoTapCoordinator.ts",
+      "beforeSha256": "bb0f8db73f22689f7f9a6c6b87a2a1b57a3fcfa60766d64355ceb1af91eceb27",
+      "afterSha256": "6ed111dc8f11c8b2f9ad6491f99db996d02b2c8cc32d5b5c9e489688fd896b97"
+    },
+    {
+      "path": "scripts/test-feed-photo-tap-coordinator.mjs",
+      "beforeSha256": "2017d3bb4ab6d5331b1c9998f34ed5733407aade982e99ef629121acb722a4f0",
+      "afterSha256": "d22ff2f563d45c8fb2620d7d71d5fb230acaa21b8ea5bd9e2c24272b013a1df8"
+    }
+  ]
+}
