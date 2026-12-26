@@ -1,0 +1,167 @@
+diff --git a/components/CollectionWebDrag.tsx b/components/CollectionWebDrag.tsx
+index 4981c7f..bbc7526 100644
+--- a/components/CollectionWebDrag.tsx
++++ b/components/CollectionWebDrag.tsx
+@@ -1,13 +1,13 @@
+ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+ import { Image, Platform, StyleSheet, View } from "react-native";
+ import {canStartScopedCollectionDrag} from "../lib/publicCollectionReceipt";
+-import { beginCollectionDrag, finishCollectionDrag, moveCollectionDrag, type CollectionTouch } from "../lib/privateCollectionDrop";
++import { acceptsCollectionDropRelease, collectionRawContact, collectionResponderTouchId, beginCollectionDrag, finishCollectionDrag, moveCollectionDrag, type CollectionTouch } from "../lib/privateCollectionDrop";
+ 
+ // React Native Web normalizes Safari's larger native touch IDs at the
+ // responder boundary. Carry the same identity when observing document events.
+-const responderTouchId = (id: number) => id > 20 ? id % 20 : id;
++
+ const pointFrom = (touch: Touch): CollectionTouch => ({
+-  identifier: responderTouchId(touch.identifier), x: touch.clientX, y: touch.clientY,
++  identifier: collectionResponderTouchId(touch.identifier), x: touch.clientX, y: touch.clientY,
+ });
+ 
+ function targetAt(panel: HTMLElement, point: CollectionTouch) {
+@@ -30,6 +30,7 @@ export function useCollectionWebDrag(
+     if(!canStartScopedCollectionDrag(start,scope,priorStart.current)){priorStart.current={start,scope:scope??priorStart.current?.scope,retired:true};setDisplay(null);return;}
+     priorStart.current={start,scope};
+     let drag = beginCollectionDrag(start);
++    let rawContact:number|null=null;
+     const clear = () => { drag = null; setDisplay(null); };
+     const element = () => {
+       const view: unknown = panelRef.current;
+@@ -40,7 +41,9 @@ export function useCollectionWebDrag(
+       if(scopeRef.current!==scope){clear();return;}
+       if (event.touches.length !== 1) { clear(); return; }
+       const touch = event.touches[0];
+-      if (!touch || responderTouchId(touch.identifier) !== drag.start.identifier) { clear(); return; }
++      const raw=touch?collectionRawContact(drag.start.identifier,rawContact,touch.identifier):null;
++      if(raw===null){clear();return;}
++      rawContact=raw;
+       drag = moveCollectionDrag(drag, pointFrom(touch));
+       if (!drag.moved) return;
+       if (!event.cancelable) { clear(); return; }
+@@ -50,15 +53,18 @@ export function useCollectionWebDrag(
+     };
+     const release = (event: TouchEvent) => {
+       if(scopeRef.current!==scope){clear();return;}
+-      const panel = element();
+-      const touch = Array.from(event.changedTouches).find((item) => responderTouchId(item.identifier) === drag?.start.identifier);
+-      const point = touch && pointFrom(touch);
+-      const target = panel && point ? targetAt(panel, point) : null;
+-      const listId = point ? finishCollectionDrag(drag, point, target ? [target] : [], event.touches.length === 0) : null;
++      const touch=event.changedTouches[0];
++      if(!drag||!touch||!acceptsCollectionDropRelease(drag.start.identifier,rawContact,touch.identifier,event.touches.length,event.changedTouches.length,event.cancelable)){clear();return;}
++      const panel = element(),point=pointFrom(touch);
++      const target=panel?targetAt(panel,point):null;
++      const listId=finishCollectionDrag(drag,point,target?[target]:[],true);
+       clear();
+-      if (listId !== null) { if (event.cancelable) event.preventDefault(); drop.current(listId); }
++      if(listId!==null){event.preventDefault();drop.current(listId);}
+     };
+-    const interrupt = (event: TouchEvent) => { if (event.touches.length !== 1) clear(); };
++    // The initiating touchstart preceded the long press and this listener.
++    // Any subsequent touchstart is a new contact, even if its normalized ID
++    // matches the held contact or the browser reports just one touch.
++    const interrupt = () => { clear(); };
+     const keyDown = (event: KeyboardEvent) => { if (event.key === "Escape") clear(); };
+     document.addEventListener("touchmove", move, { passive: false, capture: true });
+     document.addEventListener("touchend", release, { passive: false, capture: true });
+diff --git a/lib/privateCollectionDrop.ts b/lib/privateCollectionDrop.ts
+index 4c4e00a..9d61675 100644
+--- a/lib/privateCollectionDrop.ts
++++ b/lib/privateCollectionDrop.ts
+@@ -25,3 +25,24 @@ export function finishCollectionDrag(
+     final.x >= area.left && final.x < area.right && final.y >= area.top && final.y < area.bottom);
+   return match.length === 1 ? match[0].listId : null;
+ }
++
++// RN Web normalizes larger Safari touch identifiers modulo 20. That is
++// enough to join the initiating responder, but not enough to distinguish
++// contacts during a document-level drag. Pin the first observed raw contact.
++export const collectionResponderTouchId=(id:number)=>id>20?id%20:id;
++export function collectionRawContact(
++  responderId:number, pinnedRawId:number|null, observedRawId:number,
++):number|null{
++  if(!Number.isSafeInteger(responderId)||responderId<0||
++     !Number.isSafeInteger(observedRawId)||observedRawId<0||
++     collectionResponderTouchId(observedRawId)!==responderId||
++     (pinnedRawId!==null&&pinnedRawId!==observedRawId))return null;
++  return observedRawId;
++}
++export function acceptsCollectionDropRelease(
++  responderId:number, pinnedRawId:number|null, observedRawId:number,
++  remainingTouches:number, changedTouches:number, cancelable:boolean,
++):boolean{
++  return pinnedRawId!==null&&collectionRawContact(responderId,pinnedRawId,observedRawId)!==null&&
++    remainingTouches===0&&changedTouches===1&&cancelable;
++}
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 39236f2..576cf49 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -931,6 +931,8 @@ const suites = Object.freeze({
+   windowedDiscoverHeldSecondContact:{PENCHANT_SMOKE_WINDOWED_DISCOVER:"1",PENCHANT_SMOKE_DISCOVER_WEB_DOUBLE_TAP_LIKE:"1",PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG:"1",PENCHANT_SMOKE_GRID_HELD_SECOND:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   windowedDiscoverCancelledTap:{PENCHANT_SMOKE_WINDOWED_DISCOVER:"1",PENCHANT_SMOKE_DISCOVER_WEB_DOUBLE_TAP_LIKE:"1",PENCHANT_SMOKE_DISCOVER_INTERRUPTED_TAP:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   touchDiscoverCollectionDrop: { PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  touchDiscoverCollectionRawContact:{PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG:"1",PENCHANT_SMOKE_COLLECTION_RAW_CONTACT:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  cloudPrivateCollectionRawContact:{PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG:"1",PENCHANT_SMOKE_COLLECTION_RAW_CONTACT:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   touchMainFeedHeldSecondContact:{PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_FEED_COLLECTION_HOLD:"1",
+     PENCHANT_SMOKE_FEED_DOUBLE_TAP_LIKE:"1",PENCHANT_SMOKE_FEED_HELD_SECOND:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   touchMainFeedInterruptedContact:{PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_FEED_COLLECTION_HOLD:"1",
+diff --git a/scripts/private-collection-drop.test.mjs b/scripts/private-collection-drop.test.mjs
+index 0dc72d4..117f20b 100644
+--- a/scripts/private-collection-drop.test.mjs
++++ b/scripts/private-collection-drop.test.mjs
+@@ -35,3 +35,19 @@ test("invalid touches fail closed", () => {
+   assert.equal(moveCollectionDrag(start, point(260, 205, 2)), start);
+   assert.equal(finishCollectionDrag(null, point(260, 205), lists, true), null);
+ });
++
++test("Safari responder normalization cannot reuse a different raw contact",async()=>{
++  const {collectionResponderTouchId,collectionRawContact,acceptsCollectionDropRelease}=await import("../lib/privateCollectionDrop.ts");
++  assert.equal(collectionResponderTouchId(62),2);assert.equal(collectionResponderTouchId(82),2);
++  const pinned=collectionRawContact(2,null,62);assert.equal(pinned,62);
++  assert.equal(collectionRawContact(2,pinned,62),62);
++  assert.equal(collectionRawContact(2,pinned,82),null);
++  assert.equal(collectionRawContact(2,pinned,2),null);
++  for(const bad of [NaN,-1,1.5,Number.MAX_SAFE_INTEGER+1])assert.equal(collectionRawContact(2,null,bad),null);
++  assert.equal(acceptsCollectionDropRelease(2,pinned,62,0,1,true),true);
++  assert.equal(acceptsCollectionDropRelease(2,pinned,82,0,1,true),false);
++  assert.equal(acceptsCollectionDropRelease(2,null,62,0,1,true),false);
++  assert.equal(acceptsCollectionDropRelease(2,pinned,62,0,2,true),false);
++  assert.equal(acceptsCollectionDropRelease(2,pinned,62,1,1,true),false);
++  assert.equal(acceptsCollectionDropRelease(2,pinned,62,0,1,false),false);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index a58671c..6c86d32 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -13671,6 +13671,30 @@ test(discoveryPhotoRecovery
+         assert.equal(await dialog.getByText("Added to Fixture Drag List.", { exact: true }).count(), 0);
+         await done.tap();
+         await dialog.waitFor({ state: "hidden" });
++        if(process.env.PENCHANT_SMOKE_COLLECTION_RAW_CONTACT==="1"){
++          // RN Web joins raw Safari identifiers modulo 20. Once the original
++          // contact is observed, a replacement raw identity or any subsequent
++          // touchstart must not inherit that held-photo drag.
++          for(const mode of ["raw-alias","new-contact","multi-release","noncancelable-release"]){
++            await hold(true);await moveToList();
++            const target=await add.boundingBox();assert.ok(target);
++            const xy={x:Math.round(target.x+target.width/2),y:Math.round(target.y+target.height/2)};
++            await page.evaluate(({mode,x,y})=>{
++              const target=document.elementFromPoint(x,y)??document.body;
++              const contact=(identifier)=>new Touch({identifier,target,clientX:x,clientY:y,pageX:x,pageY:y});
++              const emit=(type,touches,changedTouches,cancelable=true)=>document.dispatchEvent(new TouchEvent(type,{touches,changedTouches,cancelable,bubbles:true}));
++              if(mode==="raw-alias"){const t=contact(22);emit("touchmove",[t],[t]);emit("touchend",[],[t]);}
++              else if(mode==="new-contact"){const t=contact(2);emit("touchstart",[t],[t]);emit("touchend",[],[t]);}
++              else if(mode==="multi-release")emit("touchend",[],[contact(2),contact(22)]);
++              else emit("touchend",[],[contact(2)],false);
++            },{mode,...xy});
++            await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
++            await add.waitFor();assert.equal(await dialog.getByText("Added to Fixture Drag List.",{exact:true}).count(),0,mode);
++            await cdp.send("Input.dispatchTouchEvent",{type:"touchCancel",touchPoints:[]});
++            if(cloudCollectionFixture){const owner=await cloudCollectionFixture.readFor(commerceCreatorId);assert.equal(owner.revision,"1");assert.equal(cloudCollectionFixture.requests.filter(r=>r.writing).length,1);}
++            await done.tap();await dialog.waitFor({state:"hidden"});
++          }
++        }
+         const heldPoint = await hold(true);
+         const outside = await page.evaluate(({ x, y }) => {
+           const positions = [[12, 12], [innerWidth - 12, 12], [12, innerHeight - 12],

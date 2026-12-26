@@ -22,7 +22,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Isolated native drinkware weak label and private diagnostic scope
+          - group: Discover collection gesture rejects raw contact aliases
+            engine: chromium
+            suites: '--suite touchDiscoverCollectionRawContact'
+          - group: Private cloud collection rejects interrupted touch before one accepted drop
+            engine: chromium
+            suites: '--suite cloudPrivateCollectionRawContact'
+          - group: Independent collection gesture without automatic Save
+            engine: chromium
+            suites: '--suite touchCollectionWithoutSave'
+          - group: Collection gesture policies and paired native source checks
             engine: native
             suites: ''
     steps:
@@ -4067,6 +4076,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 9-file hydro-native-weak-guidance overlay.")
           PYOVERLAY
+      - name: Verify exact collection-raw-contact overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/collection-raw-contact")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="e2d4dca3524ec13675056e4b24aacda55a28075c69d20afdb4ec63e97a0c9823" and len(m["files"])==5
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="0ccea29bc2c5bd0f4e8bda08706de9e2ad6bbc475d87d2c018592158bba62b47"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 5-file collection-raw-contact overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -4080,9 +4110,9 @@ jobs:
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-reviewed-hydro-flask-printed-parent.mjs scripts/test-recognition-diagnostic-ledger.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-native-reviewed-hario-label-policy.mjs scripts/test-check-native-pilot.mjs
+          node --experimental-strip-types --test scripts/private-collection-drop.test.mjs scripts/test-native-collection-drag.mjs scripts/test-public-collection-receipt.mjs scripts/test-reviewed-collection-gesture.mjs scripts/test-pilot-regressions.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture --reviewed-coffee-parent-label-fixture "app/(tabs)/upload.tsx" lib/recognitionDiagnosticLedger.ts lib/nativeVisionMode.ts
+          node scripts/check-native-pilot.mjs --retail-barcode-fixture components/CollectionWebDrag.tsx lib/privateCollectionDrop.ts
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'
