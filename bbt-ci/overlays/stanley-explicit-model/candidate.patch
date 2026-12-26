@@ -1,0 +1,164 @@
+diff --git a/lib/reviewedManufacturerModelRoster.json b/lib/reviewedManufacturerModelRoster.json
+index 2daa7fd3de558b0a0419cc1c34b03b4cff08726f..3814b1d021ad717699345abb15dfce00b4643cfa 100644
+--- a/lib/reviewedManufacturerModelRoster.json
++++ b/lib/reviewedManufacturerModelRoster.json
+@@ -515,6 +515,42 @@
+     "model": "WH-1000XM6",
+     "category": "electronics"
+   },
++  {
++    "brand": "stanley-tools",
++    "product": "stanley-tools-33-725",
++    "model": "33-725",
++    "category": "automotive"
++  },
++  {
++    "brand": "stanley-tools",
++    "product": "stanley-tools-33-740",
++    "model": "33-740",
++    "category": "automotive"
++  },
++  {
++    "brand": "stanley-tools",
++    "product": "stanley-tools-43-511",
++    "model": "43-511",
++    "category": "automotive"
++  },
++  {
++    "brand": "stanley-tools",
++    "product": "stanley-tools-43-572",
++    "model": "43-572",
++    "category": "automotive"
++  },
++  {
++    "brand": "stanley-tools",
++    "product": "stanley-tools-46-123",
++    "model": "46-123",
++    "category": "automotive"
++  },
++  {
++    "brand": "stanley-tools",
++    "product": "stanley-tools-fmht38316s",
++    "model": "FMHT38316S",
++    "category": "automotive"
++  },
+   {
+     "brand": "vitamix",
+     "product": "vitamix-e310",
+diff --git a/lib/reviewedManufacturerModelText.ts b/lib/reviewedManufacturerModelText.ts
+index 9708caf17fd09dd141ea31009a611c00242c3d52..5d765d5764418e1d76a46fa3ca33fb4542881b31 100644
+--- a/lib/reviewedManufacturerModelText.ts
++++ b/lib/reviewedManufacturerModelText.ts
+@@ -108,9 +108,10 @@ export function reviewedManufacturerModelText(lines:readonly WebLabelLine[],cate
+     return forms.some(form=>strong.includes(maker+" "+form)||
+       observed.some(a=>observed.some(b=>aligned(a,b,form))));
+   }
+-  if(row.brand.slug==="mitutoyo"){
++  if(row.brand.slug==="mitutoyo"||row.brand.slug==="stanley-tools"){
+     // A bare hyphenated number could be another item or a serial. Only
+     // complete strong explicit model fields and aligned maker text qualify.
++    // STANLEY Tools is a distinct reviewed maker; bare STANLEY is ambiguous.
+     // No geometry exception, fuzzy code or kit suffix inference.
+     const readable=lines.filter(line=>line&&Number.isFinite(line.confidence)&&line.confidence>=.75);
+     if(readable.length<1||readable.length>2||readable.some(line=>!valid(line)||line.confidence<.94))return false;
+@@ -144,6 +145,11 @@ export function reviewedManufacturerModelText(lines:readonly WebLabelLine[],cate
+  if(matches.length!==1)return null;
+  const match=matches[0],maker=match.brand.slug==="ralph-lauren"?poloMaker:normal(match.brand.name),model=normal(match.product.model);
+  if(category&&category!==match.product.category)return null;
++ // The strict one/two readable-line literal check above rejects every extra
++ // competing maker or code at .75+. Do not misinterpret the shared Stanley
++ // prefix inside the complete STANLEY TOOLS maker as a separate drinkware
++ // label. A standalone Stanley line was rejected before this point.
++ if(match.brand.slug==="stanley-tools")return {source:"manufacturer-model",brand:match.brand,product:match.product};
+  if(allBrands.some(b=>b.key!==match.brand.slug&&b.text.length>=2&&observed.some(line=>line.text===b.text||b.text.length>=4&&contains(line.text,b.text))))return null;
+  // A model on another strong line, even without its maker, could be a kit or
+  // multi-object photo. Other unreviewed seed models veto, never infer.
+diff --git a/scripts/test-browser-stanley-model-label.mjs b/scripts/test-browser-stanley-model-label.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..e169465d27f022294b0e9433d50f39b6aa23108e
+--- /dev/null
++++ b/scripts/test-browser-stanley-model-label.mjs
+@@ -0,0 +1,59 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {createServer} from "node:http";
++import {once} from "node:events";
++import {readFileSync} from "node:fs";
++import {chromium,webkit} from "playwright-core";
++import ts from "typescript";
++import {reviewedManufacturerModelText} from "../lib/reviewedManufacturerModelText.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {assertLocalLabelFixtureAssets} from "./fixtures/local-label-asset-preflight.mjs";
++import {fileURLToPath} from "node:url";
++const root=new URL("../",import.meta.url),assets=new URL("public/penchant-local-label-v1/",root);
++const allowed=new Set(["recognize-worker.js","tesseract.min.js","worker.min.js","tesseract-core-lstm.wasm.js","tesseract-core-simd-lstm.wasm.js","eng.traineddata.gz"]);
++test("actual isolated local OCR reviews exact STANLEY TOOLS model fields only",{timeout:90000},async()=>{
++ assertLocalLabelFixtureAssets(fileURLToPath(root));
++ const adapter=ts.transpileModule(readFileSync(new URL("lib/readLocalWebLabel.ts",root),"utf8"),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
++ const unexpected=[],requests=[];
++ const server=createServer((req,res)=>{
++  const u=new URL(req.url,"http://127.0.0.1"),path=u.pathname;requests.push([req.method,path]);
++  res.setHeader("Content-Security-Policy","default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'");
++  if(req.method!=="GET"||u.search){unexpected.push("unexpected-method-or-query");return res.writeHead(404).end();}
++  if(path==="/"||path==="/favicon.ico"){res.setHeader("Content-Type","text/html");return res.end("<!doctype html><title>Fictional local maker fixture</title>");}
++  if(path==="/adapter.js"){res.setHeader("Content-Type","text/javascript");return res.end(adapter);}
++  const name=path.replace(/^\/penchant-local-label-v1\//,"");if(!path.startsWith("/penchant-local-label-v1/")||!allowed.has(name)){unexpected.push("unexpected-path");return res.writeHead(404).end();}
++  res.setHeader("Content-Type",name.endsWith(".gz")?"application/octet-stream":"text/javascript");res.end(readFileSync(new URL(name,assets)));
++ });
++ server.listen(0,"127.0.0.1");await once(server,"listening");const origin="http://127.0.0.1:"+server.address().port;let browser;
++ try{
++  const executablePath=process.env.PENCHANT_LOCAL_LABEL_WEBKIT_PATH;
++  browser=executablePath?await webkit.launch({executablePath,headless:true}):await chromium.launch({executablePath:process.env.PENCHANT_CHROMIUM_PATH||undefined,args:["--no-sandbox","--disable-background-networking","--host-resolver-rules=MAP * ~NOTFOUND,EXCLUDE 127.0.0.1"]});
++  const ctx=await browser.newContext();await ctx.route("**/*",r=>r.request().url().startsWith(origin+"/")&&r.request().method()==="GET"?r.continue():(unexpected.push("external-or-non-get"),r.abort()));
++  const page=await ctx.newPage();await page.goto(origin);
++  assert.ok(!requests.some(([,p])=>p.startsWith("/penchant-local-label-v1/")));
++  let confirmed=0;
++  for(const entry of [
++   {lines:["STANLEY TOOLS","MODEL NO. 33-725"],font:155,key:"stanley-tools-33-725"},
++   {lines:["STANLEY TOOLS","MODEL NO. 43-572"],font:155,key:"stanley-tools-43-572"},
++   {lines:["STANLEY TOOLS","MODEL NO. FMHT38316S"],font:125,key:"stanley-tools-fmht38316s"},
++   {lines:["STANLEY","MODEL NO. 33-725"],font:155,key:null},
++   {lines:["STANLEY TOOLS","33-725"],font:155,key:null},
++   {lines:["STANLEY TOOLS","MODEL NO. 33-725","LIBBEY"],font:120,key:null},
++  ]){
++   const result=await page.evaluate(async ({lines,font})=>{
++    const {readLocalWebLabel}=await import("/adapter.js");
++    const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";
++    lines.forEach((label,i)=>{let size=font;g.font="bold "+size+"px Arial";while(g.measureText(label).width>1590){size-=4;g.font="bold "+size+"px Arial";}g.fillText(label,850,210+i*150);});
++    const photo=await new Promise(resolve=>c.toBlob(resolve,"image/png"));return readLocalWebLabel(photo,new AbortController().signal);
++   },entry);
++   assert.equal(result.state,"read");const pick=reviewedManufacturerModelText(result.labels);
++   console.log(JSON.stringify({synthetic:entry.lines,lines:result.labels,matched:pick?.product.key??null}));
++   if(entry.key===null)assert.equal(pick,null,JSON.stringify(result.labels));
++   else if(pick){assert.equal(pick.product.key,entry.key,JSON.stringify(result.labels));confirmed++;}
++   if(pick){assert.equal(pick.product.id,null);assert.equal(pick.product.barcodeVariant,undefined);}
++   assert.equal(localAutomaticLabelPick(result.labels),null);
++  }
++  assert.ok(confirmed>=0&&confirmed<=3);console.log(JSON.stringify({confirmedManualModels:confirmed,positiveFixtures:3,negativeFixtures:3,physicalDeviceTested:false}));
++  assert.deepEqual(unexpected,[]);assert.ok(requests.every(([m])=>m==="GET"));
++ }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
++});
+diff --git a/scripts/test-reviewed-stanley-tools-catalog.mjs b/scripts/test-reviewed-stanley-tools-catalog.mjs
+index eb07523d12504d10a705c924c56b727c47456ec2..4e234025f921a5bca6d84147b4fea4016b1d6e6d 100644
+--- a/scripts/test-reviewed-stanley-tools-catalog.mjs
++++ b/scripts/test-reviewed-stanley-tools-catalog.mjs
+@@ -42,3 +42,19 @@ test("bare Stanley is ambiguous, never a single proposal or a false competing dr
+  assert.equal(localKnownPrintedBrand([line("STANLEY TOOLS"),line("LIBBEY")]),null);
+  assert.equal(localKnownPrintedBrand([line("STANLEYISH")]),null);
+ });
++
++test("strict literal STANLEY TOOLS plus aligned explicit model field offers a manual parent only",async()=>{
++ const {reviewedManufacturerModelText}=await import("../lib/reviewedManufacturerModelText.ts");
++ const {localWebLabelSuggestion,localAutomaticLabelPick}=await import("../lib/localWebLabelSuggestion.ts");
++ const a={text:"STANLEY TOOLS",confidence:.96,bounds:{left:.2,top:.1,right:.8,bottom:.25}};
++ for(const p of manifest.products){
++  const b={text:"MODEL NO. "+p.modelNumber,confidence:.96,bounds:{left:.25,top:.30,right:.75,bottom:.43}};
++  const obs=[a,b],pick=reviewedManufacturerModelText(obs);
++  assert.equal(pick?.product.key,p.slug);assert.equal(pick?.product.id,null);assert.equal(pick?.source,"manufacturer-model");
++  const single=[{text:"STANLEY TOOLS MODEL NO. "+p.modelNumber,confidence:.96}];assert.equal(reviewedManufacturerModelText(single)?.product.key,p.slug);
++  assert.equal(localWebLabelSuggestion(obs)?.product.key,process.env.EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW==="1"?p.slug:undefined);
++  assert.equal(localAutomaticLabelPick(obs),null);assert.equal(localAutomaticLabelPick(single),null);assert.equal(reviewedManufacturerModelText(obs,"home"),null);
++  for(const bad of [[{...a,text:"STANLEY"},b],[a,{...b,text:p.modelNumber}],[a,{...b,text:"SERIAL NO. "+p.modelNumber}],[a,{...b,bounds:undefined}],[a,{...b,bounds:{left:.25,top:.82,right:.75,bottom:.95}}],[b,a],[a,{...b,confidence:.93}],[a,b,{text:"STANLEY",confidence:.76}],[a,b,{text:"LIBBEY",confidence:.76}],[a,b,{text:"MODEL 3333",confidence:.76}]])assert.equal(reviewedManufacturerModelText(bad),null,JSON.stringify(bad));
++  if(p.modelNumber.includes("-"))assert.equal(reviewedManufacturerModelText([a,{...b,text:b.text.replace("-"," ")}]),null);
++ }
++});

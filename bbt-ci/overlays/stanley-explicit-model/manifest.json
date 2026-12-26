@@ -1,0 +1,28 @@
+{
+  "baseSource": "95ad9461a201e3498439e87bf2cd92c9360d7e8d",
+  "candidateSource": "b0779abc7e2e8481e08c3318ec589854c49f88d1",
+  "baseOverlaySha256": "d5699f4275d3419b36affb22232d45260a79637c89f6cb22e8809485d70175b2",
+  "patchSha256": "d62996bed444a16224e72ff6c80705396b01e3b5b7f504c756b1d83f7a467b2c",
+  "files": [
+    {
+      "path": "lib/reviewedManufacturerModelRoster.json",
+      "beforeSha256": "8fe994b62e76755dcb1088859765af11b4ddf0c225b753123c636f6c9e84d561",
+      "afterSha256": "7b78b9832bd3dac4b8d9c1749def6538d23f6d73d516c1f5cd1c8b2b20558b88"
+    },
+    {
+      "path": "lib/reviewedManufacturerModelText.ts",
+      "beforeSha256": "0999d89df48aa2f2211ff69c932507e04b0c954f995cc6bd22b8be69a56c58d4",
+      "afterSha256": "5a57b9561214be745853ae94c07e892fce6e1534a9e9c497a9927e02604ca52d"
+    },
+    {
+      "path": "scripts/test-browser-stanley-model-label.mjs",
+      "beforeSha256": null,
+      "afterSha256": "4188bb1dc517c479cf159d561fe5c4bf054f0adfb23e1916491df66353882df6"
+    },
+    {
+      "path": "scripts/test-reviewed-stanley-tools-catalog.mjs",
+      "beforeSha256": "475911ebb51dd83991e1cd75981eafcaacc522b56cd6088789b2a738bf584c3c",
+      "afterSha256": "7c9cbf675921d912c24efacb9f525fb3ed0f545f782a15f73b974178a24a0f88"
+    }
+  ]
+}

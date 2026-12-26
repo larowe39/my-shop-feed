@@ -15,18 +15,16 @@ env:
   PENCHANT_METRO_WORKERS: "1"
 jobs:
   overlay-check:
-    name: Stanley tool sources - ${{ matrix.group }}
+    name: Stanley model review - ${{ matrix.group }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: Creator chooses source and returning viewer saves
-            suites: --suite reviewedStanleyWorkshopCreatorViewerJourney
-          - group: Source disabled and typed selection retained
-            suites: --suite reviewedStanleyWorkshopSourceOff
-          - group: Source policies and disposable metadata
+          - group: Actual local OCR explicit model and maker
+            suites: worker
+          - group: Manual model policy feature on and off
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -1067,6 +1065,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact eight-file Stanley exact source and read-only readiness overlay.")
           PYOVERLAY
+      - name: Verify exact Stanley explicit model overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/stanley-explicit-model")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="d5699f4275d3419b36affb22232d45260a79637c89f6cb22e8809485d70175b2" and len(m["files"])==4
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="d62996bed444a16224e72ff6c80705396b01e3b5b7f504c756b1d83f7a467b2c"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact four-file strict Stanley model recognition overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1076,22 +1095,22 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
-      - name: Verify source policy and read-only metadata
+      - name: Verify exact manual model policy and deterministic roster
         if: matrix.suites == ''
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-official-product-source.mjs scripts/test-staging-stanley-tools-readiness.mjs scripts/test-reviewed-stanley-tools-catalog.mjs scripts/test-canonical-mode-routing.mjs
+          node scripts/build-reviewed-manufacturer-model-roster.mjs --check
+          EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=1 node --experimental-strip-types --test scripts/test-reviewed-stanley-tools-catalog.mjs scripts/test-reviewed-manufacturer-model-text.mjs scripts/test-reviewed-mitutoyo-catalog.mjs scripts/test-reviewed-ikea-article-text.mjs
+          EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=0 node --experimental-strip-types --test scripts/test-reviewed-stanley-tools-catalog.mjs scripts/test-reviewed-manufacturer-model-text.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture lib/officialProductSource.ts lib/creatorTaggedFitnessBrowse.ts
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture lib/reviewedManufacturerModelText.ts lib/localWebLabelSuggestion.ts lib/nativeVisionLabelPolicy.ts
       - name: Install Playwright Chromium
-        if: matrix.suites != ''
+        if: matrix.suites == 'worker'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify source choice and creator viewer journey
-        if: matrix.suites != ''
-        env:
-          SUITES: ${{ matrix.suites }}
+      - name: Verify actual local model OCR and negative cases
+        if: matrix.suites == 'worker'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/pilot-regressions.mjs $SUITES
+          EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=1 node --experimental-strip-types --test scripts/test-browser-stanley-model-label.mjs scripts/test-browser-stanley-maker-label.mjs
