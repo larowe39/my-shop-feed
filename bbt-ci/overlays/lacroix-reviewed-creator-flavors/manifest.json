@@ -1,0 +1,28 @@
+{
+  "baseSource": "a325e6b93b689bedeab2c519ba2e436720922ec9",
+  "candidateSource": "015a6bcc4c9966f73023ab8791d68a9c5680a2fe",
+  "baseOverlaySha256": "ad7c1af8e75058d1991066545545721d8aaac4e6431fe8b3d55166cadadc9ec7",
+  "patchSha256": "404fbc55a07ef44eef2ec91a142de0f4e08b33735ddebfae3a0c6f4c45bbfce4",
+  "files": [
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "d9732caa6546b343840835e0a57324113dc99f9ba8d9845b1e7b7b3bb685af7f",
+      "afterSha256": "aafa4c8081b4d457017757639202339e8531823f5eb6c2ab52092d26d0d4fcf7"
+    },
+    {
+      "path": "lib/reviewedFoodFlavorFacets.json",
+      "beforeSha256": null,
+      "afterSha256": "4283e620dd680fce77512ede8d99e18d84d7332c4e935eb6af80c3676f3d08d3"
+    },
+    {
+      "path": "scripts/test-creator-tagged-fitness-browse.mjs",
+      "beforeSha256": "8a154850d9974ca6a33704276f0ee9f7f2ef857285b7d533bf3120e0624efc90",
+      "afterSha256": "c5e50a6cb6eac6b8cccbc7427b40761fd5f8fae3806590feb7426af8c8d093bc"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "a086529f5f2b69b8a0b87b69793ae92eaa74f2d4ee6b27fa7654486682de5ebc",
+      "afterSha256": "c2591e8f43ef620be734d54726509b5ea212920a8165344b59216a4248fff793"
+    }
+  ]
+}

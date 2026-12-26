@@ -1,0 +1,183 @@
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index 4d03de7..4f69529 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -36,6 +36,8 @@ import drPepper from "../catalog-data/food-drink/dr-pepper.json" with {type:"jso
+ import gatorade from "../catalog-data/food-drink/gatorade.json" with {type:"json"};
+ import lays from "../catalog-data/food-drink/lays.json" with {type:"json"};
+ import liquidDeath from "../catalog-data/food-drink/liquid-death.json" with {type:"json"};
++import lacroix from "../catalog-data/food-drink/lacroix.json" with {type:"json"};
++import reviewedFoodFlavorFacets from "./reviewedFoodFlavorFacets.json" with {type:"json"};
+ import pepsi from "../catalog-data/food-drink/pepsi.json" with {type:"json"};
+ import powerade from "../catalog-data/food-drink/powerade.json" with {type:"json"};
+ import pringles from "../catalog-data/food-drink/pringles.json" with {type:"json"};
+@@ -232,6 +234,21 @@ for(const maker of reviewedFoodMakers)for(const p of maker.products){
+   brand:maker.brand.slug,brandName:maker.brand.name,product:p.slug,productName:p.name};
+  foodRows.set(identity,foodRows.has(identity)?null:facet);
+ }
++// A producer's published flavor list is sufficient for a creator-entered
++// flavor lane, not for a product-specific link, variant, visual recognition,
++// or replacing a separately reviewed retail-package receipt. Match both
++// exact existing parent metadata and the independently reviewed flavor row.
++for(const reviewed of reviewedFoodFlavorFacets){
++ if(reviewed.brand!==lacroix.brand.slug||reviewed.brandName!==lacroix.brand.name||reviewed.market!=="US"||reviewed.scope!=="manufacturer-flavor-list"||
++   reviewed.url!=="https://www.shastafoodservice.com/our-brands/lacroix-sparkling-water/"||reviewed.productName!==`LaCroix ${reviewed.publisherFlavor} Sparkling Water`)continue;
++ const matching=lacroix.products.filter(p=>p.slug===reviewed.product&&p.name===reviewed.productName&&p.subcategoryPath.length===2&&p.subcategoryPath[0]==="beverages"&&p.subcategoryPath[1]==="sparkling-water");
++ if(matching.length!==1)continue;
++ const department=foodDepartments.get("beverages"),leaf=department?.subcategories?.find(x=>x.slug==="sparkling-water");
++ if(!department||!leaf)continue;
++ const identity=key(reviewed.brandName)+"\u0000"+key(reviewed.productName);
++ const facet={department:department.slug,departmentName:department.name,equipment:leaf.slug,equipmentName:leaf.name,brand:reviewed.brand,brandName:reviewed.brandName,product:reviewed.product,productName:reviewed.productName};
++ foodRows.set(identity,foodRows.has(identity)?null:facet);
++}
+ // Exact maker/parent roster is generated from independently reviewed
+ // manufacturer facets. A creator's separately entered audience/garment
+ // must agree; never infer a person, fit, variant or label from appearance.
+diff --git a/lib/reviewedFoodFlavorFacets.json b/lib/reviewedFoodFlavorFacets.json
+new file mode 100644
+index 0000000..70cccbc
+--- /dev/null
++++ b/lib/reviewedFoodFlavorFacets.json
+@@ -0,0 +1,68 @@
++[
++  {
++    "brand": "lacroix",
++    "brandName": "LaCroix",
++    "product": "lacroix-lime",
++    "productName": "LaCroix Lime Sparkling Water",
++    "publisherFlavor": "Lime",
++    "scope": "manufacturer-flavor-list",
++    "url": "https://www.shastafoodservice.com/our-brands/lacroix-sparkling-water/",
++    "lastVerifiedAt": "2026-12-26",
++    "market": "US"
++  },
++  {
++    "brand": "lacroix",
++    "brandName": "LaCroix",
++    "product": "lacroix-lemon",
++    "productName": "LaCroix Lemon Sparkling Water",
++    "publisherFlavor": "Lemon",
++    "scope": "manufacturer-flavor-list",
++    "url": "https://www.shastafoodservice.com/our-brands/lacroix-sparkling-water/",
++    "lastVerifiedAt": "2026-12-26",
++    "market": "US"
++  },
++  {
++    "brand": "lacroix",
++    "brandName": "LaCroix",
++    "product": "lacroix-pure",
++    "productName": "LaCroix Pure Sparkling Water",
++    "publisherFlavor": "Pure",
++    "scope": "manufacturer-flavor-list",
++    "url": "https://www.shastafoodservice.com/our-brands/lacroix-sparkling-water/",
++    "lastVerifiedAt": "2026-12-26",
++    "market": "US"
++  },
++  {
++    "brand": "lacroix",
++    "brandName": "LaCroix",
++    "product": "lacroix-tangerine",
++    "productName": "LaCroix Tangerine Sparkling Water",
++    "publisherFlavor": "Tangerine",
++    "scope": "manufacturer-flavor-list",
++    "url": "https://www.shastafoodservice.com/our-brands/lacroix-sparkling-water/",
++    "lastVerifiedAt": "2026-12-26",
++    "market": "US"
++  },
++  {
++    "brand": "lacroix",
++    "brandName": "LaCroix",
++    "product": "lacroix-orange",
++    "productName": "LaCroix Orange Sparkling Water",
++    "publisherFlavor": "Orange",
++    "scope": "manufacturer-flavor-list",
++    "url": "https://www.shastafoodservice.com/our-brands/lacroix-sparkling-water/",
++    "lastVerifiedAt": "2026-12-26",
++    "market": "US"
++  },
++  {
++    "brand": "lacroix",
++    "brandName": "LaCroix",
++    "product": "lacroix-key-lime",
++    "productName": "LaCroix Key Lime Sparkling Water",
++    "publisherFlavor": "Key Lime",
++    "scope": "manufacturer-flavor-list",
++    "url": "https://www.shastafoodservice.com/our-brands/lacroix-sparkling-water/",
++    "lastVerifiedAt": "2026-12-26",
++    "market": "US"
++  }
++]
+diff --git a/scripts/test-creator-tagged-fitness-browse.mjs b/scripts/test-creator-tagged-fitness-browse.mjs
+index e4b78f1..c6e085d 100644
+--- a/scripts/test-creator-tagged-fitness-browse.mjs
++++ b/scripts/test-creator-tagged-fitness-browse.mjs
+@@ -172,14 +172,34 @@ test("full Food & Drink roster requires reviewed two-level taxonomy, exact paren
+  const laCroix=photo(401,{category:"food-drink",brand:"LaCroix",product_label:"LaCroix Lime"});
+  const wrong={...photo(402),category:"food-drink",brand:"Red Bull",product_label:"Doritos Nacho Cheese Tortilla Chips"};
+  const variants={...photo(403),category:"food-drink",brand:"Red Bull",product_label:"Red Bull Energy Drink 12 fl oz"};
+- const all=[...data,laCroix,wrong,variants],heads=new Set(all.map(p=>p.id));
++ const flavorFacets=JSON.parse(await readFile(new URL("../lib/reviewedFoodFlavorFacets.json",import.meta.url),"utf8"));
++ assert.equal(flavorFacets.length,6);
++ assert.deepEqual(flavorFacets.map(r=>r.publisherFlavor).sort(),["Key Lime","Lemon","Lime","Orange","Pure","Tangerine"]);
++ const lacroixManifest=manifests.find(m=>m.brand.slug==="lacroix");
++ const {officialProductSource}=await import("../lib/officialProductSource.ts");
++ for(const r of flavorFacets){
++  assert.deepEqual([r.brand,r.brandName,r.scope,r.market,r.lastVerifiedAt,r.url],["lacroix","LaCroix","manufacturer-flavor-list","US","2026-12-26","https://www.shastafoodservice.com/our-brands/lacroix-sparkling-water/"]);
++  const p=lacroixManifest.products.find(p=>p.slug===r.product&&p.name===r.productName);
++  assert.ok(p);assert.equal(p.source.type,"retailer_product_specification");assert.equal(p.variants.length,1);
++  assert.equal(officialProductSource({id:null,slug:r.brand,name:r.brandName},{id:null,key:r.product,name:r.productName,model:null,category:"food-drink"}),null);
++ }
++ const flavorPhotos=flavorFacets.map((r,i)=>photo(410+i,{category:"food-drink",brand:r.brandName,product_label:r.productName}));
++ const unreviewedFlavor=photo(420,{category:"food-drink",brand:"LaCroix",product_label:"LaCroix Sunshine Sparkling Water"});
++ const unreviewedAlias=photo(421,{category:"food-drink",brand:"LaCroix",product_label:"LaCroix Pamplemousse (Grapefruit) Sparkling Water"});
++ const wrongFlavorMaker=photo(422,{category:"food-drink",brand:"Liquid Death",product_label:flavorFacets[0].productName});
++ const packFlavor=photo(423,{category:"food-drink",brand:"LaCroix",product_label:flavorFacets[0].productName+" 8-pack"});
++ const all=[...data,...flavorPhotos,laCroix,wrong,variants,unreviewedFlavor,unreviewedAlias,wrongFlavorMaker,packFlavor],heads=new Set(all.map(p=>p.id));
+  const rows=creatorTaggedFitnessRows(all,heads,new Map(),true,"food-drink",undefined,true);
+- assert.equal(rows.length,73);assert.equal(creatorTaggedFitnessRows(all,heads,new Map(),true,"food-drink").length,12);
++ assert.equal(rows.length,79);assert.equal(creatorTaggedFitnessRows(all,heads,new Map(),true,"food-drink").length,12);
+  assert.equal(creatorTaggedFitnessRows(all,heads,new Map(),false,"food-drink",undefined,true).length,0);
+  const depts=creatorTaggedFitnessChoices(rows,{});assert.deepEqual(depts.map(x=>x.label),["Beverages","Snacks"]);
+- assert.deepEqual(depts.map(x=>x.count),[61,12]);
++ assert.deepEqual(depts.map(x=>x.count),[67,12]);
+  const beverages=chooseCreatorTaggedFitnessStep(rows,{},"beverages"),soft=chooseCreatorTaggedFitnessStep(rows,beverages,"soft-drinks"),mixers=chooseCreatorTaggedFitnessStep(rows,soft,"fever-tree");
+  assert.ok(creatorTaggedFitnessChoices(rows,mixers).some(x=>x.label==="Fever-Tree Premium Ginger Beer"));
++ const water=chooseCreatorTaggedFitnessStep(rows,beverages,"sparkling-water"),flavorMaker=chooseCreatorTaggedFitnessStep(rows,water,"lacroix");
++ assert.equal(creatorTaggedFitnessChoices(rows,flavorMaker).length,6);
++ for(const [i,r] of flavorFacets.entries())assert.deepEqual(creatorTaggedFitnessPhotos(rows,chooseCreatorTaggedFitnessStep(rows,flavorMaker,r.product)),[flavorPhotos[i]]);
++ assert.ok(!rows.some(r=>[laCroix,unreviewedFlavor,unreviewedAlias,wrongFlavorMaker,packFlavor].some(p=>p.id===r.photo.id)));
+  const ginger=chooseCreatorTaggedFitnessStep(rows,mixers,"fever-tree-premium-ginger-beer");
+  assert.equal(creatorTaggedFitnessPhotos(rows,ginger).length,1);
+  const snacks=chooseCreatorTaggedFitnessStep(rows,{},"snacks");assert.deepEqual(snacks,{department:"snacks"});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 1e807fd..9f8f7fb 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -5608,7 +5608,9 @@ test(discoveryPhotoRecovery
+       const unknown=row(11,"Unreviewed creator parent","LaCroix","LaCroix Lime"),wrong=row(12,"Wrong maker label","Doritos",cheetos.product_label),linked=row(13,"Linked creator label","Cheetos",cheetos.product_label,{catalog_product_id:id(99)});
+       const hidden=row(14,"Hidden creator label","Cheetos",cheetos.product_label,{image_url:hiddenImage,product_moderation:{product_id:id(14),status:"hidden",is_hidden:true,is_blurred:false}});
+       const ginger=row(15,"Creator ginger beer photo","Fever-Tree","Fever-Tree Premium Ginger Beer"),tonic=row(16,"Creator tonic photo","Fever-Tree","Fever-Tree Premium Tonic Water"),wrongPackage=row(17,"Unreviewed mixer package","Fever-Tree","Fever-Tree Premium Ginger Beer 4-pack");
+-      const posts=[cheetos,puffs,doritos,lays,pringles,...drinks,ginger,tonic,wrongPackage,unknown,wrong,linked,hidden];
++      const lime=row(18,"Creator lime water photo","LaCroix","LaCroix Lime Sparkling Water"),keyLime=row(19,"Creator key lime water photo","LaCroix","LaCroix Key Lime Sparkling Water");
++      const unreviewedFlavor=row(20,"Unreviewed sunshine water","LaCroix","LaCroix Sunshine Sparkling Water"),wrongWaterMaker=row(21,"Wrong water maker","Liquid Death",lime.product_label),waterPackage=row(22,"Unreviewed water package","LaCroix",lime.product_label+" 8-pack");
++      const posts=[cheetos,puffs,doritos,lays,pringles,...drinks,ginger,tonic,wrongPackage,unknown,wrong,linked,hidden,lime,keyLime,unreviewedFlavor,wrongWaterMaker,waterPackage];
+       let forbidden=0,extraReads=0;
+       await page.setViewportSize({width:360,height:590});
+       await page.route(image,r=>r.fulfill({contentType:"image/png",body:fixtureAvatarPng}));
+@@ -5640,11 +5642,15 @@ test(discoveryPhotoRecovery
+       await page.getByRole("button",{name:"Back from listing",exact:true}).press("Enter");await heading.filter({hasText:cheetos.product_label}).waitFor();
+       await back.press("Enter");await heading.filter({hasText:"Cheetos"}).waitFor();await back.press("Enter");await heading.filter({hasText:"Cheese Snacks"}).waitFor();await back.press("Enter");await heading.filter({hasText:"Snacks"}).waitFor();await back.press("Enter");await choose("Beverages").press("Enter");
+       for(const leaf of ["Energy Drinks","Soft Drinks","Sports Drinks","Ready-to-Drink Coffee","Sparkling Water"])await choose(leaf).waitFor();
++      await choose("Sparkling Water").press("Enter");await choose("LaCroix").press("Enter");await tile(lime.title).waitFor();await tile(keyLime.title).waitFor();
++      for(const excluded of [unknown,unreviewedFlavor,wrongWaterMaker,waterPackage,drinks[4]])assert.equal(await tile(excluded.title).count(),0);
++      await choose(lime.product_label).press("Enter");await tile(lime.title).waitFor();assert.equal(await tile(keyLime.title).count(),0);
++      await back.press("Enter");await heading.filter({hasText:"LaCroix"}).waitFor();await back.press("Enter");await heading.filter({hasText:"Sparkling Water"}).waitFor();await back.press("Enter");await heading.filter({hasText:"Beverages"}).waitFor();
+       await choose("Sports Drinks").press("Enter");await choose("Gatorade").press("Enter");await tile(drinks[1].title).waitFor();assert.equal(await tile(cheetos.title).count(),0);
+       await back.press("Enter");await heading.filter({hasText:"Sports Drinks"}).waitFor();await back.press("Enter");await choose("Soft Drinks").press("Enter");
+       await choose("Fever-Tree").press("Enter");await tile(ginger.title).waitFor();await tile(tonic.title).waitFor();assert.equal(await tile(wrongPackage.title).count(),0);assert.equal(await tile(drinks[2].title).count(),0);
+       await choose(ginger.product_label).press("Enter");await tile(ginger.title).waitFor();assert.equal(await tile(tonic.title).count(),0);
+-      await page.getByRole("button",{name:"All Food & Drink",exact:true}).press("Enter");await tile(unknown.title).waitFor();await tile(linked.title).waitFor();
++      await page.getByRole("button",{name:"All Food & Drink",exact:true}).press("Enter");await tile(unknown.title).waitFor();await tile(linked.title).waitFor();await tile(unreviewedFlavor.title).waitFor();await tile(waterPackage.title).waitFor();
+       assert.equal(state.likeWrites+state.saveWrites+state.shopClicks+forbidden+extraReads,0);assert.deepEqual(failures,[]);return;
+     }
+     if(creatorTaggedEnergyMode||creatorTaggedHomeMode||creatorTaggedFitnessMode||["older","switch"].includes(creatorTaggedWorkshopMode)){

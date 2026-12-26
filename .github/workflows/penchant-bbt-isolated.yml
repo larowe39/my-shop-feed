@@ -22,7 +22,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: M12 read-only metadata readiness and distinct source policy
+          - group: Food and Drink reviewed flavor wall
+            engine: chromium
+            suites: --suite creatorTaggedFoodDepartmentHead
+          - group: Food and Drink disabled creator flavor lane
+            engine: chromium
+            suites: --suite creatorTaggedFoodDepartmentOff
+          - group: Six reviewed flavor facets and paired native source maps
             engine: native
             suites: ""
     steps:
@@ -1757,6 +1763,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file m12-public-metadata-readiness overlay.")
           PYOVERLAY
+      - name: Verify exact lacroix-reviewed-creator-flavors overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/lacroix-reviewed-creator-flavors")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="ad7c1af8e75058d1991066545545721d8aaac4e6431fe8b3d55166cadadc9ec7" and len(m["files"])==4
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="404fbc55a07ef44eef2ec91a142de0f4e08b33735ddebfae3a0c6f4c45bbfce4"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 4-file lacroix-reviewed-creator-flavors overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1766,12 +1793,13 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
-      - name: Verify disposable public metadata only
+      - name: Verify reviewed flavor policies and native source maps
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-staging-milwaukee-m12-readiness.mjs scripts/test-staging-stanley-tools-readiness.mjs scripts/test-staging-ikea-furniture-readiness.mjs scripts/test-reviewed-milwaukee-m12-starter.mjs scripts/test-official-product-source.mjs
+          node --experimental-strip-types --test scripts/test-creator-tagged-fitness-browse.mjs scripts/test-reviewed-water-coffee-printed-label.mjs scripts/test-official-product-source.mjs scripts/test-pilot-regressions.mjs scripts/test-food-drink-canonical-data.mjs scripts/test-reviewed-sparkling-water-packages.mjs
           npx --no-install tsc --noEmit
+          node scripts/check-native-pilot.mjs --creator-tagged-food-fixture lib/creatorTaggedFitnessBrowse.ts "app/category/[category].tsx" "app/(tabs)/categories.tsx"
 
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
