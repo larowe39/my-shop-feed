@@ -1,0 +1,58 @@
+{
+  "sourceCommit": "902c0084685140a549895b3821134ba5d7d89874",
+  "baseSource": "b265ae5c388e325f40c6851f8bbcdc5f906b7f52",
+  "baseOverlaySha256": "0d8d99f478fccf2e2c4eabe7f00c948ad0a988ba98d12e281c752bfbc5685638",
+  "patchSha256": "c99a82e608492bd4ed740f5f0d0e87b4081eababe8c186d4e2f4f57f046ebce6",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "2169667815ecf88e8c77f163c8cf21d7f18612b4fe09d5de74a85c8c01c6f6a0",
+      "afterSha256": "2a9dd18874cb675f0a9ffd20133d2f0e875696ff739acb0c1e32abd7d977af46"
+    },
+    {
+      "path": "docs/reviewed-electric-guitar-parents.md",
+      "beforeSha256": "ffaf95c12a9b57d1949bf5d7b43cee5b4504669e69a314cd53d2561aaaf55700",
+      "afterSha256": "fd3db6e25fa62e3a492201e627f7df4c32495e13dd38bf745bb5af9c41ca25ec"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "b060a427219400e0acf2358728822a6ba3c2134fbf5e1979fb7748f4e3b54990",
+      "afterSha256": "26152a4eefa9fc01eef0f2cb371f3d542ab91d765c9326175bea70a3aadb5591"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "ac28dd7f13f5513fff19bba7f8c707d39a599daba5e18b9ad43ef35ae65da328",
+      "afterSha256": "e29e1b8a30002ddc24daa17e242e5b2d159e0714fc420a1a1efaef0e86e3d5d2"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "c4bd0473e347cbcd40c1b95fb9b4b36b60b0d0131fd26d48b64c557dce4778c4",
+      "afterSha256": "c4ab800b91c40e75ea37f4df5f2b007f3916d9a5f4f4c648ed9822df819a3dab"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "f767fc1b43e6e799e36c55ff126aa7a5ea771658eb40984262cebf84bb59fea4",
+      "afterSha256": "d12c17159e68bab95f132c199cab44429586accbc9df17da3aab9e0e6d811f6d"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "9b8f1e1dca824344d48ad0577d95acffa6887ad0067a352500bf1f723dd8b68a",
+      "afterSha256": "65ea075b10ec0fd7457549228f8b23a97deeb2ae42023cee7955ad4e40b88a27"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "e1d01a30172ea2611adf22fc7faa5830cf3c21f163e18132fb773381396f53b5",
+      "afterSha256": "5ee25d5a626a5e516ba9d848b201e139bb93d94667be1e0f39b2de7ba2bd053f"
+    },
+    {
+      "path": "scripts/test-reviewed-brand-name-hints.mjs",
+      "beforeSha256": "5215e7b2acbf70170c290ffde83fbaf5dee2ee5e8780590ddc2fc1a6c0c087a5",
+      "afterSha256": "6c7329851b75a43ad3e4724a2b4a484979932ee2eb476e5545815562a34983ef"
+    },
+    {
+      "path": "scripts/test-reviewed-electric-guitar-parents.mjs",
+      "beforeSha256": "502c040095099bf3479fef94e3e2a4b2960b8db57bfc67206298e31f3d7c0718",
+      "afterSha256": "69fef8e0f3d37ce4f473716f50eb1afb1ed962723bd7690c66290441b4eea1de"
+    }
+  ]
+}

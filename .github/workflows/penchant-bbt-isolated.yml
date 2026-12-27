@@ -25,11 +25,11 @@ jobs:
           - group: Electric guitar creator Chromium
             engine: chromium
             mode: app
-            suites: '--suite guitarFenderCreatorViewer --keep-going'
+            suites: '--suite guitarFenderSourceCreatorViewer --suite guitarFenderCreatorViewer --keep-going'
           - group: Electric guitar creator Linux WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitGuitarIbanezCreatorViewer --keep-going'
+            suites: '--suite webkitGuitarIbanezSourceCreatorViewer --suite webkitGuitarIbanezCreatorViewer --keep-going'
           - group: Electric guitar catalog and retained privacy policies
             engine: none
             mode: policy
@@ -43,11 +43,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 188 exact pinned synthetic source verifications
+      - name: Replay 189 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 4f585c8d5f1a06ed72a6a369b5cf15ec30c076b5d21e2e1f4e91da44fa0f3879 --count 188
+          python3 bbt-ci/replay/replay.py --sha256 8cce261422e58d14d52feb585a958e64f6a85fe29011eeb38ee897e3a2ca166a --count 189
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -84,8 +84,8 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --creator-tagged-electronics-fixture 'app/(tabs)/upload.tsx' lib/creatorTaggedFitnessBrowse.ts lib/localKnownPrintedBrand.ts
-      - name: Verify exact electric guitar typed creator and returning viewer
+          node scripts/check-native-pilot.mjs --official-product-source-fixture 'app/(tabs)/upload.tsx' lib/officialProductSource.ts
+      - name: Verify exact electric guitar optional reference and returning viewer
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
