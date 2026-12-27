@@ -1,0 +1,34 @@
+{
+  "baseSource": "a1db00879934b0df5889a817d7236b01a66779b0",
+  "sourceCommit": "1545229a3d4b3373d6ea9ff3f4a033227ec74618",
+  "sourceTree": "bf4dde503a6c7a994bdd9d72df39bef583167513",
+  "baseOverlaySha256": "f4dfb357e786cffe0c717f4a69f1cb212012a61bde2d152d28ef31bb8652f9be",
+  "patchSha256": "37f04e28ac5bcfe0408e96cdf36e135873c2647452b25cec25e45f208b1a5647",
+  "files": [
+    {
+      "path": "catalog-data/electronics/microsoft.json",
+      "beforeSha256": "2922aaec7460639a2d76215eab3b75fff9bc4811b924e1837c697bca1f588a86",
+      "afterSha256": "a74f7f749bed5934bc6da76012818fddbbfd51b8842315ffa535fb4edff1d9e4"
+    },
+    {
+      "path": "catalog-data/electronics/nintendo.json",
+      "beforeSha256": "248d4cf567140a6b8f9c20b81e5c6134c58fe4ff0a86b8eb3297d0069deac2bd",
+      "afterSha256": "1645183cae36164c5a31368a98d53aba0506f59f98612a53f13e26a4796d00d9"
+    },
+    {
+      "path": "catalog-data/electronics/zz-batch-2/valve.json",
+      "beforeSha256": "2c27944b2b8639b9e7b5f93c3da0ba5cbccfca9ef93fb967e0e22205cafe11f4",
+      "afterSha256": "6bb88015ba046de1d882d7830d13546e7e94dca7483a31feecc71e8d018a8551"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "7c9bdecd7744d6c32f6120159c5dbd0fe984b79f6e2acd5cae019d7b5357d095",
+      "afterSha256": "b3526e0a82a76e90ee0ef3b96ca82a5964cfc4af75b122baf80987c5d7a2c071"
+    },
+    {
+      "path": "scripts/test-reviewed-gaming-parent-source.mjs",
+      "beforeSha256": null,
+      "afterSha256": "19cb54fb8e526c89129f102fea535def44ab3d076690f9a977e877bf713dea41"
+    }
+  ]
+}

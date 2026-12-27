@@ -1,0 +1,176 @@
+diff --git a/catalog-data/electronics/microsoft.json b/catalog-data/electronics/microsoft.json
+index 9566f19a..fedd6ecf 100644
+--- a/catalog-data/electronics/microsoft.json
++++ b/catalog-data/electronics/microsoft.json
+@@ -80,7 +80,14 @@
+       "releaseYear": 2020,
+       "aliases": [
+         "Xbox SeriesX"
+-      ]
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.xbox.com/en-US/consoles/xbox-series-x",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "exact-product-page"
++      }
+     },
+     {
+       "slug": "microsoft-xbox-series-s",
+@@ -93,7 +100,14 @@
+       "releaseYear": 2020,
+       "aliases": [
+         "Xbox SeriesS"
+-      ]
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.xbox.com/en-US/consoles/xbox-series-s",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "exact-product-page"
++      }
+     },
+     {
+       "slug": "microsoft-surface-laptop-go-4",
+@@ -138,4 +152,4 @@
+       "variants": []
+     }
+   ]
+-}
+\ No newline at end of file
++}
+diff --git a/catalog-data/electronics/nintendo.json b/catalog-data/electronics/nintendo.json
+index a952f5b0..94e3ccfc 100644
+--- a/catalog-data/electronics/nintendo.json
++++ b/catalog-data/electronics/nintendo.json
+@@ -38,7 +38,14 @@
+       "releaseYear": 2017,
+       "aliases": [
+         "Switch"
+-      ]
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.nintendo.com/us/gaming-systems/switch/system/",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "exact-product-page"
++      }
+     },
+     {
+       "slug": "nintendo-switch-lite",
+@@ -51,7 +58,14 @@
+       "releaseYear": 2019,
+       "aliases": [
+         "Switch Lite"
+-      ]
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.nintendo.com/us/gaming-systems/switch/lite/",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "exact-product-page"
++      }
+     },
+     {
+       "slug": "nintendo-switch-oled",
+@@ -65,7 +79,14 @@
+       "aliases": [
+         "Switch OLED",
+         "Nintendo Switch OLED"
+-      ]
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.nintendo.com/us/gaming-systems/switch/oled-model/",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "exact-product-page"
++      }
+     },
+     {
+       "slug": "nintendo-switch-2",
+@@ -81,7 +102,14 @@
+       "aliases": [
+         "Switch 2"
+       ],
+-      "variants": []
++      "variants": [],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.nintendo.com/us/gaming-systems/switch-2/",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "exact-product-page"
++      }
+     }
+   ]
+ }
+diff --git a/catalog-data/electronics/zz-batch-2/valve.json b/catalog-data/electronics/zz-batch-2/valve.json
+index c81b2633..c1fcca92 100644
+--- a/catalog-data/electronics/zz-batch-2/valve.json
++++ b/catalog-data/electronics/zz-batch-2/valve.json
+@@ -1 +1 @@
+-{"kind":"catalog","version":1,"category":"electronics","brand":{"slug":"valve","name":"Valve","websiteUrl":"https://www.steamdeck.com","description":"Valve gaming hardware"},"families":[{"slug":"steam-deck","name":"Steam Deck","subcategoryPath":["gaming","consoles"]},{"slug":"index","name":"Index","subcategoryPath":["gaming","gaming-accessories"]}],"products":[{"slug":"valve-steam-deck-lcd","name":"Steam Deck LCD","family":"steam-deck","subcategoryPath":["gaming","consoles"]},{"slug":"valve-steam-deck-oled","name":"Steam Deck OLED","family":"steam-deck","subcategoryPath":["gaming","consoles"]},{"slug":"valve-index-vr-kit","name":"Index VR Kit","family":"index","subcategoryPath":["gaming","gaming-accessories"]},{"slug":"valve-index-controllers","name":"Index Controllers","family":"index","subcategoryPath":["gaming","gaming-accessories"]}]}
++{"kind":"catalog","version":1,"category":"electronics","brand":{"slug":"valve","name":"Valve","websiteUrl":"https://www.steamdeck.com","description":"Valve gaming hardware"},"families":[{"slug":"steam-deck","name":"Steam Deck","subcategoryPath":["gaming","consoles"]},{"slug":"index","name":"Index","subcategoryPath":["gaming","gaming-accessories"]}],"products":[{"slug":"valve-steam-deck-lcd","name":"Steam Deck LCD","family":"steam-deck","subcategoryPath":["gaming","consoles"]},{"slug":"valve-steam-deck-oled","name":"Steam Deck OLED","family":"steam-deck","subcategoryPath":["gaming","consoles"],"source":{"type":"manufacturer","url":"https://www.steamdeck.com/en/oled","lastVerifiedAt":"2026-12-27","market":"US","scope":"exact-product-page"}},{"slug":"valve-index-vr-kit","name":"Index VR Kit","family":"index","subcategoryPath":["gaming","gaming-accessories"]},{"slug":"valve-index-controllers","name":"Index Controllers","family":"index","subcategoryPath":["gaming","gaming-accessories"]}]}
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index 46244514..dd579e85 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,13 +1,13 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "bfe14f205ca70e6984d04c2b907da8c1bc1972e896c0f5f207692b53975b19df",
++  "manifestSha256": "82c81f7f8438a682faeb6deaa79f022bfbd49a5a67e12e30af0c7ac6b7795db1",
+   "starterSha256": "536bd78e77cd0aa40a93fae2990fe17b041a37d449ab8cd2736235ea38707471",
+   "manifest": {
+     "files": 258,
+     "brands": 252,
+     "products": 1613,
+-    "sourceBackedProducts": 551,
++    "sourceBackedProducts": 558,
+     "directCodeProducts": 25,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+diff --git a/scripts/test-reviewed-gaming-parent-source.mjs b/scripts/test-reviewed-gaming-parent-source.mjs
+new file mode 100644
+index 00000000..bd156858
+--- /dev/null
++++ b/scripts/test-reviewed-gaming-parent-source.mjs
+@@ -0,0 +1,32 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import nintendo from "../catalog-data/electronics/nintendo.json" with {type:"json"};
++import microsoft from "../catalog-data/electronics/microsoft.json" with {type:"json"};
++import valve from "../catalog-data/electronics/zz-batch-2/valve.json" with {type:"json"};
++import starter from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import printed from "../lib/reviewedManufacturerModelRoster.json" with {type:"json"};
++import official from "../lib/reviewedOfficialProductPages.json" with {type:"json"};
++import {indexUploadStarterProducts,rankUploadProductSuggestions} from "../lib/uploadProductSuggestionRank.ts";
++const entries=[
++ [nintendo,"nintendo-switch","Nintendo Switch","https://www.nintendo.com/us/gaming-systems/switch/system/"],
++ [nintendo,"nintendo-switch-lite","Nintendo Switch Lite","https://www.nintendo.com/us/gaming-systems/switch/lite/"],
++ [nintendo,"nintendo-switch-oled","Nintendo Switch OLED Model","https://www.nintendo.com/us/gaming-systems/switch/oled-model/"],
++ [nintendo,"nintendo-switch-2","Nintendo Switch 2","https://www.nintendo.com/us/gaming-systems/switch-2/"],
++ [microsoft,"microsoft-xbox-series-x","Xbox Series X","https://www.xbox.com/en-US/consoles/xbox-series-x"],
++ [microsoft,"microsoft-xbox-series-s","Xbox Series S","https://www.xbox.com/en-US/consoles/xbox-series-s"],
++ [valve,"valve-steam-deck-oled","Steam Deck OLED","https://www.steamdeck.com/en/oled"]
++];
++const index=indexUploadStarterProducts(starter), fromStarter=p=>({id:null,key:p.slug,name:p.name,model:p.model,category:p.category});
++test("seven source-attested gaming parents keep maker and product separate from package finishes, code and automatic links",()=>{
++ for(const [doc,key,name,url] of entries){
++  const p=doc.products.find(x=>x.slug===key);assert.equal(p.name,name);
++  assert.deepEqual(p.subcategoryPath,["gaming","consoles"]);
++  assert.deepEqual(p.source,{type:"manufacturer",url,lastVerifiedAt:"2026-12-27",market:"US",scope:"exact-product-page"});
++  assert.ok(!p.modelNumber);assert.ok(!p.variants?.length);
++  for(const field of ["upc","gtin","price","imageUrl"])assert.equal(p[field],undefined);
++  assert.deepEqual(starter.filter(x=>x.slug===key),[{brand:doc.brand.slug,slug:key,name,model:p.modelNumber??null,category:"electronics"}]);
++  assert.equal(rankUploadProductSuggestions({brand:doc.brand.slug,term:name,live:[],starter:index,fromStarter})[0]?.key,key);
++  assert.equal(printed.some(x=>x.product===key),false);assert.equal(official.some(x=>x.key===key),false);
++ }
++ assert.equal(valve.products.find(x=>x.slug==="valve-steam-deck-lcd").source,undefined);
++});
