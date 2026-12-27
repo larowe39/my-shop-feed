@@ -1,0 +1,234 @@
+diff --git a/components/OwnerPostsPanel.tsx b/components/OwnerPostsPanel.tsx
+index 754c59a..2e16b49 100644
+--- a/components/OwnerPostsPanel.tsx
++++ b/components/OwnerPostsPanel.tsx
+@@ -10,7 +10,7 @@ import type { CollectionTouch } from "../lib/privateCollectionDrop";
+ import { FeedSavedPhotoOrganizer } from "./FeedSavedPhotoOrganizer";
+ import { useListingReturnFocus } from "../hooks/use-listing-return-focus";
+ import { readOwnerPhotoRows } from "../lib/ownerPhotoRead";
+-import { mergeOwnerPostPage, ownerProfilePostsPage, OWNER_PROFILE_POST_PAGE } from "../lib/ownerProfilePosts";
++import { mergeOwnerPostPage, ownerProfilePostsPage, OWNER_PROFILE_POST_PAGE, visibleOwnerPosts } from "../lib/ownerProfilePosts";
+ import type { CatalogMarker } from "../lib/discoveryCatalogCursor";
+ import { ProductGrid } from "./ProductGrid";
+ 
+@@ -34,7 +34,8 @@ export function OwnerPostsPanel({accountId,marker,onOpen,onCreate}:{
+   const state=result?.scope===scope?result.state:initial;
+   const setState=(state:State)=>setResult({scope,state});
+   const depthScope=useRef(scope);
+-  const {likesReadStatus,likedIds,isLikePending,setProductLiked,savedReadStatus,savedIds,isSavePending}=useProducts();
++  const {likesReadStatus,likedIds,isLikePending,setProductLiked,savedReadStatus,savedIds,isSavePending,confirmedOwnerRemovedIds}=useProducts();
++  const displayedPosts=useMemo(()=>visibleOwnerPosts(state.posts,confirmedOwnerRemovedIds),[state.posts,confirmedOwnerRemovedIds]);
+   const {status:blocksStatus,canShowSeller}=useSellerBlocks();
+   const [organizing,setOrganizing]=useState<{scope:symbol;id:string;touch?:CollectionTouch}|null>(null);
+   const [attempt,setAttempt]=useState(0);
+@@ -95,13 +96,13 @@ export function OwnerPostsPanel({accountId,marker,onOpen,onCreate}:{
+   };
+   // Only reviewed public photos get reaction/collection gestures. Pending,
+   // covered and held own posts remain accessible through owner detail/edit.
+-  const canGesture=(item:Product)=>state.phase==="ready"&&item.user_id===accountId&&
++  const canGesture=(item:Product)=>state.phase==="ready"&&item.user_id===accountId&&!confirmedOwnerRemovedIds.has(item.id)&&
+     item.moderation?.status==="approved"&&!item.moderation.is_hidden&&!item.moderation.is_blurred&&
+     blocksStatus==="ready"&&canShowSeller(item.user_id)&&!!relatedPhotoPreview(item);
+   const canOrganize=(item:Product)=>canGesture(item)&&(INDEPENDENT_PRIVATE_COLLECTIONS||
+     (savedReadStatus==="ready"&&savedIds.includes(item.id)&&!isSavePending(item.id)));
+   const canLike=(item:Product)=>canGesture(item)&&likesReadStatus==="ready";
+-  const organizingPhoto=organizing?.scope===scope?state.posts.find(item=>item.id===organizing.id&&canOrganize(item)):undefined;
++  const organizingPhoto=organizing?.scope===scope?displayedPosts.find(item=>item.id===organizing.id&&canOrganize(item)):undefined;
+   useLayoutEffect(()=>{if(organizing&&!organizingPhoto)setOrganizing(null);},[organizing,organizingPhoto]);
+   useFocusEffect(useCallback(()=>()=>setOrganizing(null),[]));
+   const rememberOpenFocus=useListingReturnFocus(accountId,0,"owner-profile-photos");
+@@ -118,7 +119,7 @@ export function OwnerPostsPanel({accountId,marker,onOpen,onCreate}:{
+         <Pressable accessibilityRole="button" accessibilityState={{disabled:state.older==="loading"}} disabled={state.older==="loading"} onPress={retryNewest} style={styles.button}>
+           <Text style={themedText(styles.action)}>Refresh your posts</Text>
+         </Pressable>
+-        <ProductGrid products={state.posts} photoFirst photoWall onPressProduct={onOpen}
++        <ProductGrid products={displayedPosts} photoFirst photoWall onPressProduct={onOpen}
+           focusIdPrefix="owner-profile-photos" onOpenFocus={rememberOpenFocus} photoOrganizerActions
+           canHoldPhoto={canOrganize} onHoldPhoto={(item,touch)=>{if(canOrganize(item))setOrganizing({scope,id:item.id,touch:INDEPENDENT_PRIVATE_COLLECTIONS?touch:undefined});}}
+           canDoubleTapPhoto={canLike} onDoubleTapPhoto={async item=>{
+@@ -129,7 +130,7 @@ export function OwnerPostsPanel({accountId,marker,onOpen,onCreate}:{
+           emptyTitle="No posts yet" emptyDescription="Share a photo and caption to start your gallery."
+           emptyActionLabel="Create a post" onEmptyAction={onCreate}/>
+         {state.after&&<>
+-          <Text accessibilityLiveRegion="polite" style={themedText(styles.copy)}>Showing {state.posts.length} of your posts.</Text>
++          <Text accessibilityLiveRegion="polite" style={themedText(styles.copy)}>Showing {displayedPosts.length} of your posts.</Text>
+           {state.older==="error"&&<Text accessibilityRole="alert" style={themedText(styles.copy)}>Couldn’t load older posts. The posts above are still here.</Text>}
+           <Pressable accessibilityRole="button" accessibilityState={{busy:state.older==="loading",disabled:state.older==="loading"}}
+             disabled={state.older==="loading"} onPress={()=>void loadOlder()} style={styles.button}>
+diff --git a/docs/owner-post-removal-review.md b/docs/owner-post-removal-review.md
+index 10ca420..737ef38 100644
+--- a/docs/owner-post-removal-review.md
++++ b/docs/owner-post-removal-review.md
+@@ -15,7 +15,9 @@ separate explicit authorization and confirmation of the intended Staging project
+   cascade; the private image file is not deleted by this action.
+ - Missing or failed confirmation never means success. The user can check the
+   same-owner receipt without attempting the write again. A new attempt requires
+-  a separate deliberate confirmation. The UI never returns raw object keys.
++  a separate deliberate confirmation. The UI never returns raw object keys. Within the same verified owner session,
++  the confirmed removal is withheld from both public catalog and private owner
++  gallery stale responses, without suppressing other moderation-held own posts.
+ - Any private image-file cleanup is a separate operator review, not automatic.
+   The receipt retains a strictly verified owned object key only if it passes the
+   private first-party storage shape; foreign, malformed and external locators
+diff --git a/hooks/ProductsContext.tsx b/hooks/ProductsContext.tsx
+index 3b68004..3267f65 100644
+--- a/hooks/ProductsContext.tsx
++++ b/hooks/ProductsContext.tsx
+@@ -84,6 +84,7 @@ type ToggleReactionResult = "updated" | "pending" | "auth_required" | "unconfirm
+ type PendingReactionSets = Record<ProductReaction, Set<string>>;
+ type PendingReactionValues = Record<ProductReaction, Map<string, boolean>>;
+ const EMPTY_IDS: string[] = [];
++const EMPTY_REMOVED_IDS:ReadonlySet<string>=new Set();
+ 
+ type ProductsContextType = {
+   products: Product[];
+@@ -93,6 +94,8 @@ type ProductsContextType = {
+   feedCatalogWindow: { revision: number; after?: CatalogMarker } | null;
+   withholdFeedPhoto: (id:string) => void;
+   recordConfirmedOwnerRemoval: (scope:OwnerRemovalScope) => void;
++  /** Confirmed exact owned removals only, not moderation or public withholding. */
++  confirmedOwnerRemovedIds:ReadonlySet<string>;
+   sellerProfiles: Record<string, SellerProfile>;
+   likedIds: string[];
+   savedIds: string[];
+@@ -208,6 +211,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
+       ids.add(claim.postId);return {scope:catalogScope,ids};
+     });
+   },[catalogScope]);
++  const confirmedOwnerRemovedIds=confirmedOwnerRemovals?.scope===catalogScope?confirmedOwnerRemovals.ids:EMPTY_REMOVED_IDS;
+   const [feedWindow, setFeedWindow] = useState<{owner:string;marker:string;revision:number;after?:CatalogMarker}|null>(null);
+   const [feedDetailWithheld, setFeedDetailWithheld] = useState<{revision:number;ids:ReadonlySet<string>}|null>(null);
+   const withholdFeedPhoto = useCallback((id:string) => {
+@@ -1022,7 +1026,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
+   };
+ 
+   const { visibleProducts, withheldCatalogProductIds } = useMemo(() => {
+-    const removedIds=confirmedOwnerRemovals?.scope===catalogScope?confirmedOwnerRemovals.ids:undefined;
++    const removedIds=confirmedOwnerRemovedIds;
+     if(!catalogVisible)return {visibleProducts:[] as Product[],withheldCatalogProductIds:new Set<string>(removedIds)};
+     const withheld = new Set(moderationHiddenProductIds);
+     for(const id of removedIds??[])withheld.add(id);
+@@ -1039,7 +1043,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
+       return false;
+     });
+     return { visibleProducts: visible, withheldCatalogProductIds: withheld };
+-  }, [catalogVisible,products, canShowSeller, moderationHiddenProductIds,feedWindow,viewerId,feedSessionMarker,feedDetailWithheld,confirmedOwnerRemovals,catalogScope]);
++  }, [catalogVisible,products, canShowSeller, moderationHiddenProductIds,feedWindow,viewerId,feedSessionMarker,feedDetailWithheld,confirmedOwnerRemovedIds]);
+ 
+   const feedCatalogWindow = useMemo(() => feedWindow && feedWindow.owner===viewerId && feedWindow.marker===feedSessionMarker
+     ? {revision:feedWindow.revision,after:feedWindow.after} : null,[feedWindow,viewerId,feedSessionMarker]);
+@@ -1053,7 +1057,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
+     () => ({
+       products: visibleProducts,
+       withheldCatalogProductIds,
+-      feedCatalogWindow, withholdFeedPhoto, recordConfirmedOwnerRemoval,
++      feedCatalogWindow, withholdFeedPhoto, recordConfirmedOwnerRemoval, confirmedOwnerRemovedIds,
+       sellerProfiles:catalogVisible?sellerProfiles:{},
+       likedIds: viewerId && reactionOwner === viewerId ? likedIds : EMPTY_IDS,
+       savedIds: viewerId && reactionOwner === viewerId ? savedIds : EMPTY_IDS,
+@@ -1087,7 +1091,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
+       visibleProducts,
+       catalogVisible,
+       withheldCatalogProductIds,
+-      feedCatalogWindow, withholdFeedPhoto, recordConfirmedOwnerRemoval,
++      feedCatalogWindow, withholdFeedPhoto, recordConfirmedOwnerRemoval, confirmedOwnerRemovedIds,
+       sellerProfiles,
+       likedIds,
+       savedIds,
+diff --git a/lib/ownerProfilePosts.ts b/lib/ownerProfilePosts.ts
+index dd2c1f8..9eaaba0 100644
+--- a/lib/ownerProfilePosts.ts
++++ b/lib/ownerProfilePosts.ts
+@@ -1,6 +1,11 @@
+ import type { Product } from "../hooks/ProductsContext";
+ import { catalogMarker, classifyDiscoveryCatalogPage, type CatalogMarker } from "./discoveryCatalogCursor.ts";
+ export const OWNER_PROFILE_POST_PAGE = 60;
++// Only exact, confirmed owner removals are excluded here; moderation-held
++// owned photos remain visible. Keep raw transport pages/cursors unchanged.
++export function visibleOwnerPosts<T extends {id:string}>(posts:readonly T[],confirmedRemoved:ReadonlySet<string>):T[]{
++  return posts.filter(post=>!confirmedRemoved.has(post.id));
++}
+ const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+ const identity=(id:string)=>uuid.test(id)?id.toLowerCase():id;
+ // Require the same exact owner and token at every read boundary; the query
+diff --git a/scripts/assess-private-pilot-evidence.mjs b/scripts/assess-private-pilot-evidence.mjs
+index 1a62c23..846de25 100644
+--- a/scripts/assess-private-pilot-evidence.mjs
++++ b/scripts/assess-private-pilot-evidence.mjs
+@@ -215,7 +215,7 @@ export const reviewProfiles=Object.freeze({
+   ownerPostRemoval:{
+     features:["ownerPostRemoval"],groups:[],
+     suites:["ownerPostRemovalConfirm","ownerPostRemovalLost","ownerPostRemovalOff","ownerPostRemovalDenied","webkitParityOwnerPostRemovalConfirm","webkitParityOwnerPostRemovalLost"],
+-    nativeSources:["app/[id].tsx","components/OwnerPhotoRemovalAction.tsx","lib/ownerPostRemoval.ts","hooks/ProductsContext.tsx"],
++    nativeSources:["app/[id].tsx","components/OwnerPhotoRemovalAction.tsx","lib/ownerPostRemoval.ts","hooks/ProductsContext.tsx","components/OwnerPostsPanel.tsx","lib/ownerProfilePosts.ts"],
+     device:["physicalOwnerRemovalAllowlistedSyntheticOnly","physicalOwnerRemovalExplicitConfirmCancel","physicalOwnerRemovalLostReceiptRecovery","physicalOwnerRemovalPrivateFileBoundary"],
+   },
+   photoHeaderLedger:{
+diff --git a/scripts/test-assess-private-pilot-evidence.mjs b/scripts/test-assess-private-pilot-evidence.mjs
+index 5cae562..c47db3a 100644
+--- a/scripts/test-assess-private-pilot-evidence.mjs
++++ b/scripts/test-assess-private-pilot-evidence.mjs
+@@ -1627,7 +1627,8 @@ test("owner post removal remains a separate authorized disposable review, never
+  const options={...opts,platform:"ios",profiles:["ownerPostRemoval"]};
+  const pending=assessPrivatePilotEvidence(options);
+  assert.equal(pending.state,"review-blocked");assert.equal(pending.deploymentAuthorized,false);
+- assert.equal(pending.next.browserSuites.length,6);assert.equal(pending.next.nativeSources.length,4);
++ assert.equal(pending.next.browserSuites.length,6);assert.equal(pending.next.nativeSources.length,6);
++ assert.ok(pending.next.nativeSources.includes("components/OwnerPostsPanel.tsx"));assert.ok(pending.next.nativeSources.includes("lib/ownerProfilePosts.ts"));
+  assert.deepEqual(pending.next.metadata,["owner_post_removal_metadata_ready"]);
+  assert.deepEqual(pending.next.nativeFixtures,["owner-post-removal-fixture"]);
+  const physical=["physicalOwnerRemovalAllowlistedSyntheticOnly","physicalOwnerRemovalExplicitConfirmCancel","physicalOwnerRemovalLostReceiptRecovery","physicalOwnerRemovalPrivateFileBoundary"];
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 6501ecc..827356e 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -7258,7 +7258,7 @@ test(discoveryPhotoRecovery
+         product_moderation:{product_id:postId,status:"approved",is_hidden:false,is_blurred:false}};
+       const db=await openOwnerRemovalFixture({owner:commerceCreatorId,viewer:commerceBuyerId,postId,imageUrl:photo,eligible:ownerRemovalMode!=="denied"});testContext.after(()=>db.close());
+       const actor=req=>{const auth=req.headers().authorization;assert.match(auth??"",/^Bearer (?!offline-test-only$).+/);return JSON.parse(Buffer.from(auth.split(".")[1],"base64url").toString("utf8")).sub;};
+-      let availability=0,writes=0,checks=0,availabilityResolved,staleCatalogReads=0;
++      let availability=0,writes=0,checks=0,availabilityResolved,staleCatalogReads=0,staleOwnerReads=0;
+       const availabilityReceipt=new Promise(resolve=>availabilityResolved=resolve);
+       const btn=name=>page.getByRole("button",{name,exact:true});
+       const login=async email=>{await page.getByPlaceholder("Email",{exact:true}).waitFor();await page.getByPlaceholder("Email",{exact:true}).fill(email);await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);await btn("Sign in").press("Enter");await page.waitForURL(u=>u.origin===origin&&["/","/profile"].includes(u.pathname));};
+@@ -7280,6 +7280,9 @@ test(discoveryPhotoRecovery
+         assert.equal(req.method(),"GET");const a=actor(req);
+         assert.equal(q.get("user_id"),"eq."+a);
+         const counts=await ownerRemovalCounts(db);
++        if(a===commerceCreatorId&&counts.posts===0&&q.get("limit")==="61"&&staleOwnerReads===0){
++          staleOwnerReads++;return r.fulfill({json:[row]});
++        }
+         return r.fulfill({json:a===commerceCreatorId&&counts.posts===1?[row]:[]});
+       });
+       await page.route(u=>u.origin===origin&&u.pathname.startsWith("/rest/v1/rpc/")&&["staging_own_post_removal_available_v1","remove_staging_own_post_v1","read_staging_own_post_removal_v1"].includes(u.pathname.split("/").at(-1)),async r=>{
+@@ -7331,6 +7334,7 @@ test(discoveryPhotoRecovery
+       assert.deepEqual(await ownerRemovalCounts(db),{posts:0,receipts:1,saves:0,moderation:0,objects:1});
+       await btn("Return to Profile").press("Enter");await page.waitForURL(origin+"/profile");
+       await visibleText("No posts yet").waitFor();assert.equal(await tile.count(),0);
++      assert.equal(staleOwnerReads,1,"fixture actually replayed a stale owner gallery page");
+       for(let attempt=0;attempt<30&&staleCatalogReads===0;attempt++)await new Promise(resolve=>setTimeout(resolve,100));
+       assert.equal(staleCatalogReads,1,"fixture actually returned one stale catalog snapshot after confirmation");
+       await page.getByRole("tab",{name:/Feed$/}).click();await page.waitForURL(origin+"/");
+diff --git a/scripts/test-owner-profile-posts.mjs b/scripts/test-owner-profile-posts.mjs
+index 6f6d2eb..fd0cec1 100644
+--- a/scripts/test-owner-profile-posts.mjs
++++ b/scripts/test-owner-profile-posts.mjs
+@@ -1,6 +1,6 @@
+ import assert from "node:assert/strict";
+ import test from "node:test";
+-import {ownerProfilePosts,OWNER_PROFILE_POST_PAGE,ownerProfilePostIntent} from "../lib/ownerProfilePosts.ts";
++import {ownerProfilePosts,OWNER_PROFILE_POST_PAGE,ownerProfilePostIntent,visibleOwnerPosts} from "../lib/ownerProfilePosts.ts";
+ const owner="owner-a";
+ const row=(id,user_id=owner)=>({id,title:"Post "+id,user_id,brand:null,price:null,url:null,category:"home",image_url:null});
+ test("owner gallery validates every row and preserves review state",()=>{
+@@ -76,3 +76,10 @@ test("owner photo reads require the exact captured session bearer, including com
+  assert.equal(ownerPhotoReadAuthorization({...expected,marker:"bad\nheader"},{...active,access_token:"bad\nheader"}),null);
+  assert.equal(ownerPhotoReadAuthorization({...expected,id:"malformed"},{...active,user:{id:"malformed"}}),null);
+ });
++
++
++test("confirmed owner removal filters only exact IDs without changing raw rows or hiding other held photos",()=>{
++ const removed={id:"removed",moderation:{status:"approved"}},held={id:"held",moderation:{status:"pending"}},approved={id:"approved",moderation:{status:"approved"}};
++ const raw=[removed,held,approved];assert.deepEqual(visibleOwnerPosts(raw,new Set(["removed"])),[held,approved]);
++ assert.deepEqual(visibleOwnerPosts(raw,new Set()),raw);assert.equal(raw.length,3);
++});

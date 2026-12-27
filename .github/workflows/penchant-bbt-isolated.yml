@@ -6101,6 +6101,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact nineteen-file owner removal candidate overlay.")
           PYOVERLAY
+      - name: Verify exact stale owner gallery candidate overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/owner-stale-gallery-candidate")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="e170d84ca37c571c85e26f1067b25171378538ba430d4a5f49ec6aec41bfc081" and len(m["files"])==8
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="8a38a69b97aa33926c99fca47af9bc5eed896cc969701751abc5dbd8da1c12fb"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact eight-file stale owner gallery candidate overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -6122,9 +6143,9 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-staging-owner-post-removal.mjs scripts/test-owner-post-removal.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-native-pilot-receipt.mjs scripts/test-native-export-sources.mjs
+          node --test scripts/test-staging-owner-post-removal.mjs scripts/test-owner-post-removal.mjs scripts/test-owner-profile-posts.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-native-pilot-receipt.mjs scripts/test-native-export-sources.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --owner-post-removal-fixture "app/[id].tsx" components/OwnerPhotoRemovalAction.tsx lib/ownerPostRemoval.ts hooks/ProductsContext.tsx
+          node scripts/check-native-pilot.mjs --owner-post-removal-fixture "app/[id].tsx" components/OwnerPhotoRemovalAction.tsx lib/ownerPostRemoval.ts hooks/ProductsContext.tsx components/OwnerPostsPanel.tsx lib/ownerProfilePosts.ts
       - name: Verify isolated actual browser owner removal
         if: matrix.mode == 'app'
         timeout-minutes: 12
