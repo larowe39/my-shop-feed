@@ -1,0 +1,49 @@
+{
+  "sourceCommit": "a54aba50ff62328021d9a81a020cb8d2a4579693",
+  "sourceTree": "38b5954daf37c1dfe25ac99ab42f41dddf51eafd",
+  "baseSource": "55707d0dfa1f72cb7e11265c854d6cd067535af9",
+  "baseOverlaySha256": "2bfa96aa1326be95c832f226aac7c74a7f1e95bda56c1749eb01fb04bca5b93d",
+  "patchSha256": "36ce597c0f972f4c607921b38d5bc11b01b18475b47b90a575587dfeb7edabd7",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "54109d57578833dce48f84bc7c249068973e35075ab2dfc714119c1f707675ff",
+      "afterSha256": "c5bdf15267a4877a0da817ecb0d135e8689de5dd7491f5ff130210d7ee731db9"
+    },
+    {
+      "path": "docs/reviewed-owala-drinkware-families.md",
+      "beforeSha256": "c2458e9a35ee10fe8b798222fa2cbfa6c8304accd7eea986849e34af3249f729",
+      "afterSha256": "543478a42e357e189ca142856f64eff7dc25afcfc0856566c89307357e01329f"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "e94242935c3b2cd30686458feab67c48b42054ccf10f0995fef7462e04c090e9",
+      "afterSha256": "7133ebf9b19bab754542dd00fbc9dbaa5f333fabdb82a2d13315d45f4fcd49ac"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "c1fdd47baddd8e7a2e0f2744ce697f800a4d1d5f4d9e54de58acfb7a837fa62e",
+      "afterSha256": "b1b5e26064673ba328cf2b7007140f733e0a79a68ff41c89151370dd9a5230c4"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "27176d00cb2586e10a28240d33c2d5f570d7697a812fd10f80e9d100f2d08ff8",
+      "afterSha256": "647e19ef06b0cef0cbeb5a455c1076cffa371e1c9ad0f51917b1a0676d83599a"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "33a42b9383e5bdf62ec388138f59d9790a163520e7f4377b3496cd899306cb0d",
+      "afterSha256": "f59afc5eb05d4c3100c2a5109cf5d17f98455a1e079cd7cf19e59e2a3f6b4b45"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "eb59b6a312c973be8cb34cb0c66948fea99793250e2f5f23b06d155752206895",
+      "afterSha256": "691a442739cc9845617df15067859efb408c0a6ee537127f4819abbfbbb71146"
+    },
+    {
+      "path": "scripts/test-reviewed-owala-drinkware-catalog.mjs",
+      "beforeSha256": "dc325cb227d43f06584cac5a80cc016d71187eaeec1493148bd6ac61b7e52acb",
+      "afterSha256": "0057e51a0b2648c06faa3b8ca0a3f30c256d277c67c17daf0063a2589df1ba6e"
+    }
+  ]
+}

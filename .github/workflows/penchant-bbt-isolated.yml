@@ -22,18 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Owala typed family creator-viewer Chromium
+          - group: Owala explicit family page and disabled boundary Chromium
             engine: chromium
             mode: app
-            suites: '--suite owalaTypedCreatorViewer --keep-going'
-          - group: Owala typed family creator-viewer WebKit
+            suites: '--suite owalaOptionalSourceCreatorViewer --suite owalaTypedCreatorViewer --keep-going'
+          - group: Owala explicit family page and disabled boundary WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitOwalaTypedCreatorViewer --keep-going'
-          - group: Owala catalog source and creator scope policies
+            suites: '--suite webkitOwalaOptionalSourceCreatorViewer --suite webkitOwalaTypedCreatorViewer --keep-going'
+          - group: Owala optional family source policies
             engine: none
             mode: policy
-          - group: Owala Home creator source maps
+          - group: Owala optional source native maps
             engine: none
             mode: native
     steps:
@@ -7571,6 +7571,27 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact Owala parent family metadata, typed selection and creator browse fixture.")
           PYOVERLAY
+      - name: Verify exact Owala explicit optional family source overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/owala-optional-family-source")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert m["sourceCommit"]=="a54aba50ff62328021d9a81a020cb8d2a4579693" and m["baseSource"]=="55707d0dfa1f72cb7e11265c854d6cd067535af9"
+          assert m["baseOverlaySha256"]=="2bfa96aa1326be95c832f226aac7c74a7f1e95bda56c1749eb01fb04bca5b93d"
+          assert len(m["files"])==8 and sha(patch)==m["patchSha256"]=="36ce597c0f972f4c607921b38d5bc11b01b18475b47b90a575587dfeb7edabd7"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("scripts/","docs/","app/","lib/"))
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified optional family page only after explicit creator selection.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -7587,7 +7608,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify Owala family-only source and exact signed-in creator scope
+      - name: Verify exact family source, no variant or canonical inference
         if: matrix.mode == 'policy'
         timeout-minutes: 12
         run: |
@@ -7596,15 +7617,15 @@ jobs:
           node scripts/sync-upload-catalog-starter.mjs --check
           node scripts/reviewed-catalog-baseline.mjs --check
           node scripts/build-reviewed-parent-readiness.mjs --check
-          node --test scripts/test-reviewed-owala-drinkware-catalog.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-canonical-mode-routing.mjs
+          node --test scripts/test-reviewed-owala-drinkware-catalog.mjs scripts/test-official-product-source.mjs scripts/test-canonical-mode-routing.mjs
           npx --no-install tsc --noEmit
-      - name: Verify paired native Home creator source maps
+      - name: Verify paired native official family source maps
         if: matrix.mode == 'native'
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --creator-tagged-home-fixture lib/creatorTaggedFitnessBrowse.ts 'app/category/[category].tsx'
-      - name: Verify actual typed family creator-to-viewer and no photo-derived identity
+          node scripts/check-native-pilot.mjs --creator-tagged-home-fixture --official-product-source-fixture lib/officialProductSource.ts 'app/(tabs)/upload.tsx' lib/creatorTaggedFitnessBrowse.ts
+      - name: Verify actual family offer, replacement, viewer attempt and disabled boundary
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
