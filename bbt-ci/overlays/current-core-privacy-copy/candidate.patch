@@ -1,0 +1,49 @@
+diff --git a/scripts/fixtures/iphone-beta-tagged-upload.mjs b/scripts/fixtures/iphone-beta-tagged-upload.mjs
+index e98dc046..ebc7af59 100644
+--- a/scripts/fixtures/iphone-beta-tagged-upload.mjs
++++ b/scripts/fixtures/iphone-beta-tagged-upload.mjs
+@@ -845,7 +845,7 @@ export async function exerciseTaggedComposer({ page, origin, fixtureOrigin, mode
+     assert.deepEqual([uploads, postBodies.length], before, "preview never initiates a storage upload or a post");
+   };
+ 
+-  const postedPhotoNotice = page.getByText("This is the photo people can see when you publish. Check it for personal details.", { exact: true });
++  const postedPhotoNotice = page.getByText("This photo is visible when you publish. Check for addresses, serial numbers or access codes.", { exact: true });
+   const referenceNotice = page.getByText("Use the suggestion control below to check the barcode. This separate photo won’t be shared.", { exact: true });
+   const postText = captionTag ? "My Nike Air Max 1 by the door." : attachLater ? "The new finish looks great on my workbench." : photoOnly ? ambiguousCaption ? "Nike Air Max 1 and adidas Samba OG by the door." : "My handmade walnut offcut stand." : discovery ? "My favorite part of the setup." : "The speaker I keep on my workbench.";
+   if (mode === "caption-backup") {
+diff --git a/scripts/summarize-integrated-core-recheck.mjs b/scripts/summarize-integrated-core-recheck.mjs
+index 771e0b5f..39e3086d 100644
+--- a/scripts/summarize-integrated-core-recheck.mjs
++++ b/scripts/summarize-integrated-core-recheck.mjs
+@@ -18,9 +18,10 @@ const reviewOnly=new Set([
+  "scripts/test-assess-private-pilot-evidence.mjs",
+  "scripts/summarize-integrated-core-recheck.mjs",
+  "scripts/test-summarize-integrated-core-recheck.mjs",
+- // Two explicitly reviewed synthetic fixture files. Still not a receipt.
++ // Explicitly reviewed synthetic fixture files only. Still not a receipt.
+  "scripts/test-iphone-beta-web.mjs",
+  "scripts/fixtures/creator-post-context-edit.mjs",
++ "scripts/fixtures/iphone-beta-tagged-upload.mjs",
+ ]);
+ function requiredSuites(){
+  const selected=[reviewProfiles.photoLedCore,reviewProfiles.creatorPostContextEdit];
+diff --git a/scripts/test-summarize-integrated-core-recheck.mjs b/scripts/test-summarize-integrated-core-recheck.mjs
+index 21ac7eb6..c77ee4fa 100644
+--- a/scripts/test-summarize-integrated-core-recheck.mjs
++++ b/scripts/test-summarize-integrated-core-recheck.mjs
+@@ -46,3 +46,15 @@ test("expanded optional parity does not mutate the historical integrated core su
+  assert.ok(broad.includes("webkitParityRetainedOfficialSource"));assert.equal(core.includes("webkitParityRetainedOfficialSource"),false);
+  assert.ok(core.every(s=>broad.includes(s)));assert.equal(list.length,65);
+ });
++
++test("exact reviewed privacy-copy fixture correction can complete the current integrated recheck",()=>{
++ const suite="cumulativeRootClassicalCorroborationJourney";
++ assert.ok(list.includes(suite));
++ const original=run(52101309616,runtimeSource,list.filter(s=>s!==suite),[suite]);
++ const retry=run(52101309617,reviewSource,[suite]);
++ const diff=["scripts/fixtures/iphone-beta-tagged-upload.mjs","scripts/summarize-integrated-core-recheck.mjs","scripts/test-summarize-integrated-core-recheck.mjs"];
++ const result=summarizeIntegratedCoreRecheck(input([original,retry]),diff);
++ assert.equal(result.passed,65);assert.equal(result.failed,0);assert.equal(result.history.length,1);
++ assert.equal(result.sourceBoundBrowserReceipt,false);assert.equal(result.deploymentAuthorized,false);
++ assert.throws(()=>summarizeIntegratedCoreRecheck(input([original,retry]),[...diff,"app/(tabs)/upload.tsx"]));
++});

@@ -22,46 +22,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Integrated core webkit segment 1
-            engine: webkit
-            mode: app
-            suites: '--suite webkitParitySharedPhotoAfterRequiredSignIn --suite webkitParitySignedInFeedPinnedWordmark --suite webkitParityContinuedFeedNicheMix --suite webkitParityCanonicalCategoryBrowseDark --suite webkitParityPagedDiscoverRetriesAndContinues --suite webkitParityStudioUnreadableBarcodePhotoOnlyViewer --suite webkitParityStudioPublishEditViewerReceipts --keep-going'
-          - group: Integrated core webkit segment 2
-            engine: webkit
-            mode: app
-            suites: '--suite webkitParityPhotoDiscoveryKeepsSourceNotPrice --suite webkitParityExternalSourceSession --suite webkitParityCreatorDraftContextLocalScope --suite webkitDiscoverTrustedDoubleTap --suite webkitFeedTrustedDoubleTap --suite webkitAppearanceCrossTab --suite webkitCreatorPostContextLinkedDetach --keep-going'
-          - group: Integrated core webkit segment 3
-            engine: webkit
-            mode: app
-            suites: '--suite webkitCreatorPostContextAttachReview --suite webkitCreatorPostContextAttachViewer --keep-going'
-          - group: Integrated core chromium segment 4
+          - group: Current integrated core corrected privacy notice case
             engine: chromium
             mode: app
-            suites: '--suite richmondBrandAppearanceOn --suite richmondBrandAppearanceOff --suite richmondBrandColdShare --suite accountGateKeepsBackAndReloadSignedOut --suite sharedPhotoAfterRequiredSignIn --suite withdrawnSharedPhotoPrivateLedger --suite signedInFeedPinnedWordmark --keep-going'
-          - group: Integrated core chromium segment 5
-            engine: chromium
-            mode: app
-            suites: '--suite continuedFeedNicheMix --suite pagedDiscoverWallKeyboardReturn --suite pagedDiscoverRetriesAndContinues --suite canonicalCategoryBrowseDark --suite recoveredFashionCatalog --suite categoryPagedWallCollections --suite studioUnreadableBarcodePhotoOnlyViewer --keep-going'
-          - group: Integrated core chromium segment 6
-            engine: chromium
-            mode: app
-            suites: '--suite studioPublishEditViewerReceipts --suite cumulativeRootClassicalCorroborationJourney --suite touchDiscoverDoubleLike --suite touchDiscoverCollectionDrop --suite touchCollectionAccountBoundary --suite detailPhotoGesturesOn --suite taggedPhotoGalleryGesturesOn --keep-going'
-          - group: Integrated core chromium segment 7
-            engine: chromium
-            mode: app
-            suites: '--suite historyCollectionGesturesOn --suite nativeCollectionDragWebBoundary --suite ledgerBrowseTriage --suite ledgerSessionBoundary --suite appearanceCrossTab --suite photoDiscoveryKeepsSourceNotPrice --suite externalSourceSession --keep-going'
-          - group: Integrated core chromium segment 8
-            engine: chromium
-            mode: app
-            suites: '--suite outboundIntent --suite creatorPostContextEditReview --suite creatorPostContextEditOff --suite creatorPostContextEditRace --suite creatorPostContextEditRetained --suite creatorPostContextEditWrongEcho --suite creatorPostContextLinkedDetach --keep-going'
-          - group: Integrated core chromium segment 9
-            engine: chromium
-            mode: app
-            suites: '--suite creatorPostContextLinkedDetachOff --suite creatorPostContextAttachReview --suite creatorPostContextAttachReviewOff --suite creatorPostContextAttachViewer --suite studioPublishDetailsExact --suite studioPublishDetailsMismatch --suite studioPublishDetailsMissing --keep-going'
-          - group: Integrated core chromium segment 10
-            engine: chromium
-            mode: app
-            suites: '--suite studioPublishDetailsOff --suite creatorDraftContextBrand --suite creatorDraftContextPhoto --suite creatorDraftContextFirst --suite creatorDraftContextOff --suite creatorDraftContextCopy --suite creatorDraftContextLocalScope --keep-going'
+            suites: '--suite cumulativeRootClassicalCorroborationJourney --keep-going'
+          - group: Exact corrected integrated summary policy
+            engine: policy
+            mode: policy
+            suites: ''
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -6712,6 +6680,27 @@ jobs:
           for f in m["files"]:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified four exact review tooling files; no application runtime change.")
+          PYOVERLAY
+      - name: Verify exact integrated privacy notice fixture correction overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/current-core-privacy-copy")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="35a07c09973e8ba52713399f1af383640183bb7b208f8df10e568fc4e499b8cf" and len(m["files"])==3
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="b25328735fef7946365a7e540e340a06d995141940d283b3fad04d0f88037592"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("app/","lib/","scripts/"))
+            assert sha(path.read_bytes())==f["beforeSha256"], f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified three exact fixture and summary tooling files; no application runtime change.")
           PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
