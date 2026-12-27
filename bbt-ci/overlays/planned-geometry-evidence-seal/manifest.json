@@ -1,0 +1,23 @@
+{
+  "baseSource": "dce134bc5b2ca998277493efef0db77758a184f1",
+  "candidateSource": "1da0ef3a12232e54803c577813f1e84fd98e9b21",
+  "baseOverlaySha256": "8a597a540617dfc8d359a2aa1e5a2eae7a74d79c7290e1778d5f4d9b5b93d9b3",
+  "patchSha256": "9bda022584fe713cd76ed1201f513da69a5efe9c993f3ca461ffb088ef1ca27b",
+  "files": [
+    {
+      "path": "scripts/assess-classical-heldout-coverage.mjs",
+      "beforeSha256": "499a4080299e4b28a0630d8104b30f864e51c420cd6eef8ee58198e1a8a0908c",
+      "afterSha256": "06ccd9fe06994cc83afd1d04ee46736362414985192410498ed47bf2097ffc78"
+    },
+    {
+      "path": "scripts/evaluate-classical-heldout-cohort.mjs",
+      "beforeSha256": "27aee5be1328cc8115a4898b0538b0866ff5a64d1d91744475fea1c4b236d61f",
+      "afterSha256": "5b580ee06474676acbf0e69f5934497ba3ac90c78c81958f20035f0c2bd967ee"
+    },
+    {
+      "path": "scripts/test-evaluate-classical-heldout-cohort.mjs",
+      "beforeSha256": "f9b8bb13da6f9aafee492701ff3d92c67ec3e5a5349b070d91f3d095361a4704",
+      "afterSha256": "f11ab16e6b180af46171d0160bc384285e9334da370df6e2615ce565701d259c"
+    }
+  ]
+}

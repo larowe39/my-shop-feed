@@ -1,0 +1,86 @@
+diff --git a/scripts/assess-classical-heldout-coverage.mjs b/scripts/assess-classical-heldout-coverage.mjs
+index 9aa038c6..6c55e37b 100644
+--- a/scripts/assess-classical-heldout-coverage.mjs
++++ b/scripts/assess-classical-heldout-coverage.mjs
+@@ -11,14 +11,17 @@ const sealKeys=["algorithmVersion","reviewDate","referenceManifestSha256","query
+ const invalid=()=>{throw Error("Held-out coverage receipt refused");};
+ export function assessClassicalHeldoutCoverage({report,expectedSeal,policy}){
+  const p=policy,s=report?.evidenceSeal,multi=report?.schema===2;
+- const expectedKeys=multi?[...sealKeys,"evaluationBatchCount"]:sealKeys;
++ // Use the independently pinned expected seal to establish the stricter
++ // evidence scope; never trust a report that drops or adds the plan binding.
++ const planned=Object.hasOwn(expectedSeal??{},"plannedComparisonScopeSha256");
++ const expectedKeys=[...sealKeys,...(multi?["evaluationBatchCount"]:[]),...(planned?["plannedComparisonScopeSha256"]:[])];
+  const capacity=multi?1200:400;
+  if(multi&&(!int(s?.evaluationBatchCount,2,3)||!Array.isArray(report.batchQueryCounts)||report.batchQueryCounts.length!==s.evaluationBatchCount||
+    report.batchQueryCounts.some(n=>!int(n,1,400))||report.batchQueryCounts.reduce((sum,n)=>sum+n,0)!==report.queryCount))return invalid();
+  if(!multi&&(Object.hasOwn(report??{},"batchQueryCounts")||Object.hasOwn(s??{},"evaluationBatchCount")))return invalid();
+  if(!exact(s,expectedKeys)||!exact(expectedSeal,expectedKeys)||expectedKeys.some(k=>s[k]!==expectedSeal[k])||
+     !s.algorithmVersion||typeof s.algorithmVersion!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(s.reviewDate)||
+-    sealKeys.slice(2).some(k=>!sha(s[k]))||!exact(p,["maximumNegativeWrongUpper95","minimumKnownPerProduct","minimumKnownCorrectRate"])||
++    (planned&&!sha(s.plannedComparisonScopeSha256))||sealKeys.slice(2).some(k=>!sha(s[k]))||!exact(p,["maximumNegativeWrongUpper95","minimumKnownPerProduct","minimumKnownCorrectRate"])||
+     !rate(p.maximumNegativeWrongUpper95)||p.maximumNegativeWrongUpper95<=0||p.maximumNegativeWrongUpper95>=1||
+     !int(p.minimumKnownPerProduct,1,400)||!rate(p.minimumKnownCorrectRate)||p.minimumKnownCorrectRate<=0)return invalid();
+  if(![1,2].includes(report.schema)||!["synthetic-fixture","operator-reviewed-independent"].includes(report.scope)||
+@@ -69,7 +72,7 @@ export function assessClassicalHeldoutCoverage({report,expectedSeal,policy}){
+  const minimumNew=known.reduce((n,r)=>n+r.additionalSamples,0)+negative.reduce((n,r)=>n+(r.additionalZeroErrorSamples??0),0);
+  const requiresErrorReview=groups.some(g=>tables.full[g].wrong>0||tables.compact[g].wrong>0)||report.compactDisagreements>0;
+  const numericalTargetsMet=known.every(r=>r.adequate)&&negative.every(r=>r.adequate)&&!requiresErrorReview;
+- return {schema:1,scope:report.scope,numericalTargetsMet,known,negative,minimumAdditionalSamples:minimumNew,
++ return {schema:1,scope:report.scope,plannedComparisonScopeBound:planned,numericalTargetsMet,known,negative,minimumAdditionalSamples:minimumNew,
+   exceedsSingleEvaluatorCapacity:report.queryCount+minimumNew>400,
+   ...(multi?{exceedsMaximumBatchEvaluatorCapacity:report.queryCount+minimumNew>1200}:{}),requiresErrorReview,
+   independenceVerified:false,referenceRightsVerified:false,physicalDeviceTested:false,releaseAuthorized:false};
+diff --git a/scripts/evaluate-classical-heldout-cohort.mjs b/scripts/evaluate-classical-heldout-cohort.mjs
+index 268a4176..c5834b13 100644
+--- a/scripts/evaluate-classical-heldout-cohort.mjs
++++ b/scripts/evaluate-classical-heldout-cohort.mjs
+@@ -129,7 +129,17 @@ async function evaluateSealedBatches({referenceInput,queryBatches,multi}){
+  }));
+  // These hashes pin the exact reviewed input and both representations,
+  // not authenticity or legal rights. No filenames or product keys leave.
++ // A strict planned cohort must not be interchangeable with an older
++ // manually attested subset, even when the actual JPEG bytes are identical.
++ const plan=referenceInput.plannedComparisonScope;
++ const plannedComparisonScopeSha256=plan===undefined?null:hash(JSON.stringify({
++  brandKey:plan.brandKey,category:plan.category,includeKnownVariantViewBudget:plan.includeKnownVariantViewBudget,
++  roster:referenceInput.catalogInventory.rows.filter(row=>productKeys.has(row.key))
++   .map(({key,category,publisherProductPageReviewable,variantCount})=>({key,category,publisherProductPageReviewable,variantCount}))
++   .sort((a,b)=>a.key.localeCompare(b.key,"en-US")),
++ }));
+  const evidenceSeal={algorithmVersion:CLASSICAL_FEATURE_VERSION,reviewDate,
++  ...(plannedComparisonScopeSha256?{plannedComparisonScopeSha256}:{}),
+   referenceManifestSha256:hash(JSON.stringify(referenceInput.manifest)),
+   queryManifestSha256:hash(JSON.stringify(multi?manifests:manifests[0])),
+   ...(multi?{evaluationBatchCount:manifests.length}:{}),
+diff --git a/scripts/test-evaluate-classical-heldout-cohort.mjs b/scripts/test-evaluate-classical-heldout-cohort.mjs
+index a5009be2..70d36467 100644
+--- a/scripts/test-evaluate-classical-heldout-cohort.mjs
++++ b/scripts/test-evaluate-classical-heldout-cohort.mjs
+@@ -43,7 +43,7 @@ test("local held-out scorer measures separate groups, compact disagreement and u
+    const bytes=encode(raster);await writeFile(join(root,id+".jpg"),bytes);
+    refs.push({id,productKey:key,file:id+".jpg",sha256:hash(bytes),rights:refRights});
+   }
+-  const catalogInventory={source:"catalog-metadata-only",rows:[{key:"maker/a",brand:"Fixture",product:"A",variantCount:2},{key:"maker/b",brand:"Fixture",product:"B",variantCount:0}]};
++  const catalogInventory={source:"catalog-metadata-only",rows:[{key:"maker/a",brand:"Fixture",product:"A",category:"fixture-category",publisherProductPageReviewable:true,variantCount:2},{key:"maker/b",brand:"Fixture",product:"B",category:"fixture-category",publisherProductPageReviewable:true,variantCount:0}]};
+   const referenceInput={root,manifest:{schema:1,mode:"operator-review-only",cohort:"fixture-heldout",complete:true,products:["maker/a","maker/b"],references:refs},catalogInventory,reviewDate:"2026-12-22"};
+   const queries=[];
+   const blank=new Uint8ClampedArray(N*N*4);for(let i=0;i<blank.length;i+=4){blank[i]=blank[i+1]=blank[i+2]=180;blank[i+3]=255;}
+@@ -165,6 +165,17 @@ test("local held-out scorer measures separate groups, compact disagreement and u
+   const batched=await evaluateClassicalHeldoutCohort({...input,referenceInput:{...larger,geometryBatchEvaluation:true}});
+   assert.equal(batched.referenceCount,24);assert.notEqual(batched.evidenceSeal.fullIndexSha256,result.evidenceSeal.fullIndexSha256);assert.notEqual(batched.evidenceSeal.referenceManifestSha256,result.evidenceSeal.referenceManifestSha256);assert.equal(batched.evidenceSeal.queryManifestSha256,result.evidenceSeal.queryManifestSha256);assert.equal(batched.full.total.count,7);assert.equal(batched.compact.total.count,7);
+   assert.equal(batched.releaseAuthorized,false);assert.equal(batched.productionAccuracyEstablished,false);
++  const planned=await evaluateClassicalHeldoutCohort({...input,referenceInput:{...larger,geometryBatchEvaluation:true,
++    plannedComparisonScope:{brandKey:"maker",category:"fixture-category",includeKnownVariantViewBudget:true}}});
++  assert.match(planned.evidenceSeal.plannedComparisonScopeSha256,/^[a-f0-9]{64}$/);
++  assert.equal(planned.evidenceSeal.referenceManifestSha256,batched.evidenceSeal.referenceManifestSha256);
++  assert.deepEqual(planned.full,batched.full);
++  assert.deepEqual(planned.compact,batched.compact);
++  assert.equal(assessClassicalHeldoutCoverage({report:planned,expectedSeal:planned.evidenceSeal,policy}).plannedComparisonScopeBound,true);
++  assert.equal(assessClassicalHeldoutCoverage({report:batched,expectedSeal:batched.evidenceSeal,policy}).plannedComparisonScopeBound,false);
++  assert.throws(()=>assessClassicalHeldoutCoverage({report:batched,expectedSeal:planned.evidenceSeal,policy}),/refused/);
++  assert.throws(()=>assessClassicalHeldoutCoverage({report:planned,expectedSeal:batched.evidenceSeal,policy}),/refused/);
++
+   await writeFile(join(qroot,"known-a.jpg"),Buffer.from("tampered synthetic bytes"));
+   await assert.rejects(evaluateClassicalHeldoutCohort(input),/refused/);
+  }finally{await rm(root,{recursive:true,force:true});await rm(qroot,{recursive:true,force:true});}
