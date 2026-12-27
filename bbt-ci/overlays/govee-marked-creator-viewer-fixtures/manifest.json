@@ -1,0 +1,24 @@
+{
+  "baseSource": "2bcab7c8eab13835da75e2833ed709698edcdd52",
+  "candidateSource": "418bb377c851f070e979c452087def3ef9a84a9b",
+  "baseOverlaySha256": "5240ea38907494f83250f0506642e2c056d46c73910af3c50f8dae84b96f40aa",
+  "patchSha256": "15fb0984684d7f4ed3d0e8ed2d622e795ccfcfcd9887acb55b534a4e2a2b5064",
+  "scope": "Test-only isolated creator confirm, publish, viewer exact model funnel, and save retry using synthetic Govee label. No runtime source change.",
+  "files": [
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "15468733f64444fa3227db41daf9c196c40035ddf9df92dacc9ec864dd963474",
+      "afterSha256": "ba6a436b9f7ac72f5d0480c9aee480f457701b32684f1d0eb6c559144be0bffc"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "6f1705ae3c955beb109cfa211e60295f860d9f103cb908848f99135869819786",
+      "afterSha256": "faaf20a28c4e55779b2773ddf70e16f4ea79175a90e3f1e0977db5b91e48ca41"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "ed16e1a065528f9edd56640ab302fabec548c2beed1738353d0139b8df055e43",
+      "afterSha256": "7a103472687ff08a167a37669f603d48501206d2875f350dea1d2df84774c278"
+    }
+  ]
+}

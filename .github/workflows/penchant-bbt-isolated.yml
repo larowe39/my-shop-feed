@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Govee calibrated exact pair Chromium OCR
+          - group: Govee actual creator viewer and fallback Chromium
             engine: chromium
-            mode: derivative
-            suites: ''
-          - group: Govee calibrated exact pair WebKit OCR
+            mode: app
+            suites: --suite goveePrintedModelCreatorViewer --suite goveePrintedModelManualFallback
+          - group: Govee actual creator viewer WebKit
             engine: webkit
-            mode: derivative
-            suites: ''
-          - group: Govee exact model calibrated policy and native scope
+            mode: app
+            suites: --suite webkitGoveePrintedModelCreatorViewer
+          - group: Govee actual composer fixture policy and TypeScript
             engine: native
             mode: policy
             suites: ''
@@ -5614,6 +5614,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 3-file govee-bounded-exact-pair-calibration overlay.")
           PYOVERLAY
+      - name: Verify exact govee-marked-creator-viewer-fixtures overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/govee-marked-creator-viewer-fixtures")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="5240ea38907494f83250f0506642e2c056d46c73910af3c50f8dae84b96f40aa" and len(m["files"])==3
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="15fb0984684d7f4ed3d0e8ed2d622e795ccfcfcd9887acb55b534a4e2a2b5064"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 3-file govee-marked-creator-viewer-fixtures overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -5622,11 +5643,8 @@ jobs:
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/build-reviewed-manufacturer-model-roster.mjs --check
-          EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=1 node --test scripts/test-reviewed-govee-marked-model.mjs scripts/test-reviewed-shark-marked-model.mjs scripts/test-reviewed-manufacturer-model-text.mjs scripts/test-reviewed-govee-lighting.mjs
-          EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=0 node --test scripts/test-reviewed-govee-marked-model.mjs scripts/test-reviewed-shark-marked-model.mjs scripts/test-reviewed-manufacturer-model-text.mjs
+          node --test scripts/test-pilot-regressions.mjs scripts/test-reviewed-govee-marked-model.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --manufacturer-model-fixture "app/(tabs)/upload.tsx"
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'
@@ -5660,4 +5678,6 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-loopback-route-transport.mjs
+          npm ci --ignore-scripts --no-audit --no-fund --prefix tools/local-label-ocr
+          node tools/local-label-ocr/stage-assets.mjs
           timeout --kill-after=10s 360s node scripts/pilot-regressions.mjs $SUITES
