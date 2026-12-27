@@ -1,0 +1,100 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index c25c70ad..7880522c 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1152,10 +1152,18 @@ const baseSuites = Object.freeze({
+     PENCHANT_SMOKE_PAGED_DISCOVER_WALL: "1", PENCHANT_SMOKE_SEARCH_TAB_WITH_QUERY: "1",
+     PENCHANT_SMOKE_TYPED_PHOTO_WALL: "1", PENCHANT_SMOKE_TYPED_WALL_GESTURES: "1",
+     PENCHANT_SMOKE_TYPED_WALL_KEYBOARD_ORGANIZE: "1", PENCHANT_SMOKE_PRIVATE_COLLECTION_SEARCH:"1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  privateCollectionFilteredOrganizer: { PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_PAGED_DISCOVER: "1",
++    PENCHANT_SMOKE_PAGED_DISCOVER_WALL: "1", PENCHANT_SMOKE_SEARCH_TAB_WITH_QUERY: "1",
++    PENCHANT_SMOKE_TYPED_PHOTO_WALL: "1", PENCHANT_SMOKE_TYPED_WALL_GESTURES: "1",
++    PENCHANT_SMOKE_TYPED_WALL_KEYBOARD_ORGANIZE: "1", PENCHANT_SMOKE_PRIVATE_COLLECTION_SEARCH:"1",PENCHANT_SMOKE_FILTERED_COLLECTION_ORGANIZER:"1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   webkitPrivateCollectionLocalSearch: { PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_PAGED_DISCOVER: "1",
+     PENCHANT_SMOKE_PAGED_DISCOVER_WALL: "1", PENCHANT_SMOKE_SEARCH_TAB_WITH_QUERY: "1",
+     PENCHANT_SMOKE_TYPED_PHOTO_WALL: "1", PENCHANT_SMOKE_TYPED_WALL_GESTURES: "1",
+     PENCHANT_SMOKE_TYPED_WALL_KEYBOARD_ORGANIZE: "1", PENCHANT_SMOKE_PRIVATE_COLLECTION_SEARCH:"1",PENCHANT_SMOKE_WEBKIT_APP:"1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  webkitPrivateCollectionFilteredOrganizer: { PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_PAGED_DISCOVER: "1",
++    PENCHANT_SMOKE_PAGED_DISCOVER_WALL: "1", PENCHANT_SMOKE_SEARCH_TAB_WITH_QUERY: "1",
++    PENCHANT_SMOKE_TYPED_PHOTO_WALL: "1", PENCHANT_SMOKE_TYPED_WALL_GESTURES: "1",
++    PENCHANT_SMOKE_TYPED_WALL_KEYBOARD_ORGANIZE: "1", PENCHANT_SMOKE_PRIVATE_COLLECTION_SEARCH:"1",PENCHANT_SMOKE_FILTERED_COLLECTION_ORGANIZER:"1",PENCHANT_SMOKE_WEBKIT_APP:"1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   typedPhotoSearchCancelsPrivateCollectionDrop: { PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_PAGED_DISCOVER: "1",
+     PENCHANT_SMOKE_PAGED_DISCOVER_WALL: "1", PENCHANT_SMOKE_SEARCH_TAB_WITH_QUERY: "1",
+     PENCHANT_SMOKE_TYPED_PHOTO_WALL: "1", PENCHANT_SMOKE_TYPED_WALL_GESTURES: "1", PENCHANT_SMOKE_TYPED_WALL_DRAG: "1",
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 6eb1d50f..c773563e 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -781,6 +781,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(cloudPrivateCollections?{EXPO_PUBLIC_PENCHANT_PRIVATE_CLOUD_COLLECTIONS:"1"}:{}),
+       ...(profileCollections ? { EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS: "1" } : {}),
+       ...(process.env.PENCHANT_SMOKE_PRIVATE_COLLECTION_SEARCH==="1"?{EXPO_PUBLIC_PENCHANT_COLLECTION_PHOTO_SEARCH:"1",EXPO_PUBLIC_PHOTO_POST_CAPTIONS:"1"}:{}),
++      ...(process.env.PENCHANT_SMOKE_FILTERED_COLLECTION_ORGANIZER==="1"?{EXPO_PUBLIC_PENCHANT_HISTORY_COLLECTION_GESTURES:"1"}:{}),
+       ...(ownerRemovalMode?{EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT:"1",EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER:"1",EXPO_PUBLIC_PENCHANT_OWNER_PROFILE_POST_TABS:"1",EXPO_PUBLIC_PENCHANT_OWNER_POST_REMOVAL:ownerRemovalMode==="off"?"0":"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_RECOVERED_OWNER?{EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT:"1",EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER:"1",...(process.env.PENCHANT_SMOKE_RECOVERED_OWNER==="off"?{}:{EXPO_PUBLIC_PENCHANT_OWNER_PROFILE_POST_TABS:"1"})}:{}),
+       ...(process.env.PENCHANT_SMOKE_RECOVERED_SOCIAL?{EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT:"1",EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_OWNER_PROFILE_POST_TABS:"1",...(process.env.PENCHANT_SMOKE_RECOVERED_SOCIAL==="1"?{EXPO_PUBLIC_PENCHANT_OWN_SOCIAL_ACTIVITY:"1"}:{})}:{}),
+@@ -13455,6 +13456,12 @@ test(discoveryPhotoRecovery
+         await page.getByRole("textbox",{name:"Private list name",exact:true}).fill("Fixture Search List");
+         await page.getByRole("button",{name:"Create list",exact:true}).press("Enter");
+         await page.getByRole("button",{name:"Open private list: Fixture Search List",exact:true}).waitFor();
++        if(process.env.PENCHANT_SMOKE_FILTERED_COLLECTION_ORGANIZER==="1"){
++          await page.getByRole("button",{name:"New private list",exact:true}).press("Enter");
++          await page.getByRole("textbox",{name:"Private list name",exact:true}).fill("Fixture Filter Destination");
++          await page.getByRole("button",{name:"Create list",exact:true}).press("Enter");
++          await page.getByRole("button",{name:"Open private list: Fixture Filter Destination",exact:true}).waitFor();
++        }
+       }
+       const tab = page.getByRole("tab", {name:/^Search$/});
+       if (!mediaBoundary) await tab.press("Enter");
+@@ -13635,6 +13642,51 @@ test(discoveryPhotoRecovery
+           await page.getByRole("button",{name:"Open private list: Fixture Search List",exact:true}).press("Enter");
+           await localSearch.waitFor();assert.equal(await localSearch.inputValue(),"","query stays with its previous list visit");
+           await storedPhoto.waitFor();await secondPhoto.waitFor();
++          if(process.env.PENCHANT_SMOKE_FILTERED_COLLECTION_ORGANIZER==="1"){
++            await localSearch.fill("quiet cabinet shade");await storedPhoto.waitFor();await secondPhoto.waitFor({state:"hidden"});
++            const dialog=page.getByRole("dialog");
++            const destination=dialog.getByRole("button",{name:"Add to list: Fixture Filter Destination",exact:true});
++            if(!appWebKit){
++              let filteredLikes=0;
++              await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/product_likes",r=>{
++                if(r.request().method()!=="POST")return r.fallback();
++                assert.deepEqual(r.request().postDataJSON(),{user_id:commerceCreatorId,product_id:"62000000-0000-4000-8000-000000000001"});
++                filteredLikes++;return r.fulfill({status:201,body:""});
++              });
++              await storedPhoto.and(page.getByTestId("discover-double-tap-photo")).waitFor();
++              await storedPhoto.scrollIntoViewIfNeeded();
++              const box=await storedPhoto.boundingBox();assert.ok(box);
++              const point={x:Math.round(box.x+box.width/2),y:Math.round(box.y+box.height/2),id:9};
++              const cdp=await context.newCDPSession(page);
++              const tap=async()=>{await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[point]});await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});};
++              await tap();await tap();await visibleText("♥ Liked").waitFor();assert.equal(filteredLikes,1);
++              await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[point]});
++              try{
++                await dialog.getByText("Organize photo",{exact:true}).waitFor({timeout:5500});
++                await destination.scrollIntoViewIfNeeded();
++                const target=await destination.boundingBox();assert.ok(target);
++                await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:Math.round(target.x+target.width/2),y:Math.round(target.y+target.height/2),id:9}]});
++                await page.getByTestId("collection-drag-ghost").waitFor();
++              }finally{await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});}
++            }else{
++              await storedPhoto.press("Shift+F10");
++              await destination.press("Enter");
++            }
++            await dialog.getByRole("button",{name:"Remove from list: Fixture Filter Destination",exact:true}).waitFor();
++            await dialog.getByRole("button",{name:"Done organizing",exact:true}).press("Enter");
++            await dialog.waitFor({state:"hidden"});
++            assert.equal(await localSearch.inputValue(),"quiet cabinet shade");
++            await storedPhoto.waitFor();await secondPhoto.waitFor({state:"hidden"});
++            await page.goto(origin+"/profile");
++            await page.getByRole("tab",{name:"Collections",exact:true}).press("Enter");
++            await page.getByRole("button",{name:"Open private list: Fixture Filter Destination",exact:true}).press("Enter");
++            await storedPhoto.waitFor();assert.equal(await secondPhoto.count(),0);
++            await page.getByRole("button",{name:"All collections",exact:true}).press("Enter");
++            await page.getByRole("button",{name:"Open private list: Fixture Search List",exact:true}).press("Enter");
++            await storedPhoto.waitFor();await secondPhoto.waitFor();
++            assert.equal(await localSearch.inputValue(),"");
++            console.log("Filtered photo organizer added the selected photo to another private collection and preserved the original membership.");
++          }
+           console.log("Private collection search preserved membership, exact order and local-only photo scope.");
+         }
+       }

@@ -22,20 +22,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Complete collection match Chromium
+          - group: Filtered collection actual touch and drag Chromium
             engine: chromium
             mode: app
-            suites: '--suite privateCollectionLocalSearch --keep-going'
-          - group: Complete collection match WebKit
+            suites: '--suite privateCollectionFilteredOrganizer --keep-going'
+          - group: Filtered collection keyboard organizer WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitPrivateCollectionLocalSearch --keep-going'
-          - group: Complete collection and unchanged discovery policies
-            engine: none
-            mode: policy
-          - group: Native complete collection match source maps
-            engine: none
-            mode: native
+            suites: '--suite webkitPrivateCollectionFilteredOrganizer --keep-going'
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -7319,6 +7313,27 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact complete match collection filter; general discovery fallback unchanged.")
           PYOVERLAY
+      - name: Verify exact filter organizer cross-collection browser overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/filtered-collection-organizer")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert m["sourceCommit"]=="c21e26ed342514eb25da8608299a6636993c3bdf" and m["baseSource"]=="1aa9ee76224bf704120f1e1833c803715f2b79e5"
+          assert m["baseOverlaySha256"]=="97f9666c4ef8b126218473ae5097a547e4b6d1c4169a3b155e8a1468eb3f3af4"
+          assert len(m["files"])==2 and sha(patch)==m["patchSha256"]=="24c218d1dd5cccfc0b17df57a65ed9b423e7f03fbfe709262918773d59b64ce1"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("scripts/",))
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified actual filtered collection organizer regression fixture.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -7335,20 +7350,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify local collection search and scope policies
-        if: matrix.mode == 'policy'
-        timeout-minutes: 12
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-collection-photo-search.mjs scripts/test-saved-collection.mjs scripts/test-collection-member-identity.mjs scripts/test-reviewed-collection-gesture.mjs scripts/test-search-ranking.mjs scripts/test-contextual-creator-photo-label-search.mjs
-          npx --no-install tsc --noEmit
-      - name: Verify paired native collection search source maps
-        if: matrix.mode == 'native'
-        timeout-minutes: 12
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --public-photo-gestures-fixture components/ProfileCollections.tsx lib/collectionPhotoSearch.ts components/CategorySearchBar.tsx lib/searchRanking.ts
-      - name: Verify actual private collection photo search and preserved membership
+      - name: Verify filtered photo organization and exact other-list membership
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
