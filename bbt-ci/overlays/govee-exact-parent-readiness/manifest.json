@@ -1,0 +1,19 @@
+{
+  "baseSource": "24ea53a077f2522826b8ca489beafa2dc4cc1564",
+  "candidateSource": "2ca66682ef97f4f6f9ed97870734f99e5e6a6fea",
+  "baseOverlaySha256": "d8f2f8da75f8e2bf59c20b6f06ac2387f7679ad35f10557b79a2b8fec3ca0d98",
+  "patchSha256": "6d7662fb8ba606d9db67d912aab63e18ccd6af92a36e36640534e7f04d8597c1",
+  "scope": "Read-only reviewed model metadata check using disposable synthetic database; no hosted access.",
+  "files": [
+    {
+      "path": "scripts/staging/read-govee-lighting-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "a3451230ddf22301b164947dcb7db4b4591bc7d0123f586e196d6122d0253f4a"
+    },
+    {
+      "path": "scripts/test-staging-govee-lighting-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "b6ae2b51cc2b3ff00e4c01ab7650d57614ff06547c14dfdcbfb2991900108e6e"
+    }
+  ]
+}

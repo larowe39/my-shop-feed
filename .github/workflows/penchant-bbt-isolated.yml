@@ -25,11 +25,11 @@ jobs:
           - group: Govee home lighting creator photo funnel Chromium
             engine: chromium
             mode: app
-            suites: goveeHomeCreatorOn goveeHomeCreatorOff
+            suites: --suite goveeHomeCreatorOn --suite goveeHomeCreatorOff
           - group: Govee home lighting creator photo funnel WebKit
             engine: webkit
             mode: app
-            suites: webkitGoveeHomeCreatorOn
+            suites: --suite webkitGoveeHomeCreatorOn
           - group: Govee reviewed catalog and native policy
             engine: native
             mode: policy
@@ -5551,6 +5551,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 13-file govee-reviewed-lighting-photo-funnel overlay.")
           PYOVERLAY
+      - name: Verify exact govee-exact-parent-readiness overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/govee-exact-parent-readiness")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="d8f2f8da75f8e2bf59c20b6f06ac2387f7679ad35f10557b79a2b8fec3ca0d98" and len(m["files"])==2
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="6d7662fb8ba606d9db67d912aab63e18ccd6af92a36e36640534e7f04d8597c1"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 2-file govee-exact-parent-readiness overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -5561,7 +5582,7 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm run catalog:test
           node scripts/validate-catalog-data.js
-          node --test scripts/test-reviewed-govee-lighting.mjs scripts/test-photo-led-core-review.mjs scripts/test-pilot-regressions.mjs
+          node --test scripts/test-reviewed-govee-lighting.mjs scripts/test-photo-led-core-review.mjs scripts/test-pilot-regressions.mjs scripts/test-staging-govee-lighting-readiness.mjs
           npx --no-install tsc --noEmit
           node scripts/check-native-pilot.mjs lib/creatorTaggedFitnessBrowse.ts lib/localKnownPrintedBrand.ts
       - name: Install pinned Playwright WebKit

@@ -1,0 +1,99 @@
+diff --git a/scripts/staging/read-govee-lighting-readiness.sql b/scripts/staging/read-govee-lighting-readiness.sql
+new file mode 100644
+index 00000000..c7cba62c
+--- /dev/null
++++ b/scripts/staging/read-govee-lighting-readiness.sql
+@@ -0,0 +1,51 @@
++-- Reviewed public lighting model parent metadata only. Execute against designated
++-- Staging only with separate authorization. No account, image or event data.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected(product_slug,product_name,model_number,family_slug,family_name,leaf_slug,leaf_name) as (
++ values ('govee-h6076','RGBICW Smart Floor Lamp Basic H6076','H6076','floor-lamps','Floor Lamps','floor-lamps','Floor Lamps'),
++ ('govee-h6022','Table Lamp 2 H6022','H6022','table-lamps','Table Lamps','table-lamps','Table Lamps'),
++ ('govee-h617f','RGBIC LED Strip Light 100 ft H617F','H617F','rgbic-strip-lights','RGBIC LED Strip Lights','led-strip-lights','LED Strip Lights'),
++ ('govee-h617g','RGBIC LED Strip Light 131.2 ft H617G','H617G','rgbic-strip-lights','RGBIC LED Strip Lights','led-strip-lights','LED Strip Lights'),
++ ('govee-h61b3','RGBIC LED Strip Lights with Covers 9.84 ft H61B3','H61B3','covered-rgbic-strip-lights','RGBIC LED Strip Lights with Covers','led-strip-lights','LED Strip Lights'),
++ ('govee-h61b6','RGBIC LED Strip Lights with Covers 32.8 ft H61B6','H61B6','covered-rgbic-strip-lights','RGBIC LED Strip Lights with Covers','led-strip-lights','LED Strip Lights')
++), counts as (
++ select e.*,
++ (select p.id from public.catalog_products p where p.slug=e.product_slug limit 1) as parent_id,
++ (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++ (select count(*) from public.catalog_brands b where b.slug='govee' and b.name='Govee') as maker_count,
++ (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++  where b.slug='govee' and regexp_replace(lower(p.name),'[^a-z0-9]','','g')=regexp_replace(lower(e.product_name),'[^a-z0-9]','','g')) as label_count,
++ (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id where b.slug='govee' and lower(trim(p.model_number))=lower(e.model_number)) as model_count,
++ (select count(*) from public.catalog_product_families f join public.catalog_brands b on b.id=f.brand_id where b.slug='govee' and f.slug=e.family_slug) as family_count,
++ (select count(*) from public.catalog_subcategories s join public.catalog_categories c on c.id=s.category_id
++  join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++  where c.slug='home' and c.name='Home' and s.slug=e.leaf_slug and s.name=e.leaf_name and root.slug='lighting' and root.name='Lighting' and root.category_id=c.id and root.parent_subcategory_id is null) as path_count,
++ (select count(*) from public.catalog_subcategories root join public.catalog_categories c on c.id=root.category_id where c.slug='home' and root.slug='lighting' and root.parent_subcategory_id is null) as root_count
++ from expected e
++), observed as (
++ select e.product_slug,e.product_name,e.family_slug,
++ case when e.slug_count=0 then 'missing-parent'
++ when e.slug_count<>1 or e.maker_count<>1 then 'ambiguous-identity'
++ when (b.slug='govee' and b.name='Govee' and p.name=e.product_name and p.model_number=e.model_number and p.release_year is null) is not true then 'identity-mismatch'
++ when e.label_count<>1 or e.model_count<>1 then 'label-or-model-collision'
++ when e.path_count<>1 or e.root_count<>1 or e.family_count<>1 or
++ (c.slug='home' and c.name='Home' and s.slug=e.leaf_slug and s.name=e.leaf_name and root.slug='lighting' and root.name='Lighting' and root.category_id=c.id and root.parent_subcategory_id is null
++  and f.brand_id=p.brand_id and f.slug=e.family_slug and f.name=e.family_name and f.subcategory_id=s.id) is not true then 'path-family-mismatch'
++ when (p.status='active' and p.upc is null and p.gtin is null and p.mpn is null) is not true then 'parent-code-or-status'
++ when exists(select 1 from public.catalog_product_variants v where v.product_id=e.parent_id) then 'unexpected-variant'
++ else 'exact-parent' end as outcome
++ from counts e left join public.catalog_products p on p.id=e.parent_id
++ left join public.catalog_brands b on b.id=p.brand_id
++ left join public.catalog_subcategories s on s.id=p.subcategory_id
++ left join public.catalog_categories c on c.id=s.category_id
++ left join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++ left join public.catalog_product_families f on f.id=p.family_id
++)
++select jsonb_build_object('scope','reviewed public lighting model parent metadata only; no color, package, photo or device identity',
++ 'expected_parents',6,'exact_parents',count(*) filter(where outcome='exact-parent'),
++ 'ready',count(*)=6 and bool_and(outcome='exact-parent'),'apply_approved',false,'physical_device_tested',false,
++ 'parents',jsonb_agg(to_jsonb(observed) order by product_slug)) as govee_lighting_readiness
++from observed;
++rollback;
+diff --git a/scripts/test-staging-govee-lighting-readiness.mjs b/scripts/test-staging-govee-lighting-readiness.mjs
+new file mode 100644
+index 00000000..2bcea46d
+--- /dev/null
++++ b/scripts/test-staging-govee-lighting-readiness.mjs
+@@ -0,0 +1,36 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++import doc from "../catalog-data/home/govee.json" with {type:"json"};
++const sql = readFileSync(new URL("./staging/read-govee-lighting-readiness.sql",import.meta.url),"utf8");
++test("reviewed H6076, H6022, and four LED strip models require distinct exact catalog identities and reviewed families",async t=>{
++  const db=new PGlite();t.after(()=>db.close());
++  assert.match(sql,/begin transaction read only;/i);assert.match(sql,/rollback;\s*$/i);
++  assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);assert.doesNotMatch(sql,/public\.(?:products|profiles|user_events|feedback_ledger|listing_photos)\b/);
++  await db.exec("create table catalog_categories(id int primary key,slug text,name text);create table catalog_subcategories(id int primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id int primary key,slug text,name text);create table catalog_product_families(id int primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id int primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id int primary key,product_id int,slug text,name text,upc text,gtin text);insert into catalog_categories values(1,'home','Home'),(2,'electronics','Electronics');insert into catalog_subcategories values(1,1,null,'lighting','Lighting'),(2,1,1,'floor-lamps','Floor Lamps'),(3,1,1,'table-lamps','Table Lamps'),(4,1,1,'led-strip-lights','LED Strip Lights'),(5,2,null,'lighting','Lighting');insert into catalog_brands values(1,'govee','Govee'),(2,'philips','Philips');");
++  const read=async()=>{const rows=(await db.exec(sql)).flatMap(r=>r.rows??[]);assert.equal(rows.length,1);return rows[0].govee_lighting_readiness;};
++  let r=await read();assert.deepEqual([r.expected_parents,r.exact_parents,r.ready],[6,0,false]);
++  const leafId={"floor-lamps":2,"table-lamps":3,"led-strip-lights":4};
++  for(const [i,f] of doc.families.entries()){
++    await db.query("insert into catalog_product_families values($1,1,$2,$3,$4)",[i+1,leafId[f.subcategoryPath.at(-1)],f.slug,f.name]);
++  }
++  for(const [i,p] of doc.products.entries()){
++    for(const value of [p.slug,p.name,p.modelNumber])assert.ok(sql.includes("'"+value+"'"));
++    await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,model_number,status) values($1,$2,$3,1,$4,$5,$6,'active')",[i+1,p.slug,p.name,leafId[p.subcategoryPath.at(-1)],doc.families.findIndex(f=>f.slug===p.family)+1,p.modelNumber]);
++  }
++  r=await read();assert.deepEqual([r.exact_parents,r.ready,r.apply_approved,r.physical_device_tested],[6,true,false,false]);
++  const outcome=i=>r.parents.find(x=>x.product_slug===doc.products[i-1].slug).outcome;
++  // Distinct lengths cannot substitute one another, even with identical manufacturer URL.
++  await db.exec("update catalog_products set model_number='H617G' where id=3;update catalog_products set family_id=3 where id=5;insert into catalog_product_variants values(1,6,'fixture-color','Synthetic fixture color','000000000000',null);");
++  r=await read();assert.deepEqual([outcome(3),outcome(4),outcome(5),outcome(6)],["identity-mismatch","label-or-model-collision","path-family-mismatch","unexpected-variant"]);
++  assert.doesNotMatch(JSON.stringify(r),/Synthetic fixture color|000000000000/);
++  await db.exec("update catalog_products set model_number='H617F' where id=3;update catalog_products set family_id=4 where id=5;delete from catalog_product_variants;update catalog_subcategories set parent_subcategory_id=5 where id=2;update catalog_products set status='inactive' where id=2;");
++  r=await read();assert.deepEqual([outcome(1),outcome(2),r.exact_parents,r.ready],["path-family-mismatch","parent-code-or-status",4,false]);
++  await db.exec("update catalog_subcategories set parent_subcategory_id=1 where id=2;update catalog_products set status='active' where id=2;insert into catalog_subcategories values(99,1,1,'led-strip-lights','LED Strip Lights');");
++  r=await read();assert.equal(r.exact_parents,2);assert.equal(r.ready,false);
++  await db.exec("delete from catalog_subcategories where id=99;update catalog_products set mpn='fixture-code' where id=2;insert into catalog_products(id,slug,name,brand_id,model_number,status) values(99,'fixture-model','Synthetic duplicate',1,'h6076','active');");
++  r=await read();assert.deepEqual([outcome(1),outcome(2)],["label-or-model-collision","parent-code-or-status"]);assert.doesNotMatch(JSON.stringify(r),/fixture-code|fixture-model|Synthetic duplicate/);
++  await db.exec("delete from catalog_products where id=99;update catalog_products set mpn=null where id=2;");
++  r=await read();assert.equal(r.ready,true);
++});
