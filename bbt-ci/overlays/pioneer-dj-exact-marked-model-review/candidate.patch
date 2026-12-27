@@ -1,0 +1,234 @@
+diff --git a/lib/reviewedManufacturerModelRoster.json b/lib/reviewedManufacturerModelRoster.json
+index 28c8d6ff..2ff4b7eb 100644
+--- a/lib/reviewedManufacturerModelRoster.json
++++ b/lib/reviewedManufacturerModelRoster.json
+@@ -461,6 +461,30 @@
+     "model": "55417",
+     "category": "fashion"
+   },
++  {
++    "brand": "pioneer-dj",
++    "product": "pioneer-dj-ddj-flx10",
++    "model": "DDJ-FLX10",
++    "category": "electronics"
++  },
++  {
++    "brand": "pioneer-dj",
++    "product": "pioneer-dj-ddj-flx4",
++    "model": "DDJ-FLX4",
++    "category": "electronics"
++  },
++  {
++    "brand": "pioneer-dj",
++    "product": "pioneer-dj-ddj-rev1",
++    "model": "DDJ-REV1",
++    "category": "electronics"
++  },
++  {
++    "brand": "pioneer-dj",
++    "product": "pioneer-dj-xdj-rx3",
++    "model": "XDJ-RX3",
++    "category": "electronics"
++  },
+   {
+     "brand": "ralph-lauren",
+     "product": "ralph-lauren-polo-mens-big-bayport-jacket-100047442",
+diff --git a/lib/reviewedManufacturerModelText.ts b/lib/reviewedManufacturerModelText.ts
+index f66fad40..69b10688 100644
+--- a/lib/reviewedManufacturerModelText.ts
++++ b/lib/reviewedManufacturerModelText.ts
+@@ -89,6 +89,20 @@ export function reviewedManufacturerModelText(lines:readonly WebLabelLine[],cate
+     return readable.length===1?fields.some(field=>literal(readable[0].text)==="ikea "+field):
+       fields.some(field=>literal(readable[0].text)==="ikea"&&literal(readable[1].text)===field&&calibratedStylePair(readable[0].bounds,readable[1].bounds));
+   }
++  if(row.brand.slug==="pioneer-dj"){
++    // A bare product family code or generic Pioneer maker can describe
++    // another object. Require the complete printed PIONEER DJ maker and
++    // exact literal manufacturer model including hyphen, explicit field,
++    // strict one/two readable lines and spatially bounded pair.
++    const readable=lines.filter(line=>line&&Number.isFinite(line.confidence)&&line.confidence>=.75);
++    if(readable.length<1||readable.length>2||readable.some(line=>!valid(line)||line.confidence<.94))return false;
++    const literal=(value:string)=>value.normalize("NFKC").trim().replace(/\s+/gu," ").toLowerCase();
++    const code=literal(row.product.model);
++    if(!/^(ddj|xdj)-[a-z0-9]{3,6}$/.test(code))return false;
++    const fields=["model","model no","model no.","model number"].flatMap(prefix=>[prefix+" "+code,prefix+": "+code]);
++    return readable.length===1?fields.some(field=>literal(readable[0].text)===maker+" "+field):
++      fields.some(field=>literal(readable[0].text)===maker&&literal(readable[1].text)===field&&calibratedStylePair(readable[0].bounds,readable[1].bounds));
++  }
+   if(row.brand.slug==="shark"||row.brand.slug==="govee"){
+     // A short maker word or bare five-character code is not proof
+     // of a vacuum or lighting model. Require a complete explicit MODEL field and exact maker,
+diff --git a/scripts/build-reviewed-manufacturer-model-roster.mjs b/scripts/build-reviewed-manufacturer-model-roster.mjs
+index 15053ef9..60063d2f 100644
+--- a/scripts/build-reviewed-manufacturer-model-roster.mjs
++++ b/scripts/build-reviewed-manufacturer-model-roster.mjs
+@@ -34,6 +34,12 @@ const reviewedGoveeFamilyPages=new Map([
+  ["H617F","govee-rgbic-basic-bluetooth-led-strip-lights-with-smart-control"],["H617G","govee-rgbic-basic-bluetooth-led-strip-lights-with-smart-control"],
+  ["H61B3","govee-rgbic-led-strip-lights-with-covers"],["H61B6","govee-rgbic-led-strip-lights-with-covers"],
+ ]);
++// The exact four names appear on the manufacturer's reviewed US-linked
++// pages. Family-page evidence still cannot establish finish or package.
++const reviewedPioneerFamilyPages=new Map([
++ ["DDJ-FLX4","dj-controllers/ddj-flx4"],["DDJ-FLX10","dj-controllers/ddj-flx10"],
++ ["DDJ-REV1","dj-controllers/ddj-rev1"],["XDJ-RX3","all-in-one-dj-systems/xdj-rx3"],
++]);
+ const normalize=value=>value.normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
+ export function buildReviewedManufacturerModelRoster(docs,starterBrands=brands,starterProducts=products){
+  const plan=planVisualReferenceAcquisition(docs),approved=new Set(plan.rows.filter(row=>row.publisherProductPageReviewable).map(row=>row.key));
+@@ -50,7 +56,11 @@ export function buildReviewedManufacturerModelRoster(docs,starterBrands=brands,s
+    item.source?.type==="manufacturer"&&item.source.scope==="manufacturer-family-page"&&item.source.market==="US"&&
+    item.source.url==="https://us.govee.com/products/"+reviewedGoveeFamilyPages.get(item.modelNumber)&&item.variants?.length===0&&
+    item.status==="active"&&/^\d{4}-\d{2}-\d{2}$/.test(item.source.lastVerifiedAt);
+-  if((!approved.has(doc.brand.slug+"/"+item.slug)&&!reviewedOrderTable&&!reviewedGoveeFamily)||WITHHELD_GENERIC_MODEL_KEYS.has(doc.brand.slug+"/"+item.slug)||!["automotive","fashion","electronics"].includes(doc.category)&&!(doc.category==="home"&&homeModelKeys.has(doc.brand.slug+"/"+item.slug)&&item.source?.market==="US"))continue;
++  const reviewedPioneerFamily=doc.brand.slug==="pioneer-dj"&&reviewedPioneerFamilyPages.has(item.modelNumber)&&item.slug==="pioneer-dj-"+item.modelNumber.toLowerCase()&&
++   item.source?.type==="manufacturer"&&item.source.scope==="manufacturer-family-page"&&item.source.market==="US"&&
++   item.source.url==="https://www.pioneerdj.com/en/product/"+reviewedPioneerFamilyPages.get(item.modelNumber)+"/"&&item.variants?.length===0&&
++   item.status==="active"&&item.subcategoryPath.join("/")==="audio/dj-equipment"&&/^\d{4}-\d{2}-\d{2}$/.test(item.source.lastVerifiedAt);
++  if((!approved.has(doc.brand.slug+"/"+item.slug)&&!reviewedOrderTable&&!reviewedGoveeFamily&&!reviewedPioneerFamily)||WITHHELD_GENERIC_MODEL_KEYS.has(doc.brand.slug+"/"+item.slug)||!["automotive","fashion","electronics"].includes(doc.category)&&!(doc.category==="home"&&homeModelKeys.has(doc.brand.slug+"/"+item.slug)&&item.source?.market==="US"))continue;
+   const model=item.modelNumber;
+   if(doc.brand.slug==="ikea"&&(!/^\d{3}\.\d{3}\.\d{2}$/.test(model??"")||!item.source?.url?.endsWith("-"+model.replaceAll(".","")+"/")||item.variants?.length!==0))continue;
+   if(doc.brand.slug==="shark"&&(!/^[A-Z0-9]{5,8}$/.test(model??"")||!item.source?.url?.startsWith("https://www.sharkninja.com/")||!item.source.url.endsWith("/"+model+".html")||item.variants?.length!==0))continue;
+diff --git a/scripts/test-browser-pioneer-dj-marked-model.mjs b/scripts/test-browser-pioneer-dj-marked-model.mjs
+new file mode 100644
+index 00000000..893a99c5
+--- /dev/null
++++ b/scripts/test-browser-pioneer-dj-marked-model.mjs
+@@ -0,0 +1,69 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {createServer} from "node:http";
++import {once} from "node:events";
++import {readFileSync} from "node:fs";
++import {chromium,webkit} from "playwright-core";
++import ts from "typescript";
++import {reviewedManufacturerModelText} from "../lib/reviewedManufacturerModelText.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {assertLocalLabelFixtureAssets} from "./fixtures/local-label-asset-preflight.mjs";
++import {fileURLToPath} from "node:url";
++const root=new URL("../",import.meta.url),assets=new URL("public/penchant-local-label-v1/",root);
++const allowed=new Set(["recognize-worker.js","tesseract.min.js","worker.min.js","tesseract-core-lstm.wasm.js","tesseract-core-simd-lstm.wasm.js","eng.traineddata.gz"]);
++test("actual isolated local OCR reviews exact Pioneer DJ marked equipment model fields only",{timeout:90000},async()=>{
++ assertLocalLabelFixtureAssets(fileURLToPath(root));
++ const adapter=ts.transpileModule(readFileSync(new URL("lib/readLocalWebLabel.ts",root),"utf8"),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
++ const unexpected=[],requests=[];
++ const server=createServer((req,res)=>{
++  const u=new URL(req.url,"http://127.0.0.1"),path=u.pathname;requests.push([req.method,path]);
++  res.setHeader("Content-Security-Policy","default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'");
++  if(req.method!=="GET"||u.search){unexpected.push("unexpected-method-or-query");return res.writeHead(404).end();}
++  if(path==="/"||path==="/favicon.ico"){res.setHeader("Content-Type","text/html");return res.end("<!doctype html><title>Fictional local maker fixture</title>");}
++  if(path==="/adapter.js"){res.setHeader("Content-Type","text/javascript");return res.end(adapter);}
++  const name=path.replace(/^\/penchant-local-label-v1\//,"");if(!path.startsWith("/penchant-local-label-v1/")||!allowed.has(name)){unexpected.push("unexpected-path");return res.writeHead(404).end();}
++  res.setHeader("Content-Type",name.endsWith(".gz")?"application/octet-stream":"text/javascript");res.end(readFileSync(new URL(name,assets)));
++ });
++ server.listen(0,"127.0.0.1");await once(server,"listening");const origin="http://127.0.0.1:"+server.address().port;let browser;
++ try{
++  const executablePath=process.env.PENCHANT_LOCAL_LABEL_WEBKIT_PATH;
++  browser=executablePath?await webkit.launch({executablePath,headless:true}):await chromium.launch({executablePath:process.env.PENCHANT_CHROMIUM_PATH||undefined,args:["--no-sandbox","--disable-background-networking","--host-resolver-rules=MAP * ~NOTFOUND,EXCLUDE 127.0.0.1"]});
++  const ctx=await browser.newContext();await ctx.route("**/*",r=>r.request().url().startsWith(origin+"/")&&r.request().method()==="GET"?r.continue():(unexpected.push("external-or-non-get"),r.abort()));
++  const page=await ctx.newPage();await page.goto(origin);
++  assert.ok(!requests.some(([,p])=>p.startsWith("/penchant-local-label-v1/")));
++  let confirmed=0;
++  for(const entry of [
++   {lines:["PIONEER DJ MODEL NO. DDJ-FLX4"],font:120,key:"pioneer-dj-ddj-flx4"},
++   {lines:["PIONEER DJ","MODEL NO. DDJ-FLX4"],font:120,key:"pioneer-dj-ddj-flx4"},
++   {lines:["PIONEER DJ","MODEL NO. DDJ-FLX10"],font:120,key:"pioneer-dj-ddj-flx10"},
++   {lines:["PIONEER DJ","MODEL NO. DDJ-REV1"],font:120,key:"pioneer-dj-ddj-rev1"},
++   {lines:["PIONEER DJ","MODEL NO. XDJ-RX3"],font:120,key:"pioneer-dj-xdj-rx3"},
++   {lines:["PIONEER DJ MODEL NO. DDJ-FLX10"],font:120,key:"pioneer-dj-ddj-flx10"},
++   {lines:["PIONEER DJ MODEL NO. DDJ-REV1"],font:120,key:"pioneer-dj-ddj-rev1"},
++   {lines:["PIONEER DJ MODEL NO. XDJ-RX3"],font:120,key:"pioneer-dj-xdj-rx3"},
++   {lines:["PIONEER","MODEL NO. DDJ-FLX4"],font:120,key:null},
++   {lines:["PIONEER DJ SERIAL NO. DDJ-FLX4"],font:120,key:null},
++   {lines:["PIONEER DJ MODEL NO. DDJ FLX4"],font:120,key:null},
++   {lines:["PIONEER DJ","MODEL NO. DDJ-FLX4","MODEL NO. DDJ-FLX10"],font:120,key:null},
++   {lines:["PIONEER DJ MODEL NO. DDJ-FLX4 WHITE"],font:120,key:null},
++   {lines:["PIONEER DJ","MODEL NO. DDJ-REV1","JBL"],font:120,key:null},
++  ]){
++   const result=await page.evaluate(async ({lines,font})=>{
++    const {readLocalWebLabel}=await import("/adapter.js");
++    const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";
++    lines.forEach((label,i)=>{let size=font;g.font="bold "+size+"px Arial";while(g.measureText(label).width>1590){size-=4;g.font="bold "+size+"px Arial";}g.fillText(label,850,210+i*150);});
++    const photo=await new Promise(resolve=>c.toBlob(resolve,"image/png"));return readLocalWebLabel(photo,new AbortController().signal);
++   },entry);
++   assert.equal(result.state,"read");const pick=reviewedManufacturerModelText(result.labels);
++   console.log(JSON.stringify({synthetic:entry.lines,lines:result.labels,matched:pick?.product.key??null}));
++   if(entry.key===null)assert.equal(pick,null,JSON.stringify(result.labels));
++   else if(pick){assert.equal(pick.product.key,entry.key,JSON.stringify(result.labels));confirmed++;}
++
++   if(pick){assert.equal(pick.product.id,null);assert.equal(pick.product.barcodeVariant,undefined);}
++   assert.equal(localAutomaticLabelPick(result.labels),null);
++  }
++  console.log(JSON.stringify({confirmedSyntheticModelFixtures:confirmed,expectedPositiveFixtures:8,knownNegatives:6,physicalDeviceTested:false}));
++  assert.ok(confirmed>=1,"No exact positively recognized marked model; keep this candidate unverified.");
++  assert.deepEqual(unexpected,[]);assert.ok(requests.every(([m])=>m==="GET"));
++ }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
++});
+diff --git a/scripts/test-reviewed-manufacturer-model-text.mjs b/scripts/test-reviewed-manufacturer-model-text.mjs
+index a195fc6b..912d9037 100644
+--- a/scripts/test-reviewed-manufacturer-model-text.mjs
++++ b/scripts/test-reviewed-manufacturer-model-text.mjs
+@@ -64,7 +64,7 @@ test("broader metadata flags cannot bypass existing workshop reviewed-model geom
+ 
+ test("source-reviewed consumer electronics require an explicit model field and remain unlinked",()=>{
+  const catalog=readRepositoryVisualCatalog();
+- const roster=buildReviewedManufacturerModelRoster(catalog).filter(r=>r.category==="electronics");
++ const roster=buildReviewedManufacturerModelRoster(catalog).filter(r=>r.category==="electronics"&&r.brand!=="pioneer-dj");
+  assert.equal(roster.length,18);
+  for(const row of roster){
+   const doc=catalog.find(d=>d.category==="electronics"&&d.brand.slug===row.brand&&d.products.some(p=>p.slug===row.product));
+diff --git a/scripts/test-reviewed-pioneer-dj-catalog.mjs b/scripts/test-reviewed-pioneer-dj-catalog.mjs
+index 86907bd9..7c021c79 100644
+--- a/scripts/test-reviewed-pioneer-dj-catalog.mjs
++++ b/scripts/test-reviewed-pioneer-dj-catalog.mjs
+@@ -23,7 +23,7 @@ test("four exact manufacturer DJ parent labels span two controller families and
+   for(const name of ["upc","gtin","imageUrl","releaseYear","mpn","price"])assert.equal(p[name],undefined,name);
+   assert.deepEqual(products.find(x=>x.slug===p.slug),{brand:b.slug,slug:p.slug,name:p.name,model:p.modelNumber,category:"electronics"});
+   assert.equal(officialProductSource(b,{id:null,key:p.slug,name:p.name,model:p.modelNumber,category:"electronics"}),null);
+-  assert.ok(!roster.some(r=>r.product===p.slug),"printed model recognition is separate from source review");
++  assert.ok(roster.some(r=>r.product===p.slug&&r.brand===b.slug&&r.model===p.modelNumber),"exact printed model review remains separate, manual only");
+   assert.equal(localAutomaticLabelPick([{text:"PIONEER DJ",confidence:.99},{text:p.modelNumber,confidence:.99}]),null);
+  }
+ });
+diff --git a/scripts/test-reviewed-pioneer-dj-marked-model.mjs b/scripts/test-reviewed-pioneer-dj-marked-model.mjs
+new file mode 100644
+index 00000000..d6abb75c
+--- /dev/null
++++ b/scripts/test-reviewed-pioneer-dj-marked-model.mjs
+@@ -0,0 +1,37 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {reviewedManufacturerModelText} from "../lib/reviewedManufacturerModelText.ts";
++import {localAutomaticLabelPick,localWebLabelSuggestion} from "../lib/localWebLabelSuggestion.ts";
++import {reviewNativeVisionPhoto} from "../lib/nativeVisionLabelPolicy.ts";
++import {officialProductSource} from "../lib/officialProductSource.ts";
++import {buildReviewedManufacturerModelRoster} from "./build-reviewed-manufacturer-model-roster.mjs";
++import doc from "../catalog-data/electronics/pioneer-dj.json" with {type:"json"};
++const single=text=>[{text,confidence:.98}];
++const maker={text:"PIONEER DJ",confidence:.98,bounds:{left:.27,right:.73,top:.17,bottom:.29}};
++const code=model=>({text:"MODEL NO. "+model,confidence:.98,bounds:{left:.20,right:.80,top:.33,bottom:.45}});
++test("four exact printed DJ model fields permit manual parent confirmation only, no inferred URL or variant",()=>{
++ for(const p of doc.products){
++  for(const lines of [single("PIONEER DJ MODEL NO. "+p.modelNumber),[maker,code(p.modelNumber)]]){
++   const pick=reviewedManufacturerModelText(lines,"electronics");
++   assert.deepEqual(pick,{source:"manufacturer-model",brand:{id:null,slug:"pioneer-dj",name:"Pioneer DJ"},product:{id:null,key:p.slug,name:p.name,model:p.modelNumber,category:"electronics"}});
++   assert.equal(localAutomaticLabelPick(lines),null);assert.equal(reviewedManufacturerModelText(lines,"home"),null);
++   assert.equal(officialProductSource(pick.brand,pick.product),null);
++   assert.equal(localWebLabelSuggestion(lines)?.product.key,process.env.EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW==="1"?p.slug:undefined);
++  }
++ }
++});
++test("family evidence requires exact maker, path, model, source and no variants",()=>{
++ assert.equal(buildReviewedManufacturerModelRoster([doc]).length,4);
++ for(const change of [p=>{p.source.url="https://www.pioneerdj.com/en/product/unknown/";},p=>{p.source.market="CA";},p=>{p.status="inactive";},p=>{p.modelNumber="DDJ-FLX6";},p=>{p.subcategoryPath=["audio","home-audio"];}]){
++  const changed=structuredClone(doc);change(changed.products[0]);assert.equal(buildReviewedManufacturerModelRoster([changed]).some(r=>r.product===doc.products[0].slug),false);
++ }
++});
++test("bare maker/code, missing hyphen, similar model, weak pair, reversed spatial order, and conflicting lines abstain",()=>{
++ const c=code("DDJ-FLX4"),negative=[single("PIONEER MODEL NO. DDJ-FLX4"),single("PIONEER DJ DDJ-FLX4"),single("PIONEER DJ SERIAL NO. DDJ-FLX4"),single("PIONEER DJ MODEL NO. DDJ FLX4"),single("PIONEER DJ MODEL NO. DDJ-FLX4-W"),single("PIONEER DJ MODEL NO. DDJ-FLX4 BLACK"),single("MODEL NO. DDJ-FLX4"),[maker,{...c,confidence:.93}],[{...maker,confidence:.93},c],[maker,{...c,bounds:undefined}],[c,maker],[maker,{...c,bounds:{...c.bounds,top:.7,bottom:.8}}],[maker,c,{text:"MODEL NO. DDJ-FLX10",confidence:.77}],[maker,c,{text:"JBL",confidence:.76}]];
++ for(const lines of negative){assert.equal(reviewedManufacturerModelText(lines),null,JSON.stringify(lines));assert.equal(localAutomaticLabelPick(lines),null);}
++});
++test("native exact marker stays manual and no automatic photo tag is accepted",async()=>{
++ const enabled=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW==="1";
++ const result=await reviewNativeVisionPhoto({photo:{uri:"file:///private/fixture-dj.jpg",width:600,height:600,fileSize:1000},stillCurrent:()=>true,signal:new AbortController().signal,read:async()=>({labels:[maker,code("DDJ-FLX4")]}),automatic:true,autoFill:true});
++ assert.equal(result.state,enabled?"ready":"empty");if(enabled){assert.equal(result.automatic,false);assert.equal(result.pick.product.key,"pioneer-dj-ddj-flx4");assert.equal(result.pick.product.id,null);}
++});

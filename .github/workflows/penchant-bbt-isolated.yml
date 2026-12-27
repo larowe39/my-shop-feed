@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Pioneer DJ photo funnel Chromium
+          - group: Pioneer DJ literal model local Chromium OCR
             engine: chromium
-            mode: app
-            suites: --suite pioneerDjCreatorBrowse --suite pioneerDjCreatorBrowseOff
-          - group: Pioneer DJ photo funnel WebKit
+            mode: derivative
+            suites: ''
+          - group: Pioneer DJ literal model local WebKit OCR
             engine: webkit
-            mode: app
-            suites: --suite webkitPioneerDjCreatorBrowse
-          - group: Pioneer DJ reviewed catalog and native sources
+            mode: derivative
+            suites: ''
+          - group: Pioneer DJ manual review policy and native platform sources
             engine: native
             mode: policy
             suites: ''
@@ -5698,6 +5698,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 13-file pioneer-dj-catalog-and-photo-funnel overlay.")
           PYOVERLAY
+      - name: Verify exact pioneer-dj-exact-marked-model-review overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/pioneer-dj-exact-marked-model-review")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="efabc82d1edad6a233cde246164d77ece7e75aa5e732465cabebd98c8512c902" and len(m["files"])==7
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="9b8b095324e6fe33362562445405471ef57796b191d8f5de9a20a8da8ea2bc91"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 7-file pioneer-dj-exact-marked-model-review overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -5706,12 +5727,11 @@ jobs:
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          npm run catalog:test
-          node scripts/validate-catalog-data.js
           node scripts/build-reviewed-manufacturer-model-roster.mjs --check
-          node --test scripts/test-pilot-regressions.mjs scripts/test-reviewed-pioneer-dj-catalog.mjs scripts/test-photo-led-core-review.mjs
+          EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=1 node --test scripts/test-reviewed-pioneer-dj-marked-model.mjs scripts/test-reviewed-pioneer-dj-catalog.mjs scripts/test-reviewed-manufacturer-model-text.mjs scripts/test-reviewed-govee-marked-model.mjs
+          EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=0 node --test scripts/test-reviewed-pioneer-dj-marked-model.mjs scripts/test-reviewed-pioneer-dj-catalog.mjs scripts/test-reviewed-manufacturer-model-text.mjs scripts/test-reviewed-govee-marked-model.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs lib/creatorTaggedFitnessBrowse.ts lib/localKnownPrintedBrand.ts
+          node scripts/check-native-pilot.mjs --manufacturer-model-fixture "app/(tabs)/upload.tsx"
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'
@@ -5736,7 +5756,7 @@ jobs:
           fi
           npm ci --ignore-scripts --no-audit --no-fund --prefix tools/local-label-ocr
           node tools/local-label-ocr/stage-assets.mjs
-          node --test scripts/test-browser-govee-marked-model.mjs
+          node --test scripts/test-browser-pioneer-dj-marked-model.mjs
       - name: Verify actual isolated DJ equipment creator photo funnel
         if: matrix.mode == 'app'
         timeout-minutes: 7

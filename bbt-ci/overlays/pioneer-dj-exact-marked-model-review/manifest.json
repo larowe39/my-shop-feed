@@ -1,0 +1,44 @@
+{
+  "baseSource": "dee11761b175636f4f341fd939764522767f1889",
+  "candidateSource": "4611b00248c5c569882b96e28c2cfe347e1663d2",
+  "baseOverlaySha256": "efabc82d1edad6a233cde246164d77ece7e75aa5e732465cabebd98c8512c902",
+  "patchSha256": "9b8b095324e6fe33362562445405471ef57796b191d8f5de9a20a8da8ea2bc91",
+  "scope": "Four exact Pioneer DJ published model fields, full maker, literal hyphen, strict bounded manual confirmation only, no source offer, package or automatic acceptance.",
+  "files": [
+    {
+      "path": "lib/reviewedManufacturerModelRoster.json",
+      "beforeSha256": "6be22752a3738dfd405da1d5d6dc6b8dbf3ef9f3838117590daaa1ff9a384e77",
+      "afterSha256": "e93414b990c62f25f9f61bf21b5a0c64fc66e4943b43ebb9cfa332fec1739139"
+    },
+    {
+      "path": "lib/reviewedManufacturerModelText.ts",
+      "beforeSha256": "c10ba04c6ac0bfe777fb480000665e1b18bb25174496d14c765ad16a0796a1c1",
+      "afterSha256": "670e785c779ceb4fc3c77202fba730aa7a4173715a1a744b12ec4268a3465e00"
+    },
+    {
+      "path": "scripts/build-reviewed-manufacturer-model-roster.mjs",
+      "beforeSha256": "5bee304729f6dd66ddabff6e7b0cb3e2322b5ebb08bfc29d801d7f4731c4f615",
+      "afterSha256": "20d1f9347015b6134be68b1af467d9f3fc1186a3343bfb976a475962c9f29a84"
+    },
+    {
+      "path": "scripts/test-browser-pioneer-dj-marked-model.mjs",
+      "beforeSha256": null,
+      "afterSha256": "6a175592e941060527c9fd6b5700820ed348acdc055615571ebba0898dd4d260"
+    },
+    {
+      "path": "scripts/test-reviewed-manufacturer-model-text.mjs",
+      "beforeSha256": "8a5fea4d6a248e8fe224e2d42dc1e8395ccd4e241d284e177d929dee9bf1f560",
+      "afterSha256": "18da3cdd90731db5ffe49929c47b5bfcf41d9fe82091cee66a8f1ab72fcadf70"
+    },
+    {
+      "path": "scripts/test-reviewed-pioneer-dj-catalog.mjs",
+      "beforeSha256": "796acbacf6db9c6254930b8c742c386bfb53962538a443b9d422af3268fa7e81",
+      "afterSha256": "131c4d8b61181d61d13dd86300843f707ce458c9abf9af7782d822ba190b26dd"
+    },
+    {
+      "path": "scripts/test-reviewed-pioneer-dj-marked-model.mjs",
+      "beforeSha256": null,
+      "afterSha256": "187b10bab864f186dbef7511740937f79b45119b37f3fe1711632fe369eaef61"
+    }
+  ]
+}
