@@ -22,14 +22,20 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Studio caption backup retired restore Chromium
+          - group: Private collection photo search Chromium
             engine: chromium
             mode: app
-            suites: '--suite captionBackupRetiredRestore --keep-going'
-          - group: Studio caption backup retired restore WebKit
+            suites: '--suite privateCollectionLocalSearch --keep-going'
+          - group: Private collection photo search WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitCaptionBackupRetiredRestore --keep-going'
+            suites: '--suite webkitPrivateCollectionLocalSearch --keep-going'
+          - group: Private collection photo search policies
+            engine: none
+            mode: policy
+          - group: Native collection photo search source maps
+            engine: none
+            mode: native
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -7250,6 +7256,27 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified three caption restore credential count fixture and regression files.")
           PYOVERLAY
+      - name: Verify exact private collection photo search overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/private-collection-photo-search")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert m["sourceCommit"]=="ec9a38e320f5de8506427e0e52a614671d37553a" and m["baseSource"]=="8c3dd9db230d9d1f3e9f44f500f2c90bf3965b5b"
+          assert m["baseOverlaySha256"]=="4b3f105b714349ab9908340a7f93467f1df34eecbc5ebebeaa847b6b8cf6e4be"
+          assert len(m["files"])==6 and sha(patch)==m["patchSha256"]=="71a426f730b8bec6d13ca40a87c4149723ae50fc4586469b8d4da0463c14a81d"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("scripts/","lib/","components/"))
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact private collection search and regression source.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -7266,7 +7293,20 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify actual Studio delayed backup restore and publish recovery
+      - name: Verify local collection search and scope policies
+        if: matrix.mode == 'policy'
+        timeout-minutes: 12
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-collection-photo-search.mjs scripts/test-saved-collection.mjs scripts/test-collection-member-identity.mjs scripts/test-reviewed-collection-gesture.mjs scripts/test-search-ranking.mjs
+          npx --no-install tsc --noEmit
+      - name: Verify paired native collection search source maps
+        if: matrix.mode == 'native'
+        timeout-minutes: 12
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node scripts/check-native-pilot.mjs --public-photo-gestures-fixture components/ProfileCollections.tsx lib/collectionPhotoSearch.ts components/CategorySearchBar.tsx lib/searchRanking.ts
+      - name: Verify actual private collection photo search and preserved membership
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:

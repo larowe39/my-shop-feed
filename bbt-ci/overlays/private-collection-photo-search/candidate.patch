@@ -1,0 +1,212 @@
+diff --git a/components/ProfileCollections.tsx b/components/ProfileCollections.tsx
+index fc503011..b9433e0c 100644
+--- a/components/ProfileCollections.tsx
++++ b/components/ProfileCollections.tsx
+@@ -1,3 +1,7 @@
++import {CategorySearchBar} from "./CategorySearchBar";
++import {prepareCollectionPhotoSearch} from "../lib/collectionPhotoSearch";
++import {normalizeSearchQuery} from "../lib/searchRanking";
++import {PHOTO_POST_CAPTION_ENABLED} from "../lib/photoPostCaption";
+ import {CollectionOverview} from "./CollectionOverview";
+ import {collectionCoverTargets,collectionOverviewRows,collectionOverviewEnabled} from "../lib/collectionOverview";
+ import {collectionMissingMembers,collectionMemberCandidates} from "../lib/collectionMemberIdentity";
+@@ -70,6 +74,24 @@ export function ProfileCollections({ accountId, products, photosReady, photosFai
+     return collectionMemberCandidates(photoIds,products,older.products,withheld).filter((item) =>
+       canShowSeller(item.user_id) && publicDiscoveryDisplaysPost(item) && (relatedPhotoPreview(item)||reviewedCollection.isEligible(item)||signedInOlder&&signedIn.reviewedPrivateIds.includes(item.id)));
+   }, [photoIds, photosReady, products, older.products, canShowSeller, withheld,reviewedCollection.isEligible,signedInOlder,signedIn.reviewedPrivateIds]);
++  const collectionSearchEnabled=independent&&!!marker&&process.env.EXPO_PUBLIC_PENCHANT_COLLECTION_PHOTO_SEARCH==="1";
++  const searchScope=useMemo(()=>Symbol("collection search"),[accountId,marker,lists.activeList?.id,collectionSearchEnabled]);
++  const [searchState,setSearchState]=useState<{scope:symbol;value:string}>({scope:searchScope,value:""});
++  const liveSearchScope=useRef<symbol|null>(null);
++  useLayoutEffect(()=>{
++    liveSearchScope.current=searchScope;
++    setSearchState(current=>current.scope===searchScope?current:{scope:searchScope,value:""});
++    return()=>{if(liveSearchScope.current===searchScope)liveSearchScope.current=null;};
++  },[searchScope]);
++  const collectionQuery=collectionSearchEnabled&&searchState.scope===searchScope?searchState.value:"";
++  const normalizedCollectionQuery=normalizeSearchQuery(collectionQuery);
++  const changeCollectionQuery=(value:string)=>{
++    if(collectionSearchEnabled&&focused&&foreground&&photosReady&&lists.activeList&&liveSearchScope.current===searchScope)
++      setSearchState({scope:searchScope,value});
++  };
++  const searchWithinCollection=useMemo(()=>prepareCollectionPhotoSearch(photos,()=>true,PHOTO_POST_CAPTION_ENABLED),[photos]);
++  const visibleCollectionPhotos=useMemo(()=>normalizedCollectionQuery?searchWithinCollection(collectionQuery):photos,
++    [normalizedCollectionQuery,searchWithinCollection,collectionQuery,photos]);
+   const reviewedGestures = process.env.EXPO_PUBLIC_PENCHANT_REVIEWED_COLLECTION_GESTURES === "1";
+   const canReviewed = (row:Product) => reviewedCollectionGestureEligible(row, {
+     viewerId:accountId,projectUrl:process.env.EXPO_PUBLIC_SUPABASE_URL,
+@@ -83,7 +105,7 @@ export function ProfileCollections({ accountId, products, photosReady, photosFai
+   const gestures = usePublicWallGestures({
+     enabled: independent && process.env.EXPO_PUBLIC_PENCHANT_HISTORY_COLLECTION_GESTURES === "1",
+     ready: focused && photosReady && lists.phase === "ready" && !lists.pending && !!lists.activeList,
+-    accountId, scope: String(lists.activeList?.id ?? ""), rows: photos,
++    accountId, scope: JSON.stringify([lists.activeList?.id??null,normalizedCollectionQuery]), rows: visibleCollectionPhotos,
+     reviewedPrivate: reviewedGestures ? canReviewed : undefined,
+   });
+   return (
+@@ -117,10 +139,13 @@ export function ProfileCollections({ accountId, products, photosReady, photosFai
+               <RetryCollectionPhotos label="Retry older collection photos" onPress={() => void older.retry()} />
+             </>
+           )}
++          {collectionSearchEnabled&&(photos.length>0||!!normalizedCollectionQuery)&&(
++            <CategorySearchBar value={collectionQuery} onChangeText={changeCollectionQuery} placeholder="Search this collection..." />
++          )}
+           {(photos.length > 0 || (older.status !== "loading" && older.status !== "error")) && (
+-            <ProductGrid key={gestures.gridKey} products={photos} onPressProduct={onOpen} photoFirst photoWall {...gestures.gridProps}
+-              emptyTitle="No available photos in this collection"
+-              emptyDescription={independent ? "Hold a photo in Discover or Categories to add it without saving." :
++            <ProductGrid key={gestures.gridKey} products={visibleCollectionPhotos} onPressProduct={onOpen} photoFirst photoWall {...gestures.gridProps}
++              emptyTitle={normalizedCollectionQuery?(older.status==="loading"||older.status==="error"?"No matching photos in the collection checked so far":"No photos match this collection search"):"No available photos in this collection"}
++              emptyDescription={normalizedCollectionQuery?"Clear search to see the photos in this collection.":independent ? "Hold a photo in Discover or Categories to add it without saving." :
+                 "Hold a saved photo on Feed or Discover, or organize it from its details."} />
+           )}
+         </View>
+diff --git a/lib/collectionPhotoSearch.ts b/lib/collectionPhotoSearch.ts
+new file mode 100644
+index 00000000..0fee1206
+--- /dev/null
++++ b/lib/collectionPhotoSearch.ts
+@@ -0,0 +1,17 @@
++import type { Product } from "../hooks/ProductsContext";
++import {normalizeSearchQuery,preparePhotoWallSearchGroups} from "./searchRanking.ts";
++
++// Input is already the current viewer's checked collection membership;
++// searching never reads a catalog, widens visibility, or changes membership.
++// Use photo-wall public caption/label policy and preserve collection order.
++export function prepareCollectionPhotoSearch(
++  checked: readonly Product[],canShow:(photo:Product)=>boolean,includeApprovedCaptions=false,
++){
++  const visible=checked.filter(canShow);
++  const search=preparePhotoWallSearchGroups(visible,canShow,includeApprovedCaptions);
++  return (query:string):Product[]=>{
++    if(!normalizeSearchQuery(query))return visible;
++    const matches=new Set(search(query).matches.map(photo=>photo.id));
++    return visible.filter(photo=>matches.has(photo.id));
++  };
++}
+diff --git a/scripts/check-native-pilot.mjs b/scripts/check-native-pilot.mjs
+index 8e295c42..2ed8c7ff 100644
+--- a/scripts/check-native-pilot.mjs
++++ b/scripts/check-native-pilot.mjs
+@@ -42,7 +42,7 @@ export function offlineNativeEnvironment(base, temp, { captionFixture = false, t
+     EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
+     ...(nativeCollectionDragFixture?Object.fromEntries(["REQUIRE_APP_ACCOUNT","TAGGED_COMPOSER","PROFILE_COLLECTIONS","INDEPENDENT_PRIVATE_COLLECTIONS","NATIVE_COLLECTION_DRAG"].map(name=>["EXPO_PUBLIC_PENCHANT_"+name,"1"])):{}),
+     ...(reviewedGalleryGesturesFixture?Object.fromEntries(["REVIEWED_COLLECTION_GESTURES","REVIEWED_TAGGED_GALLERY","REVIEWED_DETAIL_GESTURES","TAGGED_GALLERY_GESTURES","DETAIL_PHOTO_GESTURES","HISTORY_COLLECTION_GESTURES"].map(name=>["EXPO_PUBLIC_PENCHANT_"+name,"1"])):{}),
+-    ...(publicPhotoGesturesFixture?Object.fromEntries(["REQUIRE_APP_ACCOUNT","TAGGED_COMPOSER","PROFILE_COLLECTIONS","INDEPENDENT_PRIVATE_COLLECTIONS","NATIVE_GRID_DOUBLE_TAP_LIKE","TAGGED_GALLERY_GESTURES","DETAIL_PHOTO_GESTURES","HISTORY_COLLECTION_GESTURES"].map(name=>["EXPO_PUBLIC_PENCHANT_"+name,"1"])):{}),
++    ...(publicPhotoGesturesFixture?Object.fromEntries(["REQUIRE_APP_ACCOUNT","TAGGED_COMPOSER","PROFILE_COLLECTIONS","INDEPENDENT_PRIVATE_COLLECTIONS","NATIVE_GRID_DOUBLE_TAP_LIKE","TAGGED_GALLERY_GESTURES","DETAIL_PHOTO_GESTURES","HISTORY_COLLECTION_GESTURES","COLLECTION_PHOTO_SEARCH"].map(name=>["EXPO_PUBLIC_PENCHANT_"+name,"1"])):{}),
+     ...(publicSourceHostFixture?{EXPO_PUBLIC_PENCHANT_PUBLIC_SOURCE_HOST_REVIEW:"1"}:{}),
+     ...(photoFirstFeedCardFixture?{EXPO_PUBLIC_PENCHANT_PHOTO_FIRST_FEED_CARD:"1",EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER:"1",EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT:"1",EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY:"1"}:{}),
+     ...((rootCategoryDirectoryFixture||rootCategoryContinuationFixture)?Object.fromEntries(["PHOTO_FIRST_FEED_CARD","TAGGED_COMPOSER","REQUIRE_APP_ACCOUNT","FOOD_DRINK_DISCOVERY","CATEGORY_PHOTO_WALL","ROOT_CATEGORY_PHOTO_WALL","CATEGORY_PHOTO_GESTURES","NATIVE_GRID_DOUBLE_TAP_LIKE","INDEPENDENT_PRIVATE_COLLECTIONS","PROFILE_COLLECTIONS"].map(name=>["EXPO_PUBLIC_PENCHANT_"+name,"1"])):{}),
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index cc14201c..c25c70ad 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1148,6 +1148,14 @@ const baseSuites = Object.freeze({
+     PENCHANT_SMOKE_PAGED_DISCOVER_WALL: "1", PENCHANT_SMOKE_SEARCH_TAB_WITH_QUERY: "1",
+     PENCHANT_SMOKE_TYPED_PHOTO_WALL: "1", PENCHANT_SMOKE_TYPED_WALL_GESTURES: "1",
+     PENCHANT_SMOKE_TYPED_WALL_KEYBOARD_ORGANIZE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  privateCollectionLocalSearch: { PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_PAGED_DISCOVER: "1",
++    PENCHANT_SMOKE_PAGED_DISCOVER_WALL: "1", PENCHANT_SMOKE_SEARCH_TAB_WITH_QUERY: "1",
++    PENCHANT_SMOKE_TYPED_PHOTO_WALL: "1", PENCHANT_SMOKE_TYPED_WALL_GESTURES: "1",
++    PENCHANT_SMOKE_TYPED_WALL_KEYBOARD_ORGANIZE: "1", PENCHANT_SMOKE_PRIVATE_COLLECTION_SEARCH:"1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  webkitPrivateCollectionLocalSearch: { PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_PAGED_DISCOVER: "1",
++    PENCHANT_SMOKE_PAGED_DISCOVER_WALL: "1", PENCHANT_SMOKE_SEARCH_TAB_WITH_QUERY: "1",
++    PENCHANT_SMOKE_TYPED_PHOTO_WALL: "1", PENCHANT_SMOKE_TYPED_WALL_GESTURES: "1",
++    PENCHANT_SMOKE_TYPED_WALL_KEYBOARD_ORGANIZE: "1", PENCHANT_SMOKE_PRIVATE_COLLECTION_SEARCH:"1",PENCHANT_SMOKE_WEBKIT_APP:"1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   typedPhotoSearchCancelsPrivateCollectionDrop: { PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_PAGED_DISCOVER: "1",
+     PENCHANT_SMOKE_PAGED_DISCOVER_WALL: "1", PENCHANT_SMOKE_SEARCH_TAB_WITH_QUERY: "1",
+     PENCHANT_SMOKE_TYPED_PHOTO_WALL: "1", PENCHANT_SMOKE_TYPED_WALL_GESTURES: "1", PENCHANT_SMOKE_TYPED_WALL_DRAG: "1",
+diff --git a/scripts/test-collection-photo-search.mjs b/scripts/test-collection-photo-search.mjs
+new file mode 100644
+index 00000000..0c5d7f67
+--- /dev/null
++++ b/scripts/test-collection-photo-search.mjs
+@@ -0,0 +1,29 @@
++import assert from "node:assert/strict";
++import test from "node:test";
++process.env.EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER="1";
++process.env.EXPO_PUBLIC_PENCHANT_PHOTO_PRODUCT_LABEL="1";
++const {prepareCollectionPhotoSearch}=await import("../lib/collectionPhotoSearch.ts");
++const {STAGING_LISTING_PHOTO_ORIGIN}=await import("../lib/stagingListingPhotos.ts");
++const key=n=>"90000000-0000-4000-8000-"+String(n).padStart(12,"0");
++const row=(n,title,brand,extra={})=>({id:key(n),title,brand,category:"home",image_url:"https://fixture.invalid/photo-"+n+".jpg",catalog_product_id:null,catalog_variant_id:null,
++  moderation:{product_id:key(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++test("private collection search only filters checked membership in original order",()=>{
++ const a=row(1,"Lamp by window","Red Bull",{caption:"Vintage oak shade"}),b=row(2,"Air pair","Nike",{product_label:"Air Max 1"}),c=row(3,"Another shade","Other");
++ const hidden=row(4,"Vintage oak","Red Bull"),visible=[b,a,c],query=prepareCollectionPhotoSearch([b,a,c,hidden],p=>p.id!==hidden.id,true);
++ assert.deepEqual(query(""),visible);
++ assert.deepEqual(query("redbull"),[a]);
++ assert.deepEqual(query("airmax1"),[b]);
++ assert.deepEqual(query("vintage oak"),[a]);
++ assert.deepEqual(query("shade"),[a,c]);
++ assert.deepEqual(query("airmax2"),[]);
++ assert.deepEqual(query("impossible"),[]);
++ assert.deepEqual(query(""),visible);
++});
++test("private image caption and label do not become search indexes, even for checked metadata",()=>{
++ const privatePhoto=row(5,"Checked photo","Fixture",{caption:"Secret fixture caption",product_label:"Air Max 1",image_url:STAGING_LISTING_PHOTO_ORIGIN+"/storage/v1/object/public/product-images/synthetic/fixture.jpg"});
++ const canonical=row(6,"Canonical photo","Fixture",{product_label:"Air Max 1",catalog_product_id:key(99)});
++ const r=prepareCollectionPhotoSearch([privatePhoto,canonical],()=>true,true);
++ assert.deepEqual(r("secret"),[]);
++ assert.deepEqual(r("airmax1"),[]);
++ assert.deepEqual(r("checked"),[privatePhoto]);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 141cc411..3b9cd396 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -780,6 +780,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(independentCollections ? { EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS: "1" } : {}),
+       ...(cloudPrivateCollections?{EXPO_PUBLIC_PENCHANT_PRIVATE_CLOUD_COLLECTIONS:"1"}:{}),
+       ...(profileCollections ? { EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS: "1" } : {}),
++      ...(process.env.PENCHANT_SMOKE_PRIVATE_COLLECTION_SEARCH==="1"?{EXPO_PUBLIC_PENCHANT_COLLECTION_PHOTO_SEARCH:"1"}:{}),
+       ...(ownerRemovalMode?{EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT:"1",EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER:"1",EXPO_PUBLIC_PENCHANT_OWNER_PROFILE_POST_TABS:"1",EXPO_PUBLIC_PENCHANT_OWNER_POST_REMOVAL:ownerRemovalMode==="off"?"0":"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_RECOVERED_OWNER?{EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT:"1",EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER:"1",...(process.env.PENCHANT_SMOKE_RECOVERED_OWNER==="off"?{}:{EXPO_PUBLIC_PENCHANT_OWNER_PROFILE_POST_TABS:"1"})}:{}),
+       ...(process.env.PENCHANT_SMOKE_RECOVERED_SOCIAL?{EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT:"1",EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_OWNER_PROFILE_POST_TABS:"1",...(process.env.PENCHANT_SMOKE_RECOVERED_SOCIAL==="1"?{EXPO_PUBLIC_PENCHANT_OWN_SOCIAL_ACTIVITY:"1"}:{})}:{}),
+@@ -13416,7 +13417,7 @@ test(discoveryPhotoRecovery
+       await page.route(photo, (route) => route.fulfill({contentType:"image/png",body:fixtureAvatarPng}));
+       state.collectionAdditions = Array.from({length:18}, (_, i) => ({
+         id:"62000000-0000-4000-8000-" + String(i+1).padStart(12,"0"),
+-        title:"Toolcase fixture " + i, brand:"Fixture Workshop", category:"tools",
++        title:"Toolcase fixture " + i, brand:process.env.PENCHANT_SMOKE_PRIVATE_COLLECTION_SEARCH==="1"&&i===1?"Other Maker":"Fixture Workshop", category:"tools",
+         price:typedPhotoWall ? "47.95" : null, url:null,
+         image_url:typedPhotoWall && i === 17 ? null : photo, user_id:sellerId, created_at:"2026-12-21T07:00:00Z",
+         catalog_product_id:null,catalog_variant_id:null,
+@@ -13503,6 +13504,12 @@ test(discoveryPhotoRecovery
+           await done.press("Enter");
+           await first.and(page.locator(":focus")).waitFor();
+           assert.equal(await search.inputValue(),"Toolcase");
++          if(process.env.PENCHANT_SMOKE_PRIVATE_COLLECTION_SEARCH==="1"){
++            const second=page.getByRole("button",{name:"Open Toolcase fixture 1",exact:true});
++            await second.press("Shift+F10");await visibleText("Organize photo").waitFor();
++            await add.press("Enter");await page.getByRole("button",{name:"Remove from list: Fixture Search List",exact:true}).waitFor();
++            await done.press("Enter");await second.and(page.locator(":focus")).waitFor();
++          }
+         } else if (process.env.PENCHANT_SMOKE_TYPED_WALL_GESTURES === "1") {
+           const targetId = "62000000-0000-4000-8000-000000000001";
+           let likes = 0;
+@@ -13607,6 +13614,24 @@ test(discoveryPhotoRecovery
+           await visibleText("No available photos in this collection").waitFor();
+           assert.equal(await storedPhoto.count(),0,"a canceled touch must leave no membership after reloading");
+         } else await storedPhoto.waitFor();
++        if(process.env.PENCHANT_SMOKE_PRIVATE_COLLECTION_SEARCH==="1"){
++          const secondPhoto=page.getByRole("button",{name:"Open Toolcase fixture 1",exact:true});
++          await secondPhoto.waitFor();
++          const localSearch=page.getByPlaceholder("Search this collection...",{exact:true});
++          const catalogBefore=state.catalogReads;
++          await localSearch.fill("fixtureworkshop");await storedPhoto.waitFor();await secondPhoto.waitFor({state:"hidden"});
++          await localSearch.fill("Toolcase fixture 1");await secondPhoto.waitFor();await storedPhoto.waitFor({state:"hidden"});
++          await localSearch.fill("nothing matching this collection");await visibleText("No photos match this collection search").waitFor();
++          assert.equal(await storedPhoto.count(),0);assert.equal(await secondPhoto.count(),0);
++          await page.getByRole("button",{name:"Clear search text",exact:true}).press("Enter");await storedPhoto.waitFor();await secondPhoto.waitFor();
++          assert.equal(state.catalogReads,catalogBefore,"Collection search does not read or widen catalog");
++          await localSearch.fill("fixtureworkshop");await secondPhoto.waitFor({state:"hidden"});
++          await page.getByRole("button",{name:"All collections",exact:true}).press("Enter");
++          await page.getByRole("button",{name:"Open private list: Fixture Search List",exact:true}).press("Enter");
++          await localSearch.waitFor();assert.equal(await localSearch.inputValue(),"","query stays with its previous list visit");
++          await storedPhoto.waitFor();await secondPhoto.waitFor();
++          console.log("Private collection search preserved membership, exact order and local-only photo scope.");
++        }
+       }
+       if (mediaBoundary) assert.equal(withheldReads,0);
+       assert.equal(state.saveWrites+state.likeWrites+state.shopClicks,0);
