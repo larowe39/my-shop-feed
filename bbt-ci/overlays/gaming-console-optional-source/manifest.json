@@ -1,0 +1,54 @@
+{
+  "baseSource": "4f57e7d7398ef24fd1df260db9b85090b94d7757",
+  "sourceCommit": "7100ee338544c7d43ebaadc2116bfa26d99c6ac3",
+  "sourceTree": "983aca1e1525eb92b43fd30ba8cf3af07b300683",
+  "baseOverlaySha256": "9c1a750ef05d4eeb5281a89615af7fc4460c1098ab409389f08a59f838394486",
+  "patchSha256": "f6e81d8b05ee3aba660f70384eb7a8ef4160dacb055f26b0921254f0bfaa8f80",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "387ebbd241d35254e1cba53d6cc6c8b7e18e129577af5453c2a9d4b5ce959cf4",
+      "afterSha256": "cd1727cf26108c89a62fdcf3ed24cf622fe86f073e735b0e027fcd2193cdc902"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "01b01a877be8a6afd4b2698b8ac968cac0945d8e168ff554465c6f50e163404c",
+      "afterSha256": "292743df6bfd64497d36a69c4073dd126638fad79aea4be49e0ac17e9afe6100"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "85ff22341efe7876bba531791c92a9c21ba77b957c7fdb7c6b8b80471e0d0d69",
+      "afterSha256": "4394ca213abd7f64c3b761bd6204c7016c768e7a7da7a81f87d4a853a3e97860"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "279c8b7f9d3ad51ad973b783617db3592152cac11f7bc89629e4e013e28d4bd2",
+      "afterSha256": "08ff5bc96bdc1dbbb2cafce8a264b7f05e10ba86e33f27c29c91595f7c4f5f58"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "3f391bb9a3a14b96d8f95d9d9d488b5f43f1fb2326347bd579f46cdc97b6db78",
+      "afterSha256": "d30b5592d8cf3a8882ba84b3650cc23ca0090bb1e66d403760f50567243fff35"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "37e17a86d2f3df44210d5f7adb159defd331f77abdbefe8607b9332ac9dbb8cd",
+      "afterSha256": "baf40361a88c292aa2e6c3b139d5b24b377c06371ca4ab5c3d60f3d0a48116b8"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "58115cd87cf44579ad1435b7cd76eae7247b5e69012db228c70f16b5b5f64315",
+      "afterSha256": "b0f0ebba507ec5c50ce3da2da32c0c5be5fa2ba47e1221f42a4aa6696a293015"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "3c863213ca835068acdc40b3e5bb433ef41455216c3047761a03d0f5a1b14ff8",
+      "afterSha256": "78975a3550bc84aaa3e8c694f563d7b8562b9233db322704969e8ea6a4b94ba0"
+    },
+    {
+      "path": "scripts/test-reviewed-gaming-parent-source.mjs",
+      "beforeSha256": "19cb54fb8e526c89129f102fea535def44ab3d076690f9a977e877bf713dea41",
+      "afterSha256": "6cfc79922a1bf66b0092054990a72e18b5b261a9698db0c5a45393d693283d63"
+    }
+  ]
+}
