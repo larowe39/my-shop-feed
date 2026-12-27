@@ -1,0 +1,29 @@
+{
+  "baseSource": "84099ba529ff37175c2965044d0ee80936de21f1",
+  "candidateSource": "b6ebb027cf006917bed0fe2816f7e65b4f364b2b",
+  "baseOverlaySha256": "6d43560c457433388d5c15683e694a7a8d9b9b8045fdae62e42b0b6e7eacd10b",
+  "patchSha256": "d905436964f83221978b77b82b426132ced6f21b31c2fa42bf0d693a89406225",
+  "scope": "Bounded already-read selected-photo Blob for URI-only recovery, current photo/account retirement, and actual synthetic Glencairn label abstention followed by typed publish. No external URI fetch, user photo, automatic product or live data.",
+  "files": [
+    {
+      "path": "components/LocalWebLabelReview.web.tsx",
+      "beforeSha256": "a16254757ea56ccb7c00000b97e03d5fac7fd95634fa22da4d6ef540cf39888f",
+      "afterSha256": "6b0d6dff3e34a226bcd97b8cbd3e3b3a253f39237eb4636014a0627963bd7704"
+    },
+    {
+      "path": "lib/quickPrintedBrandReview.ts",
+      "beforeSha256": "f3946747545e2082b21c79a7d53a4d523874f8e6e3912e4642ea82d5c7e98192",
+      "afterSha256": "ec78c76d553005fee3cb468aaba1b35c1bf6ca6caf5a9d8f3eb2e48881a5e6e8"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "7b2b84b90ff998aebf6415f2dc52bd10db0a308bff7d9dc57970a49125ae2f93",
+      "afterSha256": "0013f12f4ce107ce01a16337cc8b1766692070bcbc73b0a295a28234180a7b47"
+    },
+    {
+      "path": "scripts/test-quick-printed-brand-review.mjs",
+      "beforeSha256": "67f0f9d4b3c5e995253873edb4bdea9e9a00c5283ca4e3d47be533661892a6d6",
+      "afterSha256": "6a32571b59b378bffbde56a261430d789806e97a5a59e088c35e32e416200950"
+    }
+  ]
+}
