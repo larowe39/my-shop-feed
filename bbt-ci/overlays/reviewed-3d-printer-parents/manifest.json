@@ -1,0 +1,93 @@
+{
+  "sourceCommit": "f8bd9c2dcd3a036145af1e1d4f60af911c2b1585",
+  "baseSource": "29f156a1868bb54f48ffa58ba02e27085c4fe42c",
+  "baseOverlaySha256": "5ee24e5ff06b49718d9f1b181bfcf7be2034461cadbea50eaea7b96160775fb8",
+  "patchSha256": "b6d4b6c51d1f8711f20d089927f066956aaff5660223779ab99995a582cd3701",
+  "files": [
+    {
+      "path": "catalog-data/electronics/anycubic.json",
+      "beforeSha256": null,
+      "afterSha256": "45ac1e00eec40e2d13b762adc57458bb64208382b806239c5d809ba1f710a4f6"
+    },
+    {
+      "path": "catalog-data/electronics/creality.json",
+      "beforeSha256": null,
+      "afterSha256": "003b7aed0443bce7b7b007829e225d5aec5b2b1f2e1ab083556d214e233a1452"
+    },
+    {
+      "path": "catalog-data/electronics/elegoo.json",
+      "beforeSha256": null,
+      "afterSha256": "2f5799c3ea418105c26c6fcdcb284469d7db11edf6164f305fd71d69836e2223"
+    },
+    {
+      "path": "catalog-data/electronics/original-prusa.json",
+      "beforeSha256": null,
+      "afterSha256": "9bac20aa00f06af260b0266ece558ced271a66b56bf8fa786af776d7ffaecb24"
+    },
+    {
+      "path": "catalog-data/taxonomy.json",
+      "beforeSha256": "5b28f51efa712de845c0e300e4b7611c74ee3c52ce22e712ab7bb05047767c9d",
+      "afterSha256": "a24be3b58e3ba6b611bea0ca6cae61ce1ea82b5a7f60422987f71e5627b21eca"
+    },
+    {
+      "path": "docs/reviewed-3d-printer-parents.md",
+      "beforeSha256": null,
+      "afterSha256": "e2eb525854fae43ee512f44ab1a65268cef05cb49498a885ffb78a3e869167b5"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "ebabd0ca99b4da51f09364c2a6a64f1bbbb37719caa5bbdaebedf14a8c307e57",
+      "afterSha256": "5d06e516bcb546b167d561a42d69479bfe67fc272f156a09044a529dfceada0a"
+    },
+    {
+      "path": "lib/localKnownPrintedBrand.ts",
+      "beforeSha256": "aefa5d4a2587d55eb5e384502d9be9944393324e99e7f1b53aba5e8fdecdefc8",
+      "afterSha256": "f1d6a0ea41c4429ae4dbdc823b808260af73e20d35f2c3f8c80db2c2fcc51e29"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "5257b37a75f75e82e0ee5fd781d0b51f7af4c10bf1567991ad517d5ff5c62f6a",
+      "afterSha256": "27780c2c330fcf9bf5f9ed217cfae6ab5a2b3ea06d32d0d051cc30f943ee0bb9"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "a62155b582ad8fbe83f3de491dcdf8b0759152fcff4279d8ac26c7d31ae0fe06",
+      "afterSha256": "a0530bc8e636aef1782cd5082a5846d8b08b546571d28cea57da026c4699a9e0"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "93531e265e074fb9ea4b056058d036f1726cef7d661d4e5f4f1f43c264788af5",
+      "afterSha256": "749d96e0d8d539cb4ace9ce5da0e224e25d64c18da32d6a61b5e9bb7097c15bc"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "d240e7c96230958274768a0e7d19ae85c584aeeb1380e3fb446ab3974af5e7a7",
+      "afterSha256": "6b118099e765b34744c3ec75867113fe77893e5b3d614bb4d53f6f9ead27f188"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "883bb5626cf2693ff73b604f72d9f4a2d0ae644fbc83723541b8e55f696a6caf",
+      "afterSha256": "e9f8b46600212622935dc19434efa9564ba09347d2e2529c4bce5ee807ed402c"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "c61c945fe6b41782c1aa13648c863caf5b47a61235f21c80a1d4fe89a256bf22",
+      "afterSha256": "3d2cd9ad31cc62da4d8dea197735220fd4134c06bcd0e46365e4d794a897da52"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "ca8efbb4c4743d361bf35a52a35d1f3228750c76e8024543256be2cb6ce7b24b",
+      "afterSha256": "4a9bf6d07fb1fef7e9056819765396eace54a57e0c1d73f403912255142553b1"
+    },
+    {
+      "path": "scripts/test-reviewed-3d-printer-parents.mjs",
+      "beforeSha256": null,
+      "afterSha256": "98f5c2d79198eb659c8d60dfc3ddfe02e2bac2f722121e28b9b5fa0ac66c72de"
+    },
+    {
+      "path": "scripts/test-reviewed-brand-name-hints.mjs",
+      "beforeSha256": "28d4b5d459ca076e85c2e4597ade616e0cb056c9659fb8ddee82989b18f34e49",
+      "afterSha256": "dd5892ffa912e5873abe2128d67c886f0bca8c5fd31870b4b33720a93fd411b5"
+    }
+  ]
+}

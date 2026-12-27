@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 176,
+    "name": "Verify exact reviewed 3D printer parents and photo funnel overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/reviewed-3d-printer-parents\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"f8bd9c2dcd3a036145af1e1d4f60af911c2b1585\" and m[\"baseSource\"]==\"29f156a1868bb54f48ffa58ba02e27085c4fe42c\"\nassert m[\"baseOverlaySha256\"]==\"5ee24e5ff06b49718d9f1b181bfcf7be2034461cadbea50eaea7b96160775fb8\"\nassert len(m[\"files\"])==17 and sha(patch)==m[\"patchSha256\"]==\"b6d4b6c51d1f8711f20d089927f066956aaff5660223779ab99995a582cd3701\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact reviewed 3D printer parents and photo funnel overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "e3b287b8e21bae80b5906e0f189fec860fd98fffb9aae82f1c0abc6893edf8c5"
+  }
+]

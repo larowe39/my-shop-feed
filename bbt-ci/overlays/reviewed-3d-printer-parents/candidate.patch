@@ -1,0 +1,811 @@
+diff --git a/catalog-data/electronics/anycubic.json b/catalog-data/electronics/anycubic.json
+new file mode 100644
+index 00000000..e86b69fb
+--- /dev/null
++++ b/catalog-data/electronics/anycubic.json
+@@ -0,0 +1,69 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "electronics",
++  "brand": {
++    "slug": "anycubic",
++    "name": "Anycubic",
++    "websiteUrl": "https://us.anycubic3d.com/",
++    "description": "3D printer manufacturer"
++  },
++  "families": [
++    {
++      "slug": "kobra",
++      "name": "Kobra Series",
++      "subcategoryPath": [
++        "printers-and-scanners",
++        "3d-printers"
++      ]
++    },
++    {
++      "slug": "photon",
++      "name": "Photon Series",
++      "subcategoryPath": [
++        "printers-and-scanners",
++        "3d-printers"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "anycubic-kobra-4",
++      "name": "Kobra 4",
++      "family": "kobra",
++      "subcategoryPath": [
++        "printers-and-scanners",
++        "3d-printers"
++      ],
++      "modelNumber": "Kobra 4",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://us.anycubic3d.com/products/kobra-4-3d-printer",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "anycubic-photon-mono-m7-pro",
++      "name": "Photon Mono M7 Pro",
++      "family": "photon",
++      "subcategoryPath": [
++        "printers-and-scanners",
++        "3d-printers"
++      ],
++      "modelNumber": "Photon Mono M7 Pro",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://us.anycubic3d.com/products/photon-mono-m7-pro",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/catalog-data/electronics/creality.json b/catalog-data/electronics/creality.json
+new file mode 100644
+index 00000000..fa4ad11c
+--- /dev/null
++++ b/catalog-data/electronics/creality.json
+@@ -0,0 +1,69 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "electronics",
++  "brand": {
++    "slug": "creality",
++    "name": "Creality",
++    "websiteUrl": "https://www.creality.com/",
++    "description": "3D printer manufacturer"
++  },
++  "families": [
++    {
++      "slug": "ender",
++      "name": "Ender Series",
++      "subcategoryPath": [
++        "printers-and-scanners",
++        "3d-printers"
++      ]
++    },
++    {
++      "slug": "k",
++      "name": "K Series",
++      "subcategoryPath": [
++        "printers-and-scanners",
++        "3d-printers"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "creality-ender-3-v3-se",
++      "name": "Ender-3 V3 SE",
++      "family": "ender",
++      "subcategoryPath": [
++        "printers-and-scanners",
++        "3d-printers"
++      ],
++      "modelNumber": "Ender-3 V3 SE",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://store.creality.com/products/ender-3-v3-se-3d-printer",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "creality-k1c",
++      "name": "K1C",
++      "family": "k",
++      "subcategoryPath": [
++        "printers-and-scanners",
++        "3d-printers"
++      ],
++      "modelNumber": "K1C",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://store.creality.com/products/k1c-3d-printer",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/catalog-data/electronics/elegoo.json b/catalog-data/electronics/elegoo.json
+new file mode 100644
+index 00000000..13096333
+--- /dev/null
++++ b/catalog-data/electronics/elegoo.json
+@@ -0,0 +1,69 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "electronics",
++  "brand": {
++    "slug": "elegoo",
++    "name": "ELEGOO",
++    "websiteUrl": "https://us.elegoo.com/",
++    "description": "3D printer manufacturer"
++  },
++  "families": [
++    {
++      "slug": "neptune",
++      "name": "Neptune Series",
++      "subcategoryPath": [
++        "printers-and-scanners",
++        "3d-printers"
++      ]
++    },
++    {
++      "slug": "mars",
++      "name": "Mars Series",
++      "subcategoryPath": [
++        "printers-and-scanners",
++        "3d-printers"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "elegoo-neptune-4-pro",
++      "name": "Neptune 4 Pro",
++      "family": "neptune",
++      "subcategoryPath": [
++        "printers-and-scanners",
++        "3d-printers"
++      ],
++      "modelNumber": "Neptune 4 Pro",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://us.elegoo.com/products/elegoo-neptune-4-pro-fdm-3d-printer",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "elegoo-mars-5-ultra",
++      "name": "Mars 5 Ultra",
++      "family": "mars",
++      "subcategoryPath": [
++        "printers-and-scanners",
++        "3d-printers"
++      ],
++      "modelNumber": "Mars 5 Ultra",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://us.elegoo.com/products/mars-5-ultra-9k-7inch-monochrome-lcd-resin-3d-printer",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/catalog-data/electronics/original-prusa.json b/catalog-data/electronics/original-prusa.json
+new file mode 100644
+index 00000000..e1b2d30d
+--- /dev/null
++++ b/catalog-data/electronics/original-prusa.json
+@@ -0,0 +1,69 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "electronics",
++  "brand": {
++    "slug": "original-prusa",
++    "name": "Original Prusa",
++    "websiteUrl": "https://www.prusa3d.com/",
++    "description": "3D printer manufacturer"
++  },
++  "families": [
++    {
++      "slug": "mk",
++      "name": "MK Series",
++      "subcategoryPath": [
++        "printers-and-scanners",
++        "3d-printers"
++      ]
++    },
++    {
++      "slug": "core-one",
++      "name": "CORE One Series",
++      "subcategoryPath": [
++        "printers-and-scanners",
++        "3d-printers"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "original-prusa-mk4s",
++      "name": "MK4S",
++      "family": "mk",
++      "subcategoryPath": [
++        "printers-and-scanners",
++        "3d-printers"
++      ],
++      "modelNumber": "MK4S",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.prusa3d.com/en/product/original-prusa-mk4s-3d-printer/",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "original-prusa-core-one-plus-gen-2",
++      "name": "CORE One+ (Gen 2)",
++      "family": "core-one",
++      "subcategoryPath": [
++        "printers-and-scanners",
++        "3d-printers"
++      ],
++      "modelNumber": "CORE One+ (Gen 2)",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.prusa3d.com/en/product/prusa-core-one/",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/catalog-data/taxonomy.json b/catalog-data/taxonomy.json
+index 148900ba..fa0c7cca 100644
+--- a/catalog-data/taxonomy.json
++++ b/catalog-data/taxonomy.json
+@@ -62,7 +62,8 @@
+                 { "slug": "printable-textiles", "name": "Printable Textiles", "sortOrder": 4 },
+                 { "slug": "plotter-paper", "name": "Plotter Paper", "sortOrder": 5 }
+               ]
+-            }
++            },
++            { "slug": "3d-printers", "name": "3D Printers", "sortOrder": 3 }
+           ]
+         },
+         {
+diff --git a/docs/reviewed-3d-printer-parents.md b/docs/reviewed-3d-printer-parents.md
+new file mode 100644
+index 00000000..d44bce2c
+--- /dev/null
++++ b/docs/reviewed-3d-printer-parents.md
+@@ -0,0 +1,5 @@
++# Reviewed 3D-printer parent labels
++
++Eight model parents from four manufacturer US product pages checked December 27, 2026: Creality Ender-3 V3 SE and K1C; Anycubic Kobra 4 and Photon Mono M7 Pro; ELEGOO Neptune 4 Pro and Mars 5 Ultra; Original Prusa MK4S and CORE One+ (Gen 2). Exact source URLs are in each catalog manifest. Manufacturer family identity only (no bundle, specific kit or generation beyond the explicit CORE One+ Gen 2 page, SKU, barcode, price, image rights, or automatic printed recognition). The Creality US store footer and explicit product name establish US identity; Anycubic and ELEGOO US sites and Prusa US/USD destination identify their US pages. K1C parent does not distinguish the 2025 revision.
++
++Local composer typing explicitly offers the known model; category is Electronics. The creator-tagged public-photo funnel has a distinct Printers & Scanners → 3D Printers leaf, maker then exact model; does not include ink, material, unrelated models or unreviewed private photo labels. All four promoted makers deliberately remain excluded from printed-label proposals until independently calibrated. No optional external source offer accompanies this step. No hosted import or deployment.
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index cd5823cd..e09714f5 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -27,6 +27,10 @@ import valve from "../catalog-data/electronics/zz-batch-2/valve.json" with {type
+ import dell from "../catalog-data/electronics/zz-batch-2/dell.json" with {type:"json"};
+ import benq from "../catalog-data/electronics/zz-batch-2/benq.json" with {type:"json"};
+ import viewsonic from "../catalog-data/electronics/zz-batch-2/viewsonic.json" with {type:"json"};
++import creality from "../catalog-data/electronics/creality.json" with {type:"json"};
++import anycubic from "../catalog-data/electronics/anycubic.json" with {type:"json"};
++import elegoo from "../catalog-data/electronics/elegoo.json" with {type:"json"};
++import originalPrusa from "../catalog-data/electronics/original-prusa.json" with {type:"json"};
+ import shoei from "../catalog-data/automotive/shoei.json" with {type:"json"};
+ import arai from "../catalog-data/automotive/arai.json" with {type:"json"};
+ import ducati from "../catalog-data/automotive/ducati.json" with {type:"json"};
+@@ -296,7 +300,7 @@ function automotiveFacet(identity:string,mode:CreatorAutomotiveMode):Facet|null|
+ }
+ 
+ const electronicsTaxonomy=taxonomy.categories.find(c=>c.slug==="electronics");
+-const electronicsDepartments=new Map(electronicsTaxonomy?.subcategories?.filter(d=>d.slug==="audio"||d.slug==="cameras"||d.slug==="phones"||d.slug==="televisions"||d.slug==="gaming"||d.slug==="computers").map(d=>[d.slug,d])??[]);
++const electronicsDepartments=new Map(electronicsTaxonomy?.subcategories?.filter(d=>d.slug==="audio"||d.slug==="cameras"||d.slug==="phones"||d.slug==="televisions"||d.slug==="gaming"||d.slug==="computers"||d.slug==="printers-and-scanners").map(d=>[d.slug,d])??[]);
+ // The seven independently attested console parents are deliberately separate
+ // from unreviewed hardware, bundles and accessories. These are creator labels,
+ // not evidence that a photographed console is a specific SKU or configuration.
+@@ -305,13 +309,21 @@ const gamingMakerNames=new Set(reviewedGamingMakers.map(maker=>key(maker.brand.n
+ const gamingParents=new Set(["nintendo-switch","nintendo-switch-lite","nintendo-switch-oled","nintendo-switch-2","microsoft-xbox-series-x","microsoft-xbox-series-s","valve-steam-deck-oled"]);
+ const monitorMakerNames=new Set([key(dell.brand.name),key(benq.brand.name),key(viewsonic.brand.name)]);
+ const monitorParents=new Set(["dell-ultrasharp-u2723qe","dell-ultrasharp-u3223qe","dell-ultrasharp-u4025qw","dell-ultrasharp-u3423we","benq-pd3220u","benq-pd2705u","benq-mobiuz-ex3210u","benq-mobiuz-ex2710u","benq-mobiuz-ex270qm","viewsonic-elite-xg270qg","viewsonic-elite-xg321ug","viewsonic-vp3268a-4k","viewsonic-vp2756-4k","viewsonic-vx2776-4k-mhd"]);
+-const reviewedElectronicsMakers:typeof reviewedMakers=[jbl,sony,canon,nikon,otterbox,bowers,klipsch,bangOlufsen,pioneerDj,hisense,tcl,samsung,lg,...reviewedGamingMakers,dell,benq,viewsonic];
++// Manufacturer parent identities only. No printer supplies, configuration,
++// filament, bundle, barcode or private-image identity is inferred.
++const reviewedPrinterMakers=[creality,anycubic,elegoo,originalPrusa];
++const printerMakerNames=new Set(reviewedPrinterMakers.map(maker=>key(maker.brand.name)));
++const printerParents=new Set(["creality-ender-3-v3-se", "creality-k1c", "anycubic-kobra-4", "anycubic-photon-mono-m7-pro", "elegoo-neptune-4-pro", "elegoo-mars-5-ultra", "original-prusa-mk4s", "original-prusa-core-one-plus-gen-2"]);
++const reviewedElectronicsMakers:typeof reviewedMakers=[jbl,sony,canon,nikon,otterbox,bowers,klipsch,bangOlufsen,pioneerDj,hisense,tcl,samsung,lg,...reviewedGamingMakers,dell,benq,viewsonic,...reviewedPrinterMakers];
+ for(const maker of reviewedElectronicsMakers)for(const p of maker.products){
+  // Newly added Samsung and LG makers enter only the reviewed exact TV lane.
+  if((maker===samsung||maker===lg)&&p.subcategoryPath.join("/")!=="televisions/television-models")continue;
+  if(p.subcategoryPath[0]==="computers"||monitorMakerNames.has(key(maker.brand.name))){
+   if(!monitorMakerNames.has(key(maker.brand.name))||!monitorParents.has(p.slug)||p.subcategoryPath.join("/")!=="computers/monitors")continue;
+  }
++ if(p.subcategoryPath[0]==="printers-and-scanners"||printerMakerNames.has(key(maker.brand.name))){
++  if(!printerMakerNames.has(key(maker.brand.name))||!printerParents.has(p.slug)||p.subcategoryPath.join("/")!=="printers-and-scanners/3d-printers")continue;
++ }
+  if(p.subcategoryPath[0]==="gaming"||gamingMakerNames.has(key(maker.brand.name))){
+   if(!gamingMakerNames.has(key(maker.brand.name))||!gamingParents.has(p.slug)||p.subcategoryPath.join("/")!=="gaming/consoles")continue;
+  }
+@@ -590,7 +602,7 @@ export function creatorTaggedFitnessRows<T extends Product>(photos:readonly T[],
+   if(category==="fashion"&&!head&&(!olderPair||olderPair.brand!==photo.brand))continue;
+   // The head uses its own current label, never a late older receipt.
+   const isPrivate=isPrivateStagingListingPhoto(photo.image_url);
+-  if((category==="shoes"||category==="accessories"||category==="outdoors"||category==="watches"||category==="beauty"||(category==="electronics"&&(gamingMakerNames.has(key(photo.brand))||monitorMakerNames.has(key(photo.brand)))))&&isPrivate)continue; // Public photo lane only.
++  if((category==="shoes"||category==="accessories"||category==="outdoors"||category==="watches"||category==="beauty"||(category==="electronics"&&(gamingMakerNames.has(key(photo.brand))||monitorMakerNames.has(key(photo.brand))||printerMakerNames.has(key(photo.brand)))))&&isPrivate)continue; // Public photo lane only.
+   if(!isPrivate&&(!publicUri(photo.image_url)||!relatedPhotoPreview(photo)))continue;
+   const decodedLabel=isPrivate&&head&&photo.catalog_variant_id===null?privateLabel?.(photo):null;
+   const label=isPrivate?(decodedLabel&&decodedLabel===reviewedPrivatePhotoProductLabel(photo,true)?decodedLabel:null):
+diff --git a/lib/localKnownPrintedBrand.ts b/lib/localKnownPrintedBrand.ts
+index de8319be..b4fc223a 100644
+--- a/lib/localKnownPrintedBrand.ts
++++ b/lib/localKnownPrintedBrand.ts
+@@ -10,7 +10,10 @@ const validText=(line:WebLabelLine)=>!!line&&typeof line.text==="string"&&line.t
+  Number.isFinite(line.confidence)&&line.confidence>=0&&line.confidence<=1;
+ const valid=(line:WebLabelLine)=>validText(line)&&line.confidence>=.85;
+ const unique=[...new Map([...brands,...food.brands].map(b=>[b.slug,b])).values()];
+-const choices=unique.map(brand=>({brand,forms:[clean(brand.name),...(brand.slug==="red-bull"?["redbull"]:brand.slug==="ski-doo"?["skidoo"]:brand.slug==="ll-bean"?["ll bean","llbean"]:[])].filter(v=>v.replace(/ /g,"").length>=3)}));
++// A reviewed typed parent is not printed-label calibration. Keep these
++// four promoted hobby makers out of printed proposals until separate proof.
++const typedOnlyCatalogNameSlugs=new Set(["creality","anycubic","elegoo","original-prusa"]);
++const choices=unique.filter(brand=>!typedOnlyCatalogNameSlugs.has(brand.slug)).map(brand=>({brand,forms:[clean(brand.name),...(brand.slug==="red-bull"?["redbull"]:brand.slug==="ski-doo"?["skidoo"]:brand.slug==="ll-bean"?["ll bean","llbean"]:[])].filter(v=>v.replace(/ /g,"").length>=3)}));
+ const contains=(line:string,phrase:string)=>(" "+line+" ").includes(" "+phrase+" ");
+ // Stanley drinkware and STANLEY Tools are separate catalog scopes. A bare
+ // printed name cannot identify which maker; only a complete explicit
+diff --git a/lib/uploadCatalogBrands.json b/lib/uploadCatalogBrands.json
+index a6d6a4c8..c39d486c 100644
+--- a/lib/uploadCatalogBrands.json
++++ b/lib/uploadCatalogBrands.json
+@@ -35,6 +35,10 @@
+     "slug": "anker",
+     "name": "Anker"
+   },
++  {
++    "slug": "anycubic",
++    "name": "Anycubic"
++  },
+   {
+     "slug": "aoc",
+     "name": "AOC"
+@@ -207,6 +211,10 @@
+     "slug": "corsair",
+     "name": "Corsair"
+   },
++  {
++    "slug": "creality",
++    "name": "Creality"
++  },
+   {
+     "slug": "creed",
+     "name": "Creed"
+@@ -259,6 +267,10 @@
+     "slug": "dyson",
+     "name": "Dyson"
+   },
++  {
++    "slug": "elegoo",
++    "name": "ELEGOO"
++  },
+   {
+     "slug": "elgato",
+     "name": "Elgato"
+@@ -639,6 +651,10 @@
+     "slug": "ooni",
+     "name": "Ooni"
+   },
++  {
++    "slug": "original-prusa",
++    "name": "Original Prusa"
++  },
+   {
+     "slug": "oris",
+     "name": "Oris"
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index 79c73581..51b945f1 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -68,6 +68,8 @@
+   {"brand":"anker","slug":"anker-soundcore-motion-plus","name":"Soundcore Motion Plus","model":null,"category":"electronics"},
+   {"brand":"anker","slug":"anker-soundcore-space-one","name":"Soundcore Space One","model":null,"category":"electronics"},
+   {"brand":"anker","slug":"anker-soundcore-space-q45","name":"Soundcore Space Q45","model":null,"category":"electronics"},
++  {"brand":"anycubic","slug":"anycubic-kobra-4","name":"Kobra 4","model":"Kobra 4","category":"electronics"},
++  {"brand":"anycubic","slug":"anycubic-photon-mono-m7-pro","name":"Photon Mono M7 Pro","model":"Photon Mono M7 Pro","category":"electronics"},
+   {"brand":"aoc","slug":"aoc-24g2","name":"24G2","model":"24G2","category":"electronics"},
+   {"brand":"aoc","slug":"aoc-27g2","name":"27G2","model":"27G2","category":"electronics"},
+   {"brand":"aoc","slug":"aoc-ag493ucx2","name":"AG493UCX2","model":"AG493UCX2","category":"electronics"},
+@@ -396,6 +398,8 @@
+   {"brand":"corsair","slug":"corsair-virtuoso-rgb-wireless-se","name":"Virtuoso RGB Wireless SE","model":null,"category":"electronics"},
+   {"brand":"corsair","slug":"corsair-virtuoso-rgb-wireless-xt","name":"Virtuoso RGB Wireless XT","model":null,"category":"electronics"},
+   {"brand":"corsair","slug":"corsair-void-rgb-elite-wireless","name":"Void RGB Elite Wireless","model":null,"category":"electronics"},
++  {"brand":"creality","slug":"creality-ender-3-v3-se","name":"Ender-3 V3 SE","model":"Ender-3 V3 SE","category":"electronics"},
++  {"brand":"creality","slug":"creality-k1c","name":"K1C","model":"K1C","category":"electronics"},
+   {"brand":"creed","slug":"creed-aventus","name":"Aventus","model":null,"category":"beauty"},
+   {"brand":"creed","slug":"creed-green-irish-tweed","name":"Green Irish Tweed","model":null,"category":"beauty"},
+   {"brand":"creed","slug":"creed-millesime-imperial","name":"Millesime Imperial","model":null,"category":"beauty"},
+@@ -474,6 +478,8 @@
+   {"brand":"dyson","slug":"dyson-fan-am07","name":"Cool AM07","model":"AM07","category":"home"},
+   {"brand":"dyson","slug":"dyson-purifier-cool-tp07","name":"Purifier Cool TP07","model":"TP07","category":"home"},
+   {"brand":"dyson","slug":"dyson-purifier-hot-cool-hp09","name":"Purifier Hot+Cool Formaldehyde HP09","model":"HP09","category":"home"},
++  {"brand":"elegoo","slug":"elegoo-mars-5-ultra","name":"Mars 5 Ultra","model":"Mars 5 Ultra","category":"electronics"},
++  {"brand":"elegoo","slug":"elegoo-neptune-4-pro","name":"Neptune 4 Pro","model":"Neptune 4 Pro","category":"electronics"},
+   {"brand":"elgato","slug":"elgato-cam-link-4k","name":"Cam Link 4K","model":null,"category":"electronics"},
+   {"brand":"elgato","slug":"elgato-facecam","name":"Facecam","model":null,"category":"electronics"},
+   {"brand":"elgato","slug":"elgato-facecam-pro","name":"Facecam Pro","model":null,"category":"electronics"},
+@@ -1048,6 +1054,8 @@
+   {"brand":"ooni","slug":"ooni-koda-12","name":"Koda 12","model":null,"category":"home"},
+   {"brand":"ooni","slug":"ooni-koda-16","name":"Koda 16","model":null,"category":"home"},
+   {"brand":"ooni","slug":"ooni-volt-12","name":"Volt 12","model":null,"category":"home"},
++  {"brand":"original-prusa","slug":"original-prusa-core-one-plus-gen-2","name":"CORE One+ (Gen 2)","model":"CORE One+ (Gen 2)","category":"electronics"},
++  {"brand":"original-prusa","slug":"original-prusa-mk4s","name":"MK4S","model":"MK4S","category":"electronics"},
+   {"brand":"oris","slug":"oris-aquis-date-01-733-7766-4157","name":"Aquis Date 01 733 7766 4157","model":"01 733 7766 4157","category":"watches"},
+   {"brand":"oris","slug":"oris-aquis-date-calibre-400-01-400-7769-4154","name":"Aquis Date Calibre 400 01 400 7769 4154","model":"01 400 7769 4154","category":"watches"},
+   {"brand":"oris","slug":"oris-aquis-gmt-date-01-798-7754-4135","name":"Aquis GMT Date 01 798 7754 4135","model":"01 798 7754 4135","category":"watches"},
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index fd536e47..682013d0 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -22,7 +22,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+  if(["llbean-manual","llbean-manual-off"].includes(knownBrandMode))return knownBrandMode;
+  if(knownBrandMode==="arai-helmet-manual"&&["on","off"].includes(weakMakerGuidanceMode))return (weakMakerLedgerMode?"weak-maker-ledger-":"weak-maker-guidance-")+weakMakerGuidanceMode;
+- if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed","gaming-nintendo-source","gaming-microsoft-source","gaming-valve-source","monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
++ if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed","gaming-nintendo-source","gaming-microsoft-source","gaming-valve-source","monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office","printer-creality","printer-anycubic","printer-elegoo","printer-prusa","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"){
+   if(["mitutoyo-legacy","mitutoyo-legacy-off","starrett-manual","starrett-manual-off"].includes(knownBrandMode))return knownBrandMode;
+   if(["mitutoyo-model-on","mitutoyo-model-off","stanley-model-on","stanley-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index 2e4c1fef..bb146266 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "4d9224ad05db4b17d6ae2d97c76b1364d0287c279c0f5a28de331814330fbc17",
+-  "starterSha256": "290f7a0f99668da1641b5abb3ae562c889d9c736789530250534d8a6d985b9a0",
++  "manifestSha256": "bc67d431f586b2235eb967c7004328cc61213e1c07893053ffd8105009ce306e",
++  "starterSha256": "18503e237f342eb6f5ae7da397afd485c1dec65e54d0f6471c27dca30d46f0f2",
+   "manifest": {
+-    "files": 265,
+-    "brands": 259,
+-    "products": 1637,
+-    "sourceBackedProducts": 615,
++    "files": 269,
++    "brands": 263,
++    "products": 1645,
++    "sourceBackedProducts": 623,
+     "directCodeProducts": 25,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+-    "brands": 259,
+-    "products": 1637,
++    "brands": 263,
++    "products": 1645,
+     "directCodeProducts": 25,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1513,
++    "noSupportedCodes": 1521,
+     "globallySuggestible": 25,
+     "globallySuggestibleWithVariantIndexes": 124,
+     "suggestibleWithinBrand": 124,
+@@ -61,10 +61,10 @@
+       },
+       {
+         "category": "electronics",
+-        "products": 608,
++        "products": 616,
+         "directCodeProducts": 0,
+         "variantOnlyProducts": 12,
+-        "noSupportedCodes": 596,
++        "noSupportedCodes": 604,
+         "globallySuggestible": 0,
+         "globallySuggestibleWithVariantIndexes": 12,
+         "suggestibleWithinBrand": 12
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 07c5e909..80505dc3 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -357,6 +357,10 @@ const baseSuites = Object.freeze({
+   redBullAdjacentSplitVetoOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"redbull-split-veto-on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   redBullAdjacentSplitVetoOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"redbull-split-veto-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   televisionHisenseCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-hisense"},
++  printerCrealityCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"printer-creality"},
++  printerAnycubicCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"printer-anycubic"},
++  webkitPrinterElegooCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"printer-elegoo" ,PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  webkitPrinterPrusaCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"printer-prusa" ,PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   monitorDellCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"monitor-dell"},
+   webkitMonitorDellCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"monitor-dell",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   monitorBenqCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"monitor-benq"},
+diff --git a/scripts/staging/read-all-reviewed-parent-metadata.sql b/scripts/staging/read-all-reviewed-parent-metadata.sql
+index 8fc89685..5a109da5 100644
+--- a/scripts/staging/read-all-reviewed-parent-metadata.sql
++++ b/scripts/staging/read-all-reviewed-parent-metadata.sql
+@@ -1,5 +1,5 @@
+ -- Generated from exact checked-in manufacturer-backed parent metadata.
+--- Reviewed parent projection SHA-256: 8e35a0d43597a89de005aa96cebbcd244e6bcea4a6dc7c5a9e828202f0a49245
++-- Reviewed parent projection SHA-256: 927d74f9c33b8189658f6b9d4164f1b350fa28221050af4030abce6c7d0a6922
+ -- Designated Staging SQL editor only after separate explicit approval.
+ -- One bounded, read-only receipt across all reviewed parents, not a rollout.
+ -- No photo, account, feedback, variant, barcode, source URL or retailer traffic checks.
+@@ -18,6 +18,8 @@ with recursive expected(product_slug,product_name,brand_slug,brand_name,category
+  ('ami-paris-cotton-trench-coat-uco934co0132a184'::text,'Beige Cotton Trench Coat (Unisex)'::text,'ami-paris'::text,'AMI Paris'::text,'fashion'::text,'Fashion'::text,array['outerwear'::text]::text[],array['Outerwear'::text]::text[],'outerwear'::text,'Outerwear'::text,array['outerwear'::text]::text[],array['Outerwear'::text]::text[],null::text,'active'::text),
+  ('ami-paris-embossed-cotton-t-shirt-uts357726001'::text,'Black Cotton Embossed Ami de Coeur T-Shirt (Unisex)'::text,'ami-paris'::text,'AMI Paris'::text,'fashion'::text,'Fashion'::text,array['apparel'::text,'shirts'::text]::text[],array['Apparel'::text,'Shirts'::text]::text[],'t-shirts'::text,'T-Shirts'::text,array['apparel'::text,'shirts'::text]::text[],array['Apparel'::text,'Shirts'::text]::text[],null::text,'active'::text),
+  ('ami-paris-wool-track-pants-utr929kn0192001'::text,'Black Wool Track Pants (Unisex)'::text,'ami-paris'::text,'AMI Paris'::text,'fashion'::text,'Fashion'::text,array['apparel'::text,'pants'::text]::text[],array['Apparel'::text,'Pants'::text]::text[],'pants'::text,'Pants'::text,array['apparel'::text,'pants'::text]::text[],array['Apparel'::text,'Pants'::text]::text[],null::text,'active'::text),
++ ('anycubic-kobra-4'::text,'Kobra 4'::text,'anycubic'::text,'Anycubic'::text,'electronics'::text,'Electronics'::text,array['printers-and-scanners'::text,'3d-printers'::text]::text[],array['Printers & Scanners'::text,'3D Printers'::text]::text[],'kobra'::text,'Kobra Series'::text,array['printers-and-scanners'::text,'3d-printers'::text]::text[],array['Printers & Scanners'::text,'3D Printers'::text]::text[],'Kobra 4'::text,'active'::text),
++ ('anycubic-photon-mono-m7-pro'::text,'Photon Mono M7 Pro'::text,'anycubic'::text,'Anycubic'::text,'electronics'::text,'Electronics'::text,array['printers-and-scanners'::text,'3d-printers'::text]::text[],array['Printers & Scanners'::text,'3D Printers'::text]::text[],'photon'::text,'Photon Series'::text,array['printers-and-scanners'::text,'3d-printers'::text]::text[],array['Printers & Scanners'::text,'3D Printers'::text]::text[],'Photon Mono M7 Pro'::text,'active'::text),
+  ('arai-classic-v'::text,'Classic-V'::text,'arai'::text,'Arai'::text,'automotive'::text,'Automotive'::text,array['riding-gear'::text,'motorcycle-helmets'::text]::text[],array['Riding Gear'::text,'Motorcycle helmets'::text]::text[],'motorcycle-helmets'::text,'Motorcycle helmets'::text,array['riding-gear'::text,'motorcycle-helmets'::text]::text[],array['Riding Gear'::text,'Motorcycle helmets'::text]::text[],null::text,'active'::text),
+  ('arai-contour-x'::text,'Contour-X'::text,'arai'::text,'Arai'::text,'automotive'::text,'Automotive'::text,array['riding-gear'::text,'motorcycle-helmets'::text]::text[],array['Riding Gear'::text,'Motorcycle helmets'::text]::text[],'motorcycle-helmets'::text,'Motorcycle helmets'::text,array['riding-gear'::text,'motorcycle-helmets'::text]::text[],array['Riding Gear'::text,'Motorcycle helmets'::text]::text[],null::text,'active'::text),
+  ('arai-corsair-x'::text,'Corsair-X'::text,'arai'::text,'Arai'::text,'automotive'::text,'Automotive'::text,array['riding-gear'::text,'motorcycle-helmets'::text]::text[],array['Riding Gear'::text,'Motorcycle helmets'::text]::text[],'motorcycle-helmets'::text,'Motorcycle helmets'::text,array['riding-gear'::text,'motorcycle-helmets'::text]::text[],array['Riding Gear'::text,'Motorcycle helmets'::text]::text[],null::text,'active'::text),
+@@ -137,6 +139,8 @@ with recursive expected(product_slug,product_name,brand_slug,brand_name,category
+  ('coca-cola-cherry-zero-sugar'::text,'Coca-Cola Cherry Zero Sugar'::text,'coca-cola'::text,'Coca-Cola'::text,'food-drink'::text,'Food & Drink'::text,array['beverages'::text,'soft-drinks'::text]::text[],array['Beverages'::text,'Soft Drinks'::text]::text[],'soft-drinks'::text,'Soft Drinks'::text,array['beverages'::text,'soft-drinks'::text]::text[],array['Beverages'::text,'Soft Drinks'::text]::text[],null::text,'active'::text),
+  ('coca-cola-original'::text,'Coca-Cola Original'::text,'coca-cola'::text,'Coca-Cola'::text,'food-drink'::text,'Food & Drink'::text,array['beverages'::text,'soft-drinks'::text]::text[],array['Beverages'::text,'Soft Drinks'::text]::text[],'soft-drinks'::text,'Soft Drinks'::text,array['beverages'::text,'soft-drinks'::text]::text[],array['Beverages'::text,'Soft Drinks'::text]::text[],null::text,'active'::text),
+  ('coca-cola-zero-sugar'::text,'Coca-Cola Zero Sugar'::text,'coca-cola'::text,'Coca-Cola'::text,'food-drink'::text,'Food & Drink'::text,array['beverages'::text,'soft-drinks'::text]::text[],array['Beverages'::text,'Soft Drinks'::text]::text[],'soft-drinks'::text,'Soft Drinks'::text,array['beverages'::text,'soft-drinks'::text]::text[],array['Beverages'::text,'Soft Drinks'::text]::text[],null::text,'active'::text),
++ ('creality-ender-3-v3-se'::text,'Ender-3 V3 SE'::text,'creality'::text,'Creality'::text,'electronics'::text,'Electronics'::text,array['printers-and-scanners'::text,'3d-printers'::text]::text[],array['Printers & Scanners'::text,'3D Printers'::text]::text[],'ender'::text,'Ender Series'::text,array['printers-and-scanners'::text,'3d-printers'::text]::text[],array['Printers & Scanners'::text,'3D Printers'::text]::text[],'Ender-3 V3 SE'::text,'active'::text),
++ ('creality-k1c'::text,'K1C'::text,'creality'::text,'Creality'::text,'electronics'::text,'Electronics'::text,array['printers-and-scanners'::text,'3d-printers'::text]::text[],array['Printers & Scanners'::text,'3D Printers'::text]::text[],'k'::text,'K Series'::text,array['printers-and-scanners'::text,'3d-printers'::text]::text[],array['Printers & Scanners'::text,'3D Printers'::text]::text[],'K1C'::text,'active'::text),
+  ('cuisinart-14-cup-programmable'::text,'14 Cup Programmable Coffee Maker'::text,'cuisinart'::text,'Cuisinart'::text,'home'::text,'Home'::text,array['kitchen'::text,'coffee-makers'::text]::text[],array['Kitchen'::text,'Coffee Makers'::text]::text[],'coffee-makers'::text,'Coffee Makers'::text,array['kitchen'::text,'coffee-makers'::text]::text[],array['Kitchen'::text,'Coffee Makers'::text]::text[],null::text,'active'::text),
+  ('cuisinart-brew-central-12-cup'::text,'Brew Central 12 Cup Programmable Coffee Maker'::text,'cuisinart'::text,'Cuisinart'::text,'home'::text,'Home'::text,array['kitchen'::text,'coffee-makers'::text]::text[],array['Kitchen'::text,'Coffee Makers'::text]::text[],'coffee-makers'::text,'Coffee Makers'::text,array['kitchen'::text,'coffee-makers'::text]::text[],array['Kitchen'::text,'Coffee Makers'::text]::text[],null::text,'active'::text),
+  ('daiwa-fuego-lt'::text,'Fuego LT'::text,'daiwa'::text,'Daiwa'::text,'outdoors'::text,'Outdoors'::text,array['fishing'::text,'spinning-reels'::text]::text[],array['Fishing'::text,'Spinning Reels'::text]::text[],'spinning-reels'::text,'Spinning Reels'::text,array['fishing'::text,'spinning-reels'::text]::text[],array['Fishing'::text,'Spinning Reels'::text]::text[],null::text,'active'::text),
+@@ -171,6 +175,8 @@ with recursive expected(product_slug,product_name,brand_slug,brand_name,category
+  ('ducati-monster'::text,'Monster'::text,'ducati'::text,'Ducati'::text,'automotive'::text,'Automotive'::text,array['vehicles'::text,'motorcycles'::text]::text[],array['Vehicles'::text,'Motorcycles'::text]::text[],'monster'::text,'Monster'::text,array['vehicles'::text,'motorcycles'::text]::text[],array['Vehicles'::text,'Motorcycles'::text]::text[],null::text,'active'::text),
+  ('ducati-multistrada-v2'::text,'Multistrada V2'::text,'ducati'::text,'Ducati'::text,'automotive'::text,'Automotive'::text,array['vehicles'::text,'motorcycles'::text]::text[],array['Vehicles'::text,'Motorcycles'::text]::text[],'multistrada'::text,'Multistrada'::text,array['vehicles'::text,'motorcycles'::text]::text[],array['Vehicles'::text,'Motorcycles'::text]::text[],null::text,'active'::text),
+  ('ducati-scrambler-icon'::text,'Scrambler Icon'::text,'ducati'::text,'Ducati'::text,'automotive'::text,'Automotive'::text,array['vehicles'::text,'motorcycles'::text]::text[],array['Vehicles'::text,'Motorcycles'::text]::text[],'scrambler'::text,'Scrambler'::text,array['vehicles'::text,'motorcycles'::text]::text[],array['Vehicles'::text,'Motorcycles'::text]::text[],null::text,'active'::text),
++ ('elegoo-mars-5-ultra'::text,'Mars 5 Ultra'::text,'elegoo'::text,'ELEGOO'::text,'electronics'::text,'Electronics'::text,array['printers-and-scanners'::text,'3d-printers'::text]::text[],array['Printers & Scanners'::text,'3D Printers'::text]::text[],'mars'::text,'Mars Series'::text,array['printers-and-scanners'::text,'3d-printers'::text]::text[],array['Printers & Scanners'::text,'3D Printers'::text]::text[],'Mars 5 Ultra'::text,'active'::text),
++ ('elegoo-neptune-4-pro'::text,'Neptune 4 Pro'::text,'elegoo'::text,'ELEGOO'::text,'electronics'::text,'Electronics'::text,array['printers-and-scanners'::text,'3d-printers'::text]::text[],array['Printers & Scanners'::text,'3D Printers'::text]::text[],'neptune'::text,'Neptune Series'::text,array['printers-and-scanners'::text,'3d-printers'::text]::text[],array['Printers & Scanners'::text,'3D Printers'::text]::text[],'Neptune 4 Pro'::text,'active'::text),
+  ('everlane-mens-bedford-cord-coaches-jacket-deep-taupe'::text,'Bedford Cord Coaches Jacket (Deep Taupe)'::text,'everlane'::text,'Everlane'::text,'fashion'::text,'Fashion'::text,array['outerwear'::text]::text[],array['Outerwear'::text]::text[],'outerwear'::text,'Outerwear'::text,array['outerwear'::text]::text[],array['Outerwear'::text]::text[],null::text,'active'::text),
+  ('everlane-mens-classic-oxford-shirt-white-standard'::text,'The Classic Oxford Shirt (White, Standard)'::text,'everlane'::text,'Everlane'::text,'fashion'::text,'Fashion'::text,array['apparel'::text,'shirts'::text]::text[],array['Apparel'::text,'Shirts'::text]::text[],'shirts'::text,'Shirts'::text,array['apparel'::text,'shirts'::text]::text[],array['Apparel'::text,'Shirts'::text]::text[],null::text,'active'::text),
+  ('everlane-mens-everyday-straight-fit-chino-olive-night'::text,'Everyday Straight-Fit Chino (Olive Night)'::text,'everlane'::text,'Everlane'::text,'fashion'::text,'Fashion'::text,array['apparel'::text,'pants'::text]::text[],array['Apparel'::text,'Pants'::text]::text[],'pants'::text,'Pants'::text,array['apparel'::text,'pants'::text]::text[],array['Apparel'::text,'Pants'::text]::text[],null::text,'active'::text),
+@@ -407,6 +413,8 @@ with recursive expected(product_slug,product_name,brand_slug,brand_name,category
+  ('nintendo-switch-oled'::text,'Nintendo Switch OLED Model'::text,'nintendo'::text,'Nintendo'::text,'electronics'::text,'Electronics'::text,array['gaming'::text,'consoles'::text]::text[],array['Gaming'::text,'Consoles'::text]::text[],'switch'::text,'Switch'::text,array['gaming'::text,'consoles'::text]::text[],array['Gaming'::text,'Consoles'::text]::text[],null::text,'active'::text),
+  ('nomatic-backpack'::text,'Backpack'::text,'nomatic'::text,'NOMATIC'::text,'accessories'::text,'Accessories'::text,array['bags'::text]::text[],array['Bags'::text]::text[],'bags'::text,'Bags'::text,array['bags'::text]::text[],array['Bags'::text]::text[],null::text,'active'::text),
+  ('nomatic-travel-pack'::text,'Travel Pack'::text,'nomatic'::text,'NOMATIC'::text,'accessories'::text,'Accessories'::text,array['bags'::text]::text[],array['Bags'::text]::text[],'bags'::text,'Bags'::text,array['bags'::text]::text[],array['Bags'::text]::text[],null::text,'active'::text),
++ ('original-prusa-core-one-plus-gen-2'::text,'CORE One+ (Gen 2)'::text,'original-prusa'::text,'Original Prusa'::text,'electronics'::text,'Electronics'::text,array['printers-and-scanners'::text,'3d-printers'::text]::text[],array['Printers & Scanners'::text,'3D Printers'::text]::text[],'core-one'::text,'CORE One Series'::text,array['printers-and-scanners'::text,'3d-printers'::text]::text[],array['Printers & Scanners'::text,'3D Printers'::text]::text[],'CORE One+ (Gen 2)'::text,'active'::text),
++ ('original-prusa-mk4s'::text,'MK4S'::text,'original-prusa'::text,'Original Prusa'::text,'electronics'::text,'Electronics'::text,array['printers-and-scanners'::text,'3d-printers'::text]::text[],array['Printers & Scanners'::text,'3D Printers'::text]::text[],'mk'::text,'MK Series'::text,array['printers-and-scanners'::text,'3d-printers'::text]::text[],array['Printers & Scanners'::text,'3D Printers'::text]::text[],'MK4S'::text,'active'::text),
+  ('otterbox-iphone-17-commuter-series-case'::text,'iPhone 17 Commuter Series Case'::text,'otterbox'::text,'OtterBox'::text,'electronics'::text,'Electronics'::text,array['phones'::text,'phone-cases'::text]::text[],array['Phones'::text,'Phone Cases'::text]::text[],'commuter'::text,'Commuter Series'::text,array['phones'::text,'phone-cases'::text]::text[],array['Phones'::text,'Phone Cases'::text]::text[],null::text,'active'::text),
+  ('otterbox-iphone-17-defender-series-pro-case'::text,'iPhone 17 Defender Series Pro Case'::text,'otterbox'::text,'OtterBox'::text,'electronics'::text,'Electronics'::text,array['phones'::text,'phone-cases'::text]::text[],array['Phones'::text,'Phone Cases'::text]::text[],'defender-pro'::text,'Defender Series Pro'::text,array['phones'::text,'phone-cases'::text]::text[],array['Phones'::text,'Phone Cases'::text]::text[],null::text,'active'::text),
+  ('otterbox-iphone-17-symmetry-series-case'::text,'iPhone 17 Symmetry Series Case'::text,'otterbox'::text,'OtterBox'::text,'electronics'::text,'Electronics'::text,array['phones'::text,'phone-cases'::text]::text[],array['Phones'::text,'Phone Cases'::text]::text[],'symmetry'::text,'Symmetry Series'::text,array['phones'::text,'phone-cases'::text]::text[],array['Phones'::text,'Phone Cases'::text]::text[],null::text,'active'::text),
+@@ -660,9 +668,9 @@ with recursive expected(product_slug,product_name,brand_slug,brand_name,category
+  select outcome,count(*) as count from outcomes group by outcome
+ )
+ select jsonb_build_object('scope','manufacturer-reviewed parent metadata only; source, code, variant, photo and device proof separate',
+- 'expected_parent_projection_sha256','8e35a0d43597a89de005aa96cebbcd244e6bcea4a6dc7c5a9e828202f0a49245',
++ 'expected_parent_projection_sha256','927d74f9c33b8189658f6b9d4164f1b350fa28221050af4030abce6c7d0a6922',
+  'expected_count',count(*),'exact_count',count(*) filter(where outcome='exact-reviewed-parent'),
+- 'all_expected_parent_metadata_present',count(*)=615 and bool_and(outcome='exact-reviewed-parent'),
++ 'all_expected_parent_metadata_present',count(*)=623 and bool_and(outcome='exact-reviewed-parent'),
+  'outcome_counts',(select jsonb_object_agg(outcome,count) from tally),
+  'apply_approved',false,'physical_device_tested',false,'source_url_checked',false,'variant_or_code_checked',false,
+  'rows',jsonb_agg(to_jsonb(outcomes) order by product_slug)) as all_reviewed_parent_metadata
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 762f9b79..db4cd7d0 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -15677,7 +15677,7 @@ test(discoveryPhotoRecovery
+       }
+       if(process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS){
+         const on=["on","expanded-on"].includes(process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS);
+-        const hobbyNames=process.env.PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT==="5",marineNames=process.env.PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT==="4",broadNames=process.env.PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT==="3",newNames=process.env.PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT==="2",crossNiche=hobbyNames||marineNames||broadNames||newNames||process.env.PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT==="1",name=hobbyNames?"Creality":marineNames?"Mercury Marine":broadNames?"CHEMEX":newNames?"Vuori":crossNiche?"Darn Tough":expandedNameHints?"Taylor Stitch":"Yamaha",manualName=hobbyNames?"Fixture 3D printer":marineNames?"Fixture outboard motor":broadNames?"Fixture pour-over carafe":newNames?"Fixture running shirt":crossNiche?"Fixture hiking socks":expandedNameHints?"Fixture Cable Knit Sweater":"Fixture Trail Sled",category=hobbyNames?"electronics":marineNames?"outdoors":broadNames?"home":crossNiche?"fashion":expandedNameHints?"fashion":"automotive",categoryName=hobbyNames?"Electronics":marineNames?"Outdoors":broadNames?"Home":crossNiche?"Fashion":expandedNameHints?"Fashion":"Automotive",canonicalName=expandedNameHints?"PUMA":"Ducati";
++        const hobbyNames=process.env.PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT==="5",marineNames=process.env.PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT==="4",broadNames=process.env.PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT==="3",newNames=process.env.PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT==="2",crossNiche=hobbyNames||marineNames||broadNames||newNames||process.env.PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT==="1",name=hobbyNames?"Snapmaker":marineNames?"Mercury Marine":broadNames?"CHEMEX":newNames?"Vuori":crossNiche?"Darn Tough":expandedNameHints?"Taylor Stitch":"Yamaha",manualName=hobbyNames?"Fixture 3D printer":marineNames?"Fixture outboard motor":broadNames?"Fixture pour-over carafe":newNames?"Fixture running shirt":crossNiche?"Fixture hiking socks":expandedNameHints?"Fixture Cable Knit Sweater":"Fixture Trail Sled",category=hobbyNames?"electronics":marineNames?"outdoors":broadNames?"home":crossNiche?"fashion":expandedNameHints?"fashion":"automotive",categoryName=hobbyNames?"Electronics":marineNames?"Outdoors":broadNames?"Home":crossNiche?"Fashion":expandedNameHints?"Fashion":"Automotive",canonicalName=expandedNameHints?"PUMA":"Ducati";
+         const button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true});
+         const textName=page.getByRole("textbox",{name:"Product name (optional)",exact:true});
+         const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
+@@ -15697,7 +15697,7 @@ test(discoveryPhotoRecovery
+         const hint=button("Brand suggestion: "+name+" · name only");
+         if(newNames||broadNames||marineNames||hobbyNames){
+           const before=productReads;
+-          for(const [typed,label] of hobbyNames?[["original prusa","Original Prusa"],["anycubic","Anycubic"],["elegoo","ELEGOO"],["xtool","xTool"],["korg","KORG"],["ibanez","Ibanez"]]:marineNames?[["can am","Can-Am"],["sea doo","Sea-Doo"],["roesle","RÖSLE"],["villeroy and boch","Villeroy & Boch"],["st croix rods","St. Croix Rod"],["coach","Coach"]]:broadNames?[["kef","KEF"],["karcher","Kärcher"],["marantz","Marantz"],["therm a rest","Therm-a-Rest"],["la roche posay","La Roche-Posay"]]:[["alo","ALO"],["e l f cosmetics","e.l.f. Cosmetics"],["matco tools","Matco Tools"],["nemo equipment","NEMO Equipment"]]){
++          for(const [typed,label] of hobbyNames?[["gibson","Gibson"],["roland","Roland"],["glowforge","Glowforge"],["xtool","xTool"],["korg","KORG"],["ibanez","Ibanez"]]:marineNames?[["can am","Can-Am"],["sea doo","Sea-Doo"],["roesle","RÖSLE"],["villeroy and boch","Villeroy & Boch"],["st croix rods","St. Croix Rod"],["coach","Coach"]]:broadNames?[["kef","KEF"],["karcher","Kärcher"],["marantz","Marantz"],["therm a rest","Therm-a-Rest"],["la roche posay","La Roche-Posay"]]:[["alo","ALO"],["e l f cosmetics","e.l.f. Cosmetics"],["matco tools","Matco Tools"],["nemo equipment","NEMO Equipment"]]){
+             await brand.fill(typed);
+             const choice=button("Brand suggestion: "+label+" · name only");
+             if(on){await choice.waitFor();await choice.press("Enter");await visibleText("Brand name only. No catalog product is linked. Enter an optional product name below, or keep the photo and caption.").waitFor();assert.equal(await brand.inputValue(),label);assert.equal(await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).count(),0);assert.equal(await link.inputValue(),"");}
+@@ -15706,7 +15706,7 @@ test(discoveryPhotoRecovery
+           }
+           assert.equal(productReads,before);assert.equal(publishWrites,0);
+         }
+-        await brand.fill(hobbyNames?"creality":marineNames?"mercury marine":broadNames?"chemex":newNames?"vuori":crossNiche?"darn tough":name);
++        await brand.fill(hobbyNames?"snapmaker":marineNames?"mercury marine":broadNames?"chemex":newNames?"vuori":crossNiche?"darn tough":name);
+         if(!on){await visibleText("Can’t find it? Keep what you typed. You can still post without a product.").waitFor();assert.equal(await hint.count(),0);assert.equal(await caption.inputValue(),captionText);assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;}
+         await hint.waitFor();await hint.press("Enter");
+         await visibleText("Brand name only. No catalog product is linked. Enter an optional product name below, or keep the photo and caption.").waitFor();
+@@ -17466,7 +17466,7 @@ test(discoveryPhotoRecovery
+       let imageLocator;
+       let viewImageReads = 0,precisionWithheldReads=0;
+       const precisionPeerImage=origin+"/fixture-precision-peer.png",precisionWithheldImage=origin+"/fixture-precision-withheld.png";
+-      if(expectedCatalog?.precisionPeers||expectedCatalog?.gamingPeers||expectedCatalog?.monitorPeers||expectedCatalog?.owalaPeers||expectedCatalog?.bagPeers||expectedCatalog?.shoePeers||expectedCatalog?.newWatchPeers){
++      if(expectedCatalog?.precisionPeers||expectedCatalog?.gamingPeers||expectedCatalog?.monitorPeers||expectedCatalog?.printerPeers||expectedCatalog?.owalaPeers||expectedCatalog?.bagPeers||expectedCatalog?.shoePeers||expectedCatalog?.newWatchPeers){
+         await page.route(precisionPeerImage,r=>r.fulfill({contentType:"image/png",body:fixtureAvatarPng}));
+         await page.route(precisionWithheldImage,r=>{precisionWithheldReads++;return r.fulfill({contentType:"image/png",body:fixtureAvatarPng});});
+       }
+@@ -17516,6 +17516,15 @@ test(discoveryPhotoRecovery
+               peer(902,"Other exact Mitutoyo caliper","Mitutoyo","ABSOLUTE Digimatic Caliper 500-196-32"),
+               peer(903,"Hidden precision photo","Starrett","Electronic Slide Caliper EC799A-6/150",true));
+           }
++          if(expectedCatalog?.printerPeers){
++            const peer=(n,title,brand,product_label,hidden=false)=>{
++              const id="96700000-0000-4000-8000-"+String(n).padStart(12,"0");
++              return {...row,id,title,brand,product_label,user_id:sellerId,image_url:hidden?precisionWithheldImage:precisionPeerImage,created_at:"2026-12-21T07:00:00Z",product_moderation:{product_id:id,status:hidden?"hidden":"approved",is_hidden:hidden,is_blurred:false}};
++            };
++            const c=expectedCatalog.printerPeers;
++            state.collectionAdditions.push(peer(901,"Other reviewed 3D printer",expectedBrand,c.sameMaker),peer(902,"Competing printer maker",c.otherMaker,c.otherProduct),
++              peer(903,"Separate console photo","Nintendo","Nintendo Switch 2"),peer(904,"Unreviewed printer package",expectedBrand,expectedProductLabel+" bundle"),peer(905,"Hidden printer photo",expectedBrand,expectedProductLabel,true));
++          }
+           if(expectedCatalog?.monitorPeers){
+             const peer=(n,title,brand,product_label,hidden=false)=>{
+               const id="95300000-0000-4000-8000-"+String(n).padStart(12,"0");
+@@ -17642,6 +17651,14 @@ test(discoveryPhotoRecovery
+             await choose(expectedProductLabel).press("Enter");await tile(postTitle).waitFor();
+             assert.equal(await tile("Other exact Starrett caliper").count(),0);assert.equal(await tile("Hidden precision photo").count(),0);
+             assert.equal(precisionWithheldReads,0);
++          }else if(expectedCatalog.printerPeers){
++            const choose=name=>page.getByRole("button",{name:"Browse creator-tagged "+categoryLabel+": "+name,exact:true});
++            const tile=name=>page.getByRole("button",{name:"Open "+name,exact:true});
++            await tile("Separate console photo").waitFor();assert.equal(await tile("Unreviewed printer package").count(),0);assert.equal(await tile("Hidden printer photo").count(),0);
++            await choose("Printers & Scanners").press("Enter");assert.equal(await tile("Separate console photo").count(),0);
++            await choose("3D Printers").press("Enter");await tile(postTitle).waitFor();await tile("Other reviewed 3D printer").waitFor();await tile("Competing printer maker").waitFor();
++            await choose(expectedBrand).press("Enter");assert.equal(await tile("Competing printer maker").count(),0);await tile("Other reviewed 3D printer").waitFor();
++            await choose(expectedProductLabel).press("Enter");await tile(postTitle).waitFor();assert.equal(await tile("Other reviewed 3D printer").count(),0);assert.equal(precisionWithheldReads,0);
+           }else if(expectedCatalog.monitorPeers){
+             const choose=name=>page.getByRole("button",{name:"Browse creator-tagged "+categoryLabel+": "+name,exact:true});
+             const tile=name=>page.getByRole("button",{name:"Open "+name,exact:true});
+@@ -18501,6 +18518,25 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,product,{id:null,category:"electronics",creatorDepartment:"Gaming",creatorLeaf:"Consoles",gamingPeers:{otherMaker,otherProduct,sameMaker},...(sourceOn?{url:expectedSource,sourceAttempt:true}:{})});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
++        if(["printer-creality","printer-anycubic","printer-elegoo","printer-prusa"].includes(knownBrandMode)){
++          const [maker,model,alternate,wrongMaker,wrongModel]={
++            "printer-creality":["Creality","K1C","Ender-3 V3 SE","Anycubic","Kobra 4"],
++            "printer-anycubic":["Anycubic","Photon Mono M7 Pro","Kobra 4","ELEGOO","Neptune 4 Pro"],
++            "printer-elegoo":["ELEGOO","Mars 5 Ultra","Neptune 4 Pro","Original Prusa","MK4S"],
++            "printer-prusa":["Original Prusa","CORE One+ (Gen 2)","MK4S","Creality","K1C"],
++          }[knownBrandMode];
++          const button=name=>page.getByRole("button",{name,exact:true}),original=await labelBytes(["FIXTURE PRINTER"]);
++          await pickPhoto(original,"fixture-unmarked-printer.png");await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
++          assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);assert.equal(publishWrites,0);
++          await brand.fill(maker);await button("Brand suggestion: "+maker).press("Enter");const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});
++          await search.fill(wrongModel);await visibleText("No matching products for "+maker+". You can still post.").waitFor();
++          await search.fill(alternate);await button("Product suggestion: "+alternate+", "+alternate).press("Enter");await visibleText("Electronics · Filled from the product").waitFor();await button("Change selected product").press("Enter");
++          await search.fill(model);await button("Product suggestion: "+model+", "+model).press("Enter");
++          await visibleText("Electronics · Filled from the product").waitFor();await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
++          assert.equal(await button("Add official product page").count(),0);assert.equal(await page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}).inputValue(),"");
++          assert.equal(await caption.inputValue(),postTitle);assert.equal(await brand.inputValue(),maker);assert.equal(publishWrites,0);
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,model,{id:null,category:"electronics",creatorDepartment:"Printers & Scanners",creatorLeaf:"3D Printers",printerPeers:{sameMaker:alternate,otherMaker:wrongMaker,otherProduct:wrongModel}});completeCreatorEndpoint(knownBrandMode);return;
++        }
+         if(["monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office"].includes(knownBrandMode)){
+           const [maker,model,otherModel,product,otherProduct,wrongMaker,wrongModel,wrongProduct]={
+             "monitor-dell":["Dell","U2723QE","U3223QE","UltraSharp U2723QE","UltraSharp U3223QE","BenQ","PD3220U","PD3220U"],
+diff --git a/scripts/test-reviewed-3d-printer-parents.mjs b/scripts/test-reviewed-3d-printer-parents.mjs
+new file mode 100644
+index 00000000..f934fd94
+--- /dev/null
++++ b/scripts/test-reviewed-3d-printer-parents.mjs
+@@ -0,0 +1,73 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import creality from "../catalog-data/electronics/creality.json" with {type:"json"};
++import anycubic from "../catalog-data/electronics/anycubic.json" with {type:"json"};
++import elegoo from "../catalog-data/electronics/elegoo.json" with {type:"json"};
++import prusa from "../catalog-data/electronics/original-prusa.json" with {type:"json"};
++import taxonomy from "../catalog-data/taxonomy.json" with {type:"json"};
++import starter from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
++import printed from "../lib/reviewedManufacturerModelRoster.json" with {type:"json"};
++import official from "../lib/reviewedOfficialProductPages.json" with {type:"json"};
++import {creatorTaggedFitnessRows,creatorTaggedFitnessChoices,creatorTaggedFitnessPhotos,chooseCreatorTaggedFitnessStep} from "../lib/creatorTaggedFitnessBrowse.ts";
++import {indexUploadStarterProducts,rankUploadProductSuggestions} from "../lib/uploadProductSuggestionRank.ts";
++import {mergeReviewedBrandNameHints} from "../lib/reviewedBrandNameHints.ts";
++import {reviewPrintedNameHint,localKnownPrintedBrand,observedCompleteReviewedMakerSlugs} from "../lib/localKnownPrintedBrand.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {creatorLabelRelatedPhotos} from "../lib/creatorLabelRelatedPhotos.ts";
++import {requiredCreatorJourneyEndpoint} from "./fixtures/canonical-mode-routing.mjs";
++const docs=[creality,anycubic,elegoo,prusa],path=["printers-and-scanners","3d-printers"];
++const expected=docs.flatMap(d=>d.products.map(p=>({d,p})));
++const id=n=>"96700000-0000-4000-8000-"+String(n).padStart(12,"0");
++const row=(n,brand,product_label,extra={})=>({id:id(n),title:"Fixture caption",category:"electronics",brand,product_label,user_id:id(999+n),price:null,url:null,image_url:"https://fixture.invalid/printer-"+n+".png",catalog_product_id:null,catalog_variant_id:null,created_at:"2026-12-27T12:00:00Z",moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++test("eight explicit US manufacturer parents belong to the 3D printer leaf, never a package or source offer",()=>{
++ const leaf=taxonomy.categories.find(c=>c.slug==="electronics").subcategories.find(x=>x.slug===path[0]).subcategories.find(x=>x.slug===path[1]);assert.equal(leaf.name,"3D Printers");
++ assert.deepEqual(expected.map(x=>x.p.name),["Ender-3 V3 SE","K1C","Kobra 4","Photon Mono M7 Pro","Neptune 4 Pro","Mars 5 Ultra","MK4S","CORE One+ (Gen 2)"]);
++ const idx=indexUploadStarterProducts(starter),fromStarter=p=>({id:null,key:p.slug,name:p.name,model:p.model,category:p.category});
++ for(const {d,p} of expected){
++   const f=d.families.find(x=>x.slug===p.family);
++   assert.deepEqual(f.subcategoryPath,path);assert.deepEqual(p.subcategoryPath,path);
++   assert.equal(p.source.type,"manufacturer");assert.equal(p.source.market,"US");assert.equal(p.source.lastVerifiedAt,"2026-12-27");assert.equal(p.source.scope,"manufacturer-family-page");assert.equal(new URL(p.source.url).protocol,"https:");
++   assert.deepEqual(p.variants,[]);assert.equal(printed.some(x=>x.product===p.slug),false);assert.equal(official.some(x=>x.key===p.slug),false);
++   const choice=rankUploadProductSuggestions({brand:d.brand.slug,term:p.modelNumber,live:[],starter:idx,fromStarter});
++   assert.equal(choice[0]?.key,p.slug);assert.equal(choice[0]?.category,"electronics");
++   for(const other of docs.filter(x=>x!==d))assert.equal(rankUploadProductSuggestions({brand:other.brand.slug,term:p.modelNumber,live:[],starter:idx,fromStarter}).some(x=>x.key===p.slug),false);
++ }
++});
++test("promoted typed makers retain missing-catalog fallback, ordinary catalog wins, printed evidence is still withheld",()=>{
++ const known=brands.map(r=>({...r,id:null}));
++ for(const d of docs){
++   const local=known.find(r=>r.slug===d.brand.slug);
++   assert.deepEqual(mergeReviewedBrandNameHints(d.brand.name,[local],known,true),[local]);
++   assert.deepEqual(mergeReviewedBrandNameHints(d.brand.name,[],known,true),[]);
++   assert.deepEqual(mergeReviewedBrandNameHints(d.brand.name,[],[],true),[{slug:"name-hint-"+d.brand.slug,name:d.brand.name,id:null}]);
++   for(const p of d.products){
++     const lines=[d.brand.name,p.modelNumber].map(text=>({text,confidence:.99}));
++     assert.equal(localKnownPrintedBrand(lines),null);
++     assert.deepEqual(observedCompleteReviewedMakerSlugs(lines),[]);
++     assert.deepEqual(reviewPrintedNameHint(lines,true),{state:"none"});
++     assert.equal(localAutomaticLabelPick(lines),null);
++   }
++ }
++});
++test("the public creator photo funnel narrows printer → brand → exact model and never projects private or unreviewed labels",()=>{
++ const valid=expected.map(({d,p},i)=>row(i+1,d.brand.name,p.name));
++ const camera=row(20,"Canon","EOS R6 Mark II"),consolePhoto=row(21,"Nintendo","Nintendo Switch 2");
++ const invalid=[row(30,"Creality","Ender-3 V3 SE combo"),row(31,"Anycubic","K1C"),row(32,"Original Prusa","CORE One"),row(33,"ELEGOO","Neptune"),row(34,"Creality",null,{title:"Ender-3 V3 SE"}),row(35,"Creality","K1C",{catalog_product_id:id(44)}),row(36,"Anycubic","Kobra 4",{catalog_variant_id:id(45)}),row(37,"ELEGOO","Mars 5 Ultra",{moderation:{product_id:id(37),status:"approved",is_hidden:true,is_blurred:false}}),row(38,"Creality","K1C",{image_url:"https://vmyxehlsuxkgfebbbzmv.supabase.co/storage/v1/object/public/product-images/"+id(1037)+"/1797850000000-a1.png"})];
++ const all=[...valid,camera,consolePhoto,...invalid],head=new Set(all.map(x=>x.id));
++ const rows=creatorTaggedFitnessRows(all,head,new Map(),true,"electronics",()=>{throw Error("no private printer label authorized");});
++ assert.deepEqual(rows.map(x=>x.photo),[...valid,camera,consolePhoto]);
++ const department=chooseCreatorTaggedFitnessStep(rows,{},path[0]),leaf=chooseCreatorTaggedFitnessStep(rows,department,path[1]);
++ const choices=creatorTaggedFitnessChoices(rows,leaf);
++ assert.deepEqual(choices.map(x=>[x.id,x.count]),[["anycubic",2],["creality",2],["elegoo",2],["original-prusa",2]]);
++ const maker=chooseCreatorTaggedFitnessStep(rows,leaf,"creality");
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,maker),valid.slice(0,2));
++ const exact=chooseCreatorTaggedFitnessStep(rows,maker,"creality-k1c");
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,exact),[valid[1]]);
++ assert.deepEqual(creatorTaggedFitnessRows(all,head,new Map(),false,"electronics"),[]);
++ const peer=row(39,"Creality","K1C");
++ assert.deepEqual(creatorLabelRelatedPhotos(valid[1],all.concat(peer),new Set(),()=>true,null,true,false,true),[peer]);
++});
++test("each named creator journey must finish the exact printer endpoint",()=>{
++ for(const knownBrandMode of ["printer-creality","printer-anycubic","printer-elegoo","printer-prusa"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);
++});
+diff --git a/scripts/test-reviewed-brand-name-hints.mjs b/scripts/test-reviewed-brand-name-hints.mjs
+index 1fb485f9..1b618092 100644
+--- a/scripts/test-reviewed-brand-name-hints.mjs
++++ b/scripts/test-reviewed-brand-name-hints.mjs
+@@ -12,7 +12,7 @@ test("121 manufacturer names have source evidence but no runtime URL, product or
+  assert.deepEqual(roster,sources.map(r=>({slug:"name-hint-"+r.slug,name:r.name})));
+  const catalogRows=[...brands,...food.brands].map(r=>({...r,id:null}));
+  const occupied=new Set(catalogRows.map(r=>key(r.name)));
+- const promoted=new Set(["Harley-Davidson","Indian Motorcycle","Triumph Motorcycles","Arctic Cat","Ski-Doo","Polaris","Dickies","Ralph Lauren","L.L.Bean","REI Co-op","Buck Mason","Kawasaki","OtterBox","PowerBlock","Bowers & Wilkins","Klipsch","Bang & Olufsen","Hario","Hydro Flask","Nalgene","All-Clad","Lodge Cast Iron","Bialetti","Minn Kota","Ducati","Honda","TEKTON","GEARWRENCH","Owala","Everlane"]);
++ const promoted=new Set(["Harley-Davidson","Indian Motorcycle","Triumph Motorcycles","Arctic Cat","Ski-Doo","Polaris","Dickies","Ralph Lauren","L.L.Bean","REI Co-op","Buck Mason","Kawasaki","OtterBox","PowerBlock","Bowers & Wilkins","Klipsch","Bang & Olufsen","Hario","Hydro Flask","Nalgene","All-Clad","Lodge Cast Iron","Bialetti","Minn Kota","Ducati","Honda","TEKTON","GEARWRENCH","Owala","Everlane","Creality","Anycubic","ELEGOO","Original Prusa"]);
+  assert.equal(new Set(roster.map(r=>key(r.name))).size,121);
+  for(const row of roster){
+   assert.equal(occupied.has(key(row.name)),promoted.has(row.name));
