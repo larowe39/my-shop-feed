@@ -1,0 +1,48 @@
+{
+  "baseOverlaySha256": "591ee8296d373e1d0b5cb61aed40101c4fb0e8cf9b780c3fbe69dd2dd23f738a",
+  "sourceCommit": "fff05a6963d1dc8e721d0b8a201c48b32ed80f39",
+  "baseSource": "173a27c9ef645fd625dd4431595dd1d7cc1ec8c6",
+  "patchSha256": "3a44dbbf5238df7931a22132fe48f11d5a9a06b04bda8878ecd3fb7509211adc",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "b0990d23017d597c6ebc57d7f06cf8ea85901b959bbd7f3233a2537459688c76",
+      "afterSha256": "3776b7af1a638fd75a0eee1aff95938d8c1096f381d247e8b1d9d893fcde2124"
+    },
+    {
+      "path": "docs/reviewed-socket-set-catalog.md",
+      "beforeSha256": "75939a019f62b26853c4b9f8589c40537a3e2a624b8a6119334bf707420c8d2c",
+      "afterSha256": "6b5c49248ae4d5479c661b6340f65717e6563e5100313843e625904a2bcf6b13"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "ac13dad5cd0011f73c6564cf187944435f6da73c8cd5198990dd96465cb80d7d",
+      "afterSha256": "c2b56cdb66658fc76e5649fac83fa3342c6e62569b91a800bc5897e1027f21d7"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "277339e3e5181998b313681b810d843e29953d07f97c69c9a079d99f011f4d05",
+      "afterSha256": "85ff22341efe7876bba531791c92a9c21ba77b957c7fdb7c6b8b80471e0d0d69"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "926b409dfec71514938acd8a0e3f9ccb67a9bec860e7df646aebb881f5c01aa4",
+      "afterSha256": "8e606f8bd332697e6e36398f397d1d35321c2489d7b7ca1cffd052ce2c4b582e"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "d5264af5465be27772f36123c6a33788d69408757aeb6652eed99fa74fd17237",
+      "afterSha256": "0051a14edcc9d4c0fdaa79bb464a2999e11f78f13ea45fdc8e2b4421533b54d6"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "d3b11d92bcdeb7761a21abcc84538b8a71be000da4dbff8942362931da786ca2",
+      "afterSha256": "29c93a076155122e1b673aa866dc82b6ccabf4a29dd655aaa3cff4518b022709"
+    },
+    {
+      "path": "scripts/test-reviewed-socket-set-catalog.mjs",
+      "beforeSha256": "e96c466a1c537a052d2dc96974e930dff13e840258247bb48fd791427a20b5c0",
+      "afterSha256": "6f8a652a37cfd24d6de9b531879cf6550be402e62244df8585da33d81b002f34"
+    }
+  ]
+}

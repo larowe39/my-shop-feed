@@ -1,0 +1,276 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index 1f2deff..c84dc13 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -2004,6 +2004,8 @@ function SignedInUpload() {
+                   <Text style={themedText(styles.captionHint)}>Official page for this exact furniture configuration. Check the finish, size and article number against your item before adding it.</Text>}
+                 {officialSource&&taggedBrand?.slug==="riedel"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official two-glass set page. Check the article number; identifying a loose glass from a photo does not establish its set.</Text>}
++                {officialSource&&["tekton","gearwrench"].includes(taggedBrand?.slug??"")&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
++                  <Text style={themedText(styles.captionHint)}>Official page for this exact maker set number. Confirm your complete set; a single socket or photo does not establish the set contents.</Text>}
+                 {officialSource&&taggedBrand?.slug==="oxo"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official page for this exact maker product number. Check the configuration before adding it; a similar-looking appliance is not a match.</Text>}
+                 {officialSource&&(!url.trim()||differentOfficialSource)&&!needsPublishReview&&(
+diff --git a/docs/reviewed-socket-set-catalog.md b/docs/reviewed-socket-set-catalog.md
+index 21ca123..e3e88cb 100644
+--- a/docs/reviewed-socket-set-catalog.md
++++ b/docs/reviewed-socket-set-catalog.md
+@@ -17,8 +17,9 @@ These choices are under Automotive > Tools > Socket Sets.
+ The order codes are explicit **manual product searches**, not evidence that
+ one socket, a common tool marking, or a crop depicts the entire set. A
+ confirmed creator label remains an unlinked tag until independently matched
+-to an approved catalog ID. No image, visual reference, paid service, price,
+-retailer link, or image rights have been added.
++to an approved catalog ID. No image, visual reference, paid service, price or image rights have been added.
++Six exact manufacturer source pages may be offered only with the separately opted-in
++source feature; the uploader must deliberately accept the optional link.
+ 
+ Manufacturer pages for the three GEARWRENCH choices also list UPCs. Those
+ codes are reviewed separately as exact UPC parent-set fields in the opt-in local
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index e63d6b6..5514f95 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -444,6 +444,15 @@ const reviewedMilwaukeeM12Paths:Readonly<Record<string,readonly [string,string]>
+   "milwaukee-3453-22":["3453-22","/products/details/m12-fuel-1-4-hex-impact-driver-kit/3453-22"],
+   "milwaukee-3497-22":["3497-22","/3497-22"],
+ });
++// Exact order-code pages for the six reviewed socket sets only.
++const reviewedSocketSetPaths:Readonly<Record<string,readonly [string,string,string]>>=Object.freeze({
++  "tekton-shd91106":["SHD91106","www.tekton.com","/3-8-inch-drive-deep-6-point-socket-set-shd91106"],
++  "tekton-shd91114":["SHD91114","www.tekton.com","/3-8-inch-drive-deep-6-point-socket-set-shd91114"],
++  "tekton-sid91401":["SID91401","www.tekton.com","/3-8-inch-drive-shallow-and-deep-6-point-impact-socket-set-sid91401"],
++  "gearwrench-80552":["80552","www.gearwrench.com","/all-tools/ratchets-sockets/chrome-sockets/80552-14-piece-38-drive-6-point-standard-metric-socket-set"],
++  "gearwrench-80553":["80553","www.gearwrench.com","/all-tools/ratchets-sockets/chrome-sockets/80553-13-piece-38-drive-6-point-standard-sae-socket-set"],
++  "gearwrench-80565":["80565","www.gearwrench.com","/all-tools/ratchets-sockets/chrome-sockets/80565-10-piece-38-drive-6-point-flex-metric-socket-set"],
++});
+ const reviewedStanleyToolPaths:Readonly<Record<string,readonly [string,string]>>=Object.freeze({
+   "stanley-tools-fmht38316s":["FMHT38316S","/en-us/product/fmht38316s/16-ft-x-1-14-in-premium-tape-measure"],
+   "stanley-tools-33-740":["33-740","/en-us/product/33-740/fatmax-40-ft-classic-tape-measure"],
+@@ -526,6 +535,7 @@ function verifiedUrl(row:Row):string|null{
+    if(row.brand==="nikon"&&host==="www.nikonusa.com"&&key==="d850"&&path==="/p/d850/1585/overview")return row.url;
+    return null;
+  }
++ if((row.brand==="tekton"||row.brand==="gearwrench")&&row.category==="automotive"){const exact=reviewedSocketSetPaths[row.key];return exact&&row.model===exact[0]&&host===exact[1]&&url.pathname===exact[2]?row.url:null;}
+  if(row.brand==="stanley-tools"&&row.category==="automotive"){const exact=reviewedStanleyToolPaths[row.key];return exact&&row.model===exact[0]&&host==="www.stanleytools.com"&&url.pathname===exact[1]?row.url:null;}
+  if(row.brand==="knipex"&&row.category==="automotive"&&host==="www.knipex-tools.com"&&reviewedKnipexPaths[row.key]===url.pathname)return row.url;
+  if(row.brand==="bosch"&&row.category==="automotive"&&host==="www.boschtools.com"&&reviewedBoschPaths[row.key]===url.pathname)return row.url;
+@@ -538,7 +548,7 @@ function verifiedUrl(row:Row):string|null{
+ }
+ export function officialProductSource(brand:UploadBrand|null,product:UploadProduct|null){
+  if(!brand||!product||product.barcodeVariant)return null;
+- if(["all-clad","lodge-cast-iron","baratza","cuisinart","hario","bialetti","hydro-flask","nalgene","keurig","shark","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","rep-fitness","rogue-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","minn-kota","lowrance","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op"].includes(brand.slug)&&product.id!==null)return null;
++ if(["all-clad","lodge-cast-iron","baratza","cuisinart","hario","bialetti","hydro-flask","nalgene","keurig","shark","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","tekton","gearwrench","rep-fitness","rogue-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","minn-kota","lowrance","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op"].includes(brand.slug)&&product.id!==null)return null;
+  const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  if(brand.id!==null&&!uuid.test(brand.id)||product.id!==null&&(!brand.id||!uuid.test(product.id)))return null;
+  const matching=rows.filter(row=>row.brand===brand.slug&&row.brandName===brand.name&&
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index 0a9bff2..7378969 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -2950,5 +2950,59 @@
+     "model": null,
+     "category": "outdoors",
+     "url": "https://www.lowrance.com/products/fish-finders/hds-pro/"
++  },
++  {
++    "brand": "tekton",
++    "brandName": "TEKTON",
++    "key": "tekton-shd91106",
++    "name": "3/8 in Drive Deep 6-Point Metric Socket Set, 12 Piece (8–19 mm)",
++    "model": "SHD91106",
++    "category": "automotive",
++    "url": "https://www.tekton.com/3-8-inch-drive-deep-6-point-socket-set-shd91106"
++  },
++  {
++    "brand": "tekton",
++    "brandName": "TEKTON",
++    "key": "tekton-shd91114",
++    "name": "3/8 in Drive Deep 6-Point Metric Socket Set, 19 Piece (6–24 mm)",
++    "model": "SHD91114",
++    "category": "automotive",
++    "url": "https://www.tekton.com/3-8-inch-drive-deep-6-point-socket-set-shd91114"
++  },
++  {
++    "brand": "tekton",
++    "brandName": "TEKTON",
++    "key": "tekton-sid91401",
++    "name": "3/8 in Drive Shallow and Deep 6-Point Impact Socket and Accessory Set, 41 Piece (6–24 mm)",
++    "model": "SID91401",
++    "category": "automotive",
++    "url": "https://www.tekton.com/3-8-inch-drive-shallow-and-deep-6-point-impact-socket-set-sid91401"
++  },
++  {
++    "brand": "gearwrench",
++    "brandName": "GEARWRENCH",
++    "key": "gearwrench-80552",
++    "name": "14 Piece 3/8 in Drive 6-Point Standard Metric Socket Set",
++    "model": "80552",
++    "category": "automotive",
++    "url": "https://www.gearwrench.com/all-tools/ratchets-sockets/chrome-sockets/80552-14-piece-38-drive-6-point-standard-metric-socket-set"
++  },
++  {
++    "brand": "gearwrench",
++    "brandName": "GEARWRENCH",
++    "key": "gearwrench-80553",
++    "name": "13 Piece 3/8 in Drive 6-Point Standard SAE Socket Set",
++    "model": "80553",
++    "category": "automotive",
++    "url": "https://www.gearwrench.com/all-tools/ratchets-sockets/chrome-sockets/80553-13-piece-38-drive-6-point-standard-sae-socket-set"
++  },
++  {
++    "brand": "gearwrench",
++    "brandName": "GEARWRENCH",
++    "key": "gearwrench-80565",
++    "name": "10 Piece 3/8 in Drive 6-Point Flex Metric Socket Set",
++    "model": "80565",
++    "category": "automotive",
++    "url": "https://www.gearwrench.com/all-tools/ratchets-sockets/chrome-sockets/80565-10-piece-38-drive-6-point-flex-metric-socket-set"
+   }
+ ]
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index c1c7244..2733823 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -560,6 +560,9 @@ const baseSuites = Object.freeze({
+   creatorKawasakiPublishViewer:{PENCHANT_SMOKE_VEHICLE_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_MOTORCYCLE_STARTER:"1",PENCHANT_SMOKE_KAWASAKI_STARTER:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   kawasakiOfficialSourceOn:{PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"kawasaki",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   kawasakiOfficialSourceOff:{PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"kawasaki-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  creatorTektonSocketSourceViewer:{PENCHANT_SMOKE_SOCKET_SET_CREATOR:"tekton",PENCHANT_SMOKE_SOCKET_SOURCE:"on",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  creatorGearwrenchSocketSourceViewer:{PENCHANT_SMOKE_SOCKET_SET_CREATOR:"gearwrench",PENCHANT_SMOKE_SOCKET_SOURCE:"on",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  creatorSocketSourceOff:{PENCHANT_SMOKE_SOCKET_SET_CREATOR:"gearwrench",PENCHANT_SMOKE_SOCKET_SOURCE:"off",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorTektonSocketSetViewer:{PENCHANT_SMOKE_SOCKET_SET_CREATOR:"tekton",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorGearwrenchSocketSetViewer:{PENCHANT_SMOKE_SOCKET_SET_CREATOR:"gearwrench",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorSocketSetLaneOff:{PENCHANT_SMOKE_SOCKET_SET_CREATOR:"gearwrench-off",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+@@ -1810,6 +1813,8 @@ const webkitPhotoPilotParity = Object.freeze({
+   webkitParityCanonicalCategoryBrowseDark: "canonicalCategoryBrowseDark",
+   webkitParityGearwrenchBarcode:"realWebReviewedGearwrenchBarcode",
+   webkitParityGearwrenchBarcodeOff:"realWebReviewedGearwrenchBarcodeOff",
++  webkitParityCreatorTektonSocketSourceViewer:"creatorTektonSocketSourceViewer",
++  webkitParityCreatorGearwrenchSocketSourceViewer:"creatorGearwrenchSocketSourceViewer",
+   webkitParityCreatorTektonSocketSetViewer:"creatorTektonSocketSetViewer",
+   webkitParityCreatorGearwrenchSocketSetViewer:"creatorGearwrenchSocketSetViewer",
+   webkitParityOwnerPostRemovalConfirm:"ownerPostRemovalConfirm",
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index a80262f..6b90a11 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -298,6 +298,7 @@ const creatorTaggedHomeMode=process.env.PENCHANT_SMOKE_CREATOR_TAGGED_HOME;
+ const repCreatorViewerJourney=process.env.PENCHANT_SMOKE_REP_CREATOR_TO_VIEWER==="1";
+ const workshopCreatorViewerJourney=process.env.PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER==="1";
+ const socketSetMode=process.env.PENCHANT_SMOKE_SOCKET_SET_CREATOR;
++const socketSourceMode=process.env.PENCHANT_SMOKE_SOCKET_SOURCE;
+ const homeCreatorViewerJourney=process.env.PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER==="1";
+ const homeCreatorCollectionJourney=process.env.PENCHANT_SMOKE_HOME_CREATOR_COLLECTION_JOURNEY==="1";
+ const fashionCatalogFunnel=process.env.PENCHANT_SMOKE_FASHION_CATALOG_FUNNEL==="1";
+@@ -726,7 +727,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(creatorCampingMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorCampingMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CAMPING_BROWSE:"1"}:{}),...(creatorCampingMode==="both"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FISHING_BROWSE:"1"}:{})}:{}),
+       ...(creatorFishingMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorFishingMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FISHING_BROWSE:"1"}:{}),...(creatorFishingMode==="older"?{EXPO_PUBLIC_PENCHANT_PAGED_FOR_YOU_FEED:"1",EXPO_PUBLIC_PENCHANT_PAGED_CATEGORY_PHOTOS:"1"}:{})}:{}),
+       ...(process.env.PENCHANT_SMOKE_OUTDOOR_PACKAGE_VIEWER==="1"?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CAMPING_BROWSE:"1"}:{}),
+-      ...(yetiSourceJourney==="on"||otterBoxSourceJourney==="on"||sharkSourceJourney==="on"||goveePrintedMode||djPrintedMode||(coffeeEquipmentTypedSource==="on"||coffeeEquipmentTypedSource==="hario-on")||keurigTypedSource==="on"||jblHomeAudioSource==="on"||jblHomeAudioCreator==="on"||keurigCreatorJourney==="on"||coffeeEquipmentCreator==="on"?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...(socketSourceMode==="on"||yetiSourceJourney==="on"||otterBoxSourceJourney==="on"||sharkSourceJourney==="on"||goveePrintedMode||djPrintedMode||(coffeeEquipmentTypedSource==="on"||coffeeEquipmentTypedSource==="hario-on")||keurigTypedSource==="on"||jblHomeAudioSource==="on"||jblHomeAudioCreator==="on"||keurigCreatorJourney==="on"||coffeeEquipmentCreator==="on"?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_WEAK_REVIEWED_LABEL_DIAGNOSTIC==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_WEAK_REVIEWED_LABEL_DIAGNOSTIC:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_KLIPSCH_GENERATION_DIAGNOSTIC==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_KLIPSCH_GENERATION_DIAGNOSTIC:"1"}:{}),
+       ...(boPrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_BANG_OLUFSEN_PRINTED_PARENT_REVIEW:"1"}:{}),
+@@ -14672,6 +14673,12 @@ test(discoveryPhotoRecovery
+           gearwrench:{maker:"GEARWRENCH",products:[["14 Piece 3/8 in Drive 6-Point Standard Metric Socket Set","80552"],["13 Piece 3/8 in Drive 6-Point Standard SAE Socket Set","80553"],["10 Piece 3/8 in Drive 6-Point Flex Metric Socket Set","80565"]]},
+         };
+         const socketKey=socketSetMode?.startsWith("tekton")?"tekton":"gearwrench",socketPlan=socketSetMode?socketPlans[socketKey]:null,socketOtherPlan=socketSetMode?socketPlans[socketKey==="tekton"?"gearwrench":"tekton"]:null;
++        const socketUrls={
++          SHD91106:"https://www.tekton.com/3-8-inch-drive-deep-6-point-socket-set-shd91106",
++          SHD91114:"https://www.tekton.com/3-8-inch-drive-deep-6-point-socket-set-shd91114",
++          "80552":"https://www.gearwrench.com/all-tools/ratchets-sockets/chrome-sockets/80552-14-piece-38-drive-6-point-standard-metric-socket-set",
++          "80553":"https://www.gearwrench.com/all-tools/ratchets-sockets/chrome-sockets/80553-13-piece-38-drive-6-point-standard-sae-socket-set",
++        };
+         const ducatiChoice=["Ducati","Ducati",["Monster","Multistrada V2","Scrambler Icon"],"Monster"];
+         const hondaChoice=["Honda","Honda",["Rebel 500","Africa Twin","NX500"],"Rebel 500"];
+         const category=(sharkMode||keurigCreatorJourney||coffeeEquipmentCreator)?"home":(otterBoxMode||jblHomeAudioCreator)?"electronics":fragranceCreatorJourney?"beauty":watchCreatorJourney?"watches":(fishingCreatorJourney||yetiCreatorJourney)?"outdoors":"automotive",categoryName=(sharkMode||keurigCreatorJourney||coffeeEquipmentCreator)?"Home":(otterBoxMode||jblHomeAudioCreator)?"Electronics":fragranceCreatorJourney?"Beauty":watchCreatorJourney?"Watches":(fishingCreatorJourney||yetiCreatorJourney)?"Outdoors":"Automotive";
+@@ -14960,7 +14967,7 @@ test(discoveryPhotoRecovery
+             await button("Product suggestion: "+plan.products[0].join(", ")).press("Enter");
+             await visibleText("Automotive · Filled from the product").waitFor();
+             await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
+-            assert.equal(await caption.inputValue(),captionText);assert.equal(await link.inputValue(),"");assert.equal(await button("Add official product page").count(),0);assert.equal(publishWrites,0);
++            assert.equal(await caption.inputValue(),captionText);assert.equal(await link.inputValue(),"");if(socketSourceMode==="on")await button("Add official product page").waitFor();else assert.equal(await button("Add official product page").count(),0);assert.equal(publishWrites,0);
+           }
+         }else for(const [typed,maker,products,selected] of (lowranceCreator?[
+           ["Lowrance","Lowrance",["Eagle Family","Elite FS Family","HDS PRO Family"],"Elite FS Family"],
+@@ -15003,8 +15010,23 @@ test(discoveryPhotoRecovery
+           if(!jblHomeAudioCreator&&!keurigCreatorJourney&&!coffeeEquipmentCreator&&!sharkMode&&!otterBoxMode&&!yetiCoolerMode&&!yetiPrintedMode&&!michelinPrintedMode&&!fishingPrintedMode&&!watchPrintedMode&&!fragrancePrintedMode){const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").press("Enter")]);
+           await chooser.setFiles({name:"synthetic-vehicle.png",mimeType:"image/png",buffer:publicationPhoto});await visibleText("Photo Ready").waitFor();}
+           assert.equal(await caption.inputValue(),captionText);assert.equal(await link.inputValue(),"");assert.equal(publishWrites,0);
+-          const expectedSource=lowranceCreator?(lowranceCreator==="on"?"https://www.lowrance.com/products/fish-finders/elite-fs/":null):minnKotaCreator?(minnKotaCreator==="on"?"https://minnkota.johnsonoutdoors.com/us/shop/freshwater-trolling-motors/terrova":null):harioCreatorPlan?((bialettiCreator??cookwareCreator??hydroCreator??harioCreator)==="on"?harioCreatorPlan.url:null):coffeePrintedCreator==="on"?"https://www.baratza.com/en-us/product/encore-esp-coffee-grinder-zcg495":coffeeEquipmentCreator==="on"?"https://www.baratza.com/en-us/product/encore-coffee-grinder-zcg485":bowersHeadphoneCreator==="on"?"https://www.bowerswilkins.com/en-us/product/over-ear-headphones/px7-s3/301020.html":klipschAudioCreator==="on"?"https://www.klipsch.com/products/the-fives-ii-powered-speakers/":boAudioCreator==="on"?boAudioPlan.url:jblHomeAudioCreator==="on"?"https://www.jbl.com/COVE-M1.html":keurigCreatorJourney==="on"?"https://www.keurig.com/Brewers/Compact/K-Mini/p/K-Mini-Coffee-Maker":sharkSourceJourney==="on"?"https://www.sharkninja.com/shark-navigator-lift-away-deluxe-upright-vacuum/NV360.html":otterBoxSourceJourney==="on"?"https://www.otterbox.com/products/iphone-17-commuter-series-case":yetiCoolerMode&&yetiSourceJourney==="on"?"https://www.yeti.com/coolers/hard-coolers/tundra/tundra-45.html":yetiSourceJourney==="on"?"https://www.yeti.com/drinkware/tumblers/rambler-stackable-20oz.html":michelinSourceJourney==="on"?"https://www.michelinman.com/motorcycle/tires/michelin-road-6":kawasakiSourceJourney==="on"?"https://www.kawasaki.com/en-us/motorcycle/ninja/sport/ninja-500/2026-ninja-500":fragranceSourceJourney==="on"?"https://www.lelabofragrances.com/santal-33-147.html":watchSourceJourney==="on"?"https://www.citizenwatch.com/us/en/product/BN0211-50E":fishingSourceJourney==="on"?"https://daiwa.us/products/23-fuego-lt":null;
+-          if(jblHomeAudioCreator||keurigCreatorJourney||coffeeEquipmentCreator||sharkSourceJourney||otterBoxSourceJourney||yetiSourceJourney||michelinSourceJourney||kawasakiSourceJourney||fishingSourceJourney||watchSourceJourney||fragranceSourceJourney){
++          const expectedSource=socketPlan&&socketSourceMode==="on"?socketUrls[socketPlan.products[0][1]]:lowranceCreator?(lowranceCreator==="on"?"https://www.lowrance.com/products/fish-finders/elite-fs/":null):minnKotaCreator?(minnKotaCreator==="on"?"https://minnkota.johnsonoutdoors.com/us/shop/freshwater-trolling-motors/terrova":null):harioCreatorPlan?((bialettiCreator??cookwareCreator??hydroCreator??harioCreator)==="on"?harioCreatorPlan.url:null):coffeePrintedCreator==="on"?"https://www.baratza.com/en-us/product/encore-esp-coffee-grinder-zcg495":coffeeEquipmentCreator==="on"?"https://www.baratza.com/en-us/product/encore-coffee-grinder-zcg485":bowersHeadphoneCreator==="on"?"https://www.bowerswilkins.com/en-us/product/over-ear-headphones/px7-s3/301020.html":klipschAudioCreator==="on"?"https://www.klipsch.com/products/the-fives-ii-powered-speakers/":boAudioCreator==="on"?boAudioPlan.url:jblHomeAudioCreator==="on"?"https://www.jbl.com/COVE-M1.html":keurigCreatorJourney==="on"?"https://www.keurig.com/Brewers/Compact/K-Mini/p/K-Mini-Coffee-Maker":sharkSourceJourney==="on"?"https://www.sharkninja.com/shark-navigator-lift-away-deluxe-upright-vacuum/NV360.html":otterBoxSourceJourney==="on"?"https://www.otterbox.com/products/iphone-17-commuter-series-case":yetiCoolerMode&&yetiSourceJourney==="on"?"https://www.yeti.com/coolers/hard-coolers/tundra/tundra-45.html":yetiSourceJourney==="on"?"https://www.yeti.com/drinkware/tumblers/rambler-stackable-20oz.html":michelinSourceJourney==="on"?"https://www.michelinman.com/motorcycle/tires/michelin-road-6":kawasakiSourceJourney==="on"?"https://www.kawasaki.com/en-us/motorcycle/ninja/sport/ninja-500/2026-ninja-500":fragranceSourceJourney==="on"?"https://www.lelabofragrances.com/santal-33-147.html":watchSourceJourney==="on"?"https://www.citizenwatch.com/us/en/product/BN0211-50E":fishingSourceJourney==="on"?"https://daiwa.us/products/23-fuego-lt":null;
++          if(socketPlan){
++            const add=button("Add official product page"),replace=button("Replace with current official product page"),change=button("Change selected product"),search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});
++            if(expectedSource){
++              await visibleText("Official page for this exact maker set number. Confirm your complete set; a single socket or photo does not establish the set contents.").waitFor();
++              await add.press("Enter");assert.equal(await link.inputValue(),expectedSource);
++              await change.press("Enter");await search.fill(socketPlan.products[1][1]);await button("Product suggestion: "+socketPlan.products[1].join(", ")).press("Enter");
++              assert.equal(await link.inputValue(),expectedSource);await visibleText("This official page may describe a different item. Review or remove it before posting.").waitFor();
++              await replace.press("Enter");assert.equal(await link.inputValue(),socketUrls[socketPlan.products[1][1]]);
++              await link.fill("https://example.invalid/my-own-socket-source");
++              await change.press("Enter");await search.fill(socketPlan.products[0][1]);await button("Product suggestion: "+socketPlan.products[0].join(", ")).press("Enter");
++              assert.equal(await link.inputValue(),"https://example.invalid/my-own-socket-source");assert.equal(await add.count(),0);assert.equal(await replace.count(),0);
++              await button("Remove source link").press("Enter");assert.equal(await link.inputValue(),"");
++              await add.press("Enter");assert.equal(await link.inputValue(),expectedSource);
++            }else {assert.equal(await add.count(),0);assert.equal(await replace.count(),0);assert.equal(await link.inputValue(),"");}
++            assert.equal(await caption.inputValue(),captionText);assert.equal(publishWrites,0);assert.equal(state.shopClicks,0);
++          }else if(jblHomeAudioCreator||keurigCreatorJourney||coffeeEquipmentCreator||sharkSourceJourney||otterBoxSourceJourney||yetiSourceJourney||michelinSourceJourney||kawasakiSourceJourney||fishingSourceJourney||watchSourceJourney||fragranceSourceJourney){
+             const add=button("Add official product page"),replace=button("Replace with current official product page"),change=button("Change selected product");
+             if(expectedSource){
+               if(bowersHeadphoneCreator)await visibleText("Official headphone family page only. Your photo does not establish finish, limited edition or package.").waitFor();
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index e0ffb56..2b13270 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -7,8 +7,8 @@ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,328);
+- assert.equal(new Set(rows.map(r=>r.url)).size,328);
++ assert.equal(rows.length,334);
++ assert.equal(new Set(rows.map(r=>r.url)).size,334);
+  for(const r of rows){
+    const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+@@ -388,3 +388,16 @@ test("four named JBL whole-home audio parents have explicit source only, no vari
+     assert.equal(officialProductSource({...b,id:"90000000-0000-4000-8000-000000000001"},{...p,id:"90000000-0000-4000-8000-000000000002",key:"90000000-0000-4000-8000-000000000002"}),null);
+   }
+ });
++
++
++test("exact reviewed socket set references are optional local parent pages; no variant, wrong maker or unverified live ID",()=>{
++ const picks=rows.filter(r=>["tekton","gearwrench"].includes(r.brand));assert.equal(picks.length,6);
++ for(const r of picks){
++  const b=brand(r),p=product(r);assert.equal(officialProductSource(b,p),r.url);
++  const other=picks.find(x=>x.brand===r.brand&&x.key!==r.key);
++  assert.equal(reviewedSourceForDifferentProduct(r.url,other.url),true);
++  for(const changed of [{...p,key:other.key},{...p,model:other.model},{...p,name:other.name},{...p,category:"home"},{...p,barcodeVariant:{id:"fixture",name:"variant"}}])assert.equal(officialProductSource(b,changed),null);
++  assert.equal(officialProductSource({...b,name:"Other"},p),null);
++  const id="90000000-0000-4000-8000-000000000001";assert.equal(officialProductSource({...b,id},{...p,id,key:id}),null);
++ }
++});
+diff --git a/scripts/test-reviewed-socket-set-catalog.mjs b/scripts/test-reviewed-socket-set-catalog.mjs
+index b83fb65..7feaf41 100644
+--- a/scripts/test-reviewed-socket-set-catalog.mjs
++++ b/scripts/test-reviewed-socket-set-catalog.mjs
+@@ -13,7 +13,7 @@ import {reviewedManufacturerModelText} from "../lib/reviewedManufacturerModelTex
+ const docs=[tekton,gearwrench];
+ const index=indexUploadStarterProducts(products),fromStarter=p=>({id:null,key:p.slug,name:p.name,model:p.model,category:p.category});
+ const picks=(brand,term)=>rankUploadProductSuggestions({brand,term,live:[],starter:index,fromStarter});
+-test("six source-reviewed exact socket sets are manual parent choices; only explicit set UPCs, no printed-model OCR or source offers",()=>{
++test("six source-reviewed exact socket sets are manual parent choices with explicit set UPCs and separate source references, no printed-model OCR",()=>{
+  for(const [doc,expected] of [[tekton,["SHD91106","SHD91114","SID91401"]],[gearwrench,["80552","80553","80565"]]]){
+   assert.deepEqual(doc.products.map(p=>p.modelNumber),expected);
+   assert.deepEqual(brands.find(b=>b.slug===doc.brand.slug),{slug:doc.brand.slug,name:doc.brand.name});
+@@ -23,7 +23,7 @@ test("six source-reviewed exact socket sets are manual parent choices; only expl
+    assert.ok(p.source.url.toLowerCase().includes(p.modelNumber.toLowerCase()));
+    assert.deepEqual(p.variants,[]);for(const k of ["gtin","mpn","releaseYear"])assert.equal(p[k],undefined);
+    assert.equal(p.upc,doc.brand.slug==="gearwrench"?({"80552":"099575805523","80553":"099575805530","80565":"099575805653"})[p.modelNumber]:undefined);
+-   assert.ok(!official.some(o=>o.key===p.slug));assert.ok(!printed.some(o=>o.product===p.slug));
++   assert.equal(official.find(o=>o.key===p.slug)?.url,p.source.url);assert.ok(!printed.some(o=>o.product===p.slug));
+    assert.ok(workshop.some(o=>o.product===p.slug&&o.equipment==="socket-sets"));
+    const line=(text,top)=>({text,confidence:.98,bounds:{left:.2,top,right:.7,bottom:top+.12}});
+    assert.equal(reviewedManufacturerModelText([line(doc.brand.name,.1),line("MODEL NO. "+p.modelNumber,.30)]),null);
