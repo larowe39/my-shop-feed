@@ -1,0 +1,184 @@
+diff --git a/docs/reviewed-home-insulation-catalog.md b/docs/reviewed-home-insulation-catalog.md
+index 53c3303..215990f 100644
+--- a/docs/reviewed-home-insulation-catalog.md
++++ b/docs/reviewed-home-insulation-catalog.md
+@@ -5,3 +5,5 @@ Reviewed December 27, 2026. Home > Home Improvement > Garage Door Insulation or
+ * Matador: Garage Door Insulation Kit. The manufacturer's 2019 product-information PDF supports its historical product name. It does not verify present stock, current formulation or distribution. No automatic official-source offer.
+ These are manual product-name choices: an unlabeled board or a finished garage-door photo is not enough to infer a maker, kit, thickness or R-value. No generated family is placed into the printed-model or official outbound-source roster. A creator can still post with only a photo and caption.
+ The read-only worksheet checks name, maker, category path, family, parent shape and duplicate claims in authorized Staging only. It neither imports nor reads actual account or photo records. No hosted or physical device verification, and no installation or safety claim.
++
++Public discovery candidate: exact approved creator-written maker and family names only in the existing opt-in Home lane; garage-door insulation and rigid-foam separate, then maker and family. Pending, hidden, conflicting, linked, private or partial labels do not enter this new lane. Related photos use the same exact public label and existing withholding/blocked creator rules. No thermal similarity, authenticity, or installation claim.
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index a951128..1852034 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -37,6 +37,9 @@ import ikea from "../catalog-data/home/ikea.json" with {type:"json"};
+ import libbey from "../catalog-data/home/libbey.json" with {type:"json"};
+ import riedel from "../catalog-data/home/riedel.json" with {type:"json"};
+ import glencairn from "../catalog-data/home/glencairn.json" with {type:"json"};
++import owensCorning from "../catalog-data/home/owens-corning.json" with {type:"json"};
++import insulfoam from "../catalog-data/home/insulfoam.json" with {type:"json"};
++import matador from "../catalog-data/home/matador.json" with {type:"json"};
+ import oxo from "../catalog-data/home/oxo.json" with {type:"json"};
+ import keurig from "../catalog-data/home/keurig.json" with {type:"json"};
+ import baratza from "../catalog-data/home/baratza.json" with {type:"json"};
+@@ -354,6 +357,23 @@ for(const doc of [govee,hue])for(const p of doc.products){
+  const facet={equipment:type,equipmentName,brand:doc.brand.slug,brandName:doc.brand.name,product:p.slug,productName:p.name};
+  homeRows.set(identity,homeRows.has(identity)?null:facet);
+ }
++// Insulation is an exact creator-written family name only. No photo-derived
++// installation, rating, dimensions, source offer or product package claim.
++const insulation=taxonomy.categories.find(c=>c.slug==="home")?.subcategories?.find(c=>c.slug==="home-improvement");
++const insulationLeaves=new Map(insulation?.subcategories?.map(c=>[c.slug,c.name])??[]);
++const insulationOrigins:Readonly<Record<string,string>>=Object.freeze({
++ "owens-corning":"https://www.owenscorning.com",
++ insulfoam:"https://www.insulfoam.com",
++ matador:"https://www.matadorinsulation.com",
++});
++for(const doc of [owensCorning,insulfoam,matador])for(const p of doc.products){
++ const type=p.subcategoryPath[1],equipmentName=insulationLeaves.get(type);
++ if(!equipmentName||p.subcategoryPath.join("/")!=="home-improvement/"+type||p.family!==type||p.source.type!=="manufacturer"||p.source.market!=="US"||
++    new URL(p.source.url).origin!==insulationOrigins[doc.brand.slug]||p.variants.length!==0)continue;
++ const identity=key(doc.brand.name)+"\u0000"+key(p.name);
++ const facet={equipment:type,equipmentName,brand:doc.brand.slug,brandName:doc.brand.name,product:p.slug,productName:p.name};
++ homeRows.set(identity,homeRows.has(identity)?null:facet);
++}
+ // Furniture is a distinct top-level taxonomy leaf; only exact reviewed
+ // creator labels (including the stated finish/size) enter this photo lane.
+ const furniture=taxonomy.categories.find(c=>c.slug==="home")?.subcategories?.find(c=>c.slug==="furniture");
+@@ -445,7 +465,7 @@ export function creatorTaggedFitnessRows<T extends Product>(photos:readonly T[],
+   if(!label||seen.has(identityKey))continue;
+   const identity=key(photo.brand)+"\u0000"+key(label);
+   const facet=category==="automotive"?automotiveFacet(identity,automotiveMode):category==="outdoors"?outdoorsFacet(identity,outdoorsMode):(category==="electronics"?electronicsRows:category==="watches"?watchRows:category==="beauty"?fragranceRows:category==="home"?homeRows:category==="food-drink"?(fullFood?foodRows:energyRows):category==="fashion"?clothingRows:localRows).get(identity);
+-  if(facet?.equipment==="motorcycle-helmets"&&isPrivate)continue;
++  if(facet&&isPrivate&&(facet.equipment==="motorcycle-helmets"||(category==="home"&&insulationLeaves.has(facet.equipment))))continue;
+   if(facet&&category==="fashion"){const declared=head?readCreatorFashionDetails(photo):olderPair;if(!declared||declared.audience!==facet.department||declared.garment!==facet.equipment)continue;}
+   if(facet){rows.push({photo,facet});seen.add(identityKey);}
+  }
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index df06e61..5f8ae30 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -18,7 +18,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+  if(["llbean-manual","llbean-manual-off"].includes(knownBrandMode))return knownBrandMode;
+  if(knownBrandMode==="arai-helmet-manual"&&["on","off"].includes(weakMakerGuidanceMode))return (weakMakerLedgerMode?"weak-maker-ledger-":"weak-maker-guidance-")+weakMakerGuidanceMode;
+- if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual"].includes(knownBrandMode))return knownBrandMode;
++ if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"){
+   if(["mitutoyo-legacy","mitutoyo-legacy-off","starrett-manual","starrett-manual-off"].includes(knownBrandMode))return knownBrandMode;
+   if(["mitutoyo-model-on","mitutoyo-model-off","stanley-model-on","stanley-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 46efbce..adc518c 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -327,7 +327,9 @@ const baseSuites = Object.freeze({
+   snowmobilePrintedMakerReview:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"snowmobile",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   riedelExactSetSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"riedel-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"riedel-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   insulationMatadorCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"insulation-matador-manual",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"insulation-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  insulationMatadorDiscoveryViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"insulation-matador-discovery",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"insulation-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   insulationFoamularCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"insulation-foamular-manual",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"insulation-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  insulationFoamularDiscoveryViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"insulation-foamular-discovery",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"insulation-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   glencairnTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"glencairn-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"glencairn-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitGlencairnTypedCreatorViewer:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"glencairn-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"glencairn-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   glencairnPrintedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"glencairn-manual",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"glencairn-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+@@ -1840,7 +1842,9 @@ const webkitPhotoPilotParity = Object.freeze({
+   webkitParityOwnerPostRemovalLost:"ownerPostRemovalLost",
+   webkitParityWeakMakerGuidanceOn:"weakMakerGuidanceOn",
+   webkitParityInsulationMatadorCreatorViewer:"insulationMatadorCreatorViewer",
++  webkitParityInsulationMatadorDiscoveryViewer:"insulationMatadorDiscoveryViewer",
+   webkitParityInsulationFoamularCreatorViewer:"insulationFoamularCreatorViewer",
++  webkitParityInsulationFoamularDiscoveryViewer:"insulationFoamularDiscoveryViewer",
+   webkitParityWeakMakerLedgerOn:"weakMakerLedgerOn",
+   webkitParityWeakMakerGuidanceOff:"weakMakerGuidanceOff",
+   webkitParityWeakMakerLedgerOff:"weakMakerLedgerOff",
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index c78613e..d7b5f18 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -79,4 +79,4 @@ test("weak maker guidance variants require their own whole posting endpoint",()=
+  assert.equal(requiredCreatorJourneyEndpoint(null,{weakMakerGuidanceMode:"on"}),null);
+ });
+ 
+-test("manual insulation journeys must reach their own full posting endpoint",()=>{for(const knownBrandMode of ["insulation-matador-manual","insulation-foamular-manual"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
++test("manual insulation journeys must reach their own full posting endpoint",()=>{for(const knownBrandMode of ["insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
+diff --git a/scripts/test-insulation-public-discovery.mjs b/scripts/test-insulation-public-discovery.mjs
+new file mode 100644
+index 0000000..2868c7b
+--- /dev/null
++++ b/scripts/test-insulation-public-discovery.mjs
+@@ -0,0 +1,50 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import owens from "../catalog-data/home/owens-corning.json" with {type:"json"};
++import insulfoam from "../catalog-data/home/insulfoam.json" with {type:"json"};
++import matador from "../catalog-data/home/matador.json" with {type:"json"};
++import {creatorTaggedHomeBrowseEnabled,creatorTaggedFitnessRows,creatorTaggedFitnessChoices,creatorTaggedFitnessPhotos,chooseCreatorTaggedFitnessStep,retreatCreatorTaggedFitnessStep} from "../lib/creatorTaggedFitnessBrowse.ts";
++import {creatorLabelRelatedPhotos} from "../lib/creatorLabelRelatedPhotos.ts";
++const id=n=>"9a710000-0000-4000-8000-"+String(n).padStart(12,"0");
++const photo=(n,brand,product_label,extra={})=>({id:id(n),title:"Synthetic insulation photo",category:"home",brand,product_label,user_id:id(n+100),price:null,url:null,created_at:"2026-12-26T00:00:00Z",image_url:"https://fixture.invalid/insulation-"+n+".png",catalog_product_id:null,catalog_variant_id:null,moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++const docs=[owens,insulfoam,matador],samples=docs.flatMap(d=>d.products.map(p=>({brand:d.brand.name,label:p.name})));
++const valid=samples.map((p,i)=>photo(i+1,p.brand,p.label));
++const unknown=[
++ photo(20,"Owens Corning","FOAMULAR"),photo(21,"Owens Corning","FOAMULAR NGX 150 R-99"),photo(22,"Matador","Garage Door EPS Insulation Kit"),
++ photo(23,"Insulfoam","R-Tech Panels",{category:"automotive"}),photo(24,"Matador",null,{title:"Garage Door Insulation Kit"}),
++ photo(25,"Matador","Garage Door Insulation Kit",{catalog_product_id:id(300)}),
++ photo(26,"Matador","Garage Door Insulation Kit",{catalog_variant_id:id(301)}),
++ photo(27,"Matador","Garage Door Insulation Kit",{moderation:{product_id:id(27),status:"pending",is_hidden:false,is_blurred:false}}),
++ photo(28,"Matador","Garage Door Insulation Kit",{moderation:{product_id:id(28),status:"approved",is_hidden:true,is_blurred:false}}),
++ photo(29,"Matador","Garage Door Insulation Kit",{moderation:{product_id:id(99),status:"approved",is_hidden:false,is_blurred:false}}),
++ photo(30,"Matador","Garage Door Insulation Kit",{image_url:"https://vmyxehlsuxkgfebbbzmv.supabase.co/storage/v1/object/public/product-images/"+id(130)+"/1797850000000-a1.png"}),
++ photo(31,"Matador","Garage Door Insulation Kit"),photo(31,"Insulfoam","Garage Door EPS Insulation Kit")
++];
++const filter=(photos,enabled=true,headIds=new Set(photos.map(p=>p.id)),older=new Map(),decoded)=>creatorTaggedFitnessRows(photos,headIds,older,enabled,"home",decoded);
++test("public home insulation photo funnel narrows exact creator tags and rejects inferred, private or ambiguous photos",()=>{
++ const flags={flag:"1",accountRequired:"1",backend:"http://127.0.0.1:54321",key:"offline-test-only",labelEnabled:true,canonicalEnabled:true,category:"home"};
++ assert.equal(creatorTaggedHomeBrowseEnabled(flags),true);
++ for(const over of [{flag:"0"},{accountRequired:"0"},{backend:"https://foreign.invalid"},{labelEnabled:false},{canonicalEnabled:false},{category:"automotive"}])assert.equal(creatorTaggedHomeBrowseEnabled({...flags,...over}),false);
++ const rows=filter([...valid,...unknown],true,undefined,undefined,()=>"Garage Door Insulation Kit");
++ assert.deepEqual(rows.map(r=>r.photo.id),valid.map(p=>p.id));
++ assert.deepEqual(creatorTaggedFitnessChoices(rows,{}).map(x=>[x.label,x.count]),[["Garage Door Insulation",3],["Rigid Foam Insulation",4]]);
++ let s=chooseCreatorTaggedFitnessStep(rows,{},"garage-door-insulation");
++ assert.deepEqual(creatorTaggedFitnessChoices(rows,s).map(x=>[x.label,x.count]),[["Insulfoam",1],["Matador",1],["Owens Corning",1]]);
++ s=chooseCreatorTaggedFitnessStep(rows,s,"matador");s=chooseCreatorTaggedFitnessStep(rows,s,"matador-garage-door-insulation-kit");
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,s).map(p=>p.id),[id(7)]);
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,{...s,product:"insulfoam-garage-door-eps-insulation-kit"}),[]);
++ assert.equal(filter([...valid,...unknown],false).length,0);
++ // Older exact receipt only; do not trust stale body or guess from a title.
++ const old=photo(50,"Owens Corning","FOAMULAR NGX 150");
++ assert.equal(filter([old],true,new Set(),new Map()).length,0);
++ assert.equal(filter([old],true,new Set(),new Map([[old.id,"FOAMULAR NGX 250"]]))[0]?.facet.product,"owens-corning-foamular-ngx-250");
++});
++test("related insulation photos match the exact same creator maker and family, not visual or thermal similarity",()=>{
++ const anchor=valid[6],matching=photo(60,"Matador","Garage Door Insulation Kit");
++ const blocked=photo(61,"Matador","Garage Door Insulation Kit"),withheld=photo(62,"Matador","Garage Door Insulation Kit");
++ const data=[anchor,matching,blocked,withheld,...valid.slice(0,6),...unknown];
++ const related=creatorLabelRelatedPhotos(anchor,data,new Set([withheld.id]),seller=>seller!==blocked.user_id,null,true);
++ assert.deepEqual(related.map(p=>p.id),[matching.id]);
++ assert.deepEqual(creatorLabelRelatedPhotos(anchor,data,new Set(),()=>true,null,false),[]);
++ assert.deepEqual(creatorLabelRelatedPhotos(unknown.find(p=>p.id===id(30)),data,new Set(),()=>true,"Garage Door Insulation Kit",true),[]);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index f9c5512..1918c88 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -17730,8 +17730,8 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(pair,true,"Bialetti","Moka Express",{id:null,category:"home",creatorLeaf:"Coffee Makers"});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
+-        if(["insulation-matador-manual","insulation-foamular-manual"].includes(knownBrandMode)){
+-          const matador=knownBrandMode==="insulation-matador-manual",maker=matador?"Matador":"Owens Corning",product=matador?"Garage Door Insulation Kit":"FOAMULAR NGX 250";
++        if(["insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery"].includes(knownBrandMode)){
++          const matador=knownBrandMode.startsWith("insulation-matador-"),discover=knownBrandMode.endsWith("-discovery"),maker=matador?"Matador":"Owens Corning",product=matador?"Garage Door Insulation Kit":"FOAMULAR NGX 250";
+           const button=name=>page.getByRole("button",{name,exact:true});
+           const original=await labelBytes(["UNMARKED INSULATION"]);
+           await pickPhoto(original,"fixture-unmarked-insulation.png");
+@@ -17748,7 +17748,7 @@ test(discoveryPhotoRecovery
+           await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
+           assert.equal(await page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}).inputValue(),"");assert.equal(await button("Add official product page").count(),0);
+           assert.equal(await brand.inputValue(),maker);assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
+-          await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,product,{id:null,category:"home"});completeCreatorEndpoint(knownBrandMode);
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,product,{id:null,category:"home",...(discover?{creatorLeaf:matador?"Garage Door Insulation":"Rigid Foam Insulation"}:{})});completeCreatorEndpoint(knownBrandMode);
+           console.log("Synthetic home insulation: unknown photo left untagged; manual maker and family, no inferred source; saved and independently viewed.");return;
+         }
+         if(knownBrandMode==="glencairn-manual-off"||knownBrandMode==="glencairn-manual"){

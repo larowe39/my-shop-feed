@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Manual insulation upload and returning viewer Chromium
+          - group: Public insulation funnel and returning viewer Chromium
             engine: chromium
             mode: app
-            suites: '--suite insulationMatadorCreatorViewer --suite insulationFoamularCreatorViewer --keep-going'
-          - group: Manual insulation upload and returning viewer WebKit
+            suites: '--suite insulationMatadorDiscoveryViewer --suite insulationFoamularDiscoveryViewer --keep-going'
+          - group: Public insulation funnel and returning viewer WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitParityInsulationMatadorCreatorViewer --suite webkitParityInsulationFoamularCreatorViewer --keep-going'
-          - group: Reviewed insulation catalog and read-only metadata policies
+            suites: '--suite webkitParityInsulationMatadorDiscoveryViewer --suite webkitParityInsulationFoamularDiscoveryViewer --keep-going'
+          - group: Exact public insulation discovery and related-photo policies
             engine: policy
             mode: policy
             suites: ''
@@ -6328,6 +6328,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified 15 exact reviewed insulation family overlay files.")
           PYOVERLAY
+      - name: Verify exact public insulation discovery overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/home-insulation-public-discovery")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="7c03575ee99782552f5cfa87143604c3469c0da97df0fe9787f1a1c01402cca8" and len(m["files"])==7
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="48d49169aa2204719cf788aa5d6e2e9f8dbb61e487e2a03a888eff4770ceb1a3"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"], f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified seven exact public insulation discovery overlay files.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -6344,7 +6365,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify insulation catalog, maker-scoped suggestions, read-only metadata and native source
+      - name: Verify exact public insulation creator tags, exclusion rules and native source
         if: matrix.mode == 'policy'
         timeout-minutes: 12
         run: |
@@ -6352,10 +6373,10 @@ jobs:
           node scripts/validate-catalog-data.js
           node scripts/sync-upload-catalog-starter.mjs --check
           node scripts/reviewed-catalog-baseline.mjs --check
-          node --test scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-home-insulation-catalog.mjs scripts/test-staging-insulation-catalog-readiness.mjs scripts/test-reviewed-catalog-baseline.mjs
+          node --test scripts/test-insulation-public-discovery.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-creator-label-related-photos.mjs scripts/test-canonical-mode-routing.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs "app/(tabs)/upload.tsx" lib/uploadCatalog.ts lib/uploadProductSuggestionRank.ts
-      - name: Verify actual manual insulation posting and independent returning viewer
+          node scripts/check-native-pilot.mjs --creator-tagged-home-fixture "app/category/[category].tsx" lib/creatorTaggedFitnessBrowse.ts components/RelatedPhotoWall.tsx lib/creatorLabelRelatedPhotos.ts
+      - name: Verify actual manual insulation posting through public photo funnel and independent returning viewer
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
