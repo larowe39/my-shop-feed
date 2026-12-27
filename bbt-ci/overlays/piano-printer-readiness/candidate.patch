@@ -1,0 +1,170 @@
+diff --git a/scripts/staging/read-3d-printer-catalog-readiness.sql b/scripts/staging/read-3d-printer-catalog-readiness.sql
+new file mode 100644
+index 00000000..404f0941
+--- /dev/null
++++ b/scripts/staging/read-3d-printer-catalog-readiness.sql
+@@ -0,0 +1,58 @@
++-- Public manufacturer name and taxonomy metadata only. Separate Staging
++-- authorization is required even to run these read-only checks.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected(brand_slug,brand_name,product_slug,product_name,family_slug,family_name,model_number) as (
++ values
++  ('creality', 'Creality', 'creality-ender-3-v3-se', 'Ender-3 V3 SE', 'ender', 'Ender Series', 'Ender-3 V3 SE'),
++  ('creality', 'Creality', 'creality-k1c', 'K1C', 'k', 'K Series', 'K1C'),
++  ('anycubic', 'Anycubic', 'anycubic-kobra-4', 'Kobra 4', 'kobra', 'Kobra Series', 'Kobra 4'),
++  ('anycubic', 'Anycubic', 'anycubic-photon-mono-m7-pro', 'Photon Mono M7 Pro', 'photon', 'Photon Series', 'Photon Mono M7 Pro'),
++  ('elegoo', 'ELEGOO', 'elegoo-neptune-4-pro', 'Neptune 4 Pro', 'neptune', 'Neptune Series', 'Neptune 4 Pro'),
++  ('elegoo', 'ELEGOO', 'elegoo-mars-5-ultra', 'Mars 5 Ultra', 'mars', 'Mars Series', 'Mars 5 Ultra'),
++  ('original-prusa', 'Original Prusa', 'original-prusa-mk4s', 'MK4S', 'mk', 'MK Series', 'MK4S'),
++  ('original-prusa', 'Original Prusa', 'original-prusa-core-one-plus-gen-2', 'CORE One+ (Gen 2)', 'core-one', 'CORE One Series', 'CORE One+ (Gen 2)')
++), inspection as (
++ select e.*,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++  (select count(*) from public.catalog_brands b where b.slug=e.brand_slug and b.name=e.brand_name) as maker_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++   where b.slug=e.brand_slug and lower(trim(p.name))=lower(trim(e.product_name))) as name_claims,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++   where b.slug=e.brand_slug and upper(trim(p.model_number))=upper(trim(e.model_number))) as model_claims,
++  (select count(*) from public.catalog_subcategories s join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++   join public.catalog_categories c on c.id=s.category_id where c.slug='electronics' and c.name='Electronics'
++   and s.slug='3d-printers' and s.name='3D Printers' and root.slug='printers-and-scanners' and root.name='Printers & Scanners'
++   and root.category_id=s.category_id and root.parent_subcategory_id is null) as path_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++   where p.slug=e.product_slug and b.slug=e.brand_slug and b.name=e.brand_name and p.name=e.product_name and p.model_number=e.model_number) as exact_identity,
++  (select count(*) from public.catalog_products p join public.catalog_subcategories s on s.id=p.subcategory_id
++   join public.catalog_subcategories root on root.id=s.parent_subcategory_id join public.catalog_categories c on c.id=s.category_id
++   join public.catalog_product_families f on f.id=p.family_id where p.slug=e.product_slug and c.slug='electronics'
++   and c.name='Electronics' and s.slug='3d-printers' and s.name='3D Printers'
++   and root.slug='printers-and-scanners' and root.name='Printers & Scanners' and root.category_id=s.category_id and root.parent_subcategory_id is null
++   and f.brand_id=p.brand_id and f.slug=e.family_slug and f.name=e.family_name and f.subcategory_id=s.id) as exact_path_family,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug and p.status='active'
++   and p.release_year is null and p.model_number=e.model_number and p.upc is null and p.gtin is null and p.mpn is null
++   and not exists(select 1 from public.catalog_product_variants v where v.product_id=p.id)) as exact_parent
++ from expected e
++), outcomes as (
++ select product_slug,product_name,brand_slug,
++ case when slug_count=0 then 'missing-parent'
++      when slug_count<>1 or maker_count<>1 then 'ambiguous-identity'
++      when exact_identity<>1 then 'identity-mismatch'
++      when name_claims<>1 then 'name-collision'
++      when model_claims<>1 then 'model-collision'
++      when path_count<>1 or exact_path_family<>1 then 'path-family-mismatch'
++      when exact_parent<>1 then 'unexpected-package-or-status'
++      else 'exact-reviewed-model' end as outcome
++ from inspection
++)
++select jsonb_build_object('scope','public 3d printers parent metadata only; not physical identity, serial, configuration, package, availability or an actual source visit',
++ 'expected_count',count(*),'exact_count',count(*) filter(where outcome='exact-reviewed-model'),
++ '3d_printer_parents_present',count(*)=8 and bool_and(outcome='exact-reviewed-model'),
++ 'apply_approved',false,'physical_device_tested',false,
++ 'rows',jsonb_agg(to_jsonb(outcomes) order by product_slug)) as "3d_printer_parent_readiness"
++from outcomes;
++rollback;
+diff --git a/scripts/staging/read-digital-piano-catalog-readiness.sql b/scripts/staging/read-digital-piano-catalog-readiness.sql
+new file mode 100644
+index 00000000..fd222ed0
+--- /dev/null
++++ b/scripts/staging/read-digital-piano-catalog-readiness.sql
+@@ -0,0 +1,58 @@
++-- Public manufacturer name and taxonomy metadata only. Separate Staging
++-- authorization is required even to run these read-only checks.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected(brand_slug,brand_name,product_slug,product_name,family_slug,family_name,model_number) as (
++ values
++  ('roland', 'Roland', 'roland-fp-10', 'FP-10', 'fp', 'FP Series', 'FP-10'),
++  ('roland', 'Roland', 'roland-fp-30x', 'FP-30X', 'fp', 'FP Series', 'FP-30X'),
++  ('roland', 'Roland', 'roland-fp-60x', 'FP-60X', 'fp', 'FP Series', 'FP-60X'),
++  ('roland', 'Roland', 'roland-fp-90x', 'FP-90X', 'fp', 'FP Series', 'FP-90X'),
++  ('korg', 'KORG', 'korg-d1', 'D1', 'digital-pianos', 'Digital Pianos', 'D1'),
++  ('korg', 'KORG', 'korg-liano', 'Liano', 'digital-pianos', 'Digital Pianos', 'Liano'),
++  ('korg', 'KORG', 'korg-c1-air', 'C1 Air', 'digital-pianos', 'Digital Pianos', 'C1 Air'),
++  ('korg', 'KORG', 'korg-liano-live', 'Liano LIVE!', 'digital-pianos', 'Digital Pianos', 'Liano LIVE!')
++), inspection as (
++ select e.*,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++  (select count(*) from public.catalog_brands b where b.slug=e.brand_slug and b.name=e.brand_name) as maker_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++   where b.slug=e.brand_slug and lower(trim(p.name))=lower(trim(e.product_name))) as name_claims,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++   where b.slug=e.brand_slug and upper(trim(p.model_number))=upper(trim(e.model_number))) as model_claims,
++  (select count(*) from public.catalog_subcategories s join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++   join public.catalog_categories c on c.id=s.category_id where c.slug='electronics' and c.name='Electronics'
++   and s.slug='digital-pianos' and s.name='Digital Pianos' and root.slug='audio' and root.name='Audio'
++   and root.category_id=s.category_id and root.parent_subcategory_id is null) as path_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++   where p.slug=e.product_slug and b.slug=e.brand_slug and b.name=e.brand_name and p.name=e.product_name and p.model_number=e.model_number) as exact_identity,
++  (select count(*) from public.catalog_products p join public.catalog_subcategories s on s.id=p.subcategory_id
++   join public.catalog_subcategories root on root.id=s.parent_subcategory_id join public.catalog_categories c on c.id=s.category_id
++   join public.catalog_product_families f on f.id=p.family_id where p.slug=e.product_slug and c.slug='electronics'
++   and c.name='Electronics' and s.slug='digital-pianos' and s.name='Digital Pianos'
++   and root.slug='audio' and root.name='Audio' and root.category_id=s.category_id and root.parent_subcategory_id is null
++   and f.brand_id=p.brand_id and f.slug=e.family_slug and f.name=e.family_name and f.subcategory_id=s.id) as exact_path_family,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug and p.status='active'
++   and p.release_year is null and p.model_number=e.model_number and p.upc is null and p.gtin is null and p.mpn is null
++   and not exists(select 1 from public.catalog_product_variants v where v.product_id=p.id)) as exact_parent
++ from expected e
++), outcomes as (
++ select product_slug,product_name,brand_slug,
++ case when slug_count=0 then 'missing-parent'
++      when slug_count<>1 or maker_count<>1 then 'ambiguous-identity'
++      when exact_identity<>1 then 'identity-mismatch'
++      when name_claims<>1 then 'name-collision'
++      when model_claims<>1 then 'model-collision'
++      when path_count<>1 or exact_path_family<>1 then 'path-family-mismatch'
++      when exact_parent<>1 then 'unexpected-package-or-status'
++      else 'exact-reviewed-model' end as outcome
++ from inspection
++)
++select jsonb_build_object('scope','public digital pianos parent metadata only; not physical identity, serial, configuration, package, availability or an actual source visit',
++ 'expected_count',count(*),'exact_count',count(*) filter(where outcome='exact-reviewed-model'),
++ 'digital_piano_parents_present',count(*)=8 and bool_and(outcome='exact-reviewed-model'),
++ 'apply_approved',false,'physical_device_tested',false,
++ 'rows',jsonb_agg(to_jsonb(outcomes) order by product_slug)) as digital_piano_parent_readiness
++from outcomes;
++rollback;
+diff --git a/scripts/test-staging-piano-printer-catalog-readiness.mjs b/scripts/test-staging-piano-printer-catalog-readiness.mjs
+new file mode 100644
+index 00000000..2c755261
+--- /dev/null
++++ b/scripts/test-staging-piano-printer-catalog-readiness.mjs
+@@ -0,0 +1,36 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++const path=(maker)=>new URL("../catalog-data/electronics/"+maker+".json",import.meta.url);
++const cohorts=[
++ ["digital-piano",["roland","korg"],"audio","Audio","digital-pianos","Digital Pianos"],
++ ["3d-printer",["creality","anycubic","elegoo","original-prusa"],"printers-and-scanners","Printers & Scanners","3d-printers","3D Printers"],
++];
++for(const [key,makers,root,rootName,leaf,leafName] of cohorts)test("read-only "+key+" parent metadata rejects exact identity and independent package drift",async t=>{
++ const db=new PGlite();t.after(()=>db.close());
++ const sql=readFileSync(new URL("./staging/read-"+key+"-catalog-readiness.sql",import.meta.url),"utf8");
++ assert.match(sql,/begin transaction read only;/i);assert.match(sql,/rollback;\s*$/i);assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);
++ const docs=makers.map(m=>JSON.parse(readFileSync(path(m),"utf8"))),rows=docs.flatMap(d=>d.products.map(p=>({d,p})));
++ assert.equal(rows.length,8);for(const {d,p} of rows){assert.deepEqual(p.subcategoryPath,[root,leaf]);assert.ok(sql.includes("'"+p.slug+"'"));assert.ok(sql.includes("'"+p.modelNumber+"'"));assert.ok(sql.includes("'"+d.brand.name+"'"));}
++ await db.exec("create table catalog_categories(id serial primary key,slug text,name text);create table catalog_subcategories(id serial primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id serial primary key,slug text,name text);create table catalog_product_families(id serial primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id serial primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id serial primary key,product_id int,slug text,upc text,gtin text);insert into catalog_categories values(1,'electronics','Electronics');");
++ await db.query("insert into catalog_subcategories values(1,1,null,$1,$2),(2,1,1,$3,$4),(3,1,1,'fixture-other','Other')",[root,rootName,leaf,leafName]);
++ let fid=0;const familyIds=new Map();
++ for(const [i,d] of docs.entries()){
++  await db.query("insert into catalog_brands values($1,$2,$3)",[i+1,d.brand.slug,d.brand.name]);
++  for(const f of d.families){familyIds.set(d.brand.slug+"/"+f.slug,++fid);await db.query("insert into catalog_product_families values($1,$2,2,$3,$4)",[fid,i+1,f.slug,f.name]);}
++ }
++ const prefix=key.replaceAll("-","_");const read=async()=>{const out=(await db.exec(sql)).flatMap(x=>x.rows??[]);assert.equal(out.length,1);return out[0][prefix+"_parent_readiness"];};
++ let r=await read();assert.deepEqual([r.expected_count,r.exact_count],[8,0]);
++ for(const [i,{d,p}] of rows.entries())await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,model_number,status) values($1,$2,$3,$4,2,$5,$6,'active')",[i+1,p.slug,p.name,docs.indexOf(d)+1,familyIds.get(d.brand.slug+"/"+p.family),p.modelNumber]);
++ r=await read();assert.deepEqual([r.expected_count,r.exact_count,r[prefix+"_parents_present"],r.apply_approved,r.physical_device_tested],[8,8,true,false,false]);
++ assert.ok(r.rows.every(x=>Object.keys(x).sort().join(",")==="brand_slug,outcome,product_name,product_slug"));
++ await db.query("insert into catalog_products(id,slug,name,brand_id,model_number,status) values(81,'fixture-model-copy','Synthetic other',1,$1,'active')",[" "+rows[0].p.modelNumber.toLowerCase()+" "]);
++ await db.query("update catalog_products set name='Wrong name' where id=2");
++ await db.query("update catalog_products set subcategory_id=3 where id=3");
++ await db.query("update catalog_products set model_number='Fixture wrong suffix' where id=4");
++ await db.query("insert into catalog_product_variants(product_id,slug) values(5,'fixture-edition')");
++ await db.query("delete from catalog_products where id=6");
++ r=await read();assert.equal(r.exact_count,2);assert.equal(r[prefix+"_parents_present"],false);
++ assert.deepEqual(r.rows.map(x=>x.outcome).sort(),["exact-reviewed-model","exact-reviewed-model","identity-mismatch","identity-mismatch","missing-parent","model-collision","path-family-mismatch","unexpected-package-or-status"]);
++});

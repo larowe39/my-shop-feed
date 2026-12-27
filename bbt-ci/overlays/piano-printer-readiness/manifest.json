@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "39727ddf1676a31a1bcc434919541d6db30bca46",
+  "baseSource": "79b8288ace1c4bc8d6a74cbc1a80b67fe97a3cfe",
+  "baseOverlaySha256": "75557a29362c62e3e09bbab10eeb3b5da360ee369470bbfcf5e019d839566c14",
+  "patchSha256": "106c181aa3082390308eea67a67f93f87cf8a79a9ff072926cdbb4af060677e9",
+  "files": [
+    {
+      "path": "scripts/staging/read-3d-printer-catalog-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "a2587a614825b55e9f75e67bd8d2346d07e7d98cda5537135af575b80d1afb6d"
+    },
+    {
+      "path": "scripts/staging/read-digital-piano-catalog-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "75d96b544bbe02322ff1d8a2ce1739a8327f90a34d86c20ffdfd819397b34747"
+    },
+    {
+      "path": "scripts/test-staging-piano-printer-catalog-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "45e09a5799c264fcbb5a6fd76d8ea98749c86ea8e14493094d9e52370b3b7330"
+    }
+  ]
+}
