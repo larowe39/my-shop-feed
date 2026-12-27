@@ -1,0 +1,53 @@
+{
+  "baseOverlaySha256": "e8108686fab4ad58574fa3d808f252676ef0244ad728a9a19e7491c7ac1f347b",
+  "sourceCommit": "6b13fa1885ca68a28fdb2fa59ae3de112b5c979b",
+  "baseSource": "79185698261e50105920ed0f0060bfe1fdf568cf",
+  "patchSha256": "b38519d8f54ccae8df19ffe8d01b3178564e4e58c4067c7b2d026408387b53f9",
+  "files": [
+    {
+      "path": "app/(tabs)/index.tsx",
+      "beforeSha256": "8da786d8cf573bd4bf11d1b1e0e7aa01e5a16307d60944d9f4c62411b325cd80",
+      "afterSha256": "1abe17a5b3a78172e69ab98f87c6acfa79772e833c5f6d112eac29888bdfaba8"
+    },
+    {
+      "path": "app/(tabs)/search.tsx",
+      "beforeSha256": "c9d45734d27b74152f24fd830f8ca019755d2592e1579450d1feff42a973c13d",
+      "afterSha256": "3fd0d629f0ececfd57c7fb775f938390259c5cf5a4d3a1e72b1549122a8a73fb"
+    },
+    {
+      "path": "components/FeedbackLedger.tsx",
+      "beforeSha256": "70a468bf2b198a68fd6dfde846ec40d7cc3e3b80cd1bb7719195cfbe657246a9",
+      "afterSha256": "2ba40d462aae19222027e8fc625dacecb25d8ea257f4e95be4098828153a507f"
+    },
+    {
+      "path": "components/InlinePhotoHeaderLedger.tsx",
+      "beforeSha256": null,
+      "afterSha256": "13b8913c880683794130b071d7b2a368a2096fa3bc937379653211a0b45f730a"
+    },
+    {
+      "path": "lib/photoHeaderLedgerPlacement.ts",
+      "beforeSha256": null,
+      "afterSha256": "a6f3369dae0f45321274c9665db0e060872078b823e3d12fd6beb048597eecdc"
+    },
+    {
+      "path": "scripts/check-native-pilot.mjs",
+      "beforeSha256": "5fea4e1a97603b35e1d0a7f53cd593bc6cf02f1c8c5ad1b1e079d9d559c1602e",
+      "afterSha256": "3541449e64a66e5adc2635049a52511cb4fdae0c3f14f076bc51aa2710828090"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "76e1a59d8db3c9f1efae262a9e1ee5a88844d67cb5a72d3ba7a1248ae53ce4b4",
+      "afterSha256": "51b220c7aaf687f1dd20ebb2b7e867b5e98d8301d57a07e73c762e3a131ddeca"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "0013f12f4ce107ce01a16337cc8b1766692070bcbc73b0a295a28234180a7b47",
+      "afterSha256": "56bb16ff8d254b123a619d9b6a4b0e90906e6d6dac0746073afda09653b96228"
+    },
+    {
+      "path": "scripts/test-photo-header-ledger-placement.mjs",
+      "beforeSha256": null,
+      "afterSha256": "f92b3f7e866ea41e649e18743491ac46fe2276dff679ea7c073ef20ee2bb94f2"
+    }
+  ]
+}

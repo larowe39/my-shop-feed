@@ -1,0 +1,469 @@
+diff --git a/app/(tabs)/index.tsx b/app/(tabs)/index.tsx
+index 19ec895..c512f96 100644
+--- a/app/(tabs)/index.tsx
++++ b/app/(tabs)/index.tsx
+@@ -1,3 +1,4 @@
++import { InlinePhotoHeaderLedger } from "../../components/InlinePhotoHeaderLedger";
+ import {capturePhotoOrganizer,resolvePhotoOrganizer,type PhotoOrganizerSelection} from "../../lib/photoOrganizerSelection";
+ import {usePhotoOrganizerScope} from "../../hooks/usePhotoOrganizerScope";
+ import { useAppearanceStyles } from "../../hooks/PenchantAppearance";
+@@ -678,6 +679,7 @@ export default function FeedScreen() {
+           <StagingEnvironmentNotice />
+         </View>
+         <View style={styles.headerActions}>
++          <InlinePhotoHeaderLedger surface="feed" />
+           {userId && (activeFeedMode === "following" || pagedFeed) && (
+             <Pressable
+               style={styles.headerIconButton}
+diff --git a/app/(tabs)/search.tsx b/app/(tabs)/search.tsx
+index 148f58b..e2ba2e1 100644
+--- a/app/(tabs)/search.tsx
++++ b/app/(tabs)/search.tsx
+@@ -1,3 +1,4 @@
++import { InlinePhotoHeaderLedger, useInlinePhotoHeaderLedger } from "../../components/InlinePhotoHeaderLedger";
+ import {discoverSparseContinuation} from "../../lib/discoverSparseContinuation";
+ import {capturePhotoOrganizer,resolvePhotoOrganizer,type PhotoOrganizerSelection} from "../../lib/photoOrganizerSelection";
+ import {usePhotoOrganizerScope} from "../../hooks/usePhotoOrganizerScope";
+@@ -323,6 +324,7 @@ function SearchContent() {
+   const knownCatalogIds=useMemo(()=>new Set([...catalogProducts.map(row=>row.id),...withheldCatalogProductIds]),[catalogProducts,withheldCatalogProductIds]);
+   const usePagedDiscover = process.env.EXPO_PUBLIC_PENCHANT_PAGED_DISCOVER === "1" && !!viewerId;
+   const wallEnabled = usePagedDiscover && PAGED_DISCOVERY_WALL;
++  const inlineLedger = useInlinePhotoHeaderLedger("search");
+   const [reviewedWallFocused,setReviewedWallFocused]=useState(false);
+   useFocusEffect(useCallback(()=>{setReviewedWallFocused(true);return()=>setReviewedWallFocused(false);},[]));
+   // Head only in this independently gated candidate. Later private page
+@@ -904,7 +906,12 @@ function SearchContent() {
+   </>;
+   const searchHeader = <>
+         <Text style={themedText(styles.eyebrow)}>PENCHANT</Text>
+-        <Text {...searchHeading(1)} style={themedText(styles.title)}>SEARCH & DISCOVER</Text>
++        {inlineLedger ? (
++          <View style={styles.ledgerTitleRow}>
++            <Text {...searchHeading(1)} style={themedText([styles.title, styles.ledgerTitle])}>SEARCH & DISCOVER</Text>
++            <InlinePhotoHeaderLedger surface="search" />
++          </View>
++        ) : <Text {...searchHeading(1)} style={themedText(styles.title)}>SEARCH & DISCOVER</Text>}
+         <View style={styles.searchBox}>
+           <PenchantNavIcon name="search-outline" size={20} color={color("#777")} accessible={false} />
+           <TextInput
+@@ -1173,6 +1180,8 @@ const baseStyles = StyleSheet.create({
+   content: { padding: 22, paddingBottom: 42 },
+   eyebrow: { color: "#777", fontSize: 12, letterSpacing: 2, fontWeight: "700" },
+   title: { color: "#111", fontSize: 26, fontWeight: "800", letterSpacing: 1, marginTop: 6, marginBottom: 22 },
++  ledgerTitleRow: { flexDirection: "row", alignItems: "center", gap: 6 },
++  ledgerTitle: { flex: 1, flexShrink: 1, minWidth: 0 },
+   searchBox: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderColor: "#d8d8d8", borderRadius: 10, paddingLeft: 14, paddingRight: 4, minHeight: 52, backgroundColor: "#fafafa" },
+   input: { flex: 1, minWidth: 0, color: "#111", fontSize: 16 },
+   clearInput: { minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" },
+diff --git a/components/FeedbackLedger.tsx b/components/FeedbackLedger.tsx
+index b838960..d27cce8 100644
+--- a/components/FeedbackLedger.tsx
++++ b/components/FeedbackLedger.tsx
+@@ -12,6 +12,7 @@ import { ledgerDraft, ledgerSendWithinDeadline, ledgerSectionLabel, ledgerSurfac
+ import { supabase } from "../lib/supabase";
+ import { useLedgerEntry, type LedgerDiagnosticInvitation } from "../hooks/LedgerEntryContext";
+ import { useAuth } from "../hooks/AuthContext";
++import { currentPhotoHeaderLedgerSurface } from "../lib/photoHeaderLedgerPlacement";
+ import { profileSignInHref, searchSignInHref } from "../lib/authReturn";
+ 
+ const options: readonly { value: LedgerKind; text: string }[] = [
+@@ -32,6 +33,7 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
+   const router = useRouter();
+   const segments = useSegments();
+   const entry = useLedgerEntry();
++  const inlineSurface = currentPhotoHeaderLedgerSurface(segments, viewerId);
+   const [origin, setOrigin] = useState<LedgerSurface | null>(null);
+   const [kind, setKind] = useState<LedgerKind | null>(null);
+   const [text, setText] = useState("");
+@@ -204,10 +206,12 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
+   };
+ 
+   return (
+-    <SafeAreaView edges={["top"]} style={styles.bar}>
++    <>
++      {!inlineSurface && <SafeAreaView edges={["top"]} style={styles.bar} testID="global-ledger-bar">
+       <Pressable ref={opener} accessibilityRole="button" accessibilityHint="Open a private feedback form" onPress={() => open(opener.current)} style={styles.open}>
+         <Text style={themedText(styles.openText)}>Ledger</Text>
+       </Pressable>
++      </SafeAreaView>}
+       <Modal visible={origin !== null} animationType="slide" presentationStyle="pageSheet" onRequestClose={close} onDismiss={restoreOpener}>
+         <SafeAreaView style={styles.page} accessibilityViewIsModal>
+           <KeyboardAvoidingView style={styles.page} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+@@ -296,7 +300,7 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
+           </KeyboardAvoidingView>
+         </SafeAreaView>
+       </Modal>
+-    </SafeAreaView>
++    </>
+   );
+ }
+ 
+diff --git a/components/InlinePhotoHeaderLedger.tsx b/components/InlinePhotoHeaderLedger.tsx
+new file mode 100644
+index 0000000..eafe507
+--- /dev/null
++++ b/components/InlinePhotoHeaderLedger.tsx
+@@ -0,0 +1,31 @@
++import React, { useRef } from "react";
++import { Pressable, StyleSheet, Text } from "react-native";
++import { useSegments } from "expo-router";
++import { useAuth } from "../hooks/AuthContext";
++import { useLedgerEntry } from "../hooks/LedgerEntryContext";
++import { useAppearanceStyles } from "../hooks/PenchantAppearance";
++import { currentPhotoHeaderLedgerSurface, type PhotoHeaderLedgerSurface } from "../lib/photoHeaderLedgerPlacement";
++
++export function useInlinePhotoHeaderLedger(surface: PhotoHeaderLedgerSurface) {
++  const { user } = useAuth();
++  const segments = useSegments();
++  const ledger = useLedgerEntry();
++  return Boolean(ledger && currentPhotoHeaderLedgerSurface(segments, user?.id) === surface);
++}
++export function InlinePhotoHeaderLedger({ surface }: { surface: PhotoHeaderLedgerSurface }) {
++  const available = useInlinePhotoHeaderLedger(surface);
++  const ledger = useLedgerEntry();
++  const { styles, themedText } = useAppearanceStyles(baseStyles);
++  const control = useRef<React.ComponentRef<typeof Pressable>>(null);
++  if (!available || !ledger) return null;
++  return (
++    <Pressable ref={control} accessibilityRole="button" accessibilityHint="Open a private feedback form"
++      testID={`inline-ledger-${surface}`} style={styles.button} onPress={() => ledger.open(control.current)}>
++      <Text style={themedText(styles.label)}>Ledger</Text>
++    </Pressable>
++  );
++}
++const baseStyles = StyleSheet.create({
++  button: { minHeight: 44, minWidth: 54, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
++  label: { color: "#193b52", fontSize: 13, fontWeight: "700" },
++});
+diff --git a/lib/photoHeaderLedgerPlacement.ts b/lib/photoHeaderLedgerPlacement.ts
+new file mode 100644
+index 0000000..80f3b62
+--- /dev/null
++++ b/lib/photoHeaderLedgerPlacement.ts
+@@ -0,0 +1,24 @@
++// The inline entry is opt-in; keep the old global button for any route that
++// does not actually render a scrolling photo header. Account/section fences
++// remain owned by FeedbackLedger, not by a second feedback form.
++export type PhotoHeaderLedgerSurface = "feed" | "search";
++export function photoHeaderLedgerSurface(
++  segments: readonly string[],
++  viewerId: string | null | undefined,
++  flags: { enabled: boolean; ledger: boolean; feedWordmark: boolean; pagedDiscover: boolean; photoWall: boolean },
++): PhotoHeaderLedgerSurface | null {
++  if (!viewerId || !flags.enabled || !flags.ledger) return null;
++  if (segments[0] !== "(tabs)" || segments.length > 2) return null;
++  if (segments.length === 1 || segments[1] === "index") return flags.feedWordmark ? "feed" : null;
++  if (segments[1] === "search") return flags.pagedDiscover && flags.photoWall ? "search" : null;
++  return null;
++}
++export function currentPhotoHeaderLedgerSurface(segments: readonly string[], viewerId: string | null | undefined) {
++  return photoHeaderLedgerSurface(segments, viewerId, {
++    enabled: process.env.EXPO_PUBLIC_PENCHANT_PHOTO_HEADER_LEDGER === "1",
++    ledger: process.env.EXPO_PUBLIC_ENABLE_LEDGER === "1",
++    feedWordmark: process.env.EXPO_PUBLIC_PENCHANT_FEED_WORDMARK_ONLY === "1",
++    pagedDiscover: process.env.EXPO_PUBLIC_PENCHANT_PAGED_DISCOVER === "1",
++    photoWall: process.env.EXPO_PUBLIC_PENCHANT_PAGED_PHOTO_WALL === "1",
++  });
++}
+diff --git a/scripts/check-native-pilot.mjs b/scripts/check-native-pilot.mjs
+index 2c84b0c..d54a39c 100644
+--- a/scripts/check-native-pilot.mjs
++++ b/scripts/check-native-pilot.mjs
+@@ -32,7 +32,7 @@ export const CATALOG_NAVIGATION_SOURCES=Object.freeze([
+   "lib/ownerBoundCategoryFacets.ts","lib/ownerBoundPhotoRead.ts","lib/ownerBoundSearchTerms.ts",
+ ]);
+ 
+-export function offlineNativeEnvironment(base, temp, { captionFixture = false, taggedComposerFixture = false, retailBarcodeFixture = false, automaticRetailBarcodeFixture = false, reviewedNativeNonFoodFixture=false,typedBarcodeReviewFixture=false,syntheticNativeVisualFixture=false,typedBarcodeLedgerFixture=false,officialProductSourceFixture=false,reviewedWaterCoffeeLabelFixture=false,reviewedAudioLabelFixture=false,reviewedCoffeeParentLabelFixture=false,reviewedStarterClothingFixture=false,reviewedBrandNameHintFixture=false, nativeSizeCopyFixture=false,iosVisionAdapterFixture=false,iosVisionCatalogFixture=false,creatorPhotoToolsFixture=false,discoveryPracticeFixture=false,fashionContinuationFixture=false,catalogNavigationFixture=false,analyticsSessionFenceFixture=false,photoFirstAffinityFixture=false,productSuggestionRankFixture=false,cloudPrivateCollectionsFixture=false,reviewedViewerPhotoFixture=false,reviewedViewerWallFixture=false,reviewedCommunityFixture=false,manufacturerModelFixture=false,publicSourceHostFixture=false,photoFirstFeedCardFixture=false,rootCategoryDirectoryFixture=false,rootCategoryContinuationFixture=false,followingContinuationFixture=false,creatorWallFixture=false,creatorWallExpansionFixture=false,creatorWallServerPagesFixture=false,brandWallFixture=false,brandWallServerPagesFixture=false,relatedWallFixture=false,recognitionLedgerFixture=false,scopedTypedDiscoverFixture=false,searchLedgerFixture=false,categoryLedgerFixture=false,windowedDiscoverFixture=false,windowedTypedDiscoverFixture=false,foregroundPrintedProductFixture=false,windowedCategoryFixture=false,olderPublicLabelFixture=false,creatorTaggedFitnessFixture=false,creatorTaggedWorkshopFixture=false,creatorTaggedHomeFixture=false,reviewedPrivateCreatorTagsFixture=false,creatorTaggedEnergyFixture=false,creatorTaggedFoodFixture=false,creatorTaggedClothingFixture=false,creatorTaggedVehicleFixture=false,fragrancePrintedFormatFixture=false,watchPrintedReferenceFixture=false,fishingPrintedParentFixture=false,creatorTaggedFragranceFixture=false,creatorTaggedWatchFixture=false,creatorTaggedFishingFixture=false,creatorTaggedElectronicsFixture=false,creatorPostContextEditFixture=false,creatorLabelRelatedFixture=false,catalogAliasReceiptFixture=false,fallbackCanonicalAffinityFixture=false,publicPhotoGesturesFixture=false,nativeCollectionDragFixture=false,reviewedGalleryGesturesFixture=false } = {}) {
++export function offlineNativeEnvironment(base, temp, { captionFixture = false, taggedComposerFixture = false, retailBarcodeFixture = false, automaticRetailBarcodeFixture = false, reviewedNativeNonFoodFixture=false,typedBarcodeReviewFixture=false,syntheticNativeVisualFixture=false,typedBarcodeLedgerFixture=false,officialProductSourceFixture=false,reviewedWaterCoffeeLabelFixture=false,reviewedAudioLabelFixture=false,reviewedCoffeeParentLabelFixture=false,reviewedStarterClothingFixture=false,reviewedBrandNameHintFixture=false, nativeSizeCopyFixture=false,iosVisionAdapterFixture=false,iosVisionCatalogFixture=false,creatorPhotoToolsFixture=false,discoveryPracticeFixture=false,fashionContinuationFixture=false,catalogNavigationFixture=false,analyticsSessionFenceFixture=false,photoFirstAffinityFixture=false,productSuggestionRankFixture=false,cloudPrivateCollectionsFixture=false,reviewedViewerPhotoFixture=false,reviewedViewerWallFixture=false,reviewedCommunityFixture=false,manufacturerModelFixture=false,publicSourceHostFixture=false,photoFirstFeedCardFixture=false,rootCategoryDirectoryFixture=false,rootCategoryContinuationFixture=false,followingContinuationFixture=false,creatorWallFixture=false,creatorWallExpansionFixture=false,creatorWallServerPagesFixture=false,brandWallFixture=false,brandWallServerPagesFixture=false,relatedWallFixture=false,recognitionLedgerFixture=false,scopedTypedDiscoverFixture=false,searchLedgerFixture=false,photoHeaderLedgerFixture=false,categoryLedgerFixture=false,windowedDiscoverFixture=false,windowedTypedDiscoverFixture=false,foregroundPrintedProductFixture=false,windowedCategoryFixture=false,olderPublicLabelFixture=false,creatorTaggedFitnessFixture=false,creatorTaggedWorkshopFixture=false,creatorTaggedHomeFixture=false,reviewedPrivateCreatorTagsFixture=false,creatorTaggedEnergyFixture=false,creatorTaggedFoodFixture=false,creatorTaggedClothingFixture=false,creatorTaggedVehicleFixture=false,fragrancePrintedFormatFixture=false,watchPrintedReferenceFixture=false,fishingPrintedParentFixture=false,creatorTaggedFragranceFixture=false,creatorTaggedWatchFixture=false,creatorTaggedFishingFixture=false,creatorTaggedElectronicsFixture=false,creatorPostContextEditFixture=false,creatorLabelRelatedFixture=false,catalogAliasReceiptFixture=false,fallbackCanonicalAffinityFixture=false,publicPhotoGesturesFixture=false,nativeCollectionDragFixture=false,reviewedGalleryGesturesFixture=false } = {}) {
+   const filtered = offlineFixtureParentEnvironment(base, { isolateTemp: true });
+   return {
+     ...filtered,
+@@ -72,6 +72,7 @@ export function offlineNativeEnvironment(base, temp, { captionFixture = false, t
+     ...(foregroundPrintedProductFixture?{EXPO_PUBLIC_PENCHANT_FOREGROUND_PRINTED_PRODUCT_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
+     ...(windowedTypedDiscoverFixture?{EXPO_PUBLIC_PENCHANT_WINDOWED_TYPED_DISCOVER:"1",EXPO_PUBLIC_PENCHANT_TYPED_DISCOVER_DEFAULT_PHOTOS:"1"}:{}),
+     ...(categoryLedgerFixture?{EXPO_PUBLIC_PENCHANT_LEDGER_CATEGORY_DIAGNOSTIC:"1",EXPO_PUBLIC_ENABLE_LEDGER:"1",EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT:"1",EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER:"1",EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1"}:{}),
++    ...(photoHeaderLedgerFixture?{EXPO_PUBLIC_ENABLE_LEDGER:"1",EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT:"1",EXPO_PUBLIC_PENCHANT_FEED_WORDMARK_ONLY:"1",EXPO_PUBLIC_PENCHANT_PAGED_DISCOVER:"1",EXPO_PUBLIC_PENCHANT_PAGED_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_PHOTO_HEADER_LEDGER:"1"}:{}),
+     ...(searchLedgerFixture?{EXPO_PUBLIC_PENCHANT_LEDGER_SEARCH_DIAGNOSTIC:"1",EXPO_PUBLIC_ENABLE_LEDGER:"1",EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT:"1",EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER:"1",EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY:"1",EXPO_PUBLIC_PENCHANT_PAGED_DISCOVER:"1",EXPO_PUBLIC_PENCHANT_PAGED_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_TYPED_DISCOVER_DEFAULT_PHOTOS:"1",EXPO_PUBLIC_PENCHANT_SCOPED_TYPED_DISCOVER:"1"}:{}),
+     ...(scopedTypedDiscoverFixture?{EXPO_PUBLIC_PENCHANT_SCOPED_TYPED_DISCOVER:"1",EXPO_PUBLIC_PENCHANT_TYPED_DISCOVER_DEFAULT_PHOTOS:"1"}:{}),
+     ...(recognitionLedgerFixture?{EXPO_PUBLIC_PENCHANT_LEDGER_RECOGNITION_DIAGNOSTIC:"1",EXPO_PUBLIC_ENABLE_LEDGER:"1",EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT:"1"}:{}),
+@@ -131,7 +132,7 @@ export async function checkNativePilot(paths, {
+   automaticRetailBarcodeFixture = false,
+   reviewedNativeNonFoodFixture=false,typedBarcodeReviewFixture=false,syntheticNativeVisualFixture=false,typedBarcodeLedgerFixture=false,officialProductSourceFixture=false,reviewedWaterCoffeeLabelFixture=false,reviewedAudioLabelFixture=false,reviewedCoffeeParentLabelFixture=false,reviewedStarterClothingFixture=false,reviewedBrandNameHintFixture=false,
+   nativeSizeCopyFixture=false,
+-  iosVisionAdapterFixture=false,iosVisionCatalogFixture=false,creatorPhotoToolsFixture=false,discoveryPracticeFixture=false,fashionContinuationFixture=false,catalogNavigationFixture=false,analyticsSessionFenceFixture=false,photoFirstAffinityFixture=false,productSuggestionRankFixture=false,cloudPrivateCollectionsFixture=false,reviewedViewerPhotoFixture=false,reviewedViewerWallFixture=false,reviewedCommunityFixture=false,manufacturerModelFixture=false,publicSourceHostFixture=false,photoFirstFeedCardFixture=false,rootCategoryDirectoryFixture=false,rootCategoryContinuationFixture=false,followingContinuationFixture=false,creatorWallFixture=false,creatorWallExpansionFixture=false,creatorWallServerPagesFixture=false,brandWallFixture=false,brandWallServerPagesFixture=false,relatedWallFixture=false,recognitionLedgerFixture=false,scopedTypedDiscoverFixture=false,searchLedgerFixture=false,categoryLedgerFixture=false,windowedDiscoverFixture=false,windowedTypedDiscoverFixture=false,foregroundPrintedProductFixture=false,windowedCategoryFixture=false,olderPublicLabelFixture=false,creatorTaggedFitnessFixture=false,creatorTaggedWorkshopFixture=false,creatorTaggedHomeFixture=false,reviewedPrivateCreatorTagsFixture=false,creatorTaggedEnergyFixture=false,creatorTaggedFoodFixture=false,creatorTaggedClothingFixture=false,creatorTaggedVehicleFixture=false,fragrancePrintedFormatFixture=false,watchPrintedReferenceFixture=false,fishingPrintedParentFixture=false,creatorTaggedFragranceFixture=false,creatorTaggedWatchFixture=false,creatorTaggedFishingFixture=false,creatorTaggedElectronicsFixture=false,creatorPostContextEditFixture=false,creatorLabelRelatedFixture=false,catalogAliasReceiptFixture=false,fallbackCanonicalAffinityFixture=false,publicPhotoGesturesFixture=false,nativeCollectionDragFixture=false,reviewedGalleryGesturesFixture=false,
++  iosVisionAdapterFixture=false,iosVisionCatalogFixture=false,creatorPhotoToolsFixture=false,discoveryPracticeFixture=false,fashionContinuationFixture=false,catalogNavigationFixture=false,analyticsSessionFenceFixture=false,photoFirstAffinityFixture=false,productSuggestionRankFixture=false,cloudPrivateCollectionsFixture=false,reviewedViewerPhotoFixture=false,reviewedViewerWallFixture=false,reviewedCommunityFixture=false,manufacturerModelFixture=false,publicSourceHostFixture=false,photoFirstFeedCardFixture=false,rootCategoryDirectoryFixture=false,rootCategoryContinuationFixture=false,followingContinuationFixture=false,creatorWallFixture=false,creatorWallExpansionFixture=false,creatorWallServerPagesFixture=false,brandWallFixture=false,brandWallServerPagesFixture=false,relatedWallFixture=false,recognitionLedgerFixture=false,scopedTypedDiscoverFixture=false,searchLedgerFixture=false,photoHeaderLedgerFixture=false,categoryLedgerFixture=false,windowedDiscoverFixture=false,windowedTypedDiscoverFixture=false,foregroundPrintedProductFixture=false,windowedCategoryFixture=false,olderPublicLabelFixture=false,creatorTaggedFitnessFixture=false,creatorTaggedWorkshopFixture=false,creatorTaggedHomeFixture=false,reviewedPrivateCreatorTagsFixture=false,creatorTaggedEnergyFixture=false,creatorTaggedFoodFixture=false,creatorTaggedClothingFixture=false,creatorTaggedVehicleFixture=false,fragrancePrintedFormatFixture=false,watchPrintedReferenceFixture=false,fishingPrintedParentFixture=false,creatorTaggedFragranceFixture=false,creatorTaggedWatchFixture=false,creatorTaggedFishingFixture=false,creatorTaggedElectronicsFixture=false,creatorPostContextEditFixture=false,creatorLabelRelatedFixture=false,catalogAliasReceiptFixture=false,fallbackCanonicalAffinityFixture=false,publicPhotoGesturesFixture=false,nativeCollectionDragFixture=false,reviewedGalleryGesturesFixture=false,
+   run = spawnSync,
+   scratch = requireOfflineScratch,
+ } = {}) {
+@@ -179,7 +180,7 @@ export async function checkNativePilot(paths, {
+       join(root, "node_modules", "expo", "bin", "cli"),
+       "export", "--clear", "--dump-sourcemap", "--platform", "ios", "--platform", "android",
+       "--output-dir", output, "--max-workers", baseEnv.PENCHANT_METRO_WORKERS === "1" ? "1" : "2",
+-    ], { cwd: root, env: offlineNativeEnvironment(baseEnv, temp, { captionFixture, taggedComposerFixture, retailBarcodeFixture, automaticRetailBarcodeFixture,reviewedNativeNonFoodFixture,typedBarcodeReviewFixture,syntheticNativeVisualFixture,typedBarcodeLedgerFixture,officialProductSourceFixture,reviewedWaterCoffeeLabelFixture,reviewedAudioLabelFixture,reviewedCoffeeParentLabelFixture,reviewedStarterClothingFixture,reviewedBrandNameHintFixture,nativeSizeCopyFixture,iosVisionAdapterFixture,iosVisionCatalogFixture,creatorPhotoToolsFixture,discoveryPracticeFixture,fashionContinuationFixture,catalogNavigationFixture,analyticsSessionFenceFixture,photoFirstAffinityFixture,productSuggestionRankFixture,cloudPrivateCollectionsFixture,reviewedViewerPhotoFixture,reviewedViewerWallFixture,reviewedCommunityFixture,manufacturerModelFixture,publicSourceHostFixture,photoFirstFeedCardFixture,rootCategoryDirectoryFixture,rootCategoryContinuationFixture,followingContinuationFixture,creatorWallFixture,creatorWallExpansionFixture,creatorWallServerPagesFixture,brandWallFixture,brandWallServerPagesFixture,relatedWallFixture,recognitionLedgerFixture,scopedTypedDiscoverFixture,searchLedgerFixture,categoryLedgerFixture,windowedDiscoverFixture,windowedTypedDiscoverFixture,foregroundPrintedProductFixture,windowedCategoryFixture,olderPublicLabelFixture,creatorTaggedFitnessFixture,creatorTaggedWorkshopFixture,creatorTaggedHomeFixture,reviewedPrivateCreatorTagsFixture,creatorTaggedEnergyFixture,creatorTaggedFoodFixture,creatorTaggedClothingFixture,creatorTaggedVehicleFixture,fragrancePrintedFormatFixture,watchPrintedReferenceFixture,fishingPrintedParentFixture,creatorTaggedFragranceFixture,creatorTaggedWatchFixture,creatorTaggedFishingFixture,creatorTaggedElectronicsFixture,creatorPostContextEditFixture,creatorLabelRelatedFixture,catalogAliasReceiptFixture,fallbackCanonicalAffinityFixture,publicPhotoGesturesFixture,nativeCollectionDragFixture,reviewedGalleryGesturesFixture }), stdio: "inherit" });
++    ], { cwd: root, env: offlineNativeEnvironment(baseEnv, temp, { captionFixture, taggedComposerFixture, retailBarcodeFixture, automaticRetailBarcodeFixture,reviewedNativeNonFoodFixture,typedBarcodeReviewFixture,syntheticNativeVisualFixture,typedBarcodeLedgerFixture,officialProductSourceFixture,reviewedWaterCoffeeLabelFixture,reviewedAudioLabelFixture,reviewedCoffeeParentLabelFixture,reviewedStarterClothingFixture,reviewedBrandNameHintFixture,nativeSizeCopyFixture,iosVisionAdapterFixture,iosVisionCatalogFixture,creatorPhotoToolsFixture,discoveryPracticeFixture,fashionContinuationFixture,catalogNavigationFixture,analyticsSessionFenceFixture,photoFirstAffinityFixture,productSuggestionRankFixture,cloudPrivateCollectionsFixture,reviewedViewerPhotoFixture,reviewedViewerWallFixture,reviewedCommunityFixture,manufacturerModelFixture,publicSourceHostFixture,photoFirstFeedCardFixture,rootCategoryDirectoryFixture,rootCategoryContinuationFixture,followingContinuationFixture,creatorWallFixture,creatorWallExpansionFixture,creatorWallServerPagesFixture,brandWallFixture,brandWallServerPagesFixture,relatedWallFixture,recognitionLedgerFixture,scopedTypedDiscoverFixture,searchLedgerFixture,photoHeaderLedgerFixture,categoryLedgerFixture,windowedDiscoverFixture,windowedTypedDiscoverFixture,foregroundPrintedProductFixture,windowedCategoryFixture,olderPublicLabelFixture,creatorTaggedFitnessFixture,creatorTaggedWorkshopFixture,creatorTaggedHomeFixture,reviewedPrivateCreatorTagsFixture,creatorTaggedEnergyFixture,creatorTaggedFoodFixture,creatorTaggedClothingFixture,creatorTaggedVehicleFixture,fragrancePrintedFormatFixture,watchPrintedReferenceFixture,fishingPrintedParentFixture,creatorTaggedFragranceFixture,creatorTaggedWatchFixture,creatorTaggedFishingFixture,creatorTaggedElectronicsFixture,creatorPostContextEditFixture,creatorLabelRelatedFixture,catalogAliasReceiptFixture,fallbackCanonicalAffinityFixture,publicPhotoGesturesFixture,nativeCollectionDragFixture,reviewedGalleryGesturesFixture }), stdio: "inherit" });
+     if (result.error) throw result.error;
+     if (result.status !== 0) {
+       throw new Error(result.signal ? `Expo export interrupted: ${result.signal}` : `Expo export failed: ${result.status}`);
+@@ -327,7 +328,7 @@ export function parseNativePilotArgs(args) {
+   let retailBarcodeFixture = false;
+   let automaticRetailBarcodeFixture=false,reviewedNativeNonFoodFixture=false,typedBarcodeReviewFixture=false,syntheticNativeVisualFixture=false,typedBarcodeLedgerFixture=false,officialProductSourceFixture=false,reviewedWaterCoffeeLabelFixture=false,reviewedAudioLabelFixture=false,reviewedCoffeeParentLabelFixture=false,reviewedStarterClothingFixture=false,reviewedBrandNameHintFixture=false;
+   let nativeSizeCopyFixture=false;
+-  let iosVisionAdapterFixture=false,iosVisionCatalogFixture=false,creatorPhotoToolsFixture=false,discoveryPracticeFixture=false,fashionContinuationFixture=false,catalogNavigationFixture=false,analyticsSessionFenceFixture=false,photoFirstAffinityFixture=false,productSuggestionRankFixture=false,cloudPrivateCollectionsFixture=false,reviewedViewerPhotoFixture=false,reviewedViewerWallFixture=false,reviewedCommunityFixture=false,manufacturerModelFixture=false,publicSourceHostFixture=false,photoFirstFeedCardFixture=false,rootCategoryDirectoryFixture=false,rootCategoryContinuationFixture=false,followingContinuationFixture=false,creatorWallFixture=false,creatorWallExpansionFixture=false,creatorWallServerPagesFixture=false,brandWallFixture=false,brandWallServerPagesFixture=false,relatedWallFixture=false,recognitionLedgerFixture=false,scopedTypedDiscoverFixture=false,searchLedgerFixture=false,categoryLedgerFixture=false,windowedDiscoverFixture=false,windowedTypedDiscoverFixture=false,foregroundPrintedProductFixture=false,windowedCategoryFixture=false,olderPublicLabelFixture=false,creatorTaggedFitnessFixture=false,creatorTaggedWorkshopFixture=false,creatorTaggedHomeFixture=false,reviewedPrivateCreatorTagsFixture=false,creatorTaggedEnergyFixture=false,creatorTaggedFoodFixture=false,creatorTaggedClothingFixture=false,creatorTaggedVehicleFixture=false,fragrancePrintedFormatFixture=false,watchPrintedReferenceFixture=false,fishingPrintedParentFixture=false,creatorTaggedFragranceFixture=false,creatorTaggedWatchFixture=false,creatorTaggedFishingFixture=false,creatorTaggedElectronicsFixture=false,creatorPostContextEditFixture=false,creatorLabelRelatedFixture=false,catalogAliasReceiptFixture=false,fallbackCanonicalAffinityFixture=false,publicPhotoGesturesFixture=false,nativeCollectionDragFixture=false,reviewedGalleryGesturesFixture=false;
++  let iosVisionAdapterFixture=false,iosVisionCatalogFixture=false,creatorPhotoToolsFixture=false,discoveryPracticeFixture=false,fashionContinuationFixture=false,catalogNavigationFixture=false,analyticsSessionFenceFixture=false,photoFirstAffinityFixture=false,productSuggestionRankFixture=false,cloudPrivateCollectionsFixture=false,reviewedViewerPhotoFixture=false,reviewedViewerWallFixture=false,reviewedCommunityFixture=false,manufacturerModelFixture=false,publicSourceHostFixture=false,photoFirstFeedCardFixture=false,rootCategoryDirectoryFixture=false,rootCategoryContinuationFixture=false,followingContinuationFixture=false,creatorWallFixture=false,creatorWallExpansionFixture=false,creatorWallServerPagesFixture=false,brandWallFixture=false,brandWallServerPagesFixture=false,relatedWallFixture=false,recognitionLedgerFixture=false,scopedTypedDiscoverFixture=false,searchLedgerFixture=false,photoHeaderLedgerFixture=false,categoryLedgerFixture=false,windowedDiscoverFixture=false,windowedTypedDiscoverFixture=false,foregroundPrintedProductFixture=false,windowedCategoryFixture=false,olderPublicLabelFixture=false,creatorTaggedFitnessFixture=false,creatorTaggedWorkshopFixture=false,creatorTaggedHomeFixture=false,reviewedPrivateCreatorTagsFixture=false,creatorTaggedEnergyFixture=false,creatorTaggedFoodFixture=false,creatorTaggedClothingFixture=false,creatorTaggedVehicleFixture=false,fragrancePrintedFormatFixture=false,watchPrintedReferenceFixture=false,fishingPrintedParentFixture=false,creatorTaggedFragranceFixture=false,creatorTaggedWatchFixture=false,creatorTaggedFishingFixture=false,creatorTaggedElectronicsFixture=false,creatorPostContextEditFixture=false,creatorLabelRelatedFixture=false,catalogAliasReceiptFixture=false,fallbackCanonicalAffinityFixture=false,publicPhotoGesturesFixture=false,nativeCollectionDragFixture=false,reviewedGalleryGesturesFixture=false;
+   const paths = [];
+   let receipt, evidenceFor;
+   for (let i = 0; i < args.length; i++) {
+@@ -401,6 +402,7 @@ export function parseNativePilotArgs(args) {
+     else if(arg==="--windowed-discover-fixture"&&!windowedDiscoverFixture)windowedDiscoverFixture=true;
+     else if(arg==="--category-ledger-fixture"&&!categoryLedgerFixture)categoryLedgerFixture=true;
+     else if(arg==="--search-ledger-fixture"&&!searchLedgerFixture)searchLedgerFixture=true;
++    else if(arg==="--photo-header-ledger-fixture"&&!photoHeaderLedgerFixture)photoHeaderLedgerFixture=true;
+     else if(arg==="--scoped-typed-discover-fixture"&&!scopedTypedDiscoverFixture)scopedTypedDiscoverFixture=true;
+     else if(arg==="--recognition-ledger-fixture"&&!recognitionLedgerFixture)recognitionLedgerFixture=true;
+     else if ((arg === "--receipt" && !receipt) || (arg === "--evidence-for" && !evidenceFor)) {
+@@ -413,13 +415,13 @@ export function parseNativePilotArgs(args) {
+   }
+   if (Boolean(receipt) !== Boolean(evidenceFor)) throw new Error("--receipt and --evidence-for must be used together.");
+   return { paths, captionFixture, ...(taggedComposerFixture ? { taggedComposerFixture } : {}),
+-    ...(retailBarcodeFixture ? { retailBarcodeFixture } : {}), ...(automaticRetailBarcodeFixture ? { automaticRetailBarcodeFixture } : {}), ...(reviewedNativeNonFoodFixture?{reviewedNativeNonFoodFixture}:{}), ...(typedBarcodeReviewFixture?{typedBarcodeReviewFixture}:{}), ...(syntheticNativeVisualFixture?{syntheticNativeVisualFixture}:{}), ...(typedBarcodeLedgerFixture?{typedBarcodeLedgerFixture}:{}), ...(officialProductSourceFixture?{officialProductSourceFixture}:{}), ...(reviewedWaterCoffeeLabelFixture?{reviewedWaterCoffeeLabelFixture}:{}), ...(reviewedAudioLabelFixture?{reviewedAudioLabelFixture}:{}), ...(reviewedCoffeeParentLabelFixture?{reviewedCoffeeParentLabelFixture}:{}), ...(reviewedStarterClothingFixture?{reviewedStarterClothingFixture}:{}), ...(reviewedBrandNameHintFixture?{reviewedBrandNameHintFixture}:{}), ...(nativeSizeCopyFixture?{nativeSizeCopyFixture}:{}), ...(iosVisionAdapterFixture?{iosVisionAdapterFixture}:{}), ...(iosVisionCatalogFixture?{iosVisionCatalogFixture}:{}), ...(creatorPhotoToolsFixture?{creatorPhotoToolsFixture}:{}), ...(discoveryPracticeFixture?{discoveryPracticeFixture}:{}), ...(fashionContinuationFixture?{fashionContinuationFixture}:{}), ...(catalogNavigationFixture?{catalogNavigationFixture}:{}), ...(analyticsSessionFenceFixture?{analyticsSessionFenceFixture}:{}),...(photoFirstAffinityFixture?{photoFirstAffinityFixture}:{}), ...(productSuggestionRankFixture?{productSuggestionRankFixture}:{}), ...(cloudPrivateCollectionsFixture?{cloudPrivateCollectionsFixture}:{}), ...(reviewedViewerPhotoFixture?{reviewedViewerPhotoFixture}:{}), ...(reviewedViewerWallFixture?{reviewedViewerWallFixture}:{}), ...(reviewedCommunityFixture?{reviewedCommunityFixture}:{}), ...(manufacturerModelFixture?{manufacturerModelFixture}:{}), ...(publicSourceHostFixture?{publicSourceHostFixture}:{}), ...(photoFirstFeedCardFixture?{photoFirstFeedCardFixture}:{}), ...(rootCategoryDirectoryFixture?{rootCategoryDirectoryFixture}:{}), ...(rootCategoryContinuationFixture?{rootCategoryContinuationFixture}:{}), ...(followingContinuationFixture?{followingContinuationFixture}:{}), ...(creatorWallFixture?{creatorWallFixture}:{}), ...(creatorWallExpansionFixture?{creatorWallExpansionFixture}:{}), ...(creatorWallServerPagesFixture?{creatorWallServerPagesFixture}:{}), ...(brandWallFixture?{brandWallFixture}:{}), ...(brandWallServerPagesFixture?{brandWallServerPagesFixture}:{}), ...(relatedWallFixture?{relatedWallFixture}:{}), ...(recognitionLedgerFixture?{recognitionLedgerFixture}:{}), ...(scopedTypedDiscoverFixture?{scopedTypedDiscoverFixture}:{}), ...(searchLedgerFixture?{searchLedgerFixture}:{}), ...(categoryLedgerFixture?{categoryLedgerFixture}:{}), ...(windowedDiscoverFixture?{windowedDiscoverFixture}:{}), ...(windowedTypedDiscoverFixture?{windowedTypedDiscoverFixture}:{}), ...(foregroundPrintedProductFixture?{foregroundPrintedProductFixture}:{}),...(windowedCategoryFixture?{windowedCategoryFixture}:{}), ...(olderPublicLabelFixture?{olderPublicLabelFixture}:{}), ...(creatorTaggedFitnessFixture?{creatorTaggedFitnessFixture}:{}), ...(creatorTaggedWorkshopFixture?{creatorTaggedWorkshopFixture}:{}), ...(creatorTaggedHomeFixture?{creatorTaggedHomeFixture}:{}), ...(reviewedPrivateCreatorTagsFixture?{reviewedPrivateCreatorTagsFixture}:{}), ...(creatorTaggedEnergyFixture?{creatorTaggedEnergyFixture}:{}), ...(creatorTaggedFoodFixture?{creatorTaggedFoodFixture}:{}), ...(creatorTaggedClothingFixture?{creatorTaggedClothingFixture}:{}), ...(creatorTaggedVehicleFixture?{creatorTaggedVehicleFixture}:{}), ...(fragrancePrintedFormatFixture?{fragrancePrintedFormatFixture}:{}), ...(watchPrintedReferenceFixture?{watchPrintedReferenceFixture}:{}), ...(fishingPrintedParentFixture?{fishingPrintedParentFixture}:{}), ...(creatorTaggedFragranceFixture?{creatorTaggedFragranceFixture}:{}), ...(creatorTaggedWatchFixture?{creatorTaggedWatchFixture}:{}), ...(creatorTaggedFishingFixture?{creatorTaggedFishingFixture}:{}), ...(creatorTaggedElectronicsFixture?{creatorTaggedElectronicsFixture}:{}), ...(creatorPostContextEditFixture?{creatorPostContextEditFixture}:{}), ...(creatorLabelRelatedFixture?{creatorLabelRelatedFixture}:{}),...(catalogAliasReceiptFixture?{catalogAliasReceiptFixture}:{}), ...(fallbackCanonicalAffinityFixture?{fallbackCanonicalAffinityFixture}:{}), ...(publicPhotoGesturesFixture?{publicPhotoGesturesFixture}:{}), ...(nativeCollectionDragFixture?{nativeCollectionDragFixture}:{}), ...(reviewedGalleryGesturesFixture?{reviewedGalleryGesturesFixture}:{}), ...(receipt ? { receipt, evidenceFor } : {}) };
++    ...(retailBarcodeFixture ? { retailBarcodeFixture } : {}), ...(automaticRetailBarcodeFixture ? { automaticRetailBarcodeFixture } : {}), ...(reviewedNativeNonFoodFixture?{reviewedNativeNonFoodFixture}:{}), ...(typedBarcodeReviewFixture?{typedBarcodeReviewFixture}:{}), ...(syntheticNativeVisualFixture?{syntheticNativeVisualFixture}:{}), ...(typedBarcodeLedgerFixture?{typedBarcodeLedgerFixture}:{}), ...(officialProductSourceFixture?{officialProductSourceFixture}:{}), ...(reviewedWaterCoffeeLabelFixture?{reviewedWaterCoffeeLabelFixture}:{}), ...(reviewedAudioLabelFixture?{reviewedAudioLabelFixture}:{}), ...(reviewedCoffeeParentLabelFixture?{reviewedCoffeeParentLabelFixture}:{}), ...(reviewedStarterClothingFixture?{reviewedStarterClothingFixture}:{}), ...(reviewedBrandNameHintFixture?{reviewedBrandNameHintFixture}:{}), ...(nativeSizeCopyFixture?{nativeSizeCopyFixture}:{}), ...(iosVisionAdapterFixture?{iosVisionAdapterFixture}:{}), ...(iosVisionCatalogFixture?{iosVisionCatalogFixture}:{}), ...(creatorPhotoToolsFixture?{creatorPhotoToolsFixture}:{}), ...(discoveryPracticeFixture?{discoveryPracticeFixture}:{}), ...(fashionContinuationFixture?{fashionContinuationFixture}:{}), ...(catalogNavigationFixture?{catalogNavigationFixture}:{}), ...(analyticsSessionFenceFixture?{analyticsSessionFenceFixture}:{}),...(photoFirstAffinityFixture?{photoFirstAffinityFixture}:{}), ...(productSuggestionRankFixture?{productSuggestionRankFixture}:{}), ...(cloudPrivateCollectionsFixture?{cloudPrivateCollectionsFixture}:{}), ...(reviewedViewerPhotoFixture?{reviewedViewerPhotoFixture}:{}), ...(reviewedViewerWallFixture?{reviewedViewerWallFixture}:{}), ...(reviewedCommunityFixture?{reviewedCommunityFixture}:{}), ...(manufacturerModelFixture?{manufacturerModelFixture}:{}), ...(publicSourceHostFixture?{publicSourceHostFixture}:{}), ...(photoFirstFeedCardFixture?{photoFirstFeedCardFixture}:{}), ...(rootCategoryDirectoryFixture?{rootCategoryDirectoryFixture}:{}), ...(rootCategoryContinuationFixture?{rootCategoryContinuationFixture}:{}), ...(followingContinuationFixture?{followingContinuationFixture}:{}), ...(creatorWallFixture?{creatorWallFixture}:{}), ...(creatorWallExpansionFixture?{creatorWallExpansionFixture}:{}), ...(creatorWallServerPagesFixture?{creatorWallServerPagesFixture}:{}), ...(brandWallFixture?{brandWallFixture}:{}), ...(brandWallServerPagesFixture?{brandWallServerPagesFixture}:{}), ...(relatedWallFixture?{relatedWallFixture}:{}), ...(recognitionLedgerFixture?{recognitionLedgerFixture}:{}), ...(scopedTypedDiscoverFixture?{scopedTypedDiscoverFixture}:{}), ...(searchLedgerFixture?{searchLedgerFixture}:{}), ...(photoHeaderLedgerFixture?{photoHeaderLedgerFixture}:{}), ...(categoryLedgerFixture?{categoryLedgerFixture}:{}), ...(windowedDiscoverFixture?{windowedDiscoverFixture}:{}), ...(windowedTypedDiscoverFixture?{windowedTypedDiscoverFixture}:{}), ...(foregroundPrintedProductFixture?{foregroundPrintedProductFixture}:{}),...(windowedCategoryFixture?{windowedCategoryFixture}:{}), ...(olderPublicLabelFixture?{olderPublicLabelFixture}:{}), ...(creatorTaggedFitnessFixture?{creatorTaggedFitnessFixture}:{}), ...(creatorTaggedWorkshopFixture?{creatorTaggedWorkshopFixture}:{}), ...(creatorTaggedHomeFixture?{creatorTaggedHomeFixture}:{}), ...(reviewedPrivateCreatorTagsFixture?{reviewedPrivateCreatorTagsFixture}:{}), ...(creatorTaggedEnergyFixture?{creatorTaggedEnergyFixture}:{}), ...(creatorTaggedFoodFixture?{creatorTaggedFoodFixture}:{}), ...(creatorTaggedClothingFixture?{creatorTaggedClothingFixture}:{}), ...(creatorTaggedVehicleFixture?{creatorTaggedVehicleFixture}:{}), ...(fragrancePrintedFormatFixture?{fragrancePrintedFormatFixture}:{}), ...(watchPrintedReferenceFixture?{watchPrintedReferenceFixture}:{}), ...(fishingPrintedParentFixture?{fishingPrintedParentFixture}:{}), ...(creatorTaggedFragranceFixture?{creatorTaggedFragranceFixture}:{}), ...(creatorTaggedWatchFixture?{creatorTaggedWatchFixture}:{}), ...(creatorTaggedFishingFixture?{creatorTaggedFishingFixture}:{}), ...(creatorTaggedElectronicsFixture?{creatorTaggedElectronicsFixture}:{}), ...(creatorPostContextEditFixture?{creatorPostContextEditFixture}:{}), ...(creatorLabelRelatedFixture?{creatorLabelRelatedFixture}:{}),...(catalogAliasReceiptFixture?{catalogAliasReceiptFixture}:{}), ...(fallbackCanonicalAffinityFixture?{fallbackCanonicalAffinityFixture}:{}), ...(publicPhotoGesturesFixture?{publicPhotoGesturesFixture}:{}), ...(nativeCollectionDragFixture?{nativeCollectionDragFixture}:{}), ...(reviewedGalleryGesturesFixture?{reviewedGalleryGesturesFixture}:{}), ...(receipt ? { receipt, evidenceFor } : {}) };
+ }
+ 
+ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+   Promise.resolve().then(async () => {
+-    const { paths, captionFixture, taggedComposerFixture, retailBarcodeFixture, automaticRetailBarcodeFixture, reviewedNativeNonFoodFixture, typedBarcodeReviewFixture, syntheticNativeVisualFixture, typedBarcodeLedgerFixture, officialProductSourceFixture, reviewedWaterCoffeeLabelFixture,reviewedAudioLabelFixture, reviewedCoffeeParentLabelFixture, reviewedStarterClothingFixture,reviewedBrandNameHintFixture, nativeSizeCopyFixture,iosVisionAdapterFixture,iosVisionCatalogFixture,creatorPhotoToolsFixture,discoveryPracticeFixture,fashionContinuationFixture,catalogNavigationFixture,analyticsSessionFenceFixture,photoFirstAffinityFixture,productSuggestionRankFixture,cloudPrivateCollectionsFixture,reviewedViewerPhotoFixture,reviewedViewerWallFixture,reviewedCommunityFixture,manufacturerModelFixture,publicSourceHostFixture,photoFirstFeedCardFixture,rootCategoryDirectoryFixture,rootCategoryContinuationFixture,followingContinuationFixture,creatorWallFixture,creatorWallExpansionFixture,creatorWallServerPagesFixture,brandWallFixture,brandWallServerPagesFixture,relatedWallFixture,recognitionLedgerFixture,scopedTypedDiscoverFixture,searchLedgerFixture,categoryLedgerFixture,windowedDiscoverFixture,windowedTypedDiscoverFixture,foregroundPrintedProductFixture,windowedCategoryFixture,olderPublicLabelFixture,creatorTaggedFitnessFixture,creatorTaggedWorkshopFixture,creatorTaggedHomeFixture,reviewedPrivateCreatorTagsFixture,creatorTaggedEnergyFixture,creatorTaggedFoodFixture,creatorTaggedClothingFixture,creatorTaggedVehicleFixture,fragrancePrintedFormatFixture,watchPrintedReferenceFixture,fishingPrintedParentFixture,creatorTaggedFragranceFixture,creatorTaggedWatchFixture,creatorTaggedFishingFixture,creatorTaggedElectronicsFixture,creatorPostContextEditFixture,creatorLabelRelatedFixture,catalogAliasReceiptFixture,fallbackCanonicalAffinityFixture,publicPhotoGesturesFixture,nativeCollectionDragFixture,reviewedGalleryGesturesFixture, receipt, evidenceFor } = parseNativePilotArgs(process.argv.slice(2));
+-    const fixtures = { captionFixture, taggedComposerFixture, retailBarcodeFixture, automaticRetailBarcodeFixture,reviewedNativeNonFoodFixture,typedBarcodeReviewFixture,syntheticNativeVisualFixture,typedBarcodeLedgerFixture,officialProductSourceFixture,reviewedWaterCoffeeLabelFixture,reviewedAudioLabelFixture,reviewedCoffeeParentLabelFixture,reviewedStarterClothingFixture,reviewedBrandNameHintFixture,nativeSizeCopyFixture,iosVisionAdapterFixture,iosVisionCatalogFixture,creatorPhotoToolsFixture,discoveryPracticeFixture,fashionContinuationFixture,catalogNavigationFixture,analyticsSessionFenceFixture,photoFirstAffinityFixture,productSuggestionRankFixture,cloudPrivateCollectionsFixture,reviewedViewerPhotoFixture,reviewedViewerWallFixture,reviewedCommunityFixture,manufacturerModelFixture,publicSourceHostFixture,photoFirstFeedCardFixture,rootCategoryDirectoryFixture,rootCategoryContinuationFixture,followingContinuationFixture,creatorWallFixture,creatorWallExpansionFixture,creatorWallServerPagesFixture,brandWallFixture,brandWallServerPagesFixture,relatedWallFixture,recognitionLedgerFixture,scopedTypedDiscoverFixture,searchLedgerFixture,categoryLedgerFixture,windowedDiscoverFixture,windowedTypedDiscoverFixture,foregroundPrintedProductFixture,windowedCategoryFixture,olderPublicLabelFixture,creatorTaggedFitnessFixture,creatorTaggedWorkshopFixture,creatorTaggedHomeFixture,reviewedPrivateCreatorTagsFixture,creatorTaggedEnergyFixture,creatorTaggedFoodFixture,creatorTaggedClothingFixture,creatorTaggedVehicleFixture,fragrancePrintedFormatFixture,watchPrintedReferenceFixture,fishingPrintedParentFixture,creatorTaggedFragranceFixture,creatorTaggedWatchFixture,creatorTaggedFishingFixture,creatorTaggedElectronicsFixture,creatorPostContextEditFixture,creatorLabelRelatedFixture,catalogAliasReceiptFixture,fallbackCanonicalAffinityFixture,publicPhotoGesturesFixture,nativeCollectionDragFixture,reviewedGalleryGesturesFixture };
++    const { paths, captionFixture, taggedComposerFixture, retailBarcodeFixture, automaticRetailBarcodeFixture, reviewedNativeNonFoodFixture, typedBarcodeReviewFixture, syntheticNativeVisualFixture, typedBarcodeLedgerFixture, officialProductSourceFixture, reviewedWaterCoffeeLabelFixture,reviewedAudioLabelFixture, reviewedCoffeeParentLabelFixture, reviewedStarterClothingFixture,reviewedBrandNameHintFixture, nativeSizeCopyFixture,iosVisionAdapterFixture,iosVisionCatalogFixture,creatorPhotoToolsFixture,discoveryPracticeFixture,fashionContinuationFixture,catalogNavigationFixture,analyticsSessionFenceFixture,photoFirstAffinityFixture,productSuggestionRankFixture,cloudPrivateCollectionsFixture,reviewedViewerPhotoFixture,reviewedViewerWallFixture,reviewedCommunityFixture,manufacturerModelFixture,publicSourceHostFixture,photoFirstFeedCardFixture,rootCategoryDirectoryFixture,rootCategoryContinuationFixture,followingContinuationFixture,creatorWallFixture,creatorWallExpansionFixture,creatorWallServerPagesFixture,brandWallFixture,brandWallServerPagesFixture,relatedWallFixture,recognitionLedgerFixture,scopedTypedDiscoverFixture,searchLedgerFixture,photoHeaderLedgerFixture,categoryLedgerFixture,windowedDiscoverFixture,windowedTypedDiscoverFixture,foregroundPrintedProductFixture,windowedCategoryFixture,olderPublicLabelFixture,creatorTaggedFitnessFixture,creatorTaggedWorkshopFixture,creatorTaggedHomeFixture,reviewedPrivateCreatorTagsFixture,creatorTaggedEnergyFixture,creatorTaggedFoodFixture,creatorTaggedClothingFixture,creatorTaggedVehicleFixture,fragrancePrintedFormatFixture,watchPrintedReferenceFixture,fishingPrintedParentFixture,creatorTaggedFragranceFixture,creatorTaggedWatchFixture,creatorTaggedFishingFixture,creatorTaggedElectronicsFixture,creatorPostContextEditFixture,creatorLabelRelatedFixture,catalogAliasReceiptFixture,fallbackCanonicalAffinityFixture,publicPhotoGesturesFixture,nativeCollectionDragFixture,reviewedGalleryGesturesFixture, receipt, evidenceFor } = parseNativePilotArgs(process.argv.slice(2));
++    const fixtures = { captionFixture, taggedComposerFixture, retailBarcodeFixture, automaticRetailBarcodeFixture,reviewedNativeNonFoodFixture,typedBarcodeReviewFixture,syntheticNativeVisualFixture,typedBarcodeLedgerFixture,officialProductSourceFixture,reviewedWaterCoffeeLabelFixture,reviewedAudioLabelFixture,reviewedCoffeeParentLabelFixture,reviewedStarterClothingFixture,reviewedBrandNameHintFixture,nativeSizeCopyFixture,iosVisionAdapterFixture,iosVisionCatalogFixture,creatorPhotoToolsFixture,discoveryPracticeFixture,fashionContinuationFixture,catalogNavigationFixture,analyticsSessionFenceFixture,photoFirstAffinityFixture,productSuggestionRankFixture,cloudPrivateCollectionsFixture,reviewedViewerPhotoFixture,reviewedViewerWallFixture,reviewedCommunityFixture,manufacturerModelFixture,publicSourceHostFixture,photoFirstFeedCardFixture,rootCategoryDirectoryFixture,rootCategoryContinuationFixture,followingContinuationFixture,creatorWallFixture,creatorWallExpansionFixture,creatorWallServerPagesFixture,brandWallFixture,brandWallServerPagesFixture,relatedWallFixture,recognitionLedgerFixture,scopedTypedDiscoverFixture,searchLedgerFixture,photoHeaderLedgerFixture,categoryLedgerFixture,windowedDiscoverFixture,windowedTypedDiscoverFixture,foregroundPrintedProductFixture,windowedCategoryFixture,olderPublicLabelFixture,creatorTaggedFitnessFixture,creatorTaggedWorkshopFixture,creatorTaggedHomeFixture,reviewedPrivateCreatorTagsFixture,creatorTaggedEnergyFixture,creatorTaggedFoodFixture,creatorTaggedClothingFixture,creatorTaggedVehicleFixture,fragrancePrintedFormatFixture,watchPrintedReferenceFixture,fishingPrintedParentFixture,creatorTaggedFragranceFixture,creatorTaggedWatchFixture,creatorTaggedFishingFixture,creatorTaggedElectronicsFixture,creatorPostContextEditFixture,creatorLabelRelatedFixture,catalogAliasReceiptFixture,fallbackCanonicalAffinityFixture,publicPhotoGesturesFixture,nativeCollectionDragFixture,reviewedGalleryGesturesFixture };
+     const destination = receipt ? await nativeReceiptDestination(repo, receipt) : null;
+     const before = destination ? readNativePilotIdentity(repo, evidenceFor, paths) : null;
+     const verified = await checkNativePilot(paths, fixtures);
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 70a7200..355d562 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -952,6 +952,10 @@ const baseSuites = Object.freeze({
+     PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT: "1", PENCHANT_SMOKE_STAGE_UPLOAD_DETAILS_LEDGER: "1",
+     PENCHANT_SMOKE_ACCOUNT_DELETION: "off",
+   },
++  photoHeaderLedgerFeedOn: {PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_FEED_WORDMARK_SCROLL:"1",PENCHANT_SMOKE_FEED_WORDMARK_PHOTOS:"1",PENCHANT_SMOKE_PINNED_FEED_RETURN_TO_TOP:"1",PENCHANT_SMOKE_PHOTO_HEADER_LEDGER:"on",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  photoHeaderLedgerFeedOff: {PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_FEED_WORDMARK_SCROLL:"1",PENCHANT_SMOKE_FEED_WORDMARK_PHOTOS:"1",PENCHANT_SMOKE_PINNED_FEED_RETURN_TO_TOP:"1",PENCHANT_SMOKE_PHOTO_HEADER_LEDGER:"off",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  photoHeaderLedgerSearchOn: {PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_DISCOVER_TAB_RESELECT:"1",PENCHANT_SMOKE_PHOTO_HEADER_LEDGER:"on",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  photoHeaderLedgerSearchOff: {PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_DISCOVER_TAB_RESELECT:"1",PENCHANT_SMOKE_PHOTO_HEADER_LEDGER:"off",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   signedInFeedPinnedWordmarkReturnToTop: { PENCHANT_SMOKE_ACCOUNT_GATE: "1",
+     PENCHANT_SMOKE_FEED_WORDMARK_SCROLL: "1", PENCHANT_SMOKE_FEED_WORDMARK_PHOTOS: "1",
+     PENCHANT_SMOKE_PINNED_FEED_RETURN_TO_TOP: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+@@ -1790,6 +1794,10 @@ const webkitPhotoPilotParity = Object.freeze({
+   webkitParitySignedInFeedPinnedWordmark: "signedInFeedPinnedWordmark",
+   webkitParityContinuedFeedNicheMix: "continuedFeedNicheMix",
+   webkitParityCanonicalCategoryBrowseDark: "canonicalCategoryBrowseDark",
++  webkitParityPhotoHeaderLedgerFeedOn: "photoHeaderLedgerFeedOn",
++  webkitParityPhotoHeaderLedgerFeedOff: "photoHeaderLedgerFeedOff",
++  webkitParityPhotoHeaderLedgerSearchOn: "photoHeaderLedgerSearchOn",
++  webkitParityPhotoHeaderLedgerSearchOff: "photoHeaderLedgerSearchOff",
+   webkitParityPagedDiscoverRetriesAndContinues: "pagedDiscoverRetriesAndContinues",
+   webkitParityStudioUnreadableBarcodePhotoOnlyViewer: "studioUnreadableBarcodePhotoOnlyViewer",
+   webkitParityStudioPublishEditViewerReceipts: "studioPublishEditViewerReceipts",
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index eeedf5f..c90811d 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -161,6 +161,7 @@ const sharedPostHeldCoreCatalog = sharedPostAuthoredAlternative && process.env.P
+ const sharedPostHeldCatalogLedger = sharedPostHeldCoreCatalog && process.env.PENCHANT_SMOKE_INVITE_PRIVATE_LEDGER === "1";
+ const sharedPostEmptyDiscovery = sharedPostFindAnother && process.env.PENCHANT_SMOKE_GUEST_EMPTY_DISCOVERY === "1";
+ const ledgerSmoke = process.env.PENCHANT_SMOKE_LEDGER === "1";
++const photoHeaderLedgerMode = process.env.PENCHANT_SMOKE_PHOTO_HEADER_LEDGER;
+ const weeklyOperatorBriefSmoke=ledgerSmoke&&process.env.PENCHANT_SMOKE_WEEKLY_OPERATOR_BRIEF==="1";
+ const weeklyOperatorFileBriefSmoke=weeklyOperatorBriefSmoke&&process.env.PENCHANT_SMOKE_WEEKLY_OPERATOR_FILE_BRIEF==="1";
+ const ledgerGuestSearchReturn = ledgerSmoke && process.env.PENCHANT_SMOKE_LEDGER_GUEST_SEARCH_RETURN === "1";
+@@ -679,6 +680,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(["on","creator","owner","private","private-off","feedback","feedback-gated"].includes(publicSourceHostMode)?{EXPO_PUBLIC_PENCHANT_PUBLIC_SOURCE_HOST_REVIEW:"1"}:{}),
+       ...(passwordRecoverySmoke&&passwordRecoverySmoke!=="off"?{EXPO_PUBLIC_PENCHANT_WEB_PASSWORD_RECOVERY:"1",EXPO_PUBLIC_PENCHANT_PASSWORD_RECOVERY_ORIGIN:origin}:{}),
+       ...(feedWordmarkScroll ? { EXPO_PUBLIC_PENCHANT_FEED_WORDMARK_ONLY: "1" } : {}),
++      ...(photoHeaderLedgerMode ? {EXPO_PUBLIC_ENABLE_LEDGER:"1",EXPO_PUBLIC_PENCHANT_PHOTO_HEADER_LEDGER:photoHeaderLedgerMode==="on"?"1":"0"} : {}),
+       // Saved-specific fixtures need the app flags without selecting the unrelated Discover fixture journey.
+       ...(savedPhotoGestureMode?{EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS:"1"}:{}),
+       ...(historyCollectionGestureMode==="on"||savedPhotoGestureMode==="on"?{EXPO_PUBLIC_PENCHANT_HISTORY_COLLECTION_GESTURES:"1"}:{}),
+@@ -13260,6 +13262,57 @@ test(discoveryPhotoRecovery
+       return;
+     }
+ 
++    const placedLedger = (surface) => photoHeaderLedgerMode==="on"
++      ? page.getByTestId("inline-ledger-"+surface)
++      : page.getByTestId("global-ledger-bar").getByRole("button",{name:"Ledger",exact:true});
++    const assertLedgerPlacement = async (surface) => {
++      const opener = placedLedger(surface);
++      await opener.waitFor();
++      assert.equal(await page.getByRole("button",{name:"Ledger",exact:true}).count(),1,"only one Ledger entry");
++      assert.equal(await page.getByTestId("global-ledger-bar").count(),photoHeaderLedgerMode==="on"?0:1);
++      assert.equal(await page.getByTestId("inline-ledger-"+surface).count(),photoHeaderLedgerMode==="on"?1:0);
++      return opener;
++    };
++    const sendPlacedLedger = async (surface) => {
++      const db=await openFeedbackLedgerFixture();testContext.after(()=>db.close());
++      let mints=0,sends=0;
++      await page.route((u)=>u.origin===origin&&u.pathname==="/rest/v1/rpc/new_ledger_request_id",async(route)=>{
++        assert.equal(route.request().method(),"POST");
++        const {rows}=await asLedgerViewer(db,commerceCreatorId,"select public.new_ledger_request_id() as id");
++        mints++;return route.fulfill({json:rows[0].id});
++      });
++      const body="Synthetic "+surface+" header feedback.";
++      await page.route((u)=>u.origin===origin&&u.pathname==="/rest/v1/rpc/accept_ledger_feedback",async(route)=>{
++        assert.equal(route.request().method(),"POST");
++        const request=route.request().postDataJSON();
++        assert.deepEqual(Object.keys(request).sort(),["p_body","p_kind","p_request_id","p_surface"]);
++        assert.equal(request.p_surface,surface);assert.equal(request.p_body,body);assert.equal(request.p_kind,"suggestion");
++        const {rows}=await asLedgerViewer(db,commerceCreatorId,
++          "select public.accept_ledger_feedback($1,$2,$3,$4) as accepted",
++          [request.p_request_id,request.p_surface,request.p_kind,request.p_body]);
++        assert.equal(rows[0].accepted,true);
++        sends++;return route.fulfill({json:true});
++      });
++      const opener=await assertLedgerPlacement(surface);
++      await opener.press("Enter");
++      const heading=page.getByRole("heading",{name:"PENCHANT Ledger",exact:true});
++      await heading.waitFor();
++      await visibleText("Feedback about: "+(surface==="feed"?"Feed":"Search")).waitFor();
++      const field=page.getByRole("textbox",{name:"Your feedback",exact:true});
++      assert.equal(await field.inputValue(),"","opener starts a blank private form");
++      await page.getByRole("button",{name:"I have a suggestion",exact:true}).press("Enter");
++      await field.fill(body);
++      await page.getByRole("button",{name:"Send privately",exact:true}).press("Enter");
++      await visibleText("Feedback sent privately. Thanks for helping improve PENCHANT.").waitFor();
++      assert.deepEqual([mints,sends],[1,1]);
++      const rows=await readOperatorLedger(db);assert.equal(rows.length,1);
++      assert.deepEqual({surface:rows[0].surface,kind:rows[0].kind,body:rows[0].body},{surface,kind:"suggestion",body});
++      await assert.rejects(asLedgerViewer(db,commerceCreatorId,"select body from public.feedback_ledger"),/permission denied/i);
++      await page.getByRole("button",{name:"Close",exact:true}).press("Enter");
++      await heading.waitFor({state:"hidden"});
++      await opener.and(page.locator(":focus")).waitFor();
++    };
++
+     if (feedWordmarkScroll) {
+       await page.setViewportSize({ width: 360, height: 570 });
+       const pinnedFeedStatus = process.env.PENCHANT_SMOKE_PINNED_FEED_STATUS === "1";
+@@ -13305,6 +13358,7 @@ test(discoveryPhotoRecovery
+         await page.goto(origin);
+         await page.getByRole("heading", { name: "PENCHANT · Account required", exact: true }).waitFor();
+         assert.equal(await page.getByTestId("feed-pinned-wordmark").count(), 0);
++        if(photoHeaderLedgerMode)assert.equal(await page.getByRole("button",{name:"Ledger",exact:true}).count(),0,"account gate keeps Ledger out of the guest app");
+         assert.equal(await page.getByRole("tab").count(), 0);
+         assert.equal(state.catalogReads, 0);
+         await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+@@ -13347,6 +13401,12 @@ test(discoveryPhotoRecovery
+       await explore.waitFor();
+       await forYou.waitFor();
+       await page.getByTestId(`feed-listing-${productId}`).waitFor();
++      let ledgerBefore;
++      if(photoHeaderLedgerMode){
++        const control=await assertLedgerPlacement("feed");
++        ledgerBefore=await control.boundingBox();assert.ok(ledgerBefore);
++        if(photoHeaderLedgerMode==="on")assert.equal(await header.getByTestId("inline-ledger-feed").count(),1);
++      }
+       const before = await pinned.boundingBox();
+       assert.ok(before);
+       await header.evaluate((node) => {
+@@ -13365,6 +13425,12 @@ test(discoveryPhotoRecovery
+       });
+       const after = await pinned.boundingBox();
+       assert.ok(after && Math.abs(after.y - before.y) <= 2, "the wordmark stays pinned");
++      if(photoHeaderLedgerMode){
++        const control=placedLedger("feed");
++        const box=await control.boundingBox();assert.ok(box);
++        if(photoHeaderLedgerMode==="on")assert.ok(box.y+box.height<=after.y+after.height,"Ledger scrolls away with the Feed header");
++        else assert.ok(Math.abs(box.y-ledgerBefore.y)<=2,"legacy global Ledger stays in place");
++      }
+       assert.equal(await page.getByRole("heading", { name: "PENCHANT", exact: true }).count(), 1);
+       const card = page.getByTestId(`feed-listing-${productId}`);
+       if (fixturePhotos) {
+@@ -13410,10 +13476,12 @@ test(discoveryPhotoRecovery
+         assert.equal(await forYou.getAttribute("aria-selected"),"true");
+         assert.equal(await page.getByRole("heading", {name:"PENCHANT",exact:true}).count(),1);
+       }
++      if(photoHeaderLedgerMode)await sendPlacedLedger("feed");
+       const opener = card.getByRole("button", { name: "View details for " + fixtureTitle, exact: true });
+       await opener.scrollIntoViewIfNeeded();
+       await opener.press("Enter");
+       await page.waitForURL(origin + "/" + productId);
++      if(photoHeaderLedgerMode){await page.getByTestId("global-ledger-bar").waitFor();assert.equal(await page.getByRole("button",{name:"Ledger",exact:true}).count(),1);}
+       await page.getByRole("button", { name: "Back from listing", exact: true }).press("Enter");
+       await page.waitForURL(origin + "/");
+       await opener.and(page.locator(":focus")).waitFor();
+@@ -22152,6 +22220,12 @@ test(discoveryPhotoRecovery
+         }
+         const searchField = page.getByPlaceholder("Photos, creators, categories, brands", { exact: true });
+         const originalFieldTop = await searchField.evaluate((element) => element.getBoundingClientRect().top);
++        let ledgerBefore;
++        if(photoHeaderLedgerMode){
++          const control=await assertLedgerPlacement("search");
++          ledgerBefore=await control.boundingBox();assert.ok(ledgerBefore);
++          assert.ok(ledgerBefore.y<originalFieldTop,"Ledger opening remains above the three-wide wall");
++        }
+         await wall.evaluate((node)=>{
+           let p=node.parentElement;
+           while(p && !(p.scrollHeight>p.clientHeight && /auto|scroll/.test(getComputedStyle(p).overflowY))) p=p.parentElement;
+@@ -22177,6 +22251,11 @@ test(discoveryPhotoRecovery
+           const input = [...document.querySelectorAll("input")].find((field) => field.placeholder === label);
+           return input && input.getBoundingClientRect().top < top - 30;
+         }, { label: "Photos, creators, categories, brands", top: originalFieldTop });
++        if(photoHeaderLedgerMode){
++          const box=await placedLedger("search").boundingBox();assert.ok(box);
++          if(photoHeaderLedgerMode==="on")assert.ok(box.y<ledgerBefore.y-30,"Ledger scrolls away with Search");
++          else assert.ok(Math.abs(box.y-ledgerBefore.y)<=2,"legacy Ledger remains fixed");
++        }
+         if (process.env.PENCHANT_SMOKE_DISCOVER_TAB_RESELECT === "1") {
+           const pageReads = attempts;
+           await page.getByRole("tab", {name:/Search$/}).press("Enter");
+@@ -22189,6 +22268,7 @@ test(discoveryPhotoRecovery
+           assert.equal(page.url(),origin + "/search");
+           assert.equal(await older.count(),1,"loaded wall tiles remain available");
+         }
++        if(photoHeaderLedgerMode)await sendPlacedLedger("search");
+         if (verifyDetail) {
+           const keyboardRoundTrip = process.env.PENCHANT_SMOKE_PAGED_DISCOVER_KEYBOARD === "1";
+           const scrollTop = () => wall.evaluate((node) => {
+diff --git a/scripts/test-photo-header-ledger-placement.mjs b/scripts/test-photo-header-ledger-placement.mjs
+new file mode 100644
+index 0000000..25fe717
+--- /dev/null
++++ b/scripts/test-photo-header-ledger-placement.mjs
+@@ -0,0 +1,39 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { photoHeaderLedgerSurface as placement } from "../lib/photoHeaderLedgerPlacement.ts";
++import { ledgerSurface } from "../lib/feedbackLedger.ts";
++
++const on={enabled:true,ledger:true,feedWordmark:true,pagedDiscover:true,photoWall:true};
++const viewer="synthetic-viewer";
++test("only signed-in exact Feed and Discover routes can place Ledger in scrolling headers",()=>{
++  for (const route of [["(tabs)"],["(tabs)","index"],["(tabs)","search"]]) {
++    assert.equal(placement(route,viewer,on),ledgerSurface(route));
++    for(const guest of [null,undefined,""]) assert.equal(placement(route,guest,on),null);
++  }
++});
++test("global Ledger remains for feature-off or unavailable photo headers",()=>{
++  for(const route of [["(tabs)"],["(tabs)","search"]]){
++    assert.equal(placement(route,viewer,{...on,enabled:false}),null);
++    assert.equal(placement(route,viewer,{...on,ledger:false}),null);
++  }
++  assert.equal(placement(["(tabs)"],viewer,{...on,feedWordmark:false}),null);
++  assert.equal(placement(["(tabs)","search"],viewer,{...on,pagedDiscover:false}),null);
++  assert.equal(placement(["(tabs)","search"],viewer,{...on,photoWall:false}),null);
++  assert.equal(placement(["(tabs)","search"],viewer,{...on,feedWordmark:false}),"search");
++});
++test("unrelated, transient and nested routes cannot hide their only global opener",()=>{
++  for(const route of [[],["index"],["(tabs)","profile"],["(tabs)","categories"],["(tabs)","upload"],
++    ["practice-discover"],["brand","[brand]"],["category","[category]"],["[id]"],["sign-in"],
++    ["(tabs)","search","details"],["(tabs)","index","details"]]) assert.equal(placement(route,viewer,on),null);
++});
++
++test("native proof profile enables placement only on the account-gated photo headers",async()=>{
++  const { offlineNativeEnvironment }=await import("./check-native-pilot.mjs");
++  const hostile={EXPO_PUBLIC_PENCHANT_PHOTO_HEADER_LEDGER:"1",EXPO_PUBLIC_ENABLE_LEDGER:"1",EXPO_PUBLIC_SUPABASE_URL:"https://unexpected.invalid"};
++  const defaults=offlineNativeEnvironment(hostile,"/tmp");
++  assert.equal(defaults.EXPO_PUBLIC_PENCHANT_PHOTO_HEADER_LEDGER,undefined);
++  const actual=offlineNativeEnvironment(hostile,"/tmp",{photoHeaderLedgerFixture:true});
++  for(const name of ["REQUIRE_APP_ACCOUNT","FEED_WORDMARK_ONLY","PAGED_DISCOVER","PAGED_PHOTO_WALL","PHOTO_HEADER_LEDGER"])
++    assert.equal(actual["EXPO_PUBLIC_PENCHANT_"+name],"1");
++  assert.equal(actual.EXPO_PUBLIC_ENABLE_LEDGER,"1");assert.match(actual.EXPO_PUBLIC_SUPABASE_URL,/^http:\/\/127\.0\.0\.1:/);
++});

@@ -22,13 +22,25 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Actual local URI-only selected label and retry Chromium
+          - group: Chromium Feed private Ledger on and off
             engine: chromium
-            mode: derivative
-            suites: ''
-          - group: Actual local URI-only selected label and retry WebKit
+            mode: app
+            suites: 'photoHeaderLedgerFeedOn photoHeaderLedgerFeedOff'
+          - group: WebKit Feed private Ledger on and off
             engine: webkit
-            mode: derivative
+            mode: app
+            suites: 'webkitParityPhotoHeaderLedgerFeedOn webkitParityPhotoHeaderLedgerFeedOff'
+          - group: Chromium Discover private Ledger on and off
+            engine: chromium
+            mode: app
+            suites: 'photoHeaderLedgerSearchOn photoHeaderLedgerSearchOff'
+          - group: WebKit Discover private Ledger on and off
+            engine: webkit
+            mode: app
+            suites: 'webkitParityPhotoHeaderLedgerSearchOn webkitParityPhotoHeaderLedgerSearchOff'
+          - group: Ledger route policies and paired native source maps
+            engine: native
+            mode: policy
             suites: ''
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -5967,22 +5979,38 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 1-file local-uri-module-route-correction overlay.")
           PYOVERLAY
+      - name: Verify exact scrollable-photo-header-ledger overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/scrollable-photo-header-ledger")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="e8108686fab4ad58574fa3d808f252676ef0244ad728a9a19e7491c7ac1f347b" and len(m["files"])==9
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="b38519d8f54ccae8df19ffe8d01b3178564e4e58c4067c7b2d026408387b53f9"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 9-file scrollable-photo-header-ledger overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --ignore-scripts --no-audit --no-fund
-      - name: Verify reviewed catalog, policies and native source
-        if: matrix.engine == 'native'
+      - name: Verify route placement, private submission policy and paired native sources
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/validate-catalog-data.js
-          node scripts/sync-upload-catalog-starter.mjs --check
-          node scripts/reviewed-catalog-baseline.mjs --check
-          npm ci --ignore-scripts --no-audit --no-fund --prefix tools/local-label-ocr
-          node tools/local-label-ocr/stage-assets.mjs
-          node scripts/verify-sparse-local-label-assets.mjs public/penchant-local-label-v1 --prepare-new
-          node --test scripts/test-quick-printed-brand-review.mjs scripts/test-local-possible-printed-brand.mjs scripts/test-local-printed-ink-frame.mjs scripts/test-wide-printed-ink-contrast.mjs scripts/test-sparse-local-label-assets.mjs scripts/test-reviewed-glencairn-catalog.mjs scripts/test-reviewed-riedel-catalog.mjs scripts/test-staging-glencairn-glassware-readiness.mjs scripts/test-canonical-mode-routing.mjs
+          node --test scripts/test-photo-header-ledger-placement.mjs scripts/test-feedback-ledger.mjs scripts/test-feedback-ledger-db.mjs scripts/test-native-export-sources.mjs
           npx --no-install tsc --noEmit
+          node scripts/check-native-pilot.mjs --photo-header-ledger-fixture "app/(tabs)/index.tsx" "app/(tabs)/search.tsx" components/FeedbackLedger.tsx components/InlinePhotoHeaderLedger.tsx lib/photoHeaderLedgerPlacement.ts
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'
@@ -5995,21 +6023,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify actual local URI-only reader and exact retry bytes
-        if: matrix.mode == 'derivative'
-        timeout-minutes: 5
-        env:
-          ENGINE: ${{ matrix.engine }}
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          if [ "$ENGINE" = webkit ]; then
-            export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
-          fi
-          npm ci --ignore-scripts --no-audit --no-fund --prefix tools/local-label-ocr
-          node tools/local-label-ocr/stage-assets.mjs
-          node scripts/verify-sparse-local-label-assets.mjs public/penchant-local-label-v1 --prepare-new
-          node --test scripts/test-browser-local-uri-quick-brand.mjs
-      - name: Verify retained selected-photo scope and actual printed manual fallback
+      - name: Verify actual scrolling private Ledger entry and scoped submission
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
@@ -6017,7 +6031,4 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-loopback-route-transport.mjs
-          npm ci --ignore-scripts --no-audit --no-fund --prefix tools/local-label-ocr
-          node tools/local-label-ocr/stage-assets.mjs
-          node scripts/verify-sparse-local-label-assets.mjs public/penchant-local-label-v1 --prepare-new
           timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs $SUITES
