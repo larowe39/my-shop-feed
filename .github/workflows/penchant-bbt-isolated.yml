@@ -22,18 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Report keyboard focus recovery Chromium
+          - group: Sparse Discover layout budget Chromium
             engine: chromium
             mode: app
-            suites: '--suite reportKeyboardFocusRace --suite feedOptions --keep-going'
-          - group: Report keyboard focus recovery Linux WebKit
+            suites: '--suite sparseDiscoverLayoutBudget --suite stablePagedDiscoveryNiches --keep-going'
+          - group: Sparse Discover layout budget Linux WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitReportKeyboardFocusRace --suite webkitReportCredentialRotation --keep-going'
-          - group: Report focus and credential policies
+            suites: '--suite webkitSparseDiscoverLayoutBudget --suite webkitPersistedDiscoveryNiches --keep-going'
+          - group: Discover sparse layout and niche policies
             engine: none
             mode: policy
-          - group: Report focus and native action maps
+          - group: Discover continuation native maps
             engine: none
             mode: native
     steps:
@@ -7884,6 +7884,27 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact report focus guard and synthetic keyboard fixture.")
           PYOVERLAY
+      - name: Verify exact sparse Discover layout budget overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/discover-layout-budget")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert m["sourceCommit"]=="a07927f6c78804b43532c6b74a3fd05eb9d7ea59" and m["baseSource"]=="0b55c276ad7c11258da2740f3c50f6d8aa7be18e"
+          assert m["baseOverlaySha256"]=="e5abf0fe67116f69861fa01a31ca2b952990fcf731c4899facf859a8990c0f19"
+          assert len(m["files"])==6 and sha(patch)==m["patchSha256"]=="7068b83479793faf49383d835d48fb80a5b38d67581c9959206ece09aed9e654"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("app/","docs/","lib/","scripts/"))
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified sparse Discover layout intent and independent synthetic page fixture.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -7913,15 +7934,15 @@ jobs:
           node scripts/build-reviewed-fashion-readiness.mjs --check
           node scripts/build-reviewed-manufacturer-model-roster.mjs --check
           EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=1 node --test scripts/test-reviewed-manufacturer-model-text.mjs
-          node --test scripts/test-reviewed-manufacturer-model-text.mjs scripts/test-reviewed-footwear-parents.mjs scripts/test-reviewed-watch-reference-expansion.mjs scripts/test-reviewed-watch-printed-reference.mjs scripts/test-owner-bound-photo-read.mjs scripts/test-owner-bound-photo-receipt.mjs scripts/test-owner-bound-search-terms.mjs scripts/test-owner-bound-category-facets.mjs scripts/test-collection-public-terms.mjs scripts/test-report-write-scope.mjs scripts/test-report-trigger-focus.mjs scripts/test-analytics-viewer.mjs scripts/test-font-free-chrome.mjs scripts/test-creator-label-related-photos.mjs scripts/test-related-photo-wall.mjs scripts/test-official-product-source.mjs scripts/test-reviewed-accessories-bag-catalog.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-everlane-fashion.mjs scripts/test-reviewed-fashion-source-facets.mjs scripts/test-reviewed-fashion-starter-details.mjs scripts/test-reviewed-fashion-readiness.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-local-known-printed-brand.mjs scripts/test-recovered-label-autofill.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-parent-readiness.mjs
+          node --test scripts/test-reviewed-manufacturer-model-text.mjs scripts/test-reviewed-footwear-parents.mjs scripts/test-reviewed-watch-reference-expansion.mjs scripts/test-reviewed-watch-printed-reference.mjs scripts/test-owner-bound-photo-read.mjs scripts/test-owner-bound-photo-receipt.mjs scripts/test-owner-bound-search-terms.mjs scripts/test-owner-bound-category-facets.mjs scripts/test-collection-public-terms.mjs scripts/test-report-write-scope.mjs scripts/test-report-trigger-focus.mjs scripts/test-discover-sparse-continuation.mjs scripts/test-discovery-page-niche-mix.mjs scripts/test-analytics-viewer.mjs scripts/test-font-free-chrome.mjs scripts/test-creator-label-related-photos.mjs scripts/test-related-photo-wall.mjs scripts/test-official-product-source.mjs scripts/test-reviewed-accessories-bag-catalog.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-everlane-fashion.mjs scripts/test-reviewed-fashion-source-facets.mjs scripts/test-reviewed-fashion-starter-details.mjs scripts/test-reviewed-fashion-readiness.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-local-known-printed-brand.mjs scripts/test-recovered-label-autofill.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-parent-readiness.mjs
           npx --no-install tsc --noEmit
       - name: Verify paired offline creator watch source maps
         if: matrix.mode == 'native'
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs lib/reportTriggerFocus.ts lib/reportWrite.ts lib/analyticsViewer.ts lib/analytics.ts lib/supabase.ts components/ReportProductModal.tsx components/ProductFeedCard.tsx 'app/[id].tsx'
-      - name: Verify report dismissal deliberate focus and existing disclosure/credential boundaries
+          node scripts/check-native-pilot.mjs lib/discoverSparseContinuation.ts lib/discoveryPageNicheMix.ts components/ProductGrid.tsx 'app/(tabs)/search.tsx'
+      - name: Verify sparse layout budget and normal continued niche discovery
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:

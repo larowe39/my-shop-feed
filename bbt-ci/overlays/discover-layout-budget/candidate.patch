@@ -1,0 +1,123 @@
+diff --git a/app/(tabs)/search.tsx b/app/(tabs)/search.tsx
+index 1675af33..3264c0f4 100644
+--- a/app/(tabs)/search.tsx
++++ b/app/(tabs)/search.tsx
+@@ -527,6 +527,7 @@ function SearchContent() {
+       ready:canReadDiscoveryPage&&!catalogPending&&(!wallEnabled||!blockedListingsPending),
+       focused:rootFocused.current,searching:!!query||inputIsAhead,
+       more:laterPhotos.more,loading:laterPhotos.loading,unavailable:laterPhotos.unavailable,
++      manualSparse:sparseContinuation==="manual",
+       offset:contentOffset.y,contentHeight:contentSize.height,viewportHeight:layoutMeasurement.height,
+     }))void laterPhotos.loadMore();
+   };
+diff --git a/docs/discover-layout-budget.md b/docs/discover-layout-budget.md
+new file mode 100644
+index 00000000..21545e99
+--- /dev/null
++++ b/docs/discover-layout-budget.md
+@@ -0,0 +1,14 @@
++# Sparse Discover continuation remains deliberate
++
++A sparse authenticated photo wall can read up to three filtered cursor
++pages automatically. The next page remains available through Load more
++photos. A retained layout notification or top-of-wall/bounce event after
++that budget must not count as a new scroll. Positive scrolling on a
++measurably scrollable wall and normal dense-wall continuation still page
++normally. Nothing changes the ranking, cursor identity, account scope,
++visibility or eligibility rules.
++
++The isolated large-viewport fixture creates three fully withheld pages.
++It sends actual zero-offset scroll events before the deliberate button
++press, then verifies the fourth exact page and no hidden photos. The
++independent dense/niche fixture exercises normal continued discovery.
+diff --git a/lib/discoverSparseContinuation.ts b/lib/discoverSparseContinuation.ts
+index 318e9007..a2950901 100644
+--- a/lib/discoverSparseContinuation.ts
++++ b/lib/discoverSparseContinuation.ts
+@@ -16,10 +16,15 @@ export function discoverSparseContinuation(input:{
+ // layout observers. A zero-height or invalid layout cannot signal intent.
+ export function discoverScrollContinuation(input:{
+   ready:boolean;focused:boolean;searching:boolean;more:boolean;loading:boolean;unavailable:boolean;
+-  offset:number;contentHeight:number;viewportHeight:number;
++  offset:number;contentHeight:number;viewportHeight:number;manualSparse?:boolean;
+ }):boolean{
+   if(!input.ready||!input.focused||input.searching||!input.more||input.loading||input.unavailable)return false;
+   if(![input.offset,input.contentHeight,input.viewportHeight].every(Number.isFinite)||
+-    input.contentHeight<=0||input.viewportHeight<=0)return false;
+-  return input.contentHeight-Math.max(0,input.offset)-input.viewportHeight<400;
++    input.offset<0||input.contentHeight<=0||input.viewportHeight<=0)return false;
++  // Once three sparse batches have been consumed, a top-of-wall layout
++  // notification cannot masquerade as a scroll and bypass Load more photos.
++  // Actual positive scrolling on scrollable content still continues the
++  // wall; dense, short content may auto-fill the viewport as before.
++  if(input.manualSparse&&(input.offset<=0||input.contentHeight<=input.viewportHeight))return false;
++  return input.contentHeight-input.offset-input.viewportHeight<400;
+ }
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 4671fb22..07bbeb26 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1263,6 +1263,8 @@ const baseSuites = Object.freeze({
+   pagedDiscoverWallKeyboardReturn: { PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_PAGED_DISCOVER: "1",
+     PENCHANT_SMOKE_PAGED_DISCOVER_WALL: "1", PENCHANT_SMOKE_PAGED_DISCOVER_DETAIL: "1",
+     PENCHANT_SMOKE_PAGED_DISCOVER_KEYBOARD: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  sparseDiscoverLayoutBudget:{PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_PAGED_DISCOVER_EMPTY:"1",PENCHANT_SMOKE_DISCOVER_SPARSE_LAYOUT:"1",PENCHANT_SMOKE_WINDOWED_DISCOVER:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitSparseDiscoverLayoutBudget:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_PAGED_DISCOVER_EMPTY:"1",PENCHANT_SMOKE_DISCOVER_SPARSE_LAYOUT:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   windowedSparseDiscoverCredentialRotation:{
+     PENCHANT_SMOKE_WINDOWED_DISCOVER:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",
+     PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_DISCOVER_WALL_OWNER_AUTOPAGE:"1",
+diff --git a/scripts/test-discover-sparse-continuation.mjs b/scripts/test-discover-sparse-continuation.mjs
+index eeb67734..3f2d72be 100644
+--- a/scripts/test-discover-sparse-continuation.mjs
++++ b/scripts/test-discover-sparse-continuation.mjs
+@@ -25,3 +25,18 @@ test("only foreground, measurable scroll can request the next discovery cursor",
+  assert.equal(discoverScrollContinuation({...geometry,offset:1461}),true);
+  assert.equal(discoverScrollContinuation({...geometry,offset:1460}),false);
+ });
++
++test("capped sparse Discover cannot consume a fourth cursor from a passive layout or bounce",()=>{
++ const capped={...base,matches:0,batchCount:3,manualSparse:true};
++ assert.equal(discoverSparseContinuation(capped),"manual");
++ for(const geometry of [
++  {offset:0,contentHeight:500,viewportHeight:640},
++  {offset:0,contentHeight:700,viewportHeight:640},
++  {offset:-12,contentHeight:500,viewportHeight:640},
++  {offset:5,contentHeight:500,viewportHeight:640},
++ ])assert.equal(discoverScrollContinuation({...capped,...geometry}),false,JSON.stringify(geometry));
++ // Actual forward scrolling to the end of scrollable content still counts.
++ assert.equal(discoverScrollContinuation({...capped,offset:50,contentHeight:700,viewportHeight:640}),true);
++ // A dense wall can still fill the viewport without an artificial end.
++ assert.equal(discoverScrollContinuation({...capped,manualSparse:false,offset:0,contentHeight:500,viewportHeight:640}),true);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 1e0fa321..da2b564e 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -23611,6 +23611,8 @@ test(discoveryPhotoRecovery
+     }
+ 
+     if (process.env.PENCHANT_SMOKE_PAGED_DISCOVER_EMPTY === "1") {
++      const passiveLayout=process.env.PENCHANT_SMOKE_DISCOVER_SPARSE_LAYOUT==="1";
++      if(passiveLayout)await page.setViewportSize({width:390,height:1400});
+       const entries = Array.from({length:361}, (_,i)=>({
+         id:"90000000-0000-4000-8000-"+String(800-i).padStart(12,"0"),
+         title:"Sparse fixture "+i,category:"Fashion",brand:"Fixture Fabric", user_id:sellerId,
+@@ -23636,6 +23638,18 @@ test(discoveryPhotoRecovery
+       await more.waitFor();
+       assert.equal(pages,3);
+       assert.equal(await page.getByRole("button",{name:/^Open Sparse fixture/}).count(),0);
++      if(passiveLayout){
++        await more.evaluate(async node=>{
++          let scroll=node.parentElement;
++          while(scroll&&!/auto|scroll/.test(getComputedStyle(scroll).overflowY))scroll=scroll.parentElement;
++          if(!scroll||scroll.clientHeight<=0||scroll.scrollHeight>scroll.clientHeight+1)throw Error("Expected measurable but non-scrollable sparse wall");
++          scroll.scrollTop=0;
++          for(let i=0;i<3;i++){scroll.dispatchEvent(new Event("scroll",{bubbles:false}));await new Promise(r=>setTimeout(r,40));}
++          await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
++        });
++        await more.waitFor();assert.equal(pages,3,"passive sparse layout must not consume a fourth cursor");
++        assert.equal(await page.getByRole("button",{name:/^Open Sparse fixture/}).count(),0);
++      }
+       await more.click();
+       await page.getByRole("button",{name:"Open Sparse fixture 360",exact:true}).waitFor();
+       await more.waitFor({state:"hidden"});
