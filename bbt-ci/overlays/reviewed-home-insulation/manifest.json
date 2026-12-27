@@ -1,0 +1,83 @@
+{
+  "baseOverlaySha256": "aef3b28df0029fb5ce8bd0e4817b0e6ad767041ad87a80c766aa9143a6c6886f",
+  "sourceCommit": "b6cd4ef98c60a3fa7c55c048bb82b426645f7163",
+  "baseSource": "f0c53959c15eeddf333e2135678b502ba894c7cd",
+  "patchSha256": "7c03575ee99782552f5cfa87143604c3469c0da97df0fe9787f1a1c01402cca8",
+  "files": [
+    {
+      "path": "catalog-data/home/insulfoam.json",
+      "beforeSha256": null,
+      "afterSha256": "2d77c83577b36b0b95d6a19d1be9f39e646c3f722692550c339f587c9a9126ca"
+    },
+    {
+      "path": "catalog-data/home/matador.json",
+      "beforeSha256": null,
+      "afterSha256": "9c08cc4a904be70293920ae3a0afc0c26f4441237c65d19716bd3cabaaaf1c6d"
+    },
+    {
+      "path": "catalog-data/home/owens-corning.json",
+      "beforeSha256": null,
+      "afterSha256": "7f23c708a535b4c7aacd5bd23e762134fea32bc5d18ba03cb6d656345de59fb2"
+    },
+    {
+      "path": "catalog-data/taxonomy.json",
+      "beforeSha256": "1b6470ac888a3b2ca1cac1a19a2e906bf75ed6dc861e8a1b4a1f2c668dfaf87b",
+      "afterSha256": "310ba60b7112b66844050c04b9ee1853b316e84bceb5346268f2973e9be16165"
+    },
+    {
+      "path": "docs/reviewed-home-insulation-catalog.md",
+      "beforeSha256": null,
+      "afterSha256": "7b78a000373ed0dcb8117a231b4f4d255d7c3584526139a59833f29a2dcd68db"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "ad5a3c0e75ab83fca626695581a5a22cb9b55a1508b3b79a27f595dc1be9b9e2",
+      "afterSha256": "9daa7c5717bb69fc36e5095daf5f640f5480ff03eb80ad8e73428a6f6cbc0371"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "42bd143ed176dce8b140f9500f24be2c1c08a45079ee7321e2be5d0737f98894",
+      "afterSha256": "eb5f0a6e96b932c744505417e7d1ce469232f9a1f1fac74200891afc6c317ee9"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "50b7af0a4808f57193e3ada9cd4fccff0e154bc45cd534b2afb6f655a3590621",
+      "afterSha256": "8395f4489d48e8e8c31bb83d0c65f745b4c11d64d9460db4357c0b769a948c80"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "9bf3b5f24fc6284cbf67a06b86a2e8ce66d1792b21fcc142c94abc40879ba567",
+      "afterSha256": "ed21e8a54572d5afcaf518ec3f9d96a1cf11412a82c97a3ba44dd25333e32ddc"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "f8bb032953c757de956031c09ae6ac4f0faa4ee489df112eee3e5d3d56b3ecbf",
+      "afterSha256": "71ad407d14d4034925cb7d492468d666f9f6dfb818c23fa7ea788b75c371255b"
+    },
+    {
+      "path": "scripts/staging/read-insulation-catalog-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "33eb14843e1136bf084a99080bc5834beff2ca68d257efd503df8c6d47bd4996"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "53133a3d5501bd384b91c04986e0cc202ece8c8942f93f34e043ce37e9b129c0",
+      "afterSha256": "499a604d5e20d3e040378ec8fa70102c3cbdd9cc58d6bed907f4eea44e1d7b83"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "3b6264693d554ab9809827f123fd8f0c0ca126a88de4594c99765efd0ccd54f0",
+      "afterSha256": "d44218d532803c39bd16e5e4de3853ff99bde5ea09bfd87603e6bd770b74436d"
+    },
+    {
+      "path": "scripts/test-reviewed-home-insulation-catalog.mjs",
+      "beforeSha256": null,
+      "afterSha256": "4399ba3964450fe30f10eaff9d1aadda3503e17ab4bafcb8760e2ad6a35aa832"
+    },
+    {
+      "path": "scripts/test-staging-insulation-catalog-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "328a55e70d25eba80b723262caf4daf9452332e1120b1894f82ca6c0f62c93d8"
+    }
+  ]
+}

@@ -1,0 +1,602 @@
+diff --git a/catalog-data/home/insulfoam.json b/catalog-data/home/insulfoam.json
+new file mode 100644
+index 0000000..8a39bee
+--- /dev/null
++++ b/catalog-data/home/insulfoam.json
+@@ -0,0 +1,62 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "home",
++  "brand": {
++    "slug": "insulfoam",
++    "name": "Insulfoam",
++    "websiteUrl": "https://www.insulfoam.com/"
++  },
++  "families": [
++    {
++      "slug": "garage-door-insulation",
++      "name": "Garage Door Insulation",
++      "subcategoryPath": [
++        "home-improvement",
++        "garage-door-insulation"
++      ]
++    },
++    {
++      "slug": "rigid-foam-insulation",
++      "name": "Rigid Foam Insulation",
++      "subcategoryPath": [
++        "home-improvement",
++        "rigid-foam-insulation"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "insulfoam-garage-door-eps-insulation-kit",
++      "name": "Garage Door EPS Insulation Kit",
++      "family": "garage-door-insulation",
++      "subcategoryPath": [
++        "home-improvement",
++        "garage-door-insulation"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.insulfoam.com/products/oem--specialty/diy/garage-door-eps-insulation-kit/",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "insulfoam-r-tech-panels",
++      "name": "R-Tech Panels",
++      "family": "rigid-foam-insulation",
++      "subcategoryPath": [
++        "home-improvement",
++        "rigid-foam-insulation"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.insulfoam.com/products/roof/faced--laminated-eps/insulfoam-r-tech-panels/",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/catalog-data/home/matador.json b/catalog-data/home/matador.json
+new file mode 100644
+index 0000000..4009840
+--- /dev/null
++++ b/catalog-data/home/matador.json
+@@ -0,0 +1,38 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "home",
++  "brand": {
++    "slug": "matador",
++    "name": "Matador",
++    "websiteUrl": "https://www.matadorinsulation.com/"
++  },
++  "families": [
++    {
++      "slug": "garage-door-insulation",
++      "name": "Garage Door Insulation",
++      "subcategoryPath": [
++        "home-improvement",
++        "garage-door-insulation"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "matador-garage-door-insulation-kit",
++      "name": "Garage Door Insulation Kit",
++      "family": "garage-door-insulation",
++      "subcategoryPath": [
++        "home-improvement",
++        "garage-door-insulation"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.matadorinsulation.com/files/LIT_1008_%28Matador_Product_Information_Sheet%29_072919.pdf",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/catalog-data/home/owens-corning.json b/catalog-data/home/owens-corning.json
+new file mode 100644
+index 0000000..06afbc5
+--- /dev/null
++++ b/catalog-data/home/owens-corning.json
+@@ -0,0 +1,94 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "home",
++  "brand": {
++    "slug": "owens-corning",
++    "name": "Owens Corning",
++    "websiteUrl": "https://www.owenscorning.com/"
++  },
++  "families": [
++    {
++      "slug": "garage-door-insulation",
++      "name": "Garage Door Insulation",
++      "subcategoryPath": [
++        "home-improvement",
++        "garage-door-insulation"
++      ]
++    },
++    {
++      "slug": "rigid-foam-insulation",
++      "name": "Rigid Foam Insulation",
++      "subcategoryPath": [
++        "home-improvement",
++        "rigid-foam-insulation"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "owens-corning-garage-door-fiberglass-insulation-kit",
++      "name": "Garage Door Fiberglass Insulation Kit",
++      "family": "garage-door-insulation",
++      "subcategoryPath": [
++        "home-improvement",
++        "garage-door-insulation"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.owenscorning.com/en-us/insulation/products/garage-door-insulation-kit",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "owens-corning-foamular-ngx-150",
++      "name": "FOAMULAR NGX 150",
++      "family": "rigid-foam-insulation",
++      "subcategoryPath": [
++        "home-improvement",
++        "rigid-foam-insulation"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.owenscorning.com/en-us/insulation/products/foamular-150",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "owens-corning-foamular-ngx-250",
++      "name": "FOAMULAR NGX 250",
++      "family": "rigid-foam-insulation",
++      "subcategoryPath": [
++        "home-improvement",
++        "rigid-foam-insulation"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.owenscorning.com/en-us/insulation/products/foamular-250",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "owens-corning-foamular-ngx-half-inch",
++      "name": "FOAMULAR NGX Half-Inch",
++      "family": "rigid-foam-insulation",
++      "subcategoryPath": [
++        "home-improvement",
++        "rigid-foam-insulation"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.owenscorning.com/en-us/insulation/products/foamular-half-inch",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/catalog-data/taxonomy.json b/catalog-data/taxonomy.json
+index 9608961..0638789 100644
+--- a/catalog-data/taxonomy.json
++++ b/catalog-data/taxonomy.json
+@@ -211,6 +211,13 @@
+             { "slug": "table-lamps", "name": "Table Lamps", "sortOrder": 20 },
+             { "slug": "led-strip-lights", "name": "LED Strip Lights", "sortOrder": 30 }
+           ]
++        },
++        {
++          "slug": "home-improvement", "name": "Home Improvement", "sortOrder": 50,
++          "subcategories": [
++            { "slug": "garage-door-insulation", "name": "Garage Door Insulation", "sortOrder": 10 },
++            { "slug": "rigid-foam-insulation", "name": "Rigid Foam Insulation", "sortOrder": 20 }
++          ]
+         }
+       ]
+     },
+diff --git a/docs/reviewed-home-insulation-catalog.md b/docs/reviewed-home-insulation-catalog.md
+new file mode 100644
+index 0000000..53c3303
+--- /dev/null
++++ b/docs/reviewed-home-insulation-catalog.md
+@@ -0,0 +1,7 @@
++# Home insulation family catalog, offline candidate
++Reviewed December 27, 2026. Home > Home Improvement > Garage Door Insulation or Rigid Foam Insulation. Seven manufacturer-named parent families from three brands; no part number, barcode, package, variant, price, inventory, photo or automatic identification. The exact reviewed US source lives in each catalog parent.
++* Owens Corning: Garage Door Fiberglass Insulation Kit; FOAMULAR NGX 150, 250 and Half-Inch. Distinct manufacturer product pages, not interchangeable thickness, thermal rating or application.
++* Insulfoam: Garage Door EPS Insulation Kit and R-Tech Panels. Separate manufacturer family pages; thickness and performance vary.
++* Matador: Garage Door Insulation Kit. The manufacturer's 2019 product-information PDF supports its historical product name. It does not verify present stock, current formulation or distribution. No automatic official-source offer.
++These are manual product-name choices: an unlabeled board or a finished garage-door photo is not enough to infer a maker, kit, thickness or R-value. No generated family is placed into the printed-model or official outbound-source roster. A creator can still post with only a photo and caption.
++The read-only worksheet checks name, maker, category path, family, parent shape and duplicate claims in authorized Staging only. It neither imports nor reads actual account or photo records. No hosted or physical device verification, and no installation or safety claim.
+diff --git a/lib/uploadCatalogBrands.json b/lib/uploadCatalogBrands.json
+index a0730e2..efbc723 100644
+--- a/lib/uploadCatalogBrands.json
++++ b/lib/uploadCatalogBrands.json
+@@ -375,6 +375,10 @@
+     "slug": "insta360",
+     "name": "Insta360"
+   },
++  {
++    "slug": "insulfoam",
++    "name": "Insulfoam"
++  },
+   {
+     "slug": "irobot",
+     "name": "iRobot"
+@@ -503,6 +507,10 @@
+     "slug": "marshall",
+     "name": "Marshall"
+   },
++  {
++    "slug": "matador",
++    "name": "Matador"
++  },
+   {
+     "slug": "meguiars",
+     "name": "Meguiar's"
+@@ -615,6 +623,10 @@
+     "slug": "otterbox",
+     "name": "OtterBox"
+   },
++  {
++    "slug": "owens-corning",
++    "name": "Owens Corning"
++  },
+   {
+     "slug": "oxo",
+     "name": "OXO"
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index e11c394..8471ab6 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -644,6 +644,8 @@
+   {"brand":"insta360","slug":"insta360-one-x2","name":"ONE X2","model":null,"category":"electronics"},
+   {"brand":"insta360","slug":"insta360-x3","name":"X3","model":null,"category":"electronics"},
+   {"brand":"insta360","slug":"insta360-x4","name":"X4","model":null,"category":"electronics"},
++  {"brand":"insulfoam","slug":"insulfoam-garage-door-eps-insulation-kit","name":"Garage Door EPS Insulation Kit","model":null,"category":"home"},
++  {"brand":"insulfoam","slug":"insulfoam-r-tech-panels","name":"R-Tech Panels","model":null,"category":"home"},
+   {"brand":"irobot","slug":"irobot-braava-jet-m6","name":"Braava jet m6","model":null,"category":"home"},
+   {"brand":"irobot","slug":"irobot-roomba-combo-j7-plus","name":"Roomba Combo j7+","model":null,"category":"home"},
+   {"brand":"irobot","slug":"irobot-roomba-combo-j9-plus","name":"Roomba Combo j9+","model":null,"category":"home"},
+@@ -857,6 +859,7 @@
+   {"brand":"marshall","slug":"marshall-monitor-ii-anc","name":"Monitor II A.N.C.","model":null,"category":"electronics"},
+   {"brand":"marshall","slug":"marshall-motif-ii-anc","name":"Motif II A.N.C.","model":null,"category":"electronics"},
+   {"brand":"marshall","slug":"marshall-stanmore-iii","name":"Stanmore III","model":null,"category":"electronics"},
++  {"brand":"matador","slug":"matador-garage-door-insulation-kit","name":"Garage Door Insulation Kit","model":null,"category":"home"},
+   {"brand":"meguiars","slug":"meguiars-griot-garage-g9","name":"G9 Compound","model":"G9","category":"automotive"},
+   {"brand":"meguiars","slug":"meguiars-m205","name":"M205 Ultra Finishing Polish","model":"M205","category":"automotive"},
+   {"brand":"meta","slug":"meta-quest-3","name":"Quest 3","model":"Quest 3","category":"electronics"},
+@@ -1032,6 +1035,10 @@
+   {"brand":"otterbox","slug":"otterbox-iphone-17-commuter-series-case","name":"iPhone 17 Commuter Series Case","model":null,"category":"electronics"},
+   {"brand":"otterbox","slug":"otterbox-iphone-17-defender-series-pro-case","name":"iPhone 17 Defender Series Pro Case","model":null,"category":"electronics"},
+   {"brand":"otterbox","slug":"otterbox-iphone-17-symmetry-series-case","name":"iPhone 17 Symmetry Series Case","model":null,"category":"electronics"},
++  {"brand":"owens-corning","slug":"owens-corning-foamular-ngx-150","name":"FOAMULAR NGX 150","model":null,"category":"home"},
++  {"brand":"owens-corning","slug":"owens-corning-foamular-ngx-250","name":"FOAMULAR NGX 250","model":null,"category":"home"},
++  {"brand":"owens-corning","slug":"owens-corning-foamular-ngx-half-inch","name":"FOAMULAR NGX Half-Inch","model":null,"category":"home"},
++  {"brand":"owens-corning","slug":"owens-corning-garage-door-fiberglass-insulation-kit","name":"Garage Door Fiberglass Insulation Kit","model":null,"category":"home"},
+   {"brand":"oxo","slug":"oxo-8-cup-coffee-maker","name":"Brew 8-Cup Coffee Maker","model":"8718800","category":"home"},
+   {"brand":"oxo","slug":"oxo-9-cup-coffee-maker","name":"Brew 9-Cup Coffee Maker","model":"8710100","category":"home"},
+   {"brand":"oxo","slug":"oxo-adjustable-pour-over-kettle","name":"Brew Adjustable Temperature Pour-Over Kettle","model":"8717100","category":"home"},
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 2128ada..df06e61 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -18,7 +18,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+  if(["llbean-manual","llbean-manual-off"].includes(knownBrandMode))return knownBrandMode;
+  if(knownBrandMode==="arai-helmet-manual"&&["on","off"].includes(weakMakerGuidanceMode))return (weakMakerLedgerMode?"weak-maker-ledger-":"weak-maker-guidance-")+weakMakerGuidanceMode;
+- if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off"].includes(knownBrandMode))return knownBrandMode;
++ if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"){
+   if(["mitutoyo-legacy","mitutoyo-legacy-off","starrett-manual","starrett-manual-off"].includes(knownBrandMode))return knownBrandMode;
+   if(["mitutoyo-model-on","mitutoyo-model-off","stanley-model-on","stanley-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index f616c7f..3a0c0f9 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "be73e42c07a7827559bc623a352505981e6dc09b2d5b6971b77373d0570bf6c7",
+-  "starterSha256": "f1d8c74fb031ac31a2b740a630f4b1b260ec1d57bcc495af0e652e508b55a679",
++  "manifestSha256": "a30865b985cb73e99c8b503407929044c3e44437d21c096aa2e82cec457394a5",
++  "starterSha256": "754c73283f0c1684221bf55820647b5010bbbdf4f6a4b23f5c9abc9b19eb4c0b",
+   "manifest": {
+-    "files": 250,
+-    "brands": 244,
+-    "products": 1575,
+-    "sourceBackedProducts": 513,
++    "files": 253,
++    "brands": 247,
++    "products": 1582,
++    "sourceBackedProducts": 520,
+     "directCodeProducts": 25,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+-    "brands": 244,
+-    "products": 1575,
++    "brands": 247,
++    "products": 1582,
+     "directCodeProducts": 25,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1451,
++    "noSupportedCodes": 1458,
+     "globallySuggestible": 25,
+     "globallySuggestibleWithVariantIndexes": 124,
+     "suggestibleWithinBrand": 124,
+@@ -101,10 +101,10 @@
+       },
+       {
+         "category": "home",
+-        "products": 151,
++        "products": 158,
+         "directCodeProducts": 0,
+         "variantOnlyProducts": 5,
+-        "noSupportedCodes": 146,
++        "noSupportedCodes": 153,
+         "globallySuggestible": 0,
+         "globallySuggestibleWithVariantIndexes": 5,
+         "suggestibleWithinBrand": 5
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index f07bbf4..46efbce 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -326,6 +326,8 @@ const baseSuites = Object.freeze({
+   hondaPrintedMakerPublishOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"honda-family-manual-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   snowmobilePrintedMakerReview:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"snowmobile",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   riedelExactSetSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"riedel-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"riedel-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  insulationMatadorCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"insulation-matador-manual",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"insulation-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  insulationFoamularCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"insulation-foamular-manual",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"insulation-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   glencairnTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"glencairn-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"glencairn-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitGlencairnTypedCreatorViewer:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"glencairn-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"glencairn-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   glencairnPrintedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"glencairn-manual",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"glencairn-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+@@ -1837,6 +1839,8 @@ const webkitPhotoPilotParity = Object.freeze({
+   webkitParityOwnerPostRemovalConfirm:"ownerPostRemovalConfirm",
+   webkitParityOwnerPostRemovalLost:"ownerPostRemovalLost",
+   webkitParityWeakMakerGuidanceOn:"weakMakerGuidanceOn",
++  webkitParityInsulationMatadorCreatorViewer:"insulationMatadorCreatorViewer",
++  webkitParityInsulationFoamularCreatorViewer:"insulationFoamularCreatorViewer",
+   webkitParityWeakMakerLedgerOn:"weakMakerLedgerOn",
+   webkitParityWeakMakerGuidanceOff:"weakMakerGuidanceOff",
+   webkitParityWeakMakerLedgerOff:"weakMakerLedgerOff",
+diff --git a/scripts/staging/read-insulation-catalog-readiness.sql b/scripts/staging/read-insulation-catalog-readiness.sql
+new file mode 100644
+index 0000000..3a15afc
+--- /dev/null
++++ b/scripts/staging/read-insulation-catalog-readiness.sql
+@@ -0,0 +1,54 @@
++-- Public manufacturer name and taxonomy metadata only. Separate Staging
++-- authorization is required even to run these read-only checks.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected(brand_slug,brand_name,product_slug,product_name,family_slug,family_name) as (
++ values
++  ('owens-corning','Owens Corning','owens-corning-garage-door-fiberglass-insulation-kit','Garage Door Fiberglass Insulation Kit','garage-door-insulation','Garage Door Insulation'),
++  ('owens-corning','Owens Corning','owens-corning-foamular-ngx-150','FOAMULAR NGX 150','rigid-foam-insulation','Rigid Foam Insulation'),
++  ('owens-corning','Owens Corning','owens-corning-foamular-ngx-250','FOAMULAR NGX 250','rigid-foam-insulation','Rigid Foam Insulation'),
++  ('owens-corning','Owens Corning','owens-corning-foamular-ngx-half-inch','FOAMULAR NGX Half-Inch','rigid-foam-insulation','Rigid Foam Insulation'),
++  ('insulfoam','Insulfoam','insulfoam-garage-door-eps-insulation-kit','Garage Door EPS Insulation Kit','garage-door-insulation','Garage Door Insulation'),
++  ('insulfoam','Insulfoam','insulfoam-r-tech-panels','R-Tech Panels','rigid-foam-insulation','Rigid Foam Insulation'),
++  ('matador','Matador','matador-garage-door-insulation-kit','Garage Door Insulation Kit','garage-door-insulation','Garage Door Insulation')
++), inspection as (
++ select e.*,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++  (select count(*) from public.catalog_brands b where b.slug=e.brand_slug and b.name=e.brand_name) as maker_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++   where b.slug=e.brand_slug and lower(trim(p.name))=lower(trim(e.product_name))) as name_claims,
++  (select count(*) from public.catalog_subcategories s join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++   join public.catalog_categories c on c.id=s.category_id where c.slug='home' and c.name='Home'
++   and s.slug=e.family_slug and s.name=e.family_name and root.slug='home-improvement' and root.name='Home Improvement'
++   and root.category_id=s.category_id and root.parent_subcategory_id is null) as path_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++   where p.slug=e.product_slug and b.slug=e.brand_slug and b.name=e.brand_name and p.name=e.product_name) as exact_identity,
++  (select count(*) from public.catalog_products p join public.catalog_subcategories s on s.id=p.subcategory_id
++   join public.catalog_subcategories root on root.id=s.parent_subcategory_id join public.catalog_categories c on c.id=s.category_id
++   join public.catalog_product_families f on f.id=p.family_id where p.slug=e.product_slug and c.slug='home'
++   and c.name='Home' and s.slug=e.family_slug and s.name=e.family_name
++   and root.slug='home-improvement' and root.name='Home Improvement' and root.category_id=s.category_id and root.parent_subcategory_id is null
++   and f.brand_id=p.brand_id and f.slug=e.family_slug and f.name=e.family_name and f.subcategory_id=s.id) as exact_path_family,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug and p.status='active'
++   and p.release_year is null and p.model_number is null and p.upc is null and p.gtin is null and p.mpn is null
++   and not exists(select 1 from public.catalog_product_variants v where v.product_id=p.id)) as exact_parent
++ from expected e
++), outcomes as (
++ select product_slug,product_name,brand_slug,
++ case when slug_count=0 then 'missing-parent'
++      when slug_count<>1 or maker_count<>1 then 'ambiguous-identity'
++      when exact_identity<>1 then 'identity-mismatch'
++      when name_claims<>1 then 'name-collision'
++      when path_count<>1 or exact_path_family<>1 then 'path-family-mismatch'
++      when exact_parent<>1 then 'unexpected-package-or-status'
++      else 'exact-reviewed-family' end as outcome
++ from inspection
++)
++select jsonb_build_object('scope','public insulation family metadata only; not physical identity, R-value, fit, installation, safety or availability',
++ 'expected_count',count(*),'exact_count',count(*) filter(where outcome='exact-reviewed-family'),
++ 'insulation_families_present',count(*)=7 and bool_and(outcome='exact-reviewed-family'),
++ 'apply_approved',false,'physical_device_tested',false,
++ 'rows',jsonb_agg(to_jsonb(outcomes) order by product_slug)) as insulation_readiness
++from outcomes;
++rollback;
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index 5240596..c78613e 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -78,3 +78,5 @@ test("weak maker guidance variants require their own whole posting endpoint",()=
+  assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode:"arai-helmet-manual-off",weakMakerGuidanceMode:"on"}),"arai-helmet-manual-off");
+  assert.equal(requiredCreatorJourneyEndpoint(null,{weakMakerGuidanceMode:"on"}),null);
+ });
++
++test("manual insulation journeys must reach their own full posting endpoint",()=>{for(const knownBrandMode of ["insulation-matador-manual","insulation-foamular-manual"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 8b61406..f9c5512 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -880,7 +880,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(stagePngCopyMode==="preflight"?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_SIZE_PREFLIGHT:"1"}:{}),
+       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+-      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","insulation-no-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(["on","conflict","oversize","status-conflict"].includes(stageStorageCaptureMode)?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+       ...((stageOptionalDiagnosticLedger||storageUnknownLedger)?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
+       ...(storageUnknownLedger?{EXPO_PUBLIC_ENABLE_LEDGER:"1"}:{}),
+@@ -17730,6 +17730,27 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(pair,true,"Bialetti","Moka Express",{id:null,category:"home",creatorLeaf:"Coffee Makers"});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
++        if(["insulation-matador-manual","insulation-foamular-manual"].includes(knownBrandMode)){
++          const matador=knownBrandMode==="insulation-matador-manual",maker=matador?"Matador":"Owens Corning",product=matador?"Garage Door Insulation Kit":"FOAMULAR NGX 250";
++          const button=name=>page.getByRole("button",{name,exact:true});
++          const original=await labelBytes(["UNMARKED INSULATION"]);
++          await pickPhoto(original,"fixture-unmarked-insulation.png");
++          await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
++          assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);
++          await brand.fill(maker);await button("Brand suggestion: "+maker).press("Enter");
++          const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await search.waitFor();assert.equal(await search.inputValue(),"");
++          await search.fill(matador?"FOAMULAR NGX 250":"R-Tech Panels");await visibleText("No matching products for "+maker+". You can still post.").waitFor();
++          if(!matador){
++            await search.fill("NGX 150");await button("Product suggestion: FOAMULAR NGX 150").press("Enter");await visibleText("Home · Filled from the product").waitFor();
++            await button("Change selected product").press("Enter");
++          }
++          await search.fill(matador?"Garage Door":"NGX 250");await button("Product suggestion: "+product).press("Enter");await visibleText("Home · Filled from the product").waitFor();
++          await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
++          assert.equal(await page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}).inputValue(),"");assert.equal(await button("Add official product page").count(),0);
++          assert.equal(await brand.inputValue(),maker);assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,product,{id:null,category:"home"});completeCreatorEndpoint(knownBrandMode);
++          console.log("Synthetic home insulation: unknown photo left untagged; manual maker and family, no inferred source; saved and independently viewed.");return;
++        }
+         if(knownBrandMode==="glencairn-manual-off"||knownBrandMode==="glencairn-manual"){
+           const original=await labelBytes(["GLENCAIRN"]);
+           const button=name=>page.getByRole("button",{name,exact:true});
+diff --git a/scripts/test-reviewed-home-insulation-catalog.mjs b/scripts/test-reviewed-home-insulation-catalog.mjs
+new file mode 100644
+index 0000000..9cc1ec2
+--- /dev/null
++++ b/scripts/test-reviewed-home-insulation-catalog.mjs
+@@ -0,0 +1,47 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import owens from "../catalog-data/home/owens-corning.json" with {type:"json"};
++import insulfoam from "../catalog-data/home/insulfoam.json" with {type:"json"};
++import matador from "../catalog-data/home/matador.json" with {type:"json"};
++import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
++import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import taxonomy from "../catalog-data/taxonomy.json" with {type:"json"};
++import official from "../lib/reviewedOfficialProductPages.json" with {type:"json"};
++import printed from "../lib/reviewedManufacturerModelRoster.json" with {type:"json"};
++import {indexUploadStarterProducts,rankUploadProductSuggestions} from "../lib/uploadProductSuggestionRank.ts";
++import {officialProductSource} from "../lib/officialProductSource.ts";
++import {reviewedManufacturerModelText} from "../lib/reviewedManufacturerModelText.ts";
++const docs=[owens,insulfoam,matador];
++const index=indexUploadStarterProducts(products),fromStarter=p=>({id:null,key:p.slug,name:p.name,model:p.model,category:p.category});
++const picks=(brand,term)=>rankUploadProductSuggestions({brand,term,live:[],starter:index,fromStarter});
++test("seven insulation families preserve reviewed source names and distinct home paths without package or safety inference",()=>{
++ const home=taxonomy.categories.find(c=>c.slug==="home").subcategories.find(d=>d.slug==="home-improvement");
++ assert.deepEqual(home.subcategories.map(c=>c.slug),["garage-door-insulation","rigid-foam-insulation"]);
++ assert.deepEqual(docs.map(d=>d.products.length),[4,2,1]);
++ for(const [d,host] of [[owens,"www.owenscorning.com"],[insulfoam,"www.insulfoam.com"],[matador,"www.matadorinsulation.com"]]){
++  assert.deepEqual(brands.find(b=>b.slug===d.brand.slug),{slug:d.brand.slug,name:d.brand.name});
++  for(const p of d.products){
++   assert.deepEqual(p.subcategoryPath,["home-improvement",p.family]);assert.deepEqual(p.variants,[]);
++   assert.equal(p.source.market,"US");assert.equal(p.source.type,"manufacturer");assert.equal(new URL(p.source.url).hostname,host);
++   for(const k of ["modelNumber","upc","gtin","mpn","price","rValue","thickness","installation","certification","availability"])assert.equal(p[k],undefined);
++   assert.ok(!printed.some(o=>o.product===p.slug));assert.ok(!official.some(o=>o.key===p.slug));
++   const selection=fromStarter(products.find(o=>o.slug===p.slug));assert.deepEqual(selection,{id:null,key:p.slug,name:p.name,model:null,category:"home"});
++   assert.equal(officialProductSource({...d.brand,id:null},selection),null);
++   const line=(text,top)=>({text,confidence:.98,bounds:{left:.2,top,right:.8,bottom:top+.12}});
++   assert.equal(reviewedManufacturerModelText([line(d.brand.name,.1),line(p.name,.3)]),null);
++  }
++ }
++ assert.ok(matador.products[0].source.url.endsWith(".pdf"));
++});
++test("creator product suggestions stay maker-scoped even with similar insulation kit names",()=>{
++ for(const d of docs){
++  assert.equal(picks(d.brand.slug,"").length,d.products.length);
++  for(const p of d.products){
++   assert.ok(picks(d.brand.slug,p.name).some(x=>x.key===p.slug));
++   for(const other of docs.filter(x=>x!==d))assert.ok(picks(other.brand.slug,p.name).every(x=>x.key!==p.slug));
++  }
++  assert.deepEqual(picks(d.brand.slug,"fictional unreviewed R-99 insulation"),[]);
++ }
++ assert.equal(picks("owens-corning","NGX 150")[0].key,"owens-corning-foamular-ngx-150");
++ assert.equal(picks("owens-corning","NGX 250")[0].key,"owens-corning-foamular-ngx-250");
++});
+diff --git a/scripts/test-staging-insulation-catalog-readiness.mjs b/scripts/test-staging-insulation-catalog-readiness.mjs
+new file mode 100644
+index 0000000..4bf4315
+--- /dev/null
++++ b/scripts/test-staging-insulation-catalog-readiness.mjs
+@@ -0,0 +1,35 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++import owens from "../catalog-data/home/owens-corning.json" with {type:"json"};
++import insulfoam from "../catalog-data/home/insulfoam.json" with {type:"json"};
++import matador from "../catalog-data/home/matador.json" with {type:"json"};
++test("read-only insulation family check reports name, path, package and status drift without hosted or physical evidence",async t=>{
++ const db=new PGlite();t.after(()=>db.close());
++ const sql=readFileSync(new URL("./staging/read-insulation-catalog-readiness.sql",import.meta.url),"utf8");
++ assert.match(sql,/begin transaction read only;/i);assert.match(sql,/rollback;\s*$/i);assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);
++ const docs=[owens,insulfoam,matador],rows=docs.flatMap(d=>d.products.map(p=>({d,p})));
++ for(const {p} of rows)assert.ok(sql.includes("'"+p.slug+"'"));
++ await db.exec("create table catalog_categories(id serial primary key,slug text,name text);create table catalog_subcategories(id serial primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id serial primary key,slug text,name text);create table catalog_product_families(id serial primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id serial primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id serial primary key,product_id int,slug text,upc text,gtin text);insert into catalog_categories values(1,'home','Home');insert into catalog_subcategories values(1,1,null,'home-improvement','Home Improvement'),(2,1,1,'garage-door-insulation','Garage Door Insulation'),(3,1,1,'rigid-foam-insulation','Rigid Foam Insulation'),(4,1,null,'lighting','Lighting');");
++ const familyIds=new Map(),pathId=f=>f==="garage-door-insulation"?2:3;
++ let fid=0;
++ for(const [i,d] of docs.entries()){
++  await db.query("insert into catalog_brands values($1,$2,$3)",[i+1,d.brand.slug,d.brand.name]);
++  for(const f of d.families){familyIds.set(d.brand.slug+"/"+f.slug,++fid);await db.query("insert into catalog_product_families values($1,$2,$3,$4,$5)",[fid,i+1,pathId(f.slug),f.slug,f.name]);}
++ }
++ const read=async()=>{const out=(await db.exec(sql)).flatMap(x=>x.rows??[]);assert.equal(out.length,1);return out[0].insulation_readiness;};
++ assert.deepEqual([(await read()).expected_count,(await read()).exact_count],[7,0]);
++ for(const [i,{d,p}] of rows.entries())await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,status) values($1,$2,$3,$4,$5,$6,'active')",[i+1,p.slug,p.name,docs.indexOf(d)+1,pathId(p.family),familyIds.get(d.brand.slug+"/"+p.family)]);
++ let r=await read();assert.deepEqual([r.expected_count,r.exact_count,r.insulation_families_present,r.apply_approved,r.physical_device_tested],[7,7,true,false,false]);assert.ok(r.rows.every(x=>Object.keys(x).sort().join(",")==="brand_slug,outcome,product_name,product_slug"));
++ // Same generic family across entirely different makers is not a false name collision.
++ await db.query("insert into catalog_products(id,slug,name,brand_id,status) values(80,'other-maker-label',$1,2,'active')",[owens.products[0].name]);assert.equal((await read()).insulation_families_present,true);
++ await db.query("insert into catalog_products(id,slug,name,brand_id,status) values(81,'same-maker-label',$1,1,'active')",[" garage door fiberglass insulation kit "]);
++ await db.query("update catalog_products set name='Changed name' where id=2");
++ await db.query("update catalog_products set subcategory_id=2 where id=3");
++ await db.query("update catalog_products set model_number='unexpected' where id=4");
++ await db.query("insert into catalog_product_variants(product_id,slug) values(5,'unexpected-variant')");
++ await db.query("delete from catalog_products where id=6");
++ r=await read();assert.equal(r.insulation_families_present,false);assert.equal(r.exact_count,1);
++ assert.deepEqual(r.rows.filter(x=>x.outcome!=="exact-reviewed-family").map(x=>x.outcome).sort(),["identity-mismatch","missing-parent","name-collision","path-family-mismatch","unexpected-package-or-status","unexpected-package-or-status"]);
++});
