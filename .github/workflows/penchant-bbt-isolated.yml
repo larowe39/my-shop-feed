@@ -22,18 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Sparse Discover layout budget Chromium
+          - group: Canonical withdrawn identity Chromium
             engine: chromium
             mode: app
-            suites: '--suite sparseDiscoverLayoutBudget --suite stablePagedDiscoveryNiches --keep-going'
-          - group: Sparse Discover layout budget Linux WebKit
+            suites: '--suite discoverCanonicalWithheldIdentity --suite reviewedBrandPhotoWallServerPages --suite reviewedCreatorPhotoWallServerPages --keep-going'
+          - group: Canonical withdrawn identity Linux WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitSparseDiscoverLayoutBudget --suite webkitPersistedDiscoveryNiches --keep-going'
-          - group: Discover sparse layout and niche policies
+            suites: '--suite webkitDiscoverCanonicalWithheldIdentity --suite webkitOlderProductLabelSearch --suite webkitPersistedDiscoveryNiches --keep-going'
+          - group: Canonical photo membership and privacy policies
             engine: none
             mode: policy
-          - group: Discover continuation native maps
+          - group: Canonical photo membership native maps
             engine: none
             mode: native
     steps:
@@ -4490,7 +4490,6 @@ jobs:
         run: |
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[200/211] Verify exact nalgene-printed-parent overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4513,7 +4512,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[201/211] Verify exact reviewed-home-appliance-printed overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4536,7 +4534,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[202/211] Verify exact whole-photo-pilot-rehearsal overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4559,7 +4556,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[203/211] Verify exact photo-led-source-and-fixture-recovery overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4582,7 +4578,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[204/211] Verify exact webkit-photo-pilot-parity overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4605,7 +4600,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[205/211] Verify exact webkit-trusted-photo-tap overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4628,7 +4622,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[206/211] Verify exact reviewed-cookware-parents overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4651,7 +4644,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[207/211] Verify exact cookware-readiness-printed-maker overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4674,7 +4666,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[208/211] Verify exact core-photo-review-evidence overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4697,7 +4688,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[209/211] Verify exact marine-home-fashion-name-hints overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4723,7 +4713,6 @@ jobs:
         run: |
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[210/211] Verify exact local-maker-draft-identity overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4746,7 +4735,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[211/211] Verify exact maker-draft-evidence overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -7905,6 +7893,27 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified sparse Discover layout intent and independent synthetic page fixture.")
           PYOVERLAY
+      - name: Verify exact canonical photo membership overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/canonical-photo-membership")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert m["sourceCommit"]=="649c776d5bbb5a99b96d1b3ffb9134a31eca4d06" and m["baseSource"]=="a07927f6c78804b43532c6b74a3fd05eb9d7ea59"
+          assert m["baseOverlaySha256"]=="7068b83479793faf49383d835d48fb80a5b38d67581c9959206ece09aed9e654"
+          assert len(m["files"])==15 and sha(patch)==m["patchSha256"]=="592a488f3329f735969b9fa96f915da28cc40b46be62b08103561739e015d971"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("app/","docs/","lib/","scripts/","hooks/"))
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact canonical withdrawn identity and synthetic photo discovery fixtures.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -7934,15 +7943,15 @@ jobs:
           node scripts/build-reviewed-fashion-readiness.mjs --check
           node scripts/build-reviewed-manufacturer-model-roster.mjs --check
           EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=1 node --test scripts/test-reviewed-manufacturer-model-text.mjs
-          node --test scripts/test-reviewed-manufacturer-model-text.mjs scripts/test-reviewed-footwear-parents.mjs scripts/test-reviewed-watch-reference-expansion.mjs scripts/test-reviewed-watch-printed-reference.mjs scripts/test-owner-bound-photo-read.mjs scripts/test-owner-bound-photo-receipt.mjs scripts/test-owner-bound-search-terms.mjs scripts/test-owner-bound-category-facets.mjs scripts/test-collection-public-terms.mjs scripts/test-report-write-scope.mjs scripts/test-report-trigger-focus.mjs scripts/test-discover-sparse-continuation.mjs scripts/test-discovery-page-niche-mix.mjs scripts/test-analytics-viewer.mjs scripts/test-font-free-chrome.mjs scripts/test-creator-label-related-photos.mjs scripts/test-related-photo-wall.mjs scripts/test-official-product-source.mjs scripts/test-reviewed-accessories-bag-catalog.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-everlane-fashion.mjs scripts/test-reviewed-fashion-source-facets.mjs scripts/test-reviewed-fashion-starter-details.mjs scripts/test-reviewed-fashion-readiness.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-local-known-printed-brand.mjs scripts/test-recovered-label-autofill.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-parent-readiness.mjs
+          node --test scripts/test-reviewed-manufacturer-model-text.mjs scripts/test-reviewed-footwear-parents.mjs scripts/test-reviewed-watch-reference-expansion.mjs scripts/test-reviewed-watch-printed-reference.mjs scripts/test-owner-bound-photo-read.mjs scripts/test-owner-bound-photo-receipt.mjs scripts/test-owner-bound-search-terms.mjs scripts/test-owner-bound-category-facets.mjs scripts/test-collection-public-terms.mjs scripts/test-report-write-scope.mjs scripts/test-report-trigger-focus.mjs scripts/test-discover-sparse-continuation.mjs scripts/test-discovery-page-niche-mix.mjs scripts/test-canonical-photo-membership.mjs scripts/test-brand-photo-wall.mjs scripts/test-creator-photo-wall.mjs scripts/test-related-photo-wall.mjs scripts/test-related-listings.mjs scripts/test-feed-page-presentation.mjs scripts/test-analytics-viewer.mjs scripts/test-font-free-chrome.mjs scripts/test-creator-label-related-photos.mjs scripts/test-related-photo-wall.mjs scripts/test-official-product-source.mjs scripts/test-reviewed-accessories-bag-catalog.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-everlane-fashion.mjs scripts/test-reviewed-fashion-source-facets.mjs scripts/test-reviewed-fashion-starter-details.mjs scripts/test-reviewed-fashion-readiness.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-local-known-printed-brand.mjs scripts/test-recovered-label-autofill.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-parent-readiness.mjs
           npx --no-install tsc --noEmit
       - name: Verify paired offline creator watch source maps
         if: matrix.mode == 'native'
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs lib/discoverSparseContinuation.ts lib/discoveryPageNicheMix.ts components/ProductGrid.tsx 'app/(tabs)/search.tsx'
-      - name: Verify sparse layout budget and normal continued niche discovery
+          node scripts/check-native-pilot.mjs lib/relatedPhotoIdentity.ts lib/brandPhotoWall.ts lib/creatorPhotoWall.ts hooks/ProductsContext.tsx 'app/(tabs)/search.tsx' 'app/(tabs)/index.tsx' 'app/(tabs)/profile.tsx' 'app/[id].tsx' 'app/category/[category].tsx' 'app/brand/[brand].tsx' 'app/seller/[userId].tsx'
+      - name: Verify canonical withheld discovery and independent wall continuity
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:

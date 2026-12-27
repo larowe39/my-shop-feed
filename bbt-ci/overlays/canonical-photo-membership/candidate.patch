@@ -1,0 +1,365 @@
+diff --git a/app/(tabs)/index.tsx b/app/(tabs)/index.tsx
+index 4b8d9a46..0a6aaae7 100644
+--- a/app/(tabs)/index.tsx
++++ b/app/(tabs)/index.tsx
+@@ -1,3 +1,4 @@
++import {relatedPhotoIdentitySet} from "../../lib/relatedPhotoIdentity";
+ import { InlinePhotoHeaderLedger } from "../../components/InlinePhotoHeaderLedger";
+ import {capturePhotoOrganizer,resolvePhotoOrganizer,type PhotoOrganizerSelection} from "../../lib/photoOrganizerSelection";
+ import {usePhotoOrganizerScope} from "../../hooks/usePhotoOrganizerScope";
+@@ -277,7 +278,7 @@ export default function FeedScreen() {
+     startAfter: feedCatalogWindow?.after, revision: feedCatalogWindow?.revision, includeCaption: PHOTO_POST_CAPTION_ENABLED,
+     canShow: canShowFeedPage,
+   });
+-  const knownCatalogIds=useMemo(()=>new Set(catalogProducts.map(row=>row.id)),[catalogProducts]);
++  const knownCatalogIds=useMemo(()=>relatedPhotoIdentitySet(catalogProducts.map(row=>row.id)),[catalogProducts]);
+   const reviewedOlderCandidates=useMemo(()=>pager.batches.map(batch=>batch.flatMap(row=>{
+     if(knownCatalogIds.has(row.id)||withheldCatalogProductIds.has(row.id)||!canShowSeller(row.user_id))return [];
+     const photo=reviewedFeedCandidate(row);return photo?[photo]:[];
+diff --git a/app/(tabs)/profile.tsx b/app/(tabs)/profile.tsx
+index 2791bb5a..db33389d 100644
+--- a/app/(tabs)/profile.tsx
++++ b/app/(tabs)/profile.tsx
+@@ -1,3 +1,4 @@
++import {relatedPhotoIdentitySet} from "../../lib/relatedPhotoIdentity";
+ import {allowDiscoveryPractice} from "../../lib/discoveryPractice";
+ import { publicDiscoveryDisplaysPost } from "../../constants/categories";
+ import { AppearancePicker } from "../../components/AppearancePicker";
+@@ -124,7 +125,7 @@ export default function ProfileScreen() {
+   }, [viewerId, profileAttempt]));
+ 
+   const missingSavedIds = useMemo(() => {
+-    const visibleIds = new Set(products.map((photo) => photo.id));
++    const visibleIds = relatedPhotoIdentitySet(products.map((photo) => photo.id));
+     return savedIds.filter((id) => !visibleIds.has(id) && !withheldCatalogProductIds.has(id));
+   }, [withheldCatalogProductIds, products, savedIds]);
+   const olderSaved = useOlderSavedPublicPhotos(missingSavedIds,
+diff --git a/app/(tabs)/search.tsx b/app/(tabs)/search.tsx
+index 3264c0f4..91b4ee0b 100644
+--- a/app/(tabs)/search.tsx
++++ b/app/(tabs)/search.tsx
+@@ -1,3 +1,4 @@
++import {relatedPhotoIdentitySet} from "../../lib/relatedPhotoIdentity";
+ import { InlinePhotoHeaderLedger, useInlinePhotoHeaderLedger } from "../../components/InlinePhotoHeaderLedger";
+ import {discoverScrollContinuation,discoverSparseContinuation} from "../../lib/discoverSparseContinuation";
+ import {capturePhotoOrganizer,resolvePhotoOrganizer,type PhotoOrganizerSelection} from "../../lib/photoOrganizerSelection";
+@@ -321,7 +322,7 @@ function SearchContent() {
+     return () => clearTimeout(timer);
+   }, [normalizedInput]);
+ 
+-  const knownCatalogIds=useMemo(()=>new Set([...catalogProducts.map(row=>row.id),...withheldCatalogProductIds]),[catalogProducts,withheldCatalogProductIds]);
++  const knownCatalogIds=useMemo(()=>relatedPhotoIdentitySet([...catalogProducts.map(row=>row.id),...withheldCatalogProductIds]),[catalogProducts,withheldCatalogProductIds]);
+   const usePagedDiscover = process.env.EXPO_PUBLIC_PENCHANT_PAGED_DISCOVER === "1" && !!viewerId;
+   const wallEnabled = usePagedDiscover && PAGED_DISCOVERY_WALL;
+   const inlineLedger = useInlinePhotoHeaderLedger("search");
+@@ -332,7 +333,7 @@ function SearchContent() {
+   const reviewedHeadCandidates=useMemo(()=>catalogProducts.filter(row=>isPrivateStagingListingPhoto(row.image_url)&&!withheldCatalogProductIds.has(row.id)&&canShowSeller(row.user_id)),[catalogProducts,withheldCatalogProductIds,canShowSeller]);
+   const reviewedHead=useReviewedViewerPhotoWallEligibility(reviewedHeadCandidates,wallEnabled&&reviewedWallFocused&&!catalogPending&&!blockedListingsPending);
+   const canShowHeadPhotoInWall = useCallback((item: Pick<Product, "id" | "image_url" | "moderation" | "user_id">) =>
+-    (Boolean(relatedPhotoPreview(item)) || reviewedHead.isEligible(item)) && canShowSeller(item.user_id), [canShowSeller,reviewedHead.isEligible]);
++    !withheldCatalogProductIds.has(item.id)&&(Boolean(relatedPhotoPreview(item)) || reviewedHead.isEligible(item)) && canShowSeller(item.user_id), [canShowSeller,reviewedHead.isEligible,withheldCatalogProductIds]);
+   // Search Explore takes the first six cards from the same discovery ranker as Home.
+   const canShowPagedPhoto=useCallback((photo:LaterDiscoveryPhoto)=>{
+     const moderation = discoveryPageModeration(photo);
+@@ -414,19 +415,19 @@ function SearchContent() {
+   })),[scopedPhotos.batches,knownCatalogIds,canShowSeller,viewerId]);
+   const scopedReviewed=useReviewedViewerOlderPages(scopedReviewedCandidates,!!typedServerScope&&wallEnabled&&reviewedWallFocused&&!catalogPending&&!blockedListingsPending,feedCatalogWindow?.revision);
+   const canShowPhotoInWall=useCallback((item:Product)=>
+-    canShowHeadPhotoInWall(item)||(canShowSeller(item.user_id)&&(reviewedOlder.isEligible(item)||scopedReviewed.isEligible(item))),[canShowHeadPhotoInWall,canShowSeller,reviewedOlder.isEligible,scopedReviewed.isEligible]);
++    !withheldCatalogProductIds.has(item.id)&&(canShowHeadPhotoInWall(item)||(canShowSeller(item.user_id)&&(reviewedOlder.isEligible(item)||scopedReviewed.isEligible(item)))),[canShowHeadPhotoInWall,canShowSeller,reviewedOlder.isEligible,scopedReviewed.isEligible,withheldCatalogProductIds]);
+   const visibleOlderBatches=useMemo(()=>laterPhotos.batches.map(batch=>batch.filter(row=>!knownCatalogIds.has(row.id)).map((row):Product=>({...row,price:null,url:null,moderation:discoveryPageModeration(row),
+       ...(hydrateOlderProductLabels?olderPublicSearchLabelFields(row,laterPhotos.labelsById):{} )}))
+     .filter(row=>!wallEnabled||canShowPhotoInWall(row))),[laterPhotos.batches,knownCatalogIds,wallEnabled,canShowPhotoInWall,hydrateOlderProductLabels,laterPhotos.labelsById]);
+   const visibleOlderRows=useMemo(()=>visibleOlderBatches.flat(),[visibleOlderBatches]);
+   const visibleScopedRows=useMemo(()=>{
+-    const seen=new Set([...knownCatalogIds,...visibleOlderRows.map(row=>row.id)].map(id=>id.toLowerCase()));
++    const seen=relatedPhotoIdentitySet([...knownCatalogIds,...visibleOlderRows.map(row=>row.id)]);
+     const rows:Product[]=[];
+     for(const row of scopedPhotos.rows){
+-      if(seen.has(row.id.toLowerCase()))continue;
++      if(seen.has(row.id))continue;
+       const product:Product={...row,price:null,url:null,moderation:discoveryPageModeration(row)};
+       if(!canShowPhotoInWall(product))continue;
+-      seen.add(row.id.toLowerCase());rows.push(product);
++      seen.add(row.id);rows.push(product);
+     }
+     return rows;
+   },[scopedPhotos.rows,knownCatalogIds,visibleOlderRows,canShowPhotoInWall]);
+diff --git a/app/[id].tsx b/app/[id].tsx
+index e53b5eab..42edae79 100644
+--- a/app/[id].tsx
++++ b/app/[id].tsx
+@@ -1,3 +1,4 @@
++import {relatedPhotoIdentity} from "../lib/relatedPhotoIdentity";
+ import {restoreReportTriggerFocus} from "../lib/reportTriggerFocus";
+ import {OwnerPhotoRemovalAction} from "../components/OwnerPhotoRemovalAction";
+ import {creatorLabelRelatedEnabled} from "../lib/creatorLabelRelatedPhotos";
+@@ -125,7 +126,7 @@ export default function ProductDetailsScreen() {
+   const fromRootDirectory=rootDirectoryOriginCategory(fromDiscover);
+   const fromTag=taggedPhotoOrigin(fromDiscover)?.slice(7);
+   const validDiscovery=!ownerRestricted&&(fromRootDirectory?ROOT_CATEGORY_CONTINUATION&&ROOT_DIRECTORY_CATEGORY_IDS.includes(fromRootDirectory):fromTag?REVIEWED_TAGGED_GALLERY:fromCategory?(fromCategory==="fashion"?PAGED_FASHION_PHOTOS:PAGED_CATEGORY_PHOTOS):fromCreator?REVIEWED_CREATOR_PHOTO_WALL:fromBrand?REVIEWED_BRAND_PHOTO_WALL:fromRelated?PHOTO_FIRST_RELATED_WALL&&fromRelated!==id:fromFeed?(fromFollowing?PAGED_FOLLOWING_FEED:PAGED_FOR_YOU_FEED):fromCollection?SIGNED_IN_OLDER_COLLECTIONS:PAGED_DISCOVERY_WALL&&fromDiscover==="1")&&!!user?.id&&!!session?.access_token&&session.user.id===user.id;
+-  const catalogProduct = useMemo(() => ownerRestricted||reservedDiscovery&&!validDiscovery?undefined:products.find((photo) => photo.id === String(id)), [products, id, ownerRestricted,reservedDiscovery,validDiscovery]);
++  const catalogProduct = useMemo(() => ownerRestricted||reservedDiscovery&&!validDiscovery?undefined:products.find((photo) => relatedPhotoIdentity(photo.id) === relatedPhotoIdentity(String(id))), [products, id, ownerRestricted,reservedDiscovery,validDiscovery]);
+   const discoveryDetail=validDiscovery;
+   const allowReviewedOlder=!!validDiscovery&&(!!fromRootDirectory||!!fromTag||!!fromCategory||!!fromCreator||!!fromBrand||!!fromRelated||fromDiscover==="1"||fromCollection&&process.env.EXPO_PUBLIC_PENCHANT_REVIEWED_VIEWER_PHOTO_GESTURES==="1"||fromFeed&&process.env.EXPO_PUBLIC_PENCHANT_REVIEWED_VIEWER_FEED==="1")&&process.env.EXPO_PUBLIC_PENCHANT_REVIEWED_VIEWER_OLDER_PAGES==="1";
+   const recheckReviewedCatalog=!!fromRootDirectory||allowReviewedOlder&&!!catalogProduct&&isPrivateStagingListingPhoto(catalogProduct.image_url);
+diff --git a/app/brand/[brand].tsx b/app/brand/[brand].tsx
+index 0f810da4..10445eec 100644
+--- a/app/brand/[brand].tsx
++++ b/app/brand/[brand].tsx
+@@ -1,3 +1,4 @@
++import {relatedPhotoIdentitySet} from "../../lib/relatedPhotoIdentity";
+ import {capturePhotoOrganizer,resolvePhotoOrganizer,type PhotoOrganizerSelection} from "../../lib/photoOrganizerSelection";
+ import {usePhotoOrganizerScope} from "../../hooks/usePhotoOrganizerScope";
+ import { useDiscoveryCatalogPages } from "../../hooks/useDiscoveryCatalogPages";
+@@ -66,7 +67,7 @@ function BrandProductsContent({ brandName }: { brandName: string }) {
+   const serverRequested=photoWall&&process.env.EXPO_PUBLIC_PENCHANT_BRAND_WALL_SERVER_PAGES==="1";
+   const exactBrandScope=normalizeBrandServerScope(brandName);
+   const serverEnabled=serverRequested&&!!exactBrandScope&&!!feedCatalogWindow&&!!session?.access_token&&!loading&&!error&&blocksStatus==="ready";
+-  const knownIds=useMemo(()=>new Set([...products.map(row=>row.id),...withheldCatalogProductIds]),[products,withheldCatalogProductIds]);
++  const knownIds=useMemo(()=>relatedPhotoIdentitySet([...products.map(row=>row.id),...withheldCatalogProductIds]),[products,withheldCatalogProductIds]);
+   const serverCandidate=useCallback((row:FeedPageRow)=>brandPhotoMatches(row.brand,brandName)?feedPageProduct(row)??reviewedOlderPageCandidate(row,{
+     viewerId:user?.id,projectUrl:process.env.EXPO_PUBLIC_SUPABASE_URL,viewerEnabled:process.env.EXPO_PUBLIC_PENCHANT_REVIEWED_VIEWER_PHOTOS,
+     wallEnabled:process.env.EXPO_PUBLIC_PENCHANT_REVIEWED_VIEWER_OLDER_PAGES==="1"?process.env.EXPO_PUBLIC_PENCHANT_REVIEWED_VIEWER_PHOTO_WALL:undefined,
+diff --git a/app/category/[category].tsx b/app/category/[category].tsx
+index 06b0910d..858663b7 100644
+--- a/app/category/[category].tsx
++++ b/app/category/[category].tsx
+@@ -1,3 +1,4 @@
++import {relatedPhotoIdentitySet} from "../../lib/relatedPhotoIdentity";
+ import {LEDGER_CATEGORY_DIAGNOSTIC,categoryDiagnosticOutcome} from "../../lib/categoryDiagnosticLedger";
+ import {useLedgerEntry} from "../../hooks/LedgerEntryContext";
+ import {isStagingPhotoUpload} from "../../lib/stagingHeicUpload";
+@@ -255,7 +256,7 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId,onFashi
+     hydratePublicLabels:creatorTaggedEnabled&&!clothingCreatorTag,
+     hydratePublicClothing:clothingCreatorTag&&process.env.EXPO_PUBLIC_PENCHANT_OLDER_CREATOR_CLOTHING==="1",
+   });
+-  const knownCatalogIds=useMemo(()=>new Set(products.map(row=>row.id)),[products]);
++  const knownCatalogIds=useMemo(()=>relatedPhotoIdentitySet(products.map(row=>row.id)),[products]);
+   const reviewedOlderCandidates=useMemo(()=>pager.batches.map(batch=>batch.flatMap(row=>{
+     if(knownCatalogIds.has(row.id)||withheldCatalogProductIds.has(row.id)||!canShowSeller(row.user_id))return [];
+     const photo=reviewedCategoryCandidate(row);return photo?[photo]:[];
+diff --git a/app/seller/[userId].tsx b/app/seller/[userId].tsx
+index a2c2bba1..e70dcb08 100644
+--- a/app/seller/[userId].tsx
++++ b/app/seller/[userId].tsx
+@@ -1,3 +1,4 @@
++import {relatedPhotoIdentitySet} from "../../lib/relatedPhotoIdentity";
+ import {capturePhotoOrganizer,resolvePhotoOrganizer,type PhotoOrganizerSelection} from "../../lib/photoOrganizerSelection";
+ import {usePhotoOrganizerScope} from "../../hooks/usePhotoOrganizerScope";
+ import { FeedSavedPhotoOrganizer } from "../../components/FeedSavedPhotoOrganizer";
+@@ -168,7 +169,7 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
+   const creatorServerMore=creatorServerPaging&&creatorHeadPage.more&&(creatorServerPager.more||creatorServerPager.unavailable);
+   const creatorSourceRows=useMemo(()=>{
+     if(!creatorServerPaging||loading||refreshing||error)return products;
+-    const seen=new Set(products.map(row=>row.id));return [...products,...creatorServerRows.flat().filter(row=>{if(seen.has(row.id))return false;seen.add(row.id);return true;})];
++    const seen=relatedPhotoIdentitySet(products.map(row=>row.id));return [...products,...creatorServerRows.flat().filter(row=>{if(seen.has(row.id))return false;seen.add(row.id);return true;})];
+   },[creatorServerPaging,loading,refreshing,error,products,creatorServerRows]);
+   const creatorCanReviewMore=creatorReviewExpansion&&creatorWindow.more;
+ 
+diff --git a/docs/canonical-photo-membership.md b/docs/canonical-photo-membership.md
+new file mode 100644
+index 00000000..b9c30c1f
+--- /dev/null
++++ b/docs/canonical-photo-membership.md
+@@ -0,0 +1,14 @@
++# Canonical photo identity is shared across visibility fences
++
++The UUID spelling used by the catalog head, a withdrawal receipt and a
++later cursor must describe the same listing identity, regardless of
++hexadecimal case. Every lookup in the shared withheld-ID membership set
++uses the same canonical UUID rule as insertion. Reads keep their original
++exact identifiers where required; non-UUID legacy labels are not folded.
++
++Feed, Discover, category, creator, brand, Saved and reserved detail paths
++exclude alternate-case previously seen or withheld identities before
++requesting media. The browser fixture mixes uppercase initial identities
++with lowercase later candidates, confirms a normal later control photo
++and rejects the withheld URL before an exact detail fetch. No actual
++account, photo, remote product endpoint or hosted scope is touched.
+diff --git a/hooks/ProductsContext.tsx b/hooks/ProductsContext.tsx
+index 3267f654..393d2bf4 100644
+--- a/hooks/ProductsContext.tsx
++++ b/hooks/ProductsContext.tsx
+@@ -9,7 +9,7 @@ import { CREATOR_FASHION_DETAILS,missingCreatorFashionDetailsColumn } from "../l
+ import { REQUIRE_APP_ACCOUNT } from "../lib/requireAppAccount";
+ import { PHOTO_POST_CAPTION_ENABLED } from "../lib/photoPostCaption";
+ import { listingMediaPolicy } from "../lib/listingMediaPolicy";
+-import {catalogHeadConflictingPhotoIds,relatedPhotoIdentitySet,relatedPhotoIdentity} from "../lib/relatedPhotoIdentity";
++import {catalogHeadConflictingPhotoIds,relatedPhotoIdentitySet} from "../lib/relatedPhotoIdentity";
+ import { confirmListingEditWrite,listingEditReceiptMatchesPatch } from "../lib/listingEditWrite";
+ import { catalogReadWithDeadline } from "../lib/catalogReadDeadline";
+ import {MEMBERSHIP_PAGE_SIZE,readCompleteUuidMembership} from "../lib/completeUuidMembership";
+@@ -1027,19 +1027,18 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
+ 
+   const { visibleProducts, withheldCatalogProductIds } = useMemo(() => {
+     const removedIds=confirmedOwnerRemovedIds;
+-    if(!catalogVisible)return {visibleProducts:[] as Product[],withheldCatalogProductIds:new Set<string>(removedIds)};
+-    const withheld = new Set(moderationHiddenProductIds);
++    if(!catalogVisible)return {visibleProducts:[] as Product[],withheldCatalogProductIds:relatedPhotoIdentitySet(removedIds)};
++    const withheld = relatedPhotoIdentitySet(moderationHiddenProductIds);
+     for(const id of removedIds??[])withheld.add(id);
+     if (feedWindow && feedWindow.owner===viewerId && feedWindow.marker===feedSessionMarker &&
+         feedDetailWithheld?.revision===feedWindow.revision) {
+       for(const id of feedDetailWithheld.ids) withheld.add(id);
+     }
+-    const withheldIdentities=relatedPhotoIdentitySet(withheld);
+     const visible = products.filter((product) => {
+-      if (!withheldIdentities.has(relatedPhotoIdentity(product.id)) && canShowSeller(product.user_id)) return true;
++      if (!withheld.has(product.id) && canShowSeller(product.user_id)) return true;
+       // Keep only the ID. No blocked seller photo or other listing fields
+       // are exposed to screens that need to distinguish absent from withheld.
+-      withheld.add(product.id);withheldIdentities.add(relatedPhotoIdentity(product.id));
++      withheld.add(product.id);
+       return false;
+     });
+     return { visibleProducts: visible, withheldCatalogProductIds: withheld };
+diff --git a/lib/brandPhotoWall.ts b/lib/brandPhotoWall.ts
+index 0d7e8123..16915255 100644
+--- a/lib/brandPhotoWall.ts
++++ b/lib/brandPhotoWall.ts
+@@ -1,3 +1,4 @@
++import {relatedPhotoIdentitySet} from "./relatedPhotoIdentity.ts";
+ import type { Product } from "../hooks/ProductsContext.tsx";
+ import { publicFeedPhoto } from "./feedPagePresentation.ts";
+ import { isPrivateStagingListingPhoto } from "./stagingListingPhotos.ts";
+@@ -37,6 +38,7 @@ export function brandPhotoOriginLabel(origin:BrandPhotoOrigin):string|null{
+  return brandPhotoLabel(label);
+ }
+ export function brandWallPhotos(rows:readonly Product[],brand:string,withheld:ReadonlySet<string>,canShow:(seller?:string|null)=>boolean,isReviewed:(row:Product)=>boolean):Product[]{
+- return rows.filter(row=>brandPhotoMatches(row.brand,brand)&&!withheld.has(row.id)&&canShow(row.user_id)&&
++ const withheldIds=relatedPhotoIdentitySet(withheld);
++ return rows.filter(row=>brandPhotoMatches(row.brand,brand)&&!withheldIds.has(row.id)&&canShow(row.user_id)&&
+   (publicFeedPhoto(row)||isPrivateStagingListingPhoto(row.image_url)&&isReviewed(row)));
+ }
+diff --git a/lib/creatorPhotoWall.ts b/lib/creatorPhotoWall.ts
+index 4c91068e..d10480df 100644
+--- a/lib/creatorPhotoWall.ts
++++ b/lib/creatorPhotoWall.ts
+@@ -1,3 +1,4 @@
++import {relatedPhotoIdentitySet} from "./relatedPhotoIdentity.ts";
+ import type {Product} from "../hooks/ProductsContext";
+ import {TAGGED_PHOTO_COMPOSER} from "./taggedComposerMode.ts";
+ import {initialFeedCatalogBoundary,publicFeedPhoto} from "./feedPagePresentation.ts";
+@@ -14,7 +15,8 @@ export function creatorPhotoOrigin(value:unknown):CreatorPhotoOrigin|undefined{
+  * eligibility must all agree. */
+ export function creatorWallPhotos(rows:readonly Product[],creator:string,withheld:ReadonlySet<string>,
+  canShow:(creator?:string|null)=>boolean,isReviewed:(row:Product)=>boolean):Product[]{
+- return rows.filter(row=>row.user_id===creator&&!withheld.has(row.id)&&canShow(row.user_id)&&
++ const withheldIds=relatedPhotoIdentitySet(withheld);
++ return rows.filter(row=>row.user_id===creator&&!withheldIds.has(row.id)&&canShow(row.user_id)&&
+   (publicFeedPhoto(row)||isPrivateStagingListingPhoto(row.image_url)&&isReviewed(row)));
+ }
+ 
+diff --git a/lib/relatedPhotoIdentity.ts b/lib/relatedPhotoIdentity.ts
+index 43e4406d..dc06c346 100644
+--- a/lib/relatedPhotoIdentity.ts
++++ b/lib/relatedPhotoIdentity.ts
+@@ -3,8 +3,17 @@
+ // checks. Do not normalize a receipt key when reading the actual photo.
+ const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+ export function relatedPhotoIdentity(id:string):string{return uuid.test(id)?id.toLowerCase():id;}
++// A membership set must interpret both insertions AND lookups with the
++// same UUID identity rule. Returning a plain normalized Set allowed a raw
++// uppercase lookup to miss a withdrawal already recorded in lowercase.
++class RelatedPhotoIdentitySet extends Set<string>{
++ constructor(ids:Iterable<string>){super();for(const id of ids)this.add(id);}
++ add(id:string):this{return super.add(relatedPhotoIdentity(id));}
++ has(id:string):boolean{return super.has(relatedPhotoIdentity(id));}
++ delete(id:string):boolean{return super.delete(relatedPhotoIdentity(id));}
++}
+ export function relatedPhotoIdentitySet(ids:Iterable<string>):Set<string>{
+- return new Set(Array.from(ids,relatedPhotoIdentity));
++ return new RelatedPhotoIdentitySet(ids);
+ }
+ export function conflictingRelatedPhotoIdentities(rows:readonly {id:string}[]):Set<string>{
+  const seen=new Set<string>(),conflicts=new Set<string>();
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 07bbeb26..b62e6cc9 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1263,6 +1263,8 @@ const baseSuites = Object.freeze({
+   pagedDiscoverWallKeyboardReturn: { PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_PAGED_DISCOVER: "1",
+     PENCHANT_SMOKE_PAGED_DISCOVER_WALL: "1", PENCHANT_SMOKE_PAGED_DISCOVER_DETAIL: "1",
+     PENCHANT_SMOKE_PAGED_DISCOVER_KEYBOARD: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  discoverCanonicalWithheldIdentity:{PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_PAGED_DISCOVER_DETAIL:"1",PENCHANT_SMOKE_DISCOVER_CASE_FENCE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitDiscoverCanonicalWithheldIdentity:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_PAGED_DISCOVER_DETAIL:"1",PENCHANT_SMOKE_DISCOVER_CASE_FENCE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   sparseDiscoverLayoutBudget:{PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_PAGED_DISCOVER_EMPTY:"1",PENCHANT_SMOKE_DISCOVER_SPARSE_LAYOUT:"1",PENCHANT_SMOKE_WINDOWED_DISCOVER:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitSparseDiscoverLayoutBudget:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_PAGED_DISCOVER_EMPTY:"1",PENCHANT_SMOKE_DISCOVER_SPARSE_LAYOUT:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   windowedSparseDiscoverCredentialRotation:{
+diff --git a/scripts/test-canonical-photo-membership.mjs b/scripts/test-canonical-photo-membership.mjs
+new file mode 100644
+index 00000000..1eb9c73c
+--- /dev/null
++++ b/scripts/test-canonical-photo-membership.mjs
+@@ -0,0 +1,22 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {relatedPhotoIdentitySet} from "../lib/relatedPhotoIdentity.ts";
++import {brandWallPhotos} from "../lib/brandPhotoWall.ts";
++import {creatorWallPhotos} from "../lib/creatorPhotoWall.ts";
++const lower="a1000000-0000-4000-8000-000000000001",upper=lower.toUpperCase(),owner="c1000000-0000-4000-8000-000000000001";
++const row=(id)=>({id,user_id:owner,title:"Synthetic photo",category:"Fashion",brand:"Fixture Maker",image_url:"https://fixture.invalid/p.png",moderation:{product_id:id,status:"approved",is_hidden:false,is_blurred:false}});
++test("withheld/head membership must recognize either UUID spelling and never fold legacy labels",()=>{
++ const set=relatedPhotoIdentitySet([upper,"Legacy A"]);
++ assert.equal(set.has(lower),true);assert.equal(set.has(upper),true);
++ assert.equal(set.has("legacy a"),false);assert.equal(set.has("Legacy A"),true);
++ set.add(upper);assert.equal(set.size,2);assert.deepEqual([...set],[lower,"Legacy A"]);
++ assert.equal(set.delete(upper),true);assert.equal(set.has(lower),false);
++});
++test("plain caller sets cannot allow alternate-case withheld photos into brand or creator walls",()=>{
++ const fresh=row("a1000000-0000-4000-8000-000000000002");
++ for(const [held,photo] of [[upper,row(lower)],[lower,row(upper)]]){
++  const rows=[photo,fresh],withheld=new Set([held]);
++  assert.deepEqual(brandWallPhotos(rows,"Fixture Maker",withheld,()=>true,()=>false),[fresh]);
++  assert.deepEqual(creatorWallPhotos(rows,owner,withheld,()=>true,()=>false),[fresh]);
++ }
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index da2b564e..8d1343bf 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -591,6 +591,7 @@ const returnNextPhotoTitle = "Fixture Workshop Clamp Rack";
+ const returnOtherPhotoTitle = "Fixture Another Creator’s Worktable";
+ const routes = new Set(["/90000000-0000-4000-8000-000000000680","/00000000-0000-4000-8000-000000005991","/edit/00000000-0000-4000-8000-000000005991","/" + returnNextPhotoId, "/" + returnOtherPhotoId, `/seller/${commerceCreatorId}`, `/${publishedSellerListingId}`, `/edit/${publishedSellerListingId}`, retiredBrandPath, "/", "/profile", "/recently-viewed", "/social-activity", "/edit-profile", "/seller-follows", "/seller-followers", "/seller-following", "/shoe-brands", "/category/shoes", "/sign-in", "/search", "/categories", "/category/accessories","/category/fashion", `/brand/${encodeURIComponent(sellerName)}`, "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", "/onboarding", `/${productId}`, `/${otherProductId}`, `/${missingListingId}`, `/seller/${sellerId}`, `/seller/${missingSellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${otherProductId}`, `/edit/${ownedEditListingId}`]);
+ if(ownerRemovalMode)routes.add("/c9200000-0000-4000-8000-000000000111");
++if(process.env.PENCHANT_SMOKE_DISCOVER_CASE_FENCE==="1")routes.add("/a1000000-0000-4000-8000-000000000001");
+ if(creatorTaggedWorkshopMode)routes.add("/94000000-0000-4000-8000-000000000899");
+ if(["older","switch"].includes(creatorTaggedWorkshopMode))routes.add("/93000000-0000-4000-8000-000000000800");
+ if(process.env.PENCHANT_SMOKE_OUTDOOR_PACKAGE_VIEWER==="1"||yetiCreatorJourney||fishingCreatorJourney||creatorFishingMode||creatorCampingMode)routes.add("/category/outdoors");
+@@ -23610,6 +23611,35 @@ test(discoveryPhotoRecovery
+       return;
+     }
+ 
++    if(process.env.PENCHANT_SMOKE_DISCOVER_CASE_FENCE==="1"){
++      const hidden="a1000000-0000-4000-8000-000000000001",duplicated="b1000000-0000-4000-8000-000000000001",fresh="91000000-0000-4000-8000-000000000001";
++      const rejectedUri=origin+"/fixture-case-withheld-older.png",duplicateUri=origin+"/fixture-case-duplicate-older.png";
++      let withheldReads=0,duplicateReads=0,detailReads=0,pages=0;
++      await page.route(rejectedUri,r=>{withheldReads++;return r.abort();});
++      await page.route(duplicateUri,r=>{duplicateReads++;return r.abort();});
++      const row=(id,title,image_url,status="approved")=>({id,title,image_url,category:"Fashion",brand:"Fixture Case Maker",price:null,url:null,user_id:sellerId,created_at:"2026-12-21T08:00:00.011112Z",catalog_product_id:null,catalog_variant_id:null,product_moderation:{product_id:id,status,is_hidden:status==="hidden",is_blurred:false}});
++      state.collectionAdditions=[row(hidden.toUpperCase(),"Withheld original UUID photo",rejectedUri,"hidden"),row(duplicated.toUpperCase(),"Visible original UUID photo",pagedFixturePhoto)];
++      await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products"&&u.searchParams.get("order")==="created_at.desc,id.desc",r=>{
++        pages++;assert.equal(r.request().method(),"GET");assert.equal(new URL(r.request().url()).searchParams.get("or"),null);
++        return r.fulfill({json:[row(duplicated,"Case duplicate older photo",duplicateUri),row(hidden,"Case withheld older photo",rejectedUri),row(fresh,"Fresh case control photo",pagedFixturePhoto)]});
++      });
++      await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products"&&u.searchParams.get("id")==="eq."+hidden,r=>{
++        detailReads++;return r.fulfill({json:[row(hidden,"Case withheld detail photo",rejectedUri)]});
++      });
++      await page.goto(origin+"/sign-in");
++      await page.getByPlaceholder("Email",{exact:true}).fill(testerEmail);await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);
++      await page.getByRole("button",{name:"Sign in",exact:true}).press("Enter");
++      await page.getByRole("tab",{name:/Search$/}).press("Enter");
++      const wall=page.getByTestId("paged-discover-wall");await wall.getByRole("button",{name:"Open Fresh case control photo",exact:true}).waitFor();
++      assert.equal(await wall.getByRole("button",{name:"Open Visible original UUID photo",exact:true}).count(),1);
++      for(const title of ["Withheld original UUID photo","Case withheld older photo","Case duplicate older photo"])assert.equal(await wall.getByRole("button",{name:"Open "+title,exact:true}).count(),0);
++      assert.equal(pages,1);assert.equal(withheldReads+duplicateReads,0);
++      await page.goto(origin+"/"+hidden+"?fromDiscover=1",appWebKit?{waitUntil:"networkidle"}:undefined);
++      await visibleText("Photo unavailable").waitFor();
++      assert.equal(detailReads,0,"case-variant withdrawn identity is refused before a new detail request");
++      assert.equal(withheldReads+duplicateReads,0);assert.deepEqual(failures,[]);return;
++    }
++
+     if (process.env.PENCHANT_SMOKE_PAGED_DISCOVER_EMPTY === "1") {
+       const passiveLayout=process.env.PENCHANT_SMOKE_DISCOVER_SPARSE_LAYOUT==="1";
+       if(passiveLayout)await page.setViewportSize({width:390,height:1400});
