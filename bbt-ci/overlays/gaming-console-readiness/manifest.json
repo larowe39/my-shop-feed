@@ -1,0 +1,19 @@
+{
+  "baseSource": "514e0ca41af00a345c2ef5be1d68b4cc4c58c540",
+  "sourceCommit": "4f57e7d7398ef24fd1df260db9b85090b94d7757",
+  "sourceTree": "af076661854952ba0ba95e6ee3593b010325b9a2",
+  "baseOverlaySha256": "3f5f3f99fb0947a917240d10cfa0e7e7a192908b2749172d5df8da99ab2a849d",
+  "patchSha256": "9c1a750ef05d4eeb5281a89615af7fc4460c1098ab409389f08a59f838394486",
+  "files": [
+    {
+      "path": "scripts/staging/read-gaming-parent-catalog-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "2ad4ba0b2537f7f809530275bd878bed0fc9b4df564676dd4ac48bff096095f0"
+    },
+    {
+      "path": "scripts/test-staging-gaming-parent-catalog-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "7b5e433fb55e2c9a90a97b73c3365e3a01a5d6e43bb1210f690031f7db1e8cdd"
+    }
+  ]
+}
