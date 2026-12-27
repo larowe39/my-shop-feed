@@ -1,0 +1,28 @@
+{
+  "baseSource": "dc5a426c0bd8811fc1cc7c6cbf02811e65fcd07c",
+  "candidateSource": "5b55c4f5f8f4ae40e6b089de7b383ee285135d79",
+  "baseOverlaySha256": "96b95decc56aacfe872d6b2d334de0f5d7087cc555fc4adc87d62632f3aa30ff",
+  "patchSha256": "3774d5469e679a2d71f5e357a93f31cb04c2b4db0801d659e1f1706b7738eb75",
+  "files": [
+    {
+      "path": "scripts/plan-local-visual-reference-cohorts.mjs",
+      "beforeSha256": "1953827286b94c8311cc1b4644dd26824098bdfc5f328caa1227640efdeaa038",
+      "afterSha256": "199fb3f798aeb47034f54053193626fc2f29122efa1f78314dc61d09e95a2a40"
+    },
+    {
+      "path": "scripts/review-licensed-visual-reference-cohort.mjs",
+      "beforeSha256": "d3091f8dfe991e4bcf532e4626f87d6d25c729babbe9c44721eb4b6649292047",
+      "afterSha256": "543d713ca672e6761f6c2265c44f8258b61f5d0a129f3936d03ac29065d7acf7"
+    },
+    {
+      "path": "scripts/test-plan-local-visual-reference-cohorts.mjs",
+      "beforeSha256": "dab01ef6d965a98738b031990fac587e9a105d3ab60e7473a6f3e15ce9b7b1b1",
+      "afterSha256": "c5bf7bb42a26d125b70e2c3b1daea0785ad4261337d78599652f55f9c6b8493b"
+    },
+    {
+      "path": "scripts/test-reviewed-visual-reference-cohort.mjs",
+      "beforeSha256": "097e96d176400bff720b3be92cf96ae60c63e3bfc2258692a4080fc357dc6707",
+      "afterSha256": "6546ab30c35dcfa3d65a2bbfb6c29cafd0341518d71cb25e7e08652b82b14529"
+    }
+  ]
+}
