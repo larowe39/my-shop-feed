@@ -1,0 +1,24 @@
+{
+  "baseSource": "c80b0925c137d9fd5ee77d3e1663c833aedfc16e",
+  "candidateSource": "2bcab7c8eab13835da75e2833ed709698edcdd52",
+  "baseOverlaySha256": "7caead318c93f53b61712673182e5b278e3537e1e9413983ea4ecebc77908261",
+  "patchSha256": "5240ea38907494f83250f0506642e2c056d46c73910af3c50f8dae84b96f40aa",
+  "scope": "Calibrated exact aligned two-line Govee-only manual OCR metadata proposal. No weaker single line, additional readable lines, link, variant or automatic acceptance.",
+  "files": [
+    {
+      "path": "lib/reviewedManufacturerModelText.ts",
+      "beforeSha256": "065c86c0f047eeaacaf79d105d4e72d2e6ee4af60eef01a0e5f212e651934e5e",
+      "afterSha256": "c10ba04c6ac0bfe777fb480000665e1b18bb25174496d14c765ad16a0796a1c1"
+    },
+    {
+      "path": "scripts/test-browser-govee-marked-model.mjs",
+      "beforeSha256": "5169ed79a97a8e483d7351a33587fc3192d7baa129b9c0d8a29558cf0efddc25",
+      "afterSha256": "15fa54ff54d5df4df9b0d2e7a54b1dc215febaf54ba413888951cd89782a36ca"
+    },
+    {
+      "path": "scripts/test-reviewed-govee-marked-model.mjs",
+      "beforeSha256": "ee65c4bfc5dbb92c9d6871db83bf6142536d3f9177f22bb5b8f0ad951c3f80ea",
+      "afterSha256": "4814d9e38dd7a245028b3ad2b2f1c8a42797e62c8f70bbf4bf40f390cd415498"
+    }
+  ]
+}

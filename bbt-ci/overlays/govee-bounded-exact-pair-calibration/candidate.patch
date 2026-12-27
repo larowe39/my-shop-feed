@@ -1,0 +1,75 @@
+diff --git a/lib/reviewedManufacturerModelText.ts b/lib/reviewedManufacturerModelText.ts
+index 8be92228..f66fad40 100644
+--- a/lib/reviewedManufacturerModelText.ts
++++ b/lib/reviewedManufacturerModelText.ts
+@@ -95,12 +95,19 @@ export function reviewedManufacturerModelText(lines:readonly WebLabelLine[],cate
+     // with two separately strong spatially aligned lines or one exact line.
+     // Any additional readable line may be another model, attachment or item.
+     const readable=lines.filter(line=>line&&Number.isFinite(line.confidence)&&line.confidence>=.75);
+-    if(readable.length<1||readable.length>2||readable.some(line=>!valid(line)||line.confidence<.94))return false;
++    if(readable.length<1||readable.length>2||readable.some(line=>!valid(line)))return false;
+     const literal=(value:string)=>value.normalize("NFKC").trim().replace(/\s+/gu," ").toLowerCase();
+     const code=literal(row.product.model);
+     if(!/^[a-z0-9]{5,8}$/.test(code))return false;
+     const fields=["model","model no","model no.","model number"].flatMap(prefix=>[prefix+" "+code,prefix+": "+code]);
+-    return readable.length===1?fields.some(field=>literal(readable[0].text)===maker+" "+field):
++    if(readable.length===1)return readable[0].confidence>=.94&&fields.some(field=>literal(readable[0].text)===maker+" "+field);
++    // Pinned Chromium/WebKit decoded literal GOVEE at .91-.92 and the
++    // separate complete model field at .93. Only this reviewed cohort
++    // permits that exact bounded two-line manual proposal. Single lines,
++    // other makers, extra readable lines and automatic fill remain strict.
++    const minimumMaker=row.brand.slug==="govee"?.91:.94;
++    const minimumCode=row.brand.slug==="govee"?.93:.94;
++    return readable[0].confidence>=minimumMaker&&readable[1].confidence>=minimumCode&&
+       fields.some(field=>literal(readable[0].text)===maker&&literal(readable[1].text)===field&&calibratedStylePair(readable[0].bounds,readable[1].bounds));
+   }
+   if(row.product.category==="home"){
+diff --git a/scripts/test-browser-govee-marked-model.mjs b/scripts/test-browser-govee-marked-model.mjs
+index 07463fbb..524bb911 100644
+--- a/scripts/test-browser-govee-marked-model.mjs
++++ b/scripts/test-browser-govee-marked-model.mjs
+@@ -35,6 +35,10 @@ test("actual isolated local OCR reviews exact Govee marked lighting model fields
+   for(const entry of [
+    {lines:["GOVEE MODEL NO. H6076"],font:120,key:"govee-h6076"},
+    {lines:["GOVEE","MODEL NO. H6076"],font:120,key:"govee-h6076"},
++   {lines:["GOVEE","MODEL NO. H6022"],font:120,key:"govee-h6022"},
++   {lines:["GOVEE","MODEL NO. H617F"],font:120,key:"govee-h617f"},
++   {lines:["GOVEE","MODEL NO. H617G"],font:120,key:"govee-h617g"},
++   {lines:["GOVEE","MODEL NO. H61B6"],font:120,key:"govee-h61b6"},
+    {lines:["GOVEE MODEL NO. H6022"],font:120,key:"govee-h6022"},
+    {lines:["GOVEE MODEL NO. H617F"],font:120,key:"govee-h617f"},
+    {lines:["GOVEE MODEL NO. H617G"],font:120,key:"govee-h617g"},
+@@ -61,7 +65,7 @@ test("actual isolated local OCR reviews exact Govee marked lighting model fields
+    if(pick){assert.equal(pick.product.id,null);assert.equal(pick.product.barcodeVariant,undefined);}
+    assert.equal(localAutomaticLabelPick(result.labels),null);
+   }
+-  console.log(JSON.stringify({confirmedSyntheticModelFixtures:confirmed,expectedPositiveFixtures:7,knownNegatives:6,physicalDeviceTested:false}));
++  console.log(JSON.stringify({confirmedSyntheticModelFixtures:confirmed,expectedPositiveFixtures:11,knownNegatives:6,physicalDeviceTested:false}));
+   assert.ok(confirmed>=1,"No exact positively recognized marked model; keep this candidate unverified.");
+   assert.deepEqual(unexpected,[]);assert.ok(requests.every(([m])=>m==="GET"));
+  }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
+diff --git a/scripts/test-reviewed-govee-marked-model.mjs b/scripts/test-reviewed-govee-marked-model.mjs
+index 319397b4..85263e5c 100644
+--- a/scripts/test-reviewed-govee-marked-model.mjs
++++ b/scripts/test-reviewed-govee-marked-model.mjs
+@@ -28,7 +28,7 @@ test("family-page manufacturer evidence only admits exact matching reviewed iden
+ });
+ test("bare code, similar generic maker, invalid suffix, weak or conflicting fields, reversed or distant label all abstain",()=>{
+  const n=code("H617F");
+- const negative=[single("GOVEE H617F"),single("GOVEE SERIAL NO. H617F"),single("GOVEE MODEL NO. H617FX"),single("GOVEE MODEL NO. H-617F"),single("GOVEE MODEL NO. H617F BLUE"),single("GOVEE FIN MODEL NO. H617F"),single("MODEL NO. H617F"),[maker,{...n,text:"H617F"}],[maker,{...n,confidence:.93}],[{...maker,confidence:.93},n],[maker,{...n,bounds:undefined}],[n,maker],[maker,{...n,bounds:{...n.bounds,top:.7,bottom:.8}}],[maker,n,{text:"MODEL NO. H617G",confidence:.78}],[maker,n,{text:"PHILIPS",confidence:.78}],[maker,n,{text:"LIGHTING ACCESSORY",confidence:.90}]];
++ const negative=[single("GOVEE H617F"),single("GOVEE SERIAL NO. H617F"),single("GOVEE MODEL NO. H617FX"),single("GOVEE MODEL NO. H-617F"),single("GOVEE MODEL NO. H617F BLUE"),single("GOVEE FIN MODEL NO. H617F"),single("MODEL NO. H617F"),[maker,{...n,text:"H617F"}],[maker,{...n,confidence:.92}],[{...maker,confidence:.90},n],[maker,{...n,bounds:undefined}],[n,maker],[maker,{...n,bounds:{...n.bounds,top:.7,bottom:.8}}],[maker,n,{text:"MODEL NO. H617G",confidence:.78}],[maker,n,{text:"PHILIPS",confidence:.78}],[maker,n,{text:"LIGHTING ACCESSORY",confidence:.90}]];
+  for(const lines of negative){assert.equal(reviewedManufacturerModelText(lines),null,JSON.stringify(lines));assert.equal(localAutomaticLabelPick(lines),null);}
+ });
+ test("native policy keeps exact marker manual and does not infer a variant or link",async()=>{
+@@ -37,3 +37,11 @@ test("native policy keeps exact marker manual and does not infer a variant or li
+  const result=await reviewNativeVisionPhoto({photo,stillCurrent:()=>true,signal:new AbortController().signal,read:async()=>({labels:[maker,code("H617F")]}),automatic:true,autoFill:true});
+  assert.equal(result.state,enabled?"ready":"empty");if(enabled){assert.equal(result.automatic,false);assert.equal(result.pick.product.key,"govee-h617f");assert.equal(result.pick.product.id,null);}
+ });
++
++test("calibrated exact aligned Govee pair only; weaker combined or conflicting lines never qualify",()=>{
++ for(const p of doc.products){const a={...maker,confidence:.91},b={...code(p.modelNumber),confidence:.93};
++  assert.equal(reviewedManufacturerModelText([a,b])?.product.key,p.slug);
++  assert.equal(localAutomaticLabelPick([a,b]),null);
++  for(const lines of [[{text:"GOVEE MODEL NO. "+p.modelNumber,confidence:.93}],[a,{...b,confidence:.92}],[{...a,confidence:.90},b],[a,b,{text:"PHILIPS",confidence:.76}],[a,b,{text:"MODEL NO. HXXXX",confidence:.76}],[a,{...b,bounds:undefined}],[b,a]])assert.equal(reviewedManufacturerModelText(lines),null);
++ }
++});
