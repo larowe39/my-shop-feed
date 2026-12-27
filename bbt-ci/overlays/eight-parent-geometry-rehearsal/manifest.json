@@ -1,0 +1,18 @@
+{
+  "baseSource": "5b55c4f5f8f4ae40e6b089de7b383ee285135d79",
+  "candidateSource": "dce134bc5b2ca998277493efef0db77758a184f1",
+  "baseOverlaySha256": "3774d5469e679a2d71f5e357a93f31cb04c2b4db0801d659e1f1706b7738eb75",
+  "patchSha256": "8a597a540617dfc8d359a2aa1e5a2eae7a74d79c7290e1778d5f4d9b5b93d9b3",
+  "files": [
+    {
+      "path": "scripts/review-licensed-visual-reference-cohort.mjs",
+      "beforeSha256": "543d713ca672e6761f6c2265c44f8258b61f5d0a129f3936d03ac29065d7acf7",
+      "afterSha256": "fd64325d65d66d600aa73ac11051479fe5d9758a532eda0cdd4286c64189155f"
+    },
+    {
+      "path": "scripts/test-evaluate-classical-heldout-cohort.mjs",
+      "beforeSha256": "15cf86eecf82a9066e161632f4955fb6acf67df181876a2d38f1ef04f124ee42",
+      "afterSha256": "f9b8bb13da6f9aafee492701ff3d92c67ec3e5a5349b070d91f3d095361a4704"
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+diff --git a/scripts/review-licensed-visual-reference-cohort.mjs b/scripts/review-licensed-visual-reference-cohort.mjs
+index e9fec782..3507d2e9 100644
+--- a/scripts/review-licensed-visual-reference-cohort.mjs
++++ b/scripts/review-licensed-visual-reference-cohort.mjs
+@@ -40,7 +40,7 @@ export function decodedRasterDigest({width,height,data}){
+    !(data instanceof Uint8Array)||data.byteLength!==width*height*4)return refuse();
+  return createHash("sha256").update(width+"x"+height+":").update(data).digest("hex");
+ }
+-export async function reviewLicensedVisualReferenceCohort({root,manifest,catalogInventory,reviewDate,geometryReviewOnly=false,geometryBatchEvaluation=false,onDecodedPixelDigest}){
++export async function reviewLicensedVisualReferenceCohort({root,manifest,catalogInventory,reviewDate,geometryReviewOnly=false,geometryBatchEvaluation=false,plannedComparisonScope,onDecodedPixelDigest}){
+  if(onDecodedPixelDigest!==undefined&&(typeof onDecodedPixelDigest!=="function"||!geometryReviewOnly))return refuse();
+  if(typeof geometryReviewOnly!=="boolean"||typeof geometryBatchEvaluation!=="boolean"||
+   (geometryBatchEvaluation&&!geometryReviewOnly)||!date(reviewDate)||!keys(manifest,["schema","mode","cohort","complete","products","references"])||manifest.schema!==1||
+@@ -69,6 +69,24 @@ export async function reviewLicensedVisualReferenceCohort({root,manifest,catalog
+  // Exact duplicate names cannot establish a unique product, even if source
+  // IDs differ. Index identity is a base product, never a variant or SKU.
+  if(new Set([...products.values()].map(p=>(p.brand+"\0"+p.product).normalize("NFKC").toLowerCase())).size!==products.size)return refuse();
++ // An explicit planned cohort is stricter than the older manually-attested
++ // subset. Bind every current maker/category key and its minimum view
++ // budget before reading imagery. Counts do not establish variant identity
++ // or capture independence. Only used for offline geometry evaluation.
++ if(plannedComparisonScope!==undefined){
++  const scope=plannedComparisonScope;
++  if(!geometryReviewOnly||!geometryBatchEvaluation||!keys(scope,["brandKey","category","includeKnownVariantViewBudget"])||
++     !token(scope.brandKey)||typeof scope.category!=="string"||!scope.category||scope.category.length>160||
++     typeof scope.includeKnownVariantViewBudget!=="boolean")return refuse();
++  const expected=[...canonical.values()].filter(row=>row.key.split("/")[0]===scope.brandKey&&row.category===scope.category);
++  if(expected.length<2||expected.length!==products.size||expected.some(row=>!products.has(row.key)||row.publisherProductPageReviewable!==true))return refuse();
++  const counts=new Map();
++  for(const ref of manifest.references){
++   if(!plain(ref)||!products.has(ref.productKey))return refuse();
++   counts.set(ref.productKey,(counts.get(ref.productKey)??0)+1);
++  }
++  if(expected.some(row=>(counts.get(row.key)??0)<2+(scope.includeKnownVariantViewBudget?row.variantCount:0)))return refuse();
++ }
+  const dir=await realpath(root),rows=[],seenRefs=new Set(),seenImages=new Set(),seenPixels=new Set(),seenProducts=new Set(),evidenceHashes=new Set();
+  for(const ref of manifest.references){
+   if(!keys(ref,["id","productKey","file","sha256","rights"])||!token(ref.id)||(geometryReviewOnly&&ref.id.length>80)||seenRefs.has(ref.id)||!products.has(ref.productKey)||!digest(ref.sha256)||seenImages.has(ref.sha256))return refuse();
+diff --git a/scripts/test-evaluate-classical-heldout-cohort.mjs b/scripts/test-evaluate-classical-heldout-cohort.mjs
+index af9d8c35..a5009be2 100644
+--- a/scripts/test-evaluate-classical-heldout-cohort.mjs
++++ b/scripts/test-evaluate-classical-heldout-cohort.mjs
+@@ -5,7 +5,7 @@ import {tmpdir} from "node:os";
+ import {join} from "node:path";
+ import {createHash} from "node:crypto";
+ import jpeg from "jpeg-js";
+-import {decodedRasterDigest} from "./review-licensed-visual-reference-cohort.mjs";
++import {decodedRasterDigest,reviewLicensedVisualReferenceCohort} from "./review-licensed-visual-reference-cohort.mjs";
+ import {assessClassicalHeldoutCoverage} from "./assess-classical-heldout-coverage.mjs";
+ import {evaluateClassicalHeldoutCohort,evaluateClassicalHeldoutCohortBatches} from "./evaluate-classical-heldout-cohort.mjs";
+ const hash=b=>createHash("sha256").update(b).digest("hex"),N=192;
+@@ -169,3 +169,70 @@ test("local held-out scorer measures separate groups, compact disagreement and u
+   await assert.rejects(evaluateClassicalHeldoutCohort(input),/refused/);
+  }finally{await rm(root,{recursive:true,force:true});await rm(qroot,{recursive:true,force:true});}
+ });
++
++// The current Red Bull planning workload has eight parents and 44 views
++// including one planned view per known variant. This rehearsal uses ONLY
++// invented, textured artwork and fictional product identities, not actual
++// Red Bull photos, variant matches, permission or accuracy claims.
++test("eight fictional parents and 44 JPEG views compare across all four pages, including late competitor",async()=>{
++ const {classicalFeatureSignature,compareClassicalReferenceBatches,packClassicalFeatureSignature,unpackClassicalFeatureSignature,CLASSICAL_FEATURE_VERSION}=await import("../lib/classicalFeatureReference.ts");
++ const root=await mkdtemp(join(tmpdir(),"geometry-44-reference-"));
++ try{
++  const evidence=Buffer.from("Synthetic fixture only, no product photo rights");
++  await writeFile(join(root,"evidence.txt"),evidence);
++  const rights={basis:"operator-owned",reviewedAt:"2026-12-01",expiresAt:"2026-12-31",evidenceFile:"evidence.txt",evidenceSha256:hash(evidence),scopes:["derive-signatures","distribute-signatures"],productOnly:true,revoked:false};
++  const products=Array.from({length:8},(_,i)=>"fictional-maker/model-"+i);
++  const catalogInventory={source:"catalog-metadata-only",rows:products.map((key,i)=>({key,brand:"Fictional Maker",product:"Model "+i,category:"fictional-drinks",publisherProductPageReviewable:true,variantCount:i<4?4:3}))};
++  const references=[],artwork=products.map((_,i)=>texture(11001+i*137));
++  for(let i=0;i<8;i++){
++   // Exactly 44 views: two per base plus 28 additional reference views.
++   for(let j=0;j<(i<4?6:5);j++){
++    const id="view-"+String(i)+"-"+String(j),file=id+".jpg";
++    // Last page contains a deliberately close but separate model's reference.
++    const source=i===7&&j===4?offset(artwork[0],2,-2):offset(artwork[i],j-2,j+1);
++    const bytes=encode(source,91+j%3);
++    await writeFile(join(root,file),bytes);
++    references.push({id,productKey:products[i],file,sha256:hash(bytes),rights});
++   }
++  }
++  const manifest={schema:1,mode:"operator-review-only",cohort:"fictional-eight-parent",complete:true,products,references};
++  const input={root,manifest,catalogInventory,reviewDate:"2026-12-22",geometryReviewOnly:true};
++  await assert.rejects(reviewLicensedVisualReferenceCohort(input),/refused/);
++  const plannedComparisonScope={brandKey:"fictional-maker",category:"fictional-drinks",includeKnownVariantViewBudget:true};
++  const strict={...input,geometryBatchEvaluation:true,plannedComparisonScope};
++  // A claimed complete set with missing views or one omitted parent must
++  // fail before any image/evidence is read, even with a nonexistent root.
++  const refused={...strict,root:join(root,"nonexistent")};
++  await assert.rejects(reviewLicensedVisualReferenceCohort({...refused,manifest:{...manifest,references:references.slice(0,-1)}}),/refused/);
++  await assert.rejects(reviewLicensedVisualReferenceCohort({...refused,manifest:{...manifest,references:references.map((r,i)=>i===43?{...r,productKey:products[0]}:r)}}),/refused/,"same total cannot hide an underrepresented parent");
++  await assert.rejects(reviewLicensedVisualReferenceCohort({...refused,manifest:{...manifest,products:products.slice(0,-1),references:references.filter(r=>r.productKey!==products[7])}}),/refused/);
++  await assert.rejects(reviewLicensedVisualReferenceCohort({...refused,catalogInventory:{...catalogInventory,rows:[...catalogInventory.rows,{...catalogInventory.rows[0],key:"fictional-maker/model-8",product:"Model 8"}]}}),/refused/);
++  await assert.rejects(reviewLicensedVisualReferenceCohort({...refused,plannedComparisonScope:{...plannedComparisonScope,category:"other"}}),/refused/);
++  const result=await reviewLicensedVisualReferenceCohort(strict);
++  assert.equal(result.receipt.productCount,8);
++  assert.equal(result.receipt.referenceCount,44);
++  assert.equal(result.batchEvaluationOnly,true);
++  assert.equal(result.runtimeEnabled,false);
++  assert.equal(result.receipt.variantAutofill,false);
++  const decoded=jpeg.decode(encode(offset(artwork[0],-3,4),87),{useTArray:true,formatAsRGBA:true});
++  const query=classicalFeatureSignature({width:N,height:N,rgba:new Uint8ClampedArray(decoded.data)});
++  assert(query);
++  const pages=rows=>Array.from({length:Math.ceil(rows.length/12)},(_,i)=>rows.slice(i*12,(i+1)*12));
++  const compare=(batches,expectedReferences)=>compareClassicalReferenceBatches(query,{complete:true,version:CLASSICAL_FEATURE_VERSION,expectedReferences,batches});
++  for(const rows of [result.rows,result.rows.map(row=>({...row,signature:unpackClassicalFeatureSignature(packClassicalFeatureSignature(row.signature))}))]){
++   assert(rows.every(row=>row.signature));
++   const full=pages(rows);
++   assert.deepEqual(full.map(page=>page.length),[12,12,12,8]);
++   assert.equal(compare(full.slice(0,3),44).state,"unavailable","missing competitor page cannot become a positive result");
++   const actual=compare(full,44);
++   assert.equal(actual.state,"ambiguous","last-page close rival must prevent a positive proposal");
++   assert.deepEqual(compare([...full].reverse(),44),actual,"page order cannot change aggregate decision");
++   // Removing the rival is an intentionally dishonest scope, used only to
++   // demonstrate why every planned competitor must be retained.
++   const trimmed=rows.filter(row=>row.referenceKey!=="view-7-4");
++   const partial=compare(pages(trimmed),43);
++   assert.equal(partial.state,"review-only");
++   assert.equal(partial.productKey,hash(products[0]).slice(0,32));
++  }
++ }finally{await rm(root,{recursive:true,force:true});}
++});
