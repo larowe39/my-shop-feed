@@ -1,0 +1,54 @@
+{
+  "baseOverlaySha256": "163a34546210171668d0cc4f87f600e19d22481f20c07d28263c76d972f32ced",
+  "sourceCommit": "077c0f2c0d3b69357d4c031cc64ad0e8b7058750",
+  "baseSource": "3e0f72594f1fd94b6ab4a65877c54c3ae878503f",
+  "patchSha256": "79ecff951baef9aeb3746841b22cf860883079f28b5a869058d5e35bc2c06f21",
+  "privateMarkedModelDraftExcluded": true,
+  "files": [
+    {
+      "path": "components/LocalNativeLabelReview.ios.tsx",
+      "beforeSha256": "4bf53141e327073b99d5c035d0b0ef855cf81d100da2fed4c9ceee4396cea8e3",
+      "afterSha256": "af3e6ca6e9bd4af30f26b3b6e262b9583a8d8a35bc54a0e76388bf552348a1be"
+    },
+    {
+      "path": "lib/localMarkedModelGuidance.ts",
+      "beforeSha256": null,
+      "afterSha256": "d18bf0b13246ff89357b377c1c907b6d2833b1119166af9ede4f47111be8f18c"
+    },
+    {
+      "path": "lib/localWebLabelSuggestion.ts",
+      "beforeSha256": "0fe1d26b1b780eec0c0d6c0cad4f9271dae7ed14fc27977d3828af00f95cc821",
+      "afterSha256": "6ca6adb7e4a168208a9209f36515c273a68dc27c80ea2cfd58adff61efd525a9"
+    },
+    {
+      "path": "lib/nativeVisionLabelPolicy.ts",
+      "beforeSha256": "a5c574f817da68a200d6d7fda5e3938ea9f444c4685aa44650efd5b4bbcc6331",
+      "afterSha256": "02a0fccb9cf29b9141eef2ed74b297adcedf79581eb79bfa875cdb59becdffa4"
+    },
+    {
+      "path": "scripts/check-native-pilot.mjs",
+      "beforeSha256": "4a616dadca19e275134b8d0dc1df0393590b974829565b5c8b941636e7178ac1",
+      "afterSha256": "d4419d1d55626e5d0cf88d63e7ea9170a657046d33b6ea715f5f7aec92ff0c4b"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "68b3a276c314d5a337e5aaebb73ab3e58b6db41c7bfd0b7c8ada134840357d33",
+      "afterSha256": "37bbb016232502c468c0b0dafa49e5ac80f97fa45803a8b0471c6c2e58f30683"
+    },
+    {
+      "path": "scripts/test-check-native-pilot.mjs",
+      "beforeSha256": "10d934c3bddc0d2be5fea73dc209920c5e5c5f343a8000623b0c912b7afa024f",
+      "afterSha256": "0a0a45e4ddcda2c0282a5068555a102bf41474113f9489f586ed33a3615877a9"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "ce681d13074cd31e252501b88487d6e456a4c9665c2884f62bdc8e7ac753c976",
+      "afterSha256": "ee1bb174243be871ce5dee6a18166a4ac38ebd01b651f9cf05312c575b192a75"
+    },
+    {
+      "path": "scripts/test-unconfirmed-marked-model-guidance.mjs",
+      "beforeSha256": null,
+      "afterSha256": "b65140d45d74f121802e7a4436bd8e6516c42a08f4f193b0924c73308a49ddc3"
+    }
+  ]
+}
