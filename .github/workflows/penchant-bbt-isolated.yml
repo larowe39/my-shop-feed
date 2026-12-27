@@ -22,25 +22,30 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Riding gear creator to independent viewer Chromium
+          - group: Helmet maker actual synthetic OCR and creator Chromium
             engine: chromium
             mode: app
-            suites: '--suite ridingGearCreatorViewerOn --suite ridingGearCreatorViewerMixed --keep-going'
-          - group: Riding gear creator to independent viewer WebKit
+            ocr: true
+            suites: '--suite shoeiPrintedMakerPublish --suite araiPrintedMakerPublish --keep-going'
+          - group: Helmet maker actual synthetic OCR and creator WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitParityRidingGearCreatorViewerOn --suite webkitParityRidingGearCreatorViewerMixed --keep-going'
-          - group: Riding gear flag off Chromium
+            ocr: true
+            suites: '--suite webkitParityShoeiPrintedMakerPublish --suite webkitParityAraiPrintedMakerPublish --keep-going'
+          - group: Helmet maker proposal disabled Chromium
             engine: chromium
             mode: app
-            suites: '--suite ridingGearCreatorViewerOff --keep-going'
-          - group: Riding gear flag off WebKit
+            ocr: false
+            suites: '--suite araiPrintedMakerPublishOff --keep-going'
+          - group: Helmet maker proposal disabled WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitParityRidingGearCreatorViewerOff --keep-going'
-          - group: 21 reviewed riding gear parents and paired native source maps
+            ocr: false
+            suites: '--suite webkitParityAraiPrintedMakerPublishOff --keep-going'
+          - group: Printed maker and injected native proposal policy checks
             engine: policy
             mode: policy
+            ocr: false
             suites: ''
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -6231,6 +6236,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified 24 exact reviewed riding gear overlay files.")
           PYOVERLAY
+      - name: Verify exact test-only helmet maker OCR and creator confirmation overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/riding-gear-printed-maker")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="066f5dd36b96c6da43a6b3a9a4bfa1239795a9c1ae0cbe3495a25f11f9639354" and len(m["files"])==6
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="60669977e4230dffa68c56250a96d2bace2e40fc996f4146438eb43db1f99a00"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith("scripts/")
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"], f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified 6 exact test-only helmet maker OCR and creator overlay files.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -6247,18 +6273,31 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify reviewed catalog, exact lane boundaries, native flags and read-only worksheets
+      - name: Verify strong maker proposal, weak abstention, native policy and endpoint flags
         if: matrix.mode == 'policy'
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/validate-catalog-data.js
-          node scripts/sync-upload-catalog-starter.mjs --check
-          node scripts/reviewed-catalog-baseline.mjs --check
-          node --test scripts/test-creator-tagged-fitness-browse.mjs scripts/test-creator-label-related-photos.mjs scripts/test-photo-led-core-review.mjs scripts/test-reviewed-riding-gear-catalog.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-staging-riding-gear-catalog-readiness.mjs scripts/test-check-native-pilot.mjs scripts/test-canonical-mode-routing.mjs
+          EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW=1 node --test scripts/test-local-known-printed-brand.mjs scripts/test-local-possible-printed-brand.mjs scripts/test-quick-printed-brand-review.mjs scripts/test-upload-brand-suggestion-rank.mjs scripts/test-canonical-mode-routing.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --creator-tagged-riding-gear-fixture "app/category/[category].tsx" lib/creatorTaggedFitnessBrowse.ts components/RelatedPhotoWall.tsx lib/creatorLabelRelatedPhotos.ts
-      - name: Verify actual riding gear creator and independent returning viewer
+      - name: Stage the locked offline OCR assets
+        if: matrix.mode == 'app'
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          npm ci --ignore-scripts --no-audit --no-fund --prefix tools/local-label-ocr
+          node tools/local-label-ocr/stage-assets.mjs
+      - name: Verify six actual synthetic label rasters and abstention boundary
+        if: matrix.ocr
+        timeout-minutes: 5
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          if [ "$ENGINE" = webkit ]; then
+            export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
+          fi
+          node --test scripts/test-browser-riding-gear-printed-maker.mjs
+      - name: Verify actual maker review and deliberate family selection through posting
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:

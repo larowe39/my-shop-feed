@@ -1,0 +1,38 @@
+{
+  "baseOverlaySha256": "066f5dd36b96c6da43a6b3a9a4bfa1239795a9c1ae0cbe3495a25f11f9639354",
+  "sourceCommit": "ff318e359cca6041444b9fdc46c62d53f356e244",
+  "baseSource": "e38122f89d30384e9a7b6245f69265b600471750",
+  "patchSha256": "60669977e4230dffa68c56250a96d2bace2e40fc996f4146438eb43db1f99a00",
+  "files": [
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "572ee00a2ce2a0ce07dbf4dea21849e0d5ae0f4b4bd96ed15e0f0bffb6436414",
+      "afterSha256": "233931e85b2d106fab4f71b5add63f8c845fd549645a7a25882e671be61231b5"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "e8707f71efadcfef24de40d97b8bf68ef283557cd269fd4fefa24b968d81c872",
+      "afterSha256": "30a3762fc6dc125578eacf8cd841e95c78d3b65b07041c948a2ac4a6aeda5272"
+    },
+    {
+      "path": "scripts/test-browser-riding-gear-printed-maker.mjs",
+      "beforeSha256": null,
+      "afterSha256": "48e7febb82af770b4474d7812e82b6ac86a71186c66fdb8596697bb0208a6579"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "8239be4446db7200a910b61da6e11c671d70b87a18a3de34b493332f1af0d80e",
+      "afterSha256": "8c020942d8301d465b33092bfb159c479fb784d1913085fcd1f805f451c60c1c"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "7711777415b5b9c9cc5c495e3a13083c9e4c8be2c567a7c6219cef6c37f3fa0f",
+      "afterSha256": "ebd8eaf8c60d0948bf08db759ce0d7fffb40f954062fd4572481dd319904e8b7"
+    },
+    {
+      "path": "scripts/test-local-known-printed-brand.mjs",
+      "beforeSha256": "286a6386c05b4636d76d70105b83eba9b0fb7413b6e11c8533ab67d8e4f34eea",
+      "afterSha256": "212d2b3f46cffca20fb60027a461019ffc240c472d4dc0c742569323e08bc425"
+    }
+  ]
+}

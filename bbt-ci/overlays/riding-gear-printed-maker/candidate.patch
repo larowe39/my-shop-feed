@@ -1,0 +1,212 @@
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 18ce65f..56f32e8 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -17,7 +17,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(["starter-barbour","starter-barbour-off","starter-llbean","starter-llbean-off","starter-rei","starter-rei-off","starter-buck","starter-buck-off","starter-fjallraven","starter-fjallraven-off","starter-arc-atom","starter-arc-atom-off"].includes(clothingMode))return clothingMode;
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+  if(["llbean-manual","llbean-manual-off"].includes(knownBrandMode))return knownBrandMode;
+- if(["maker-veto-on","maker-veto-off"].includes(knownBrandMode))return knownBrandMode;
++ if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"){
+   if(["mitutoyo-legacy","mitutoyo-legacy-off","starrett-manual","starrett-manual-off"].includes(knownBrandMode))return knownBrandMode;
+   if(["mitutoyo-model-on","mitutoyo-model-off","stanley-model-on","stanley-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 336b08c..6dabeef 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -314,6 +314,9 @@ const baseSuites = Object.freeze({
+   webkitPrintedExpandedNameHintReview:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"namehint",PENCHANT_SMOKE_CROSS_NICHE_NAME_HINT:"2",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
+   printedNameHintReview:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"namehint",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
+   printedNameHintReviewOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"namehint-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
++  shoeiPrintedMakerPublish:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"shoei-helmet-manual",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  araiPrintedMakerPublish:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"arai-helmet-manual",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  araiPrintedMakerPublishOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"arai-helmet-manual-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   ducatiPrintedMakerPublish:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"ducati-family-manual",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   hondaPrintedMakerPublish:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"honda-family-manual",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   hondaPrintedMakerPublishOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"honda-family-manual-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+@@ -1829,6 +1832,9 @@ const webkitPhotoPilotParity = Object.freeze({
+   webkitParityCreatorGearwrenchSocketSetViewer:"creatorGearwrenchSocketSetViewer",
+   webkitParityOwnerPostRemovalConfirm:"ownerPostRemovalConfirm",
+   webkitParityOwnerPostRemovalLost:"ownerPostRemovalLost",
++  webkitParityShoeiPrintedMakerPublish:"shoeiPrintedMakerPublish",
++  webkitParityAraiPrintedMakerPublish:"araiPrintedMakerPublish",
++  webkitParityAraiPrintedMakerPublishOff:"araiPrintedMakerPublishOff",
+   webkitParityDucatiPrintedMakerPublish:"ducatiPrintedMakerPublish",
+   webkitParityHondaPrintedMakerPublish:"hondaPrintedMakerPublish",
+   webkitParityHondaPrintedMakerPublishOff:"hondaPrintedMakerPublishOff",
+diff --git a/scripts/test-browser-riding-gear-printed-maker.mjs b/scripts/test-browser-riding-gear-printed-maker.mjs
+new file mode 100644
+index 0000000..7326998
+--- /dev/null
++++ b/scripts/test-browser-riding-gear-printed-maker.mjs
+@@ -0,0 +1,68 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {createServer} from "node:http";
++import {once} from "node:events";
++import {readFileSync} from "node:fs";
++import {chromium,webkit} from "playwright-core";
++import ts from "typescript";
++import {localKnownPrintedBrand,localCompetingPrintedBrands} from "../lib/localKnownPrintedBrand.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {assertLocalLabelFixtureAssets} from "./fixtures/local-label-asset-preflight.mjs";
++import {fileURLToPath} from "node:url";
++const root=new URL("../",import.meta.url),assets=new URL("public/penchant-local-label-v1/",root);
++const allowed=new Set(["recognize-worker.js","tesseract.min.js","worker.min.js","tesseract-core-lstm.wasm.js","tesseract-core-simd-lstm.wasm.js","eng.traineddata.gz"]);
++test("actual isolated local reader recognizes reviewed motorcycle helmet maker names without inferring products or uploading",{timeout:90000},async()=>{
++ assertLocalLabelFixtureAssets(fileURLToPath(root));
++ const adapter=ts.transpileModule(readFileSync(new URL("lib/readLocalWebLabel.ts",root),"utf8"),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
++ const unexpected=[],requests=[];
++ const server=createServer((req,res)=>{
++  const u=new URL(req.url,"http://127.0.0.1"),path=u.pathname;requests.push([req.method,path]);
++  res.setHeader("Content-Security-Policy","default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'");
++  if(req.method!=="GET"||u.search){unexpected.push("unexpected-method-or-query");return res.writeHead(404).end();}
++  if(path==="/"||path==="/favicon.ico"){res.setHeader("Content-Type","text/html");return res.end("<!doctype html><title>Fictional local maker fixture</title>");}
++  if(path==="/adapter.js"){res.setHeader("Content-Type","text/javascript");return res.end(adapter);}
++  const name=path.replace(/^\/penchant-local-label-v1\//,"");if(!path.startsWith("/penchant-local-label-v1/")||!allowed.has(name)){unexpected.push("unexpected-path");return res.writeHead(404).end();}
++  res.setHeader("Content-Type",name.endsWith(".gz")?"application/octet-stream":"text/javascript");res.end(readFileSync(new URL(name,assets)));
++ });
++ server.listen(0,"127.0.0.1");await once(server,"listening");const origin="http://127.0.0.1:"+server.address().port;let browser;
++ try{
++  const executablePath=process.env.PENCHANT_LOCAL_LABEL_WEBKIT_PATH;
++  browser=executablePath?await webkit.launch({executablePath,headless:true}):await chromium.launch({executablePath:process.env.PENCHANT_CHROMIUM_PATH||undefined,args:["--no-sandbox","--disable-background-networking","--host-resolver-rules=MAP * ~NOTFOUND,EXCLUDE 127.0.0.1"]});
++  const ctx=await browser.newContext();await ctx.route("**/*",r=>r.request().url().startsWith(origin+"/")&&r.request().method()==="GET"?r.continue():(unexpected.push("external-or-non-get"),r.abort()));
++  const page=await ctx.newPage();await page.goto(origin);
++  assert.ok(!requests.some(([,p])=>p.startsWith("/penchant-local-label-v1/")));
++  for(const entry of [
++   {lines:["SHOEI"],font:126,maker:"shoei",choices:[]},
++   {lines:["ARAI"],font:126,conditionalArai:true,choices:[]},
++   {lines:["SHOEI","ARAI"],font:112,maker:null,competing:true,choices:null},
++   {lines:["SHOEIISH"],font:118,maker:null,choices:[]},
++   {lines:["ARAI CORSAIR-X"],font:112,maker:null,choices:[]},
++   {lines:["SHOEI RF-1400"],font:112,maker:null,choices:[]},
++  ]){
++   const result=await page.evaluate(async ({lines,font})=>{
++    const {readLocalWebLabel}=await import("/adapter.js");
++    const c=document.createElement("canvas");c.width=1500;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1500,700);g.fillStyle="black";g.textAlign="center";
++    lines.forEach((label,i)=>{let size=font;g.font="bold "+size+"px Arial";while(g.measureText(label).width>1400){size-=4;g.font="bold "+size+"px Arial";}g.fillText(label,750,lines.length===1?340:245+i*140);});
++    const photo=await new Promise(resolve=>c.toBlob(resolve,"image/png"));return readLocalWebLabel(photo,new AbortController().signal);
++   },entry);
++   assert.equal(result.state,"read");
++   const picked=localKnownPrintedBrand(result.labels)?.slug??null;
++   if(entry.conditionalArai){
++    const exact=result.labels.find(l=>l.text.trim().toUpperCase()==="ARAI");
++    assert.ok(exact&&exact.confidence>=.75,JSON.stringify(result.labels));
++    // Never relax the existing strong name gate to make a four-letter print
++    // pass. Correctly transcribed but weak Arai remains manual typed entry.
++    assert.equal(picked,exact.confidence>=.94?"arai":null,JSON.stringify(result.labels));
++   }else assert.equal(picked,entry.maker,JSON.stringify(result.labels));
++   if(entry.competing){
++    const names=result.labels.filter(l=>l.confidence>=.75).map(l=>l.text.trim().toUpperCase());
++    assert.ok(names.includes("SHOEI")&&names.includes("ARAI"),JSON.stringify(result.labels));
++    const choices=localCompetingPrintedBrands(result.labels).map(x=>x.slug);
++    assert.ok(choices.length===0||choices.join(",")==="shoei,arai",JSON.stringify(result.labels));
++   }else if(entry.choices!==null)assert.deepEqual(localCompetingPrintedBrands(result.labels).map(x=>x.slug),entry.choices);
++   assert.equal(localAutomaticLabelPick(result.labels),null);
++   console.log(JSON.stringify({fixture:entry.lines.join("+"),maker:picked,confidence:result.labels.map(l=>l.confidence),autoProduct:false,localOnly:true}));
++  }
++  assert.deepEqual(unexpected,[]);assert.ok(requests.every(([m])=>m==="GET"));
++ }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
++});
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index 516f7bc..2f44079 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -67,3 +67,7 @@ test("riding gear must reach its dedicated exact creator-to-viewer endpoint",()=
+  assert.equal(requiredCreatorJourneyEndpoint("workshop-tagged",{ridingGearMode:"unknown"}),null);
+  assert.equal(requiredCreatorJourneyEndpoint("1",{ridingGearMode:"on"}),null);
+ });
++
++test("helmet printed-name on and off journeys require their own confirmation and publish endpoint",()=>{
++ for(const knownBrandMode of ["shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index e64aea7..1b83103 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -793,7 +793,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(["on","soda-on","sports-on","edition-on","water-coffee-on","water-coffee-source-on","water-coffee-source-off"].includes(reviewedDrinkLabelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_DRINK_LABEL_REVIEW:"1"}:{}),
+       ...(reviewedDrinkLabelMode==="snack-on"?{EXPO_PUBLIC_PENCHANT_LOCAL_SNACK_LABEL_REVIEW:"1"}:{}),
+       ...(reviewedPersonalCareLabelMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_PERSONAL_CARE_LABEL_REVIEW:"1"}:{}),
+-      ...(["on","harvey","snowmobile","bosch","mitutoyo-legacy","starrett-manual","libbey-manual","ikea-manual","riedel-manual","bialetti-manual","glencairn-manual","ducati-family-manual","honda-family-manual","oxo-weak-veto","llbean-manual","maker-veto-on","namehint","namehint-off"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
++      ...(["on","harvey","snowmobile","bosch","mitutoyo-legacy","starrett-manual","libbey-manual","ikea-manual","riedel-manual","bialetti-manual","glencairn-manual","ducati-family-manual","honda-family-manual","shoei-helmet-manual","arai-helmet-manual","oxo-weak-veto","llbean-manual","maker-veto-on","namehint","namehint-off"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
+       ...(["namehint","namehint-off","llbean-manual","llbean-manual-off","maker-veto-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_BRAND_NAME_HINTS:"1"}:{}),
+       ...(["namehint","llbean-manual","maker-veto-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_PRINTED_NAME_HINT_REVIEW:"1"}:{}),
+       ...(["on","sparse"].includes(process.env.PENCHANT_SMOKE_FOREGROUND_LABEL)?{EXPO_PUBLIC_PENCHANT_FOREGROUND_PRINTED_PRODUCT_REVIEW:"1"}:{}),
+@@ -18153,6 +18153,41 @@ test(discoveryPhotoRecovery
+           assert.equal(publishWrites,0);
+           await publishPhotoOnlyFromUnrecognizedLabel(exact,true,makerName,productName,{id:null,category:newMaker?"automotive":crossNiche?"home":"fashion"});return;
+         }
++        if(["shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off"].includes(knownBrandMode)){
++          const shoei=knownBrandMode==="shoei-helmet-manual",off=knownBrandMode.endsWith("-off"),maker=shoei?"SHOEI":"Arai",parent=shoei?"RF-1400":"Corsair-X RC";
++          const button=name=>page.getByRole("button",{name,exact:true});
++          const raster=async lines=>Buffer.from(await page.evaluate(labels=>{
++            const c=document.createElement("canvas");c.width=1500;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1500,700);g.fillStyle="black";g.textAlign="center";
++            labels.forEach((line,i)=>{let size=labels.length===1?126:112;g.font="bold "+size+"px Arial";while(g.measureText(line).width>1400){size-=4;g.font="bold "+size+"px Arial";}g.fillText(line,750,labels.length===1?340:245+i*140);});
++            return c.toDataURL("image/png").split(",")[1];
++          },lines),"base64");
++          const original=await raster([maker.toUpperCase()]),competing=await raster(["SHOEI","ARAI"]);
++          const use=button("Use printed brand: "+maker),negative=visibleText("No supported product label was recognized. Your photo and caption are unchanged.");
++          await pickPhoto(original,"fixture-riding-gear-maker.png");
++          if(off){await negative.waitFor();assert.equal(await use.count(),0);}
++          else{
++            await use.or(negative).first().waitFor();
++            if(shoei)await use.waitFor(); // Independently verified strong printed name.
++            assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);
++            await pickPhoto(competing,"fixture-riding-gear-competing.png");
++            const choice=button("Choose printed brand: SHOEI");
++            await choice.or(negative).first().waitFor();
++            if(await choice.isVisible())await button("Choose printed brand: Arai").waitFor();
++            assert.equal(await use.count(),0);assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);
++            await pickPhoto(original,"fixture-riding-gear-maker-return.png");await use.or(negative).first().waitFor();
++          }
++          assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);
++          if(!off&&await use.isVisible()){console.log("Actual synthetic riding-gear maker: explicit printed-name proposal.");await use.press("Enter");}
++          else{assert.ok(off||!shoei,"Strong SHOEI fixture should offer its printed name");console.log("Actual synthetic Arai: weak label abstention or disabled review; typed selection.");await brand.fill(maker);await button("Brand suggestion: "+maker).press("Enter");}
++          assert.equal(await brand.inputValue(),maker);
++          const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await search.waitFor();assert.equal(await search.inputValue(),"");
++          await search.fill(shoei?"Corsair-X RC":"RF-1400");await visibleText("No matching products for "+maker+". You can still post.").waitFor();
++          await search.fill(parent);await button("Product suggestion: "+parent).press("Enter");await visibleText("Automotive · Filled from the product").waitFor();
++          await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
++          assert.equal(await page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}).inputValue(),"");assert.equal(await button("Add official product page").count(),0);
++          assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,parent,{id:null,category:"automotive"});completeCreatorEndpoint(knownBrandMode);return;
++        }
+         if(["ducati-family-manual","honda-family-manual","honda-family-manual-off"].includes(knownBrandMode)){
+           const isDucati=knownBrandMode==="ducati-family-manual";
+           const maker=isDucati?"Ducati":"Honda",parent=isDucati?"Monster":"Rebel 500";
+diff --git a/scripts/test-local-known-printed-brand.mjs b/scripts/test-local-known-printed-brand.mjs
+index 4fee919..a41e539 100644
+--- a/scripts/test-local-known-printed-brand.mjs
++++ b/scripts/test-local-known-printed-brand.mjs
+@@ -240,3 +240,29 @@ test("promoted Ducati and Honda print recognition offers a single canonical star
+  assert.equal(localAutomaticLabelPick(lines("DUCATI MONSTER")),null);
+  assert.equal(localAutomaticLabelPick(lines("HONDA REBEL 500")),null);
+ });
++
++test("reviewed helmet maker recognition requires an explicit complete name; never infers the model, fit or safety",()=>{
++ for(const [print,slug,name] of [["SHOEI","shoei","SHOEI"],["ARAI","arai","Arai"]]){
++  assert.deepEqual(localKnownPrintedBrand(lines(print)),{id:null,slug,name});
++  assert.equal(reviewPrintedNameHint(lines(print),true).state,"none");
++  assert.equal(localAutomaticLabelPick(lines(print)),null);
++  assert.equal(localKnownPrintedBrand([{text:print,confidence:.85}]),null);
++ }
++ assert.equal(localKnownPrintedBrand(lines("SHOEI","ARAI")),null);
++ for(const text of ["SHOEIISH","ARAI CORSAIR-X","SHOEI RF-1400","RF-1400","CORSAIR-X"]){
++  assert.equal(localKnownPrintedBrand(lines(text)),null,text);
++  assert.equal(localAutomaticLabelPick(lines(text)),null,text);
++ }
++});
++
++test("native helmet maker review is proposal-only and weak Arai remains manual regardless of auto-fill permission",async()=>{
++ const photo={uri:"file:///cache/synthetic-helmet.jpg",width:1500,height:700,fileSize:8192};
++ const base={photo,signal:new AbortController().signal,stillCurrent:()=>true,automatic:true,autoFill:true,allowKnownBrandReview:true};
++ const reviewed=await reviewNativeVisionPhoto({...base,read:async()=>({labels:[{text:"SHOEI",confidence:.96}]})});
++ assert.equal(reviewed.state,"empty");assert.equal(reviewed.pick,undefined);
++ assert.equal(reviewed.knownBrand?.slug,LOCAL_KNOWN_BRAND_REVIEW?"shoei":undefined);
++ const weak=await reviewNativeVisionPhoto({...base,read:async()=>({labels:[{text:"ARAI",confidence:.88}]})});
++ assert.equal(weak.state,"empty");assert.equal(weak.knownBrand,undefined);assert.equal(weak.pick,undefined);
++ const mixed=await reviewNativeVisionPhoto({...base,read:async()=>({labels:[{text:"SHOEI",confidence:.96},{text:"ARAI",confidence:.87}]})});
++ assert.equal(mixed.state,"empty");assert.equal(mixed.knownBrand,undefined);assert.equal(mixed.pick,undefined);assert.equal(mixed.uncertainPrintedName,true);
++});
