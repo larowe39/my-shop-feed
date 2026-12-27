@@ -22,20 +22,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Checked collection public terms Chromium
-            engine: chromium
-            mode: app
-            suites: '--suite strictPrivateCollectionTerms --keep-going'
-          - group: Checked collection public terms WebKit
-            engine: webkit
-            mode: app
-            suites: '--suite webkitStrictPrivateCollectionTerms --keep-going'
-          - group: Exact public terms identity and scope policies
+          - group: Reviewed brand-only candidate roster
             engine: none
             mode: policy
-          - group: Checked public terms native source maps
-            engine: none
-            mode: native
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -7529,43 +7518,33 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact checked public collection caption and label integration.")
           PYOVERLAY
+      - name: Verify exact reviewed brand hint candidate overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/reviewed-brand-hint-candidate")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert m["sourceCommit"]=="7a3af7cee786837b87902e17e87584dbc1c86bc1" and m["baseSource"]=="af0e91104be70d84d6305f3cbe04f692f5db46ee"
+          assert m["baseOverlaySha256"]=="21864f2747777c161174d625745c8fb998673c91086f55736c4f11c6b3ebf1de"
+          assert len(m["files"])==3 and sha(patch)==m["patchSha256"]=="a5684ffa2d876a4b8a402aa4160a064d20d76348c1ae11acb2dbfb858b184591"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("scripts/","docs/"))
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact offline brand hint candidate compiler and synthetic tests; no runtime changes.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --ignore-scripts --no-audit --no-fund
-      - name: Install pinned Playwright WebKit
-        timeout-minutes: 6
-        if: matrix.engine == 'webkit'
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          npx --no-install playwright-core install --with-deps webkit
-      - name: Install pinned Playwright Chromium
-        timeout-minutes: 6
-        if: matrix.engine == 'chromium'
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify collection exact point scope and source policies
-        if: matrix.mode == 'policy'
+      - name: Verify exact-byte source reconciliation and known-name collision fence
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-collection-public-terms.mjs scripts/test-collection-member-identity.mjs scripts/test-collection-overview.mjs scripts/test-collection-photo-search.mjs scripts/test-owner-bound-photo-read.mjs
-          npx --no-install tsc --noEmit
-      - name: Verify paired native collection point source maps
-        if: matrix.mode == 'native'
-        timeout-minutes: 12
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --public-photo-gestures-fixture components/ProfileCollections.tsx hooks/useOlderCollectionPhotos.ts lib/ownerBoundPhotoRead.ts lib/collectionPublicTerms.ts
-      - name: Verify actual collection caption and label search, outage and withdrawal
-        if: matrix.mode == 'app'
-        timeout-minutes: 12
-        env:
-          SUITES: ${{ matrix.suites }}
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-loopback-route-transport.mjs
-          npm ci --ignore-scripts --no-audit --no-fund --prefix tools/local-label-ocr
-          node tools/local-label-ocr/stage-assets.mjs
-          timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs $SUITES
+          node --test scripts/test-catalog-brand-hint-candidate.mjs scripts/test-catalog-wikidata-brand-projection.mjs scripts/test-catalog-reviewed-file-intake.mjs scripts/test-catalog-reviewed-cohort-intake.mjs scripts/test-reviewed-brand-name-hints.mjs

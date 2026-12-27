@@ -1,0 +1,184 @@
+diff --git a/docs/catalog-brand-hint-candidate.md b/docs/catalog-brand-hint-candidate.md
+new file mode 100644
+index 00000000..021310da
+--- /dev/null
++++ b/docs/catalog-brand-hint-candidate.md
+@@ -0,0 +1,29 @@
++# Scalable reviewed brand-name candidate bridge (offline)
++
++PENCHANT cannot know every brand. A separately approved, exact-byte
++Wikidata structured-data brand-label cohort may now be reconciled against
++the current checked-in upload maker names, food/drink maker names, and
++existing manual hint roster. It is a review-only local transformation,
++not an acquisition connector, canonical brand importer or runtime feature.
++
++Use the fixed local reviewed-file preflight with a trusted, unexpired,
++separately approved brand-only manifest and all its exact files. Source
++labels and aliases must pass bounded and strict input validation. Conflicts
++between QIDs fail closed; folded label/alias collisions between distinct
++source records are withheld rather than merged. Known catalog and hint
++spelling collisions are held. Unknown ambiguous, unsafe, unsupported
++or very short labels require manual review. Strongly reviewed, distinct
++names may emerge as **proposed** reserved `name-hint-` slug/name pairs.
++The digest and count-only summary can be shared without arbitrary input
++names, QIDs or aliases. No source identity is used as a canonical ID.
++No alias/product/category/image/retailer link is emitted into proposed rows.
++
++Use `prepareBrandHintCandidate` only with already authorized synthetic or
++separately reviewed local inputs. `summarizeBrandHintCandidate` is the
++default count-only disclosure. It cannot verify legal/source-role
++attestation or the current hosted catalog; those remain distinct checks.
++A separately reviewed source/build decision is still required before any
++candidate is added to the application. Existing catalog choices take
++precedence and a text hint must never fetch a product list or claim a
++canonical identity. No provider fetch, database write, runtime change,
++money or deployment is performed by this module.
+diff --git a/scripts/catalog-brand-hint-candidate.mjs b/scripts/catalog-brand-hint-candidate.mjs
+new file mode 100644
+index 00000000..26b278cf
+--- /dev/null
++++ b/scripts/catalog-brand-hint-candidate.mjs
+@@ -0,0 +1,83 @@
++// Offline, operator-only bridge from exact-byte reviewed brand snapshots to
++// explicit, text-only candidate rows. Never enable runtime or modify a file.
++import {createHash} from "node:crypto";
++import {TextDecoder} from "node:util";
++import {readFileSync} from "node:fs";
++import {prepareLocalReviewedCatalogFiles,prepareCatalogReview,strictCatalogJSON,CATALOG_IMPORT_LIMIT} from "./catalog-reviewed-file-intake.mjs";
++import {foldedBrandWords} from "../lib/uploadBrandSuggestionRank.ts";
++const sha=bytes=>createHash("sha256").update(bytes).digest("hex");
++const compact=value=>foldedBrandWords(value).replace(/ /g,"");
++const json=path=>JSON.parse(readFileSync(new URL(path,import.meta.url),"utf8"));
++const reserved="name-hint-";
++const compare=(a,b)=>a<b?-1:a>b?1:0;
++const knownRows=()=>[
++ ...json("../lib/uploadCatalogBrands.json"),
++ ...json("../lib/uploadFoodDrinkCatalog.json").brands,
++ ...json("../lib/reviewedBrandNameHints.json"),
++];
++// The candidate never imports aliases or a QID into the app. All source
++// spellings are considered for conflicts, even if only the primary name
++// could eventually become an explicit local unlinked suggestion.
++const safeLabel=value=>typeof value==="string"&&value.length<=80&&value===value.trim()&&
++ !/[\p{C}@]|https?:\/\/|www\./iu.test(value)&&compact(value).length>=2;
++const slugFor=name=>{
++ const slug=foldedBrandWords(name).replace(/ /g,"-");
++ return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)&&slug.length<=64?reserved+slug:null;
++};
++const empty=status=>({status,candidates:[],counts:{reviewed:0,alreadyKnown:0,ambiguous:0,manualNameReview:0,candidates:0},candidateSha256:null,
++ runtimeChanged:false,autoApply:false,providerRead:false,databaseWrite:false,promotionAuthorized:false});
++export function prepareBrandHintCandidate(trustedManifest,files,asOf){
++ // An independently approved exact manifest is required. All its files
++ // must participate; nothing from a vendor may authorize itself.
++ if(!Array.isArray(trustedManifest)||!trustedManifest.length||!Array.isArray(files)||
++   trustedManifest.length!==files.length||trustedManifest.some(g=>g?.source!=="wikidata-structured"||g.grant!==null))return empty("blocked-brand-only-cohort");
++ const manifest=trustedManifest.map(g=>({...g})),snapshots=files.map(f=>f&&f.bytes instanceof Uint8Array?{...f,bytes:new Uint8Array(f.bytes)}:f);
++ const reviewed=prepareLocalReviewedCatalogFiles(manifest,snapshots,asOf);
++ if(reviewed.status!=="review-only")return empty(reviewed.status);
++ if(reviewed.conflictingQIDs.length||reviewed.productProposals.length)return empty("blocked-source-identity-conflict");
++ // Existing intake withholds malformed rows. For a roster candidate a
++ // missing/invalid source label could mask a collision, so fail the batch.
++ const rawHints=new Map();
++ for(const file of snapshots){
++   let raw;try{raw=strictCatalogJSON(new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(file.bytes));}
++   catch{return empty("blocked-source-rows");}
++   const fileReview=prepareCatalogReview("wikidata-structured",raw,null);
++   if(fileReview.disposition!=="brand-hints-only"||fileReview.rejectedCount||fileReview.conflictingQIDs.length)return empty("blocked-source-rows");
++   for(const hint of fileReview.brandHints)rawHints.set(hint.qid,hint);
++ }
++ if(rawHints.size!==reviewed.brandHints.length||rawHints.size>CATALOG_IMPORT_LIMIT)return empty("blocked-source-rows");
++ let baseline;
++ try{baseline=knownRows();}catch{return empty("blocked-local-baseline");}
++ if(!baseline.length||baseline.length>100000||baseline.some(row=>!safeLabel(row.name)||typeof row.slug!=="string"))return empty("blocked-local-baseline");
++ const occupied=new Set(baseline.flatMap(row=>[compact(row.name),compact(row.slug),
++   ...(row.slug.startsWith(reserved)?[compact(row.slug.slice(reserved.length))]:[])]));
++ // Match the current explicit typed-only alternate spellings in the
++ // reviewed name-hint implementation; none becomes a new identity.
++ for(const alternate of ["roesle","stcroixrods","villeroyandboch"])occupied.add(alternate);
++ const occupiedSlugs=new Set(baseline.map(row=>row.slug));
++ const owners=new Map(),conflicts=new Set();
++ for(const hint of rawHints.values())for(const name of [hint.label,...hint.aliases]){
++   const form=compact(name);if(!form)continue;
++   const first=owners.get(form);if(first&&first!==hint.qid)conflicts.add(form);else owners.set(form,hint.qid);
++ }
++ const out=empty("candidate-review-only");
++ out.counts.reviewed=rawHints.size;
++ for(const hint of [...rawHints.values()].sort((a,b)=>compare(a.qid,b.qid))){
++   const name=hint.label,slug=slugFor(name);
++   const forms=[name,...hint.aliases].map(compact).filter(Boolean);
++   if(forms.some(form=>conflicts.has(form))){out.counts.ambiguous++;continue;}
++   if(forms.some(form=>occupied.has(form))||slug&&occupiedSlugs.has(slug)){out.counts.alreadyKnown++;continue;}
++   if(!safeLabel(name)||!slug||hint.aliases.some(a=>!safeLabel(a))){out.counts.manualNameReview++;continue;}
++   out.candidates.push({slug,name});
++ }
++ out.candidates.sort((a,b)=>compare(a.slug,b.slug));
++ out.counts.candidates=out.candidates.length;
++ out.candidateSha256=sha(JSON.stringify(out.candidates,null,2)+"\n");
++ return out;
++}
++// Default reporting is counts and a digest only. The explicit candidate
++// rows are for separate manual review, not a canonical import or promotion.
++export function summarizeBrandHintCandidate(trustedManifest,files,asOf){
++ const {candidates,...summary}=prepareBrandHintCandidate(trustedManifest,files,asOf);
++ return summary;
++}
+diff --git a/scripts/test-catalog-brand-hint-candidate.mjs b/scripts/test-catalog-brand-hint-candidate.mjs
+new file mode 100644
+index 00000000..4e03d697
+--- /dev/null
++++ b/scripts/test-catalog-brand-hint-candidate.mjs
+@@ -0,0 +1,54 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import {createHash} from "node:crypto";
++import {prepareBrandHintCandidate as candidate,summarizeBrandHintCandidate as summary} from "./catalog-brand-hint-candidate.mjs";
++const at="2026-12-27T17:00:00.000Z";
++const h=(qid,label,aliases=[])=>({qid,revision:123,label,aliases});
++function input(rows,id="fixture-a"){
++ const bytes=new TextEncoder().encode(JSON.stringify(rows));
++ const manifest={batchId:id,source:"wikidata-structured",fileSha256:createHash("sha256").update(bytes).digest("hex"),
++ approvedAt:"2026-12-27T16:00:00.000Z",expiresAt:"2026-12-28T00:00:00.000Z",grant:null};
++ return {manifest,file:{batchId:id,bytes}};
++}
++const run=rows=>{const i=input(rows);return candidate([i.manifest],[i.file],at)};
++test("approved byte-bound source rows become deterministic text-only review candidates, not canonical IDs",()=>{
++ const rows=[h("Q12","Fictional Willow Maker"),h("Q13","Fictional Quartz Atelier",["Fictional QA"])],r=run(rows);
++ assert.equal(r.status,"candidate-review-only");
++ assert.deepEqual(r.candidates,[{slug:"name-hint-fictional-quartz-atelier",name:"Fictional Quartz Atelier"},{slug:"name-hint-fictional-willow-maker",name:"Fictional Willow Maker"}]);
++ assert.equal(r.candidateSha256,run([...rows].reverse()).candidateSha256);
++ assert.deepEqual(r.counts,{reviewed:2,alreadyKnown:0,ambiguous:0,manualNameReview:0,candidates:2});
++ assert.equal(r.autoApply,false);assert.equal(r.runtimeChanged,false);assert.equal(r.promotionAuthorized,false);
++});
++test("current starter maker or existing name-hint collisions are not promoted or merged",()=>{
++ const r=run([h("Q21","Redbull"),h("Q22","Fictional New Name",["L.L. Bean"]),h("Q23","Roesle"),h("Q24","Fictional Forge")]);
++ assert.equal(r.counts.alreadyKnown,3);
++ assert.deepEqual(r.candidates,[{slug:"name-hint-fictional-forge",name:"Fictional Forge"}]);
++});
++test("distinct source labels or aliases that collide under the actual folded key are both held",()=>{
++ const r=run([h("Q31","Fictional A & B"),h("Q32","Fictional AB"),h("Q33","Fictional C",["Fictional D"]),h("Q34","Fictional D"),h("Q35","Fictional E")]);
++ assert.equal(r.counts.ambiguous,4);assert.deepEqual(r.candidates,[{slug:"name-hint-fictional-e",name:"Fictional E"}]);
++});
++test("digest mismatch, invalid source, expiry, partial manifest and duplicate conflicting QID all fail closed",()=>{
++ const a=input([h("Q41","Fictional Maker")]),b=input([h("Q41","Conflicting Maker")],"fixture-b");
++ assert.equal(candidate([a.manifest],[{...a.file,bytes:new TextEncoder().encode("[]")}],at).status,"blocked-digest");
++ assert.equal(candidate([{...a.manifest,source:"manufacturer"}],[a.file],at).status,"blocked-brand-only-cohort");
++ assert.equal(candidate([{...a.manifest,expiresAt:at}],[a.file],at).status,"blocked-manifest");
++ assert.equal(candidate([a.manifest,b.manifest],[a.file],at).status,"blocked-brand-only-cohort");
++ assert.equal(candidate([a.manifest,b.manifest],[a.file,b.file],at).status,"blocked-source-identity-conflict");
++ assert.equal(run([h("Q41","Fictional Maker"),{...h("Q42","Bad"),image:"secret"}]).status,"blocked-source-rows");
++});
++test("unsafe or non-ASCII slug labels stay for manual review; default summary contains no names, aliases or IDs",()=>{
++ const rows=[h("Q51","東京製品"),h("Q52","Fictional Name @mail"),h("Q53","Fictional Atlas")],i=input(rows),r=candidate([i.manifest],[i.file],at);
++ assert.equal(r.counts.manualNameReview,2);assert.equal(r.candidates.length,1);
++ const s=JSON.stringify(summary([i.manifest],[i.file],at));assert.doesNotMatch(s,/Fictional Atlas|Q53|東京製品|@mail/);
++});
++test("bounded 500-source cohort produces only unique candidate rows and immutable source bytes",()=>{
++ const rows=Array.from({length:500},(_,i)=>h("Q"+(1000+i),"Fictional Review Maker "+i));
++ const inputFile=input(rows),before=Buffer.from(inputFile.file.bytes);
++ const r=candidate([inputFile.manifest],[inputFile.file],at);
++ assert.equal(r.counts.candidates,500);assert.equal(new Set(r.candidates.map(row=>row.slug)).size,500);
++ assert.deepEqual(Buffer.from(inputFile.file.bytes),before);
++ assert.equal(run([...rows,h("Q9999","Fictional Overflow")]).status,"blocked-json");
++ const overflow=input([h("Q9999","Fictional Overflow")],"fixture-b");
++ assert.equal(candidate([inputFile.manifest,overflow.manifest],[inputFile.file,overflow.file],at).status,"blocked-batch-limit");
++});
