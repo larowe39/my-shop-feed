@@ -1,0 +1,190 @@
+diff --git a/docs/reviewed-parent-metadata-readiness.md b/docs/reviewed-parent-metadata-readiness.md
+index 4ddad1bd..a3f983d3 100644
+--- a/docs/reviewed-parent-metadata-readiness.md
++++ b/docs/reviewed-parent-metadata-readiness.md
+@@ -42,3 +42,20 @@ barcode, variant, price, photo availability, merchant visit, sign-in, or
+ physical device test. It deliberately does not inspect those fields. Keep the
+ original source review material and use the focused worksheets only for the
+ further capabilities that are within the authorized pilot.
++
++## Offline interpretation of a supplied receipt
++
++If an authorized operator has obtained the worksheet result, save its exact
++JSON output and run:
++
++```sh
++node scripts/summarize-reviewed-parent-readiness.mjs reviewed-parent-receipt.json
++```
++
++The reader accepts the exact one-row SQL editor result or the exact JSON
++object, checks the reviewed projection SHA-256, reconciles all expected slugs
++and counts, and groups missing or mismatched identities by department. It
++will not accept extra records, duplicate rows, inflated totals or approval
++flags. It cannot verify which project produced the supplied data. No network
++call, catalog promotion, source-link verification, variant check or
++deployment is performed.
+diff --git a/scripts/summarize-reviewed-parent-readiness.mjs b/scripts/summarize-reviewed-parent-readiness.mjs
+new file mode 100644
+index 00000000..8073368e
+--- /dev/null
++++ b/scripts/summarize-reviewed-parent-readiness.mjs
+@@ -0,0 +1,74 @@
++// Offline reader for the consolidated read-only catalog metadata receipt.
++// The operator supplies only the public-slug outcome result; never contact a
++// database or infer project identity, a device test or deployment approval.
++import {readFileSync,lstatSync} from "node:fs";
++import {fileURLToPath} from "node:url";
++import {createHash} from "node:crypto";
++import {reviewedParentRows} from "./build-reviewed-parent-readiness.mjs";
++
++const wrapperKey="all_reviewed_parent_metadata";
++const scope="manufacturer-reviewed parent metadata only; source, code, variant, photo and device proof separate";
++const outcomes=["exact-reviewed-parent","missing-parent","ambiguous-identity","identity-mismatch","path-family-mismatch","model-or-status-mismatch"];
++const receiptKeys=["scope","expected_parent_projection_sha256","expected_count","exact_count","all_expected_parent_metadata_present","outcome_counts","apply_approved","physical_device_tested","source_url_checked","variant_or_code_checked","rows"];
++const exactKeys=(x,keys)=>!!x&&typeof x==="object"&&!Array.isArray(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
++const projectionHash=rows=>createHash("sha256").update(JSON.stringify(rows)).digest("hex");
++const invalid=()=>{throw new Error("The receipt is incomplete, malformed, or from a different reviewed parent projection.");};
++const tally=()=>Object.fromEntries(outcomes.map(k=>[k,0]));
++
++function unwrap(input){
++ // Supabase SQL editor result usually exports one row containing the named
++ // JSON object. Also accept the exact object; reject all extra raw metadata.
++ if(Array.isArray(input)){
++  if(input.length!==1||!exactKeys(input[0],[wrapperKey]))invalid();
++  input=input[0][wrapperKey];
++ }else if(exactKeys(input,[wrapperKey]))input=input[wrapperKey];
++ if(!exactKeys(input,receiptKeys))invalid();
++ return input;
++}
++
++export function summarizeReviewedParentReadiness(input,expected=reviewedParentRows()){
++ const r=unwrap(input);
++ const digest=projectionHash(expected);
++ if(!expected.length||r.scope!==scope||r.expected_parent_projection_sha256!==digest||
++    r.expected_count!==expected.length||typeof r.all_expected_parent_metadata_present!=="boolean"||
++    !Number.isSafeInteger(r.exact_count)||r.exact_count<0||r.exact_count>expected.length||
++    ["apply_approved","physical_device_tested","source_url_checked","variant_or_code_checked"].some(k=>r[k]!==false)||
++    !Array.isArray(r.rows)||r.rows.length!==expected.length||
++    !r.outcome_counts||typeof r.outcome_counts!=="object"||Array.isArray(r.outcome_counts))invalid();
++ const bySlug=new Map(expected.map(x=>[x.productSlug,x]));
++ if(bySlug.size!==expected.length)invalid();
++ const seen=new Set(),counts=tally(),categories=new Map();
++ for(const x of r.rows){
++  if(!exactKeys(x,["product_slug","outcome"])||seen.has(x.product_slug)||!bySlug.has(x.product_slug)||!outcomes.includes(x.outcome))invalid();
++  seen.add(x.product_slug);counts[x.outcome]++;
++  const e=bySlug.get(x.product_slug);
++  if(!categories.has(e.category))categories.set(e.category,{category:e.category,categoryName:e.categoryName,expected:0,counts:tally(),attention:[]});
++  const cat=categories.get(e.category);cat.expected++;cat.counts[x.outcome]++;
++  if(x.outcome!=="exact-reviewed-parent")cat.attention.push({productSlug:e.productSlug,brand:e.brandName,product:e.productName,outcome:x.outcome});
++ }
++ const actualKeys=Object.keys(r.outcome_counts);
++ if(actualKeys.some(k=>!outcomes.includes(k)||!Number.isSafeInteger(r.outcome_counts[k])||r.outcome_counts[k]<1)||
++    outcomes.some(k=>(r.outcome_counts[k]??0)!==counts[k])||
++    r.exact_count!==counts["exact-reviewed-parent"]||
++    r.all_expected_parent_metadata_present!==(r.exact_count===expected.length))invalid();
++ const checked=[...categories.values()].map(c=>({...c,exact:c.counts["exact-reviewed-parent"],
++    gaps:c.expected-c.counts["exact-reviewed-parent"],attention:c.attention.sort((a,b)=>a.productSlug<b.productSlug?-1:a.productSlug>b.productSlug?1:0)}))
++   .sort((a,b)=>b.gaps-a.gaps||(a.category<b.category?-1:a.category>b.category?1:0));
++ return {schema:"penchant-reviewed-parent-metadata-summary-v1",expectedParentProjectionSha256:digest,
++  expected:expected.length,exact:r.exact_count,gaps:expected.length-r.exact_count,allExpectedParentMetadataPresent:r.all_expected_parent_metadata_present,
++  counts,categories:checked,scope:"Supplied parent metadata receipt only; no database or project identity independently verified.",
++  projectVerified:false,sourceUrlVerified:false,variantOrCodeVerified:false,physicalDeviceTested:false,
++  livePhotosVerified:false,merchantTrafficVerified:false,deploymentAuthorized:false,
++  next:"Resolve listed public parent metadata differences only after separate operator approval; use the focused worksheets for all other capabilities."};
++}
++if(process.argv[1]&&fileURLToPath(import.meta.url)===process.argv[1]){
++ try{
++  const path=process.argv[2];if(!path||process.argv.length!==3)throw Error("Supply one receipt JSON file.");
++  const stat=lstatSync(path);if(!stat.isFile()||stat.size>2*1024*1024)invalid();
++  const receipt=JSON.parse(readFileSync(path,"utf8"));
++  console.log(JSON.stringify(summarizeReviewedParentReadiness(receipt),null,2));
++ }catch(error){
++  console.error("Could not validate the reviewed parent metadata receipt. No database or deployment action was taken.");
++  process.exitCode=1;
++ }
++}
+diff --git a/scripts/test-reviewed-parent-readiness.mjs b/scripts/test-reviewed-parent-readiness.mjs
+index 78a062a3..5216550b 100644
+--- a/scripts/test-reviewed-parent-readiness.mjs
++++ b/scripts/test-reviewed-parent-readiness.mjs
+@@ -4,6 +4,7 @@ import {readFileSync} from "node:fs";
+ import {PGlite} from "@electric-sql/pglite";
+ import {buildReviewedParentReadiness,reviewedParentRows} from "./build-reviewed-parent-readiness.mjs";
+ import baseline from "./fixtures/reviewed-catalog-baseline.json" with {type:"json"};
++import {summarizeReviewedParentReadiness} from "./summarize-reviewed-parent-readiness.mjs";
+ const rows=reviewedParentRows();
+ const count=rows.length;
+ const sql=readFileSync(new URL("./staging/read-all-reviewed-parent-metadata.sql",import.meta.url),"utf8");
+@@ -57,6 +58,7 @@ test("one disposable read-only receipt reports all expected parents, exact path/
+  await db.exec(insert("catalog_categories",catRows)+insert("catalog_subcategories",subRows)+insert("catalog_brands",makerRows)+insert("catalog_product_families",familyRows)+insert("catalog_products",productRows));
+  r=await read();assert.equal(r.all_expected_parent_metadata_present,true);assert.equal(r.exact_count,count);
+  assert.deepEqual(r.outcome_counts,{"exact-reviewed-parent":count});
++ assert.equal(summarizeReviewedParentReadiness(r,rows).gaps,0);
+  for(const field of ["apply_approved","physical_device_tested","source_url_checked","variant_or_code_checked"])assert.equal(r[field],false);
+  assert.ok(r.rows.every(x=>Object.keys(x).sort().join(",")==="outcome,product_slug"));
+  const emptyModel=rows.findIndex(e=>e.productSlug==="nintendo-switch-2")+1;await db.query("update catalog_products set model_number='' where id=$1",[emptyModel]);
+@@ -64,6 +66,8 @@ test("one disposable read-only receipt reports all expected parents, exact path/
+  await db.exec("delete from catalog_products where id=1; insert into catalog_products select 9999,slug,name,brand_id,subcategory_id,family_id,model_number,status from catalog_products where id=2; update catalog_products set name='Unreviewed name' where id=3; update catalog_products set subcategory_id=null where id=4; update catalog_products set family_id=null where id=5; update catalog_products set model_number='UNREVIEWED' where id=6; update catalog_products set status=case when status='discontinued' then 'active' else 'discontinued' end where id=7;");
+  r=await read();assert.equal(r.all_expected_parent_metadata_present,false);assert.equal(r.exact_count,count-7);
+  assert.deepEqual(r.outcome_counts,{"exact-reviewed-parent":count-7,"missing-parent":1,"ambiguous-identity":1,"identity-mismatch":1,"path-family-mismatch":2,"model-or-status-mismatch":2});
++ const summary=summarizeReviewedParentReadiness([{all_reviewed_parent_metadata:r}],rows);
++ assert.equal(summary.gaps,7);assert.equal(summary.categories.reduce((n,c)=>n+c.gaps,0),7);
+  const bySlug=new Map(r.rows.map(x=>[x.product_slug,x.outcome]));
+  assert.deepEqual(rows.slice(0,7).map(e=>bySlug.get(e.productSlug)),["missing-parent","ambiguous-identity","identity-mismatch","path-family-mismatch","path-family-mismatch","model-or-status-mismatch","model-or-status-mismatch"]);
+ });
+diff --git a/scripts/test-summarize-reviewed-parent-readiness.mjs b/scripts/test-summarize-reviewed-parent-readiness.mjs
+new file mode 100644
+index 00000000..9ddff826
+--- /dev/null
++++ b/scripts/test-summarize-reviewed-parent-readiness.mjs
+@@ -0,0 +1,50 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import {createHash} from "node:crypto";
++import {reviewedParentRows} from "./build-reviewed-parent-readiness.mjs";
++import {summarizeReviewedParentReadiness} from "./summarize-reviewed-parent-readiness.mjs";
++const expected=reviewedParentRows(),count=expected.length;
++const hash=createHash("sha256").update(JSON.stringify(expected)).digest("hex");
++const makeReceipt=changes=>{
++ const rows=expected.map(x=>({product_slug:x.productSlug,outcome:changes?.[x.productSlug]??"exact-reviewed-parent"}));
++ const outcome_counts={};for(const x of rows)outcome_counts[x.outcome]=(outcome_counts[x.outcome]??0)+1;
++ const exact_count=outcome_counts["exact-reviewed-parent"]??0;
++ return {scope:"manufacturer-reviewed parent metadata only; source, code, variant, photo and device proof separate",expected_parent_projection_sha256:hash,
++ expected_count:count,exact_count,all_expected_parent_metadata_present:exact_count===count,outcome_counts,
++ apply_approved:false,physical_device_tested:false,source_url_checked:false,variant_or_code_checked:false,rows};
++};
++test("exact wrapped receipt yields a catalog metadata-only summary, never rollout approval",()=>{
++ const receipt=makeReceipt();
++ const r=summarizeReviewedParentReadiness([{all_reviewed_parent_metadata:receipt}],expected);
++ assert.deepEqual([r.expected,r.exact,r.gaps],[count,count,0]);
++ assert.equal(r.allExpectedParentMetadataPresent,true);
++ assert.ok(r.categories.every(c=>c.expected===c.exact&&c.attention.length===0));
++ for(const key of ["projectVerified","sourceUrlVerified","variantOrCodeVerified","physicalDeviceTested","livePhotosVerified","merchantTrafficVerified","deploymentAuthorized"])assert.equal(r[key],false);
++});
++test("mixed gaps produce exact department totals and public expected parent names only",()=>{
++ const [a,b,c]=expected;
++ const r=summarizeReviewedParentReadiness(makeReceipt({[a.productSlug]:"missing-parent",[b.productSlug]:"path-family-mismatch",[c.productSlug]:"model-or-status-mismatch"}),expected);
++ assert.equal(r.gaps,3);assert.equal(r.exact,count-3);assert.equal(r.allExpectedParentMetadataPresent,false);
++ assert.equal(r.categories.reduce((sum,c)=>sum+c.gaps,0),3);
++ const attention=r.categories.flatMap(c=>c.attention);
++ assert.deepEqual(attention.map(x=>x.productSlug).sort(),[a.productSlug,b.productSlug,c.productSlug].sort());
++ assert.ok(attention.every(x=>Object.keys(x).sort().join(",")==="brand,outcome,product,productSlug"));
++});
++test("wrong projection, missing, duplicate, unsupported or inflated metadata claims are rejected",()=>{
++ const variants=[
++  r=>{r.expected_parent_projection_sha256="0".repeat(64);},
++  r=>{r.rows.pop();},
++  r=>{r.rows[1]=r.rows[0];},
++  r=>{r.rows[0].outcome="forged";},
++  r=>{r.rows[0].product_slug="not-reviewed";},
++  r=>{r.rows[0].record_id="private";},
++  r=>{r.exact_count--;},
++  r=>{r.outcome_counts["missing-parent"]=0;},
++  r=>{r.all_expected_parent_metadata_present=false;},
++  r=>{r.apply_approved=true;},
++  r=>{r.source_url_checked=true;},
++  r=>{r.project="fixture";},
++ ];
++ for(const mutate of variants){const r=makeReceipt();mutate(r);assert.throws(()=>summarizeReviewedParentReadiness(r,expected),/receipt/);}
++ assert.throws(()=>summarizeReviewedParentReadiness([{all_reviewed_parent_metadata:makeReceipt(),extra:"private"}],expected),/receipt/);
++});

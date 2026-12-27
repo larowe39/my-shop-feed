@@ -1,0 +1,29 @@
+{
+  "sourceCommit": "6f0fd576cd6e8d01e1d45a0a378ad0d4cf06d406",
+  "sourceTree": "59f9f60f28ba84b08c51e84afb25930d906db895",
+  "baseSource": "3d692c79180527912d6ca48e13e88cd399067705",
+  "baseOverlaySha256": "12510e09e6a7519d3d01438817ba0f2712eb0fd47a9325cdf79e4d3e6da570f1",
+  "patchSha256": "29654a2a42a7c7efd29cebba8ec1bae8771abfb407f7bdeca6b218b7c196f545",
+  "files": [
+    {
+      "path": "docs/reviewed-parent-metadata-readiness.md",
+      "beforeSha256": "a7bce14913df364f723d105543b193b4e7fa69cd7ae85021ae045c6459be67a6",
+      "afterSha256": "18f2fb1f0eafc975302e60499c08e263757547f26135d2838ed7411682bffd4f"
+    },
+    {
+      "path": "scripts/summarize-reviewed-parent-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "a0b41e7514be9777a69c5b67c6934d489bcea8fccd427049c311754dcc8b2143"
+    },
+    {
+      "path": "scripts/test-reviewed-parent-readiness.mjs",
+      "beforeSha256": "4e88ef1c7edd48dcfff9195d638ba9d40c9bb2b7573f4c648c98f65f48fae402",
+      "afterSha256": "98cc3878ed2f6f3af6361411a699f12cfbd003cf653432f3b400d2887f7453e6"
+    },
+    {
+      "path": "scripts/test-summarize-reviewed-parent-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "e80730c775c1c6cc17d44ec1857cee80d183e83369976a53ff6a53df6240c2c4"
+    }
+  ]
+}

@@ -22,7 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Consolidated reviewed parent metadata readiness
+          - group: Consolidated reviewed parent receipt offline validation and grouping
             engine: none
             mode: policy
     steps:
@@ -7413,6 +7413,27 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact read-only manufacturer parent metadata readiness and disposable test.")
           PYOVERLAY
+      - name: Verify exact reviewed parent receipt summarizer overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/reviewed-parent-receipt-summary")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert m["sourceCommit"]=="6f0fd576cd6e8d01e1d45a0a378ad0d4cf06d406" and m["baseSource"]=="3d692c79180527912d6ca48e13e88cd399067705"
+          assert m["baseOverlaySha256"]=="12510e09e6a7519d3d01438817ba0f2712eb0fd47a9325cdf79e4d3e6da570f1"
+          assert len(m["files"])==4 and sha(patch)==m["patchSha256"]=="29654a2a42a7c7efd29cebba8ec1bae8771abfb407f7bdeca6b218b7c196f545"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("scripts/","docs/"))
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact offline receipt validator and department summary.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -7424,4 +7445,4 @@ jobs:
           node scripts/validate-catalog-data.js
           node scripts/reviewed-catalog-baseline.mjs --check
           node scripts/build-reviewed-parent-readiness.mjs --check
-          node --test scripts/test-reviewed-parent-readiness.mjs
+          node --test scripts/test-reviewed-parent-readiness.mjs scripts/test-summarize-reviewed-parent-readiness.mjs
