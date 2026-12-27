@@ -1,0 +1,18 @@
+{
+  "sourceCommit": "9f3155f35afe63a895f52ec1d638828e04250790",
+  "baseSource": "902c0084685140a549895b3821134ba5d7d89874",
+  "baseOverlaySha256": "c99a82e608492bd4ed740f5f0d0e87b4081eababe8c186d4e2f4f57f046ebce6",
+  "patchSha256": "b04d6bef5cd3dfb06a1ebc44ba867361cf4f3458071e06db1b3beeb4b740159e",
+  "files": [
+    {
+      "path": "scripts/staging/read-electric-guitar-catalog-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "2cd9a863752210db536cf3e6ae478ce85d0f41998db2ced314cdb4b9240831c2"
+    },
+    {
+      "path": "scripts/test-staging-piano-printer-catalog-readiness.mjs",
+      "beforeSha256": "45e09a5799c264fcbb5a6fd76d8ea98749c86ea8e14493094d9e52370b3b7330",
+      "afterSha256": "7834215ac49a7159eb78cfd4ad693566adc75d86a98169fcd21a9486efc4ab0a"
+    }
+  ]
+}

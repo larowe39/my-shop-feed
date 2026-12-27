@@ -22,20 +22,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Electric guitar creator Chromium
-            engine: chromium
-            mode: app
-            suites: '--suite guitarFenderSourceCreatorViewer --suite guitarFenderCreatorViewer --keep-going'
-          - group: Electric guitar creator Linux WebKit
-            engine: webkit
-            mode: app
-            suites: '--suite webkitGuitarIbanezSourceCreatorViewer --suite webkitGuitarIbanezCreatorViewer --keep-going'
-          - group: Electric guitar catalog and retained privacy policies
+          - group: Electric guitar read-only metadata readiness
             engine: none
             mode: policy
-          - group: Electric guitar native source
-            engine: none
-            mode: native
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -43,11 +32,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 189 exact pinned synthetic source verifications
+      - name: Replay 190 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 8cce261422e58d14d52feb585a958e64f6a85fe29011eeb38ee897e3a2ca166a --count 189
+          python3 bbt-ci/replay/replay.py --sha256 08309b266652e027db34054d586488ad1232287aa8abd2aa4debfd99371a2073 --count 190
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"

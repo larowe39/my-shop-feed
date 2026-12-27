@@ -1,0 +1,76 @@
+diff --git a/scripts/staging/read-electric-guitar-catalog-readiness.sql b/scripts/staging/read-electric-guitar-catalog-readiness.sql
+new file mode 100644
+index 00000000..c82e54cc
+--- /dev/null
++++ b/scripts/staging/read-electric-guitar-catalog-readiness.sql
+@@ -0,0 +1,58 @@
++-- Public manufacturer name and taxonomy metadata only. Separate Staging
++-- authorization is required even to run these read-only checks.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected(brand_slug,brand_name,product_slug,product_name,family_slug,family_name,model_number) as (
++ values
++  ('fender', 'Fender', 'fender-player-ii-stratocaster', 'Player II Stratocaster', 'player-ii', 'Player II', 'Player II Stratocaster'),
++  ('fender', 'Fender', 'fender-player-ii-telecaster', 'Player II Telecaster', 'player-ii', 'Player II', 'Player II Telecaster'),
++  ('fender', 'Fender', 'fender-player-ii-jazzmaster', 'Player II Jazzmaster', 'player-ii', 'Player II', 'Player II Jazzmaster'),
++  ('fender', 'Fender', 'fender-player-ii-jaguar', 'Player II Jaguar', 'player-ii', 'Player II', 'Player II Jaguar'),
++  ('ibanez', 'Ibanez', 'ibanez-rg550', 'RG550', 'rg', 'RG', 'RG550'),
++  ('ibanez', 'Ibanez', 'ibanez-rg421', 'RG421', 'rg', 'RG', 'RG421'),
++  ('ibanez', 'Ibanez', 'ibanez-rga42fm', 'RGA42FM', 'rga', 'RGA', 'RGA42FM'),
++  ('ibanez', 'Ibanez', 'ibanez-az2204n', 'AZ2204N', 'az', 'AZ', 'AZ2204N')
++), inspection as (
++ select e.*,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++  (select count(*) from public.catalog_brands b where b.slug=e.brand_slug and b.name=e.brand_name) as maker_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++   where b.slug=e.brand_slug and lower(trim(p.name))=lower(trim(e.product_name))) as name_claims,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++   where b.slug=e.brand_slug and upper(trim(p.model_number))=upper(trim(e.model_number))) as model_claims,
++  (select count(*) from public.catalog_subcategories s join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++   join public.catalog_categories c on c.id=s.category_id where c.slug='electronics' and c.name='Electronics'
++   and s.slug='electric-guitars' and s.name='Electric Guitars' and root.slug='audio' and root.name='Audio'
++   and root.category_id=s.category_id and root.parent_subcategory_id is null) as path_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++   where p.slug=e.product_slug and b.slug=e.brand_slug and b.name=e.brand_name and p.name=e.product_name and p.model_number=e.model_number) as exact_identity,
++  (select count(*) from public.catalog_products p join public.catalog_subcategories s on s.id=p.subcategory_id
++   join public.catalog_subcategories root on root.id=s.parent_subcategory_id join public.catalog_categories c on c.id=s.category_id
++   join public.catalog_product_families f on f.id=p.family_id where p.slug=e.product_slug and c.slug='electronics'
++   and c.name='Electronics' and s.slug='electric-guitars' and s.name='Electric Guitars'
++   and root.slug='audio' and root.name='Audio' and root.category_id=s.category_id and root.parent_subcategory_id is null
++   and f.brand_id=p.brand_id and f.slug=e.family_slug and f.name=e.family_name and f.subcategory_id=s.id) as exact_path_family,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug and p.status='active'
++   and p.release_year is null and p.model_number=e.model_number and p.upc is null and p.gtin is null and p.mpn is null
++   and not exists(select 1 from public.catalog_product_variants v where v.product_id=p.id)) as exact_parent
++ from expected e
++), outcomes as (
++ select product_slug,product_name,brand_slug,
++ case when slug_count=0 then 'missing-parent'
++      when slug_count<>1 or maker_count<>1 then 'ambiguous-identity'
++      when exact_identity<>1 then 'identity-mismatch'
++      when name_claims<>1 then 'name-collision'
++      when model_claims<>1 then 'model-collision'
++      when path_count<>1 or exact_path_family<>1 then 'path-family-mismatch'
++      when exact_parent<>1 then 'unexpected-package-or-status'
++      else 'exact-reviewed-model' end as outcome
++ from inspection
++)
++select jsonb_build_object('scope','public electric guitars parent metadata only; not actual instrument identity, serial, authenticity, finish, orientation, configuration, package, availability or a source visit',
++ 'expected_count',count(*),'exact_count',count(*) filter(where outcome='exact-reviewed-model'),
++ 'electric_guitar_parents_present',count(*)=8 and bool_and(outcome='exact-reviewed-model'),
++ 'apply_approved',false,'physical_device_tested',false,
++ 'rows',jsonb_agg(to_jsonb(outcomes) order by product_slug)) as electric_guitar_parent_readiness
++from outcomes;
++rollback;
+diff --git a/scripts/test-staging-piano-printer-catalog-readiness.mjs b/scripts/test-staging-piano-printer-catalog-readiness.mjs
+index 2c755261..a4c24d96 100644
+--- a/scripts/test-staging-piano-printer-catalog-readiness.mjs
++++ b/scripts/test-staging-piano-printer-catalog-readiness.mjs
+@@ -6,6 +6,7 @@ const path=(maker)=>new URL("../catalog-data/electronics/"+maker+".json",import.
+ const cohorts=[
+  ["digital-piano",["roland","korg"],"audio","Audio","digital-pianos","Digital Pianos"],
+  ["3d-printer",["creality","anycubic","elegoo","original-prusa"],"printers-and-scanners","Printers & Scanners","3d-printers","3D Printers"],
++ ["electric-guitar",["fender","ibanez"],"audio","Audio","electric-guitars","Electric Guitars"],
+ ];
+ for(const [key,makers,root,rootName,leaf,leafName] of cohorts)test("read-only "+key+" parent metadata rejects exact identity and independent package drift",async t=>{
+  const db=new PGlite();t.after(()=>db.close());
