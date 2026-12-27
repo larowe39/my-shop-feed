@@ -1,0 +1,39 @@
+diff --git a/scripts/fixtures/creator-post-context-edit.mjs b/scripts/fixtures/creator-post-context-edit.mjs
+index 3492a96f..ed60a96e 100644
+--- a/scripts/fixtures/creator-post-context-edit.mjs
++++ b/scripts/fixtures/creator-post-context-edit.mjs
+@@ -2,10 +2,12 @@ import assert from "node:assert/strict";
+ import {testerEmail,testerPassword,commerceCreatorId,commerceBuyerEmail,commerceBuyerId} from "./iphone-beta-backend.mjs";
+ import {ownedEditListingId as id} from "./iphone-beta-seller-edit.mjs";
+ 
++export const creatorContextOriginalTag="93800000-0000-4000-8000-000000000080";
++
+ export async function exerciseCreatorPostContextEdit({page,origin,photoBytes,mode,state}){
+  const detachReturning=mode==="detach-viewer",returning=mode==="attach-viewer"||detachReturning,attach=mode==="attach-viewer"||mode==="attach-review"||mode==="attach-review-off",linked=detachReturning||mode==="linked-detach"||mode==="linked-detach-off",on=!["off","linked-detach-off","attach-review-off"].includes(mode),race=mode==="race",retained=mode==="retained",wrongEcho=mode==="wrong-echo",originalSource="https://example.invalid/sony-model?ref=fixture",
+   changedSource="https://example.invalid/second-editor-source",image=origin+"/creator-context-original.png",detail=origin+"/"+id;
+- const siblingId="93800000-0000-4000-8000-000000000002",oldId="93800000-0000-4000-8000-000000000003",originalTag="93800000-0000-4000-8000-000000000080";
++ const siblingId="93800000-0000-4000-8000-000000000002",oldId="93800000-0000-4000-8000-000000000003",originalTag=creatorContextOriginalTag;
+  let current={id,user_id:commerceCreatorId,title:"Owner synthetic headphones",brand:"Sony",product_label:"WH-1000XM6",category:"electronics",
+   price:null,url:originalSource,caption:null,image_url:image,catalog_product_id:null,catalog_variant_id:null,created_at:"2026-12-24T07:00:00Z",
+   product_moderation:{product_id:id,status:"approved",is_hidden:false,is_blurred:false}};
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 384e6bc4..71f790ba 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -16,7 +16,7 @@ import {repFitnessCategoryFixture} from "./fixtures/rep-fitness-category-facets.
+ import {homeKitchenCategoryFixture} from "./fixtures/home-kitchen-category-facets.mjs";
+ import {snowmobileCategoryFixture} from "./fixtures/snowmobile-category-facets.mjs";
+ import {workshopCategoryFixture} from "./fixtures/workshop-category-facets.mjs";
+-import {exerciseCreatorPostContextEdit} from "./fixtures/creator-post-context-edit.mjs";
++import {exerciseCreatorPostContextEdit,creatorContextOriginalTag} from "./fixtures/creator-post-context-edit.mjs";
+ import { exercisePostEditLostReceipt } from "./fixtures/iphone-beta-post-edit-receipt.mjs";
+ import { exerciseClearOptionalDetails } from "./fixtures/iphone-beta-clear-optional-details.mjs";
+ import assert from "node:assert/strict";
+@@ -603,6 +603,7 @@ if(reviewedBrandWallMode==="server")routes.add("/"+reviewedOlderId);
+ if(reviewedBrandWallMode==="cold")routes.add("/brand/"+encodeURIComponent("Fixture %20 Supply"));
+ if(creatorLabelRelatedMode){routes.add("/93400000-0000-4000-8000-000000000001");routes.add("/93400000-0000-4000-8000-000000000002");}
+ if(reviewedRelatedWallMode)routes.add("/"+relatedAnchorId);
++if(creatorContextEditMode==="detach-viewer")routes.add("/tagged/"+creatorContextOriginalTag);
+ if(reviewedTaggedGalleryMode){routes.add("/tagged/"+reviewedTaggedCatalogId);routes.add("/"+reviewedOlderId);}
+ if(reviewedOlderDetailMode||reviewedGestureOlder||reviewedCreatorWallMode==="server"||scopedPrivateTypedMode)routes.add("/"+reviewedOlderId);
+ if(process.env.PENCHANT_SMOKE_PUBLIC_LABEL_INDEX)routes.add("/90000000-0000-4000-8000-000000000570");

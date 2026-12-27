@@ -1,0 +1,18 @@
+{
+  "baseSource": "6f5cb3df1c64cb6eecb819a231cb02a214b419c0",
+  "candidateSource": "9e55f892a5d579f6e4540449606f3159759c4556",
+  "baseOverlaySha256": "bed359b1ea0a063d84337babe7c562000632e2697e2944ef422469342efb396e",
+  "patchSha256": "f5b7c5d5bdff4e1511eabd2ee3a8eb718b01fd78c2e71e4ebf82eab33956c30f",
+  "files": [
+    {
+      "path": "scripts/fixtures/creator-post-context-edit.mjs",
+      "beforeSha256": "8f1ce978ca35d4a1fce816ccfca96700f05b57d0a1f131c5074b41c3753bd8a7",
+      "afterSha256": "16cfd9959bcee390d3222cf6ffa57b9f269d44ce72f199c95de8c70fe937e548"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "20917e3036d7ac74ab668d2249d158cff83d841cba883a30f98a13d33920db5c",
+      "afterSha256": "30f94d8533829f5e8996e974eeb8a921b666bd2bb4486284877ad3c74d4b9890"
+    }
+  ]
+}
