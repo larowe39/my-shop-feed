@@ -22,18 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Red Wing explicit local style Chromium
+          - group: Footwear category photo collection Chromium
             engine: chromium
             mode: app
-            suites: '--suite redWingPrintedStyleOn --suite redWingPrintedStyleOff --keep-going'
-          - group: Red Wing explicit local style Linux WebKit
+            suites: '--suite shoeCreatorCollectionJourney --suite bagCreatorCollectionJourney --keep-going'
+          - group: Footwear category photo collection Linux WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitRedWingPrintedStyleOn --suite webkitRedWingPrintedStyleOff --keep-going'
-          - group: Red Wing explicit style and privacy policies
+            suites: '--suite webkitShoeCreatorCollectionJourney --keep-going'
+          - group: Footwear exact collection endpoint and privacy policies
             engine: none
             mode: policy
-          - group: Red Wing manual style paired offline maps
+          - group: Footwear collection paired offline maps
             engine: none
             mode: native
     steps:
@@ -7907,6 +7907,27 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact regenerated model count and category baseline.")
           PYOVERLAY
+      - name: Verify exact Footwear creator-photo private collection fixtures overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/footwear-collection")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert m["sourceCommit"]=="96349c0bd4c967ebc49dd25ebaa42896b7352c32" and m["baseSource"]=="11d0b1b3d07639957f6d546c37aaedb63d3251e5"
+          assert m["baseOverlaySha256"]=="b2cceaed853389bdb7ba72ca61a7b05e8d083859470d719fc617a7dc28ef2702"
+          assert len(m["files"])==4 and sha(patch)==m["patchSha256"]=="4283c7c91b68c5be871d3c9baab0cda8becc116acd270eeb507c00d2d9487163"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("scripts/","lib/","components/"))
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact synthetic footwear private collection fixtures, no real photos.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -7943,8 +7964,8 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --creator-tagged-shoes-fixture --manufacturer-model-fixture lib/creatorTaggedFitnessBrowse.ts 'app/(tabs)/upload.tsx' 'app/category/[category].tsx'
-      - name: Verify actual local explicit marked style proposal and safe abstention, on and off
+          node scripts/check-native-pilot.mjs --creator-tagged-shoes-fixture --native-collection-drag-fixture lib/creatorTaggedFitnessBrowse.ts 'app/(tabs)/upload.tsx' 'app/category/[category].tsx'
+      - name: Verify exact public Shoes creator photo double tap, drag, fallback and private account
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
