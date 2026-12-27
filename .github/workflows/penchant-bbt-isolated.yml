@@ -22,18 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Private report credential rotation Chromium
+          - group: Unconfirmed private report receipts Chromium
             engine: chromium
             mode: app
-            suites: '--suite reportCredentialRotation --suite reportSignOutOwnership --suite reportKeyboard --keep-going'
-          - group: Private report credential rotation Linux WebKit
+            suites: '--suite reportReceiptUnknownApplied --suite reportReceiptUnknownNotApplied --keep-going'
+          - group: Unconfirmed private report receipts Linux WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitReportCredentialRotation --suite webkitReportKeyboard --keep-going'
-          - group: Exact private report and analytics scope policies
+            suites: '--suite webkitReportReceiptUnknownApplied --suite webkitReportReceiptUnknownNotApplied --keep-going'
+          - group: Private report unknown receipt and account policies
             engine: none
             mode: policy
-          - group: Report credential and native action maps
+          - group: Report receipt deadline and native action maps
             engine: none
             mode: native
     steps:
@@ -3419,7 +3419,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[152/211] Verify exact expanded-brand-name-hints overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3442,7 +3441,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[153/211] Verify exact expanded-printed-maker-proof overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3465,7 +3463,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[154/211] Verify exact reviewed-powerblock-fitness overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3488,7 +3485,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[155/211] Verify exact powerblock-printed-parent overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3511,7 +3507,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[156/211] Verify exact powerblock-printed-creator-viewer overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3534,7 +3529,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[157/211] Verify exact bowers-wilkins-parents overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3557,7 +3551,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[158/211] Verify exact bowers-wilkins-creator-viewer overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3580,7 +3573,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[159/211] Verify exact bowers-wilkins-printed-parent overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3606,7 +3598,6 @@ jobs:
         run: |
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[160/211] Verify exact bowers-wilkins-printed-honest-receipt overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3629,7 +3620,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[161/211] Verify exact direct-local-crop-recovery overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3652,7 +3642,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[162/211] Verify exact weak-reviewed-label-ledger overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3675,7 +3664,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[163/211] Verify exact direct-crop-creator-viewer overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3698,7 +3686,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[164/211] Verify exact direct-crop-creator-entry overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3721,7 +3708,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[165/211] Verify exact weak-label-retirement overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3744,7 +3730,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[166/211] Verify exact weak-label-discard-fixture overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3767,7 +3752,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[167/211] Verify exact weak-label-webkit-discard overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3790,7 +3774,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[168/211] Verify exact klipsch-complete-parent-generations overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3813,7 +3796,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[169/211] Verify exact klipsch-complete-creator-readiness overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3839,7 +3821,6 @@ jobs:
         run: |
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[170/211] Verify exact klipsch-printed-safe-generation overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3862,7 +3843,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[171/211] Verify exact klipsch-generation-clarity overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3885,7 +3865,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[172/211] Verify exact klipsch-generation-typing-recovery overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3908,7 +3887,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[173/211] Verify exact bang-olufsen-audio-parents overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3931,7 +3909,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[174/211] Verify exact bang-olufsen-creator-across-leaves overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3954,7 +3931,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[175/211] Verify exact bang-olufsen-printed-audio overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3977,7 +3953,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[176/211] Verify exact native-reviewed-audio-guidance overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4000,7 +3975,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[177/211] Verify exact broad-cross-niche-name-hints overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4023,7 +3997,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[178/211] Verify exact hario-reviewed-parents overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4046,7 +4019,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[179/211] Verify exact hario-creator-viewer overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4072,7 +4044,6 @@ jobs:
         run: |
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[180/211] Verify exact hario-printed-native-ledger-kettle overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4095,7 +4066,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[181/211] Verify exact exact-storage-object-receipt overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4118,7 +4088,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[182/211] Verify exact photo-surfaces-unknown-ledger overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4141,7 +4110,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[183/211] Verify exact photo-surface-browser-fixture overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4164,7 +4132,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[184/211] Verify exact avatar-preview-fixture overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4187,7 +4154,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[185/211] Verify exact photo-receipt-inventory-integrated overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4210,7 +4176,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[186/211] Verify exact avatar-in-app-navigation-fixture overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4233,7 +4198,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[187/211] Verify exact avatar-bounded-local-read overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4256,7 +4220,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[188/211] Verify exact profile-save-unknown-receipt overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4279,7 +4242,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[189/211] Verify exact profile-gateway-unknown overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4305,7 +4267,6 @@ jobs:
         run: |
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[190/211] Verify exact hydro-flask-reviewed-parents overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4328,7 +4289,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[191/211] Verify exact hydro-flask-printed-review overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4351,7 +4311,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[192/211] Verify exact hydro-native-weak-guidance overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4374,7 +4333,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[193/211] Verify exact collection-raw-contact overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4397,7 +4355,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[194/211] Verify exact collection-close-confirmation overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4420,7 +4377,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[195/211] Verify exact collection-scoped-canonical-confirmation overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4443,7 +4399,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[196/211] Verify exact collection-profile-confirmation-status overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4466,7 +4421,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[197/211] Verify exact collection-http-receipt-preflight overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4489,7 +4443,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[198/211] Verify exact collection-confirmed-editor overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4512,7 +4465,6 @@ jobs:
           )
           (
           cd "$GITHUB_WORKSPACE"
-          printf '%s\n' '[199/211] Verify exact nalgene-reviewed-parents overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -7890,6 +7842,27 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact private report credential, body and synthetic fixture source.")
           PYOVERLAY
+      - name: Verify exact report acknowledgement deadline overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/report-unknown-receipt")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert m["sourceCommit"]=="2f91f501d3b631f25f9eedfc68ad8093c1340a3c" and m["baseSource"]=="70b52448bc510e58422f32d44c973e52d6a4f460"
+          assert m["baseOverlaySha256"]=="1aaeeb409da75d37deb043cd8deab3d2ef9d0adf5255e4a675150abdf0a7486d"
+          assert len(m["files"])==6 and sha(patch)==m["patchSha256"]=="cba1714050ff496e51e0c983691392e6d487311d7845856828f3013988639ff9"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("components/","docs/","lib/","scripts/"))
+            assert sha(path.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact report acknowledgement deadline and synthetic retry fixtures.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -7927,7 +7900,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/check-native-pilot.mjs lib/reportWrite.ts lib/analyticsViewer.ts lib/analytics.ts lib/supabase.ts components/ReportProductModal.tsx components/ProductFeedCard.tsx 'app/[id].tsx'
-      - name: Verify held and unsubmitted private report credential retirement and fresh retry
+      - name: Verify unconfirmed report retry and retired late acknowledgement
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:

@@ -1,0 +1,168 @@
+diff --git a/components/ReportProductModal.tsx b/components/ReportProductModal.tsx
+index f5e0ded1..cfb87a31 100644
+--- a/components/ReportProductModal.tsx
++++ b/components/ReportProductModal.tsx
+@@ -5,7 +5,7 @@ import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleShee
+ import { useAuth } from "../hooks/AuthContext";
+ import { trackEvent } from "../lib/analytics";
+ import { createOwnerBoundReportClient,supabase } from "../lib/supabase";
+-import type {ReportDraft} from "../lib/reportWrite";
++import {ReportReceiptUnknown,waitForReportReceipt,type ReportDraft} from "../lib/reportWrite";
+ 
+ const REASONS = [
+   ["nudity", "Nudity or sexual content"],
+@@ -84,10 +84,15 @@ export function ReportProductModal({ visible, productId, onClose }: Props) {
+     try {
+       const draft:ReportDraft={product_id:productId,reporter_id:reporterId,reason,details:details.trim()||null};
+       const client=createOwnerBoundReportClient(reporterId,token,draft,current);
+-      const { error } = await client.from("product_reports").insert(draft);
+-      if (!current()) return;
+-      const fresh=await supabase.auth.getSession().catch(()=>null);
+-      if(!current()||!fresh||fresh.error||fresh.data.session?.user.id!==reporterId||fresh.data.session.access_token!==token)return;
++      const receipt=await waitForReportReceipt((async()=>{
++        const result=await client.from("product_reports").insert(draft);
++        if(!current())return null;
++        const fresh=await supabase.auth.getSession().catch(()=>null);
++        if(!current()||!fresh||fresh.error||fresh.data.session?.user.id!==reporterId||fresh.data.session.access_token!==token)return null;
++        return result;
++      })());
++      if(!receipt||!current())return;
++      const {error}=receipt;
+       if (error?.code === "23505") {
+         setConfirmation({ title: "Already reported", message: "You’ve already sent a report with this reason." });
+       } else if (error) {
+@@ -96,8 +101,10 @@ export function ReportProductModal({ visible, productId, onClose }: Props) {
+         trackEvent({ eventType: "product_report", productId, metadata: { reason }, expectedViewerId: reporterId,expectedAccessToken:token });
+         setConfirmation({ title: "Report submitted", message: "Thanks for letting us know." });
+       }
+-    } catch {
+-      if (current()) setFailure("We couldn't submit your report right now. Please try again.");
++    } catch (error) {
++      if(current())setFailure(error instanceof ReportReceiptUnknown?
++        "We couldn’t confirm your report. Your draft is still here. If you retry this reason and it was already accepted, you’ll see Already reported.":
++        "We couldn't submit your report right now. Please try again.");
+     } finally {
+       if(current()){submitLock.current=null;setSubmitting(false);}
+     }
+diff --git a/docs/report-credential-ownership.md b/docs/report-credential-ownership.md
+index 5d382117..b80f5ce8 100644
+--- a/docs/report-credential-ownership.md
++++ b/docs/report-credential-ownership.md
+@@ -14,3 +14,9 @@ The independent fixture checks unsubmitted and held response retirement on
+ detail and Feed, fresh intentional report submission, keyboard navigation
+ and the older sign-out regression. No real report, user, account, moderation
+ queue, device, or hosted settings are used.
++
++A 12-second response deadline returns control without claiming the original
++report was canceled or failed. The exact optional details and reason stay
++in the current draft. An explicit retry may return Already reported for
++the same accepted reason; a fresh confirmed insert records a single local
++event. Late acknowledgements cannot overwrite either outcome.
+diff --git a/lib/reportWrite.ts b/lib/reportWrite.ts
+index 60eaa3ba..4fe4df60 100644
+--- a/lib/reportWrite.ts
++++ b/lib/reportWrite.ts
+@@ -32,3 +32,17 @@ export function createReportWriteFetch({endpoint,actor,draft,isCurrent,readSessi
+   return send(url.href,{...init,headers,redirect:"error",credentials:"omit"});
+  };
+ }
++
++// A lost acknowledgement is not proof that a report failed or that the
++// server did not receive it. Return control to the current composer without
++// sending another write or claiming the original transport was cancelled.
++export const REPORT_RECEIPT_DEADLINE_MS=12_000;
++export class ReportReceiptUnknown extends Error{
++ constructor(){super("Could not confirm the report.");}
++}
++export async function waitForReportReceipt<T>(work:PromiseLike<T>,deadline=REPORT_RECEIPT_DEADLINE_MS):Promise<T>{
++ let timer:ReturnType<typeof setTimeout>|undefined;
++ try{
++  return await Promise.race([Promise.resolve(work),new Promise<never>((_,reject)=>{timer=setTimeout(()=>reject(new ReportReceiptUnknown()),deadline);})]);
++ }finally{clearTimeout(timer);}
++}
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 0a67231e..52610f96 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1901,6 +1901,10 @@ const baseSuites = Object.freeze({
+   profileRetry: { PENCHANT_SMOKE_PROFILE_RETRY: "1" },
+   reportKeyboard: { PENCHANT_SMOKE_REPORT_KEYBOARD: "1" },
+   reportCredentialRotation:{PENCHANT_SMOKE_REPORT_OWNERSHIP:"1",PENCHANT_SMOKE_REPORT_CREDENTIAL_ROTATION:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  reportReceiptUnknownApplied:{PENCHANT_SMOKE_REPORT_OWNERSHIP:"1",PENCHANT_SMOKE_REPORT_RECEIPT_DEADLINE:"applied",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  reportReceiptUnknownNotApplied:{PENCHANT_SMOKE_REPORT_OWNERSHIP:"1",PENCHANT_SMOKE_REPORT_RECEIPT_DEADLINE:"not-applied",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitReportReceiptUnknownApplied:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_REPORT_OWNERSHIP:"1",PENCHANT_SMOKE_REPORT_RECEIPT_DEADLINE:"applied",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitReportReceiptUnknownNotApplied:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_REPORT_OWNERSHIP:"1",PENCHANT_SMOKE_REPORT_RECEIPT_DEADLINE:"not-applied",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitReportCredentialRotation:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_REPORT_OWNERSHIP:"1",PENCHANT_SMOKE_REPORT_CREDENTIAL_ROTATION:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reportSignOutOwnership:{PENCHANT_SMOKE_REPORT_OWNERSHIP:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitReportKeyboard:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_REPORT_KEYBOARD:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 70ce1477..83a3ebc2 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -25688,6 +25688,40 @@ test(discoveryPhotoRecovery
+       const report = page.getByRole("button", { name: "Report", exact: true });
+       await report.waitFor();
+ 
++      const receiptMode=process.env.PENCHANT_SMOKE_REPORT_RECEIPT_DEADLINE;
++      if(receiptMode){
++        assert.ok(["applied","not-applied"].includes(receiptMode));
++        const details=page.getByRole("textbox",{name:"Add details (optional)",exact:true}),submit=page.getByRole("button",{name:"Submit",exact:true}),spam=page.getByRole("radio",{name:"Spam",exact:true});
++        const path=u=>u.origin===origin&&u.pathname==="/rest/v1/product_reports";
++        let writes=0,heldRequest,releaseWrite,seenWrite;
++        const held=new Promise(r=>releaseWrite=r),seen=new Promise(r=>seenWrite=r);
++        const sameBody={product_id:productId,reporter_id:commerceCreatorId,reason:"spam",details:"Synthetic interrupted report"};
++        await page.route(path,async route=>{
++          const request=route.request();assert.equal(request.method(),"POST");assert.deepEqual(request.postDataJSON(),sameBody);writes++;
++          if(writes===1){heldRequest=request;seenWrite();await held;return route.fulfill(receiptMode==="applied"?{status:201,body:""}:{status:503,json:{code:"fixture",message:"Synthetic late failure"}});}
++          assert.equal(writes,2);
++          return route.fulfill(receiptMode==="applied"?{status:409,json:{code:"23505",message:"Synthetic duplicate reason"}}:{status:201,body:""});
++        });
++        try{
++          await report.press("Enter");await spam.press("Enter");await details.fill(sameBody.details);
++          await Promise.all([seen,submit.press("Enter")]);
++          assert.equal(writes,1);
++          await visibleText("We couldn’t confirm your report. Your draft is still here. If you retry this reason and it was already accepted, you’ll see Already reported.").waitFor({timeout:20000});
++          assert.equal(await details.inputValue(),sameBody.details);assert.equal(await spam.getAttribute("aria-checked"),"true");assert.equal(await submit.isDisabled(),false);
++          assert.equal(writes,1);assert.equal(state.reportEvents,0);
++          const expected=receiptMode==="applied"?"Already reported":"Report submitted";
++          const event=receiptMode==="not-applied"?page.waitForResponse(response=>new URL(response.url()).pathname==="/rest/v1/user_events"&&response.request().postDataJSON()?.event_type==="product_report"):Promise.resolve(null);
++          await submit.press("Enter");await visibleText(expected).waitFor();await event;
++          const late=page.waitForResponse(response=>response.request()===heldRequest);
++          releaseWrite();await late;
++          await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
++          await visibleText(expected).waitFor();assert.equal(writes,2);assert.equal(state.reportEvents,receiptMode==="applied"?0:1);
++          await page.getByRole("button",{name:"Done",exact:true}).press("Enter");await visibleText(expected).waitFor({state:"hidden"});
++          assert.deepEqual(failures,[]);
++        }finally{releaseWrite();}
++        return;
++      }
++
+       if(process.env.PENCHANT_SMOKE_REPORT_CREDENTIAL_ROTATION==="1"){
+         const details=page.getByRole("textbox",{name:"Add details (optional)",exact:true});
+         const submit=page.getByRole("button",{name:"Submit",exact:true});
+diff --git a/scripts/test-report-write-scope.mjs b/scripts/test-report-write-scope.mjs
+index ee32fc3d..019a4acc 100644
+--- a/scripts/test-report-write-scope.mjs
++++ b/scripts/test-report-write-scope.mjs
+@@ -38,3 +38,21 @@ test("credential refresh, different viewer and retired scope during session look
+   await assert.rejects(pending,/Report authorization changed/);assert.equal(sends,0);
+  }
+ });
++
++test("an unconfirmed report receipt returns control, neither cancels nor retries the original, and ignores late settlement",async()=>{
++ const {ReportReceiptUnknown,waitForReportReceipt}=await import("../lib/reportWrite.ts");
++ let resolve,attempts=0;
++ const held=new Promise(r=>resolve=r);attempts++;
++ const result=waitForReportReceipt(held,5);
++ await assert.rejects(result,ReportReceiptUnknown);assert.equal(attempts,1);
++ resolve({error:null});
++ await assert.rejects(result,ReportReceiptUnknown);assert.equal(attempts,1);
++ const fresh=await waitForReportReceipt(Promise.resolve({error:{code:"23505"}}),100);
++ assert.equal(fresh.error.code,"23505");assert.equal(attempts,1);
++});
++test("late transport failure after report receipt deadline cannot create a second result or rejection",async()=>{
++ const {ReportReceiptUnknown,waitForReportReceipt}=await import("../lib/reportWrite.ts");
++ let reject;const held=new Promise((_r,j)=>reject=j);const result=waitForReportReceipt(held,5);
++ await assert.rejects(result,ReportReceiptUnknown);reject(Error("late synthetic failure"));await Promise.resolve();
++ await assert.rejects(result,ReportReceiptUnknown);
++});
