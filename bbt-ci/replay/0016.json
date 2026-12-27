@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 179,
+    "name": "Verify exact exact bounded printer calibration and creator review overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/printer-marked-calibration\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"68650b6f9952826ca5c3e718b6c09f27d2830d3b\" and m[\"baseSource\"]==\"0177483ab887d27a5d9e1b321e1ef248e517c067\"\nassert m[\"baseOverlaySha256\"]==\"72cabeab66aff84971e98fb6843cf96b2578abb429419b7aa7d7376462b570d6\"\nassert len(m[\"files\"])==6 and sha(patch)==m[\"patchSha256\"]==\"f53ed6fe51a9eb0ec74cffec2d55433b0e5536f91c9db824868eaa41ce18e9ff\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact exact bounded printer calibration and creator review overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "2eee7bc0bcb339cb5a890b99907962fe649bacded79aa25bc5f354a7d46a6655"
+  }
+]

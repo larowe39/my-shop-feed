@@ -1,0 +1,38 @@
+{
+  "sourceCommit": "68650b6f9952826ca5c3e718b6c09f27d2830d3b",
+  "baseSource": "0177483ab887d27a5d9e1b321e1ef248e517c067",
+  "baseOverlaySha256": "72cabeab66aff84971e98fb6843cf96b2578abb429419b7aa7d7376462b570d6",
+  "patchSha256": "f53ed6fe51a9eb0ec74cffec2d55433b0e5536f91c9db824868eaa41ce18e9ff",
+  "files": [
+    {
+      "path": "docs/reviewed-3d-printer-parents.md",
+      "beforeSha256": "b5d952f0e4cb8a096fbcc0f39ad189ac6e7111ec27ae21567c956cea46e4ce2e",
+      "afterSha256": "2f83f63c9115ecb9b338a7912b414b757d4e08f3e4122206d69f265e687862c5"
+    },
+    {
+      "path": "lib/reviewedManufacturerModelText.ts",
+      "beforeSha256": "ed285d143dac144e29655ef3b762bdac8249e7fdcd8ad91290a2ec5775563fcf",
+      "afterSha256": "4bfcfb6c432893f9af9e70efb8189be5f55aba6c01b8196caf7d0e5d98123724"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "700e10ca4af1f5750ce4297bb8006c50ac67fc1dfdc3ef45853c6d5171d65732",
+      "afterSha256": "f4b35b5453c465826cc756e5961af259b9211d6861242a00aaae4d4f0ad29f02"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "8bd7a4dec8e718e5cbacd2d2776a00d8e49c2bfb9a9ca79cb29959d2663430b5",
+      "afterSha256": "cd84fcdd948b08675307a0edccc032772a4354ee6cb508928342ba736567d250"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "a8ac9403a50d201b84ef5c6b452473658471b2c442ccfce63efb60803868b8a6",
+      "afterSha256": "5969b324d077023dab1528ead62a668ecf1382c3642f5892f8b114ca9c6efba0"
+    },
+    {
+      "path": "scripts/test-reviewed-printer-marked-model.mjs",
+      "beforeSha256": "cd91ecf1af37a90cb5930a200a5ae496f24796878441e455438b40038fa28218",
+      "afterSha256": "9f910feddc0909d9c54de3a1191d9c68a452ddc6ad90ab914763fc58677b3163"
+    }
+  ]
+}
