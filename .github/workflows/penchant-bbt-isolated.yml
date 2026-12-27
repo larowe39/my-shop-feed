@@ -22,14 +22,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Explicit plus product picker Chromium
+          - group: Marketed punctuation and optional link Chromium
             engine: chromium
             mode: app
-            suites: '--suite taggedComposerPlusRank --suite taggedComposerPlusLegacy --keep-going'
-          - group: Explicit plus product picker Linux WebKit
+            suites: '--suite taggedComposerPlusRank --suite harioTypedSourcePlusRank --suite harioTypedSourceOff --keep-going'
+          - group: Marketed punctuation and optional link Linux WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitTaggedComposerPlusRank --suite webkitTaggedComposerPlusLegacy --keep-going'
+            suites: '--suite webkitTaggedComposerPlusLegacy --suite webkitHarioTypedSourcePlusRank --suite webkitHarioTypedSourceOn --keep-going'
           - group: Explicit plus product picker and retained privacy policies
             engine: none
             mode: policy
@@ -43,11 +43,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 183 exact pinned synthetic source verifications
+      - name: Replay 184 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 d338cf5f6f54fc678ebb46af3fa24213ebbd0c3543ec79f51c969e29089446f9 --count 183
+          python3 bbt-ci/replay/replay.py --sha256 35c469fd864364552bafc6bfdca9d8dd2a0725d2d7cf9ba9dbf5ddb1cfa1e83b --count 184
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"

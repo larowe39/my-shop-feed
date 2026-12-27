@@ -1,0 +1,102 @@
+diff --git a/lib/uploadProductSuggestionRank.ts b/lib/uploadProductSuggestionRank.ts
+index f2675719..4e78d728 100644
+--- a/lib/uploadProductSuggestionRank.ts
++++ b/lib/uploadProductSuggestionRank.ts
+@@ -16,14 +16,15 @@ const compact=(v:string)=>v.replace(/ /g,"");
+ const displayNorm=(v:string|null|undefined)=>norm(v?.normalize("NFKD").replace(/\p{M}/gu,""));
+ function fields(v:Pick<Product,"name"|"model">){
+  const identityName=norm(v.name),identityModel=norm(v.model),name=displayNorm(v.name),model=displayNorm(v.model);
+- return {identityName,identityModel,name,model,nameCompact:compact(name),modelCompact:compact(model)};
++ const looseName=normalizeCatalogText(name),looseModel=normalizeCatalogText(model);
++ return {identityName,identityModel,name,model,nameCompact:compact(name),modelCompact:compact(model),looseName,looseModel};
+ }
+ export function indexUploadStarterProducts<T extends Starter>(products:readonly T[]){
+  const byBrand=new Map<string,Indexed<T>[]>();
+  for(const row of products){const bucket=byBrand.get(row.brand)??[];bucket.push({row,...fields(row)});byBrand.set(row.brand,bucket);}
+  return byBrand;
+ }
+-function rank(term:string,q:string,value:ReturnType<typeof fields>){
++function rankLiteral(term:string,q:string,value:Pick<ReturnType<typeof fields>,"name"|"model"|"nameCompact"|"modelCompact">){
+  if(!term)return 0;
+  const names=[value.name,value.model].filter(Boolean),joined=[value.nameCompact,value.modelCompact].filter(Boolean);
+  if(names.includes(term)||q.length>=3&&joined.includes(q))return 0;
+@@ -32,6 +33,15 @@ function rank(term:string,q:string,value:ReturnType<typeof fields>){
+  if(names.some(n=>n.includes(term))||q.length>=3&&joined.some(n=>n.includes(q)))return 3;
+  return 4; // live alias-index candidates may not expose the typed alias
+ }
++// A creator may omit punctuation while typing. Retain the legacy loose
++// search lane only when no explicit plus was entered; literal exact options
++// still rank ahead of a punctuation-omitting result and identities stay distinct.
++function rank(term:string,q:string,value:ReturnType<typeof fields>){
++ const strict=rankLiteral(term,q,value);
++ if(strict<4||term.includes("+"))return strict;
++ const loose=rankLiteral(term,q,{name:value.looseName,model:value.looseModel,nameCompact:compact(value.looseName),modelCompact:compact(value.looseModel)});
++ return loose===4?4:Math.max(1,loose);
++}
+ export function rankUploadProductSuggestions<T extends Starter,P extends Product>({brand,term,live,starter,fromStarter,limit=20}:{
+  brand:string;term:string;live:readonly P[];starter:ReturnType<typeof indexUploadStarterProducts<T>>;fromStarter:(row:T)=>P;limit?:number
+ }):P[]{
+@@ -65,11 +75,12 @@ export function rankUploadProductSuggestions<T extends Starter,P extends Product
+ // Both picker modes distinguish explicit marketed plus signs; other matching
+ // behavior stays unchanged, including aliases returned by the live index.
+ export function mergeLegacyUploadProductSuggestions<T extends Starter,P extends Product>({brand,term,live,starter,fromStarter}:{brand:string;term:string;live:readonly P[];starter:readonly T[];fromStarter:(row:T)=>P}):P[]{
+- const search=norm(term),compactProduct=(value:string|null|undefined)=>compact(norm(value));
++ const explicit=norm(term).includes("+"),searchNorm=explicit?norm:normalizeCatalogText;
++ const search=searchNorm(term),compactProduct=(value:string|null|undefined)=>compact(searchNorm(value));
+  const results=[...live],known=new Set(results.map(({name})=>norm(name)));
+  for(const item of starter){
+   const name=norm(item.name);
+-  const matches=!search||name.includes(search)||norm(item.model).includes(search)||compactProduct(item.name).includes(compactProduct(term))||compactProduct(item.model).includes(compactProduct(term));
++  const matches=!search||searchNorm(item.name).includes(search)||searchNorm(item.model).includes(search)||compactProduct(item.name).includes(compactProduct(term))||compactProduct(item.model).includes(compactProduct(term));
+   if(item.brand!==brand||!matches||known.has(name))continue;
+   const product=fromStarter(item);
+   if(product.id!==null)throw Error("Starter suggestion cannot claim a live identity");
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index f02c7b19..e537e306 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -676,6 +676,8 @@ const baseSuites = Object.freeze({
+   harioKettleCreatorOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_HARIO_CREATOR:"on",PENCHANT_SMOKE_HARIO_CREATOR_LEAF:"kettle"},
+   harioBrewerCreatorOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_HARIO_CREATOR:"on",PENCHANT_SMOKE_HARIO_CREATOR_LEAF:"brewer"},
+   webkitHarioGrinderCreatorOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_HARIO_CREATOR:"on",PENCHANT_SMOKE_HARIO_CREATOR_LEAF:"grinder"},
++  harioTypedSourcePlusRank:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_COFFEE_EQUIPMENT_TYPED_SOURCE:"hario-on"},
++  webkitHarioTypedSourcePlusRank:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_COFFEE_EQUIPMENT_TYPED_SOURCE:"hario-off"},
+   harioTypedSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_COFFEE_EQUIPMENT_TYPED_SOURCE:"hario-on"},
+   harioTypedSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_COFFEE_EQUIPMENT_TYPED_SOURCE:"hario-off"},
+   webkitHarioTypedSourceOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_COFFEE_EQUIPMENT_TYPED_SOURCE:"hario-on"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 3985e92a..097abd6c 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -16579,6 +16579,8 @@ test(discoveryPhotoRecovery
+         assert.equal(await button("Brand suggestion: Hario · name only").count(),0);
+         const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true}),product=name=>button("Product suggestion: "+name);
+         await search.fill("Mini-Slim");for(const name of [plus,pro])await product(name).waitFor();assert.equal(await product("Encore ESP").count(),0);
++        await search.fill("Mini-Slim+ Ceramic Coffee Mill");await product(plus).waitFor();await product(pro).waitFor({state:"hidden"});
++        await search.fill("Mini-Slim Ceramic Coffee Mill");await product(plus).waitFor();assert.equal(await product(pro).count(),0);
+         await search.fill("Mini-Slim Pro");await product(pro).waitFor();assert.equal(await product(plus).count(),0);
+         await search.fill("Mini-Slim Pro Blue");await visibleText("No matching products for Hario. You can still post.").waitFor();assert.equal(await product(pro).count(),0);
+         await search.fill("Mini-Slim");await product(plus).press("Enter");await visibleText("Home · Filled from the product").waitFor();
+diff --git a/scripts/test-upload-product-suggestion-rank.mjs b/scripts/test-upload-product-suggestion-rank.mjs
+index a9abe468..f2fec321 100644
+--- a/scripts/test-upload-product-suggestion-rank.mjs
++++ b/scripts/test-upload-product-suggestion-rank.mjs
+@@ -70,3 +70,18 @@ test("the exact product display identity changes only explicit plus separators",
+  assert.notEqual(uploadProductIdentityNorm("B2+"),uploadProductIdentityNorm("B2"));
+  assert.equal(uploadProductIdentityNorm("B2 ＋"),uploadProductIdentityNorm("B2+"));
+ });
++
++test("omitting plus inside a known marketed name remains discoverable in both pickers",()=>{
++ const makerCases=[["bose","Revolve II","SoundLink Revolve+ II"],["dyson","Hot Cool","Purifier Hot+Cool Formaldehyde HP09"],["hario","Mini-Slim Ceramic Coffee Mill","Mini-Slim+ Ceramic Coffee Mill"],["original-prusa","CORE One Gen 2","CORE One+ (Gen 2)"]];
++ for(const [brand,term,name] of makerCases){
++  const args={brand,term,live:[],fromStarter};
++  assert.ok(rankUploadProductSuggestions({...args,starter:indexed}).some(x=>x.name===name),term);
++  assert.ok(mergeLegacyUploadProductSuggestions({...args,starter}).some(x=>x.name===name),term);
++ }
++ const synthetic=[{brand:"fictional",slug:"plus",name:"Model X+ Edition",model:"X+ Edition",category:"electronics"},{brand:"fictional",slug:"base",name:"Model X Edition",model:"X Edition",category:"electronics"}];
++ const args={brand:"fictional",live:[],fromStarter};
++ assert.deepEqual(rankUploadProductSuggestions({...args,term:"X Edition",starter:indexUploadStarterProducts(synthetic)}).map(x=>x.key),["base","plus"]);
++ assert.deepEqual(rankUploadProductSuggestions({...args,term:"X+ Edition",starter:indexUploadStarterProducts(synthetic)}).map(x=>x.key),["plus"]);
++ assert.deepEqual(mergeLegacyUploadProductSuggestions({...args,term:"X Edition",starter:synthetic}).map(x=>x.key),["plus","base"]);
++ assert.deepEqual(mergeLegacyUploadProductSuggestions({...args,term:"X+ Edition",starter:synthetic}).map(x=>x.key),["plus"]);
++});

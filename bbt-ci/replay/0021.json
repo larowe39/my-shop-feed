@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 184,
+    "name": "Verify exact plus-omitted marketed product search overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/upload-plus-omission-search\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"79b8288ace1c4bc8d6a74cbc1a80b67fe97a3cfe\" and m[\"baseSource\"]==\"e65beacfb20361cf9cac8a5b24a282d02b8f492f\"\nassert m[\"baseOverlaySha256\"]==\"7916fb2063bba180a8554832cbfb3f3ca13510b0fa28ee9db8fc889af0ff2f9a\"\nassert len(m[\"files\"])==4 and sha(patch)==m[\"patchSha256\"]==\"75557a29362c62e3e09bbab10eeb3b5da360ee369470bbfcf5e019d839566c14\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact plus-omitted marketed product search overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "c1a12e5938615b03178332c135fe7f4c88f43a6124665ee849a0341faca56e46"
+  }
+]
