@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Private label crop and original Red Bull photo Chromium
+          - group: Garage opener manual identity and Home discovery Chromium
             engine: chromium
             mode: app
-            suites: '--suite redBullAdjacentSplitCropRecovery --keep-going'
-          - group: Private label crop and original Red Bull photo WebKit
+            suites: '--suite garageOpenerChamberlainViewer --suite garageOpenerGenieViewer --keep-going'
+          - group: Garage opener manual identity and Home discovery WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitParityRedBullAdjacentSplitCropRecovery --keep-going'
-          - group: Red Bull private crop and exact source policies
+            suites: '--suite webkitParityGarageOpenerChamberlainViewer --suite webkitParityGarageOpenerGenieViewer --keep-going'
+          - group: Garage opener source, public discovery and native policy
             engine: policy
             mode: policy
             suites: ''
@@ -6475,6 +6475,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified four exact private crop recovery test files.")
           PYOVERLAY
+      - name: Verify exact garage opener model catalog and public discovery overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/garage-opener-catalog-discovery")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="c21f3ddddff12544d8c5adeec7b51ecf85d3ea20dfa232649d77dfa7c4a8351b" and len(m["files"])==16
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="92c792fb80c8b7d3e79c75d79f4aae0259ca97d96f44f3e12db8b6a25ac9a7b8"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("catalog-data/","docs/","lib/","scripts/"))
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"], f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified sixteen exact garage opener model catalog and public discovery files.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -6491,7 +6512,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact Red Bull split conflict and feature independence
+      - name: Verify exact garage opener source, metadata and public discovery
         if: matrix.mode == 'policy'
         timeout-minutes: 12
         run: |
@@ -6499,11 +6520,10 @@ jobs:
           node scripts/validate-catalog-data.js
           node scripts/sync-upload-catalog-starter.mjs --check
           node scripts/reviewed-catalog-baseline.mjs --check
-          TESTS='scripts/test-split-reviewed-maker-safety.mjs scripts/test-local-known-printed-brand.mjs scripts/test-weak-reviewed-maker-guidance.mjs scripts/test-local-web-label-input.mjs scripts/test-native-vision-label-policy.mjs scripts/test-native-label-region.mjs scripts/test-reviewed-garage-seal-catalog.mjs scripts/test-canonical-mode-routing.mjs'
-          node --test $TESTS
-          EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW=1 EXPO_PUBLIC_PENCHANT_LOCAL_WEAK_REVIEWED_MAKER_GUIDANCE=1 node --test $TESTS
+          node --test scripts/test-reviewed-garage-opener-catalog.mjs scripts/test-garage-opener-public-discovery.mjs scripts/test-staging-garage-opener-catalog-readiness.mjs scripts/test-garage-seal-public-discovery.mjs scripts/test-reviewed-garage-seal-catalog.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-catalog-baseline.mjs
           npx --no-install tsc --noEmit
-      - name: Verify explicit private crop, unchanged original publish and independent viewer recovery
+          node scripts/check-native-pilot.mjs --creator-tagged-home-fixture "app/category/[category].tsx" "app/(tabs)/upload.tsx" lib/creatorTaggedFitnessBrowse.ts lib/uploadCatalog.ts
+      - name: Verify manual garage opener identity, original publish and independent viewer recovery
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:

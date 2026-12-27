@@ -1,0 +1,88 @@
+{
+  "baseOverlaySha256": "c21f3ddddff12544d8c5adeec7b51ecf85d3ea20dfa232649d77dfa7c4a8351b",
+  "sourceCommit": "5029b283fa282989e61e48f3571c554662336924",
+  "baseSource": "ba528b969ffec07441a86986638ce1ad0ec9a323",
+  "patchSha256": "92c792fb80c8b7d3e79c75d79f4aae0259ca97d96f44f3e12db8b6a25ac9a7b8",
+  "files": [
+    {
+      "path": "catalog-data/home/chamberlain.json",
+      "beforeSha256": null,
+      "afterSha256": "c847b40c21d72e25c06d96da52e9311ea576a207f607bbd5914768b097f0311c"
+    },
+    {
+      "path": "catalog-data/home/genie.json",
+      "beforeSha256": null,
+      "afterSha256": "10ae67fd44623d2a7cb01ecd549907b0d0d44bfc94bd81dac84cb571891acd31"
+    },
+    {
+      "path": "catalog-data/taxonomy.json",
+      "beforeSha256": "21b091b2c43a78cca0ac0e782f2b6cbcd5f4578b7dbc4bcb49052c03b0725dba",
+      "afterSha256": "f2779f5639c45483cf8490bf7f12bd33748234ca0d5e5eae7b42e09f5b8fb470"
+    },
+    {
+      "path": "docs/reviewed-garage-opener-catalog.md",
+      "beforeSha256": null,
+      "afterSha256": "5854f5669d700197edcaf11d7e092947bdfb3bbf148d6426fa6d0073422da902"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "5a8d1df5acd2fc4f891cf6c5b8b4107b00524b4c1ccdc30fd201b21e758cf3ee",
+      "afterSha256": "a3e5e77d6506ff78d74184bd0290e9314fc103103d6efd415c5ae55d7ca80b3c"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "e3b718490145ec57c8efa4ea9dbe65a756fbea0404a8fa3af5434eb0cfb1c784",
+      "afterSha256": "2c95a20e26e592850cc91539ae9d8068995e14d29e2aa13184f8e0d903c61a2a"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "d8b2545abc6451d788929f742c7091fa864172f2f5b151018b282f76a1e365dd",
+      "afterSha256": "11d77719e5dc6f622c3173585d2616ab2becd2924fb8e7500b370a1cc7eb1990"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "747e2792af22e68ad326b943b6e8497212fff51bf2bc79235abbe2498974e1db",
+      "afterSha256": "edd77e019e5ca15c941690952cc2e4b9c7a78a06f7e25f43bb7b74eed7c03a4c"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "8c129ba7f7a638dec2d66f9454ce3009d06ff5b7e2b451f16fc6759347b88c52",
+      "afterSha256": "9c93bea89ce4452c10810c9b97fd423c71e650f86d7228b86529b84c1c787113"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "2c306cf7f6f61fbb14d8a92ee7deb54d61dc8967a4418ed5864f7df31cff7326",
+      "afterSha256": "fef1cda9da5f8da6437cda31e87dc8eab37030ca06cef81aa60f6c427a9e4032"
+    },
+    {
+      "path": "scripts/staging/read-garage-opener-catalog-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "2d6e8d46af1bb4db3ce64a11ca98f1fef9b5068bc750206742f374f3efac6778"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "f6df0f1056360de1e8a4acd0ff8c0bfeccd119219b110f54a743069a5f70a109",
+      "afterSha256": "3fd92d6ab0e528591cc8724c88049435f5f88782b427db1abb3a480855745af9"
+    },
+    {
+      "path": "scripts/test-garage-opener-public-discovery.mjs",
+      "beforeSha256": null,
+      "afterSha256": "154f7b4b2d363c3cd65ad1dd4801ac5119efaec88d26d98d88c0bf452ab0ad22"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "1f3f0026771094423967999fcb489b148d58c11d4205c0ee8969623d39a1e96a",
+      "afterSha256": "e0f4f43a72556adbf6790edc0ffd46c44ee7e4e5d15737aea4664e5fbb119d2b"
+    },
+    {
+      "path": "scripts/test-reviewed-garage-opener-catalog.mjs",
+      "beforeSha256": null,
+      "afterSha256": "e53a27b6591aa5ecc4a7094497357b092df4f0c9369d736a5b688c2aa07b5401"
+    },
+    {
+      "path": "scripts/test-staging-garage-opener-catalog-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "981fa63512e947d41086c7984c3a372705c303132e5191ca5cd0bde1b6513dcd"
+    }
+  ]
+}

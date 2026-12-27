@@ -1,0 +1,591 @@
+diff --git a/catalog-data/home/chamberlain.json b/catalog-data/home/chamberlain.json
+new file mode 100644
+index 0000000..068fc14
+--- /dev/null
++++ b/catalog-data/home/chamberlain.json
+@@ -0,0 +1,73 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "home",
++  "brand": {
++    "slug": "chamberlain",
++    "name": "Chamberlain",
++    "websiteUrl": "https://www.chamberlain.com/"
++  },
++  "families": [
++    {
++      "slug": "garage-door-openers",
++      "name": "Garage Door Openers",
++      "subcategoryPath": [
++        "home-improvement",
++        "garage-door-openers"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "chamberlain-b4603t",
++      "name": "Garage Door Opener B4603T",
++      "family": "garage-door-openers",
++      "subcategoryPath": [
++        "home-improvement",
++        "garage-door-openers"
++      ],
++      "modelNumber": "B4603T",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.chamberlain.com/garage-door-openers/high-tech/",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "chamberlain-b4613t",
++      "name": "Garage Door Opener B4613T",
++      "family": "garage-door-openers",
++      "subcategoryPath": [
++        "home-improvement",
++        "garage-door-openers"
++      ],
++      "modelNumber": "B4613T",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.chamberlain.com/garage-door-openers/high-tech/",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "chamberlain-b6713t",
++      "name": "Garage Door Opener B6713T",
++      "family": "garage-door-openers",
++      "subcategoryPath": [
++        "home-improvement",
++        "garage-door-openers"
++      ],
++      "modelNumber": "B6713T",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.chamberlain.com/garage-door-openers/high-tech/",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/catalog-data/home/genie.json b/catalog-data/home/genie.json
+new file mode 100644
+index 0000000..5a92952
+--- /dev/null
++++ b/catalog-data/home/genie.json
+@@ -0,0 +1,73 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "home",
++  "brand": {
++    "slug": "genie",
++    "name": "Genie",
++    "websiteUrl": "https://www.geniecompany.com/"
++  },
++  "families": [
++    {
++      "slug": "garage-door-openers",
++      "name": "Garage Door Openers",
++      "subcategoryPath": [
++        "home-improvement",
++        "garage-door-openers"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "genie-2055",
++      "name": "Garage Door Opener 2055",
++      "family": "garage-door-openers",
++      "subcategoryPath": [
++        "home-improvement",
++        "garage-door-openers"
++      ],
++      "modelNumber": "2055",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.geniecompany.com/garage-door-opener-/model-2055",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "genie-6172",
++      "name": "Garage Door Opener 6172",
++      "family": "garage-door-openers",
++      "subcategoryPath": [
++        "home-improvement",
++        "garage-door-openers"
++      ],
++      "modelNumber": "6172",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.geniecompany.com/garage-door-opener-/model-6172",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "genie-7155",
++      "name": "Garage Door Opener 7155",
++      "family": "garage-door-openers",
++      "subcategoryPath": [
++        "home-improvement",
++        "garage-door-openers"
++      ],
++      "modelNumber": "7155",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.geniecompany.com/garage-door-opener-/model-7155",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/catalog-data/taxonomy.json b/catalog-data/taxonomy.json
+index 32631a6..6514d14 100644
+--- a/catalog-data/taxonomy.json
++++ b/catalog-data/taxonomy.json
+@@ -219,7 +219,8 @@
+             { "slug": "rigid-foam-insulation", "name": "Rigid Foam Insulation", "sortOrder": 20 },
+             { "slug": "garage-door-bottom-seals", "name": "Garage Door Bottom Seals", "sortOrder": 30 },
+             { "slug": "garage-door-perimeter-seals", "name": "Garage Door Perimeter Seals", "sortOrder": 40 },
+-            { "slug": "garage-door-thresholds", "name": "Garage Door Thresholds", "sortOrder": 50 }
++            { "slug": "garage-door-thresholds", "name": "Garage Door Thresholds", "sortOrder": 50 },
++            { "slug": "garage-door-openers", "name": "Garage Door Openers", "sortOrder": 60 }
+           ]
+         }
+       ]
+diff --git a/docs/reviewed-garage-opener-catalog.md b/docs/reviewed-garage-opener-catalog.md
+new file mode 100644
+index 0000000..7d3054c
+--- /dev/null
++++ b/docs/reviewed-garage-opener-catalog.md
+@@ -0,0 +1,7 @@
++# Garage door opener model catalog (offline candidate)
++
++Reviewed 2026-12-27. Six manually selectable, manufacturer-listed model parents in Home > Home Improvement > Garage Door Openers. [Chamberlain's US model overview](https://www.chamberlain.com/garage-door-openers/high-tech/) identifies B4603T, B4613T and B6713T. Its individual commerce links redirected to the general homepage during review, so the model overview is evidence only, not an exact product link. Genie independently identifies [2055](https://www.geniecompany.com/garage-door-opener-/model-2055), [6172](https://www.geniecompany.com/garage-door-opener-/model-6172) and [7155](https://www.geniecompany.com/garage-door-opener-/model-7155). Genie marketing family names vary across support pages; use unambiguous model-level names rather than mapping marketing aliases to hardware variants.
++
++No inferred UPC, color, variant, compatibility, price, availability, device integration, installation or link offer. Model suffixes and packages are not collapsed. No OCR or automatic model suggestion from an opener, remote, barcode, serial number, access code or setup QR. Creator photos should not expose access/registration information. No manufacturer images or live device data.
++
++The existing opt-in public Home photo funnel uses exact creator-entered maker and product label only. It does not recognize a device or verify identity. Approved distinct public photos can group by that label; private, linked, withheld, conflicting, pending or unknown photos cannot enter this lane. Readiness SQL checks exact metadata only and requires separately authorized read-only Staging execution.
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index 6723dd4..9e89e05 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -42,6 +42,8 @@ import insulfoam from "../catalog-data/home/insulfoam.json" with {type:"json"};
+ import matador from "../catalog-data/home/matador.json" with {type:"json"};
+ import mdBuildingProducts from "../catalog-data/home/m-d-building-products.json" with {type:"json"};
+ import frostKing from "../catalog-data/home/frost-king.json" with {type:"json"};
++import chamberlain from "../catalog-data/home/chamberlain.json" with {type:"json"};
++import genie from "../catalog-data/home/genie.json" with {type:"json"};
+ import oxo from "../catalog-data/home/oxo.json" with {type:"json"};
+ import keurig from "../catalog-data/home/keurig.json" with {type:"json"};
+ import baratza from "../catalog-data/home/baratza.json" with {type:"json"};
+@@ -369,8 +371,10 @@ const homeImprovementOrigins:Readonly<Record<string,string>>=Object.freeze({
+  matador:"https://www.matadorinsulation.com",
+  "m-d-building-products":"https://mdbuildingproducts.com",
+  "frost-king":"https://www.frostking.com",
++ chamberlain:"https://www.chamberlain.com",
++ genie:"https://www.geniecompany.com",
+ });
+-for(const doc of [owensCorning,insulfoam,matador,mdBuildingProducts,frostKing])for(const p of doc.products){
++for(const doc of [owensCorning,insulfoam,matador,mdBuildingProducts,frostKing,chamberlain,genie])for(const p of doc.products){
+  const type=p.subcategoryPath[1],equipmentName=homeImprovementLeaves.get(type);
+  if(!equipmentName||p.subcategoryPath.join("/")!=="home-improvement/"+type||p.family!==type||p.source.type!=="manufacturer"||p.source.market!=="US"||
+     new URL(p.source.url).origin!==homeImprovementOrigins[doc.brand.slug]||p.variants.length!==0)continue;
+diff --git a/lib/uploadCatalogBrands.json b/lib/uploadCatalogBrands.json
+index 619e688..6a6f7a4 100644
+--- a/lib/uploadCatalogBrands.json
++++ b/lib/uploadCatalogBrands.json
+@@ -175,6 +175,10 @@
+     "slug": "cerave",
+     "name": "CeraVe"
+   },
++  {
++    "slug": "chamberlain",
++    "name": "Chamberlain"
++  },
+   {
+     "slug": "chemical-guys",
+     "name": "Chemical Guys"
+@@ -291,6 +295,10 @@
+     "slug": "gearwrench",
+     "name": "GEARWRENCH"
+   },
++  {
++    "slug": "genie",
++    "name": "Genie"
++  },
+   {
+     "slug": "glencairn",
+     "name": "Glencairn"
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index 0d833d9..88d39a8 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -347,6 +347,9 @@
+   {"brand":"cerave","slug":"cerave-hydrating-cream-to-foam-cleanser","name":"Hydrating Cream-to-Foam Cleanser","model":null,"category":"beauty"},
+   {"brand":"cerave","slug":"cerave-hydrating-facial-cleanser","name":"Hydrating Facial Cleanser","model":null,"category":"beauty"},
+   {"brand":"cerave","slug":"cerave-moisturizing-cream","name":"Moisturizing Cream","model":null,"category":"beauty"},
++  {"brand":"chamberlain","slug":"chamberlain-b4603t","name":"Garage Door Opener B4603T","model":"B4603T","category":"home"},
++  {"brand":"chamberlain","slug":"chamberlain-b4613t","name":"Garage Door Opener B4613T","model":"B4613T","category":"home"},
++  {"brand":"chamberlain","slug":"chamberlain-b6713t","name":"Garage Door Opener B6713T","model":"B6713T","category":"home"},
+   {"brand":"chemical-guys","slug":"chemical-guys-hydro-wash","name":"HydroSuds Wash","model":"HydroSuds","category":"automotive"},
+   {"brand":"chemical-guys","slug":"chemical-guys-v7","name":"V7 Optical Enhancing Polish","model":"V7","category":"automotive"},
+   {"brand":"citizen","slug":"citizen-ana-digi-temp-jg2101-78e","name":"Ana-Digi Temp JG2101-78E","model":"JG2101-78E","category":"watches"},
+@@ -517,6 +520,9 @@
+   {"brand":"gearwrench","slug":"gearwrench-80552","name":"14 Piece 3/8 in Drive 6-Point Standard Metric Socket Set","model":"80552","category":"automotive"},
+   {"brand":"gearwrench","slug":"gearwrench-80553","name":"13 Piece 3/8 in Drive 6-Point Standard SAE Socket Set","model":"80553","category":"automotive"},
+   {"brand":"gearwrench","slug":"gearwrench-80565","name":"10 Piece 3/8 in Drive 6-Point Flex Metric Socket Set","model":"80565","category":"automotive"},
++  {"brand":"genie","slug":"genie-2055","name":"Garage Door Opener 2055","model":"2055","category":"home"},
++  {"brand":"genie","slug":"genie-6172","name":"Garage Door Opener 6172","model":"6172","category":"home"},
++  {"brand":"genie","slug":"genie-7155","name":"Garage Door Opener 7155","model":"7155","category":"home"},
+   {"brand":"glencairn","slug":"glencairn-copita","name":"Glencairn Copita","model":null,"category":"home"},
+   {"brand":"glencairn","slug":"glencairn-glass","name":"Glencairn Glass","model":null,"category":"home"},
+   {"brand":"glencairn","slug":"glencairn-mixer","name":"Glencairn Mixer","model":null,"category":"home"},
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index bb12908..77daa3b 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -18,7 +18,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+  if(["llbean-manual","llbean-manual-off"].includes(knownBrandMode))return knownBrandMode;
+  if(knownBrandMode==="arai-helmet-manual"&&["on","off"].includes(weakMakerGuidanceMode))return (weakMakerLedgerMode?"weak-maker-ledger-":"weak-maker-guidance-")+weakMakerGuidanceMode;
+- if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
++ if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","garage-opener-chamberlain","garage-opener-genie","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"){
+   if(["mitutoyo-legacy","mitutoyo-legacy-off","starrett-manual","starrett-manual-off"].includes(knownBrandMode))return knownBrandMode;
+   if(["mitutoyo-model-on","mitutoyo-model-off","stanley-model-on","stanley-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index 372e160..e74fb1e 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "e42c2511682f5ad4f76a854f3e470506fb568a65f3654f55d7b40dbd8ad5f2dc",
+-  "starterSha256": "b2844e3bb8f50f437b5eb68b90929d061b3165941ebd913c6e5d6eb1e00e9f7a",
++  "manifestSha256": "ad9dda1f1f049083256f10a17b6ab1b3787bbbe102465d877a2f6a94da2a3c22",
++  "starterSha256": "53cc9ce04f4fc83c638af6b1eaa6480226899272a9b9bb7d59547ed028187339",
+   "manifest": {
+-    "files": 255,
+-    "brands": 249,
+-    "products": 1589,
+-    "sourceBackedProducts": 527,
++    "files": 257,
++    "brands": 251,
++    "products": 1595,
++    "sourceBackedProducts": 533,
+     "directCodeProducts": 25,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+-    "brands": 249,
+-    "products": 1589,
++    "brands": 251,
++    "products": 1595,
+     "directCodeProducts": 25,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1465,
++    "noSupportedCodes": 1471,
+     "globallySuggestible": 25,
+     "globallySuggestibleWithVariantIndexes": 124,
+     "suggestibleWithinBrand": 124,
+@@ -101,10 +101,10 @@
+       },
+       {
+         "category": "home",
+-        "products": 165,
++        "products": 171,
+         "directCodeProducts": 0,
+         "variantOnlyProducts": 5,
+-        "noSupportedCodes": 160,
++        "noSupportedCodes": 166,
+         "globallySuggestible": 0,
+         "globallySuggestibleWithVariantIndexes": 5,
+         "suggestibleWithinBrand": 5
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 9fcc56a..4658e24 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -331,6 +331,8 @@ const baseSuites = Object.freeze({
+   redBullAdjacentSplitCropRecovery:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"redbull-split-crop-recovery",PENCHANT_SMOKE_DIRECT_LOCAL_CROP_RECOVERY:"on",PENCHANT_SMOKE_COMPACT_LOCAL_LABEL_RECOVERY:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   redBullAdjacentSplitVetoOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"redbull-split-veto-on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   redBullAdjacentSplitVetoOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"redbull-split-veto-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  garageOpenerChamberlainViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"garage-opener-chamberlain",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  garageOpenerGenieViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"garage-opener-genie",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   garageSealMdCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"garage-seal-md-manual",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   garageSealMdDiscoveryViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"garage-seal-md-discovery",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   garageSealMdPrintedViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"garage-seal-md-printed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_WEAK_MAKER_GUIDANCE:"on",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+@@ -1858,6 +1860,8 @@ const webkitPhotoPilotParity = Object.freeze({
+   webkitParityRedBullAdjacentSplitCropRecovery:"redBullAdjacentSplitCropRecovery",
+   webkitParityRedBullAdjacentSplitVetoOn:"redBullAdjacentSplitVetoOn",
+   webkitParityRedBullAdjacentSplitVetoOff:"redBullAdjacentSplitVetoOff",
++  webkitParityGarageOpenerChamberlainViewer:"garageOpenerChamberlainViewer",
++  webkitParityGarageOpenerGenieViewer:"garageOpenerGenieViewer",
+   webkitParityGarageSealMdCreatorViewer:"garageSealMdCreatorViewer",
+   webkitParityGarageSealMdDiscoveryViewer:"garageSealMdDiscoveryViewer",
+   webkitParityGarageSealMdPrintedViewer:"garageSealMdPrintedViewer",
+diff --git a/scripts/staging/read-garage-opener-catalog-readiness.sql b/scripts/staging/read-garage-opener-catalog-readiness.sql
+new file mode 100644
+index 0000000..818c48e
+--- /dev/null
++++ b/scripts/staging/read-garage-opener-catalog-readiness.sql
+@@ -0,0 +1,56 @@
++-- Public manufacturer name and taxonomy metadata only. Separate Staging
++-- authorization is required even to run these read-only checks.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected(brand_slug,brand_name,product_slug,product_name,family_slug,family_name,model_number) as (
++ values
++  ('chamberlain', 'Chamberlain', 'chamberlain-b4603t', 'Garage Door Opener B4603T', 'garage-door-openers', 'Garage Door Openers', 'B4603T'),
++  ('chamberlain', 'Chamberlain', 'chamberlain-b4613t', 'Garage Door Opener B4613T', 'garage-door-openers', 'Garage Door Openers', 'B4613T'),
++  ('chamberlain', 'Chamberlain', 'chamberlain-b6713t', 'Garage Door Opener B6713T', 'garage-door-openers', 'Garage Door Openers', 'B6713T'),
++  ('genie', 'Genie', 'genie-2055', 'Garage Door Opener 2055', 'garage-door-openers', 'Garage Door Openers', '2055'),
++  ('genie', 'Genie', 'genie-6172', 'Garage Door Opener 6172', 'garage-door-openers', 'Garage Door Openers', '6172'),
++  ('genie', 'Genie', 'genie-7155', 'Garage Door Opener 7155', 'garage-door-openers', 'Garage Door Openers', '7155')
++), inspection as (
++ select e.*,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++  (select count(*) from public.catalog_brands b where b.slug=e.brand_slug and b.name=e.brand_name) as maker_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++   where b.slug=e.brand_slug and lower(trim(p.name))=lower(trim(e.product_name))) as name_claims,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++   where b.slug=e.brand_slug and upper(trim(p.model_number))=upper(trim(e.model_number))) as model_claims,
++  (select count(*) from public.catalog_subcategories s join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++   join public.catalog_categories c on c.id=s.category_id where c.slug='home' and c.name='Home'
++   and s.slug=e.family_slug and s.name=e.family_name and root.slug='home-improvement' and root.name='Home Improvement'
++   and root.category_id=s.category_id and root.parent_subcategory_id is null) as path_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++   where p.slug=e.product_slug and b.slug=e.brand_slug and b.name=e.brand_name and p.name=e.product_name and p.model_number=e.model_number) as exact_identity,
++  (select count(*) from public.catalog_products p join public.catalog_subcategories s on s.id=p.subcategory_id
++   join public.catalog_subcategories root on root.id=s.parent_subcategory_id join public.catalog_categories c on c.id=s.category_id
++   join public.catalog_product_families f on f.id=p.family_id where p.slug=e.product_slug and c.slug='home'
++   and c.name='Home' and s.slug=e.family_slug and s.name=e.family_name
++   and root.slug='home-improvement' and root.name='Home Improvement' and root.category_id=s.category_id and root.parent_subcategory_id is null
++   and f.brand_id=p.brand_id and f.slug=e.family_slug and f.name=e.family_name and f.subcategory_id=s.id) as exact_path_family,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug and p.status='active'
++   and p.release_year is null and p.model_number=e.model_number and p.upc is null and p.gtin is null and p.mpn is null
++   and not exists(select 1 from public.catalog_product_variants v where v.product_id=p.id)) as exact_parent
++ from expected e
++), outcomes as (
++ select product_slug,product_name,brand_slug,
++ case when slug_count=0 then 'missing-parent'
++      when slug_count<>1 or maker_count<>1 then 'ambiguous-identity'
++      when exact_identity<>1 then 'identity-mismatch'
++      when name_claims<>1 then 'name-collision'
++      when model_claims<>1 then 'model-collision'
++      when path_count<>1 or exact_path_family<>1 then 'path-family-mismatch'
++      when exact_parent<>1 then 'unexpected-package-or-status'
++      else 'exact-reviewed-model' end as outcome
++ from inspection
++)
++select jsonb_build_object('scope','public garage opener metadata only; not physical identity, access, fit, package, installation, safety or availability',
++ 'expected_count',count(*),'exact_count',count(*) filter(where outcome='exact-reviewed-model'),
++ 'garage_opener_models_present',count(*)=6 and bool_and(outcome='exact-reviewed-model'),
++ 'apply_approved',false,'physical_device_tested',false,
++ 'rows',jsonb_agg(to_jsonb(outcomes) order by product_slug)) as garage_opener_readiness
++from outcomes;
++rollback;
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index 5bac6b0..113f743 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -84,3 +84,5 @@ test("manual insulation journeys must reach their own full posting endpoint",()=
+ test("manual garage seal journeys require their own exact creator endpoint",()=>{for(const knownBrandMode of ["garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
+ 
+ test("Red Bull split conflict recovery has an exact on/off endpoint",()=>{for(const knownBrandMode of ["redbull-split-veto-on","redbull-split-veto-off","redbull-split-crop-recovery"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
++
++test("garage opener exact creator journeys cannot complete via generic Home routing",()=>{for(const knownBrandMode of ["garage-opener-chamberlain","garage-opener-genie"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
+diff --git a/scripts/test-garage-opener-public-discovery.mjs b/scripts/test-garage-opener-public-discovery.mjs
+new file mode 100644
+index 0000000..4306191
+--- /dev/null
++++ b/scripts/test-garage-opener-public-discovery.mjs
+@@ -0,0 +1,42 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import md from "../catalog-data/home/chamberlain.json" with {type:"json"};
++import frost from "../catalog-data/home/genie.json" with {type:"json"};
++import {creatorTaggedHomeBrowseEnabled,creatorTaggedFitnessRows,creatorTaggedFitnessChoices,creatorTaggedFitnessPhotos,chooseCreatorTaggedFitnessStep,retreatCreatorTaggedFitnessStep} from "../lib/creatorTaggedFitnessBrowse.ts";
++import {creatorLabelRelatedPhotos} from "../lib/creatorLabelRelatedPhotos.ts";
++const id=n=>"9a720000-0000-4000-8000-"+String(n).padStart(12,"0");
++const photo=(n,brand,product_label,extra={})=>({id:id(n),title:"Synthetic garage opener photo",category:"home",brand,product_label,user_id:id(n+100),price:null,url:null,created_at:"2026-12-26T00:00:00Z",image_url:"https://fixture.invalid/opener-"+n+".png",catalog_product_id:null,catalog_variant_id:null,moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++const docs=[md,frost],samples=docs.flatMap(d=>d.products.map(p=>({brand:d.brand.name,label:p.name}))),valid=samples.map((p,i)=>photo(i+1,p.brand,p.label));
++const unknown=[
++ photo(20,"Genie","Garage Door Opener"),photo(21,"Genie","Garage Door Opener 6172-TKV"),photo(22,"Chamberlain","Garage Door Opener 6172"),
++ photo(23,"Genie","Garage Door Opener 6172",{category:"automotive"}),photo(24,"Genie",null,{title:"Garage Door Opener 6172"}),
++ photo(25,"Genie","Garage Door Opener 6172",{catalog_product_id:id(300)}),photo(26,"Genie","Garage Door Opener 6172",{catalog_variant_id:id(301)}),
++ photo(27,"Genie","Garage Door Opener 6172",{moderation:{product_id:id(27),status:"pending",is_hidden:false,is_blurred:false}}),
++ photo(28,"Genie","Garage Door Opener 6172",{moderation:{product_id:id(28),status:"approved",is_hidden:true,is_blurred:false}}),
++ photo(29,"Genie","Garage Door Opener 6172",{moderation:{product_id:id(99),status:"approved",is_hidden:false,is_blurred:false}}),
++ photo(30,"Genie","Garage Door Opener 6172",{image_url:"https://vmyxehlsuxkgfebbbzmv.supabase.co/storage/v1/object/public/product-images/"+id(130)+"/1797850000000-a1.png"}),
++ photo(31,"Genie","Garage Door Opener 6172"),photo(31,"Chamberlain","Garage Door Opener B4603T")
++];
++const filter=(photos,enabled=true,headIds=new Set(photos.map(p=>p.id)),older=new Map(),decoded)=>creatorTaggedFitnessRows(photos,headIds,older,enabled,"home",decoded);
++test("public garage opener photo funnel groups only exact maker/family labels and keeps model and maker separate",()=>{
++ const flags={flag:"1",accountRequired:"1",backend:"http://127.0.0.1:54321",key:"offline-test-only",labelEnabled:true,canonicalEnabled:true,category:"home"};
++ assert.equal(creatorTaggedHomeBrowseEnabled(flags),true);
++ for(const over of [{flag:"0"},{accountRequired:"0"},{backend:"https://foreign.invalid"},{labelEnabled:false},{canonicalEnabled:false},{category:"automotive"}])assert.equal(creatorTaggedHomeBrowseEnabled({...flags,...over}),false);
++ const rows=filter([...valid,...unknown],true,undefined,undefined,()=>"Garage Door Opener 6172");assert.deepEqual(rows.map(r=>r.photo.id),valid.map(p=>p.id));
++ assert.deepEqual(creatorTaggedFitnessChoices(rows,{}).map(x=>[x.label,x.count]),[["Garage Door Openers",6]]);
++ let s=chooseCreatorTaggedFitnessStep(rows,{},"garage-door-openers");
++ assert.deepEqual(creatorTaggedFitnessChoices(rows,s).map(x=>[x.label,x.count]),[["Chamberlain",3],["Genie",3]]);
++ s=chooseCreatorTaggedFitnessStep(rows,s,"genie");s=chooseCreatorTaggedFitnessStep(rows,s,"genie-6172");assert.deepEqual(creatorTaggedFitnessPhotos(rows,s).map(p=>p.id),[id(5)]);
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,{...s,product:"chamberlain-b4603t"}),[]);
++ assert.equal(filter([...valid,...unknown],false).length,0);
++ const old=photo(50,"Genie","Garage Door Opener 6172");
++ assert.equal(filter([old],true,new Set(),new Map()).length,0);
++ assert.equal(filter([old],true,new Set(),new Map([[old.id,"Garage Door Opener 7155"]]))[0]?.facet.product,"genie-7155");
++});
++test("related garage opener photos never infer access, model suffix or fit nor admit generic, linked, private or withheld rows",()=>{
++ const anchor=valid[4],matching=photo(60,"Genie","Garage Door Opener 6172"),blocked=photo(61,"Genie","Garage Door Opener 6172"),withheld=photo(62,"Genie","Garage Door Opener 6172");
++ const data=[anchor,matching,blocked,withheld,...valid.filter(p=>p!==anchor),...unknown];
++ assert.deepEqual(creatorLabelRelatedPhotos(anchor,data,new Set([withheld.id]),seller=>seller!==blocked.user_id,null,true).map(p=>p.id),[matching.id]);
++ assert.deepEqual(creatorLabelRelatedPhotos(anchor,data,new Set(),()=>true,null,false),[]);
++ assert.deepEqual(creatorLabelRelatedPhotos(unknown.find(p=>p.id===id(30)),data,new Set(),()=>true,"Garage Door Opener 6172",true),[]);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 738d90c..ec01f7f 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -17850,6 +17850,25 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(pair,true,"Bialetti","Moka Express",{id:null,category:"home",creatorLeaf:"Coffee Makers"});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
++        if(["garage-opener-chamberlain","garage-opener-genie"].includes(knownBrandMode)){
++          const genie=knownBrandMode==="garage-opener-genie",maker=genie?"Genie":"Chamberlain",model=genie?"6172":"B4613T",alternative=genie?"7155":"B4603T",wrong=genie?"B6713T":"2055",product="Garage Door Opener "+model;
++          const button=name=>page.getByRole("button",{name,exact:true});
++          const original=await labelBytes([maker.toUpperCase(),"MODEL "+model]);
++          await pickPhoto(original,"fixture-garage-opener-model.png");
++          await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
++          assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);assert.equal(await publishWrites,0);
++          await brand.fill(maker);await button("Brand suggestion: "+maker).press("Enter");
++          const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await search.waitFor();
++          await search.fill(wrong);await visibleText("No matching products for "+maker+". You can still post.").waitFor();
++          await search.fill(alternative);await button("Product suggestion: Garage Door Opener "+alternative+", "+alternative).press("Enter");
++          await visibleText("Home · Filled from the product").waitFor();await button("Change selected product").press("Enter");
++          await search.fill(model);await button("Product suggestion: "+product+", "+model).press("Enter");
++          await visibleText("Home · Filled from the product").waitFor();await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
++          assert.equal(await button("Add official product page").count(),0);assert.equal(await page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}).inputValue(),"");
++          assert.equal(await caption.inputValue(),postTitle);assert.equal(await brand.inputValue(),maker);assert.equal(publishWrites,0);
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,product,{id:null,category:"home",creatorLeaf:"Garage Door Openers"});completeCreatorEndpoint(knownBrandMode);
++          console.log("Synthetic garage opener: typed model correction, original posted, independent viewer discovers and saves; no device identity or product link inferred.");return;
++        }
+         if(["garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto"].includes(knownBrandMode)){
+           const frost=knownBrandMode.startsWith("garage-seal-frost-"),splitVeto=knownBrandMode.endsWith("-split-veto"),printed=knownBrandMode.endsWith("-printed")||splitVeto,discover=knownBrandMode.endsWith("-discovery")||printed,maker=frost?"Frost King":"M-D Building Products",product=frost?"EPDM Rubber Garage Door Bottom Kit":"Gray Vinyl Garage Door Threshold Kit";
+           const button=name=>page.getByRole("button",{name,exact:true});
+diff --git a/scripts/test-reviewed-garage-opener-catalog.mjs b/scripts/test-reviewed-garage-opener-catalog.mjs
+new file mode 100644
+index 0000000..ef21f5d
+--- /dev/null
++++ b/scripts/test-reviewed-garage-opener-catalog.mjs
+@@ -0,0 +1,47 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import chamberlain from "../catalog-data/home/chamberlain.json" with {type:"json"};
++import genie from "../catalog-data/home/genie.json" with {type:"json"};
++import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
++import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import taxonomy from "../catalog-data/taxonomy.json" with {type:"json"};
++import official from "../lib/reviewedOfficialProductPages.json" with {type:"json"};
++import printed from "../lib/reviewedManufacturerModelRoster.json" with {type:"json"};
++import {indexUploadStarterProducts,rankUploadProductSuggestions} from "../lib/uploadProductSuggestionRank.ts";
++import {officialProductSource} from "../lib/officialProductSource.ts";
++import {reviewedManufacturerModelText} from "../lib/reviewedManufacturerModelText.ts";
++const docs=[chamberlain,genie],index=indexUploadStarterProducts(products);
++const fromStarter=p=>({id:null,key:p.slug,name:p.name,model:p.model,category:p.category});
++const picks=(brand,term)=>rankUploadProductSuggestions({brand,term,live:[],starter:index,fromStarter});
++test("six reviewed garage opener parents preserve exact brand/model while barring image or commerce inference",()=>{
++ const home=taxonomy.categories.find(c=>c.slug==="home").subcategories.find(s=>s.slug==="home-improvement");
++ assert.equal(home.subcategories.find(s=>s.slug==="garage-door-openers").name,"Garage Door Openers");
++ assert.deepEqual(docs.map(d=>d.products.map(p=>p.modelNumber)),[["B4603T","B4613T","B6713T"],["2055","6172","7155"]]);
++ for(const d of docs){
++  assert.deepEqual(brands.find(b=>b.slug===d.brand.slug),{slug:d.brand.slug,name:d.brand.name});
++  for(const p of d.products){
++   assert.deepEqual(p.subcategoryPath,["home-improvement","garage-door-openers"]);assert.equal(p.family,"garage-door-openers");
++   assert.equal(p.source.market,"US");assert.equal(p.source.type,"manufacturer");assert.equal(new URL(p.source.url).origin,new URL(d.brand.websiteUrl).origin);
++   assert.equal(p.source.url,d===chamberlain?"https://www.chamberlain.com/garage-door-openers/high-tech/":"https://www.geniecompany.com/garage-door-opener-/model-"+p.modelNumber);
++   assert.deepEqual(p.variants,[]);
++   for(const k of ["upc","gtin","mpn","price","compatibility","installation","availability","serialNumber","accessCode"])assert.equal(p[k],undefined);
++   assert.ok(!printed.some(o=>o.product===p.slug));assert.ok(!official.some(o=>o.key===p.slug));
++   const choice=fromStarter(products.find(o=>o.slug===p.slug));
++   assert.deepEqual(choice,{id:null,key:p.slug,name:p.name,model:p.modelNumber,category:"home"});
++   assert.equal(officialProductSource({...d.brand,id:null},choice),null);
++   const line=(text,top)=>({text,confidence:.98,bounds:{left:.2,top,right:.8,bottom:top+.12}});
++   assert.equal(reviewedManufacturerModelText([line(d.brand.name,.1),line(p.modelNumber,.3)]),null);
++  }
++ }
++});
++test("maker-scoped manual model choices do not invent variants or conflate close model numbers",()=>{
++ for(const d of docs){
++  assert.equal(picks(d.brand.slug,"").length,3);
++  for(const p of d.products){
++   assert.equal(picks(d.brand.slug,p.modelNumber)[0]?.key,p.slug);
++   for(const other of docs.filter(x=>x!==d))assert.ok(picks(other.brand.slug,p.modelNumber).every(x=>x.key!==p.slug));
++  }
++  assert.deepEqual(picks(d.brand.slug,"unreviewed garage opener 999"),[]);
++ }
++ assert.notEqual(picks("chamberlain","B4603T")[0].key,picks("chamberlain","B4613T")[0].key);
++});
+diff --git a/scripts/test-staging-garage-opener-catalog-readiness.mjs b/scripts/test-staging-garage-opener-catalog-readiness.mjs
+new file mode 100644
+index 0000000..7f0ee1b
+--- /dev/null
++++ b/scripts/test-staging-garage-opener-catalog-readiness.mjs
+@@ -0,0 +1,37 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++import md from "../catalog-data/home/chamberlain.json" with {type:"json"};
++import frost from "../catalog-data/home/genie.json" with {type:"json"};
++test("read-only garage opener model check reports name, path, package and status drift without hosted or physical evidence",async t=>{
++ const db=new PGlite();t.after(()=>db.close());
++ const sql=readFileSync(new URL("./staging/read-garage-opener-catalog-readiness.sql",import.meta.url),"utf8");
++ assert.match(sql,/begin transaction read only;/i);assert.match(sql,/rollback;\s*$/i);assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);
++ const docs=[md,frost],rows=docs.flatMap(d=>d.products.map(p=>({d,p})));
++ for(const {p} of rows)assert.ok(sql.includes("'"+p.slug+"'"));
++ await db.exec("create table catalog_categories(id serial primary key,slug text,name text);create table catalog_subcategories(id serial primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id serial primary key,slug text,name text);create table catalog_product_families(id serial primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id serial primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id serial primary key,product_id int,slug text,upc text,gtin text);insert into catalog_categories values(1,'home','Home');insert into catalog_subcategories values(1,1,null,'home-improvement','Home Improvement'),(2,1,1,'garage-door-openers','Garage Door Openers'),(5,1,null,'lighting','Lighting');");
++ const familyIds=new Map(),pathId=f=>{assert.equal(f,"garage-door-openers");return 2;};
++ let fid=0;
++ for(const [i,d] of docs.entries()){
++  await db.query("insert into catalog_brands values($1,$2,$3)",[i+1,d.brand.slug,d.brand.name]);
++  for(const f of d.families){familyIds.set(d.brand.slug+"/"+f.slug,++fid);await db.query("insert into catalog_product_families values($1,$2,$3,$4,$5)",[fid,i+1,pathId(f.slug),f.slug,f.name]);}
++ }
++ const read=async()=>{const out=(await db.exec(sql)).flatMap(x=>x.rows??[]);assert.equal(out.length,1);return out[0].garage_opener_readiness;};
++ assert.deepEqual([(await read()).expected_count,(await read()).exact_count],[6,0]);
++ for(const [i,{d,p}] of rows.entries())await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,model_number,status) values($1,$2,$3,$4,$5,$6,$7,'active')",[i+1,p.slug,p.name,docs.indexOf(d)+1,pathId(p.family),familyIds.get(d.brand.slug+"/"+p.family),p.modelNumber]);
++ let r=await read();assert.deepEqual([r.expected_count,r.exact_count,r.garage_opener_models_present,r.apply_approved,r.physical_device_tested],[6,6,true,false,false]);assert.ok(r.rows.every(x=>Object.keys(x).sort().join(",")==="brand_slug,outcome,product_name,product_slug"));
++ await db.query("insert into catalog_products(id,slug,name,brand_id,model_number,status) values(90,'same-maker-model','Fixture other label',1,' b4603t ','active')");
++ r=await read();assert.equal(r.exact_count,5);assert.equal(r.rows.find(x=>x.product_slug==="chamberlain-b4603t").outcome,"model-collision");
++ await db.query("delete from catalog_products where id=90");
++ // Same generic family across entirely different makers is not a false name collision.
++ await db.query("insert into catalog_products(id,slug,name,brand_id,status) values(80,'other-maker-label',$1,2,'active')",[md.products[0].name]);assert.equal((await read()).garage_opener_models_present,true);
++ await db.query("insert into catalog_products(id,slug,name,brand_id,status) values(81,'same-maker-label',$1,1,'active')",[" garage door opener b4603t "]);
++ await db.query("update catalog_products set name='Changed name' where id=2");
++ await db.query("update catalog_products set subcategory_id=5 where id=3");
++ await db.query("update catalog_products set model_number='unexpected' where id=4");
++ await db.query("insert into catalog_product_variants(product_id,slug) values(5,'unexpected-variant')");
++ await db.query("delete from catalog_products where id=6");
++ r=await read();assert.equal(r.garage_opener_models_present,false);assert.equal(r.exact_count,0);
++ assert.deepEqual(r.rows.filter(x=>x.outcome!=="exact-reviewed-model").map(x=>x.outcome).sort(),["identity-mismatch","identity-mismatch","missing-parent","name-collision","path-family-mismatch","unexpected-package-or-status"]);
++});
