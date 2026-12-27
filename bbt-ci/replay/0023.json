@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 186,
+    "name": "Verify exact strict marked Roland model review overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/piano-marked-review\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"b09b348438fa5410f7560885eaceba3f513bf78e\" and m[\"baseSource\"]==\"39727ddf1676a31a1bcc434919541d6db30bca46\"\nassert m[\"baseOverlaySha256\"]==\"106c181aa3082390308eea67a67f93f87cf8a79a9ff072926cdbb4af060677e9\"\nassert len(m[\"files\"])==8 and sha(patch)==m[\"patchSha256\"]==\"462497c84cb057db49d3c6bef249f8e0505d1adc5fd36e2bdfeb1a5a9fa852f2\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact strict marked Roland model review overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "bb79f56acc6c722155c3dc0d7fa7be8a07dc5cad28e044dfd66f93f17fb5b12d"
+  }
+]

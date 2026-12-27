@@ -1,0 +1,48 @@
+{
+  "sourceCommit": "b09b348438fa5410f7560885eaceba3f513bf78e",
+  "baseSource": "39727ddf1676a31a1bcc434919541d6db30bca46",
+  "baseOverlaySha256": "106c181aa3082390308eea67a67f93f87cf8a79a9ff072926cdbb4af060677e9",
+  "patchSha256": "462497c84cb057db49d3c6bef249f8e0505d1adc5fd36e2bdfeb1a5a9fa852f2",
+  "files": [
+    {
+      "path": "docs/reviewed-digital-piano-parents.md",
+      "beforeSha256": "f41ffe0c41c3277c05fcd5ffde85bd43c201c44f6badf7e4d87f4cc01fd4c050",
+      "afterSha256": "daee0a1f837ae531fa27cd63a89aae1a05e2687179f7af6086f78a1d5526596a"
+    },
+    {
+      "path": "lib/reviewedManufacturerModelRoster.json",
+      "beforeSha256": "a78e9b240e6ca9de8c452b3b180bcd34fb2e2ad3726241bcaedfed34c1012e92",
+      "afterSha256": "83cc61199844165125873d3bf3c887a4dd17bf4737a6ae6addf7a6a8af99e8e3"
+    },
+    {
+      "path": "lib/reviewedManufacturerModelText.ts",
+      "beforeSha256": "bd7526ba3f9595dd3a711540b2fcda71a5e4f1093c75502e6f8aae3e1b69b663",
+      "afterSha256": "8e90ad9139ea0372b7ddfa9650ee777fb246d9f006362ccdecd41af0547bb401"
+    },
+    {
+      "path": "scripts/build-reviewed-manufacturer-model-roster.mjs",
+      "beforeSha256": "314d47aa6448becd384d7600ad3fa040562d93ef61cca85cbcbccaaa1f05693e",
+      "afterSha256": "58c3df0248940a249d124cc67d5c1cf046871998f1d093b34d9040e6629aef9d"
+    },
+    {
+      "path": "scripts/test-browser-piano-marked-model.mjs",
+      "beforeSha256": null,
+      "afterSha256": "7b087a8b554ba51bd49484cbf1478b1cc27d26c1ba2231301b510764134deba1"
+    },
+    {
+      "path": "scripts/test-reviewed-digital-piano-parents.mjs",
+      "beforeSha256": "3c77d6e9118d13dc34201d6c8b382f078356293bf86b560549fc23d7ffb5baf9",
+      "afterSha256": "60e7657f11aa65d07043de1e89754ecc4651f26307a43929a0ef0846d8c7f358"
+    },
+    {
+      "path": "scripts/test-reviewed-manufacturer-model-text.mjs",
+      "beforeSha256": "2105ba8632582a2e3dabd1afa37c7e7a531c83866286e193fb356fe8574ba31f",
+      "afterSha256": "8d0e1d68dd1afee9df1894ba91fa8f4cd3a82878d7e5c50c697a343cbc808d00"
+    },
+    {
+      "path": "scripts/test-reviewed-piano-marked-model.mjs",
+      "beforeSha256": null,
+      "afterSha256": "e69ed369b46f63b3c2ccd7a672d0cdcced9acf73254e84970f8ff857a0c89471"
+    }
+  ]
+}

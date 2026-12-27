@@ -1,0 +1,222 @@
+diff --git a/docs/reviewed-digital-piano-parents.md b/docs/reviewed-digital-piano-parents.md
+index 69e4f889..6658f79a 100644
+--- a/docs/reviewed-digital-piano-parents.md
++++ b/docs/reviewed-digital-piano-parents.md
+@@ -5,3 +5,5 @@ Eight exact U.S. manufacturer parent pages, reviewed December 27, 2026, provide
+ The photo funnel admits creator-selected exact labels, without inferring keyboard identity from a photo, caption, stand, pedal or accessory. Existing name-only hints remain as a fallback if the catalog is missing; both promoted brands remain excluded from printed-maker OCR proposals pending separate calibration. No hosted database, deployment or device claims.
+ 
+ All eight exact reviewed parent URLs are eligible for explicit Add, Replace and Remove. No offer from unrecognized text, wrong maker, live variant, mismatched model or unconfirmed photo. The old reference stays visible with a mismatch warning until deliberately replaced or removed.
++
++Private marked-model candidate: two reviewed Roland codes (FP-30X and FP-90X) may be proposed for deliberate manual review only after complete explicit maker and MODEL field, strong aligned lines, and no competing readable text. All other piano parents remain typed-only, and printed-maker-only proposals stay excluded. Synthetic policy/worker proof is not a physical-device or actual label test.
+diff --git a/lib/reviewedManufacturerModelRoster.json b/lib/reviewedManufacturerModelRoster.json
+index 72effb23..75318e26 100644
+--- a/lib/reviewedManufacturerModelRoster.json
++++ b/lib/reviewedManufacturerModelRoster.json
+@@ -587,6 +587,18 @@
+     "model": "8111",
+     "category": "shoes"
+   },
++  {
++    "brand": "roland",
++    "product": "roland-fp-30x",
++    "model": "FP-30X",
++    "category": "electronics"
++  },
++  {
++    "brand": "roland",
++    "product": "roland-fp-90x",
++    "model": "FP-90X",
++    "category": "electronics"
++  },
+   {
+     "brand": "shark",
+     "product": "shark-la492",
+diff --git a/lib/reviewedManufacturerModelText.ts b/lib/reviewedManufacturerModelText.ts
+index 1626502d..d7c4cfc5 100644
+--- a/lib/reviewedManufacturerModelText.ts
++++ b/lib/reviewedManufacturerModelText.ts
+@@ -106,6 +106,18 @@ export function reviewedManufacturerModelText(lines:readonly WebLabelLine[],cate
+     return readable.length===1?fields.some(field=>literal(readable[0].text)==="ikea "+field):
+       fields.some(field=>literal(readable[0].text)==="ikea"&&literal(readable[1].text)===field&&calibratedStylePair(readable[0].bounds,readable[1].bounds));
+   }
++  if(row.brand.slug==="roland"){
++    // Strict manual proposal from the exact, explicitly marked model field.
++    // An unmarked keyboard name, comparison or generic family is not identity.
++    const allowed=new Map([["roland-fp-30x","fp-30x"],["roland-fp-90x","fp-90x"]]);
++    const literal=(value:string)=>value.normalize("NFKC").trim().replace(/\s+/gu," ").toLowerCase();
++    const code=literal(row.product.model);
++    if(allowed.get(row.product.key)!==code)return false;
++    const readable=lines.filter(line=>line&&Number.isFinite(line.confidence)&&line.confidence>=.75);
++    if(readable.length!==2||readable.some(line=>!valid(line)||line.confidence<.94||hasPrintedSensitiveMarker(line.text)))return false;
++    const fields=["model","model no","model no.","model number"].flatMap(prefix=>[prefix+" "+code,prefix+": "+code]);
++    return literal(readable[0].text)===maker&&fields.includes(literal(readable[1].text))&&calibratedStylePair(readable[0].bounds,readable[1].bounds);
++  }
+   if(row.brand.slug==="creality"||row.brand.slug==="anycubic"){
+     // Long marked printer model only. A generic label, filament/bundle
+     // marking, comparison photo or alternate hardware never identifies
+diff --git a/scripts/build-reviewed-manufacturer-model-roster.mjs b/scripts/build-reviewed-manufacturer-model-roster.mjs
+index 42272b9a..e594ab27 100644
+--- a/scripts/build-reviewed-manufacturer-model-roster.mjs
++++ b/scripts/build-reviewed-manufacturer-model-roster.mjs
+@@ -64,6 +64,10 @@ const reviewedPrinterFields=new Map([
+  ["creality-ender-3-v3-se",["creality","Creality","Ender-3 V3 SE","https://store.creality.com/products/ender-3-v3-se-3d-printer"]],
+  ["anycubic-photon-mono-m7-pro",["anycubic","Anycubic","Photon Mono M7 Pro","https://us.anycubic3d.com/products/photon-mono-m7-pro"]],
+ ]);
++const reviewedPianoFields=new Map([
++ ["roland-fp-30x","FP-30X"],
++ ["roland-fp-90x","FP-90X"],
++]);
+ const reviewedRedWingStyles=new Map([
+  ["red-wing-iron-ranger-8111",["8111","https://www.redwingshoes.com/mens/heritage/iron-ranger/iron-ranger-08111.html"]],
+  ["red-wing-iron-ranger-8085",["8085","https://www.redwingshoes.com/mens/heritage/iron-ranger/iron-ranger--08085.html"]],
+@@ -97,12 +101,15 @@ export function buildReviewedManufacturerModelRoster(docs,starterBrands=brands,s
+     (doc.brand.slug==="genie"&&doc.brand.name==="Genie"&&["2055","6172","7155"].includes(item.modelNumber)&&item.slug==="genie-"+item.modelNumber&&item.source.url==="https://www.geniecompany.com/garage-door-opener-/model-"+item.modelNumber));
+   const printerField=reviewedPrinterFields.get(item.slug);
+   const reviewedPrinter=printerField&&doc.category==="electronics"&&doc.brand.slug===printerField[0]&&doc.brand.name===printerField[1]&&item.modelNumber===printerField[2]&&item.name===printerField[2]&&item.source?.url===printerField[3]&&item.source?.type==="manufacturer"&&item.source.scope==="manufacturer-family-page"&&item.source.market==="US"&&item.variants?.length===0&&item.status==="active"&&item.subcategoryPath.join("/")==="printers-and-scanners/3d-printers"&&/^\d{4}-\d{2}-\d{2}$/.test(item.source.lastVerifiedAt);
++  const pianoField=reviewedPianoFields.get(item.slug);
++  const reviewedPiano=doc.category==="electronics"&&doc.brand.slug==="roland"&&doc.brand.name==="Roland"&&pianoField&&item.name===pianoField&&item.modelNumber===pianoField&&item.source?.url==="https://www.roland.com/us/products/"+pianoField.toLowerCase()+"/"&&item.source?.type==="manufacturer"&&item.source.scope==="manufacturer-family-page"&&item.source.market==="US"&&item.status==="active"&&item.variants?.length===0&&item.subcategoryPath.join("/")==="audio/digital-pianos"&&/^\d{4}-\d{2}-\d{2}$/.test(item.source.lastVerifiedAt);
+   const shoeStyle=reviewedRedWingStyles.get(item.slug);
+   const reviewedShoe=doc.category==="shoes"&&doc.brand.slug==="red-wing"&&doc.brand.name==="Red Wing"&&shoeStyle&&item.modelNumber===shoeStyle[0]&&item.source?.url===shoeStyle[1]&&item.source?.type==="manufacturer"&&item.source?.scope==="exact-product-page"&&item.source?.market==="US"&&item.subcategoryPath.join("/")==="boots"&&(item.variants??[]).length===0;
+   if(doc.category==="shoes"&&!reviewedShoe)continue;
+   if(["chamberlain","genie"].includes(doc.brand.slug)&&!reviewedGarageOpener)continue;
+   if(["creality","anycubic","elegoo","original-prusa"].includes(doc.brand.slug)&&!reviewedPrinter)continue;
+-  if((!approved.has(doc.brand.slug+"/"+item.slug)&&!reviewedOrderTable&&!reviewedGoveeFamily&&!reviewedPioneerFamily&&!reviewedGarageOpener&&!reviewedPrinter)||WITHHELD_GENERIC_MODEL_KEYS.has(doc.brand.slug+"/"+item.slug)||!["automotive","fashion","electronics"].includes(doc.category)&&!(doc.category==="home"&&homeModelKeys.has(doc.brand.slug+"/"+item.slug)&&item.source?.market==="US")&&!reviewedShoe)continue;
++  if(["roland","korg"].includes(doc.brand.slug)&&!reviewedPiano)continue;
++  if((!approved.has(doc.brand.slug+"/"+item.slug)&&!reviewedOrderTable&&!reviewedGoveeFamily&&!reviewedPioneerFamily&&!reviewedGarageOpener&&!reviewedPrinter&&!reviewedPiano)||WITHHELD_GENERIC_MODEL_KEYS.has(doc.brand.slug+"/"+item.slug)||!["automotive","fashion","electronics"].includes(doc.category)&&!(doc.category==="home"&&homeModelKeys.has(doc.brand.slug+"/"+item.slug)&&item.source?.market==="US")&&!reviewedShoe)continue;
+   const model=item.modelNumber;
+   if(doc.brand.slug==="ikea"&&(!/^\d{3}\.\d{3}\.\d{2}$/.test(model??"")||!item.source?.url?.endsWith("-"+model.replaceAll(".","")+"/")||item.variants?.length!==0))continue;
+   if(doc.brand.slug==="shark"&&(!/^[A-Z0-9]{5,8}$/.test(model??"")||!item.source?.url?.startsWith("https://www.sharkninja.com/")||!item.source.url.endsWith("/"+model+".html")||item.variants?.length!==0))continue;
+diff --git a/scripts/test-browser-piano-marked-model.mjs b/scripts/test-browser-piano-marked-model.mjs
+new file mode 100644
+index 00000000..e94190d1
+--- /dev/null
++++ b/scripts/test-browser-piano-marked-model.mjs
+@@ -0,0 +1,66 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {createServer} from "node:http";
++import {once} from "node:events";
++import {readFileSync} from "node:fs";
++import {chromium,webkit} from "playwright-core";
++import ts from "typescript";
++import {reviewedManufacturerModelText} from "../lib/reviewedManufacturerModelText.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {assertLocalLabelFixtureAssets} from "./fixtures/local-label-asset-preflight.mjs";
++import {fileURLToPath} from "node:url";
++const root=new URL("../",import.meta.url),assets=new URL("public/penchant-local-label-v1/",root);
++const allowed=new Set(["recognize-worker.js","tesseract.min.js","worker.min.js","tesseract-core-lstm.wasm.js","tesseract-core-simd-lstm.wasm.js","eng.traineddata.gz"]);
++test("actual isolated local OCR reviews exact Roland marked digital piano fields only",{timeout:90000},async()=>{
++ assertLocalLabelFixtureAssets(fileURLToPath(root));
++ const adapter=ts.transpileModule(readFileSync(new URL("lib/readLocalWebLabel.ts",root),"utf8"),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
++ const unexpected=[],requests=[];
++ const server=createServer((req,res)=>{
++  const u=new URL(req.url,"http://127.0.0.1"),path=u.pathname;requests.push([req.method,path]);
++  res.setHeader("Content-Security-Policy","default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'");
++  if(req.method!=="GET"||u.search){unexpected.push("unexpected-method-or-query");return res.writeHead(404).end();}
++  if(path==="/"||path==="/favicon.ico"){res.setHeader("Content-Type","text/html");return res.end("<!doctype html><title>Fictional local maker fixture</title>");}
++  if(path==="/adapter.js"){res.setHeader("Content-Type","text/javascript");return res.end(adapter);}
++  const name=path.replace(/^\/penchant-local-label-v1\//,"");if(!path.startsWith("/penchant-local-label-v1/")||!allowed.has(name)){unexpected.push("unexpected-path");return res.writeHead(404).end();}
++  res.setHeader("Content-Type",name.endsWith(".gz")?"application/octet-stream":"text/javascript");res.end(readFileSync(new URL(name,assets)));
++ });
++ server.listen(0,"127.0.0.1");await once(server,"listening");const origin="http://127.0.0.1:"+server.address().port;let browser;
++ try{
++  const executablePath=process.env.PENCHANT_LOCAL_LABEL_WEBKIT_PATH;
++  browser=executablePath?await webkit.launch({executablePath,headless:true}):await chromium.launch({executablePath:process.env.PENCHANT_CHROMIUM_PATH||undefined,args:["--no-sandbox","--disable-background-networking","--host-resolver-rules=MAP * ~NOTFOUND,EXCLUDE 127.0.0.1"]});
++  const ctx=await browser.newContext();await ctx.route("**/*",r=>r.request().url().startsWith(origin+"/")&&r.request().method()==="GET"?r.continue():(unexpected.push("external-or-non-get"),r.abort()));
++  const page=await ctx.newPage();await page.goto(origin);
++  assert.ok(!requests.some(([,p])=>p.startsWith("/penchant-local-label-v1/")));
++  let confirmed=0;
++  const confirmedKeys=new Set();
++  for(const entry of [
++   {lines:["ROLAND","MODEL NO. FP-30X"],font:120,key:"roland-fp-30x"},
++   {lines:["ROLAND","MODEL FP-30X"],font:130,key:"roland-fp-30x"},
++   {lines:["ROLAND","MODEL NO. FP-90X"],font:120,key:"roland-fp-90x"},
++   {lines:["ROLAND","MODEL FP-90X"],font:130,key:"roland-fp-90x"},
++   {lines:["ROLAND","FP-30X"],font:120,key:null},
++   {lines:["ROLAND","SERIAL NO. FP-30X"],font:120,key:null},
++   {lines:["ROLAND","MODEL NO. FP 30X"],font:120,key:null},
++   {lines:["ROLAND","MODEL NO. FP-90X BUNDLE"],font:120,key:null},
++   {lines:["ROLAND","MODEL NO. FP-90X","KORG"],font:120,key:null},
++   {lines:["ROLAND","MODEL NO. FP-60X"],font:120,key:null},
++  ]){
++   const result=await page.evaluate(async ({lines,font})=>{
++    const {readLocalWebLabel}=await import("/adapter.js");
++    const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";
++    lines.forEach((label,i)=>{let size=font;g.font="bold "+size+"px Arial";while(g.measureText(label).width>1590){size-=4;g.font="bold "+size+"px Arial";}g.fillText(label,850,210+i*150);});
++    const photo=await new Promise(resolve=>c.toBlob(resolve,"image/png"));return readLocalWebLabel(photo,new AbortController().signal);
++   },entry);
++   assert.equal(result.state,"read");const pick=reviewedManufacturerModelText(result.labels);
++   console.log(JSON.stringify({synthetic:entry.lines,lines:result.labels,matched:pick?.product.key??null}));
++   if(entry.key===null)assert.equal(pick,null,JSON.stringify(result.labels));
++   else if(pick){assert.equal(pick.product.key,entry.key,JSON.stringify(result.labels));confirmed++;confirmedKeys.add(pick.product.key);}
++
++   if(pick){assert.equal(pick.product.id,null);assert.equal(pick.product.barcodeVariant,undefined);}
++   assert.equal(localAutomaticLabelPick(result.labels),null);
++  }
++  console.log(JSON.stringify({confirmedSyntheticModelFixtures:confirmed,expectedPositiveFixtures:4,knownNegatives:6,physicalDeviceTested:false}));
++  assert.deepEqual([...confirmedKeys].sort(),["roland-fp-30x","roland-fp-90x"],"At least one exact marked synthetic fixture per model must be confirmed by this browser.");
++  assert.deepEqual(unexpected,[]);assert.ok(requests.every(([m])=>m==="GET"));
++ }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
++});
+diff --git a/scripts/test-reviewed-digital-piano-parents.mjs b/scripts/test-reviewed-digital-piano-parents.mjs
+index 15a315ce..27b3f818 100644
+--- a/scripts/test-reviewed-digital-piano-parents.mjs
++++ b/scripts/test-reviewed-digital-piano-parents.mjs
+@@ -17,7 +17,7 @@ const docs=[roland,korg],path=["audio","digital-pianos"];
+ const expected=docs.flatMap(d=>d.products.map(p=>({d,p})));
+ const id=n=>"96800000-0000-4000-8000-"+String(n).padStart(12,"0");
+ const row=(n,brand,product_label,extra={})=>({id:id(n),title:"Fixture caption",category:"electronics",brand,product_label,user_id:id(999+n),price:null,url:null,image_url:"https://fixture.invalid/digital-piano-"+n+".png",catalog_product_id:null,catalog_variant_id:null,created_at:"2026-12-27T12:00:00Z",moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
+-test("eight explicit US manufacturer parents belong to the digital piano leaf, never a package or printed-label identity",()=>{
++test("eight explicit US manufacturer parents belong to the digital piano leaf; only two have provisional marked review",()=>{
+  const leaf=taxonomy.categories.find(c=>c.slug==="electronics").subcategories.find(x=>x.slug===path[0]).subcategories.find(x=>x.slug===path[1]);assert.equal(leaf.name,"Digital Pianos");
+  assert.deepEqual(expected.map(x=>x.p.name),["FP-10","FP-30X","FP-60X","FP-90X","D1","Liano","C1 Air","Liano LIVE!"]);
+  const idx=indexUploadStarterProducts(starter),fromStarter=p=>({id:null,key:p.slug,name:p.name,model:p.model,category:p.category});
+@@ -25,7 +25,7 @@ test("eight explicit US manufacturer parents belong to the digital piano leaf, n
+    const f=d.families.find(x=>x.slug===p.family);
+    assert.deepEqual(f.subcategoryPath,path);assert.deepEqual(p.subcategoryPath,path);
+    assert.equal(p.source.type,"manufacturer");assert.equal(p.source.market,"US");assert.equal(p.source.lastVerifiedAt,"2026-12-27");assert.equal(p.source.scope,"manufacturer-family-page");assert.equal(new URL(p.source.url).protocol,"https:");
+-   assert.deepEqual(p.variants,[]);assert.equal(printed.some(x=>x.product===p.slug),false);assert.equal(official.some(x=>x.key===p.slug),true);
++   assert.deepEqual(p.variants,[]);assert.equal(printed.some(x=>x.product===p.slug),["roland-fp-30x","roland-fp-90x"].includes(p.slug));assert.equal(official.some(x=>x.key===p.slug),true);
+    const choice=rankUploadProductSuggestions({brand:d.brand.slug,term:p.modelNumber,live:[],starter:idx,fromStarter});
+    assert.equal(choice[0]?.key,p.slug);assert.equal(choice[0]?.category,"electronics");
+    for(const other of docs.filter(x=>x!==d))assert.equal(rankUploadProductSuggestions({brand:other.brand.slug,term:p.modelNumber,live:[],starter:idx,fromStarter}).some(x=>x.key===p.slug),false);
+diff --git a/scripts/test-reviewed-manufacturer-model-text.mjs b/scripts/test-reviewed-manufacturer-model-text.mjs
+index cf3ed886..bc030559 100644
+--- a/scripts/test-reviewed-manufacturer-model-text.mjs
++++ b/scripts/test-reviewed-manufacturer-model-text.mjs
+@@ -64,7 +64,7 @@ test("broader metadata flags cannot bypass existing workshop reviewed-model geom
+ 
+ test("source-reviewed consumer electronics require an explicit model field and remain unlinked",()=>{
+  const catalog=readRepositoryVisualCatalog();
+- const roster=buildReviewedManufacturerModelRoster(catalog).filter(r=>r.category==="electronics"&&!["pioneer-dj","creality","anycubic"].includes(r.brand));
++ const roster=buildReviewedManufacturerModelRoster(catalog).filter(r=>r.category==="electronics"&&!["pioneer-dj","creality","anycubic","roland"].includes(r.brand));
+  assert.equal(roster.length,18);
+  for(const row of roster){
+   const doc=catalog.find(d=>d.category==="electronics"&&d.brand.slug===row.brand&&d.products.some(p=>p.slug===row.product));
+diff --git a/scripts/test-reviewed-piano-marked-model.mjs b/scripts/test-reviewed-piano-marked-model.mjs
+new file mode 100644
+index 00000000..74436454
+--- /dev/null
++++ b/scripts/test-reviewed-piano-marked-model.mjs
+@@ -0,0 +1,21 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {reviewedManufacturerModelText} from "../lib/reviewedManufacturerModelText.ts";
++import {localAutomaticLabelPick,localWebLabelSuggestion} from "../lib/localWebLabelSuggestion.ts";
++import {localKnownPrintedBrand} from "../lib/localKnownPrintedBrand.ts";
++import roster from "../lib/reviewedManufacturerModelRoster.json" with {type:"json"};
++const top={left:.2,right:.8,top:.15,bottom:.3},bottom={left:.15,right:.85,top:.36,bottom:.48};
++const pair=(a,b,ma=.97,mb=.97)=>[{text:a,confidence:ma,bounds:top},{text:b,confidence:mb,bounds:bottom}];
++test("reviewed Roland model fields require exact punctuation, strong adjacent maker and no additional readable text",()=>{
++ assert.deepEqual(roster.filter(x=>["roland","korg"].includes(x.brand)).map(x=>[x.brand,x.product,x.model]),[["roland","roland-fp-30x","FP-30X"],["roland","roland-fp-90x","FP-90X"]]);
++ for(const code of ["FP-30X","FP-90X"]){
++  const q=pair("Roland","MODEL NO. "+code),key="roland-"+code.toLowerCase(),pick=reviewedManufacturerModelText(q,"electronics");
++  assert.equal(pick?.product.key,key);assert.equal(pick?.product.id,null);assert.equal(pick?.brand.id,null);assert.equal(localAutomaticLabelPick(q),null);assert.equal(localKnownPrintedBrand(q),null);
++  assert.equal(reviewedManufacturerModelText(q,"home"),null);
++  assert.equal(localWebLabelSuggestion(q)?.product?.key??null,process.env.EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW==="1"?key:null);
++  for(const n of [pair("Roland",code),pair("Roland","SERIAL NO. "+code),pair("Roland","MODEL NO. "+code+" BUNDLE"),pair("Roland","MODEL NO. "+code.replace("-"," ")),pair("Roland","MODEL NO. "+code,.93,.99),pair("Roland","MODEL NO. "+code,.99,.93),pair("KORG","MODEL NO. "+code),[{...q[0],bounds:undefined},q[1]],[q[1],q[0]],[...q,{text:"KORG",confidence:.75,bounds:bottom}],[...q,{text:"SERIAL",confidence:.75,bounds:bottom}]]){
++   assert.equal(reviewedManufacturerModelText(n),null,JSON.stringify(n));assert.equal(localAutomaticLabelPick(n),null);
++  }
++ }
++ for(const code of ["FP-10","FP-60X","FP-30","FP-90","D1","Liano LIVE!"])assert.equal(reviewedManufacturerModelText(pair("Roland","MODEL NO. "+code)),null);
++});
