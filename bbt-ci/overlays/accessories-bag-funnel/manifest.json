@@ -1,0 +1,98 @@
+{
+  "sourceCommit": "2ca8a0f64e5771415293da84f83f5bc56df7508b",
+  "baseSource": "d07642af5f9d889a5199561fa6c192fd1ebdc144",
+  "baseOverlaySha256": "2cb5c2a4e52adb53b071202f5ff15d035c31dbea9e6c1bdff0f4faa9d5f6c115",
+  "patchSha256": "cba6ab182691b84cb42e6a2c9c9face31c26e8d45149f01c28e9fdd230470b96",
+  "files": [
+    {
+      "path": "app/category/[category].tsx",
+      "beforeSha256": "4918cc2480e0c125f17b94c89324b3d2089432db4ad468b79da3edfd38a05359",
+      "afterSha256": "a347ac15f1937a64fa1726aae257e52cf54980dd5dd8e01147e2b0d605862bb6"
+    },
+    {
+      "path": "catalog-data/accessories/zz-batch-2/nomatic.json",
+      "beforeSha256": null,
+      "afterSha256": "c9f48e028ae6bcb0e71ccb29c2d4d4918f26ad2973b456fe8a719ed605551a2a"
+    },
+    {
+      "path": "catalog-data/accessories/zz-batch-2/peak-design.json",
+      "beforeSha256": null,
+      "afterSha256": "b95e5e18a584221d90d0187d8ab75a98d363def7a1fcfc21a98d682596ca303c"
+    },
+    {
+      "path": "catalog-data/accessories/zz-batch-2/timbuk2.json",
+      "beforeSha256": null,
+      "afterSha256": "546ff93342c82eff89ae4e6b10c971d86d3a7fadb82cd1fb75c45ed815d800be"
+    },
+    {
+      "path": "catalog-data/accessories/zz-batch-2/tom-bihn.json",
+      "beforeSha256": null,
+      "afterSha256": "502fbeef5b6b5c32ed389332cebae7c6900dc45af850db38e17618aa699c683f"
+    },
+    {
+      "path": "catalog-data/accessories/zz-batch-2/waterfield-designs.json",
+      "beforeSha256": null,
+      "afterSha256": "bed944aa192cd6bd9bfda4f26c67e3e802cc3c1d3bec554be5b83aaa313d1429"
+    },
+    {
+      "path": "docs/reviewed-accessories-bag-families.md",
+      "beforeSha256": null,
+      "afterSha256": "28888e3989ddb0461ac0625b42feeb2746ce66270ef15e63f6af77a05f6107e2"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "ec6e04339c132a0c79095f44c6ca4a303a90fee819545b4762a126d8466cebe3",
+      "afterSha256": "d91e67454989604e0720d7c7936ef16108a3482a7be9a55df03beac7eb1e9599"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "a403a6ed31f2925b3a66da64c309514c39ec32c8673df8926648bc0d01e3629a",
+      "afterSha256": "5257b37a75f75e82e0ee5fd781d0b51f7af4c10bf1567991ad517d5ff5c62f6a"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "27928138a0fda4b417dfdf8a66570b21370d1cbae7c4a2dad4bcdc8df51eeb7d",
+      "afterSha256": "a62155b582ad8fbe83f3de491dcdf8b0759152fcff4279d8ac26c7d31ae0fe06"
+    },
+    {
+      "path": "scripts/check-native-pilot.mjs",
+      "beforeSha256": "cd240d55228782555aa251bf97d42732a2ee05091798f3f3004e011bb8561b68",
+      "afterSha256": "f5da6ad861e1070b38f83c0cd99d4ae8d90e12631a6b26dafe3c6fe93749b5a9"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "8a47991e73de91b8932b15338840114ea91e1aa8019efc2cb1cc9043a13ebed9",
+      "afterSha256": "4a3b21a4ad6d0c4fa666c706b0050f8d85015cd14a903505a5d51cda195eaf09"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "8c18df0559eb188b3fb35bcd56b3e53e90de5cffa82bb7924f149ca4fc2e2de2",
+      "afterSha256": "80a7a7533481ce3ff4c04dde86928108cc0fbf9f6e2c3dd2c335ce0e0cc03ae9"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "98c7971ff4c9f4f55a360a1a4f8b4977bf9e371caed4b3c691c7b6cfb3c8de68",
+      "afterSha256": "2fc46697ff769edb96aa797067dbba50ad76046af83054f6f43518039f7b6d94"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "1a306014145fb57c84116be5d9da34e0a065e66c536688dedaf044121be0338b",
+      "afterSha256": "e00561c733261e99f8e58e9899abe4a8b00b03a222969b71e26404bd34f52d53"
+    },
+    {
+      "path": "scripts/test-creator-tagged-fitness-browse.mjs",
+      "beforeSha256": "8fab96db5cb1c629db1b79d351e59597767d257d533c268f7f9dc2f17017e7ae",
+      "afterSha256": "ba17104bf3dc63e344c84b62c2645e73641384d50c580235bc5476f19464f4ba"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "3a53000c89dc37ea25e11c96158c64282080d6a989a6ba51d62b3e901723baa4",
+      "afterSha256": "a41b0d9bacac033d87df9a35a677734f5ed578c1addef1aeac53ca69cf34fce4"
+    },
+    {
+      "path": "scripts/test-reviewed-accessories-bag-catalog.mjs",
+      "beforeSha256": null,
+      "afterSha256": "b569b666077176d12ad013acb016188a12b6daa12cc191d3f75014c354fc480b"
+    }
+  ]
+}
