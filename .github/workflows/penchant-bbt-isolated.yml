@@ -22,12 +22,20 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Cycling read-only readiness and retained recognition policies
+          - group: Cycling optional source and retained recognition policies
             engine: none
             mode: policy
-          - group: Cycling and local recognition platform scope maps
+          - group: Cycling optional source paired native maps
             engine: none
             mode: native
+          - group: Canyon explicit source and returning viewer Chromium
+            engine: chromium
+            mode: app
+            suites: --suite cyclingCanyonSourceCreatorViewer --suite cyclingTrekCreatorViewer
+          - group: Canyon explicit source and returning viewer WebKit
+            engine: webkit
+            mode: app
+            suites: --suite webkitCyclingCanyonSourceCreatorViewer --suite webkitCyclingCanyonCreatorViewer
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -35,11 +43,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 193 exact pinned synthetic source verifications
+      - name: Replay 194 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 37bebd21dbcdd2dcb9e409f75fcaf2501a32efed65494114b8f5e60b1add2101 --count 193
+          python3 bbt-ci/replay/replay.py --sha256 758721b280f5d5ed18e16d429be80fd409f4a4a4b5918300c9ff6d8094e25569 --count 194
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -77,7 +85,7 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --creator-tagged-cycling-fixture --creator-photo-tools-fixture lib/localKnownPrintedBrand.ts lib/typedCyclingMakerEvidence.ts
+          node scripts/check-native-pilot.mjs --creator-tagged-cycling-fixture --official-product-source-fixture 'app/(tabs)/upload.tsx' lib/officialProductSource.ts
       - name: Verify cycling creator and returning viewer
         if: matrix.mode == 'app'
         timeout-minutes: 12

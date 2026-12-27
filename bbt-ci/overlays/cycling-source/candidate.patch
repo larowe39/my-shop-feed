@@ -1,0 +1,248 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index 348d1992..c5f2f336 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -1,5 +1,5 @@
+ import {REVIEWED_STARTER_CLOTHING_DETAILS,reviewedStarterClothingDetails,currentClothingDraft,clothingDetailsOfferLabel,createStarterClothingChoiceFence} from "../../lib/reviewedFashionStarterDetails";
+-import {OFFICIAL_PRODUCT_SOURCE,officialProductSource,reviewedCarharttDetroitParentSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedGamingParentSource,reviewedPrinterParentSource,reviewedPianoParentSource,reviewedGuitarParentSource,reviewedSourceWarningNeeded,nextAcceptedOfficialSource,createOfficialSourceChoiceFence} from "../../lib/officialProductSource";
++import {OFFICIAL_PRODUCT_SOURCE,officialProductSource,reviewedCarharttDetroitParentSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedGamingParentSource,reviewedPrinterParentSource,reviewedPianoParentSource,reviewedGuitarParentSource,reviewedCyclingParentSource,reviewedSourceWarningNeeded,nextAcceptedOfficialSource,createOfficialSourceChoiceFence} from "../../lib/officialProductSource";
+ import {LEDGER_UPLOAD_DIAGNOSTIC,formatStagingUploadDetails,type SafeStagingUploadDetails} from "../../lib/uploadDiagnosticLedger";
+ import { useAppearanceStyles } from "../../hooks/PenchantAppearance";
+ import {PRINTED_EXACT_CATALOG_REVIEW} from "../../lib/printedExactCatalogReview";
+@@ -1994,6 +1994,8 @@ function SignedInUpload() {
+                   <Text style={themedText(styles.captionHint)}>Official digital piano parent page only. Your photo does not establish a finish, stand, pedal, accessory or bundle.</Text>}
+                 {officialSource&&reviewedGuitarParentSource(officialSource)&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official electric guitar parent page only. Your photo does not establish finish, handedness, hardware, year or authenticity.</Text>}
++                {officialSource&&reviewedCyclingParentSource(officialSource)&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
++                  <Text style={themedText(styles.captionHint)}>Official bicycle parent page only. Your photo does not establish frame size, color, configuration, model year or authenticity.</Text>}
+                 {officialSource&&taggedProduct?.category==="watches"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official watch reference page only. Confirm your exact model yourself; a photo does not establish authenticity, condition or value.</Text>}
+                 {officialSource&&taggedProduct?.category==="beauty"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+diff --git a/docs/reviewed-cycling-parents.md b/docs/reviewed-cycling-parents.md
+index ed1b5074..4fcef563 100644
+--- a/docs/reviewed-cycling-parents.md
++++ b/docs/reviewed-cycling-parents.md
+@@ -1,5 +1,5 @@
+ # Reviewed bicycle parent choices
+ 
+-Nine U.S. manufacturer-reviewed marketed models, checked December 27, 2026. Six Trek parents: Domane AL 2 Gen 4, Domane AL 4 Gen 4, Checkpoint ALR 4 Gen 3, Checkpoint ALR 5 Gen 3, Marlin 5 Gen 3, Marlin 7 Gen 3; three Canyon parents: Endurace CF 7, Endurace CF 7 AXS, Grizl CF 7 AXS. Official model/family page URLs are recorded as provenance in the local catalog only. Some Trek page URLs display a default size or color; the creator label does not establish that configuration, model year, authenticity or serial number. No exact product-page offer, image rights, barcode, part compatibility, pricing or availability claim is enabled. Both makers are deliberately typed-only until independent printed-label calibration.
++Nine U.S. manufacturer-reviewed marketed models, checked December 27, 2026. Six Trek parents: Domane AL 2 Gen 4, Domane AL 4 Gen 4, Checkpoint ALR 4 Gen 3, Checkpoint ALR 5 Gen 3, Marlin 5 Gen 3, Marlin 7 Gen 3; three Canyon parents: Endurace CF 7, Endurace CF 7 AXS, Grizl CF 7 AXS. Official model/family page URLs are recorded as provenance in the local catalog. Three Canyon clean parent URLs independently reviewed December 27, 2026 may be offered only on explicit manual selection and Add; a creator can replace or remove the link, and a manually supplied link is preserved. Some Trek page URLs display a default size or color; the creator label does not establish that configuration, model year, authenticity or serial number. Trek article and filtered family links are withheld as optional offers; no image rights, barcode, part compatibility, pricing or availability claim is enabled. Both makers are deliberately typed-only until independent printed-label calibration.
+ 
+ Outdoors → Cycling has independent gated road, gravel and mountain leaves. It cannot admit older unreviewed labels, private photos, bike parts, variants or arbitrary captions. Existing camping and fishing modes remain independently gated and can be combined with cycling; related exact parent photos use the same gate and public eligibility. Browser and native source verification is independent synthetic testing, not deployment or device evidence.
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index a165ba44..35cc0acb 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -210,6 +210,15 @@ const reviewedGuitarParentPages:Readonly<Record<string,readonly [string,string,s
+ export function reviewedGuitarParentSource(url:string):boolean{
+  return Object.values(reviewedGuitarParentPages).some(row=>row[2]===url);
+ }
++// Exact US Canyon parent URLs; Trek article and filtered family links remain provenance only.
++const reviewedCyclingParentPages:Readonly<Record<string,readonly [string,string,string]>>=Object.freeze({
++ "canyon-endurace-cf-7":["canyon","Endurace CF 7","https://www.canyon.com/en-us/road-bikes/endurance-bikes/endurace/cf/endurace-cf-7/4627.html"],
++ "canyon-endurace-cf-7-axs":["canyon","Endurace CF 7 AXS","https://www.canyon.com/en-us/road-bikes/endurance-bikes/endurace/cf/endurace-cf-7-axs/4422.html"],
++ "canyon-grizl-cf-7-axs":["canyon","Grizl CF 7 AXS","https://www.canyon.com/en-us/gravel-bikes/adventure/grizl/cf/grizl-cf-7-axs/4554.html"],
++});
++export function reviewedCyclingParentSource(url:string):boolean{
++ return Object.values(reviewedCyclingParentPages).some(row=>row[2]===url);
++}
+ const reviewedOtterBoxCasePaths:Readonly<Record<string,string>>=Object.freeze({
+  "otterbox-iphone-17-commuter-series-case":"/products/iphone-17-commuter-series-case",
+  "otterbox-iphone-17-symmetry-series-case":"/products/iphone-17-symmetry-series-case",
+@@ -625,6 +634,9 @@ function verifiedUrl(row:Row):string|null{
+  if(row.category==="watches"&&row.model!==null){
+   const ref=reviewedWatchReferencePages[row.key];return ref&&host===ref[0]&&url.pathname===ref[1]?row.url:null;
+  }
++ if(row.category==="outdoors"&&["canyon","trek"].includes(row.brand)){
++  const exact=reviewedCyclingParentPages[row.key];return exact&&exact[0]===row.brand&&exact[1]===row.model&&exact[2]===url.href?row.url:null;
++ }
+  if(row.category==="outdoors"&&row.model===null){
+   if(row.brand==="yeti")return host==="www.yeti.com"&&reviewedYetiParentPaths[row.key]===url.pathname?row.url:null;
+   const ref=reviewedFishingParentPages[row.key];return ref&&host===ref[0]&&url.pathname===ref[1]?row.url:null;
+@@ -675,7 +687,7 @@ function verifiedUrl(row:Row):string|null{
+ }
+ export function officialProductSource(brand:UploadBrand|null,product:UploadProduct|null){
+  if(!brand||!product||product.barcodeVariant)return null;
+- if(["red-wing","vans","timbuk2","peak-design","nomatic","tom-bihn","waterfield-designs","owala","steelcase","all-clad","lodge-cast-iron","baratza","cuisinart","hario","bialetti","hydro-flask","nalgene","keurig","shark","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","tekton","gearwrench","rep-fitness","rogue-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","minn-kota","lowrance","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op","nintendo","microsoft","valve","creality","anycubic","elegoo","original-prusa","roland","korg","fender","ibanez"].includes(brand.slug)&&product.id!==null)return null;
++ if(["red-wing","vans","timbuk2","peak-design","nomatic","tom-bihn","waterfield-designs","owala","steelcase","all-clad","lodge-cast-iron","baratza","cuisinart","hario","bialetti","hydro-flask","nalgene","keurig","shark","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","tekton","gearwrench","rep-fitness","rogue-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","minn-kota","lowrance","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op","nintendo","microsoft","valve","creality","anycubic","elegoo","original-prusa","roland","korg","fender","ibanez","canyon","trek"].includes(brand.slug)&&product.id!==null)return null;
+  const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  if(brand.id!==null&&!uuid.test(brand.id)||product.id!==null&&(!brand.id||!uuid.test(product.id)))return null;
+  const matching=rows.filter(row=>row.brand===brand.slug&&row.brandName===brand.name&&
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index 4bbe5131..b41ae76e 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -3607,5 +3607,32 @@
+     "model": "AZ2204N",
+     "category": "electronics",
+     "url": "https://www.ibanez.com/usa/products/detail/az2204n_00_02.html"
++  },
++  {
++    "brand": "canyon",
++    "brandName": "Canyon",
++    "key": "canyon-endurace-cf-7",
++    "name": "Endurace CF 7",
++    "model": "Endurace CF 7",
++    "category": "outdoors",
++    "url": "https://www.canyon.com/en-us/road-bikes/endurance-bikes/endurace/cf/endurace-cf-7/4627.html"
++  },
++  {
++    "brand": "canyon",
++    "brandName": "Canyon",
++    "key": "canyon-endurace-cf-7-axs",
++    "name": "Endurace CF 7 AXS",
++    "model": "Endurace CF 7 AXS",
++    "category": "outdoors",
++    "url": "https://www.canyon.com/en-us/road-bikes/endurance-bikes/endurace/cf/endurace-cf-7-axs/4422.html"
++  },
++  {
++    "brand": "canyon",
++    "brandName": "Canyon",
++    "key": "canyon-grizl-cf-7-axs",
++    "name": "Grizl CF 7 AXS",
++    "model": "Grizl CF 7 AXS",
++    "category": "outdoors",
++    "url": "https://www.canyon.com/en-us/gravel-bikes/adventure/grizl/cf/grizl-cf-7-axs/4554.html"
+   }
+ ]
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index eb85b151..77d3a885 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -22,7 +22,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+  if(["llbean-manual","llbean-manual-off"].includes(knownBrandMode))return knownBrandMode;
+  if(knownBrandMode==="arai-helmet-manual"&&["on","off"].includes(weakMakerGuidanceMode))return (weakMakerLedgerMode?"weak-maker-ledger-":"weak-maker-guidance-")+weakMakerGuidanceMode;
+- if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed","gaming-nintendo-source","gaming-microsoft-source","gaming-valve-source","monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office","cycling-trek","cycling-canyon","guitar-fender","guitar-ibanez","guitar-fender-source","guitar-ibanez-source","piano-roland","piano-korg","piano-roland-source","piano-korg-source","piano-roland-30x-marked-on","piano-roland-30x-marked-off","piano-roland-90x-marked-on","piano-roland-90x-marked-off","printer-creality","printer-anycubic","printer-elegoo","printer-prusa","printer-creality-source","printer-anycubic-source","printer-elegoo-source","printer-prusa-source","printer-creality-marked-on","printer-creality-marked-off","printer-anycubic-marked-on","printer-anycubic-marked-off","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-cycling-word-on","redbull-cycling-word-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
++ if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed","gaming-nintendo-source","gaming-microsoft-source","gaming-valve-source","monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office","cycling-trek","cycling-canyon","cycling-canyon-source","guitar-fender","guitar-ibanez","guitar-fender-source","guitar-ibanez-source","piano-roland","piano-korg","piano-roland-source","piano-korg-source","piano-roland-30x-marked-on","piano-roland-30x-marked-off","piano-roland-90x-marked-on","piano-roland-90x-marked-off","printer-creality","printer-anycubic","printer-elegoo","printer-prusa","printer-creality-source","printer-anycubic-source","printer-elegoo-source","printer-prusa-source","printer-creality-marked-on","printer-creality-marked-off","printer-anycubic-marked-on","printer-anycubic-marked-off","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-cycling-word-on","redbull-cycling-word-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"){
+   if(["mitutoyo-legacy","mitutoyo-legacy-off","starrett-manual","starrett-manual-off"].includes(knownBrandMode))return knownBrandMode;
+   if(["mitutoyo-model-on","mitutoyo-model-off","stanley-model-on","stanley-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index a5d4209b..56168277 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -372,6 +372,8 @@ const baseSuites = Object.freeze({
+   webkitGuitarIbanezSourceCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"guitar-ibanez-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"guitar-source",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   cyclingTrekCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_CYCLING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"cycling-trek"},
+   webkitCyclingCanyonCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_CYCLING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"cycling-canyon",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  cyclingCanyonSourceCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_CYCLING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"cycling-canyon-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"cycling-source"},
++  webkitCyclingCanyonSourceCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_CYCLING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"cycling-canyon-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"cycling-source",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   guitarFenderCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"guitar-fender"},
+   webkitGuitarIbanezCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"guitar-ibanez",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   pianoRolandCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"piano-roland"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 1e33ed81..b94a6127 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -895,7 +895,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(stagePngCopyMode==="preflight"?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_SIZE_PREFLIGHT:"1"}:{}),
+       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+-      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","printer-source","piano-source","guitar-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","printer-source","piano-source","guitar-source","cycling-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(["on","conflict","oversize","status-conflict"].includes(stageStorageCaptureMode)?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+       ...((stageOptionalDiagnosticLedger||storageUnknownLedger)?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
+       ...(storageUnknownLedger?{EXPO_PUBLIC_ENABLE_LEDGER:"1"}:{}),
+@@ -18575,7 +18575,8 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,product,{id:null,category:"electronics",creatorDepartment:"Gaming",creatorLeaf:"Consoles",gamingPeers:{otherMaker,otherProduct,sameMaker},...(sourceOn?{url:expectedSource,sourceAttempt:true}:{})});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
+-        if(["cycling-trek","cycling-canyon"].includes(knownBrandMode)){
++        if(["cycling-trek","cycling-canyon","cycling-canyon-source"].includes(knownBrandMode)){
++          const sourceOn=knownBrandMode==="cycling-canyon-source";
+           const [maker,model,alternate,wrongMaker,wrongModel]=knownBrandMode==="cycling-trek"?["Trek","Domane AL 2 Gen 4","Domane AL 4 Gen 4","Canyon","Endurace CF 7"]:["Canyon","Endurace CF 7","Endurace CF 7 AXS","Trek","Domane AL 2 Gen 4"];
+           const button=name=>page.getByRole("button",{name,exact:true}),denied=visibleText("No supported product label was recognized. Your photo and caption are unchanged.");
+           const original=await labelBytes([maker.toUpperCase(),"MODEL NO. "+model.toUpperCase()]);
+@@ -18586,8 +18587,20 @@ test(discoveryPhotoRecovery
+           await search.fill(alternate);await button("Product suggestion: "+alternate+", "+alternate).press("Enter");await visibleText("Outdoors · Filled from the product").waitFor();await button("Change selected product").press("Enter");
+           await search.fill(model);await button("Product suggestion: "+model+", "+model).press("Enter");await visibleText("Outdoors · Filled from the product").waitFor();
+           await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
+-          assert.equal(await page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}).inputValue(),"");assert.equal(await button("Add official product page").count(),0);assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
+-          await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,model,{id:null,category:"outdoors",creatorDepartment:"Cycling",creatorLeaf:"Road Bikes",cyclingPeers:{sameMaker:alternate,otherMaker:wrongMaker,otherProduct:wrongModel}});
++          const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}),add=button("Add official product page"),replace=button("Replace with current official product page");
++          const expectedSource="https://www.canyon.com/en-us/road-bikes/endurance-bikes/endurace/cf/endurace-cf-7/4627.html",alternateSource="https://www.canyon.com/en-us/road-bikes/endurance-bikes/endurace/cf/endurace-cf-7-axs/4422.html";
++          assert.equal(await link.inputValue(),"");
++          if(sourceOn){
++            await visibleText("Official bicycle parent page only. Your photo does not establish frame size, color, configuration, model year or authenticity.").waitFor();
++            const select=async name=>{await button("Change selected product").press("Enter");await search.fill(name);await button("Product suggestion: "+name+", "+name).press("Enter");await visibleText("Outdoors · Filled from the product").waitFor();};
++            await add.press("Enter");assert.equal(await link.inputValue(),expectedSource);
++            await select(alternate);assert.equal(await link.inputValue(),expectedSource);
++            await visibleText("This official page may describe a different item. Review or remove it before posting.").waitFor();await replace.press("Enter");assert.equal(await link.inputValue(),alternateSource);
++            await link.fill("https://example.invalid/creator-bike-source");await select(model);assert.equal(await link.inputValue(),"https://example.invalid/creator-bike-source");assert.equal(await replace.count(),0);assert.equal(await add.count(),0);
++            await button("Remove source link").press("Enter");assert.equal(await link.inputValue(),"");await add.press("Enter");assert.equal(await link.inputValue(),expectedSource);
++          }else assert.equal(await add.count(),0);
++          assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,model,{id:null,category:"outdoors",creatorDepartment:"Cycling",creatorLeaf:"Road Bikes",cyclingPeers:{sameMaker:alternate,otherMaker:wrongMaker,otherProduct:wrongModel},...(sourceOn?{url:expectedSource,sourceAttempt:true}:{})});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
+         if(["guitar-fender","guitar-ibanez","guitar-fender-source","guitar-ibanez-source"].includes(knownBrandMode)){
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index 80102219..912a7b3d 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -1,14 +1,14 @@
+ import {test} from "node:test";
+ import assert from "node:assert/strict";
+ import {readFileSync} from "node:fs";
+-import {officialProductSource,reviewedCarharttDetroitParentSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedGamingParentSource,reviewedPrinterParentSource,reviewedPianoParentSource,reviewedGuitarParentSource,reviewedSourceForDifferentProduct,reviewedSourceWarningNeeded,nextAcceptedOfficialSource,OFFICIAL_PRODUCT_SOURCE,createOfficialSourceChoiceFence,officialProductSourceEnabled} from "../lib/officialProductSource.ts";
++import {officialProductSource,reviewedCarharttDetroitParentSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedGamingParentSource,reviewedPrinterParentSource,reviewedPianoParentSource,reviewedGuitarParentSource,reviewedCyclingParentSource,reviewedSourceForDifferentProduct,reviewedSourceWarningNeeded,nextAcceptedOfficialSource,OFFICIAL_PRODUCT_SOURCE,createOfficialSourceChoiceFence,officialProductSourceEnabled} from "../lib/officialProductSource.ts";
+ const rows=JSON.parse(readFileSync(new URL("../lib/reviewedOfficialProductPages.json",import.meta.url),"utf8"));
+ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,401);
+- assert.equal(new Set(rows.map(r=>r.url)).size,401);
++ assert.equal(rows.length,404);
++ assert.equal(new Set(rows.map(r=>r.url)).size,404);
+  for(const r of rows){
+    const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="accessories"||r.category==="shoes"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"||r.brand==="valve"||r.brand==="steelcase"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+@@ -489,3 +489,21 @@ test("electric guitar parent sources are exact explicit choices, never a finish,
+   assert.equal(reviewedGuitarParentSource(r.url+"?variant=fixture"),false);assert.equal(reviewedSourceForDifferentProduct(r.url,offers.find(o=>o.key!==r.key).url),true);
+  }
+ });
++
++test("Canyon exact optional bicycle pages never infer size, color, year, serial or variant",()=>{
++ const offers=rows.filter(r=>["canyon","trek"].includes(r.brand));
++ assert.deepEqual(offers.map(r=>r.key),["canyon-endurace-cf-7","canyon-endurace-cf-7-axs","canyon-grizl-cf-7-axs"]);
++ for(const r of offers){
++  const b=brand(r),p=product(r),other=offers.find(o=>o.key!==r.key);
++  assert.equal(officialProductSource(b,p),r.url);assert.equal(reviewedCyclingParentSource(r.url),true);
++  for(const q of [{...p,name:p.name+" M"},{...p,model:p.model+" 2026"},{...p,model:null},{...p,category:"fitness"},{...p,barcodeVariant:{id:"fixture",name:"blue"}}])assert.equal(officialProductSource(b,q),null);
++  assert.equal(officialProductSource({...b,slug:"trek",name:"Trek"},p),null);
++  const bid="90000000-0000-4000-8000-000000000001",pid="90000000-0000-4000-8000-000000000002";
++  assert.equal(officialProductSource({...b,id:bid},{...p,id:pid,key:pid}),null);
++  assert.equal(reviewedCyclingParentSource(r.url+"?dwvar_size=fixture"),false);
++  assert.equal(reviewedSourceForDifferentProduct(r.url,other.url),true);
++  assert.equal(reviewedSourceForDifferentProduct("https://example.invalid/manual-bike",other.url),false);
++  assert.equal(reviewedSourceWarningNeeded({value:r.url,expected:other.url,hasTaggedProduct:true,acceptedOfferUrl:r.url}),true);
++  assert.equal(reviewedSourceWarningNeeded({value:r.url,expected:null,hasTaggedProduct:false,acceptedOfferUrl:null}),false);
++ }
++});
+diff --git a/scripts/test-reviewed-cycling-parents.mjs b/scripts/test-reviewed-cycling-parents.mjs
+index fbc3a1af..d9bf36db 100644
+--- a/scripts/test-reviewed-cycling-parents.mjs
++++ b/scripts/test-reviewed-cycling-parents.mjs
+@@ -21,7 +21,7 @@ test("nine source-reviewed bike parent labels are explicit typed choices, no ser
+  assert.equal(expected.length,9);const idx=indexUploadStarterProducts(starter),fromStarter=p=>({id:null,key:p.slug,name:p.name,model:p.model,category:p.category});
+  for(const {d,p} of expected){
+   assert.equal(p.subcategoryPath[0],"cycling");assert.equal(p.source.type,"manufacturer");assert.equal(p.source.market,"US");assert.equal(p.source.lastVerifiedAt,"2026-12-27");assert.deepEqual(p.variants,[]);
+-  assert.equal(printed.some(x=>x.product===p.slug),false);assert.equal(official.some(x=>x.key===p.slug),false);
++  assert.equal(printed.some(x=>x.product===p.slug),false);assert.equal(official.some(x=>x.key===p.slug),d.brand.slug==="canyon");
+   const choice=rankUploadProductSuggestions({brand:d.brand.slug,term:p.name,live:[],starter:idx,fromStarter});
+   assert.equal(choice[0]?.key,p.slug);assert.equal(choice[0]?.category,"outdoors");assert.equal(choice[0]?.id,null);
+   const lines=[d.brand.name,p.name].map(text=>({text,confidence:.99}));assert.equal(localKnownPrintedBrand(lines),null);assert.deepEqual(observedCompleteReviewedMakerSlugs(lines),[]);assert.deepEqual(reviewPrintedNameHint(lines,true),{state:"none"});assert.equal(localAutomaticLabelPick(lines),null);
+@@ -45,9 +45,9 @@ test("independent cycling lane respects all seven outdoors mode combinations and
+ test("cycling creator cases require exact terminal endpoints",async()=>{
+  const {requiredCreatorJourneyEndpoint}=await import("./fixtures/canonical-mode-routing.mjs");
+  const {environmentForCheck,selectChecks}=await import("./pilot-regressions.mjs");
+- for(const [name,mode,webkit] of [["cyclingTrekCreatorViewer","cycling-trek",undefined],["webkitCyclingCanyonCreatorViewer","cycling-canyon","1"]]){
++ for(const [name,mode,webkit] of [["cyclingTrekCreatorViewer","cycling-trek",undefined],["webkitCyclingCanyonCreatorViewer","cycling-canyon","1"],["cyclingCanyonSourceCreatorViewer","cycling-canyon-source",undefined],["webkitCyclingCanyonSourceCreatorViewer","cycling-canyon-source","1"]]){
+   assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode:mode}),mode);
+-  const env=environmentForCheck({SUPABASE_ACCESS_TOKEN:"fixture-invalid"},name);assert.equal(env.PENCHANT_SMOKE_KNOWN_PRINTED_BRAND,mode);assert.equal(env.PENCHANT_SMOKE_CYCLING_CREATOR_JOURNEY,"1");assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,webkit);assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);
++  const env=environmentForCheck({SUPABASE_ACCESS_TOKEN:"fixture-invalid"},name);assert.equal(env.PENCHANT_SMOKE_KNOWN_PRINTED_BRAND,mode);assert.equal(env.PENCHANT_SMOKE_CYCLING_CREATOR_JOURNEY,"1");assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,webkit);assert.equal(env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES,mode.endsWith("-source")?"cycling-source":undefined);assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);
+   assert.deepEqual(selectChecks(["--suite",name,"--plan"]).names,[name]);
+  }
+ });
