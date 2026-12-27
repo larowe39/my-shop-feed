@@ -1,0 +1,48 @@
+{
+  "sourceCommit": "cf56a662686a55ec40c20d5f04a8fcf4a7064072",
+  "baseSource": "2ca8a0f64e5771415293da84f83f5bc56df7508b",
+  "baseOverlaySha256": "cba6ab182691b84cb42e6a2c9c9face31c26e8d45149f01c28e9fdd230470b96",
+  "patchSha256": "137594432e4dcdc6dd0602eebcc3f50df2cad986a740407a5223f1d1a3f7e16e",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "c5bdf15267a4877a0da817ecb0d135e8689de5dd7491f5ff130210d7ee731db9",
+      "afterSha256": "b49fdcb8a0f65a8bcf41e1de9a107ed4a96596ff9443bb5687bb4520773df548"
+    },
+    {
+      "path": "docs/reviewed-accessories-bag-families.md",
+      "beforeSha256": "28888e3989ddb0461ac0625b42feeb2746ce66270ef15e63f6af77a05f6107e2",
+      "afterSha256": "4d20441a5a688d5ca237ef1388af7011a83079bccfda5e650c38d96e07d9d2a8"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "7133ebf9b19bab754542dd00fbc9dbaa5f333fabdb82a2d13315d45f4fcd49ac",
+      "afterSha256": "2ac0c1995fb73a5a9e739db5f9a95db359728a660c4505a2b7c1b0dc3299ebb1"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "b1b5e26064673ba328cf2b7007140f733e0a79a68ff41c89151370dd9a5230c4",
+      "afterSha256": "693743c906f596488622f412acbe08983a153c6ad072bbc272b8d8de19674896"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "2fc46697ff769edb96aa797067dbba50ad76046af83054f6f43518039f7b6d94",
+      "afterSha256": "6abd7debf562874311b22965949be83e4c5864395e99b3ae2b2e1c7ebf9022a1"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "a41b0d9bacac033d87df9a35a677734f5ed578c1addef1aeac53ca69cf34fce4",
+      "afterSha256": "b8c278095f03e9406f2e5766346ae536ab37ebdebeb6252ca9b5a12428cd908d"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "691a442739cc9845617df15067859efb408c0a6ee537127f4819abbfbbb71146",
+      "afterSha256": "22d1c04054f46d84452ddc605b43482e6c427be45a68c0a15c833edd631e9cdc"
+    },
+    {
+      "path": "scripts/test-reviewed-accessories-bag-catalog.mjs",
+      "beforeSha256": "b569b666077176d12ad013acb016188a12b6daa12cc191d3f75014c354fc480b",
+      "afterSha256": "bafc23f16bd2b0a288f57ce6298769665317f9d3bdd65dc86f02cc60e8ccf461"
+    }
+  ]
+}

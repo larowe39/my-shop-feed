@@ -1,0 +1,265 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index 4c5d9dc0..dad550eb 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -2018,6 +2018,8 @@ function SignedInUpload() {
+                   <Text style={themedText(styles.captionHint)}>Official adjustable dumbbell family page only. Your photo does not establish installed weight, expansion stage, handle or color.</Text>}
+                 {officialSource&&taggedBrand?.slug==="shark"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official page for this exact vacuum model. Check the maker model number yourself; a photo does not establish the color, package or configuration.</Text>}
++                {officialSource&&taggedProduct?.category==="accessories"&&["timbuk2","peak-design","nomatic","tom-bihn","waterfield-designs"].includes(taggedBrand?.slug??"")&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
++                  <Text style={themedText(styles.captionHint)}>Official bag family page only. Confirm the size and configuration yourself; your photo does not establish capacity, color or variant.</Text>}
+                 {officialSource&&taggedBrand?.slug==="owala"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official drinkware family page only. Choose the correct size, material and color yourself; a photo does not establish the variant.</Text>}
+                 {officialSource&&taggedBrand?.slug==="steelcase"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+diff --git a/docs/reviewed-accessories-bag-families.md b/docs/reviewed-accessories-bag-families.md
+index ebc9e781..845ffe22 100644
+--- a/docs/reviewed-accessories-bag-families.md
++++ b/docs/reviewed-accessories-bag-families.md
+@@ -22,3 +22,5 @@ included; exact short-name OCR and generic word-veto scope needs separate
+ review. Creator-written labels match only approved public unlinked
+ photos with exact maker and family text. Canonical tags remain separate,
+ with general unclassified photos still visible in ordinary Accessories.
++
++The exact ten neutral manufacturer family pages may be offered as an optional source only after explicit typed product selection and an explicit Add or Replace action. There is no auto-add, capacity or variant identity claim, redirect or merchant payment. A changed product retains the creator’s link with a visible mismatch warning until the creator replaces it.
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index c0e3ed23..4461461a 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -506,6 +506,19 @@ const reviewedOwalaFamilyPaths:Readonly<Record<string,string>>=Object.freeze({
+  "owala-smoothsip-slider":"/products/smoothsip-slider",
+  "owala-smoothsip-slider-with-handle":"/products/smoothsip-slider-with-handle",
+ });
++// Neutral, maker-specific bag family entry points; not variant or capacity identity.
++const reviewedBagFamilyPages:Readonly<Record<string,readonly [string,string]>>=Object.freeze({
++ "timbuk2-classic-messenger-bag":["timbuk2","https://www.timbuk2.com/products/2023-classic-messenger-bag"],
++ "timbuk2-authority-laptop-backpack-deluxe":["timbuk2","https://www.timbuk2.com/products/1825-authority-laptop-backpack-deluxe"],
++ "peak-design-everyday-backpack":["peak-design","https://www.peakdesign.com/products/everyday-backpack"],
++ "peak-design-travel-backpack":["peak-design","https://www.peakdesign.com/products/travel-backpack"],
++ "nomatic-travel-pack":["nomatic","https://www.nomatic.com/products/the-nomatic-travel-pack"],
++ "nomatic-backpack":["nomatic","https://www.nomatic.com/products/the-nomatic-backpack"],
++ "tom-bihn-synik-30":["tom-bihn","https://www.tombihn.com/products/synik-30"],
++ "tom-bihn-synapse-25":["tom-bihn","https://www.tombihn.com/products/synapse-25"],
++ "waterfield-designs-pro-executive-laptop-backpack":["waterfield-designs","https://www.sfbags.com/products/pro-executive-laptop-backpack"],
++ "waterfield-designs-tech-folio-backpack":["waterfield-designs","https://www.sfbags.com/products/tech-folio-backpack"],
++});
+ function verifiedUrl(row:Row):string|null{
+  const url=resolveStoreLink(row.url);
+  if(!url||url.protocol!=="https:"||url.search||url.hash||url.port||url.href!==row.url)return null;
+@@ -540,6 +553,9 @@ function verifiedUrl(row:Row):string|null{
+  if(row.brand==="bowers-wilkins"&&row.category==="electronics"&&row.model===null&&host==="www.bowerswilkins.com"&&reviewedBowersWilkinsPaths[row.key]===url.pathname)return row.url;
+  if(row.brand==="powerblock"&&row.category==="fitness"&&row.model===null&&host==="powerblock.com"&&reviewedPowerBlockPaths[row.key]===url.pathname)return row.url;
+  if(row.brand==="rep-fitness"&&row.category==="fitness"&&row.model===null&&host==="repfitness.com"&&reviewedRepFitnessPaths[row.key]===url.pathname)return row.url;
++ if(row.category==="accessories"&&row.model===null){
++  const exact=reviewedBagFamilyPages[row.key];return exact&&exact[0]===row.brand&&exact[1]===url.href?row.url:null;
++ }
+  if(row.category==="beauty"&&row.model===null){
+   const ref=reviewedFragranceFormatPages[row.key];return ref&&host===ref[0]&&url.pathname===ref[1]?row.url:null;
+  }
+@@ -587,7 +603,7 @@ function verifiedUrl(row:Row):string|null{
+ }
+ export function officialProductSource(brand:UploadBrand|null,product:UploadProduct|null){
+  if(!brand||!product||product.barcodeVariant)return null;
+- if(["owala","steelcase","all-clad","lodge-cast-iron","baratza","cuisinart","hario","bialetti","hydro-flask","nalgene","keurig","shark","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","tekton","gearwrench","rep-fitness","rogue-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","minn-kota","lowrance","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op","nintendo","microsoft","valve"].includes(brand.slug)&&product.id!==null)return null;
++ if(["timbuk2","peak-design","nomatic","tom-bihn","waterfield-designs","owala","steelcase","all-clad","lodge-cast-iron","baratza","cuisinart","hario","bialetti","hydro-flask","nalgene","keurig","shark","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","tekton","gearwrench","rep-fitness","rogue-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","minn-kota","lowrance","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op","nintendo","microsoft","valve"].includes(brand.slug)&&product.id!==null)return null;
+  const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  if(brand.id!==null&&!uuid.test(brand.id)||product.id!==null&&(!brand.id||!uuid.test(product.id)))return null;
+  const matching=rows.filter(row=>row.brand===brand.slug&&row.brandName===brand.name&&
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index ea5d440e..83a1e321 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -3175,5 +3175,95 @@
+     "model": null,
+     "category": "home",
+     "url": "https://owalalife.com/products/smoothsip-slider-with-handle"
++  },
++  {
++    "brand": "timbuk2",
++    "brandName": "Timbuk2",
++    "key": "timbuk2-classic-messenger-bag",
++    "name": "Classic Messenger Bag",
++    "model": null,
++    "category": "accessories",
++    "url": "https://www.timbuk2.com/products/2023-classic-messenger-bag"
++  },
++  {
++    "brand": "timbuk2",
++    "brandName": "Timbuk2",
++    "key": "timbuk2-authority-laptop-backpack-deluxe",
++    "name": "Authority Laptop Backpack Deluxe",
++    "model": null,
++    "category": "accessories",
++    "url": "https://www.timbuk2.com/products/1825-authority-laptop-backpack-deluxe"
++  },
++  {
++    "brand": "peak-design",
++    "brandName": "Peak Design",
++    "key": "peak-design-everyday-backpack",
++    "name": "Everyday Backpack",
++    "model": null,
++    "category": "accessories",
++    "url": "https://www.peakdesign.com/products/everyday-backpack"
++  },
++  {
++    "brand": "peak-design",
++    "brandName": "Peak Design",
++    "key": "peak-design-travel-backpack",
++    "name": "Travel Backpack",
++    "model": null,
++    "category": "accessories",
++    "url": "https://www.peakdesign.com/products/travel-backpack"
++  },
++  {
++    "brand": "nomatic",
++    "brandName": "NOMATIC",
++    "key": "nomatic-travel-pack",
++    "name": "Travel Pack",
++    "model": null,
++    "category": "accessories",
++    "url": "https://www.nomatic.com/products/the-nomatic-travel-pack"
++  },
++  {
++    "brand": "nomatic",
++    "brandName": "NOMATIC",
++    "key": "nomatic-backpack",
++    "name": "Backpack",
++    "model": null,
++    "category": "accessories",
++    "url": "https://www.nomatic.com/products/the-nomatic-backpack"
++  },
++  {
++    "brand": "tom-bihn",
++    "brandName": "TOM BIHN",
++    "key": "tom-bihn-synik-30",
++    "name": "Synik 30",
++    "model": null,
++    "category": "accessories",
++    "url": "https://www.tombihn.com/products/synik-30"
++  },
++  {
++    "brand": "tom-bihn",
++    "brandName": "TOM BIHN",
++    "key": "tom-bihn-synapse-25",
++    "name": "Synapse 25",
++    "model": null,
++    "category": "accessories",
++    "url": "https://www.tombihn.com/products/synapse-25"
++  },
++  {
++    "brand": "waterfield-designs",
++    "brandName": "WaterField Designs",
++    "key": "waterfield-designs-pro-executive-laptop-backpack",
++    "name": "Pro Executive Laptop Backpack",
++    "model": null,
++    "category": "accessories",
++    "url": "https://www.sfbags.com/products/pro-executive-laptop-backpack"
++  },
++  {
++    "brand": "waterfield-designs",
++    "brandName": "WaterField Designs",
++    "key": "waterfield-designs-tech-folio-backpack",
++    "name": "Tech Folio Backpack",
++    "model": null,
++    "category": "accessories",
++    "url": "https://www.sfbags.com/products/tech-folio-backpack"
+   }
+ ]
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index db85de58..65bf0d1b 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -408,8 +408,10 @@ const baseSuites = Object.freeze({
+   owalaPrintedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"owala-manual",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"owala-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitOwalaPrintedCreatorViewer:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"owala-manual",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"owala-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   bagCreatorViewerOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bag-manual-on",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bag-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCESSORIES_CREATOR:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"accessories-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  bagCreatorSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bag-manual-on",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bag-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCESSORIES_CREATOR:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"accessories-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   bagCreatorViewerOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bag-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bag-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCESSORIES_CREATOR:"off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"accessories-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitBagCreatorViewerOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bag-manual-on",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bag-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCESSORIES_CREATOR:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"accessories-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitBagCreatorSourceOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bag-manual-on",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bag-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCESSORIES_CREATOR:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"accessories-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitBagCreatorViewerOff:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bag-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bag-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCESSORIES_CREATOR:"off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"accessories-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   owalaTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"owala-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"owala-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitOwalaTypedCreatorViewer:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"owala-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"owala-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index c5359546..46ef0fbd 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -887,7 +887,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(stagePngCopyMode==="preflight"?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_SIZE_PREFLIGHT:"1"}:{}),
+       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+-      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","owala-source","bag-no-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","owala-source","bag-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(["on","conflict","oversize","status-conflict"].includes(stageStorageCaptureMode)?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+       ...((stageOptionalDiagnosticLedger||storageUnknownLedger)?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
+       ...(storageUnknownLedger?{EXPO_PUBLIC_ENABLE_LEDGER:"1"}:{}),
+@@ -18585,14 +18585,23 @@ test(discoveryPhotoRecovery
+           for(const n of ["Classic Messenger Bag","Authority Laptop Backpack Deluxe"])await button("Product suggestion: "+n).waitFor();
+           assert.equal(await button("Product suggestion: Travel Backpack").count(),0);
+           await button("Product suggestion: Classic Messenger Bag").press("Enter");await visibleText("Accessories · Filled from the product").waitFor();
++          const sourceOn=officialPageMode==="bag-source", firstSource="https://www.timbuk2.com/products/2023-classic-messenger-bag", nextSource="https://www.peakdesign.com/products/travel-backpack";
++          const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});await link.waitFor();
++          assert.equal(await link.inputValue(),"");
++          if(sourceOn){
++            await visibleText("Official bag family page only. Confirm the size and configuration yourself; your photo does not establish capacity, color or variant.").waitFor();
++            await button("Add official product page").press("Enter");assert.equal(await link.inputValue(),firstSource);
++          }else assert.equal(await button("Add official product page").count(),0);
+           await brand.fill("Peak Design");await button("Brand suggestion: Peak Design").press("Enter");
+           for(const n of ["Everyday Backpack","Travel Backpack"])await button("Product suggestion: "+n).waitFor();
+           assert.equal(await button("Product suggestion: Classic Messenger Bag").count(),0);
+           await button("Product suggestion: Travel Backpack").press("Enter");await visibleText("Accessories · Filled from the product").waitFor();
+-          const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});await link.waitFor();
+-          assert.equal(await link.inputValue(),"");assert.equal(await button("Add official product page").count(),0);
++          if(sourceOn){
++            assert.equal(await link.inputValue(),firstSource);
++            await button("Replace with current official product page").press("Enter");assert.equal(await link.inputValue(),nextSource);
++          }else{assert.equal(await link.inputValue(),"");assert.equal(await button("Add official product page").count(),0);}
+           assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
+-          await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Peak Design","Travel Backpack",{id:null,category:"accessories",creatorLeaf:"Bags",bagPeers:true,bagOff:knownBrandMode==="bag-manual-off"});
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Peak Design","Travel Backpack",{id:null,category:"accessories",creatorLeaf:"Bags",bagPeers:true,bagOff:knownBrandMode==="bag-manual-off",...(sourceOn?{url:nextSource,sourceAttempt:true}:{})});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
+         if(knownBrandMode==="owala-manual-off"||knownBrandMode==="owala-manual"){
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index 39924c2c..429966d4 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -7,10 +7,10 @@ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,353);
+- assert.equal(new Set(rows.map(r=>r.url)).size,353);
++ assert.equal(rows.length,363);
++ assert.equal(new Set(rows.map(r=>r.url)).size,363);
+  for(const r of rows){
+-   const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"||r.brand==="valve"||r.brand==="steelcase"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
++   const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="accessories"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"||r.brand==="valve"||r.brand==="steelcase"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+    assert.equal(found.length,1);
+    assert.equal(found[0].source.type,"manufacturer");
+diff --git a/scripts/test-reviewed-accessories-bag-catalog.mjs b/scripts/test-reviewed-accessories-bag-catalog.mjs
+index bbace801..205a77a5 100644
+--- a/scripts/test-reviewed-accessories-bag-catalog.mjs
++++ b/scripts/test-reviewed-accessories-bag-catalog.mjs
+@@ -15,7 +15,7 @@ import {creatorTaggedAccessoriesBrowseEnabled,creatorTaggedFitnessRows,creatorTa
+ import {requiredCreatorJourneyEndpoint} from "./fixtures/canonical-mode-routing.mjs";
+ const docs=[timbuk2,peak,nomatic,tom,waterfield],index=indexUploadStarterProducts(products);
+ const search=(slug,term)=>rankUploadProductSuggestions({brand:slug,term,live:[],starter:index,fromStarter:r=>({id:null,key:r.slug,name:r.name,model:r.model,category:r.category})});
+-test("ten maker-reviewed family labels are typed-only and never claim capacity or an official linked product",()=>{
++test("ten maker-reviewed family labels are typed-only, with only an explicit neutral family source option",()=>{
+  assert.equal(planVisualReferenceAcquisition(docs).rows.length,10);
+  for(const doc of docs){
+   const maker={id:null,slug:doc.brand.slug,name:doc.brand.name};
+@@ -26,7 +26,11 @@ test("ten maker-reviewed family labels are typed-only and never claim capacity o
+    assert.equal(p.source.type,"manufacturer");assert.equal(p.source.scope,"manufacturer-family-page");assert.equal(p.source.market,"US");
+    for(const f of ["modelNumber","upc","gtin","mpn","price"])assert.equal(p[f],undefined);
+    const pick=search(maker.slug,p.name)[0];assert.equal(pick.key,p.slug);assert.equal(pick.id,null);assert.equal(pick.model,null);assert.equal(pick.category,"accessories");
+-   assert.equal(officialProductSource(maker,pick),null);
++   assert.equal(officialProductSource(maker,pick),p.source.url);
++   assert.equal(officialProductSource(maker,{...pick,model:"53L"}),null);
++   assert.equal(officialProductSource(maker,{...pick,name:pick.name+" 53L"}),null);
++   assert.equal(officialProductSource(maker,{...pick,barcodeVariant:{id:"fixture",name:"53L"}}),null);
++   assert.equal(officialProductSource({...maker,id:"95900000-0000-4000-8000-000000000001"},{...pick,id:"95900000-0000-4000-8000-000000000002",key:"95900000-0000-4000-8000-000000000002"}),null);
+    for(const other of docs.filter(x=>x!==doc))assert.ok(!search(other.brand.slug,p.name).some(x=>x.key===p.slug));
+    assert.equal(localAutomaticLabelPick([maker.name,p.name].map(text=>({text,confidence:.99}))),null);
+   }
