@@ -22,18 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Accessories category collection Chromium trusted drag
+          - group: Accessories exact related photos Chromium
             engine: chromium
             mode: app
-            suites: '--suite bagCreatorCollectionJourney --suite manufacturerNinjaFrozenTreatCollectionJourney --keep-going'
-          - group: Accessories category collection Linux WebKit trusted tap
+            suites: '--suite bagExactRelatedPhotos --suite bagExactRelatedPhotosNoCategory --suite bagExactRelatedPhotosOff --keep-going'
+          - group: Accessories exact related photos Linux WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitBagCreatorCollectionJourney --keep-going'
-          - group: Accessories exact collection and endpoint policies
+            suites: '--suite webkitBagExactRelatedPhotos --suite webkitBagExactRelatedPhotosNoCategory --keep-going'
+          - group: Accessories related photo privacy and exact label policies
             engine: none
             mode: policy
-          - group: Accessories collection paired offline maps
+          - group: Accessories related photo paired offline maps
             engine: none
             mode: native
     steps:
@@ -7718,6 +7718,27 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact test-only assertion of confirmed membership for WebKit tap.")
           PYOVERLAY
+      - name: Verify exact Accessories exact related-photo grouping and browser fixture overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/accessories-bag-related")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert m["sourceCommit"]=="bd74ec5648787e13d6878e048c8ad89bde34098f" and m["baseSource"]=="ed51a8497795485ecc0d036c53285946a1148e6c"
+          assert m["baseOverlaySha256"]=="8ebaa5c6c7e3ed1c002254960d28e11f38cfb6c4893b907efc9e4bf3e3402ce8"
+          assert len(m["files"])==5 and sha(patch)==m["patchSha256"]=="414b230b2ff930c59661639783024f25b8b5d9a00e05d6aa50b39f9fd77efcdb"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("scripts/","lib/","components/"))
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact public-only creator-related Accessories scope and synthetic test.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -7745,15 +7766,15 @@ jobs:
           node scripts/build-reviewed-parent-readiness.mjs --check
           node scripts/build-reviewed-fashion-starter-details.mjs --check
           node scripts/build-reviewed-fashion-readiness.mjs --check
-          node --test scripts/test-official-product-source.mjs scripts/test-reviewed-accessories-bag-catalog.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-everlane-fashion.mjs scripts/test-reviewed-fashion-source-facets.mjs scripts/test-reviewed-fashion-starter-details.mjs scripts/test-reviewed-fashion-readiness.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-local-known-printed-brand.mjs scripts/test-recovered-label-autofill.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-parent-readiness.mjs
+          node --test scripts/test-creator-label-related-photos.mjs scripts/test-related-photo-wall.mjs scripts/test-official-product-source.mjs scripts/test-reviewed-accessories-bag-catalog.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-everlane-fashion.mjs scripts/test-reviewed-fashion-source-facets.mjs scripts/test-reviewed-fashion-starter-details.mjs scripts/test-reviewed-fashion-readiness.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-local-known-printed-brand.mjs scripts/test-recovered-label-autofill.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-parent-readiness.mjs
           npx --no-install tsc --noEmit
       - name: Verify paired offline creator bag source maps
         if: matrix.mode == 'native'
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --creator-tagged-accessories-fixture --native-collection-drag-fixture lib/creatorTaggedFitnessBrowse.ts 'app/(tabs)/upload.tsx' 'app/category/[category].tsx'
-      - name: Verify focused creator photo double-tap, drag, alternate keyboard and account scope
+          node scripts/check-native-pilot.mjs --creator-tagged-accessories-fixture --creator-label-related-fixture lib/creatorLabelRelatedPhotos.ts components/RelatedPhotoWall.tsx 'app/(tabs)/upload.tsx' 'app/category/[category].tsx'
+      - name: Verify exact related public photos, independent gate, and changed anchor label
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
