@@ -1,0 +1,104 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index adc518c..22c2ec6 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -326,6 +326,8 @@ const baseSuites = Object.freeze({
+   hondaPrintedMakerPublishOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"honda-family-manual-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   snowmobilePrintedMakerReview:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"snowmobile",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   riedelExactSetSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"riedel-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"riedel-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  insulationMixedHomeOn:{PENCHANT_SMOKE_INSULATION_MIXED_FIXTURE:"1",PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  insulationMixedHomeOff:{PENCHANT_SMOKE_INSULATION_MIXED_FIXTURE:"1",PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   insulationMatadorCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"insulation-matador-manual",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"insulation-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   insulationMatadorDiscoveryViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"insulation-matador-discovery",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"insulation-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   insulationFoamularCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"insulation-foamular-manual",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"insulation-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+@@ -1841,6 +1843,8 @@ const webkitPhotoPilotParity = Object.freeze({
+   webkitParityOwnerPostRemovalConfirm:"ownerPostRemovalConfirm",
+   webkitParityOwnerPostRemovalLost:"ownerPostRemovalLost",
+   webkitParityWeakMakerGuidanceOn:"weakMakerGuidanceOn",
++  webkitParityInsulationMixedHomeOn:"insulationMixedHomeOn",
++  webkitParityInsulationMixedHomeOff:"insulationMixedHomeOff",
+   webkitParityInsulationMatadorCreatorViewer:"insulationMatadorCreatorViewer",
+   webkitParityInsulationMatadorDiscoveryViewer:"insulationMatadorDiscoveryViewer",
+   webkitParityInsulationFoamularCreatorViewer:"insulationFoamularCreatorViewer",
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 1918c88..00261e8 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -767,6 +767,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(creatorTaggedEnergyMode?{EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorTaggedEnergyMode==="on"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_ENERGY_BROWSE:"1"}:{})}:{}),
+       ...((homeCreatorViewerJourney||["on","older","switch"].includes(creatorTaggedHomeMode))?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_HOME_BROWSE:"1",...(["older","switch"].includes(creatorTaggedHomeMode)?{EXPO_PUBLIC_PENCHANT_PAGED_FOR_YOU_FEED:"1",EXPO_PUBLIC_PENCHANT_PAGED_CATEGORY_PHOTOS:"1"}:{})}:{}),
+       ...(homeCreatorCollectionJourney?{EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_GESTURES:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_COLLECTION_HOLD:"1",EXPO_PUBLIC_PENCHANT_DISCOVER_COLLECTION_WEB_DRAG:"1",EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_OWNER_PROFILE_POST_TABS:"1",EXPO_PUBLIC_PENCHANT_PAGED_DISCOVER:"1",EXPO_PUBLIC_PENCHANT_PAGED_PHOTO_WALL:"1"}:{}),
++      ...(process.env.PENCHANT_SMOKE_INSULATION_MIXED_FIXTURE==="1"?{EXPO_PUBLIC_PENCHANT_PHOTO_FIRST_RELATED_WALL:"1",...(creatorTaggedHomeMode==="on"?{EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_RELATED_WALL:"1"}:{})}:{}),
+       ...(canonicalCategoryMode?{EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(canonicalCategoryMode==="off"?{}:{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1"})}:{}),
+       ...(process.env.PENCHANT_SMOKE_FASHION_OLDER_PAGE?{EXPO_PUBLIC_PENCHANT_FASHION_CATALOG_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_PAGED_FOR_YOU_FEED:"1",...(process.env.PENCHANT_SMOKE_FASHION_OLDER_PAGE==="on"?{EXPO_PUBLIC_PENCHANT_PAGED_FASHION_PHOTOS:"1"}:{})}:{}),
+       ...(fashionCatalogFunnel?{EXPO_PUBLIC_PENCHANT_FASHION_CATALOG_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CREATOR_FASHION_DETAILS:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1"}:{}),
+@@ -6093,6 +6094,69 @@ test(discoveryPhotoRecovery
+       await page.getByRole("button",{name:"All Food & Drink",exact:true}).press("Enter");await tile(unknown.title).waitFor();await tile(linked.title).waitFor();await tile(unreviewedFlavor.title).waitFor();await tile(waterPackage.title).waitFor();
+       assert.equal(state.likeWrites+state.saveWrites+state.shopClicks+forbidden+extraReads,0);assert.deepEqual(failures,[]);return;
+     }
++    if(process.env.PENCHANT_SMOKE_INSULATION_MIXED_FIXTURE==="1"){
++      const on=creatorTaggedHomeMode==="on";assert.ok(on||creatorTaggedHomeMode==="off");
++      await page.setViewportSize({width:360,height:590});
++      const id=n=>"93000000-0000-4000-8000-"+String(n).padStart(12,"0"),when="2026-12-21T08:00:00.123456Z";
++      const row=(n,title,brand,product_label,extra={})=>({id:id(n),title,category:"home",brand,product_label,price:null,url:null,image_url:origin+"/fixture-insulation-wall-"+n+".png",user_id:n===800?otherOwner:sellerId,created_at:when,catalog_product_id:null,catalog_variant_id:null,product_moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++      const matador=row(900,"Synthetic Matador kit","Matador","Garage Door Insulation Kit"),sibling=row(800,"Synthetic second Matador kit","Matador","Garage Door Insulation Kit"),
++        owensKit=row(899,"Synthetic fiberglass kit","Owens Corning","Garage Door Fiberglass Insulation Kit"),epsKit=row(898,"Synthetic EPS kit","Insulfoam","Garage Door EPS Insulation Kit"),
++        rigid150=row(897,"Synthetic rigid 150","Owens Corning","FOAMULAR NGX 150"),rigid250=row(896,"Synthetic rigid 250","Owens Corning","FOAMULAR NGX 250"),rtech=row(895,"Synthetic R-Tech panels","Insulfoam","R-Tech Panels"),
++        unknown=row(894,"Synthetic unknown board","Owens Corning","FOAMULAR"),wrong=row(893,"Synthetic cross-maker label","Insulfoam","Garage Door Insulation Kit"),
++        captionOnly=row(892,"Garage Door Insulation Kit","Matador",null),linked=row(891,"Synthetic linked kit","Matador","Garage Door Insulation Kit",{catalog_product_id:id(700)}),
++        hidden=row(890,"Synthetic hidden kit","Matador","Garage Door Insulation Kit",{product_moderation:{product_id:id(890),status:"hidden",is_hidden:true,is_blurred:false}}),
++        pending=row(889,"Synthetic pending kit","Matador","Garage Door Insulation Kit",{product_moderation:{product_id:id(889),status:"pending",is_hidden:false,is_blurred:false}});
++      const publicRows=[matador,sibling,owensKit,epsKit,rigid150,rigid250,rtech],rows=[...publicRows,unknown,wrong,captionOnly,linked,hidden,pending];
++      let forbiddenReads=0,detailReads=0,photoReads=0,mutations=0;
++      await page.route(u=>u.origin===origin&&u.pathname.startsWith("/fixture-insulation-wall-"),r=>{
++        assert.equal(r.request().method(),"GET");photoReads++;if([hidden.image_url,pending.image_url].includes(r.request().url()))forbiddenReads++;
++        return r.fulfill({contentType:"image/png",body:fixtureAvatarPng});
++      });
++      await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products",r=>{
++        const req=r.request();if(req.method()!=="GET"){mutations++;return r.abort();}
++        const exact=new URL(req.url()).searchParams.get("id")??"";
++        if(exact.startsWith("eq.")){assert.ok([matador.id,sibling.id].includes(exact.slice(3)));detailReads++;return r.fulfill({json:rows.filter(p=>p.id===exact.slice(3))});}
++        return r.fulfill({json:rows});
++      });
++      await page.route(u=>u.origin===origin&&u.pathname.startsWith("/rest/v1/catalog_"),r=>{assert.equal(r.request().method(),"GET");return r.fulfill({json:[]});});
++      const signIn=async(email)=>{await page.getByPlaceholder("Email",{exact:true}).fill(email);await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);await page.getByRole("button",{name:"Sign in",exact:true}).press("Enter");await page.getByRole("tab",{name:/Feed$/}).waitFor();};
++      const category=async()=>{await page.getByRole("tab",{name:/Categories$/}).click();await page.getByRole("button",{name:"Browse Home category",exact:true}).click();};
++      const tile=(p,scope=page)=>scope.getByRole("button",{name:"Open "+p.title,exact:true}),entry=page.getByRole("button",{name:"Browse Home: Creator-tagged home items",exact:true}),choose=name=>page.getByRole("button",{name:"Browse creator-tagged Home: "+name,exact:true});
++      const back=page.getByRole("button",{name:"Back one creator label level",exact:true}),funnel=page.getByTestId("creator-tagged-home-funnel");
++      const shown=async(yes,no)=>{for(const p of yes)await tile(p).waitFor();for(const p of no)assert.equal(await tile(p).count(),0,p.title);};
++      const invalid=[unknown,wrong,captionOnly,linked,hidden,pending],garage=[matador,sibling,owensKit,epsKit],rigid=[rigid150,rigid250,rtech];
++      await page.goto(origin+"/sign-in");await signIn(testerEmail);await category();
++      await shown([...publicRows,unknown,wrong,captionOnly],[hidden,pending]);
++      if(!on){
++        assert.equal(await entry.count(),0);await tile(matador).press("Enter");await page.getByRole("heading",{name:matador.title,exact:true}).waitFor();
++        await page.getByRole("heading",{name:"More photos to explore",exact:true}).waitFor();assert.equal(await page.getByTestId("creator-label-related-photos").count(),0);
++        assert.ok(photoReads>0);assert.equal(forbiddenReads+mutations+state.saveWrites+state.likeWrites+state.shopClicks,0);assert.deepEqual(failures,[]);console.log("Synthetic mixed insulation disabled; broad photos still visible without creator-label or related lane.");return;
++      }
++      await entry.press("Enter");await shown(publicRows,invalid);
++      await choose("Garage Door Insulation").press("Enter");await shown(garage,[...rigid,...invalid]);
++      await choose("Owens Corning").press("Enter");await shown([owensKit],[matador,sibling,epsKit,...rigid,...invalid]);
++      await back.press("Enter");await shown(garage,rigid);await choose("Matador").press("Enter");await choose("Garage Door Insulation Kit").press("Enter");await shown([matador,sibling],[owensKit,epsKit,...rigid,...invalid]);
++      await tile(matador).press("Enter");await page.waitForURL(u=>u.pathname==="/"+matador.id);
++      await page.getByRole("heading",{name:matador.title,exact:true}).waitFor();
++      await page.waitForFunction(uri=>[...document.images].some(img=>img.src===uri&&img.complete&&img.naturalWidth>0),matador.image_url);
++      const related=page.getByTestId("creator-label-related-photos");await related.waitFor();
++      await tile(sibling,related).locator("img").evaluate(i=>i.decode());
++      for(const p of [owensKit,epsKit,...rigid,...invalid])assert.equal(await tile(p,related).count(),0,p.title);
++      assert.equal(await related.getByText("Names supplied by creators, not verified product matches.",{exact:true}).count(),1);
++      await tile(sibling,related).press("Enter");await page.waitForURL(u=>u.pathname==="/"+sibling.id&&u.searchParams.get("fromDiscover")==="related:"+matador.id);
++      await page.getByRole("heading",{name:sibling.title,exact:true}).waitFor();await page.getByRole("button",{name:"Back from listing",exact:true}).press("Enter");await page.getByRole("heading",{name:matador.title,exact:true}).waitFor();
++      await page.getByRole("button",{name:"Back from listing",exact:true}).press("Enter");await shown([matador,sibling],[owensKit,epsKit,...rigid,...invalid]);
++      await back.press("Enter");await back.press("Enter");await back.press("Enter");await shown(publicRows,invalid);
++      await choose("Rigid Foam Insulation").press("Enter");await shown(rigid,[...garage,...invalid]);await choose("Owens Corning").press("Enter");await shown([rigid150,rigid250],[rtech,...garage]);
++      await choose("FOAMULAR NGX 250").press("Enter");await shown([rigid250],[rigid150,rtech,...garage]);
++      await page.getByRole("button",{name:"Back from category",exact:true}).press("Enter");await page.getByRole("tab",{name:/Profile$/}).click();await page.getByRole("button",{name:"Sign Out",exact:true}).press("Enter");await page.getByRole("heading",{name:"PENCHANT · Account required",exact:true}).waitFor();await page.goto(origin+"/sign-in");await signIn(commerceBuyerEmail);await category();
++      await shown(publicRows,[hidden,pending]);assert.equal(await funnel.count(),0);await entry.press("Enter");await shown(publicRows,invalid);
++      // The approved head may already supply both detail records. Exact
++      // route, rendered original bytes and return state are the proof, not
++      // a requirement to repeat GETs for records already in memory.
++      assert.ok(photoReads>0);assert.equal(forbiddenReads+mutations+state.saveWrites+state.likeWrites+state.shopClicks,0);assert.deepEqual(failures,[]);
++      console.log("Synthetic mixed insulation: leaf/maker/parent switches, related-photo return and independent account reset; no hidden image reads or writes; explicit detail GETs:",detailReads);return;
++    }
+     if(creatorTaggedEnergyMode||creatorTaggedHomeMode||creatorTaggedFitnessMode||["older","switch"].includes(creatorTaggedWorkshopMode)){
+       const isEnergy=!!creatorTaggedEnergyMode,isHome=!!creatorTaggedHomeMode,isWorkshop=!!creatorTaggedWorkshopMode,mode=isEnergy?creatorTaggedEnergyMode:isHome?creatorTaggedHomeMode:isWorkshop?creatorTaggedWorkshopMode:creatorTaggedFitnessMode,on=mode!=="off",paged=mode==="older"||mode==="switch";
+       const isShark=isHome&&process.env.PENCHANT_SMOKE_SHARK_HOME_FIXTURE==="1",isKeurig=isHome&&process.env.PENCHANT_SMOKE_KEURIG_HOME_FIXTURE==="1",isHue=isHome&&process.env.PENCHANT_SMOKE_HUE_LIGHTING_FIXTURE==="1",isLighting=isHue||isHome&&process.env.PENCHANT_SMOKE_GOVEE_LIGHTING_FIXTURE==="1";

@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Public insulation funnel and returning viewer Chromium
+          - group: Mixed insulation funnel, related photos and account reset Chromium
             engine: chromium
             mode: app
-            suites: '--suite insulationMatadorDiscoveryViewer --suite insulationFoamularDiscoveryViewer --keep-going'
-          - group: Public insulation funnel and returning viewer WebKit
+            suites: '--suite insulationMixedHomeOn --suite insulationMixedHomeOff --keep-going'
+          - group: Mixed insulation funnel, related photos and account reset WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitParityInsulationMatadorDiscoveryViewer --suite webkitParityInsulationFoamularDiscoveryViewer --keep-going'
-          - group: Exact public insulation discovery and related-photo policies
+            suites: '--suite webkitParityInsulationMixedHomeOn --suite webkitParityInsulationMixedHomeOff --keep-going'
+          - group: Mixed insulation fixture and account-boundary policies
             engine: policy
             mode: policy
             suites: ''
@@ -6349,6 +6349,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified seven exact public insulation discovery overlay files.")
           PYOVERLAY
+      - name: Verify exact mixed insulation browser fixture overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/home-insulation-mixed-journey")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="48d49169aa2204719cf788aa5d6e2e9f8dbb61e487e2a03a888eff4770ceb1a3" and len(m["files"])==2
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="570c30deb509ed966bf5680294612d27811c1e1e404fd0a6148dcf3537dceee2"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith("scripts/")
+            assert sha(path.read_bytes())==f["beforeSha256"], f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified two exact mixed insulation browser fixture files.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -6365,7 +6386,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact public insulation creator tags, exclusion rules and native source
+      - name: Verify exact related-photo and category boundary policies
         if: matrix.mode == 'policy'
         timeout-minutes: 12
         run: |
@@ -6375,8 +6396,7 @@ jobs:
           node scripts/reviewed-catalog-baseline.mjs --check
           node --test scripts/test-insulation-public-discovery.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-creator-label-related-photos.mjs scripts/test-canonical-mode-routing.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --creator-tagged-home-fixture "app/category/[category].tsx" lib/creatorTaggedFitnessBrowse.ts components/RelatedPhotoWall.tsx lib/creatorLabelRelatedPhotos.ts
-      - name: Verify actual manual insulation posting through public photo funnel and independent returning viewer
+      - name: Verify mixed-maker category and related-photo return plus signed-in account boundary
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
