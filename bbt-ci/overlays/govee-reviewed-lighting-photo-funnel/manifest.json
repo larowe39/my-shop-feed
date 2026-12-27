@@ -1,0 +1,74 @@
+{
+  "baseSource": "d2643ae749e6a8c10461481b28f027a9072dee54",
+  "candidateSource": "24ea53a077f2522826b8ca489beafa2dc4cc1564",
+  "baseOverlaySha256": "0079683b41cd30c83a0a0932a572073ee2856745b184a77a6d16b07b977ce46a",
+  "patchSha256": "d8f2f8da75f8e2bf59c20b6f06ac2387f7679ad35f10557b79a2b8fec3ca0d98",
+  "scope": "Reviewed six Govee model families, home lighting taxonomy, exact local labels and creator photo funnel, synthetic tests only.",
+  "files": [
+    {
+      "path": "catalog-data/home/govee.json",
+      "beforeSha256": null,
+      "afterSha256": "9db662be9575bfe7bb2b29e24a63e968736438c2650054fe227985222f8f55d2"
+    },
+    {
+      "path": "catalog-data/taxonomy.json",
+      "beforeSha256": "6d364c9445e9e510b0e2cae70ee690c77932862760ab4deee3386e8afea4a1b7",
+      "afterSha256": "242eb5846d2a3c8aa526db97321cd7b605364c4d712624763d440d2e3fee9150"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "5ce9b53ad2da95be83927f937a95f378437f5cd9c406f3d0fe6e319d4b2cb69f",
+      "afterSha256": "b4b01d04f402e7ee7dad5fc14b5c9da01160f37af8e39c7bd0005f9ec94b11c8"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "a759ccef4be823adb3d88acf3615e2f02f21fdb60a260893bfff977d0572c054",
+      "afterSha256": "9cd89baedbea0caeae314c9657137f25a4c3823baeb53704795a467363705445"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "eb775bd62a9020dfa17ed2f11acf62936b6a815b9c5d774696a8271e00ffe2f3",
+      "afterSha256": "9daa4728381e1fdbf0320d59ef158f4116570219765e8b77cc0bb4c770b36586"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "5ee7ac7a8c7fabef3dd10a0147e8ca0bc531d71502e28b050b907b0e1bd4049b",
+      "afterSha256": "acbda969a293d5f712ce6db266b221cfd1dc8a5562f5ef36c89444aabe424365"
+    },
+    {
+      "path": "scripts/photo-led-core-review.mjs",
+      "beforeSha256": "3114c890d5af2e6e8beafa045f0234815ccab00c7b2c6a04969e0d585b2b71d3",
+      "afterSha256": "369a71092eaaac0b30df20e61b6e5f0b30cf12ab7ba5df2b625b11172a21fec5"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "a9d5da6b6c1231dfb44a45a4f3a3a154edd00b33201caf64717e6dbecc34e2b1",
+      "afterSha256": "15468733f64444fa3227db41daf9c196c40035ddf9df92dacc9ec864dd963474"
+    },
+    {
+      "path": "scripts/staging/read-photo-led-core-catalog.sql",
+      "beforeSha256": "5342f520bcf7b9680599b7cf05bf59cb6f54541e68149e4fe8d0748e0fef33ab",
+      "afterSha256": "0a26bdb5e160a95b2f5d5f488b22611b01b9c75f9a45c50c6a615a669d6890e5"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "074e1033d62ac1deaf42e2afa16855046e78a406abfef6ce829a7a280544be10",
+      "afterSha256": "6f1705ae3c955beb109cfa211e60295f860d9f103cb908848f99135869819786"
+    },
+    {
+      "path": "scripts/test-photo-led-core-review.mjs",
+      "beforeSha256": "4254305b833d974c5097a03a5bb4e1dd4f77042b71a1ee2ff9d2170c1bbcfcc4",
+      "afterSha256": "170e7d5b0dc23a35ffe7620a9f863c8aef1a69dd7ce8ad68e3d2e26b4df4c365"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "4185bedc7d67287b8012333b5e66fc24f18415b8629499d6d4d58d268baadcc4",
+      "afterSha256": "ed16e1a065528f9edd56640ab302fabec548c2beed1738353d0139b8df055e43"
+    },
+    {
+      "path": "scripts/test-reviewed-govee-lighting.mjs",
+      "beforeSha256": null,
+      "afterSha256": "a0bdf870ee7f2c04a67219b90885a0557881a652ed6b72d225bc026021af74ac"
+    }
+  ]
+}

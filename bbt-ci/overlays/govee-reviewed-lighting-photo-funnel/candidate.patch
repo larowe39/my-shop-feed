@@ -1,0 +1,516 @@
+diff --git a/catalog-data/home/govee.json b/catalog-data/home/govee.json
+new file mode 100644
+index 00000000..5907615a
+--- /dev/null
++++ b/catalog-data/home/govee.json
+@@ -0,0 +1,161 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "home",
++  "brand": {
++    "slug": "govee",
++    "name": "Govee",
++    "websiteUrl": "https://us.govee.com/",
++    "description": "Smart home lighting"
++  },
++  "families": [
++    {
++      "slug": "floor-lamps",
++      "name": "Floor Lamps",
++      "subcategoryPath": [
++        "lighting",
++        "floor-lamps"
++      ]
++    },
++    {
++      "slug": "table-lamps",
++      "name": "Table Lamps",
++      "subcategoryPath": [
++        "lighting",
++        "table-lamps"
++      ]
++    },
++    {
++      "slug": "rgbic-strip-lights",
++      "name": "RGBIC LED Strip Lights",
++      "subcategoryPath": [
++        "lighting",
++        "led-strip-lights"
++      ]
++    },
++    {
++      "slug": "covered-rgbic-strip-lights",
++      "name": "RGBIC LED Strip Lights with Covers",
++      "subcategoryPath": [
++        "lighting",
++        "led-strip-lights"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "govee-h6076",
++      "name": "RGBICW Smart Floor Lamp Basic H6076",
++      "family": "floor-lamps",
++      "subcategoryPath": [
++        "lighting",
++        "floor-lamps"
++      ],
++      "modelNumber": "H6076",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://us.govee.com/products/govee-rgbicw-smart-corner-floor-lamp",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "govee-h6022",
++      "name": "Table Lamp 2 H6022",
++      "family": "table-lamps",
++      "subcategoryPath": [
++        "lighting",
++        "table-lamps"
++      ],
++      "modelNumber": "H6022",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://us.govee.com/products/led-table-lamp-2",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "govee-h617f",
++      "name": "RGBIC LED Strip Light 100 ft H617F",
++      "family": "rgbic-strip-lights",
++      "subcategoryPath": [
++        "lighting",
++        "led-strip-lights"
++      ],
++      "modelNumber": "H617F",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://us.govee.com/products/govee-rgbic-basic-bluetooth-led-strip-lights-with-smart-control",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "govee-h617g",
++      "name": "RGBIC LED Strip Light 131.2 ft H617G",
++      "family": "rgbic-strip-lights",
++      "subcategoryPath": [
++        "lighting",
++        "led-strip-lights"
++      ],
++      "modelNumber": "H617G",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://us.govee.com/products/govee-rgbic-basic-bluetooth-led-strip-lights-with-smart-control",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "govee-h61b3",
++      "name": "RGBIC LED Strip Lights with Covers 9.84 ft H61B3",
++      "family": "covered-rgbic-strip-lights",
++      "subcategoryPath": [
++        "lighting",
++        "led-strip-lights"
++      ],
++      "modelNumber": "H61B3",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://us.govee.com/products/govee-rgbic-led-strip-lights-with-covers",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "govee-h61b6",
++      "name": "RGBIC LED Strip Lights with Covers 32.8 ft H61B6",
++      "family": "covered-rgbic-strip-lights",
++      "subcategoryPath": [
++        "lighting",
++        "led-strip-lights"
++      ],
++      "modelNumber": "H61B6",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://us.govee.com/products/govee-rgbic-led-strip-lights-with-covers",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/catalog-data/taxonomy.json b/catalog-data/taxonomy.json
+index 0b44743a..a9e4482e 100644
+--- a/catalog-data/taxonomy.json
++++ b/catalog-data/taxonomy.json
+@@ -196,6 +196,14 @@
+             { "slug": "upright-vacuums", "name": "Upright Vacuums", "sortOrder": 10 },
+             { "slug": "robot-vacuums", "name": "Robot Vacuums", "sortOrder": 20 }
+           ]
++        },
++        {
++          "slug": "lighting", "name": "Lighting", "sortOrder": 40,
++          "subcategories": [
++            { "slug": "floor-lamps", "name": "Floor Lamps", "sortOrder": 10 },
++            { "slug": "table-lamps", "name": "Table Lamps", "sortOrder": 20 },
++            { "slug": "led-strip-lights", "name": "LED Strip Lights", "sortOrder": 30 }
++          ]
+         }
+       ]
+     },
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index 4735803c..4f1d509a 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -42,6 +42,7 @@ import nalgene from "../catalog-data/home/nalgene.json" with {type:"json"};
+ import allClad from "../catalog-data/home/all-clad.json" with {type:"json"};
+ import lodgeCastIron from "../catalog-data/home/lodge-cast-iron.json" with {type:"json"};
+ import shark from "../catalog-data/home/shark.json" with {type:"json"};
++import govee from "../catalog-data/home/govee.json" with {type:"json"};
+ import ninja from "../catalog-data/home/zz-batch-2/ninja.json" with {type:"json"};
+ import vitamix from "../catalog-data/home/zz-batch-2/vitamix.json" with {type:"json"};
+ import feverTree from "../catalog-data/food-drink/fever-tree.json" with {type:"json"};
+@@ -290,6 +291,17 @@ for(const p of shark.products){
+  const facet={equipment:type,equipmentName,brand:shark.brand.slug,brandName:shark.brand.name,product:p.slug,productName:p.name};
+  homeRows.set(identity,homeRows.has(identity)?null:facet);
+ }
++// Home lighting labels are explicit maker/model names, not package or
++// installed-light appearance inference. Family pages do not grant a link.
++const lighting=taxonomy.categories.find(c=>c.slug==="home")?.subcategories?.find(c=>c.slug==="lighting");
++const lightingLeaves=new Map(lighting?.subcategories?.map(c=>[c.slug,c.name])??[]);
++for(const p of govee.products){
++ const type=p.subcategoryPath[1],equipmentName=lightingLeaves.get(type);
++ if(!equipmentName||p.subcategoryPath.length!==2||p.subcategoryPath[0]!=="lighting"||p.source.type!=="manufacturer"||p.source.market!=="US"||p.source.scope!=="manufacturer-family-page")continue;
++ const identity=key(govee.brand.name)+"\u0000"+key(p.name);
++ const facet={equipment:type,equipmentName,brand:govee.brand.slug,brandName:govee.brand.name,product:p.slug,productName:p.name};
++ homeRows.set(identity,homeRows.has(identity)?null:facet);
++}
+ // Furniture is a distinct top-level taxonomy leaf; only exact reviewed
+ // creator labels (including the stated finish/size) enter this photo lane.
+ const furniture=taxonomy.categories.find(c=>c.slug==="home")?.subcategories?.find(c=>c.slug==="furniture");
+diff --git a/lib/uploadCatalogBrands.json b/lib/uploadCatalogBrands.json
+index ede59a93..6743e2e4 100644
+--- a/lib/uploadCatalogBrands.json
++++ b/lib/uploadCatalogBrands.json
+@@ -283,6 +283,10 @@
+     "slug": "gopro",
+     "name": "GoPro"
+   },
++  {
++    "slug": "govee",
++    "name": "Govee"
++  },
+   {
+     "slug": "grand-seiko",
+     "name": "Grand Seiko"
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index 43972c9e..bad27f02 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -515,6 +515,12 @@
+   {"brand":"gopro","slug":"gopro-hero-12-black","name":"Hero 12 Black","model":"CHDHX-121","category":"electronics"},
+   {"brand":"gopro","slug":"gopro-hero-13-black","name":"Hero 13 Black","model":"CHDHX-131","category":"electronics"},
+   {"brand":"gopro","slug":"gopro-max","name":"MAX","model":"CHDHZ-202","category":"electronics"},
++  {"brand":"govee","slug":"govee-h6022","name":"Table Lamp 2 H6022","model":"H6022","category":"home"},
++  {"brand":"govee","slug":"govee-h6076","name":"RGBICW Smart Floor Lamp Basic H6076","model":"H6076","category":"home"},
++  {"brand":"govee","slug":"govee-h617f","name":"RGBIC LED Strip Light 100 ft H617F","model":"H617F","category":"home"},
++  {"brand":"govee","slug":"govee-h617g","name":"RGBIC LED Strip Light 131.2 ft H617G","model":"H617G","category":"home"},
++  {"brand":"govee","slug":"govee-h61b3","name":"RGBIC LED Strip Lights with Covers 9.84 ft H61B3","model":"H61B3","category":"home"},
++  {"brand":"govee","slug":"govee-h61b6","name":"RGBIC LED Strip Lights with Covers 32.8 ft H61B6","model":"H61B6","category":"home"},
+   {"brand":"grand-seiko","slug":"grand-seiko-sbga413","name":"SBGA413","model":"SBGA413","category":"watches"},
+   {"brand":"grand-seiko","slug":"grand-seiko-sbga459","name":"SBGA459","model":"SBGA459","category":"watches"},
+   {"brand":"hamilton","slug":"hamilton-khaki-aviation","name":"Khaki Aviation","model":"H76515131","category":"watches"},
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index 2015a565..3dafc801 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "4b01699c8953ed4d248cbe748f388cf01eb6eaa36af91839de955fb41aee4d03",
+-  "starterSha256": "6e2a23660f159693e4b7aef9dd1425e345ae49ebfcdfdd757ddd692ee7020cc4",
++  "manifestSha256": "75f60850958b761ba0137e9b2aa06230380bbc4c30a23d3f95f9cc3041491c5d",
++  "starterSha256": "8baf9dacfb8f30cc77470a7fcf106b62632f198eb7aecb123d5948357c2e599b",
+   "manifest": {
+-    "files": 240,
+-    "brands": 234,
+-    "products": 1522,
+-    "sourceBackedProducts": 460,
++    "files": 241,
++    "brands": 235,
++    "products": 1528,
++    "sourceBackedProducts": 466,
+     "directCodeProducts": 22,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+-    "brands": 234,
+-    "products": 1522,
++    "brands": 235,
++    "products": 1528,
+     "directCodeProducts": 22,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1401,
++    "noSupportedCodes": 1407,
+     "globallySuggestible": 22,
+     "globallySuggestibleWithVariantIndexes": 121,
+     "suggestibleWithinBrand": 121,
+@@ -101,10 +101,10 @@
+       },
+       {
+         "category": "home",
+-        "products": 135,
++        "products": 141,
+         "directCodeProducts": 0,
+         "variantOnlyProducts": 5,
+-        "noSupportedCodes": 130,
++        "noSupportedCodes": 136,
+         "globallySuggestible": 0,
+         "globallySuggestibleWithVariantIndexes": 5,
+         "suggestibleWithinBrand": 5
+diff --git a/scripts/photo-led-core-review.mjs b/scripts/photo-led-core-review.mjs
+index 70eddda2..e7b16e19 100644
+--- a/scripts/photo-led-core-review.mjs
++++ b/scripts/photo-led-core-review.mjs
+@@ -19,7 +19,7 @@ const catalogProbes=Object.freeze([
+  ["variantBarcode","scripts/staging-variant-barcode-readiness.sql","8a9ee3dc3e5d74ffcd9fcaaf13435fd0de6f43bd71c5d7c3cae29c0201c0e275"],
+  ["fashion","scripts/staging/read-reviewed-fashion-catalog-readiness.sql","77eca60262d6ed3a79470e8c658931a710a7dba6db6ad0ef863c2aee4bd5e64e"],
+ ].map(Object.freeze));
+-const taxonomyPath="catalog-data/taxonomy.json",taxonomySha="6d364c9445e9e510b0e2cae70ee690c77932862760ab4deee3386e8afea4a1b7";
++const taxonomyPath="catalog-data/taxonomy.json",taxonomySha="242eb5846d2a3c8aa526db97321cd7b605364c4d712624763d440d2e3fee9150";
+ const sourceRead=path=>readFileSync(new URL("../"+path,import.meta.url));
+ const flags=["projectVerified","functionalAuthorizationVerified","physicalDeviceVerified","deploymentAuthorized"];
+ const noAttestations=()=>Object.fromEntries(flags.map(k=>[k,false]));
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 25e0097b..79331626 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -519,6 +519,9 @@ const baseSuites = Object.freeze({
+   webkitKeurigTypedSourceOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KEURIG_TYPED_SOURCE:"on"},
+   sharkHomeCreatorOn:{PENCHANT_SMOKE_SHARK_HOME_FIXTURE:"1",PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   sharkHomeCreatorOff:{PENCHANT_SMOKE_SHARK_HOME_FIXTURE:"1",PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  goveeHomeCreatorOn:{PENCHANT_SMOKE_GOVEE_LIGHTING_FIXTURE:"1",PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  goveeHomeCreatorOff:{PENCHANT_SMOKE_GOVEE_LIGHTING_FIXTURE:"1",PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitGoveeHomeCreatorOn:{PENCHANT_SMOKE_GOVEE_LIGHTING_FIXTURE:"1",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitSharkHomeCreatorOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_SHARK_HOME_FIXTURE:"1",PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorTaggedWorkshopOlder:{PENCHANT_SMOKE_CREATOR_TAGGED_WORKSHOP:"older",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorTaggedWorkshopAccountSwitch:{PENCHANT_SMOKE_CREATOR_TAGGED_WORKSHOP:"switch",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/staging/read-photo-led-core-catalog.sql b/scripts/staging/read-photo-led-core-catalog.sql
+index 5200ca39..ffe8ec83 100644
+--- a/scripts/staging/read-photo-led-core-catalog.sql
++++ b/scripts/staging/read-photo-led-core-catalog.sql
+@@ -323,6 +323,10 @@ with recursive expected(category_slug,category_name,slugs,names) as (
+  ('home','Home',array['cleaning']::text[],array['Cleaning']::text[]),
+  ('home','Home',array['cleaning','upright-vacuums']::text[],array['Cleaning','Upright Vacuums']::text[]),
+  ('home','Home',array['cleaning','robot-vacuums']::text[],array['Cleaning','Robot Vacuums']::text[]),
++ ('home','Home',array['lighting']::text[],array['Lighting']::text[]),
++ ('home','Home',array['lighting','floor-lamps']::text[],array['Lighting','Floor Lamps']::text[]),
++ ('home','Home',array['lighting','table-lamps']::text[],array['Lighting','Table Lamps']::text[]),
++ ('home','Home',array['lighting','led-strip-lights']::text[],array['Lighting','LED Strip Lights']::text[]),
+  ('outdoors','Outdoors',array['camping']::text[],array['Camping']::text[]),
+  ('outdoors','Outdoors',array['hiking']::text[],array['Hiking']::text[]),
+  ('outdoors','Outdoors',array['fishing']::text[],array['Fishing']::text[]),
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index c1eaf1e5..1350722f 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -6025,22 +6025,22 @@ test(discoveryPhotoRecovery
+     }
+     if(creatorTaggedEnergyMode||creatorTaggedHomeMode||creatorTaggedFitnessMode||["older","switch"].includes(creatorTaggedWorkshopMode)){
+       const isEnergy=!!creatorTaggedEnergyMode,isHome=!!creatorTaggedHomeMode,isWorkshop=!!creatorTaggedWorkshopMode,mode=isEnergy?creatorTaggedEnergyMode:isHome?creatorTaggedHomeMode:isWorkshop?creatorTaggedWorkshopMode:creatorTaggedFitnessMode,on=mode!=="off",paged=mode==="older"||mode==="switch";
+-      const isShark=isHome&&process.env.PENCHANT_SMOKE_SHARK_HOME_FIXTURE==="1",isKeurig=isHome&&process.env.PENCHANT_SMOKE_KEURIG_HOME_FIXTURE==="1";
++      const isShark=isHome&&process.env.PENCHANT_SMOKE_SHARK_HOME_FIXTURE==="1",isKeurig=isHome&&process.env.PENCHANT_SMOKE_KEURIG_HOME_FIXTURE==="1",isLighting=isHome&&process.env.PENCHANT_SMOKE_GOVEE_LIGHTING_FIXTURE==="1";
+       const category=isEnergy?"food-drink":isHome?"home":isWorkshop?"automotive":"fitness",categoryLabel=isEnergy?"Food & Drink":isHome?"Home":isWorkshop?"Automotive":"Fitness",rootLabel=isEnergy?"Creator-tagged energy drinks":isHome?"Creator-tagged home items":isWorkshop?"Creator-tagged workshop tools":"Creator-tagged equipment";
+-      const selectedMaker=isEnergy?"Red Bull":isShark?"Shark":isKeurig?"Keurig":isHome?"Fellow":isWorkshop?"Makita":"REP Fitness",wrongBrand=isEnergy?"Monster Energy":isShark?"Dyson":isKeurig?"Fellow":isHome?"Vitamix":isWorkshop?"DeWalt":"Rogue Fitness",equipment=isEnergy?"Energy Drinks":isShark?"Upright Vacuums":isKeurig?"Coffee Makers":isHome?"Coffee Grinders":isWorkshop?"Circular Saws":"Weight Benches";
+-      const selectedParent=isEnergy?"Red Bull Energy Drink":isShark?"Navigator Deluxe Upright Vacuum NV360":isKeurig?"K-Mini Single Serve Coffee Maker":isHome?"Ode Brew Grinder Gen 2":isWorkshop?"LXT Circular Saw XSH06Z":"BlackWing Adjustable Weight Bench",olderParent=isEnergy?"Red Bull Sugarfree":isShark?"Detect Upright Vacuum LA492":isKeurig?"K-Mini Plus Single Serve Coffee Maker":isHome?"Opus 2 Conical Burr Grinder":isWorkshop?"LXT Circular Saw Kit XSH06PT":"Nighthawk Adjustable Bench";
+-      const otherParent=isEnergy?"Monster Energy Original Green":isShark?"Navigator Self-Emptying Robot Vacuum RV2120AE":isKeurig?"Brew Conical Burr Coffee Grinder":isHome?"Aiden Precision Coffee Maker":isWorkshop?"LXT Angle Grinder XAG04Z":"PR-4000 Power Rack (Pre-Selected)";
++      const selectedMaker=isEnergy?"Red Bull":isShark?"Shark":isKeurig?"Keurig":isLighting?"Govee":isHome?"Fellow":isWorkshop?"Makita":"REP Fitness",wrongBrand=isEnergy?"Monster Energy":isShark?"Dyson":isKeurig?"Fellow":isLighting?"Philips":isHome?"Vitamix":isWorkshop?"DeWalt":"Rogue Fitness",equipment=isEnergy?"Energy Drinks":isShark?"Upright Vacuums":isKeurig?"Coffee Makers":isLighting?"LED Strip Lights":isHome?"Coffee Grinders":isWorkshop?"Circular Saws":"Weight Benches";
++      const selectedParent=isEnergy?"Red Bull Energy Drink":isShark?"Navigator Deluxe Upright Vacuum NV360":isKeurig?"K-Mini Single Serve Coffee Maker":isLighting?"RGBIC LED Strip Light 100 ft H617F":isHome?"Ode Brew Grinder Gen 2":isWorkshop?"LXT Circular Saw XSH06Z":"BlackWing Adjustable Weight Bench",olderParent=isEnergy?"Red Bull Sugarfree":isShark?"Detect Upright Vacuum LA492":isKeurig?"K-Mini Plus Single Serve Coffee Maker":isLighting?"RGBIC LED Strip Light 131.2 ft H617G":isHome?"Opus 2 Conical Burr Grinder":isWorkshop?"LXT Circular Saw Kit XSH06PT":"Nighthawk Adjustable Bench";
++      const otherParent=isEnergy?"Monster Energy Original Green":isShark?"Navigator Self-Emptying Robot Vacuum RV2120AE":isKeurig?"Brew Conical Burr Coffee Grinder":isLighting?"Table Lamp 2 H6022":isHome?"Aiden Precision Coffee Maker":isWorkshop?"LXT Angle Grinder XAG04Z":"PR-4000 Power Rack (Pre-Selected)";
+       await page.setViewportSize({width:360,height:590});
+       const photo=origin+"/creator-fitness-photo.png",withheld=origin+"/creator-fitness-withheld.png";
+       const id=n=>"93000000-0000-4000-8000-"+String(n).padStart(12,"0"),when="2026-12-21T08:00:00.123456Z";
+       const row=(n,title,more={})=>({id:id(n),title,category,brand:selectedMaker,price:null,url:null,image_url:photo,user_id:sellerId,created_at:when,catalog_product_id:null,catalog_variant_id:null,product_label:null,product_moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...more});
+       const bench=row(900,"Creator bench photo",{product_label:selectedParent}),rack=row(899,"Creator rack photo",{product_label:otherParent,...(isEnergy?{brand:"Monster Energy"}:isKeurig?{brand:"OXO"}:{})});
+       const wrongMaker=row(898,"Wrong maker photo",{brand:wrongBrand,product_label:selectedParent});
+-      const captionOnly=row(897,selectedParent),unknown=row(896,"Unrecognized model",{product_label:isEnergy?"Red Bull Energy Drink 12 fl oz":isShark?"Navigator":isKeurig?"K-Mini":isHome?"Stagg EKG":"BlackWing"});
++      const captionOnly=row(897,selectedParent),unknown=row(896,"Unrecognized model",{product_label:isEnergy?"Red Bull Energy Drink 12 fl oz":isShark?"Navigator":isKeurig?"K-Mini":isLighting?"RGBIC LED Strip Light":isHome?"Stagg EKG":"BlackWing"});
+       const pending=row(895,"Pending creator photo",{image_url:withheld,product_label:selectedParent,product_moderation:{product_id:id(895),status:"pending",is_hidden:false,is_blurred:false}});
+       const mixed=mode==="mixed",rogueBench=row(894,"Rogue creator bench photo",{brand:"Rogue Fitness",product_label:"Rogue Manta Ray Adjustable Bench"});
+-      const alternateShark=row(893,isKeurig?"Other exact coffee brewer photo":"Other upright vacuum photo",{product_label:olderParent});
+-      const head=[bench,rack,wrongMaker,captionOnly,unknown,pending,...(mixed?[rogueBench]:[]),...(isShark||isKeurig?[alternateShark]:[])];
++      const alternateShark=row(893,isKeurig?"Other exact coffee brewer photo":isLighting?"Other exact LED strip photo":"Other upright vacuum photo",{product_label:olderParent});
++      const head=[bench,rack,wrongMaker,captionOnly,unknown,pending,...(mixed?[rogueBench]:[]),...(isShark||isKeurig||isLighting?[alternateShark]:[])];
+       const older=row(800,"Older creator bench",{product_label:olderParent});
+       const olderWrong=row(799,"Older wrong maker",{brand:wrongBrand,product_label:selectedParent});
+       const olderHidden=row(798,"Hidden older creator photo",{image_url:withheld,product_label:olderParent,product_moderation:{product_id:id(798),status:"hidden",is_hidden:true,is_blurred:false}});
+@@ -6096,7 +6096,7 @@ test(discoveryPhotoRecovery
+         await page.getByRole("button",{name:"Back one creator label level",exact:true}).press("Enter");
+       }
+       await choose(selectedMaker).press("Enter");await heading.filter({hasText:selectedMaker}).waitFor();assert.equal(await tile(rack.title).count(),0);
+-      if(isShark||isKeurig)await tile(alternateShark.title).waitFor();
++      if(isShark||isKeurig||isLighting)await tile(alternateShark.title).waitFor();
+       if(mixed)assert.equal(await tile(rogueBench.title).count(),0);
+       if(paged){
+         const more=page.getByRole("button",{name:"Load older category photos",exact:true});
+@@ -6125,7 +6125,7 @@ test(discoveryPhotoRecovery
+         assert.equal(pageReads,1);assert.equal(labelReads,2);
+       }else{
+         await choose(selectedParent).press("Enter");await tile(bench.title).waitFor();
+-        if(isShark||isKeurig)assert.equal(await tile(alternateShark.title).count(),0);
++        if(isShark||isKeurig||isLighting)assert.equal(await tile(alternateShark.title).count(),0);
+         await tile(bench.title).press("Enter");await page.waitForURL(u=>u.pathname==="/"+bench.id);
+         await page.getByRole("heading",{name:bench.title,exact:true}).waitFor();await page.getByRole("button",{name:"Back from listing",exact:true}).press("Enter");
+         await heading.filter({hasText:selectedParent}).waitFor();
+diff --git a/scripts/test-photo-led-core-review.mjs b/scripts/test-photo-led-core-review.mjs
+index 70fbc7bd..98cb9c64 100644
+--- a/scripts/test-photo-led-core-review.mjs
++++ b/scripts/test-photo-led-core-review.mjs
+@@ -21,7 +21,7 @@ test("two fixed offline phases are exact, byte-pinned and refuse tampered probe
+  for(const [phase,paths] of [["schema",["scripts/staging/read-optional-candidate-capabilities.sql","scripts/staging/read-private-ledger-owner-metadata.sql","scripts/staging/read-photo-upload-barcode-schema.sql","scripts/staging/read-photo-session-proof-readiness.sql","scripts/staging-photo-upload-readiness.sql"]],["catalog",["scripts/staging-photo-barcode-readiness.sql","scripts/staging-variant-barcode-readiness.sql","scripts/staging/read-reviewed-fashion-catalog-readiness.sql","catalog-data/taxonomy.json"]]]){
+   for(const path of paths)assert.throws(()=>preparePhotoLedCoreReview(phase,p=>p===path?Buffer.concat([read(p),Buffer.from("\n")]):read(p)),/source changed/);
+  }
+- assert.throws(()=>preparePhotoLedCoreReview("apply"));assert.equal(coreTaxonomyPaths().length,101);assert.ok(coreTaxonomyPaths().some(r=>r.path.length===3));
++ assert.throws(()=>preparePhotoLedCoreReview("apply"));assert.equal(coreTaxonomyPaths().length,105);assert.ok(coreTaxonomyPaths().some(r=>r.path.length===3));
+ });
+ test("schema phase works before catalog tables exist, flags bucket and grant drift without reading any private records",async t=>{
+  const db=await openFeedbackLedgerFixture();t.after(()=>db.close());
+@@ -78,7 +78,7 @@ test("catalog phase checks every depth-three taxonomy path, reviewed fashion ros
+  create index catalog_product_variants_gtin_idx on catalog_product_variants(gtin);`);
+  let receipt=await parse(db,"catalog");let summary=summarizePhotoLedCoreReview("catalog",receipt);
+  assert.equal(summary.groups.length,4);assert.ok(summary.groups.every(g=>g.status==="reported-mismatch"));
+- assert.ok(flags.every(k=>summary[k]===false));assert.equal(groups(summary)["Canonical taxonomy path coverage"].counts.expected_paths,101);
++ assert.ok(flags.every(k=>summary[k]===false));assert.equal(groups(summary)["Canonical taxonomy path coverage"].counts.expected_paths,105);
+  const categoryIds=new Map(),paths=new Map();
+  for(const p of coreTaxonomyPaths()){
+   if(!categoryIds.has(p.category)){const r=await db.query("insert into catalog_categories(slug,name) values($1,$2) returning id",[p.category,p.categoryName]);categoryIds.set(p.category,r.rows[0].id);}
+@@ -94,7 +94,7 @@ test("catalog phase checks every depth-three taxonomy path, reviewed fashion ros
+  const prod=(await db.query("insert into catalog_products(slug,name,brand_id,subcategory_id,status,upc) values('fixture-coded','Synthetic coded parent',$1,$2,'active',$3) returning id",[brand,paths.get("electronics/printers-and-scanners/printing-supplies/ink-cartridges"),c1])).rows[0].id;
+  await db.query("insert into catalog_product_variants(product_id,upc) values($1,$2)",[prod,c2]);
+  receipt=await parse(db,"catalog");summary=summarizePhotoLedCoreReview("catalog",[{private_photo_led_core_review:receipt}]);
+- assert.equal(summary.matching,4);assert.equal(groups(summary)["Canonical taxonomy path coverage"].counts.exact_paths,101);
++ assert.equal(summary.matching,4);assert.equal(groups(summary)["Canonical taxonomy path coverage"].counts.exact_paths,105);
+  assert.equal(groups(summary)["Reviewed Fashion catalog"].exactCount,fashionReadinessRoster(readRepositoryVisualCatalog()).length);
+  assert.equal(groups(summary)["Direct barcode catalog coverage"].counts.distinct_products_with_an_unambiguous_direct_code,1);
+  assert.equal(groups(summary)["Variant barcode catalog coverage"].counts.variant_rows_with_codes,1);
+@@ -104,13 +104,13 @@ test("catalog phase checks every depth-three taxonomy path, reviewed fashion ros
+  await db.query("update catalog_subcategories set name='Drift' where id=$1",[paths.get("electronics/printers-and-scanners/printing-supplies")]);
+  await db.query("insert into catalog_products(slug,name,brand_id,subcategory_id,status,upc) values('fixture-other','Other',$1,null,'active',$2)",[brand,c1]);
+  receipt=await parse(db,"catalog");summary=summarizePhotoLedCoreReview("catalog",receipt);
+- assert.ok(groups(summary)["Canonical taxonomy path coverage"].counts.exact_paths<101);
++ assert.ok(groups(summary)["Canonical taxonomy path coverage"].counts.exact_paths<105);
+  assert.ok(groups(summary)["Canonical taxonomy path coverage"].counts.active_products_outside_exact_paths>=2);
+  assert.equal(groups(summary)["Direct barcode catalog coverage"].status,"reported-mismatch");
+  assert.equal(groups(summary)["Variant barcode catalog coverage"].status,"reported-mismatch");
+  for(const altered of [
+   {...receipt,physicalDeviceVerified:true},
+-  {...receipt,probes:{...receipt.probes,taxonomyPaths:{...receipt.probes.taxonomyPaths,exact_paths:102}}},
++  {...receipt,probes:{...receipt.probes,taxonomyPaths:{...receipt.probes.taxonomyPaths,exact_paths:106}}},
+   {...receipt,probes:{...receipt.probes,directBarcode:{...receipt.probes.directBarcode,product_count:1}}},
+   {...receipt,probes:{...receipt.probes,variantBarcode:{...receipt.probes.variantBarcode,codes_with_conflicting_variants:"raw"}}}
+  ])assert.throws(()=>summarizePhotoLedCoreReview("catalog",altered));
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index 4c830c70..ae9d5994 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1312,3 +1312,11 @@ test("JPEG privacy publish fixture isolates reviewed on, legacy off and WebKit w
+   assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);assert.equal(env.EXPO_PUBLIC_PENCHANT_STAGING_WEB_JPEG_PRIVACY_REVIEW,undefined);assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);
+  }
+ });
++
++test("Govee creator lighting on/off and WebKit fixtures isolate public sample labels",()=>{
++ const parent={EXPO_PUBLIC_SUPABASE_URL:"not-for-fixture",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_HOME_BROWSE:"1",SUPABASE_ACCESS_TOKEN:"not-for-fixture"};
++ for(const [suite,mode,engine] of [["goveeHomeCreatorOn","on",undefined],["goveeHomeCreatorOff","off",undefined],["webkitGoveeHomeCreatorOn","on","1"]]){
++  const env=environmentForCheck(parent,suite);assert.equal(env.PENCHANT_SMOKE_GOVEE_LIGHTING_FIXTURE,"1");assert.equal(env.PENCHANT_SMOKE_CREATOR_TAGGED_HOME,mode);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,engine);
++  assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);assert.equal(env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_HOME_BROWSE,undefined);assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);
++ }
++});
+diff --git a/scripts/test-reviewed-govee-lighting.mjs b/scripts/test-reviewed-govee-lighting.mjs
+new file mode 100644
+index 00000000..684b6c2d
+--- /dev/null
++++ b/scripts/test-reviewed-govee-lighting.mjs
+@@ -0,0 +1,55 @@
++import test from "node:test";import assert from "node:assert/strict";
++import doc from "../catalog-data/home/govee.json" with {type:"json"};
++import taxonomy from "../catalog-data/taxonomy.json" with {type:"json"};
++import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
++import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import {officialProductSource} from "../lib/officialProductSource.ts";
++import {creatorTaggedFitnessRows,creatorTaggedFitnessChoices,creatorTaggedFitnessPhotos,chooseCreatorTaggedFitnessStep} from "../lib/creatorTaggedFitnessBrowse.ts";
++import {localKnownPrintedBrand} from "../lib/localKnownPrintedBrand.ts";
++import {readCanonicalCategoryFacet,canonicalPhotosAt,canonicalCategoryChoices,chooseCanonicalCategoryStep} from "../lib/canonicalCategoryFunnel.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++const id=n=>"89a00000-0000-4000-8000-"+String(n).padStart(12,"0");
++const maker={id:null,slug:"govee",name:"Govee"};
++test("six exact manufacturer lighting model parents are available to manually select, not automatic product matches or exact source images",()=>{
++ assert.deepEqual(doc.products.map(p=>p.modelNumber),["H6076","H6022","H617F","H617G","H61B3","H61B6"]);
++ const lighting=taxonomy.categories.find(c=>c.slug==="home").subcategories.find(c=>c.slug==="lighting");
++ assert.deepEqual(lighting.subcategories.map(x=>x.slug),["floor-lamps","table-lamps","led-strip-lights"]);
++ assert.deepEqual(brands.find(b=>b.slug==="govee"),{slug:"govee",name:"Govee"});
++ assert.deepEqual(localKnownPrintedBrand([{text:"GOVEE",confidence:.99}]),maker);
++ assert.equal(localKnownPrintedBrand([{text:"GOVEE STYLE",confidence:.99}]),null);
++ for(const p of doc.products){
++  assert.equal(p.source.type,"manufacturer");assert.equal(p.source.scope,"manufacturer-family-page");assert.equal(p.source.market,"US");
++  assert.equal(new URL(p.source.url).origin,"https://us.govee.com");assert.deepEqual(p.variants,[]);
++  for(const k of ["upc","gtin","imageUrl","releaseYear","mpn","price"])assert.equal(p[k],undefined,k);
++  const selected=products.find(x=>x.slug===p.slug);
++  assert.deepEqual(selected,{brand:"govee",slug:p.slug,name:p.name,model:p.modelNumber,category:"home"});
++  assert.equal(officialProductSource(maker,{id:null,key:p.slug,name:p.name,model:p.modelNumber,category:"home"}),null,"family page not treated as exact source link");
++  assert.equal(localAutomaticLabelPick([{text:"GOVEE",confidence:.99},{text:"MODEL "+p.modelNumber,confidence:.99}]),null,"no new automatic model inference");
++ }
++});
++test("exact product labels separate floor, table and strip photos, no wrong brand, pending, partial or already-linked duplicates",()=>{
++ const photo=(n,label,extra={})=>({id:id(n),title:"Fixture "+n,category:"home",brand:"Govee",price:null,url:null,image_url:"https://fixture.invalid/photo.png",user_id:id(99),catalog_product_id:null,catalog_variant_id:null,product_label:label,moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++ const rows=[...doc.products.map((p,i)=>photo(i+1,p.name)),photo(7,"RGBIC LED Strip Light"),photo(8,doc.products[2].name,{brand:"Philips"}),photo(9,doc.products[2].name,{catalog_product_id:id(70)}),photo(10,doc.products[2].name,{moderation:{status:"pending"}})];
++ const head=new Set(rows.map(r=>r.id)),tagged=creatorTaggedFitnessRows(rows,head,new Map(),true,"home");
++ assert.equal(tagged.length,6);
++ assert.deepEqual(creatorTaggedFitnessChoices(tagged,{}).map(x=>[x.label,x.count]),[["Floor Lamps",1],["LED Strip Lights",4],["Table Lamps",1]]);
++ let s=chooseCreatorTaggedFitnessStep(tagged,{},"led-strip-lights");s=chooseCreatorTaggedFitnessStep(tagged,s,"govee");
++ assert.deepEqual(creatorTaggedFitnessPhotos(tagged,s).map(x=>x.id),[id(3),id(4),id(5),id(6)]);
++ s=chooseCreatorTaggedFitnessStep(tagged,s,"govee-h617f");
++ assert.deepEqual(creatorTaggedFitnessPhotos(tagged,s).map(x=>x.id),[id(3)]);
++ assert.deepEqual(creatorTaggedFitnessPhotos(tagged,{...s,product:"govee-h6022"}),[]);
++ assert.deepEqual(creatorTaggedFitnessRows(rows,head,new Map(),false,"home"),[]);
++});
++test("canonical lighting root and exact linked product narrow separate model identities",()=>{
++ const cat={id:id(10),slug:"home",name:"Home"},root={id:id(11),slug:"lighting",name:"Lighting",category_id:cat.id,parent_subcategory_id:null,parent_subcategory:null,catalog_categories:cat};
++ const leaf=(slug,name,n)=>({id:id(n),slug,name,category_id:cat.id,parent_subcategory_id:root.id,parent_subcategory:root,catalog_categories:cat});
++ const leaves={"floor-lamps":leaf("floor-lamps","Floor Lamps",12),"table-lamps":leaf("table-lamps","Table Lamps",13),"led-strip-lights":leaf("led-strip-lights","LED Strip Lights",14)};
++ const b={id:id(15),slug:"govee",name:"Govee"};
++ const items=doc.products.map((p,i)=>{const sub=leaves[p.subcategoryPath[1]];return {id:id(20+i),name:p.name,slug:p.slug,brand_id:b.id,subcategory_id:sub.id,catalog_brands:b,catalog_subcategories:sub};});
++ const photos=items.map((x,i)=>({id:id(30+i),catalog_product_id:x.id,canonicalCategoryFacet:readCanonicalCategoryFacet(x)}));
++ let s=chooseCanonicalCategoryStep(photos,"home",{},root.id);assert.deepEqual(canonicalCategoryChoices(photos,"home",s).choices.map(x=>[x.label,x.count]),[["Floor Lamps",1],["LED Strip Lights",4],["Table Lamps",1]]);
++ s=chooseCanonicalCategoryStep(photos,"home",s,leaves["led-strip-lights"].id);assert.deepEqual(canonicalPhotosAt(photos,"home",s),photos.slice(2));
++ s=chooseCanonicalCategoryStep(photos,"home",s,b.id);s=chooseCanonicalCategoryStep(photos,"home",s,items[2].id);
++ assert.deepEqual(canonicalPhotosAt(photos,"home",s),[photos[2]]);
++ assert.deepEqual(canonicalPhotosAt(photos,"home",{...s,productId:items[1].id}),[]);
++});
