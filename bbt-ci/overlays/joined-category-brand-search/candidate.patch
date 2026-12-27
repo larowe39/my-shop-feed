@@ -1,0 +1,183 @@
+diff --git a/app/(tabs)/search.tsx b/app/(tabs)/search.tsx
+index 80fdbc56..1675af33 100644
+--- a/app/(tabs)/search.tsx
++++ b/app/(tabs)/search.tsx
+@@ -61,7 +61,7 @@ import { normalizeTypedPhotoServerScope } from "../../lib/discoveryCatalogPageQu
+ import { useDiscoveryCatalogPages } from "../../hooks/useDiscoveryCatalogPages";
+ import { listingMediaPolicy } from "../../lib/listingMediaPolicy";
+ import type { ProductModeration } from "../../lib/moderation";
+-import { suggestUnfollowedSellers, visibleBrandNames } from "../../lib/searchSuggestions";
++import { rankVisibleBrandSearch,suggestUnfollowedSellers, visibleBrandNames } from "../../lib/searchSuggestions";
+ import { sellerSearchRpc } from "../../lib/sellerSearchMode";
+ import { supabase } from "../../lib/supabase";
+ import { ListingPriceSort } from "../../components/ListingPriceSort";
+@@ -459,9 +459,7 @@ function SearchContent() {
+   const catalogBrands = useMemo(() => visibleBrandNames(products), [products]);
+   const brandResults = useMemo(() => {
+     if (!query || catalogPending) return [];
+-    return catalogBrands
+-      .filter((brand) => normalizeSearchQuery(brand).includes(query))
+-      .sort((a, b) => (normalizeSearchQuery(a).startsWith(query) ? -1 : 1) - (normalizeSearchQuery(b).startsWith(query) ? -1 : 1));
++    return rankVisibleBrandSearch(catalogBrands,query);
+   }, [catalogPending, catalogBrands, query]);
+   const categoryResults = useMemo(() => {
+     if (!query) return [];
+diff --git a/app/category/[category].tsx b/app/category/[category].tsx
+index dec95c75..f39a50ce 100644
+--- a/app/category/[category].tsx
++++ b/app/category/[category].tsx
+@@ -76,7 +76,7 @@ import { useListingReturnFocus } from "../../hooks/use-listing-return-focus";
+ import {useWindowedPhotoReturn} from "../../hooks/use-windowed-photo-return";
+ import { type Product, useProducts } from "../../hooks/ProductsContext";
+ import { trackEvent } from "../../lib/analytics";
+-import { approvedCollectionCaptionWords, collectionCaptionContainsWords, normalizeSearchQuery, searchPhotoCaptionExcerpt } from "../../lib/searchRanking";
++import { approvedCollectionCaptionWords, collectionCaptionContainsWords, compactSearchLabel,contextualPublicCreatorLabel,normalizeSearchQuery, searchPhotoCaptionExcerpt } from "../../lib/searchRanking";
+ import { PHOTO_POST_CAPTION_ENABLED } from "../../lib/photoPostCaption";
+ import { sortListingsByPrice, type ListingSortOrder } from "../../lib/listingPrice";
+ import { canSortDiscoveryPrices } from "../../lib/discoveryPricePresentation";
+@@ -310,6 +310,8 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId,onFashi
+     brandKey: (product.brand ?? "").trim().toLowerCase(),
+     titleText: normalizeSearchQuery(product.title ?? ""),
+     brandText: normalizeSearchQuery(product.brand ?? ""),
++    brandJoined:compactSearchLabel(product.brand),
++    labelJoined:PHOTO_PRODUCT_LABEL_ENABLED?compactSearchLabel(contextualPublicCreatorLabel(product)):null,
+     captionWords: approvedCollectionCaptionWords(product, PHOTO_POST_CAPTION_ENABLED),
+     labelWords:PHOTO_PRODUCT_LABEL_ENABLED?normalizeSearchQuery(publicPhotoProductLabel(product)).split(" ").filter(Boolean):[],
+   })), [funnelRows]);
+@@ -320,8 +322,9 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId,onFashi
+   const visibleProducts = useMemo(() => {
+     const brand = selectedBrand.trim().toLowerCase();
+     const queryWords = query.split(" ");
+-    return categorySearchRows.filter(({ brandKey, titleText, brandText, captionWords,labelWords }) =>
++    return categorySearchRows.filter(({ brandKey, titleText, brandText, brandJoined,labelJoined,captionWords,labelWords }) =>
+       (!brand || brandKey === brand) && (!query || titleText.includes(query) || brandText.includes(query) ||
++        brandJoined===query||labelJoined===query||
+         collectionCaptionContainsWords(captionWords, queryWords)||(queryWords.length>0&&queryWords.every(word=>labelWords.includes(word))))
+     ).map(({ product }) => product);
+   }, [categorySearchRows, selectedBrand, query]);
+diff --git a/lib/searchRanking.ts b/lib/searchRanking.ts
+index 4090daf4..c6dafb79 100644
+--- a/lib/searchRanking.ts
++++ b/lib/searchRanking.ts
+@@ -97,7 +97,7 @@ function oneTypo(query: string, target: string, hasContext: boolean): boolean {
+ // Joined spelling recovery is display-only and exact, not an alias, a
+ // product identity, or distance-based model guessing. Use only explicit
+ // multi-word brand or reviewed public creator label text.
+-function compactSearchLabel(label:string|null|undefined):string|null {
++export function compactSearchLabel(label:string|null|undefined):string|null {
+   const normalized=normalizeSearchQuery(label);
+   if(!normalized.includes(" "))return null;
+   const compact=normalized.replace(/ /g,"");
+@@ -121,7 +121,7 @@ type PreparedProduct = {
+ 
+ // Photo-first results should not infer an unlinked name from an unrelated
+ // approval, missing catalog identity fields, or a signed/private photo.
+-function contextualPublicCreatorLabel(product: Product): string | null {
++export function contextualPublicCreatorLabel(product: Product): string | null {
+   if (product.catalog_product_id !== null || product.catalog_variant_id !== null ||
+       product.moderation?.product_id !== product.id || product.moderation?.status !== "approved" ||
+       product.moderation.is_hidden !== false || product.moderation.is_blurred !== false ||
+diff --git a/lib/searchSuggestions.ts b/lib/searchSuggestions.ts
+index ea9f7d5f..a65951fe 100644
+--- a/lib/searchSuggestions.ts
++++ b/lib/searchSuggestions.ts
+@@ -1,3 +1,4 @@
++import {compactSearchLabel,normalizeSearchQuery} from "./searchRanking.ts";
+ import type { Product, SellerProfile } from "../hooks/ProductsContext";
+ 
+ const SUGGESTION_LIMIT = 6;
+@@ -34,3 +35,20 @@ export function visibleBrandNames(products: readonly { brand?: string | null }[]
+   }
+   return [...byKey.values()];
+ }
++
++// Search display names only; retain the original spelling/brand page key.
++// Joined exact recovery must not collapse distinct punctuation/accent names
++// or promote an unverified prefix of a different manufacturer.
++export function rankVisibleBrandSearch(names: readonly string[],query: string): string[] {
++  const term=normalizeSearchQuery(query);
++  if(!term)return [];
++  const rank=(name:string)=>{
++    const normalized=normalizeSearchQuery(name);
++    if(normalized===term||compactSearchLabel(normalized)===term)return 0;
++    if(normalized.startsWith(term))return 1;
++    if(normalized.includes(term))return 2;
++    return 3;
++  };
++  return names.map((name,index)=>({name,index,rank:rank(name)}))
++    .filter(row=>row.rank<3).sort((a,b)=>a.rank-b.rank||a.index-b.index).map(row=>row.name);
++}
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index c4a4958e..6a10c912 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -7,6 +7,8 @@ import { offlineFixtureParentEnvironment } from "./fixtures/offline-environment.
+ import { requireOfflineScratch } from "./fixtures/offline-scratch.mjs";
+ 
+ const baseSuites = Object.freeze({
++  joinedCategorySearch:{PENCHANT_SMOKE_CONTEXTUAL_CREATOR_LABEL_SEARCH:"on",PENCHANT_SMOKE_JOINED_CATEGORY_SEARCH:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_WALL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1"},
++  webkitJoinedCategorySearch:{PENCHANT_SMOKE_CONTEXTUAL_CREATOR_LABEL_SEARCH:"on",PENCHANT_SMOKE_JOINED_CATEGORY_SEARCH:"1",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_WALL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1"},
+   contextualCreatorLabelOn:{PENCHANT_SMOKE_CONTEXTUAL_CREATOR_LABEL_SEARCH:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1"},
+   contextualCreatorLabelOff:{PENCHANT_SMOKE_CONTEXTUAL_CREATOR_LABEL_SEARCH:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitContextualCreatorLabelOn:{PENCHANT_SMOKE_CONTEXTUAL_CREATOR_LABEL_SEARCH:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 60c6e1ae..02f5b34f 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -4685,7 +4685,8 @@ test(discoveryPhotoRecovery
+       const shoe=row(578,"Fixture shelf photo","Air Max 1",{brand:"Nike"});
+       const wrongShoe=row(579,"Fixture canonical shoe","Air Max 1",{brand:"Fixture",catalog_product_id:key(700)});
+       const hiddenShoe=row(580,"Fixture hidden shoe","Air Max 1",{product_moderation:{product_id:key(580),status:"approved",is_hidden:true,is_blurred:false}});
+-      const head=[target,other,wrong,signed,pending,covered,drink,shoe,wrongShoe,hiddenShoe];
++      const racing=row(581,"Fixture race photo",null,{brand:"Red Bull Racing"});
++      const head=[target,other,wrong,signed,pending,covered,drink,shoe,wrongShoe,hiddenShoe,racing];
+       // The explicit canonical negative must hydrate its own ordinary
+       // metadata, not inherit the deliberately conflicting creator label.
+       await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/catalog_products",r=>{
+@@ -4721,6 +4722,21 @@ test(discoveryPhotoRecovery
+       await tile(target.title).press("Enter");await page.waitForURL(u=>u.pathname==="/"+target.id&&!u.searchParams.has("fromDiscover"));await page.getByRole("heading",{name:target.title,exact:true}).waitFor();await visibleText("Product named by creator: K-Mini Plus Single Serve Coffee Maker").waitFor();
+       await page.getByRole("button",{name:"Back from listing",exact:true}).press("Enter");await page.waitForURL(origin+"/search");assert.equal(await search.inputValue(),"K-Mini Plus");
+       await search.fill("plsu");await noMatch("plsu").waitFor();assert.equal(await tile(target.title).count(),0);
++      if(process.env.PENCHANT_SMOKE_JOINED_CATEGORY_SEARCH==="1"){
++        await search.fill("Redbull");await tile(drink.title).waitFor();
++        await page.getByRole("button",{name:"Filter results to brands",exact:true}).press("Enter");
++        await page.getByRole("button",{name:"Browse brand: Red Bull",exact:true}).waitFor();
++        assert.equal(await page.getByRole("button",{name:"Browse brand: Red Bull Racing",exact:true}).count(),0);
++        await page.getByRole("tab",{name:/Categories$/}).click();
++        await page.getByRole("button",{name:"Browse Home category",exact:true}).click();
++        const categorySearch=page.getByPlaceholder("Search in Home...",{exact:true});
++        await categorySearch.waitFor();await categorySearch.fill("redbull");
++        await tile(drink.title).waitFor();assert.equal(await tile(racing.title).count(),0);
++        await categorySearch.fill("airmax1");await tile(shoe.title).waitFor();
++        assert.equal(await tile(wrongShoe.title).count(),0);assert.equal(await tile(hiddenShoe.title).count(),0);
++        await categorySearch.fill("airmax3");await tile(shoe.title).waitFor({state:"hidden"});
++        console.log("Joined spelling reaches exact brand destination and category photo while preserving the canonical/hidden negative.");
++      }
+       assert.ok(!requests.includes("/fixture-574.jpg")&&!requests.includes("/fixture-575.jpg")&&!requests.includes("/fixture-576.jpg"));assert.equal(state.saveWrites+state.likeWrites+state.shopClicks,0);assert.deepEqual(failures,[]);return;
+     }
+     if(process.env.PENCHANT_SMOKE_PUBLIC_LABEL_INDEX){
+diff --git a/scripts/test-search-suggestions.mjs b/scripts/test-search-suggestions.mjs
+index 4ece5cc4..b72928dc 100644
+--- a/scripts/test-search-suggestions.mjs
++++ b/scripts/test-search-suggestions.mjs
+@@ -1,6 +1,6 @@
+ import assert from "node:assert/strict";
+ import test from "node:test";
+-import { suggestUnfollowedSellers, visibleBrandNames } from "../lib/searchSuggestions.ts";
++import { rankVisibleBrandSearch,suggestUnfollowedSellers, visibleBrandNames } from "../lib/searchSuggestions.ts";
+ 
+ const profile = (id) => ({ user_id: id, display_name: id });
+ const listings = (...ids) => ids.map((user_id) => ({ user_id }));
+@@ -34,3 +34,12 @@ test("brand suggestions ignore missing metadata without hiding real brand names"
+   assert.deepEqual(visibleBrandNames([{ brand: null }, {}, { brand: "" }, { brand: " Field & Forge " },
+     { brand: "field & forge" }, { brand: "Maker Co." }]), ["Field & Forge", "Maker Co."]);
+ });
++
++test("brand result joined spelling keeps original page name and distinct identities",()=>{
++ const brands=["Red Bull Racing","Red Bull","Café & Field","Cafe Field","Fixture"];
++ assert.deepEqual(rankVisibleBrandSearch(brands,"redbull"),["Red Bull"]);
++ assert.deepEqual(rankVisibleBrandSearch(brands,"redbul"),[]);
++ assert.deepEqual(rankVisibleBrandSearch(brands,"red bull"),["Red Bull","Red Bull Racing"]);
++ assert.deepEqual(rankVisibleBrandSearch(brands,"cafefield"),["Café & Field","Cafe Field"]);
++ assert.deepEqual(rankVisibleBrandSearch(brands,""),[]);
++});

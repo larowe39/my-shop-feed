@@ -22,14 +22,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Joined Search spelling and privacy Chromium
+          - group: Joined brand destination and category Chromium
             engine: chromium
             mode: app
-            suites: '--suite contextualCreatorLabelOn --suite contextualCreatorLabelOff --keep-going'
-          - group: Joined Search spelling and privacy WebKit
+            suites: '--suite joinedCategorySearch --keep-going'
+          - group: Joined brand destination and category WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitContextualCreatorLabelOn --suite webkitContextualCreatorLabelOff --keep-going'
+            suites: '--suite webkitJoinedCategorySearch --keep-going'
+          - group: Joined category and brand Search policy
+            engine: policy
+            mode: policy
+            suites: ''
+          - group: Joined category and brand shared native source
+            engine: policy
+            mode: native
+            suites: ''
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -7187,6 +7195,27 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified three canonical joined Search negative fixture and regression files.")
           PYOVERLAY
+      - name: Verify exact joined category and brand Search consistency overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/joined-category-brand-search")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert m["sourceCommit"]=="eb88eb5445cc4df6b598b0c416841d721eed1e5d" and m["baseSource"]=="545d647aea299a4aeea13a01467d3cdaa173ccff"
+          assert m["baseOverlaySha256"]=="de30f0665444b14416318b43ff0b93616f1af182f20e2c50602bf9ecb6f47aa6"
+          assert len(m["files"])==7 and sha(patch)==m["patchSha256"]=="4ea203fb335e855fc49b1df35edb9bbafb387148b1d7316e95d03a2f776fbdbe"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("scripts/","app/","lib/"))
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified three joined category and brand Search consistency and regression files.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -7203,7 +7232,20 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify actual joined Search brand and approved product labels
+      - name: Verify exact brand and category joined label search scope
+        if: matrix.mode == 'policy'
+        timeout-minutes: 12
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-search-suggestions.mjs scripts/test-search-ranking.mjs scripts/test-contextual-creator-photo-label-search.mjs scripts/test-category-matching.mjs
+          npx --no-install tsc --noEmit
+      - name: Verify shared native brand/category Search source maps
+        if: matrix.mode == 'native'
+        timeout-minutes: 12
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node scripts/check-native-pilot.mjs --older-public-label-fixture --windowed-category-fixture --windowed-discover-fixture "app/(tabs)/search.tsx" "app/category/[category].tsx" lib/searchRanking.ts lib/searchSuggestions.ts
+      - name: Verify actual joined brand result and exact category photo
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
