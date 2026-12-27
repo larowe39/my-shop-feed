@@ -1,0 +1,62 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 83033740..a628173a 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -559,6 +559,9 @@ const baseSuites = Object.freeze({
+   minnKotaPrintedOn:{PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_FISHING_PRINTED_PARENT:"on",PENCHANT_SMOKE_FISHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_MINN_KOTA_CREATOR:"on",PENCHANT_SMOKE_FISHING_SOURCE_JOURNEY:"on",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"fishing"},
+   minnKotaPrintedOff:{PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_FISHING_PRINTED_PARENT:"off",PENCHANT_SMOKE_FISHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_MINN_KOTA_CREATOR:"off",PENCHANT_SMOKE_FISHING_SOURCE_JOURNEY:"off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"fishing-off"},
+   webkitMinnKotaPrintedOn:{PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_FISHING_PRINTED_PARENT:"on",PENCHANT_SMOKE_FISHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_MINN_KOTA_CREATOR:"on",PENCHANT_SMOKE_FISHING_SOURCE_JOURNEY:"on",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"fishing",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  lowrancePrintedOn:{PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_FISHING_PRINTED_PARENT:"on",PENCHANT_SMOKE_FISHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOWRANCE_CREATOR:"on",PENCHANT_SMOKE_FISHING_SOURCE_JOURNEY:"on",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"fishing"},
++  lowrancePrintedOff:{PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_FISHING_PRINTED_PARENT:"off",PENCHANT_SMOKE_FISHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOWRANCE_CREATOR:"off",PENCHANT_SMOKE_FISHING_SOURCE_JOURNEY:"off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"fishing-off"},
++  webkitLowrancePrintedOn:{PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_FISHING_PRINTED_PARENT:"on",PENCHANT_SMOKE_FISHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOWRANCE_CREATOR:"on",PENCHANT_SMOKE_FISHING_SOURCE_JOURNEY:"on",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"fishing",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   creatorFishingOptionalSourceViewer:{PENCHANT_SMOKE_FISHING_SOURCE_JOURNEY:"on",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"fishing",PENCHANT_SMOKE_FISHING_PRINTED_PARENT:"on",PENCHANT_SMOKE_FISHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorFishingOptionalSourceOff:{PENCHANT_SMOKE_FISHING_SOURCE_JOURNEY:"off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"fishing-off",PENCHANT_SMOKE_FISHING_PRINTED_PARENT:"on",PENCHANT_SMOKE_FISHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   sharkPrintedModelCreatorViewer:{PENCHANT_SMOKE_SHARK_SOURCE_JOURNEY:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_SHARK_PRINTED_MODEL:"on",PENCHANT_SMOKE_MANUFACTURER_MODEL:"shark-model-on"},
+diff --git a/scripts/test-browser-lowrance-printed-family.mjs b/scripts/test-browser-lowrance-printed-family.mjs
+index 07265ede..c6ce76d3 100644
+--- a/scripts/test-browser-lowrance-printed-family.mjs
++++ b/scripts/test-browser-lowrance-printed-family.mjs
+@@ -62,8 +62,8 @@ test("actual pinned local raster OCR can propose only a reviewed fish finder fam
+    assert.equal(localAutomaticLabelPick(result.labels),null);
+   }
+   console.log(JSON.stringify({actualBrowserEngine:browser.browserType().name(),confirmedManualFamilies:[...confirmed],physicalDeviceTested:false}));
+-  // Exact observed matches or safe abstention; a separate controlled policy test proves positive eligibility.
+-  assert.ok(confirmed.size<=3);
++  // Both pinned engines independently observed all three exact families.
++  assert.deepEqual([...confirmed].sort(),["lowrance-eagle-family","lowrance-elite-fs-family","lowrance-hds-pro-family"]);
+   assert.deepEqual(unexpected,[]);assert.ok(requests.every(([m])=>m==="GET"));
+   assert.ok(requests.some(([,path])=>path.endsWith("/eng.traineddata.gz")));
+  }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 0770ae6b..36c438ca 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -14636,22 +14636,22 @@ test(discoveryPhotoRecovery
+         }else if(fishingPrintedMode){
+           const labelBytes=async label=>Buffer.from(await page.evaluate(({label,motor})=>{
+             const canvas=document.createElement("canvas");canvas.width=motor?1700:1400;canvas.height=motor?700:620;
+-            const c=canvas.getContext("2d");c.fillStyle="white";c.fillRect(0,0,1400,620);c.fillStyle="black";c.textAlign="center";
++            const c=canvas.getContext("2d");c.fillStyle="white";c.fillRect(0,0,canvas.width,canvas.height);c.fillStyle="black";c.textAlign="center";
+             const lines=motor?label.split("|"):[label];lines.forEach((text,i)=>{let size=motor?120:118;c.font="bold "+size+"px Arial";while(c.measureText(text).width>canvas.width-80){size-=4;c.font="bold "+size+"px Arial";}c.fillText(text,canvas.width/2,motor?240+i*125:320);});return canvas.toDataURL("image/png").split(",")[1];
+-          },{label,motor:!!minnKotaCreator}),"base64");
++          },{label,motor:!!(minnKotaCreator||lowranceCreator)}),"base64");
+           const pick=async (bytes,name,change=false)=>{const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button(change?"Change photo":"Photo Library").press("Enter")]);await chooser.setFiles({name,mimeType:"image/png",buffer:bytes});await visibleText("Photo Ready").waitFor();};
+           const denied=visibleText("No supported product label was recognized. Your photo and caption are unchanged.");
+           const suggest=button("Use label suggestion");
+-          await pick(await labelBytes(minnKotaCreator?"MINN KOTA|TERROVA 36V":"DAIWA FUEGO LT 2500"),"fixture-reel-size.png");await denied.waitFor();
++          await pick(await labelBytes(lowranceCreator?"LOWRANCE|ELITE FS 9":minnKotaCreator?"MINN KOTA|TERROVA 36V":"DAIWA FUEGO LT 2500"),"fixture-reel-size.png");await denied.waitFor();
+           assert.equal(await suggest.count(),0);assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),captionText);
+-          publicationPhoto=await labelBytes(minnKotaCreator?"MINN KOTA|TERROVA":"DAIWA FUEGO LT");await pick(publicationPhoto,"fixture-reel-parent.png",true);
++          publicationPhoto=await labelBytes(lowranceCreator?"LOWRANCE|ELITE FS":minnKotaCreator?"MINN KOTA|TERROVA":"DAIWA FUEGO LT");await pick(publicationPhoto,"fixture-reel-parent.png",true);
+           if(fishingPrintedMode==="off"){
+             await denied.waitFor();assert.equal(await suggest.count(),0);assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),captionText);
+             assert.equal(publishWrites,0);assert.ok(state.syntheticLocalLabelRequests?.some(path=>path.endsWith("/eng.traineddata.gz")));assert.deepEqual(failures,[]);return;
+           }
+-          await visibleText(minnKotaCreator?"Suggested from the label: Terrova Family · Outdoors. Exact printed motor family; confirm the family. No generation, voltage, shaft, thrust, sonar or link is inferred.":"Suggested from the label: Fuego LT · Outdoors. Exact printed parent name; confirm the reel. No size, variant or link is inferred.").waitFor();
++          await visibleText(lowranceCreator?"Suggested from the label: Elite FS Family · Outdoors. Exact printed fish finder family; confirm the family. No model, display, sonar, chart, transducer or link is inferred.":minnKotaCreator?"Suggested from the label: Terrova Family · Outdoors. Exact printed motor family; confirm the family. No generation, voltage, shaft, thrust, sonar or link is inferred.":"Suggested from the label: Fuego LT · Outdoors. Exact printed parent name; confirm the reel. No size, variant or link is inferred.").waitFor();
+           assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),captionText);assert.equal(publishWrites,0);
+-          await suggest.press("Enter");assert.equal(await brand.inputValue(),minnKotaCreator?"Minn Kota":"Daiwa");
++          await suggest.press("Enter");assert.equal(await brand.inputValue(),lowranceCreator?"Lowrance":minnKotaCreator?"Minn Kota":"Daiwa");
+           await visibleText("Outdoors · Filled from the product").waitFor();await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
+           assert.equal(await link.inputValue(),"");assert.ok(state.syntheticLocalLabelRequests?.some(path=>path.endsWith("/eng.traineddata.gz")));
+         }else for(const [typed,maker,products,selected] of (lowranceCreator?[
