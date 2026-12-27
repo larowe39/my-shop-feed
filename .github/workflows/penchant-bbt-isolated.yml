@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Weatherseal printed maker, adjacent split veto and creator proof Chromium
+          - group: Red Bull adjacent conflict and clean replacement Chromium
             engine: chromium
             mode: app
-            suites: '--suite garageSealFrostPrintedViewer --suite garageSealMdPrintedViewer --suite garageSealFrostSplitVetoViewer --keep-going'
-          - group: Weatherseal printed maker, adjacent split veto and creator proof WebKit
+            suites: '--suite redBullAdjacentSplitVetoOn --suite redBullAdjacentSplitVetoOff --keep-going'
+          - group: Red Bull adjacent conflict and clean replacement WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitParityGarageSealFrostPrintedViewer --suite webkitParityGarageSealMdPrintedViewer --suite webkitParityGarageSealFrostSplitVetoViewer --keep-going'
-          - group: Split reviewed maker safety and native policy
+            suites: '--suite webkitParityRedBullAdjacentSplitVetoOn --suite webkitParityRedBullAdjacentSplitVetoOff --keep-going'
+          - group: Red Bull exact product conflict policy
             engine: policy
             mode: policy
             suites: ''
@@ -6433,6 +6433,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified eight exact split-maker safety and test files.")
           PYOVERLAY
+      - name: Verify exact Red Bull adjacent conflict recovery test overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/red-bull-adjacent-conflict-recovery")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="ef6b14a062ee12927a5ed1569daf07f2979bd5b1d3e23d1f3c20f11d4d516dfc" and len(m["files"])==4
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="3167d736f092aab1c0a29ee3bad4e775c5669d0a571fffeb752ee1809f1e1840"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith("scripts/")
+            assert sha(path.read_bytes())==f["beforeSha256"], f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified four exact Red Bull adjacent conflict recovery test files.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -6449,7 +6470,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify adjacent maker fragments, Red Bull product veto, and native policy
+      - name: Verify exact Red Bull split conflict and feature independence
         if: matrix.mode == 'policy'
         timeout-minutes: 12
         run: |
@@ -6461,8 +6482,7 @@ jobs:
           node --test $TESTS
           EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW=1 EXPO_PUBLIC_PENCHANT_LOCAL_WEAK_REVIEWED_MAKER_GUIDANCE=1 node --test $TESTS
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture --weak-reviewed-maker-guidance-fixture "app/(tabs)/upload.tsx"
-      - name: Verify actual weatherseal printed maker, split recovery and returning viewer
+      - name: Verify actual Red Bull competing photo, clean replacement, publish and viewer recovery
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
@@ -6472,8 +6492,4 @@ jobs:
           node --test scripts/test-loopback-route-transport.mjs
           npm ci --ignore-scripts --no-audit --no-fund --prefix tools/local-label-ocr
           node tools/local-label-ocr/stage-assets.mjs
-          if [ "${{ matrix.engine }}" = webkit ]; then
-            export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
-          fi
-          node --test scripts/test-browser-garage-seal-printed-maker.mjs scripts/test-browser-garage-seal-split-probe.mjs
           timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs $SUITES

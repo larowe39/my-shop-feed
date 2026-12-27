@@ -1,0 +1,100 @@
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index c30d990..912329c 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -18,7 +18,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+  if(["llbean-manual","llbean-manual-off"].includes(knownBrandMode))return knownBrandMode;
+  if(knownBrandMode==="arai-helmet-manual"&&["on","off"].includes(weakMakerGuidanceMode))return (weakMakerLedgerMode?"weak-maker-ledger-":"weak-maker-guidance-")+weakMakerGuidanceMode;
+- if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto"].includes(knownBrandMode))return knownBrandMode;
++ if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"){
+   if(["mitutoyo-legacy","mitutoyo-legacy-off","starrett-manual","starrett-manual-off"].includes(knownBrandMode))return knownBrandMode;
+   if(["mitutoyo-model-on","mitutoyo-model-off","stanley-model-on","stanley-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index a1c4ff3..769f52b 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -328,6 +328,8 @@ const baseSuites = Object.freeze({
+   riedelExactSetSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"riedel-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"riedel-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   insulationMixedHomeOn:{PENCHANT_SMOKE_INSULATION_MIXED_FIXTURE:"1",PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   insulationMixedHomeOff:{PENCHANT_SMOKE_INSULATION_MIXED_FIXTURE:"1",PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  redBullAdjacentSplitVetoOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"redbull-split-veto-on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  redBullAdjacentSplitVetoOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"redbull-split-veto-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   garageSealMdCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"garage-seal-md-manual",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   garageSealMdDiscoveryViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"garage-seal-md-discovery",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   garageSealMdPrintedViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"garage-seal-md-printed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_WEAK_MAKER_GUIDANCE:"on",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+@@ -1852,6 +1854,8 @@ const webkitPhotoPilotParity = Object.freeze({
+   webkitParityWeakMakerGuidanceOn:"weakMakerGuidanceOn",
+   webkitParityInsulationMixedHomeOn:"insulationMixedHomeOn",
+   webkitParityInsulationMixedHomeOff:"insulationMixedHomeOff",
++  webkitParityRedBullAdjacentSplitVetoOn:"redBullAdjacentSplitVetoOn",
++  webkitParityRedBullAdjacentSplitVetoOff:"redBullAdjacentSplitVetoOff",
+   webkitParityGarageSealMdCreatorViewer:"garageSealMdCreatorViewer",
+   webkitParityGarageSealMdDiscoveryViewer:"garageSealMdDiscoveryViewer",
+   webkitParityGarageSealMdPrintedViewer:"garageSealMdPrintedViewer",
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index f61ee98..8e9685e 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -82,3 +82,5 @@ test("weak maker guidance variants require their own whole posting endpoint",()=
+ test("manual insulation journeys must reach their own full posting endpoint",()=>{for(const knownBrandMode of ["insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
+ 
+ test("manual garage seal journeys require their own exact creator endpoint",()=>{for(const knownBrandMode of ["garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
++
++test("Red Bull split conflict recovery has an exact on/off endpoint",()=>{for(const knownBrandMode of ["redbull-split-veto-on","redbull-split-veto-off"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 322eb91..82cdf51 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -797,7 +797,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(["on","soda-on","sports-on","edition-on","water-coffee-on","water-coffee-source-on","water-coffee-source-off"].includes(reviewedDrinkLabelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_DRINK_LABEL_REVIEW:"1"}:{}),
+       ...(reviewedDrinkLabelMode==="snack-on"?{EXPO_PUBLIC_PENCHANT_LOCAL_SNACK_LABEL_REVIEW:"1"}:{}),
+       ...(reviewedPersonalCareLabelMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_PERSONAL_CARE_LABEL_REVIEW:"1"}:{}),
+-      ...(["on","harvey","snowmobile","bosch","mitutoyo-legacy","starrett-manual","libbey-manual","ikea-manual","riedel-manual","bialetti-manual","glencairn-manual","ducati-family-manual","honda-family-manual","shoei-helmet-manual","arai-helmet-manual","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","oxo-weak-veto","llbean-manual","maker-veto-on","namehint","namehint-off"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
++      ...(["on","harvey","snowmobile","bosch","mitutoyo-legacy","starrett-manual","libbey-manual","ikea-manual","riedel-manual","bialetti-manual","glencairn-manual","ducati-family-manual","honda-family-manual","shoei-helmet-manual","arai-helmet-manual","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","oxo-weak-veto","llbean-manual","maker-veto-on","namehint","namehint-off"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
+       ...(["namehint","namehint-off","llbean-manual","llbean-manual-off","maker-veto-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_BRAND_NAME_HINTS:"1"}:{}),
+       ...(["namehint","llbean-manual","maker-veto-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_PRINTED_NAME_HINT_REVIEW:"1"}:{}),
+       ...(["on","sparse"].includes(process.env.PENCHANT_SMOKE_FOREGROUND_LABEL)?{EXPO_PUBLIC_PENCHANT_FOREGROUND_PRINTED_PRODUCT_REVIEW:"1"}:{}),
+@@ -17305,6 +17305,41 @@ test(discoveryPhotoRecovery
+           assert.equal(await caption.inputValue(),postTitle);assert.equal(state.syntheticShortMakerResponses,names.length);assert.ok(state.syntheticLocalLabelRequests?.some(p=>p.endsWith("/eng.traineddata.gz")));
+           assert.equal(publishWrites,0);assert.deepEqual(failures,[]);completeCreatorEndpoint(knownBrandMode);return;
+         }
++        if(["redbull-split-veto-on","redbull-split-veto-off"].includes(knownBrandMode)){
++          const button=name=>page.getByRole("button",{name,exact:true});
++          await page.evaluate(()=>{
++            globalThis.__syntheticSplitReads=[];const NativeWorker=globalThis.Worker;
++            globalThis.Worker=class extends NativeWorker{constructor(url,options){super(url,options);if(String(url).includes("/penchant-local-label-v1/recognize-worker.js"))this.addEventListener("message",event=>{if(event.data?.type==="complete")globalThis.__syntheticSplitReads.push(event.data.labels);});}};
++          });
++          const raster=async lines=>Buffer.from(await page.evaluate(labels=>{
++            const c=document.createElement("canvas");c.width=1500;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1500,700);g.fillStyle="black";g.textAlign="center";
++            labels.forEach((label,i)=>{let size=labels.length===1?126:112;g.font="bold "+size+"px Arial";while(g.measureText(label).width>1400){size-=4;g.font="bold "+size+"px Arial";}g.fillText(label,750,labels.length===1?340:245+i*140);});
++            return c.toDataURL("image/png").split(",")[1];
++          },lines),"base64");
++          const norm=text=>text.normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
++          const read=async(lines,name)=>{
++            const previous=await page.evaluate(()=>globalThis.__syntheticSplitReads.length),bytes=await raster(lines);await pickPhoto(bytes,name);
++            await page.waitForFunction(n=>globalThis.__syntheticSplitReads.length>n,previous);
++            const observed=await page.evaluate(()=>globalThis.__syntheticSplitReads.at(-1));assert.ok(Array.isArray(observed));return {bytes,observed};
++          };
++          const conflict=async()=>{
++            const {observed}=await read(["M-D","BUILDING PRODUCTS","RED BULL ENERGY DRINK"],"fixture-split-red-bull-competing.png");
++            for(const [text,floor] of [["m d",.85],["building products",.85],["red bull energy drink",.92]])assert.ok(observed.some(l=>norm(l.text)===text&&l.confidence>=floor),JSON.stringify(observed));
++            await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
++            assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);assert.equal(await button("Use printed brand: Red Bull").count(),0);
++            assert.equal(await visibleText("Food & Drink · Filled from the product").count(),0);assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
++          };
++          const clean=async()=>{
++            const {bytes,observed}=await read(["RED BULL ENERGY DRINK"],"fixture-isolated-clean-red-bull.png");assert.ok(observed.some(l=>norm(l.text)==="red bull energy drink"&&l.confidence>=.92),JSON.stringify(observed));
++            await visibleText("Food & Drink · Filled from the product").waitFor();assert.equal(await brand.inputValue(),"Red Bull");
++            assert.equal(await caption.inputValue(),postTitle);assert.equal(await page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}).inputValue(),"");
++            assert.equal(publishWrites,0);return bytes;
++          };
++          await conflict();await clean();await conflict();const original=await clean();
++          assert.ok(state.syntheticLocalLabelRequests?.some(p=>p.endsWith("/eng.traineddata.gz")));
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Red Bull","Red Bull Energy Drink",{id:null,category:"food-drink",saveAfterDiscovery:true});completeCreatorEndpoint(knownBrandMode);
++          console.log("Actual synthetic Red Bull: split competing brand blocks stale auto-fill, clean photo restores correct product and returning viewer saves.");return;
++        }
+         if(knownBrandMode==="maker-veto-on"||knownBrandMode==="maker-veto-off"){
+           await page.evaluate(()=>{
+             globalThis.__syntheticMakerReads=[];const NativeWorker=globalThis.Worker;
