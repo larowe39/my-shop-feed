@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 180,
+    "name": "Verify exact exact marked Anycubic WebKit calibration overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/printer-webkit-calibration\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"d45862b805eda30cb06ab8f998064d16db73744f\" and m[\"baseSource\"]==\"68650b6f9952826ca5c3e718b6c09f27d2830d3b\"\nassert m[\"baseOverlaySha256\"]==\"f53ed6fe51a9eb0ec74cffec2d55433b0e5536f91c9db824868eaa41ce18e9ff\"\nassert len(m[\"files\"])==3 and sha(patch)==m[\"patchSha256\"]==\"e472068132dac5c2ad71a5b1e592a31bc9a4caf59c2abff812a8723cbdb38441\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact exact marked Anycubic WebKit calibration overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "fb86ae682e777a69b330b9175ac8a2ea812ebd74bc50cc9d3dc80f04f4f82ecd"
+  }
+]

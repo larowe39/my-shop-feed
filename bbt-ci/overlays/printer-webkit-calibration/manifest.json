@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "d45862b805eda30cb06ab8f998064d16db73744f",
+  "baseSource": "68650b6f9952826ca5c3e718b6c09f27d2830d3b",
+  "baseOverlaySha256": "f53ed6fe51a9eb0ec74cffec2d55433b0e5536f91c9db824868eaa41ce18e9ff",
+  "patchSha256": "e472068132dac5c2ad71a5b1e592a31bc9a4caf59c2abff812a8723cbdb38441",
+  "files": [
+    {
+      "path": "docs/reviewed-3d-printer-parents.md",
+      "beforeSha256": "2f83f63c9115ecb9b338a7912b414b757d4e08f3e4122206d69f265e687862c5",
+      "afterSha256": "729e1d72add4282e65f770ad82027657ea43c6151334f00618fab37c990c1175"
+    },
+    {
+      "path": "lib/reviewedManufacturerModelText.ts",
+      "beforeSha256": "4bfcfb6c432893f9af9e70efb8189be5f55aba6c01b8196caf7d0e5d98123724",
+      "afterSha256": "bd7526ba3f9595dd3a711540b2fcda71a5e4f1093c75502e6f8aae3e1b69b663"
+    },
+    {
+      "path": "scripts/test-reviewed-printer-marked-model.mjs",
+      "beforeSha256": "9f910feddc0909d9c54de3a1191d9c68a452ddc6ad90ab914763fc58677b3163",
+      "afterSha256": "50bed5ad70d653ea32df51a4a68c734e3d7f192514286ae4b93a3ec4eab621ed"
+    }
+  ]
+}

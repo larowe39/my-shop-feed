@@ -1,0 +1,49 @@
+diff --git a/docs/reviewed-3d-printer-parents.md b/docs/reviewed-3d-printer-parents.md
+index c44e0dc0..13bb90ac 100644
+--- a/docs/reviewed-3d-printer-parents.md
++++ b/docs/reviewed-3d-printer-parents.md
+@@ -6,4 +6,4 @@ Local composer typing explicitly offers the known model; category is Electronics
+ 
+ Two long model names are separately considered for a strict manual marked-field read: Ender-3 V3 SE, Photon Mono M7 Pro. Exactly two readable, calibrated-confidence, aligned lines with a full manufacturer name and explicit literal MODEL field are required. Bare names, comparisons, serials, kits, extra lines or weak evidence stay unfilled. Other makers/models remain typed-only. Synthetic calibration does not prove a physical iPhone or any real label.
+ 
+-Chromium synthetic receipt: full CREALITY .89–.90 with exact model .94; full ANYCUBIC .90 with exact model .96. Only those exact two-line aligned pairs permit the narrowly bounded manual confidence exception. No bare weaker name or lower model confidence is accepted.
++Chromium synthetic receipt: full CREALITY .89–.90 with exact model .94; full ANYCUBIC .90 with exact model .96. Linux WebKit synthetic receipt: CREALITY .89–.91 with exact model .94; ANYCUBIC .89–.91 with exact model .96. The initial full WebKit app on-case safely withheld the .89 Anycubic pair; the exact evidence now bounds its manual review at .89, without reducing the model threshold. Only those exact two-line aligned pairs permit the narrowly bounded manual confidence exception. No bare weaker name or lower model confidence is accepted.
+diff --git a/lib/reviewedManufacturerModelText.ts b/lib/reviewedManufacturerModelText.ts
+index 8b292934..1626502d 100644
+--- a/lib/reviewedManufacturerModelText.ts
++++ b/lib/reviewedManufacturerModelText.ts
+@@ -118,13 +118,13 @@ export function reviewedManufacturerModelText(lines:readonly WebLabelLine[],cate
+     if(readable.length!==2||readable.some(line=>!valid(line)||hasPrintedSensitiveMarker(line.text)))return false;
+     const fields=["model","model no","model no.","model number"].flatMap(prefix=>[prefix+" "+code,prefix+": "+code]);
+     // The isolated local worker read CREALITY at .89-.90 with the exact
+-    // long model field at .94, and ANYCUBIC at .90 with its exact field
++    // long model field at .94, and ANYCUBIC at .89-.91 (Chromium/WebKit) with its exact field
+     // at .96. Only these complete adjacent pairs get this manual exception.
+     // No weaker standalone maker, model-field repair or other model is allowed.
+     const makerScore=readable[0].confidence,modelScore=readable[1].confidence;
+     const qualified=(makerScore>=.94&&modelScore>=.94)||
+       (row.product.key==="creality-ender-3-v3-se"&&makerScore>=.89&&modelScore>=.94)||
+-      (row.product.key==="anycubic-photon-mono-m7-pro"&&makerScore>=.90&&modelScore>=.96);
++      (row.product.key==="anycubic-photon-mono-m7-pro"&&makerScore>=.89&&modelScore>=.96);
+     return qualified&&literal(readable[0].text)===maker&&fields.includes(literal(readable[1].text))&&calibratedStylePair(readable[0].bounds,readable[1].bounds);
+   }
+   if(row.brand.slug==="pioneer-dj"){
+diff --git a/scripts/test-reviewed-printer-marked-model.mjs b/scripts/test-reviewed-printer-marked-model.mjs
+index 62559f53..06bfcb58 100644
+--- a/scripts/test-reviewed-printer-marked-model.mjs
++++ b/scripts/test-reviewed-printer-marked-model.mjs
+@@ -15,10 +15,10 @@ test("only two exact marked 3D printer parent identifiers are reviewed; never an
+   assert.equal(pick?.product.category,"electronics");assert.equal(localAutomaticLabelPick(q),null);
+   assert.equal(localKnownPrintedBrand(q),null);assert.equal(reviewedManufacturerModelText(q,"home"),null);
+   assert.equal(localWebLabelSuggestion(q)?.product?.key??null,process.env.EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW==="1"?slug:null);
+-  const calibrated=maker==="Creality"?pair(maker,"MODEL NO. "+code,.89,.94):pair(maker,"MODEL NO. "+code,.90,.96);
+-  assert.equal(reviewedManufacturerModelText(calibrated)?.product.key,slug);assert.equal(localAutomaticLabelPick(calibrated),null);
+-  if(maker==="Anycubic")assert.equal(reviewedManufacturerModelText(pair(maker,"MODEL NO. "+code,.90,.95)),null);
+-  const negatives=[pair(maker,code),pair(maker,"SERIAL NO. "+code),pair(maker,"MODEL NO. "+code+" kit"),pair(maker,"MODEL NO. "+code,.97,.93),pair(maker,"MODEL NO. "+code,maker==="Creality"?.88:.89,.97),pair("Other maker","MODEL NO. "+code),[{...q[0],bounds:undefined},q[1]],[q[1],q[0]],[...q,{text:"BATCH",confidence:.75,bounds:bottom}],[...q,{text:"ELEGOO",confidence:.79,bounds:bottom}]];
++  const calibrated=maker==="Creality"?pair(maker,"MODEL NO. "+code,.89,.94):pair(maker,"MODEL NO. "+code,.89,.96);
++  assert.equal(reviewedManufacturerModelText(calibrated)?.product.key,slug);assert.equal(localAutomaticLabelPick(calibrated),null);assert.equal(localKnownPrintedBrand(calibrated),null);
++  if(maker==="Anycubic")assert.equal(reviewedManufacturerModelText(pair(maker,"MODEL NO. "+code,.89,.95)),null);
++  const negatives=[pair(maker,code),pair(maker,"SERIAL NO. "+code),pair(maker,"MODEL NO. "+code+" kit"),pair(maker,"MODEL NO. "+code,.97,.93),pair(maker,"MODEL NO. "+code,.88,.97),pair("Other maker","MODEL NO. "+code),[{...q[0],bounds:undefined},q[1]],[q[1],q[0]],[...q,{text:"BATCH",confidence:.75,bounds:bottom}],[...q,{text:"ELEGOO",confidence:.79,bounds:bottom}]];
+   for(const n of negatives){assert.equal(reviewedManufacturerModelText(n),null,JSON.stringify(n));assert.equal(localAutomaticLabelPick(n),null);}
+  }
+  assert.equal(reviewedManufacturerModelText(pair("Creality","MODEL NO. Ender 3 V3 SE")),null);
