@@ -1,0 +1,18 @@
+{
+  "sourceCommit": "a0aed72bc8f915dec39653e7da79203433b120b3",
+  "baseSource": "50dfc3e0e0c931168a569a435b7bf90f2e377098",
+  "baseOverlaySha256": "9a578b90d7200eaf506c13d5702623d847f2facf17a38d932b6c968dcd2eed77",
+  "patchSha256": "ec9f724534674c54986d8cc32a41f681edf84ca9c806a3472273814692b09fd7",
+  "files": [
+    {
+      "path": "scripts/staging/read-cycling-catalog-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "d7b56fa9b68c72a4438acdd21e62c028008ecbc3b9e0ea183437f751e56653bc"
+    },
+    {
+      "path": "scripts/test-staging-cycling-catalog-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "deb24f3e2c69c15a65fa895e51d47e196fc67815a274bdee3e563fc1352a35e3"
+    }
+  ]
+}

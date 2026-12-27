@@ -1,0 +1,105 @@
+diff --git a/scripts/staging/read-cycling-catalog-readiness.sql b/scripts/staging/read-cycling-catalog-readiness.sql
+new file mode 100644
+index 00000000..f090e1ae
+--- /dev/null
++++ b/scripts/staging/read-cycling-catalog-readiness.sql
+@@ -0,0 +1,59 @@
++-- Public manufacturer name and taxonomy metadata only. Separate Staging
++-- authorization is required even to run these read-only checks.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected(brand_slug,brand_name,product_slug,product_name,family_slug,family_name,model_number,leaf_slug,leaf_name) as (
++ values
++  ('trek', 'Trek', 'trek-domane-al-2-gen-4', 'Domane AL 2 Gen 4', 'domane', 'Domane AL', 'Domane AL 2 Gen 4', 'road-bikes', 'Road Bikes'),
++  ('trek', 'Trek', 'trek-domane-al-4-gen-4', 'Domane AL 4 Gen 4', 'domane', 'Domane AL', 'Domane AL 4 Gen 4', 'road-bikes', 'Road Bikes'),
++  ('trek', 'Trek', 'trek-checkpoint-alr-4-gen-3', 'Checkpoint ALR 4 Gen 3', 'checkpoint', 'Checkpoint ALR', 'Checkpoint ALR 4 Gen 3', 'gravel-bikes', 'Gravel Bikes'),
++  ('trek', 'Trek', 'trek-checkpoint-alr-5-gen-3', 'Checkpoint ALR 5 Gen 3', 'checkpoint', 'Checkpoint ALR', 'Checkpoint ALR 5 Gen 3', 'gravel-bikes', 'Gravel Bikes'),
++  ('trek', 'Trek', 'trek-marlin-5-gen-3', 'Marlin 5 Gen 3', 'marlin', 'Marlin', 'Marlin 5 Gen 3', 'mountain-bikes', 'Mountain Bikes'),
++  ('trek', 'Trek', 'trek-marlin-7-gen-3', 'Marlin 7 Gen 3', 'marlin', 'Marlin', 'Marlin 7 Gen 3', 'mountain-bikes', 'Mountain Bikes'),
++  ('canyon', 'Canyon', 'canyon-endurace-cf-7', 'Endurace CF 7', 'endurace', 'Endurace CF', 'Endurace CF 7', 'road-bikes', 'Road Bikes'),
++  ('canyon', 'Canyon', 'canyon-endurace-cf-7-axs', 'Endurace CF 7 AXS', 'endurace', 'Endurace CF', 'Endurace CF 7 AXS', 'road-bikes', 'Road Bikes'),
++  ('canyon', 'Canyon', 'canyon-grizl-cf-7-axs', 'Grizl CF 7 AXS', 'grizl', 'Grizl CF', 'Grizl CF 7 AXS', 'gravel-bikes', 'Gravel Bikes')
++), inspection as (
++ select e.*,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++  (select count(*) from public.catalog_brands b where b.slug=e.brand_slug and b.name=e.brand_name) as maker_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++   where b.slug=e.brand_slug and lower(trim(p.name))=lower(trim(e.product_name))) as name_claims,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++   where b.slug=e.brand_slug and upper(trim(p.model_number))=upper(trim(e.model_number))) as model_claims,
++  (select count(*) from public.catalog_subcategories s join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++   join public.catalog_categories c on c.id=s.category_id where c.slug='outdoors' and c.name='Outdoors'
++   and s.slug=e.leaf_slug and s.name=e.leaf_name and root.slug='cycling' and root.name='Cycling'
++   and root.category_id=s.category_id and root.parent_subcategory_id is null) as path_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++   where p.slug=e.product_slug and b.slug=e.brand_slug and b.name=e.brand_name and p.name=e.product_name and p.model_number=e.model_number) as exact_identity,
++  (select count(*) from public.catalog_products p join public.catalog_subcategories s on s.id=p.subcategory_id
++   join public.catalog_subcategories root on root.id=s.parent_subcategory_id join public.catalog_categories c on c.id=s.category_id
++   join public.catalog_product_families f on f.id=p.family_id where p.slug=e.product_slug and c.slug='outdoors'
++   and c.name='Outdoors' and s.slug=e.leaf_slug and s.name=e.leaf_name
++   and root.slug='cycling' and root.name='Cycling' and root.category_id=s.category_id and root.parent_subcategory_id is null
++   and f.brand_id=p.brand_id and f.slug=e.family_slug and f.name=e.family_name and f.subcategory_id=s.id) as exact_path_family,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug and p.status='active'
++   and p.release_year is null and p.model_number=e.model_number and p.upc is null and p.gtin is null and p.mpn is null
++   and not exists(select 1 from public.catalog_product_variants v where v.product_id=p.id)) as exact_parent
++ from expected e
++), outcomes as (
++ select product_slug,product_name,brand_slug,
++ case when slug_count=0 then 'missing-parent'
++      when slug_count<>1 or maker_count<>1 then 'ambiguous-identity'
++      when exact_identity<>1 then 'identity-mismatch'
++      when name_claims<>1 then 'name-collision'
++      when model_claims<>1 then 'model-collision'
++      when path_count<>1 or exact_path_family<>1 then 'path-family-mismatch'
++      when exact_parent<>1 then 'unexpected-package-or-status'
++      else 'exact-reviewed-model' end as outcome
++ from inspection
++)
++select jsonb_build_object('scope','public bicycle parent metadata only; not bicycle identity, serial, generation, frame size, authenticity, component configuration, package, availability or a source visit',
++ 'expected_count',count(*),'exact_count',count(*) filter(where outcome='exact-reviewed-model'),
++ 'cycling_parents_present',count(*)=9 and bool_and(outcome='exact-reviewed-model'),
++ 'apply_approved',false,'physical_device_tested',false,
++ 'rows',jsonb_agg(to_jsonb(outcomes) order by product_slug)) as cycling_parent_readiness
++from outcomes;
++rollback;
+diff --git a/scripts/test-staging-cycling-catalog-readiness.mjs b/scripts/test-staging-cycling-catalog-readiness.mjs
+new file mode 100644
+index 00000000..030ca766
+--- /dev/null
++++ b/scripts/test-staging-cycling-catalog-readiness.mjs
+@@ -0,0 +1,34 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++import trek from "../catalog-data/outdoors/trek.json" with {type:"json"};
++import canyon from "../catalog-data/outdoors/canyon.json" with {type:"json"};
++const docs=[trek,canyon],rows=docs.flatMap(d=>d.products.map(p=>({d,p})));
++test("read-only cycling metadata exact road gravel mountain leaf and nine parent identities; no real records",async t=>{
++ const db=new PGlite();t.after(()=>db.close());
++ const sql=readFileSync(new URL("./staging/read-cycling-catalog-readiness.sql",import.meta.url),"utf8");
++ assert.match(sql,/begin transaction read only;/i);assert.match(sql,/rollback;\s*$/i);assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);
++ assert.equal(rows.length,9);
++ const leaves=new Map([["road-bikes",2],["gravel-bikes",3],["mountain-bikes",4]]);
++ for(const {d,p} of rows){assert.ok(sql.includes("'"+p.slug+"'"));assert.ok(sql.includes("'"+p.modelNumber+"'"));assert.ok(sql.includes("'"+d.brand.name+"'"));assert.equal(p.subcategoryPath[0],"cycling");assert.ok(leaves.has(p.subcategoryPath[1]));}
++ await db.exec("create table catalog_categories(id serial primary key,slug text,name text);create table catalog_subcategories(id serial primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id serial primary key,slug text,name text);create table catalog_product_families(id serial primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id serial primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id serial primary key,product_id int,slug text,upc text,gtin text);insert into catalog_categories values(1,'outdoors','Outdoors');insert into catalog_subcategories values(1,1,null,'cycling','Cycling'),(2,1,1,'road-bikes','Road Bikes'),(3,1,1,'gravel-bikes','Gravel Bikes'),(4,1,1,'mountain-bikes','Mountain Bikes'),(5,1,null,'camping','Camping');");
++ let fid=0;const familyIds=new Map();for(const [i,d] of docs.entries()){
++  await db.query("insert into catalog_brands values($1,$2,$3)",[i+1,d.brand.slug,d.brand.name]);
++  for(const f of d.families){familyIds.set(d.brand.slug+"/"+f.slug,++fid);await db.query("insert into catalog_product_families values($1,$2,$3,$4,$5)",[fid,i+1,leaves.get(f.subcategoryPath[1]),f.slug,f.name]);}
++ }
++ const read=async()=>{const result=(await db.exec(sql)).flatMap(x=>x.rows??[]);assert.equal(result.length,1);return result[0].cycling_parent_readiness;};
++ let r=await read();assert.deepEqual([r.expected_count,r.exact_count],[9,0]);
++ for(const [i,{d,p}] of rows.entries())await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,model_number,status) values($1,$2,$3,$4,$5,$6,$7,'active')",[i+1,p.slug,p.name,docs.indexOf(d)+1,leaves.get(p.subcategoryPath[1]),familyIds.get(d.brand.slug+"/"+p.family),p.modelNumber]);
++ r=await read();assert.deepEqual([r.expected_count,r.exact_count,r.cycling_parents_present,r.apply_approved,r.physical_device_tested],[9,9,true,false,false]);
++ assert.ok(r.rows.every(x=>Object.keys(x).sort().join(",")==="brand_slug,outcome,product_name,product_slug"));
++ await db.query("insert into catalog_products(id,slug,name,brand_id,model_number,status) values(81,'fixture-model-copy','Synthetic other',1,$1,'active')",[" "+rows[0].p.modelNumber.toLowerCase()+" "]);
++ await db.query("update catalog_products set name='Wrong name' where id=2");
++ await db.query("update catalog_products set subcategory_id=2 where id=3"); // gravel wrongly in road
++ await db.query("update catalog_products set model_number='Fixture wrong suffix' where id=4");
++ await db.query("insert into catalog_product_variants(product_id,slug) values(5,'fixture-edition')");
++ await db.query("delete from catalog_products where id=6");
++ await db.query("update catalog_products set family_id=$1 where id=7",[familyIds.get("trek/domane")]);
++ r=await read();assert.equal(r.exact_count,2);assert.equal(r.cycling_parents_present,false);
++ assert.deepEqual(r.rows.map(x=>x.outcome).sort(),["exact-reviewed-model","exact-reviewed-model","identity-mismatch","identity-mismatch","missing-parent","model-collision","path-family-mismatch","path-family-mismatch","unexpected-package-or-status"]);
++});
