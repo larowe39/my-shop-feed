@@ -1,0 +1,58 @@
+diff --git a/components/SavedListControls.tsx b/components/SavedListControls.tsx
+index f8bdb5d0..abce4ca7 100644
+--- a/components/SavedListControls.tsx
++++ b/components/SavedListControls.tsx
+@@ -198,13 +198,29 @@ export function SavedPhotoListPicker({ product, state, onClose, allowCreateList
+   const editorOrigin=useRef<Element|null>(null);
+   const returnFocus=useRef<{origin:Element|null}|null>(null);
+   useLayoutEffect(()=>()=>focusQueue?.retire(),[focusQueue,publicScope]);
+-  const scheduleFocus=(read:()=>unknown,origin:Element|null,allowDone=false)=>{
++  // React Native Web's modal trap can move focus to its default entry after
++  // onShow, before our next frame. That is not a deliberate keyboard choice.
++  // Retire the initial intent if the user interacts in the picker before
++  // onShow fires; the queue itself retires on any later input.
++  useLayoutEffect(()=>{
++    if(!focusQueue)return;
++    const retireEarly=(event:Event)=>{
++      const region:unknown=panel.current;
++      if(!initialFocusRetired.current&&region instanceof HTMLElement&&event.target instanceof Node&&region.contains(event.target)){
++        initialFocusRetired.current=true;focusQueue.retire();
++      }
++    };
++    document.addEventListener("keydown",retireEarly,true);document.addEventListener("pointerdown",retireEarly,true);
++    return()=>{document.removeEventListener("keydown",retireEarly,true);document.removeEventListener("pointerdown",retireEarly,true);};
++  },[focusQueue]);
++  const scheduleFocus=(read:()=>unknown,origin:Element|null,allowDone=false,initial=false)=>{
+     if(!focusQueue)return;
+     focusQueue.queue({target:()=>{const node=read();return node instanceof HTMLElement?node:null;},
+       allowed:node=>{
+         const region:unknown=panel.current,active=document.activeElement,other:unknown=done.current;
+         return collectionPickerFocusAllowed<Element>({active,origin,body:document.body,target:node,
+-          fallback:allowDone&&other instanceof HTMLElement?other:null,activeConnected:!!active?.isConnected,targetConnected:node.isConnected,
++          fallback:initial&&region instanceof HTMLElement&&active&&region.contains(active)?active:allowDone&&other instanceof HTMLElement?other:null,
++          activeConnected:!!active?.isConnected,targetConnected:node.isConnected,
+           insidePicker:region instanceof HTMLElement&&region.contains(node),visible:!node.closest('[aria-hidden="true"], [inert]')});
+       },
+       focus:node=>node.focus({preventScroll:true})});
+@@ -286,7 +302,7 @@ export function SavedPhotoListPicker({ product, state, onClose, allowCreateList
+     <Modal transparent visible onRequestClose={close} animationType="none"
+       {...(Platform.OS === "web" ? { "aria-labelledby": title } : {})}
+       onShow={() => {
+-        if(focusQueue&&!initialFocusRetired.current){initialFocusRetired.current=true;scheduleFocus(()=>done.current,document.activeElement);}
++        if(focusQueue&&!initialFocusRetired.current){initialFocusRetired.current=true;scheduleFocus(()=>done.current,document.activeElement,false,true);}
+       }}>
+       <KeyboardAvoidingView style={styles.overlay} enabled={Platform.OS === "ios"} behavior="padding">
+         <View ref={panel} accessibilityViewIsModal style={styles.panel}>
+diff --git a/scripts/test-collection-picker-focus.mjs b/scripts/test-collection-picker-focus.mjs
+index 7aa1415a..877ee26d 100644
+--- a/scripts/test-collection-picker-focus.mjs
++++ b/scripts/test-collection-picker-focus.mjs
+@@ -32,3 +32,8 @@ test("only the original, body, retired element or modal fallback may surrender f
+  for(const bad of [{targetConnected:false},{insidePicker:false},{visible:false}])
+   assert.equal(collectionPickerFocusAllowed({...args,active:body,...bad}),false);
+ });
++
++test("modal default focus may surrender to initial Done only until deliberate interaction",()=>{
++ const f=fixture();f.queue("Done");f.interact();f.frames.get(1)();assert.deepEqual(f.applied,[]);
++ f.queue("Done");f.frames.get(2)();assert.deepEqual(f.applied,["Done"]);
++});

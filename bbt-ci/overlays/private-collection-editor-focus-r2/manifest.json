@@ -1,0 +1,19 @@
+{
+  "baseSource": "94e0af2499a8d30983ebab677545b9438c2bc150",
+  "sourceCommit": "1f06083fc6ffcaf00bb810caea5f909e6d028340",
+  "sourceTree": "3b5336b7dee4c01824b00c89b70659e8242f889c",
+  "baseOverlaySha256": "2103ba34fec015e761fd04eaf343c4069141302f3d1cd0fcdeccb5ee5befad1a",
+  "patchSha256": "39a07dc3ad268e79548d4cfdde8ddd3479d8c5f7be71ea6c9a45fb03fe06839b",
+  "files": [
+    {
+      "path": "components/SavedListControls.tsx",
+      "beforeSha256": "a7866655b76fd02a3814962d494272e9fd2e25c459b14abcd991a888f127245c",
+      "afterSha256": "469ec232de590f5b43d656c8353a1f9214a26c31eb2d4b5eb4a45c18e6e6f6d6"
+    },
+    {
+      "path": "scripts/test-collection-picker-focus.mjs",
+      "beforeSha256": "953b46c8b46ad0f8804e015e1b89e0dcb729c4458cdab90371a87aa5ef5608fd",
+      "afterSha256": "30d745dcfb2f7344e5361ad328887b99dcb228d2468a2f6d2b40ff805a08b6a7"
+    }
+  ]
+}
