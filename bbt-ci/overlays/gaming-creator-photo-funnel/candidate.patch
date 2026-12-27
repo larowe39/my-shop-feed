@@ -1,0 +1,228 @@
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index 35599bab..79a8fb48 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -21,6 +21,9 @@ import nikon from "../catalog-data/electronics/nikon.json" with {type:"json"};
+ import otterbox from "../catalog-data/electronics/otterbox.json" with {type:"json"};
+ import hisense from "../catalog-data/electronics/zz-batch-2/hisense.json" with {type:"json"};
+ import tcl from "../catalog-data/electronics/zz-batch-2/tcl.json" with {type:"json"};
++import nintendo from "../catalog-data/electronics/nintendo.json" with {type:"json"};
++import microsoft from "../catalog-data/electronics/microsoft.json" with {type:"json"};
++import valve from "../catalog-data/electronics/zz-batch-2/valve.json" with {type:"json"};
+ import shoei from "../catalog-data/automotive/shoei.json" with {type:"json"};
+ import arai from "../catalog-data/automotive/arai.json" with {type:"json"};
+ import ducati from "../catalog-data/automotive/ducati.json" with {type:"json"};
+@@ -268,11 +271,20 @@ function automotiveFacet(identity:string,mode:CreatorAutomotiveMode):Facet|null|
+ }
+ 
+ const electronicsTaxonomy=taxonomy.categories.find(c=>c.slug==="electronics");
+-const electronicsDepartments=new Map(electronicsTaxonomy?.subcategories?.filter(d=>d.slug==="audio"||d.slug==="cameras"||d.slug==="phones"||d.slug==="televisions").map(d=>[d.slug,d])??[]);
+-const reviewedElectronicsMakers:typeof reviewedMakers=[jbl,sony,canon,nikon,otterbox,bowers,klipsch,bangOlufsen,pioneerDj,hisense,tcl,samsung,lg];
++const electronicsDepartments=new Map(electronicsTaxonomy?.subcategories?.filter(d=>d.slug==="audio"||d.slug==="cameras"||d.slug==="phones"||d.slug==="televisions"||d.slug==="gaming").map(d=>[d.slug,d])??[]);
++// The seven independently attested console parents are deliberately separate
++// from unreviewed hardware, bundles and accessories. These are creator labels,
++// not evidence that a photographed console is a specific SKU or configuration.
++const reviewedGamingMakers=[nintendo,microsoft,valve];
++const gamingMakerNames=new Set(reviewedGamingMakers.map(maker=>key(maker.brand.name)));
++const gamingParents=new Set(["nintendo-switch","nintendo-switch-lite","nintendo-switch-oled","nintendo-switch-2","microsoft-xbox-series-x","microsoft-xbox-series-s","valve-steam-deck-oled"]);
++const reviewedElectronicsMakers:typeof reviewedMakers=[jbl,sony,canon,nikon,otterbox,bowers,klipsch,bangOlufsen,pioneerDj,hisense,tcl,samsung,lg,...reviewedGamingMakers];
+ for(const maker of reviewedElectronicsMakers)for(const p of maker.products){
+  // Newly added Samsung and LG makers enter only the reviewed exact TV lane.
+  if((maker===samsung||maker===lg)&&p.subcategoryPath.join("/")!=="televisions/television-models")continue;
++ if(p.subcategoryPath[0]==="gaming"||gamingMakerNames.has(key(maker.brand.name))){
++  if(!gamingMakerNames.has(key(maker.brand.name))||!gamingParents.has(p.slug)||p.subcategoryPath.join("/")!=="gaming/consoles")continue;
++ }
+  const department=electronicsDepartments.get(p.subcategoryPath[0]),leaf=department?.subcategories?.find(x=>x.slug===p.subcategoryPath[1]);
+  if(!department||!leaf||p.subcategoryPath.length!==2||p.source?.type!=="manufacturer"||p.source.market!=="US")continue;
+  const identity=key(maker.brand.name)+"\u0000"+key(p.name);
+@@ -470,7 +482,7 @@ export function creatorTaggedFitnessRows<T extends Product>(photos:readonly T[],
+   if(category==="fashion"&&!head&&(!olderPair||olderPair.brand!==photo.brand))continue;
+   // The head uses its own current label, never a late older receipt.
+   const isPrivate=isPrivateStagingListingPhoto(photo.image_url);
+-  if((category==="outdoors"||category==="watches"||category==="beauty")&&isPrivate)continue; // Public photo lane only.
++  if((category==="outdoors"||category==="watches"||category==="beauty"||(category==="electronics"&&gamingMakerNames.has(key(photo.brand))))&&isPrivate)continue; // Public photo lane only.
+   if(!isPrivate&&(!publicUri(photo.image_url)||!relatedPhotoPreview(photo)))continue;
+   const decodedLabel=isPrivate&&head&&photo.catalog_variant_id===null?privateLabel?.(photo):null;
+   const label=isPrivate?(decodedLabel&&decodedLabel===reviewedPrivatePhotoProductLabel(photo,true)?decodedLabel:null):
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index cff8f626..0bf3eb90 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -18,7 +18,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+  if(["llbean-manual","llbean-manual-off"].includes(knownBrandMode))return knownBrandMode;
+  if(knownBrandMode==="arai-helmet-manual"&&["on","off"].includes(weakMakerGuidanceMode))return (weakMakerLedgerMode?"weak-maker-ledger-":"weak-maker-guidance-")+weakMakerGuidanceMode;
+- if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
++ if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","gaming-nintendo","gaming-microsoft","gaming-valve","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"){
+   if(["mitutoyo-legacy","mitutoyo-legacy-off","starrett-manual","starrett-manual-off"].includes(knownBrandMode))return knownBrandMode;
+   if(["mitutoyo-model-on","mitutoyo-model-off","stanley-model-on","stanley-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index db76dfac..94a2a6f9 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -341,6 +341,12 @@ const baseSuites = Object.freeze({
+   redBullAdjacentSplitVetoOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"redbull-split-veto-on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   redBullAdjacentSplitVetoOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"redbull-split-veto-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   televisionHisenseCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-hisense"},
++  gamingNintendoCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"gaming-nintendo"},
++  webkitGamingNintendoCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"gaming-nintendo",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  gamingMicrosoftCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"gaming-microsoft"},
++  webkitGamingMicrosoftCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"gaming-microsoft",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  gamingValveCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"gaming-valve"},
++  webkitGamingValveCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"gaming-valve",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   televisionSamsungCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-samsung"},
+   televisionLgCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-lg"},
+   televisionSonyCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-sony"},
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index 77fda548..16b98e24 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -99,3 +99,5 @@ test("every reviewed television maker has its own exact creator-to-viewer termin
+ });
+ 
+  test("AS Colour creator journey on and off require exact terminal",()=>{for(const clothingMode of ["starter-as-colour","starter-as-colour-off"])assert.equal(requiredCreatorJourneyEndpoint(null,{clothingMode}),clothingMode);});
++
++test("reviewed console creator journeys require the exact maker endpoint",()=>{for(const knownBrandMode of ["gaming-nintendo","gaming-microsoft","gaming-valve"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
+diff --git a/scripts/test-creator-label-related-photos.mjs b/scripts/test-creator-label-related-photos.mjs
+index a81656a6..489f749c 100644
+--- a/scripts/test-creator-label-related-photos.mjs
++++ b/scripts/test-creator-label-related-photos.mjs
+@@ -192,3 +192,15 @@ test("exact television model siblings do not merge adjacent Sony generations",()
+  assert.deepEqual(creatorLabelRelatedPhotos(a,[a,b,other,bad],new Set(),()=>true,null,true,false,true),[b]);
+  assert.deepEqual(creatorLabelRelatedPhotos(other,[a,b,other,bad],new Set(),()=>true,null,true,false,true),[]);
+ });
++
++test("reviewed console related photos never merge generations, makers, unreviewed or private console photos",()=>{
++ const x=(n,label,extra={})=>row(n,{category:"electronics",brand:"Nintendo",product_label:label,...extra});
++ const a=x(920,"Nintendo Switch 2"),b=x(921,a.product_label),other=x(922,"Nintendo Switch OLED Model");
++ const pri=x(923,a.product_label,{image_url:stage+"/storage/v1/object/public/product-images/"+id(1023)+"/1797850000000-a1.png"});
++ const bad=[pri,x(924,a.product_label,{brand:"Microsoft"}),x(925,"Nintendo Switch 2 Bundle"),x(926,a.product_label,{catalog_variant_id:id(27)}),x(927,a.product_label,{catalog_product_id:id(28)}),x(928,a.product_label,{moderation:{product_id:id(928),status:"approved",is_hidden:true,is_blurred:false}})];
++ const all=[a,b,other,...bad];
++ const choose=(anchor,withheld=new Set(),enabled=true,decoded=null,canShow=()=>true)=>creatorLabelRelatedPhotos(anchor,all,withheld,canShow,decoded,true,false,enabled);
++ assert.deepEqual(choose(a),[b]);assert.deepEqual(choose(other),[]);assert.deepEqual(choose(a,new Set([b.id])),[]);
++ assert.deepEqual(choose(a,new Set(),false),[]);assert.deepEqual(choose(pri,new Set(),true,pri.product_label),[]);
++ assert.deepEqual(choose(a,new Set(),true,null,owner=>owner!==b.user_id),[]);
++});
+diff --git a/scripts/test-creator-tagged-fitness-browse.mjs b/scripts/test-creator-tagged-fitness-browse.mjs
+index e6bd10ed..b4f93c4a 100644
+--- a/scripts/test-creator-tagged-fitness-browse.mjs
++++ b/scripts/test-creator-tagged-fitness-browse.mjs
+@@ -509,3 +509,35 @@ test("the major television makers extend only the exact TV model leaf and preser
+  assert.deepEqual(creatorTaggedFitnessPhotos(rows,{department:"televisions",equipment:"television-models",brand:"samsung"}),valid.slice(0,2));
+  assert.deepEqual(creatorTaggedFitnessRows(all,ids,new Map(),false,"electronics"),[]);
+ });
++
++test("seven reviewed console parents publish a public Gaming / Consoles / maker / product lane only",()=>{
++ const console=(n,brand,product_label,extra={})=>photo(n,{category:"electronics",brand,product_label,...extra});
++ const valid=[
++ console(1301,"Nintendo","Nintendo Switch"),console(1302,"Nintendo","Nintendo Switch Lite"),
++ console(1303,"Nintendo","Nintendo Switch OLED Model"),console(1304,"Nintendo","Nintendo Switch 2"),
++ console(1305,"Microsoft","Xbox Series X"),console(1306,"Microsoft","Xbox Series S"),console(1307,"Valve","Steam Deck OLED")];
++ const outside=console(1308,"Hisense","QD6 TV 100QD6QF");
++ const bad=[
++ console(1310,"Nintendo","Switch"),console(1311,"Nintendo","Nintendo Switch 2 Bundle"),
++ console(1312,"Valve","Steam Deck LCD"),console(1313,"Valve","Index VR Kit"),
++ console(1314,"Microsoft","Nintendo Switch 2"),console(1315,"Nintendo","Nintendo Switch 2",{catalog_product_id:id(90)}),
++ console(1316,"Nintendo","Nintendo Switch 2",{catalog_variant_id:id(91)}),
++ console(1317,"Nintendo","Nintendo Switch 2",{moderation:{product_id:id(1317),status:"pending",is_hidden:false,is_blurred:false}}),
++ console(1318,"Valve","Steam Deck OLED",{image_url:"https://vmyxehlsuxkgfebbbzmv.supabase.co/storage/v1/object/public/product-images/"+id(999)+"/1797850000000-a1.png"}),
++ console(1319,"Xbox","Xbox Series X"),console(1320,"Nintendo","Nintendo Switch 2",{moderation:{product_id:id(1111),status:"approved",is_hidden:false,is_blurred:false}})];
++ const all=[...valid,outside,...bad],heads=new Set(all.map(x=>x.id));
++ const rows=creatorTaggedFitnessRows(all,heads,new Map(),true,"electronics",()=>{throw Error("private console label must not be read");});
++ assert.deepEqual(rows.map(x=>x.photo),[...valid,outside]);
++ const gaming=chooseCreatorTaggedFitnessStep(rows,{},"gaming");
++ assert.deepEqual(creatorTaggedFitnessChoices(rows,gaming),[{id:"consoles",label:"Consoles",count:7}]);
++ const leaf=chooseCreatorTaggedFitnessStep(rows,gaming,"consoles");
++ assert.deepEqual(creatorTaggedFitnessChoices(rows,leaf),[{id:"microsoft",label:"Microsoft",count:2},{id:"nintendo",label:"Nintendo",count:4},{id:"valve",label:"Valve",count:1}]);
++ const maker=chooseCreatorTaggedFitnessStep(rows,leaf,"nintendo");
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,maker),valid.slice(0,4));
++ const selected=chooseCreatorTaggedFitnessStep(rows,maker,"nintendo-switch-2");
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,selected),[valid[3]]);
++ assert.deepEqual(creatorTaggedFitnessRows(all,heads,new Map(),false,"electronics"),[]);
++ const older={...valid[6],product_label:null,catalog_variant_id:undefined};
++ assert.deepEqual(creatorTaggedFitnessRows([older],new Set(),new Map([[older.id,"Steam Deck OLED"]]),true,"electronics").map(x=>x.facet.product),["valve-steam-deck-oled"]);
++ assert.deepEqual(creatorTaggedFitnessRows([older],new Set(),new Map(),true,"electronics"),[]);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index fec4d713..54f88b2b 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -17033,7 +17033,7 @@ test(discoveryPhotoRecovery
+       let imageLocator;
+       let viewImageReads = 0,precisionWithheldReads=0;
+       const precisionPeerImage=origin+"/fixture-precision-peer.png",precisionWithheldImage=origin+"/fixture-precision-withheld.png";
+-      if(expectedCatalog?.precisionPeers){
++      if(expectedCatalog?.precisionPeers||expectedCatalog?.gamingPeers){
+         await page.route(precisionPeerImage,r=>r.fulfill({contentType:"image/png",body:fixtureAvatarPng}));
+         await page.route(precisionWithheldImage,r=>{precisionWithheldReads++;return r.fulfill({contentType:"image/png",body:fixtureAvatarPng});});
+       }
+@@ -17083,6 +17083,18 @@ test(discoveryPhotoRecovery
+               peer(902,"Other exact Mitutoyo caliper","Mitutoyo","ABSOLUTE Digimatic Caliper 500-196-32"),
+               peer(903,"Hidden precision photo","Starrett","Electronic Slide Caliper EC799A-6/150",true));
+           }
++          if(expectedCatalog?.gamingPeers){
++            const peer=(n,title,brand,product_label,hidden=false)=>{
++              const id="95100000-0000-4000-8000-"+String(n).padStart(12,"0");
++              return {...row,id,title,brand,product_label,user_id:sellerId,image_url:hidden?precisionWithheldImage:precisionPeerImage,created_at:"2026-12-21T07:00:00Z",product_moderation:{product_id:id,status:hidden?"hidden":"approved",is_hidden:hidden,is_blurred:false}};
++            };
++            const config=expectedCatalog.gamingPeers;
++            if(config.sameMaker)state.collectionAdditions.push(peer(901,"Other reviewed console",expectedBrand,config.sameMaker));
++            state.collectionAdditions.push(peer(902,"Competing console maker",config.otherMaker,config.otherProduct),
++              peer(903,"Separate television photo","Hisense","QD6 TV 100QD6QF"),
++              peer(904,"Unreviewed gaming photo","Valve","Steam Deck LCD"),
++              peer(905,"Hidden console photo",expectedBrand,expectedProductLabel,true));
++          }
+         }
+         return route.fulfill({status:201,json:{...fixturePhotoPublishCore(route.request()),id:publishedSellerListingId,catalog_product_id:expectedCatalog?.id??null,catalog_variant_id:null,...(photoProductLabel?{product_label:expectedProductLabel}:{})}});
+       });
+@@ -17144,6 +17156,19 @@ test(discoveryPhotoRecovery
+             await choose(expectedProductLabel).press("Enter");await tile(postTitle).waitFor();
+             assert.equal(await tile("Other exact Starrett caliper").count(),0);assert.equal(await tile("Hidden precision photo").count(),0);
+             assert.equal(precisionWithheldReads,0);
++          }else if(expectedCatalog.gamingPeers){
++            const choose=name=>page.getByRole("button",{name:"Browse creator-tagged "+categoryLabel+": "+name,exact:true});
++            const tile=name=>page.getByRole("button",{name:"Open "+name,exact:true});
++            await tile("Separate television photo").waitFor();
++            assert.equal(await tile("Unreviewed gaming photo").count(),0);assert.equal(await tile("Hidden console photo").count(),0);
++            await choose("Gaming").press("Enter");assert.equal(await tile("Separate television photo").count(),0);
++            await choose("Consoles").press("Enter");await tile(postTitle).waitFor();await tile("Competing console maker").waitFor();
++            if(expectedCatalog.gamingPeers.sameMaker)await tile("Other reviewed console").waitFor();
++            await choose(expectedBrand).press("Enter");assert.equal(await tile("Competing console maker").count(),0);
++            if(expectedCatalog.gamingPeers.sameMaker)await tile("Other reviewed console").waitFor();
++            await choose(expectedProductLabel).press("Enter");await tile(postTitle).waitFor();
++            assert.equal(await tile("Other reviewed console").count(),0);assert.equal(await tile("Hidden console photo").count(),0);
++            assert.equal(precisionWithheldReads,0);
+           }else{
+             for(const name of [expectedCatalog.creatorDepartment,expectedCatalog.creatorLeaf,expectedBrand,expectedProductLabel].filter(Boolean))await page.getByRole("button",{name:"Browse creator-tagged "+categoryLabel+": "+name,exact:true}).press("Enter");
+           }
+@@ -17860,6 +17885,29 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(pair,true,"Bialetti","Moka Express",{id:null,category:"home",creatorLeaf:"Coffee Makers"});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
++        if(["gaming-nintendo","gaming-microsoft","gaming-valve"].includes(knownBrandMode)){
++          const [maker,product,alternative,otherMaker,otherProduct,sameMaker]={
++            "gaming-nintendo":["Nintendo","Nintendo Switch 2","Nintendo Switch OLED Model","Microsoft","Xbox Series X","Nintendo Switch OLED Model"],
++            "gaming-microsoft":["Microsoft","Xbox Series S","Xbox Series X","Nintendo","Nintendo Switch Lite","Xbox Series X"],
++            "gaming-valve":["Valve","Steam Deck OLED","Steam Deck LCD","Nintendo","Nintendo Switch 2",null],
++          }[knownBrandMode];
++          const button=name=>page.getByRole("button",{name,exact:true});
++          const original=await labelBytes(["FIXTURE CONSOLE"]);
++          await pickPhoto(original,"fixture-unmarked-console.png");
++          await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
++          assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);assert.equal(publishWrites,0);
++          await brand.fill(maker);await button("Brand suggestion: "+maker).press("Enter");
++          const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await search.waitFor();await search.fill(otherProduct);
++          await visibleText("No matching products for "+maker+". You can still post.").waitFor();
++          await search.fill(alternative);await button("Product suggestion: "+alternative).press("Enter");
++          await visibleText("Electronics · Filled from the product").waitFor();await button("Change selected product").press("Enter");
++          await search.fill(product);await button("Product suggestion: "+product).press("Enter");
++          await visibleText("Electronics · Filled from the product").waitFor();await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
++          assert.equal(await button("Add official product page").count(),0);assert.equal(await page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}).inputValue(),"");
++          assert.equal(await caption.inputValue(),postTitle);assert.equal(await brand.inputValue(),maker);assert.equal(publishWrites,0);
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,product,{id:null,category:"electronics",creatorDepartment:"Gaming",creatorLeaf:"Consoles",gamingPeers:{otherMaker,otherProduct,sameMaker}});
++          completeCreatorEndpoint(knownBrandMode);return;
++        }
+         if(["television-hisense","television-tcl","television-samsung","television-lg","television-sony"].includes(knownBrandMode)){
+           const [maker,model,alternative,other,product,otherProduct]={
+             "television-hisense":["Hisense","100QD6QF","65QD6QF","98QM6K","QD6 TV 100QD6QF","QD6 TV 65QD6QF"],

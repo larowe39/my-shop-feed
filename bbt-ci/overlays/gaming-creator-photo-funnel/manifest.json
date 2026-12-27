@@ -1,0 +1,44 @@
+{
+  "baseSource": "1545229a3d4b3373d6ea9ff3f4a033227ec74618",
+  "sourceCommit": "96f464894880725f755bc1c4e5ca4b1fb3579278",
+  "sourceTree": "e258c9c3b9428d0d922f1d17f79d6c6aff763c4c",
+  "baseOverlaySha256": "37f04e28ac5bcfe0408e96cdf36e135873c2647452b25cec25e45f208b1a5647",
+  "patchSha256": "a675d82744f2289ca781015fc0fa03a0040ca35aa0b1a1ba65f615d06422088f",
+  "files": [
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "5be19474ad325b7872c6e17162f26959b09b321b441827e88a27f99bb3a20f7e",
+      "afterSha256": "ee829ddc2220a43c0975bd2dbd4eb5f15b1d785cb49f5a17c5b304921d659c7e"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "fcd47cdaedb933e6344472935780f2f01bf87c658fd5b9d295f2a7c69497cc94",
+      "afterSha256": "b58a501fedbe2e8ccb924f95964b43e6a5527b203c255ab73e81da0993f07ffb"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "d799418a64a3f1a57a3520b81f098ad1460d8f22b0f1a14290567f3f8477f076",
+      "afterSha256": "a1f029cd1b43dc3528b717fed11ff1f6d130546ede127ff787f1397022a01b99"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "600632b42b827bb49d6497e81170a9a2047b063366fd69645d608b84664e245a",
+      "afterSha256": "c8225277bfb3708d5cbc036b72ede25ee7283b7d5f6006d013d19d920f49d5a4"
+    },
+    {
+      "path": "scripts/test-creator-label-related-photos.mjs",
+      "beforeSha256": "e72a9487401eef2a3352753c67ffeac3fa4b931004415db75ed14cbcd0707b68",
+      "afterSha256": "5d8d08a259c4e36feeeea5176a761475008e86777015a463583e77246cff5d99"
+    },
+    {
+      "path": "scripts/test-creator-tagged-fitness-browse.mjs",
+      "beforeSha256": "53b1c56d3b1c37f3b105241d7c2276dd7118e03cb2a86d15b0375c3c64c4b46a",
+      "afterSha256": "8fab96db5cb1c629db1b79d351e59597767d257d533c268f7f9dc2f17017e7ae"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "08deba58b83592e10588aa5a11ee6acc3d7c6766dc52de87e88247d46603e81f",
+      "afterSha256": "12ce90acaa7d93619ad3f57fb9de0840451b95e81fbf75fdf80cf101297b02f4"
+    }
+  ]
+}

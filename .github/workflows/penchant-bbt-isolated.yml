@@ -22,7 +22,23 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Seven gaming parent provenance and catalog validation
+          - group: Nintendo and Microsoft creator photos and returning viewer Chromium
+            engine: chromium
+            mode: app
+            suites: '--suite gamingNintendoCreatorViewer --suite gamingMicrosoftCreatorViewer --keep-going'
+          - group: Nintendo and Microsoft creator photos and returning viewer WebKit
+            engine: webkit
+            mode: app
+            suites: '--suite webkitGamingNintendoCreatorViewer --suite webkitGamingMicrosoftCreatorViewer --keep-going'
+          - group: Valve exact reviewed parent and unreviewed LCD Chromium
+            engine: chromium
+            mode: app
+            suites: '--suite gamingValveCreatorViewer --keep-going'
+          - group: Valve exact reviewed parent and unreviewed LCD WebKit
+            engine: webkit
+            mode: app
+            suites: '--suite webkitGamingValveCreatorViewer --keep-going'
+          - group: Gaming creator and related photos public label policy
             engine: policy
             mode: policy
             suites: ''
@@ -6889,6 +6905,27 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified five exact gaming source-attestation and fixture files; no automatic URL or model.")
           PYOVERLAY
+      - name: Verify exact gaming creator photo funnel overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/gaming-creator-photo-funnel")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert m["sourceCommit"]=="96f464894880725f755bc1c4e5ca4b1fb3579278" and m["baseSource"]=="1545229a3d4b3373d6ea9ff3f4a033227ec74618"
+          assert m["baseOverlaySha256"]=="37f04e28ac5bcfe0408e96cdf36e135873c2647452b25cec25e45f208b1a5647"
+          assert len(m["files"])==7 and sha(patch)==m["patchSha256"]=="a675d82744f2289ca781015fc0fa03a0040ca35aa0b1a1ba65f615d06422088f"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("lib/","scripts/","catalog-data/"))
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified seven exact public gaming creator funnel and fixture files.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -6905,10 +6942,22 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify source-attested console product identity, baseline and scale
+      - name: Verify exact console creator and related photo policy
+        if: matrix.mode == 'policy'
+        timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-reviewed-gaming-parent-source.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-catalog-family-audit.mjs scripts/test-plan-visual-reference-acquisition.mjs
-          npm run catalog:test
-          node scripts/build-reviewed-manufacturer-model-roster.mjs --check
+          node --test scripts/test-reviewed-gaming-parent-source.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-canonical-mode-routing.mjs scripts/test-creator-label-related-photos.mjs
           npx --no-install tsc --noEmit
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture lib/creatorTaggedFitnessBrowse.ts lib/creatorLabelRelatedPhotos.ts
+      - name: Verify gaming creator upload and returning viewer save
+        if: matrix.mode == 'app'
+        timeout-minutes: 12
+        env:
+          SUITES: ${{ matrix.suites }}
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-loopback-route-transport.mjs
+          npm ci --ignore-scripts --no-audit --no-fund --prefix tools/local-label-ocr
+          node tools/local-label-ocr/stage-assets.mjs
+          timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs $SUITES
