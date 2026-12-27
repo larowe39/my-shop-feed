@@ -1,0 +1,18 @@
+{
+  "baseSource": "a0e598babb74d3fc74cd10095e5892e36f120eca",
+  "candidateSource": "2ff5b69d774c94f8679be0521072604a8ee441df",
+  "baseOverlaySha256": "0941f0afc11419e12977f1bee6156d223db991be9eef685596ff6da71eb68ec0",
+  "patchSha256": "8b3d23ddecb96263359f7399b46b347cad7db0ef01f791b459c014267c1c8c0b",
+  "files": [
+    {
+      "path": "lib/reviewedFishingPrintedParent.ts",
+      "beforeSha256": "0ab24a1d83248e1aae315bcf57784e771558028493353ac44244365822b0e12c",
+      "afterSha256": "209c057fb3c55cfc89c1752a1dccf7c6fa7190e1f1da1a648e0103f1f4f0ad8e"
+    },
+    {
+      "path": "scripts/test-reviewed-fishing-printed-parent.mjs",
+      "beforeSha256": "3b8f47adb88196043d12b5b6deb9ee06abb66195b603a20f2f5cfa59b88eeca0",
+      "afterSha256": "368330591b9cc819cf2b6cd55ca063461746e9215e316778aa6db4fdb3031b80"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+diff --git a/lib/reviewedFishingPrintedParent.ts b/lib/reviewedFishingPrintedParent.ts
+index 059e29c0..a5e6b840 100644
+--- a/lib/reviewedFishingPrintedParent.ts
++++ b/lib/reviewedFishingPrintedParent.ts
+@@ -48,7 +48,16 @@ export function reviewedFishingPrintedParent(lines:readonly WebLabelLine[],categ
+   if(relevant.length===1)return relevant[0].line.confidence>=(motor ? .94 : .92)&&parentForms.some(name=>relevant[0].text===maker+" "+name);
+   if(relevant.length!==2)return false;
+   const a=relevant.find(r=>r.text===maker),b=relevant.find(r=>parentForms.includes(r.text));
+-  return !!a&&!!b&&a.line.confidence>=.94&&b.line.confidence>=.94&&aligned(a.line,b.line);
++  if(!a||!b||!aligned(a.line,b.line))return false;
++  if(a.line.confidence>=.94&&b.line.confidence>=.94)return true;
++  // The pinned local Chromium and WebKit readers independently observed
++  // these four complete maker/family pairs at .90–.92 / .89–.92. Permit
++  // only the literal, separately bounded, aligned two-line motor family
++  // as a manual proposal. Never promote a weak standalone maker, weak
++  // combined line, alternate product, configuration, or extra text.
++  return motor&&lines.length===2&&observations.length===2&&
++    a.text==="minn kota"&&b.text===parent.replace(/ family$/u,"")&&
++    a.line.confidence>=.90&&b.line.confidence>=.89;
+  });
+  if(matches.length!==1)return null;
+  const {brand,product}=matches[0];
+diff --git a/scripts/test-reviewed-fishing-printed-parent.mjs b/scripts/test-reviewed-fishing-printed-parent.mjs
+index 221aba55..92f62675 100644
+--- a/scripts/test-reviewed-fishing-printed-parent.mjs
++++ b/scripts/test-reviewed-fishing-printed-parent.mjs
+@@ -37,6 +37,17 @@ test("Minn Kota family is an explicit manual choice, never an exact configuratio
+   }
+  }
+  const labels=pair("MINN KOTA","TERROVA");
+- for(const bad of [[line("TERROVA")],[line("MINN KOTA")],pair("MINN KOTA","TERROVA QUEST"),pair("MINN KOTA","TERROVA 36V"),pair("MINN KOTA","RIPTIDE"),pair("SHIMANO","TERROVA"),[...labels,line("RIPTIDE TERROVA",.95)],[...labels,line("36V",.75)],[...labels,line("SPINNING REEL",.9)],[...labels,line("SHIMANO",.75)],[line("MINN KOTA",.93,makerBox),labels[1]],[labels[0],line("TERROVA",.94)], [line("MINN KOTA TERROVA",.93)]])assert.equal(reviewedFishingPrintedParent(bad),null,JSON.stringify(bad));
++ for(const bad of [[line("TERROVA")],[line("MINN KOTA")],pair("MINN KOTA","TERROVA QUEST"),pair("MINN KOTA","TERROVA 36V"),pair("MINN KOTA","RIPTIDE"),pair("SHIMANO","TERROVA"),[...labels,line("RIPTIDE TERROVA",.95)],[...labels,line("36V",.75)],[...labels,line("SPINNING REEL",.9)],[...labels,line("SHIMANO",.75)],[line("MINN KOTA",.89,makerBox),labels[1]],[labels[0],line("TERROVA",.94)], [line("MINN KOTA TERROVA",.93)]])assert.equal(reviewedFishingPrintedParent(bad),null,JSON.stringify(bad));
+  assert.equal(reviewedFishingPrintedParent(labels,"home"),null);
+ });
++
++test("Only exact two-line bounded Minn Kota family has calibrated manual recovery",async()=>{
++ const {localAutomaticLabelPick}=await import("../lib/localWebLabelSuggestion.ts");
++ for(const family of ["ULTREX","ULTERRA","TERROVA","RIPTIDE TERROVA"]){
++  const a=line("MINN KOTA",.90,makerBox),b=line(family,.89,parentBox);const labels=[a,b];
++  assert.equal(reviewedFishingPrintedParent(labels)?.product.key,"minn-kota-"+family.toLowerCase().replaceAll(" ","-")+"-family");
++  assert.equal(localAutomaticLabelPick(labels),null);
++  for(const bad of [[line("MINN KOTA",.89,makerBox),b],[a,line(family,.88,parentBox)],[a,line(family+" FAMILY",.92,parentBox)],[a,line(family+" 36V",.92,parentBox)],[a,line(family+" QUEST",.92,parentBox)],[a,line(family,.91)],[line("MINN KOTA "+family,.92)],[b,a].map((l,i)=>({...l,bounds:i===0?makerBox:parentBox})),[...labels,line("TROLLING MOTOR",.9)],[...labels,line("SHIMANO",.76)],[...labels,line("uncertain",.1)]])assert.equal(reviewedFishingPrintedParent(bad),null,JSON.stringify(bad));
++ }
++ assert.equal(reviewedFishingPrintedParent([line("SHIMANO",.92,makerBox),line("STRADIC FM",.92,parentBox)]),null);
++});
