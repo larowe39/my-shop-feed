@@ -22,18 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Footwear optional style source Chromium
+          - group: Footwear exact related photos Chromium
             engine: chromium
             mode: app
-            suites: '--suite shoeCreatorSourceOn --suite shoeCreatorViewerOn --keep-going'
-          - group: Footwear optional style source Linux WebKit
+            suites: '--suite shoeExactRelatedPhotos --suite shoeExactRelatedPhotosNoCategory --suite shoeExactRelatedPhotosOff --keep-going'
+          - group: Footwear exact related photos Linux WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitShoeCreatorSourceOn --suite webkitShoeCreatorViewerOn --keep-going'
-          - group: Footwear explicit source and replacement policies
+            suites: '--suite webkitShoeExactRelatedPhotos --suite webkitShoeExactRelatedPhotosNoCategory --keep-going'
+          - group: Footwear public related label and privacy policies
             engine: none
             mode: policy
-          - group: Footwear style source paired offline maps
+          - group: Footwear related paired offline maps
             engine: none
             mode: native
     steps:
@@ -7823,6 +7823,27 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact optional style and family source offers with user-controlled replacement.")
           PYOVERLAY
+      - name: Verify exact Footwear public creator-related exact label overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/footwear-related")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert m["sourceCommit"]=="078b2274298de181fa850a0f336e501ed515515e" and m["baseSource"]=="fdde1070254ae1d7f5ccc51761f1913447dde522"
+          assert m["baseOverlaySha256"]=="18dbcc36574fdf69726de456d804d55e93ad7a659c9dfa3d8d7f0cd862075971"
+          assert len(m["files"])==5 and sha(patch)==m["patchSha256"]=="3684c34c771bb37ffb0c5ba093b8af9b15212777bc01f4b09839bd307bb8b15f"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("scripts/","lib/","components/"))
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact public-only Shoes creator related scope.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -7857,8 +7878,8 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --creator-tagged-shoes-fixture --official-product-source-fixture lib/officialProductSource.ts 'app/(tabs)/upload.tsx' 'app/category/[category].tsx'
-      - name: Verify explicit optional style link and replacement, exact photo and off path
+          node scripts/check-native-pilot.mjs --creator-tagged-shoes-fixture --creator-label-related-fixture lib/creatorLabelRelatedPhotos.ts components/RelatedPhotoWall.tsx 'app/(tabs)/upload.tsx' 'app/category/[category].tsx'
+      - name: Verify exact public footwear related group, separate gates and changed label
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
