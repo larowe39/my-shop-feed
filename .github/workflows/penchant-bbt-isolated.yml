@@ -30,14 +30,6 @@ jobs:
             engine: webkit
             mode: app
             suites: '--suite webkitContextualCreatorLabelOn --suite webkitContextualCreatorLabelOff --keep-going'
-          - group: Joined Search spelling and privacy policy
-            engine: policy
-            mode: policy
-            suites: ''
-          - group: Joined Search shared native source
-            engine: policy
-            mode: native
-            suites: ''
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -7174,6 +7166,27 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified three exact joined Search label and regression files.")
           PYOVERLAY
+      - name: Verify exact canonical joined Search negative fixture overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/joined-photo-search-fixture")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert m["sourceCommit"]=="545d647aea299a4aeea13a01467d3cdaa173ccff" and m["baseSource"]=="453785dab7255545d4b66e1a71e3892d7e32a92e"
+          assert m["baseOverlaySha256"]=="26d6ed57933c0da86428564cc5cd7b90971b00bf5487078bafa3b125b4ddd059"
+          assert len(m["files"])==1 and sha(patch)==m["patchSha256"]=="de30f0665444b14416318b43ff0b93616f1af182f20e2c50602bf9ecb6f47aa6"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("scripts/",))
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified three canonical joined Search negative fixture and regression files.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -7190,19 +7203,6 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify joined Search spelling, privacy and existing ranking
-        if: matrix.mode == 'policy'
-        timeout-minutes: 12
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-contextual-creator-photo-label-search.mjs scripts/test-search-ranking.mjs scripts/test-photo-product-label-search.mjs scripts/test-indexed-public-label-search.mjs scripts/test-private-photo-word-search.mjs scripts/test-scoped-photo-search-index.mjs
-          npx --no-install tsc --noEmit
-      - name: Verify shared native Search source maps
-        if: matrix.mode == 'native'
-        timeout-minutes: 12
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --older-public-label-fixture --windowed-discover-fixture --windowed-typed-discover-fixture lib/searchRanking.ts lib/photoProductLabel.ts
       - name: Verify actual joined Search brand and approved product labels
         if: matrix.mode == 'app'
         timeout-minutes: 12

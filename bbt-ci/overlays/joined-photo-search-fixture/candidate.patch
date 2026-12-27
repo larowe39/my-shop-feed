@@ -1,0 +1,23 @@
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index f6c301d9..60c6e1ae 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -4686,6 +4686,18 @@ test(discoveryPhotoRecovery
+       const wrongShoe=row(579,"Fixture canonical shoe","Air Max 1",{brand:"Fixture",catalog_product_id:key(700)});
+       const hiddenShoe=row(580,"Fixture hidden shoe","Air Max 1",{product_moderation:{product_id:key(580),status:"approved",is_hidden:true,is_blurred:false}});
+       const head=[target,other,wrong,signed,pending,covered,drink,shoe,wrongShoe,hiddenShoe];
++      // The explicit canonical negative must hydrate its own ordinary
++      // metadata, not inherit the deliberately conflicting creator label.
++      await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/catalog_products",r=>{
++        const q=new URL(r.request().url()).searchParams;assert.equal(r.request().method(),"GET");
++        assert.equal(q.get("id"),"in.("+key(700)+")");assert.equal(q.get("select"),"id,name,model_number");
++        return r.fulfill({json:[{id:key(700),name:"Unrelated canonical model",model_number:"FIXTURE-CANONICAL"}]});
++      });
++      await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/catalog_aliases",r=>{
++        const q=new URL(r.request().url()).searchParams;assert.equal(r.request().method(),"GET");
++        assert.equal(q.get("entity_type"),"eq.product");assert.equal(q.get("entity_id"),"in.("+key(700)+")");
++        assert.equal(q.get("select"),"entity_id,alias");return r.fulfill({json:[]});
++      });
+       const project=rows=>enabled?rows:rows.map(({product_label,...rest})=>rest);
+       await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products"&&u.searchParams.has("order"),r=>{
+         const q=new URL(r.request().url()).searchParams;assert.equal(r.request().method(),"GET");
