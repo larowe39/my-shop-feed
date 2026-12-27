@@ -1,0 +1,68 @@
+{
+  "sourceCommit": "74475a1d17808a9faba44caba72d9d2212dbd4a9",
+  "baseSource": "c54073b0a7ed5896bd78e7b1114be6bd601cb102",
+  "baseOverlaySha256": "6428a872972e63327f91777d5ebf09fde76cc15409ec966c9e4685447c371bfa",
+  "patchSha256": "54156bcceb0d49405126acebf1b08beeb4642f8646c1bfd148beac4052c62d2a",
+  "files": [
+    {
+      "path": "app/category/[category].tsx",
+      "beforeSha256": "a347ac15f1937a64fa1726aae257e52cf54980dd5dd8e01147e2b0d605862bb6",
+      "afterSha256": "b9dee44f0fc2a3e0b11beed218f819e373d53354bc718f4e9b54ac81101ec061"
+    },
+    {
+      "path": "catalog-data/shoes/zz-batch-2/red-wing.json",
+      "beforeSha256": "12a71cfa9d6f348cc2eaf19eed03b1db8ae14d48b58a6b4d1eba5b345e21c3eb",
+      "afterSha256": "7504934d45aaa2d12bfd4a59e95c627176108940930b2d3b87e2d5f8ea101307"
+    },
+    {
+      "path": "catalog-data/shoes/zz-batch-2/vans.json",
+      "beforeSha256": "53d05755f46063b61578103506e5d7e8e629d3ae1e5a02c10e57f869dda057b7",
+      "afterSha256": "a9d50ed84bf628b2e92add11b81445cdbf024398b2a9559d3da6a05f4d8e1c43"
+    },
+    {
+      "path": "docs/reviewed-footwear-parents.md",
+      "beforeSha256": null,
+      "afterSha256": "77e02f99345403b469c8ed2f1b5ebe54378ec62b3e9e5671d3d251e60e41367a"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "d91e67454989604e0720d7c7936ef16108a3482a7be9a55df03beac7eb1e9599",
+      "afterSha256": "ebabd0ca99b4da51f09364c2a6a64f1bbbb37719caa5bbdaebedf14a8c307e57"
+    },
+    {
+      "path": "scripts/check-native-pilot.mjs",
+      "beforeSha256": "f5da6ad861e1070b38f83c0cd99d4ae8d90e12631a6b26dafe3c6fe93749b5a9",
+      "afterSha256": "72f9dbd15927f7eb1e32fe0d4ea8e2415f168122e16cb0cfe209fba961c741e9"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "4eae20a7cd5affe6cfe09e831fae1983e1f7531f46b1fe9cc344f9d0ea201856",
+      "afterSha256": "e3fb9e3068a49cc163edf36a320cf5ae07cf74a9e6a1dced76a441c24286af43"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "80a7a7533481ce3ff4c04dde86928108cc0fbf9f6e2c3dd2c335ce0e0cc03ae9",
+      "afterSha256": "0ec7ef699fe4727ef37f33a089808d39b4560ce0d77f849fe191e5addb9390f4"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "68c97b5d8bdb9f74a3e4774c0a940a032201d6190841df3006958137620e500b",
+      "afterSha256": "ec001c3079d5b0d2b65c1627f7e653e9e1ec32ed11982b9638d8a1353b3b13dc"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "e00561c733261e99f8e58e9899abe4a8b00b03a222969b71e26404bd34f52d53",
+      "afterSha256": "5076d326dae7e0d9903e685b870429ce55ae6e7ed93fadfc13aab56066ab3f09"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "27826fe0abfbb5b6ffc336e57c17464dfcbfdd423c13540ef3c5cf53227f4cbd",
+      "afterSha256": "4b8ed8aa5d205a2c694ed94846bf19594d4e3839eaeee46fc21a27c7400719dc"
+    },
+    {
+      "path": "scripts/test-reviewed-footwear-parents.mjs",
+      "beforeSha256": null,
+      "afterSha256": "2092f0a500d6c482f91c67e7fd66660404b47b57611cfd187a7701f717ee0a46"
+    }
+  ]
+}
