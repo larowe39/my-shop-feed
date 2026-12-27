@@ -1,0 +1,304 @@
+diff --git a/lib/localKnownPrintedBrand.ts b/lib/localKnownPrintedBrand.ts
+index f196149e..67c021c1 100644
+--- a/lib/localKnownPrintedBrand.ts
++++ b/lib/localKnownPrintedBrand.ts
+@@ -79,6 +79,24 @@ function corroboratedBialettiMaker(lines:readonly WebLabelLine[]):boolean{
+  return gap>=0&&gap<=Math.min(.12,1.35*Math.max(a.bottom-a.top,b.bottom-b.top))&&overlap>=.65*Math.min(a.right-a.left,b.right-b.left);
+ }
+ 
++// VALVE is an ordinary mechanical word. Never offer it as a gaming maker
++// from that word alone, even with perfect OCR. A separate, strong and
++// spatially adjacent Steam Deck family line permits only a manual maker
++// proposal. Keep bare Valve as competing evidence (never loosen a veto).
++function corroboratedValveMaker(lines:readonly WebLabelLine[]):boolean{
++ if(!Array.isArray(lines)||lines.length>32)return false;
++ for(let i=0;i+1<lines.length;i++){
++  const a=lines[i],b=lines[i+1];
++  if(!valid(a)||!valid(b)||a.confidence<.94||b.confidence<.94||clean(a.text)!=="valve"||
++   !["steam deck","steam deck oled","steam deck lcd"].includes(clean(b.text))||!validBox(a.bounds)||!validBox(b.bounds))continue;
++  const x=a.bounds!,y=b.bounds!,gap=y.top-x.bottom;
++  const overlap=Math.min(x.right,y.right)-Math.max(x.left,y.left);
++  if(gap>=0&&gap<=Math.min(.12,1.25*Math.max(x.bottom-x.top,y.bottom-y.top))&&
++   overlap>=.70*Math.min(x.right-x.left,y.right-y.left)&&Math.abs((x.left+x.right-y.left-y.right)/2)<=.14)return true;
++ }
++ return false;
++}
++
+ /** Only reviewed local brand names, never an ID or a product inference.
+  * Exact complete high-confidence label line and no competing visible brand.
+  * This result is always a proposal, never an automatically applied tag. */
+@@ -89,6 +107,7 @@ export function localKnownPrintedBrand(lines:readonly WebLabelLine[]):LocalKnown
+  const exact=choices.filter(({brand,forms})=>observed.some(line=>forms.includes(line.text)&&(line.confidence>=.94||(brand.slug==="ski-doo"&&line.calibratedSkiDoo)||(brand.slug==="bialetti"&&bialettiCorroborated))));
+  if(exact.length!==1)return null;
+  const current=exact[0];
++ if(current.brand.slug==="valve"&&!corroboratedValveMaker(lines))return null;
+  const others=choices.filter(c=>c.brand.slug!==current.brand.slug);
+  if(others.some(({forms})=>observed.some(line=>forms.some(form=>otherForm(line.text,form)))))return null;
+  // Even a separately readable .75-.85 competing known maker can make
+@@ -138,6 +157,7 @@ export function localCompetingPrintedBrands(lines:readonly WebLabelLine[]):reado
+   // A colliding alias is not independent evidence for any brand.
+   if(exact.length!==1)continue;
+   const {brand}=exact[0];
++  if(brand.slug==="valve"&&!corroboratedValveMaker(lines))continue;
+   found.set(brand.slug,{id:null,slug:brand.slug,name:brand.name});
+  }
+  if(found.size<2||found.size>4)return [];
+@@ -224,7 +244,7 @@ export function hasWeakReviewedPrintedMaker(lines:readonly WebLabelLine[],enable
+   if(line.confidence<.85||line.confidence>=.94||form.replace(/ /g,"").length<4||ambiguousStanley(form))continue;
+   const exact=choices.filter(c=>c.forms.includes(form));
+   if(exact.length>1)return false;
+-  if(exact.length===1)weakNames.add(exact[0].brand.slug);
++  if(exact.length===1&&exact[0].brand.slug!=="valve")weakNames.add(exact[0].brand.slug);
+  }
+  for(const [slug,confidence] of adjacentSplitEvidence(lines))if(confidence<.94)weakNames.add(slug);
+  if(weakNames.size!==1)return false;
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 0bf3eb90..4ebd738a 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -18,7 +18,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+  if(["llbean-manual","llbean-manual-off"].includes(knownBrandMode))return knownBrandMode;
+  if(knownBrandMode==="arai-helmet-manual"&&["on","off"].includes(weakMakerGuidanceMode))return (weakMakerLedgerMode?"weak-maker-ledger-":"weak-maker-guidance-")+weakMakerGuidanceMode;
+- if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","gaming-nintendo","gaming-microsoft","gaming-valve","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
++ if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"){
+   if(["mitutoyo-legacy","mitutoyo-legacy-off","starrett-manual","starrett-manual-off"].includes(knownBrandMode))return knownBrandMode;
+   if(["mitutoyo-model-on","mitutoyo-model-off","stanley-model-on","stanley-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 94a2a6f9..2d16fb50 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -342,11 +342,15 @@ const baseSuites = Object.freeze({
+   redBullAdjacentSplitVetoOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"redbull-split-veto-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   televisionHisenseCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-hisense"},
+   gamingNintendoCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"gaming-nintendo"},
++  gamingNintendoPrintedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"gaming-nintendo-printed"},
+   webkitGamingNintendoCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"gaming-nintendo",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  webkitGamingNintendoPrintedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"gaming-nintendo-printed",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   gamingMicrosoftCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"gaming-microsoft"},
+   webkitGamingMicrosoftCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"gaming-microsoft",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   gamingValveCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"gaming-valve"},
++  gamingValvePrintedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"gaming-valve-printed"},
+   webkitGamingValveCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"gaming-valve",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  webkitGamingValvePrintedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"gaming-valve-printed",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   televisionSamsungCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-samsung"},
+   televisionLgCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-lg"},
+   televisionSonyCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-sony"},
+diff --git a/scripts/test-browser-gaming-printed-maker.mjs b/scripts/test-browser-gaming-printed-maker.mjs
+new file mode 100644
+index 00000000..7e413d6f
+--- /dev/null
++++ b/scripts/test-browser-gaming-printed-maker.mjs
+@@ -0,0 +1,86 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {createServer} from "node:http";
++import {once} from "node:events";
++import {readFileSync} from "node:fs";
++import {chromium,webkit} from "playwright-core";
++import ts from "typescript";
++import {localKnownPrintedBrand,localCompetingPrintedBrands,hasWeakReviewedPrintedMaker} from "../lib/localKnownPrintedBrand.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {assertLocalLabelFixtureAssets} from "./fixtures/local-label-asset-preflight.mjs";
++import {fileURLToPath} from "node:url";
++const root=new URL("../",import.meta.url),assets=new URL("public/penchant-local-label-v1/",root);
++const allowed=new Set(["recognize-worker.js","tesseract.min.js","worker.min.js","tesseract-core-lstm.wasm.js","tesseract-core-simd-lstm.wasm.js","eng.traineddata.gz"]);
++test("actual local console maker reader keeps generic Valve text manual and never infers a console",{timeout:90000},async()=>{
++ assertLocalLabelFixtureAssets(fileURLToPath(root));
++ const adapter=ts.transpileModule(readFileSync(new URL("lib/readLocalWebLabel.ts",root),"utf8"),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
++ const unexpected=[],requests=[];
++ const server=createServer((req,res)=>{
++  const u=new URL(req.url,"http://127.0.0.1"),path=u.pathname;requests.push([req.method,path]);
++  res.setHeader("Content-Security-Policy","default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'");
++  if(req.method!=="GET"||u.search){unexpected.push("unexpected-method-or-query");return res.writeHead(404).end();}
++  if(path==="/"||path==="/favicon.ico"){res.setHeader("Content-Type","text/html");return res.end("<!doctype html><title>Fictional local maker fixture</title>");}
++  if(path==="/adapter.js"){res.setHeader("Content-Type","text/javascript");return res.end(adapter);}
++  const name=path.replace(/^\/penchant-local-label-v1\//,"");if(!path.startsWith("/penchant-local-label-v1/")||!allowed.has(name)){unexpected.push("unexpected-path");return res.writeHead(404).end();}
++  res.setHeader("Content-Type",name.endsWith(".gz")?"application/octet-stream":"text/javascript");res.end(readFileSync(new URL(name,assets)));
++ });
++ server.listen(0,"127.0.0.1");await once(server,"listening");const origin="http://127.0.0.1:"+server.address().port;let browser;
++ try{
++  const executablePath=process.env.PENCHANT_LOCAL_LABEL_WEBKIT_PATH;
++  browser=executablePath?await webkit.launch({executablePath,headless:true}):await chromium.launch({executablePath:process.env.PENCHANT_CHROMIUM_PATH||undefined,args:["--no-sandbox","--disable-background-networking","--host-resolver-rules=MAP * ~NOTFOUND,EXCLUDE 127.0.0.1"]});
++  const ctx=await browser.newContext();await ctx.route("**/*",r=>r.request().url().startsWith(origin+"/")&&r.request().method()==="GET"?r.continue():(unexpected.push("external-or-non-get"),r.abort()));
++  const page=await ctx.newPage();await page.goto(origin);
++  assert.ok(!requests.some(([,p])=>p.startsWith("/penchant-local-label-v1/")));
++  for(const entry of [
++   {lines:["NINTENDO"],font:126,observed:"nintendo",maker:"nintendo",choices:[]},
++   {lines:["MICROSOFT"],font:126,observed:"microsoft",maker:"microsoft",choices:[]},
++   {lines:["VALVE"],font:126,observedGeneric:true,maker:null,choices:[]},
++   {lines:["VALVE","PRESSURE RELIEF"],font:112,observedGeneric:true,maker:null,choices:[]},
++   {lines:["VALVE","STEAM DECK OLED"],font:112,context:true,choices:[]},
++   {lines:["VALVE","STEAM DECK OLED CASE"],font:112,observedGeneric:true,maker:null,choices:[]},
++   {lines:["NINTENDO","MICROSOFT"],font:112,competing:true,choices:null},
++   {lines:["STEAM DECK OLED"],font:112,maker:null,choices:[]},
++  ]){
++   const result=await page.evaluate(async ({lines,font})=>{
++    const {readLocalWebLabel}=await import("/adapter.js");
++    const c=document.createElement("canvas");c.width=1500;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1500,700);g.fillStyle="black";g.textAlign="center";
++    lines.forEach((label,i)=>{let size=font;g.font="bold "+size+"px Arial";while(g.measureText(label).width>1400){size-=4;g.font="bold "+size+"px Arial";}g.fillText(label,750,lines.length===1?340:245+i*140);});
++    const photo=await new Promise(resolve=>c.toBlob(resolve,"image/png"));return readLocalWebLabel(photo,new AbortController().signal);
++   },entry);
++   assert.equal(result.state,"read");
++   const picked=localKnownPrintedBrand(result.labels)?.slug??null;
++   const norm=text=>text.normalize("NFKD").replace(/\p{M}/gu,"").toLocaleLowerCase("en-US").replace(/[^\p{L}\p{N}]+/gu," ").trim();
++   if(entry.observed){
++    const exact=result.labels.find(l=>norm(l.text)===entry.observed);
++    assert.ok(exact&&exact.confidence>=.75,JSON.stringify(result.labels));
++    assert.equal(picked,exact.confidence>=.94?entry.maker:null,JSON.stringify(result.labels));
++    if(exact.confidence>=.85&&exact.confidence<.94)assert.equal(hasWeakReviewedPrintedMaker(result.labels,true),true,JSON.stringify(result.labels));
++   }else if(entry.observedGeneric){
++    assert.ok(result.labels.some(l=>norm(l.text)==="valve"&&l.confidence>=.75),JSON.stringify(result.labels));
++    assert.equal(picked,null);assert.equal(hasWeakReviewedPrintedMaker(result.labels,true),false);
++   }else if(entry.context){
++    const maker=result.labels.find(l=>norm(l.text)==="valve"),model=result.labels.find(l=>norm(l.text)==="steam deck oled");
++    assert.ok(maker&&model&&maker.confidence>=.85&&model.confidence>=.85,JSON.stringify(result.labels));
++    // No inferred model. A weak/geometry-incomplete actual capture stays
++    // manual; exact high confidence with close aligned bounds can propose
++    // the maker only. Preserve all confidence/geometry safeguards.
++    const validBox=b=>b&&[b.left,b.right,b.top,b.bottom].every(Number.isFinite)&&b.left>=0&&b.top>=0&&b.right<=1&&b.bottom<=1&&b.left<b.right&&b.top<b.bottom;
++    const x=maker.bounds,y=model.bounds;
++    const contextual=result.labels.indexOf(model)===result.labels.indexOf(maker)+1&&maker.confidence>=.94&&model.confidence>=.94&&validBox(x)&&validBox(y)&&
++      y.top-x.bottom>=0&&y.top-x.bottom<=Math.min(.12,1.25*Math.max(x.bottom-x.top,y.bottom-y.top))&&
++      Math.min(x.right,y.right)-Math.max(x.left,y.left)>=.70*Math.min(x.right-x.left,y.right-y.left)&&Math.abs((x.left+x.right-y.left-y.right)/2)<=.14;
++    assert.equal(picked,contextual?"valve":null,JSON.stringify(result.labels));
++   }else if(entry.competing){
++    const names=result.labels.filter(l=>l.confidence>=.75).map(l=>norm(l.text));
++    assert.ok(names.includes("nintendo")&&names.includes("microsoft"),JSON.stringify(result.labels));
++    assert.equal(picked,null);
++    const choices=localCompetingPrintedBrands(result.labels).map(x=>x.slug).sort();
++    assert.ok(choices.length===0||choices.join(",")==="microsoft,nintendo",JSON.stringify(result.labels));
++   }else assert.equal(picked,entry.maker,JSON.stringify(result.labels));
++   if(entry.choices!==null)assert.deepEqual(localCompetingPrintedBrands(result.labels).map(x=>x.slug),entry.choices);
++   assert.equal(localAutomaticLabelPick(result.labels),null);
++   console.log(JSON.stringify({fixture:entry.lines.join("+"),maker:picked,confidence:result.labels.map(l=>l.confidence),autoProduct:false,localOnly:true}));
++  }
++  assert.deepEqual(unexpected,[]);assert.ok(requests.every(([m])=>m==="GET"));
++ }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
++});
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index 16b98e24..81e0fbe3 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -100,4 +100,4 @@ test("every reviewed television maker has its own exact creator-to-viewer termin
+ 
+  test("AS Colour creator journey on and off require exact terminal",()=>{for(const clothingMode of ["starter-as-colour","starter-as-colour-off"])assert.equal(requiredCreatorJourneyEndpoint(null,{clothingMode}),clothingMode);});
+ 
+-test("reviewed console creator journeys require the exact maker endpoint",()=>{for(const knownBrandMode of ["gaming-nintendo","gaming-microsoft","gaming-valve"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
++test("reviewed console creator journeys require the exact maker endpoint",()=>{for(const knownBrandMode of ["gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 54f88b2b..3660f9bc 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -798,7 +798,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(["on","soda-on","sports-on","edition-on","water-coffee-on","water-coffee-source-on","water-coffee-source-off"].includes(reviewedDrinkLabelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_DRINK_LABEL_REVIEW:"1"}:{}),
+       ...(reviewedDrinkLabelMode==="snack-on"?{EXPO_PUBLIC_PENCHANT_LOCAL_SNACK_LABEL_REVIEW:"1"}:{}),
+       ...(reviewedPersonalCareLabelMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_PERSONAL_CARE_LABEL_REVIEW:"1"}:{}),
+-      ...(["on","harvey","snowmobile","bosch","mitutoyo-legacy","starrett-manual","libbey-manual","ikea-manual","riedel-manual","bialetti-manual","glencairn-manual","ducati-family-manual","honda-family-manual","shoei-helmet-manual","arai-helmet-manual","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","oxo-weak-veto","llbean-manual","maker-veto-on","namehint","namehint-off"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
++      ...(["on","harvey","snowmobile","bosch","mitutoyo-legacy","starrett-manual","libbey-manual","ikea-manual","riedel-manual","bialetti-manual","glencairn-manual","ducati-family-manual","honda-family-manual","shoei-helmet-manual","arai-helmet-manual","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","gaming-nintendo-printed","gaming-valve-printed","redbull-split-veto-on","oxo-weak-veto","llbean-manual","maker-veto-on","namehint","namehint-off"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
+       ...(["namehint","namehint-off","llbean-manual","llbean-manual-off","maker-veto-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_BRAND_NAME_HINTS:"1"}:{}),
+       ...(["namehint","llbean-manual","maker-veto-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_PRINTED_NAME_HINT_REVIEW:"1"}:{}),
+       ...(["on","sparse"].includes(process.env.PENCHANT_SMOKE_FOREGROUND_LABEL)?{EXPO_PUBLIC_PENCHANT_FOREGROUND_PRINTED_PRODUCT_REVIEW:"1"}:{}),
+@@ -17885,18 +17885,55 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(pair,true,"Bialetti","Moka Express",{id:null,category:"home",creatorLeaf:"Coffee Makers"});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
+-        if(["gaming-nintendo","gaming-microsoft","gaming-valve"].includes(knownBrandMode)){
++        if(["gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed"].includes(knownBrandMode)){
++          const printed=knownBrandMode.endsWith("-printed"),baseMode=knownBrandMode.replace(/-printed$/,"");
+           const [maker,product,alternative,otherMaker,otherProduct,sameMaker]={
+             "gaming-nintendo":["Nintendo","Nintendo Switch 2","Nintendo Switch OLED Model","Microsoft","Xbox Series X","Nintendo Switch OLED Model"],
+             "gaming-microsoft":["Microsoft","Xbox Series S","Xbox Series X","Nintendo","Nintendo Switch Lite","Xbox Series X"],
+             "gaming-valve":["Valve","Steam Deck OLED","Steam Deck LCD","Nintendo","Nintendo Switch 2",null],
+-          }[knownBrandMode];
++          }[baseMode];
+           const button=name=>page.getByRole("button",{name,exact:true});
+-          const original=await labelBytes(["FIXTURE CONSOLE"]);
+-          await pickPhoto(original,"fixture-unmarked-console.png");
+-          await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
+-          assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);assert.equal(publishWrites,0);
+-          await brand.fill(maker);await button("Brand suggestion: "+maker).press("Enter");
++          let original=await labelBytes(["FIXTURE CONSOLE"]);
++          const denied=visibleText("No supported product label was recognized. Your photo and caption are unchanged.");
++          const use=button("Use printed brand: "+maker);
++          if(printed){
++            await page.evaluate(()=>{globalThis.__gamingMakerTestReceipts=[];const OriginalWorker=globalThis.Worker;globalThis.Worker=class extends OriginalWorker{
++              constructor(url,opts){super(url,opts);if(String(url).endsWith("/recognize-worker.js"))
++                this.addEventListener("message",event=>{if(event.data?.type==="complete")globalThis.__gamingMakerTestReceipts.push(event.data.labels);});}
++            };});
++            const raster=async(lines)=>Buffer.from(await page.evaluate(lines=>{
++              const c=document.createElement("canvas");c.width=1500;c.height=700;const g=c.getContext("2d");
++              g.fillStyle="white";g.fillRect(0,0,1500,700);g.fillStyle="black";g.textAlign="center";
++              lines.forEach((label,i)=>{let size=lines.length===1?126:112;g.font="bold "+size+"px Arial";while(g.measureText(label).width>1400){size-=4;g.font="bold "+size+"px Arial";}g.fillText(label,750,lines.length===1?340:245+i*140);});
++              return c.toDataURL("image/png").split(",")[1];
++            },lines),"base64");
++            const read=async(bytes,name)=>{const n=await page.evaluate(()=>globalThis.__gamingMakerTestReceipts.length);await pickPhoto(bytes,name);await page.waitForFunction(n=>globalThis.__gamingMakerTestReceipts.length>n,n);return page.evaluate(()=>globalThis.__gamingMakerTestReceipts.at(-1));};
++            if(maker==="Valve"){
++              const generic=await read(await raster(["VALVE"]),"fixture-generic-mechanical-word.png");
++              assert.ok(generic.some(l=>l.text==="VALVE"&&l.confidence>=.85));await denied.waitFor();
++              assert.equal(await use.count(),0);assert.equal(await brand.inputValue(),"");
++            }
++            original=await raster(maker==="Valve"?["VALVE","STEAM DECK OLED"]:["NINTENDO"]);
++            const receipt=await read(original,"fixture-console-maker.png");
++            const strong=receipt.find(l=>l.text===maker.toUpperCase());assert.ok(strong&&strong.confidence>=.85);
++            if(maker==="Valve")assert.ok(receipt.some(l=>l.text==="STEAM DECK OLED"&&l.confidence>=.85));
++            const strongLine=strong.confidence>=.94;
++            const validBox=b=>b&&[b.left,b.right,b.top,b.bottom].every(Number.isFinite)&&b.left>=0&&b.top>=0&&b.right<=1&&b.bottom<=1&&b.left<b.right&&b.top<b.bottom;
++            const next=receipt[receipt.indexOf(strong)+1],x=strong.bounds,y=next?.bounds;
++            const contextual=next?.text==="STEAM DECK OLED"&&next.confidence>=.94&&validBox(x)&&validBox(y)&&
++              y.top-x.bottom>=0&&y.top-x.bottom<=Math.min(.12,1.25*Math.max(x.bottom-x.top,y.bottom-y.top))&&
++              Math.min(x.right,y.right)-Math.max(x.left,y.left)>=.70*Math.min(x.right-x.left,y.right-y.left)&&Math.abs((x.left+x.right-y.left-y.right)/2)<=.14;
++            const proposal=strongLine&&(maker!=="Valve"||contextual);
++            if(proposal)await use.waitFor();else{await denied.waitFor();assert.equal(await use.count(),0);}
++            assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);assert.equal(await caption.inputValue(),postTitle);
++            if(proposal){await use.press("Enter");assert.equal(await brand.inputValue(),maker);}
++            else{await brand.fill(maker);await button("Brand suggestion: "+maker).press("Enter");}
++          }else{
++            await pickPhoto(original,"fixture-unmarked-console.png");await denied.waitFor();
++            assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);
++            await brand.fill(maker);await button("Brand suggestion: "+maker).press("Enter");
++          }
++          assert.equal(publishWrites,0);
+           const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await search.waitFor();await search.fill(otherProduct);
+           await visibleText("No matching products for "+maker+". You can still post.").waitFor();
+           await search.fill(alternative);await button("Product suggestion: "+alternative).press("Enter");
+diff --git a/scripts/test-reviewed-gaming-printed-maker.mjs b/scripts/test-reviewed-gaming-printed-maker.mjs
+new file mode 100644
+index 00000000..ec10914d
+--- /dev/null
++++ b/scripts/test-reviewed-gaming-printed-maker.mjs
+@@ -0,0 +1,33 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {localKnownPrintedBrand,localCompetingPrintedBrands,hasWeakReviewedPrintedMaker,hasOtherCompleteReviewedMaker} from "../lib/localKnownPrintedBrand.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {reviewNativeVisionPhoto} from "../lib/nativeVisionLabelPolicy.ts";
++const line=(text,confidence=.98,bounds)=>({text,confidence,...(bounds?{bounds}:{})});
++const bounds=(top,bottom,left=.18,right=.82)=>({top,bottom,left,right});
++const pair=(label="STEAM DECK OLED")=>[line("VALVE",.98,bounds(.25,.34)),line(label,.98,bounds(.39,.48))];
++test("generic Valve on mechanical objects never proposes a console maker or false weak-maker explanation",()=>{
++ for(const raw of [[line("VALVE")],[line("VALVE",.9)],[line("VALVE"),line("PRESSURE RELIEF")],[line("VALVE"),line("STEAM DECK OLED")],
++ [line("VALVE",.98,bounds(.25,.34)),line("STEAM DECK OLED",.98,bounds(.69,.78))],[line("VALVE",.98,bounds(.25,.34)),line("STEAM DECK OLED",.93,bounds(.39,.48))],
++ pair("STEAM DECK OLED CASE"),[line("STEAM DECK OLED")]]) {
++  assert.equal(localKnownPrintedBrand(raw),null);assert.equal(hasWeakReviewedPrintedMaker(raw,true),false);
++  assert.deepEqual(localCompetingPrintedBrands(raw),[]);assert.equal(localAutomaticLabelPick(raw),null);
++ }
++});
++test("two bounded adjacent exact strong Valve and Steam Deck lines allow maker-only review; other maker still vetoes",()=>{
++ for(const label of ["STEAM DECK OLED","STEAM DECK LCD","STEAM DECK"]){
++  const lines=pair(label);assert.deepEqual(localKnownPrintedBrand(lines),{id:null,slug:"valve",name:"Valve"});assert.equal(localAutomaticLabelPick(lines),null);
++ }
++ for(const label of ["NINTENDO","MICROSOFT"]){
++  assert.equal(localKnownPrintedBrand([line(label)])?.name.toUpperCase(),label);
++  assert.equal(localKnownPrintedBrand([...pair(),line(label)]),null);
++  assert.equal(localCompetingPrintedBrands([...pair(),line(label)]).length,2);
++ }
++ assert.equal(hasOtherCompleteReviewedMaker([line("VALVE")],"nintendo"),true,"retain conservative independent competing evidence; only positive proposal narrowed");
++ assert.deepEqual(localCompetingPrintedBrands([line("VALVE"),line("NINTENDO")]),[]);
++});
++test("native current selected image offers no automatic gaming product or generic valve proposal",async()=>{
++ const photo={uri:"file:///cache/test.jpg",width:640,height:480,fileSize:8192},base={photo,signal:new AbortController().signal,stillCurrent:()=>true,automatic:true,autoFill:true,allowPrintedReview:false,allowKnownBrandReview:true};
++ const result=await reviewNativeVisionPhoto({...base,read:async()=>({labels:[line("VALVE")]})});
++ assert.equal(result.state,"empty");assert.equal(result.knownBrand,undefined);
++});

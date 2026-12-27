@@ -1,0 +1,44 @@
+{
+  "baseSource": "96f464894880725f755bc1c4e5ca4b1fb3579278",
+  "sourceCommit": "514e0ca41af00a345c2ef5be1d68b4cc4c58c540",
+  "sourceTree": "9409095c2dd6074ed3bc072ff687fa4acc764af4",
+  "baseOverlaySha256": "a675d82744f2289ca781015fc0fa03a0040ca35aa0b1a1ba65f615d06422088f",
+  "patchSha256": "3f5f3f99fb0947a917240d10cfa0e7e7a192908b2749172d5df8da99ab2a849d",
+  "files": [
+    {
+      "path": "lib/localKnownPrintedBrand.ts",
+      "beforeSha256": "9c8885dc5b32fa05345cb37edf6e5731a9d96f0216e8bc66fcf044e4186214d2",
+      "afterSha256": "e5728b658614ec20d5a47f439c124f1f04cf3f7cc7e292da967d601413155b3d"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "b58a501fedbe2e8ccb924f95964b43e6a5527b203c255ab73e81da0993f07ffb",
+      "afterSha256": "279c8b7f9d3ad51ad973b783617db3592152cac11f7bc89629e4e013e28d4bd2"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "a1f029cd1b43dc3528b717fed11ff1f6d130546ede127ff787f1397022a01b99",
+      "afterSha256": "3f391bb9a3a14b96d8f95d9d9d488b5f43f1fb2326347bd579f46cdc97b6db78"
+    },
+    {
+      "path": "scripts/test-browser-gaming-printed-maker.mjs",
+      "beforeSha256": null,
+      "afterSha256": "eb18f313fc5c7afcc45d281260ace8f8ed7db94e583b6b69e89fd5866a714953"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "c8225277bfb3708d5cbc036b72ede25ee7283b7d5f6006d013d19d920f49d5a4",
+      "afterSha256": "37e17a86d2f3df44210d5f7adb159defd331f77abdbefe8607b9332ac9dbb8cd"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "12ce90acaa7d93619ad3f57fb9de0840451b95e81fbf75fdf80cf101297b02f4",
+      "afterSha256": "58115cd87cf44579ad1435b7cd76eae7247b5e69012db228c70f16b5b5f64315"
+    },
+    {
+      "path": "scripts/test-reviewed-gaming-printed-maker.mjs",
+      "beforeSha256": null,
+      "afterSha256": "a5f13233e317f0c3a1978003ecff74b691022523b3e567a642ab8068fae08832"
+    }
+  ]
+}
