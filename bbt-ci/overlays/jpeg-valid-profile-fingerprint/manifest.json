@@ -1,0 +1,14 @@
+{
+  "baseSource": "1d0a244589656a471f714f041ab3d3792227c217",
+  "candidateSource": "5ccbef9e21e512a8e2cfa73053c140bca033bda7",
+  "baseOverlaySha256": "c3d52915af5b15433493b0bdb636e03de065e9d81bf3cd5931bdda52afedf8e1",
+  "patchSha256": "7300af441fa1d6ef2121abae2d095a41cdd8e4a0e2d7d2eabe25e03da3724976",
+  "scope": "Diagnostic synthetic JPEG generated ICC profile fingerprint only; no actual photos or metadata contents.",
+  "files": [
+    {
+      "path": "scripts/test-web-jpeg-privacy-diagnostic.mjs",
+      "beforeSha256": "054f4518a6baba030aa74a9d3eebf95aa9fdc1ac143bfeba3fd98d35e47b1719",
+      "afterSha256": "fe270653a0e28270f231633607fef660001296c814a051fe34fa7f54665625ad"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+diff --git a/scripts/test-web-jpeg-privacy-diagnostic.mjs b/scripts/test-web-jpeg-privacy-diagnostic.mjs
+index bb25a993..db223a2f 100644
+--- a/scripts/test-web-jpeg-privacy-diagnostic.mjs
++++ b/scripts/test-web-jpeg-privacy-diagnostic.mjs
+@@ -28,7 +28,7 @@ test("diagnostic only: observe actual synthetic browser JPEG encoder marker layo
+     const result=await page.evaluate(async()=>{
+       globalThis.process={env:{}};
+       const {webJpegDerivative}=await import("/webJpegDerivative"),{inspectJpegPrivacyEnvelope}=await import("/jpegPrivacyReview");
+-      const c=document.createElement("canvas");c.width=32;c.height=24;const g=c.getContext("2d");g.fillStyle="#c1945a";g.fillRect(0,0,32,24);
++      const c=document.createElement("canvas");c.width=240;c.height=180;const g=c.getContext("2d");g.fillStyle="#c1945a";g.fillRect(0,0,240,180);
+       const source=await new Promise(resolve=>c.toBlob(resolve,"image/jpeg",.9));
+       const original=new Uint8Array(await source.arrayBuffer());
+       const markers=bytes=>{
+@@ -36,23 +36,39 @@ test("diagnostic only: observe actual synthetic browser JPEG encoder marker layo
+         while(p+4<bytes.length&&bytes[p]===255){const m=bytes[p+1];if(m===218)break;const len=bytes[p+2]*256+bytes[p+3];list.push([m,len]);if(len<2)break;p+=2+len;}
+         return list;
+       };
++      const generatedIcc=async bytes=>{
++        const list=[];let p=2;
++        while(p+4<bytes.length&&bytes[p]===255){
++          const m=bytes[p+1];if(m===218)break;const len=bytes[p+2]*256+bytes[p+3],end=p+2+len;
++          if(len<2||end>bytes.length)break;
++          if(m===226&&len>=16){
++            const payload=bytes.slice(p+4,end),prefix=new TextDecoder().decode(payload.slice(0,12));
++            if(prefix==="ICC_PROFILE\0"){
++              const digest=new Uint8Array(await crypto.subtle.digest("SHA-256",payload));
++              list.push({bytes:payload.length,sequence:payload[12],total:payload[13],sha256:[...digest].map(b=>b.toString(16).padStart(2,"0")).join("")});
++            }
++          }
++          p=end;
++        }
++        return list;
++      };
+       const cases=[];
+       for(const kind of ["original","comment","xmp"]){
+         const marker=kind==="comment"?254:225,payload=new TextEncoder().encode(kind==="comment"?"SYNTHETIC_COMMENT":"http://ns.adobe.com/xap/1.0/\0SYNTHETIC_PRIVATE_METADATA");
+         const chosen=kind==="original"?source:new Blob([original.slice(0,2),Uint8Array.of(255,marker,(payload.length+2)>>8,(payload.length+2)&255),payload,original.slice(2)],{type:"image/jpeg"});
+-        const bytes=new Uint8Array(await chosen.arrayBuffer()),row={kind,source:inspectJpegPrivacyEnvelope(bytes),sourceMarkers:markers(bytes)};
++        const bytes=new Uint8Array(await chosen.arrayBuffer()),row={kind,source:inspectJpegPrivacyEnvelope(bytes),sourceMarkers:markers(bytes),syntheticSourceICC:await generatedIcc(bytes)};
+         try{
+           const copy=await webJpegDerivative(chosen,new AbortController().signal,true,false);
+           const output=new Uint8Array(await copy.blob.arrayBuffer());
+-          row.output=inspectJpegPrivacyEnvelope(output);row.outputMarkers=markers(output);row.copySize=[copy.width,copy.height];
++          row.output=inspectJpegPrivacyEnvelope(output);row.outputMarkers=markers(output);row.syntheticOutputICC=await generatedIcc(output);row.copySize=[copy.width,copy.height];
+           try{await webJpegDerivative(chosen,new AbortController().signal,true,true);row.reviewAccepted=true;}catch{row.reviewAccepted=false;}
+-        }catch(e){row.decodeFailed=true;row.failure=e.message==="Local JPEG copy unavailable"?"local-copy-unavailable":"other-local-copy-failure";}
++        }catch(e){row.decodeFailed=true;row.failure=["Local JPEG copy unavailable","Photo dimensions outside local limits","JPEG copy unavailable","JPEG copy too large","Expected JPEG bytes"].includes(e.message)?e.message:"other-local-copy-failure";}
+         const after=new Uint8Array(await chosen.arrayBuffer());row.unchanged=bytes.length===after.length&&bytes.every((b,i)=>b===after[i]);cases.push(row);
+       }
+       return {cases,nativeBitmap:typeof createImageBitmap==="function"};
+     });
+     console.log("Synthetic encoder observations (marker codes and lengths only):",JSON.stringify(result));
+-    assert.equal(result.cases.length,3);
++    assert.equal(result.cases.length,3);assert.ok(result.cases[0].output,"valid ordinary synthetic image must decode before diagnosing metadata");
+     for(const row of result.cases){
+       assert.equal(row.unchanged,true);
+       if(row.output)assert.equal(row.reviewAccepted,row.output.status==="no-optional-metadata");
