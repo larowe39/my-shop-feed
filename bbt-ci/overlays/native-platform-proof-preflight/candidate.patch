@@ -1,0 +1,39 @@
+diff --git a/scripts/check-native-pilot.mjs b/scripts/check-native-pilot.mjs
+index 894dd303..92df1f7b 100644
+--- a/scripts/check-native-pilot.mjs
++++ b/scripts/check-native-pilot.mjs
+@@ -156,6 +156,13 @@ export async function checkNativePilot(paths, {
+         path.split("/").some((part) => !part || part === "." || part === "..")) {
+       throw new Error(`Expected a repository-relative source path: ${path}`);
+     }
++    // Positional paths mean both platforms. Platform-specific implementations
++    // are verified by the corresponding fixture, including its explicit
++    // opposite-platform absence proof. Reject a contradictory request
++    // before reserving scratch or running a costly two-platform export.
++    const scopedPath = /\.(?:ios|android|web)\.[cm]?[jt]sx?$/u.test(path)
++      || ["lib/localWebLabelSuggestion.ts","lib/nativeVisionLabelPolicy.ts","components/LocalNativeLabelReview.tsx"].includes(path);
++    if (scopedPath) throw new Error(`Platform-scoped source cannot be requested as a paired native source: ${path}. Use the corresponding platform fixture and a shared positional path.`);
+     const file = await stat(resolve(root, path)).catch((error) => {
+       if (error.code === "ENOENT") return null;
+       throw error;
+diff --git a/scripts/test-check-native-pilot.mjs b/scripts/test-check-native-pilot.mjs
+index 5d358b14..ed276be1 100644
+--- a/scripts/test-check-native-pilot.mjs
++++ b/scripts/test-check-native-pilot.mjs
+@@ -464,3 +464,16 @@ test("whole public-photo core fixture combination actually compiles every requir
+  for(const name of ["REVIEWED_VIEWER_PHOTOS","PRIVATE_CLOUD_COLLECTIONS","DISCOVERY_PRACTICE","LOCAL_IOS_VISION_AUTO_FILL"])assert.equal(env["EXPO_PUBLIC_PENCHANT_"+name],undefined);
+  assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,"http://127.0.0.1:54321");
+ });
++
++test("contradictory platform-specific paired source requests fail before scratch and export", async (context) => {
++  const root = await fixtureRoot(context);
++  const scoped = ["components/LocalNativeLabelReview.ios.tsx","components/LocalNativeLabelReview.tsx","lib/localWebLabelSuggestion.ts","lib/nativeVisionLabelPolicy.ts","components/Example.android.tsx","components/Example.web.tsx"];
++  for (const path of scoped) {
++    await mkdir(dirname(join(root, path)), { recursive: true });
++    await writeFile(join(root, path), source);
++    await assert.rejects(checkNativePilot([sourcePath,path], {
++      root, scratch: () => assert.fail("contradictory scope must fail before scratch"),
++      run: () => assert.fail("contradictory scope must fail before export"),
++    }), /Platform-scoped source cannot be requested as a paired native source/);
++  }
++});
