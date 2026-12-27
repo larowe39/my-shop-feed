@@ -1,0 +1,69 @@
+{
+  "baseSource": "2949dcd4330eac2b9a5a127082c6585ee41b891e",
+  "sourceCommit": "2bd392e425a711f21fa9e043438b901721a17083",
+  "sourceTree": "f58f9641dd428b4d48e19a6f5b7fd1e02c81ce28",
+  "baseOverlaySha256": "3bf76f15ab1b863a061d010b1eed0ad6c1b3d271d1087e6048913841e23453c5",
+  "patchSha256": "0144b6acccb957b7bad9005617b6acb856c87f8053f895251172ef91ef629f87",
+  "files": [
+    {
+      "path": "catalog-data/electronics/zz-batch-2/benq.json",
+      "beforeSha256": "fe0ef9bcc337d0698aa24aac13b1c1335456c363744c1d655185aa075f08340b",
+      "afterSha256": "d94a67ca5317e1988314d997173e46c5a3076b534047227c7826fdb848ae66e2"
+    },
+    {
+      "path": "catalog-data/electronics/zz-batch-2/viewsonic.json",
+      "beforeSha256": "362556531292adef85478a00120f4c4e0238a383759a9a5dd868ba4d50d2b67f",
+      "afterSha256": "efcc3ba2631b63e17f1814957712718a00e47fa259f132e96636c649657f5839"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "535f1fee366a6a5d5b08f301224fe1ee6103ab17976cffced7829ea38a82c02f",
+      "afterSha256": "e5a9fd5fa48c21db84b14309d8793ee113a0f0fa011e8c98294ca2359fae6f13"
+    },
+    {
+      "path": "scripts/build-reviewed-manufacturer-model-roster.mjs",
+      "beforeSha256": "54c4e5581c3cd076a6bee6e236994ddd4d35b052de29e4860d66a6ef593cdd72",
+      "afterSha256": "7e330fd99b1773a4035da59371e09384685a6ced9b6654ad353dba38505bc36b"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "e8e8bd595f4e21dcbc8674c880a648e0e8e9a24cbe6557f8978a32fe970ccd90",
+      "afterSha256": "60798a465b5e232e215ff212dc4ca363b03bcb445ff641d505757b7fc3cf29af"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "b6c264e73adf78248818a926be398ffc09382abe7f9532b3f1cf8c8cda4cf4d5",
+      "afterSha256": "18ced6cd4ba2e173f453575343fa4114f01900dc47cf9da7cdb1143d91a1f307"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "5a41a2c0f94ecbbf2bfb523660430f09c87dfffddc3f58b3028442a38eaf95a4",
+      "afterSha256": "29a88fa990ef840be3b499681bde263db0c370a78f441c6d723bba7e8a5e52e6"
+    },
+    {
+      "path": "scripts/staging/read-monitor-model-catalog-readiness.sql",
+      "beforeSha256": "12ed04fb961a0a79c295f56fc6b72952efbcfa30ea4937c0280760f622239f91",
+      "afterSha256": "84f9048a5ffa0fa7d0e461ae80091a637fbbfbcdeda66c0a98e44bfedda1dcd6"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "ffc0339b5d8107ab93a2b430461654440650dea0f800ef2df972fb1905a2db15",
+      "afterSha256": "ae9c88dc273061d11e73c1cca70baf4e74c672fac659b61a229bb8fb440c38fe"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "8fa07b57657baeffc219b82be7a6f981608a2684814c5283aab16997702e64a4",
+      "afterSha256": "e672eed09b5c118d1d03a4bebc8fbbbfdfcee9bc6babd58177733745279ac29e"
+    },
+    {
+      "path": "scripts/test-reviewed-monitor-funnel.mjs",
+      "beforeSha256": "fa15060d7b9f0fca298fa2e954b689b71d5448fe359e004b0dbf0df906316806",
+      "afterSha256": "6a6eae5b4f20a2a2bd43e9a3913752abd9209f8446ece77d7322c5fd160021f9"
+    },
+    {
+      "path": "scripts/test-staging-monitor-model-catalog-readiness.mjs",
+      "beforeSha256": "b374eb9642297c476d2b27193c1d7a8469a9e72f841198e706dac44ddbec1589",
+      "afterSha256": "5a0003164dd31f2e830f1b92f14f2b0ee905c791d439fadaff0afef023f9ddff"
+    }
+  ]
+}

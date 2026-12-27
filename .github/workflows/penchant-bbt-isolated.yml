@@ -22,14 +22,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Dell and BenQ monitor creator and returning viewer Chromium
+          - group: BenQ gaming and ViewSonic monitor creator and returning viewer Chromium
             engine: chromium
             mode: app
-            suites: '--suite monitorDellCreatorViewer --suite monitorBenqCreatorViewer --keep-going'
-          - group: Dell and BenQ monitor creator and returning viewer WebKit
+            suites: '--suite monitorBenqGamingCreatorViewer --suite monitorViewsonicCreatorViewer --keep-going'
+          - group: BenQ gaming and ViewSonic monitor creator and returning viewer WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitMonitorDellCreatorViewer --suite webkitMonitorBenqCreatorViewer --keep-going'
+            suites: '--suite webkitMonitorBenqGamingCreatorViewer --suite webkitMonitorViewsonicCreatorViewer --keep-going'
           - group: Reviewed monitor taxonomy and core metadata readiness
             engine: policy
             mode: policy
@@ -7005,6 +7005,27 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified sixteen exact sanitized monitor taxonomy, readiness and fixture files; private operator documentation excluded.")
+          PYOVERLAY
+      - name: Verify exact reviewed gaming monitor funnel overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/reviewed-gaming-monitors")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert m["sourceCommit"]=="2bd392e425a711f21fa9e043438b901721a17083" and m["baseSource"]=="2949dcd4330eac2b9a5a127082c6585ee41b891e"
+          assert m["baseOverlaySha256"]=="3bf76f15ab1b863a061d010b1eed0ad6c1b3d271d1087e6048913841e23453c5"
+          assert len(m["files"])==12 and sha(patch)==m["patchSha256"]=="0144b6acccb957b7bad9005617b6acb856c87f8053f895251172ef91ef629f87"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("lib/","scripts/","catalog-data/"))
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified twelve exact gaming monitor taxonomy, readiness and fixture files.")
           PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
