@@ -22,20 +22,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Owala explicit family page and disabled boundary Chromium
+          - group: Owala actual printed maker and competing veto Chromium
             engine: chromium
             mode: app
-            suites: '--suite owalaOptionalSourceCreatorViewer --suite owalaTypedCreatorViewer --keep-going'
-          - group: Owala explicit family page and disabled boundary WebKit
+            suites: '--suite owalaPrintedCreatorViewer --suite distinctiveShortMakerVeto --suite printedCrossNicheNameHintReview --keep-going'
+          - group: Owala actual printed maker and competing veto WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitOwalaOptionalSourceCreatorViewer --suite webkitOwalaTypedCreatorViewer --keep-going'
-          - group: Owala optional family source policies
+            suites: '--suite webkitOwalaPrintedCreatorViewer --suite webkitDistinctiveShortMakerVeto --keep-going'
+          - group: Owala promoted maker and strict recognition policies
             engine: none
             mode: policy
-          - group: Owala optional source native maps
-            engine: none
-            mode: native
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -7592,6 +7589,27 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified optional family page only after explicit creator selection.")
           PYOVERLAY
+      - name: Verify exact promoted Owala maker regression fixture overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/owala-promoted-maker-regression")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert m["sourceCommit"]=="41bbe2218679e10fad7c812b68d96fd662afee57" and m["baseSource"]=="a54aba50ff62328021d9a81a020cb8d2a4579693"
+          assert m["baseOverlaySha256"]=="36ce597c0f972f4c607921b38d5bc11b01b18475b47b90a575587dfeb7edabd7"
+          assert len(m["files"])==5 and sha(patch)==m["patchSha256"]=="3b259431aa8dc20b65a788130a837c881bb45d3fb19d6d7f0894b34f3a5c22d7"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("scripts/",))
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified test-only promotion recognition and competitor fixture.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -7608,7 +7626,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact family source, no variant or canonical inference
+      - name: Verify strict local recognition and maker promotion boundary
         if: matrix.mode == 'policy'
         timeout-minutes: 12
         run: |
@@ -7617,15 +7635,9 @@ jobs:
           node scripts/sync-upload-catalog-starter.mjs --check
           node scripts/reviewed-catalog-baseline.mjs --check
           node scripts/build-reviewed-parent-readiness.mjs --check
-          node --test scripts/test-reviewed-owala-drinkware-catalog.mjs scripts/test-official-product-source.mjs scripts/test-canonical-mode-routing.mjs
+          node --test scripts/test-local-known-printed-brand.mjs scripts/test-recovered-label-autofill.mjs scripts/test-canonical-mode-routing.mjs
           npx --no-install tsc --noEmit
-      - name: Verify paired native official family source maps
-        if: matrix.mode == 'native'
-        timeout-minutes: 12
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --creator-tagged-home-fixture --official-product-source-fixture lib/officialProductSource.ts 'app/(tabs)/upload.tsx' lib/creatorTaggedFitnessBrowse.ts
-      - name: Verify actual family offer, replacement, viewer attempt and disabled boundary
+      - name: Verify actual printed maker review and competing-name veto
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
