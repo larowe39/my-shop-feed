@@ -1,0 +1,25 @@
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index f4a70c75..6a6319af 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -197,15 +197,16 @@
+     ]
+   },
+   "modelReviewed": {
+-    "parents": 112,
+-    "brands": 24,
++    "parents": 115,
++    "brands": 25,
+     "byCategory": {
+       "automotive": 41,
+       "electronics": 22,
+       "fashion": 25,
+-      "home": 24
++      "home": 24,
++      "shoes": 3
+     },
+-    "sha256": "dd9df99164d59a1ad7c5d3ad4f81ac77ef717f76ed3e233dc099b8e93462cfc1"
++    "sha256": "bb641374ee8b6278900e646692a212ca1526699182b6e993e6b5bbf2f330b7c7"
+   },
+   "providerRead": false,
+   "databaseRead": false,

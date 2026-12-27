@@ -1,0 +1,13 @@
+{
+  "sourceCommit": "11d0b1b3d07639957f6d546c37aaedb63d3251e5",
+  "baseSource": "25284a589c9f897af59e3d36adc14d72d5adb5f9",
+  "baseOverlaySha256": "8827047c63cc9503969717628496d2395e6b5e7a3ae3189f47b310a158b34455",
+  "patchSha256": "b2cceaed853389bdb7ba72ca61a7b05e8d083859470d719fc617a7dc28ef2702",
+  "files": [
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "0ec7ef699fe4727ef37f33a089808d39b4560ce0d77f849fe191e5addb9390f4",
+      "afterSha256": "35f2068f158e7d4499a5b8148d732cfe155bcbc1161e83ea05dadacb859f4170"
+    }
+  ]
+}
