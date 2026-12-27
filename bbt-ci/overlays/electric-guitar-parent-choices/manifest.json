@@ -1,0 +1,83 @@
+{
+  "sourceCommit": "b265ae5c388e325f40c6851f8bbcdc5f906b7f52",
+  "baseSource": "90600e6f1b9294c2ceec9221b275767ea5ac096b",
+  "baseOverlaySha256": "cbb694b176648bf77feafac0aebc64c73b67f558b01a6a52bb54a111232af9e2",
+  "patchSha256": "0d8d99f478fccf2e2c4eabe7f00c948ad0a988ba98d12e281c752bfbc5685638",
+  "files": [
+    {
+      "path": "catalog-data/electronics/fender.json",
+      "beforeSha256": null,
+      "afterSha256": "0374910327dceb80b6db108c4e282af427fbec641274f29fda3e577a7633a269"
+    },
+    {
+      "path": "catalog-data/electronics/ibanez.json",
+      "beforeSha256": null,
+      "afterSha256": "15f3be4cfe99feeb1f74bf239b3470ed754b2b6acf48162de80b42d2afc0fa25"
+    },
+    {
+      "path": "catalog-data/taxonomy.json",
+      "beforeSha256": "b1cb235f79e343c51f3b075470b2742253ddff9cebf285aafd67b8905bdcccd8",
+      "afterSha256": "c62318b7653e8bb73eae6ff2cd14ce13a3b64f2ef3133ab718668a9f6e3f937d"
+    },
+    {
+      "path": "docs/reviewed-electric-guitar-parents.md",
+      "beforeSha256": null,
+      "afterSha256": "ffaf95c12a9b57d1949bf5d7b43cee5b4504669e69a314cd53d2561aaaf55700"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "a0cc59ebaec694b8e7b44009e521aba643158e8bbb4e033de4a912bd7af99842",
+      "afterSha256": "ea2f553afd77c6f134ce9d6e5e965b628b1e9b41d17563e46390fad2110d3180"
+    },
+    {
+      "path": "lib/localKnownPrintedBrand.ts",
+      "beforeSha256": "b1d6da874274a3e003833a0861391cdf010bab5720d413ec6782324e35780ef8",
+      "afterSha256": "7f5570643be4c5f63a9886eafa0cc60ef4d2b2eace8e5d0649dd56b295fc90b2"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "517339cfa0d4b778c454545e61346bd1ab434edfb093bd56bae75fb12a54f518",
+      "afterSha256": "0197962a1458a5f5de1f1c6ceb41c0081501f9e5586dad296497884a5acb31df"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "59d68068bf7e0e34e5c8ab848e3924db24e02f60f267f5c5dcb2cfe66bcebe3b",
+      "afterSha256": "959d2c9bcf6582795f8a616659c6d5130599576ae4b353bbb7a318010d45e325"
+    },
+    {
+      "path": "scripts/build-reviewed-manufacturer-model-roster.mjs",
+      "beforeSha256": "58c3df0248940a249d124cc67d5c1cf046871998f1d093b34d9040e6629aef9d",
+      "afterSha256": "c159f08869a6ba3a1ef8f44b69f146b1823a0247246dfe83216512ece54860f8"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "3a388b9cc0a4eb973bb8a91d40d663c613c125fb86af7c9fe374ef635ded25ae",
+      "afterSha256": "c4bd0473e347cbcd40c1b95fb9b4b36b60b0d0131fd26d48b64c557dce4778c4"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "210f53603372088d34ae71bc51426dc59a9835a1eb405782a54500de06c410f3",
+      "afterSha256": "9fd15cd1f1d50edd3159311cd854c8fefa1cc656df37d364a7b5b3815c869fc3"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "4699c42903bbb73416ceb5422ef45c8b06fd75c50b271c9840f8116f2558e52b",
+      "afterSha256": "f767fc1b43e6e799e36c55ff126aa7a5ea771658eb40984262cebf84bb59fea4"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "31f9d3446db7e7b37f6cf6e6743ba81c13dba135df89ec5d30f8a46b73c18be2",
+      "afterSha256": "f5d5daea7c3ae86e7cf575a751247768427b1a0c6491d75fe9129a3d343e296b"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "7951477cc49db9b99f1f2d0267953d4cfce380628e3f312866acaaf98e43c443",
+      "afterSha256": "9b8f1e1dca824344d48ad0577d95acffa6887ad0067a352500bf1f723dd8b68a"
+    },
+    {
+      "path": "scripts/test-reviewed-electric-guitar-parents.mjs",
+      "beforeSha256": null,
+      "afterSha256": "502c040095099bf3479fef94e3e2a4b2960b8db57bfc67206298e31f3d7c0718"
+    }
+  ]
+}

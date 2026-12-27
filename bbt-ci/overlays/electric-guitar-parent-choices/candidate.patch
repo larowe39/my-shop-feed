@@ -1,0 +1,611 @@
+diff --git a/catalog-data/electronics/fender.json b/catalog-data/electronics/fender.json
+new file mode 100644
+index 00000000..6ddced5c
+--- /dev/null
++++ b/catalog-data/electronics/fender.json
+@@ -0,0 +1,99 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "electronics",
++  "brand": {
++    "slug": "fender",
++    "name": "Fender",
++    "websiteUrl": "https://www.fender.com/",
++    "description": "Fender electric instruments"
++  },
++  "families": [
++    {
++      "slug": "player-ii",
++      "name": "Player II",
++      "subcategoryPath": [
++        "audio",
++        "electric-guitars"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "fender-player-ii-stratocaster",
++      "name": "Player II Stratocaster",
++      "family": "player-ii",
++      "subcategoryPath": [
++        "audio",
++        "electric-guitars"
++      ],
++      "modelNumber": "Player II Stratocaster",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.fender.com/products/player-ii-stratocaster",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "fender-player-ii-telecaster",
++      "name": "Player II Telecaster",
++      "family": "player-ii",
++      "subcategoryPath": [
++        "audio",
++        "electric-guitars"
++      ],
++      "modelNumber": "Player II Telecaster",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.fender.com/products/player-ii-telecaster",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "fender-player-ii-jazzmaster",
++      "name": "Player II Jazzmaster",
++      "family": "player-ii",
++      "subcategoryPath": [
++        "audio",
++        "electric-guitars"
++      ],
++      "modelNumber": "Player II Jazzmaster",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.fender.com/products/player-ii-jazzmaster",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "fender-player-ii-jaguar",
++      "name": "Player II Jaguar",
++      "family": "player-ii",
++      "subcategoryPath": [
++        "audio",
++        "electric-guitars"
++      ],
++      "modelNumber": "Player II Jaguar",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.fender.com/products/player-ii-jaguar",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/catalog-data/electronics/ibanez.json b/catalog-data/electronics/ibanez.json
+new file mode 100644
+index 00000000..0e7ea449
+--- /dev/null
++++ b/catalog-data/electronics/ibanez.json
+@@ -0,0 +1,115 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "electronics",
++  "brand": {
++    "slug": "ibanez",
++    "name": "Ibanez",
++    "websiteUrl": "https://www.ibanez.com/usa/",
++    "description": "Ibanez electric instruments"
++  },
++  "families": [
++    {
++      "slug": "rg",
++      "name": "RG",
++      "subcategoryPath": [
++        "audio",
++        "electric-guitars"
++      ]
++    },
++    {
++      "slug": "rga",
++      "name": "RGA",
++      "subcategoryPath": [
++        "audio",
++        "electric-guitars"
++      ]
++    },
++    {
++      "slug": "az",
++      "name": "AZ",
++      "subcategoryPath": [
++        "audio",
++        "electric-guitars"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "ibanez-rg550",
++      "name": "RG550",
++      "family": "rg",
++      "subcategoryPath": [
++        "audio",
++        "electric-guitars"
++      ],
++      "modelNumber": "RG550",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.ibanez.com/usa/products/detail/rg550_00_04.html",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "ibanez-rg421",
++      "name": "RG421",
++      "family": "rg",
++      "subcategoryPath": [
++        "audio",
++        "electric-guitars"
++      ],
++      "modelNumber": "RG421",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.ibanez.com/usa/products/detail/rg421_1p_06.html",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "ibanez-rga42fm",
++      "name": "RGA42FM",
++      "family": "rga",
++      "subcategoryPath": [
++        "audio",
++        "electric-guitars"
++      ],
++      "modelNumber": "RGA42FM",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.ibanez.com/usa/products/detail/rga42fm_1p_07.html",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "ibanez-az2204n",
++      "name": "AZ2204N",
++      "family": "az",
++      "subcategoryPath": [
++        "audio",
++        "electric-guitars"
++      ],
++      "modelNumber": "AZ2204N",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.ibanez.com/usa/products/detail/az2204n_00_02.html",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/catalog-data/taxonomy.json b/catalog-data/taxonomy.json
+index cc52193c..84673e11 100644
+--- a/catalog-data/taxonomy.json
++++ b/catalog-data/taxonomy.json
+@@ -18,7 +18,8 @@
+             { "slug": "home-audio", "name": "Home Audio", "sortOrder": 13 },
+             { "slug": "smart-speakers", "name": "Smart Speakers", "sortOrder": 14 },
+             { "slug": "dj-equipment", "name": "DJ Equipment", "sortOrder": 15 },
+-            { "slug": "digital-pianos", "name": "Digital Pianos", "sortOrder": 16 }
++            { "slug": "digital-pianos", "name": "Digital Pianos", "sortOrder": 16 },
++            { "slug": "electric-guitars", "name": "Electric Guitars", "sortOrder": 17 }
+           ]
+         },
+         { "slug": "phones", "name": "Phones", "sortOrder": 20, "subcategories": [
+diff --git a/docs/reviewed-electric-guitar-parents.md b/docs/reviewed-electric-guitar-parents.md
+new file mode 100644
+index 00000000..77a37dd9
+--- /dev/null
++++ b/docs/reviewed-electric-guitar-parents.md
+@@ -0,0 +1,3 @@
++# Reviewed electric guitar parent choices
++
++Eight deliberately selected manufacturer parents, not an inferred photographed instrument or configuration. Electronics → Audio → Electric Guitars adds the typed-only Fender Player II Stratocaster, Telecaster, Jazzmaster and Jaguar; Ibanez RG550, RG421, RGA42FM and AZ2204N. U.S. official manufacturer source URLs in the local catalog were verified December 27, 2026 (Fender official indexed page content and manufacturer launch newsroom; Ibanez official model pages). Only parent names and model labels are recorded; no copied description, image, audio, song, finish, year, hardware configuration, handedness, authenticity, code, price, or availability claim. Fender newsroom cross-check: https://www.fender.com/newsroom/270318-fender-releases-the-player-ii-series-a-catalyst-to-unite-the-next-generation-of-players/ . No source-link offer or printed-maker/model recognition is enabled by this cohort.
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index 7759b086..200663e4 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -33,6 +33,8 @@ import elegoo from "../catalog-data/electronics/elegoo.json" with {type:"json"};
+ import originalPrusa from "../catalog-data/electronics/original-prusa.json" with {type:"json"};
+ import roland from "../catalog-data/electronics/roland.json" with {type:"json"};
+ import korg from "../catalog-data/electronics/korg.json" with {type:"json"};
++import fender from "../catalog-data/electronics/fender.json" with {type:"json"};
++import ibanez from "../catalog-data/electronics/ibanez.json" with {type:"json"};
+ import shoei from "../catalog-data/automotive/shoei.json" with {type:"json"};
+ import arai from "../catalog-data/automotive/arai.json" with {type:"json"};
+ import ducati from "../catalog-data/automotive/ducati.json" with {type:"json"};
+@@ -319,7 +321,10 @@ const printerParents=new Set(["creality-ender-3-v3-se", "creality-k1c", "anycubi
+ const reviewedPianoMakers=[roland,korg];
+ const pianoMakerNames=new Set(reviewedPianoMakers.map(maker=>key(maker.brand.name)));
+ const pianoParents=new Set(["roland-fp-10","roland-fp-30x","roland-fp-60x","roland-fp-90x","korg-d1","korg-liano","korg-c1-air","korg-liano-live"]);
+-const reviewedElectronicsMakers:typeof reviewedMakers=[jbl,sony,canon,nikon,otterbox,bowers,klipsch,bangOlufsen,pioneerDj,hisense,tcl,samsung,lg,...reviewedGamingMakers,dell,benq,viewsonic,...reviewedPrinterMakers,...reviewedPianoMakers];
++const reviewedGuitarMakers=[fender,ibanez];
++const guitarMakerNames=new Set(reviewedGuitarMakers.map(maker=>key(maker.brand.name)));
++const guitarParents=new Set(["fender-player-ii-stratocaster","fender-player-ii-telecaster","fender-player-ii-jazzmaster","fender-player-ii-jaguar","ibanez-rg550","ibanez-rg421","ibanez-rga42fm","ibanez-az2204n"]);
++const reviewedElectronicsMakers:typeof reviewedMakers=[jbl,sony,canon,nikon,otterbox,bowers,klipsch,bangOlufsen,pioneerDj,hisense,tcl,samsung,lg,...reviewedGamingMakers,dell,benq,viewsonic,...reviewedPrinterMakers,...reviewedPianoMakers,...reviewedGuitarMakers];
+ for(const maker of reviewedElectronicsMakers)for(const p of maker.products){
+  // Newly added Samsung and LG makers enter only the reviewed exact TV lane.
+  if((maker===samsung||maker===lg)&&p.subcategoryPath.join("/")!=="televisions/television-models")continue;
+@@ -332,6 +337,9 @@ for(const maker of reviewedElectronicsMakers)for(const p of maker.products){
+  if(p.subcategoryPath[1]==="digital-pianos"||pianoMakerNames.has(key(maker.brand.name))){
+   if(!pianoMakerNames.has(key(maker.brand.name))||!pianoParents.has(p.slug)||p.subcategoryPath.join("/")!=="audio/digital-pianos")continue;
+  }
++ if(p.subcategoryPath[1]==="electric-guitars"||guitarMakerNames.has(key(maker.brand.name))){
++  if(!guitarMakerNames.has(key(maker.brand.name))||!guitarParents.has(p.slug)||p.subcategoryPath.join("/")!=="audio/electric-guitars"||!reviewedGuitarMakers.some(d=>d.brand.slug===maker.brand.slug&&d.products.some(g=>g.slug===p.slug&&g.variants.length===0&&g.source.scope==="manufacturer-family-page")))continue;
++ }
+  if(p.subcategoryPath[0]==="gaming"||gamingMakerNames.has(key(maker.brand.name))){
+   if(!gamingMakerNames.has(key(maker.brand.name))||!gamingParents.has(p.slug)||p.subcategoryPath.join("/")!=="gaming/consoles")continue;
+  }
+diff --git a/lib/localKnownPrintedBrand.ts b/lib/localKnownPrintedBrand.ts
+index b9418f25..672c19e5 100644
+--- a/lib/localKnownPrintedBrand.ts
++++ b/lib/localKnownPrintedBrand.ts
+@@ -12,7 +12,7 @@ const valid=(line:WebLabelLine)=>validText(line)&&line.confidence>=.85;
+ const unique=[...new Map([...brands,...food.brands].map(b=>[b.slug,b])).values()];
+ // A reviewed typed parent is not printed-label calibration. Keep these
+ // promoted hobby makers out of printed proposals until separate proof.
+-const typedOnlyCatalogNameSlugs=new Set(["creality","anycubic","elegoo","original-prusa","roland","korg"]);
++const typedOnlyCatalogNameSlugs=new Set(["creality","anycubic","elegoo","original-prusa","roland","korg","fender","ibanez"]);
+ const choices=unique.filter(brand=>!typedOnlyCatalogNameSlugs.has(brand.slug)).map(brand=>({brand,forms:[clean(brand.name),...(brand.slug==="red-bull"?["redbull"]:brand.slug==="ski-doo"?["skidoo"]:brand.slug==="ll-bean"?["ll bean","llbean"]:[])].filter(v=>v.replace(/ /g,"").length>=3)}));
+ const contains=(line:string,phrase:string)=>(" "+line+" ").includes(" "+phrase+" ");
+ // Stanley drinkware and STANLEY Tools are separate catalog scopes. A bare
+diff --git a/lib/uploadCatalogBrands.json b/lib/uploadCatalogBrands.json
+index f50e1e55..25269594 100644
+--- a/lib/uploadCatalogBrands.json
++++ b/lib/uploadCatalogBrands.json
+@@ -287,6 +287,10 @@
+     "slug": "fellow",
+     "name": "Fellow"
+   },
++  {
++    "slug": "fender",
++    "name": "Fender"
++  },
+   {
+     "slug": "festool",
+     "name": "Festool"
+@@ -395,6 +399,10 @@
+     "slug": "hyperx",
+     "name": "HyperX"
+   },
++  {
++    "slug": "ibanez",
++    "name": "Ibanez"
++  },
+   {
+     "slug": "ikea",
+     "name": "IKEA"
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index 2d05b8c2..20de4099 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -511,6 +511,10 @@
+   {"brand":"fellow","slug":"fellow-opus-2-conical-burr-grinder","name":"Opus 2 Conical Burr Grinder","model":null,"category":"home"},
+   {"brand":"fellow","slug":"fellow-stagg-ekg","name":"Stagg EKG","model":"Stagg EKG","category":"home"},
+   {"brand":"fellow","slug":"fellow-stagg-pro","name":"Stagg Pro","model":"Stagg Pro","category":"home"},
++  {"brand":"fender","slug":"fender-player-ii-jaguar","name":"Player II Jaguar","model":"Player II Jaguar","category":"electronics"},
++  {"brand":"fender","slug":"fender-player-ii-jazzmaster","name":"Player II Jazzmaster","model":"Player II Jazzmaster","category":"electronics"},
++  {"brand":"fender","slug":"fender-player-ii-stratocaster","name":"Player II Stratocaster","model":"Player II Stratocaster","category":"electronics"},
++  {"brand":"fender","slug":"fender-player-ii-telecaster","name":"Player II Telecaster","model":"Player II Telecaster","category":"electronics"},
+   {"brand":"festool","slug":"festool-kapex-75","name":"KAPEX 75","model":"KAPEX 75","category":"automotive"},
+   {"brand":"festool","slug":"festool-ts-55","name":"TS 55","model":"TS 55","category":"automotive"},
+   {"brand":"filson","slug":"filson-24-hour-tin-cloth-briefcase","name":"24-Hour Tin Cloth Briefcase","model":null,"category":"accessories"},
+@@ -657,6 +661,10 @@
+   {"brand":"hyperx","slug":"hyperx-cloud-iii-wireless","name":"Cloud III Wireless","model":null,"category":"electronics"},
+   {"brand":"hyperx","slug":"hyperx-pulsefire-haste-2","name":"Pulsefire Haste 2","model":null,"category":"electronics"},
+   {"brand":"hyperx","slug":"hyperx-pulsefire-haste-wireless","name":"Pulsefire Haste Wireless","model":null,"category":"electronics"},
++  {"brand":"ibanez","slug":"ibanez-az2204n","name":"AZ2204N","model":"AZ2204N","category":"electronics"},
++  {"brand":"ibanez","slug":"ibanez-rg421","name":"RG421","model":"RG421","category":"electronics"},
++  {"brand":"ibanez","slug":"ibanez-rg550","name":"RG550","model":"RG550","category":"electronics"},
++  {"brand":"ibanez","slug":"ibanez-rga42fm","name":"RGA42FM","model":"RGA42FM","category":"electronics"},
+   {"brand":"ikea","slug":"ikea-alex-00473546","name":"ALEX Drawer Unit, white, 14 1/8 x 27 1/2 in","model":"004.735.46","category":"home"},
+   {"brand":"ikea","slug":"ikea-billy-20522046","name":"BILLY Bookcase, white, 31 1/2 x 11 x 79 1/2 in","model":"205.220.46","category":"home"},
+   {"brand":"ikea","slug":"ikea-hemnes-70576193","name":"HEMNES 3-Drawer Dresser, white stain, 42 1/2 x 19 5/8 x 37 3/4 in","model":"705.761.93","category":"home"},
+diff --git a/scripts/build-reviewed-manufacturer-model-roster.mjs b/scripts/build-reviewed-manufacturer-model-roster.mjs
+index e594ab27..89207f38 100644
+--- a/scripts/build-reviewed-manufacturer-model-roster.mjs
++++ b/scripts/build-reviewed-manufacturer-model-roster.mjs
+@@ -80,7 +80,7 @@ export function buildReviewedManufacturerModelRoster(docs,starterBrands=brands,s
+  for(const doc of docs)for(const item of doc.products){
+   // Numeric Knipex markings are typed/manual identities until a distinct
+   // printed-label cohort has been validated against packaging and competing codes.
+-  if(doc.brand.slug==="knipex"||doc.brand.slug==="as-colour")continue;
++  if(doc.brand.slug==="knipex"||doc.brand.slug==="as-colour"||doc.brand.slug==="fender"||doc.brand.slug==="ibanez")continue;
+   const reviewedOrderTable=doc.brand.slug==="mitutoyo"&&mitutoyoManualModelKeys.has(item.slug)&&
+    item.source?.type==="manufacturer"&&item.source.scope==="manufacturer-order-table"&&item.source.market==="US"&&
+    typeof item.source.url==="string"&&item.source.url.startsWith("https://pim.mitutoyo.com/products/")&&
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 3ab82d1b..a1ae2356 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -22,7 +22,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+  if(["llbean-manual","llbean-manual-off"].includes(knownBrandMode))return knownBrandMode;
+  if(knownBrandMode==="arai-helmet-manual"&&["on","off"].includes(weakMakerGuidanceMode))return (weakMakerLedgerMode?"weak-maker-ledger-":"weak-maker-guidance-")+weakMakerGuidanceMode;
+- if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed","gaming-nintendo-source","gaming-microsoft-source","gaming-valve-source","monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office","piano-roland","piano-korg","piano-roland-source","piano-korg-source","piano-roland-30x-marked-on","piano-roland-30x-marked-off","piano-roland-90x-marked-on","piano-roland-90x-marked-off","printer-creality","printer-anycubic","printer-elegoo","printer-prusa","printer-creality-source","printer-anycubic-source","printer-elegoo-source","printer-prusa-source","printer-creality-marked-on","printer-creality-marked-off","printer-anycubic-marked-on","printer-anycubic-marked-off","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
++ if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed","gaming-nintendo-source","gaming-microsoft-source","gaming-valve-source","monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office","guitar-fender","guitar-ibanez","piano-roland","piano-korg","piano-roland-source","piano-korg-source","piano-roland-30x-marked-on","piano-roland-30x-marked-off","piano-roland-90x-marked-on","piano-roland-90x-marked-off","printer-creality","printer-anycubic","printer-elegoo","printer-prusa","printer-creality-source","printer-anycubic-source","printer-elegoo-source","printer-prusa-source","printer-creality-marked-on","printer-creality-marked-off","printer-anycubic-marked-on","printer-anycubic-marked-off","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"){
+   if(["mitutoyo-legacy","mitutoyo-legacy-off","starrett-manual","starrett-manual-off"].includes(knownBrandMode))return knownBrandMode;
+   if(["mitutoyo-model-on","mitutoyo-model-off","stanley-model-on","stanley-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index 6d1b65d1..dda1918d 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "d0bd0de7c76813ef109f89497a6611929f67f03609030dbe4302c586d7d0b26a",
+-  "starterSha256": "99225a229d3290a0eb20bef3cf230f7b705644ccbf39434ff571f8b86b1ae3f7",
++  "manifestSha256": "aca1d41358ae72b80eb6a0bbbbdd9a2484527215cb9a99c3c6853dfacad471bf",
++  "starterSha256": "43006b3d49b3aa8d5be0fcd72a242b5ba8e6274d407261bba50e0c52a42f7203",
+   "manifest": {
+-    "files": 271,
+-    "brands": 265,
+-    "products": 1653,
+-    "sourceBackedProducts": 631,
++    "files": 273,
++    "brands": 267,
++    "products": 1661,
++    "sourceBackedProducts": 639,
+     "directCodeProducts": 25,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+-    "brands": 265,
+-    "products": 1653,
++    "brands": 267,
++    "products": 1661,
+     "directCodeProducts": 25,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1529,
++    "noSupportedCodes": 1537,
+     "globallySuggestible": 25,
+     "globallySuggestibleWithVariantIndexes": 124,
+     "suggestibleWithinBrand": 124,
+@@ -61,10 +61,10 @@
+       },
+       {
+         "category": "electronics",
+-        "products": 624,
++        "products": 632,
+         "directCodeProducts": 0,
+         "variantOnlyProducts": 12,
+-        "noSupportedCodes": 612,
++        "noSupportedCodes": 620,
+         "globallySuggestible": 0,
+         "globallySuggestibleWithVariantIndexes": 12,
+         "suggestibleWithinBrand": 12
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 07ce9eda..68968193 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -366,6 +366,8 @@ const baseSuites = Object.freeze({
+   pianoRolandMarkedOff:{PENCHANT_SMOKE_MANUFACTURER_MODEL:"piano-marked-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"piano-roland-30x-marked-off"},
+   webkitPianoRolandMarkedOn:{PENCHANT_SMOKE_MANUFACTURER_MODEL:"piano-marked-on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"piano-roland-90x-marked-on",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   webkitPianoRolandMarkedOff:{PENCHANT_SMOKE_MANUFACTURER_MODEL:"piano-marked-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"piano-roland-90x-marked-off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  guitarFenderCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"guitar-fender"},
++  webkitGuitarIbanezCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"guitar-ibanez",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   pianoRolandCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"piano-roland"},
+   pianoRolandSourceCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"piano-roland-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"piano-source"},
+   webkitPianoKorgCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"piano-korg",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+diff --git a/scripts/staging/read-all-reviewed-parent-metadata.sql b/scripts/staging/read-all-reviewed-parent-metadata.sql
+index a9c29ff0..7b70f59b 100644
+--- a/scripts/staging/read-all-reviewed-parent-metadata.sql
++++ b/scripts/staging/read-all-reviewed-parent-metadata.sql
+@@ -1,5 +1,5 @@
+ -- Generated from exact checked-in manufacturer-backed parent metadata.
+--- Reviewed parent projection SHA-256: 45327129f780ff78a6ea171fc3313d9c5dd9c434cd47976adbad93730ef286a2
++-- Reviewed parent projection SHA-256: 673f34f3bd8b0d682cfde3a8c91613db5368afe6a9270ca2602e6962317bd586
+ -- Designated Staging SQL editor only after separate explicit approval.
+ -- One bounded, read-only receipt across all reviewed parents, not a rollout.
+ -- No photo, account, feedback, variant, barcode, source URL or retailer traffic checks.
+@@ -187,6 +187,10 @@ with recursive expected(product_slug,product_name,brand_slug,brand_name,category
+  ('fellow-clyde-electric-kettle'::text,'Clyde Electric Kettle'::text,'fellow'::text,'Fellow'::text,'home'::text,'Home'::text,array['kitchen'::text,'electric-kettles'::text]::text[],array['Kitchen'::text,'Electric Kettles'::text]::text[],'electric-kettles'::text,'Electric Kettles'::text,array['kitchen'::text,'electric-kettles'::text]::text[],array['Kitchen'::text,'Electric Kettles'::text]::text[],null::text,'active'::text),
+  ('fellow-ode-brew-grinder-gen-2'::text,'Ode Brew Grinder Gen 2'::text,'fellow'::text,'Fellow'::text,'home'::text,'Home'::text,array['kitchen'::text,'coffee-grinders'::text]::text[],array['Kitchen'::text,'Coffee Grinders'::text]::text[],'coffee-grinders'::text,'Coffee Grinders'::text,array['kitchen'::text,'coffee-grinders'::text]::text[],array['Kitchen'::text,'Coffee Grinders'::text]::text[],null::text,'active'::text),
+  ('fellow-opus-2-conical-burr-grinder'::text,'Opus 2 Conical Burr Grinder'::text,'fellow'::text,'Fellow'::text,'home'::text,'Home'::text,array['kitchen'::text,'coffee-grinders'::text]::text[],array['Kitchen'::text,'Coffee Grinders'::text]::text[],'coffee-grinders'::text,'Coffee Grinders'::text,array['kitchen'::text,'coffee-grinders'::text]::text[],array['Kitchen'::text,'Coffee Grinders'::text]::text[],null::text,'active'::text),
++ ('fender-player-ii-jaguar'::text,'Player II Jaguar'::text,'fender'::text,'Fender'::text,'electronics'::text,'Electronics'::text,array['audio'::text,'electric-guitars'::text]::text[],array['Audio'::text,'Electric Guitars'::text]::text[],'player-ii'::text,'Player II'::text,array['audio'::text,'electric-guitars'::text]::text[],array['Audio'::text,'Electric Guitars'::text]::text[],'Player II Jaguar'::text,'active'::text),
++ ('fender-player-ii-jazzmaster'::text,'Player II Jazzmaster'::text,'fender'::text,'Fender'::text,'electronics'::text,'Electronics'::text,array['audio'::text,'electric-guitars'::text]::text[],array['Audio'::text,'Electric Guitars'::text]::text[],'player-ii'::text,'Player II'::text,array['audio'::text,'electric-guitars'::text]::text[],array['Audio'::text,'Electric Guitars'::text]::text[],'Player II Jazzmaster'::text,'active'::text),
++ ('fender-player-ii-stratocaster'::text,'Player II Stratocaster'::text,'fender'::text,'Fender'::text,'electronics'::text,'Electronics'::text,array['audio'::text,'electric-guitars'::text]::text[],array['Audio'::text,'Electric Guitars'::text]::text[],'player-ii'::text,'Player II'::text,array['audio'::text,'electric-guitars'::text]::text[],array['Audio'::text,'Electric Guitars'::text]::text[],'Player II Stratocaster'::text,'active'::text),
++ ('fender-player-ii-telecaster'::text,'Player II Telecaster'::text,'fender'::text,'Fender'::text,'electronics'::text,'Electronics'::text,array['audio'::text,'electric-guitars'::text]::text[],array['Audio'::text,'Electric Guitars'::text]::text[],'player-ii'::text,'Player II'::text,array['audio'::text,'electric-guitars'::text]::text[],array['Audio'::text,'Electric Guitars'::text]::text[],'Player II Telecaster'::text,'active'::text),
+  ('fever-tree-light-premium-tonic-water'::text,'Fever-Tree Light Premium Tonic Water'::text,'fever-tree'::text,'Fever-Tree'::text,'food-drink'::text,'Food & Drink'::text,array['beverages'::text,'soft-drinks'::text]::text[],array['Beverages'::text,'Soft Drinks'::text]::text[],'soft-drinks'::text,'Soft Drinks'::text,array['beverages'::text,'soft-drinks'::text]::text[],array['Beverages'::text,'Soft Drinks'::text]::text[],null::text,'active'::text),
+  ('fever-tree-mediterranean-tonic-water'::text,'Fever-Tree Mediterranean Tonic Water'::text,'fever-tree'::text,'Fever-Tree'::text,'food-drink'::text,'Food & Drink'::text,array['beverages'::text,'soft-drinks'::text]::text[],array['Beverages'::text,'Soft Drinks'::text]::text[],'soft-drinks'::text,'Soft Drinks'::text,array['beverages'::text,'soft-drinks'::text]::text[],array['Beverages'::text,'Soft Drinks'::text]::text[],null::text,'active'::text),
+  ('fever-tree-premium-club-soda'::text,'Fever-Tree Premium Club Soda'::text,'fever-tree'::text,'Fever-Tree'::text,'food-drink'::text,'Food & Drink'::text,array['beverages'::text,'sparkling-water'::text]::text[],array['Beverages'::text,'Sparkling Water'::text]::text[],'sparkling-water'::text,'Sparkling Water'::text,array['beverages'::text,'sparkling-water'::text]::text[],array['Beverages'::text,'Sparkling Water'::text]::text[],null::text,'active'::text),
+@@ -252,6 +256,10 @@ with recursive expected(product_slug,product_name,brand_slug,brand_name,category
+  ('hydro-flask-32-oz-wide-mouth-flex-chug-cap'::text,'32 oz Wide Mouth with Flex Chug Cap'::text,'hydro-flask'::text,'Hydro Flask'::text,'home'::text,'Home'::text,array['kitchen'::text,'drinkware'::text]::text[],array['Kitchen'::text,'Drinkware'::text]::text[],'wide-mouth'::text,'Wide Mouth'::text,array['kitchen'::text,'drinkware'::text]::text[],array['Kitchen'::text,'Drinkware'::text]::text[],null::text,'active'::text),
+  ('hydro-flask-32-oz-wide-mouth-flex-straw-cap'::text,'32 oz Wide Mouth with Flex Straw Cap'::text,'hydro-flask'::text,'Hydro Flask'::text,'home'::text,'Home'::text,array['kitchen'::text,'drinkware'::text]::text[],array['Kitchen'::text,'Drinkware'::text]::text[],'wide-mouth'::text,'Wide Mouth'::text,array['kitchen'::text,'drinkware'::text]::text[],array['Kitchen'::text,'Drinkware'::text]::text[],null::text,'active'::text),
+  ('hydro-flask-40-oz-travel-tumbler'::text,'40 oz Travel Tumbler'::text,'hydro-flask'::text,'Hydro Flask'::text,'home'::text,'Home'::text,array['kitchen'::text,'drinkware'::text]::text[],array['Kitchen'::text,'Drinkware'::text]::text[],'travel-tumblers'::text,'Travel Tumblers'::text,array['kitchen'::text,'drinkware'::text]::text[],array['Kitchen'::text,'Drinkware'::text]::text[],null::text,'active'::text),
++ ('ibanez-az2204n'::text,'AZ2204N'::text,'ibanez'::text,'Ibanez'::text,'electronics'::text,'Electronics'::text,array['audio'::text,'electric-guitars'::text]::text[],array['Audio'::text,'Electric Guitars'::text]::text[],'az'::text,'AZ'::text,array['audio'::text,'electric-guitars'::text]::text[],array['Audio'::text,'Electric Guitars'::text]::text[],'AZ2204N'::text,'active'::text),
++ ('ibanez-rg421'::text,'RG421'::text,'ibanez'::text,'Ibanez'::text,'electronics'::text,'Electronics'::text,array['audio'::text,'electric-guitars'::text]::text[],array['Audio'::text,'Electric Guitars'::text]::text[],'rg'::text,'RG'::text,array['audio'::text,'electric-guitars'::text]::text[],array['Audio'::text,'Electric Guitars'::text]::text[],'RG421'::text,'active'::text),
++ ('ibanez-rg550'::text,'RG550'::text,'ibanez'::text,'Ibanez'::text,'electronics'::text,'Electronics'::text,array['audio'::text,'electric-guitars'::text]::text[],array['Audio'::text,'Electric Guitars'::text]::text[],'rg'::text,'RG'::text,array['audio'::text,'electric-guitars'::text]::text[],array['Audio'::text,'Electric Guitars'::text]::text[],'RG550'::text,'active'::text),
++ ('ibanez-rga42fm'::text,'RGA42FM'::text,'ibanez'::text,'Ibanez'::text,'electronics'::text,'Electronics'::text,array['audio'::text,'electric-guitars'::text]::text[],array['Audio'::text,'Electric Guitars'::text]::text[],'rga'::text,'RGA'::text,array['audio'::text,'electric-guitars'::text]::text[],array['Audio'::text,'Electric Guitars'::text]::text[],'RGA42FM'::text,'active'::text),
+  ('ikea-alex-00473546'::text,'ALEX Drawer Unit, white, 14 1/8 x 27 1/2 in'::text,'ikea'::text,'IKEA'::text,'home'::text,'Home'::text,array['furniture'::text]::text[],array['Furniture'::text]::text[],'alex'::text,'ALEX'::text,array['furniture'::text]::text[],array['Furniture'::text]::text[],'004.735.46'::text,'active'::text),
+  ('ikea-billy-20522046'::text,'BILLY Bookcase, white, 31 1/2 x 11 x 79 1/2 in'::text,'ikea'::text,'IKEA'::text,'home'::text,'Home'::text,array['furniture'::text]::text[],array['Furniture'::text]::text[],'billy'::text,'BILLY'::text,array['furniture'::text]::text[],array['Furniture'::text]::text[],'205.220.46'::text,'active'::text),
+  ('ikea-hemnes-70576193'::text,'HEMNES 3-Drawer Dresser, white stain, 42 1/2 x 19 5/8 x 37 3/4 in'::text,'ikea'::text,'IKEA'::text,'home'::text,'Home'::text,array['furniture'::text]::text[],array['Furniture'::text]::text[],'hemnes'::text,'HEMNES'::text,array['furniture'::text]::text[],array['Furniture'::text]::text[],'705.761.93'::text,'active'::text),
+@@ -676,9 +684,9 @@ with recursive expected(product_slug,product_name,brand_slug,brand_name,category
+  select outcome,count(*) as count from outcomes group by outcome
+ )
+ select jsonb_build_object('scope','manufacturer-reviewed parent metadata only; source, code, variant, photo and device proof separate',
+- 'expected_parent_projection_sha256','45327129f780ff78a6ea171fc3313d9c5dd9c434cd47976adbad93730ef286a2',
++ 'expected_parent_projection_sha256','673f34f3bd8b0d682cfde3a8c91613db5368afe6a9270ca2602e6962317bd586',
+  'expected_count',count(*),'exact_count',count(*) filter(where outcome='exact-reviewed-parent'),
+- 'all_expected_parent_metadata_present',count(*)=631 and bool_and(outcome='exact-reviewed-parent'),
++ 'all_expected_parent_metadata_present',count(*)=639 and bool_and(outcome='exact-reviewed-parent'),
+  'outcome_counts',(select jsonb_object_agg(outcome,count) from tally),
+  'apply_approved',false,'physical_device_tested',false,'source_url_checked',false,'variant_or_code_checked',false,
+  'rows',jsonb_agg(to_jsonb(outcomes) order by product_slug)) as all_reviewed_parent_metadata
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 31283465..b5e5106d 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -17468,7 +17468,7 @@ test(discoveryPhotoRecovery
+       let imageLocator;
+       let viewImageReads = 0,precisionWithheldReads=0;
+       const precisionPeerImage=origin+"/fixture-precision-peer.png",precisionWithheldImage=origin+"/fixture-precision-withheld.png";
+-      if(expectedCatalog?.precisionPeers||expectedCatalog?.gamingPeers||expectedCatalog?.monitorPeers||expectedCatalog?.printerPeers||expectedCatalog?.pianoPeers||expectedCatalog?.owalaPeers||expectedCatalog?.bagPeers||expectedCatalog?.shoePeers||expectedCatalog?.newWatchPeers){
++      if(expectedCatalog?.precisionPeers||expectedCatalog?.gamingPeers||expectedCatalog?.monitorPeers||expectedCatalog?.printerPeers||expectedCatalog?.pianoPeers||expectedCatalog?.guitarPeers||expectedCatalog?.owalaPeers||expectedCatalog?.bagPeers||expectedCatalog?.shoePeers||expectedCatalog?.newWatchPeers){
+         await page.route(precisionPeerImage,r=>r.fulfill({contentType:"image/png",body:fixtureAvatarPng}));
+         await page.route(precisionWithheldImage,r=>{precisionWithheldReads++;return r.fulfill({contentType:"image/png",body:fixtureAvatarPng});});
+       }
+@@ -17536,6 +17536,15 @@ test(discoveryPhotoRecovery
+             state.collectionAdditions.push(peer(901,"Other reviewed digital piano",expectedBrand,c.sameMaker),peer(902,"Competing piano maker",c.otherMaker,c.otherProduct),
+               peer(903,"Separate console photo","Nintendo","Nintendo Switch 2"),peer(904,"Unreviewed piano package",expectedBrand,expectedProductLabel+" bundle"),peer(905,"Hidden piano photo",expectedBrand,expectedProductLabel,true));
+           }
++          if(expectedCatalog?.guitarPeers){
++            const peer=(n,title,brand,product_label,hidden=false)=>{
++              const id="96900000-0000-4000-8000-"+String(n).padStart(12,"0");
++              return {...row,id,title,brand,product_label,user_id:sellerId,image_url:hidden?precisionWithheldImage:precisionPeerImage,created_at:"2026-12-21T07:00:00Z",product_moderation:{product_id:id,status:hidden?"hidden":"approved",is_hidden:hidden,is_blurred:false}};
++            };
++            const c=expectedCatalog.guitarPeers;
++            state.collectionAdditions.push(peer(901,"Other reviewed electric guitar",expectedBrand,c.sameMaker),peer(902,"Competing guitar maker",c.otherMaker,c.otherProduct),
++              peer(903,"Separate console photo","Nintendo","Nintendo Switch 2"),peer(904,"Unreviewed guitar package",expectedBrand,expectedProductLabel+" bundle"),peer(905,"Hidden guitar photo",expectedBrand,expectedProductLabel,true));
++          }
+           if(expectedCatalog?.monitorPeers){
+             const peer=(n,title,brand,product_label,hidden=false)=>{
+               const id="95300000-0000-4000-8000-"+String(n).padStart(12,"0");
+@@ -17678,6 +17687,14 @@ test(discoveryPhotoRecovery
+             await choose("Digital Pianos").press("Enter");await tile(postTitle).waitFor();await tile("Other reviewed digital piano").waitFor();await tile("Competing piano maker").waitFor();
+             await choose(expectedBrand).press("Enter");assert.equal(await tile("Competing piano maker").count(),0);await tile("Other reviewed digital piano").waitFor();
+             await choose(expectedProductLabel).press("Enter");await tile(postTitle).waitFor();assert.equal(await tile("Other reviewed digital piano").count(),0);assert.equal(precisionWithheldReads,0);
++          }else if(expectedCatalog.guitarPeers){
++            const choose=name=>page.getByRole("button",{name:"Browse creator-tagged "+categoryLabel+": "+name,exact:true});
++            const tile=name=>page.getByRole("button",{name:"Open "+name,exact:true});
++            await tile("Separate console photo").waitFor();assert.equal(await tile("Unreviewed guitar package").count(),0);assert.equal(await tile("Hidden guitar photo").count(),0);
++            await choose("Audio").press("Enter");assert.equal(await tile("Separate console photo").count(),0);
++            await choose("Electric Guitars").press("Enter");await tile(postTitle).waitFor();await tile("Other reviewed electric guitar").waitFor();await tile("Competing guitar maker").waitFor();
++            await choose(expectedBrand).press("Enter");assert.equal(await tile("Competing guitar maker").count(),0);await tile("Other reviewed electric guitar").waitFor();
++            await choose(expectedProductLabel).press("Enter");await tile(postTitle).waitFor();assert.equal(await tile("Other reviewed electric guitar").count(),0);assert.equal(precisionWithheldReads,0);
+           }else if(expectedCatalog.monitorPeers){
+             const choose=name=>page.getByRole("button",{name:"Browse creator-tagged "+categoryLabel+": "+name,exact:true});
+             const tile=name=>page.getByRole("button",{name:"Open "+name,exact:true});
+@@ -18537,6 +18554,21 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,product,{id:null,category:"electronics",creatorDepartment:"Gaming",creatorLeaf:"Consoles",gamingPeers:{otherMaker,otherProduct,sameMaker},...(sourceOn?{url:expectedSource,sourceAttempt:true}:{})});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
++        if(["guitar-fender","guitar-ibanez"].includes(knownBrandMode)){
++          const [maker,model,alternate,wrongMaker,wrongModel]=knownBrandMode==="guitar-fender"?["Fender","Player II Stratocaster","Player II Telecaster","Ibanez","RG550"]:["Ibanez","RG550","RG421","Fender","Player II Stratocaster"];
++          const button=name=>page.getByRole("button",{name,exact:true}),denied=visibleText("No supported product label was recognized. Your photo and caption are unchanged.");
++          const original=await labelBytes([maker.toUpperCase(),"MODEL NO. "+model.toUpperCase()]);
++          await pickPhoto(original,"fixture-typed-electric-guitar.png");await denied.waitFor();
++          assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);assert.equal(publishWrites,0);
++          await brand.fill(maker);await button("Brand suggestion: "+maker).press("Enter");const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});
++          await search.fill(wrongModel);await visibleText("No matching products for "+maker+". You can still post.").waitFor();
++          await search.fill(alternate);await button("Product suggestion: "+alternate+", "+alternate).press("Enter");await visibleText("Electronics · Filled from the product").waitFor();await button("Change selected product").press("Enter");
++          await search.fill(model);await button("Product suggestion: "+model+", "+model).press("Enter");
++          await visibleText("Electronics · Filled from the product").waitFor();await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
++          assert.equal(await page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}).inputValue(),"");assert.equal(await button("Add official product page").count(),0);assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,model,{id:null,category:"electronics",creatorDepartment:"Audio",creatorLeaf:"Electric Guitars",guitarPeers:{sameMaker:alternate,otherMaker:wrongMaker,otherProduct:wrongModel}});
++          completeCreatorEndpoint(knownBrandMode);return;
++        }
+         if(["piano-roland","piano-korg","piano-roland-source","piano-korg-source","piano-roland-30x-marked-on","piano-roland-30x-marked-off","piano-roland-90x-marked-on","piano-roland-90x-marked-off"].includes(knownBrandMode)){
+           const sourceOn=knownBrandMode.endsWith("-source");
+           const [maker,model,alternate,wrongMaker,wrongModel]=knownBrandMode.startsWith("piano-roland")?["Roland","FP-30X","FP-60X","KORG","Liano"]:["KORG","Liano LIVE!","Liano","Roland","FP-30X"];
+diff --git a/scripts/test-reviewed-electric-guitar-parents.mjs b/scripts/test-reviewed-electric-guitar-parents.mjs
+new file mode 100644
+index 00000000..c1997b12
+--- /dev/null
++++ b/scripts/test-reviewed-electric-guitar-parents.mjs
+@@ -0,0 +1,56 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import fender from "../catalog-data/electronics/fender.json" with {type:"json"};
++import ibanez from "../catalog-data/electronics/ibanez.json" with {type:"json"};
++import taxonomy from "../catalog-data/taxonomy.json" with {type:"json"};
++import starter from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
++import printed from "../lib/reviewedManufacturerModelRoster.json" with {type:"json"};
++import official from "../lib/reviewedOfficialProductPages.json" with {type:"json"};
++import {creatorTaggedFitnessRows,creatorTaggedFitnessChoices,creatorTaggedFitnessPhotos,chooseCreatorTaggedFitnessStep} from "../lib/creatorTaggedFitnessBrowse.ts";
++import {indexUploadStarterProducts,rankUploadProductSuggestions} from "../lib/uploadProductSuggestionRank.ts";
++import {mergeReviewedBrandNameHints} from "../lib/reviewedBrandNameHints.ts";
++import {reviewPrintedNameHint,localKnownPrintedBrand,observedCompleteReviewedMakerSlugs} from "../lib/localKnownPrintedBrand.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {creatorLabelRelatedPhotos} from "../lib/creatorLabelRelatedPhotos.ts";
++const docs=[fender,ibanez],path=["audio","electric-guitars"],expected=docs.flatMap(d=>d.products.map(p=>({d,p})));
++const id=n=>"96800000-0000-4000-8000-"+String(n).padStart(12,"0");
++const row=(n,brand,product_label,extra={})=>({id:id(n),title:"Fixture guitar caption",category:"electronics",brand,product_label,user_id:id(999+n),price:null,url:null,image_url:"https://fixture.invalid/guitar-"+n+".png",catalog_product_id:null,catalog_variant_id:null,created_at:"2026-12-27T12:00:00Z",moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++test("eight public manufacturer electric guitar parents are typed-only exact maker choices",()=>{
++ const leaf=taxonomy.categories.find(c=>c.slug==="electronics").subcategories.find(x=>x.slug===path[0]).subcategories.find(x=>x.slug===path[1]);assert.equal(leaf.name,"Electric Guitars");
++ assert.deepEqual(expected.map(x=>x.p.name),["Player II Stratocaster","Player II Telecaster","Player II Jazzmaster","Player II Jaguar","RG550","RG421","RGA42FM","AZ2204N"]);
++ const idx=indexUploadStarterProducts(starter),fromStarter=p=>({id:null,key:p.slug,name:p.name,model:p.model,category:p.category});
++ for(const {d,p} of expected){
++  const f=d.families.find(x=>x.slug===p.family);assert.deepEqual(f.subcategoryPath,path);assert.deepEqual(p.subcategoryPath,path);
++  assert.equal(p.source.type,"manufacturer");assert.equal(p.source.market,"US");assert.equal(p.source.lastVerifiedAt,"2026-12-27");assert.equal(p.source.scope,"manufacturer-family-page");assert.deepEqual(p.variants,[]);
++  assert.equal(printed.some(x=>x.product===p.slug),false);assert.equal(official.some(x=>x.key===p.slug),false);
++  const choice=rankUploadProductSuggestions({brand:d.brand.slug,term:p.modelNumber,live:[],starter:idx,fromStarter});
++  assert.equal(choice[0]?.key,p.slug);assert.equal(choice[0]?.category,"electronics");assert.equal(choice[0]?.id,null);
++  for(const other of docs.filter(x=>x!==d))assert.equal(rankUploadProductSuggestions({brand:other.brand.slug,term:p.modelNumber,live:[],starter:idx,fromStarter}).some(x=>x.key===p.slug),false);
++  const lines=[d.brand.name,p.name].map(text=>({text,confidence:.99}));assert.equal(localKnownPrintedBrand(lines),null);assert.deepEqual(observedCompleteReviewedMakerSlugs(lines),[]);assert.deepEqual(reviewPrintedNameHint(lines,true),{state:"none"});assert.equal(localAutomaticLabelPick(lines),null);
++ }
++ const known=brands.map(r=>({...r,id:null})),local=known.find(r=>r.slug==="ibanez");assert.deepEqual(mergeReviewedBrandNameHints("Ibanez",[local],known,true),[local]);assert.deepEqual(mergeReviewedBrandNameHints("Ibanez",[],[],true),[{slug:"name-hint-ibanez",name:"Ibanez",id:null}]);
++});
++test("electric guitar photo funnel narrows exact maker and model without implying vintage, finish, orientation or serial",()=>{
++ const valid=expected.map(({d,p},i)=>row(i+1,d.brand.name,p.name));const piano=row(20,"Roland","FP-30X"),invalid=[row(30,"Fender","Player II Stratocaster bundle"),row(31,"Ibanez","Player II Telecaster"),row(32,"Fender","Stratocaster"),row(33,"Ibanez","RG421QM"),row(34,"Ibanez",null,{title:"RG550"}),row(35,"Ibanez","RG550",{catalog_product_id:id(44)}),row(36,"Fender","Player II Jaguar",{catalog_variant_id:id(45)}),row(37,"Fender","Player II Jaguar",{moderation:{product_id:id(37),status:"approved",is_hidden:true,is_blurred:false}}),row(38,"Fender","Player II Jazzmaster",{image_url:null})];
++ const all=[...valid,piano,...invalid],head=new Set(all.map(x=>x.id));
++ const rows=creatorTaggedFitnessRows(all,head,new Map(),true,"electronics",()=>{throw Error("no private electric guitar label authorized");});
++ assert.deepEqual(rows.map(x=>x.photo),[...valid,piano]);
++ const department=chooseCreatorTaggedFitnessStep(rows,{},path[0]),leaf=chooseCreatorTaggedFitnessStep(rows,department,path[1]);
++ assert.deepEqual(creatorTaggedFitnessChoices(rows,leaf).map(x=>[x.id,x.count]),[["fender",4],["ibanez",4]]);
++ const maker=chooseCreatorTaggedFitnessStep(rows,leaf,"fender");assert.deepEqual(creatorTaggedFitnessPhotos(rows,maker),valid.slice(0,4));
++ const exact=chooseCreatorTaggedFitnessStep(rows,maker,"fender-player-ii-stratocaster");assert.deepEqual(creatorTaggedFitnessPhotos(rows,exact),[valid[0]]);
++ assert.deepEqual(creatorTaggedFitnessRows(all,head,new Map(),false,"electronics"),[]);
++ const peer=row(39,"Fender","Player II Stratocaster");assert.deepEqual(creatorLabelRelatedPhotos(valid[0],all.concat(peer),new Set(),()=>true,null,true,false,true),[peer]);
++});
++
++test("electric guitar creator cases require their exact returning viewer endpoints",async()=>{
++ const {requiredCreatorJourneyEndpoint}=await import("./fixtures/canonical-mode-routing.mjs");
++ const {environmentForCheck,selectChecks}=await import("./pilot-regressions.mjs");
++ for(const [name,mode,webkit] of [["guitarFenderCreatorViewer","guitar-fender",undefined],["webkitGuitarIbanezCreatorViewer","guitar-ibanez","1"]]){
++  assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode:mode}),mode);
++  const env=environmentForCheck({SUPABASE_ACCESS_TOKEN:"fixture-invalid"},name);
++  assert.equal(env.PENCHANT_SMOKE_KNOWN_PRINTED_BRAND,mode);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,webkit);assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);
++  assert.deepEqual(selectChecks(["--suite",name,"--plan"]).names,[name]);
++ }
++});

@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 188,
+    "name": "Verify exact reviewed electric guitar parents and creator funnel overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/electric-guitar-parent-choices\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"b265ae5c388e325f40c6851f8bbcdc5f906b7f52\" and m[\"baseSource\"]==\"90600e6f1b9294c2ceec9221b275767ea5ac096b\"\nassert m[\"baseOverlaySha256\"]==\"cbb694b176648bf77feafac0aebc64c73b67f558b01a6a52bb54a111232af9e2\"\nassert len(m[\"files\"])==15 and sha(patch)==m[\"patchSha256\"]==\"0d8d99f478fccf2e2c4eabe7f00c948ad0a988ba98d12e281c752bfbc5685638\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact reviewed electric guitar parent and creator funnel overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "a798e7fcd5bc2d529e9d87391a508cb8a5d8c0654e53be8a8aca6c99a7c99ee6"
+  }
+]
