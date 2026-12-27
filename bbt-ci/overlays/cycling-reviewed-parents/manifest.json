@@ -1,0 +1,108 @@
+{
+  "sourceCommit": "a08ea0c01ea4b1bb05d331c8e07db8a6c1aa412c",
+  "baseSource": "9f3155f35afe63a895f52ec1d638828e04250790",
+  "baseOverlaySha256": "b04d6bef5cd3dfb06a1ebc44ba867361cf4f3458071e06db1b3beeb4b740159e",
+  "patchSha256": "3c2fd25283e813e5afffc08f42cb84a4e855ecbea0b45c7de0d5822dd8dd2d69",
+  "files": [
+    {
+      "path": "app/category/[category].tsx",
+      "beforeSha256": "b092910e9a24bba8f666bb3631959885c0dd9459ce904fa89126cf61abe01c61",
+      "afterSha256": "79c8f841713faae6c818a557982dbf608531129c8fae2156dd6fdd80c5fa9093"
+    },
+    {
+      "path": "catalog-data/outdoors/canyon.json",
+      "beforeSha256": null,
+      "afterSha256": "ecde54f95ac398b5bb0c085fdd6587c4f82ceb4813d182fb6dcee337d9e90d27"
+    },
+    {
+      "path": "catalog-data/outdoors/trek.json",
+      "beforeSha256": null,
+      "afterSha256": "a8aef50389bd2e020a77edd5408e2070d8d2fd3fa32bc9a9c6e297bbfc4417fe"
+    },
+    {
+      "path": "catalog-data/taxonomy.json",
+      "beforeSha256": "c62318b7653e8bb73eae6ff2cd14ce13a3b64f2ef3133ab718668a9f6e3f937d",
+      "afterSha256": "bbfa39ce983aa2473f6f8f318f549e5e834bcbc34df92c274f9c625cb144c31f"
+    },
+    {
+      "path": "components/RelatedPhotoWall.tsx",
+      "beforeSha256": "b78449474e2d71df3437d9b870185f5e30277f03c3d1722f3150a81649525bfb",
+      "afterSha256": "fe650269ef9a98b7d8d0b1087541c1a366d225b0929d77bdb766735e97b8e3a8"
+    },
+    {
+      "path": "docs/reviewed-cycling-parents.md",
+      "beforeSha256": null,
+      "afterSha256": "ba163b2dfee208c6b9d95f59c5ff03370c2c141db31ded6543b95d5d0154f94b"
+    },
+    {
+      "path": "lib/creatorLabelRelatedPhotos.ts",
+      "beforeSha256": "a5c308d460b8b7b48d56b79aed25b4a4b9614ee141537cffad10ce6247afae0e",
+      "afterSha256": "f3aa4e73e64d66d583d33ffdda33e4399011623f686063a08e92d43cb1cbbcfb"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "ea2f553afd77c6f134ce9d6e5e965b628b1e9b41d17563e46390fad2110d3180",
+      "afterSha256": "71d4baffbb45b80a6395bcd325d4129b6b5ce1eaf865bb9ad06b838baaa44f13"
+    },
+    {
+      "path": "lib/localKnownPrintedBrand.ts",
+      "beforeSha256": "7f5570643be4c5f63a9886eafa0cc60ef4d2b2eace8e5d0649dd56b295fc90b2",
+      "afterSha256": "ca172eaaccbbcb96c2c7c0359edc3539aef42d471c11e5d9e9c4317b5056b209"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "0197962a1458a5f5de1f1c6ceb41c0081501f9e5586dad296497884a5acb31df",
+      "afterSha256": "9c2f121dc1baf29997b2d2b12264eff9777ba87f24d4f792592c446f0f89a93d"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "959d2c9bcf6582795f8a616659c6d5130599576ae4b353bbb7a318010d45e325",
+      "afterSha256": "23f7a8f481f09283ce0734fa1e87b00d5d4233957e2c01881046bff9656c77ed"
+    },
+    {
+      "path": "scripts/build-reviewed-manufacturer-model-roster.mjs",
+      "beforeSha256": "c159f08869a6ba3a1ef8f44b69f146b1823a0247246dfe83216512ece54860f8",
+      "afterSha256": "5d7a95684607fb8bb9aa0c3170f94fbb85873d25e21e291d73457075e9e5f5fa"
+    },
+    {
+      "path": "scripts/check-native-pilot.mjs",
+      "beforeSha256": "72f9dbd15927f7eb1e32fe0d4ea8e2415f168122e16cb0cfe209fba961c741e9",
+      "afterSha256": "c7effda1449e990cbbd5c7b7500f2698395b679e4767af30af894e69c3fbb827"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "c4ab800b91c40e75ea37f4df5f2b007f3916d9a5f4f4c648ed9822df819a3dab",
+      "afterSha256": "7526f7e8fc1e93fb2d25eefcdad121f9002515e9cb7ab1c15577d6418529dea7"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "9fd15cd1f1d50edd3159311cd854c8fefa1cc656df37d364a7b5b3815c869fc3",
+      "afterSha256": "f4b31573645ec2de5dade44a9040958b03c6d5798034f5e1417ee88921d6e410"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "d12c17159e68bab95f132c199cab44429586accbc9df17da3aab9e0e6d811f6d",
+      "afterSha256": "d0c1a77a7b26321fbcf3dcb360f007cbde53566c6e512a32b431aa2d9d45b67a"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "f5d5daea7c3ae86e7cf575a751247768427b1a0c6491d75fe9129a3d343e296b",
+      "afterSha256": "3394592a073827550db98e511b98e63358779658dfe767d68cd298fa38aa8feb"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "65ea075b10ec0fd7457549228f8b23a97deeb2ae42023cee7955ad4e40b88a27",
+      "afterSha256": "f4c42178898b2eb21f3263b0ae02872927f09345d268f239a621ab209fe7a5d7"
+    },
+    {
+      "path": "scripts/test-reviewed-brand-name-hints.mjs",
+      "beforeSha256": "6c7329851b75a43ad3e4724a2b4a484979932ee2eb476e5545815562a34983ef",
+      "afterSha256": "9951c20242df305158db7381cb37b1260d5bf493fcf32efabef960bb2cd5178b"
+    },
+    {
+      "path": "scripts/test-reviewed-cycling-parents.mjs",
+      "beforeSha256": null,
+      "afterSha256": "94e3fd8e03a7ca35a0391d8ccacdbcf1f3a73aa7469deccbaa7e82ff71defa96"
+    }
+  ]
+}

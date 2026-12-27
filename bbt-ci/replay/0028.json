@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 191,
+    "name": "Verify exact reviewed bicycle parent and independent cycling funnel",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/cycling-reviewed-parents\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"a08ea0c01ea4b1bb05d331c8e07db8a6c1aa412c\" and m[\"baseSource\"]==\"9f3155f35afe63a895f52ec1d638828e04250790\"\nassert m[\"baseOverlaySha256\"]==\"b04d6bef5cd3dfb06a1ebc44ba867361cf4f3458071e06db1b3beeb4b740159e\"\nassert len(m[\"files\"])==20 and sha(patch)==m[\"patchSha256\"]==\"3c2fd25283e813e5afffc08f42cb84a4e855ecbea0b45c7de0d5822dd8dd2d69\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact reviewed bicycle parent and cycling funnel overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "27242c21f280a845bcb368742cb8c48c6c95373e8d0d76786082c4e07e2944fe"
+  }
+]
