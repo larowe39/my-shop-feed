@@ -1,0 +1,106 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 1d0b9913..f4f1a35e 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -830,6 +830,8 @@ const baseSuites = Object.freeze({
+   recoveredDeviceAppearance: { PENCHANT_SMOKE_APPEARANCE:"1" },
+   recoveredFashionDark: { PENCHANT_SMOKE_APPEARANCE:"1",PENCHANT_SMOKE_FASHION_CATALOG_FUNNEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot" },
+   ownerPostRemovalConfirm:{PENCHANT_SMOKE_OWNER_POST_REMOVAL:"confirm",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  ownerRemovalViewerCollection:{PENCHANT_SMOKE_OWNER_POST_REMOVAL:"confirm",PENCHANT_SMOKE_OWNER_REMOVAL_VIEWER_COLLECTION:"1",PENCHANT_SMOKE_FEED_COLLECTION_HOLD:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitOwnerRemovalViewerCollection:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_OWNER_POST_REMOVAL:"confirm",PENCHANT_SMOKE_OWNER_REMOVAL_VIEWER_COLLECTION:"1",PENCHANT_SMOKE_FEED_COLLECTION_HOLD:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   ownerPostRemovalLost:{PENCHANT_SMOKE_OWNER_POST_REMOVAL:"lost",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   ownerPostRemovalOff:{PENCHANT_SMOKE_OWNER_POST_REMOVAL:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   ownerPostRemovalDenied:{PENCHANT_SMOKE_OWNER_POST_REMOVAL:"denied",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 7fdedc35..261af7b0 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -7513,6 +7513,7 @@ test(discoveryPhotoRecovery
+       assert.equal(state.shopClicks+state.saveWrites+state.likeWrites,0);assert.deepEqual(failures,[]);return;
+     }
+     if(ownerRemovalMode){
++      const viewerCollectionRemoval=process.env.PENCHANT_SMOKE_OWNER_REMOVAL_VIEWER_COLLECTION==="1";
+       await page.setViewportSize({width:360,height:650});
+       const postId="c9200000-0000-4000-8000-000000000111";
+       const photo=origin+"/synthetic-owner-removal-photo.png",title="Synthetic removable owner photo";
+@@ -7521,17 +7522,20 @@ test(discoveryPhotoRecovery
+       const db=await openOwnerRemovalFixture({owner:commerceCreatorId,viewer:commerceBuyerId,postId,imageUrl:photo,eligible:ownerRemovalMode!=="denied"});testContext.after(()=>db.close());
+       const actor=req=>{const auth=req.headers().authorization;assert.match(auth??"",/^Bearer (?!offline-test-only$).+/);return JSON.parse(Buffer.from(auth.split(".")[1],"base64url").toString("utf8")).sub;};
+       let availability=0,writes=0,checks=0,availabilityResolved,staleCatalogReads=0,staleOwnerReads=0;
++      let observingRemovedBuyer=false,removedBuyerPhotoRequests=0,buyerMissingMemberChecks=0;
+       const availabilityReceipt=new Promise(resolve=>availabilityResolved=resolve);
+       const btn=name=>page.getByRole("button",{name,exact:true});
+       const login=async email=>{await page.getByPlaceholder("Email",{exact:true}).waitFor();await page.getByPlaceholder("Email",{exact:true}).fill(email);await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);await btn("Sign in").press("Enter");await page.waitForURL(u=>u.origin===origin&&["/","/profile"].includes(u.pathname));};
+-      await page.route(photo,r=>r.fulfill({contentType:"image/png",body:fixtureAvatarPng}));
++      await page.route(photo,r=>{if(observingRemovedBuyer)removedBuyerPhotoRequests++;return r.fulfill({contentType:"image/png",body:fixtureAvatarPng});});
+       // Replay one stale public catalog snapshot after a confirmed removal:
+       // it must not bring back the owner's removed photo in this session.
+       await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products"&&u.searchParams.get("order")==="created_at.desc"&&
+         !u.searchParams.has("id")&&!u.searchParams.has("user_id")&&u.searchParams.get("select")?.includes("product_moderation"),async r=>{
+         const req=r.request();if(req.method()!=="GET")return r.fallback();
+-        if(actor(req)!==commerceCreatorId)return r.fallback();
++        const who=actor(req);
++        if(who!==commerceCreatorId&&(!viewerCollectionRemoval||who!==commerceBuyerId))return r.fallback();
+         const {posts}=await ownerRemovalCounts(db);
++        if(who===commerceBuyerId)return r.fulfill({json:posts===1?[row]:[]});
+         if(posts===1)return r.fulfill({json:[row]});
+         if(staleCatalogReads===0){staleCatalogReads++;return r.fulfill({json:[row]});}
+         return r.fulfill({json:[]});
+@@ -7547,6 +7551,11 @@ test(discoveryPhotoRecovery
+         }
+         return r.fulfill({json:a===commerceCreatorId&&counts.posts===1?[row]:[]});
+       });
++      if(viewerCollectionRemoval)await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products"&&u.searchParams.get("id")?.includes(postId)&&!u.searchParams.has("user_id"),async r=>{
++        const req=r.request();if(req.method()!=="GET"||actor(req)!==commerceBuyerId)return r.fallback();
++        const counts=await ownerRemovalCounts(db);if(counts.posts===0)buyerMissingMemberChecks++;
++        return r.fulfill({json:counts.posts===1?[row]:[]});
++      });
+       await page.route(u=>u.origin===origin&&u.pathname.startsWith("/rest/v1/rpc/")&&["staging_own_post_removal_available_v1","remove_staging_own_post_v1","read_staging_own_post_removal_v1"].includes(u.pathname.split("/").at(-1)),async r=>{
+         const req=r.request(),op=new URL(req.url()).pathname.split("/").at(-1),who=actor(req);
+         assert.equal(req.method(),"POST");assert.deepEqual(req.postDataJSON(),{p_post_id:postId});assert.equal(who,commerceCreatorId);
+@@ -7561,6 +7570,22 @@ test(discoveryPhotoRecovery
+       });
+       await page.goto(origin+"/profile");await page.getByRole("heading",{name:"PENCHANT · Account required",exact:true}).waitFor();
+       assert.equal(await btn("Remove post").count(),0);
++      if(viewerCollectionRemoval){
++        await login(commerceBuyerEmail);await page.goto(origin+"/");
++        const buyerPhoto=btn("View details for "+title);await buyerPhoto.waitFor();
++        assert.equal(await buyerPhoto.getAttribute("aria-keyshortcuts"),"Shift+F10");
++        await buyerPhoto.press("Shift+F10");const dialog=page.getByRole("dialog");
++        await dialog.getByText("Organize photo",{exact:true}).waitFor();
++        await dialog.getByRole("button",{name:"New list for this photo",exact:true}).press("Enter");
++        await dialog.getByRole("textbox",{name:"Name for the new private list",exact:true}).fill("Removal continuity");
++        await dialog.getByRole("button",{name:"Create list and add photo",exact:true}).press("Enter");
++        await dialog.getByRole("button",{name:"Remove from list: Removal continuity",exact:true}).waitFor();
++        await dialog.getByRole("button",{name:"Done organizing",exact:true}).press("Enter");
++        await page.goto(origin+"/profile");await page.getByRole("tab",{name:"Collections",exact:true}).press("Enter");
++        await btn("Open private list: Removal continuity").press("Enter");
++        await btn("Open "+title).waitFor();assert.equal(writes,0);
++        await btn("Sign Out").press("Enter");await page.getByRole("heading",{name:"PENCHANT · Account required",exact:true}).waitFor();
++      }
+       await login(testerEmail);await page.goto(origin+"/profile");
+       const tile=btn("Open "+title);await tile.waitFor();await tile.press("Enter");
+       await page.waitForURL(u=>u.pathname==="/"+postId&&u.searchParams.get("fromOwner")==="1");
+@@ -7605,7 +7630,21 @@ test(discoveryPhotoRecovery
+       await page.getByRole("tab",{name:/Profile$/}).click();await page.waitForURL(origin+"/profile");
+       await page.reload();await visibleText("No posts yet").waitFor();assert.equal(await tile.count(),0);
+       await btn("Sign Out").press("Enter");await page.getByRole("heading",{name:"PENCHANT · Account required",exact:true}).waitFor();
+-      await login(commerceBuyerEmail);await page.goto(origin+"/"+postId+"?fromOwner=1");
++      if(viewerCollectionRemoval)observingRemovedBuyer=true;
++      await login(commerceBuyerEmail);
++      if(viewerCollectionRemoval){
++        await page.goto(origin+"/profile");await page.getByRole("tab",{name:"Collections",exact:true}).press("Enter");
++        await btn("Open private list: Removal continuity").press("Enter");
++        await visibleText("No available photos in this collection").waitFor();
++        assert.equal(await btn("Open "+title).count(),0);assert.ok(buyerMissingMemberChecks>0,"the removed collection member was actually rechecked");
++        assert.equal(removedBuyerPhotoRequests,0,"the returning viewer must not request the removed image");
++        await page.reload();await page.getByRole("tab",{name:"Collections",exact:true}).press("Enter");
++        await btn("Open private list: Removal continuity").press("Enter");
++        await visibleText("No available photos in this collection").waitFor();
++        assert.equal(await btn("Open "+title).count(),0);assert.equal(removedBuyerPhotoRequests,0);
++        console.log("Confirmed owner removal is absent from a returning viewer’s private list while the list remains.");
++      }
++      await page.goto(origin+"/"+postId+"?fromOwner=1");
+       await visibleText("This private post is unavailable.").waitFor();
+       assert.equal(await btn("Remove post").count(),0);assert.deepEqual([writes,checks],[1,ownerRemovalMode==="lost"?1:0]);
+       assert.deepEqual(failures,[]);return;
