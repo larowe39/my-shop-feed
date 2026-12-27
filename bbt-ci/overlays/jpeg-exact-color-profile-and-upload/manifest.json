@@ -1,0 +1,54 @@
+{
+  "baseSource": "5ccbef9e21e512a8e2cfa73053c140bca033bda7",
+  "candidateSource": "e10f79b0180b9d075b2ef2ef241450d136d39c4e",
+  "baseOverlaySha256": "7300af441fa1d6ef2121abae2d095a41cdd8e4a0e2d7d2eabe25e03da3724976",
+  "patchSha256": "4aab213a24daa37ed543bb88eb5586b023ad12e3ee2a24198a56107eec79dd06",
+  "scope": "Exact executable files and synthetic tests; private documentation excluded. No user photos or payloads.",
+  "files": [
+    {
+      "path": "lib/jpegPrivacyReview.ts",
+      "beforeSha256": "a2ec9ffe731cf6c4a9bd57990fa12e1909ee3965966b12a6f52c28771b20b4eb",
+      "afterSha256": "4ec15f0604cc56f2cdc542b1e3a946dd6444819d761a37a8f1fc8ecbb499f7cd"
+    },
+    {
+      "path": "lib/stagingHeicUpload.ts",
+      "beforeSha256": "fd48cf901572a817f6ccc84cabf6725bfed9dd89d75cf10e7976cd6900408220",
+      "afterSha256": "ef566fec6715e26b8adb2d9402e1149deb1174f7b0d9c52ac05fbf19fad55c97"
+    },
+    {
+      "path": "lib/storeListingPhoto.ts",
+      "beforeSha256": "fccf9fa98ea5b2e55570f72e68be8379cdb48f408936a898299729e2d2b39d0e",
+      "afterSha256": "1fcd8cda075443f50b1bf3ee43e169f39cd6657165246a702a47ccff611e673f"
+    },
+    {
+      "path": "lib/webJpegDerivative.ts",
+      "beforeSha256": "ba5c04dffc975b024783e3f4b9684cebf492a60f191c9d38699b560c25cb97f4",
+      "afterSha256": "a3f6033b0313061ff2095c8c3a77a3415425a25607cbab11d62d4226db95d173"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "781c3dc8f107a223b7e9cace257d1a44470b544aa034d36bd159c0746f97e09a",
+      "afterSha256": "a9d5da6b6c1231dfb44a45a4f3a3a154edd00b33201caf64717e6dbecc34e2b1"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "30f94d8533829f5e8996e974eeb8a921b666bd2bb4486284877ad3c74d4b9890",
+      "afterSha256": "074e1033d62ac1deaf42e2afa16855046e78a406abfef6ce829a7a280544be10"
+    },
+    {
+      "path": "scripts/test-jpeg-privacy-review.mjs",
+      "beforeSha256": "bedeb0533c6d08fc7837d9380b96a7c7845377c12bf16adaadffa499575f4fa5",
+      "afterSha256": "3b80c719a37aea3a5c044f0abaaa902539b07c4882ba1673587828bfc17ffdd9"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "babd1df098f8ceccdffe7e0d88960d763df0352b343bc16d1e719b6f994a780c",
+      "afterSha256": "4185bedc7d67287b8012333b5e66fc24f18415b8629499d6d4d58d268baadcc4"
+    },
+    {
+      "path": "scripts/test-web-jpeg-upload-decoder.mjs",
+      "beforeSha256": "a955820cee3038cbd46295279d972ba18d0a03adbe7026563f2a45806e1177e9",
+      "afterSha256": "50ef69fc54e1d7495c883d798cf0d3c6ca66a871682bc764e45c94961c34a927"
+    }
+  ]
+}

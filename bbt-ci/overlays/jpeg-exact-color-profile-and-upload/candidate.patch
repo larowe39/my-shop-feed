@@ -1,0 +1,368 @@
+diff --git a/lib/jpegPrivacyReview.ts b/lib/jpegPrivacyReview.ts
+index bb77a83d..16e23046 100644
+--- a/lib/jpegPrivacyReview.ts
++++ b/lib/jpegPrivacyReview.ts
+@@ -10,7 +10,7 @@ const isCoding=(m:number)=>isFrame(m)||[0xc4,0xcc,0xdb,0xdd].includes(m);
+ const bytesAt=(b:Uint8Array,start:number,end:number,expected:number[])=>start+expected.length<=end&&expected.every((value,i)=>b[start+i]===value);
+ const unsupported=():JpegPrivacyReview=>({status:"unsupported"});
+ 
+-export function inspectJpegPrivacyEnvelope(bytes:Uint8Array):JpegPrivacyReview{
++function inspectEnvelope(bytes:Uint8Array,onOptional?:(marker:number,start:number,end:number)=>void):JpegPrivacyReview{
+  if(!(bytes instanceof Uint8Array)||bytes.length<12||bytes.length>MAX_BYTES||bytes[0]!==0xff||bytes[1]!==0xd8)return unsupported();
+  let pos=2,scan=false,frame=false,scans=0,segments=0,optionalSegments=0,hasExifOrXmp=false,hasComment=false;
+  while(pos<bytes.length){
+@@ -54,7 +54,7 @@ export function inspectJpegPrivacyEnvelope(bytes:Uint8Array):JpegPrivacyReview{
+      bytes[start+12]===0&&bytes[start+13]===0;
+    const adobeColor=m===0xee&&end-start===12&&bytesAt(bytes,start,end,[65,100,111,98,101]);
+    if(!plainJfif&&!adobeColor){
+-    optionalSegments++;
++    optionalSegments++;onOptional?.(m,start,end);
+     hasExifOrXmp=hasExifOrXmp||m===0xe1;
+     hasComment=hasComment||m===0xfe;
+    }
+@@ -62,3 +62,34 @@ export function inspectJpegPrivacyEnvelope(bytes:Uint8Array):JpegPrivacyReview{
+  }
+  return unsupported();
+ }
++
++
++export function inspectJpegPrivacyEnvelope(bytes:Uint8Array):JpegPrivacyReview{
++ return inspectEnvelope(bytes);
++}
++
++// Only reviewed byte-for-byte synthetic encoder ICC profiles are permitted.
++// Do not accept a generic ICC signature, name, or header as proof of privacy.
++// No payload or hash from an uploaded photo is logged or returned.
++const approvedColorProfileSha256=new Set<string>([
++ "c3bb12de30d7357252ec3a5ec781bd2f8a6dd8c69dd7d3de97bbac262d9e1fd4", // actual default sRGB canvas synthetic encoder, 470-byte payload
++]);
++export type WebJpegPrivacyStatus="no-optional-metadata"|"approved-color-profile-only"|"unverified";
++export async function reviewWebJpegPrivacy(bytes:Uint8Array):Promise<WebJpegPrivacyStatus>{
++ let candidate:Uint8Array|undefined,other=false;
++ const review=inspectEnvelope(bytes,(marker,start,end)=>{
++  // A single complete standard ICC_PROFILE application block; exact digest
++  // below is mandatory. Any other optional segment defeats this exception.
++  const prefix=[73,67,67,95,80,82,79,70,73,76,69,0];
++  if(marker!==0xe2||end-start!==470||!bytesAt(bytes,start,end,prefix)||
++     bytes[start+12]!==1||bytes[start+13]!==1||candidate){other=true;return;}
++  candidate=bytes.slice(start,end);
++ });
++ if(review.status==="no-optional-metadata")return review.status;
++ if(review.status!=="metadata-present"||review.optionalSegments!==1||other||!candidate||!globalThis.crypto?.subtle)return "unverified";
++ try{
++  const digest=new Uint8Array(await globalThis.crypto.subtle.digest("SHA-256",Uint8Array.from(candidate)));
++  const hash=[...digest].map(value=>value.toString(16).padStart(2,"0")).join("");
++  return approvedColorProfileSha256.has(hash)?"approved-color-profile-only":"unverified";
++ }catch{return "unverified";}
++}
+diff --git a/lib/stagingHeicUpload.ts b/lib/stagingHeicUpload.ts
+index e2740258..c8fb7e06 100644
+--- a/lib/stagingHeicUpload.ts
++++ b/lib/stagingHeicUpload.ts
+@@ -1,4 +1,5 @@
+ import { CatalogReadDeadlineError, catalogReadWithDeadline } from "./catalogReadDeadline.ts";
++import {reviewWebJpegPrivacy} from "./jpegPrivacyReview.ts";
+ 
+ type PhotoAsset = {
+   uri: string;
+@@ -31,6 +32,7 @@ const preparationMessages = {
+   "jpeg-resize-failed": "Couldn’t make a smaller copy of this iPhone photo. Choose a copy under 5 MB.",
+   "heic-conversion-failed": "Couldn’t convert this iPhone photo. Choose a JPEG or PNG copy.",
+   "web-jpeg-resize-failed": "Couldn’t make a smaller JPEG in this browser. Choose a copy under 5 MB.",
++  "web-jpeg-privacy-copy-failed": "Couldn’t verify the local JPEG copy. Choose another JPEG without optional photo metadata.",
+ } as const;
+ 
+ export type StagingPhotoPreparationReason = keyof typeof preparationMessages;
+@@ -91,28 +93,32 @@ export async function prepareStagingListingPhoto(
+   convertOnIphone: (uri: string) => Promise<Uint8Array>,
+   conversionDeadlineMs?: number,
+   convertWebJpeg?: (bytes: Uint8Array, signal: AbortSignal) => Promise<Uint8Array>,
++  requireWebJpegPrivacyReview=false,
+ ) {
+   if (bytes.length > MAX_SDK_HEIC_INPUT_BYTES) {
+     throw new StagingHeicUploadError("input-too-large");
+   }
+   const format = portablePhotoFormat(bytes);
+-  if (format && bytes.length <= STAGING_PHOTO_BUCKET_BYTES) {
++  const privacyReview=platform==="web"&&format===jpeg&&requireWebJpegPrivacyReview;
++  const needsPrivacyCopy=privacyReview&&(await reviewWebJpegPrivacy(bytes))==="unverified";
++  if (format && bytes.length <= STAGING_PHOTO_BUCKET_BYTES && !needsPrivacyCopy) {
+     return { bytes, format };
+   }
+   // Pilot only: when the browser can decode a picked JPEG locally, send its
+   // bounded derivative instead of the oversized original. Other formats keep
+   // the existing path; a browser HEIC is not assumed to be decodable.
++  if(needsPrivacyCopy&&!convertWebJpeg)throw new StagingHeicUploadError("web-jpeg-privacy-copy-failed");
+   if (platform === "web" && format === jpeg && convertWebJpeg) {
+     if (!isBoundedImageSize(asset.width, asset.height)) throw new StagingHeicUploadError("unsafe-input");
+     try {
+       const converted = await catalogReadWithDeadline(
+         (signal) => convertWebJpeg(bytes, signal), conversionDeadlineMs ?? POST_PHOTO_CONVERSION_DEADLINE_MS,
+       );
+-      if (!looksLikeJpeg(converted) || converted.length > STAGING_PHOTO_BUCKET_BYTES) throw Error("Invalid JPEG");
++      if (!looksLikeJpeg(converted) || converted.length > STAGING_PHOTO_BUCKET_BYTES || (privacyReview&&(await reviewWebJpegPrivacy(converted))==="unverified")) throw Error("Invalid JPEG");
+       return { bytes: converted, format: jpeg };
+     } catch (error) {
+       throw new StagingHeicUploadError(error instanceof CatalogReadDeadlineError
+-        ? "conversion-timeout" : "web-jpeg-resize-failed");
++        ? "conversion-timeout" : privacyReview?"web-jpeg-privacy-copy-failed":"web-jpeg-resize-failed");
+     }
+   }
+   // A large ordinary JPEG can use the same bounded, on-device conversion as
+diff --git a/lib/storeListingPhoto.ts b/lib/storeListingPhoto.ts
+index b78daf79..8adb9fc6 100644
+--- a/lib/storeListingPhoto.ts
++++ b/lib/storeListingPhoto.ts
+@@ -58,6 +58,7 @@ export async function storeListingPhoto(
+     throw new PhotoUploadTransferError("read");
+   }
+   const { raw, contentType } = picked;
++  const requireWebJpegPrivacyReview=privateStage&&Platform.OS==="web"&&process.env.EXPO_PUBLIC_PENCHANT_STAGING_WEB_JPEG_PRIVACY_REVIEW === "1";
+   const prepared = privateStage
+     ? await prepareStagingListingPhoto(selected, raw, Platform.OS, async (uri) => {
+         if (!isCurrentOwner()) throw new Error("Photo owner changed before conversion");
+@@ -70,10 +71,10 @@ export async function storeListingPhoto(
+           if (!isCurrentOwner() || signal.aborted) throw new Error("Photo preparation cancelled");
+           onProgress?.("preparing");
+           const { webJpegDerivative } = await import("./webJpegDerivative");
+-          const copy = await webJpegDerivative(new Blob([Uint8Array.from(bytes)], { type: "image/jpeg" }), signal,undefined,process.env.EXPO_PUBLIC_PENCHANT_STAGING_WEB_JPEG_PRIVACY_REVIEW === "1");
++          const copy = await webJpegDerivative(new Blob([Uint8Array.from(bytes)], { type: "image/jpeg" }), signal,undefined,requireWebJpegPrivacyReview);
+           if (!isCurrentOwner() || signal.aborted) throw new Error("Photo preparation cancelled");
+           return new Uint8Array(await copy.blob.arrayBuffer());
+-        } : undefined)
++        } : undefined,requireWebJpegPrivacyReview)
+     : { bytes: raw, format: getListingPhotoFormat(selected, contentType) };
+   const { bytes: fileData, format } = prepared;
+   if (!format) throw new Error("Unsupported photo format");
+diff --git a/lib/webJpegDerivative.ts b/lib/webJpegDerivative.ts
+index 69587b19..a6c1d379 100644
+--- a/lib/webJpegDerivative.ts
++++ b/lib/webJpegDerivative.ts
+@@ -1,7 +1,7 @@
+ import { isBoundedImageSize, MAX_SDK_HEIC_INPUT_BYTES } from "./stagingHeicUpload";
+ import {encodeLocalCanvas,decodeBrowserLabelBitmap,type BrowserLabelBitmap} from "./browserLabelBitmap";
+ import {inspectWebLabelHeader} from "./readLocalWebLabel";
+-import {inspectJpegPrivacyEnvelope} from "./jpegPrivacyReview";
++import {reviewWebJpegPrivacy} from "./jpegPrivacyReview";
+ export const WEB_JPEG_UPLOAD_DECODER_FALLBACK=process.env.EXPO_PUBLIC_PENCHANT_STAGING_WEB_JPEG_DECODER_FALLBACK==="1";
+ const maxSide = 1600;
+ const maxCopyBytes = 4 * 1024 * 1024;
+@@ -47,9 +47,9 @@ export async function webJpegDerivative(input: Blob, signal: AbortSignal, allowF
+     assertActive(signal);
+     if (output.type !== "image/jpeg" || output.size < 6 || output.size > maxCopyBytes) throw new Error("JPEG copy too large");
+     if(requireCleanMetadata){
+-      const review=inspectJpegPrivacyEnvelope(new Uint8Array(await output.arrayBuffer()));
++      const review=await reviewWebJpegPrivacy(new Uint8Array(await output.arrayBuffer()));
+       assertActive(signal);
+-      if(review.status!=="no-optional-metadata")throw new Error("Generated JPEG metadata could not be verified");
++      if(review==="unverified")throw new Error("Generated JPEG metadata could not be verified");
+     }
+     return { blob: output, width: canvas.width, height: canvas.height };
+   } finally {
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 8d973c01..25e0097b 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1560,6 +1560,9 @@ const baseSuites = Object.freeze({
+   stageBrowserHeicDraftRecovery: { PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   stagedBrowserJpegDerivative: { PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT: "1",
+     PENCHANT_SMOKE_STAGED_WEB_JPEG_DERIVATIVE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  stagedBrowserJpegPrivacyReview:{PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_STAGED_WEB_JPEG_DERIVATIVE:"1",PENCHANT_SMOKE_STAGED_WEB_JPEG_PRIVACY_REVIEW:"on",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  stagedBrowserJpegPrivacyReviewOff:{PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_STAGED_WEB_JPEG_DERIVATIVE:"1",PENCHANT_SMOKE_STAGED_WEB_JPEG_PRIVACY_REVIEW:"off",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitStagedBrowserJpegPrivacyReview:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_STAGED_WEB_JPEG_DERIVATIVE:"1",PENCHANT_SMOKE_STAGED_WEB_JPEG_PRIVACY_REVIEW:"on",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   stagedBrowserResizedPhotoRetriesAfterStorageRefusal: { PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT: "1",
+     PENCHANT_SMOKE_STAGED_WEB_JPEG_DERIVATIVE: "1", PENCHANT_SMOKE_RESIZED_WEB_JPEG_RETRY: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   stagingPhotoRecoveredReceiptExplainsPrivateVisibility: { PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT: "1",
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 71f790ba..c1eaf1e5 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -34,6 +34,7 @@ import { chromium, webkit } from "playwright-core";
+ import { offlineFixtureParentEnvironment } from "./fixtures/offline-environment.mjs";
+ import { FIXTURE_WEB_CASE_LIMIT_MS, FIXTURE_WEB_EXPORT_LIMIT_MS, verifyWebExportReceipt } from "./fixtures/web-export-receipt.mjs";
+ import { replacementJpeg } from "./fixtures/staging-photo-replacement-jpeg.mjs";
++import {inspectJpegPrivacyEnvelope,reviewWebJpegPrivacy} from "../lib/jpegPrivacyReview.ts";
+ import { asLedgerViewer, openFeedbackLedgerFixture, readOperatorLedger } from "./fixtures/feedback-ledger-db.mjs";
+ import { summarizeLedger } from "./summarize-feedback-ledger.mjs";
+ import { verifyDisposableViewerComparison } from "./fixtures/private-viewer-window-proof.mjs";
+@@ -81,6 +82,7 @@ const stageExpectedStorageCode=stageStructuredStorageCode||stageStorageCaptureMo
+ const stageUploadDetailsLedger = stageBrowserHeicDraft && process.env.PENCHANT_SMOKE_STAGE_UPLOAD_DETAILS_LEDGER === "1";
+ const stageOptionalDiagnosticLedger=stageUploadDetailsLedger&&process.env.PENCHANT_SMOKE_STAGE_OPTIONAL_DIAGNOSTIC_LEDGER==="1";
+ const stagedWebJpegDerivative = stageBrowserHeicDraft && process.env.PENCHANT_SMOKE_STAGED_WEB_JPEG_DERIVATIVE === "1";
++const stageJpegPrivacyMode=stagedWebJpegDerivative?process.env.PENCHANT_SMOKE_STAGED_WEB_JPEG_PRIVACY_REVIEW??"":"";
+ const stageAuthorPendingText = stageBrowserHeicDraft && process.env.PENCHANT_SMOKE_STAGE_AUTHOR_PENDING_TEXT === "1";
+ const creatorLabelRelatedMode=process.env.PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL;
+ const publicCollectionDecodeMode=process.env.PENCHANT_SMOKE_PUBLIC_COLLECTION_DECODE;
+@@ -855,6 +857,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(deletedDeviceSmoke || studioReceiptRestartReview || studioReceiptFreshReview || studioRestartDuringWrite || process.env.PENCHANT_SMOKE_PROBE_DEFINITE_TAG_MARKER === "1" ? { EXPO_PUBLIC_PENCHANT_PUBLISH_REVIEW_FIXTURE: "1" } : {}),
+       ...(stagingIndicatorSmoke ? { EXPO_PUBLIC_PENCHANT_PILOT_LAUNCH_SOURCE: "clean:0123456789ab" } : {}),
+       ...(stagedWebJpegDerivative ? { EXPO_PUBLIC_PENCHANT_STAGING_WEB_JPEG_DERIVATIVE: "1" } : {}),
++      ...(stageJpegPrivacyMode==="on"?{EXPO_PUBLIC_PENCHANT_STAGING_WEB_JPEG_PRIVACY_REVIEW:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_RECOVERED_RECEIPT_OWNER?{EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT:"1",EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS:"1",...(process.env.PENCHANT_SMOKE_RECOVERED_RECEIPT_OWNER==="on"?{EXPO_PUBLIC_PENCHANT_OWNER_PROFILE_POST_TABS:"1"}:{})}:{}),
+       ...(["on","brand","size","size-auto-label","preflight"].includes(stagePngCopyMode)?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_JPEG_COPY:"1"}:{}),
+       ...(stagePngCopyMode==="preflight"?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_SIZE_PREFLIGHT:"1"}:{}),
+@@ -8040,6 +8043,10 @@ test(discoveryPhotoRecovery
+       let firstResizedUpload;
+       const privateReviewDiagnostic = "synthetic-private-moderation-body-do-not-log";
+       page.on("console", (message) => moderationConsole.push(message.text()));
++      const privacyMarker=Buffer.from("SYNTHETIC_PRIVATE_METADATA");
++      const privacyBase=Buffer.from(jpeg.encode({data:Buffer.alloc(240*180*4,177),width:240,height:180},85).data);
++      const privacyFixture=Buffer.concat([privacyBase.subarray(0,2),Buffer.from([255,254,(privacyMarker.length+2)>>8,(privacyMarker.length+2)&255]),privacyMarker,privacyBase.subarray(2)]);
++      if(stageJpegPrivacyMode)assert.equal(inspectJpegPrivacyEnvelope(privacyFixture).status,"metadata-present");
+       const postTitle = "Fixture Keepsake on the Workbench";
+       const story = "The first one I finished by hand.";
+       const browse = page.getByPlaceholder("e.g. The lamp over my workbench", { exact: true });
+@@ -8061,7 +8068,12 @@ test(discoveryPhotoRecovery
+         if (stagedWebJpegDerivative) {
+           assert.ok(uploadBytes.length > 6 && uploadBytes.length < 5 * 1024 * 1024);
+           assert.deepEqual([...uploadBytes.subarray(0, 3)], [255, 216, 255]);
+-          assert.notDeepEqual(uploadBytes, replacementJpeg, "the published bytes came from the canvas derivative");
++          assert.notDeepEqual(uploadBytes, replacementJpeg, "the published bytes came from the canvas derivative or deliberately preserved original metadata");
++          if(stageJpegPrivacyMode==="on"){
++            assert.notEqual(await reviewWebJpegPrivacy(uploadBytes),"unverified");
++            assert.equal(inspectJpegPrivacyEnvelope(uploadBytes).hasComment,false);
++            assert.notDeepEqual(uploadBytes,privacyFixture);
++          }else if(stageJpegPrivacyMode==="off")assert.deepEqual(uploadBytes,privacyFixture);
+         } else assert.deepEqual(uploadBytes, replacementJpeg);
+         requests.jpeg++;
+         const path = new URL(request.url()).pathname.split("/product-images/")[1];
+@@ -8245,8 +8257,26 @@ test(discoveryPhotoRecovery
+ 
+       const largeWebJpeg = Buffer.alloc(5 * 1024 * 1024 + 16);
+       replacementJpeg.copy(largeWebJpeg);
+-      await choose({ name: "large-web.jpg", mimeType: "image/jpeg", buffer: largeWebJpeg }, "Change photo");
++      await choose({ name: stageJpegPrivacyMode?"privacy-fixture.jpg":"large-web.jpg", mimeType: "image/jpeg", buffer: stageJpegPrivacyMode?privacyFixture:largeWebJpeg }, "Change photo");
+       await visibleText("Photo Ready").waitFor();
++      if(stageJpegPrivacyMode==="on"){
++        await page.evaluate(()=>{
++          globalThis.__fixtureOriginalToBlob=HTMLCanvasElement.prototype.toBlob;
++          HTMLCanvasElement.prototype.toBlob=function(callback,type,quality){
++            globalThis.__fixtureOriginalToBlob.call(this,blob=>{
++              if(!blob){callback(null);return;}
++              void blob.arrayBuffer().then(buffer=>{
++                const data=new Uint8Array(buffer),marker=new TextEncoder().encode("SYNTHETIC_PRIVATE_OUTPUT");
++                callback(new Blob([data.slice(0,2),Uint8Array.of(255,254,(marker.length+2)>>8,(marker.length+2)&255),marker,data.slice(2)],{type:"image/jpeg"}));
++              });
++            },type,quality);
++          };
++        });
++        await publish.click();
++        await page.getByText(/Couldn’t verify the local JPEG copy/).filter({visible:true}).first().waitFor();
++        await retainedDraft();assert.deepEqual(requests,{jpeg:0,posts:0,pending:0,review:0});
++        await page.evaluate(()=>{HTMLCanvasElement.prototype.toBlob=globalThis.__fixtureOriginalToBlob;delete globalThis.__fixtureOriginalToBlob;});
++      }
+       await publish.click();
+       if (stagedWebJpegDerivative) {
+         if (resizedRetry) {
+diff --git a/scripts/test-jpeg-privacy-review.mjs b/scripts/test-jpeg-privacy-review.mjs
+index aa9b5cc4..9195cd53 100644
+--- a/scripts/test-jpeg-privacy-review.mjs
++++ b/scripts/test-jpeg-privacy-review.mjs
+@@ -1,7 +1,7 @@
+ import test from "node:test";
+ import assert from "node:assert/strict";
+ import jpeg from "jpeg-js";
+-import {inspectJpegPrivacyEnvelope as inspect} from "../lib/jpegPrivacyReview.ts";
++import {inspectJpegPrivacyEnvelope as inspect,reviewWebJpegPrivacy} from "../lib/jpegPrivacyReview.ts";
+ const source=Uint8Array.from(jpeg.encode({data:Buffer.alloc(16*12*4,177),width:16,height:12},85).data);
+ const segment=(marker,data)=>Buffer.concat([Buffer.from([255,marker,(data.length+2)>>8,(data.length+2)&255]),Buffer.from(data)]);
+ const insert=(offset,part)=>Uint8Array.from(Buffer.concat([source.slice(0,offset),part,source.slice(offset)]));
+@@ -27,3 +27,31 @@ test("truncated, trailing, oversized, malformed and unsupported envelopes fail c
+  const stuffed=insert(source.length-2,Buffer.from([255,0,225,0,5,0,1,2]));
+  assert.equal(inspect(stuffed).status,"no-optional-metadata","stuffed entropy is not an APP1 marker");
+ });
++
++test("opt-in Staging web route copies metadata-bearing small JPEGs and refuses raw fallback",async()=>{
++ const {prepareStagingListingPhoto}=await import("../lib/stagingHeicUpload.ts");
++ const picked={uri:"blob:synthetic",mimeType:"image/jpeg",fileName:"fixture.jpg",width:16,height:12};
++ const tagged=insert(2,segment(0xe1,Buffer.from("Exif\0\0SYNTHETIC_PRIVATE")));
++ const prior=Uint8Array.from(tagged);let calls=0;
++ const native=async()=>{throw Error("native not used");};
++ const copy=async bytes=>{calls++;assert.equal(bytes,tagged);return source;};
++ assert.equal((await prepareStagingListingPhoto(picked,tagged,"web",native,undefined,copy,false)).bytes,tagged);
++ assert.equal(calls,0);
++ assert.equal((await prepareStagingListingPhoto(picked,source,"web",native,undefined,copy,true)).bytes,source);
++ assert.equal(calls,0);
++ const result=await prepareStagingListingPhoto(picked,tagged,"web",native,undefined,copy,true);
++ assert.equal(result.bytes,source);assert.equal(calls,1);
++ assert.deepEqual(tagged,prior);
++ for(const convert of [undefined,async()=>tagged,async()=>source.slice(0,-1),async()=>{throw Error("synthetic copy failure")}])
++  await assert.rejects(prepareStagingListingPhoto(picked,tagged,"web",native,undefined,convert,true),e=>e.reason==="web-jpeg-privacy-copy-failed");
++ assert.equal((await prepareStagingListingPhoto(picked,tagged,"ios",native,undefined,copy,true)).bytes,tagged);
++});
++
++
++test("a generic ICC signature or same-length profile is not a privacy allowlist",async()=>{
++ const unknown=Buffer.alloc(470);Buffer.from("ICC_PROFILE\0").copy(unknown);unknown[12]=1;unknown[13]=1;
++ const image=insert(2,segment(0xe2,unknown));
++ assert.equal(await reviewWebJpegPrivacy(image),"unverified");
++ assert.equal(await reviewWebJpegPrivacy(source),"no-optional-metadata");
++ assert.equal(await reviewWebJpegPrivacy(insert(2,segment(0xfe,Buffer.from("comment")))),"unverified");
++});
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index 67dcf295..4c830c70 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1302,3 +1302,13 @@ test("linked detach creator review has explicit on, off and WebKit fixture modes
+   assert.equal(env.EXPO_OFFLINE,"1");
+  }
+ });
++
++
++test("JPEG privacy publish fixture isolates reviewed on, legacy off and WebKit without inherited hosted settings",()=>{
++ const parent={EXPO_PUBLIC_SUPABASE_URL:"not-for-fixture",EXPO_PUBLIC_PENCHANT_STAGING_WEB_JPEG_PRIVACY_REVIEW:"1",SUPABASE_ACCESS_TOKEN:"not-for-fixture"};
++ for(const [suite,mode,engine] of [["stagedBrowserJpegPrivacyReview","on",undefined],["stagedBrowserJpegPrivacyReviewOff","off",undefined],["webkitStagedBrowserJpegPrivacyReview","on","1"]]){
++  const env=environmentForCheck(parent,suite);assert.equal(env.PENCHANT_SMOKE_STAGED_WEB_JPEG_PRIVACY_REVIEW,mode);
++  assert.equal(env.PENCHANT_SMOKE_STAGED_WEB_JPEG_DERIVATIVE,"1");assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,engine);
++  assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);assert.equal(env.EXPO_PUBLIC_PENCHANT_STAGING_WEB_JPEG_PRIVACY_REVIEW,undefined);assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);
++ }
++});
+diff --git a/scripts/test-web-jpeg-upload-decoder.mjs b/scripts/test-web-jpeg-upload-decoder.mjs
+index fb05ed87..b7eb923d 100644
+--- a/scripts/test-web-jpeg-upload-decoder.mjs
++++ b/scripts/test-web-jpeg-upload-decoder.mjs
+@@ -73,15 +73,25 @@ test("local JPEG upload derivative falls back to a short-lived image element wit
+       }
+       const originalCreate=create,originalRevoke=revoke;
+       Object.defineProperty(globalThis,"createImageBitmap",{configurable:true,value:nativeBitmap});
+-      const {inspectJpegPrivacyEnvelope}=await import("/jpegPrivacyReview");
++      const {inspectJpegPrivacyEnvelope,reviewWebJpegPrivacy}=await import("/jpegPrivacyReview");
+       const addMetadata=async blob=>{
+-        const original=new Uint8Array(await blob.arrayBuffer()),payload=new TextEncoder().encode("http://ns.adobe.com/xap/1.0/\0SYNTHETIC_PRIVATE_METADATA");
+-        const head=Uint8Array.of(255,225,(payload.length+2)>>8,(payload.length+2)&255);
++        const original=new Uint8Array(await blob.arrayBuffer()),payload=new TextEncoder().encode("SYNTHETIC_PRIVATE_METADATA");
++        const head=Uint8Array.of(255,254,(payload.length+2)>>8,(payload.length+2)&255);
+         return new Blob([original.slice(0,2),head,payload,original.slice(2)],{type:"image/jpeg"});
+       };
+       const tagged=await addMetadata(source),taggedBefore=new Uint8Array(await tagged.arrayBuffer());
+       const copy=await webJpegDerivative(tagged,new AbortController().signal,true,true);
+-      const sourceReview=inspectJpegPrivacyEnvelope(taggedBefore),copyReview=inspectJpegPrivacyEnvelope(new Uint8Array(await copy.blob.arrayBuffer()));
++      const sourceReview=inspectJpegPrivacyEnvelope(taggedBefore),copyBytes=new Uint8Array(await copy.blob.arrayBuffer());
++      const copyReview=await reviewWebJpegPrivacy(copyBytes);
++      const extraProfile=Uint8Array.from(copyBytes);
++      let p=2,mutatedProfile=false;
++      while(p+4<extraProfile.length&&extraProfile[p]===255){
++        const marker=extraProfile[p+1],len=extraProfile[p+2]*256+extraProfile[p+3];
++        if(marker===218||len<2||p+2+len>extraProfile.length)break;
++        if(marker===226&&len===472){extraProfile[p+2+len-1]^=1;mutatedProfile=true;break;}
++        p+=2+len;
++      }
++      const changedProfileRejected=mutatedProfile?await reviewWebJpegPrivacy(extraProfile)==="unverified":null;
+       const nativeToBlob=HTMLCanvasElement.prototype.toBlob;
+       let rejectedOutput=false,legacyOutput=false;
+       HTMLCanvasElement.prototype.toBlob=function(callback,type,quality){
+@@ -93,12 +103,12 @@ test("local JPEG upload derivative falls back to a short-lived image element wit
+         legacyOutput=inspectJpegPrivacyEnvelope(new Uint8Array(await legacyCopy.blob.arrayBuffer())).status==="metadata-present";
+       }finally{HTMLCanvasElement.prototype.toBlob=nativeToBlob;}
+       const taggedAfter=new Uint8Array(await tagged.arrayBuffer());
+-      const metadataProof={sourceReview:sourceReview.status,copyReview:copyReview.status,unchanged:taggedBefore.length===taggedAfter.length&&taggedBefore.every((v,i)=>v===taggedAfter[i]),rejectedOutput,legacyOutput,width:copy.width,height:copy.height};
++      const metadataProof={sourceReview:sourceReview.status,copyReview,changedProfileRejected,unchanged:taggedBefore.length===taggedAfter.length&&taggedBefore.every((v,i)=>v===taggedAfter[i]),rejectedOutput,legacyOutput,width:copy.width,height:copy.height};
+       const after=await source.arrayBuffer();c.width=c.height=1;
+       return {modes,create:originalCreate,revoke:originalRevoke,offRefused,lateClosed,abortedRefused,lateEncodeRefused,metadataProof,unchanged:new Uint8Array(before).every((v,i)=>v===new Uint8Array(after)[i])};
+     });
+     assert.equal(result.modes.length,2);
+     for(const mode of result.modes){assert.equal(mode.width,1600);assert.equal(mode.height,1200);assert.equal(mode.type,"image/jpeg");assert.ok(mode.bytes>6&&mode.bytes<4*1024*1024);}
+-    assert.equal(result.create,2);assert.equal(result.revoke,2);assert.equal(result.offRefused,true);assert.equal(result.unchanged,true);if(result.lateClosed!==null){assert.equal(result.lateClosed,true);assert.equal(result.abortedRefused,true);assert.equal(result.lateEncodeRefused,true);}assert.deepEqual(result.metadataProof,{sourceReview:"metadata-present",copyReview:"no-optional-metadata",unchanged:true,rejectedOutput:true,legacyOutput:true,width:1600,height:1200});assert.deepEqual(unexpected,[]);
++    assert.equal(result.create,2);assert.equal(result.revoke,2);assert.equal(result.offRefused,true);assert.equal(result.unchanged,true);if(result.lateClosed!==null){assert.equal(result.lateClosed,true);assert.equal(result.abortedRefused,true);assert.equal(result.lateEncodeRefused,true);}assert.equal(result.metadataProof.sourceReview,"metadata-present");assert.ok(["no-optional-metadata","approved-color-profile-only"].includes(result.metadataProof.copyReview));if(result.metadataProof.copyReview==="approved-color-profile-only")assert.equal(result.metadataProof.changedProfileRejected,true);assert.equal(result.metadataProof.unchanged,true);assert.equal(result.metadataProof.rejectedOutput,true);assert.equal(result.metadataProof.legacyOutput,true);assert.equal(result.metadataProof.width,1600);assert.equal(result.metadataProof.height,1200);assert.deepEqual(unexpected,[]);
+   }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
+ });
