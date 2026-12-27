@@ -22,19 +22,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Minn Kota explicit local family creator and disabled route
+          - group: Lowrance family creator viewer and source on off
             engine: chromium
-            suites: '--suite minnKotaPrintedOn --suite minnKotaPrintedOff'
-          - group: Actual WebKit local Minn Kota family creator viewer
+            suites: '--suite lowranceCreatorOn --suite lowranceCreatorOff'
+          - group: Actual WebKit Lowrance creator viewer
             engine: webkit
-            suites: '--suite webkitMinnKotaPrintedOn'
-          - group: Actual Chromium printed motor family raster worker
-            engine: chromium-worker
-            suites: ''
-          - group: Actual WebKit printed motor family raster worker
+            suites: '--suite webkitLowranceCreatorOn'
+          - group: Actual WebKit motor printed family worker continuity
             engine: webkit-worker
             suites: ''
-          - group: Fishing family policy and paired native source proof
+          - group: Lowrance source, category, core metadata and native policy
             engine: native
             suites: ''
     steps:
@@ -5113,6 +5110,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file minn-kota-calibrated-pair overlay.")
           PYOVERLAY
+      - name: Verify exact lowrance-fish-finder-families overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/lowrance-fish-finder-families")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="8b3d23ddecb96263359f7399b46b347cad7db0ef01f791b459c014267c1c8c0b" and len(m["files"])==18
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="0a371e42c14370a8af746b4f2b104593f6bef82995378abe972c0cd072a54634"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 18-file lowrance-fish-finder-families overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -5122,13 +5140,13 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
-      - name: Verify printed fishing family and privacy scope
+      - name: Verify Lowrance metadata and distinct fishing photo scope
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-pilot-regressions.mjs scripts/test-reviewed-fishing-printed-parent.mjs scripts/test-reviewed-minn-kota-parents.mjs scripts/test-native-pilot-receipt.mjs scripts/test-staging-fishing-catalog-readiness.mjs
+          node --test scripts/test-reviewed-lowrance-families.mjs scripts/test-reviewed-minn-kota-parents.mjs scripts/test-reviewed-fishing-printed-parent.mjs scripts/test-photo-led-core-review.mjs scripts/test-official-product-source.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-pilot-regressions.mjs scripts/test-creator-label-related-photos.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --fishing-printed-parent-fixture --creator-tagged-fishing-fixture --official-product-source-fixture --creator-label-related-fixture 'app/(tabs)/upload.tsx' lib/reviewedFishingPrintedParent.ts
+          node scripts/check-native-pilot.mjs --creator-tagged-fishing-fixture --official-product-source-fixture --creator-label-related-fixture 'app/(tabs)/upload.tsx' 'app/category/[category].tsx' lib/creatorTaggedFitnessBrowse.ts lib/officialProductSource.ts
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit' || matrix.engine == 'webkit-worker'

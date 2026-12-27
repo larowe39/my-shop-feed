@@ -1,0 +1,98 @@
+{
+  "baseSource": "2ff5b69d774c94f8679be0521072604a8ee441df",
+  "candidateSource": "641e753cd20bbe117221168f6806713e939c9a5f",
+  "baseOverlaySha256": "8b3d23ddecb96263359f7399b46b347cad7db0ef01f791b459c014267c1c8c0b",
+  "patchSha256": "0a371e42c14370a8af746b4f2b104593f6bef82995378abe972c0cd072a54634",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "b824da37db4656d948d2a1259d6332204fa7fc622746b375e4134a08d1b5de9b",
+      "afterSha256": "b0990d23017d597c6ebc57d7f06cf8ea85901b959bbd7f3233a2537459688c76"
+    },
+    {
+      "path": "catalog-data/outdoors/lowrance.json",
+      "beforeSha256": null,
+      "afterSha256": "fb584c4c3743bf6fbb26bf173ce9b5aef46a41ee34a36922d1702c0e0758cd18"
+    },
+    {
+      "path": "catalog-data/taxonomy.json",
+      "beforeSha256": "a0dd4eadc16336185f273c382dd3ffe05da4120015cde28624b894cd043a73f9",
+      "afterSha256": "6d364c9445e9e510b0e2cae70ee690c77932862760ab4deee3386e8afea4a1b7"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "2f866fed699d1ba6b7df7f60d9b4635ba4be13e0202b991d5bad9c368bb31202",
+      "afterSha256": "5ce9b53ad2da95be83927f937a95f378437f5cd9c406f3d0fe6e319d4b2cb69f"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "8c88e639c00cd44463cbe8ad3e6c447751420949e5a6678962905e6242cb324c",
+      "afterSha256": "ac13dad5cd0011f73c6564cf187944435f6da73c8cd5198990dd96465cb80d7d"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "c5c0823b30fac690b04db6992449e195dad1ef7a383b8c0e4a7f9c15905d1098",
+      "afterSha256": "277339e3e5181998b313681b810d843e29953d07f97c69c9a079d99f011f4d05"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "b96d27fe341391845d3584deb50ff876ba6bc42d9df83bb3c9335fff75bfa331",
+      "afterSha256": "a759ccef4be823adb3d88acf3615e2f02f21fdb60a260893bfff977d0572c054"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "300f33014301293eb640a99eeb6b7a47ca87bd5d98dc292ae45174b6caa03ca3",
+      "afterSha256": "eb775bd62a9020dfa17ed2f11acf62936b6a815b9c5d774696a8271e00ffe2f3"
+    },
+    {
+      "path": "scripts/README-photo-led-core-review.md",
+      "beforeSha256": "61fde2a87f51b7b0853bbe52273c62487c0d735014ba12886f60c3ec6c9baf1c",
+      "afterSha256": "36db96b62bcf9dfcbbd82149af54acf627f5f03f8afa3f4436d6e01a9ef529a3"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "3674d5c5a3d3443f88770d5e67312fce2b5861c65a99f887feb2574a26e3014f",
+      "afterSha256": "d8cb202c38e3268ccaf955cb96296ef8e8e53e6e02de67db4c73f658fef14888"
+    },
+    {
+      "path": "scripts/photo-led-core-review.mjs",
+      "beforeSha256": "c4d459d133a53b654a40dbd66e2d515dda379a10d922f39a6b145e35784839fa",
+      "afterSha256": "3114c890d5af2e6e8beafa045f0234815ccab00c7b2c6a04969e0d585b2b71d3"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "a305e39f2ff2c260728f8f33e6d59383a6afcba2be077434be634ec1f439f8ac",
+      "afterSha256": "37d2e11901f1ab828ce70d78bebf3217b329349c262e28627081f887e8277b11"
+    },
+    {
+      "path": "scripts/staging/read-photo-led-core-catalog.sql",
+      "beforeSha256": "8b0d1e7bfe3421b20683441d9c7f956e2057be3b1bee6639b1729791659c88e5",
+      "afterSha256": "5342f520bcf7b9680599b7cf05bf59cb6f54541e68149e4fe8d0748e0fef33ab"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "d32db5a3bb6897218b91bfad46956ff530372821f0577f05deeeb073c7a424f3",
+      "afterSha256": "9bff3edc21865355bc67a8185901764321c721d274faafd194b15ce56e24a66f"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "591077adcfb7f374637ed806e0a4534ed6060d28e39b545e8f7a9dae6b1b5bba",
+      "afterSha256": "d3b11d92bcdeb7761a21abcc84538b8a71be000da4dbff8942362931da786ca2"
+    },
+    {
+      "path": "scripts/test-photo-led-core-review.mjs",
+      "beforeSha256": "3c0f7fb2539f56feb529bd11649245daec96f3371a4b01af3ca231980660ba77",
+      "afterSha256": "4254305b833d974c5097a03a5bb4e1dd4f77042b71a1ee2ff9d2170c1bbcfcc4"
+    },
+    {
+      "path": "scripts/test-reviewed-lowrance-families.mjs",
+      "beforeSha256": null,
+      "afterSha256": "231cac9ebdafcabebbc3aeeb6f5c2e023e2ce96642b8904fb45fabdedc5b7b96"
+    },
+    {
+      "path": "scripts/test-reviewed-minn-kota-parents.mjs",
+      "beforeSha256": "2b82127fdac73163dd81e3d6e39363c1e63fa36cc184466b62e554e65a5c81e1",
+      "afterSha256": "baf1835eca70faa98f98a758f52e4fc3af009ba4c9750990150738ae5bf05b1e"
+    }
+  ]
+}
