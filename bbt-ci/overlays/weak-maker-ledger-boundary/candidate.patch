@@ -1,0 +1,142 @@
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 739cca7..2128ada 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -9,7 +9,7 @@ export function canonicalCategoryScenario(mode){
+ }
+ 
+ 
+-export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufacturerModelMode="",knownBrandMode="",repCreatorViewerJourney=false,homeCreatorViewerJourney=false,clothingMode="",socketSetMode="",workshopPackageSourceMode="",ridingGearMode="",weakMakerGuidanceMode=""}={}){
++export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufacturerModelMode="",knownBrandMode="",repCreatorViewerJourney=false,homeCreatorViewerJourney=false,clothingMode="",socketSetMode="",workshopPackageSourceMode="",ridingGearMode="",weakMakerGuidanceMode="",weakMakerLedgerMode=false}={}){
+  if(mode==="workshop-tagged"&&["on","off","mixed"].includes(ridingGearMode))return "riding-gear-"+ridingGearMode;
+  if(mode==="workshop-tagged"&&["gearwrench-package-source","gearwrench-package-source-off"].includes(workshopPackageSourceMode))return workshopPackageSourceMode;
+  if(mode==="workshop-tagged"&&["tekton","gearwrench","gearwrench-off"].includes(socketSetMode))return socketSetMode;
+@@ -17,7 +17,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(["starter-barbour","starter-barbour-off","starter-llbean","starter-llbean-off","starter-rei","starter-rei-off","starter-buck","starter-buck-off","starter-fjallraven","starter-fjallraven-off","starter-arc-atom","starter-arc-atom-off"].includes(clothingMode))return clothingMode;
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+  if(["llbean-manual","llbean-manual-off"].includes(knownBrandMode))return knownBrandMode;
+- if(knownBrandMode==="arai-helmet-manual"&&["on","off"].includes(weakMakerGuidanceMode))return "weak-maker-guidance-"+weakMakerGuidanceMode;
++ if(knownBrandMode==="arai-helmet-manual"&&["on","off"].includes(weakMakerGuidanceMode))return (weakMakerLedgerMode?"weak-maker-ledger-":"weak-maker-guidance-")+weakMakerGuidanceMode;
+  if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"){
+   if(["mitutoyo-legacy","mitutoyo-legacy-off","starrett-manual","starrett-manual-off"].includes(knownBrandMode))return knownBrandMode;
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 51bb4c2..f07bbf4 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -315,7 +315,9 @@ const baseSuites = Object.freeze({
+   printedNameHintReview:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"namehint",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
+   printedNameHintReviewOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"namehint-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
+   weakMakerGuidanceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"arai-helmet-manual",PENCHANT_SMOKE_WEAK_MAKER_GUIDANCE:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  weakMakerLedgerOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"arai-helmet-manual",PENCHANT_SMOKE_WEAK_MAKER_GUIDANCE:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL_NO_MATCH_VIEWER:"1",PENCHANT_SMOKE_LEDGER_RECOGNITION_DIAGNOSTIC:"on",PENCHANT_SMOKE_WEAK_MAKER_LEDGER:"1"},
+   weakMakerGuidanceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"arai-helmet-manual",PENCHANT_SMOKE_WEAK_MAKER_GUIDANCE:"off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  weakMakerLedgerOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"arai-helmet-manual",PENCHANT_SMOKE_WEAK_MAKER_GUIDANCE:"off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL_NO_MATCH_VIEWER:"1",PENCHANT_SMOKE_LEDGER_RECOGNITION_DIAGNOSTIC:"on",PENCHANT_SMOKE_WEAK_MAKER_LEDGER:"1"},
+   shoeiPrintedMakerPublish:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"shoei-helmet-manual",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   araiPrintedMakerPublish:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"arai-helmet-manual",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   araiPrintedMakerPublishOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"arai-helmet-manual-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+@@ -1835,7 +1837,9 @@ const webkitPhotoPilotParity = Object.freeze({
+   webkitParityOwnerPostRemovalConfirm:"ownerPostRemovalConfirm",
+   webkitParityOwnerPostRemovalLost:"ownerPostRemovalLost",
+   webkitParityWeakMakerGuidanceOn:"weakMakerGuidanceOn",
++  webkitParityWeakMakerLedgerOn:"weakMakerLedgerOn",
+   webkitParityWeakMakerGuidanceOff:"weakMakerGuidanceOff",
++  webkitParityWeakMakerLedgerOff:"weakMakerLedgerOff",
+   webkitParityShoeiPrintedMakerPublish:"shoeiPrintedMakerPublish",
+   webkitParityAraiPrintedMakerPublish:"araiPrintedMakerPublish",
+   webkitParityAraiPrintedMakerPublishOff:"araiPrintedMakerPublishOff",
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index 3ea5920..5240596 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -74,6 +74,7 @@ test("helmet printed-name on and off journeys require their own confirmation and
+ 
+ test("weak maker guidance variants require their own whole posting endpoint",()=>{
+  for(const weakMakerGuidanceMode of ["on","off"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode:"arai-helmet-manual",weakMakerGuidanceMode}),"weak-maker-guidance-"+weakMakerGuidanceMode);
++ for(const weakMakerGuidanceMode of ["on","off"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode:"arai-helmet-manual",weakMakerGuidanceMode,weakMakerLedgerMode:true}),"weak-maker-ledger-"+weakMakerGuidanceMode);
+  assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode:"arai-helmet-manual-off",weakMakerGuidanceMode:"on"}),"arai-helmet-manual-off");
+  assert.equal(requiredCreatorJourneyEndpoint(null,{weakMakerGuidanceMode:"on"}),null);
+ });
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index d88db90..8b61406 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -302,6 +302,7 @@ const socketSourceMode=process.env.PENCHANT_SMOKE_SOCKET_SOURCE;
+ const workshopPackageSourceMode=process.env.PENCHANT_SMOKE_WORKSHOP_PACKAGE_SOURCE_JOURNEY;
+ const ridingGearMode=process.env.PENCHANT_SMOKE_RIDING_GEAR_CREATOR;
+ const weakMakerGuidanceMode=process.env.PENCHANT_SMOKE_WEAK_MAKER_GUIDANCE;
++const weakMakerLedgerMode=process.env.PENCHANT_SMOKE_WEAK_MAKER_LEDGER==="1";
+ const homeCreatorViewerJourney=process.env.PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER==="1";
+ const homeCreatorCollectionJourney=process.env.PENCHANT_SMOKE_HOME_CREATOR_COLLECTION_JOURNEY==="1";
+ const fashionCatalogFunnel=process.env.PENCHANT_SMOKE_FASHION_CATALOG_FUNNEL==="1";
+@@ -1412,7 +1413,7 @@ test(discoveryPhotoRecovery
+   : "real web app: sign in, browse, save, reload, open a store, report, block or unblock a seller, follow or unfollow, publish and edit with retry, and verify the deletion gate", {
+   timeout: FIXTURE_WEB_CASE_LIMIT_MS,
+ }, async (testContext) => {
+-  const requiredEndpoint=requiredCreatorJourneyEndpoint(canonicalCategoryMode,{officialPageMode,manufacturerModelMode,knownBrandMode,repCreatorViewerJourney,homeCreatorViewerJourney,clothingMode:process.env.PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING,socketSetMode,workshopPackageSourceMode,ridingGearMode,weakMakerGuidanceMode});
++  const requiredEndpoint=requiredCreatorJourneyEndpoint(canonicalCategoryMode,{officialPageMode,manufacturerModelMode,knownBrandMode,repCreatorViewerJourney,homeCreatorViewerJourney,clothingMode:process.env.PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING,socketSetMode,workshopPackageSourceMode,ridingGearMode,weakMakerGuidanceMode,weakMakerLedgerMode});
+   let completedEndpoint=null;
+   const completeCreatorEndpoint=name=>{if(requiredEndpoint){assert.equal(name,requiredEndpoint);assert.equal(completedEndpoint,null);completedEndpoint=name;}};
+   if(requiredEndpoint)testContext.after(()=>assert.equal(completedEndpoint,requiredEndpoint,"the named creator workflow must reach its own terminal checks"));
+@@ -14336,7 +14337,7 @@ test(discoveryPhotoRecovery
+         }
+         return route.fallback();
+       });
+-      if(socketSetMode||process.env.PENCHANT_SMOKE_DIRECT_CROP_CREATOR==="1"||bowersPrintedMode||klipschPrintedMode||boPrintedMode||powerBlockPrintedMode||hydroPrintedMode||nalgenePrintedMode||homeAppliancePrintedMode||coffeePrintedMode||coffeeEquipmentTypedSource||keurigTypedSource||jblHomeAudioSource||jblHomeAudioCreator||keurigCreatorJourney||coffeeEquipmentCreator||sharkMode||otterBoxMode||yetiCreatorJourney||process.env.PENCHANT_SMOKE_MALFORMED_LOCAL_RECEIPT==="1"||workshopLabelMode.startsWith("review-knipex")||workshopLabelMode.startsWith("off-knipex")||(knownBrandMode.startsWith("namehint")||knownBrandMode.startsWith("mitutoyo-legacy")||knownBrandMode.startsWith("starrett-manual")||knownBrandMode.startsWith("libbey-manual")||knownBrandMode.startsWith("ikea-manual")||knownBrandMode.startsWith("bialetti-manual")||knownBrandMode.startsWith("llbean-manual")||knownBrandMode.startsWith("maker-veto"))||fragranceCreatorJourney||watchCreatorJourney||fishingCreatorJourney||electronicsCreatorJourney||energyCreatorJourney||officialPageMode||manufacturerModelMode.startsWith("stanley-model-")||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode.startsWith("home-model-")||manufacturerModelMode.startsWith("ikea-article-")||(manufacturerModelMode==="home-ninja-on"||manufacturerModelMode==="home-ninja-air-on"||manufacturerModelMode==="home-ninja-collection-on")||process.env.PENCHANT_SMOKE_MOTORCYCLE_STARTER||process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER||process.env.PENCHANT_SMOKE_DICKIES_STARTER||process.env.PENCHANT_SMOKE_REP_STARTER||process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS||process.env.PENCHANT_SMOKE_SHORT_EXACT_BRAND||process.env.PENCHANT_SMOKE_SHORT_BRAND_PREFIX||process.env.PENCHANT_SMOKE_BRAND_SUGGESTION_COHERENCE||process.env.PENCHANT_SMOKE_BRAND_CROSS_INDEX_CONFLICT||process.env.PENCHANT_SMOKE_STARTER_BRAND_IDENTITY_FENCE||process.env.PENCHANT_SMOKE_LOCAL_PRODUCT_SPELLING||process.env.PENCHANT_SMOKE_LOCAL_BRAND_SPELLING||process.env.PENCHANT_SMOKE_UPLOAD_CATALOG_SESSION_ROTATION||process.env.PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE||process.env.PENCHANT_SMOKE_MAKER_BARCODE_FENCE||process.env.PENCHANT_SMOKE_CATALOG_ALIAS_FENCE||process.env.PENCHANT_SMOKE_REVIEWED_STARTER_PRIVATE==="1"||process.env.PENCHANT_SMOKE_SNACK_TYPED_CATALOG||process.env.PENCHANT_SMOKE_FEVER_TREE_TYPED_CATALOG){
++      if(weakMakerLedgerMode||socketSetMode||process.env.PENCHANT_SMOKE_DIRECT_CROP_CREATOR==="1"||bowersPrintedMode||klipschPrintedMode||boPrintedMode||powerBlockPrintedMode||hydroPrintedMode||nalgenePrintedMode||homeAppliancePrintedMode||coffeePrintedMode||coffeeEquipmentTypedSource||keurigTypedSource||jblHomeAudioSource||jblHomeAudioCreator||keurigCreatorJourney||coffeeEquipmentCreator||sharkMode||otterBoxMode||yetiCreatorJourney||process.env.PENCHANT_SMOKE_MALFORMED_LOCAL_RECEIPT==="1"||workshopLabelMode.startsWith("review-knipex")||workshopLabelMode.startsWith("off-knipex")||(knownBrandMode.startsWith("namehint")||knownBrandMode.startsWith("mitutoyo-legacy")||knownBrandMode.startsWith("starrett-manual")||knownBrandMode.startsWith("libbey-manual")||knownBrandMode.startsWith("ikea-manual")||knownBrandMode.startsWith("bialetti-manual")||knownBrandMode.startsWith("llbean-manual")||knownBrandMode.startsWith("maker-veto"))||fragranceCreatorJourney||watchCreatorJourney||fishingCreatorJourney||electronicsCreatorJourney||energyCreatorJourney||officialPageMode||manufacturerModelMode.startsWith("stanley-model-")||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode.startsWith("home-model-")||manufacturerModelMode.startsWith("ikea-article-")||(manufacturerModelMode==="home-ninja-on"||manufacturerModelMode==="home-ninja-air-on"||manufacturerModelMode==="home-ninja-collection-on")||process.env.PENCHANT_SMOKE_MOTORCYCLE_STARTER||process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER||process.env.PENCHANT_SMOKE_DICKIES_STARTER||process.env.PENCHANT_SMOKE_REP_STARTER||process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS||process.env.PENCHANT_SMOKE_SHORT_EXACT_BRAND||process.env.PENCHANT_SMOKE_SHORT_BRAND_PREFIX||process.env.PENCHANT_SMOKE_BRAND_SUGGESTION_COHERENCE||process.env.PENCHANT_SMOKE_BRAND_CROSS_INDEX_CONFLICT||process.env.PENCHANT_SMOKE_STARTER_BRAND_IDENTITY_FENCE||process.env.PENCHANT_SMOKE_LOCAL_PRODUCT_SPELLING||process.env.PENCHANT_SMOKE_LOCAL_BRAND_SPELLING||process.env.PENCHANT_SMOKE_UPLOAD_CATALOG_SESSION_ROTATION||process.env.PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE||process.env.PENCHANT_SMOKE_MAKER_BARCODE_FENCE||process.env.PENCHANT_SMOKE_CATALOG_ALIAS_FENCE||process.env.PENCHANT_SMOKE_REVIEWED_STARTER_PRIVATE==="1"||process.env.PENCHANT_SMOKE_SNACK_TYPED_CATALOG||process.env.PENCHANT_SMOKE_FEVER_TREE_TYPED_CATALOG){
+         await page.goto(origin+(energyColdUpload?"/upload":process.env.PENCHANT_SMOKE_REVIEWED_STARTER_SNACK==="1"?"/":"/sign-in"));
+         if(energyColdUpload){
+           await page.waitForURL(u=>u.pathname==="/sign-in"&&u.searchParams.get("upload")==="1");
+@@ -18175,6 +18176,53 @@ test(discoveryPhotoRecovery
+               assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),postTitle);assert.equal(await button("Use label suggestion").count(),0);assert.equal(publishWrites,0);
+             };
+             await assertWeak();
++            if(weakMakerLedgerMode){
++              const db=await openFeedbackLedgerFixture();testContext.after(()=>db.close());
++              let mints=0,sends=0,receiptId,imageWrites=0;
++              const expected="Product recognition · Browser label reader · No reviewed label offered";
++              await page.route(u=>u.origin===backendOrigin&&u.pathname.startsWith("/storage/v1/object/product-images/"),async route=>{
++                if(route.request().method()!=="POST")return route.fallback();imageWrites++;return route.abort();
++              });
++              await page.route(u=>u.origin===backendOrigin&&u.pathname==="/rest/v1/rpc/new_ledger_request_id",async route=>{
++                if(route.request().method()!=="POST")return route.fallback();mints++;
++                const {rows}=await asLedgerViewer(db,commerceCreatorId,"select public.new_ledger_request_id() as id");receiptId=rows[0].id;
++                return route.fulfill({json:receiptId,headers:{"Access-Control-Allow-Origin":origin}});
++              });
++              await page.route(u=>u.origin===backendOrigin&&u.pathname==="/rest/v1/rpc/accept_ledger_feedback",async route=>{
++                if(route.request().method()!=="POST")return route.fallback();sends++;
++                assert.deepEqual(route.request().postDataJSON(),{p_request_id:receiptId,p_surface:"post",p_kind:"blocked",p_body:expected});
++                const {rows}=await asLedgerViewer(db,commerceCreatorId,"select public.accept_ledger_feedback($1,$2,$3,$4) as accepted",[receiptId,"post","blocked",expected]);
++                return route.fulfill({json:rows[0].accepted,headers:{"Access-Control-Allow-Origin":origin}});
++              });
++              const heading=page.getByRole("heading",{name:"PENCHANT Ledger",exact:true}),feedback=page.getByRole("textbox",{name:"Your feedback",exact:true}),include=button("Include recognition diagnostic"),report=button("Report recognition problem privately");
++              const ordinary=async()=>{
++                await button("Ledger").press("Enter");await heading.waitFor();assert.equal(await feedback.inputValue(),"");assert.equal(await include.count(),0);
++                await button("Close").press("Enter");await heading.waitFor({state:"hidden"});
++              };
++              await ordinary();assert.deepEqual([mints,sends],[0,0]);
++              await report.press("Enter");await heading.waitFor();await visibleText(expected).waitFor();assert.equal(await feedback.inputValue(),"");
++              await include.press("Enter");assert.equal(await feedback.inputValue(),expected);assert.doesNotMatch(await feedback.inputValue(),/ARAI|CORSAIR|SHOEI|0\.88|confidence|base64/i);
++              await button("Remove recognition diagnostic").press("Enter");assert.equal(await feedback.inputValue(),"");
++              await include.press("Enter");await button("Close").press("Enter");await visibleText("Discard this feedback draft?").waitFor();
++              await button("Keep editing").and(page.locator(":focus")).waitFor();
++              if(appWebKit)await button("Discard draft").tap();else await button("Discard draft").press("Enter");
++              await heading.waitFor({state:"hidden"});assert.deepEqual([mints,sends],[0,0]);assert.equal((await readOperatorLedger(db)).length,0);
++              await report.press("Enter");await heading.waitFor();await visibleText(expected).waitFor();assert.equal(await feedback.inputValue(),"");
++              await include.press("Enter");await button("I got stuck").press("Enter");assert.deepEqual([mints,sends],[0,0]);assert.equal((await readOperatorLedger(db)).length,0);
++              await button("Send privately").press("Enter");await visibleText("Feedback sent privately. Thanks for helping improve PENCHANT.").waitFor();
++              assert.deepEqual([mints,sends],[1,1]);const rows=await readOperatorLedger(db);assert.equal(rows.length,1);assert.equal(rows[0].body,expected);
++              await assert.rejects(asLedgerViewer(db,commerceCreatorId,"select * from public.feedback_ledger"),{code:"42501"});
++              await assert.rejects(asLedgerViewer(db,commerceBuyerId,"select * from public.feedback_ledger"),{code:"42501"});
++              await button("Close").press("Enter");await heading.waitFor({state:"hidden"});await assertWeak();
++              await page.goto(origin+"/profile");await button("Sign Out").press("Enter");await page.getByRole("heading",{name:"PENCHANT · Account required",exact:true}).waitFor();
++              await page.goto(origin+"/sign-in");await page.getByPlaceholder("Email",{exact:true}).fill(commerceBuyerEmail);await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);await button("Sign in").press("Enter");
++              await page.getByRole("tab",{name:/Upload$/}).click();await page.getByPlaceholder("e.g. The lamp over my workbench",{exact:true}).waitFor();
++              assert.equal(await caption.inputValue(),"");assert.equal(await brand.inputValue(),"");assert.equal(await page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}).inputValue(),"");
++              assert.equal(await guide.count(),0);assert.equal(await negative.count(),0);assert.equal(await report.count(),0);assert.equal(await visibleText("Photo Ready").count(),0);
++              await ordinary();assert.deepEqual([mints,sends,imageWrites,publishWrites],[1,1,0,0]);assert.equal((await readOperatorLedger(db)).length,1);
++              assert.equal(state.shopClicks+state.commerceBuyerShopClicks,0);assert.deepEqual(failures,[]);completeCreatorEndpoint("weak-maker-ledger-"+weakMakerGuidanceMode);
++              console.log("Synthetic weak maker Ledger: explicitly included generic diagnostic, discarded without writes, sent once, and cleared on account change.");return;
++            }
+             await pickPhoto(await raster(["SHOEI"]),"fixture-weak-maker-strong-replacement.png");await button("Use printed brand: SHOEI").waitFor();assert.equal(await guide.count(),0);assert.equal(await brand.inputValue(),"");
+             await pickPhoto(competing,"fixture-weak-maker-competing-replacement.png");
+             const multi=button("Choose printed brand: SHOEI");await multi.or(negative).first().waitFor();assert.equal(await guide.count(),0);assert.equal(await use.count(),0);assert.equal(await brand.inputValue(),"");
