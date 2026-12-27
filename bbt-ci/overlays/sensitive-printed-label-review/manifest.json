@@ -1,0 +1,73 @@
+{
+  "baseOverlaySha256": "92c792fb80c8b7d3e79c75d79f4aae0259ca97d96f44f3e12db8b6a25ac9a7b8",
+  "sourceCommit": "e6057003dd9564782d56d52bf647eac42cf263c5",
+  "baseSource": "5029b283fa282989e61e48f3571c554662336924",
+  "patchSha256": "f2ce65d61e9897255ce1726f45050ff68b86a5fbfa9cfaf595110b8d0643dbe1",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "3776b7af1a638fd75a0eee1aff95938d8c1096f381d247e8b1d9d893fcde2124",
+      "afterSha256": "613c59653a577f50d20afc4974a458e600374535ae7559206920bfc20526ff18"
+    },
+    {
+      "path": "components/LocalNativeLabelReview.ios.tsx",
+      "beforeSha256": "e709368dbb85fe935a08b80e7ab69e587550ceaa12eff8213e77ad2e73d689c0",
+      "afterSha256": "4bf53141e327073b99d5c035d0b0ef855cf81d100da2fed4c9ceee4396cea8e3"
+    },
+    {
+      "path": "components/LocalWebLabelReview.web.tsx",
+      "beforeSha256": "6b0d6dff3e34a226bcd97b8cbd3e3b3a253f39237eb4636014a0627963bd7704",
+      "afterSha256": "5705341389895d7d14b43876e949da561659f37b254c93f8451f91f260c656a7"
+    },
+    {
+      "path": "components/StagingListingPhotoReplacement.tsx",
+      "beforeSha256": "040d7fdb79fa235e283c3bbcdfa690008e899ddb8cdbaf801432391c365c52d7",
+      "afterSha256": "fbacb20235ca9f31ad588c9ceeb31fac0c26dcb7d167b918b3f53ba6a8d40bf4"
+    },
+    {
+      "path": "lib/localPrintedProductReview.ts",
+      "beforeSha256": "195f8b80ca45caa7a8d9fae425745fee81cc0b4e825c1d2fe6c55a8a87d8c4f7",
+      "afterSha256": "111816d2517c16f343e8822e17aa7c393a1a8b44976c9f36640a057a3c709bd2"
+    },
+    {
+      "path": "lib/localPrintedSensitiveText.ts",
+      "beforeSha256": null,
+      "afterSha256": "a26d460d64e58736260b585495578785c2e0dfae6697b953e5803dfafc73c7fb"
+    },
+    {
+      "path": "lib/localPrintedTextReview.ts",
+      "beforeSha256": "a26284c7ee9b0b88ab4b6d583a94f659ab1ce949c82ff682680f5ddb20eb975b",
+      "afterSha256": "d62d415822d684d67515ccaec55fb6a6c529aca8cd7efd5a0a3c6fa308346603"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "edd77e019e5ca15c941690952cc2e4b9c7a78a06f7e25f43bb7b74eed7c03a4c",
+      "afterSha256": "272195a3d9d8cf80aff12438e4a2c68fca1f1ceb9e027b2d299a6bba14581034"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "fef1cda9da5f8da6437cda31e87dc8eab37030ca06cef81aa60f6c427a9e4032",
+      "afterSha256": "c48b1fa0c3dcda2260338685c4a4ab6d0d368c4bef4e6aec94d9be7a97bb2d4e"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "3fd92d6ab0e528591cc8724c88049435f5f88782b427db1abb3a480855745af9",
+      "afterSha256": "e4481a2f9a809e04f4aa80312b21eac3204951029f07c91e3540c9c4b2d26c89"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "e0f4f43a72556adbf6790edc0ffd46c44ee7e4e5d15737aea4664e5fbb119d2b",
+      "afterSha256": "ea229d0796fc09d9c96dec715f53d229d8a05850c9209883167583446634af36"
+    },
+    {
+      "path": "scripts/test-local-printed-sensitive-labels.mjs",
+      "beforeSha256": null,
+      "afterSha256": "827b03006961e01f67f0a692ce13d3d2ac90a3671f6a9da5f314820b9c04394e"
+    },
+    {
+      "path": "scripts/test-native-vision-label-policy.mjs",
+      "beforeSha256": "c699cae405b348d398f59a2fedeed2f829c83215d537cbc181c7a2fb5332dde7",
+      "afterSha256": "1b674318be2bea116862e1016794b4285bc526d6b873829649cec0e174a23bd2"
+    }
+  ]
+}

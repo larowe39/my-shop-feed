@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Garage opener manual identity and Home discovery Chromium
+          - group: Sensitive printed label and clean replacement Chromium
             engine: chromium
             mode: app
-            suites: '--suite garageOpenerChamberlainViewer --suite garageOpenerGenieViewer --keep-going'
-          - group: Garage opener manual identity and Home discovery WebKit
+            suites: '--suite recoveredPrintedSensitiveReview --suite recoveredPrintedPair --keep-going'
+          - group: Sensitive printed label and clean replacement WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitParityGarageOpenerChamberlainViewer --suite webkitParityGarageOpenerGenieViewer --keep-going'
-          - group: Garage opener source, public discovery and native policy
+            suites: '--suite webkitParityPrintedSensitiveReview --keep-going'
+          - group: Sensitive printed label and native policy
             engine: policy
             mode: policy
             suites: ''
@@ -6496,6 +6496,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified sixteen exact garage opener model catalog and public discovery files.")
           PYOVERLAY
+      - name: Verify exact sensitive printed credentials and photo review overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/sensitive-printed-label-review")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="92c792fb80c8b7d3e79c75d79f4aae0259ca97d96f44f3e12db8b6a25ac9a7b8" and len(m["files"])==13
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="f2ce65d61e9897255ce1726f45050ff68b86a5fbfa9cfaf595110b8d0643dbe1"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("app/","components/","lib/","scripts/"))
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"], f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified thirteen exact sensitive printed credentials and photo review files.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -6512,7 +6533,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact garage opener source, metadata and public discovery
+      - name: Verify sensitive words, safe exact pair and native review
         if: matrix.mode == 'policy'
         timeout-minutes: 12
         run: |
@@ -6520,10 +6541,10 @@ jobs:
           node scripts/validate-catalog-data.js
           node scripts/sync-upload-catalog-starter.mjs --check
           node scripts/reviewed-catalog-baseline.mjs --check
-          node --test scripts/test-reviewed-garage-opener-catalog.mjs scripts/test-garage-opener-public-discovery.mjs scripts/test-staging-garage-opener-catalog-readiness.mjs scripts/test-garage-seal-public-discovery.mjs scripts/test-reviewed-garage-seal-catalog.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-catalog-baseline.mjs
+          node --test scripts/test-local-printed-sensitive-labels.mjs scripts/test-local-printed-text-review.mjs scripts/test-local-printed-product-review.mjs scripts/test-native-vision-label-policy.mjs scripts/test-printed-exact-catalog-review.mjs scripts/test-canonical-mode-routing.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --creator-tagged-home-fixture "app/category/[category].tsx" "app/(tabs)/upload.tsx" lib/creatorTaggedFitnessBrowse.ts lib/uploadCatalog.ts
-      - name: Verify manual garage opener identity, original publish and independent viewer recovery
+          node scripts/check-native-pilot.mjs --ios-vision-catalog-fixture "app/(tabs)/upload.tsx" lib/localPrintedSensitiveText.ts lib/localPrintedTextReview.ts lib/localPrintedProductReview.ts
+      - name: Verify actual sensitive-label abstention, clean replacement and independent viewer
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:

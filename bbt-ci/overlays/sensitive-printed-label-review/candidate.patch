@@ -1,0 +1,291 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index c84dc13..b6bab1d 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -1452,7 +1452,7 @@ function SignedInUpload() {
+               <Text accessibilityRole="alert" style={themedText(styles.errorText)}>
+                 This device couldn’t display the selected photo. Check the original or choose another photo before publishing. Your draft is still here.
+               </Text> : <Text style={themedText(styles.captionHint)}>
+-                This is the photo people can see when you publish. Check it for personal details.
++                This photo is visible when you publish. Check for addresses, serial numbers or access codes.
+               </Text>
+             )}
+             {pngSizePreflight&&canPrepareFormatCopy&&!needsPublishReview&&!submitting&&(
+diff --git a/components/LocalNativeLabelReview.ios.tsx b/components/LocalNativeLabelReview.ios.tsx
+index 3bfe6a5..56160c4 100644
+--- a/components/LocalNativeLabelReview.ios.tsx
++++ b/components/LocalNativeLabelReview.ios.tsx
+@@ -194,7 +194,7 @@ export function LocalNativeLabelReview({photo,accountMarker,disabled:externallyD
+         <Text style={themedText(styles.buttonText)}>{showChoices?"Hide extracted words":"Review extracted words"}</Text>
+        </Pressable>
+        {showChoices&&<>
+-        <Text style={themedText(styles.hint)}>Choose printed brand or product words only. These are unverified text, not catalog matches. Avoid personal information.</Text>
++        <Text style={themedText(styles.hint)}>Choose printed brand or product words only. These are unverified text, not catalog matches. Leave out access codes and personal information.</Text>
+         {choices.brands.length>0&&<Text style={themedText(styles.title)}>Printed brand</Text>}
+         {choices.brands.map(text=><Pressable key={"brand:"+text} accessibilityRole="button" accessibilityLabel={"Select printed brand: "+text}
+           accessibilityState={{selected:printedDraft.brand===text}} disabled={disabled||exactStatus==="checking"||printedDraft.product?.toLocaleLowerCase("en-US")===text.toLocaleLowerCase("en-US")}
+diff --git a/components/LocalWebLabelReview.web.tsx b/components/LocalWebLabelReview.web.tsx
+index 6c4ee36..7655a28 100644
+--- a/components/LocalWebLabelReview.web.tsx
++++ b/components/LocalWebLabelReview.web.tsx
+@@ -462,7 +462,7 @@ export function LocalWebLabelReview({ postPhoto, disabled, selectedCategory, aut
+           <Text style={themedText(styles.actionText)}>{showTextChoices?"Hide extracted words":"Review extracted words"}</Text>
+         </Pressable>
+         {showTextChoices&&<View>
+-          <Text style={themedText(styles.hint)}>Choose printed brand or product words only. These are unverified details, not catalog matches. Avoid personal information.</Text>
++          <Text style={themedText(styles.hint)}>Choose printed brand or product words only. These are unverified details, not catalog matches. Leave out access codes and personal information.</Text>
+           {textChoices.length>0&&<Text accessibilityRole="header" style={themedText(styles.hint)}>Printed brand</Text>}
+           {textChoices.map(text=><Pressable key={"brand:"+text} accessibilityRole="button" accessibilityLabel={`Select printed brand: ${text}`}
+             accessibilityState={{selected:printedDraft.brand===text,disabled:disabled||printedDraft.product?.toLocaleLowerCase("en-US")===text.toLocaleLowerCase("en-US")}}
+diff --git a/components/StagingListingPhotoReplacement.tsx b/components/StagingListingPhotoReplacement.tsx
+index 1b68019..c90ecfe 100644
+--- a/components/StagingListingPhotoReplacement.tsx
++++ b/components/StagingListingPhotoReplacement.tsx
+@@ -278,7 +278,7 @@ export function StagingListingPhotoReplacement({
+           <Image source={{uri:draft.photo.uri}} accessible accessibilityLabel="Full selected replacement photo"
+             testID="selected-replacement-photo-frame" resizeMode="contain" style={[styles.replacementPreview,{aspectRatio:composerPhotoAspect(draft.photo.width,draft.photo.height)}]}
+             onError={()=>{if(mounted.current&&currentDraft.current===draft&&liveToken.current===token)setPreviewFailed(true);}}/>}
+-        <Text style={themedText(styles.hint)}>Check the whole replacement photo for personal details. It has not been saved yet.</Text>
++        <Text style={themedText(styles.hint)}>Check the whole replacement for addresses, serial numbers or access codes. It has not been saved yet.</Text>
+       </>}
+       {draft && !reopen && (
+         <Pressable accessibilityRole="button" disabled={disabled || busy || choosing} style={styles.outline}
+diff --git a/lib/localPrintedProductReview.ts b/lib/localPrintedProductReview.ts
+index 192acee..004b3b1 100644
+--- a/lib/localPrintedProductReview.ts
++++ b/lib/localPrintedProductReview.ts
+@@ -1,4 +1,5 @@
+ import type {WebLabelLine} from "./readLocalWebLabel.ts";
++import {hasPrintedSensitiveMarker,sensitivePrintedLinePositions} from "./localPrintedSensitiveText.ts";
+ import {validatePrintedBrandText} from "./localPrintedTextReview.ts";
+ export const LOCAL_PRINTED_PRODUCT_TEXT_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_PRINTED_PRODUCT_TEXT_REVIEW==="1";
+ const irrelevant=/^(?:nutrition(?: facts)?|ingredients?|warning|caution|attention|directions|serving(?: size)?|made in|distributed by|manufactured by|contact us|customer service|net (?:wt|weight)|best before|expiration|expiry|batch|lot|serial(?: number)?|model number|patent|address)\b/iu;
+@@ -12,15 +13,16 @@ export function validatePrintedProductText(value:unknown):string|null{
+   const digits=text.match(/\p{N}/gu)?.length??0;
+   if(Array.from(text).length<2||Array.from(text).length>80||text.split(" ").length>8||
+     !/^[\p{L}\p{M}\p{N} .&'’()+\-]+$/u.test(text)||letters<2||digits>8||
+-    irrelevant.test(text)||contact.test(text)||/^(?:energy drink|carbonated beverage|product name|brand name)$/iu.test(text)||/\d{7,}|\b\d{3}[-. ]\d{3}[-. ]\d{4}\b/u.test(text)||
++    hasPrintedSensitiveMarker(text)||irrelevant.test(text)||contact.test(text)||/^(?:energy drink|carbonated beverage|product name|brand name)$/iu.test(text)||/\d{7,}|\b\d{3}[-. ]\d{3}[-. ]\d{4}\b/u.test(text)||
+     /^\d+(?:\.\d+)?\s*(?:ml|fl\.?\s?oz|mg|kg|lbs?|g)\b/iu.test(text))return null;
+   return text;
+ }
+ export function localPrintedProductChoices(lines:readonly WebLabelLine[]):string[]{
+   if(!Array.isArray(lines)||lines.length>32)return [];
+   const choices=new Map<string,{text:string;confidence:number;position:number}>();
++  const withheld=sensitivePrintedLinePositions(lines);
+   for(const [position,line] of lines.entries()){
+-    if(!line||!Number.isFinite(line.confidence)||line.confidence<.90||line.confidence>1)continue;
++    if(withheld.has(position)||!line||!Number.isFinite(line.confidence)||line.confidence<.90||line.confidence>1)continue;
+     const text=validatePrintedProductText(line.text);if(!text)continue;
+     const key=text.toLocaleLowerCase("en-US"),old=choices.get(key);
+     if(!old||line.confidence>old.confidence)choices.set(key,{text,confidence:line.confidence,position});
+diff --git a/lib/localPrintedSensitiveText.ts b/lib/localPrintedSensitiveText.ts
+new file mode 100644
+index 0000000..d8c901f
+--- /dev/null
++++ b/lib/localPrintedSensitiveText.ts
+@@ -0,0 +1,31 @@
++import type {WebLabelLine} from "./readLocalWebLabel.ts";
++
++// Conservative guard for generic locally transcribed words. It does not
++// certify that a photo is free of personal information or setup secrets.
++// Ordinary product names containing "pin", "key", "network" or "security"
++// remain eligible unless a credential/identifier label is present.
++const markerSource=String.raw`(?:pass\s*word|pass\s*code|ssid|(?:wi[\s-]?fi|wireless|network|router|security|recovery|encryption)\s+(?:key|pass\s*word|pass\s*code|pin)|(?:setup|set[\s-]?up|pairing|access|activation|registration|verification|recovery|security|unlock|auth(?:entication)?)\s+(?:code|pin)|wps\s+pin|(?:device|account|customer)\s+(?:id|identifier)|mac\s+address|serial\s*(?:number|no\.?|#))`;
++const marked=new RegExp(String.raw`\b${markerSource}\b`,"iu");
++const standalone=new RegExp(String.raw`^(?:${markerSource}|pin|serial|s[\s/.-]?n)\s*[:#.-]?$`,"iu");
++const qualifiedPin=/^pin\s*[:#.-]?\s+\p{L}*\p{N}[\p{L}\p{N}-]*$/iu;
++const clean=(value:unknown)=>typeof value==="string"?value.normalize("NFKC").trim().replace(/\s+/gu," "):"";
++
++export function hasPrintedSensitiveMarker(value:unknown):boolean{
++ const text=clean(value);
++ return !!text&&(marked.test(text)||standalone.test(text)||qualifiedPin.test(text));
++}
++
++// OCR outputs may split a marked key from its value. Never expose the
++// following line as an unverified brand/product choice when a standalone
++// credential key immediately precedes it. Preserve legitimate text elsewhere;
++// we do not attempt to recognize arbitrary secret values or scan the network.
++export function sensitivePrintedLinePositions(lines:readonly WebLabelLine[]):ReadonlySet<number>{
++ const positions=new Set<number>();
++ for(const [index,line] of lines.entries()){
++  const text=clean(line?.text);
++  if(!hasPrintedSensitiveMarker(text))continue;
++  positions.add(index);
++  if(standalone.test(text)&&index+1<lines.length)positions.add(index+1);
++ }
++ return positions;
++}
+diff --git a/lib/localPrintedTextReview.ts b/lib/localPrintedTextReview.ts
+index 12cb9d9..9b5eb36 100644
+--- a/lib/localPrintedTextReview.ts
++++ b/lib/localPrintedTextReview.ts
+@@ -1,4 +1,5 @@
+ import type {WebLabelLine} from "./readLocalWebLabel.ts";
++import {hasPrintedSensitiveMarker,sensitivePrintedLinePositions} from "./localPrintedSensitiveText.ts";
+ 
+ export const LOCAL_PRINTED_TEXT_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_PRINTED_TEXT_REVIEW==="1";
+ const irrelevant=/^(?:nutrition(?: facts)?|ingredients?|warning|caution|attention|directions|serving(?: size)?|made in|distributed by|manufactured by|contact us|customer service|net (?:wt|weight)|energy drink|carbonated beverage|best before|expiration|expiry|batch|lot|serial|model(?: number)?|patent|address)\b/iu;
+@@ -12,15 +13,16 @@ export function validatePrintedBrandText(value:unknown):string|null{
+   const text=value.trim().replace(/[™®]+$/u,"").normalize("NFKC").trim().replace(/\s+/g," ");
+   if(Array.from(text).length<2||Array.from(text).length>48||text.split(" ").length>6||
+      !/^[\p{L}\p{M}\p{N} .&'’\-]+$/u.test(text)||((text.match(/\p{L}/gu)?.length??0)<2)||((text.match(/\p{N}/gu)?.length??0)>4)||
+-     irrelevant.test(text)||address.test(text)||/\b\d{3,}\b/u.test(text)||/\b\d+\s*(?:ml|fl\.?\s?oz|mg|kg|lbs?|g)\b/iu.test(text))return null;
++     hasPrintedSensitiveMarker(text)||irrelevant.test(text)||address.test(text)||/\b\d{3,}\b/u.test(text)||/\b\d+\s*(?:ml|fl\.?\s?oz|mg|kg|lbs?|g)\b/iu.test(text))return null;
+   return text;
+ }
+ 
+ export function localPrintedTextChoices(lines:readonly WebLabelLine[]):string[]{
+   if(!Array.isArray(lines)||lines.length>32)return [];
+   const choices=new Map<string,{text:string;confidence:number;position:number}>();
++  const withheld=sensitivePrintedLinePositions(lines);
+   for(const [position,line] of lines.entries()){
+-    if(!line||!Number.isFinite(line.confidence)||line.confidence<.88||line.confidence>1)continue;
++    if(withheld.has(position)||!line||!Number.isFinite(line.confidence)||line.confidence<.88||line.confidence>1)continue;
+     const text=validatePrintedBrandText(line.text);if(!text)continue;
+     const key=text.toLocaleLowerCase("en-US");const old=choices.get(key);
+     if(!old||line.confidence>old.confidence)choices.set(key,{text,confidence:line.confidence,position});
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 77daa3b..0d06f65 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -18,7 +18,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+  if(["llbean-manual","llbean-manual-off"].includes(knownBrandMode))return knownBrandMode;
+  if(knownBrandMode==="arai-helmet-manual"&&["on","off"].includes(weakMakerGuidanceMode))return (weakMakerLedgerMode?"weak-maker-ledger-":"weak-maker-guidance-")+weakMakerGuidanceMode;
+- if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","garage-opener-chamberlain","garage-opener-genie","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
++ if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","garage-opener-chamberlain","garage-opener-genie","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"){
+   if(["mitutoyo-legacy","mitutoyo-legacy-off","starrett-manual","starrett-manual-off"].includes(knownBrandMode))return knownBrandMode;
+   if(["mitutoyo-model-on","mitutoyo-model-off","stanley-model-on","stanley-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 4658e24..f4545f5 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -777,6 +777,7 @@ const baseSuites = Object.freeze({
+   recoveredOwnerGalleryRotation: { PENCHANT_SMOKE_RECOVERED_OWNER:"1",PENCHANT_SMOKE_OWNER_GALLERY_ROTATION:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1" },
+   recoveredOwnerGalleryOff: { PENCHANT_SMOKE_RECOVERED_OWNER:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1" },
+   recoveredLargePngLabelPublish:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_LARGE_PNG_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  recoveredPrintedSensitiveReview:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PRINTED_PRODUCT_PAIR:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"printed-sensitive-review"},
+   recoveredPrintedPair: { PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PRINTED_PRODUCT_PAIR:"1" },
+   windowedCategoryCollections: {PENCHANT_SMOKE_CATEGORY_PAGED_WALL:"collections",PENCHANT_SMOKE_WINDOWED_CATEGORY:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG:"1"},
+   windowedFashionOlderPhotoWall: {PENCHANT_SMOKE_FASHION_OLDER_PAGE:"on",PENCHANT_SMOKE_WINDOWED_CATEGORY:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
+@@ -1860,6 +1861,7 @@ const webkitPhotoPilotParity = Object.freeze({
+   webkitParityRedBullAdjacentSplitCropRecovery:"redBullAdjacentSplitCropRecovery",
+   webkitParityRedBullAdjacentSplitVetoOn:"redBullAdjacentSplitVetoOn",
+   webkitParityRedBullAdjacentSplitVetoOff:"redBullAdjacentSplitVetoOff",
++  webkitParityPrintedSensitiveReview:"recoveredPrintedSensitiveReview",
+   webkitParityGarageOpenerChamberlainViewer:"garageOpenerChamberlainViewer",
+   webkitParityGarageOpenerGenieViewer:"garageOpenerGenieViewer",
+   webkitParityGarageSealMdCreatorViewer:"garageSealMdCreatorViewer",
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index 113f743..444c8fe 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -86,3 +86,5 @@ test("manual garage seal journeys require their own exact creator endpoint",()=>
+ test("Red Bull split conflict recovery has an exact on/off endpoint",()=>{for(const knownBrandMode of ["redbull-split-veto-on","redbull-split-veto-off","redbull-split-crop-recovery"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
+ 
+ test("garage opener exact creator journeys cannot complete via generic Home routing",()=>{for(const knownBrandMode of ["garage-opener-chamberlain","garage-opener-genie"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
++
++test("private sensitive label review requires the exact creator endpoint",()=>assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode:"printed-sensitive-review"}),"printed-sensitive-review"));
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index ec01f7f..c84df0a 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -18533,6 +18533,34 @@ test(discoveryPhotoRecovery
+           assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
+           await publishPhotoOnlyFromUnrecognizedLabel(exact,true,"Ski-Doo","2027 MXZ",{id:null,category:"automotive"});return;
+         }
++        if(knownBrandMode==="printed-sensitive-review"){
++          const button=name=>page.getByRole("button",{name,exact:true}),review=button("Review extracted words"),selectBrand=button("Select printed brand: NOVA FORGE"),selectProduct=button("Select printed product: WORKBENCH FIXTURE"),apply=button("Apply printed text details");
++          await page.evaluate(()=>{globalThis.__syntheticSensitiveLabelReads=[];const NativeWorker=globalThis.Worker;
++            globalThis.Worker=class extends NativeWorker{constructor(url,options){super(url,options);if(String(url).includes("/penchant-local-label-v1/recognize-worker.js"))this.addEventListener("message",e=>{if(e.data?.type==="complete")globalThis.__syntheticSensitiveLabelReads.push(e.data.labels);});}};});
++          const mixed=Buffer.from(await page.evaluate(()=>{
++            const c=document.createElement("canvas");c.width=1600;c.height=850;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,c.width,c.height);g.fillStyle="black";g.textAlign="center";
++            ["NOVA FORGE","WORKBENCH FIXTURE","WI-FI PASSWORD","FABLE"].forEach((text,i)=>{g.font="bold 110px Arial";g.fillText(text,800,170+i*180);});return c.toDataURL("image/png").split(",")[1];
++          }),"base64");
++          await pickPhoto(mixed,"fixture-synthetic-sensitive-words.png");
++          await visibleText("This photo is visible when you publish. Check for addresses, serial numbers or access codes.").waitFor();
++          await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
++          await page.waitForFunction(()=>globalThis.__syntheticSensitiveLabelReads.length>0);
++          const observed=await page.evaluate(()=>globalThis.__syntheticSensitiveLabelReads.at(-1));
++          assert.ok(observed.some(l=>/password/i.test(l.text)));assert.ok(observed.some(l=>l.text.toUpperCase()==="FABLE"&&l.confidence>=.90));
++          await review.press("Enter");await selectBrand.waitFor();await selectProduct.waitFor();
++          assert.equal(await page.getByRole("button",{name:/^(Select printed (brand|product): .*(password|fable))/i}).count(),0);
++          assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
++          await selectBrand.press("Enter");await selectProduct.press("Enter");assert.equal(await apply.isDisabled(),false);
++          const original=await labelBytes(["NOVA FORGE","WORKBENCH FIXTURE"]);
++          await pickPhoto(original,"fixture-sanitized-photo.png");
++          await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
++          await review.press("Enter");assert.equal(await apply.isDisabled(),true);
++          await selectBrand.press("Enter");await selectProduct.press("Enter");await apply.press("Enter");
++          assert.equal(await brand.inputValue(),"NOVA FORGE");assert.equal(await page.getByRole("textbox",{name:"Product name (optional)",exact:true}).inputValue(),"WORKBENCH FIXTURE");
++          assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,"NOVA FORGE","WORKBENCH FIXTURE");completeCreatorEndpoint(knownBrandMode);
++          console.log("Actual synthetic OCR recognized a marked password and following value, withheld both from generic product text, retired the draft choice on replacement, and posted only the safe original fixture.");return;
++        }
+         if(knownBrandMode){
+           const exact=await labelBytes(["RED BULL"]),competing=await labelBytes(["RED BULL","NIKE"]);
+           const useBrand=page.getByRole("button",{name:"Use printed brand: Red Bull",exact:true});
+diff --git a/scripts/test-local-printed-sensitive-labels.mjs b/scripts/test-local-printed-sensitive-labels.mjs
+new file mode 100644
+index 0000000..53f57ed
+--- /dev/null
++++ b/scripts/test-local-printed-sensitive-labels.mjs
+@@ -0,0 +1,35 @@
++import assert from "node:assert/strict";
++import test from "node:test";
++import {validatePrintedBrandText,localPrintedTextChoices} from "../lib/localPrintedTextReview.ts";
++import {validatePrintedProductText,localPrintedProductChoices,validatePrintedTextDetails} from "../lib/localPrintedProductReview.ts";
++const row=(text,confidence=.96)=>({text,confidence});
++test("explicit credential and device identifier labels cannot be offered as generic product or brand text",()=>{
++ const markers=["Wi-Fi Password FABLE","Pairing Code AB12","Setup Code AB12","Access Code TIDE","Recovery Key FABLE","Network Key FABLE","Security PIN AB12","WPS PIN AB12","DEVICE ID AB12","Activation Code AB12","Registration Code AB12","SSID FABLE","MAC ADDRESS AB12","FABLE SERIAL NUMBER AB12","PASSWORD HARBOR","PIN AB12","ＰＡＳＳＷＯＲＤ FABLE"];
++ for(const text of markers){
++  assert.equal(validatePrintedBrandText(text),null,text);
++  assert.equal(validatePrintedProductText(text),null,text);
++  assert.equal(validatePrintedTextDetails({brand:"Fixture Maker",product:text}),null,text);
++ }
++ assert.deepEqual(localPrintedTextChoices(markers.map(t=>row(t))),[]);
++ assert.deepEqual(localPrintedProductChoices(markers.map(t=>row(t))),[]);
++});
++test("split credentials are withheld together with their following line, not transcribed as a brand or product",()=>{
++ const lines=[row("Fixture Maker"),row("WI-FI PASSWORD:"),row("FABLE"),row("Garage Door Opener"),row("PAIRING CODE"),row("AB12"),row("Model B4603T"),row("SERIAL NUMBER"),row("ZX-42"),row("QuietLift"),row("SSID"),row("Fictional Network"),row("StealthDrive")];
++ assert.deepEqual(localPrintedTextChoices(lines),["Fixture Maker","Garage Door Opener","QuietLift","StealthDrive"]);
++ assert.deepEqual(localPrintedProductChoices(lines),["Fixture Maker","Garage Door Opener","Model B4603T","QuietLift"]);
++});
++test("standalone multiword keys, punctuation and fullwidth forms retire the next OCR line",()=>{
++ const keys=["WI-FI PASSWORD:","NETWORK KEY","SET UP CODE","SECURITY PIN","MAC ADDRESS","SERIAL NO.","S/N","ＰＡＳＳＷＯＲＤ"];
++ for(const key of keys){
++  const lines=[row("Fixture Maker"),row(key),row("FABLE"),row("Field Jacket")];
++  assert.deepEqual(localPrintedTextChoices(lines),["Fixture Maker","Field Jacket"],key);
++  assert.deepEqual(localPrintedProductChoices(lines),["Fixture Maker","Field Jacket"],key);
++ }
++});
++test("ordinary product names and exact short model codes are unaffected; no claim to detect all secrets",()=>{
++ for(const t of ["Fixture Maker","Air Max 1","Security Camera","Network Switch","Pin Gauge","Key Holder","SM-R400","Model B4603T"]){
++  assert.equal(validatePrintedProductText(t),t,t);
++ }
++ for(const t of ["Fixture Maker","Security Camera","Network Switch","Pin Gauge","Key Holder"]){assert.equal(validatePrintedBrandText(t),t,t);}
++ assert.equal(validatePrintedProductText("Access Controller"),"Access Controller");
++});
+diff --git a/scripts/test-native-vision-label-policy.mjs b/scripts/test-native-vision-label-policy.mjs
+index 275677a..94dbf59 100644
+--- a/scripts/test-native-vision-label-policy.mjs
++++ b/scripts/test-native-vision-label-policy.mjs
+@@ -76,3 +76,16 @@ test("native auto and manual recognition reject whole malformed receipts rather
+   assert.deepEqual(result,{state:"empty"},JSON.stringify(conflict));
+  }
+ });
++
++test("native generic printed review withholds explicit credential text and adjacent split value before any optional catalog query",async()=>{
++ const read=async()=>({labels:["NOVA FORGE","WORKBENCH FIXTURE","WI-FI PASSWORD:","FABLE","DEVICE ID AB12"].map(text=>({text,confidence:.99}))});
++ const output=await reviewNativeVisionPhoto({...options,read,allowPrintedReview:true,autoFill:true,automatic:true});
++ assert.equal(output.state,"empty");assert.deepEqual(output.printedChoices,{brands:["NOVA FORGE","WORKBENCH FIXTURE"],products:["NOVA FORGE","WORKBENCH FIXTURE"]});
++ const {requestPrintedExactCatalogReview}=await import("../lib/printedExactCatalogReview.ts");
++ const scope={photoRevision:1,requestRevision:1,accountRevision:1},calls=[],catalog={categories:["electronics"],readExactBrands:async(term)=>{calls.push(term);return {complete:true,rows:[]};},readExactProducts:async()=>{assert.fail("Unexpected product lookup");}};
++ for(const product of ["FABLE","DEVICE ID AB12"]){
++  const outcome=await requestPrintedExactCatalogReview({explicitlyRequested:true,catalogTextAuthorized:true,details:{brand:"NOVA FORGE",product},brandChoices:output.printedChoices.brands,productChoices:output.printedChoices.products,requested:scope,current:()=>scope,catalog});
++  assert.equal(outcome.state,"none");
++ }
++ assert.deepEqual(calls,[]);
++});
