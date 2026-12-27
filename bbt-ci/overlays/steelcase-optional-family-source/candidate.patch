@@ -1,0 +1,222 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index a5c4e947..ae6902a4 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -2018,6 +2018,8 @@ function SignedInUpload() {
+                   <Text style={themedText(styles.captionHint)}>Official adjustable dumbbell family page only. Your photo does not establish installed weight, expansion stage, handle or color.</Text>}
+                 {officialSource&&taggedBrand?.slug==="shark"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official page for this exact vacuum model. Check the maker model number yourself; a photo does not establish the color, package or configuration.</Text>}
++                {officialSource&&taggedBrand?.slug==="steelcase"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
++                  <Text style={themedText(styles.captionHint)}>Official chair family page only. Confirm the named chair yourself; a photo does not establish the finish, configuration or exact model number.</Text>}
+                 {officialSource&&taggedBrand?.slug==="ikea"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official page for this exact furniture configuration. Check the finish, size and article number against your item before adding it.</Text>}
+                 {officialSource&&taggedBrand?.slug==="riedel"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index 1f88ad4c..c2c17511 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -486,6 +486,16 @@ const reviewedSharkModelPaths:Readonly<Record<string,readonly [string,string]>>=
+   "shark-la492":["LA492","/shark-detect-lift-away-adv-corded-upright-vacuum/LA492.html"],
+   "shark-rv2120ae":["RV2120AE","/shark-navigator-robot-vacuum-self-empty-base/RV2120AE.html"],
+ });
++// These clean manufacturer pages describe the named chair family, not an
++// individual configuration. The creator must explicitly add the optional page.
++const reviewedSteelcaseChairPaths:Readonly<Record<string,string>>=Object.freeze({
++ "steelcase-leap":"/products/office-chairs/leap/",
++ "steelcase-gesture":"/products/office-chairs/gesture/",
++ "steelcase-think":"/products/office-chairs/think/",
++ "steelcase-amia":"/products/office-chairs/amia-amia-air/",
++ "steelcase-series-1":"/products/office-chairs/steelcase-series-1/",
++ "steelcase-series-2":"/products/office-chairs/steelcase-series-2/",
++});
+ function verifiedUrl(row:Row):string|null{
+  const url=resolveStoreLink(row.url);
+  if(!url||url.protocol!=="https:"||url.search||url.hash||url.port||url.href!==row.url)return null;
+@@ -531,6 +541,7 @@ function verifiedUrl(row:Row):string|null{
+   const ref=reviewedFishingParentPages[row.key];return ref&&host===ref[0]&&url.pathname===ref[1]?row.url:null;
+  }
+  if(row.category==="home"){
++  if(row.brand==="steelcase")return row.model===null&&host==="www.steelcase.com"&&reviewedSteelcaseChairPaths[row.key]===url.pathname?row.url:null;
+   if(row.brand==="shark"){const exact=reviewedSharkModelPaths[row.key];return exact&&row.model===exact[0]&&host==="www.sharkninja.com"&&url.pathname===exact[1]?row.url:null;}
+   if(row.brand==="ikea"){const exact=reviewedIkeaArticlePaths[row.key];return exact&&row.model===exact[0]&&host==="www.ikea.com"&&url.pathname===exact[1]?row.url:null;}
+   if(row.brand==="riedel"){const exact=reviewedRiedelArticlePaths[row.key];return exact&&row.model===exact[0]&&host==="www.riedel.com"&&url.pathname===exact[1]?row.url:null;}
+@@ -565,7 +576,7 @@ function verifiedUrl(row:Row):string|null{
+ }
+ export function officialProductSource(brand:UploadBrand|null,product:UploadProduct|null){
+  if(!brand||!product||product.barcodeVariant)return null;
+- if(["all-clad","lodge-cast-iron","baratza","cuisinart","hario","bialetti","hydro-flask","nalgene","keurig","shark","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","tekton","gearwrench","rep-fitness","rogue-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","minn-kota","lowrance","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op","nintendo","microsoft","valve"].includes(brand.slug)&&product.id!==null)return null;
++ if(["steelcase","all-clad","lodge-cast-iron","baratza","cuisinart","hario","bialetti","hydro-flask","nalgene","keurig","shark","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","tekton","gearwrench","rep-fitness","rogue-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","minn-kota","lowrance","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op","nintendo","microsoft","valve"].includes(brand.slug)&&product.id!==null)return null;
+  const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  if(brand.id!==null&&!uuid.test(brand.id)||product.id!==null&&(!brand.id||!uuid.test(product.id)))return null;
+  const matching=rows.filter(row=>row.brand===brand.slug&&row.brandName===brand.name&&
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index 52a2e618..4b898bf6 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -3067,5 +3067,59 @@
+     "model": null,
+     "category": "electronics",
+     "url": "https://www.steamdeck.com/en/oled"
++  },
++  {
++    "brand": "steelcase",
++    "brandName": "Steelcase",
++    "key": "steelcase-gesture",
++    "name": "Gesture Chair",
++    "model": null,
++    "category": "home",
++    "url": "https://www.steelcase.com/products/office-chairs/gesture/"
++  },
++  {
++    "brand": "steelcase",
++    "brandName": "Steelcase",
++    "key": "steelcase-leap",
++    "name": "Leap Chair",
++    "model": null,
++    "category": "home",
++    "url": "https://www.steelcase.com/products/office-chairs/leap/"
++  },
++  {
++    "brand": "steelcase",
++    "brandName": "Steelcase",
++    "key": "steelcase-think",
++    "name": "Think Chair",
++    "model": null,
++    "category": "home",
++    "url": "https://www.steelcase.com/products/office-chairs/think/"
++  },
++  {
++    "brand": "steelcase",
++    "brandName": "Steelcase",
++    "key": "steelcase-series-1",
++    "name": "Series 1 Chair",
++    "model": null,
++    "category": "home",
++    "url": "https://www.steelcase.com/products/office-chairs/steelcase-series-1/"
++  },
++  {
++    "brand": "steelcase",
++    "brandName": "Steelcase",
++    "key": "steelcase-amia",
++    "name": "Amia Chair",
++    "model": null,
++    "category": "home",
++    "url": "https://www.steelcase.com/products/office-chairs/amia-amia-air/"
++  },
++  {
++    "brand": "steelcase",
++    "brandName": "Steelcase",
++    "key": "steelcase-series-2",
++    "name": "Series 2 Chair",
++    "model": null,
++    "category": "home",
++    "url": "https://www.steelcase.com/products/office-chairs/steelcase-series-2/"
+   }
+ ]
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 2c9b944e..cb0e1f1d 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -399,8 +399,10 @@ const baseSuites = Object.freeze({
+   insulationFoamularDiscoveryViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"insulation-foamular-discovery",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"insulation-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   glencairnTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"glencairn-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"glencairn-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   steelcaseTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"steelcase-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"steelcase-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  steelcaseOptionalSourceCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"steelcase-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"steelcase-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitGlencairnTypedCreatorViewer:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"glencairn-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"glencairn-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitSteelcaseTypedCreatorViewer:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"steelcase-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"steelcase-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitSteelcaseOptionalSourceCreatorViewer:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"steelcase-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"steelcase-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   glencairnPrintedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"glencairn-manual",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"glencairn-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   steelcasePrintedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"steelcase-manual",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"steelcase-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   oxoExactSkuSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"oxo-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"oxo-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index ca1869ec..69c652f0 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -884,7 +884,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(stagePngCopyMode==="preflight"?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_SIZE_PREFLIGHT:"1"}:{}),
+       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+-      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","steelcase-no-source","insulation-no-source","garage-seal-no-source","gaming-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(["on","conflict","oversize","status-conflict"].includes(stageStorageCaptureMode)?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+       ...((stageOptionalDiagnosticLedger||storageUnknownLedger)?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
+       ...(storageUnknownLedger?{EXPO_PUBLIC_ENABLE_LEDGER:"1"}:{}),
+@@ -18458,12 +18458,21 @@ test(discoveryPhotoRecovery
+           assert.equal(await button("Product suggestion: Aeron Chair").count(),0);
+           await button("Product suggestion: Amia Chair").press("Enter");await visibleText("Home · Filled from the product").waitFor();
+           const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});await link.waitFor();
+-          // Reviewed chair-family information does not establish an exact configuration or retail source.
+-          assert.equal(await link.inputValue(),"");assert.equal(await button("Add official product page").count(),0);
++          const sourceOn=officialPageMode==="steelcase-source";
++          const amiaPage="https://www.steelcase.com/products/office-chairs/amia-amia-air/",seriesPage="https://www.steelcase.com/products/office-chairs/steelcase-series-2/";
++          const add=button("Add official product page"),replace=button("Replace with current official product page");
++          assert.equal(await link.inputValue(),"");
++          if(sourceOn){
++            await visibleText("Official chair family page only. Confirm the named chair yourself; a photo does not establish the finish, configuration or exact model number.").waitFor();
++            await add.press("Enter");assert.equal(await link.inputValue(),amiaPage);
++          }else assert.equal(await add.count(),0);
+           await button("Change selected product").press("Enter");await search.fill("Series 2");await button("Product suggestion: Series 2 Chair").press("Enter");
+-          await visibleText("Home · Filled from the product").waitFor();assert.equal(await link.inputValue(),"");
++          await visibleText("Home · Filled from the product").waitFor();
++          if(sourceOn){
++            assert.equal(await link.inputValue(),amiaPage);await replace.waitFor();await replace.press("Enter");assert.equal(await link.inputValue(),seriesPage);
++          }else{assert.equal(await link.inputValue(),"");assert.equal(await add.count(),0);}
+           assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
+-          await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Steelcase","Series 2 Chair",{id:null,category:"home",creatorLeaf:"Furniture"});
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Steelcase","Series 2 Chair",{id:null,category:"home",creatorLeaf:"Furniture",...(sourceOn?{url:seriesPage,sourceAttempt:true}:{})});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
+         if(knownBrandMode==="riedel-manual-off"||knownBrandMode==="riedel-manual"){
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index 5906f538..c0a6e583 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -7,10 +7,10 @@ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,341);
+- assert.equal(new Set(rows.map(r=>r.url)).size,341);
++ assert.equal(rows.length,347);
++ assert.equal(new Set(rows.map(r=>r.url)).size,347);
+  for(const r of rows){
+-   const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"||r.brand==="valve"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
++   const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"||r.brand==="valve"||r.brand==="steelcase"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+    assert.equal(found.length,1);
+    assert.equal(found[0].source.type,"manufacturer");
+@@ -180,7 +180,7 @@ test("Rogue Fitness source choices require exact reviewed parent, not finish, cu
+ });
+ 
+ test("Home maker references keep specific kitchen and furniture choices separate",()=>{
+- const home=rows.filter(r=>r.category==="home");assert.equal(home.length,78);
++ const home=rows.filter(r=>r.category==="home");assert.equal(home.length,84);
+  for(const r of home){
+   const b=brand(r),p=product(r);
+   assert.equal(officialProductSource(b,p),r.url);
+diff --git a/scripts/test-reviewed-steelcase-chair-catalog.mjs b/scripts/test-reviewed-steelcase-chair-catalog.mjs
+index 2ef2dba7..60c2be7f 100644
+--- a/scripts/test-reviewed-steelcase-chair-catalog.mjs
++++ b/scripts/test-reviewed-steelcase-chair-catalog.mjs
+@@ -18,7 +18,7 @@ const review=[
+  ["think","Think Chair","think"],["amia","Amia Chair","amia-amia-air"],
+  ["series-1","Series 1 Chair","steelcase-series-1"],["series-2","Series 2 Chair","steelcase-series-2"]
+ ];
+-test("six Steelcase office chair family parents are source reviewed without model, variant, offer or price",()=>{
++test("six Steelcase office chair family parents are source reviewed without model, variant or price; family reference only",()=>{
+  assert.equal(doc.products.length,7);assert.equal(search("steelcase","").length,7);
+  assert.equal(brands.filter(b=>b.slug==="steelcase"&&b.name==="Steelcase").length,1);
+  assert.ok(!roster.some(b=>b.brand==="steelcase"));
+@@ -28,7 +28,11 @@ test("six Steelcase office chair family parents are source reviewed without mode
+   for(const field of ["modelNumber","upc","gtin","mpn","price"])assert.equal(p[field],undefined);
+   assert.deepEqual(p.source,{type:"manufacturer",url:"https://www.steelcase.com/products/office-chairs/"+path+"/",lastVerifiedAt:"2026-12-27",market:"US"});
+   const pick=search("steelcase",name)[0];assert.equal(pick.key,p.slug);assert.equal(pick.id,null);assert.equal(pick.category,"home");assert.equal(pick.model,null);
+-  assert.equal(officialProductSource(maker,pick),null);
++  assert.equal(officialProductSource(maker,pick),p.source.url);
++  assert.equal(officialProductSource(maker,{...pick,model:"FIXTURE-MODEL"}),null);
++  assert.equal(officialProductSource(maker,{...pick,name:pick.name+" Plus"}),null);
++  assert.equal(officialProductSource({...maker,id:"95900000-0000-4000-8000-000000000001"},{...pick,id:"95900000-0000-4000-8000-000000000002",key:"95900000-0000-4000-8000-000000000002"}),null);
++  assert.equal(officialProductSource(maker,{...pick,barcodeVariant:"FIXTURE"}),null);
+   assert.ok(!search("herman-miller",name).some(row=>row.key===pick.key));
+  }
+  assert.equal(doc.products.find(p=>p.slug==="steelcase-solo-sit-to-stand-desk").source,undefined);

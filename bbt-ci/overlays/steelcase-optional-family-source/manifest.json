@@ -1,0 +1,44 @@
+{
+  "sourceCommit": "72216dac10b3b137fd42d4548faa67a8e7d334d7",
+  "sourceTree": "7efd7d37780d3f249263d554133001e1e6996caa",
+  "baseSource": "e7bb611119f372489b2dab3221e7d1b55c975812",
+  "baseOverlaySha256": "54d8d939ce554708221808a66a5a1891fde8038e2c6727ce218d5fb6653ee612",
+  "patchSha256": "148d2e9ff8cd74b664384e504d0fcc5dadff63ebe7d8e5a5fb05b422cf669566",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "0e4f5ddb8b8fd9f6ef4586199530a234b832ed33fc91fae9e421ae12d4a01f40",
+      "afterSha256": "54109d57578833dce48f84bc7c249068973e35075ab2dfc714119c1f707675ff"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "292743df6bfd64497d36a69c4073dd126638fad79aea4be49e0ac17e9afe6100",
+      "afterSha256": "e94242935c3b2cd30686458feab67c48b42054ccf10f0995fef7462e04c090e9"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "4394ca213abd7f64c3b761bd6204c7016c768e7a7da7a81f87d4a853a3e97860",
+      "afterSha256": "c1fdd47baddd8e7a2e0f2744ce697f800a4d1d5f4d9e54de58acfb7a837fa62e"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "bae45e9480a3a4c404f034d951f068b5b64e42f6e649a387563dbe5fa44fe7ed",
+      "afterSha256": "f05bfe6f67bdac48f75675e485c2ef0ded8fc04c725f3cf636c5bfc79364cc5f"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "913225c82026142aeb8f71b3030924bce1e92826231052b88405d7d4fdc8166a",
+      "afterSha256": "69193a48983b03278e1201dd35e2eba19819c4284c8492ffd1cdfff31b8a6f8c"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "78975a3550bc84aaa3e8c694f563d7b8562b9233db322704969e8ea6a4b94ba0",
+      "afterSha256": "eb59b6a312c973be8cb34cb0c66948fea99793250e2f5f23b06d155752206895"
+    },
+    {
+      "path": "scripts/test-reviewed-steelcase-chair-catalog.mjs",
+      "beforeSha256": "9b8db238c91e133d0035a66d3301c8bf2e4dc3d3f71758ea31972f69890e6a15",
+      "afterSha256": "13371cbfd1792ca2fe4f61b01b199b83d5cdd6bd61318ea61080109890dbed26"
+    }
+  ]
+}
