@@ -1,0 +1,96 @@
+diff --git a/components/SyntheticVisualProductReview.web.tsx b/components/SyntheticVisualProductReview.web.tsx
+index 98e5091e..d0e0a99b 100644
+--- a/components/SyntheticVisualProductReview.web.tsx
++++ b/components/SyntheticVisualProductReview.web.tsx
+@@ -42,6 +42,8 @@ const PRODUCT_CROP_FIXTURE=CLASSICAL_CROP_FIXTURE||STATIC_REFERENCE_FIXTURE&&pro
+ const STATIC_REFERENCE_DIGEST=process.env.EXPO_PUBLIC_PENCHANT_SYNTHETIC_STATIC_REFERENCE_DIGEST??"";
+ const WEB_FALLBACK_FIXTURE=LOCAL_REFERENCE_FIXTURE&&process.env.EXPO_PUBLIC_PENCHANT_SYNTHETIC_WEB_FALLBACK==="1";
+ const WEB_TRANSPORT_FIXTURE=WEB_FALLBACK_FIXTURE&&process.env.EXPO_PUBLIC_PENCHANT_SYNTHETIC_WEB_TRANSPORT==="1";
++// Malformed local data rehearsal is strictly scoped to the existing loopback fixture.
++const SPARSE_REFERENCE_FIXTURE=LOCAL_REFERENCE_FIXTURE&&process.env.EXPO_PUBLIC_PENCHANT_SYNTHETIC_SPARSE_REFERENCE==="1";
+ const AMBIGUOUS_REFERENCE_FIXTURE=LOCAL_REFERENCE_FIXTURE&&process.env.EXPO_PUBLIC_PENCHANT_LOCAL_VISUAL_REFERENCE_AMBIGUOUS==="1";
+ type Props={photoIdentity:PickedListingPhoto;accountId:string;sessionMarker:string;disabled:boolean;categories:readonly string[];
+  onApply:(brand:UploadBrand,product:UploadProduct)=>boolean};
+@@ -180,6 +182,14 @@ export function SyntheticVisualProductReview({photoIdentity,accountId,sessionMar
+          return readBrowserShardedVisualReference({explicitlyRequested:true,blob,directory:bundle.directory,expectedSha256:bundle.directorySha256,
+            requested,current:()=>scope.current,signal,readLocalShard:async id=>bundle.payloads.find(p=>p.id===id)??null});
+        }
++       if(SPARSE_REFERENCE_FIXTURE){
++         if(DETAIL_REFERENCE_FIXTURE){
++           const index=fixtureDetailedVisualReferenceIndex(false),other=index.rows[1],gx=other.detail.gx.slice();delete gx[64];
++           return readBrowserVisualReference({explicitlyRequested:true,blob,index:{...index,rows:[index.rows[0],{...other,detail:{...other.detail,gx}},...index.rows.slice(2)]},requested,current:()=>scope.current,signal});
++         }
++         const index=fixtureVisualReferenceIndex(false),first=index.rows[0],values=first.signature.values.slice();delete values[0];
++         return readBrowserVisualReference({explicitlyRequested:true,blob,index:{...index,rows:[{...first,signature:{...first.signature,values}},...index.rows.slice(1)]},requested,current:()=>scope.current,signal});
++       }
+        return readBrowserVisualReference({explicitlyRequested:true,blob,index:DETAIL_REFERENCE_FIXTURE?fixtureDetailedVisualReferenceIndex(AMBIGUOUS_REFERENCE_FIXTURE):fixtureVisualReferenceIndex(AMBIGUOUS_REFERENCE_FIXTURE),requested,current:()=>scope.current,signal});
+      }})
+      :await requestVisualProductReview({explicitlyRequested:true,photoTransferAuthorized:true,
+diff --git a/scripts/fixtures/iphone-beta-tagged-upload.mjs b/scripts/fixtures/iphone-beta-tagged-upload.mjs
+index e08c2bee..506fe328 100644
+--- a/scripts/fixtures/iphone-beta-tagged-upload.mjs
++++ b/scripts/fixtures/iphone-beta-tagged-upload.mjs
+@@ -1120,7 +1120,7 @@ export async function exerciseTaggedComposer({ page, origin, fixtureOrigin, mode
+     assert.equal(await caption.inputValue(), postText);
+     assert.equal(uploads, 0);
+   } else if(photoBrand&&visualReview){
+-    assert.ok(["local-classical-corroborated-crop-match","local-classical-corroborated-crop-conflict","local-classical-corroborated-recovery-match","local-classical-corroborated-multiple","local-classical-corroborated-match","local-classical-corroborated-conflict","local-classical-corroborated-missing","local-classical-match","local-classical-manual","local-classical-unknown","local-classical-ambiguous","local-classical-off","local-classical-worker-missing","match","manual","ambiguous","off","local-match","local-unknown","local-ambiguous","local-off","local-web-publish","local-web-decline","local-web-ambiguous","local-web-catalog-unverified","local-web-replace","local-detail-match","local-detail-lookalike","local-detail-ambiguous","local-web-transport-publish","local-web-transport-decline","local-shard-match","local-shard-lookalike","local-shard-ambiguous","local-page-match","local-page-lookalike","local-page-ambiguous","local-page-static-match","local-page-static-offline-match","local-page-static-lookalike","local-page-static-ambiguous","local-page-static-crop-match","local-page-static-crop-suggested-match","local-page-static-crop-offline-match","local-page-static-crop-lookalike","local-page-static-crop-ambiguous"].includes(visualReview));
++    assert.ok(["local-classical-corroborated-crop-match","local-classical-corroborated-crop-conflict","local-classical-corroborated-recovery-match","local-classical-corroborated-multiple","local-classical-corroborated-match","local-classical-corroborated-conflict","local-classical-corroborated-missing","local-classical-match","local-classical-manual","local-classical-unknown","local-classical-ambiguous","local-classical-off","local-classical-worker-missing","match","manual","ambiguous","off","local-match","local-unknown","local-ambiguous","local-sparse","local-detail-sparse","local-off","local-web-publish","local-web-decline","local-web-ambiguous","local-web-catalog-unverified","local-web-replace","local-detail-match","local-detail-lookalike","local-detail-ambiguous","local-web-transport-publish","local-web-transport-decline","local-shard-match","local-shard-lookalike","local-shard-ambiguous","local-page-match","local-page-lookalike","local-page-ambiguous","local-page-static-match","local-page-static-offline-match","local-page-static-lookalike","local-page-static-ambiguous","local-page-static-crop-match","local-page-static-crop-suggested-match","local-page-static-crop-offline-match","local-page-static-crop-lookalike","local-page-static-crop-ambiguous"].includes(visualReview));
+     await caption.fill(postText);
+     const [picker]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").press("Enter")]);
+     const localMode=visualReview.startsWith("local-");
+@@ -1275,6 +1275,21 @@ export async function exerciseTaggedComposer({ page, origin, fixtureOrigin, mode
+       assert.equal(await button("Use verified visual product").count(),0);
+       assert.deepEqual([visualBrandQueries,visualProductQueries,uploads,postBodies.length],[1,1,0,0]);return;
+     }
++    if(["local-sparse","local-detail-sparse"].includes(visualReview)){
++      await page.getByText("Visual review could not finish. Your photo and caption are unchanged.",{exact:true}).waitFor();
++      assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),postText);assert.equal(await button("Use verified visual product").count(),0);
++      assert.deepEqual([visualBrandQueries,visualProductQueries,uploads,postBodies.length],[0,0,0,0]);
++      // A second deliberate attempt also refuses, without a hidden provider
++      // lookup or an invented match. Manual tagging is still available.
++      await run.press("Enter");await page.getByText("Visual review could not finish. Your photo and caption are unchanged.",{exact:true}).waitFor();
++      assert.deepEqual([visualBrandQueries,visualProductQueries,uploads,postBodies.length],[0,0,0,0]);
++      await brand.fill(audio.name);await button("Brand suggestion: "+audio.name).press("Enter");
++      await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill(codeProduct.name);
++      await button("Product suggestion: "+codeProduct.name).press("Enter");
++      await page.getByText("Electronics · Filled from the product",{exact:true}).waitFor();
++      assert.equal(await brand.inputValue(),audio.name);assert.equal(await caption.inputValue(),postText);assert.equal(uploads,0);assert.equal(postBodies.length,0);
++      assert.equal(visualProductQueries,0);
++    }else{
+     const use=button("Use verified visual product");
+     await use.waitFor();
+     assert.equal(await brand.inputValue(),"","matching is only advisory until explicit acceptance");
+@@ -1288,6 +1303,7 @@ export async function exerciseTaggedComposer({ page, origin, fixtureOrigin, mode
+     assert.equal(await brand.inputValue(),audio.name);assert.equal(await caption.inputValue(),postText);
+     assert.deepEqual([visualBrandQueries,visualProductQueries,uploads,postBodies.length],[2,2,0,0]);
+     if(webTransport)assert.equal(webTransportCalls,2);
++    }
+     // Continue the existing deliberate publish and separate viewer flow.
+   } else if (photoBrand && automaticBarcode) {
+     assert.ok(automaticBarcode==="match"||automaticBarcode==="manual"||automaticBarcode==="unreadable");
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 56168277..acc98034 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -869,6 +869,8 @@ const baseSuites = Object.freeze({
+   classicalCorroborationMissing:{PENCHANT_SMOKE_TAGGED_COMPOSER:"photo-barcode-brand",PENCHANT_SMOKE_VISUAL_REVIEW:"local-classical-corroborated-missing",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   classicalLocalReferenceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"photo-barcode-brand",PENCHANT_SMOKE_VISUAL_REVIEW:"local-classical-off",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   localVisualReferencePublish:{PENCHANT_SMOKE_TAGGED_COMPOSER:"photo-barcode-viewer",PENCHANT_SMOKE_VISUAL_REVIEW:"local-match",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  localSparseReferenceManualPublish:{PENCHANT_SMOKE_TAGGED_COMPOSER:"photo-barcode-viewer",PENCHANT_SMOKE_VISUAL_REVIEW:"local-sparse",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitLocalSparseDetailManualPublish:{PENCHANT_SMOKE_TAGGED_COMPOSER:"photo-barcode-viewer",PENCHANT_SMOKE_VISUAL_REVIEW:"local-detail-sparse",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   localVisualReferenceUnknown:{PENCHANT_SMOKE_TAGGED_COMPOSER:"photo-barcode-brand",PENCHANT_SMOKE_VISUAL_REVIEW:"local-unknown",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   localVisualReferenceAmbiguous:{PENCHANT_SMOKE_TAGGED_COMPOSER:"photo-barcode-brand",PENCHANT_SMOKE_VISUAL_REVIEW:"local-ambiguous",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   localVisualReferenceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"photo-barcode-brand",PENCHANT_SMOKE_VISUAL_REVIEW:"local-off",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index b94a6127..8da7917d 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -862,6 +862,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(process.env.PENCHANT_SMOKE_VISUAL_REVIEW?.startsWith("local-classical-corroborated-")?{EXPO_PUBLIC_PENCHANT_SYNTHETIC_CLASSICAL_CORROBORATION:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_VISUAL_REVIEW?.startsWith("local-classical-corroborated-crop-")?{EXPO_PUBLIC_PENCHANT_SYNTHETIC_CLASSICAL_PRODUCT_CROP:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_VISUAL_REVIEW?.startsWith("local-")?{EXPO_PUBLIC_PENCHANT_LOCAL_VISUAL_REFERENCE_REHEARSAL:"1"}:{}),
++      ...(["local-sparse","local-detail-sparse"].includes(process.env.PENCHANT_SMOKE_VISUAL_REVIEW)?{EXPO_PUBLIC_PENCHANT_SYNTHETIC_SPARSE_REFERENCE:"1"}:{}),
+       ...((process.env.PENCHANT_SMOKE_VISUAL_REVIEW?.startsWith("local-detail-")||process.env.PENCHANT_SMOKE_VISUAL_REVIEW?.startsWith("local-shard-")||process.env.PENCHANT_SMOKE_VISUAL_REVIEW?.startsWith("local-page-"))?{EXPO_PUBLIC_PENCHANT_SYNTHETIC_DETAIL_REFERENCE:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_VISUAL_REVIEW?.startsWith("local-web-transport-")?{EXPO_PUBLIC_PENCHANT_SYNTHETIC_WEB_TRANSPORT:"1"}:{}),
+       ...((process.env.PENCHANT_SMOKE_VISUAL_REVIEW?.startsWith("local-shard-")||process.env.PENCHANT_SMOKE_VISUAL_REVIEW?.startsWith("local-page-"))?{EXPO_PUBLIC_PENCHANT_SYNTHETIC_SHARDED_REFERENCE:"1"}:{}),
