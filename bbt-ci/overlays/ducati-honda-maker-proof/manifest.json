@@ -1,0 +1,23 @@
+{
+  "baseOverlaySha256": "b106b8499a2af54eb4254ce3567fa0b4c76ff1484ad22bd586e0d57edd5222cb",
+  "sourceCommit": "1c51384c1c45bc12f537ae1b27d232d5cf9ae6dc",
+  "baseSource": "102ad9e22d48491a55460506c6a760ee768f2097",
+  "patchSha256": "316bf888ecd324d115b12d9b4165fedb082d9d6d1c178e8dbca26ab224242388",
+  "files": [
+    {
+      "path": "scripts/test-browser-ducati-honda-printed-maker.mjs",
+      "beforeSha256": null,
+      "afterSha256": "583dcc0aba1a7c5d20a115e1e44c60d4d4bcaabcec271be46fc34c2e73c3d34a"
+    },
+    {
+      "path": "scripts/test-local-known-printed-brand.mjs",
+      "beforeSha256": "16c3cd168139d6d83967baf5a7efa480a64e3d9b9d9152e5f80e82d99998b059",
+      "afterSha256": "286a6386c05b4636d76d70105b83eba9b0fb7413b6e11c8533ab67d8e4f34eea"
+    },
+    {
+      "path": "scripts/test-reviewed-brand-name-hints.mjs",
+      "beforeSha256": "04f9633462b48424fc62ca3e0650ef8b06e6cbe794c43a68e190328e002cc22e",
+      "afterSha256": "eec0ea7668989e1bf461b10e7350b71fb348028e20bed555954e64cb539704a5"
+    }
+  ]
+}

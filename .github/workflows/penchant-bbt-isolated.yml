@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Ducati and Honda creator-to-viewer Chromium
+          - group: Exact Ducati and Honda printed makers Chromium
             engine: chromium
-            mode: app
-            suites: '--suite creatorDucatiFamilyViewer --suite creatorHondaFamilyViewer --keep-going'
-          - group: Ducati and Honda creator-to-viewer WebKit
+            mode: derivative
+            suites: ''
+          - group: Exact Ducati and Honda printed makers WebKit
             engine: webkit
-            mode: app
-            suites: '--suite webkitParityDucatiFamilyViewer --suite webkitParityHondaFamilyViewer --keep-going'
-          - group: Reviewed motorcycle metadata and paired native sources
+            mode: derivative
+            suites: ''
+          - group: Promoted maker and no automatic product policies
             engine: native
             mode: policy
             suites: ''
@@ -6034,20 +6034,37 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 13-file reviewed Ducati and Honda families overlay.")
           PYOVERLAY
+      - name: Verify exact motorcycle maker hint and OCR proof overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/ducati-honda-maker-proof")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="b106b8499a2af54eb4254ce3567fa0b4c76ff1484ad22bd586e0d57edd5222cb" and len(m["files"])==3
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="316bf888ecd324d115b12d9b4165fedb082d9d6d1c178e8dbca26ab224242388"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact three-file test-only motorcycle maker overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --ignore-scripts --no-audit --no-fund
-      - name: Verify catalog provenance, disposable metadata and native source
+      - name: Verify exact promotion, safe brand-only review and no automatic product
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/validate-catalog-data.js
-          node scripts/sync-upload-catalog-starter.mjs --check
-          node scripts/reviewed-catalog-baseline.mjs --check
-          node --test scripts/test-reviewed-ducati-honda-catalog.mjs scripts/test-staging-ducati-honda-catalog-readiness.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-motorcycle-canonical-funnel.mjs scripts/test-reviewed-motorcycle-starter-catalog.mjs scripts/test-staging-motorcycle-catalog-readiness.mjs
+          node --test scripts/test-local-known-printed-brand.mjs scripts/test-local-possible-printed-brand.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-quick-printed-brand-review.mjs scripts/test-upload-brand-suggestion-rank.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --creator-tagged-vehicle-fixture "app/(tabs)/upload.tsx" "app/category/[category].tsx" lib/creatorTaggedFitnessBrowse.ts
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'
@@ -6060,12 +6077,16 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify actual motorcycle photo creator and returning viewer
-        if: matrix.mode == 'app'
-        timeout-minutes: 12
+      - name: Verify actual local maker-only OCR and competing-maker abstention
+        if: matrix.mode == 'derivative'
+        timeout-minutes: 5
         env:
-          SUITES: ${{ matrix.suites }}
+          ENGINE: ${{ matrix.engine }}
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-loopback-route-transport.mjs
-          timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs $SUITES
+          if [ "$ENGINE" = webkit ]; then
+            export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
+          fi
+          npm ci --ignore-scripts --no-audit --no-fund --prefix tools/local-label-ocr
+          node tools/local-label-ocr/stage-assets.mjs
+          node --test scripts/test-browser-ducati-honda-printed-maker.mjs
