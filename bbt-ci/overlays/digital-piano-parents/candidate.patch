@@ -1,0 +1,631 @@
+diff --git a/catalog-data/electronics/korg.json b/catalog-data/electronics/korg.json
+new file mode 100644
+index 00000000..6bbfb651
+--- /dev/null
++++ b/catalog-data/electronics/korg.json
+@@ -0,0 +1,99 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "electronics",
++  "brand": {
++    "slug": "korg",
++    "name": "KORG",
++    "websiteUrl": "https://www.korg.com/us/",
++    "description": "Electronic musical instrument manufacturer"
++  },
++  "families": [
++    {
++      "slug": "digital-pianos",
++      "name": "Digital Pianos",
++      "subcategoryPath": [
++        "audio",
++        "digital-pianos"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "korg-d1",
++      "name": "D1",
++      "family": "digital-pianos",
++      "subcategoryPath": [
++        "audio",
++        "digital-pianos"
++      ],
++      "modelNumber": "D1",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.korg.com/us/products/digitalpianos/d1/",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "korg-liano",
++      "name": "Liano",
++      "family": "digital-pianos",
++      "subcategoryPath": [
++        "audio",
++        "digital-pianos"
++      ],
++      "modelNumber": "Liano",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.korg.com/us/products/digitalpianos/liano/",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "korg-c1-air",
++      "name": "C1 Air",
++      "family": "digital-pianos",
++      "subcategoryPath": [
++        "audio",
++        "digital-pianos"
++      ],
++      "modelNumber": "C1 Air",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.korg.com/us/products/digitalpianos/c1_air/index.php",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "korg-liano-live",
++      "name": "Liano LIVE!",
++      "family": "digital-pianos",
++      "subcategoryPath": [
++        "audio",
++        "digital-pianos"
++      ],
++      "modelNumber": "Liano LIVE!",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.korg.com/us/products/digitalpianos/liano_live/",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/catalog-data/electronics/roland.json b/catalog-data/electronics/roland.json
+new file mode 100644
+index 00000000..ccfcd6d3
+--- /dev/null
++++ b/catalog-data/electronics/roland.json
+@@ -0,0 +1,99 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "electronics",
++  "brand": {
++    "slug": "roland",
++    "name": "Roland",
++    "websiteUrl": "https://www.roland.com/us/",
++    "description": "Electronic musical instrument manufacturer"
++  },
++  "families": [
++    {
++      "slug": "fp",
++      "name": "FP Series",
++      "subcategoryPath": [
++        "audio",
++        "digital-pianos"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "roland-fp-10",
++      "name": "FP-10",
++      "family": "fp",
++      "subcategoryPath": [
++        "audio",
++        "digital-pianos"
++      ],
++      "modelNumber": "FP-10",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.roland.com/us/products/fp-10/",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "roland-fp-30x",
++      "name": "FP-30X",
++      "family": "fp",
++      "subcategoryPath": [
++        "audio",
++        "digital-pianos"
++      ],
++      "modelNumber": "FP-30X",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.roland.com/us/products/fp-30x/",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "roland-fp-60x",
++      "name": "FP-60X",
++      "family": "fp",
++      "subcategoryPath": [
++        "audio",
++        "digital-pianos"
++      ],
++      "modelNumber": "FP-60X",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.roland.com/us/products/fp-60x/",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "roland-fp-90x",
++      "name": "FP-90X",
++      "family": "fp",
++      "subcategoryPath": [
++        "audio",
++        "digital-pianos"
++      ],
++      "modelNumber": "FP-90X",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.roland.com/us/products/fp-90x/",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/catalog-data/taxonomy.json b/catalog-data/taxonomy.json
+index fa0c7cca..cc52193c 100644
+--- a/catalog-data/taxonomy.json
++++ b/catalog-data/taxonomy.json
+@@ -17,7 +17,8 @@
+             { "slug": "headphones", "name": "Headphones", "sortOrder": 12 },
+             { "slug": "home-audio", "name": "Home Audio", "sortOrder": 13 },
+             { "slug": "smart-speakers", "name": "Smart Speakers", "sortOrder": 14 },
+-            { "slug": "dj-equipment", "name": "DJ Equipment", "sortOrder": 15 }
++            { "slug": "dj-equipment", "name": "DJ Equipment", "sortOrder": 15 },
++            { "slug": "digital-pianos", "name": "Digital Pianos", "sortOrder": 16 }
+           ]
+         },
+         { "slug": "phones", "name": "Phones", "sortOrder": 20, "subcategories": [
+diff --git a/docs/reviewed-digital-piano-parents.md b/docs/reviewed-digital-piano-parents.md
+new file mode 100644
+index 00000000..a5749b36
+--- /dev/null
++++ b/docs/reviewed-digital-piano-parents.md
+@@ -0,0 +1,5 @@
++# Reviewed typed digital piano parent choices
++
++Eight exact U.S. manufacturer parent pages, reviewed December 27, 2026, provide deliberate local picker choices in Electronics → Audio → Digital Pianos. Roland FP-10, FP-30X, FP-60X, FP-90X; KORG D1, Liano, C1 Air, Liano LIVE! are separate creator-selected parent labels. Exact official manufacturer source URLs are recorded in the two catalog files for verification only; no runtime source-link suggestion, UPC, barcode, kit, color, version, stock, pricing, image or recording is included. B2/B2+ are excluded pending distinct punctuation identity review.
++
++The photo funnel admits creator-selected exact labels, without inferring keyboard identity from a photo, caption, stand, pedal or accessory. Existing name-only hints remain as a fallback if the catalog is missing; both promoted brands remain excluded from printed-maker OCR proposals pending separate calibration. No hosted database, deployment or device claims.
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index e09714f5..7759b086 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -31,6 +31,8 @@ import creality from "../catalog-data/electronics/creality.json" with {type:"jso
+ import anycubic from "../catalog-data/electronics/anycubic.json" with {type:"json"};
+ import elegoo from "../catalog-data/electronics/elegoo.json" with {type:"json"};
+ import originalPrusa from "../catalog-data/electronics/original-prusa.json" with {type:"json"};
++import roland from "../catalog-data/electronics/roland.json" with {type:"json"};
++import korg from "../catalog-data/electronics/korg.json" with {type:"json"};
+ import shoei from "../catalog-data/automotive/shoei.json" with {type:"json"};
+ import arai from "../catalog-data/automotive/arai.json" with {type:"json"};
+ import ducati from "../catalog-data/automotive/ducati.json" with {type:"json"};
+@@ -314,7 +316,10 @@ const monitorParents=new Set(["dell-ultrasharp-u2723qe","dell-ultrasharp-u3223qe
+ const reviewedPrinterMakers=[creality,anycubic,elegoo,originalPrusa];
+ const printerMakerNames=new Set(reviewedPrinterMakers.map(maker=>key(maker.brand.name)));
+ const printerParents=new Set(["creality-ender-3-v3-se", "creality-k1c", "anycubic-kobra-4", "anycubic-photon-mono-m7-pro", "elegoo-neptune-4-pro", "elegoo-mars-5-ultra", "original-prusa-mk4s", "original-prusa-core-one-plus-gen-2"]);
+-const reviewedElectronicsMakers:typeof reviewedMakers=[jbl,sony,canon,nikon,otterbox,bowers,klipsch,bangOlufsen,pioneerDj,hisense,tcl,samsung,lg,...reviewedGamingMakers,dell,benq,viewsonic,...reviewedPrinterMakers];
++const reviewedPianoMakers=[roland,korg];
++const pianoMakerNames=new Set(reviewedPianoMakers.map(maker=>key(maker.brand.name)));
++const pianoParents=new Set(["roland-fp-10","roland-fp-30x","roland-fp-60x","roland-fp-90x","korg-d1","korg-liano","korg-c1-air","korg-liano-live"]);
++const reviewedElectronicsMakers:typeof reviewedMakers=[jbl,sony,canon,nikon,otterbox,bowers,klipsch,bangOlufsen,pioneerDj,hisense,tcl,samsung,lg,...reviewedGamingMakers,dell,benq,viewsonic,...reviewedPrinterMakers,...reviewedPianoMakers];
+ for(const maker of reviewedElectronicsMakers)for(const p of maker.products){
+  // Newly added Samsung and LG makers enter only the reviewed exact TV lane.
+  if((maker===samsung||maker===lg)&&p.subcategoryPath.join("/")!=="televisions/television-models")continue;
+@@ -324,6 +329,9 @@ for(const maker of reviewedElectronicsMakers)for(const p of maker.products){
+  if(p.subcategoryPath[0]==="printers-and-scanners"||printerMakerNames.has(key(maker.brand.name))){
+   if(!printerMakerNames.has(key(maker.brand.name))||!printerParents.has(p.slug)||p.subcategoryPath.join("/")!=="printers-and-scanners/3d-printers")continue;
+  }
++ if(p.subcategoryPath[1]==="digital-pianos"||pianoMakerNames.has(key(maker.brand.name))){
++  if(!pianoMakerNames.has(key(maker.brand.name))||!pianoParents.has(p.slug)||p.subcategoryPath.join("/")!=="audio/digital-pianos")continue;
++ }
+  if(p.subcategoryPath[0]==="gaming"||gamingMakerNames.has(key(maker.brand.name))){
+   if(!gamingMakerNames.has(key(maker.brand.name))||!gamingParents.has(p.slug)||p.subcategoryPath.join("/")!=="gaming/consoles")continue;
+  }
+diff --git a/lib/localKnownPrintedBrand.ts b/lib/localKnownPrintedBrand.ts
+index b4fc223a..b9418f25 100644
+--- a/lib/localKnownPrintedBrand.ts
++++ b/lib/localKnownPrintedBrand.ts
+@@ -11,8 +11,8 @@ const validText=(line:WebLabelLine)=>!!line&&typeof line.text==="string"&&line.t
+ const valid=(line:WebLabelLine)=>validText(line)&&line.confidence>=.85;
+ const unique=[...new Map([...brands,...food.brands].map(b=>[b.slug,b])).values()];
+ // A reviewed typed parent is not printed-label calibration. Keep these
+-// four promoted hobby makers out of printed proposals until separate proof.
+-const typedOnlyCatalogNameSlugs=new Set(["creality","anycubic","elegoo","original-prusa"]);
++// promoted hobby makers out of printed proposals until separate proof.
++const typedOnlyCatalogNameSlugs=new Set(["creality","anycubic","elegoo","original-prusa","roland","korg"]);
+ const choices=unique.filter(brand=>!typedOnlyCatalogNameSlugs.has(brand.slug)).map(brand=>({brand,forms:[clean(brand.name),...(brand.slug==="red-bull"?["redbull"]:brand.slug==="ski-doo"?["skidoo"]:brand.slug==="ll-bean"?["ll bean","llbean"]:[])].filter(v=>v.replace(/ /g,"").length>=3)}));
+ const contains=(line:string,phrase:string)=>(" "+line+" ").includes(" "+phrase+" ");
+ // Stanley drinkware and STANLEY Tools are separate catalog scopes. A bare
+diff --git a/lib/uploadCatalogBrands.json b/lib/uploadCatalogBrands.json
+index c39d486c..f50e1e55 100644
+--- a/lib/uploadCatalogBrands.json
++++ b/lib/uploadCatalogBrands.json
+@@ -471,6 +471,10 @@
+     "slug": "knipex",
+     "name": "Knipex"
+   },
++  {
++    "slug": "korg",
++    "name": "KORG"
++  },
+   {
+     "slug": "la-mer",
+     "name": "La Mer"
+@@ -767,6 +771,10 @@
+     "slug": "rogue-fitness",
+     "name": "Rogue Fitness"
+   },
++  {
++    "slug": "roland",
++    "name": "Roland"
++  },
+   {
+     "slug": "rolex",
+     "name": "Rolex"
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index 51b945f1..2d05b8c2 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -767,6 +767,10 @@
+   {"brand":"knipex","slug":"knipex-86-01-250","name":"Pliers Wrench 86 01 250","model":"86 01 250","category":"automotive"},
+   {"brand":"knipex","slug":"knipex-86-03-250","name":"Chrome Pliers Wrench 86 03 250","model":"86 03 250","category":"automotive"},
+   {"brand":"knipex","slug":"knipex-87-01-250","name":"Cobra Water Pump Pliers 87 01 250","model":"87 01 250","category":"automotive"},
++  {"brand":"korg","slug":"korg-c1-air","name":"C1 Air","model":"C1 Air","category":"electronics"},
++  {"brand":"korg","slug":"korg-d1","name":"D1","model":"D1","category":"electronics"},
++  {"brand":"korg","slug":"korg-liano","name":"Liano","model":"Liano","category":"electronics"},
++  {"brand":"korg","slug":"korg-liano-live","name":"Liano LIVE!","model":"Liano LIVE!","category":"electronics"},
+   {"brand":"la-mer","slug":"la-mer-concentrate","name":"The Concentrate","model":null,"category":"beauty"},
+   {"brand":"la-mer","slug":"la-mer-creme-de-la-mer","name":"Creme de la Mer","model":null,"category":"beauty"},
+   {"brand":"la-mer","slug":"la-mer-eye-concentrate","name":"The Eye Concentrate","model":null,"category":"beauty"},
+@@ -1243,6 +1247,10 @@
+   {"brand":"rogue-fitness","slug":"rogue-fitness-manta-ray-adjustable-bench","name":"Rogue Manta Ray Adjustable Bench","model":null,"category":"fitness"},
+   {"brand":"rogue-fitness","slug":"rogue-fitness-rml-390f-flat-foot-rack","name":"RML-390F Flat Foot Monster Lite Rack","model":null,"category":"fitness"},
+   {"brand":"rogue-fitness","slug":"rogue-fitness-rubber-hex-dumbbells","name":"Rogue Rubber Hex Dumbbells","model":null,"category":"fitness"},
++  {"brand":"roland","slug":"roland-fp-10","name":"FP-10","model":"FP-10","category":"electronics"},
++  {"brand":"roland","slug":"roland-fp-30x","name":"FP-30X","model":"FP-30X","category":"electronics"},
++  {"brand":"roland","slug":"roland-fp-60x","name":"FP-60X","model":"FP-60X","category":"electronics"},
++  {"brand":"roland","slug":"roland-fp-90x","name":"FP-90X","model":"FP-90X","category":"electronics"},
+   {"brand":"rolex","slug":"rolex-datejust-36-126234","name":"Datejust 36 126234","model":"126234","category":"watches"},
+   {"brand":"rolex","slug":"rolex-datejust-41-126300","name":"Datejust 41 126300","model":"126300","category":"watches"},
+   {"brand":"rolex","slug":"rolex-submariner-124060","name":"Submariner 124060","model":"124060","category":"watches"},
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index b7d97dee..2bd45334 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -22,7 +22,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+  if(["llbean-manual","llbean-manual-off"].includes(knownBrandMode))return knownBrandMode;
+  if(knownBrandMode==="arai-helmet-manual"&&["on","off"].includes(weakMakerGuidanceMode))return (weakMakerLedgerMode?"weak-maker-ledger-":"weak-maker-guidance-")+weakMakerGuidanceMode;
+- if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed","gaming-nintendo-source","gaming-microsoft-source","gaming-valve-source","monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office","printer-creality","printer-anycubic","printer-elegoo","printer-prusa","printer-creality-source","printer-anycubic-source","printer-elegoo-source","printer-prusa-source","printer-creality-marked-on","printer-creality-marked-off","printer-anycubic-marked-on","printer-anycubic-marked-off","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
++ if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed","gaming-nintendo-source","gaming-microsoft-source","gaming-valve-source","monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office","piano-roland","piano-korg","printer-creality","printer-anycubic","printer-elegoo","printer-prusa","printer-creality-source","printer-anycubic-source","printer-elegoo-source","printer-prusa-source","printer-creality-marked-on","printer-creality-marked-off","printer-anycubic-marked-on","printer-anycubic-marked-off","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"){
+   if(["mitutoyo-legacy","mitutoyo-legacy-off","starrett-manual","starrett-manual-off"].includes(knownBrandMode))return knownBrandMode;
+   if(["mitutoyo-model-on","mitutoyo-model-off","stanley-model-on","stanley-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index bb78be5d..3833a895 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "bc67d431f586b2235eb967c7004328cc61213e1c07893053ffd8105009ce306e",
+-  "starterSha256": "18503e237f342eb6f5ae7da397afd485c1dec65e54d0f6471c27dca30d46f0f2",
++  "manifestSha256": "d0bd0de7c76813ef109f89497a6611929f67f03609030dbe4302c586d7d0b26a",
++  "starterSha256": "99225a229d3290a0eb20bef3cf230f7b705644ccbf39434ff571f8b86b1ae3f7",
+   "manifest": {
+-    "files": 269,
+-    "brands": 263,
+-    "products": 1645,
+-    "sourceBackedProducts": 623,
++    "files": 271,
++    "brands": 265,
++    "products": 1653,
++    "sourceBackedProducts": 631,
+     "directCodeProducts": 25,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+-    "brands": 263,
+-    "products": 1645,
++    "brands": 265,
++    "products": 1653,
+     "directCodeProducts": 25,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1521,
++    "noSupportedCodes": 1529,
+     "globallySuggestible": 25,
+     "globallySuggestibleWithVariantIndexes": 124,
+     "suggestibleWithinBrand": 124,
+@@ -61,10 +61,10 @@
+       },
+       {
+         "category": "electronics",
+-        "products": 616,
++        "products": 624,
+         "directCodeProducts": 0,
+         "variantOnlyProducts": 12,
+-        "noSupportedCodes": 604,
++        "noSupportedCodes": 612,
+         "globallySuggestible": 0,
+         "globallySuggestibleWithVariantIndexes": 12,
+         "suggestibleWithinBrand": 12
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index ff1f57d4..a345cf54 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -362,6 +362,8 @@ const baseSuites = Object.freeze({
+   webkitPrinterAnycubicMarkedOn:{PENCHANT_SMOKE_MANUFACTURER_MODEL:"printer-marked-on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"printer-anycubic-marked-on",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   webkitPrinterAnycubicMarkedOff:{PENCHANT_SMOKE_MANUFACTURER_MODEL:"printer-marked-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"printer-anycubic-marked-off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   printerCrealityCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"printer-creality"},
++  pianoRolandCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"piano-roland"},
++  webkitPianoKorgCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"piano-korg",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   printerCrealitySourceCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"printer-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"printer-creality-source"},
+   printerAnycubicCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"printer-anycubic"},
+   printerAnycubicSourceCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"printer-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"printer-anycubic-source"},
+diff --git a/scripts/staging/read-all-reviewed-parent-metadata.sql b/scripts/staging/read-all-reviewed-parent-metadata.sql
+index 5a109da5..a9c29ff0 100644
+--- a/scripts/staging/read-all-reviewed-parent-metadata.sql
++++ b/scripts/staging/read-all-reviewed-parent-metadata.sql
+@@ -1,5 +1,5 @@
+ -- Generated from exact checked-in manufacturer-backed parent metadata.
+--- Reviewed parent projection SHA-256: 927d74f9c33b8189658f6b9d4164f1b350fa28221050af4030abce6c7d0a6922
++-- Reviewed parent projection SHA-256: 45327129f780ff78a6ea171fc3313d9c5dd9c434cd47976adbad93730ef286a2
+ -- Designated Staging SQL editor only after separate explicit approval.
+ -- One bounded, read-only receipt across all reviewed parents, not a rollout.
+ -- No photo, account, feedback, variant, barcode, source URL or retailer traffic checks.
+@@ -306,6 +306,10 @@ with recursive expected(product_slug,product_name,brand_slug,brand_name,category
+  ('knipex-86-01-250'::text,'Pliers Wrench 86 01 250'::text,'knipex'::text,'Knipex'::text,'automotive'::text,'Automotive'::text,array['tools'::text,'pliers'::text]::text[],array['Tools'::text,'Pliers'::text]::text[],'pliers'::text,'Pliers'::text,array['tools'::text,'pliers'::text]::text[],array['Tools'::text,'Pliers'::text]::text[],'86 01 250'::text,'active'::text),
+  ('knipex-86-03-250'::text,'Chrome Pliers Wrench 86 03 250'::text,'knipex'::text,'Knipex'::text,'automotive'::text,'Automotive'::text,array['tools'::text,'pliers'::text]::text[],array['Tools'::text,'Pliers'::text]::text[],'pliers'::text,'Pliers'::text,array['tools'::text,'pliers'::text]::text[],array['Tools'::text,'Pliers'::text]::text[],'86 03 250'::text,'active'::text),
+  ('knipex-87-01-250'::text,'Cobra Water Pump Pliers 87 01 250'::text,'knipex'::text,'Knipex'::text,'automotive'::text,'Automotive'::text,array['tools'::text,'pliers'::text]::text[],array['Tools'::text,'Pliers'::text]::text[],'pliers'::text,'Pliers'::text,array['tools'::text,'pliers'::text]::text[],array['Tools'::text,'Pliers'::text]::text[],'87 01 250'::text,'active'::text),
++ ('korg-c1-air'::text,'C1 Air'::text,'korg'::text,'KORG'::text,'electronics'::text,'Electronics'::text,array['audio'::text,'digital-pianos'::text]::text[],array['Audio'::text,'Digital Pianos'::text]::text[],'digital-pianos'::text,'Digital Pianos'::text,array['audio'::text,'digital-pianos'::text]::text[],array['Audio'::text,'Digital Pianos'::text]::text[],'C1 Air'::text,'active'::text),
++ ('korg-d1'::text,'D1'::text,'korg'::text,'KORG'::text,'electronics'::text,'Electronics'::text,array['audio'::text,'digital-pianos'::text]::text[],array['Audio'::text,'Digital Pianos'::text]::text[],'digital-pianos'::text,'Digital Pianos'::text,array['audio'::text,'digital-pianos'::text]::text[],array['Audio'::text,'Digital Pianos'::text]::text[],'D1'::text,'active'::text),
++ ('korg-liano'::text,'Liano'::text,'korg'::text,'KORG'::text,'electronics'::text,'Electronics'::text,array['audio'::text,'digital-pianos'::text]::text[],array['Audio'::text,'Digital Pianos'::text]::text[],'digital-pianos'::text,'Digital Pianos'::text,array['audio'::text,'digital-pianos'::text]::text[],array['Audio'::text,'Digital Pianos'::text]::text[],'Liano'::text,'active'::text),
++ ('korg-liano-live'::text,'Liano LIVE!'::text,'korg'::text,'KORG'::text,'electronics'::text,'Electronics'::text,array['audio'::text,'digital-pianos'::text]::text[],array['Audio'::text,'Digital Pianos'::text]::text[],'digital-pianos'::text,'Digital Pianos'::text,array['audio'::text,'digital-pianos'::text]::text[],array['Audio'::text,'Digital Pianos'::text]::text[],'Liano LIVE!'::text,'active'::text),
+  ('lays-all-dressed'::text,'Lay''s All Dressed Potato Chips'::text,'lays'::text,'Lay''s'::text,'food-drink'::text,'Food & Drink'::text,array['snacks'::text,'potato-chips'::text]::text[],array['Snacks'::text,'Potato Chips'::text]::text[],'potato-chips'::text,'Potato Chips'::text,array['snacks'::text,'potato-chips'::text]::text[],array['Snacks'::text,'Potato Chips'::text]::text[],null::text,'active'::text),
+  ('lays-classic'::text,'Lay''s Classic Potato Chips'::text,'lays'::text,'Lay''s'::text,'food-drink'::text,'Food & Drink'::text,array['snacks'::text,'potato-chips'::text]::text[],array['Snacks'::text,'Potato Chips'::text]::text[],'potato-chips'::text,'Potato Chips'::text,array['snacks'::text,'potato-chips'::text]::text[],array['Snacks'::text,'Potato Chips'::text]::text[],null::text,'active'::text),
+  ('lays-sour-cream-onion'::text,'Lay''s Sour Cream & Onion Potato Chips'::text,'lays'::text,'Lay''s'::text,'food-drink'::text,'Food & Drink'::text,array['snacks'::text,'potato-chips'::text]::text[],array['Snacks'::text,'Potato Chips'::text]::text[],'potato-chips'::text,'Potato Chips'::text,array['snacks'::text,'potato-chips'::text]::text[],array['Snacks'::text,'Potato Chips'::text]::text[],null::text,'active'::text),
+@@ -515,6 +519,10 @@ with recursive expected(product_slug,product_name,brand_slug,brand_name,category
+  ('rogue-fitness-manta-ray-adjustable-bench'::text,'Rogue Manta Ray Adjustable Bench'::text,'rogue-fitness'::text,'Rogue Fitness'::text,'fitness'::text,'Fitness'::text,array['training'::text,'weight-benches'::text]::text[],array['Training'::text,'Weight Benches'::text]::text[],'weight-benches'::text,'Weight Benches'::text,array['training'::text,'weight-benches'::text]::text[],array['Training'::text,'Weight Benches'::text]::text[],null::text,'active'::text),
+  ('rogue-fitness-rml-390f-flat-foot-rack'::text,'RML-390F Flat Foot Monster Lite Rack'::text,'rogue-fitness'::text,'Rogue Fitness'::text,'fitness'::text,'Fitness'::text,array['training'::text,'power-racks'::text]::text[],array['Training'::text,'Power Racks'::text]::text[],'power-racks'::text,'Power Racks'::text,array['training'::text,'power-racks'::text]::text[],array['Training'::text,'Power Racks'::text]::text[],null::text,'active'::text),
+  ('rogue-fitness-rubber-hex-dumbbells'::text,'Rogue Rubber Hex Dumbbells'::text,'rogue-fitness'::text,'Rogue Fitness'::text,'fitness'::text,'Fitness'::text,array['training'::text,'free-weights'::text]::text[],array['Training'::text,'Free Weights'::text]::text[],'free-weights'::text,'Free Weights'::text,array['training'::text,'free-weights'::text]::text[],array['Training'::text,'Free Weights'::text]::text[],null::text,'active'::text),
++ ('roland-fp-10'::text,'FP-10'::text,'roland'::text,'Roland'::text,'electronics'::text,'Electronics'::text,array['audio'::text,'digital-pianos'::text]::text[],array['Audio'::text,'Digital Pianos'::text]::text[],'fp'::text,'FP Series'::text,array['audio'::text,'digital-pianos'::text]::text[],array['Audio'::text,'Digital Pianos'::text]::text[],'FP-10'::text,'active'::text),
++ ('roland-fp-30x'::text,'FP-30X'::text,'roland'::text,'Roland'::text,'electronics'::text,'Electronics'::text,array['audio'::text,'digital-pianos'::text]::text[],array['Audio'::text,'Digital Pianos'::text]::text[],'fp'::text,'FP Series'::text,array['audio'::text,'digital-pianos'::text]::text[],array['Audio'::text,'Digital Pianos'::text]::text[],'FP-30X'::text,'active'::text),
++ ('roland-fp-60x'::text,'FP-60X'::text,'roland'::text,'Roland'::text,'electronics'::text,'Electronics'::text,array['audio'::text,'digital-pianos'::text]::text[],array['Audio'::text,'Digital Pianos'::text]::text[],'fp'::text,'FP Series'::text,array['audio'::text,'digital-pianos'::text]::text[],array['Audio'::text,'Digital Pianos'::text]::text[],'FP-60X'::text,'active'::text),
++ ('roland-fp-90x'::text,'FP-90X'::text,'roland'::text,'Roland'::text,'electronics'::text,'Electronics'::text,array['audio'::text,'digital-pianos'::text]::text[],array['Audio'::text,'Digital Pianos'::text]::text[],'fp'::text,'FP Series'::text,array['audio'::text,'digital-pianos'::text]::text[],array['Audio'::text,'Digital Pianos'::text]::text[],'FP-90X'::text,'active'::text),
+  ('rolex-submariner-124060'::text,'Submariner 124060'::text,'rolex'::text,'Rolex'::text,'watches'::text,'Watches'::text,array['luxury-watches'::text]::text[],array['Luxury Watches'::text]::text[],'submariner'::text,'Submariner'::text,array['luxury-watches'::text]::text[],array['Luxury Watches'::text]::text[],'124060'::text,'active'::text),
+  ('rolex-submariner-date-126610ln'::text,'Submariner Date 126610LN'::text,'rolex'::text,'Rolex'::text,'watches'::text,'Watches'::text,array['luxury-watches'::text]::text[],array['Luxury Watches'::text]::text[],'submariner'::text,'Submariner'::text,array['luxury-watches'::text]::text[],array['Luxury Watches'::text]::text[],'126610LN'::text,'active'::text),
+  ('samsung-qn65s90fafxza'::text,'S90F OLED TV QN65S90FAFXZA'::text,'samsung'::text,'Samsung'::text,'electronics'::text,'Electronics'::text,array['televisions'::text,'television-models'::text]::text[],array['Televisions'::text,'Television Models'::text]::text[],'television-models'::text,'Television Models'::text,array['televisions'::text,'television-models'::text]::text[],array['Televisions'::text,'Television Models'::text]::text[],'QN65S90FAFXZA'::text,'active'::text),
+@@ -668,9 +676,9 @@ with recursive expected(product_slug,product_name,brand_slug,brand_name,category
+  select outcome,count(*) as count from outcomes group by outcome
+ )
+ select jsonb_build_object('scope','manufacturer-reviewed parent metadata only; source, code, variant, photo and device proof separate',
+- 'expected_parent_projection_sha256','927d74f9c33b8189658f6b9d4164f1b350fa28221050af4030abce6c7d0a6922',
++ 'expected_parent_projection_sha256','45327129f780ff78a6ea171fc3313d9c5dd9c434cd47976adbad93730ef286a2',
+  'expected_count',count(*),'exact_count',count(*) filter(where outcome='exact-reviewed-parent'),
+- 'all_expected_parent_metadata_present',count(*)=623 and bool_and(outcome='exact-reviewed-parent'),
++ 'all_expected_parent_metadata_present',count(*)=631 and bool_and(outcome='exact-reviewed-parent'),
+  'outcome_counts',(select jsonb_object_agg(outcome,count) from tally),
+  'apply_approved',false,'physical_device_tested',false,'source_url_checked',false,'variant_or_code_checked',false,
+  'rows',jsonb_agg(to_jsonb(outcomes) order by product_slug)) as all_reviewed_parent_metadata
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index cbfbdad2..b92958b1 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -17466,7 +17466,7 @@ test(discoveryPhotoRecovery
+       let imageLocator;
+       let viewImageReads = 0,precisionWithheldReads=0;
+       const precisionPeerImage=origin+"/fixture-precision-peer.png",precisionWithheldImage=origin+"/fixture-precision-withheld.png";
+-      if(expectedCatalog?.precisionPeers||expectedCatalog?.gamingPeers||expectedCatalog?.monitorPeers||expectedCatalog?.printerPeers||expectedCatalog?.owalaPeers||expectedCatalog?.bagPeers||expectedCatalog?.shoePeers||expectedCatalog?.newWatchPeers){
++      if(expectedCatalog?.precisionPeers||expectedCatalog?.gamingPeers||expectedCatalog?.monitorPeers||expectedCatalog?.printerPeers||expectedCatalog?.pianoPeers||expectedCatalog?.owalaPeers||expectedCatalog?.bagPeers||expectedCatalog?.shoePeers||expectedCatalog?.newWatchPeers){
+         await page.route(precisionPeerImage,r=>r.fulfill({contentType:"image/png",body:fixtureAvatarPng}));
+         await page.route(precisionWithheldImage,r=>{precisionWithheldReads++;return r.fulfill({contentType:"image/png",body:fixtureAvatarPng});});
+       }
+@@ -17525,6 +17525,15 @@ test(discoveryPhotoRecovery
+             state.collectionAdditions.push(peer(901,"Other reviewed 3D printer",expectedBrand,c.sameMaker),peer(902,"Competing printer maker",c.otherMaker,c.otherProduct),
+               peer(903,"Separate console photo","Nintendo","Nintendo Switch 2"),peer(904,"Unreviewed printer package",expectedBrand,expectedProductLabel+" bundle"),peer(905,"Hidden printer photo",expectedBrand,expectedProductLabel,true));
+           }
++          if(expectedCatalog?.pianoPeers){
++            const peer=(n,title,brand,product_label,hidden=false)=>{
++              const id="96800000-0000-4000-8000-"+String(n).padStart(12,"0");
++              return {...row,id,title,brand,product_label,user_id:sellerId,image_url:hidden?precisionWithheldImage:precisionPeerImage,created_at:"2026-12-21T07:00:00Z",product_moderation:{product_id:id,status:hidden?"hidden":"approved",is_hidden:hidden,is_blurred:false}};
++            };
++            const c=expectedCatalog.pianoPeers;
++            state.collectionAdditions.push(peer(901,"Other reviewed digital piano",expectedBrand,c.sameMaker),peer(902,"Competing piano maker",c.otherMaker,c.otherProduct),
++              peer(903,"Separate console photo","Nintendo","Nintendo Switch 2"),peer(904,"Unreviewed piano package",expectedBrand,expectedProductLabel+" bundle"),peer(905,"Hidden piano photo",expectedBrand,expectedProductLabel,true));
++          }
+           if(expectedCatalog?.monitorPeers){
+             const peer=(n,title,brand,product_label,hidden=false)=>{
+               const id="95300000-0000-4000-8000-"+String(n).padStart(12,"0");
+@@ -17659,6 +17668,14 @@ test(discoveryPhotoRecovery
+             await choose("3D Printers").press("Enter");await tile(postTitle).waitFor();await tile("Other reviewed 3D printer").waitFor();await tile("Competing printer maker").waitFor();
+             await choose(expectedBrand).press("Enter");assert.equal(await tile("Competing printer maker").count(),0);await tile("Other reviewed 3D printer").waitFor();
+             await choose(expectedProductLabel).press("Enter");await tile(postTitle).waitFor();assert.equal(await tile("Other reviewed 3D printer").count(),0);assert.equal(precisionWithheldReads,0);
++          }else if(expectedCatalog.pianoPeers){
++            const choose=name=>page.getByRole("button",{name:"Browse creator-tagged "+categoryLabel+": "+name,exact:true});
++            const tile=name=>page.getByRole("button",{name:"Open "+name,exact:true});
++            await tile("Separate console photo").waitFor();assert.equal(await tile("Unreviewed piano package").count(),0);assert.equal(await tile("Hidden piano photo").count(),0);
++            await choose("Audio").press("Enter");assert.equal(await tile("Separate console photo").count(),0);
++            await choose("Digital Pianos").press("Enter");await tile(postTitle).waitFor();await tile("Other reviewed digital piano").waitFor();await tile("Competing piano maker").waitFor();
++            await choose(expectedBrand).press("Enter");assert.equal(await tile("Competing piano maker").count(),0);await tile("Other reviewed digital piano").waitFor();
++            await choose(expectedProductLabel).press("Enter");await tile(postTitle).waitFor();assert.equal(await tile("Other reviewed digital piano").count(),0);assert.equal(precisionWithheldReads,0);
+           }else if(expectedCatalog.monitorPeers){
+             const choose=name=>page.getByRole("button",{name:"Browse creator-tagged "+categoryLabel+": "+name,exact:true});
+             const tile=name=>page.getByRole("button",{name:"Open "+name,exact:true});
+@@ -18518,6 +18535,22 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,product,{id:null,category:"electronics",creatorDepartment:"Gaming",creatorLeaf:"Consoles",gamingPeers:{otherMaker,otherProduct,sameMaker},...(sourceOn?{url:expectedSource,sourceAttempt:true}:{})});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
++        if(["piano-roland","piano-korg"].includes(knownBrandMode)){
++          const [maker,model,alternate,wrongMaker,wrongModel]=knownBrandMode==="piano-roland"?["Roland","FP-30X","FP-60X","KORG","Liano"]:["KORG","Liano LIVE!","Liano","Roland","FP-30X"];
++          const button=name=>page.getByRole("button",{name,exact:true}),denied=visibleText("No supported product label was recognized. Your photo and caption are unchanged.");
++          const original=await labelBytes([maker.toUpperCase(),"MODEL NO. "+model.toUpperCase()]);
++          await pickPhoto(original,"fixture-typed-piano.png");await denied.waitFor();
++          assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);assert.equal(publishWrites,0);
++          await brand.fill(maker);await button("Brand suggestion: "+maker).press("Enter");const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});
++          await search.fill(wrongModel);await visibleText("No matching products for "+maker+". You can still post.").waitFor();
++          await search.fill(alternate);await button("Product suggestion: "+alternate+", "+alternate).press("Enter");await visibleText("Electronics · Filled from the product").waitFor();await button("Change selected product").press("Enter");
++          await search.fill(model);await button("Product suggestion: "+model+", "+model).press("Enter");
++          await visibleText("Electronics · Filled from the product").waitFor();await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
++          assert.equal(await page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}).inputValue(),"");
++          assert.equal(await button("Add official product page").count(),0);assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,model,{id:null,category:"electronics",creatorDepartment:"Audio",creatorLeaf:"Digital Pianos",pianoPeers:{sameMaker:alternate,otherMaker:wrongMaker,otherProduct:wrongModel}});
++          completeCreatorEndpoint(knownBrandMode);return;
++        }
+         if(["printer-creality","printer-anycubic","printer-elegoo","printer-prusa","printer-creality-source","printer-anycubic-source","printer-elegoo-source","printer-prusa-source","printer-creality-marked-on","printer-creality-marked-off","printer-anycubic-marked-on","printer-anycubic-marked-off"].includes(knownBrandMode)){
+           const marked=/-marked-(on|off)$/.test(knownBrandMode),markedOn=knownBrandMode.endsWith("-marked-on");
+           const sourceOn=knownBrandMode.endsWith("-source"),baseMode=knownBrandMode.replace(/(?:-source|-marked-(?:on|off))$/,"");
+diff --git a/scripts/test-reviewed-brand-name-hints.mjs b/scripts/test-reviewed-brand-name-hints.mjs
+index 1b618092..72e057df 100644
+--- a/scripts/test-reviewed-brand-name-hints.mjs
++++ b/scripts/test-reviewed-brand-name-hints.mjs
+@@ -12,7 +12,7 @@ test("121 manufacturer names have source evidence but no runtime URL, product or
+  assert.deepEqual(roster,sources.map(r=>({slug:"name-hint-"+r.slug,name:r.name})));
+  const catalogRows=[...brands,...food.brands].map(r=>({...r,id:null}));
+  const occupied=new Set(catalogRows.map(r=>key(r.name)));
+- const promoted=new Set(["Harley-Davidson","Indian Motorcycle","Triumph Motorcycles","Arctic Cat","Ski-Doo","Polaris","Dickies","Ralph Lauren","L.L.Bean","REI Co-op","Buck Mason","Kawasaki","OtterBox","PowerBlock","Bowers & Wilkins","Klipsch","Bang & Olufsen","Hario","Hydro Flask","Nalgene","All-Clad","Lodge Cast Iron","Bialetti","Minn Kota","Ducati","Honda","TEKTON","GEARWRENCH","Owala","Everlane","Creality","Anycubic","ELEGOO","Original Prusa"]);
++ const promoted=new Set(["Harley-Davidson","Indian Motorcycle","Triumph Motorcycles","Arctic Cat","Ski-Doo","Polaris","Dickies","Ralph Lauren","L.L.Bean","REI Co-op","Buck Mason","Kawasaki","OtterBox","PowerBlock","Bowers & Wilkins","Klipsch","Bang & Olufsen","Hario","Hydro Flask","Nalgene","All-Clad","Lodge Cast Iron","Bialetti","Minn Kota","Ducati","Honda","TEKTON","GEARWRENCH","Owala","Everlane","Creality","Anycubic","ELEGOO","Original Prusa","Roland","KORG"]);
+  assert.equal(new Set(roster.map(r=>key(r.name))).size,121);
+  for(const row of roster){
+   assert.equal(occupied.has(key(row.name)),promoted.has(row.name));
+diff --git a/scripts/test-reviewed-digital-piano-parents.mjs b/scripts/test-reviewed-digital-piano-parents.mjs
+new file mode 100644
+index 00000000..297e2577
+--- /dev/null
++++ b/scripts/test-reviewed-digital-piano-parents.mjs
+@@ -0,0 +1,87 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import roland from "../catalog-data/electronics/roland.json" with {type:"json"};
++import korg from "../catalog-data/electronics/korg.json" with {type:"json"};
++import taxonomy from "../catalog-data/taxonomy.json" with {type:"json"};
++import starter from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
++import printed from "../lib/reviewedManufacturerModelRoster.json" with {type:"json"};
++import official from "../lib/reviewedOfficialProductPages.json" with {type:"json"};
++import {creatorTaggedFitnessRows,creatorTaggedFitnessChoices,creatorTaggedFitnessPhotos,chooseCreatorTaggedFitnessStep} from "../lib/creatorTaggedFitnessBrowse.ts";
++import {indexUploadStarterProducts,rankUploadProductSuggestions} from "../lib/uploadProductSuggestionRank.ts";
++import {mergeReviewedBrandNameHints} from "../lib/reviewedBrandNameHints.ts";
++import {reviewPrintedNameHint,localKnownPrintedBrand,observedCompleteReviewedMakerSlugs} from "../lib/localKnownPrintedBrand.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {creatorLabelRelatedPhotos} from "../lib/creatorLabelRelatedPhotos.ts";
++const docs=[roland,korg],path=["audio","digital-pianos"];
++const expected=docs.flatMap(d=>d.products.map(p=>({d,p})));
++const id=n=>"96800000-0000-4000-8000-"+String(n).padStart(12,"0");
++const row=(n,brand,product_label,extra={})=>({id:id(n),title:"Fixture caption",category:"electronics",brand,product_label,user_id:id(999+n),price:null,url:null,image_url:"https://fixture.invalid/digital-piano-"+n+".png",catalog_product_id:null,catalog_variant_id:null,created_at:"2026-12-27T12:00:00Z",moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++test("eight explicit US manufacturer parents belong to the digital piano leaf, never a package or printed-label identity",()=>{
++ const leaf=taxonomy.categories.find(c=>c.slug==="electronics").subcategories.find(x=>x.slug===path[0]).subcategories.find(x=>x.slug===path[1]);assert.equal(leaf.name,"Digital Pianos");
++ assert.deepEqual(expected.map(x=>x.p.name),["FP-10","FP-30X","FP-60X","FP-90X","D1","Liano","C1 Air","Liano LIVE!"]);
++ const idx=indexUploadStarterProducts(starter),fromStarter=p=>({id:null,key:p.slug,name:p.name,model:p.model,category:p.category});
++ for(const {d,p} of expected){
++   const f=d.families.find(x=>x.slug===p.family);
++   assert.deepEqual(f.subcategoryPath,path);assert.deepEqual(p.subcategoryPath,path);
++   assert.equal(p.source.type,"manufacturer");assert.equal(p.source.market,"US");assert.equal(p.source.lastVerifiedAt,"2026-12-27");assert.equal(p.source.scope,"manufacturer-family-page");assert.equal(new URL(p.source.url).protocol,"https:");
++   assert.deepEqual(p.variants,[]);assert.equal(printed.some(x=>x.product===p.slug),false);assert.equal(official.some(x=>x.key===p.slug),false);
++   const choice=rankUploadProductSuggestions({brand:d.brand.slug,term:p.modelNumber,live:[],starter:idx,fromStarter});
++   assert.equal(choice[0]?.key,p.slug);assert.equal(choice[0]?.category,"electronics");
++   for(const other of docs.filter(x=>x!==d))assert.equal(rankUploadProductSuggestions({brand:other.brand.slug,term:p.modelNumber,live:[],starter:idx,fromStarter}).some(x=>x.key===p.slug),false);
++ }
++});
++test("promoted typed makers retain missing-catalog fallback, ordinary catalog wins, printed evidence is still withheld",()=>{
++ const known=brands.map(r=>({...r,id:null}));
++ for(const d of docs){
++   const local=known.find(r=>r.slug===d.brand.slug);
++   assert.deepEqual(mergeReviewedBrandNameHints(d.brand.name,[local],known,true),[local]);
++   assert.deepEqual(mergeReviewedBrandNameHints(d.brand.name,[],known,true),[]);
++   assert.deepEqual(mergeReviewedBrandNameHints(d.brand.name,[],[],true),[{slug:"name-hint-"+d.brand.slug,name:d.brand.name,id:null}]);
++   for(const p of d.products){
++     const lines=[d.brand.name,p.modelNumber].map(text=>({text,confidence:.99}));
++     assert.equal(localKnownPrintedBrand(lines),null);
++     assert.deepEqual(observedCompleteReviewedMakerSlugs(lines),[]);
++     assert.deepEqual(reviewPrintedNameHint(lines,true),{state:"none"});
++     assert.equal(localAutomaticLabelPick(lines),null);
++   }
++ }
++});
++test("the public creator photo funnel narrows digital piano → brand → exact model and never projects private or unreviewed labels",()=>{
++ const valid=expected.map(({d,p},i)=>row(i+1,d.brand.name,p.name));
++ const camera=row(20,"Canon","EOS R6 Mark II"),consolePhoto=row(21,"Nintendo","Nintendo Switch 2");
++ const invalid=[row(30,"Roland","FP-30X bundle"),row(31,"KORG","FP-30X"),row(32,"KORG","Liano LIVE"),row(33,"Roland","FP-30"),row(34,"Roland",null,{title:"FP-30X"}),row(35,"Roland","FP-30X",{catalog_product_id:id(44)}),row(36,"KORG","Liano",{catalog_variant_id:id(45)}),row(37,"KORG","C1 Air",{moderation:{product_id:id(37),status:"approved",is_hidden:true,is_blurred:false}}),row(38,"Roland","FP-30X",{image_url:null})];
++ const all=[...valid,camera,consolePhoto,...invalid],head=new Set(all.map(x=>x.id));
++ const rows=creatorTaggedFitnessRows(all,head,new Map(),true,"electronics",()=>{throw Error("no private piano label authorized");});
++ assert.deepEqual(rows.map(x=>x.photo),[...valid,camera,consolePhoto]);
++ const department=chooseCreatorTaggedFitnessStep(rows,{},path[0]),leaf=chooseCreatorTaggedFitnessStep(rows,department,path[1]);
++ const choices=creatorTaggedFitnessChoices(rows,leaf);
++ assert.deepEqual(choices.map(x=>[x.id,x.count]),[["korg",4],["roland",4]]);
++ const maker=chooseCreatorTaggedFitnessStep(rows,leaf,"roland");
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,maker),valid.slice(0,4));
++ const exact=chooseCreatorTaggedFitnessStep(rows,maker,"roland-fp-30x");
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,exact),[valid[1]]);
++ assert.deepEqual(creatorTaggedFitnessRows(all,head,new Map(),false,"electronics"),[]);
++ const peer=row(39,"Roland","FP-30X");
++ assert.deepEqual(creatorLabelRelatedPhotos(valid[1],all.concat(peer),new Set(),()=>true,null,true,false,true),[peer]);
++});
++
++test("Liano and Liano LIVE! never merge by family or caption",()=>{
++ const rows=[row(70,"KORG","Liano"),row(71,"KORG","Liano LIVE!"),row(72,"KORG",null,{title:"Liano LIVE!"})];
++ const idx=indexUploadStarterProducts(starter),fromStarter=p=>({id:null,key:p.slug,name:p.name,model:p.model,category:p.category});
++ assert.deepEqual(rankUploadProductSuggestions({brand:"korg",term:"Liano",live:[],starter:idx,fromStarter}).map(x=>x.key),["korg-liano","korg-liano-live"]);
++ assert.equal(rankUploadProductSuggestions({brand:"korg",term:"Liano LIVE!",live:[],starter:idx,fromStarter})[0]?.key,"korg-liano-live");
++ const exact=creatorLabelRelatedPhotos(rows[1],rows,new Set(),()=>true,null,true,false,true);
++ assert.deepEqual(exact,[]);
++});
++
++test("typed piano composer tests require their exact returning-creator endpoint",async()=>{
++ const {requiredCreatorJourneyEndpoint}=await import("./fixtures/canonical-mode-routing.mjs");
++ const {environmentForCheck,selectChecks}=await import("./pilot-regressions.mjs");
++ for(const [name,knownBrandMode,webkit] of [["pianoRolandCreatorViewer","piano-roland",undefined],["webkitPianoKorgCreatorViewer","piano-korg","1"]]){
++  assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);
++  const env=environmentForCheck({SUPABASE_ACCESS_TOKEN:"fixture-invalid"},name);
++  assert.equal(env.PENCHANT_SMOKE_KNOWN_PRINTED_BRAND,knownBrandMode);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,webkit);assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);
++  assert.deepEqual(selectChecks(["--suite",name,"--plan"]).names,[name]);
++ }
++});

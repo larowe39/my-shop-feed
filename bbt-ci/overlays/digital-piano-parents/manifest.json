@@ -1,0 +1,83 @@
+{
+  "sourceCommit": "0e6e54e6d60d1980cf07d59400769696707f714b",
+  "baseSource": "d45862b805eda30cb06ab8f998064d16db73744f",
+  "baseOverlaySha256": "e472068132dac5c2ad71a5b1e592a31bc9a4caf59c2abff812a8723cbdb38441",
+  "patchSha256": "1516ee0633b8db3be27ebfe5ee2faa4f3b71247ce8642e92d226ef187569ae8a",
+  "files": [
+    {
+      "path": "catalog-data/electronics/korg.json",
+      "beforeSha256": null,
+      "afterSha256": "c539a258b7c1f777632a3ecb14975641d5ef9b4b477610865ff3a08ba0d8c58d"
+    },
+    {
+      "path": "catalog-data/electronics/roland.json",
+      "beforeSha256": null,
+      "afterSha256": "cd82396be14ad055d393db18b41ebe929a49431dd0b85713075576e730256689"
+    },
+    {
+      "path": "catalog-data/taxonomy.json",
+      "beforeSha256": "a24be3b58e3ba6b611bea0ca6cae61ce1ea82b5a7f60422987f71e5627b21eca",
+      "afterSha256": "b1cb235f79e343c51f3b075470b2742253ddff9cebf285aafd67b8905bdcccd8"
+    },
+    {
+      "path": "docs/reviewed-digital-piano-parents.md",
+      "beforeSha256": null,
+      "afterSha256": "a3930550e7da17ddf3e6e09205be3a1e5afba214ee2c88da617b90fd756b5ea9"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "5d06e516bcb546b167d561a42d69479bfe67fc272f156a09044a529dfceada0a",
+      "afterSha256": "a0cc59ebaec694b8e7b44009e521aba643158e8bbb4e033de4a912bd7af99842"
+    },
+    {
+      "path": "lib/localKnownPrintedBrand.ts",
+      "beforeSha256": "f1d6a0ea41c4429ae4dbdc823b808260af73e20d35f2c3f8c80db2c2fcc51e29",
+      "afterSha256": "b1d6da874274a3e003833a0861391cdf010bab5720d413ec6782324e35780ef8"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "27780c2c330fcf9bf5f9ed217cfae6ab5a2b3ea06d32d0d051cc30f943ee0bb9",
+      "afterSha256": "517339cfa0d4b778c454545e61346bd1ab434edfb093bd56bae75fb12a54f518"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "a0530bc8e636aef1782cd5082a5846d8b08b546571d28cea57da026c4699a9e0",
+      "afterSha256": "59d68068bf7e0e34e5c8ab848e3924db24e02f60f267f5c5dcb2cfe66bcebe3b"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "f4b35b5453c465826cc756e5961af259b9211d6861242a00aaae4d4f0ad29f02",
+      "afterSha256": "8ac81d87398294f83af866391445cc2e7d93f057c88cd5e41441b64af5ed78ca"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "bb937ba8b3ab02d11ac1ddbe46b44019e8e65f4e3a2b4b70038d1a60133e066a",
+      "afterSha256": "46cb74f55d5f628969f5e48be88c7fc8004692f572e130e82cc2996689d480a2"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "cd84fcdd948b08675307a0edccc032772a4354ee6cb508928342ba736567d250",
+      "afterSha256": "507dc12a102ba3328e6da480ba4e2fc2d3666ee612e51071a10e6ed711f334a3"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "3d2cd9ad31cc62da4d8dea197735220fd4134c06bcd0e46365e4d794a897da52",
+      "afterSha256": "31f9d3446db7e7b37f6cf6e6743ba81c13dba135df89ec5d30f8a46b73c18be2"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "5969b324d077023dab1528ead62a668ecf1382c3642f5892f8b114ca9c6efba0",
+      "afterSha256": "aa029d42a62064285ab4aeb3f43f141b9f6d55342e2b06042b9676ffd4957cbc"
+    },
+    {
+      "path": "scripts/test-reviewed-brand-name-hints.mjs",
+      "beforeSha256": "dd5892ffa912e5873abe2128d67c886f0bca8c5fd31870b4b33720a93fd411b5",
+      "afterSha256": "5215e7b2acbf70170c290ffde83fbaf5dee2ee5e8780590ddc2fc1a6c0c087a5"
+    },
+    {
+      "path": "scripts/test-reviewed-digital-piano-parents.mjs",
+      "beforeSha256": null,
+      "afterSha256": "f29a6fea1439ca61fe2f5e787c0e48f0033d5f4998e7b22180f5b94c59117f9d"
+    }
+  ]
+}
