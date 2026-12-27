@@ -22,15 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Creator clear optional details and outbound review
+          - group: Linked tag detach review on and off
             engine: chromium
-            suites: '--suite clearOptionalPhotoDetails --suite viewerSourceRecheck'
-          - group: Creator context retirement and receipt echo
-            engine: chromium
-            suites: '--suite creatorPostContextEditRetained --suite creatorPostContextEditWrongEcho'
-          - group: Creator context revision on WebKit
+            suites: '--suite creatorPostContextLinkedDetach --suite creatorPostContextLinkedDetachOff'
+          - group: Linked tag detach on WebKit
             engine: webkit
-            suites: '--suite webkitCreatorContextEdit'
+            suites: '--suite webkitCreatorPostContextLinkedDetach'
+          - group: Existing unlinked race and returning viewer edit
+            engine: chromium
+            suites: '--suite creatorPostContextEditRace --suite postEditLostReceiptViewer'
+          - group: Guarded tag removal policies and native source
+            engine: native
+            suites: ''
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -5275,10 +5278,38 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 3-file planned-geometry-evidence-seal overlay.")
           PYOVERLAY
+      - name: Verify exact linked-tag-retained-source-review overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/linked-tag-retained-source-review")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="9bda022584fe713cd76ed1201f513da69a5efe9c993f3ca461ffb088ef1ca27b" and len(m["files"])==7
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="8697c699c9c15f3b46be6f69213ce2c80b201e64549ef048b3245846fbeab910"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 7-file linked-tag-retained-source-review overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify detach, context receipt and isolated suite policies
+        if: matrix.engine == 'native'
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-pilot-regressions.mjs scripts/test-creator-post-context-review.mjs scripts/test-listing-catalog-tag.mjs scripts/test-listing-edit-write-deadline.mjs
+          npx --no-install tsc --noEmit
+          node scripts/check-native-pilot.mjs 'app/edit/[id].tsx' lib/creatorPostContextReview.ts
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'
@@ -5292,6 +5323,7 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
       - name: Verify creator edit and viewer continuity
+        if: matrix.engine != 'native'
         timeout-minutes: 6
         env:
           SUITES: ${{ matrix.suites }}

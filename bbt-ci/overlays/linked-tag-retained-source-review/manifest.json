@@ -1,0 +1,43 @@
+{
+  "baseSource": "1da0ef3a12232e54803c577813f1e84fd98e9b21",
+  "candidateSource": "042bf58b911a54363b931bdd77cac7933e8ce261",
+  "baseOverlaySha256": "9bda022584fe713cd76ed1201f513da69a5efe9c993f3ca461ffb088ef1ca27b",
+  "patchSha256": "8697c699c9c15f3b46be6f69213ce2c80b201e64549ef048b3245846fbeab910",
+  "files": [
+    {
+      "path": "app/edit/[id].tsx",
+      "beforeSha256": "50f740d952fb9deb10dfebe372edf3963809ec01ef11ff859469c91845c5b0dd",
+      "afterSha256": "0551a1b3276184d5e6cb222051faf9ee5be985cb9dfd76050943cfa2a5ae7a6d"
+    },
+    {
+      "path": "lib/creatorPostContextReview.ts",
+      "beforeSha256": "3b5229ee826879804b91a4232743185182149621da16f5b19b5bd22ea9197849",
+      "afterSha256": "2419ec83049a002a098b4dd3b00d0b50947e35526e2837b6c23601689670aa43"
+    },
+    {
+      "path": "scripts/fixtures/creator-post-context-edit.mjs",
+      "beforeSha256": "63dfc033aea8a20fda4dd1f294f0d28bcef5a518004b6c104b5f63f04ee7b995",
+      "afterSha256": "3e54c88b982595234f35d2cf2941d1c871b3f2bee64cdaaf4d53e560e0c6a157"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "78a55195821c45e79f52441e4ef96a06b3e47f8d6120d706a3e02856f7dd531b",
+      "afterSha256": "58315874377445bff9e257f49ce00a60ad30f810ea71fc0908aea176463466d0"
+    },
+    {
+      "path": "scripts/test-creator-post-context-review.mjs",
+      "beforeSha256": "1a6bce4cabe02ca5d002d9ffde813fba13cb20ebdc5f16ad2f2018ab7761e63f",
+      "afterSha256": "22bb22625d12545e6384cada09023277fdabe1ed6f82663312555014ac0b2994"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "eead2435f85b9fbb5ec2759e3c61a793287e70ba2d5b26feff98305032093950",
+      "afterSha256": "1d449c64cbec0ae472b09bde2afb712a81565da1d182df0554f14cace90ca73d"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "aafb033f2e1fe47cf0d057e58841f6e0f0c0bdae583b48ca55a316c4c6273d96",
+      "afterSha256": "a953808dd36fc53d67c3d633d7518385f81512aadbe2e87c225a4637cb0ad0a9"
+    }
+  ]
+}
