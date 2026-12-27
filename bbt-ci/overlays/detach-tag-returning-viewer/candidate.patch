@@ -1,0 +1,101 @@
+diff --git a/scripts/fixtures/creator-post-context-edit.mjs b/scripts/fixtures/creator-post-context-edit.mjs
+index 5733c864..3492a96f 100644
+--- a/scripts/fixtures/creator-post-context-edit.mjs
++++ b/scripts/fixtures/creator-post-context-edit.mjs
+@@ -3,16 +3,16 @@ import {testerEmail,testerPassword,commerceCreatorId,commerceBuyerEmail,commerce
+ import {ownedEditListingId as id} from "./iphone-beta-seller-edit.mjs";
+ 
+ export async function exerciseCreatorPostContextEdit({page,origin,photoBytes,mode,state}){
+- const returning=mode==="attach-viewer",attach=returning||mode==="attach-review"||mode==="attach-review-off",linked=mode==="linked-detach"||mode==="linked-detach-off",on=!["off","linked-detach-off","attach-review-off"].includes(mode),race=mode==="race",retained=mode==="retained",wrongEcho=mode==="wrong-echo",originalSource="https://example.invalid/sony-model?ref=fixture",
++ const detachReturning=mode==="detach-viewer",returning=mode==="attach-viewer"||detachReturning,attach=mode==="attach-viewer"||mode==="attach-review"||mode==="attach-review-off",linked=detachReturning||mode==="linked-detach"||mode==="linked-detach-off",on=!["off","linked-detach-off","attach-review-off"].includes(mode),race=mode==="race",retained=mode==="retained",wrongEcho=mode==="wrong-echo",originalSource="https://example.invalid/sony-model?ref=fixture",
+   changedSource="https://example.invalid/second-editor-source",image=origin+"/creator-context-original.png",detail=origin+"/"+id;
+- const siblingId="93800000-0000-4000-8000-000000000002",oldId="93800000-0000-4000-8000-000000000003";
++ const siblingId="93800000-0000-4000-8000-000000000002",oldId="93800000-0000-4000-8000-000000000003",originalTag="93800000-0000-4000-8000-000000000080";
+  let current={id,user_id:commerceCreatorId,title:"Owner synthetic headphones",brand:"Sony",product_label:"WH-1000XM6",category:"electronics",
+   price:null,url:originalSource,caption:null,image_url:image,catalog_product_id:null,catalog_variant_id:null,created_at:"2026-12-24T07:00:00Z",
+   product_moderation:{product_id:id,status:"approved",is_hidden:false,is_blurred:false}};
+- if(linked)current={...current,product_label:null,catalog_product_id:"93800000-0000-4000-8000-000000000080",catalog_variant_id:"93800000-0000-4000-8000-000000000081"};
++ if(linked)current={...current,product_label:null,catalog_product_id:originalTag,catalog_variant_id:"93800000-0000-4000-8000-000000000081"};
+  const sibling={...current,catalog_product_id:null,catalog_variant_id:null,id:siblingId,title:"Public JBL comparison",brand:"JBL",product_label:"Boombox 4",url:null,image_url:origin+"/creator-context-jbl.png",
+   user_id:"00000000-0000-4000-8000-000000000003",product_moderation:{...current.product_moderation,product_id:siblingId}};
+- const old={...current,catalog_product_id:null,catalog_variant_id:null,product_label:"WH-1000XM6",id:oldId,title:"Public Sony comparison",url:null,image_url:origin+"/creator-context-sony.png",
++ const old={...current,catalog_product_id:detachReturning?originalTag:null,catalog_variant_id:null,product_label:detachReturning?null:"WH-1000XM6",id:oldId,title:"Public Sony comparison",url:null,image_url:origin+"/creator-context-sony.png",
+   user_id:sibling.user_id,product_moderation:{...current.product_moderation,product_id:oldId}};
+  const patches=[],writes=[];
+  let expectedPatch,competing=false;
+@@ -23,6 +23,7 @@ export async function exerciseCreatorPostContextEdit({page,origin,photoBytes,mod
+  await page.route(u=>u.origin===origin&&u.pathname.startsWith("/rest/v1/catalog_"),r=>{
+   const u=new URL(r.request().url()),q=u.searchParams;
+   if(attach&&u.pathname==="/rest/v1/catalog_brands"&&(q.get("name")?.toLowerCase().includes("fixture attach maker")||q.get("id")?.includes(attachBrand.id)))return r.fulfill({json:[attachBrand]});
++  if(detachReturning&&u.pathname==="/rest/v1/catalog_products"&&q.get("id")?.includes(originalTag))return r.fulfill({json:[{id:originalTag,name:"Fixture old tagged headphones",model_number:null}]});
+   if(attach&&u.pathname==="/rest/v1/catalog_products"&&(q.get("brand_id")==="eq."+attachBrand.id||q.get("id")?.includes(attachProduct.id)))return r.fulfill({json:[attachProduct]});
+   return r.fulfill({json:[]});
+  });
+@@ -69,8 +70,13 @@ export async function exerciseCreatorPostContextEdit({page,origin,photoBytes,mod
+  const signOut=async()=>{await page.goto(origin+"/profile");await b("Sign Out").press("Enter");await page.getByRole("heading",{name:"PENCHANT · Account required",exact:true}).waitFor();};
+  if(returning){
+   await page.goto(origin+"/sign-in");await signIn(commerceBuyerEmail);await page.goto(detail);
+-  await visible("Product named by creator: WH-1000XM6").waitFor();await b("Open Link").waitFor();
+-  await b("Save product").press("Enter");await b("Remove saved product").waitFor();assert.equal(saveWrites,1);
++  if(detachReturning){
++   await b("Show tagged product").press("Enter");await page.getByRole("heading",{name:"Fixture old tagged headphones",exact:true}).waitFor();
++   await b("Open Link").waitFor();await b("Save product").press("Enter");await b("Remove saved product").waitFor();
++   await page.goto(origin+"/tagged/"+originalTag);await b("Open "+current.title).waitFor();await b("Open "+old.title).waitFor();
++  }else await visible("Product named by creator: WH-1000XM6").waitFor();
++  if(!detachReturning){await b("Open Link").waitFor();await b("Save product").press("Enter");await b("Remove saved product").waitFor();}
++  assert.equal(saveWrites,1);
+   await signOut();
+  }
+  await page.goto(origin+"/sign-in");await signIn(testerEmail);await edit();
+@@ -134,6 +140,25 @@ export async function exerciseCreatorPostContextEdit({page,origin,photoBytes,mod
+   assert.equal(current.url,on?null:originalSource);
+   await visible("Product named by creator: Boombox 4").waitFor();
+   if(on)assert.equal(await b("Open Link").count(),0);
++  if(detachReturning){
++   await signOut();await page.goto(origin+"/sign-in");await signIn(commerceBuyerEmail);
++   // The original gallery has a separate approved photo, so no false empty
++   // state can hide the detached listing or suppress its unrelated neighbor.
++   await page.goto(origin+"/tagged/"+originalTag);await b("Open "+old.title).waitFor();
++   assert.equal(await b("Open "+current.title).count(),0);
++   await page.goto(origin+"/categories");
++   await b("Browse Electronics category").click();await b("Browse Electronics: Creator-tagged electronics").press("Enter");
++   await b("Browse creator-tagged Electronics: Audio").press("Enter");await b("Browse creator-tagged Electronics: Portable Speakers").press("Enter");
++   await b("Browse creator-tagged Electronics: JBL").press("Enter");await b("Browse creator-tagged Electronics: Boombox 4").press("Enter");
++   await b("Open "+current.title).press("Enter");await waitDetail();
++   await visible("Product named by creator: Boombox 4").waitFor();await b("Remove saved product").waitFor();
++   assert.equal(await b("Open Link").count(),0);assert.equal(await b("Show tagged product").count(),0);assert.equal(await b("Edit Post").count(),0);
++   await page.waitForFunction(src=>[...document.images].some(im=>im.src===src&&im.complete&&im.naturalWidth>0),image);
++   await page.goto(origin+"/profile");const tile=b("Open "+current.title);await tile.waitFor();await page.reload();await tile.waitFor();
++   await tile.press("Enter");await waitDetail();await b("Remove saved product").waitFor();await visible("Product named by creator: Boombox 4").waitFor();
++   assert.equal(await b("Show tagged product").count(),0);assert.equal(await b("Open Link").count(),0);
++   assert.equal(saveWrites,1);assert.equal(patches.length,1);assert.equal(state.commerceBuyerSignIns,2);
++  }
+   assert.equal(state.shopClicks+state.commerceBuyerShopClicks,0);
+   return;
+  }
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 988ec2bd..8d973c01 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1597,6 +1597,8 @@ const baseSuites = Object.freeze({
+   creatorPostContextAttachReviewOff:{PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"attach-review-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitCreatorPostContextAttachReview:{PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"attach-review",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorPostContextLinkedDetach:{PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"linked-detach",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  creatorPostContextDetachViewer:{PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"detach-viewer",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitCreatorPostContextDetachViewer:{PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"detach-viewer",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorPostContextLinkedDetachOff:{PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"linked-detach-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitCreatorPostContextLinkedDetach:{PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"linked-detach",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorPostContextEditOff:{PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index 19520ec2..67dcf295 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1291,7 +1291,7 @@ test("reviewed home appliance printed fixtures isolate on/off and actual WebKit
+ 
+ test("linked detach creator review has explicit on, off and WebKit fixture modes",()=>{
+  const parent={EXPO_PUBLIC_SUPABASE_URL:"not-for-fixture",EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_EDIT_REVIEW:"1",SUPABASE_ACCESS_TOKEN:"not-for-fixture"};
+- for(const [suite,mode,engine] of [["creatorPostContextLinkedDetach","linked-detach",undefined],["creatorPostContextLinkedDetachOff","linked-detach-off",undefined],["webkitCreatorPostContextLinkedDetach","linked-detach","1"],["creatorPostContextAttachReview","attach-review",undefined],["creatorPostContextAttachReviewOff","attach-review-off",undefined],["webkitCreatorPostContextAttachReview","attach-review","1"],["creatorPostContextAttachViewer","attach-viewer",undefined],["webkitCreatorPostContextAttachViewer","attach-viewer","1"]]){
++ for(const [suite,mode,engine] of [["creatorPostContextLinkedDetach","linked-detach",undefined],["creatorPostContextLinkedDetachOff","linked-detach-off",undefined],["webkitCreatorPostContextLinkedDetach","linked-detach","1"],["creatorPostContextAttachReview","attach-review",undefined],["creatorPostContextAttachReviewOff","attach-review-off",undefined],["webkitCreatorPostContextAttachReview","attach-review","1"],["creatorPostContextAttachViewer","attach-viewer",undefined],["webkitCreatorPostContextAttachViewer","attach-viewer","1"],["creatorPostContextDetachViewer","detach-viewer",undefined],["webkitCreatorPostContextDetachViewer","detach-viewer","1"]]){
+   const env=environmentForCheck(parent,suite);
+   assert.equal(env.PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT,mode);
+   assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,engine);
