@@ -6577,12 +6577,12 @@ jobs:
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          overlay=pathlib.Path("bbt-ci/overlays/core-operator-taxonomy-refresh")
+          overlay=pathlib.Path("bbt-ci/overlays/core-operator-taxonomy-refresh-sanitized")
           sha=lambda b:hashlib.sha256(b).hexdigest()
           m=json.loads((overlay/"manifest.json").read_text())
-          assert m["baseOverlaySha256"]=="23086e38cea2290827b009aab1f16669bfe911af7df5c4233e46e333cb086e44" and len(m["files"])==5
+          assert m["baseOverlaySha256"]=="23086e38cea2290827b009aab1f16669bfe911af7df5c4233e46e333cb086e44" and len(m["files"])==4 and m["privateDocumentationExcluded"] is True
           patch=(overlay/"candidate.patch").read_bytes()
-          assert sha(patch)==m["patchSha256"]=="71cc6b12f48517fc414aa28699577caaad3ce3d14f1f7d5dcf82d20986e84f48"
+          assert sha(patch)==m["patchSha256"]=="2f41f6e105d4e05ca09ec280c4cedf655ad19f459dc0b9c1fdbddb383c414fab"
           for f in m["files"]:
             path=root/f["path"]
             assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("catalog-data/","docs/","app/","components/","lib/","scripts/"))
@@ -6591,7 +6591,7 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
           for f in m["files"]:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
-          print("Verified five exact corrected baseline and two-phase operator taxonomy files.")
+          print("Verified four sanitized exact corrected baseline and two-phase operator taxonomy files.")
           PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
