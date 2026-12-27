@@ -1,0 +1,222 @@
+diff --git a/app/(tabs)/index.tsx b/app/(tabs)/index.tsx
+index c512f964..4b8d9a46 100644
+--- a/app/(tabs)/index.tsx
++++ b/app/(tabs)/index.tsx
+@@ -5,6 +5,7 @@ import { useAppearanceStyles } from "../../hooks/PenchantAppearance";
+ import { PAGED_NICHE_MIX } from "../../lib/discoveryPageNicheMix";
+ import { PHOTO_POST_CAPTION_ENABLED } from "../../lib/photoPostCaption";
+ import { PAGED_FOR_YOU_FEED, PAGED_FOLLOWING_FEED, appendFeedPageBatches, feedPageProduct, reviewedFollowingPresentation, type FeedPageRow } from "../../lib/feedPagePresentation";
++import {claimFeedPage,feedPageScrollEdge,releaseFeedPageBudget,type FeedPageClaim} from "../../lib/feedPageContinuation";
+ import { normalizeFollowingCreatorScope } from "../../lib/discoveryCatalogPageQuery";
+ import { useDiscoveryCatalogPages } from "../../hooks/useDiscoveryCatalogPages";
+ import {useReviewedViewerPhotoWallEligibility} from "../../hooks/useReviewedViewerPhotoWallEligibility";
+@@ -41,6 +42,7 @@ import {
+   StyleSheet,
+   Text,
+   View,
++  type NativeScrollEvent, type NativeSyntheticEvent,
+ } from "react-native";
+ import { ProductFeedCard } from "../../components/ProductFeedCard";
+ import { FeedSavedPhotoOrganizer } from "../../components/FeedSavedPhotoOrganizer";
+@@ -312,14 +314,34 @@ export default function FeedScreen() {
+   const followingTailReview=activeFeedMode==="following"&&followingPagerEnabled&&reviewedFeedEnabled?reviewedFollowingOlder.status:"disabled";
+   const followingTailChecking=followingTailReview==="loading",followingTailUnavailable=followingTailReview==="unavailable";
+ 
+-  const automaticPage = useRef<string | null>(null);
++  const automaticPage = useRef<FeedPageClaim|null>(null);
++  const committedPagerScope=useRef<symbol|null>(null);
++  useLayoutEffect(()=>{
++    committedPagerScope.current=activePager.scope;
++    return()=>{if(committedPagerScope.current===activePager.scope)committedPagerScope.current=null;};
++  },[activePager.scope]);
++  const currentFeedPager=()=>feedFocused.current&&committedPagerScope.current===activePager.scope;
+   const onFeedEndReached = () => {
+-    if (!showPager || !activePager.more || activePager.loading || activePager.unavailable || followingTailChecking || followingTailUnavailable || !feedFocused.current) return;
+-    const trigger = JSON.stringify([userId,activeFeedMode,followingPagingRequested?followingScope:null,feedCatalogWindow?.revision,displayedProducts.length]);
+-    if (automaticPage.current === trigger) return;
+-    automaticPage.current = trigger;
++    if(!currentFeedPager())return;
++    const claim=claimFeedPage(automaticPage.current,{
++      scope:activePager.scope,batchCount:activePager.batches.length,visibleCount:displayedProducts.length,
++      ready:showPager,focused:feedFocused.current,more:activePager.more,loading:activePager.loading,
++      unavailable:activePager.unavailable,classifying:followingTailChecking||followingTailUnavailable,
++    });
++    if(!claim)return;
++    automaticPage.current=claim;
+     void activePager.loadMore();
+   };
++  const onFeedScroll=(event:NativeSyntheticEvent<NativeScrollEvent>)=>{
++    if(!currentFeedPager()||!showPager)return;
++    const {contentOffset,contentSize,layoutMeasurement}=event.nativeEvent;
++    const edge=feedPageScrollEdge({offset:contentOffset.y,contentHeight:contentSize.height,viewportHeight:layoutMeasurement.height});
++    if(edge==="away")automaticPage.current=releaseFeedPageBudget(automaticPage.current,activePager.scope);
++    else if(edge==="near")onFeedEndReached();
++  };
++  const requestFeedPage=()=>{
++    if(currentFeedPager()&&showPager&&activePager.more&&!activePager.loading&&!followingTailChecking&&!followingTailUnavailable)void activePager.loadMore();
++  };
+   const renderFeedPageFooter = () => {
+     if (!showPager) return null;
+     return <View style={styles.pageFooter}>
+@@ -331,7 +353,7 @@ export default function FeedScreen() {
+         : activePager.unavailable && !activePager.more ? <Pressable accessibilityRole="button" style={styles.emptySecondaryAction} onPress={() => void onRefresh()}>
+           <Text style={themedText(styles.emptySecondaryText)}>Refresh Feed to load older photos</Text>
+         </Pressable>
+-        : activePager.more ? <Pressable accessibilityRole="button" style={styles.emptySecondaryAction} onPress={() => void activePager.loadMore()}>
++        : activePager.more ? <Pressable accessibilityRole="button" style={styles.emptySecondaryAction} onPress={requestFeedPage}>
+           <Text style={themedText(styles.emptySecondaryText)}>{activePager.unavailable ? "Retry older feed photos" : "Load older feed photos"}</Text>
+         </Pressable>
+         : displayedProducts.length > 0 ? <>
+@@ -823,6 +845,7 @@ export default function FeedScreen() {
+ 
+         <FlatList
+           ref={feedList}
++          testID="feed-photo-list"
+           data={displayedProducts}
+           keyExtractor={(item) => String(item.id)}
+           showsVerticalScrollIndicator={false}
+@@ -845,6 +868,8 @@ export default function FeedScreen() {
+               colors={[color("#18181b")]}
+             />
+           }
++          onScroll={showPager?onFeedScroll:undefined}
++          scrollEventThrottle={32}
+           onEndReached={showPager ? onFeedEndReached : undefined}
+           onEndReachedThreshold={0.3}
+           ListFooterComponent={showPager ? renderFeedPageFooter() ?? undefined : followingPagingRequested&&!followingScope&&displayedProducts.length>0?<Text style={themedText(styles.loadingText)}>Older Following photos aren’t available in this build</Text>:undefined}
+diff --git a/lib/feedPageContinuation.ts b/lib/feedPageContinuation.ts
+new file mode 100644
+index 00000000..1401ebc0
+--- /dev/null
++++ b/lib/feedPageContinuation.ts
+@@ -0,0 +1,28 @@
++// Feed's visible photo count is not proof that its chronological cursor moved.
++// A fully withheld raw page can advance without adding a rendered card. Keep
++// the end-of-list claim scoped to the live pager/credential and raw batch.
++export const FEED_EMPTY_END_BUDGET=3;
++export type FeedPageClaim={scope:symbol;batchCount:number;visibleCount:number;unchanged:number};
++type Input={scope:symbol;batchCount:number;visibleCount:number;ready:boolean;focused:boolean;
++  more:boolean;loading:boolean;unavailable:boolean;classifying:boolean};
++export function claimFeedPage(previous:FeedPageClaim|null,input:Input):FeedPageClaim|null{
++  if(!input.ready||!input.focused||!input.more||input.loading||input.unavailable||input.classifying||
++     !Number.isSafeInteger(input.batchCount)||input.batchCount<0||
++     !Number.isSafeInteger(input.visibleCount)||input.visibleCount<0)return null;
++  const prior=previous?.scope===input.scope?previous:null;
++  if(prior&&prior.batchCount>=input.batchCount)return null;
++  const unchanged=prior?.visibleCount===input.visibleCount?prior.unchanged+1:0;
++  if(unchanged>=FEED_EMPTY_END_BUDGET)return null;
++  return {scope:input.scope,batchCount:input.batchCount,visibleCount:input.visibleCount,unchanged};
++}
++// Moving back from the bottom lets a fresh deliberate approach spend a new
++// bounded continuation budget, but never repeats an already claimed cursor.
++export function releaseFeedPageBudget(previous:FeedPageClaim|null,scope:symbol):FeedPageClaim|null{
++  if(!previous||previous.scope!==scope||previous.unchanged===0)return previous;
++  return {...previous,unchanged:0};
++}
++export function feedPageScrollEdge(input:{offset:number;contentHeight:number;viewportHeight:number}):"near"|"away"|null{
++  if(![input.offset,input.contentHeight,input.viewportHeight].every(Number.isFinite)||
++     input.contentHeight<=0||input.viewportHeight<=0)return null;
++  return input.contentHeight-Math.max(0,input.offset)-input.viewportHeight<=input.viewportHeight*.3?"near":"away";
++}
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 0c23f317..8545253d 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1384,6 +1384,8 @@ const baseSuites = Object.freeze({
+   onboardingRetry: { PENCHANT_SMOKE_ONBOARDING_RECOVERY: "1" },
+   feedRefreshAlsoResetsDiscover: { PENCHANT_SMOKE_DISCOVER_REFRESH_BOUNDARY: "1", PENCHANT_SMOKE_PAGED_FOR_YOU_FEED: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "food-drink-pilot", PENCHANT_SMOKE_PAGED_DISCOVER: "1", PENCHANT_SMOKE_PAGED_DISCOVER_WALL: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   feedRefreshReplacesCursor: { PENCHANT_SMOKE_FEED_REFRESH_CURSOR: "1", PENCHANT_SMOKE_PAGED_FOR_YOU_FEED: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "food-drink-pilot", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  feedEmptyCursor:{PENCHANT_SMOKE_PAGED_FOR_YOU_FEED:"1",PENCHANT_SMOKE_FEED_EMPTY_CURSOR:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitFeedEmptyCursor:{PENCHANT_SMOKE_PAGED_FOR_YOU_FEED:"1",PENCHANT_SMOKE_FEED_EMPTY_CURSOR:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   continuousFeedReviewBoundary: { PENCHANT_SMOKE_PAGED_FOR_YOU_FEED: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "food-drink-pilot",
+     PENCHANT_SMOKE_PAGED_DISCOVER: "1", PENCHANT_SMOKE_PAGED_DISCOVER_WALL: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   continuousFeedReviewBoundaryFromSearch: { PENCHANT_SMOKE_PAGED_FOR_YOU_FEED: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "food-drink-pilot",
+diff --git a/scripts/test-feed-page-continuation.mjs b/scripts/test-feed-page-continuation.mjs
+new file mode 100644
+index 00000000..6fb4d3e9
+--- /dev/null
++++ b/scripts/test-feed-page-continuation.mjs
+@@ -0,0 +1,31 @@
++import assert from "node:assert/strict";
++import {test} from "node:test";
++import {claimFeedPage,feedPageScrollEdge,releaseFeedPageBudget,FEED_EMPTY_END_BUDGET} from "../lib/feedPageContinuation.ts";
++const scope=Symbol(),base={scope,batchCount:0,visibleCount:12,ready:true,focused:true,more:true,loading:false,unavailable:false,classifying:false};
++test("same visible count advances the raw cursor once, with bounded empty pages",()=>{
++ let state=null;
++ for(let n=0;n<FEED_EMPTY_END_BUDGET;n++){
++  state=claimFeedPage(state,{...base,batchCount:n});assert.ok(state);
++  assert.equal(claimFeedPage(state,{...base,batchCount:n}),null);
++ }
++ assert.equal(claimFeedPage(state,{...base,batchCount:3}),null);
++ assert.equal(claimFeedPage(state,{...base,batchCount:1}),null,"retired earlier batch cannot spend a later cursor");
++ assert.ok(claimFeedPage(state,{...base,batchCount:3,visibleCount:13}));
++ const released=releaseFeedPageBudget(state,scope);assert.equal(released.batchCount,state.batchCount);
++ assert.equal(claimFeedPage(released,{...base,batchCount:2}),null);
++ assert.ok(claimFeedPage(released,{...base,batchCount:3}));
++});
++test("retiring the viewer, credential, route or Feed mode resets only the appropriate pager",()=>{
++ const state=claimFeedPage(null,base);
++ assert.ok(claimFeedPage(state,{...base,scope:Symbol()}));
++ for(const changes of [{focused:false},{ready:false},{more:false},{loading:true},{unavailable:true},{classifying:true},{batchCount:NaN},{visibleCount:-1}]){
++  assert.equal(claimFeedPage(null,{...base,...changes}),null);
++ }
++ assert.equal(releaseFeedPageBudget(state,Symbol()),state);
++});
++test("only measurable near-end scroll can seek a next page",()=>{
++ assert.equal(feedPageScrollEdge({offset:900,contentHeight:1600,viewportHeight:600}),"near");
++ assert.equal(feedPageScrollEdge({offset:0,contentHeight:1600,viewportHeight:600}),"away");
++ assert.equal(feedPageScrollEdge({offset:900,contentHeight:1600,viewportHeight:0}),null);
++ assert.equal(feedPageScrollEdge({offset:NaN,contentHeight:1600,viewportHeight:600}),null);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 74936d04..695e2666 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -4137,6 +4137,47 @@ test(discoveryPhotoRecovery
+       assert.equal(state.saveWrites+state.likeWrites+state.shopClicks,0,"review changes do not mutate bookmarks");
+       assert.equal(forbiddenReads,0);assert.deepEqual(failures,[]);return;
+     }
++    if(process.env.PENCHANT_SMOKE_FEED_EMPTY_CURSOR==="1"){
++      const id=n=>"9d000000-0000-4000-8000-"+String(n).padStart(12,"0"),when="2026-12-21T08:00:00.011112Z";
++      const photo=origin+"/feed-empty-cursor-photo.png",hidden=origin+"/feed-empty-cursor-withheld.png";
++      const row=(n,title,status="approved")=>({id:id(n),title,category:"tools",brand:"Fixture",user_id:sellerId,created_at:when,
++        image_url:status==="approved"?photo:hidden,caption:null,product_moderation:{product_id:id(n),status,is_hidden:status==="hidden",is_blurred:false}});
++      const head=Array.from({length:8},(_,i)=>row(900-i,"Feed visible head "+i));
++      const withheld=Array.from({length:120},(_,i)=>row(892-i,"Feed withheld older "+i,"hidden"));
++      const final=row(772,"Visible photo beyond withheld page");const boundaries=[];let hiddenReads=0;
++      await page.route(photo,r=>r.fulfill({contentType:"image/png",body:fixtureAvatarPng}));
++      await page.route(hidden,r=>{hiddenReads++;return r.fulfill({contentType:"image/png",body:fixtureAvatarPng});});
++      await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products"&&!u.searchParams.has("id"),r=>{
++        const q=new URL(r.request().url()).searchParams,select=q.get("select")??"";
++        if(select.includes("price"))return r.fulfill({json:head.map(x=>({...x,price:null,url:null,catalog_product_id:null,catalog_variant_id:null}))});
++        assert.equal(r.request().method(),"GET");assert.equal(q.get("limit"),"121");assert.match(r.request().headers().authorization??"",/^Bearer (?!offline-test-only$).+/);
++        assert.doesNotMatch(select,/(?:^|,)price(?:,|$)|(?:^|,)url(?:,|$)/);
++        const boundary=[head.at(-1).id,withheld.at(-1).id][boundaries.length];assert.ok(boundary,"No duplicate raw cursor");
++        assert.equal(q.get("or"),"(created_at.lt."+when+",and(created_at.eq."+when+",id.lt."+boundary+"))");
++        boundaries.push(boundary);return r.fulfill({json:boundaries.length===1?[...withheld,final]:[final]});
++      });
++      await page.setViewportSize({width:375,height:640});await page.goto(origin+"/sign-in");
++      await page.getByPlaceholder("Email",{exact:true}).fill(testerEmail);await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);
++      await page.getByRole("button",{name:"Sign in",exact:true}).press("Enter");
++      const list=page.getByTestId("feed-photo-list"),card=title=>page.getByRole("button",{name:"View details for "+title,exact:true});
++      await list.waitFor();await card(head[0].title).waitFor();
++      const bottom=()=>list.evaluate(el=>{el.scrollTop=el.scrollHeight;});
++      await bottom();
++      for(let n=0;n<50&&!boundaries.length;n++)await page.waitForTimeout(100);
++      assert.ok(boundaries.length>=1,"first end reach loaded the raw cursor");
++      await page.getByText("Loading older photos…",{exact:true}).waitFor({state:"hidden",timeout:5000});
++      if(boundaries.length===1){
++        assert.equal(await card(final.title).count(),0);
++        await list.evaluate(el=>{el.scrollTop=0;});await page.waitForTimeout(200);await bottom();
++      }
++      for(let n=0;n<50&&boundaries.length<2;n++)await page.waitForTimeout(100);
++      assert.deepEqual(boundaries,[head.at(-1).id,withheld.at(-1).id]);
++      await bottom();await card(final.title).waitFor({timeout:8000});
++      await page.getByText("You’re caught up for now",{exact:true}).waitFor();assert.equal(hiddenReads,0);
++      assert.equal(await page.getByRole("button",{name:/View details for Feed withheld older /}).count(),0);
++      assert.equal(state.saveWrites+state.likeWrites+state.shopClicks,0);assert.deepEqual(failures,[]);
++      console.log("Feed continued past a fully withheld raw page using a second intentional scroll, without exposing any withheld image.");return;
++    }
+     if(process.env.PENCHANT_SMOKE_PAGED_FOR_YOU_FEED==="1" || process.env.PENCHANT_SMOKE_PAGED_FOR_YOU_FEED==="off"){
+       const flag=process.env.PENCHANT_SMOKE_PAGED_FOR_YOU_FEED==="1";
+       const fixturePhoto=origin+"/older-feed-photo.png",withheldPhoto=origin+"/withheld-feed-photo.png";
