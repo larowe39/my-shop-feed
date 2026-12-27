@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 195,
+    "name": "Verify exact dense local reference evidence overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/dense-reference-evidence\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"fddbc56aa93312110e83156690df97d2a31ae483\" and m[\"baseSource\"]==\"ace1d4f1dcf3d34b08c1c5c937613f29e0ffcb55\"\nassert m[\"baseOverlaySha256\"]==\"215da262928d4bde57b4f96f29f444d5e6e4ab1ea9bfc716053dee824e4a22c3\"\nassert len(m[\"files\"])==13 and sha(patch)==m[\"patchSha256\"]==\"2b7c807eb549a0556fc6ce1a482ab8d68c5b2b995b208e59a2e87b652071a308\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact dense local reference evidence overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "0743aef35cd9d0af4463116574a7c8e3d29ad2db16e31b8f303296221ae75b99"
+  }
+]

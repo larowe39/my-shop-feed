@@ -1,0 +1,346 @@
+diff --git a/lib/classicalFeatureReference.ts b/lib/classicalFeatureReference.ts
+index 71034580..6848f65e 100644
+--- a/lib/classicalFeatureReference.ts
++++ b/lib/classicalFeatureReference.ts
+@@ -74,14 +74,20 @@ export function classicalFeatureSignature(raster:Raster):ClassicalFeatureSignatu
+  }
+  return spots.length>=12?{version:CLASSICAL_FEATURE_VERSION,spots}:null;
+ }
++// Keep the three-module classical worker closed; this guard is deliberately
++// local to its dependency-free matcher. Array.every alone skips holes.
++function denseReferenceEvery<T>(values:readonly T[],test:(value:T,index:number)=>boolean):boolean{
++ for(let i=0;i<values.length;i++)if(!Object.hasOwn(values,i)||!test(values[i],i))return false;
++ return true;
++}
+ function validSignature(v:unknown):v is ClassicalFeatureSignature {
+  if(!v||typeof v!=="object")return false;
+  const s=v as ClassicalFeatureSignature;
+  return s.version===CLASSICAL_FEATURE_VERSION&&Array.isArray(s.spots)&&s.spots.length>=12&&s.spots.length<=MAX_POINTS&&
+    new Set(s.spots.map(p=>p&&p.x+","+p.y)).size===s.spots.length&&
+-   s.spots.every(p=>p&&Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=BORDER&&p.x<SIDE-BORDER&&p.y>=BORDER&&p.y<SIDE-BORDER&&
++   denseReferenceEvery(s.spots,p=>p&&Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=BORDER&&p.x<SIDE-BORDER&&p.y>=BORDER&&p.y<SIDE-BORDER&&
+      Array.isArray(p.descriptors)&&p.descriptors.length>=1&&p.descriptors.length<=ANGLES.length*SCALES.length&&
+-     p.descriptors.every((d:readonly number[])=>Array.isArray(d)&&d.length===CELLS&&d.every(n=>Number.isInteger(n)&&Math.abs(n)<=1024)&&
++     denseReferenceEvery(p.descriptors,(d:readonly number[])=>Array.isArray(d)&&d.length===CELLS&&denseReferenceEvery(d,n=>Number.isInteger(n)&&Math.abs(n)<=1024)&&
+        Math.abs(d.reduce((a,b)=>a+b*b,0)-1024**2)<9000));
+ }
+ // All descriptor terms are nonnegative integers. Once the partial sum
+diff --git a/lib/classicalProductCorroboration.ts b/lib/classicalProductCorroboration.ts
+index 2b1e5e51..0b8bb28e 100644
+--- a/lib/classicalProductCorroboration.ts
++++ b/lib/classicalProductCorroboration.ts
+@@ -2,6 +2,7 @@
+ // Matching geometry is not brand/model proof: an absent near-lookalike can
+ // match a known reference. This function never reads a photo, fetches a
+ // provider, writes fields or enables a feature.
++import {denseReferenceEvery} from "./localVisualReference.ts";
+ import {hasOtherCompleteReviewedMakerForName} from "./localKnownPrintedBrand.ts";
+ import {localPhotoReviewEvidence,type LocalPhotoReviewEvidence} from "./localPhotoReviewEvidence.ts";
+ import {isCurrentPhotoReview,type ReviewScope} from "./photoSuggestionReview.ts";
+@@ -22,7 +23,7 @@ type Result=Refusal|{state:"corroborated-review";scope:ReviewScope;evidence:Loca
+ const token=(v:unknown)=>typeof v==="string"&&/^[a-z0-9][a-z0-9_-]{0,79}$/.test(v);
+ const text=(v:unknown,max=160)=>typeof v==="string"&&v.length>0&&v.length<=max&&!/[\u0000-\u001f\u007f]/.test(v);
+ const scopeValid=(s:ReviewScope)=>!!s&&[s.photoRevision,s.accountRevision,s.requestRevision].every(v=>Number.isSafeInteger(v)&&v>=0);
+-const strings=(rows:readonly unknown[]|undefined,limit:number)=>rows===undefined||Array.isArray(rows)&&rows.length<=limit&&rows.every(v=>text(v));
++const strings=(rows:readonly unknown[]|undefined,limit:number)=>rows===undefined||Array.isArray(rows)&&rows.length<=limit&&denseReferenceEvery(rows,v=>text(v));
+ export function corroborateClassicalProductReview(o:Options):Result{
+  if(o.explicitlyRequested!==true)return {state:"not-requested"};
+  if(!scopeValid(o.geometryScope)||!scopeValid(o.printedScope)||!scopeValid(o.current)||
+@@ -35,8 +36,8 @@ export function corroborateClassicalProductReview(o:Options):Result{
+    !Array.isArray(o.brands)||o.brands.length<1||o.brands.length>64||
+    !Array.isArray(o.products)||o.products.length<2||o.products.length>256||
+    !Array.isArray(o.observations)||o.observations.length>32||!Array.isArray(o.printedCodes)||o.printedCodes.length>12||
+-   o.observations.some(v=>!v||Object.keys(v).length!==2||!text(v.text)||!Number.isFinite(v.confidence)||v.confidence<0||v.confidence>1)||
+-   o.printedCodes.some(v=>!text(v,32)))return {state:"unavailable"};
++   !denseReferenceEvery(o.observations,v=>!!v&&Object.keys(v).length===2&&text(v.text)&&Number.isFinite(v.confidence)&&v.confidence>=0&&v.confidence<=1)||
++   !denseReferenceEvery(o.printedCodes,v=>text(v,32)))return {state:"unavailable"};
+  const brands=new Set<string>(),products=new Map<string,Product>(),bindings=new Map<string,string>(),mapped=new Set<string>();
+  for(const b of o.brands){
+   if(!b||!token(b.key)||brands.has(b.key)||!text(b.name,80)||!strings(b.aliases,8))return {state:"unavailable"};
+diff --git a/lib/localVisualCatalogReview.ts b/lib/localVisualCatalogReview.ts
+index ca0b3ce9..d0c2b318 100644
+--- a/lib/localVisualCatalogReview.ts
++++ b/lib/localVisualCatalogReview.ts
+@@ -1,5 +1,6 @@
+ import { requestReviewedCatalogText,type ExactReviewCatalog,type ScopedProductReviewResult } from "./visualProductReviewCandidate.ts";
+ import { isCurrentPhotoReview,type ReviewScope } from "./photoSuggestionReview.ts";
++import {validLocalReferenceReview} from "./localVisualReference.ts";
+ import type { BrowserReferenceResult } from "./browserVisualReference.ts";
+ 
+ export type LocalVisualCatalogResult=ScopedProductReviewResult|{state:"catalog-unverified"|"catalog-unavailable"};
+@@ -20,7 +21,9 @@ export async function reviewLocalVisualCatalog({
+  try{result=await readLocal(signal);}catch{return signal.aborted?{state:"cancelled"}:{state:"unavailable"};}
+  if(signal.aborted)return {state:"cancelled"};
+  if(!isCurrentPhotoReview(requested,current()))return {state:"stale"};
+- if(result.state!=="review")return result;
++ if(!result||typeof result!=="object")return {state:"unavailable"};
++ if(result.state!=="review")return ["not-requested","stale","cancelled","unavailable","none","ambiguous"].includes(result.state)?result:{state:"unavailable"};
++ if(!validLocalReferenceReview(result))return {state:"unavailable"};
+  // A reference index product key, distance, or metadata is not authority.
+  const review=await requestReviewedCatalogText({explicitlyRequested:true,catalogTextAuthorized:true,requested,current,signal,catalog,brand:result.brand,model:result.model,deadlineMs:catalogDeadlineMs});
+  if(review.state==="unavailable")return {state:"catalog-unavailable"};
+diff --git a/lib/localVisualDetailGate.ts b/lib/localVisualDetailGate.ts
+index 2d2ec4b5..3226f004 100644
+--- a/lib/localVisualDetailGate.ts
++++ b/lib/localVisualDetailGate.ts
+@@ -3,6 +3,7 @@
+ // edge structure in the same normalized view and never breaks a coarse tie.
+ // It is NOT a general product recognizer or a calibrated real-world model.
+ import {visualReferenceSignature,matchLocalVisualReference,VISUAL_REFERENCE_VERSION,type Raster,type VisualReference,type ReferenceIndex,type ReferenceResult} from "./localVisualReference.ts";
++import {denseReferenceEvery} from "./localVisualReference.ts";
+ export const VISUAL_DETAIL_VERSION="local-gradient-v1";
+ const SIDE=64,TILE=8,COUNT=SIDE*SIDE;
+ export type DetailSignature=Readonly<{version:typeof VISUAL_DETAIL_VERSION;gx:readonly number[];gy:readonly number[]}>;
+@@ -38,7 +39,7 @@ export function localDetailSignature(raster:Raster):DetailSignature|null{
+ function valid(v:unknown):v is DetailSignature{
+  if(!v||typeof v!=="object")return false;
+  const z=v as DetailSignature;
+- return z.version===VISUAL_DETAIL_VERSION&&[z.gx,z.gy].every(a=>Array.isArray(a)&&a.length===COUNT&&a.every(n=>Number.isInteger(n)&&Math.abs(n)<=1024));
++ return z.version===VISUAL_DETAIL_VERSION&&[z.gx,z.gy].every(a=>Array.isArray(a)&&a.length===COUNT&&denseReferenceEvery(a,n=>Number.isInteger(n)&&Math.abs(n)<=1024));
+ }
+ export function confirmLocalDetailSignature(q:DetailSignature,r:DetailSignature):boolean{
+  if(!valid(q)||!valid(r))return false;
+diff --git a/lib/localVisualReference.ts b/lib/localVisualReference.ts
+index 75aa7ff7..84ed569a 100644
+--- a/lib/localVisualReference.ts
++++ b/lib/localVisualReference.ts
+@@ -1,6 +1,13 @@
+ // Deterministic, token-free *near-reference* retrieval; not general object
+ // recognition. Run only on an explicitly selected product crop. The caller
+ // supplies a licensed/approved complete local product reference cohort.
++// Reference packages and locally composed observations must carry every
++// declared element. Array.prototype.every skips holes, which can turn missing
++// numeric evidence into NaN or silently omit competing printed evidence.
++export function denseReferenceEvery<T>(values:readonly T[],test:(value:T,index:number)=>boolean):boolean{
++ for(let i=0;i<values.length;i++)if(!Object.hasOwn(values,i)||!test(values[i],i))return false;
++ return true;
++}
+ export const VISUAL_REFERENCE_VERSION = "grid-chroma-luma-v1";
+ const GRID = 16;
+ const CELLS = GRID * GRID;
+@@ -57,7 +64,7 @@ function validSignature(v:unknown):v is Signature {
+   if(!v||typeof v!=="object")return false;
+   const x=v as Signature;
+   return x.version===VISUAL_REFERENCE_VERSION&&Array.isArray(x.values)&&x.values.length===N&&
+-    x.values.every((n,i)=>Number.isInteger(n)&&n>=((i%3===2)?-1024:0)&&n<=1024);
++    denseReferenceEvery(x.values,(n,i)=>Number.isInteger(n)&&n>=((i%3===2)?-1024:0)&&n<=1024);
+ }
+ function distance(a:Signature,b:Signature):number {
+   let color=0,light=0;
+@@ -80,6 +87,7 @@ export function createCoarseReferenceAccumulator(query:Signature,expectedReferen
+   const previous=names.get(ref.productKey);
+   if(previous&&(previous.brand!==ref.brand||previous.model!==ref.model)){invalid=true;return false;}
+   const score=distance(query,ref.signature);
++  if(!Number.isFinite(score)){invalid=true;return false;}
+   if(!previous||score<previous.best)names.set(ref.productKey,{brand:ref.brand,model:ref.model,best:score});
+   return true;
+  }
+@@ -96,6 +104,14 @@ export function createCoarseReferenceAccumulator(query:Signature,expectedReferen
+  }
+  return {add,finish};
+ }
++// A reader receipt is not catalog identity. Require the same finite
++// minimum separation before even requesting an independently authorized text lookup.
++export function validLocalReferenceReview(value:Extract<ReferenceResult,{state:"review"}>):boolean{
++ return safeKey(value.productKey)&&safeText(value.brand)&&safeText(value.model)&&
++  Number.isFinite(value.distance)&&Number.isFinite(value.runnerUpDistance)&&
++  value.distance>=0&&value.distance<=.065&&value.runnerUpDistance<=1.2&&
++  value.runnerUpDistance-value.distance>=.045;
++}
+ export function matchLocalVisualReference(query:Signature|null,index:ReferenceIndex):ReferenceResult {
+  if(!query)return {state:"none"};
+  if(!validSignature(query)||!index||index.complete!==true||index.version!==VISUAL_REFERENCE_VERSION||!Array.isArray(index.rows)||index.rows.length>MAX_REFERENCES)return {state:"unavailable"};
+diff --git a/lib/packedVisualReference.ts b/lib/packedVisualReference.ts
+index 11971406..d678698c 100644
+--- a/lib/packedVisualReference.ts
++++ b/lib/packedVisualReference.ts
+@@ -3,13 +3,14 @@
+ // No network, external service, image bytes, automatic tag, or license claim.
+ import {VISUAL_REFERENCE_VERSION,visualReferenceSignature,matchLocalVisualReference,type Raster,type ReferenceResult,type VisualReference} from "./localVisualReference.ts";
+ import {VISUAL_DETAIL_VERSION,localDetailSignature,confirmLocalDetailSignature,type DetailedReferenceIndex,type DetailedReference,type DetailSignature} from "./localVisualDetailGate.ts";
++import {denseReferenceEvery} from "./localVisualReference.ts";
+ export const PACKED_VISUAL_VERSION="packed-visual-delta-rle16-v2";
+ const COARSE=768,DETAIL=4096,MAX_ROWS=500,MAX_TOTAL_ENCODED=13_000_000;
+ export type PackedRow=Readonly<{referenceKey:string;productKey:string;brand:string;model:string;coarse:string;gx:string;gy:string}>;
+ export type PackedReferenceIndex=Readonly<{version:typeof PACKED_VISUAL_VERSION;complete:true;rows:readonly PackedRow[]}>;
+ const key=(s:unknown)=>typeof s==="string"&&/^[a-z0-9][a-z0-9_.:-]{0,79}$/i.test(s);
+ const label=(s:unknown)=>typeof s==="string"&&s.trim().length>0&&s.length<=80&&!/\p{C}|https?:\/\/|www\./iu.test(s);
+-const validNumbers=(a:unknown,count:number,coarse=false):a is number[]=>Array.isArray(a)&&a.length===count&&a.every((n,i)=>Number.isInteger(n)&&n>=((coarse&&i%3!==2)?0:-1024)&&n<=1024);
++const validNumbers=(a:unknown,count:number,coarse=false):a is number[]=>Array.isArray(a)&&a.length===count&&denseReferenceEvery(a,(n,i)=>Number.isInteger(n)&&n>=((coarse&&i%3!==2)?0:-1024)&&n<=1024);
+ function bytesToText(bytes:Uint8Array):string{
+  let binary="";
+  for(let i=0;i<bytes.length;i+=4096)binary+=String.fromCharCode(...bytes.subarray(i,i+4096));
+diff --git a/scripts/test-browser-visual-reference.mjs b/scripts/test-browser-visual-reference.mjs
+index 80309878..5c276549 100644
+--- a/scripts/test-browser-visual-reference.mjs
++++ b/scripts/test-browser-visual-reference.mjs
+@@ -5,7 +5,7 @@ import {createRequire} from "node:module";
+ import {createServer} from "node:http";
+ const require=createRequire(import.meta.url);
+ const ts=require("typescript");
+-const {chromium}=require(process.env.PENCHANT_PLAYWRIGHT_MODULE||"playwright-core");
++const {chromium,webkit}=require(process.env.PENCHANT_PLAYWRIGHT_MODULE||"playwright-core");
+ const modules=["browserVisualReference","browserLabelBitmap","readLocalWebLabel","localVisualReference","localVisualDetailGate","packedVisualReference","shardedVisualReference","pagedVisualReference","photoSuggestionReview","photoPostCaption","listingMediaPolicy","stagingListingPhotos"];
+ test("real browser local Blob decode: crop + JPEG match, variant abstain, no uploads or provider calls",async()=>{
+  const sources=new Map(modules.map(name=>[name,ts.transpileModule(readFileSync(new URL("../lib/"+name+".ts",import.meta.url),"utf8"),
+@@ -18,7 +18,7 @@ test("real browser local Blob decode: crop + JPEG match, variant abstain, no upl
+  });
+  await new Promise(r=>server.listen(0,"127.0.0.1",r));
+  const origin="http://127.0.0.1:"+server.address().port;
+- const browser=await chromium.launch({executablePath:process.env.PENCHANT_CHROMIUM_PATH||undefined});
++ const browser=process.env.PENCHANT_REFERENCE_WEBKIT==="1"?await webkit.launch({headless:true}):await chromium.launch({executablePath:process.env.PENCHANT_CHROMIUM_PATH||undefined});
+  try{
+  const page=await browser.newPage();let external=0,writes=0;
+  await page.route("**/*",route=>{const r=route.request();if(!r.url().startsWith(origin+"/")){external++;return route.abort();}if(r.method()!=="GET"){writes++;return route.abort();}return route.continue();});
+@@ -56,6 +56,11 @@ test("real browser local Blob decode: crop + JPEG match, variant abstain, no upl
+   const match=await readBrowserVisualReference(opts);
+   const detailIndex={version:VISUAL_DETAIL_VERSION,complete:true,rows:index.rows};
+   const detailMatch=await readBrowserVisualReference({...opts,index:detailIndex});
++  const missingCoarse=index.rows[0].signature.values.slice();delete missingCoarse[0];
++  const missingDetail=index.rows[1].detail.gx.slice();delete missingDetail[64];
++  const coarseSparse=await readBrowserVisualReference({...opts,index:{...index,rows:[{...index.rows[0],signature:{...index.rows[0].signature,values:missingCoarse}},index.rows[1]]}});
++  const detailSparse=await readBrowserVisualReference({...opts,index:{...detailIndex,rows:[index.rows[0],{...index.rows[1],detail:{...index.rows[1].detail,gx:missingDetail}}]}});
++  const packedSparse=packDetailedReferenceIndex({...detailIndex,rows:[index.rows[0],{...index.rows[1],detail:{...index.rows[1].detail,gx:missingDetail}}]});
+   const packed=packDetailedReferenceIndex(detailIndex);
+   const packedMatch=await readBrowserVisualReference({...opts,index:packed});
+   const bundle=await buildShardedVisualReference(packed);let shardReads=0;
+@@ -92,11 +97,12 @@ test("real browser local Blob decode: crop + JPEG match, variant abstain, no upl
+   const cancelController=new AbortController();
+   const pending=readBrowserVisualReference({...opts,blob:parked,signal:cancelController.signal,rasterDeadlineMs:1000});
+   cancelController.abort();const cancelledParked=await pending;release(await blob.arrayBuffer());
+-  return {match,detailMatch,falseCoarse,detailReject,packedMatch,packedReject,shardMatch,shardReject,shardStale,shardMismatch,shardReads,pagedMatch,pagedAmbiguous,pageReads,pagedDetailReads,crossReads,amb,stale,notRequested,cancelled,malformed,invalidCrop,expired,cancelledParked};
++  return {match,detailMatch,coarseSparse,detailSparse,packedSparse,falseCoarse,detailReject,packedMatch,packedReject,shardMatch,shardReject,shardStale,shardMismatch,shardReads,pagedMatch,pagedAmbiguous,pageReads,pagedDetailReads,crossReads,amb,stale,notRequested,cancelled,malformed,invalidCrop,expired,cancelledParked};
+  });
+  assert.deepEqual(result.packedMatch,result.detailMatch);assert.deepEqual(result.shardMatch,result.detailMatch);assert.deepEqual(result.packedReject,result.detailReject);assert.deepEqual(result.shardReject,result.detailReject);assert.equal(result.shardReads,2);assert.equal(result.shardStale.state,"stale");assert.equal(result.shardMismatch.state,"unavailable");
+  assert.equal(result.pagedMatch.state,"review");assert.equal(result.pagedMatch.productKey,"A");assert.deepEqual([result.pageReads,result.pagedDetailReads],[3,1]);assert.equal(result.pagedAmbiguous.state,"ambiguous");assert.equal(result.crossReads,0);
+  assert.equal(result.detailMatch.state,"review");assert.equal(result.detailMatch.productKey,"A");assert.equal(result.falseCoarse.state,"review");assert.equal(result.detailReject.state,"none");
++ assert.deepEqual(result.coarseSparse,{state:"unavailable"});assert.deepEqual(result.detailSparse,{state:"unavailable"});assert.equal(result.packedSparse,null);
+  assert.equal(result.match.state,"review");assert.equal(result.match.productKey,"A");assert.equal(result.amb.state,"ambiguous");
+  assert.equal(result.stale.state,"stale");assert.equal(result.notRequested.state,"not-requested");assert.equal(result.cancelled.state,"cancelled");
+  assert.equal(result.malformed.state,"unavailable");assert.equal(result.invalidCrop.state,"unavailable");
+diff --git a/scripts/test-classical-feature-reference.mjs b/scripts/test-classical-feature-reference.mjs
+index adff7442..32a5bd3a 100644
+--- a/scripts/test-classical-feature-reference.mjs
++++ b/scripts/test-classical-feature-reference.mjs
+@@ -104,3 +104,16 @@ test("optimized minima and descriptor pruning preserve frozen comparison outputs
+   }
+  }
+ });
++
++test("sparse spots, descriptor lists and cells cannot be compared or packed",()=>{
++ const valid=aRow.signature,sparse=a=>{const b=a.slice();delete b[0];return b;};
++ const spot=valid.spots[0];
++ const malformed=[{...valid,spots:sparse(valid.spots)},
++  {...valid,spots:[{...spot,descriptors:sparse(spot.descriptors)},...valid.spots.slice(1)]},
++  {...valid,spots:[{...spot,descriptors:[sparse(spot.descriptors[0]),...spot.descriptors.slice(1)]},...valid.spots.slice(1)]}];
++ for(const signature of malformed){
++  assert.equal(packClassicalFeatureSignature(signature),null);
++  assert.deepEqual(compareClassicalReferenceCohort(valid,cohort({...aRow,signature},bRow)),{state:"unavailable"});
++  assert.deepEqual(compareClassicalReferenceCohort(signature,cohort(aRow,bRow)),{state:"unavailable"});
++ }
++});
+diff --git a/scripts/test-classical-product-corroboration.mjs b/scripts/test-classical-product-corroboration.mjs
+index 28569a66..28679828 100644
+--- a/scripts/test-classical-product-corroboration.mjs
++++ b/scripts/test-classical-product-corroboration.mjs
+@@ -63,3 +63,12 @@ test("a canonical maker from name hints can corroborate itself but not a distinc
+  assert.equal(run({brands,observations:own,printedCodes:["012345678905"]}).state,"corroborated-review");
+  assert.deepEqual(run({brands,observations:[...own,{text:"LL BEAN",confidence:.8}]}),{state:"conflict"});
+ });
++
++test("missing printed observations, codes or catalog aliases cannot silently omit competing evidence",()=>{
++ const sparse=a=>{const b=a.slice();b.length++;return b;};
++ for(const change of [
++  {observations:sparse(input.observations)},{printedCodes:sparse(["012345678905"])},
++  {brands:[{...brands[0],aliases:sparse(["Fixture Workshop"])},brands[1]]},
++  {products:[{...products[0],models:sparse(products[0].models)},...products.slice(1)]},
++ ])assert.deepEqual(run(change),{state:"unavailable"});
++});
+diff --git a/scripts/test-local-visual-detail-gate.mjs b/scripts/test-local-visual-detail-gate.mjs
+index eb0109a5..b4b4ee53 100644
+--- a/scripts/test-local-visual-detail-gate.mjs
++++ b/scripts/test-local-visual-detail-gate.mjs
+@@ -40,3 +40,9 @@ test("known similar variant remains ambiguous, never resolves using detail grid"
+  assert.equal(result.state,"ambiguous");
+  assert.equal(matchDetailedLocalVisualReference(raster("a"),{...index,rows:[{...rows[0],detail:null},rows[1]]}).state,"unavailable");
+ });
++
++test("sparse detail grids are rejected even for a nonwinning competitor",()=>{
++ const gx=rows[1].detail.gx.slice();delete gx[64];
++ const bad={...rows[1],detail:{...rows[1].detail,gx}};
++ assert.deepEqual(matchDetailedLocalVisualReference(raster("a"),{...index,rows:[rows[0],bad,rows[2]]}),{state:"unavailable"});
++});
+diff --git a/scripts/test-local-visual-reference.mjs b/scripts/test-local-visual-reference.mjs
+index a54e1873..b7b1c7a5 100644
+--- a/scripts/test-local-visual-reference.mjs
++++ b/scripts/test-local-visual-reference.mjs
+@@ -73,3 +73,30 @@ test("local read + exact catalog review: no photo or untrusted ID submitted; sco
+  calls.length=0;
+  assert.equal((await reviewLocalVisualCatalog({...opts,readLocal:async()=>{current={...scope,requestRevision:4};return match;}})).state,"stale");assert.deepEqual(calls,[]);
+ });
++
++test("sparse query or reference grids cannot produce a NaN winner",()=>{
++ const q=signature("a"),copy=q.values.slice();delete copy[0];
++ const sparse={...q,values:copy},allHoles={...q,values:new Array(768)};
++ for(const malformed of [sparse,allHoles,{...q,values:q.values.map((v,i)=>i===3?NaN:v)}]){
++  assert.deepEqual(matchLocalVisualReference(malformed,base),{state:"unavailable"});
++  assert.deepEqual(matchLocalVisualReference(q,index([{...base.rows[0],signature:malformed},...base.rows.slice(1)])),{state:"unavailable"});
++ }
++ // A hole supplied by a prototype is not independent evidence.
++ const inherited=copy.slice();Object.setPrototypeOf(inherited,Object.assign(Object.create(Array.prototype),{0:q.values[0]}));
++ assert.deepEqual(matchLocalVisualReference({...q,values:inherited},base),{state:"unavailable"});
++ assert.equal(matchLocalVisualReference(q,base).state,"review");
++});
++
++test("malformed local review score or absent competitor cannot reach catalog text",async()=>{
++ const {reviewLocalVisualCatalog}=await import("../lib/localVisualCatalogReview.ts");
++ const match=matchLocalVisualReference(signature("a"),base),scope={photoRevision:1,accountRevision:2,requestRevision:3};let calls=0;
++ const opts={explicitlyRequested:true,catalogTextAuthorized:true,requested:scope,current:()=>scope,signal:new AbortController().signal,
++  catalog:{categories:["food"],readExactBrands:async()=>{calls++;return {complete:true,rows:[]};},readExactProducts:async()=>{calls++;return {complete:true,rows:[]};}}};
++ for(const update of [{distance:NaN},{runnerUpDistance:NaN},{runnerUpDistance:undefined},{distance:-1},{distance:.08},{distance:.01,runnerUpDistance:.02},{runnerUpDistance:Infinity},{runnerUpDistance:1.3}]){
++  assert.deepEqual(await reviewLocalVisualCatalog({...opts,readLocal:async()=>({...match,...update})}),{state:"unavailable"});
++ }
++ for(const bogus of [null,{}, {state:"automatic"}, {state:"review",brand:"Fixture",model:"A",distance:0,runnerUpDistance:.2}]){
++  assert.deepEqual(await reviewLocalVisualCatalog({...opts,readLocal:async()=>bogus}),{state:"unavailable"});
++ }
++ assert.equal(calls,0);
++});
+diff --git a/scripts/test-packed-visual-reference.mjs b/scripts/test-packed-visual-reference.mjs
+index 6948e0eb..70b295d6 100644
+--- a/scripts/test-packed-visual-reference.mjs
++++ b/scripts/test-packed-visual-reference.mjs
+@@ -41,3 +41,13 @@ test("delta/RLE representation round-trips dense contrast, alternating zeros and
+  const index={...base,rows},packed=packDetailedReferenceIndex(index);assert(packed);
+  assert.deepEqual(unpackDetailedReferenceIndex(packed),index);
+ });
++
++test("missing coarse or detail cells are not serialized as fabricated zeros",()=>{
++ const base=fixtureDetailedVisualReferenceIndex(),row=base.rows[0];
++ const sparse=a=>{const b=a.slice();delete b[19];return b;};
++ for(const malformed of [
++  {...row,signature:{...row.signature,values:sparse(row.signature.values)}},
++  {...row,detail:{...row.detail,gx:sparse(row.detail.gx)}},
++  {...row,detail:{...row.detail,gy:sparse(row.detail.gy)}},
++ ])assert.equal(packDetailedReferenceIndex({...base,rows:[malformed,...base.rows.slice(1)]}),null);
++});
+diff --git a/scripts/test-reviewed-local-reference-release.mjs b/scripts/test-reviewed-local-reference-release.mjs
+index b222c19c..49bb14a6 100644
+--- a/scripts/test-reviewed-local-reference-release.mjs
++++ b/scripts/test-reviewed-local-reference-release.mjs
+@@ -18,14 +18,14 @@ test("owner replacement after local match cannot send proposed text to catalog",
+  let currentOwner=owner,catalogReads=0;
+  const result=await requestReleasedLocalReferenceReview({enabled:true,explicitlyRequested:true,catalogTextAuthorized:true,receipt,expectedReceiptSha256:pin(receipt),actualOrigin:receipt.assetOrigin,today:"2026-12-22",owner,currentOwner:()=>currentOwner,
+   requested:scope,current:()=>scope,signal:new AbortController().signal,catalog:{categories:["shoes"],readExactBrands:async()=>{catalogReads++;return {complete:true,rows:[]};},readExactProducts:async()=>({complete:true,rows:[]})},
+-  readLocal:async()=>{currentOwner={...owner,sessionMarker:"new-session"};return {state:"review",productKey:"untrusted-fixture-key",brand:"Fixture",model:"Pattern A",distance:.01,margin:.2};}});
++  readLocal:async()=>{currentOwner={...owner,sessionMarker:"new-session"};return {state:"review",productKey:"untrusted-fixture-key",brand:"Fixture",model:"Pattern A",distance:.01,runnerUpDistance:.21};}});
+  assert.equal(result.state,"stale");assert.equal(catalogReads,0);
+ });
+ test("pinned fixture requests only digest-bound local matching and exact catalog text",async()=>{
+  const calls=[];
+  const result=await requestReleasedLocalReferenceReview({enabled:true,explicitlyRequested:true,catalogTextAuthorized:true,receipt,expectedReceiptSha256:pin(receipt),actualOrigin:receipt.assetOrigin,today:"2026-12-22",owner,currentOwner:()=>owner,requested:scope,current:()=>scope,signal:new AbortController().signal,
+   catalog:{categories:["Shoes"],readExactBrands:async text=>{calls.push(["brand",text]);return {complete:true,rows:[{key:"brand",name:"Fixture",slug:"fixture"}]};},readExactProducts:async(brand,model)=>{calls.push(["product",brand,model]);return {complete:true,rows:[{key:"product",brandKey:"brand",name:"Pattern A",category:"Shoes"}]};}},
+-  readLocal:async digest=>{calls.push(["local",digest]);return {state:"review",productKey:"untrusted-fixture-key",brand:"Fixture",model:"Pattern A",distance:.01,margin:.2};}});
++  readLocal:async digest=>{calls.push(["local",digest]);return {state:"review",productKey:"untrusted-fixture-key",brand:"Fixture",model:"Pattern A",distance:.01,runnerUpDistance:.21};}});
+  assert.equal(result.state,"review");assert.equal(result.catalogSelection?.product.key,"product");
+  assert.deepEqual(calls,[["local",receipt.directorySha256],["brand","Fixture"],["product","brand","Pattern A"]]);
+ });

@@ -1,0 +1,73 @@
+{
+  "sourceCommit": "fddbc56aa93312110e83156690df97d2a31ae483",
+  "baseSource": "ace1d4f1dcf3d34b08c1c5c937613f29e0ffcb55",
+  "baseOverlaySha256": "215da262928d4bde57b4f96f29f444d5e6e4ab1ea9bfc716053dee824e4a22c3",
+  "patchSha256": "2b7c807eb549a0556fc6ce1a482ab8d68c5b2b995b208e59a2e87b652071a308",
+  "files": [
+    {
+      "path": "lib/classicalFeatureReference.ts",
+      "beforeSha256": "6d1404192d5bd3ec0a0e5a21d5198f223fabda0d58a9ad9e205417e278515b9f",
+      "afterSha256": "a22d3640e8f93c9fa5ef8d8e429f8d8a4852b14d7c4ecda6b0660732dc173f7c"
+    },
+    {
+      "path": "lib/classicalProductCorroboration.ts",
+      "beforeSha256": "3c36197bf8028b8884244ff68efccd437c3edbcb514f94758de6b34f3a807662",
+      "afterSha256": "df4c07fca23bcc94902e226b86a264a55d6047afd01d03c352e1528a7d825954"
+    },
+    {
+      "path": "lib/localVisualCatalogReview.ts",
+      "beforeSha256": "204307166e9f5a96a962aebedfbb6d6adb68097c42e13072294a663647fa03f2",
+      "afterSha256": "d77905de5dafd33a78155075ddecfc85787720c2162ec7cae926bfedc90c2106"
+    },
+    {
+      "path": "lib/localVisualDetailGate.ts",
+      "beforeSha256": "b0e0e39b908b24e7093a81b8b9b2f7656efe69597dd0f8c2231796dba71d65ea",
+      "afterSha256": "0a57808d90842efea70e1916ab81edd93470f5a69f28c55f05867a11600b10ab"
+    },
+    {
+      "path": "lib/localVisualReference.ts",
+      "beforeSha256": "fc3c3cb78c7f937c7f466a4e3dd3b900881ab0b83d87b9ea3f88c6542f43df61",
+      "afterSha256": "b348a1d491e653b75096aa590572fcd015cb152fd39e47683e22292768f19a67"
+    },
+    {
+      "path": "lib/packedVisualReference.ts",
+      "beforeSha256": "db5212c8bac1a6b5d1952c6d33e734a0057712a4bb43007d7095adf2b56d0338",
+      "afterSha256": "0d909db33472c39eb1c985384bd9919fe4fea9b23a13f5e950742bc27d324c1a"
+    },
+    {
+      "path": "scripts/test-browser-visual-reference.mjs",
+      "beforeSha256": "0c6a2fab7308c4d5c97ceadf80cb5dd3bf02a7a9ac07903a0d0aa5a418946dc3",
+      "afterSha256": "5ec7fab499b96524dc2c19f86fcc0c3d48795aa18f9edcb8b6b87fe0619f941c"
+    },
+    {
+      "path": "scripts/test-classical-feature-reference.mjs",
+      "beforeSha256": "7e0bfdd30b71e7c9dda11d6bdb9ac930688e1824dc01a927132fb488adc0aa82",
+      "afterSha256": "738b0af7d1913ddb344851579345c7d3622745ad5b5e95d848a1c6d147f3d5b5"
+    },
+    {
+      "path": "scripts/test-classical-product-corroboration.mjs",
+      "beforeSha256": "5030b31ea05b8fe9d7964007df103815dc66ae5ae85c096af11c5eb9f805fcf8",
+      "afterSha256": "fb1852cdaa81ec5ad219f41ee656c4d48182fce778fb41a466d9abf4cab440dd"
+    },
+    {
+      "path": "scripts/test-local-visual-detail-gate.mjs",
+      "beforeSha256": "b3770c3fbea44d9a53f7ec1b27795af56824eec204ea688d0374ed79a42d13fc",
+      "afterSha256": "6de6198d1b0d214deff31adc87b591488b1952f2c9d111e65af85256a73636bf"
+    },
+    {
+      "path": "scripts/test-local-visual-reference.mjs",
+      "beforeSha256": "1bc0c8c666a668b0eab9145a988afcd605c9aa00f15d82a171a40b8cadead71b",
+      "afterSha256": "b44e561044ecdcadb8b45754d3c845a2d61deeff0ab6db135999bd9b4b799b2e"
+    },
+    {
+      "path": "scripts/test-packed-visual-reference.mjs",
+      "beforeSha256": "35bba67f382427452f9654e38163ee49953e57ac7e62b379a349926065fca8df",
+      "afterSha256": "1d40dfa23283e3e012a0f2a774d18f036f473dc701526ddf75b37d879375f8a8"
+    },
+    {
+      "path": "scripts/test-reviewed-local-reference-release.mjs",
+      "beforeSha256": "9f830abadbfd77637915211052f835a52ca5af8326f07c1ae4d95f3aa831de52",
+      "afterSha256": "78565e051c82a007e11382d2d3a6ccef41b4b9fb6b26e2ac5ae12e56b508c0fc"
+    }
+  ]
+}
