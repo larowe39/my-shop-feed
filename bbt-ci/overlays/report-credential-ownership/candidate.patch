@@ -1,0 +1,490 @@
+diff --git a/app/[id].tsx b/app/[id].tsx
+index e8159725..46dfd446 100644
+--- a/app/[id].tsx
++++ b/app/[id].tsx
+@@ -1023,15 +1023,22 @@ function RelatedPhotoPreview({ uri, completedRefresh }: { uri: string; completed
+ // Signing out removes it entirely, so signing back in never restores a draft.
+ function ListingReportAction({ productId }: { productId: string }) {
+   const { styles, color, textStyle, themedText, placeholder } = useAppearanceStyles(baseStyles);
+-  const [visible, setVisible] = React.useState(false);
++  const {user,session}=useAuth();
++  const token=session?.user.id===user?.id?session?.access_token:undefined;
++  const scope=React.useMemo(()=>({}),[productId,user?.id,token]);
++  const activeScope=React.useRef<object|null>(null);
++  const [openScope,setOpenScope]=React.useState<object|null>(null);
++  React.useLayoutEffect(()=>{activeScope.current=scope;setOpenScope(null);return()=>{activeScope.current=null;};},[scope]);
++  const visible=!!token&&openScope===scope;
+   const reportTrigger = React.useRef<React.ComponentRef<typeof Pressable>>(null);
+   const close = () => {
+-    setVisible(false);
+-    if (Platform.OS === "web") requestAnimationFrame(() => reportTrigger.current?.focus());
++    if(activeScope.current!==scope)return;
++    setOpenScope(null);
++    if (Platform.OS === "web") requestAnimationFrame(() => {if(activeScope.current===scope)reportTrigger.current?.focus();});
+   };
+   return (
+     <>
+-      <Pressable ref={reportTrigger} accessibilityRole="button" style={styles.reportBtn} onPress={() => setVisible(true)}>
++      <Pressable ref={reportTrigger} accessibilityRole="button" style={styles.reportBtn} onPress={() => {if(token&&activeScope.current===scope)setOpenScope(scope);}}>
+         <Text style={themedText(styles.reportBtnText)}>Report</Text>
+       </Pressable>
+       {visible && <ReportProductModal visible productId={productId} onClose={close} />}
+diff --git a/components/ProductFeedCard.tsx b/components/ProductFeedCard.tsx
+index 05d04c33..4d0abe4f 100644
+--- a/components/ProductFeedCard.tsx
++++ b/components/ProductFeedCard.tsx
+@@ -109,7 +109,7 @@ export function ProductFeedCard({
+   const [retryingPhotoKey, setRetryingPhotoKey] = useState<string | null>(null);
+   const [reactionMessage, setReactionMessage] = useState<string | null>(null);
+   const [showOptions, setShowOptions] = useState(false);
+-  const [showReport, setShowReport] = useState(false);
++  const [reportScope, setReportScope] = useState<object|null>(null);
+   const optionsId = useId();
+   const moreId = detailFocusId && `${detailFocusId}-more`;
+   const photoDetailsId = detailFocusId && `${detailFocusId}-photo`;
+@@ -126,11 +126,12 @@ export function ProductFeedCard({
+     },
+   } : {};
+   const closeReport = () => {
+-    setShowReport(false);
++    if(activeActionScope.current!==actionScope)return;
++    setReportScope(null);
+     if (Platform.OS === "web") {
+       // Wait for the modal's focus handling to finish before restoring focus
+       // to the disclosure; the original Report button is no longer mounted.
+-      requestAnimationFrame(() => optionsTrigger.current?.focus());
++      requestAnimationFrame(() => {if(activeActionScope.current===actionScope) optionsTrigger.current?.focus();});
+     }
+   };
+   const actionScope=useMemo(()=>({}),[viewerId,session?.access_token,product.id,product.image_url,product.user_id]);
+@@ -138,7 +139,7 @@ export function ProductFeedCard({
+   const pressedScope=useRef<object|null>(null);
+   useLayoutEffect(()=>{
+     activeActionScope.current=actionScope;
+-    setReactionMessage(null);
++    setReactionMessage(null);setReportScope(null);setShowOptions(false);
+     return ()=>{activeActionScope.current=null;};
+   },[actionScope]);
+   const sameActionScope=()=>activeActionScope.current===actionScope;
+@@ -324,7 +325,7 @@ export function ProductFeedCard({
+               accessibilityRole="button"
+               style={styles.option}
+               {...optionKeyboardProps}
+-              onPress={() => { setShowOptions(false); setShowReport(true); }}
++              onPress={() => { if(sameActionScope()){setShowOptions(false);setReportScope(actionScope);} }}
+             >
+               <Text style={themedText(styles.optionReport)}>{photoCopy.report}</Text>
+             </Pressable>
+@@ -494,7 +495,7 @@ export function ProductFeedCard({
+           {storeLaunchUnconfirmed?"Couldn’t confirm the link opened. If it didn’t open, try again.":"Couldn’t open the store link. Try again."}
+         </Text>
+       )}
+-      {canReport && showReport && (
++      {canReport && reportScope===actionScope && (
+         <ReportProductModal visible productId={product.id} onClose={closeReport} />
+       )}
+     </View>
+diff --git a/components/ReportProductModal.tsx b/components/ReportProductModal.tsx
+index 000d2667..f5e0ded1 100644
+--- a/components/ReportProductModal.tsx
++++ b/components/ReportProductModal.tsx
+@@ -1,10 +1,11 @@
+ import {photoCopy} from "../lib/photoSocialCopy";
+ import { useAppearanceStyles } from "../hooks/PenchantAppearance";
+-import React, { useLayoutEffect, useRef, useState } from "react";
++import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
+ import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+ import { useAuth } from "../hooks/AuthContext";
+ import { trackEvent } from "../lib/analytics";
+-import { supabase } from "../lib/supabase";
++import { createOwnerBoundReportClient,supabase } from "../lib/supabase";
++import type {ReportDraft} from "../lib/reportWrite";
+ 
+ const REASONS = [
+   ["nudity", "Nudity or sexual content"],
+@@ -23,28 +24,32 @@ type ReasonKeyEvent = Parameters<NonNullable<React.ComponentProps<typeof Pressab
+ 
+ export function ReportProductModal({ visible, productId, onClose }: Props) {
+   const { styles, color, textStyle, themedText, placeholder } = useAppearanceStyles(baseStyles);
+-  const { user } = useAuth();
+-  const reporterId = user?.id;
++  const { user,session } = useAuth();
++  const reporterId = user?.id, token=session?.user.id===reporterId?session?.access_token:undefined;
++  const scope=useMemo(()=>({reporterId,token,productId,visible}),[reporterId,token,productId,visible]);
++  const activeScope=useRef<typeof scope|null>(null);
+   const [reason, setReason] = useState<Reason | null>(null);
+   const [details, setDetails] = useState("");
+   const [submitting, setSubmitting] = useState(false);
+   const reasonButtons = useRef<Partial<Record<Reason, ReportButton | null>>>({});
+   const doneButton = useRef<ReportButton>(null);
+-  const submitLock = useRef(false);
+-  const mounted = useRef(false);
+-  useLayoutEffect(() => {
+-    mounted.current = true;
+-    return () => { mounted.current = false; };
+-  }, []);
++  const submitLock = useRef<object|null>(null);
+   const [failure, setFailure] = useState<string | null>(null);
+   const [confirmation, setConfirmation] = useState<{ title: string; message: string } | null>(null);
++  useLayoutEffect(() => {
++    activeScope.current=scope;
++    submitLock.current=null;
++    setReason(null);setDetails("");setSubmitting(false);setFailure(null);setConfirmation(null);
++    return () => { if(activeScope.current===scope)activeScope.current=null; };
++  }, [scope]);
++  const sameScope=()=>activeScope.current===scope&&scope.visible;
+ 
+   useLayoutEffect(() => {
+     if (Platform.OS === "web" && visible && confirmation) doneButton.current?.focus();
+   }, [visible, confirmation]);
+ 
+   const navigateReason = (event: ReasonKeyEvent, index: number) => {
+-    if (submitLock.current) return;
++    if (submitLock.current || !sameScope()) return;
+     const key = "key" in event ? event.key : event.nativeEvent.key;
+     const count = REASONS.length;
+     let next: number;
+@@ -61,7 +66,7 @@ export function ReportProductModal({ visible, productId, onClose }: Props) {
+   };
+ 
+   const close = () => {
+-    if (submitLock.current) return;
++    if (submitLock.current || !sameScope()) return;
+     setReason(null);
+     setDetails("");
+     setFailure(null);
+@@ -70,35 +75,35 @@ export function ReportProductModal({ visible, productId, onClose }: Props) {
+   };
+ 
+   const submit = async () => {
+-    if (!reporterId || !reason || submitLock.current || confirmation) return;
+-    submitLock.current = true;
++    if (!reporterId || !token || !reason || submitLock.current || confirmation || !sameScope()) return;
++    const attempt={};
++    submitLock.current=attempt;
++    const current=()=>sameScope()&&submitLock.current===attempt;
+     setSubmitting(true);
+     setFailure(null);
+     try {
+-      const { error } = await supabase.from("product_reports").insert({
+-        product_id: productId,
+-        reporter_id: reporterId,
+-        reason,
+-        details: details.trim() || null,
+-      });
+-      if (!mounted.current) return;
++      const draft:ReportDraft={product_id:productId,reporter_id:reporterId,reason,details:details.trim()||null};
++      const client=createOwnerBoundReportClient(reporterId,token,draft,current);
++      const { error } = await client.from("product_reports").insert(draft);
++      if (!current()) return;
++      const fresh=await supabase.auth.getSession().catch(()=>null);
++      if(!current()||!fresh||fresh.error||fresh.data.session?.user.id!==reporterId||fresh.data.session.access_token!==token)return;
+       if (error?.code === "23505") {
+         setConfirmation({ title: "Already reported", message: "You’ve already sent a report with this reason." });
+       } else if (error) {
+         setFailure("We couldn't submit your report right now. Please try again.");
+       } else {
+-        trackEvent({ eventType: "product_report", productId, metadata: { reason }, expectedViewerId: reporterId });
++        trackEvent({ eventType: "product_report", productId, metadata: { reason }, expectedViewerId: reporterId,expectedAccessToken:token });
+         setConfirmation({ title: "Report submitted", message: "Thanks for letting us know." });
+       }
+     } catch {
+-      if (mounted.current) setFailure("We couldn't submit your report right now. Please try again.");
++      if (current()) setFailure("We couldn't submit your report right now. Please try again.");
+     } finally {
+-      submitLock.current = false;
+-      if (mounted.current) setSubmitting(false);
++      if(current()){submitLock.current=null;setSubmitting(false);}
+     }
+   };
+ 
+-  const submitDisabled = !reporterId || !reason || submitting;
++  const submitDisabled = !reporterId || !token || !reason || submitting;
+ 
+   return (
+     <Modal visible={visible} transparent animationType="slide" onRequestClose={close}>
+@@ -130,7 +135,7 @@ export function ReportProductModal({ visible, productId, onClose }: Props) {
+                       aria-checked={reason === value}
+                       accessibilityState={{ checked: reason === value, disabled: submitting }}
+                       disabled={submitting}
+-                      onPress={() => setReason(value)}
++                      onPress={() => {if(sameScope()&&!submitLock.current)setReason(value);}}
+                       {...(Platform.OS === "web" ? {
+                         tabIndex: !submitting && (reason === value || (reason === null && index === 0)) ? 0 : -1,
+                         onKeyDown: (event: ReasonKeyEvent) => navigateReason(event, index),
+@@ -142,7 +147,7 @@ export function ReportProductModal({ visible, productId, onClose }: Props) {
+                 </View>
+                 <TextInput placeholderTextColor={placeholder}
+                   value={details}
+-                  onChangeText={setDetails}
++                  onChangeText={value=>{if(sameScope()&&!submitLock.current)setDetails(value);}}
+                   accessibilityLabel="Add details (optional)"
+                   placeholder="Add details (optional)"
+                   editable={!submitting}
+diff --git a/docs/report-credential-ownership.md b/docs/report-credential-ownership.md
+new file mode 100644
+index 00000000..5d382117
+--- /dev/null
++++ b/docs/report-credential-ownership.md
+@@ -0,0 +1,16 @@
++# Private report draft credential ownership
++
++Report drafts and pending confirmation receipts are bound to the initiating
++viewer, exact photo, and the particular bearer credential. A credential
++refresh or account transition retires the open composer; the same user can
++start a fresh report but never receives the retired draft or confirmation.
++The guarded SDK transport validates only the exact report POST body and
++rechecks the captured ordinary session before dispatch. Network work already
++sent is not claimed canceled; its retired response cannot record a local
++report event or alter another composer. Analytics never serializes a bearer
++credential. Existing RLS and server moderation rules are unchanged.
++
++The independent fixture checks unsubmitted and held response retirement on
++detail and Feed, fresh intentional report submission, keyboard navigation
++and the older sign-out regression. No real report, user, account, moderation
++queue, device, or hosted settings are used.
+diff --git a/lib/analytics.ts b/lib/analytics.ts
+index d16f5d38..8c99c3c3 100644
+--- a/lib/analytics.ts
++++ b/lib/analytics.ts
+@@ -66,6 +66,8 @@ export type TrackEventInput = {
+   // The initiating viewer is required, including for synchronous gestures.
+   // Guests explicitly supply null/undefined; they never acquire a later viewer.
+   expectedViewerId: string | null | undefined;
++  /** Optional exact initiating credential, never written into event data. */
++  expectedAccessToken?: string;
+ };
+ 
+ // Explicit PostgREST header pins the exact authenticated session captured by
+diff --git a/lib/analyticsViewer.ts b/lib/analyticsViewer.ts
+index b47d0436..4ec15ed1 100644
+--- a/lib/analyticsViewer.ts
++++ b/lib/analyticsViewer.ts
+@@ -24,8 +24,8 @@ export function createViewerEventWriter({
+   const code=typeof error==="object"&&error!==null&&"code" in error&&typeof error.code==="string"&&/^[A-Z0-9_]{1,24}$/.test(error.code)?error.code:"unavailable";
+   try{onFailure?.(eventType,code);}catch{/* diagnostics cannot affect UI */}
+  };
+- return async ({expectedViewerId,eventType,productId=null,sellerId=null,category=null,metadata={}}:{
+-  expectedViewerId:string|null|undefined;eventType:string;productId?:string|null;sellerId?:string|null;
++ return async ({expectedViewerId,expectedAccessToken,eventType,productId=null,sellerId=null,category=null,metadata={}}:{
++  expectedViewerId:string|null|undefined;expectedAccessToken?:string;eventType:string;productId?:string|null;sellerId?:string|null;
+   category?:string|null;metadata?:Record<string,unknown>;
+  }):Promise<void>=>{
+   if(!expectedViewerId)return;
+@@ -33,7 +33,7 @@ export function createViewerEventWriter({
+   if(boundary&&!generation)return;
+   try{
+    const session=await getSession(),viewer=session?.user?.id,token=session?.access_token;
+-   if(!viewer||viewer!==expectedViewerId||!token||/[\r\n]/.test(token))return;
++   if(!viewer||viewer!==expectedViewerId||!token||/[\r\n]/.test(token)||expectedAccessToken!==undefined&&token!==expectedAccessToken)return;
+    if(boundary&&!boundary.current(expectedViewerId,generation))return;
+    if(grouping?.viewer!==viewer||grouping.generation!==generation)grouping={viewer,id:newSessionId(),generation};
+    const result=await insert({user_id:viewer,session_id:grouping.id,event_type:eventType,product_id:productId,
+diff --git a/lib/reportWrite.ts b/lib/reportWrite.ts
+new file mode 100644
+index 00000000..60eaa3ba
+--- /dev/null
++++ b/lib/reportWrite.ts
+@@ -0,0 +1,34 @@
++// A report draft belongs to the precise viewer credential and photo that
++// opened it. An SDK request must not acquire a replacement account's token.
++export type ReportReason="nudity"|"violence"|"hate"|"scam"|"illegal"|"spam"|"other";
++const reasons=new Set<ReportReason>(["nudity","violence","hate","scam","illegal","spam","other"]);
++const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
++type Actor={viewerId:string;token:string};
++export type ReportDraft={product_id:string;reporter_id:string;reason:ReportReason;details:string|null};
++type Options={endpoint:string;actor:Actor;draft:ReportDraft;isCurrent:()=>boolean;readSession:()=>Promise<Actor|null>;send:typeof fetch};
++const refuse=():never=>{throw new Error("Report authorization changed.");};
++
++export function createReportWriteFetch({endpoint,actor,draft,isCurrent,readSession,send}:Options):typeof fetch{
++ const base=new URL(endpoint),{viewerId,token}=actor;
++ // Copy the permitted body rather than trusting a mutable caller's record.
++ const exact={...draft};
++ if((base.protocol!=="https:"&&!(base.protocol==="http:"&&base.hostname==="127.0.0.1"))||base.username||base.password||base.search||base.hash||base.pathname!=="/"||
++  !uuid.test(viewerId)||!token||/\s/.test(token)||!uuid.test(exact.product_id)||exact.reporter_id!==viewerId||!reasons.has(exact.reason)||
++  !(exact.details===null||typeof exact.details==="string"&&exact.details.trim()===exact.details&&exact.details.length>0))refuse();
++ return async(input,init)=>{
++  if(!init||typeof init.body!=="string")return refuse();
++  const rawBody=init.body;
++  const url=new URL(String(input));
++  const headers=new Headers(init.headers);
++  if(url.origin!==base.origin||url.username||url.password||url.hash||url.search||url.pathname!=="/rest/v1/product_reports"||
++   init?.method?.toUpperCase()!=="POST"||headers.get("authorization")!=="Bearer "+token||init.signal?.aborted||!isCurrent()||typeof init.body!=="string")refuse();
++  let raw:unknown;
++  try{raw=JSON.parse(rawBody);}catch{refuse();}
++  if(!raw||typeof raw!=="object"||Array.isArray(raw))refuse();
++  const body=raw as Record<string,unknown>;
++  if(Object.keys(body).length!==4||body.product_id!==exact.product_id||body.reporter_id!==exact.reporter_id||body.reason!==exact.reason||body.details!==exact.details)refuse();
++  const session=await readSession().catch(()=>null);
++  if(session?.viewerId!==viewerId||session.token!==token||init.signal?.aborted||!isCurrent())refuse();
++  return send(url.href,{...init,headers,redirect:"error",credentials:"omit"});
++ };
++}
+diff --git a/lib/supabase.ts b/lib/supabase.ts
+index ca3c13d6..f41df51c 100644
+--- a/lib/supabase.ts
++++ b/lib/supabase.ts
+@@ -6,6 +6,7 @@ import { Platform } from "react-native";
+ import {createPhotoStorageReceiptCapture} from "./photoStorageReceiptCapture";
+ import {makeOwnerBoundPhotoWriteFetch,type OwnerPhotoDispatch,type OwnerPhotoWriteScope} from "./ownerBoundPhotoWrite";
+ import {makeOwnerBoundPhotoReceiptReader} from "./ownerBoundPhotoReceipt";
++import {createReportWriteFetch,type ReportDraft} from "./reportWrite";
+ import {browserAuthAttemptDeadlineEnabled,makeBrowserAuthAttemptFetch} from "./browserAuthAttemptDeadline";
+ import {IS_WEB_RECOVERY_ENTRY} from "./webRecoveryEntry";
+ 
+@@ -63,6 +64,16 @@ export function createOwnerBoundPhotoReceiptReader(viewerId:string,token:string,
+  });
+ }
+ 
++// Private report sends use their original exact bearer and body, independent
++// of any account transition while the SDK prepares a network request.
++export function createOwnerBoundReportClient(viewerId:string,token:string,draft:ReportDraft,isCurrent:()=>boolean){
++ const guardedFetch=createReportWriteFetch({endpoint:supabaseUrl,actor:{viewerId,token},draft,isCurrent,
++  readSession:async()=>{const {data,error}=await supabase.auth.getSession();return !error&&data.session?{viewerId:data.session.user.id,token:data.session.access_token}:null;},
++  send:(input,init)=>fetch(input,init),
++ });
++ return createClient(supabaseUrl,supabaseAnonKey,{accessToken:async()=>token,global:{fetch:guardedFetch},auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
++}
++
+ // Seller block reads and mutations use a captured bearer, never the mutable
+ // singleton authorization. The caller independently checks that it remains
+ // current before and after each bounded query.
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 2caa5e3f..0a67231e 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1900,6 +1900,10 @@ const baseSuites = Object.freeze({
+   editProfileRecoveryPrivateLedger: { PENCHANT_SMOKE_EDIT_PROFILE_READ_DEADLINE: "1", PENCHANT_SMOKE_EDIT_PROFILE_PRIVATE_LEDGER: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   profileRetry: { PENCHANT_SMOKE_PROFILE_RETRY: "1" },
+   reportKeyboard: { PENCHANT_SMOKE_REPORT_KEYBOARD: "1" },
++  reportCredentialRotation:{PENCHANT_SMOKE_REPORT_OWNERSHIP:"1",PENCHANT_SMOKE_REPORT_CREDENTIAL_ROTATION:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitReportCredentialRotation:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_REPORT_OWNERSHIP:"1",PENCHANT_SMOKE_REPORT_CREDENTIAL_ROTATION:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  reportSignOutOwnership:{PENCHANT_SMOKE_REPORT_OWNERSHIP:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitReportKeyboard:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_REPORT_KEYBOARD:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   feedOptions: { PENCHANT_SMOKE_FEED_OPTIONS: "1" },
+   photoSocialCopyFeedOn:{PENCHANT_SMOKE_FEED_OPTIONS:"1",PENCHANT_SMOKE_PHOTO_SOCIAL_COPY:"on"},
+   photoSocialCopyRequiredShare:{PENCHANT_SMOKE_ACCOUNT_SHARED_POST:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_PHOTO_SOCIAL_COPY:"on"},
+diff --git a/scripts/test-analytics-viewer.mjs b/scripts/test-analytics-viewer.mjs
+index 0b596983..b85f48d5 100644
+--- a/scripts/test-analytics-viewer.mjs
++++ b/scripts/test-analytics-viewer.mjs
+@@ -73,3 +73,13 @@ test("auth lifecycle invalidates A→B→A even if no events were written under
+  boundary.observe("a");await track({expectedViewerId:"a",eventType:"product_open"});assert.equal(rows.length,2);assert.notEqual(rows[0].session_id,rows[1].session_id);
+  boundary.retire();await track({expectedViewerId:"a",eventType:"product_open"});assert.equal(rows.length,2);
+ });
++
++test("an exact initiating report credential cannot be replaced by a later token for the same viewer",async()=>{
++ const rows=[];let active=session("a","fixture-old"),release;
++ const track=createViewerEventWriter({getSession:async()=>release?await release:active,newSessionId:()=>"fixture-group",insert:async(row,authorization)=>{rows.push({row,authorization});return{};}});
++ const input={eventType:"product_report",expectedViewerId:"a",expectedAccessToken:"fixture-old",metadata:{reason:"spam"}};
++ let resolve;release=new Promise(r=>resolve=r);
++ const pending=track(input);active=session("a","fixture-new");resolve(active);await pending;assert.equal(rows.length,0);
++ release=null;await track({...input,expectedAccessToken:"fixture-new"});assert.equal(rows.length,1);
++ assert.equal(rows[0].authorization,"Bearer fixture-new");assert.doesNotMatch(JSON.stringify(rows[0].row),/fixture-new|expectedAccessToken|fixture-old/);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 05c653d8..70ce1477 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -25688,6 +25688,55 @@ test(discoveryPhotoRecovery
+       const report = page.getByRole("button", { name: "Report", exact: true });
+       await report.waitFor();
+ 
++      if(process.env.PENCHANT_SMOKE_REPORT_CREDENTIAL_ROTATION==="1"){
++        const details=page.getByRole("textbox",{name:"Add details (optional)",exact:true});
++        const submit=page.getByRole("button",{name:"Submit",exact:true});
++        const spam=page.getByRole("radio",{name:"Spam",exact:true});
++        const reportPath=u=>u.origin===origin&&u.pathname==="/rest/v1/product_reports";
++        const rotate=()=>page.evaluate(async({origin,email,password})=>{
++          const key=Object.keys(localStorage).find(k=>/auth-token$/.test(k));if(!key)throw Error("No isolated session");
++          const previous=JSON.parse(localStorage.getItem(key));
++          const response=await fetch(origin+"/auth/v1/token?grant_type=password",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password})});
++          if(!response.ok)throw Error("Synthetic credential rotation failed");
++          const issued=await response.json();if(issued.user.id!==previous.user.id||issued.access_token===previous.access_token)throw Error("Expected fresh same-viewer synthetic token");
++          const next={...issued,expires_at:Math.floor(Date.now()/1000)+issued.expires_in};localStorage.setItem(key,JSON.stringify(next));
++          const channel=new BroadcastChannel(key);channel.postMessage({event:"TOKEN_REFRESHED",session:next});await new Promise(r=>setTimeout(r,80));channel.close();return issued.access_token;
++        },{origin,email:testerEmail,password:testerPassword});
++        const staleClick=async node=>{await node.evaluate(async element=>{element.click();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});await node.dispose();};
++        let token=await page.evaluate(()=>{const k=Object.keys(localStorage).find(key=>/auth-token$/.test(key));return JSON.parse(localStorage.getItem(k)).access_token;});
++        let writes=0,releaseWrite,holdSeen;
++        const held=new Promise(r=>releaseWrite=r),seen=new Promise(r=>holdSeen=r);
++        await page.route(reportPath,async route=>{
++          const request=route.request();writes++;
++          assert.equal(request.method(),"POST");assert.equal(request.headers().authorization,"Bearer "+token);
++          assert.deepEqual(request.postDataJSON(),{product_id:productId,reporter_id:commerceCreatorId,reason:"spam",details:writes===1?"Synthetic held report":"Fresh feed report"});
++          if(writes===1){holdSeen();await held;}
++          return route.fulfill({status:201,body:""});
++        });
++        try{
++          await report.press("Enter");await spam.press("Enter");await details.fill("Retired detail draft");const retired=await submit.elementHandle();assert.ok(retired);
++          token=await rotate();await details.waitFor({state:"hidden"});await staleClick(retired);assert.equal(writes,0);
++          await report.press("Enter");await details.waitFor();assert.equal(await details.inputValue(),"");assert.equal(await submit.isDisabled(),true);
++          await spam.press("Enter");await details.fill("Synthetic held report");
++          await Promise.all([seen,submit.press("Enter")]);
++          const finished=page.waitForResponse(response=>reportPath(new URL(response.url())));
++          token=await rotate();await details.waitFor({state:"hidden"});releaseWrite();assert.equal((await finished).status(),201);
++          await report.press("Enter");await details.waitFor();assert.equal(await details.inputValue(),"");assert.equal(await submit.isDisabled(),true);assert.equal(await visibleText("Report submitted").count(),0);assert.equal(state.reportEvents,0);
++          await page.getByRole("button",{name:"Cancel",exact:true}).press("Enter");
++          await page.goto(origin+"/",appWebKit?{waitUntil:"networkidle"}:undefined);
++          const card=page.getByTestId("feed-listing-"+productId),more=card.getByRole("button",{name:"More options for "+fixtureTitle,exact:true}),feedReport=card.getByRole("button",{name:"Report listing",exact:true});
++          await more.press("Enter");await feedReport.press("Enter");await spam.press("Enter");await details.fill("Retired feed draft");const retiredFeed=await submit.elementHandle();assert.ok(retiredFeed);
++          token=await rotate();await details.waitFor({state:"hidden"});await staleClick(retiredFeed);assert.equal(writes,1);
++          await more.press("Enter");await feedReport.press("Enter");await details.waitFor();assert.equal(await details.inputValue(),"");assert.equal(await submit.isDisabled(),true);
++          await spam.press("Enter");await details.fill("Fresh feed report");
++          const sent=page.waitForResponse(response=>reportPath(new URL(response.url())));
++          const logged=page.waitForResponse(response=>new URL(response.url()).pathname==="/rest/v1/user_events"&&response.request().postDataJSON()?.event_type==="product_report");
++          await submit.press("Enter");assert.equal((await sent).status(),201);assert.equal((await logged).status(),201);await visibleText("Report submitted").waitFor();
++          assert.equal(writes,2);assert.equal(state.reportEvents,1);assert.deepEqual(failures,[]);
++        }finally{releaseWrite();}
++        return;
++      }
++
+       const authTab = await context.newPage();
+       await authTab.goto(origin + "/profile");
+       await authTab.getByText(testerEmail, { exact: true }).waitFor();
+diff --git a/scripts/test-report-write-scope.mjs b/scripts/test-report-write-scope.mjs
+new file mode 100644
+index 00000000..ee32fc3d
+--- /dev/null
++++ b/scripts/test-report-write-scope.mjs
+@@ -0,0 +1,40 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {createClient} from "@supabase/supabase-js";
++import {createReportWriteFetch} from "../lib/reportWrite.ts";
++const viewerId="11111111-1111-4111-8111-111111111111",productId="22222222-2222-4222-8222-222222222222";
++const actor={viewerId,token:"fixture-old"},replacement={viewerId,token:"fixture-new"},other={viewerId:"33333333-3333-4333-8333-333333333333",token:"fixture-other"};
++const draft={product_id:productId,reporter_id:viewerId,reason:"spam",details:"Synthetic private report"},endpoint="https://fixture.invalid",url=endpoint+"/rest/v1/product_reports";
++const init={method:"POST",headers:{authorization:"Bearer "+actor.token},body:JSON.stringify(draft)};
++test("actual installed SDK sends only the exact report with captured bearer, no cookies or redirects",async()=>{
++ const sends=[];
++ const fetch=createReportWriteFetch({endpoint,actor,draft,isCurrent:()=>true,readSession:async()=>actor,send:async(input,request)=>{sends.push([input,request]);return new Response(null,{status:201});}});
++ const sdk=createClient(endpoint,"fixture-key",{accessToken:async()=>actor.token,global:{fetch},auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
++ const result=await sdk.from("product_reports").insert(draft);assert.equal(result.error,null);
++ assert.equal(sends.length,1);const [input,request]=sends[0];assert.equal(input,url);assert.equal(request.headers.get("authorization"),"Bearer "+actor.token);
++ assert.equal(request.redirect,"error");assert.equal(request.credentials,"omit");assert.deepEqual(JSON.parse(request.body),draft);
++});
++test("changed actor, exact path, body, product, reporter, method, reason or token never dispatches",async()=>{
++ let sends=0;const write=createReportWriteFetch({endpoint,actor,draft,isCurrent:()=>true,readSession:async()=>actor,send:async()=>{sends++;return new Response(null,{status:201});}});
++ for(const [target,config] of [
++  [url+"?select=*",init],[url+"#fixture",init],["https://else.invalid/rest/v1/product_reports",init],
++  [endpoint+"/rest/v1/user_events",init],[url,{...init,method:"PATCH"}],[url,{...init,headers:{authorization:"Bearer "+replacement.token}}],
++  [url,{...init,body:JSON.stringify({...draft,product_id:other.viewerId})}],
++  [url,{...init,body:JSON.stringify({...draft,reporter_id:other.viewerId})}],
++  [url,{...init,body:JSON.stringify({...draft,reason:"hate"})}],
++  [url,{...init,body:JSON.stringify({...draft,details:"Unapproved private text"})}],
++  [url,{...init,body:JSON.stringify({...draft,extra:true})}],[url,{...init,body:"not-json"}],[url,undefined],
++ ])await assert.rejects(write(target,config),/Report authorization changed/);
++ const aborted=new AbortController();aborted.abort();await assert.rejects(write(url,{...init,signal:aborted.signal}),/Report authorization changed/);
++ assert.equal(sends,0);
++});
++test("credential refresh, different viewer and retired scope during session lookup refuse the original write",async()=>{
++ for(const mode of ["new","other","retired"]){
++  let release,seen=false,current=true,sends=0;const held=new Promise(r=>release=r);
++  const write=createReportWriteFetch({endpoint,actor,draft,isCurrent:()=>current,readSession:async()=>{seen=true;return held;},send:async()=>{sends++;return new Response(null,{status:201});}});
++  const pending=write(url,init);assert.equal(seen,true);
++  if(mode==="retired")current=false;
++  release(mode==="new"?replacement:mode==="other"?other:actor);
++  await assert.rejects(pending,/Report authorization changed/);assert.equal(sends,0);
++ }
++});

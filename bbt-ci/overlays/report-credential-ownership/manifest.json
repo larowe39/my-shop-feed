@@ -1,0 +1,68 @@
+{
+  "sourceCommit": "70b52448bc510e58422f32d44c973e52d6a4f460",
+  "baseSource": "93aa52ee4d09acbb604be48624c5b3dc2f505907",
+  "baseOverlaySha256": "74ee1927d42f8dd5e861c57f7e902ad126faa3e88651c9c94f547b9d69cba32a",
+  "patchSha256": "1aaeeb409da75d37deb043cd8deab3d2ef9d0adf5255e4a675150abdf0a7486d",
+  "files": [
+    {
+      "path": "app/[id].tsx",
+      "beforeSha256": "d91e50ff48e748cad1a63f961022c461bd159abfe6ec10641784a775042989fb",
+      "afterSha256": "3f4c3e02badca4ad422931be949a8186667bb7fc4e1cee1c608a9e30204c6630"
+    },
+    {
+      "path": "components/ProductFeedCard.tsx",
+      "beforeSha256": "02d2aa1fea1b729244d7c7d5da3f24cfa76e3f16a6fd52f1c15d128d7ec3d2b8",
+      "afterSha256": "3e415e661166e90f818a7242bcc730bd855238947b60414561a19c6262c03220"
+    },
+    {
+      "path": "components/ReportProductModal.tsx",
+      "beforeSha256": "a23fa1bd482c852e65cbc1623cdd77536c9e7295785ff4eb6679d0c9b281593e",
+      "afterSha256": "a6b63bfbf01042f7d3d6d5ef41cd7682bd8c8b1ad433017f94274744a43c37d7"
+    },
+    {
+      "path": "docs/report-credential-ownership.md",
+      "beforeSha256": null,
+      "afterSha256": "87ef9ac76b02b52a1557b246fe4223d11418dcec5b65a823d09b93077d841d7a"
+    },
+    {
+      "path": "lib/analytics.ts",
+      "beforeSha256": "510589ff4223ee24c2d7626e81b31d71be35e05398183d28d786749f1d6f8e2d",
+      "afterSha256": "ff3e05be88fe45580ce1bf90f36f1e3e9207621c6b12295808a4f53185490513"
+    },
+    {
+      "path": "lib/analyticsViewer.ts",
+      "beforeSha256": "be9e64f413184fe66594ab92330e6d22200c2efcfc6c99d87db5f340360d746a",
+      "afterSha256": "492d195d58234f0548b6cb18f7ca2ec4359a367487fa0a2bdc41ee8c8de6e326"
+    },
+    {
+      "path": "lib/reportWrite.ts",
+      "beforeSha256": null,
+      "afterSha256": "633395a7611ef5782c96954e671f3fb8e111ca7ddd2dcc879e22169ea18f9692"
+    },
+    {
+      "path": "lib/supabase.ts",
+      "beforeSha256": "ad3e7b5e5e4cb0ecab3951d3f821e106b223e2eddc5cfc6a18049abea70afcbd",
+      "afterSha256": "f261e93711f6e6495ec622bedf1c818eb4ae57454c83ab50c12fbcfbb795aaef"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "fa7b3d34ace4a344afabd0ee5d27057e7546085326753587f9878524f67638b8",
+      "afterSha256": "45fce39390abab66b841cb8a2d6cdaf0cf9dbf4204a0f21c0f2b2ea0ddf8155c"
+    },
+    {
+      "path": "scripts/test-analytics-viewer.mjs",
+      "beforeSha256": "041a7f05c25189679c8a7333ffd21061e4aa9c1475a2688086877af96ee74c9b",
+      "afterSha256": "6a99112a444b348821bd490613f295cf412e870707fbf6b75c90e80202d2dd16"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "0d14ce411eec3d29cc5909ae0f2c708f726d4594eec4a2fc6ce841f693bad29e",
+      "afterSha256": "b3025251799e63eae79b29b35029508e2408baba16fde21b280e6a38e56d9642"
+    },
+    {
+      "path": "scripts/test-report-write-scope.mjs",
+      "beforeSha256": null,
+      "afterSha256": "4498dbb4ec59783d894c7b655735e94c9c464bfd374fd61053279ca2d3e822ff"
+    }
+  ]
+}
