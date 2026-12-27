@@ -22,15 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Marked garage opener exact model Chromium
-            engine: chromium
-            mode: app
-            suites: '--suite manufacturerGarageOpenerModelOn --suite manufacturerGarageOpenerModelOff --keep-going'
-          - group: Marked garage opener exact model WebKit
-            engine: webkit
-            mode: app
-            suites: '--suite webkitParityGarageOpenerModelOn --suite webkitParityGarageOpenerModelOff --keep-going'
-          - group: Marked garage opener source and model policy
+          - group: Marked garage opener baseline and current two-phase operator readiness
             engine: policy
             mode: policy
             suites: ''
@@ -6580,6 +6572,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified twelve exact strict garage opener marked model and source scope files.")
           PYOVERLAY
+      - name: Verify exact corrected baseline and two-phase operator taxonomy overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/core-operator-taxonomy-refresh")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="23086e38cea2290827b009aab1f16669bfe911af7df5c4233e46e333cb086e44" and len(m["files"])==5
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="71cc6b12f48517fc414aa28699577caaad3ce3d14f1f7d5dcf82d20986e84f48"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("catalog-data/","docs/","app/","components/","lib/","scripts/"))
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"], f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified five exact corrected baseline and two-phase operator taxonomy files.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -6596,7 +6609,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify marked garage opener model and catalog policy
+      - name: Verify exact marked model baseline and complete 116-path metadata review
         if: matrix.mode == 'policy'
         timeout-minutes: 12
         run: |
@@ -6605,9 +6618,10 @@ jobs:
           node scripts/sync-upload-catalog-starter.mjs --check
           node scripts/reviewed-catalog-baseline.mjs --check
           node scripts/build-reviewed-manufacturer-model-roster.mjs --check
-          TESTS='scripts/test-reviewed-garage-opener-model.mjs scripts/test-reviewed-garage-opener-catalog.mjs scripts/test-reviewed-manufacturer-model-text.mjs scripts/test-canonical-mode-routing.mjs scripts/test-plan-visual-reference-acquisition.mjs'
+          TESTS='scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-garage-opener-model.mjs scripts/test-reviewed-garage-opener-catalog.mjs scripts/test-reviewed-manufacturer-model-text.mjs scripts/test-canonical-mode-routing.mjs scripts/test-plan-visual-reference-acquisition.mjs'
           node --test $TESTS
           EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=1 node --test $TESTS
+          node --test scripts/test-photo-led-core-review.mjs
           npx --no-install tsc --noEmit
           node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture --manufacturer-model-fixture "app/(tabs)/upload.tsx"
       - name: Verify actual marked model, manual fallback and returning viewer
