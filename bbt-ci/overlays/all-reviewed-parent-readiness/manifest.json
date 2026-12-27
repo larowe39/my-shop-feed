@@ -1,0 +1,29 @@
+{
+  "sourceCommit": "3d692c79180527912d6ca48e13e88cd399067705",
+  "sourceTree": "047132c153ce3027cb71e87f67e1be1f6670bfd3",
+  "baseSource": "9205cc752b53ecdfebe340f15d86b7f8f25a36a0",
+  "baseOverlaySha256": "3a49c076274052c5dae845a173efe4418bd06ab2cac3c9a8d3d3743d18652e2d",
+  "patchSha256": "12510e09e6a7519d3d01438817ba0f2712eb0fd47a9325cdf79e4d3e6da570f1",
+  "files": [
+    {
+      "path": "docs/reviewed-parent-metadata-readiness.md",
+      "beforeSha256": null,
+      "afterSha256": "a7bce14913df364f723d105543b193b4e7fa69cd7ae85021ae045c6459be67a6"
+    },
+    {
+      "path": "scripts/build-reviewed-parent-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "683506224b603198d42b9f71ee2609cedc2c2c6dd8681e75b7a8c7b023e8a109"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": null,
+      "afterSha256": "72cfcf5b69e2c44deb0fd5554234ab7d3489a6b5aecc955750f2d3c00a8289d1"
+    },
+    {
+      "path": "scripts/test-reviewed-parent-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "4e88ef1c7edd48dcfff9195d638ba9d40c9bb2b7573f4c648c98f65f48fae402"
+    }
+  ]
+}

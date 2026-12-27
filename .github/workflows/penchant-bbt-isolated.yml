@@ -22,20 +22,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact joined creator wall Chromium
-            engine: chromium
-            mode: app
-            suites: '--suite joinedCreatorPhotoSearch --keep-going'
-          - group: Exact joined creator wall WebKit
-            engine: webkit
-            mode: app
-            suites: '--suite webkitJoinedCreatorPhotoSearch --keep-going'
-          - group: Creator scoped search policies
+          - group: Consolidated reviewed parent metadata readiness
             engine: none
             mode: policy
-          - group: Creator scoped search native maps
-            engine: none
-            mode: native
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -7403,43 +7392,36 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified scoped creator gallery search.")
           PYOVERLAY
+      - name: Verify exact consolidated reviewed parent metadata worksheet overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/all-reviewed-parent-readiness")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert m["sourceCommit"]=="3d692c79180527912d6ca48e13e88cd399067705" and m["baseSource"]=="9205cc752b53ecdfebe340f15d86b7f8f25a36a0"
+          assert m["baseOverlaySha256"]=="3a49c076274052c5dae845a173efe4418bd06ab2cac3c9a8d3d3743d18652e2d"
+          assert len(m["files"])==4 and sha(patch)==m["patchSha256"]=="12510e09e6a7519d3d01438817ba0f2712eb0fd47a9325cdf79e4d3e6da570f1"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("scripts/","docs/"))
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact read-only manufacturer parent metadata readiness and disposable test.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --ignore-scripts --no-audit --no-fund
-      - name: Install pinned Playwright WebKit
-        timeout-minutes: 6
-        if: matrix.engine == 'webkit'
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          npx --no-install playwright-core install --with-deps webkit
-      - name: Install pinned Playwright Chromium
-        timeout-minutes: 6
-        if: matrix.engine == 'chromium'
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify creator gallery local search and private label exclusion
-        if: matrix.mode == 'policy'
+      - name: Verify generated parent projection and disposable 578-parent database receipt
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-creator-post-search.mjs scripts/test-search-ranking.mjs scripts/test-contextual-creator-photo-label-search.mjs
-          npx --no-install tsc --noEmit
-      - name: Verify shared creator search native source maps
-        if: matrix.mode == 'native'
-        timeout-minutes: 12
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --older-public-label-fixture "app/seller/[userId].tsx" lib/creatorPostSearch.ts lib/searchRanking.ts
-      - name: Verify exact creator-only gallery joined search
-        if: matrix.mode == 'app'
-        timeout-minutes: 12
-        env:
-          SUITES: ${{ matrix.suites }}
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-loopback-route-transport.mjs
-          npm ci --ignore-scripts --no-audit --no-fund --prefix tools/local-label-ocr
-          node tools/local-label-ocr/stage-assets.mjs
-          timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs $SUITES
+          node scripts/validate-catalog-data.js
+          node scripts/reviewed-catalog-baseline.mjs --check
+          node scripts/build-reviewed-parent-readiness.mjs --check
+          node --test scripts/test-reviewed-parent-readiness.mjs
