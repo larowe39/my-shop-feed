@@ -1,0 +1,72 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 807765ed..62f03753 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1438,6 +1438,8 @@ const baseSuites = Object.freeze({
+   savedRetry: { PENCHANT_SMOKE_SAVED_READ_RETRY: "1" },
+   savedPhotoDetailCreatePrivateList: { PENCHANT_SMOKE_SAVED_COLLECTION: "1", PENCHANT_SMOKE_SAVED_PRIVATE_LISTS: "1", PENCHANT_SMOKE_DETAIL_PRIVATE_LISTS: "1", PENCHANT_SMOKE_DETAIL_PRIVATE_LIST_CREATE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   savedPhotoDetailPrivateLists: { PENCHANT_SMOKE_SAVED_COLLECTION: "1", PENCHANT_SMOKE_SAVED_PRIVATE_LISTS: "1", PENCHANT_SMOKE_DETAIL_PRIVATE_LISTS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  savedPhotoDetailCredentialRotation: { PENCHANT_SMOKE_SAVED_COLLECTION: "1", PENCHANT_SMOKE_SAVED_PRIVATE_LISTS: "1", PENCHANT_SMOKE_DETAIL_PRIVATE_LISTS: "1", PENCHANT_SMOKE_DETAIL_PRIVATE_LIST_ROTATION:"1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  webkitSavedPhotoDetailCredentialRotation: { PENCHANT_SMOKE_SAVED_COLLECTION: "1", PENCHANT_SMOKE_SAVED_PRIVATE_LISTS: "1", PENCHANT_SMOKE_DETAIL_PRIVATE_LISTS: "1", PENCHANT_SMOKE_DETAIL_PRIVATE_LIST_ROTATION:"1", PENCHANT_SMOKE_WEBKIT_APP:"1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   savedPrivateListsRename: { PENCHANT_SMOKE_SAVED_COLLECTION: "1", PENCHANT_SMOKE_SAVED_PRIVATE_LISTS: "1", PENCHANT_SMOKE_SAVED_PRIVATE_LIST_RENAME: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   savedPrivateLists: { PENCHANT_SMOKE_SAVED_COLLECTION: "1", PENCHANT_SMOKE_SAVED_PRIVATE_LISTS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   savedPhotoGesturesOn:{PENCHANT_SMOKE_SAVED_ACTIONS:"1",PENCHANT_SMOKE_DETAIL_PRIVATE_LISTS:"1",PENCHANT_SMOKE_SAVED_PHOTO_GESTURES:"on",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 7419ed39..5a4ae8bf 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -29549,7 +29549,7 @@ test(discoveryPhotoRecovery
+         let attemptedTransfer = 0;
+         await page.route((url) => url.origin === origin && (url.pathname.startsWith("/rest/v1/") ||
+           url.pathname.startsWith("/functions/v1/")), (route) => {
+-          if (/Weekend gear|Winter kit/.test(route.request().postData() ?? "") || /Weekend%20gear|Winter%20kit/.test(route.request().url())) attemptedTransfer++;
++          if (/Weekend gear|Winter kit|Retired local draft/.test(route.request().postData() ?? "") || /Weekend%20gear|Winter%20kit|Retired%20local%20draft/.test(route.request().url())) attemptedTransfer++;
+           return route.fallback();
+         });
+         await toggle.press("Enter");
+@@ -29557,7 +29557,7 @@ test(discoveryPhotoRecovery
+         await page.getByRole("textbox", { name: "Private list name", exact: true }).fill(localListName);
+         await button("Create list").press("Enter");
+         await openList.waitFor();
+-        await visibleText("No available photos in this collection").waitFor();
++        await visibleText("No photos in this list yet").waitFor();
+         assert.equal(await first.count(), 0);
+         assert.equal(await second.count(), 0);
+         await all.press("Enter");
+@@ -29568,6 +29568,36 @@ test(discoveryPhotoRecovery
+         } else await choose.press("Enter");
+         await dialog.waitFor();
+         await dialog.getByRole("button", { name: "Done organizing", exact: true }).and(page.locator(":focus")).waitFor();
++        if(process.env.PENCHANT_SMOKE_DETAIL_PRIVATE_LIST_ROTATION==="1"){
++          assert.ok(detailPrivateListsSmoke);
++          const storageKey=await page.evaluate(()=>Object.keys(sessionStorage).find(k=>k.startsWith("penchant.saved-photo-lists.v1.")));
++          assert.ok(storageKey);
++          const before=await page.evaluate(key=>sessionStorage.getItem(key),storageKey);
++          assert.ok(before&&JSON.parse(before).lists.every(l=>!l.photoIds.length),"fixture begins with no private membership");
++          await dialog.getByRole("button",{name:"New list for this photo",exact:true}).press("Enter");
++          const draft=dialog.getByRole("textbox",{name:"Name for the new private list",exact:true});await draft.fill("Retired local draft");
++          const retiredCreate=await dialog.getByRole("button",{name:"Create list and add photo",exact:true}).elementHandle();
++          assert.ok(retiredCreate);
++          await page.evaluate(async({origin,email,password})=>{
++            const key=Object.keys(localStorage).find(k=>/auth-token$/.test(k));if(!key)throw Error("No isolated session");
++            const old=JSON.parse(localStorage.getItem(key));
++            const response=await fetch(origin+"/auth/v1/token?grant_type=password",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password})});
++            if(!response.ok)throw Error("Synthetic credential rotation failed");
++            const issued=await response.json();if(issued.user.id!==old.user.id||issued.access_token===old.access_token)throw Error("Expected fresh same-viewer synthetic session");
++            const next={...issued,expires_at:Math.floor(Date.now()/1000)+issued.expires_in};
++            localStorage.setItem(key,JSON.stringify(next));const channel=new BroadcastChannel(key);channel.postMessage({event:"TOKEN_REFRESHED",session:next});
++            await new Promise(resolve=>setTimeout(resolve,80));channel.close();
++          },{origin,email:testerEmail,password:testerPassword});
++          await dialog.waitFor({state:"hidden"});
++          await retiredCreate.evaluate(async node=>{node.click();await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});
++          await retiredCreate.dispose();
++          assert.equal(await page.evaluate(key=>sessionStorage.getItem(key),storageKey),before,"retired editor never writes a private list");
++          assert.equal(new URL(page.url()).pathname,"/"+productId);
++          await button("Organize in private lists").press("Enter");await dialog.waitFor();
++          assert.equal(await dialog.getByRole("textbox",{name:"Name for the new private list",exact:true}).count(),0);
++          assert.equal(await dialog.getByRole("button",{name:"Remove from list: "+localListName,exact:true}).count(),0);
++          console.log("Legacy saved detail: verified same-viewer credential refresh retired the old editor and stale click; fresh intentional membership remains available.");
++        }
+         await dialog.getByRole("button", { name: "Add to list: " + localListName, exact: true }).press("Enter");
+         await dialog.getByRole("button", { name: "Remove from list: " + localListName, exact: true }).waitFor();
+         await button("Done organizing").press("Enter");

@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Major television maker exact creator viewer Chromium
+          - group: Legacy saved detail rotation and create retry Chromium
             engine: chromium
             mode: app
-            suites: '--suite televisionSamsungCreatorViewer --suite televisionLgCreatorViewer --suite televisionSonyCreatorViewer --keep-going'
-          - group: Major television maker exact creator viewer WebKit
+            suites: '--suite savedPhotoDetailCredentialRotation --suite savedPhotoDetailPrivateLists --suite savedPhotoDetailCreatePrivateList --keep-going'
+          - group: Legacy saved detail rotation WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitTelevisionSamsungCreatorViewer --suite webkitTelevisionLgCreatorViewer --suite webkitTelevisionSonyCreatorViewer --keep-going'
-          - group: Major television model catalog and source policy
+            suites: '--suite webkitSavedPhotoDetailCredentialRotation --keep-going'
+          - group: Legacy local collection scope policies
             engine: policy
             mode: policy
             suites: ''
@@ -6792,6 +6792,27 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified eighteen exact source-only television manual model files. No identity or automatic model promotion.")
           PYOVERLAY
+      - name: Verify exact legacy saved detail test-only overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/legacy-saved-detail-credential")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert m["sourceCommit"]=="ce7bac77e1fdf59aeaa8ccea3e6ca5f8424a7623" and m["baseSource"]=="679ceff909cb0c2d66ae3656372a25599392181c"
+          assert m["baseOverlaySha256"]=="81d0660cbdfc5069075df61801862c888082d5c2c050864a83acb7a6c19df22d"
+          assert sorted(f["path"] for f in m["files"])==["scripts/pilot-regressions.mjs","scripts/test-iphone-beta-web.mjs"] and m["runtimeUnchanged"] is True
+          assert sha(patch)==m["patchSha256"]=="dfe8d7c8f94155f18ee9d4e7fe13f8ec55f46e64ff67aa53c4b8034a8cce9116"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert sha(path.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified two test-only legacy saved detail files; no app runtime changes.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -6808,21 +6829,13 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact major television maker models and photo lanes
+      - name: Verify private local collection scope and membership policies
         if: matrix.mode == 'policy'
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/validate-catalog-data.js
-          node scripts/sync-upload-catalog-starter.mjs --check
-          node scripts/reviewed-catalog-baseline.mjs --check
-          node scripts/build-reviewed-manufacturer-model-roster.mjs --check
-          node --test scripts/test-reviewed-television-model-catalog.mjs scripts/test-staging-television-model-catalog-readiness.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-creator-label-related-photos.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-manufacturer-model-text.mjs scripts/test-upload-product-suggestion-rank.mjs scripts/test-reviewed-catalog-baseline.mjs
-          EXPO_PUBLIC_PENCHANT_LOCAL_MARKED_MODEL_GUIDANCE=1 EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=1 node --test scripts/test-unconfirmed-marked-model-guidance.mjs
-          EXPO_PUBLIC_PENCHANT_LOCAL_MARKED_MODEL_GUIDANCE=0 EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=1 node --test scripts/test-unconfirmed-marked-model-guidance.mjs
-          npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --manufacturer-model-fixture --creator-tagged-electronics-fixture --tagged-composer-fixture "app/(tabs)/upload.tsx" "app/category/[category].tsx" lib/creatorTaggedFitnessBrowse.ts
-      - name: Verify exact typed major television maker creator and independent returning viewer
+          node --test scripts/test-local-collection-scope.mjs scripts/test-collection-confirmation-policy.mjs scripts/test-saved-collection.mjs scripts/test-private-collection-copy.mjs scripts/test-collection-member-identity.mjs
+      - name: Verify legacy saved detail editor rotation and private recovery
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
