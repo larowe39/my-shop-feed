@@ -22,19 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Owner removal confirmation and lost receipt Chromium
+          - group: TEKTON and GEARWRENCH socket set creator-viewer Chromium
             engine: chromium
             mode: app
-            suites: '--suite ownerPostRemovalConfirm --suite ownerPostRemovalLost --keep-going'
-          - group: Owner removal off and denied Chromium
-            engine: chromium
-            mode: app
-            suites: '--suite ownerPostRemovalOff --suite ownerPostRemovalDenied --keep-going'
-          - group: Owner removal confirmation and lost receipt WebKit
+            suites: '--suite creatorTektonSocketSetViewer --suite creatorGearwrenchSocketSetViewer --keep-going'
+          - group: TEKTON and GEARWRENCH socket set creator-viewer WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitParityOwnerPostRemovalConfirm --suite webkitParityOwnerPostRemovalLost --keep-going'
-          - group: Owner removal policies and paired native maps
+            suites: '--suite webkitParityCreatorTektonSocketSetViewer --suite webkitParityCreatorGearwrenchSocketSetViewer --keep-going'
+          - group: Socket-set workshop creator lane off
+            engine: chromium
+            mode: app
+            suites: '--suite creatorSocketSetLaneOff --keep-going'
+          - group: Reviewed socket set catalog policies and paired native maps
             engine: native
             mode: policy
             suites: ''
@@ -6122,6 +6122,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact eight-file stale owner gallery candidate overlay.")
           PYOVERLAY
+      - name: Verify exact reviewed socket set catalog overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/reviewed-socket-set-catalog")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="8a38a69b97aa33926c99fca47af9bc5eed896cc969701751abc5dbd8da1c12fb" and len(m["files"])==23
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="5751dc93c86282c68accacae542025bd8d249306a9c32302ccc89bae2f44a934"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 23-file reviewed socket set catalog overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -6138,15 +6159,20 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify isolated owner removal policies and paired native maps
+      - name: Verify reviewed socket set catalog, local policies and paired native maps
         if: matrix.mode == 'policy'
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-staging-owner-post-removal.mjs scripts/test-owner-post-removal.mjs scripts/test-owner-profile-posts.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-native-pilot-receipt.mjs scripts/test-native-export-sources.mjs
+          node scripts/validate-catalog-data.js
+          node scripts/sync-upload-catalog-starter.mjs --check
+          node scripts/sync-creator-tagged-workshop-roster.mjs --check
+          node scripts/build-reviewed-manufacturer-model-roster.mjs --check
+          node scripts/reviewed-catalog-baseline.mjs --check
+          node --test scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-socket-set-catalog.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-staging-socket-set-catalog-readiness.mjs scripts/test-photo-led-core-review.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --owner-post-removal-fixture "app/[id].tsx" components/OwnerPhotoRemovalAction.tsx lib/ownerPostRemoval.ts hooks/ProductsContext.tsx components/OwnerPostsPanel.tsx lib/ownerProfilePosts.ts
-      - name: Verify isolated actual browser owner removal
+          node scripts/check-native-pilot.mjs --creator-tagged-workshop-fixture --product-suggestion-rank-fixture "app/(tabs)/upload.tsx" "app/category/[category].tsx" lib/creatorTaggedFitnessBrowse.ts lib/uploadProductSuggestionRank.ts
+      - name: Verify actual socket set creator and returning viewer
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
