@@ -1,0 +1,193 @@
+diff --git a/lib/uploadCatalog.ts b/lib/uploadCatalog.ts
+index d926bf5d..26c14056 100644
+--- a/lib/uploadCatalog.ts
++++ b/lib/uploadCatalog.ts
+@@ -1,7 +1,7 @@
+ import {mergeReviewedBrandNameHints,isNameHintSlug} from "./reviewedBrandNameHints.ts";
+ import {VERIFIED_ALIAS_COLUMNS,verifyCatalogAliasReceipt} from "./uploadCatalogAliasReceipt";
+ import {verifyUploadProductPage,mergeUploadProductPages,verifyMakerVariantCodePage,mergeMakerVariantCodePages} from "./uploadProductResponseCoherence";
+-import {PRODUCT_SUGGESTION_RANK,indexUploadStarterProducts,rankUploadProductSuggestions} from "./uploadProductSuggestionRank";
++import {PRODUCT_SUGGESTION_RANK,indexUploadStarterProducts,rankUploadProductSuggestions,mergeLegacyUploadProductSuggestions} from "./uploadProductSuggestionRank";
+ import {reviewedLocalBarcodeFallbackForPlatform,type LocalReviewedBarcodePick} from "./reviewedLocalBarcodeFallback";
+ import {INDEXED_VARIANT_BARCODE,reconcileIndexedBarcodeCandidates,reconcileIndexedParentBarcodeCandidates,type IndexedBarcodeCandidate} from "./indexedVariantBarcode";
+ import {createVisualExactCatalog} from "./visualExactCatalogAdapter";
+@@ -101,19 +101,7 @@ export function combineUploadBrands(term: string,live:readonly UploadBrand[]=[])
+ export function combineUploadProducts(brand: UploadBrand, term: string, live: readonly UploadProduct[]) {
+   if(isNameHintSlug(brand.slug))return [];
+   if(PRODUCT_SUGGESTION_RANK)return rankUploadProductSuggestions({brand:brand.slug,term,live,starter:rankedStarterProducts,fromStarter:item=>({id:null,key:item.slug,name:item.name,model:item.model,category:resolveListingDepartment(item.category)?.id??null})});
+-  const search = normalizeCatalogText(term);
+-  const results = [...live];
+-  const known = new Set(results.map(({ name }) => normalizeCatalogText(name)));
+-  for (const item of starterProducts) {
+-    const name = normalizeCatalogText(item.name);
+-    const matches = !search || name.includes(search) || normalizeCatalogText(item.model).includes(search) ||
+-      compactToken(item.name).includes(compactToken(term)) || compactToken(item.model).includes(compactToken(term));
+-    if (item.brand !== brand.slug || !matches || known.has(name)) continue;
+-    known.add(name);
+-    results.push({ id: null, key: item.slug, name: item.name, model: item.model,
+-      category: resolveListingDepartment(item.category)?.id ?? null });
+-  }
+-  return results.slice(0, 20);
++  return mergeLegacyUploadProductSuggestions({brand:brand.slug,term,live,starter:starterProducts,fromStarter:item=>({id:null,key:item.slug,name:item.name,model:item.model,category:resolveListingDepartment(item.category)?.id??null})});
+ }
+ 
+ // Keep a missing or unresponsive catalog index from blocking the others.
+diff --git a/lib/uploadProductSuggestionRank.ts b/lib/uploadProductSuggestionRank.ts
+index 37b44c0c..f2675719 100644
+--- a/lib/uploadProductSuggestionRank.ts
++++ b/lib/uploadProductSuggestionRank.ts
+@@ -5,7 +5,10 @@ export const PRODUCT_SUGGESTION_RANK=process.env.EXPO_PUBLIC_PENCHANT_PRODUCT_SU
+ type Starter={brand:string;slug:string;name:string;model:string|null;category:string};
+ type Product={id:string|null;key:string;name:string;model:string|null;category:string|null};
+ type Indexed<T extends Starter>={row:T}&ReturnType<typeof fields>;
+-const norm=(v:string|null|undefined)=>normalizeCatalogText(v??"");
++// Preserve the explicit plus symbol when it distinguishes a marketed product
++// or model. Do not change the shared catalog matcher, fuzzy aliases, or IDs.
++export const uploadProductIdentityNorm=(v:string|null|undefined)=>(v??"").replace(/＋/g,"+").split("+").map(normalizeCatalogText).join("+");
++const norm=uploadProductIdentityNorm;
+ const compact=(v:string)=>v.replace(/ /g,"");
+ // Fold only the search/ranking keys. The legacy exact identity keys remain
+ // separate so accented, unaccented, and different model choices cannot be
+@@ -57,3 +60,20 @@ export function rankUploadProductSuggestions<T extends Starter,P extends Product
+  }
+  return entries.sort((a,b)=>a.rank-b.rank||Number(a.local)-Number(b.local)||a.order-b.order).slice(0,limit).map(e=>e.row);
+ }
++
++// The unranked picker retains its old live-first ordering and 20-row limit.
++// Both picker modes distinguish explicit marketed plus signs; other matching
++// behavior stays unchanged, including aliases returned by the live index.
++export function mergeLegacyUploadProductSuggestions<T extends Starter,P extends Product>({brand,term,live,starter,fromStarter}:{brand:string;term:string;live:readonly P[];starter:readonly T[];fromStarter:(row:T)=>P}):P[]{
++ const search=norm(term),compactProduct=(value:string|null|undefined)=>compact(norm(value));
++ const results=[...live],known=new Set(results.map(({name})=>norm(name)));
++ for(const item of starter){
++  const name=norm(item.name);
++  const matches=!search||name.includes(search)||norm(item.model).includes(search)||compactProduct(item.name).includes(compactProduct(term))||compactProduct(item.model).includes(compactProduct(term));
++  if(item.brand!==brand||!matches||known.has(name))continue;
++  const product=fromStarter(item);
++  if(product.id!==null)throw Error("Starter suggestion cannot claim a live identity");
++  known.add(name);results.push(product);
++ }
++ return results.slice(0,20);
++}
+diff --git a/scripts/fixtures/iphone-beta-tagged-upload.mjs b/scripts/fixtures/iphone-beta-tagged-upload.mjs
+index ada7cac2..e08c2bee 100644
+--- a/scripts/fixtures/iphone-beta-tagged-upload.mjs
++++ b/scripts/fixtures/iphone-beta-tagged-upload.mjs
+@@ -84,6 +84,7 @@ export async function exerciseTaggedComposer({ page, origin, fixtureOrigin, mode
+   const starter = mode === "starter" || nestedStarter || captionTag;
+   const starterBrand = nestedStarter ? "Hoka" : "Nike";
+   const productRank=process.env.PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK==="1";assert.ok(!productRank||["starter","photo-barcode"].includes(mode));
++  const productPlus=process.env.PENCHANT_SMOKE_PRODUCT_PLUS_FIXTURE==="1";assert.ok(!productPlus||mode==="starter");
+   const lookup = mode === "lookup";
+   const progressive = process.env.PENCHANT_SMOKE_CATALOG_PROGRESSIVE_OPTIONS === "1";
+   const progressiveKeyboard = process.env.PENCHANT_SMOKE_CATALOG_PROGRESSIVE_KEYBOARD === "1";
+@@ -390,7 +391,7 @@ export async function exerciseTaggedComposer({ page, origin, fixtureOrigin, mode
+       if (fallback) return route.fulfill({ status: 503, json: { message: "Fixture slug index unavailable" } });
+       return route.fulfill({ status: 200, json: accentBrand ? [accented, moto] : [] });
+     }
+-    if ((slowCatalog || starterReview || productRank) && searchParams.get("slug") === "eq.nike") {
++    if ((slowCatalog || starterReview || productRank || productPlus) && searchParams.get("slug") === "eq.nike") {
+       return route.fulfill({ status: 200, json: [nike] });
+     }
+     if (starter && searchParams.has("slug")) {
+@@ -526,7 +527,7 @@ export async function exerciseTaggedComposer({ page, origin, fixtureOrigin, mode
+       }
+       return route.fulfill({ status: 200, json: [{ id: catalogItem.id, name: catalogItem.name, model_number: null }] });
+     }
+-    assert.ok(!fallback || ((starterReview||productRank) && id === "eq." + nike.id), "a custom brand cannot search unrelated products");
++    assert.ok(!fallback || ((starterReview||productRank||productPlus) && id === "eq." + nike.id), "a custom brand cannot search unrelated products");
+     productReads.push(id);
+     const slugQuery = query.get("slug") ?? "";
+     if (accentBrand) {
+@@ -544,6 +545,11 @@ export async function exerciseTaggedComposer({ page, origin, fixtureOrigin, mode
+       return route.fulfill({ status: 200, json: [accentedProduct, motoProduct] });
+     }
+     if (slugQuery.startsWith("like.")) return route.fulfill({ status: 200, json: [] });
++    if(productPlus&&id==="eq."+nike.id){
++      // Mock-only near-name product; not an actual catalog addition.
++      if(query.has("model_number")||query.has("id"))return route.fulfill({status:200,json:[]});
++      return route.fulfill({status:200,json:[{...nikeProduct,id:makeId("8891"),name:"Air Max 1+",model_number:null}]});
++    }
+     if(productRank&&id==="eq."+nike.id){
+       if(query.has("model_number")||query.has("id"))return route.fulfill({status:200,json:[]});
+       const rows=Array.from({length:20},(_,i)=>({...nikeProduct,id:makeId(String(8800+i)),name:"Air Max 1 Edition "+(10+i),model_number:null}));
+@@ -1763,7 +1769,19 @@ export async function exerciseTaggedComposer({ page, origin, fixtureOrigin, mode
+     await brand.fill(expectedBrand);
+     await button("Retry brand suggestions").waitFor();
+     await button("Brand suggestion: " + starterBrand).press("Enter");
+-    if(productRank){
++    if(productPlus){
++      const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});
++      const base=button("Product suggestion: Air Max 1"),plus=button("Product suggestion: Air Max 1+");
++      await plus.waitFor();
++      await search.fill("Air Max 1");
++      await base.waitFor();await plus.waitFor();
++      await search.fill("Air Max 1+");
++      await plus.waitFor();await base.waitFor({state:"hidden"});
++      assert.deepEqual([uploads,postBodies.length],[0,0]);
++      await search.fill("Air Max 1");
++      await base.waitFor();await plus.waitFor();
++      await base.press("Enter");
++    }else if(productRank){
+       await button("Product suggestion: Air Max 1 Edition 10").waitFor();
+       await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("Air Max 1");
+       const exact=button("Product suggestion: Air Max 1");
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 649f5b7a..f02c7b19 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1368,6 +1368,10 @@ const baseSuites = Object.freeze({
+   touchStudioCaptionCategoryPreservesManualFallback: { PENCHANT_SMOKE_TAGGED_COMPOSER: "caption-tag", PENCHANT_SMOKE_STUDIO_TOUCH_CAPTION_TAG: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   studioAmbiguousCaptionCanStillSharePhoto: { PENCHANT_SMOKE_TAGGED_COMPOSER: "unlisted-photo-only-viewer", PENCHANT_SMOKE_STUDIO_AMBIGUOUS_CAPTION: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   taggedComposerStarter: { PENCHANT_SMOKE_TAGGED_COMPOSER: "starter", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  taggedComposerPlusRank:{PENCHANT_SMOKE_TAGGED_COMPOSER:"starter",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_PRODUCT_PLUS_FIXTURE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  taggedComposerPlusLegacy:{PENCHANT_SMOKE_TAGGED_COMPOSER:"starter",PENCHANT_SMOKE_PRODUCT_PLUS_FIXTURE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitTaggedComposerPlusRank:{PENCHANT_SMOKE_TAGGED_COMPOSER:"starter",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_PRODUCT_PLUS_FIXTURE:"1",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitTaggedComposerPlusLegacy:{PENCHANT_SMOKE_TAGGED_COMPOSER:"starter",PENCHANT_SMOKE_PRODUCT_PLUS_FIXTURE:"1",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   taggedComposerProductSuggestionRank:{PENCHANT_SMOKE_TAGGED_COMPOSER:"starter",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   taggedComposerNestedStarter: { PENCHANT_SMOKE_TAGGED_COMPOSER: "nested-starter", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   studioResponsiveCatalogTextOptions: { PENCHANT_SMOKE_TAGGED_COMPOSER: "lookup", PENCHANT_SMOKE_CATALOG_PROGRESSIVE_OPTIONS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+diff --git a/scripts/test-upload-product-suggestion-rank.mjs b/scripts/test-upload-product-suggestion-rank.mjs
+index f614fb50..a9abe468 100644
+--- a/scripts/test-upload-product-suggestion-rank.mjs
++++ b/scripts/test-upload-product-suggestion-rank.mjs
+@@ -1,7 +1,7 @@
+ import {test} from "node:test";
+ import assert from "node:assert/strict";
+ import {readFileSync} from "node:fs";
+-import {indexUploadStarterProducts,rankUploadProductSuggestions} from "../lib/uploadProductSuggestionRank.ts";
++import {indexUploadStarterProducts,rankUploadProductSuggestions,mergeLegacyUploadProductSuggestions,uploadProductIdentityNorm} from "../lib/uploadProductSuggestionRank.ts";
+ const starter=JSON.parse(readFileSync(new URL("../lib/uploadCatalogProducts.json",import.meta.url),"utf8"));
+ const indexed=indexUploadStarterProducts(starter);
+ const fromStarter=r=>({id:null,key:r.slug,name:r.name,model:r.model,category:r.category});
+@@ -43,3 +43,30 @@ test("folded display rank never merges distinct accented identities or changes l
+  const other=rankUploadProductSuggestions({brand:"fictional",term:"cafe creme",live:[],starter:indexUploadStarterProducts(rows),fromStarter});
+  assert.deepEqual(other.map(r=>r.key),["accented","plain"]);
+ });
++
++test("explicit plus-bearing marketed models must not collapse into their base model",()=>{
++ const rows=[{brand:"fictional",slug:"base",name:"B2",model:"B2",category:"electronics"},{brand:"fictional",slug:"plus",name:"B2+",model:"B2+",category:"electronics"}];
++ const index=indexUploadStarterProducts(rows),pick=(term,available=[])=>rankUploadProductSuggestions({brand:"fictional",term,live:available,starter:index,fromStarter});
++ assert.deepEqual(pick("B2").map(x=>x.key),["base","plus"]);
++ assert.deepEqual(pick("B2+").map(x=>x.key),["plus"]);
++ assert.deepEqual(pick("B2＋").map(x=>x.key),["plus"]);
++ assert.deepEqual(pick("B2",[live("live-base","B2","B2")]).map(x=>x.key),["live-base","plus"]);
++ assert.deepEqual(pick("B2+",[live("live-plus","B2+","B2+")]).map(x=>x.key),["live-plus"]);
++});
++
++test("legacy picker preserves explicit plus and fullwidth plus without changing live-first behavior",()=>{
++ const rows=[{brand:"fictional",slug:"base",name:"B2",model:"B2",category:"electronics"},{brand:"fictional",slug:"plus",name:"B2+",model:"B2+",category:"electronics"},{brand:"other",slug:"wrong-maker",name:"B2+",model:"B2+",category:"electronics"}];
++ const picks=(term,available=[])=>mergeLegacyUploadProductSuggestions({brand:"fictional",term,live:available,starter:rows,fromStarter});
++ assert.deepEqual(picks("B2").map(x=>x.key),["base","plus"]);
++ assert.deepEqual(picks("B2+").map(x=>x.key),["plus"]);
++ assert.deepEqual(picks("B2＋").map(x=>x.key),["plus"]);
++ assert.deepEqual(picks("B2",[live("live-base","B2","B2")]).map(x=>x.key),["live-base","plus"]);
++ assert.deepEqual(picks("B2+",[live("live-plus","B2+","B2+")]).map(x=>x.key),["live-plus"]);
++ assert.throws(()=>mergeLegacyUploadProductSuggestions({brand:"fictional",term:"B2+",live:[],starter:rows,fromStarter:x=>({...fromStarter(x),id:"unsafe"})}),/cannot claim/);
++});
++test("the exact product display identity changes only explicit plus separators",async()=>{
++ const {normalizeCatalogText}=await import("../lib/catalogMatching.ts");
++ for(const name of ["Café Crème","Cafe Creme","Air Max 1","STōK","Liano LIVE!","A–B","Ⅲ","㎏","ＦＰ３０","K-65XR80",null])assert.equal(uploadProductIdentityNorm(name),normalizeCatalogText(name));
++ assert.notEqual(uploadProductIdentityNorm("B2+"),uploadProductIdentityNorm("B2"));
++ assert.equal(uploadProductIdentityNorm("B2 ＋"),uploadProductIdentityNorm("B2+"));
++});
