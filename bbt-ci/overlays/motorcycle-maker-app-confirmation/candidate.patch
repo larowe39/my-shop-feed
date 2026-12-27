@@ -1,0 +1,87 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index a66df1a..58cf8b3 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -310,6 +310,9 @@ const baseSuites = Object.freeze({
+   webkitPrintedExpandedNameHintReview:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"namehint",PENCHANT_SMOKE_CROSS_NICHE_NAME_HINT:"2",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
+   printedNameHintReview:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"namehint",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
+   printedNameHintReviewOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"namehint-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
++  ducatiPrintedMakerPublish:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"ducati-family-manual",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  hondaPrintedMakerPublish:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"honda-family-manual",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  hondaPrintedMakerPublishOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"honda-family-manual-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   snowmobilePrintedMakerReview:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"snowmobile",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   riedelExactSetSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"riedel-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"riedel-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   glencairnTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"glencairn-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"glencairn-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+@@ -1796,6 +1799,9 @@ const webkitPhotoPilotParity = Object.freeze({
+   webkitParitySignedInFeedPinnedWordmark: "signedInFeedPinnedWordmark",
+   webkitParityContinuedFeedNicheMix: "continuedFeedNicheMix",
+   webkitParityCanonicalCategoryBrowseDark: "canonicalCategoryBrowseDark",
++  webkitParityDucatiPrintedMakerPublish:"ducatiPrintedMakerPublish",
++  webkitParityHondaPrintedMakerPublish:"hondaPrintedMakerPublish",
++  webkitParityHondaPrintedMakerPublishOff:"hondaPrintedMakerPublishOff",
+   webkitParityDucatiFamilyViewer:"creatorDucatiFamilyViewer",
+   webkitParityHondaFamilyViewer:"creatorHondaFamilyViewer",
+   webkitParityPhotoHeaderLedgerFeedOn: "photoHeaderLedgerFeedOn",
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 18fa4c4..5a8ae69 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -784,7 +784,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(["on","soda-on","sports-on","edition-on","water-coffee-on","water-coffee-source-on","water-coffee-source-off"].includes(reviewedDrinkLabelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_DRINK_LABEL_REVIEW:"1"}:{}),
+       ...(reviewedDrinkLabelMode==="snack-on"?{EXPO_PUBLIC_PENCHANT_LOCAL_SNACK_LABEL_REVIEW:"1"}:{}),
+       ...(reviewedPersonalCareLabelMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_PERSONAL_CARE_LABEL_REVIEW:"1"}:{}),
+-      ...(["on","harvey","snowmobile","bosch","mitutoyo-legacy","starrett-manual","libbey-manual","ikea-manual","riedel-manual","bialetti-manual","glencairn-manual","oxo-weak-veto","llbean-manual","maker-veto-on","namehint","namehint-off"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
++      ...(["on","harvey","snowmobile","bosch","mitutoyo-legacy","starrett-manual","libbey-manual","ikea-manual","riedel-manual","bialetti-manual","glencairn-manual","ducati-family-manual","honda-family-manual","oxo-weak-veto","llbean-manual","maker-veto-on","namehint","namehint-off"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
+       ...(["namehint","namehint-off","llbean-manual","llbean-manual-off","maker-veto-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_BRAND_NAME_HINTS:"1"}:{}),
+       ...(["namehint","llbean-manual","maker-veto-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_PRINTED_NAME_HINT_REVIEW:"1"}:{}),
+       ...(["on","sparse"].includes(process.env.PENCHANT_SMOKE_FOREGROUND_LABEL)?{EXPO_PUBLIC_PENCHANT_FOREGROUND_PRINTED_PRODUCT_REVIEW:"1"}:{}),
+@@ -17998,6 +17998,49 @@ test(discoveryPhotoRecovery
+           assert.equal(publishWrites,0);
+           await publishPhotoOnlyFromUnrecognizedLabel(exact,true,makerName,productName,{id:null,category:newMaker?"automotive":crossNiche?"home":"fashion"});return;
+         }
++        if(["ducati-family-manual","honda-family-manual","honda-family-manual-off"].includes(knownBrandMode)){
++          const isDucati=knownBrandMode==="ducati-family-manual";
++          const maker=isDucati?"Ducati":"Honda",parent=isDucati?"Monster":"Rebel 500";
++          const siblings=isDucati?["Multistrada V2","Scrambler Icon"]:["Africa Twin","NX500"];
++          const original=await labelBytes([maker.toUpperCase()]),competing=await labelBytes(["DUCATI","HONDA"]);
++          const button=name=>page.getByRole("button",{name,exact:true});
++          const use=button("Use printed brand: "+maker);
++          const negative=visibleText("No supported product label was recognized. Your photo and caption are unchanged.");
++          await pickPhoto(original,"fixture-motorcycle-exact-maker.png");
++          if(knownBrandMode.endsWith("-off")){
++            await negative.waitFor();assert.equal(await use.count(),0);
++            assert.equal(await brand.inputValue(),"");
++            await brand.fill(maker);await button("Brand suggestion: "+maker).press("Enter");
++          }else{
++            // Both full-frame synthetic makers were independently reviewed.
++            // Preserve an honest live OCR abstention if this app fixture reads weakly.
++            await use.or(negative).first().waitFor();
++            if(await use.isVisible()){
++              assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);
++              console.log("Actual synthetic motorcycle maker: manual maker proposal");
++              await pickPhoto(competing,"fixture-motorcycle-competing-makers.png");
++              const chooseDucati=button("Choose printed brand: Ducati"),chooseHonda=button("Choose printed brand: Honda");
++              await chooseDucati.or(negative).first().waitFor();
++              if(await chooseDucati.isVisible())await chooseHonda.waitFor();
++              assert.equal(await use.count(),0);assert.equal(await brand.inputValue(),"");
++              assert.equal(await button("Use label suggestion").count(),0);
++              await pickPhoto(original,"fixture-motorcycle-maker-return.png");await use.waitFor();await use.press("Enter");
++            }else{
++              console.log("Actual synthetic motorcycle maker: abstained; manual selection");
++              await brand.fill(maker);await button("Brand suggestion: "+maker).press("Enter");
++            }
++          }
++          assert.equal(await brand.inputValue(),maker);assert.equal(await button("Use label suggestion").count(),0);
++          const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});
++          await search.waitFor();assert.equal(await search.inputValue(),"");
++          for(const name of [parent,...siblings])await button("Product suggestion: "+name).waitFor();
++          assert.equal(await page.getByRole("button",{name:/^Product suggestion:/}).count(),3);
++          await button("Product suggestion: "+parent).press("Enter");await visibleText("Automotive · Filled from the product").waitFor();
++          const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
++          assert.equal(await link.inputValue(),"");assert.equal(await button("Add official product page").count(),0);
++          assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,parent,{id:null,category:"automotive"});return;
++        }
+         if(knownBrandMode==="snowmobile"||knownBrandMode==="snowmobile-off"){
+           // Diagnostics contain only generated isolated fixture text, not real photo data.
+           await page.evaluate(()=>{
