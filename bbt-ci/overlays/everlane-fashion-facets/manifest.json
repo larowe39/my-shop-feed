@@ -1,0 +1,89 @@
+{
+  "sourceCommit": "d07642af5f9d889a5199561fa6c192fd1ebdc144",
+  "sourceTree": "bd7daa1608f7b9fd2bb654fdf2e0348f2b2cfb68",
+  "baseSource": "41bbe2218679e10fad7c812b68d96fd662afee57",
+  "baseOverlaySha256": "3b259431aa8dc20b65a788130a837c881bb45d3fb19d6d7f0894b34f3a5c22d7",
+  "patchSha256": "2cb5c2a4e52adb53b071202f5ff15d035c31dbea9e6c1bdff0f4faa9d5f6c115",
+  "files": [
+    {
+      "path": "catalog-data/fashion/zz-batch-2/everlane.json",
+      "beforeSha256": null,
+      "afterSha256": "f53527555d3ff0aa59be8c6f12e84d440ed486bd5ebab1c361df0e014db68599"
+    },
+    {
+      "path": "docs/reviewed-everlane-fashion-facets.md",
+      "beforeSha256": null,
+      "afterSha256": "c15f69442976f85e3a836e082f3922bbe72f40bc87bc40d8e9e34ffa9ece37e9"
+    },
+    {
+      "path": "lib/reviewedFashionStarterDetails.json",
+      "beforeSha256": "37e57e57ad82a9e1484f721a3fadbadcd3195b0a69670bb7f76d937fc562a8d5",
+      "afterSha256": "98589892f5d83ce4e4662f9c641b32a0736acde33f87d8be20cf5eb3a31c2348"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "c69bb99936dbd88b2497fbbda8468ebe2f5341b9eb54112f972d0d660ad94704",
+      "afterSha256": "a403a6ed31f2925b3a66da64c309514c39ec32c8673df8926648bc0d01e3629a"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "e9052ef6617fb78c0c8296fdf4d5b1068bef34be9b52dc3da2679bc8eaa7315c",
+      "afterSha256": "27928138a0fda4b417dfdf8a66570b21370d1cbae7c4a2dad4bcdc8df51eeb7d"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "70d640c6bc599e4dff26a1081bcd49e749d45addba16b58e5d3bb44a5a53c31a",
+      "afterSha256": "8a47991e73de91b8932b15338840114ea91e1aa8019efc2cb1cc9043a13ebed9"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "3fe633a0a232f3608c302ba57e3803cbdc3151b87be7fa756d25dfacf5529807",
+      "afterSha256": "8c18df0559eb188b3fb35bcd56b3e53e90de5cffa82bb7924f149ca4fc2e2de2"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "31471122bf3a5c718998de2269c5f84c0d48c720efba01a5d505cf96ca9ac596",
+      "afterSha256": "98c7971ff4c9f4f55a360a1a4f8b4977bf9e371caed4b3c691c7b6cfb3c8de68"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "ed343d85b3143d44237b2a1cca4e5c4dafbf05599e1f85a7cc254218642a16d2",
+      "afterSha256": "1a306014145fb57c84116be5d9da34e0a065e66c536688dedaf044121be0338b"
+    },
+    {
+      "path": "scripts/staging/read-reviewed-fashion-catalog-readiness.sql",
+      "beforeSha256": "be1d7a16bda07ff2bdc18fd6711b781cba7f5ab6ab78b2d87a8e594f07ea3a2e",
+      "afterSha256": "44bc19154a3b78de59009b64e344df2b2c8eda9257bbfcb49a6819293ad47eab"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "39277dd88c8d2d199560b29337554949a9286e9e9a6f57e9107bf90caa36c4cd",
+      "afterSha256": "3a53000c89dc37ea25e11c96158c64282080d6a989a6ba51d62b3e901723baa4"
+    },
+    {
+      "path": "scripts/test-reviewed-brand-name-hints.mjs",
+      "beforeSha256": "72ba13fa86e63f73708ea11cdc8a198029b0c921db98168c898cb7bd0bfb99f0",
+      "afterSha256": "35eaed9875ebbb9dea81c08437716aeb1123cfda3d6183266b95ab7c6e61b7e6"
+    },
+    {
+      "path": "scripts/test-reviewed-everlane-fashion.mjs",
+      "beforeSha256": null,
+      "afterSha256": "a9ecad4c3f8df08b5d9ccbdb2fbaf4da38b665f4bfdd82bf9cf7a16eb2143a4e"
+    },
+    {
+      "path": "scripts/test-reviewed-fashion-readiness.mjs",
+      "beforeSha256": "ef657cbcaffe7ce160a1b3630a45cf57addcdeb1ac240d9f82ef9cdabae84164",
+      "afterSha256": "dc34bedde92e679cfaa0bae063899d1bd30ae92cbcd74bbdb098832b364e8897"
+    },
+    {
+      "path": "scripts/test-reviewed-fashion-source-facets.mjs",
+      "beforeSha256": "138cb431760f38c3e94d80bd779415b9fc187e1afd0b163c4088301c407ec468",
+      "afterSha256": "38bcf3597b46b3c33b6880fac699dc1e4160f3c3107d9d8cb33dd1efd0ce9589"
+    },
+    {
+      "path": "scripts/test-reviewed-fashion-starter-details.mjs",
+      "beforeSha256": "1967d3c0f5702b9d480ae6c53b1bd74b9fa21e401435ff5dc78d3e75e28bdde2",
+      "afterSha256": "6318908a0267b0843a79319ead1dd5929ce25bceb02cf72d51eb16b865480c01"
+    }
+  ]
+}

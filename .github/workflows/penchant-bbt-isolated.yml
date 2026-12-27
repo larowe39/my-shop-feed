@@ -22,17 +22,20 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Owala actual printed maker and competing veto Chromium
+          - group: Everlane clothing creator and viewer Chromium
             engine: chromium
             mode: app
-            suites: '--suite owalaPrintedCreatorViewer --suite distinctiveShortMakerVeto --suite printedCrossNicheNameHintReview --keep-going'
-          - group: Owala actual printed maker and competing veto WebKit
+            suites: '--suite reviewedEverlaneCreatorJourneyOn --suite reviewedEverlaneCreatorJourneyOff --keep-going'
+          - group: Everlane clothing creator and viewer WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitOwalaPrintedCreatorViewer --suite webkitDistinctiveShortMakerVeto --keep-going'
-          - group: Owala promoted maker and strict recognition policies
+            suites: '--suite webkitReviewedEverlaneCreatorJourneyOn --suite webkitReviewedEverlaneCreatorJourneyOff --keep-going'
+          - group: Everlane exact fashion and recognition policies
             engine: none
             mode: policy
+          - group: Everlane paired offline clothing source maps
+            engine: none
+            mode: native
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -7610,6 +7613,27 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified test-only promotion recognition and competitor fixture.")
           PYOVERLAY
+      - name: Verify exact Everlane reviewed fashion metadata and creator fixture overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/everlane-fashion-facets")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert m["sourceCommit"]=="d07642af5f9d889a5199561fa6c192fd1ebdc144" and m["baseSource"]=="41bbe2218679e10fad7c812b68d96fd662afee57"
+          assert m["baseOverlaySha256"]=="3b259431aa8dc20b65a788130a837c881bb45d3fb19d6d7f0894b34f3a5c22d7"
+          assert len(m["files"])==16 and sha(patch)==m["patchSha256"]=="2cb5c2a4e52adb53b071202f5ff15d035c31dbea9e6c1bdff0f4faa9d5f6c115"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("scripts/","docs/","catalog-data/","lib/"))
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact Everlane public style choices and reviewed creator-authored garment metadata.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -7626,7 +7650,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify strict local recognition and maker promotion boundary
+      - name: Verify exact fashion choices, source facets, and recognition boundary
         if: matrix.mode == 'policy'
         timeout-minutes: 12
         run: |
@@ -7635,9 +7659,17 @@ jobs:
           node scripts/sync-upload-catalog-starter.mjs --check
           node scripts/reviewed-catalog-baseline.mjs --check
           node scripts/build-reviewed-parent-readiness.mjs --check
-          node --test scripts/test-local-known-printed-brand.mjs scripts/test-recovered-label-autofill.mjs scripts/test-canonical-mode-routing.mjs
+          node scripts/build-reviewed-fashion-starter-details.mjs --check
+          node scripts/build-reviewed-fashion-readiness.mjs --check
+          node --test scripts/test-reviewed-everlane-fashion.mjs scripts/test-reviewed-fashion-source-facets.mjs scripts/test-reviewed-fashion-starter-details.mjs scripts/test-reviewed-fashion-readiness.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-local-known-printed-brand.mjs scripts/test-recovered-label-autofill.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-parent-readiness.mjs
           npx --no-install tsc --noEmit
-      - name: Verify actual printed maker review and competing-name veto
+      - name: Verify paired offline creator clothing and starter source maps
+        if: matrix.mode == 'native'
+        timeout-minutes: 12
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node scripts/check-native-pilot.mjs --creator-tagged-clothing-fixture --reviewed-starter-clothing-fixture lib/reviewedFashionStarterDetails.ts 'app/(tabs)/upload.tsx' 'app/category/[category].tsx'
+      - name: Verify actual exact creator clothing details and manual fallback
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:

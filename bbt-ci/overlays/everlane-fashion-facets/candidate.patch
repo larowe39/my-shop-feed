@@ -1,0 +1,672 @@
+diff --git a/catalog-data/fashion/zz-batch-2/everlane.json b/catalog-data/fashion/zz-batch-2/everlane.json
+new file mode 100644
+index 00000000..810c034e
+--- /dev/null
++++ b/catalog-data/fashion/zz-batch-2/everlane.json
+@@ -0,0 +1,180 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "fashion",
++  "brand": {
++    "slug": "everlane",
++    "name": "Everlane",
++    "websiteUrl": "https://www.everlane.com/",
++    "description": "Everlane apparel"
++  },
++  "families": [
++    {
++      "slug": "outerwear",
++      "name": "Outerwear",
++      "subcategoryPath": [
++        "outerwear"
++      ]
++    },
++    {
++      "slug": "shirts",
++      "name": "Shirts",
++      "subcategoryPath": [
++        "apparel",
++        "shirts"
++      ]
++    },
++    {
++      "slug": "pants",
++      "name": "Pants",
++      "subcategoryPath": [
++        "apparel",
++        "pants"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "everlane-mens-bedford-cord-coaches-jacket-deep-taupe",
++      "name": "Bedford Cord Coaches Jacket (Deep Taupe)",
++      "family": "outerwear",
++      "subcategoryPath": [
++        "outerwear"
++      ],
++      "status": "active",
++      "attributes": {
++        "penchant_fashion_v1": {
++          "audience": "men",
++          "garment": "outerwear"
++        }
++      },
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.everlane.com/products/mens-brushed-cord-coach-jacket-deep-taupe",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "exact-product-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "everlane-mens-classic-oxford-shirt-white-standard",
++      "name": "The Classic Oxford Shirt (White, Standard)",
++      "family": "shirts",
++      "subcategoryPath": [
++        "apparel",
++        "shirts"
++      ],
++      "status": "active",
++      "attributes": {
++        "penchant_fashion_v1": {
++          "audience": "men",
++          "garment": "shirts"
++        }
++      },
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.everlane.com/products/mens-organic-oxford-shirt-white",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "exact-product-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "everlane-mens-everyday-straight-fit-chino-olive-night",
++      "name": "Everyday Straight-Fit Chino (Olive Night)",
++      "family": "pants",
++      "subcategoryPath": [
++        "apparel",
++        "pants"
++      ],
++      "status": "active",
++      "attributes": {
++        "penchant_fashion_v1": {
++          "audience": "men",
++          "garment": "pants"
++        }
++      },
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.everlane.com/products/mens-everyday-straight-fit-chino-olive-night",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "exact-product-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "everlane-womens-organic-cotton-twill-field-jacket-beech",
++      "name": "Organic Cotton Twill Field Jacket (Beech)",
++      "family": "outerwear",
++      "subcategoryPath": [
++        "outerwear"
++      ],
++      "status": "active",
++      "attributes": {
++        "penchant_fashion_v1": {
++          "audience": "women",
++          "garment": "outerwear"
++        }
++      },
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.everlane.com/products/womens-organic-cotton-field-jacket-beech",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "exact-product-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "everlane-womens-boxy-oxford-white",
++      "name": "The Boxy Oxford (White)",
++      "family": "shirts",
++      "subcategoryPath": [
++        "apparel",
++        "shirts"
++      ],
++      "status": "active",
++      "attributes": {
++        "penchant_fashion_v1": {
++          "audience": "women",
++          "garment": "shirts"
++        }
++      },
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.everlane.com/products/womens-boxy-oxford-white",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "exact-product-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "everlane-womens-utility-straight-leg-pant-black-26-5",
++      "name": "The Utility Straight-Leg Pant (Black, 26.5-inch Inseam)",
++      "family": "pants",
++      "subcategoryPath": [
++        "apparel",
++        "pants"
++      ],
++      "status": "active",
++      "attributes": {
++        "penchant_fashion_v1": {
++          "audience": "women",
++          "garment": "pants"
++        }
++      },
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.everlane.com/products/womens-twill-utility-straight-leg-pant-black",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "exact-product-page"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/docs/reviewed-everlane-fashion-facets.md b/docs/reviewed-everlane-fashion-facets.md
+new file mode 100644
+index 00000000..636d0690
+--- /dev/null
++++ b/docs/reviewed-everlane-fashion-facets.md
+@@ -0,0 +1,24 @@
++# Everlane six exact public style-page choices
++
++Reviewed the manufacturer pages on 2026-12-27. Each listed page's heading,
++displayed color/cut and product-specific structured audience/category fields
++support the following six exact creator-selected catalog labels. Style SKU
++is evidence only, not a printed model claim or a size-specific identifier.
++No sizes, price, stock, photo rights, or recognition results are imported.
++
++| Reviewed choice and source | Style SKU evidence | Audience / garment |
++|---|---|---|
++| [Bedford Cord Coaches Jacket (Deep Taupe)](https://www.everlane.com/products/mens-brushed-cord-coach-jacket-deep-taupe) | M-OTWR-BCM-COACH-JKT | men / outerwear |
++| [The Classic Oxford Shirt (White, Standard)](https://www.everlane.com/products/mens-organic-oxford-shirt-white) | M-BTDN-OCTN-OXF-LS | men / shirts |
++| [Everyday Straight-Fit Chino (Olive Night)](https://www.everlane.com/products/mens-everyday-straight-fit-chino-olive-night) | M-BTM-WCC-CHNO-STRT | men / pants |
++| [Organic Cotton Twill Field Jacket (Beech)](https://www.everlane.com/products/womens-organic-cotton-field-jacket-beech) | F-OTWR-CTM-JKT-TWILL | women / outerwear |
++| [The Boxy Oxford (White)](https://www.everlane.com/products/womens-boxy-oxford-white) | F-BTDN-CTN-OOXF-BF | women / shirts |
++| [The Utility Straight-Leg Pant (Black, 26.5-inch Inseam)](https://www.everlane.com/products/womens-twill-utility-straight-leg-pant-black) | F-BTM-CTN-STRT-PNT | women / pants |
++
++The parent choice records the displayed style/color/length where specified.
++The creator must select deliberately and may correct the garment details.
++A photo cannot establish color, fit, size, authenticity, audience of the
++wearer, or identity. One sold-out bomber page was excluded rather than
++claiming current inventory or discontinued status. No official outbound
++offer or automatic OCR/product match is added by this candidate. No
++actual user record, hosted database, or deployment.
+diff --git a/lib/reviewedFashionStarterDetails.json b/lib/reviewedFashionStarterDetails.json
+index bb6c69e3..51835764 100644
+--- a/lib/reviewedFashionStarterDetails.json
++++ b/lib/reviewedFashionStarterDetails.json
+@@ -476,6 +476,60 @@
+     "audience": "women",
+     "garment": "outerwear"
+   },
++  {
++    "brand": "everlane",
++    "brandName": "Everlane",
++    "key": "everlane-mens-bedford-cord-coaches-jacket-deep-taupe",
++    "name": "Bedford Cord Coaches Jacket (Deep Taupe)",
++    "model": null,
++    "audience": "men",
++    "garment": "outerwear"
++  },
++  {
++    "brand": "everlane",
++    "brandName": "Everlane",
++    "key": "everlane-mens-classic-oxford-shirt-white-standard",
++    "name": "The Classic Oxford Shirt (White, Standard)",
++    "model": null,
++    "audience": "men",
++    "garment": "shirts"
++  },
++  {
++    "brand": "everlane",
++    "brandName": "Everlane",
++    "key": "everlane-mens-everyday-straight-fit-chino-olive-night",
++    "name": "Everyday Straight-Fit Chino (Olive Night)",
++    "model": null,
++    "audience": "men",
++    "garment": "pants"
++  },
++  {
++    "brand": "everlane",
++    "brandName": "Everlane",
++    "key": "everlane-womens-boxy-oxford-white",
++    "name": "The Boxy Oxford (White)",
++    "model": null,
++    "audience": "women",
++    "garment": "shirts"
++  },
++  {
++    "brand": "everlane",
++    "brandName": "Everlane",
++    "key": "everlane-womens-organic-cotton-twill-field-jacket-beech",
++    "name": "Organic Cotton Twill Field Jacket (Beech)",
++    "model": null,
++    "audience": "women",
++    "garment": "outerwear"
++  },
++  {
++    "brand": "everlane",
++    "brandName": "Everlane",
++    "key": "everlane-womens-utility-straight-leg-pant-black-26-5",
++    "name": "The Utility Straight-Leg Pant (Black, 26.5-inch Inseam)",
++    "model": null,
++    "audience": "women",
++    "garment": "pants"
++  },
+   {
+     "brand": "fjallraven",
+     "brandName": "Fjällräven",
+diff --git a/lib/uploadCatalogBrands.json b/lib/uploadCatalogBrands.json
+index 68954cac..813be0d3 100644
+--- a/lib/uploadCatalogBrands.json
++++ b/lib/uploadCatalogBrands.json
+@@ -267,6 +267,10 @@
+     "slug": "escort",
+     "name": "Escort"
+   },
++  {
++    "slug": "everlane",
++    "name": "Everlane"
++  },
+   {
+     "slug": "fellow",
+     "name": "Fellow"
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index 6028c4cc..2c10b4a8 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -493,6 +493,12 @@
+   {"brand":"escort","slug":"escort-max-360c-mkii","name":"MAX 360c MKII","model":null,"category":"automotive"},
+   {"brand":"escort","slug":"escort-redline-360c","name":"Redline 360c","model":null,"category":"automotive"},
+   {"brand":"escort","slug":"escort-redline-ex","name":"Redline EX","model":null,"category":"automotive"},
++  {"brand":"everlane","slug":"everlane-mens-bedford-cord-coaches-jacket-deep-taupe","name":"Bedford Cord Coaches Jacket (Deep Taupe)","model":null,"category":"fashion"},
++  {"brand":"everlane","slug":"everlane-mens-classic-oxford-shirt-white-standard","name":"The Classic Oxford Shirt (White, Standard)","model":null,"category":"fashion"},
++  {"brand":"everlane","slug":"everlane-mens-everyday-straight-fit-chino-olive-night","name":"Everyday Straight-Fit Chino (Olive Night)","model":null,"category":"fashion"},
++  {"brand":"everlane","slug":"everlane-womens-boxy-oxford-white","name":"The Boxy Oxford (White)","model":null,"category":"fashion"},
++  {"brand":"everlane","slug":"everlane-womens-organic-cotton-twill-field-jacket-beech","name":"Organic Cotton Twill Field Jacket (Beech)","model":null,"category":"fashion"},
++  {"brand":"everlane","slug":"everlane-womens-utility-straight-leg-pant-black-26-5","name":"The Utility Straight-Leg Pant (Black, 26.5-inch Inseam)","model":null,"category":"fashion"},
+   {"brand":"fellow","slug":"fellow-aiden-precision-coffee-maker","name":"Aiden Precision Coffee Maker","model":null,"category":"home"},
+   {"brand":"fellow","slug":"fellow-clyde-electric-kettle","name":"Clyde Electric Kettle","model":null,"category":"home"},
+   {"brand":"fellow","slug":"fellow-ode-brew-grinder-gen-2","name":"Ode Brew Grinder Gen 2","model":null,"category":"home"},
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 41323c78..5b603fe0 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -14,7 +14,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(mode==="workshop-tagged"&&["gearwrench-package-source","gearwrench-package-source-off"].includes(workshopPackageSourceMode))return workshopPackageSourceMode;
+  if(mode==="workshop-tagged"&&["tekton","gearwrench","gearwrench-off"].includes(socketSetMode))return socketSetMode;
+  if(clothingMode==="starter-rei"&&["rei-style","rei-style-off"].includes(officialPageMode))return officialPageMode;
+- if(["starter-barbour","starter-barbour-off","starter-llbean","starter-llbean-off","starter-rei","starter-rei-off","starter-buck","starter-buck-off","starter-fjallraven","starter-fjallraven-off","starter-arc-atom","starter-arc-atom-off","starter-as-colour","starter-as-colour-off"].includes(clothingMode))return clothingMode;
++ if(["starter-barbour","starter-barbour-off","starter-llbean","starter-llbean-off","starter-rei","starter-rei-off","starter-buck","starter-buck-off","starter-fjallraven","starter-fjallraven-off","starter-arc-atom","starter-arc-atom-off","starter-as-colour","starter-as-colour-off","starter-everlane","starter-everlane-off"].includes(clothingMode))return clothingMode;
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+  if(["llbean-manual","llbean-manual-off"].includes(knownBrandMode))return knownBrandMode;
+  if(knownBrandMode==="arai-helmet-manual"&&["on","off"].includes(weakMakerGuidanceMode))return (weakMakerLedgerMode?"weak-maker-ledger-":"weak-maker-guidance-")+weakMakerGuidanceMode;
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index 765fb0d5..f3ad437b 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "43f7fe3a9cc9156bf107fd4151032a2351a556fd47de7f210bf63c8bafe65797",
+-  "starterSha256": "7964180f3e08569a9d35c4c7b182e17515b0a40d71c01bdb6d2e98d4c0538da1",
++  "manifestSha256": "328f46125ba4c92f7b1ad05562936057d0e3dbcd9526924ecb949f73a5bdbb66",
++  "starterSha256": "80c4ed78c4ac6452337c35ab059a5ea478df2f9afc20b5d6af2769ad881d960a",
+   "manifest": {
+-    "files": 259,
+-    "brands": 253,
+-    "products": 1621,
+-    "sourceBackedProducts": 584,
++    "files": 260,
++    "brands": 254,
++    "products": 1627,
++    "sourceBackedProducts": 590,
+     "directCodeProducts": 25,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+-    "brands": 253,
+-    "products": 1621,
++    "brands": 254,
++    "products": 1627,
+     "directCodeProducts": 25,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1497,
++    "noSupportedCodes": 1503,
+     "globallySuggestible": 25,
+     "globallySuggestibleWithVariantIndexes": 124,
+     "suggestibleWithinBrand": 124,
+@@ -71,10 +71,10 @@
+       },
+       {
+         "category": "fashion",
+-        "products": 151,
++        "products": 157,
+         "directCodeProducts": 0,
+         "variantOnlyProducts": 0,
+-        "noSupportedCodes": 151,
++        "noSupportedCodes": 157,
+         "globallySuggestible": 0,
+         "globallySuggestibleWithVariantIndexes": 0,
+         "suggestibleWithinBrand": 0
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index ba6451ac..c714072f 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -260,6 +260,10 @@ const baseSuites = Object.freeze({
+   reviewedLLBeanCreatorJourneyOn:{PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING:"starter-llbean",PENCHANT_SMOKE_CLOTHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedLLBeanCreatorJourneyOff:{PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING:"starter-llbean-off",PENCHANT_SMOKE_CLOTHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedBuckMasonCreatorJourneyOn:{PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING:"starter-buck",PENCHANT_SMOKE_CLOTHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  reviewedEverlaneCreatorJourneyOn:{PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING:"starter-everlane",PENCHANT_SMOKE_CLOTHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitReviewedEverlaneCreatorJourneyOn:{PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING:"starter-everlane",PENCHANT_SMOKE_CLOTHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  reviewedEverlaneCreatorJourneyOff:{PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING:"starter-everlane-off",PENCHANT_SMOKE_CLOTHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitReviewedEverlaneCreatorJourneyOff:{PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING:"starter-everlane-off",PENCHANT_SMOKE_CLOTHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedAsColourCreatorJourneyOn:{PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING:"starter-as-colour",PENCHANT_SMOKE_CLOTHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitReviewedAsColourCreatorJourneyOn:{PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING:"starter-as-colour",PENCHANT_SMOKE_CLOTHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedBuckMasonCreatorJourneyOff:{PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING:"starter-buck-off",PENCHANT_SMOKE_CLOTHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/staging/read-all-reviewed-parent-metadata.sql b/scripts/staging/read-all-reviewed-parent-metadata.sql
+index 69acf549..1618ac7f 100644
+--- a/scripts/staging/read-all-reviewed-parent-metadata.sql
++++ b/scripts/staging/read-all-reviewed-parent-metadata.sql
+@@ -1,5 +1,5 @@
+ -- Generated from exact checked-in manufacturer-backed parent metadata.
+--- Reviewed parent projection SHA-256: 8e61f554c7ce3b0998b33f39f6dfc366c20814faef8259cbd1c7ee5f286e32fe
++-- Reviewed parent projection SHA-256: 7d8cc502cf61bd867c77822006658c94e97d37f6a37178667932eef9b045a29d
+ -- Designated Staging SQL editor only after separate explicit approval.
+ -- One bounded, read-only receipt across all reviewed parents, not a rollout.
+ -- No photo, account, feedback, variant, barcode, source URL or retailer traffic checks.
+@@ -169,6 +169,12 @@ with recursive expected(product_slug,product_name,brand_slug,brand_name,category
+  ('ducati-monster'::text,'Monster'::text,'ducati'::text,'Ducati'::text,'automotive'::text,'Automotive'::text,array['vehicles'::text,'motorcycles'::text]::text[],array['Vehicles'::text,'Motorcycles'::text]::text[],'monster'::text,'Monster'::text,array['vehicles'::text,'motorcycles'::text]::text[],array['Vehicles'::text,'Motorcycles'::text]::text[],null::text,'active'::text),
+  ('ducati-multistrada-v2'::text,'Multistrada V2'::text,'ducati'::text,'Ducati'::text,'automotive'::text,'Automotive'::text,array['vehicles'::text,'motorcycles'::text]::text[],array['Vehicles'::text,'Motorcycles'::text]::text[],'multistrada'::text,'Multistrada'::text,array['vehicles'::text,'motorcycles'::text]::text[],array['Vehicles'::text,'Motorcycles'::text]::text[],null::text,'active'::text),
+  ('ducati-scrambler-icon'::text,'Scrambler Icon'::text,'ducati'::text,'Ducati'::text,'automotive'::text,'Automotive'::text,array['vehicles'::text,'motorcycles'::text]::text[],array['Vehicles'::text,'Motorcycles'::text]::text[],'scrambler'::text,'Scrambler'::text,array['vehicles'::text,'motorcycles'::text]::text[],array['Vehicles'::text,'Motorcycles'::text]::text[],null::text,'active'::text),
++ ('everlane-mens-bedford-cord-coaches-jacket-deep-taupe'::text,'Bedford Cord Coaches Jacket (Deep Taupe)'::text,'everlane'::text,'Everlane'::text,'fashion'::text,'Fashion'::text,array['outerwear'::text]::text[],array['Outerwear'::text]::text[],'outerwear'::text,'Outerwear'::text,array['outerwear'::text]::text[],array['Outerwear'::text]::text[],null::text,'active'::text),
++ ('everlane-mens-classic-oxford-shirt-white-standard'::text,'The Classic Oxford Shirt (White, Standard)'::text,'everlane'::text,'Everlane'::text,'fashion'::text,'Fashion'::text,array['apparel'::text,'shirts'::text]::text[],array['Apparel'::text,'Shirts'::text]::text[],'shirts'::text,'Shirts'::text,array['apparel'::text,'shirts'::text]::text[],array['Apparel'::text,'Shirts'::text]::text[],null::text,'active'::text),
++ ('everlane-mens-everyday-straight-fit-chino-olive-night'::text,'Everyday Straight-Fit Chino (Olive Night)'::text,'everlane'::text,'Everlane'::text,'fashion'::text,'Fashion'::text,array['apparel'::text,'pants'::text]::text[],array['Apparel'::text,'Pants'::text]::text[],'pants'::text,'Pants'::text,array['apparel'::text,'pants'::text]::text[],array['Apparel'::text,'Pants'::text]::text[],null::text,'active'::text),
++ ('everlane-womens-boxy-oxford-white'::text,'The Boxy Oxford (White)'::text,'everlane'::text,'Everlane'::text,'fashion'::text,'Fashion'::text,array['apparel'::text,'shirts'::text]::text[],array['Apparel'::text,'Shirts'::text]::text[],'shirts'::text,'Shirts'::text,array['apparel'::text,'shirts'::text]::text[],array['Apparel'::text,'Shirts'::text]::text[],null::text,'active'::text),
++ ('everlane-womens-organic-cotton-twill-field-jacket-beech'::text,'Organic Cotton Twill Field Jacket (Beech)'::text,'everlane'::text,'Everlane'::text,'fashion'::text,'Fashion'::text,array['outerwear'::text]::text[],array['Outerwear'::text]::text[],'outerwear'::text,'Outerwear'::text,array['outerwear'::text]::text[],array['Outerwear'::text]::text[],null::text,'active'::text),
++ ('everlane-womens-utility-straight-leg-pant-black-26-5'::text,'The Utility Straight-Leg Pant (Black, 26.5-inch Inseam)'::text,'everlane'::text,'Everlane'::text,'fashion'::text,'Fashion'::text,array['apparel'::text,'pants'::text]::text[],array['Apparel'::text,'Pants'::text]::text[],'pants'::text,'Pants'::text,array['apparel'::text,'pants'::text]::text[],array['Apparel'::text,'Pants'::text]::text[],null::text,'active'::text),
+  ('fellow-aiden-precision-coffee-maker'::text,'Aiden Precision Coffee Maker'::text,'fellow'::text,'Fellow'::text,'home'::text,'Home'::text,array['kitchen'::text,'coffee-makers'::text]::text[],array['Kitchen'::text,'Coffee Makers'::text]::text[],'coffee-makers'::text,'Coffee Makers'::text,array['kitchen'::text,'coffee-makers'::text]::text[],array['Kitchen'::text,'Coffee Makers'::text]::text[],null::text,'active'::text),
+  ('fellow-clyde-electric-kettle'::text,'Clyde Electric Kettle'::text,'fellow'::text,'Fellow'::text,'home'::text,'Home'::text,array['kitchen'::text,'electric-kettles'::text]::text[],array['Kitchen'::text,'Electric Kettles'::text]::text[],'electric-kettles'::text,'Electric Kettles'::text,array['kitchen'::text,'electric-kettles'::text]::text[],array['Kitchen'::text,'Electric Kettles'::text]::text[],null::text,'active'::text),
+  ('fellow-ode-brew-grinder-gen-2'::text,'Ode Brew Grinder Gen 2'::text,'fellow'::text,'Fellow'::text,'home'::text,'Home'::text,array['kitchen'::text,'coffee-grinders'::text]::text[],array['Kitchen'::text,'Coffee Grinders'::text]::text[],'coffee-grinders'::text,'Coffee Grinders'::text,array['kitchen'::text,'coffee-grinders'::text]::text[],array['Kitchen'::text,'Coffee Grinders'::text]::text[],null::text,'active'::text),
+@@ -629,9 +635,9 @@ with recursive expected(product_slug,product_name,brand_slug,brand_name,category
+  select outcome,count(*) as count from outcomes group by outcome
+ )
+ select jsonb_build_object('scope','manufacturer-reviewed parent metadata only; source, code, variant, photo and device proof separate',
+- 'expected_parent_projection_sha256','8e61f554c7ce3b0998b33f39f6dfc366c20814faef8259cbd1c7ee5f286e32fe',
++ 'expected_parent_projection_sha256','7d8cc502cf61bd867c77822006658c94e97d37f6a37178667932eef9b045a29d',
+  'expected_count',count(*),'exact_count',count(*) filter(where outcome='exact-reviewed-parent'),
+- 'all_expected_parent_metadata_present',count(*)=584 and bool_and(outcome='exact-reviewed-parent'),
++ 'all_expected_parent_metadata_present',count(*)=590 and bool_and(outcome='exact-reviewed-parent'),
+  'outcome_counts',(select jsonb_object_agg(outcome,count) from tally),
+  'apply_approved',false,'physical_device_tested',false,'source_url_checked',false,'variant_or_code_checked',false,
+  'rows',jsonb_agg(to_jsonb(outcomes) order by product_slug)) as all_reviewed_parent_metadata
+diff --git a/scripts/staging/read-reviewed-fashion-catalog-readiness.sql b/scripts/staging/read-reviewed-fashion-catalog-readiness.sql
+index bfb8327f..c03302f5 100644
+--- a/scripts/staging/read-reviewed-fashion-catalog-readiness.sql
++++ b/scripts/staging/read-reviewed-fashion-catalog-readiness.sql
+@@ -57,6 +57,12 @@ with expected(brand_slug,brand_name,product_slug,product_name,model_number,path,
+   ('dickies','Dickies','dickies-womens-574-original-work-shirt','Women''s 574 Original Work Shirt',null::text,'apparel/shirts','women','shirts'),
+   ('dickies','Dickies','dickies-womens-874-work-pants','Women''s 874 Work Pants',null::text,'apparel/pants','women','pants'),
+   ('dickies','Dickies','dickies-womens-unlined-eisenhower-jacket','Women''s Unlined Eisenhower Jacket',null::text,'outerwear','women','outerwear'),
++  ('everlane','Everlane','everlane-mens-bedford-cord-coaches-jacket-deep-taupe','Bedford Cord Coaches Jacket (Deep Taupe)',null::text,'outerwear','men','outerwear'),
++  ('everlane','Everlane','everlane-mens-classic-oxford-shirt-white-standard','The Classic Oxford Shirt (White, Standard)',null::text,'apparel/shirts','men','shirts'),
++  ('everlane','Everlane','everlane-mens-everyday-straight-fit-chino-olive-night','Everyday Straight-Fit Chino (Olive Night)',null::text,'apparel/pants','men','pants'),
++  ('everlane','Everlane','everlane-womens-boxy-oxford-white','The Boxy Oxford (White)',null::text,'apparel/shirts','women','shirts'),
++  ('everlane','Everlane','everlane-womens-organic-cotton-twill-field-jacket-beech','Organic Cotton Twill Field Jacket (Beech)',null::text,'outerwear','women','outerwear'),
++  ('everlane','Everlane','everlane-womens-utility-straight-leg-pant-black-26-5','The Utility Straight-Leg Pant (Black, 26.5-inch Inseam)',null::text,'apparel/pants','women','pants'),
+   ('fjallraven','Fjällräven','fjallraven-abisko-hike-shirt-ls-m','Abisko Hike Shirt LS M',null::text,'apparel/shirts','men','shirts'),
+   ('fjallraven','Fjällräven','fjallraven-abisko-hike-shirt-w','Abisko Hike Shirt W',null::text,'apparel/shirts','women','shirts'),
+   ('fjallraven','Fjällräven','fjallraven-greenland-jacket-m','Greenland Jacket M',null::text,'outerwear','men','outerwear'),
+@@ -137,7 +143,7 @@ with expected(brand_slug,brand_name,product_slug,product_name,model_number,path,
+ )
+ select jsonb_build_object('scope','exact public catalog metadata only, not user photo or device verification',
+  'expected_count',count(*),'exact_count',count(*) filter(where result='exact-reviewed-facet'),
+- 'reviewed_fashion_facets_present',count(*)=104 and bool_and(result='exact-reviewed-facet'),
++ 'reviewed_fashion_facets_present',count(*)=110 and bool_and(result='exact-reviewed-facet'),
+  'apply_approved',false,'physical_device_tested',false,
+  'rows',jsonb_agg(to_jsonb(outcome) order by brand_slug,product_slug)) as fashion_readiness from outcome;
+ rollback;
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 5699312b..1c1d0f2f 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -822,7 +822,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(process.env.PENCHANT_SMOKE_DISCOVERY_PRACTICE==="on"?{EXPO_PUBLIC_PENCHANT_DISCOVERY_PRACTICE:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_RECOVERED_FASHION==="1"?{EXPO_PUBLIC_PENCHANT_FASHION_PRACTICE:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING?{EXPO_PUBLIC_PENCHANT_CREATOR_FASHION_DETAILS:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER:"1"}:{}),
+-      ...(["starter","starter-missing","starter-stussy","starter-ralph","starter-carhartt","starter-barbour","starter-llbean","starter-rei","starter-buck","starter-fjallraven","starter-arc-atom","starter-as-colour"].includes(process.env.PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING)?{EXPO_PUBLIC_PENCHANT_REVIEWED_STARTER_CLOTHING_DETAILS:"1"}:{}),
++      ...(["starter","starter-missing","starter-stussy","starter-ralph","starter-carhartt","starter-barbour","starter-llbean","starter-rei","starter-buck","starter-fjallraven","starter-arc-atom","starter-as-colour","starter-everlane"].includes(process.env.PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING)?{EXPO_PUBLIC_PENCHANT_REVIEWED_STARTER_CLOTHING_DETAILS:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_RECOVERED_EXACT_BRAND==="1"?{EXPO_PUBLIC_PENCHANT_EXACT_BRAND_SUGGESTION_RANK:"1",EXPO_PUBLIC_PENCHANT_EXACT_BRAND_INDEX_LOOKUP:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_SHORT_BRAND_PREFIX==="on"?{EXPO_PUBLIC_PENCHANT_SHORT_BRAND_PREFIX_SEARCH:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_SHORT_EXACT_BRAND==="indexed"?{EXPO_PUBLIC_PENCHANT_EXACT_SHORT_BRAND_INDEX_LOOKUP:"1"}:{}),
+@@ -7085,14 +7085,15 @@ test(discoveryPhotoRecovery
+       const arcAtomStarter=clothingMode==="starter-arc-atom"||clothingMode==="starter-arc-atom-off";
+       const fjallravenStarter=clothingMode==="starter-fjallraven"||clothingMode==="starter-fjallraven-off";
+       const asColourStarter=clothingMode==="starter-as-colour"||clothingMode==="starter-as-colour-off";
+-      const buckStarter=clothingMode==="starter-buck"||clothingMode==="starter-buck-off"||fjallravenStarter||arcAtomStarter||asColourStarter,buckOff=clothingMode==="starter-buck-off"||clothingMode==="starter-fjallraven-off"||clothingMode==="starter-arc-atom-off"||clothingMode==="starter-as-colour-off";
++      const everlaneStarter=clothingMode==="starter-everlane"||clothingMode==="starter-everlane-off";
++      const buckStarter=clothingMode==="starter-buck"||clothingMode==="starter-buck-off"||fjallravenStarter||arcAtomStarter||asColourStarter||everlaneStarter,buckOff=clothingMode==="starter-buck-off"||clothingMode==="starter-fjallraven-off"||clothingMode==="starter-arc-atom-off"||clothingMode==="starter-as-colour-off"||clothingMode==="starter-everlane-off";
+       const carharttSourceOn=carharttStarter&&officialPageMode==="carhartt-detroit",carharttSourceOff=carharttStarter&&officialPageMode==="carhartt-detroit-off";
+       const reiSourceOn=reiStarter&&officialPageMode==="rei-style",reiSourceMode=reiSourceOn||reiStarter&&officialPageMode==="rei-style-off";
+       const reiMenSource="https://www.rei.com/product/227570/rei-co-op-rainier-rain-jacket-mens",reiWomenSource="https://www.rei.com/product/C01826/rei-co-op-sahara-shade-t-shirt-womens";
+       const carharttMenSource="https://www.carhartt.com/product/103828/mens-firm-duck-blanket-lined-detroit-jac",carharttWomenSource="https://www.carhartt.com/product/106208/womens-rugged-flex-loose-fit-canvas-detroit-jacket";
+       let uploads=0,attempts=0,saved=0,edited=0,missingReads=0,photoUrl,created,originalPhoto=fixtureAvatarPng;
+-      const caption=asColourStarter?"Synthetic AS Colour Maple Tee photo.":arcAtomStarter?"Synthetic Arc’teryx long-sleeve shirt photo.":fjallravenStarter?"Synthetic Fjällräven outdoor shirt photo.":buckStarter?"Synthetic Buck Mason pocket tee photo.":reiStarter?"Synthetic REI Co-op trail shirt photo.":llbeanStarter?"Synthetic L.L.Bean flannel photo.":barbourStarter?"Synthetic heritage outerwear photo.":carharttStarter?"A fictional Detroit jacket.":ralphStarter?"My favorite Oxford.":starter?"My everyday jersey.":"My worn canvas jacket.";
+-      const audience=buckStarter||reiStarter||llbeanStarter||ralphStarter||carharttStarter||barbourStarter?"women":starter?"unisex":"men",garment=carharttStarter||barbourStarter?"outerwear":starter?"shirts":"outerwear",productLabel=asColourStarter?"Women's Maple Tee 4001":arcAtomStarter?"Kragg Cotton Flow State Crew Neck Shirt LS Women's":fjallravenStarter?"Abisko Hike Shirt W":buckStarter?"Toughknit Shrunken Pocket Tee":reiStarter?"Sahara Shade T-Shirt - Women’s":llbeanStarter?"Women’s Scotch Plaid Flannel Shirt, Relaxed":barbourStarter?"Women’s Classic Beadnell Waxed Jacket (Olive)":carharttStarter?"Women's Iconic Crawford Canvas Detroit Jacket":ralphStarter?"Polo Women's Classic Fit Cotton Oxford Shirt":stussyStarter?"Bulldog Tee, White (Unisex)":starter?"Logo T-Shirt (Unisex)":null;
++      const caption=everlaneStarter?"Synthetic Everlane Boxy Oxford photo.":asColourStarter?"Synthetic AS Colour Maple Tee photo.":arcAtomStarter?"Synthetic Arc’teryx long-sleeve shirt photo.":fjallravenStarter?"Synthetic Fjällräven outdoor shirt photo.":buckStarter?"Synthetic Buck Mason pocket tee photo.":reiStarter?"Synthetic REI Co-op trail shirt photo.":llbeanStarter?"Synthetic L.L.Bean flannel photo.":barbourStarter?"Synthetic heritage outerwear photo.":carharttStarter?"A fictional Detroit jacket.":ralphStarter?"My favorite Oxford.":starter?"My everyday jersey.":"My worn canvas jacket.";
++      const audience=buckStarter||reiStarter||llbeanStarter||ralphStarter||carharttStarter||barbourStarter?"women":starter?"unisex":"men",garment=carharttStarter||barbourStarter?"outerwear":starter?"shirts":"outerwear",productLabel=everlaneStarter?"The Boxy Oxford (White)":asColourStarter?"Women's Maple Tee 4001":arcAtomStarter?"Kragg Cotton Flow State Crew Neck Shirt LS Women's":fjallravenStarter?"Abisko Hike Shirt W":buckStarter?"Toughknit Shrunken Pocket Tee":reiStarter?"Sahara Shade T-Shirt - Women’s":llbeanStarter?"Women’s Scotch Plaid Flannel Shirt, Relaxed":barbourStarter?"Women’s Classic Beadnell Waxed Jacket (Olive)":carharttStarter?"Women's Iconic Crawford Canvas Detroit Jacket":ralphStarter?"Polo Women's Classic Fit Cotton Oxford Shirt":stussyStarter?"Bulldog Tee, White (Unisex)":starter?"Logo T-Shirt (Unisex)":null;
+       const id=n=>"7f000000-0000-4000-8000-"+String(n).padStart(12,"0");
+       const row=(n,title,audience,garment)=>({id:id(n),title,category:"fashion",brand:"",price:null,url:null,image_url:origin+"/fixture-onboarding.png",user_id:commerceCreatorId,catalog_product_id:null,catalog_variant_id:null,created_at:"2026-12-21T08:00:00Z",creator_fashion_audience:audience,creator_fashion_garment:garment,product_moderation:{status:"approved",is_hidden:false,is_blurred:false}});
+       state.collectionAdditions=[row(10,"Other women coat","women","outerwear"),row(11,"Other men shirt","men","shirts"),row(12,"Untyped fashion",null,null)];
+@@ -7122,7 +7123,7 @@ test(discoveryPhotoRecovery
+           attempts++;const body=req.postDataJSON();
+           assert.equal(body.title,caption);assert.equal(body.category,"fashion");assert.equal(body.user_id,commerceCreatorId);
+           assert.equal(body.image_url,photoUrl);assert.equal(body.catalog_product_id,null);assert.equal(body.url,reiSourceOn?reiWomenSource:carharttSourceOn?carharttWomenSource:null);
+-          if(starter){assert.equal(body.brand,asColourStarter?"AS Colour":arcAtomStarter?"Arc'teryx":fjallravenStarter?"Fjällräven":buckStarter?"Buck Mason":reiStarter?"REI Co-op":llbeanStarter?"L.L.Bean":barbourStarter?"Barbour":carharttStarter?"Carhartt":ralphStarter?"Ralph Lauren":stussyStarter?"Stussy":"Acne Studios");assert.equal(body.product_label,productLabel);assert.equal(body.catalog_variant_id,null);assert.equal(body.price,null);}
++          if(starter){assert.equal(body.brand,everlaneStarter?"Everlane":asColourStarter?"AS Colour":arcAtomStarter?"Arc'teryx":fjallravenStarter?"Fjällräven":buckStarter?"Buck Mason":reiStarter?"REI Co-op":llbeanStarter?"L.L.Bean":barbourStarter?"Barbour":carharttStarter?"Carhartt":ralphStarter?"Ralph Lauren":stussyStarter?"Stussy":"Acne Studios");assert.equal(body.product_label,productLabel);assert.equal(body.catalog_variant_id,null);assert.equal(body.price,null);}
+           if(!missing||attempts===1){assert.equal(body.creator_fashion_audience,audience);assert.equal(body.creator_fashion_garment,garment);}
+           else assert.equal(Object.hasOwn(body,"creator_fashion_audience"),false);
+           if(missing&&attempts===1)return r.fulfill({status:400,json:{code:"PGRST204",message:"Could not find the 'creator_fashion_audience' column of 'products' in the schema cache"}});
+@@ -7206,13 +7207,14 @@ test(discoveryPhotoRecovery
+         }else if(buckStarter){
+           const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
+           const men=btn("Use reviewed clothing details: Men’s · Outerwear"),women=btn("Use reviewed clothing details: Women’s · Shirts");
+-          if(asColourStarter){await chooseMaker("AS Colour");await chooseProduct("Coach Jacket 5520, 5520","5520");}
++          if(everlaneStarter){await chooseMaker("Everlane");await chooseProduct("Bedford Cord Coaches Jacket (Deep Taupe)","Bedford Cord");}
++          else if(asColourStarter){await chooseMaker("AS Colour");await chooseProduct("Coach Jacket 5520, 5520","5520");}
+           else if(arcAtomStarter){await chooseMaker("Arc'teryx");await chooseProduct("Atom Hoody Men's","Atom Hoody");}
+           else if(fjallravenStarter){await brand.fill("fjallraven");await btn("Brand suggestion: Fjällräven").press("Enter");assert.equal(await brand.inputValue(),"Fjällräven");await chooseProduct("Greenland Jacket M","Greenland Jacket");}
+           else {await chooseMaker("Buck Mason");await chooseProduct("Bruiser PCH Jacket","Bruiser PCH");}
+           if(buckOff)assert.equal(await men.count(),0);
+           else{await men.waitFor();await men.press("Enter");assert.equal(await btn("Clothing audience: Men’s").getAttribute("aria-pressed"),"true");}
+-          await btn("Change selected product").press("Enter");await chooseProduct(asColourStarter?productLabel+", 4001":productLabel,asColourStarter?"4001":arcAtomStarter?"Kragg Cotton Flow State":fjallravenStarter?"Abisko Hike Shirt":"Toughknit Shrunken Pocket");
++          await btn("Change selected product").press("Enter");await chooseProduct(asColourStarter?productLabel+", 4001":productLabel,everlaneStarter?"Boxy Oxford":asColourStarter?"4001":arcAtomStarter?"Kragg Cotton Flow State":fjallravenStarter?"Abisko Hike Shirt":"Toughknit Shrunken Pocket");
+           assert.equal(await btn("Clothing audience: Men’s").count(),0);
+           if(buckOff){assert.equal(await women.count(),0);await btn("Add clothing details (optional)").press("Enter");await btn("Clothing audience: Women’s").press("Enter");await btn("Garment type: Shirts").press("Enter");}
+           else{await women.waitFor();await women.press("Enter");}
+@@ -7381,8 +7383,8 @@ test(discoveryPhotoRecovery
+         assert.deepEqual([uploads,attempts,saved,edited],[1,1,1,0]);assert.deepEqual(failures,[]);completeCreatorEndpoint(reiSourceMode?officialPageMode:clothingMode);return;
+       }
+       if(buckStarter){
+-        const extra=(n,title,label,aud,g)=>({...row(n,title,aud,g),brand:asColourStarter?"AS Colour":arcAtomStarter?"Arc'teryx":fjallravenStarter?"Fjällräven":"Buck Mason",product_label:label,product_moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false}});
+-        state.collectionAdditions.push(extra(31,"Other men’s tee",asColourStarter?"Heavy Tee 5080":arcAtomStarter?"Cormac Crew Neck Shirt LS Men's":fjallravenStarter?"Abisko Hike Shirt LS M":"Field-Spec Sandlot Tee","men","shirts"),extra(32,asColourStarter?"Other women’s pants":"Other women’s jacket",asColourStarter?"Women's Relax Track Pants 4932":arcAtomStarter?"Atom Hoody Women's":fjallravenStarter?"Stina Jacket W":"Italian Doeskin Station Jacket","women",asColourStarter?"pants":"outerwear"),extra(33,"Unclassified tee","Unclassified shirt",null,null));
++        const extra=(n,title,label,aud,g)=>({...row(n,title,aud,g),brand:everlaneStarter?"Everlane":asColourStarter?"AS Colour":arcAtomStarter?"Arc'teryx":fjallravenStarter?"Fjällräven":"Buck Mason",product_label:label,product_moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false}});
++        state.collectionAdditions.push(extra(31,"Other men’s tee",everlaneStarter?"The Classic Oxford Shirt (White, Standard)":asColourStarter?"Heavy Tee 5080":arcAtomStarter?"Cormac Crew Neck Shirt LS Men's":fjallravenStarter?"Abisko Hike Shirt LS M":"Field-Spec Sandlot Tee","men","shirts"),extra(32,asColourStarter?"Other women’s pants":"Other women’s jacket",everlaneStarter?"Organic Cotton Twill Field Jacket (Beech)":asColourStarter?"Women's Relax Track Pants 4932":arcAtomStarter?"Atom Hoody Women's":fjallravenStarter?"Stina Jacket W":"Italian Doeskin Station Jacket","women",asColourStarter?"pants":"outerwear"),extra(33,"Unclassified tee","Unclassified shirt",null,null));
+         await page.getByRole("tab",{name:/Profile$/}).click();await btn("Sign Out").press("Enter");
+         await page.getByRole("heading",{name:"PENCHANT · Account required",exact:true}).waitFor();
+         await page.getByPlaceholder("Email",{exact:true}).fill(commerceBuyerEmail);await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);await btn("Sign in").press("Enter");
+@@ -7391,7 +7393,7 @@ test(discoveryPhotoRecovery
+         assert.equal(await tile("Unclassified tee").count(),0);
+         await btn("Browse creator-tagged Fashion: Women’s").press("Enter");await btn("Browse creator-tagged Fashion: Shirts").press("Enter");
+         assert.equal(await tile("Other men’s tee").count(),0);assert.equal(await tile(asColourStarter?"Other women’s pants":"Other women’s jacket").count(),0);
+-        await btn("Browse creator-tagged Fashion: "+(asColourStarter?"AS Colour":arcAtomStarter?"Arc'teryx":fjallravenStarter?"Fjällräven":"Buck Mason")).press("Enter");await btn("Browse creator-tagged Fashion: "+productLabel).press("Enter");
++        await btn("Browse creator-tagged Fashion: "+(everlaneStarter?"Everlane":asColourStarter?"AS Colour":arcAtomStarter?"Arc'teryx":fjallravenStarter?"Fjällräven":"Buck Mason")).press("Enter");await btn("Browse creator-tagged Fashion: "+productLabel).press("Enter");
+         await tile(caption).locator("img").evaluate(i=>i.decode());await tile(caption).press("Enter");
+         await page.waitForURL(origin+"/"+publishedSellerListingId);
+         await visibleText("Clothing described by creator: Women’s · Shirts").waitFor();await visibleText("Product named by creator: "+productLabel).waitFor();
+diff --git a/scripts/test-reviewed-brand-name-hints.mjs b/scripts/test-reviewed-brand-name-hints.mjs
+index 879e39f2..366ad9c5 100644
+--- a/scripts/test-reviewed-brand-name-hints.mjs
++++ b/scripts/test-reviewed-brand-name-hints.mjs
+@@ -12,7 +12,7 @@ test("109 manufacturer names have source evidence but no runtime URL, product or
+  assert.deepEqual(roster,sources.map(r=>({slug:"name-hint-"+r.slug,name:r.name})));
+  const catalogRows=[...brands,...food.brands].map(r=>({...r,id:null}));
+  const occupied=new Set(catalogRows.map(r=>key(r.name)));
+- const promoted=new Set(["Harley-Davidson","Indian Motorcycle","Triumph Motorcycles","Arctic Cat","Ski-Doo","Polaris","Dickies","Ralph Lauren","L.L.Bean","REI Co-op","Buck Mason","Kawasaki","OtterBox","PowerBlock","Bowers & Wilkins","Klipsch","Bang & Olufsen","Hario","Hydro Flask","Nalgene","All-Clad","Lodge Cast Iron","Bialetti","Minn Kota","Ducati","Honda","TEKTON","GEARWRENCH","Owala"]);
++ const promoted=new Set(["Harley-Davidson","Indian Motorcycle","Triumph Motorcycles","Arctic Cat","Ski-Doo","Polaris","Dickies","Ralph Lauren","L.L.Bean","REI Co-op","Buck Mason","Kawasaki","OtterBox","PowerBlock","Bowers & Wilkins","Klipsch","Bang & Olufsen","Hario","Hydro Flask","Nalgene","All-Clad","Lodge Cast Iron","Bialetti","Minn Kota","Ducati","Honda","TEKTON","GEARWRENCH","Owala","Everlane"]);
+  assert.equal(new Set(roster.map(r=>key(r.name))).size,109);
+  for(const row of roster){
+   assert.equal(occupied.has(key(row.name)),promoted.has(row.name));
+diff --git a/scripts/test-reviewed-everlane-fashion.mjs b/scripts/test-reviewed-everlane-fashion.mjs
+new file mode 100644
+index 00000000..b26eede9
+--- /dev/null
++++ b/scripts/test-reviewed-everlane-fashion.mjs
+@@ -0,0 +1,39 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import doc from "../catalog-data/fashion/zz-batch-2/everlane.json" with {type:"json"};
++import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
++import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import {reviewedStarterClothingDetails} from "../lib/reviewedFashionStarterDetails.ts";
++import {officialProductSource} from "../lib/officialProductSource.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {mergeReviewedBrandNameHints} from "../lib/reviewedBrandNameHints.ts";
++const maker={id:null,slug:"everlane",name:"Everlane"};
++const review=[
++ ["mens-bedford-cord-coaches-jacket-deep-taupe","Bedford Cord Coaches Jacket (Deep Taupe)","men","outerwear","mens-brushed-cord-coach-jacket-deep-taupe"],
++ ["mens-classic-oxford-shirt-white-standard","The Classic Oxford Shirt (White, Standard)","men","shirts","mens-organic-oxford-shirt-white"],
++ ["mens-everyday-straight-fit-chino-olive-night","Everyday Straight-Fit Chino (Olive Night)","men","pants","mens-everyday-straight-fit-chino-olive-night"],
++ ["womens-organic-cotton-twill-field-jacket-beech","Organic Cotton Twill Field Jacket (Beech)","women","outerwear","womens-organic-cotton-field-jacket-beech"],
++ ["womens-boxy-oxford-white","The Boxy Oxford (White)","women","shirts","womens-boxy-oxford-white"],
++ ["womens-utility-straight-leg-pant-black-26-5","The Utility Straight-Leg Pant (Black, 26.5-inch Inseam)","women","pants","womens-twill-utility-straight-leg-pant-black"],
++];
++test("six Everlane source-backed displayed choices fill every men and women garment lane, no printed SKU or fit inference",()=>{
++ assert.equal(doc.products.length,6);assert.deepEqual(brands.filter(b=>b.slug==="everlane"),[{slug:"everlane",name:"Everlane"}]);
++ assert.deepEqual(mergeReviewedBrandNameHints("Everlane",[maker],[maker],true),[maker]);
++ for(const [slug,name,audience,garment,path] of review){
++  const row=doc.products.find(p=>p.slug==="everlane-"+slug);
++  assert.equal(row.name,name);assert.deepEqual(row.attributes.penchant_fashion_v1,{audience,garment});
++  assert.deepEqual(row.subcategoryPath,garment==="outerwear"?["outerwear"]:["apparel",garment]);
++  assert.deepEqual(row.variants,[]);assert.equal(row.modelNumber,undefined);assert.equal(row.upc,undefined);
++  assert.deepEqual(row.source,{type:"manufacturer",url:"https://www.everlane.com/products/"+path,lastVerifiedAt:"2026-12-27",market:"US",scope:"exact-product-page"});
++  const local=products.find(p=>p.slug===row.slug);assert.deepEqual(local,{brand:"everlane",slug:row.slug,name,model:null,category:"fashion"});
++  const selected={id:null,key:local.slug,name:local.name,model:null,category:"fashion"};
++  assert.deepEqual(reviewedStarterClothingDetails(maker,selected)?.details,{audience,garment});
++  assert.equal(reviewedStarterClothingDetails(maker,{...selected,name:selected.name+" Medium"}),null);
++  assert.equal(officialProductSource(maker,selected),null);
++ }
++ assert.equal(localAutomaticLabelPick(["EVERLANE","THE CLASSIC OXFORD SHIRT"].map(text=>({text,confidence:.99}))),null);
++});
++test("Everlane on and off fixture modes require the exact creator-to-viewer endpoint",async()=>{
++ const {requiredCreatorJourneyEndpoint}=await import("./fixtures/canonical-mode-routing.mjs");
++ for(const clothingMode of ["starter-everlane","starter-everlane-off"]) assert.equal(requiredCreatorJourneyEndpoint("fashion-tagged",{clothingMode}),clothingMode);
++});
+diff --git a/scripts/test-reviewed-fashion-readiness.mjs b/scripts/test-reviewed-fashion-readiness.mjs
+index 2a5f19ff..8c0c45bd 100644
+--- a/scripts/test-reviewed-fashion-readiness.mjs
++++ b/scripts/test-reviewed-fashion-readiness.mjs
+@@ -7,7 +7,7 @@ import {fashionReadinessRoster,fashionReadinessSql} from './build-reviewed-fashi
+ const rows=fashionReadinessRoster(readRepositoryVisualCatalog());
+ const sql=fashionReadinessSql(rows);
+ test("exact local roster generates reproducible metadata-only SQL",()=>{
+- assert.equal(rows.length,104);
++ assert.equal(rows.length,110);
+  assert.equal(sql,readFileSync(new URL('./staging/read-reviewed-fashion-catalog-readiness.sql',import.meta.url),'utf8'));
+  assert.deepEqual([...new Set(rows.map(r=>r.path.join('/')))].sort(),['apparel/pants','apparel/shirts','outerwear']);
+  assert.match(sql,/begin transaction read only;/);
+@@ -24,13 +24,13 @@ test("readiness distinguishes match, missing, wrong identity, path, facet and in
+   await db.query('insert into catalog_products(slug,name,brand_id,subcategory_id,model_number,status,attributes) values($1,$2,$3,$4,$5,$6,$7)',[r.slug,r.name,makers.get(r.brand),leaf,r.model,'active',JSON.stringify({penchant_fashion_v1:{audience:r.audience,garment:r.garment}})]);
+  }
+  const read=async()=>{const arr=await db.exec(sql);return arr.find(r=>r.rows?.[0]?.fashion_readiness).rows[0].fashion_readiness;};
+- let exact=await read();assert.equal(exact.reviewed_fashion_facets_present,true);assert.equal(exact.exact_count,104);assert.equal(exact.apply_approved,false);
++ let exact=await read();assert.equal(exact.reviewed_fashion_facets_present,true);assert.equal(exact.exact_count,110);assert.equal(exact.apply_approved,false);
+  await db.query('update catalog_products set attributes=$1 where slug=$2',['{"penchant_fashion_v1":{"audience":"men","garment":"pants"}}',rows[0].slug]);
+  await db.query('delete from catalog_products where slug=$1',[rows[1].slug]);
+  await db.query('update catalog_products set model_number=$1 where slug=$2',['WRONG',rows[2].slug]);
+  await db.query('update catalog_products set subcategory_id=2 where slug=$1',[rows[3].slug]);
+  await db.query('update catalog_products set status=$1 where slug=$2',['discontinued',rows[4].slug]);
+- const fail=await read();assert.equal(fail.reviewed_fashion_facets_present,false);assert.equal(fail.exact_count,99);
++ const fail=await read();assert.equal(fail.reviewed_fashion_facets_present,false);assert.equal(fail.exact_count,105);
+  for(const result of ['source-facet-mismatch','missing-product','identity-mismatch','path-mismatch','inactive'])assert.ok(fail.rows.some(x=>x.result===result),result);
+  assert.equal(fail.apply_approved,false);assert.equal(fail.physical_device_tested,false);
+ });
+diff --git a/scripts/test-reviewed-fashion-source-facets.mjs b/scripts/test-reviewed-fashion-source-facets.mjs
+index fc78f190..25f16005 100644
+--- a/scripts/test-reviewed-fashion-source-facets.mjs
++++ b/scripts/test-reviewed-fashion-source-facets.mjs
+@@ -74,7 +74,7 @@ test("exact source-backed items are reviewed, with nine brands represented in al
+  const bag=loaded.products.find(p=>p.slug==="the-north-face-base-camp-duffel-medium");
+  assert.equal(bag.category,"accessories");assert.equal(bag.subcategoryKey,"accessories::bags");
+  const coverage=fashionFacetCoverage(loaded.products);
+- assert.deepEqual(coverage,{fashionProducts:151,reviewed:104,missing:47,invalid:0,audiences:{men:49,women:46,unisex:9},garments:{outerwear:40,shirts:33,pants:31}});
++ assert.deepEqual(coverage,{fashionProducts:157,reviewed:110,missing:47,invalid:0,audiences:{men:52,women:49,unisex:9},garments:{outerwear:42,shirts:35,pants:33}});
+  for(const slug of ["carhartt-active-jac","carhartt-detroit-jacket","patagonia-retro-x-jacket","levis-501-original-jeans"]){
+    const p=loaded.products.find(p=>p.slug===slug);assert.equal(p.attributes?.penchant_fashion_v1,undefined);
+  }
+@@ -111,9 +111,9 @@ test("actual manifest facets, synthetic linked photos: audience > garment > bran
+ 
+ test("committed source coverage keeps incomplete brand cells explicit without inferring the 47 legacy product facets",()=>{
+  const report=fashionFacetCoverageMatrix(loaded.products);
+- assert.deepEqual(report.totals,{brands:17,products:151,reviewedWithSourceRecord:104,
++ assert.deepEqual(report.totals,{brands:18,products:157,reviewedWithSourceRecord:110,
+    reviewedWithoutSourceRecord:0,unreviewedWithSourceRecord:0,unreviewedWithoutSourceRecord:47,
+-   invalid:0,coveredTargetCells:83,missingTargetCells:19});
++   invalid:0,coveredTargetCells:89,missingTargetCells:19});
+  assert.deepEqual(report.brands.filter(b=>b.missingTargetCells.length).map(b=>b.brandSlug),
+    ["acne-studios","ami-paris","stussy","as-colour"]);
+  assert.equal(report.brands.flatMap(b=>b.needsReview).length,47);
+@@ -172,11 +172,11 @@ test("Stussy explicitly unisex products retain scoped manufacturer identity with
+  assert.deepEqual(fashionOptions(rows,{audience:"unisex"}).map(x=>x.label),["Outerwear","Shirts","Pants"]);
+ });
+ 
+-test("audience coverage reports 83 explicitly men/women and 9 separately unisex cells, not 92 men/women cells",()=>{
++test("audience coverage reports 89 explicitly men/women and 9 separately unisex cells, not 98 men/women cells",()=>{
+  const report=fashionAudienceCoverageMatrix(loaded.products);
+- assert.equal(report.totals.coveredTargetCells,83);assert.equal(report.totals.missingTargetCells,19);
+- assert.equal(report.totals.observedUnisexTargetCells,9);assert.equal(report.totals.observedSourceReviewedTargetCells,92);
+- assert.equal(report.totals.brandsWithAllThreeUnisexCells,3);assert.equal(report.totals.brandsWithAllSixMenWomenCells,13);
++ assert.equal(report.totals.coveredTargetCells,89);assert.equal(report.totals.missingTargetCells,19);
++ assert.equal(report.totals.observedUnisexTargetCells,9);assert.equal(report.totals.observedSourceReviewedTargetCells,98);
++ assert.equal(report.totals.brandsWithAllThreeUnisexCells,3);assert.equal(report.totals.brandsWithAllSixMenWomenCells,14);
+  assert.equal(report.unobservedDoesNotMeanUnavailable,true);assert.equal(report.brandExclusivityInferred,false);
+  for(const name of ["acne-studios","ami-paris","stussy"]){
+    const brand=report.brands.find(b=>b.brandSlug===name);assert.equal(brand.observedUnisexCells.length,3);assert.equal(brand.missingMenWomenTargetCells.length,6);assert.equal(brand.unisexAssessment,"observed-source-products-only");
+diff --git a/scripts/test-reviewed-fashion-starter-details.mjs b/scripts/test-reviewed-fashion-starter-details.mjs
+index f880bd40..ee05b6ea 100644
+--- a/scripts/test-reviewed-fashion-starter-details.mjs
++++ b/scripts/test-reviewed-fashion-starter-details.mjs
+@@ -9,7 +9,7 @@ const data=JSON.parse(readFileSync(new URL("../lib/reviewedFashionStarterDetails
+ function fixture(key){const row=data.find(r=>r.key===key);assert.ok(row);return [{id:null,slug:row.brand,name:row.brandName},{id:null,key:row.key,name:row.name,model:row.model,category:"fashion"}];}
+ const acne="acne-studios-logo-t-shirt-fa-ux-tshi000338",men="dickies-mens-original-874-work-pants",women="dickies-womens-874-work-pants";
+ test("roster matches committed manufacturer source facets; exact starter identity only, no variant, live ID, or URL",()=>{
+- assert.deepEqual(buildReviewedFashionStarterDetails(readRepositoryVisualCatalog()),data);assert.equal(data.length,104);
++ assert.deepEqual(buildReviewedFashionStarterDetails(readRepositoryVisualCatalog()),data);assert.equal(data.length,110);
+  for(const row of data){
+   const [brand,product]=fixture(row.key);const offer=reviewedStarterClothingDetails(brand,product);
+   assert.deepEqual(offer?.details,{audience:row.audience,garment:row.garment});
