@@ -1,0 +1,468 @@
+diff --git a/catalog-data/automotive/gearwrench.json b/catalog-data/automotive/gearwrench.json
+index 7b76df9..aa062a0 100644
+--- a/catalog-data/automotive/gearwrench.json
++++ b/catalog-data/automotive/gearwrench.json
+@@ -34,7 +34,8 @@
+         "lastVerifiedAt": "2026-12-27",
+         "market": "US"
+       },
+-      "variants": []
++      "variants": [],
++      "upc": "099575805523"
+     },
+     {
+       "slug": "gearwrench-80553",
+@@ -52,7 +53,8 @@
+         "lastVerifiedAt": "2026-12-27",
+         "market": "US"
+       },
+-      "variants": []
++      "variants": [],
++      "upc": "099575805530"
+     },
+     {
+       "slug": "gearwrench-80565",
+@@ -70,7 +72,8 @@
+         "lastVerifiedAt": "2026-12-27",
+         "market": "US"
+       },
+-      "variants": []
++      "variants": [],
++      "upc": "099575805653"
+     }
+   ]
+ }
+diff --git a/docs/reviewed-socket-set-catalog.md b/docs/reviewed-socket-set-catalog.md
+index 70ae200..21ca123 100644
+--- a/docs/reviewed-socket-set-catalog.md
++++ b/docs/reviewed-socket-set-catalog.md
+@@ -21,10 +21,11 @@ to an approved catalog ID. No image, visual reference, paid service, price,
+ retailer link, or image rights have been added.
+ 
+ Manufacturer pages for the three GEARWRENCH choices also list UPCs. Those
+-codes have deliberately not been promoted to an on-device barcode roster or
+-package variant; package identity, collision and exact receipt checks are a
+-separate task. Likewise the manufacturer-model OCR roster intentionally
+-withholds all six set codes.
++codes are reviewed separately as exact UPC parent-set fields in the opt-in local
++workshop barcode fallback, with explicit confirmation only after all four live
++indexes complete with no result. No price, source URL, canonical link or variant
++is inferred. The manufacturer-model OCR roster intentionally withholds all six
++set codes: a printed model or a single socket is not proof of the entire set.
+ 
+ The operator SQL only verifies public catalog metadata shape, exact manufacturer,
+ order code, taxonomy and family, and unexpected code/status/variant drift. It must
+diff --git a/lib/reviewedLocalWorkshopBarcode.ts b/lib/reviewedLocalWorkshopBarcode.ts
+index 46f78e8..924199b 100644
+--- a/lib/reviewedLocalWorkshopBarcode.ts
++++ b/lib/reviewedLocalWorkshopBarcode.ts
+@@ -7,6 +7,10 @@ import {createReviewedLocalCodeFence} from "./reviewedLocalCodeFence.ts";
+ import {variantBarcodeEnabled} from "./indexedVariantBarcode.ts";
+ type Row={code:string;brand:string;product:string;model:string};
+ const exactRow=createReviewedLocalCodeFence<Row>(rows,["code", "brand", "product", "model"]);
++// These exact selected set codes are printed as separate manufacturer order
++// fields rather than part of the product display name. Do not broaden to
++// arbitrary numeric labels or make set content claims.
++const gearwrenchSetModels=new Set(["80552","80553","80565"]);
+ export function localReviewedWorkshopBarcodeEnabled(flag?:string,variantFlag?:string,backend?:string,anonKey?:string){
+  return flag==="1"&&variantBarcodeEnabled(variantFlag,backend,anonKey);
+ }
+@@ -18,6 +22,6 @@ export function reviewedWorkshopBarcodeFallback({code,enabled,allFourRead,liveSt
+ }):LocalReviewedWorkshopBarcodePick|null{
+  const row=exactRow({code,enabled,allFourRead,liveState,aborted,index});if(!row)return null;
+  const brand=brands.filter(b=>b.slug===row.brand),product=products.filter(p=>p.slug===row.product&&p.brand===row.brand&&p.category==="automotive"&&p.model===row.model);
+- if(brand.length!==1||product.length!==1||!(row.brand==="knipex"?/^\d{2} \d{2} \d{3}$/.test(row.model):/^[-a-zA-Z0-9]{2,40}$/.test(row.model))||!product[0].name.includes(row.model))return null;
++ if(brand.length!==1||product.length!==1||!(row.brand==="knipex"?/^\d{2} \d{2} \d{3}$/.test(row.model):/^[-a-zA-Z0-9]{2,40}$/.test(row.model))||!(product[0].name.includes(row.model)||row.brand==="gearwrench"&&gearwrenchSetModels.has(row.model)&&row.product==="gearwrench-"+row.model))return null;
+  return {state:"local-review",brand:{id:null,slug:brand[0].slug,name:brand[0].name},product:{id:null,key:product[0].slug,name:product[0].name,model:row.model,category:"automotive"},packageName:"Model "+row.model};
+ }
+diff --git a/lib/uploadReviewedWorkshopBarcodeCatalog.json b/lib/uploadReviewedWorkshopBarcodeCatalog.json
+index 4cc558d..ae40376 100644
+--- a/lib/uploadReviewedWorkshopBarcodeCatalog.json
++++ b/lib/uploadReviewedWorkshopBarcodeCatalog.json
+@@ -71,6 +71,24 @@
+     "product": "makita-xsh06pt",
+     "model": "XSH06PT"
+   },
++  {
++    "code": "00099575805523",
++    "brand": "gearwrench",
++    "product": "gearwrench-80552",
++    "model": "80552"
++  },
++  {
++    "code": "00099575805530",
++    "brand": "gearwrench",
++    "product": "gearwrench-80553",
++    "model": "80553"
++  },
++  {
++    "code": "00099575805653",
++    "brand": "gearwrench",
++    "product": "gearwrench-80565",
++    "model": "80565"
++  },
+   {
+     "code": "00197050001313",
+     "brand": "makita",
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index 8a68f19..77f0179 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,26 +1,26 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "33c327882b42f9e3bb666f328b08b4daacfc1de5580b8e9d9a1b7e14c45826ee",
++  "manifestSha256": "48c69c733ce349fba49412dfb22baddbc696c4086a581e7647bc3175eed2b623",
+   "starterSha256": "35be99a70944b0653aafb13ad63c00e5f1d16679e691119a96a768cb1ee248cd",
+   "manifest": {
+     "files": 248,
+     "brands": 242,
+     "products": 1554,
+     "sourceBackedProducts": 492,
+-    "directCodeProducts": 22,
++    "directCodeProducts": 25,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+     "brands": 242,
+     "products": 1554,
+-    "directCodeProducts": 22,
++    "directCodeProducts": 25,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1433,
+-    "globallySuggestible": 22,
+-    "globallySuggestibleWithVariantIndexes": 121,
+-    "suggestibleWithinBrand": 121,
++    "noSupportedCodes": 1430,
++    "globallySuggestible": 25,
++    "globallySuggestibleWithVariantIndexes": 124,
++    "suggestibleWithinBrand": 124,
+     "invalidOrNonCanonicalFields": 0,
+     "unsupportedLabelFields": 0,
+     "directCodesWithMultipleProducts": 0,
+@@ -42,12 +42,12 @@
+       {
+         "category": "automotive",
+         "products": 199,
+-        "directCodeProducts": 22,
++        "directCodeProducts": 25,
+         "variantOnlyProducts": 0,
+-        "noSupportedCodes": 177,
+-        "globallySuggestible": 22,
+-        "globallySuggestibleWithVariantIndexes": 22,
+-        "suggestibleWithinBrand": 22
++        "noSupportedCodes": 174,
++        "globallySuggestible": 25,
++        "globallySuggestibleWithVariantIndexes": 25,
++        "suggestibleWithinBrand": 25
+       },
+       {
+         "category": "beauty",
+@@ -142,9 +142,9 @@
+     ]
+   },
+   "localReviewed": {
+-    "codes": 202,
+-    "brands": 28,
+-    "parents": 121,
++    "codes": 205,
++    "brands": 29,
++    "parents": 124,
+     "byCohort": [
+       {
+         "cohort": "Food",
+@@ -157,10 +157,10 @@
+       {
+         "cohort": "Workshop",
+         "category": "automotive",
+-        "codes": 22,
+-        "brands": 4,
+-        "parents": 22,
+-        "sha256": "e1a01cbd498cc837df3c5f75c7c97f3a55074e862b25cd01a1a0c6bb8a504bac"
++        "codes": 25,
++        "brands": 5,
++        "parents": 25,
++        "sha256": "5515bc467bcd18e6843a728337fcc4d0b1f207018b6807e21612d33206fadbc3"
+       },
+       {
+         "cohort": "Electronics",
+diff --git a/scripts/fixtures/web-local-reviewed-workshop-barcode.mjs b/scripts/fixtures/web-local-reviewed-workshop-barcode.mjs
+index 876b182..6563b78 100644
+--- a/scripts/fixtures/web-local-reviewed-workshop-barcode.mjs
++++ b/scripts/fixtures/web-local-reviewed-workshop-barcode.mjs
+@@ -2,8 +2,8 @@ import {fixturePhotoPublishCore} from "./fixture-photo-publish-core.mjs";
+ import assert from "node:assert/strict";import {readFile} from "node:fs/promises";import {Buffer} from "node:buffer";
+ import {strip,synthetic} from "./retail-barcode-jpeg.mjs";import {catalogTradeItemForms} from "../../lib/catalogTradeItemCode.ts";
+ export async function exerciseLocalReviewedWorkshopBarcode({page,origin,testerEmail,testerPassword,mode,creatorId,publishedId,avatar}){
+- const knipex=process.env.PENCHANT_SMOKE_KNIPEX_BARCODE==="1";
+- const m=JSON.parse(await readFile(new URL("../../catalog-data/automotive/"+(knipex?"knipex":"dewalt")+".json",import.meta.url),"utf8")),bare=m.products.find(p=>p.modelNumber===(knipex?"86 01 250":"DCS565B")),kit=m.products.find(p=>p.modelNumber===(knipex?"86 03 250":"DCS565P1"));
++ const knipex=process.env.PENCHANT_SMOKE_KNIPEX_BARCODE==="1",gearwrench=process.env.PENCHANT_SMOKE_GEARWRENCH_BARCODE==="1";
++ const m=JSON.parse(await readFile(new URL("../../catalog-data/automotive/"+(gearwrench?"gearwrench":knipex?"knipex":"dewalt")+".json",import.meta.url),"utf8")),bare=m.products.find(p=>p.modelNumber===(gearwrench?"80552":knipex?"86 01 250":"DCS565B")),kit=m.products.find(p=>p.modelNumber===(gearwrench?"80553":knipex?"86 03 250":"DCS565P1"));
+  const id=n=>"9f000000-0000-4000-8000-"+String(n).padStart(12,"0"),brand={id:id(1),slug:m.brand.slug,name:m.brand.name};
+  const parent={id:id(2),brand_id:brand.id,name:bare.name,model_number:bare.modelNumber,upc:bare.upc,gtin:null,catalog_brands:brand,catalog_subcategories:{catalog_categories:{slug:"automotive",name:"Automotive"}}};
+  const forms=p=>"in.("+catalogTradeItemForms("0"+p.upc).join(",")+")";
+@@ -30,8 +30,8 @@ export async function exerciseLocalReviewedWorkshopBarcode({page,origin,testerEm
+   if(r.request().method()!=="POST")return r.fallback();
+   posts++;const row=r.request().postDataJSON();assert.equal(row.title,captionText);assert.equal(row.brand,brand.name);
+   assert.equal(row.category,"automotive");assert.equal(row.image_url,locator);assert.equal(row.catalog_product_id??null,null);
+-  assert.equal(row.catalog_variant_id??null,null);assert.equal(row.url??null,null);
+-  return r.fulfill({status:201,json:{...fixturePhotoPublishCore(r.request()),id:publishedId,catalog_product_id:null,catalog_variant_id:null}});
++  assert.equal(row.catalog_variant_id??null,null);assert.equal(row.url??null,null);if(gearwrench)assert.equal(row.product_label,kit.name);
++  return r.fulfill({status:201,json:{...fixturePhotoPublishCore(r.request()),id:publishedId,catalog_product_id:null,catalog_variant_id:null,...(gearwrench?{product_label:row.product_label}:{})}});
+  });
+  await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/product_moderation",r=>{if(r.request().method()!=="POST")return r.fallback();moderation++;return r.fulfill({status:201,body:""});});
+  await page.route(u=>u.origin===origin&&u.pathname==="/functions/v1/moderate-product-image",r=>r.fulfill({status:503,json:{message:"Synthetic review timeout"}}));
+@@ -52,8 +52,13 @@ export async function exerciseLocalReviewedWorkshopBarcode({page,origin,testerEm
+   await text("No exact product match came back. Choose a brand to check more product codes, or skip product details.").waitFor();assert.equal(await use(bare).count(),0);await noWrites();assert.deepEqual([direct,variant],[8,8]);return;
+  }
+  await use(bare).waitFor();await noWrites();await text("Reviewed local package found. No catalog link will be added. Review it before adding it.").waitFor();
++ if(gearwrench){
++  const third=m.products.find(p=>p.modelNumber==="80565");assert.ok(third);
++  current=third;await pick("synthetic-flex-set-code.jpg",synthetic(strip("0"+third.upc)),"image/jpeg","Change barcode photo");await scan.press("Enter");await use(third).waitFor();
++  assert.equal(await use(bare).count(),0);await noWrites();
++ }
+  current=kit;await pick("kit-code.jpg",synthetic(strip("0"+kit.upc)),"image/jpeg","Change barcode photo");await scan.press("Enter");await use(kit).waitFor();
+- assert.equal(await use(bare).count(),0);await noWrites();assert.deepEqual([direct,variant],[10,10]);
++ assert.equal(await use(bare).count(),0);await noWrites();assert.deepEqual([direct,variant],gearwrench?[12,12]:[10,10]);
+  await use(kit).press("Enter");await text("Automotive · Filled from the product").waitFor();await text(kit.name+" · Change").waitFor();
+  await text("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
+  assert.equal(await caption.inputValue(),captionText);assert.equal(await brandInput.inputValue(),brand.name);assert.deepEqual([storage,posts,moderation],[0,0,0]);
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 3a28ca2..c1c7244 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -110,6 +110,8 @@ const baseSuites = Object.freeze({
+   orderedWebRecognition:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"ordered",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   orderedWebRecognitionOff:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"ordered-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   exactPackageFilePublishRecovery:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-file",PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  realWebReviewedGearwrenchBarcode:{PENCHANT_SMOKE_GEARWRENCH_BARCODE:"1",PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-workshop",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  realWebReviewedGearwrenchBarcodeOff:{PENCHANT_SMOKE_GEARWRENCH_BARCODE:"1",PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-workshop-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebReviewedKnipexBarcode:{PENCHANT_SMOKE_KNIPEX_BARCODE:"1",PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-workshop",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebReviewedKnipexBarcodeOff:{PENCHANT_SMOKE_KNIPEX_BARCODE:"1",PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-workshop-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebLocalReviewedWorkshopBarcode:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-workshop",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+@@ -1806,6 +1808,8 @@ const webkitPhotoPilotParity = Object.freeze({
+   webkitParitySignedInFeedPinnedWordmark: "signedInFeedPinnedWordmark",
+   webkitParityContinuedFeedNicheMix: "continuedFeedNicheMix",
+   webkitParityCanonicalCategoryBrowseDark: "canonicalCategoryBrowseDark",
++  webkitParityGearwrenchBarcode:"realWebReviewedGearwrenchBarcode",
++  webkitParityGearwrenchBarcodeOff:"realWebReviewedGearwrenchBarcodeOff",
+   webkitParityCreatorTektonSocketSetViewer:"creatorTektonSocketSetViewer",
+   webkitParityCreatorGearwrenchSocketSetViewer:"creatorGearwrenchSocketSetViewer",
+   webkitParityOwnerPostRemovalConfirm:"ownerPostRemovalConfirm",
+diff --git a/scripts/staging/read-socket-set-catalog-readiness.sql b/scripts/staging/read-socket-set-catalog-readiness.sql
+index 1490b2e..c9cdc74 100644
+--- a/scripts/staging/read-socket-set-catalog-readiness.sql
++++ b/scripts/staging/read-socket-set-catalog-readiness.sql
+@@ -3,14 +3,14 @@
+ begin transaction read only;
+ set local statement_timeout='5s';
+ set local search_path=pg_catalog,public;
+-with expected(brand_slug,brand_name,product_slug,product_name,article) as (
++with expected(brand_slug,brand_name,product_slug,product_name,article,expected_upc) as (
+  values
+-  ('tekton','TEKTON','tekton-shd91106','3/8 in Drive Deep 6-Point Metric Socket Set, 12 Piece (8–19 mm)','SHD91106'),
+-  ('tekton','TEKTON','tekton-shd91114','3/8 in Drive Deep 6-Point Metric Socket Set, 19 Piece (6–24 mm)','SHD91114'),
+-  ('tekton','TEKTON','tekton-sid91401','3/8 in Drive Shallow and Deep 6-Point Impact Socket and Accessory Set, 41 Piece (6–24 mm)','SID91401'),
+-  ('gearwrench','GEARWRENCH','gearwrench-80552','14 Piece 3/8 in Drive 6-Point Standard Metric Socket Set','80552'),
+-  ('gearwrench','GEARWRENCH','gearwrench-80553','13 Piece 3/8 in Drive 6-Point Standard SAE Socket Set','80553'),
+-  ('gearwrench','GEARWRENCH','gearwrench-80565','10 Piece 3/8 in Drive 6-Point Flex Metric Socket Set','80565')
++  ('tekton','TEKTON','tekton-shd91106','3/8 in Drive Deep 6-Point Metric Socket Set, 12 Piece (8–19 mm)','SHD91106',null::text),
++  ('tekton','TEKTON','tekton-shd91114','3/8 in Drive Deep 6-Point Metric Socket Set, 19 Piece (6–24 mm)','SHD91114',null::text),
++  ('tekton','TEKTON','tekton-sid91401','3/8 in Drive Shallow and Deep 6-Point Impact Socket and Accessory Set, 41 Piece (6–24 mm)','SID91401',null::text),
++  ('gearwrench','GEARWRENCH','gearwrench-80552','14 Piece 3/8 in Drive 6-Point Standard Metric Socket Set','80552','099575805523'),
++  ('gearwrench','GEARWRENCH','gearwrench-80553','13 Piece 3/8 in Drive 6-Point Standard SAE Socket Set','80553','099575805530'),
++  ('gearwrench','GEARWRENCH','gearwrench-80565','10 Piece 3/8 in Drive 6-Point Flex Metric Socket Set','80565','099575805653')
+ ), inspection as (
+  select e.*,
+   (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
+@@ -29,8 +29,15 @@ with expected(brand_slug,brand_name,product_slug,product_name,article) as (
+     and c.name='Automotive' and s.slug='socket-sets' and s.name='Socket Sets' and root.slug='tools' and root.name='Tools'
+     and root.category_id=s.category_id and root.parent_subcategory_id is null
+     and f.brand_id=p.brand_id and f.slug='socket-sets' and f.name='Socket Sets' and f.subcategory_id=s.id) as exact_path_family,
++  (select count(*) from (
++    select p.upc as code from public.catalog_products p union all
++    select p.gtin from public.catalog_products p union all
++    select v.upc from public.catalog_product_variants v union all
++    select v.gtin from public.catalog_product_variants v
++   ) codes where e.expected_upc is not null and codes.code ~ '^([0-9]{12}|[0-9]{13}|0[0-9]{13})$'
++     and lpad(codes.code,14,'0')=lpad(e.expected_upc,14,'0')) as code_claims,
+   (select count(*) from public.catalog_products p where p.slug=e.product_slug and p.status='active'
+-    and p.release_year is null and p.upc is null and p.gtin is null and p.mpn is null
++    and p.release_year is null and p.upc is not distinct from e.expected_upc and p.gtin is null and p.mpn is null
+     and not exists(select 1 from public.catalog_product_variants v where v.product_id=p.id)) as exact_parent
+  from expected e
+ ), outcomes as (
+@@ -41,10 +48,11 @@ with expected(brand_slug,brand_name,product_slug,product_name,article) as (
+       when article_claims<>1 then 'article-collision'
+       when path_count<>1 or exact_path_family<>1 then 'path-family-mismatch'
+       when exact_parent<>1 then 'unexpected-package-or-status'
++      when expected_upc is not null and code_claims<>1 then 'trade-code-collision'
+       else 'exact-reviewed-selection' end as outcome
+  from inspection
+ )
+-select jsonb_build_object('scope','public socket-set metadata only, not actual photo, barcode, set contents or device identity',
++select jsonb_build_object('scope','public socket-set metadata only, not actual photo, physical package barcode, set contents or device identity',
+  'expected_count',count(*),'exact_count',count(*) filter(where outcome='exact-reviewed-selection'),
+  'socket_set_selections_present',count(*)=6 and bool_and(outcome='exact-reviewed-selection'),
+  'apply_approved',false,'physical_device_tested',false,
+diff --git a/scripts/sync-reviewed-workshop-barcode-starter.mjs b/scripts/sync-reviewed-workshop-barcode-starter.mjs
+index 9ebf50d..c355ee9 100644
+--- a/scripts/sync-reviewed-workshop-barcode-starter.mjs
++++ b/scripts/sync-reviewed-workshop-barcode-starter.mjs
+@@ -4,10 +4,11 @@ import {readFileSync,writeFileSync} from "node:fs";
+ import {pathToFileURL} from "node:url";
+ import {catalogTradeItemForms} from "../lib/catalogTradeItemCode.ts";
+ import {generateReviewedFoodBarcodeStarter} from "./sync-reviewed-food-barcode-starter.mjs";
+-const makers=["dewalt","knipex","makita","milwaukee"];
++const makers=["dewalt","gearwrench","knipex","makita","milwaukee"];
+ // US manufacturer product pages explicitly list UPC beside the exact part
+ // number. These are parent-tool identifiers, not guessed pack or redesign.
+ const knipexUpc=Object.freeze({"86 01 250":"843221023423","86 03 250":"843221003036","87 01 250":"843221003128","74 01 250":"843221005023"});
++const gearwrenchUpc=Object.freeze({"80552":"099575805523","80553":"099575805530","80565":"099575805653"});
+ const target=new URL("../lib/uploadReviewedWorkshopBarcodeCatalog.json",import.meta.url);
+ export function generateReviewedWorkshopBarcodeStarter(){
+  const rows=[],seen=new Set(generateReviewedFoodBarcodeStarter().map(r=>r.code));
+@@ -18,8 +19,11 @@ export function generateReviewedWorkshopBarcodeStarter(){
+    if(!p.upc&&!p.gtin)continue;
+    const evidence=p.attributes?.code_source;
+    if(p.gtin||p.variants?.length||typeof p.upc!=="string"||!p.source||p.source.type!=="manufacturer"||p.source.market!=="US"||
+-      !/^\d{4}-\d{2}-\d{2}$/.test(p.source.lastVerifiedAt)||!(maker==="knipex"?/^\d{2} \d{2} \d{3}$/.test(p.modelNumber):/^[-a-zA-Z0-9]{2,40}$/.test(p.modelNumber))||!p.name.includes(p.modelNumber))throw Error("Unreviewed workshop model");
+-   if(maker==="knipex"){
++      !/^\d{4}-\d{2}-\d{2}$/.test(p.source.lastVerifiedAt)||!(maker==="knipex"?/^\d{2} \d{2} \d{3}$/.test(p.modelNumber):/^[-a-zA-Z0-9]{2,40}$/.test(p.modelNumber))||!(p.name.includes(p.modelNumber)||maker==="gearwrench"&&Object.hasOwn(gearwrenchUpc,p.modelNumber)&&p.slug==="gearwrench-"+p.modelNumber&&p.family==="socket-sets"))throw Error("Unreviewed workshop model");
++   if(maker==="gearwrench"){
++    const url=new URL(p.source.url);
++    if(url.origin!=="https://www.gearwrench.com"||url.search||url.hash||!url.pathname.startsWith("/all-tools/ratchets-sockets/chrome-sockets/"+p.modelNumber+"-")||gearwrenchUpc[p.modelNumber]!==p.upc||p.subcategoryPath?.join("/")!=="tools/socket-sets"||evidence)throw Error("Invalid GEARWRENCH manufacturer UPC evidence");
++   }else if(maker==="knipex"){
+     const url=new URL(p.source.url);
+     if(url.origin!=="https://www.knipex-tools.com"||url.search||url.hash||!url.pathname.endsWith("/"+p.modelNumber.replaceAll(" ",""))||knipexUpc[p.modelNumber]!==p.upc||evidence)throw Error("Invalid Knipex manufacturer UPC evidence");
+    }else if(maker==="makita"){
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index b76c5b4..a80262f 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -315,7 +315,7 @@ const categoryCollectionHold = process.env.PENCHANT_SMOKE_CATEGORY_COLLECTION_HO
+ const discoverCollectionHold = discoverWebDoubleTap || profileCollections || process.env.PENCHANT_SMOKE_DISCOVER_COLLECTION_HOLD === "1";
+ const feedCollectionHold = categoryCollectionHold || discoverCollectionHold || process.env.PENCHANT_SMOKE_FEED_COLLECTION_HOLD === "1";
+ const feedCollectionOwnerSwitch = feedCollectionHold && process.env.PENCHANT_SMOKE_FEED_COLLECTION_OWNER_SWITCH === "1";
+-const photoProductLabel=taggedComposer==="food-drink-pilot"&&process.env.PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL==="1";
++const photoProductLabel=(taggedComposer==="food-drink-pilot"||taggedComposer==="web-retail-barcode"&&process.env.PENCHANT_SMOKE_GEARWRENCH_BARCODE==="1")&&process.env.PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL==="1";
+ const localWebLabelReview = taggedComposer === "food-drink-pilot" &&
+   process.env.PENCHANT_SMOKE_LOCAL_WEB_LABEL === "1";
+ const recoveredAutoLabel = localWebLabelReview && process.env.PENCHANT_SMOKE_RECOVERED_AUTO_LABEL === "1";
+diff --git a/scripts/test-reviewed-gearwrench-barcode.mjs b/scripts/test-reviewed-gearwrench-barcode.mjs
+new file mode 100644
+index 0000000..fa71417
+--- /dev/null
++++ b/scripts/test-reviewed-gearwrench-barcode.mjs
+@@ -0,0 +1,41 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import doc from "../catalog-data/automotive/gearwrench.json" with {type:"json"};
++import {catalogTradeItemForms} from "../lib/catalogTradeItemCode.ts";
++import {reviewedWorkshopBarcodeFallback} from "../lib/reviewedLocalWorkshopBarcode.ts";
++import {reviewedLocalBarcodeFallback} from "../lib/reviewedLocalBarcodeFallback.ts";
++import {localPhotoReviewEvidence} from "../lib/localPhotoReviewEvidence.ts";
++import {scanPreparedRetailJpeg} from "../lib/localRetailBarcodeJpeg.ts";
++import {strip,synthetic,twoLabels} from "./fixtures/retail-barcode-jpeg.mjs";
++import {readFileSync} from "node:fs";
++const rows=JSON.parse(readFileSync(new URL("../lib/uploadReviewedWorkshopBarcodeCatalog.json",import.meta.url),"utf8"));
++const expected={"80552":"099575805523","80553":"099575805530","80565":"099575805653"};
++const ready={enabled:true,allFourRead:true,liveState:"missing"};
++test("three explicit manufacturer UPCs map only to exact socket-set parents after complete live absence",()=>{
++ for(const p of doc.products){
++  assert.equal(p.upc,expected[p.modelNumber]);assert.ok(p.source.url.includes("/"+p.modelNumber+"-"));
++  const canonical=catalogTradeItemForms(p.upc).find(c=>c.length===14);assert.ok(canonical);
++  const row=rows.find(r=>r.product===p.slug);assert.deepEqual(row,{code:canonical,brand:"gearwrench",product:p.slug,model:p.modelNumber});
++  const match=reviewedWorkshopBarcodeFallback({...ready,code:p.upc});
++  assert.deepEqual(match,{state:"local-review",brand:{id:null,slug:"gearwrench",name:"GEARWRENCH"},product:{id:null,key:p.slug,name:p.name,model:p.modelNumber,category:"automotive"},packageName:"Model "+p.modelNumber});
++  for(const change of [{allFourRead:false},{enabled:false},{aborted:true},{liveState:"partial"},{liveState:"unavailable"},{liveState:"ambiguous"},{liveState:"match"},{index:[row,row]},{index:[{...row,brand:"tekton"}]},{index:[{...row,product:doc.products.find(q=>q!==p).slug}]}])
++   assert.equal(reviewedWorkshopBarcodeFallback({...ready,code:p.upc,...change}),null);
++  assert.equal(reviewedLocalBarcodeFallback({allFourRead:true,liveState:"missing",code:p.upc,foodEnabled:true,workshopEnabled:false}),null);
++  assert.deepEqual(reviewedLocalBarcodeFallback({allFourRead:true,liveState:"missing",code:p.upc,foodEnabled:true,workshopEnabled:true}),match);
++ }
++});
++test("actual synthetic JPEGs decode exact three UPCs in both orientations and conflicting sets abstain",async()=>{
++ const makers=[{key:"gearwrench",name:"GEARWRENCH"}],catalog=doc.products.map(p=>({key:p.slug,brandKey:"gearwrench",name:p.name,category:"automotive",models:[p.modelNumber],tradeItemCodes:[p.upc]}));
++ for(const p of doc.products){
++  for(const turned of [false,true]){
++   const {printedCodes}=await scanPreparedRetailJpeg(synthetic(strip("0"+p.upc),turned));
++   assert.deepEqual(printedCodes,["0"+p.upc]);
++   assert.equal(localPhotoReviewEvidence([],printedCodes,makers,catalog).product?.key,p.slug);
++  }
++ }
++ const [first,second]=doc.products;
++ const {printedCodes}=await scanPreparedRetailJpeg(twoLabels("0"+first.upc,"0"+second.upc,"side"));
++ assert.equal(new Set(printedCodes).size,2);assert.equal(localPhotoReviewEvidence([],printedCodes,makers,catalog).product,undefined);
++ // Pure numeric printed fields are intentionally not trusted model evidence.
++ assert.equal(localPhotoReviewEvidence([{text:"MAKITA",confidence:.99}],["0"+first.upc],makers,catalog).product,undefined);
++});
+diff --git a/scripts/test-reviewed-local-workshop-barcode.mjs b/scripts/test-reviewed-local-workshop-barcode.mjs
+index cb4a75a..3ebac4f 100644
+--- a/scripts/test-reviewed-local-workshop-barcode.mjs
++++ b/scripts/test-reviewed-local-workshop-barcode.mjs
+@@ -6,8 +6,8 @@ import {reviewedLocalBarcodeFallback,selectReviewedLocalBarcode} from "../lib/re
+ import {assessPilotFlagPlan} from "./assess-pilot-flag-plan.mjs";
+ const rows=JSON.parse(readFileSync(new URL("../lib/uploadReviewedWorkshopBarcodeCatalog.json",import.meta.url),"utf8"));
+ const ready={enabled:true,allFourRead:true,liveState:"missing"};
+-test("twenty-two exact workshop identifiers produce only the corresponding unlinked starter model",()=>{
+- assert.deepEqual(rows,generateReviewedWorkshopBarcodeStarter());assert.equal(rows.length,22);
++test("twenty-five exact workshop identifiers produce only the corresponding unlinked starter model",()=>{
++ assert.deepEqual(rows,generateReviewedWorkshopBarcodeStarter());assert.equal(rows.length,25);
+  for(const row of rows){
+   const match=reviewedWorkshopBarcodeFallback({...ready,code:row.code});
+   assert.equal(match.state,"local-review");assert.equal(match.brand.id,null);assert.equal(match.product.id,null);
+diff --git a/scripts/test-reviewed-socket-set-catalog.mjs b/scripts/test-reviewed-socket-set-catalog.mjs
+index c41def9..b83fb65 100644
+--- a/scripts/test-reviewed-socket-set-catalog.mjs
++++ b/scripts/test-reviewed-socket-set-catalog.mjs
+@@ -13,7 +13,7 @@ import {reviewedManufacturerModelText} from "../lib/reviewedManufacturerModelTex
+ const docs=[tekton,gearwrench];
+ const index=indexUploadStarterProducts(products),fromStarter=p=>({id:null,key:p.slug,name:p.name,model:p.model,category:p.category});
+ const picks=(brand,term)=>rankUploadProductSuggestions({brand,term,live:[],starter:index,fromStarter});
+-test("six source-reviewed exact socket sets are manual parent choices, not barcode, packaging OCR or source offers",()=>{
++test("six source-reviewed exact socket sets are manual parent choices; only explicit set UPCs, no printed-model OCR or source offers",()=>{
+  for(const [doc,expected] of [[tekton,["SHD91106","SHD91114","SID91401"]],[gearwrench,["80552","80553","80565"]]]){
+   assert.deepEqual(doc.products.map(p=>p.modelNumber),expected);
+   assert.deepEqual(brands.find(b=>b.slug===doc.brand.slug),{slug:doc.brand.slug,name:doc.brand.name});
+@@ -21,7 +21,8 @@ test("six source-reviewed exact socket sets are manual parent choices, not barco
+   for(const p of doc.products){
+    assert.deepEqual(p.subcategoryPath,["tools","socket-sets"]);assert.equal(p.source.type,"manufacturer");assert.equal(p.source.market,"US");assert.equal(new URL(p.source.url).hostname,"www."+doc.brand.slug+".com");
+    assert.ok(p.source.url.toLowerCase().includes(p.modelNumber.toLowerCase()));
+-   assert.deepEqual(p.variants,[]);for(const k of ["upc","gtin","mpn","releaseYear"])assert.equal(p[k],undefined);
++   assert.deepEqual(p.variants,[]);for(const k of ["gtin","mpn","releaseYear"])assert.equal(p[k],undefined);
++   assert.equal(p.upc,doc.brand.slug==="gearwrench"?({"80552":"099575805523","80553":"099575805530","80565":"099575805653"})[p.modelNumber]:undefined);
+    assert.ok(!official.some(o=>o.key===p.slug));assert.ok(!printed.some(o=>o.product===p.slug));
+    assert.ok(workshop.some(o=>o.product===p.slug&&o.equipment==="socket-sets"));
+    const line=(text,top)=>({text,confidence:.98,bounds:{left:.2,top,right:.7,bottom:top+.12}});
+diff --git a/scripts/test-staging-socket-set-catalog-readiness.mjs b/scripts/test-staging-socket-set-catalog-readiness.mjs
+index 2a5cdce..2c6c757 100644
+--- a/scripts/test-staging-socket-set-catalog-readiness.mjs
++++ b/scripts/test-staging-socket-set-catalog-readiness.mjs
+@@ -10,18 +10,23 @@ test("read-only two-maker socket set probe detects exact typed metadata, collisi
+  assert.match(sql,/begin transaction read only;/i);assert.match(sql,/rollback;\s*$/i);assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);
+  const docs=[tekton,gearwrench];
+  for(const doc of docs)for(const p of doc.products){assert.ok(sql.includes("'"+p.slug+"'"));assert.ok(sql.includes("'"+p.modelNumber+"'"));}
+- await db.exec("create table catalog_categories(id serial primary key,slug text,name text);create table catalog_subcategories(id serial primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id serial primary key,slug text,name text);create table catalog_product_families(id serial primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id serial primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id serial primary key,product_id int,slug text);insert into catalog_categories values(1,'automotive','Automotive');insert into catalog_subcategories values(1,1,null,'tools','Tools'),(2,1,1,'socket-sets','Socket Sets'),(3,1,1,'pliers','Pliers');");
++ await db.exec("create table catalog_categories(id serial primary key,slug text,name text);create table catalog_subcategories(id serial primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id serial primary key,slug text,name text);create table catalog_product_families(id serial primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id serial primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id serial primary key,product_id int,slug text,upc text,gtin text);insert into catalog_categories values(1,'automotive','Automotive');insert into catalog_subcategories values(1,1,null,'tools','Tools'),(2,1,1,'socket-sets','Socket Sets'),(3,1,1,'pliers','Pliers');");
+  for(const [i,doc] of docs.entries()){
+   await db.query("insert into catalog_brands values($1,$2,$3)",[i+1,doc.brand.slug,doc.brand.name]);
+   await db.query("insert into catalog_product_families values($1,$1,2,'socket-sets','Socket Sets')",[i+1]);
+  }
+  const read=async()=>{const out=(await db.exec(sql)).flatMap(r=>r.rows??[]);assert.equal(out.length,1);return out[0].socket_set_readiness;};
+  let r=await read();assert.deepEqual([r.expected_count,r.exact_count],[6,0]);assert.ok(r.rows.every(x=>x.outcome==="missing-parent"));
+- for(const [i,doc] of docs.entries())for(const [j,p] of doc.products.entries())await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,model_number,status) values($1,$2,$3,$4,2,$4,$5,'active')",[i*3+j+1,p.slug,p.name,i+1,p.modelNumber]);
++ for(const [i,doc] of docs.entries())for(const [j,p] of doc.products.entries())await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,model_number,status,upc) values($1,$2,$3,$4,2,$4,$5,'active',$6)",[i*3+j+1,p.slug,p.name,i+1,p.modelNumber,p.upc??null]);
+  r=await read();assert.deepEqual([r.expected_count,r.exact_count,r.socket_set_selections_present,r.apply_approved,r.physical_device_tested],[6,6,true,false,false]);
+  assert.ok(r.rows.every(x=>Object.keys(x).sort().join(",")==="article,brand_slug,outcome,product_slug"));
+  await db.query("insert into catalog_products(id,slug,name,brand_id,model_number,status) values(50,'fixture-other-maker','Other maker',2,$1,'active')",[tekton.products[0].modelNumber]);
+  assert.equal((await read()).socket_set_selections_present,true);
++ await db.query("insert into catalog_product_variants(product_id,slug,gtin) values(50,'fixture-code-collision',$1)",["0"+gearwrench.products[0].upc]);
++ const collision=await read();assert.equal(collision.socket_set_selections_present,false);assert.equal(collision.rows.find(x=>x.article==="80552").outcome,"trade-code-collision");
++ await db.query("delete from catalog_product_variants where slug='fixture-code-collision'");
++ assert.equal((await read()).socket_set_selections_present,true);
++
+  await db.query("insert into catalog_products(id,slug,name,brand_id,model_number,status) values(51,'fixture-collision','Same maker',1,$1,'active')",["shd-91106"]);
+  await db.query("update catalog_products set model_number='0000' where id=2");
+  await db.query("update catalog_products set subcategory_id=3 where id=3");

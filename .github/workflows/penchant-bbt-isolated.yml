@@ -22,20 +22,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: TEKTON and GEARWRENCH socket set creator-viewer Chromium
+          - group: GEARWRENCH exact package code review Chromium
             engine: chromium
             mode: app
-            suites: '--suite creatorTektonSocketSetViewer --suite creatorGearwrenchSocketSetViewer --keep-going'
-          - group: TEKTON and GEARWRENCH socket set creator-viewer WebKit
+            suites: '--suite realWebReviewedGearwrenchBarcode --suite realWebReviewedGearwrenchBarcodeOff --keep-going'
+          - group: GEARWRENCH exact package code review WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitParityCreatorTektonSocketSetViewer --suite webkitParityCreatorGearwrenchSocketSetViewer --keep-going'
-          - group: Socket-set workshop creator lane off
-            engine: chromium
-            mode: app
-            suites: '--suite creatorSocketSetLaneOff --keep-going'
-          - group: Reviewed socket set catalog policies and paired native maps
-            engine: native
+            suites: '--suite webkitParityGearwrenchBarcode --suite webkitParityGearwrenchBarcodeOff --keep-going'
+          - group: Reviewed GEARWRENCH codes, synthetic JPEG and policy checks
+            engine: policy
             mode: policy
             suites: ''
     steps:
@@ -6143,6 +6139,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 22-file reviewed socket set catalog overlay; private README not in sanitized base.")
           PYOVERLAY
+      - name: Verify exact reviewed GEARWRENCH barcode overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/reviewed-gearwrench-barcode")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="ae1a81fd336bdd4dc593e3d8c1520d9d3dfdaaa6033435122f2d2e91dc043c78" and len(m["files"])==14
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="591ee8296d373e1d0b5cb61aed40101c4fb0e8cf9b780c3fbe69dd2dd23f738a"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"], f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact fourteen-file reviewed GEARWRENCH barcode overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -6159,20 +6176,19 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify reviewed socket set catalog, local policies and paired native maps
+      - name: Verify reviewed GEARWRENCH codes and actual synthetic barcode pixels
         if: matrix.mode == 'policy'
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
           node scripts/sync-upload-catalog-starter.mjs --check
-          node scripts/sync-creator-tagged-workshop-roster.mjs --check
+          node scripts/sync-reviewed-workshop-barcode-starter.mjs --check
           node scripts/build-reviewed-manufacturer-model-roster.mjs --check
           node scripts/reviewed-catalog-baseline.mjs --check
-          node --test scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-socket-set-catalog.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-staging-socket-set-catalog-readiness.mjs scripts/test-photo-led-core-review.mjs
+          node --test scripts/test-reviewed-gearwrench-barcode.mjs scripts/test-reviewed-local-workshop-barcode.mjs scripts/test-reviewed-knipex-barcode.mjs scripts/test-reviewed-socket-set-catalog.mjs scripts/test-staging-socket-set-catalog-readiness.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-local-code-fence.mjs scripts/test-indexed-variant-barcode.mjs scripts/test-web-retail-barcode-policy.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --creator-tagged-workshop-fixture --product-suggestion-rank-fixture "app/(tabs)/upload.tsx" "app/category/[category].tsx" lib/creatorTaggedFitnessBrowse.ts lib/uploadProductSuggestionRank.ts
-      - name: Verify actual socket set creator and returning viewer
+      - name: Verify actual GEARWRENCH barcode creator journeys
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:

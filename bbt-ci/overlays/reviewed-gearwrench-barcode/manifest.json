@@ -1,0 +1,78 @@
+{
+  "baseOverlaySha256": "ae1a81fd336bdd4dc593e3d8c1520d9d3dfdaaa6033435122f2d2e91dc043c78",
+  "sourceCommit": "173a27c9ef645fd625dd4431595dd1d7cc1ec8c6",
+  "baseSource": "673ce7e30ef5a09a334cc9f5e1b75cfc2b25711b",
+  "patchSha256": "591ee8296d373e1d0b5cb61aed40101c4fb0e8cf9b780c3fbe69dd2dd23f738a",
+  "files": [
+    {
+      "path": "catalog-data/automotive/gearwrench.json",
+      "beforeSha256": "bde48fac6650e4de12756939b1256b1ad636a17ac1a793c7cd12827deed942e8",
+      "afterSha256": "ea6260f5e30c75c00e7820be34c47d93b8922a1e438767d47c2d8d25c46fc26d"
+    },
+    {
+      "path": "docs/reviewed-socket-set-catalog.md",
+      "beforeSha256": "46beb33d98e1b42197824e2fda8b256d13f620e0a8c1e065e7f7800bc7f1c6f1",
+      "afterSha256": "75939a019f62b26853c4b9f8589c40537a3e2a624b8a6119334bf707420c8d2c"
+    },
+    {
+      "path": "lib/reviewedLocalWorkshopBarcode.ts",
+      "beforeSha256": "b074ff5ac4d53f5cbb94d28e3d5e65c579263ec86a60ee22d46f36bfa35e9d14",
+      "afterSha256": "e66bbb25fec4216dab7eb6cf72b4b1a083e812711873c33c33891fb5d050a372"
+    },
+    {
+      "path": "lib/uploadReviewedWorkshopBarcodeCatalog.json",
+      "beforeSha256": "9b80d778c7dba9d9b29ef2716bc34fde80b10c2531d797967ca2b0f290746b89",
+      "afterSha256": "61656cc569149d7afcb2da12d7a41b7039785c954210affe4c4c8a87c25dbd6d"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "e2d4f8f44fe5a98d0635c5bd87c461658f194066291f35b3b1f1b7dd8f8643f8",
+      "afterSha256": "1d2dc9c34860056008c81c61657fe4f155df6c806f9135031d5c87784bf208cb"
+    },
+    {
+      "path": "scripts/fixtures/web-local-reviewed-workshop-barcode.mjs",
+      "beforeSha256": "e222455db84a084487f77f283747bc81e506ec8254dade93c7be3c46ff75f0da",
+      "afterSha256": "81d38b6d58ed1ef269e94f9cb8f9f7ece1ae25ea9c248ab7402543e2bb5d66f8"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "98aba9ca5af16a4dff294da19150d3503be8a0a3c6de444ace74a7bc57dc7720",
+      "afterSha256": "926b409dfec71514938acd8a0e3f9ccb67a9bec860e7df646aebb881f5c01aa4"
+    },
+    {
+      "path": "scripts/staging/read-socket-set-catalog-readiness.sql",
+      "beforeSha256": "c59e7f38c5184081932d507350c39c4d0f87991e9480f6be89831cecea6d9dee",
+      "afterSha256": "8db6329ef51ab324f9b860bbe9f99ec13072561b602903d2b6667d943ec296c2"
+    },
+    {
+      "path": "scripts/sync-reviewed-workshop-barcode-starter.mjs",
+      "beforeSha256": "469bb0c15382206ec891f733662a5d04924a1fbca919dd7f434caa0fa4b6e404",
+      "afterSha256": "37802910bd3c2de6fccda9cbfd0b0ef379a77f14684c6a1728c89a84f0c2bc4f"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "4ea04de072d3711004fdb67de6e1f0d752dfee5261343ccc18a65ee546e6faad",
+      "afterSha256": "d5264af5465be27772f36123c6a33788d69408757aeb6652eed99fa74fd17237"
+    },
+    {
+      "path": "scripts/test-reviewed-gearwrench-barcode.mjs",
+      "beforeSha256": null,
+      "afterSha256": "5196968dcd127dadd7a9332e1eb9eca59bb7daa100f6d57bbf19d1e1558d4008"
+    },
+    {
+      "path": "scripts/test-reviewed-local-workshop-barcode.mjs",
+      "beforeSha256": "ca8f22902e054c68db616e748cfb282e00525868d380ff62c5055ec56942cb77",
+      "afterSha256": "6d9451afcaef8e4be2d53374fee05f7ba92c69502d79586992151791c8cda42c"
+    },
+    {
+      "path": "scripts/test-reviewed-socket-set-catalog.mjs",
+      "beforeSha256": "502cf1b37b352dd313107b000f5a74f53237f4c7392139d48f8f2f8036268542",
+      "afterSha256": "e96c466a1c537a052d2dc96974e930dff13e840258247bb48fd791427a20b5c0"
+    },
+    {
+      "path": "scripts/test-staging-socket-set-catalog-readiness.mjs",
+      "beforeSha256": "ca908cf2d3b42e7d8f031eb4329181ced7cf1beef5e920cd712e5fd25bb2cc9c",
+      "afterSha256": "6751f752c384e5e0ac21871404b2ad2470a6f405138220512a1f4f75350fda48"
+    }
+  ]
+}
