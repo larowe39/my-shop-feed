@@ -1,0 +1,1024 @@
+diff --git a/lib/localPossiblePrintedBrand.ts b/lib/localPossiblePrintedBrand.ts
+index dd6fff0d..55ef3dad 100644
+--- a/lib/localPossiblePrintedBrand.ts
++++ b/lib/localPossiblePrintedBrand.ts
+@@ -21,6 +21,20 @@ function oneEdit(a:string,b:string){
+ }
+ const readable=(line:WebLabelLine,minimum:number)=>line&&typeof line.text==="string"&&complete(line.text)&&Number.isFinite(line.confidence)&&line.confidence>=minimum&&line.confidence<=1;
+ const usable=(line:WebLabelLine)=>readable(line,.85);
++// Veto-only evidence for a user-framed local crop. A strong one-character
++// near-name cannot establish an identity but must not disappear when an
++// exact second maker is readable. Ambiguous nearby reviewed names all veto;
++// return only reviewed slugs, never OCR text, coordinates or a product.
++export function observedPossiblePrintedMakerSlugs(lines:readonly WebLabelLine[]):readonly string[]{
++ if(!Array.isArray(lines)||lines.length>32)return [];
++ const found=new Set<string>();
++ for(const line of lines.filter(usable)){
++  const form=clean(line.text);
++  if(form.length<6||form.length>32||roster.some(row=>row.form===form))continue;
++  for(const other of roster)if(other.form.length>=7&&oneEdit(other.form,form))found.add(other.b.slug);
++ }
++ return [...found];
++}
+ /**
+  * Deliberate close-up review only. A one-character OCR error may suggest the
+  * nearest reviewed maker, but must never be treated as exact identity, an
+diff --git a/lib/quickPrintedBrandReview.ts b/lib/quickPrintedBrandReview.ts
+index 990e46dc..b58db1d5 100644
+--- a/lib/quickPrintedBrandReview.ts
++++ b/lib/quickPrintedBrandReview.ts
+@@ -1,7 +1,7 @@
+ import {cropLocalWebLabel,type WebLabelCrop} from "./cropLocalWebLabel.ts";
+ import {suggestLocalPrintedInkFrame} from "./localPrintedInkFrame.ts";
+ import {localKnownPrintedBrand,observedPrintedMakerSlugs,observedCompleteReviewedMakerSlugs,type LocalKnownPrintedBrand} from "./localKnownPrintedBrand.ts";
+-import {localPossiblePrintedBrand} from "./localPossiblePrintedBrand.ts";
++import {localPossiblePrintedBrand,observedPossiblePrintedMakerSlugs} from "./localPossiblePrintedBrand.ts";
+ import {preparePaddedPrintedInkContrast,type PrintedInkColor} from "./widePrintedInkContrast.ts";
+ import {readLocalWebLabel,readSparseLocalWebLabel,type LocalWebLabelRead} from "./readLocalWebLabel.ts";
+ 
+@@ -63,6 +63,8 @@ export async function reviewQuickPrintedBrand({source,color,priorMakerSlugs,expl
+   const approximate=localPossiblePrintedBrand(primary.labels,enhanced.labels,true);
+   if(exact&&approximate&&exact.slug!==approximate.slug)return {state:"no-match"};
+   let brand=exact??approximate;
++  const nearMakers=observedPossiblePrintedMakerSlugs(joined);
++  if(brand&&nearMakers.some(slug=>slug!==brand?.slug))return {state:"no-match"};
+   // A dense layout read can miss the only readable line on a curved label.
+   // Only after a deliberate colored-line action and a complete but unhelpful
+   // pair of reads, optionally try the SAME local mask with the opt-in sparse
+@@ -70,7 +72,7 @@ export async function reviewQuickPrintedBrand({source,color,priorMakerSlugs,expl
+   // bypass a conflicting maker, repeat an already useful read, or extend the
+   // original twenty-second deadline.
+   if(!brand&&allowSparseRetry===true&&run.readSparse){
+-    const earlierMakers=new Set([...prior,...observedPrintedMakerSlugs(joined),...observedCompleteReviewedMakerSlugs(joined)]);
++    const earlierMakers=new Set([...prior,...observedPrintedMakerSlugs(joined),...observedCompleteReviewedMakerSlugs(joined),...nearMakers]);
+     if(earlierMakers.size>1)return {state:"no-match"};
+     const remaining=budget();if(remaining===0)return {state:"unavailable"};
+     const sparse=await run.readSparse(mask,controller.signal,remaining);
+@@ -87,7 +89,7 @@ export async function reviewQuickPrintedBrand({source,color,priorMakerSlugs,expl
+     const possible=localPossiblePrintedBrand(joined,sparse.labels,true);
+     if(exactRetry&&possible&&exactRetry.slug!==possible.slug)return {state:"no-match"};
+     const proposal=exactRetry??possible;
+-    const seen=new Set([...earlierMakers,...observedPrintedMakerSlugs(all),...observedCompleteReviewedMakerSlugs(all)]);
++    const seen=new Set([...earlierMakers,...observedPrintedMakerSlugs(all),...observedCompleteReviewedMakerSlugs(all),...observedPossiblePrintedMakerSlugs(all)]);
+     if(!proposal||[...seen].some(slug=>slug!==proposal.slug))return {state:"no-match"};
+     brand=proposal;
+   }
+diff --git a/scripts/assess-pilot-flag-plan.mjs b/scripts/assess-pilot-flag-plan.mjs
+index 4d500e31..48d632e1 100644
+--- a/scripts/assess-pilot-flag-plan.mjs
++++ b/scripts/assess-pilot-flag-plan.mjs
+@@ -117,8 +117,8 @@ export const featurePlan=Object.freeze({
+     check:"Physical signed-in Safari: explicit crop and ink color; possible reviewed brand requires confirmation. No product, category or external link inferred. Ambiguous, competing, manual correction, photo replacement, privacy and flag-off boundaries."},
+   paddedCurvedPrintedBrand:{flags:[...composer,f("LOCAL_KNOWN_BRAND_REVIEW"),f("LOCAL_POSSIBLE_PRINTED_BRAND_REVIEW"),f("LOCAL_PADDED_CURVED_LABEL_REVIEW"),f("PHOTO_PRODUCT_LABEL")],platforms:["web"],web:[f("LOCAL_WEB_LABEL"),f("SPARSE_LABEL_REVIEW")],meta:["creator_product_label_metadata_ready"],
+     check:"Physical signed-in Safari: explicitly frame one narrow printed line, select ink, and confirm a possible maker before manual product choice; original photo, caption and no paid scan remain unchanged. Ambiguous/competing names, unframed images and feature-off cannot become an automatic tag."},
+-  quickPrintedBrandRecovery:{flags:[...composer,f("LOCAL_KNOWN_BRAND_REVIEW"),f("LOCAL_POSSIBLE_PRINTED_BRAND_REVIEW"),f("LOCAL_PADDED_CURVED_LABEL_REVIEW"),f("LOCAL_QUICK_PRINTED_BRAND_REVIEW"),f("PHOTO_PRODUCT_LABEL")],platforms:["web"],web:[f("LOCAL_WEB_LABEL"),f("SPARSE_LABEL_REVIEW")],meta:["creator_product_label_metadata_ready"],
+-    check:"Physical Safari: a failed whole-photo label read exposes one explicit color choice, privately frames and reads the local line, then requires separate maker confirmation and product selection. No raw OCR, image transmission, addressable product guess, or automatic tag; competing maker, cancelled/replaced photo, and flag-off remain safe."},
++  quickPrintedBrandRecovery:{flags:[...composer,f("LOCAL_KNOWN_BRAND_REVIEW"),f("LOCAL_POSSIBLE_PRINTED_BRAND_REVIEW"),f("LOCAL_PADDED_CURVED_LABEL_REVIEW"),f("LOCAL_QUICK_PRINTED_BRAND_REVIEW"),f("PHOTO_PRODUCT_LABEL")],platforms:["web"],web:[f("LOCAL_WEB_LABEL"),f("LOCAL_WEB_LABEL_AUTO_PHOTO"),f("SPARSE_LABEL_REVIEW"),f("COMPACT_LOCAL_LABEL_RECOVERY")],meta:["creator_product_label_metadata_ready","local_sparse_label_static_assets_verified"],
++    check:"Physical Safari: a failed whole-photo label read exposes one explicit color choice. The local line may receive one sparse layout retry of the same mask, within the original deadline, with all earlier competing names retained. Require separate maker confirmation and product selection. No automatic product autofill, raw OCR, image transmission or guessed link; cancellation, replacement and flag-off remain safe."},
+   possibleCurvedPrintedBrandLedger:{flags:[...composer,f("LOCAL_KNOWN_BRAND_REVIEW"),f("LOCAL_POSSIBLE_PRINTED_BRAND_REVIEW"),f("PHOTO_PRODUCT_LABEL"),"EXPO_PUBLIC_ENABLE_LEDGER",f("LEDGER_RECOGNITION_DIAGNOSTIC")],platforms:["web"],web:[f("LOCAL_WEB_LABEL"),f("SPARSE_LABEL_REVIEW")],meta:["creator_product_label_metadata_ready","private_ledger_owner_policy_verified"],
+     check:"Physical signed-in Safari: the optional fixed curved-label status opens a blank private Ledger, deliberate include/remove/send, no maker name, ink color, image, code or OCR text; operator reports fixed mentions only."},
+   localLabelCropControls:{flags:[...composer,f("LOCAL_WEB_LABEL"),f("LOCAL_LABEL_FRAME_HINTS"),f("LOCAL_WEB_LABEL_ORIENTATION_REVIEW"),f("LOCAL_KNOWN_BRAND_REVIEW"),f("LOCAL_POSSIBLE_PRINTED_BRAND_REVIEW"),f("SPARSE_LABEL_REVIEW"),f("APPEARANCE_PILOT")],platforms:["web"],check:"Physical small-screen Safari check 44px touch targets, 16px text, readable light and dark colors, keyboard focus and no scan from framing."},
+diff --git a/scripts/assess-private-pilot-evidence.mjs b/scripts/assess-private-pilot-evidence.mjs
+index b0cff9c7..9fc3f3ff 100644
+--- a/scripts/assess-private-pilot-evidence.mjs
++++ b/scripts/assess-private-pilot-evidence.mjs
+@@ -212,6 +212,11 @@ export const reviewProfiles=Object.freeze({
+     features:["webSourceProblemLedger"],groups:[],suites:["publicSourceHostPrivateLedger","publicSourceHostPrivateLedgerAccountGate","publicSourceHostReviewOn","publicSourceHostReviewOff"],
+     nativeSources:[],device:["physicalSourceProblemBlankFeedback","physicalSourceProblemGuestBoundary","physicalSourceProblemRecovery"],
+   },
++  quickSparsePrintedBrandRecovery:{
++    features:["quickPrintedBrandRecovery"],groups:[],
++    suites:["quickCurvedSparseRecovery","quickCurvedSparseConflict","quickCurvedSparseNearConflict","quickCurvedSparseDisabled","quickCurvedSparseCancellation","webkitQuickCurvedSparseRecovery","webkitQuickCurvedSparseConflict","quickCurvedBrandRecoveryOn"],
++    nativeSources:[],device:["physicalQuickSparseWholePhotoAndPrivateRetry","physicalQuickSparseBrandOnlyAndPublish","physicalQuickSparseCompetingAndRetirement","physicalQuickSparseDisabledFallback"],
++  },
+   possibleCurvedPrintedBrand:{
+     features:["possibleCurvedPrintedBrand"],groups:[],suites:["possibleCurvedPrintedBrandOn","possibleCurvedPrintedBrandOff"],
+     nativeSources:[],device:["physicalCurvedLabelExplicitCropAndInk","physicalCurvedLabelBrandOnlyConfirmation","physicalCurvedLabelAmbiguityAndRetirement","physicalCurvedLabelOriginalPhotoAndCaption","physicalCurvedLabelFlagOff"],
+@@ -588,6 +593,10 @@ export const reviewProfiles=Object.freeze({
+   },
+ });
+ const deviceInstructions=Object.freeze({
++  physicalQuickSparseWholePhotoAndPrivateRetry:"On a separately authorized exact Safari build, choose a non-sensitive curved printed label. If the initial local read abstains, tap the color action once. Observe one bounded recovery or honest failure; no external photo or OCR transmission, automatic brand/product selection, or repeated read.",
++  physicalQuickSparseBrandOnlyAndPublish:"If a possible manufacturer is offered, review and confirm it deliberately. Product remains separate and optional, no canonical variant/category/source is inferred. Manually choose a supported product only if known, verify original photo and caption, and use the separate authorized disposable viewer to reopen the test post.",
++  physicalQuickSparseCompetingAndRetirement:"Use a non-sensitive synthetic crop with a competing printed maker, then an unknown label. Neither may become an unreviewed product. Replace the photo or sign out during a read; no stale maker or cross-account write may return.",
++  physicalQuickSparseDisabledFallback:"In the separately approved build with sparse review disabled, a dense unreadable crop remains an honest no-match. Manual brand entry and photo-only publishing still work; no secondary worker is silently invoked.",
+   physicalStarrettBrandOnly:"Choose an owned Starrett instrument photo. Confirm a complete printed maker only after explicit user acceptance; competing maker text must not choose a brand automatically.",
+   physicalStarrettExactTypedChoice:"Type EC799A-6/150 after confirming Starrett. Keep the A and B versions separate. A certification suffix must not be invented from the instrument photo.",
+   physicalStarrettCreatorWallAndSave:"Publish the original disposable photo and caption, then discover the exact chosen caliper label with a different signed-in tester through the Automotive creator workshop wall. Save, reload and verify isolation.",
+@@ -1013,6 +1022,7 @@ const metadataInstructions=Object.freeze({
+   creator_clothing_metadata_ready:"Verify the read-only creator-clothing capability check and column/retirement boundaries.",
+   photo_post_caption_metadata_ready:"Run only the separately authorized exact Staging staging-private-photo-story-readiness.sql. Verify optional text bound, column grants and RLS metadata; actual recipient-visible row and gateway permissions require separate tests.",
+   creator_product_label_metadata_ready:"Verify the read-only product-label capability check and safe unverified label retirement.",
++  local_sparse_label_static_assets_verified:"For the separately authorized exact private candidate, check the pinned static OCR coordinator and distinct same-origin sparse worker using verify-sparse-local-label-assets.mjs. Confirm all assets match, no external provider and no production change; local asset verification alone is not physical Safari evidence.",
+   canonical_tag_edit_shape_ready:"In separately authorized Staging only, use read-canonical-tag-edit-shape.sql. Check exact nullable product/variant references, guarded context column types, authenticated select/update privileges and products RLS. Missing or mismatched means not ready. This metadata is not owner authorization or functional write proof.",
+   private_ledger_owner_policy_verified:"Review the authorized metadata-only private feedback policies and operator-only read boundary.",
+   retail_barcode_variant_indexes_verified:"Run the authorized read-only staging-variant-barcode-readiness.sql; verify both variant indexes, reviewed exact package codes and absence of conflicting variant or parent identities.",
+diff --git a/scripts/fixtures/quick-sparse-calibration/competing-name.png b/scripts/fixtures/quick-sparse-calibration/competing-name.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..7cc3c593faffe513ae6c6468c90ff2322b0ca312
+GIT binary patch
+literal 8674
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/scripts/fixtures/quick-sparse-calibration/curved-name.png b/scripts/fixtures/quick-sparse-calibration/curved-name.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..4ae6d35d739c85091b3d0ca8933356e82dca3444
+GIT binary patch
+literal 13849
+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
+N5tI<f;rrzJe*mrThHC%-
+
+literal 0
+HcmV?d00001
+
+diff --git a/scripts/fixtures/quick-sparse-calibration/unrelated-name.png b/scripts/fixtures/quick-sparse-calibration/unrelated-name.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..f1c6bac9a662d9c4825c66160ab53d4fb14c748c
+GIT binary patch
+literal 13621
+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
+Ve>68za<SQDmoBQxX3Llc{x7NU=4Su^
+
+literal 0
+HcmV?d00001
+
+diff --git a/scripts/generate-quick-sparse-calibration.py b/scripts/generate-quick-sparse-calibration.py
+new file mode 100644
+index 00000000..93b88a16
+--- /dev/null
++++ b/scripts/generate-quick-sparse-calibration.py
+@@ -0,0 +1,57 @@
++"""Recreate the independent synthetic printed-name calibration masks.
++No user image, logo, artwork, OCR receipt or external site is read.
++Pinned PNG SHA values in the test are the authoritative reviewed bytes;
++font/Pillow changes require a deliberate re-review, not blind re-pinning.
++"""
++from pathlib import Path
++from PIL import Image, ImageDraw, ImageFont
++import random
++from argparse import ArgumentParser
++
++FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
++def curved():
++    i = 39
++    rng = random.Random(i)
++    font = ImageFont.truetype(FONT, 114)
++    image = Image.new("RGB", (720, 300), "white")
++    draw = ImageDraw.Draw(image)
++    x, y = 45 + rng.randint(0, 45), 80 + rng.randint(-15, 15)
++    for c in "RED BUL":
++        if c == " ":
++            x += 35
++            continue
++        letter = Image.new("RGBA", (120, 170), (255, 255, 255, 0))
++        ImageDraw.Draw(letter).text((5, 5), c, font=font, fill=(0, 0, 0, 255))
++        letter = letter.rotate(rng.choice([-12, -8, -5, 0, 4, 8, 12]), Image.Resampling.BICUBIC, expand=False)
++        image.paste(letter, (x, y + rng.randint(-12, 12)), letter)
++        x += rng.choice([65, 72, 78, 86])
++    if i % 3 == 0:
++        draw.line([(25, 35), (100, 50), (145, 30)], fill="black", width=3)
++    if i % 4 == 0:
++        draw.line([(560, 245), (680, 240)], fill="black", width=4)
++    if i % 5 == 0:
++        draw.ellipse((620, 15, 650, 45), outline="black", width=3)
++    if i % 7 == 0:
++        draw.line([(30, 270), (130, 265), (190, 277)], fill="black", width=6)
++    return image
++
++def clear_names(texts):
++    image = Image.new("RGB", (720, 300), "white")
++    draw = ImageDraw.Draw(image)
++    for i, text in enumerate(texts):
++        size = 92
++        while draw.textlength(text, font=ImageFont.truetype(FONT, size)) > 650:
++            size -= 2
++        draw.text((360, 65 + i * 110), text, font=ImageFont.truetype(FONT, size), fill="black", anchor="mm")
++    return image
++
++if __name__ == "__main__":
++    parser = ArgumentParser()
++    parser.add_argument("--output", type=Path, required=True)
++    args = parser.parse_args()
++    args.output.mkdir(parents=True, exist_ok=True)
++    for name, image in [("curved-name.png", curved()), ("unrelated-name.png", clear_names(["CLOUD", "HARBOR"])), ("competing-name.png", clear_names(["RED BUL", "NIKE"]))]:
++        dest = args.output / name
++        if dest.exists():
++            raise FileExistsError(dest)
++        image.save(dest)
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index fdec50fc..0b1b7874 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -275,6 +275,7 @@ const baseSuites = Object.freeze({
+   quickCurvedSparseRecovery:{PENCHANT_SMOKE_QUICK_CURVED_BRAND:"sparse-retry",PENCHANT_SMOKE_PADDED_CURVED_BRAND:"frame",PENCHANT_SMOKE_POSSIBLE_PRINTED_BRAND:"on",PENCHANT_SMOKE_POSSIBLE_PRINTED_BRAND_PUBLISH:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_COMPACT_LOCAL_LABEL_RECOVERY:"on",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitQuickCurvedSparseRecovery:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_QUICK_CURVED_BRAND:"sparse-retry",PENCHANT_SMOKE_PADDED_CURVED_BRAND:"frame",PENCHANT_SMOKE_POSSIBLE_PRINTED_BRAND:"on",PENCHANT_SMOKE_POSSIBLE_PRINTED_BRAND_PUBLISH:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_COMPACT_LOCAL_LABEL_RECOVERY:"on",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   quickCurvedSparseConflict:{PENCHANT_SMOKE_QUICK_CURVED_BRAND:"sparse-conflict",PENCHANT_SMOKE_PADDED_CURVED_BRAND:"frame",PENCHANT_SMOKE_POSSIBLE_PRINTED_BRAND:"on",PENCHANT_SMOKE_POSSIBLE_PRINTED_BRAND_PUBLISH:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_COMPACT_LOCAL_LABEL_RECOVERY:"on",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  quickCurvedSparseNearConflict:{PENCHANT_SMOKE_QUICK_CURVED_BRAND:"sparse-near-conflict",PENCHANT_SMOKE_PADDED_CURVED_BRAND:"frame",PENCHANT_SMOKE_POSSIBLE_PRINTED_BRAND:"on",PENCHANT_SMOKE_POSSIBLE_PRINTED_BRAND_PUBLISH:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_COMPACT_LOCAL_LABEL_RECOVERY:"on",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitQuickCurvedSparseConflict:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_QUICK_CURVED_BRAND:"sparse-conflict",PENCHANT_SMOKE_PADDED_CURVED_BRAND:"frame",PENCHANT_SMOKE_POSSIBLE_PRINTED_BRAND:"on",PENCHANT_SMOKE_POSSIBLE_PRINTED_BRAND_PUBLISH:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_COMPACT_LOCAL_LABEL_RECOVERY:"on",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   quickCurvedSparseDisabled:{PENCHANT_SMOKE_QUICK_CURVED_BRAND:"sparse-disabled",PENCHANT_SMOKE_PADDED_CURVED_BRAND:"frame",PENCHANT_SMOKE_POSSIBLE_PRINTED_BRAND:"on",PENCHANT_SMOKE_POSSIBLE_PRINTED_BRAND_PUBLISH:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_COMPACT_LOCAL_LABEL_RECOVERY:"on",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   quickCurvedSparseCancellation:{PENCHANT_SMOKE_QUICK_CURVED_BRAND:"sparse-cancel",PENCHANT_SMOKE_PADDED_CURVED_BRAND:"frame",PENCHANT_SMOKE_POSSIBLE_PRINTED_BRAND:"on",PENCHANT_SMOKE_POSSIBLE_PRINTED_BRAND_PUBLISH:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_COMPACT_LOCAL_LABEL_RECOVERY:"on",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-assess-pilot-flag-plan.mjs b/scripts/test-assess-pilot-flag-plan.mjs
+index 548234c7..ace64050 100644
+--- a/scripts/test-assess-pilot-flag-plan.mjs
++++ b/scripts/test-assess-pilot-flag-plan.mjs
+@@ -292,3 +292,13 @@ test("whole public-photo gestures explicitly plan native focused-preview drag, n
+  assert.equal(old.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_NATIVE_COLLECTION_DRAG"),false);
+  assert.match(old.checks[0].check,/full native drag/);
+ });
++
++test("quick sparse brand recovery plan enables selected-photo reading without automatic product fill",()=>{
++ const request={scope:"staging-review",platform:"web",features:["quickPrintedBrandRecovery"]},plan=assessPilotFlagPlan(request);
++ for(const flag of ["LOCAL_WEB_LABEL","LOCAL_WEB_LABEL_AUTO_PHOTO","LOCAL_QUICK_PRINTED_BRAND_REVIEW","SPARSE_LABEL_REVIEW","COMPACT_LOCAL_LABEL_RECOVERY"])
++  assert.ok(plan.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_"+flag));
++ for(const flag of ["LOCAL_WEB_LABEL_AUTO_FILL","LOCAL_IOS_VISION_AUTO_FILL","LOCAL_IOS_VISION_LABEL"])
++  assert.ok(!plan.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_"+flag));
++ assert.deepEqual(plan.missingMetadata,["creator_product_label_metadata_ready","local_sparse_label_static_assets_verified"]);
++ assert.equal(assessPilotFlagPlan({...request,platform:"ios"}).status,"platform-incompatible");
++});
+diff --git a/scripts/test-assess-private-pilot-evidence.mjs b/scripts/test-assess-private-pilot-evidence.mjs
+index 7fa109c9..446ab8da 100644
+--- a/scripts/test-assess-private-pilot-evidence.mjs
++++ b/scripts/test-assess-private-pilot-evidence.mjs
+@@ -1582,3 +1582,19 @@ test("optional lighting and DJ model review remains source-bound and requires ex
+   }
+  }
+ });
++
++test("quick sparse brand recovery requires its distinct browser, static asset, and physical Safari evidence",()=>{
++ const options={...opts,platform:"web",profiles:["quickSparsePrintedBrandRecovery"]};
++ const pending=assessPrivatePilotEvidence(options);
++ assert.equal(pending.state,"review-blocked");assert.equal(pending.deploymentAuthorized,false);
++ assert.deepEqual(pending.next.browserSuites,["quickCurvedSparseRecovery","quickCurvedSparseConflict","quickCurvedSparseNearConflict","quickCurvedSparseDisabled","quickCurvedSparseCancellation","webkitQuickCurvedSparseRecovery","webkitQuickCurvedSparseConflict","quickCurvedBrandRecoveryOn"]);
++ assert.deepEqual(pending.next.metadata,["creator_product_label_metadata_ready","local_sparse_label_static_assets_verified"]);
++ assert.ok(pending.next.physicalDevice.includes("physicalQuickSparseCompetingAndRetirement"));
++ assert.ok(pending.operatorChecklist.physicalDevice.every(c=>typeof c.check==="string"&&c.check.length>30));
++ assert.ok(pending.operatorChecklist.metadata.every(c=>typeof c.check==="string"&&c.check.length>30));
++ assert.ok(pending.plan.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_LOCAL_WEB_LABEL_AUTO_PHOTO"));
++ assert.ok(!pending.plan.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_LOCAL_WEB_LABEL_AUTO_FILL"));
++ const local=assessPrivatePilotEvidence({...options,browserFiles:[browser(pending.next.browserSuites)]});
++ assert.equal(local.browserGate.passed,true);assert.equal(local.state,"review-blocked");assert.equal(local.deploymentAuthorized,false);assert.equal(local.physicalDeviceIndependentlyVerified,false);
++ assert.equal(assessPrivatePilotEvidence({...options,platform:"ios"}).state,"platform-incompatible");
++});
+diff --git a/scripts/test-browser-quick-sparse-mask.mjs b/scripts/test-browser-quick-sparse-mask.mjs
+new file mode 100644
+index 00000000..30fb1e34
+--- /dev/null
++++ b/scripts/test-browser-quick-sparse-mask.mjs
+@@ -0,0 +1,88 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {createServer} from "node:http";
++import {readFileSync} from "node:fs";
++import {createHash} from "node:crypto";
++import {fileURLToPath} from "node:url";
++import ts from "typescript";
++import {chromium,webkit} from "playwright-core";
++import {verifySparseLocalLabelAssets} from "./verify-sparse-local-label-assets.mjs";
++import {reviewQuickPrintedBrand} from "../lib/quickPrintedBrandReview.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++
++const base=new URL("../public/penchant-local-label-v1/",import.meta.url),assetsPath=fileURLToPath(base);
++const fixtureRoot=new URL("./fixtures/quick-sparse-calibration/",import.meta.url);
++// Independently rendered black typography and simple geometry; not a real
++// product image, photograph, source logo, or user-derived raster.
++const expected={
++ "curved-name.png":"cdf444062d6629fea034cdedf3a14de79fb61e20e202fc10179adb75e482baca",
++ "competing-name.png":"52fd5e4c38f93716ef4740e66442e908143d58a52ce6b9df90d8bf38bcce62b2",
++ "unrelated-name.png":"de3414252252a95f72c9e4b64adc4e1663ab58ee82d5e3896bfcfc35bfedfad2"
++};
++const hash=b=>createHash("sha256").update(b).digest("hex");
++const examples=Object.entries(expected).map(([name,sha])=>{
++ const bytes=readFileSync(new URL(name,fixtureRoot));assert.equal(hash(bytes),sha);
++ return {name,bytes};
++});
++test("actual pinned local workers compare dense and sparse layout on the same synthetic mask",async()=>{
++ const pins=verifySparseLocalLabelAssets(assetsPath);const assets=new Set(Object.keys(pins.assets));
++ const module=ts.transpileModule(readFileSync(new URL("../lib/readLocalWebLabel.ts",import.meta.url),"utf8"),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
++ let denied=0,assetGets=0,denseGets=0,sparseGets=0;
++ const server=createServer((req,res)=>{
++  const path=new URL(req.url,"http://127.0.0.1").pathname;
++  res.setHeader("Cache-Control","no-store");
++  res.setHeader("Content-Security-Policy","default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' blob:; object-src 'none'");
++  if(req.method!=="GET"||req.url!==path){denied++;res.writeHead(404).end();return;}
++  if(path==="/"||path==="/favicon.ico"){res.setHeader("Content-Type","text/html");res.end("<!doctype html><title>Synthetic sparse-label calibration</title>");return;}
++  if(path==="/readLocalWebLabel.ts"){res.setHeader("Content-Type","text/javascript");res.end(module);return;}
++  if(path.startsWith("/fixture/")){
++   const example=examples.find(x=>path==="/fixture/"+x.name);
++   if(example){res.setHeader("Content-Type","image/png");res.end(example.bytes);return;}
++  }
++  const name=path.replace(/^\/penchant-local-label-v1\//,"");
++  if(!path.startsWith("/penchant-local-label-v1/")||!assets.has(name)){denied++;res.writeHead(404).end();return;}
++  assetGets++;if(name==="recognize-worker.js")denseGets++;if(name==="recognize-sparse-worker.js")sparseGets++;
++  res.setHeader("Content-Type",name.endsWith(".gz")?"application/octet-stream":"text/javascript");res.end(readFileSync(new URL(name,base)));
++ });
++ await new Promise(r=>server.listen(0,"127.0.0.1",r));
++ const origin="http://127.0.0.1:"+server.address().port;let browser;
++ try{
++  const engine=process.env.PENCHANT_LOCAL_LABEL_WEBKIT_PATH?"webkit":"chromium";
++  browser=engine==="webkit"?await webkit.launch({executablePath:process.env.PENCHANT_LOCAL_LABEL_WEBKIT_PATH}):await chromium.launch({executablePath:process.env.PENCHANT_CHROMIUM_PATH||undefined,args:["--disable-background-networking","--host-resolver-rules=MAP * ~NOTFOUND,EXCLUDE 127.0.0.1"]});
++  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
++  await context.route("**/*",route=>{if(!route.request().url().startsWith(origin+"/")||route.request().method()!=="GET"){denied++;return route.abort();}return route.continue();});
++  const page=await context.newPage();await page.goto(origin);
++  const rows=await page.evaluate(async names=>{
++   const {readLocalWebLabel,readSparseLocalWebLabel}=await import("/readLocalWebLabel.ts");const out=[];
++   for(const name of names){
++    const blob=await fetch("/fixture/"+name).then(r=>r.blob()),initial=new Uint8Array(await blob.arrayBuffer()),ctrl=new AbortController();
++    const dense=await readLocalWebLabel(blob,ctrl.signal,12000);
++    const sparse=await readSparseLocalWebLabel(blob,ctrl.signal,true,12000);
++    const after=new Uint8Array(await blob.arrayBuffer());ctrl.abort();
++    out.push({name,dense,sparse,unchanged:initial.length===after.length&&initial.every((n,i)=>n===after[i])});
++   }return out;
++  },examples.map(x=>x.name));
++  const summary=[];
++  for(const [i,row] of rows.entries()){
++   const example=examples[i];assert.equal(row.name,example.name);assert.equal(row.unchanged,true);
++   assert.equal(row.dense.state,"read",row.name);assert.equal(row.sparse.state,"read",row.name);
++   const source=new Blob([example.bytes],{type:"image/png"});
++   let sparseUsed=false;
++   const steps={frame:async()=>({left:0,top:0,width:100,height:100}),crop:async()=>source,mask:async()=>source,read:async()=>row.dense,readSparse:async()=>{sparseUsed=true;return row.sparse;}};
++   const input={source,color:"red",priorMakerSlugs:[],explicit:true,signal:new AbortController().signal};
++   const baseline=await reviewQuickPrintedBrand(input,steps);
++   const improved=await reviewQuickPrintedBrand({...input,allowSparseRetry:true},steps);
++   for(const result of [baseline,improved]){
++    if(result.state==="possible"){assert.equal(row.name,"curved-name.png");assert.equal(result.brand.slug,"red-bull");assert.deepEqual(Object.keys(result.brand).sort(),["id","name","slug"]);assert.equal(result.brand.id,null);assert.equal(Object.hasOwn(result,"product"),false);}
++    else assert.equal(result.state,"no-match",row.name);
++   }
++   // A partial name must never silently infer the exact product, even if
++   // the actual engine reads it differently from the CLI calibration.
++   assert.equal(localAutomaticLabelPick(row.dense.labels),null);assert.equal(localAutomaticLabelPick(row.sparse.labels),null);
++   summary.push({name:row.name,baseline:baseline.state,withRetry:improved.state,sparseUsed,denseLabels:row.dense.labels.length,sparseLabels:row.sparse.labels.length});
++  }
++  assert.equal(denied,0);assert.ok(assetGets>0&&denseGets===examples.length&&sparseGets===examples.length);
++  assert.ok(summary.every(row=>row.name==="curved-name.png"||row.withRetry==="no-match"));
++  console.log(JSON.stringify({scope:"synthetic mask calibration; actual pinned browser OCR, injected actual local receipts into recovery policy",engine,summary,localAssetGets:assetGets,externalOrNonGet:denied,physicalDeviceTested:false,userPhotoTested:false}));
++ }finally{await browser?.close();await new Promise(r=>server.close(r));}
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index a95cc94a..43f4dcef 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -789,7 +789,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(["on","off","sparse"].includes(process.env.PENCHANT_SMOKE_FOREGROUND_LABEL)?{EXPO_PUBLIC_PENCHANT_SPARSE_LABEL_REVIEW:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_POSSIBLE_PRINTED_BRAND==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_POSSIBLE_PRINTED_BRAND_REVIEW:"1",EXPO_PUBLIC_PENCHANT_SPARSE_LABEL_REVIEW:"1"}:{}),
+       ...(["on","frame"].includes(process.env.PENCHANT_SMOKE_PADDED_CURVED_BRAND)?{EXPO_PUBLIC_PENCHANT_LOCAL_PADDED_CURVED_LABEL_REVIEW:"1"}:{}),
+-      ...(["on","cancel","conflict","account","sparse-retry","sparse-conflict","sparse-disabled","sparse-cancel"].includes(process.env.PENCHANT_SMOKE_QUICK_CURVED_BRAND)?{EXPO_PUBLIC_PENCHANT_LOCAL_QUICK_PRINTED_BRAND_REVIEW:"1"}:{}),
++      ...(["on","cancel","conflict","account","sparse-retry","sparse-conflict","sparse-disabled","sparse-cancel","sparse-near-conflict"].includes(process.env.PENCHANT_SMOKE_QUICK_CURVED_BRAND)?{EXPO_PUBLIC_PENCHANT_LOCAL_QUICK_PRINTED_BRAND_REVIEW:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_QUICK_CURVED_BRAND==="sparse-disabled"?{EXPO_PUBLIC_PENCHANT_SPARSE_LABEL_REVIEW:"0"}:{}),
+       ...(["on","category-on","coexist","electronics-on","electronics-sony-on","acne-style-on","ralph-style-on","bosch-model-on","bosch-source-on","bosch-fallback","mitutoyo-fallback","mitutoyo-model-on","stanley-model-on","home-model-on","shark-model-on","govee-model-on","dj-model-on","ikea-article-on","home-ninja-on","home-ninja-air-on","home-ninja-collection-on"].includes(manufacturerModelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW:"1"}:{}),
+       ...(["on","ocr-on","split-ocr-on","split-confirm-on"].includes(levisCareLabelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_LEVIS_CARE_LABEL_REVIEW:"1"}:{}),
+@@ -1902,7 +1902,7 @@ test(discoveryPhotoRecovery
+       if(state.syntheticQuickSparseControlled&&["/penchant-local-label-v1/recognize-worker.js","/penchant-local-label-v1/recognize-sparse-worker.js"].includes(url.pathname)){
+         assert.equal(request.method,"GET");assert.equal(url.search,"");
+         const mode=process.env.PENCHANT_SMOKE_QUICK_CURVED_BRAND;
+-        assert.ok(["sparse-retry","sparse-conflict","sparse-disabled","sparse-cancel"].includes(mode));
++        assert.ok(["sparse-retry","sparse-conflict","sparse-disabled","sparse-cancel","sparse-near-conflict"].includes(mode));
+         const sparse=url.pathname.endsWith("/recognize-sparse-worker.js");
+         const stats=state.syntheticQuickSparseControlled;
+         let labels;
+@@ -1916,8 +1916,8 @@ test(discoveryPhotoRecovery
+           labels=[{text:"RED BUL",confidence:.96,bounds:{left:.15,right:.84,top:.3,bottom:.62}}];
+         }else{
+           stats.normal++;assert.ok(stats.normal<=3);
+-          const text=stats.normal===3&&mode==="sparse-conflict"?"NIKE":"UNREADABLE";
+-          labels=[{text,confidence:text==="NIKE"?.80:.34}];
++          const text=mode==="sparse-near-conflict"&&stats.normal===2?"RED BUL":stats.normal===3&&["sparse-conflict","sparse-near-conflict"].includes(mode)?"NIKE":"UNREADABLE";
++          labels=[{text,confidence:mode==="sparse-near-conflict"&&text!=="UNREADABLE"?.96:text==="NIKE"?.80:.34}];
+         }
+         response.writeHead(200,{"Content-Type":"text/javascript","Cache-Control":"no-store","Content-Security-Policy":"default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'none'"});
+         response.end("self.onmessage=()=>self.postMessage("+JSON.stringify({type:"complete",labels})+");");return;
+@@ -17274,9 +17274,9 @@ test(discoveryPhotoRecovery
+               }finally{release();}
+             }
+             await quick.click();
+-            if(quickMode==="sparse-conflict"||quickMode==="sparse-disabled"){
++            if(quickMode==="sparse-conflict"||quickMode==="sparse-disabled"||quickMode==="sparse-near-conflict"){
+               await visibleText("No unambiguous brand was suggested. Your photo and caption are unchanged.").waitFor();
+-              assert.deepEqual(state.syntheticQuickSparseControlled,{normal:3,sparse:quickMode==="sparse-disabled"?0:1});
++              assert.deepEqual(state.syntheticQuickSparseControlled,{normal:3,sparse:quickMode==="sparse-conflict"?1:0});
+               assert.equal(await confirm.count(),0);assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;
+             }
+             await confirm.waitFor({timeout:30000});
+diff --git a/scripts/test-quick-printed-brand-review.mjs b/scripts/test-quick-printed-brand-review.mjs
+index 0ed3acd7..b1a34ab7 100644
+--- a/scripts/test-quick-printed-brand-review.mjs
++++ b/scripts/test-quick-printed-brand-review.mjs
+@@ -106,3 +106,18 @@ test("retiring the third local read cannot return a suggestion",async()=>{
+  run.readSparse=async()=>{ctrl.abort();return read(["RED BUL",.96]);};
+  assert.deepEqual(await reviewQuickPrintedBrand(input,run),{state:"cancelled"});
+ });
++
++test("an exact readable secondary maker cannot erase another plausible printed maker",async()=>{
++ for(const setup of [
++  {primary:read(["RED BUL",.95]),enhanced:read(["NIKE",.98])},
++  {primary:read(["NIKE",.98]),enhanced:read(["RED BUL",.96])},
++  {primary:read(["unreadable",.40]),enhanced:read(["NIKE",.98],["RED BUL",.96])}
++ ]){
++  const {input,run}=fixture(setup);input.allowSparseRetry=true;
++  let calls=0;run.readSparse=async()=>{calls++;return read(["NIKE",.98]);};
++  assert.deepEqual(await reviewQuickPrintedBrand(input,run),{state:"no-match"});
++  assert.equal(calls,0);
++ }
++ const same=fixture({primary:read(["RED BUL",.96]),enhanced:read(["RED BULL",.98])});
++ assert.equal((await reviewQuickPrintedBrand(same.input,same.run)).brand?.slug,"red-bull");
++});

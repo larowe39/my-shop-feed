@@ -22,19 +22,23 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Explicit sparse brand confirmation and conflict Chromium
+          - group: Competing near-maker refusal and real existing recovery Chromium
             engine: chromium
             mode: app
-            suites: --suite quickCurvedSparseRecovery --suite quickCurvedSparseConflict --keep-going
-          - group: Sparse-disabled and retired photo Chromium
-            engine: chromium
-            mode: app
-            suites: --suite quickCurvedSparseDisabled --suite quickCurvedSparseCancellation --keep-going
-          - group: Explicit sparse brand confirmation and conflict WebKit
+            suites: --suite quickCurvedSparseNearConflict --suite quickCurvedBrandRecoveryOn --suite quickCurvedSparseRecovery --keep-going
+          - group: Recheck changed near-maker veto WebKit
             engine: webkit
             mode: app
             suites: --suite webkitQuickCurvedSparseRecovery --suite webkitQuickCurvedSparseConflict --keep-going
-          - group: Sparse retry policy and exact local worker assets
+          - group: Actual pinned synthetic sparse mask calibration Chromium
+            engine: chromium
+            mode: derivative
+            suites: ''
+          - group: Actual pinned synthetic sparse mask calibration WebKit
+            engine: webkit
+            mode: derivative
+            suites: ''
+          - group: Exact private sparse brand review policy and static assets
             engine: native
             mode: policy
             suites: ''
@@ -5870,6 +5874,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 5-file deliberate-quick-sparse-brand-retry overlay.")
           PYOVERLAY
+      - name: Verify exact competing-near-maker-veto-and-synthetic-sparse-calibration overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/competing-near-maker-veto-and-synthetic-sparse-calibration")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="17cd85168f48615843652add1d073942c6cf5680c30ca9497ab3f0cb6d3e5112" and len(m["files"])==14
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="a851956fb5b62c90857eb90390b17031f9b7679054ec02f7c85677d90ac61628"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 14-file competing-near-maker-veto-and-synthetic-sparse-calibration overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -5881,7 +5906,7 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund --prefix tools/local-label-ocr
           node tools/local-label-ocr/stage-assets.mjs
           node scripts/verify-sparse-local-label-assets.mjs public/penchant-local-label-v1 --prepare-new
-          node --test scripts/test-quick-printed-brand-review.mjs scripts/test-local-possible-printed-brand.mjs scripts/test-local-printed-ink-frame.mjs scripts/test-wide-printed-ink-contrast.mjs scripts/test-sparse-local-label-assets.mjs
+          node --test scripts/test-quick-printed-brand-review.mjs scripts/test-local-possible-printed-brand.mjs scripts/test-local-printed-ink-frame.mjs scripts/test-wide-printed-ink-contrast.mjs scripts/test-sparse-local-label-assets.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-assess-private-pilot-evidence.mjs
           npx --no-install tsc --noEmit
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
@@ -5895,7 +5920,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify actual pinned local OCR and exact synthetic model fields
+      - name: Verify actual pinned local dense and sparse readers on original synthetic masks
         if: matrix.mode == 'derivative'
         timeout-minutes: 5
         env:
@@ -5907,8 +5932,9 @@ jobs:
           fi
           npm ci --ignore-scripts --no-audit --no-fund --prefix tools/local-label-ocr
           node tools/local-label-ocr/stage-assets.mjs
-          node --test scripts/test-browser-pioneer-dj-marked-model.mjs
-      - name: Verify explicit local sparse brand confirmation and retirement
+          node scripts/verify-sparse-local-label-assets.mjs public/penchant-local-label-v1 --prepare-new
+          node --test scripts/test-browser-quick-sparse-mask.mjs
+      - name: Verify competing plausible maker and legacy/quick local recovery
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
@@ -5918,4 +5944,5 @@ jobs:
           node --test scripts/test-loopback-route-transport.mjs
           npm ci --ignore-scripts --no-audit --no-fund --prefix tools/local-label-ocr
           node tools/local-label-ocr/stage-assets.mjs
+          node scripts/verify-sparse-local-label-assets.mjs public/penchant-local-label-v1 --prepare-new
           timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs $SUITES

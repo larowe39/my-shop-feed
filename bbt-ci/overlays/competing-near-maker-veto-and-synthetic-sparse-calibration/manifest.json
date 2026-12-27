@@ -1,0 +1,79 @@
+{
+  "baseSource": "8fabc4e85048e7265320df740d84853719d211d1",
+  "candidateSource": "bb57bb778fb83424969b8333b631d1dd8b7d0a16",
+  "baseOverlaySha256": "17cd85168f48615843652add1d073942c6cf5680c30ca9497ab3f0cb6d3e5112",
+  "patchSha256": "a851956fb5b62c90857eb90390b17031f9b7679054ec02f7c85677d90ac61628",
+  "scope": "Manual brand-only conflict veto, exact original synthetic mask calibration and private review planning; no real photo, raw private OCR, product autofill or hosted access.",
+  "files": [
+    {
+      "path": "lib/localPossiblePrintedBrand.ts",
+      "beforeSha256": "473ea76a4e4d21294f9f1133a089dae479ba0ae5c34dc079a0251c66104dc2ca",
+      "afterSha256": "88a823caec6e85e8f42dddf5ce89d1d81e4b7873c016a5d98bb3953e31768e6d"
+    },
+    {
+      "path": "lib/quickPrintedBrandReview.ts",
+      "beforeSha256": "865aaf04bee58c74376d2c800ee52472fd7ea36e35294c6ae71649eddb79f065",
+      "afterSha256": "f3946747545e2082b21c79a7d53a4d523874f8e6e3912e4642ea82d5c7e98192"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "9569d3c66f4742dfd88ee81ad16e6e9e19f64b898f2d1340b21717d974fd6e2a",
+      "afterSha256": "725beaa0c6fa734aaa2af9f69e01bc6f5075b356a11cce281cfe4ed1d76e5cd1"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "68252acd8596083a7df4bcaa2f96380add1458984a7ecbdf9bab728bca0d7184",
+      "afterSha256": "287cb5d8f9bdcc55c126983ddbb58de5549cefe764dddb5a8e8e6c4af8dd96c7"
+    },
+    {
+      "path": "scripts/fixtures/quick-sparse-calibration/competing-name.png",
+      "beforeSha256": null,
+      "afterSha256": "52fd5e4c38f93716ef4740e66442e908143d58a52ce6b9df90d8bf38bcce62b2"
+    },
+    {
+      "path": "scripts/fixtures/quick-sparse-calibration/curved-name.png",
+      "beforeSha256": null,
+      "afterSha256": "cdf444062d6629fea034cdedf3a14de79fb61e20e202fc10179adb75e482baca"
+    },
+    {
+      "path": "scripts/fixtures/quick-sparse-calibration/unrelated-name.png",
+      "beforeSha256": null,
+      "afterSha256": "de3414252252a95f72c9e4b64adc4e1663ab58ee82d5e3896bfcfc35bfedfad2"
+    },
+    {
+      "path": "scripts/generate-quick-sparse-calibration.py",
+      "beforeSha256": null,
+      "afterSha256": "e05846e628fcb951d4cbcf2817496f509c7fffe8c6084730f3f6e66c109f35b4"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "c925c0c735cd6466aa74bfae0e851882f9fe6bdda865e8ec015fdb55d63c4c74",
+      "afterSha256": "658cbdc5d6479723d91ee210fe34dc3cb235fd2e6cff3180a9d22ead6c57b657"
+    },
+    {
+      "path": "scripts/test-assess-pilot-flag-plan.mjs",
+      "beforeSha256": "db63c75c8c6db305b2b1972b4dd6f345533bb969c87dd95b501714cf16456bc1",
+      "afterSha256": "edf3c015d96956339af18c3d5db07b329f27b0da3f17c2dc8cba12155333d4ad"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "bcf91785e7cb9c023c49ddf2b0e29bf56106dfe21ded1e5372d591b8f7e6ef29",
+      "afterSha256": "3499f9e3ec89d26e74d9ce671490f5afdc0583779f1afdcebdf7c98ed9b726ef"
+    },
+    {
+      "path": "scripts/test-browser-quick-sparse-mask.mjs",
+      "beforeSha256": null,
+      "afterSha256": "aded3fd83850c63ddf07ab76343568db51a9cd6237d33736956aaece105a5d10"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "0cffc7bd4823f45111b5379b723ba12f26c701ddafe5d85ba5b9041efcb171a0",
+      "afterSha256": "8a95f9e04b17835612aac1db86ecbd4a7bfc8e208cdd07d360ea3855062a22cf"
+    },
+    {
+      "path": "scripts/test-quick-printed-brand-review.mjs",
+      "beforeSha256": "6230cf9a4c70d5a341067bd4431fe8647f52c9be38b20b2bd1b0f2a7b43a86ec",
+      "afterSha256": "67f0f9d4b3c5e995253873edb4bdea9e9a00c5283ca4e3d47be533661892a6d6"
+    }
+  ]
+}
