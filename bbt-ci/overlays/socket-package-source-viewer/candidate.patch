@@ -1,0 +1,206 @@
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index d7d2d6d..79d3bf2 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -9,7 +9,8 @@ export function canonicalCategoryScenario(mode){
+ }
+ 
+ 
+-export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufacturerModelMode="",knownBrandMode="",repCreatorViewerJourney=false,homeCreatorViewerJourney=false,clothingMode="",socketSetMode=""}={}){
++export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufacturerModelMode="",knownBrandMode="",repCreatorViewerJourney=false,homeCreatorViewerJourney=false,clothingMode="",socketSetMode="",workshopPackageSourceMode=""}={}){
++ if(mode==="workshop-tagged"&&["gearwrench-package-source","gearwrench-package-source-off"].includes(workshopPackageSourceMode))return workshopPackageSourceMode;
+  if(mode==="workshop-tagged"&&["tekton","gearwrench","gearwrench-off"].includes(socketSetMode))return socketSetMode;
+  if(clothingMode==="starter-rei"&&["rei-style","rei-style-off"].includes(officialPageMode))return officialPageMode;
+  if(["starter-barbour","starter-barbour-off","starter-llbean","starter-llbean-off","starter-rei","starter-rei-off","starter-buck","starter-buck-off","starter-fjallraven","starter-fjallraven-off","starter-arc-atom","starter-arc-atom-off"].includes(clothingMode))return clothingMode;
+diff --git a/scripts/fixtures/web-local-reviewed-workshop-barcode.mjs b/scripts/fixtures/web-local-reviewed-workshop-barcode.mjs
+index 6563b78..4283376 100644
+--- a/scripts/fixtures/web-local-reviewed-workshop-barcode.mjs
++++ b/scripts/fixtures/web-local-reviewed-workshop-barcode.mjs
+@@ -1,15 +1,25 @@
+ import {fixturePhotoPublishCore} from "./fixture-photo-publish-core.mjs";
+ import assert from "node:assert/strict";import {readFile} from "node:fs/promises";import {Buffer} from "node:buffer";
+ import {strip,synthetic} from "./retail-barcode-jpeg.mjs";import {catalogTradeItemForms} from "../../lib/catalogTradeItemCode.ts";
+-export async function exerciseLocalReviewedWorkshopBarcode({page,origin,testerEmail,testerPassword,mode,creatorId,publishedId,avatar}){
++export async function exerciseLocalReviewedWorkshopBarcode({page,origin,testerEmail,testerPassword,mode,creatorId,publishedId,avatar,state,buyerEmail,buyerId}){
+  const knipex=process.env.PENCHANT_SMOKE_KNIPEX_BARCODE==="1",gearwrench=process.env.PENCHANT_SMOKE_GEARWRENCH_BARCODE==="1";
+  const m=JSON.parse(await readFile(new URL("../../catalog-data/automotive/"+(gearwrench?"gearwrench":knipex?"knipex":"dewalt")+".json",import.meta.url),"utf8")),bare=m.products.find(p=>p.modelNumber===(gearwrench?"80552":knipex?"86 01 250":"DCS565B")),kit=m.products.find(p=>p.modelNumber===(gearwrench?"80553":knipex?"86 03 250":"DCS565P1"));
++ const journeyMode=process.env.PENCHANT_SMOKE_WORKSHOP_PACKAGE_SOURCE_JOURNEY;
++ const sourceJourney=journeyMode!==undefined;if(sourceJourney){assert.ok(gearwrench&&mode==="variant-workshop"&&["gearwrench-package-source","gearwrench-package-source-off"].includes(journeyMode));}
++ const sourceOn=journeyMode==="gearwrench-package-source",expectedUrl=sourceOn?kit.source.url:null;
+  const id=n=>"9f000000-0000-4000-8000-"+String(n).padStart(12,"0"),brand={id:id(1),slug:m.brand.slug,name:m.brand.name};
+  const parent={id:id(2),brand_id:brand.id,name:bare.name,model_number:bare.modelNumber,upc:bare.upc,gtin:null,catalog_brands:brand,catalog_subcategories:{catalog_categories:{slug:"automotive",name:"Automotive"}}};
+  const forms=p=>"in.("+catalogTradeItemForms("0"+p.upc).join(",")+")";
+- let direct=0,variant=0,storage=0,posts=0,moderation=0,phase="outage",current=bare,locator="";
++ let direct=0,variant=0,storage=0,posts=0,moderation=0,phase="outage",current=bare,locator="",published=null;
+  const qIndex=r=>{const q=new URL(r.request().url()).searchParams,i=q.has("gtin")?"gtin":q.has("upc")?"upc":null;
+   if(i){assert.equal(q.get(i),forms(current));assert.equal(q.get("limit"),"4");assert.equal(r.request().method(),"GET");}return i;};
++ if(sourceJourney)await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/catalog_aliases",r=>{
++  const req=r.request(),q=new URL(req.url()).searchParams;
++  assert.equal(req.method(),"GET");assert.equal(req.postData(),null);
++  assert.ok(["eq.brand","eq.product","eq.variant"].includes(q.get("entity_type")));
++  assert.ok(q.has("normalized_alias")||q.has("entity_id"));
++  return r.fulfill({json:[]});
++ });
+  await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/catalog_products",r=>{
+   const i=qIndex(r);if(!i)return r.fulfill({json:[]});direct++;
+   if(i==="upc"&&phase==="valid")return r.fulfill({json:[parent]});
+@@ -30,9 +40,11 @@ export async function exerciseLocalReviewedWorkshopBarcode({page,origin,testerEm
+   if(r.request().method()!=="POST")return r.fallback();
+   posts++;const row=r.request().postDataJSON();assert.equal(row.title,captionText);assert.equal(row.brand,brand.name);
+   assert.equal(row.category,"automotive");assert.equal(row.image_url,locator);assert.equal(row.catalog_product_id??null,null);
+-  assert.equal(row.catalog_variant_id??null,null);assert.equal(row.url??null,null);if(gearwrench)assert.equal(row.product_label,kit.name);
++  assert.equal(row.catalog_variant_id??null,null);assert.equal(row.url??null,expectedUrl);if(gearwrench)assert.equal(row.product_label,kit.name);
++  if(sourceJourney){assert.equal(row.user_id,creatorId);assert.equal(row.price??null,null);published={...row,id:publishedId,catalog_product_id:null,catalog_variant_id:null,price:null,created_at:"2026-12-21T08:00:00Z",product_moderation:{product_id:publishedId,status:"approved",is_hidden:false,is_blurred:false}};}
+   return r.fulfill({status:201,json:{...fixturePhotoPublishCore(r.request()),id:publishedId,catalog_product_id:null,catalog_variant_id:null,...(gearwrench?{product_label:row.product_label}:{})}});
+  });
++ if(sourceJourney)await page.route(u=>u.origin===origin&&u.pathname.startsWith("/storage/v1/object/public/product-images/"),r=>r.request().url()===locator&&r.request().method()==="GET"?r.fulfill({contentType:"image/png",body:Buffer.from(avatar)}):r.fallback());
+  await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/product_moderation",r=>{if(r.request().method()!=="POST")return r.fallback();moderation++;return r.fulfill({status:201,body:""});});
+  await page.route(u=>u.origin===origin&&u.pathname==="/functions/v1/moderate-product-image",r=>r.fulfill({status:503,json:{message:"Synthetic review timeout"}}));
+  await page.goto(origin+"/sign-in");await page.getByPlaceholder("Email",{exact:true}).fill(testerEmail);await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);
+@@ -43,7 +55,8 @@ export async function exerciseLocalReviewedWorkshopBarcode({page,origin,testerEm
+  await pick("original.png",avatar,"image/png","Photo Library");
+  await pick("bare-code.jpg",synthetic(strip("0"+bare.upc)),"image/jpeg","Choose a separate barcode photo");
+  const scan=button("Look up a product by barcode"),use=p=>button("Use suggested product: "+brand.name+", "+p.name+" · Model "+p.modelNumber);
+- const noWrites=async()=>{assert.deepEqual([storage,posts,moderation],[0,0,0]);assert.equal(await caption.inputValue(),captionText);assert.equal(await brandInput.inputValue(),"");};
++ const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}),add=button("Add official product page");
++ const noWrites=async()=>{assert.deepEqual([storage,posts,moderation],[0,0,0]);assert.equal(await caption.inputValue(),captionText);assert.equal(await brandInput.inputValue(),"");if(sourceJourney){assert.equal(await link.inputValue(),"");assert.equal(await add.count(),0);}};
+  await noWrites();await scan.press("Enter");await text("The product catalog couldn’t be checked. Retry or enter the brand yourself.").waitFor();assert.equal(await use(bare).count(),0);
+  phase="ambiguous";await scan.press("Enter");await text("More than one product matches. Choose a brand to narrow the search.").waitFor();assert.equal(await use(bare).count(),0);
+  phase="valid";await scan.press("Enter");await text("One catalog match found. Review it before adding it.").waitFor();assert.equal(await use(bare).count(),0);
+@@ -62,6 +75,59 @@ export async function exerciseLocalReviewedWorkshopBarcode({page,origin,testerEm
+  await use(kit).press("Enter");await text("Automotive · Filled from the product").waitFor();await text(kit.name+" · Change").waitFor();
+  await text("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
+  assert.equal(await caption.inputValue(),captionText);assert.equal(await brandInput.inputValue(),brand.name);assert.deepEqual([storage,posts,moderation],[0,0,0]);
++ if(sourceJourney){
++  // Recognition proposes a product, not a source, and only after deliberate
++  // review. The photograph and caption remain the published content.
++  assert.equal(await link.inputValue(),"");
++  if(sourceOn){
++   await text("Official page for this exact maker set number. Confirm your complete set; a single socket or photo does not establish the set contents.").waitFor();
++   await add.press("Enter");assert.equal(await link.inputValue(),expectedUrl);
++  }else{assert.equal(await add.count(),0);assert.equal(await button("Replace with current official product page").count(),0);}
++  assert.deepEqual([storage,posts,moderation],[0,0,0]);
++ }
+  const receipt=page.waitForResponse(r=>new URL(r.url()).pathname==="/rest/v1/product_moderation"&&r.request().method()==="POST"&&r.status()===201);
+  await button("Publish to Feed").press("Enter");await text("Post saved.").waitFor();await receipt;assert.deepEqual([storage,posts,moderation],[1,1,1]);
++ if(sourceJourney){
++  assert.ok(state&&published&&buyerId&&buyerEmail);
++  const alternate=id(20),canonical=id(21);
++  state.collectionAdditions=[published,
++   {...published,id:alternate,title:"Synthetic different socket set",product_label:bare.name,url:null,product_moderation:{...published.product_moderation,product_id:alternate}},
++   {...published,id:canonical,title:"Synthetic canonical socket comparison",catalog_product_id:id(22),url:null,product_moderation:{...published.product_moderation,product_id:canonical}}];
++  await page.goto(origin+"/profile");await button("Sign Out").press("Enter");
++  await page.getByRole("heading",{name:"PENCHANT · Account required",exact:true}).waitFor();
++  await page.goto(origin+"/sign-in");await page.getByPlaceholder("Email",{exact:true}).fill(buyerEmail);await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);await button("Sign in").press("Enter");
++  // Independent account may not inherit the creator's composition or source.
++  await page.getByRole("tab",{name:/Upload$/}).click();await caption.waitFor();assert.equal(await caption.inputValue(),"");assert.equal(await brandInput.inputValue(),"");assert.equal(await link.inputValue(),"");assert.equal(await add.count(),0);assert.equal(await text("Photo Ready").count(),0);
++  await page.getByRole("tab",{name:/Categories$/}).click();await button("Browse Automotive category").click();
++  await button("Open Synthetic canonical socket comparison").waitFor();
++  await button("Browse Automotive: Creator-tagged workshop tools").press("Enter");
++  assert.equal(await button("Open Synthetic canonical socket comparison").count(),0);
++  for(const name of ["Socket Sets",brand.name])await button("Browse creator-tagged Automotive: "+name).press("Enter");
++  await button("Open Synthetic different socket set").waitFor();
++  await button("Browse creator-tagged Automotive: "+kit.name).press("Enter");
++  assert.equal(await button("Open Synthetic different socket set").count(),0);
++  const tile=button("Open "+captionText);await tile.waitFor();await tile.locator("img").evaluate(i=>i.decode());await tile.press("Enter");
++  await page.waitForURL(u=>u.pathname==="/"+publishedId);await page.getByRole("heading",{name:captionText,exact:true}).waitFor();
++  await text("Product named by creator: "+kit.name).waitFor();
++  assert.equal(await button("Edit Post").count(),0);assert.equal(await button("Show tagged product").count(),0);
++  let saved=false,saves=0,saveAttempts=0,attempts=0;
++  await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/product_saves",r=>{
++   const req=r.request();if(req.method()==="GET"){assert.equal(new URL(req.url()).searchParams.get("user_id"),"eq."+buyerId);return r.fulfill({json:saved?[{product_id:publishedId}]:[]});}
++   if(req.method()==="POST"){const v=req.postDataJSON();assert.equal(v.product_id,publishedId);assert.equal(v.user_id,buyerId);saveAttempts++;if(saveAttempts===1)return r.fulfill({status:503,json:{message:"Fixture save retry"}});saved=true;saves++;return r.fulfill({status:201,json:[]});}return r.fallback();
++  });
++  await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/user_events",r=>{
++   const req=r.request(),v=req.method()==="POST"?req.postDataJSON():null;
++   if(v?.event_type==="shop_click"){assert.equal(v.user_id,buyerId);assert.equal(v.product_id,publishedId);attempts++;return r.fulfill({status:201,body:""});}return r.fallback();
++  });
++  await button("Save product").press("Enter");await page.getByRole("alert").filter({hasText:/save/i}).waitFor();assert.equal(saves,0);
++  await button("Save product").press("Enter");await button("Remove saved product").waitFor();await page.reload();await button("Remove saved product").waitFor();
++  await text("Product named by creator: "+kit.name).waitFor();assert.equal(saveAttempts,2);assert.equal(saves,1);assert.equal(attempts,0);
++  if(sourceOn){
++   await text("Optional product source").waitFor();await text("External site: "+new URL(expectedUrl).hostname).waitFor();
++   await page.evaluate(()=>{globalThis.__socketSourceOpens=[];window.open=url=>{globalThis.__socketSourceOpens.push(String(url));return null;};});
++   const clicked=page.waitForResponse(r=>r.url()===origin+"/rest/v1/user_events"&&r.request().method()==="POST"&&r.request().postDataJSON().event_type==="shop_click");
++   await button("Open Link").press("Enter");await clicked;assert.deepEqual(await page.evaluate(()=>globalThis.__socketSourceOpens),[expectedUrl]);assert.equal(attempts,1);
++  }else{assert.equal(await button("Open Link").count(),0);assert.equal(attempts,0);}
++  assert.equal(state.commerceBuyerSignIns,1);assert.deepEqual([storage,posts,moderation],[1,1,1]);
++ }
+ }
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 2733823..4e6fbe8 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -111,6 +111,8 @@ const baseSuites = Object.freeze({
+   orderedWebRecognitionOff:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"ordered-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   exactPackageFilePublishRecovery:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-file",PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebReviewedGearwrenchBarcode:{PENCHANT_SMOKE_GEARWRENCH_BARCODE:"1",PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-workshop",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  gearwrenchPackageSourceCreatorViewerOn:{PENCHANT_SMOKE_GEARWRENCH_BARCODE:"1",PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-workshop",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_WORKSHOP_PACKAGE_SOURCE_JOURNEY:"gearwrench-package-source",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_SOCKET_SOURCE:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  gearwrenchPackageSourceCreatorViewerOff:{PENCHANT_SMOKE_GEARWRENCH_BARCODE:"1",PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-workshop",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_WORKSHOP_PACKAGE_SOURCE_JOURNEY:"gearwrench-package-source-off",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_SOCKET_SOURCE:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebReviewedGearwrenchBarcodeOff:{PENCHANT_SMOKE_GEARWRENCH_BARCODE:"1",PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-workshop-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebReviewedKnipexBarcode:{PENCHANT_SMOKE_KNIPEX_BARCODE:"1",PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-workshop",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebReviewedKnipexBarcodeOff:{PENCHANT_SMOKE_KNIPEX_BARCODE:"1",PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-workshop-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+@@ -1811,6 +1813,8 @@ const webkitPhotoPilotParity = Object.freeze({
+   webkitParitySignedInFeedPinnedWordmark: "signedInFeedPinnedWordmark",
+   webkitParityContinuedFeedNicheMix: "continuedFeedNicheMix",
+   webkitParityCanonicalCategoryBrowseDark: "canonicalCategoryBrowseDark",
++  webkitParityGearwrenchPackageSourceCreatorViewerOn:"gearwrenchPackageSourceCreatorViewerOn",
++  webkitParityGearwrenchPackageSourceCreatorViewerOff:"gearwrenchPackageSourceCreatorViewerOff",
+   webkitParityGearwrenchBarcode:"realWebReviewedGearwrenchBarcode",
+   webkitParityGearwrenchBarcodeOff:"realWebReviewedGearwrenchBarcodeOff",
+   webkitParityCreatorTektonSocketSourceViewer:"creatorTektonSocketSourceViewer",
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index becb499..aea0eb3 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -53,3 +53,11 @@ test("socket-set creator journeys require their own terminal marker, including l
+  assert.equal(requiredCreatorJourneyEndpoint("1",{socketSetMode:"tekton"}),null);
+  assert.equal(requiredCreatorJourneyEndpoint("workshop-tagged",{socketSetMode:"unknown"}),null);
+ });
++
++test("the barcode-to-source workshop journeys require their own full endpoint",()=>{
++ for(const workshopPackageSourceMode of ["gearwrench-package-source","gearwrench-package-source-off"]){
++  assert.equal(requiredCreatorJourneyEndpoint("workshop-tagged",{workshopPackageSourceMode}),workshopPackageSourceMode);
++  assert.equal(requiredCreatorJourneyEndpoint(null,{workshopPackageSourceMode}),null);
++ }
++ assert.equal(requiredCreatorJourneyEndpoint("workshop-tagged",{workshopPackageSourceMode:"unknown"}),null);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 6b90a11..91bf5dc 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -299,6 +299,7 @@ const repCreatorViewerJourney=process.env.PENCHANT_SMOKE_REP_CREATOR_TO_VIEWER==
+ const workshopCreatorViewerJourney=process.env.PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER==="1";
+ const socketSetMode=process.env.PENCHANT_SMOKE_SOCKET_SET_CREATOR;
+ const socketSourceMode=process.env.PENCHANT_SMOKE_SOCKET_SOURCE;
++const workshopPackageSourceMode=process.env.PENCHANT_SMOKE_WORKSHOP_PACKAGE_SOURCE_JOURNEY;
+ const homeCreatorViewerJourney=process.env.PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER==="1";
+ const homeCreatorCollectionJourney=process.env.PENCHANT_SMOKE_HOME_CREATOR_COLLECTION_JOURNEY==="1";
+ const fashionCatalogFunnel=process.env.PENCHANT_SMOKE_FASHION_CATALOG_FUNNEL==="1";
+@@ -1407,7 +1408,7 @@ test(discoveryPhotoRecovery
+   : "real web app: sign in, browse, save, reload, open a store, report, block or unblock a seller, follow or unfollow, publish and edit with retry, and verify the deletion gate", {
+   timeout: FIXTURE_WEB_CASE_LIMIT_MS,
+ }, async (testContext) => {
+-  const requiredEndpoint=requiredCreatorJourneyEndpoint(canonicalCategoryMode,{officialPageMode,manufacturerModelMode,knownBrandMode,repCreatorViewerJourney,homeCreatorViewerJourney,clothingMode:process.env.PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING,socketSetMode});
++  const requiredEndpoint=requiredCreatorJourneyEndpoint(canonicalCategoryMode,{officialPageMode,manufacturerModelMode,knownBrandMode,repCreatorViewerJourney,homeCreatorViewerJourney,clothingMode:process.env.PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING,socketSetMode,workshopPackageSourceMode});
+   let completedEndpoint=null;
+   const completeCreatorEndpoint=name=>{if(requiredEndpoint){assert.equal(name,requiredEndpoint);assert.equal(completedEndpoint,null);completedEndpoint=name;}};
+   if(requiredEndpoint)testContext.after(()=>assert.equal(completedEndpoint,requiredEndpoint,"the named creator workflow must reach its own terminal checks"));
+@@ -2033,7 +2034,7 @@ test(discoveryPhotoRecovery
+       // The browse Ledger journey visits the real Categories tab. Fulfill
+       // only the exact committed decorative cover URLs with fixture pixels,
+       // without forwarding a request or accepting arbitrary external origins.
+-      if(process.env.PENCHANT_SMOKE_LEDGER_COLLECTION_TRIAGE==="browse"&&url.origin==="https://images.unsplash.com"&&
++      if((process.env.PENCHANT_SMOKE_LEDGER_COLLECTION_TRIAGE==="browse"||workshopPackageSourceMode)&&url.origin==="https://images.unsplash.com"&&
+         url.search==="?auto=format&fit=crop&w=800&q=80"&&route.request().method()==="GET"&&route.request().resourceType()==="image"&&
+         ["/photo-1490481651871-ab68de25d43d","/photo-1552346154-21d32810aba3","/photo-1522335789203-aabd1fc54bc9","/photo-1503376780353-7e6692767b70","/photo-1618221195710-dd6b41faaea6","/photo-1505740420928-5e560c06d30e","/photo-1501555088652-021faa106b9b","/photo-1522337360788-8b13dee7a37e","/photo-1517838277536-f5f99be501cd","/photo-1548036328-c9fa89d128fa","/photo-1441986300917-64674bd600d8"].includes(url.pathname)){
+         return route.fulfill({status:200,contentType:"image/png",body:png});
+@@ -3929,7 +3930,7 @@ test(discoveryPhotoRecovery
+       else if(webRetailBarcodeMode.startsWith("variant-outdoor-drinkware")){const {exerciseLocalReviewedOutdoorDrinkwareBarcode}=await import("./fixtures/web-local-reviewed-outdoor-drinkware-barcode.mjs");await exerciseLocalReviewedOutdoorDrinkwareBarcode(args);}
+       else if(webRetailBarcodeMode.startsWith("variant-personal-care")){const {exerciseLocalReviewedPersonalCareBarcode}=await import("./fixtures/web-local-reviewed-personal-care-barcode.mjs");await exerciseLocalReviewedPersonalCareBarcode(args);}
+       else if(webRetailBarcodeMode.startsWith("variant-electronics")){const {exerciseLocalReviewedElectronicsBarcode}=await import("./fixtures/web-local-reviewed-electronics-barcode.mjs");await exerciseLocalReviewedElectronicsBarcode(args);}
+-      else if(webRetailBarcodeMode.startsWith("variant-workshop")){const {exerciseLocalReviewedWorkshopBarcode}=await import("./fixtures/web-local-reviewed-workshop-barcode.mjs");await exerciseLocalReviewedWorkshopBarcode(args);}
++      else if(webRetailBarcodeMode.startsWith("variant-workshop")){const {exerciseLocalReviewedWorkshopBarcode}=await import("./fixtures/web-local-reviewed-workshop-barcode.mjs");await exerciseLocalReviewedWorkshopBarcode(args);if(workshopPackageSourceMode)completeCreatorEndpoint(workshopPackageSourceMode);}
+       else if(webRetailBarcodeMode.startsWith("variant")){const {exerciseVariantWebBarcode}=await import("./fixtures/web-variant-barcode.mjs");await exerciseVariantWebBarcode(args);}
+       else {const {exerciseRealWebBarcode}=await import("./fixtures/web-real-retail-barcode.mjs");await exerciseRealWebBarcode(args);}
+       assert.deepEqual(failures,[]);return;

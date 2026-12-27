@@ -22,19 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Socket set optional source creator-viewer Chromium
+          - group: Exact barcode to optional source and returning viewer Chromium
             engine: chromium
             mode: app
-            suites: '--suite creatorTektonSocketSourceViewer --suite creatorGearwrenchSocketSourceViewer --keep-going'
-          - group: Socket set optional source creator-viewer WebKit
+            suites: '--suite gearwrenchPackageSourceCreatorViewerOn --suite gearwrenchPackageSourceCreatorViewerOff --keep-going'
+          - group: Exact barcode to optional source and returning viewer WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitParityCreatorTektonSocketSourceViewer --suite webkitParityCreatorGearwrenchSocketSourceViewer --keep-going'
-          - group: Socket set optional source feature off
-            engine: chromium
-            mode: app
-            suites: '--suite creatorSocketSourceOff --keep-going'
-          - group: Exact socket set official source choice policies and native maps
+            suites: '--suite webkitParityGearwrenchPackageSourceCreatorViewerOn --suite webkitParityGearwrenchPackageSourceCreatorViewerOff --keep-going'
+          - group: Exact barcode source integration and endpoint policies
             engine: policy
             mode: policy
             suites: ''
@@ -6185,6 +6181,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact eight-file optional socket-set source overlay.")
           PYOVERLAY
+      - name: Verify exact barcode-to-source returning viewer test overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/socket-package-source-viewer")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="3a44dbbf5238df7931a22132fe48f11d5a9a06b04bda8878ecd3fb7509211adc" and len(m["files"])==5
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="29344b0bbf0ed7dd9324870ae7142118c563c0648ada04767156f7ea03c4e972"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith("scripts/")
+            assert sha(path.read_bytes())==f["beforeSha256"], f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified five exact test-only barcode-to-source returning viewer overlay files.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -6201,15 +6218,15 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact source choice and paired native source maps
+      - name: Verify exact barcode source and endpoint policy checks
         if: matrix.mode == 'policy'
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-official-product-source.mjs scripts/test-reviewed-socket-set-catalog.mjs scripts/test-store-link.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-canonical-mode-routing.mjs
+          node --test scripts/test-official-product-source.mjs scripts/test-reviewed-socket-set-catalog.mjs scripts/test-store-link.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-local-workshop-barcode.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --official-product-source-fixture "app/(tabs)/upload.tsx" lib/officialProductSource.ts
-      - name: Verify actual creator source choice and returning viewer
+
+      - name: Verify actual barcode creator source choice and independent returning viewer
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
