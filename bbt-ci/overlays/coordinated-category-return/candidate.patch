@@ -1,0 +1,165 @@
+diff --git a/hooks/use-listing-return-focus.ts b/hooks/use-listing-return-focus.ts
+index 609a2fa5..d1243930 100644
+--- a/hooks/use-listing-return-focus.ts
++++ b/hooks/use-listing-return-focus.ts
+@@ -21,18 +21,10 @@ export function useListingReturnFocus(scope: string | symbol, waitForTargetMs =
+     const restore = () => {
+       if (saved.scope !== currentScope.current) return;
+       const active = document.activeElement;
+-      const target = document.getElementById(saved.targetId);
+-      if (target && active === target) return;
+       if (active && active !== document.body && active !== saved.source &&
+           active.isConnected && !active.closest('[aria-hidden="true"], [inert]') &&
+-          active.getClientRects().length > 0) {
+-        // A retained outgoing route can still own the active Back control
+-        // for a frame while the virtualized return window is being restored.
+-        // Wait only in the explicitly bounded windowed cases; never steal
+-        // focus from a live different control, and cancel on fresh input.
+-        if (waitForTargetMs > 0 && performance.now() < deadline) frame = requestAnimationFrame(restore);
+-        return;
+-      }
++          active.getClientRects().length > 0) return;
++      const target = document.getElementById(saved.targetId);
+       if (target?.getClientRects().length && !target.closest('[aria-hidden="true"], [inert]')) {
+         // The list owns its scroll position; keyboard focus must not move it.
+         target.focus({ preventScroll: true });
+@@ -51,12 +43,10 @@ export function useListingReturnFocus(scope: string | symbol, waitForTargetMs =
+     // Do not move focus after the user starts navigating a slow return.
+     document.addEventListener("keydown", cancel, true);
+     document.addEventListener("pointerdown", cancel, true);
+-    if (waitForTargetMs > 0) window.addEventListener("wheel", cancel, true);
+     return () => {
+       cancel();
+       document.removeEventListener("keydown", cancel, true);
+       document.removeEventListener("pointerdown", cancel, true);
+-      if (waitForTargetMs > 0) window.removeEventListener("wheel", cancel, true);
+     };
+   }, [fallbackTargetId, waitForTargetMs]));
+ 
+diff --git a/hooks/use-windowed-photo-return.ts b/hooks/use-windowed-photo-return.ts
+index 1317dd41..ccf82115 100644
+--- a/hooks/use-windowed-photo-return.ts
++++ b/hooks/use-windowed-photo-return.ts
+@@ -2,7 +2,6 @@ import {useFocusEffect} from "expo-router";
+ import {useCallback,useEffect,useLayoutEffect,useRef} from "react";
+ import {Platform,type FlatList,type NativeScrollEvent,type NativeSyntheticEvent} from "react-native";
+ import type {Product} from "./ProductsContext";
+-import {useListingReturnFocus} from "./use-listing-return-focus";
+ 
+ /** A root photo list retains its exact eligible anchor only in the current
+  * account, session and filter scope. Does not fetch or authorize any photo. */
+@@ -11,12 +10,14 @@ export function useWindowedPhotoReturn({enabled,scope,focusPrefix,rows}:{
+ }){
+  const root=useRef<FlatList<Product>>(null),offset=useRef(0),focused=useRef(false);
+  const latest=useRef({scope,ids:new Set(rows.map(row=>row.id)),enabled});
+- const pending=useRef<{scope:symbol;id:string;offset:number}|null>(null);
++ type FocusIntent={scope:symbol;targetId:string;source:HTMLElement};
++ const openFocus=useRef<FocusIntent|null>(null);
++ const pending=useRef<{scope:symbol;id:string;offset:number;focus:FocusIntent|null}|null>(null);
+  useLayoutEffect(()=>{
+    latest.current={scope,ids:new Set(rows.map(row=>row.id)),enabled};
+    if(pending.current?.scope!==scope)pending.current=null;
++   if(openFocus.current?.scope!==scope)openFocus.current=null;
+  },[scope,rows,enabled]);
+- const rememberFocus=useListingReturnFocus(scope,enabled?2200:0);
+  useEffect(()=>{
+    if(!enabled||Platform.OS!=="web"||typeof ResizeObserver==="undefined")return;
+    const node=root.current?.getScrollableNode();
+@@ -35,18 +36,40 @@ export function useWindowedPhotoReturn({enabled,scope,focusPrefix,rows}:{
+    let timer:ReturnType<typeof setTimeout>|undefined,cancelled=false;
+    const cancel=()=>{cancelled=true;if(timer)clearTimeout(timer);};
+    if(enabled&&saved&&saved.scope===latest.current.scope){
+-     const deadline=Date.now()+1800;
++     const deadline=Date.now()+2500;
++     let settledTarget:HTMLElement|null=null,stableFocus=0;
+      const restore=()=>{
+        if(cancelled||!focused.current||!latest.current.enabled||saved.scope!==latest.current.scope||Date.now()>=deadline)return;
+        if(!latest.current.ids.has(saved.id)){timer=setTimeout(restore,70);return;}
+        if(Platform.OS==="web"){
+-         const target=document.getElementById(focusPrefix+"-open-"+saved.id);
+-         if(target?.getClientRects().length){root.current?.scrollToOffset({offset:saved.offset,animated:false});return;}
+          const node=root.current?.getScrollableNode();
+-         if(node instanceof HTMLElement&&node.clientHeight>0&&node.getClientRects().length){
++         if(!(node instanceof HTMLElement)||node.clientHeight<=0||!node.getClientRects().length||
++            node.closest('[aria-hidden="true"], [inert]')){timer=setTimeout(restore,70);return;}
++         const target=document.getElementById(focusPrefix+"-open-"+saved.id);
++         const measurable=target?.getClientRects().length&&!target.closest('[aria-hidden="true"], [inert]');
++         // Virtualization can briefly mount a target and replace it again
++         // after the real scroll restoration. Restore position first, then
++         // give focus to the same eligible control in the settled window.
++         if(Math.abs(node.scrollTop-saved.offset)>2||!measurable){
++           settledTarget=null;stableFocus=0;
+            node.scrollTop=saved.offset;node.dispatchEvent(new Event("scroll"));offset.current=node.scrollTop;
++           timer=setTimeout(restore,70);return;
++         }
++         offset.current=node.scrollTop;
++         if(!saved.focus||!target||saved.focus.targetId!==target.id)return;
++         const active=document.activeElement;
++         if(active===target){
++           stableFocus=settledTarget===target?stableFocus+1:1;settledTarget=target;
++           if(stableFocus>=3)return;
++         }else{
++           stableFocus=0;settledTarget=null;
++           const unrelated=active&&active!==document.body&&active!==saved.focus.source&&active.isConnected&&
++             !active.closest('[aria-hidden="true"], [inert]')&&active.getClientRects().length>0;
++           // Do not take focus from a live different control. Fresh input
++           // also cancels both position and focus restoration immediately.
++           if(!unrelated)target.focus({preventScroll:true});
+          }
+-         timer=setTimeout(restore,100);return;
++         timer=setTimeout(restore,70);return;
+        }
+        root.current?.scrollToOffset({offset:saved.offset,animated:false});offset.current=saved.offset;
+      };
+@@ -66,9 +89,21 @@ export function useWindowedPhotoReturn({enabled,scope,focusPrefix,rows}:{
+    root,
+    onScroll(event:NativeSyntheticEvent<NativeScrollEvent>){if(enabled&&focused.current)offset.current=event.nativeEvent.contentOffset.y;},
+    onOpenFocus(activator:unknown,targetId:string){
+-     if(enabled&&Platform.OS==="web"){const node=root.current?.getScrollableNode();if(node instanceof HTMLElement)offset.current=node.scrollTop;}
+-     rememberFocus(activator,targetId);
++     openFocus.current=null;
++     if(enabled&&Platform.OS==="web"){
++       const node=root.current?.getScrollableNode();if(node instanceof HTMLElement)offset.current=node.scrollTop;
++       const source=document.getElementById(targetId),active=document.activeElement;
++       if(source&&source.isConnected&&active&&(source===active||source.contains(active))){
++         // RN Web's event target may be a descendant or numeric handle.
++         // Only the actual focused, exact grid control may grant restoration.
++         openFocus.current={scope:latest.current.scope,targetId,source};
++       }
++     }
++   },
++   rememberRow(id:string){
++     const focus=openFocus.current;openFocus.current=null;
++     pending.current=enabled&&latest.current.ids.has(id)?{scope:latest.current.scope,id,offset:offset.current,
++       focus:focus?.scope===latest.current.scope&&focus.targetId===focusPrefix+"-open-"+id?focus:null}:null;
+    },
+-   rememberRow(id:string){pending.current=enabled&&latest.current.ids.has(id)?{scope:latest.current.scope,id,offset:offset.current}:null;},
+  };
+ }
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index a854c58f..62efb598 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -832,6 +832,7 @@ const baseSuites = Object.freeze({
+   windowedCategoryCollections: {PENCHANT_SMOKE_CATEGORY_PAGED_WALL:"collections",PENCHANT_SMOKE_WINDOWED_CATEGORY:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG:"1"},
+   windowedFashionOlderPhotoWall: {PENCHANT_SMOKE_FASHION_OLDER_PAGE:"on",PENCHANT_SMOKE_WINDOWED_CATEGORY:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
+   windowedCategoryLarge: {PENCHANT_SMOKE_CATEGORY_PAGED_WALL:"large",PENCHANT_SMOKE_WINDOWED_CATEGORY:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
++  webkitWindowedCategoryLarge: {PENCHANT_SMOKE_CATEGORY_PAGED_WALL:"large",PENCHANT_SMOKE_WINDOWED_CATEGORY:"1",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
+   windowedCategoryOff: {PENCHANT_SMOKE_CATEGORY_PAGED_WALL:"1",PENCHANT_SMOKE_WINDOWED_CATEGORY:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
+   windowedCategoryFunnel: {PENCHANT_SMOKE_CATEGORY_PAGED_WALL:"1",PENCHANT_SMOKE_WINDOWED_CATEGORY:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
+   categoryZeroMatchScroll:{PENCHANT_SMOKE_CATEGORY_PAGED_WALL:"zero-match-scroll",PENCHANT_SMOKE_WINDOWED_CATEGORY:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 11d0909f..88888e3f 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -5377,7 +5377,9 @@ test(discoveryPhotoRecovery
+       }
+       await tile(240).waitFor();assert.equal(olderReads,2);assert.ok(peak<110);
+       const funnel=page.getByTestId("canonical-category-funnel");const box=await funnel.boundingBox();assert.ok(box&&box.y<0,"funnel scrolls away");
+-      await tile(240).scrollIntoViewIfNeeded();const before=await wall.evaluate(el=>el.scrollTop);
++      await tile(240).scrollIntoViewIfNeeded();await tile(240).focus();
++      assert.equal(await tile(240).evaluate(el=>document.activeElement===el&&!!el.id),true,"exact keyboard source is focused before opening");
++      const before=await wall.evaluate(el=>el.scrollTop);
+       await tile(240).press("Enter");await page.getByRole("heading",{name:entries[240].title,exact:true}).waitFor();assert.equal(detailReads,1);
+       await page.getByRole("button",{name:"Back from listing",exact:true}).press("Enter");await page.waitForURL(u=>u.pathname==="/category/home");
+       try{await tile(240).and(page.locator(":focus")).waitFor({timeout:4500});}

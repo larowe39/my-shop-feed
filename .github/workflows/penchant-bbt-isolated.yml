@@ -22,14 +22,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Foreground Discover and category return Chromium
+          - group: Coordinated category return and foreground discovery Chromium
             engine: chromium
             mode: app
-            suites: '--suite discoverHiddenScrollBoundary --suite windowedCategoryLarge --keep-going'
-          - group: Foreground Discover and category return WebKit
+            suites: '--suite windowedCategoryLarge --suite rootCategoryDirectoryPaged --suite discoverHiddenScrollBoundary --keep-going'
+          - group: Coordinated category return and foreground discovery WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitDiscoverHiddenScrollBoundary --suite webkitCategoryZeroMatchScroll --keep-going'
+            suites: '--suite webkitWindowedCategoryLarge --suite webkitDiscoverHiddenScrollBoundary --suite webkitCategoryZeroMatchScroll --keep-going'
           - group: Discover and category cursor policy
             engine: policy
             mode: policy
@@ -7069,6 +7069,27 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified six exact Discover scroll, return-focus and fixture files.")
           PYOVERLAY
+      - name: Verify exact coordinated category return focus overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/coordinated-category-return")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert m["sourceCommit"]=="093cc0c71504ba830fe2616e0267ddc31df6cbcb" and m["baseSource"]=="d38fd7cafa75a4551fad10c0c25717626da41903"
+          assert m["baseOverlaySha256"]=="4e768d8b0356975ad0e74806ab486858cc23aec0093db17ade1294749322aa73"
+          assert len(m["files"])==4 and sha(patch)==m["patchSha256"]=="6fe91f033b3046cf053b13b31c244be33887d693e7062d779e86b619954acb10"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("app/","scripts/","hooks/","lib/"))
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified four exact coordinated category return and regression files.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -7097,7 +7118,7 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --windowed-category-fixture --windowed-discover-fixture "app/category/[category].tsx" "app/(tabs)/search.tsx" lib/categorySparseContinuation.ts lib/discoverSparseContinuation.ts hooks/use-listing-return-focus.ts
+          node scripts/check-native-pilot.mjs --windowed-category-fixture --windowed-discover-fixture "app/category/[category].tsx" "app/(tabs)/search.tsx" lib/categorySparseContinuation.ts lib/discoverSparseContinuation.ts hooks/use-listing-return-focus.ts hooks/use-windowed-photo-return.ts
       - name: Verify actual foreground scroll and deep category return
         if: matrix.mode == 'app'
         timeout-minutes: 12
