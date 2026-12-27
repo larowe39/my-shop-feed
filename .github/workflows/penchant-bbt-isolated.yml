@@ -22,10 +22,30 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Optional lighting and DJ model-specific physical review gates
-            engine: native
-            mode: policy
-            suites: ''
+          - group: Integrated core breadth 1 webkit
+            engine: webkit
+            mode: app
+            suites: --suite webkitParitySignedInFeedPinnedWordmark --suite webkitParityContinuedFeedNicheMix --suite webkitParityPagedDiscoverRetriesAndContinues --suite webkitParityStudioUnreadableBarcodePhotoOnlyViewer --keep-going
+          - group: Integrated core breadth 2 webkit
+            engine: webkit
+            mode: app
+            suites: --suite webkitParityPhotoDiscoveryKeepsSourceNotPrice --suite webkitParityExternalSourceSession --suite webkitParityCreatorDraftContextLocalScope --suite webkitDiscoverTrustedDoubleTap --keep-going
+          - group: Integrated core breadth 3 webkit
+            engine: webkit
+            mode: app
+            suites: --suite webkitFeedTrustedDoubleTap --suite webkitCreatorPostContextLinkedDetach --suite webkitCreatorPostContextAttachReview --suite webkitCreatorPostContextAttachViewer --keep-going
+          - group: Integrated core breadth 4 chromium
+            engine: chromium
+            mode: app
+            suites: --suite richmondBrandAppearanceOn --suite richmondBrandAppearanceOff --suite richmondBrandColdShare --suite sharedPhotoAfterRequiredSignIn --keep-going
+          - group: Integrated core breadth 5 chromium
+            engine: chromium
+            mode: app
+            suites: --suite withdrawnSharedPhotoPrivateLedger --suite pagedDiscoverWallKeyboardReturn --suite categoryPagedWallCollections --suite studioUnreadableBarcodePhotoOnlyViewer --keep-going
+          - group: Integrated core breadth 6 chromium
+            engine: chromium
+            mode: app
+            suites: --suite cumulativeRootClassicalCorroborationJourney --suite touchCollectionAccountBoundary --suite detailPhotoGesturesOn --suite taggedPhotoGalleryGesturesOn --keep-going
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
