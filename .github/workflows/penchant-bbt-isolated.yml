@@ -22,27 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Optional Nintendo and Microsoft parent link Chromium
+          - group: Dell and BenQ monitor creator and returning viewer Chromium
             engine: chromium
             mode: app
-            suites: '--suite gamingNintendoSourceCreatorViewer --suite gamingMicrosoftSourceCreatorViewer --keep-going'
-          - group: Optional Nintendo and Microsoft parent link WebKit
+            suites: '--suite monitorDellCreatorViewer --suite monitorBenqCreatorViewer --keep-going'
+          - group: Dell and BenQ monitor creator and returning viewer WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitGamingNintendoSourceCreatorViewer --suite webkitGamingMicrosoftSourceCreatorViewer --keep-going'
-          - group: Optional Valve link and feature-off Chromium
-            engine: chromium
-            mode: app
-            suites: '--suite gamingValveSourceCreatorViewer --suite gamingNintendoCreatorViewer --keep-going'
-          - group: Optional Valve link and feature-off WebKit
-            engine: webkit
-            mode: app
-            suites: '--suite webkitGamingValveSourceCreatorViewer --suite webkitGamingNintendoCreatorViewer --keep-going'
-          - group: Optional reviewed source policy and metadata
+            suites: '--suite webkitMonitorDellCreatorViewer --suite webkitMonitorBenqCreatorViewer --keep-going'
+          - group: Reviewed monitor taxonomy and core metadata readiness
             engine: policy
             mode: policy
             suites: ''
-          - group: Correct native platform source and optional source maps
+          - group: Reviewed monitor shared native source
             engine: policy
             mode: native
             suites: ''
@@ -6993,6 +6985,27 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified nine exact optional gaming console source and fixture files.")
           PYOVERLAY
+      - name: Verify exact reviewed computer monitor funnel overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/reviewed-computer-monitors")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert m["sourceCommit"]=="5f7e10e616c4777d3452b2334f3d0288298b4a1d" and m["baseSource"]=="7100ee338544c7d43ebaadc2116bfa26d99c6ac3"
+          assert m["baseOverlaySha256"]=="f6e81d8b05ee3aba660f70384eb7a8ef4160dacb055f26b0921254f0bfaa8f80"
+          assert len(m["files"])==15 and sha(patch)==m["patchSha256"]=="0028affa8314d2d521a2709bd27e501402e85ab3c73040a7fb200ace451ec3a3"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("lib/","scripts/","catalog-data/"))
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified fifteen exact monitor taxonomy, metadata, source and fixture files.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -7009,20 +7022,22 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify official source policy and synthetic catalog readiness
+      - name: Verify exact monitor creator label, taxonomy and disposable metadata
         if: matrix.mode == 'policy'
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-official-product-source.mjs scripts/test-reviewed-gaming-parent-source.mjs scripts/test-canonical-mode-routing.mjs scripts/test-staging-gaming-parent-catalog-readiness.mjs
+          node --test scripts/test-reviewed-monitor-funnel.mjs scripts/test-canonical-mode-routing.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-creator-label-related-photos.mjs scripts/test-photo-led-core-review.mjs
+          npm run catalog:test
+          node scripts/build-reviewed-manufacturer-model-roster.mjs --check
           npx --no-install tsc --noEmit
-      - name: Verify explicit iPhone recognition adapter and shared optional source maps
+      - name: Verify shared native monitor source maps
         if: matrix.mode == 'native'
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture --ios-vision-adapter-fixture --weak-reviewed-maker-guidance-fixture --official-product-source-fixture lib/creatorTaggedFitnessBrowse.ts lib/officialProductSource.ts
-      - name: Verify actual explicit link lifecycle and returning viewer
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture lib/creatorTaggedFitnessBrowse.ts lib/creatorLabelRelatedPhotos.ts
+      - name: Verify actual monitor creator photo and returning viewer
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:

@@ -1,0 +1,84 @@
+{
+  "baseSource": "7100ee338544c7d43ebaadc2116bfa26d99c6ac3",
+  "sourceCommit": "5f7e10e616c4777d3452b2334f3d0288298b4a1d",
+  "sourceTree": "bb7d925ca0919605fab8963952235bcadf1a95ae",
+  "baseOverlaySha256": "f6e81d8b05ee3aba660f70384eb7a8ef4160dacb055f26b0921254f0bfaa8f80",
+  "patchSha256": "0028affa8314d2d521a2709bd27e501402e85ab3c73040a7fb200ace451ec3a3",
+  "files": [
+    {
+      "path": "catalog-data/electronics/zz-batch-2/benq.json",
+      "beforeSha256": "6a6b2ae7081fa647baaa4a973627904bdb26d576389c6aec08d5c85c330866f3",
+      "afterSha256": "fe0ef9bcc337d0698aa24aac13b1c1335456c363744c1d655185aa075f08340b"
+    },
+    {
+      "path": "catalog-data/electronics/zz-batch-2/dell.json",
+      "beforeSha256": "ca8cc67523f3c8b8d1db0ba7da8c7dcc83b54a251c38b3e68f1f999225065839",
+      "afterSha256": "898e1eee8dadd40bdf4aca785fb13bd79faf40ff6dfa32eba908e733966f8768"
+    },
+    {
+      "path": "catalog-data/taxonomy.json",
+      "beforeSha256": "3b0dc03dab64e350b3a019e208f9d6ccd17c7d1c1d25e8bfee0b4451046fb757",
+      "afterSha256": "5b28f51efa712de845c0e300e4b7611c74ee3c52ce22e712ab7bb05047767c9d"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "ee829ddc2220a43c0975bd2dbd4eb5f15b1d785cb49f5a17c5b304921d659c7e",
+      "afterSha256": "535f1fee366a6a5d5b08f301224fe1ee6103ab17976cffced7829ea38a82c02f"
+    },
+    {
+      "path": "scripts/README-photo-led-core-review.md",
+      "beforeSha256": "035273b8413f7830a01128874d91bcfb8627d137783917c27ac9b1a9913cf944",
+      "afterSha256": "e296bc3cea9a945434b40cbf9ff86d69c3934614851cacb9bfdb4f0ead55c9c8"
+    },
+    {
+      "path": "scripts/build-reviewed-manufacturer-model-roster.mjs",
+      "beforeSha256": "f5a3cc8d4137c0a8b070b89c0af4d99b32a3eb0ba72e0408768540f77e1f3e22",
+      "afterSha256": "54c4e5581c3cd076a6bee6e236994ddd4d35b052de29e4860d66a6ef593cdd72"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "08ff5bc96bdc1dbbb2cafce8a264b7f05e10ba86e33f27c29c91595f7c4f5f58",
+      "afterSha256": "e8e8bd595f4e21dcbc8674c880a648e0e8e9a24cbe6557f8978a32fe970ccd90"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "b3526e0a82a76e90ee0ef3b96ca82a5964cfc4af75b122baf80987c5d7a2c071",
+      "afterSha256": "b6c264e73adf78248818a926be398ffc09382abe7f9532b3f1cf8c8cda4cf4d5"
+    },
+    {
+      "path": "scripts/photo-led-core-review.mjs",
+      "beforeSha256": "1c2ec842e1ed1d14077b6b2288899ff874a418d0a49a8080be5c258cce6132d3",
+      "afterSha256": "4f8edd7ac188a048f04f0bf1e9b3f6bcb2cc4d9f1a07247f717d65c4431270e3"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "d30b5592d8cf3a8882ba84b3650cc23ca0090bb1e66d403760f50567243fff35",
+      "afterSha256": "5a41a2c0f94ecbbf2bfb523660430f09c87dfffddc3f58b3028442a38eaf95a4"
+    },
+    {
+      "path": "scripts/staging/read-photo-led-core-catalog.sql",
+      "beforeSha256": "940dfd45621d5fc566b0f7169b7120fb98a0213fb333e144a6b751f61fc45bc9",
+      "afterSha256": "c57b96471c37ecf4224912c01790874bc2b13faf863c723927d265976705415c"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "baf40361a88c292aa2e6c3b139d5b24b377c06371ca4ab5c3d60f3d0a48116b8",
+      "afterSha256": "ffc0339b5d8107ab93a2b430461654440650dea0f800ef2df972fb1905a2db15"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "b0f0ebba507ec5c50ce3da2da32c0c5be5fa2ba47e1221f42a4aa6696a293015",
+      "afterSha256": "8fa07b57657baeffc219b82be7a6f981608a2684814c5283aab16997702e64a4"
+    },
+    {
+      "path": "scripts/test-photo-led-core-review.mjs",
+      "beforeSha256": "9b644fe558100ab80ee98145dea67a980ae412d8c7ce1f8163a1c9e13373cca0",
+      "afterSha256": "831af9b7734920205f795353abe4da59abbb9f410c907ba74d361db45dd38c78"
+    },
+    {
+      "path": "scripts/test-reviewed-monitor-funnel.mjs",
+      "beforeSha256": null,
+      "afterSha256": "fa15060d7b9f0fca298fa2e954b689b71d5448fe359e004b0dbf0df906316806"
+    }
+  ]
+}
