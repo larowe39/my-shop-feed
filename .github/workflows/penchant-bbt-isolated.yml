@@ -22,16 +22,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Minn Kota creator product family and viewer trolling motor leaf
+          - group: Fishing reels preserved with broader Fishing gear leaf
             engine: chromium
-            suites: '--suite minnKotaCreatorOn'
-          - group: Minn Kota family source disabled creator viewer
-            engine: chromium
-            suites: '--suite minnKotaCreatorOff'
-          - group: Actual WebKit Minn Kota creator and fishing photo wall
+            suites: '--suite creatorFishingPublishViewer --suite creatorLabelFishingRelated'
+          - group: Actual WebKit Minn Kota family review on exact candidate
             engine: webkit
             suites: '--suite webkitMinnKotaCreatorOn'
-          - group: Minn Kota maker scope, updated exact topology and paired native sources
+          - group: Minn Kota multi-engine and physical evidence profile policy
             engine: native
             suites: ''
     steps:
@@ -5047,6 +5044,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 20-file minn-kota-trolling-families overlay.")
           PYOVERLAY
+      - name: Verify exact minn-kota-private-review-profile overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/minn-kota-private-review-profile")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="ebcb6fa8f59e7b1c8ec01aa8181fda2c7a21b85427a33e9cfd795ec1ad40aea9" and len(m["files"])==2
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="997669d91cd65670c5b180e370c5bb6bf2cb6d4561e280e49bf2eeae103011a2"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 2-file minn-kota-private-review-profile overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -5056,14 +5074,13 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
-      - name: Verify Minn Kota family and Fishing topology
+      - name: Verify fishing and Minn Kota private device evidence criteria
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-reviewed-minn-kota-parents.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-local-known-printed-brand.mjs scripts/test-official-product-source.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-photo-led-core-review.mjs scripts/test-pilot-regressions.mjs
-          node scripts/sync-upload-catalog-starter.mjs --check
+          node --test scripts/test-assess-private-pilot-evidence.mjs scripts/test-pilot-regressions.mjs scripts/test-reviewed-minn-kota-parents.mjs scripts/test-creator-label-related-photos.mjs scripts/test-reviewed-fishing-printed-parent.mjs scripts/test-staging-fishing-catalog-readiness.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --creator-tagged-fishing-fixture --official-product-source-fixture 'app/(tabs)/upload.tsx' 'app/category/[category].tsx' lib/creatorTaggedFitnessBrowse.ts lib/officialProductSource.ts
+          node scripts/check-native-pilot.mjs --creator-tagged-fishing-fixture --official-product-source-fixture --creator-label-related-fixture 'app/(tabs)/upload.tsx' 'app/category/[category].tsx' lib/creatorTaggedFitnessBrowse.ts lib/officialProductSource.ts lib/creatorLabelRelatedPhotos.ts
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit' || matrix.engine == 'webkit-worker'
