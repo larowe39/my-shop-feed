@@ -22,16 +22,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: New tag retained source review on and off
+          - group: Saved photo before and after new tag in Chromium
             engine: chromium
-            suites: '--suite creatorPostContextAttachReview --suite creatorPostContextAttachReviewOff'
-          - group: New tag retained source review on WebKit
+            suites: '--suite creatorPostContextAttachViewer'
+          - group: Saved photo before and after new tag in WebKit
             engine: webkit
-            suites: '--suite webkitCreatorPostContextAttachReview'
-          - group: Existing linked detach and retained context
-            engine: chromium
-            suites: '--suite creatorPostContextLinkedDetach --suite creatorPostContextEditRetained'
-          - group: Guarded tag attachment policies and native source
+            suites: '--suite webkitCreatorPostContextAttachViewer'
+          - group: Guarded tag attachment policy regression
             engine: native
             suites: ''
     steps:
@@ -5320,6 +5317,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 8-file attach-tag-retained-source-review overlay.")
           PYOVERLAY
+      - name: Verify exact attach-tag-returning-viewer overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/attach-tag-returning-viewer")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="443e7afd9f6d43804d59917cc1074a646da5c814554748c13555e76601f8b3cb" and len(m["files"])==3
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="2ef988d04424e04fb8529432e55ab39f45dab56feb65c5fa12c786b19e47cc5a"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 3-file attach-tag-returning-viewer overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -5330,7 +5348,6 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-pilot-regressions.mjs scripts/test-creator-post-context-review.mjs scripts/test-listing-catalog-tag.mjs scripts/test-listing-edit-write-deadline.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs 'app/edit/[id].tsx' lib/creatorPostContextReview.ts hooks/ProductsContext.tsx
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'

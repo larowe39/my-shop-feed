@@ -1,0 +1,23 @@
+{
+  "baseSource": "3c88ea2bb3709dc356251c99424a21597e915f5e",
+  "candidateSource": "a3c040387deb0b51593380250b35ed617b7e3706",
+  "baseOverlaySha256": "443e7afd9f6d43804d59917cc1074a646da5c814554748c13555e76601f8b3cb",
+  "patchSha256": "2ef988d04424e04fb8529432e55ab39f45dab56feb65c5fa12c786b19e47cc5a",
+  "files": [
+    {
+      "path": "scripts/fixtures/creator-post-context-edit.mjs",
+      "beforeSha256": "17adef45aed716ee8475c4b12c2dbb281331ee81447749e5c78db7ed035c88cb",
+      "afterSha256": "d879ac5477fb1da3776bdd1be1f5c276b098f5aa43bfe02cfab7bda8b60b154a"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "68c0e72520d440aff746f4db49ad19d6c6096a0d73ba66a43221f80471f1f453",
+      "afterSha256": "4479456bdd88fabbc4e4eea058705b544367f0c0a96406d59614743f3d71ff86"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "444a4571d93c62d43630d459d020b5d962625b86f0d434886e7b49691ce4dcb4",
+      "afterSha256": "cc09e39372fa6b75700c52f5e958b614e2300ff3b34c58dae0bf2ca879424908"
+    }
+  ]
+}
