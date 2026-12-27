@@ -22,19 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: BenQ gaming and ViewSonic monitor creator and returning viewer Chromium
+          - group: Category empty-match cursor and photo wall Chromium
             engine: chromium
             mode: app
-            suites: '--suite monitorBenqGamingCreatorViewer --suite monitorViewsonicCreatorViewer --keep-going'
-          - group: BenQ gaming and ViewSonic monitor creator and returning viewer WebKit
+            suites: '--suite categoryZeroMatchScroll --suite windowedCategoryLarge --keep-going'
+          - group: Category empty-match cursor and photo wall WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitMonitorBenqGamingCreatorViewer --suite webkitMonitorViewsonicCreatorViewer --keep-going'
-          - group: Reviewed monitor taxonomy and core metadata readiness
+            suites: '--suite webkitCategoryZeroMatchScroll --keep-going'
+          - group: Category cursor and scope policy
             engine: policy
             mode: policy
             suites: ''
-          - group: Reviewed monitor shared native source
+          - group: Category shared native cursor source
             engine: policy
             mode: native
             suites: ''
@@ -7027,6 +7027,27 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified twelve exact gaming monitor taxonomy, readiness and fixture files.")
           PYOVERLAY
+      - name: Verify exact category empty-match scroll cursor overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/category-empty-match-scroll")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert m["sourceCommit"]=="ead23e647a069ac57ac178210e1c9733e6d66701" and m["baseSource"]=="2bd392e425a711f21fa9e043438b901721a17083"
+          assert m["baseOverlaySha256"]=="0144b6acccb957b7bad9005617b6acb856c87f8053f895251172ef91ef629f87"
+          assert len(m["files"])==4 and sha(patch)==m["patchSha256"]=="664f747446c88f2bf1955541b43ed39b8125e52a165455082ece255cbb932296"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("app/","scripts/"))
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified four exact category empty-match scroll and regression files.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -7043,22 +7064,20 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact monitor creator label, taxonomy and disposable metadata
+      - name: Verify category cursor and scope policy
         if: matrix.mode == 'policy'
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-reviewed-monitor-funnel.mjs scripts/test-canonical-mode-routing.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-creator-label-related-photos.mjs scripts/test-photo-led-core-review.mjs scripts/test-staging-monitor-model-catalog-readiness.mjs
-          npm run catalog:test
-          node scripts/build-reviewed-manufacturer-model-roster.mjs --check
+          node --test scripts/test-category-sparse-continuation.mjs scripts/test-discovery-catalog-page-flow.mjs scripts/test-discovery-catalog-page-adapter.mjs scripts/test-category-page-presentation.mjs scripts/test-root-category-continuation.mjs
           npx --no-install tsc --noEmit
-      - name: Verify shared native monitor source maps
+      - name: Verify shared native category source maps
         if: matrix.mode == 'native'
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture lib/creatorTaggedFitnessBrowse.ts lib/creatorLabelRelatedPhotos.ts
-      - name: Verify actual monitor creator photo and returning viewer
+          node scripts/check-native-pilot.mjs --windowed-category-fixture "app/category/[category].tsx" lib/categorySparseContinuation.ts
+      - name: Verify actual scroll through older category photos
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:

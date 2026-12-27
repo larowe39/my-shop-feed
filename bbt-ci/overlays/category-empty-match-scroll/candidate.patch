@@ -1,0 +1,115 @@
+diff --git a/app/category/[category].tsx b/app/category/[category].tsx
+index a40d8342..dec95c75 100644
+--- a/app/category/[category].tsx
++++ b/app/category/[category].tsx
+@@ -362,17 +362,15 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId,onFashi
+     const timer=setTimeout(()=>requestContinuation("sparse"),250);
+     return()=>clearTimeout(timer);
+   },[continuationInput,requestContinuation]);
+-  const automaticCategoryPage=useRef<string|null>(null);
+   const onCategoryScroll=(event:NativeSyntheticEvent<NativeScrollEvent>)=>{
+     categoryReturn.onScroll(event);
+-    if(!pagerEnabled||!pager.more||pager.loading||pager.unavailable)return;
+     const {contentOffset,contentSize,layoutMeasurement}=event.nativeEvent;
+     if(contentSize.height-contentOffset.y-layoutMeasurement.height>320)return;
+-    if(SPARSE_CATEGORY_AUTOFILL){requestContinuation("scroll");return;}
+-    const trigger=JSON.stringify([feedCatalogWindow?.revision,canonicalSelection,fashionSelection,creatorTaggedSelection,searchQuery,selectedBrand,orderedProducts.length]);
+-    if(automaticCategoryPage.current===trigger)return;
+-    automaticCategoryPage.current=trigger;
+-    void pager.loadMore();
++    // A page can have no photos in the selected direction. Its cursor still
++    // advances; visible tile count is not a pagination receipt. Share the
++    // viewer/credential/selection-scoped batch claim in both flag modes.
++    // The sparse flag gates automatic probing only, never intentional scroll.
++    requestContinuation("scroll");
+   };
+   const canGestureReviewedPrivatePhoto=(item:Product)=>process.env.EXPO_PUBLIC_PENCHANT_REVIEWED_VIEWER_PHOTO_GESTURES==="1"&&CATEGORY_PHOTO_WALL&&
+     isPrivateStagingListingPhoto(item.image_url)&&(reviewedHead.isEligible(item)||reviewedOlder.isEligible(item));
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index feb80fd9..56b0f76c 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -834,6 +834,8 @@ const baseSuites = Object.freeze({
+   windowedCategoryLarge: {PENCHANT_SMOKE_CATEGORY_PAGED_WALL:"large",PENCHANT_SMOKE_WINDOWED_CATEGORY:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
+   windowedCategoryOff: {PENCHANT_SMOKE_CATEGORY_PAGED_WALL:"1",PENCHANT_SMOKE_WINDOWED_CATEGORY:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
+   windowedCategoryFunnel: {PENCHANT_SMOKE_CATEGORY_PAGED_WALL:"1",PENCHANT_SMOKE_WINDOWED_CATEGORY:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
++  categoryZeroMatchScroll:{PENCHANT_SMOKE_CATEGORY_PAGED_WALL:"zero-match-scroll",PENCHANT_SMOKE_WINDOWED_CATEGORY:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
++  webkitCategoryZeroMatchScroll:{PENCHANT_SMOKE_CATEGORY_PAGED_WALL:"zero-match-scroll",PENCHANT_SMOKE_WINDOWED_CATEGORY:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   categoryPagedWall: { PENCHANT_SMOKE_CATEGORY_PAGED_WALL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1" },
+   fashionOlderPhotoWall: { PENCHANT_SMOKE_FASHION_OLDER_PAGE:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1" },
+   fashionOlderPhotoWallOff: { PENCHANT_SMOKE_FASHION_OLDER_PAGE:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1" },
+diff --git a/scripts/test-category-sparse-continuation.mjs b/scripts/test-category-sparse-continuation.mjs
+index 14f282b4..18133b21 100644
+--- a/scripts/test-category-sparse-continuation.mjs
++++ b/scripts/test-category-sparse-continuation.mjs
+@@ -22,3 +22,13 @@ test("scroll may continue despite a filled wall but not after unavailable or whi
+  assert.equal(claim(null,{...normal,unavailable:true},"scroll"),null);
+  assert.equal(claim(null,{...normal,focused:false},"scroll"),null);
+ });
++
++test("intentional scrolling advances empty pages without enabling eager sparse probing",()=>{
++ const first=claim(null,{...normal,matches:36},"scroll");assert.equal(first.automatic,0);
++ assert.equal(claim(first,{...normal,matches:36,loading:true},"scroll"),null);
++ assert.equal(claim(first,{...normal,matches:36},"scroll"),null);
++ const next=claim(first,{...normal,batchCount:1,matches:36},"scroll");assert.equal(next.automatic,0);
++ assert.equal(next.lastPage,1);assert.equal(claim(next,{...normal,batchCount:1,matches:36},"scroll"),null);
++ assert.ok(claim(next,{...normal,scope:Symbol(),batchCount:0,matches:36},"scroll"));
++ assert.equal(claim(next,{...normal,batchCount:2,more:false,matches:37},"scroll"),null);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 13909749..5a46ea20 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -5285,6 +5285,52 @@ test(discoveryPhotoRecovery
+       assert.equal(reads,1);assert.equal(facetFailures,2);assert.deepEqual(requests,[[id(101)],[id(102),id(103)],[id(102),id(103)]]);
+       assert.equal(forbiddenReads,0);assert.equal(state.saveWrites+state.likeWrites+state.shopClicks,0);assert.deepEqual(failures,[]);return;
+     }
++    if(categoryPagedMode==="zero-match-scroll"){
++      const id=n=>"7f000000-0000-4000-8000-"+String(n).padStart(12,"0"),when="2026-12-21T08:00:00.000001Z";
++      const photo=origin+"/category-zero-match-scroll.png",foreign=origin+"/category-zero-match-foreign.png";
++      const row=(n,title,category)=>({id:id(n),title,category,brand:"Fixture",user_id:sellerId,price:null,url:null,
++        catalog_product_id:null,catalog_variant_id:null,created_at:when,image_url:category==="home"?photo:foreign,
++        product_moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false}});
++      const head=Array.from({length:36},(_,i)=>row(900-i,"Fixture Home head "+i,"home"));
++      const misses=Array.from({length:120},(_,i)=>row(864-i,"Fixture other category "+i,"electronics"));
++      const final=row(744,"Fixture Home after empty cursor","home");
++      let headReads=0,otherImageReads=0;const boundaries=[];
++      await page.route(photo,r=>r.fulfill({contentType:"image/png",body:fixtureAvatarPng}));
++      await page.route(foreign,r=>{otherImageReads++;return r.fulfill({contentType:"image/png",body:fixtureAvatarPng});});
++      await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products",r=>{
++        if(r.request().method()!=="GET")return r.fallback();
++        const q=new URL(r.request().url()).searchParams,select=q.get("select")??"";
++        if(q.has("id"))return r.fallback();
++        if(select.includes("price")){headReads++;return r.fulfill({json:head});}
++        if(!select.includes("catalog_product_id"))return r.fulfill({json:[]});
++        assert.equal(q.get("limit"),"121");assert.equal(q.get("order"),"created_at.desc,id.desc");
++        const boundary=[head.at(-1).id,misses.at(-1).id][boundaries.length];assert.ok(boundary,"No duplicate or extra cursor");
++        assert.equal(q.get("or"),"(created_at.lt."+when+",and(created_at.eq."+when+",id.lt."+boundary+"))");
++        boundaries.push(boundary);return r.fulfill({json:boundaries.length===1?[...misses,final]:[final]});
++      });
++      await page.setViewportSize({width:375,height:640});await page.goto(origin+"/sign-in");
++      await page.getByPlaceholder("Email",{exact:true}).fill(testerEmail);await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);
++      await page.getByRole("button",{name:"Sign in",exact:true}).press("Enter");await page.getByRole("tab",{name:/Categories$/}).click();
++      await page.getByRole("button",{name:"Browse Home category",exact:true}).click();
++      const wall=page.getByTestId("windowed-category-photos"),tile=name=>page.getByRole("button",{name:"Open "+name,exact:true});
++      await tile(head[0].title).waitFor();assert.ok(headReads>0);
++      assert.equal(boundaries.length,0,"No eager sparse probing in this flag-off scenario");
++      const bottom=()=>wall.evaluate(el=>{el.scrollTop=el.scrollHeight;});
++      await bottom();
++      for(let n=0;n<50&&!boundaries.length;n++)await page.waitForTimeout(100);
++      assert.ok(boundaries.length>=1,"initial intentional scroll must load an older page");
++      // Wait until a prior zero-match request has settled, not merely started.
++      await page.getByText("Loading older category photos…",{exact:true}).waitFor({state:"hidden",timeout:5000});
++      if(boundaries.length===1){
++        assert.equal(await tile(final.title).count(),0);
++        await wall.evaluate(el=>{el.scrollTop=0;});await page.waitForTimeout(200);await bottom();
++      }
++      await tile(final.title).waitFor({timeout:8000});
++      assert.deepEqual(boundaries,[head.at(-1).id,misses.at(-1).id]);
++      assert.equal(await page.getByRole("button",{name:/Open Fixture other category /}).count(),0);assert.equal(otherImageReads,0);
++      assert.equal(state.saveWrites+state.likeWrites+state.shopClicks,0);assert.deepEqual(failures,[]);
++      console.log("Category scroll accepted a second cursor after an empty matching page, with sparse auto-probing disabled.");return;
++    }
+     if(categoryPagedMode==="large"){
+       const id=n=>"7e000000-0000-4000-8000-"+String(n).padStart(12,"0"),when="2026-12-21T08:00:00.000001Z",photo=origin+"/category-large-photo.png";
+       const entries=Array.from({length:241},(_,i)=>({id:id(900-i),title:"Large category photo "+i,category:"home",brand:"Fixture Home",user_id:sellerId,price:null,url:null,catalog_product_id:null,catalog_variant_id:null,created_at:when,image_url:photo,product_moderation:{product_id:id(900-i),status:"approved",is_hidden:false,is_blurred:false}}));
