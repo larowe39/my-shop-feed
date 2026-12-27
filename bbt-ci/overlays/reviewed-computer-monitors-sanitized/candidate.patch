@@ -1,0 +1,493 @@
+diff --git a/catalog-data/electronics/zz-batch-2/benq.json b/catalog-data/electronics/zz-batch-2/benq.json
+index 3e9626f4..877cf258 100644
+--- a/catalog-data/electronics/zz-batch-2/benq.json
++++ b/catalog-data/electronics/zz-batch-2/benq.json
+@@ -1 +1 @@
+-{"kind":"catalog","version":1,"category":"electronics","brand":{"slug":"benq","name":"BenQ","websiteUrl":"https://www.benq.com","description":"BenQ monitors and projectors"},"families":[{"slug":"mobiuz","name":"MOBIUZ","subcategoryPath":["gaming","gaming-accessories"]},{"slug":"pd","name":"PD Designer Monitors","subcategoryPath":["computers"]},{"slug":"projectors","name":"Projectors","subcategoryPath":["televisions"]}],"products":[{"slug":"benq-mobiuz-ex3210u","name":"MOBIUZ EX3210U","family":"mobiuz","subcategoryPath":["gaming","gaming-accessories"],"modelNumber":"EX3210U"},{"slug":"benq-mobiuz-ex2710u","name":"MOBIUZ EX2710U","family":"mobiuz","subcategoryPath":["gaming","gaming-accessories"],"modelNumber":"EX2710U"},{"slug":"benq-mobiuz-ex270qm","name":"MOBIUZ EX270QM","family":"mobiuz","subcategoryPath":["gaming","gaming-accessories"],"modelNumber":"EX270QM"},{"slug":"benq-pd3220u","name":"PD3220U","family":"pd","subcategoryPath":["computers"],"modelNumber":"PD3220U"},{"slug":"benq-pd2705u","name":"PD2705U","family":"pd","subcategoryPath":["computers"],"modelNumber":"PD2705U"},{"slug":"benq-x3000i","name":"X3000i Projector","family":"projectors","subcategoryPath":["televisions"],"modelNumber":"X3000i"}]}
++{"kind":"catalog","version":1,"category":"electronics","brand":{"slug":"benq","name":"BenQ","websiteUrl":"https://www.benq.com","description":"BenQ monitors and projectors"},"families":[{"slug":"mobiuz","name":"MOBIUZ","subcategoryPath":["gaming","gaming-accessories"]},{"slug":"pd","name":"PD Designer Monitors","subcategoryPath":["computers","monitors"]},{"slug":"projectors","name":"Projectors","subcategoryPath":["televisions"]}],"products":[{"slug":"benq-mobiuz-ex3210u","name":"MOBIUZ EX3210U","family":"mobiuz","subcategoryPath":["gaming","gaming-accessories"],"modelNumber":"EX3210U"},{"slug":"benq-mobiuz-ex2710u","name":"MOBIUZ EX2710U","family":"mobiuz","subcategoryPath":["gaming","gaming-accessories"],"modelNumber":"EX2710U"},{"slug":"benq-mobiuz-ex270qm","name":"MOBIUZ EX270QM","family":"mobiuz","subcategoryPath":["gaming","gaming-accessories"],"modelNumber":"EX270QM"},{"slug":"benq-pd3220u","name":"PD3220U","family":"pd","subcategoryPath":["computers","monitors"],"modelNumber":"PD3220U","source":{"type":"manufacturer","url":"https://www.benq.com/en-us/monitor/creative-pro/pd3220u.html","lastVerifiedAt":"2026-12-27","market":"US","scope":"exact-product-page"}},{"slug":"benq-pd2705u","name":"PD2705U","family":"pd","subcategoryPath":["computers","monitors"],"modelNumber":"PD2705U","source":{"type":"manufacturer","url":"https://www.benq.com/en-us/monitor/creative-pro/pd2705u.html","lastVerifiedAt":"2026-12-27","market":"US","scope":"exact-product-page"}},{"slug":"benq-x3000i","name":"X3000i Projector","family":"projectors","subcategoryPath":["televisions"],"modelNumber":"X3000i"}]}
+diff --git a/catalog-data/electronics/zz-batch-2/dell.json b/catalog-data/electronics/zz-batch-2/dell.json
+index 1ae19668..fa37cd62 100644
+--- a/catalog-data/electronics/zz-batch-2/dell.json
++++ b/catalog-data/electronics/zz-batch-2/dell.json
+@@ -1 +1 @@
+-{"kind":"catalog","version":1,"category":"electronics","brand":{"slug":"dell","name":"Dell","websiteUrl":"https://www.dell.com","description":"Dell computers and monitors"},"families":[{"slug":"xps","name":"XPS","subcategoryPath":["computers","laptops"]},{"slug":"ultrasharp","name":"UltraSharp","subcategoryPath":["computers"]},{"slug":"latitude","name":"Latitude","subcategoryPath":["computers","laptops"]}],"products":[{"slug":"dell-xps-13-9340","name":"XPS 13 9340","family":"xps","subcategoryPath":["computers","laptops"],"modelNumber":"9340"},{"slug":"dell-xps-14-9440","name":"XPS 14 9440","family":"xps","subcategoryPath":["computers","laptops"],"modelNumber":"9440"},{"slug":"dell-xps-16-9640","name":"XPS 16 9640","family":"xps","subcategoryPath":["computers","laptops"],"modelNumber":"9640"},{"slug":"dell-xps-15-9530","name":"XPS 15 9530","family":"xps","subcategoryPath":["computers","laptops"],"modelNumber":"9530"},{"slug":"dell-latitude-7440","name":"Latitude 7440","family":"latitude","subcategoryPath":["computers","laptops"],"modelNumber":"7440"},{"slug":"dell-latitude-9440-2-in-1","name":"Latitude 9440 2-in-1","family":"latitude","subcategoryPath":["computers","laptops"],"modelNumber":"9440"},{"slug":"dell-ultrasharp-u2723qe","name":"UltraSharp U2723QE","family":"ultrasharp","subcategoryPath":["computers"],"modelNumber":"U2723QE"},{"slug":"dell-ultrasharp-u3223qe","name":"UltraSharp U3223QE","family":"ultrasharp","subcategoryPath":["computers"],"modelNumber":"U3223QE"},{"slug":"dell-ultrasharp-u4025qw","name":"UltraSharp U4025QW","family":"ultrasharp","subcategoryPath":["computers"],"modelNumber":"U4025QW"},{"slug":"dell-ultrasharp-u3423we","name":"UltraSharp U3423WE","family":"ultrasharp","subcategoryPath":["computers"],"modelNumber":"U3423WE"}]}
++{"kind":"catalog","version":1,"category":"electronics","brand":{"slug":"dell","name":"Dell","websiteUrl":"https://www.dell.com","description":"Dell computers and monitors"},"families":[{"slug":"xps","name":"XPS","subcategoryPath":["computers","laptops"]},{"slug":"ultrasharp","name":"UltraSharp","subcategoryPath":["computers","monitors"]},{"slug":"latitude","name":"Latitude","subcategoryPath":["computers","laptops"]}],"products":[{"slug":"dell-xps-13-9340","name":"XPS 13 9340","family":"xps","subcategoryPath":["computers","laptops"],"modelNumber":"9340"},{"slug":"dell-xps-14-9440","name":"XPS 14 9440","family":"xps","subcategoryPath":["computers","laptops"],"modelNumber":"9440"},{"slug":"dell-xps-16-9640","name":"XPS 16 9640","family":"xps","subcategoryPath":["computers","laptops"],"modelNumber":"9640"},{"slug":"dell-xps-15-9530","name":"XPS 15 9530","family":"xps","subcategoryPath":["computers","laptops"],"modelNumber":"9530"},{"slug":"dell-latitude-7440","name":"Latitude 7440","family":"latitude","subcategoryPath":["computers","laptops"],"modelNumber":"7440"},{"slug":"dell-latitude-9440-2-in-1","name":"Latitude 9440 2-in-1","family":"latitude","subcategoryPath":["computers","laptops"],"modelNumber":"9440"},{"slug":"dell-ultrasharp-u2723qe","name":"UltraSharp U2723QE","family":"ultrasharp","subcategoryPath":["computers","monitors"],"modelNumber":"U2723QE","source":{"type":"manufacturer","url":"https://www.dell.com/en-us/shop/dell-ultrasharp-27-4k-usb-c-hub-monitor-u2723qe/apd/210-bdpf/monitors-monitor-accessories/","lastVerifiedAt":"2026-12-27","market":"US","scope":"exact-product-page"}},{"slug":"dell-ultrasharp-u3223qe","name":"UltraSharp U3223QE","family":"ultrasharp","subcategoryPath":["computers","monitors"],"modelNumber":"U3223QE","source":{"type":"manufacturer","url":"https://www.dell.com/en-us/shop/dell-ultrasharp-32-4k-usb-c-hub-monitor-u3223qe/apd/210-bdph/monitors-monitor-accessories","lastVerifiedAt":"2026-12-27","market":"US","scope":"exact-product-page"}},{"slug":"dell-ultrasharp-u4025qw","name":"UltraSharp U4025QW","family":"ultrasharp","subcategoryPath":["computers","monitors"],"modelNumber":"U4025QW","source":{"type":"manufacturer","url":"https://www.dell.com/en-us/shop/monitors/apd/dell-ultrasharp-40-curved-thunderbolt-hub-monitor-u4025qw/u4025qw_monitor/-","lastVerifiedAt":"2026-12-27","market":"US","scope":"exact-product-page"}},{"slug":"dell-ultrasharp-u3423we","name":"UltraSharp U3423WE","family":"ultrasharp","subcategoryPath":["computers","monitors"],"modelNumber":"U3423WE","source":{"type":"manufacturer","url":"https://www.dell.com/en-us/shop/dell-ultrasharp-34-curved-usb-c-hub-monitor-u3423we/apd/210-bfou/monitors-monitor-accessories","lastVerifiedAt":"2026-12-27","market":"US","scope":"exact-product-page"}}]}
+diff --git a/catalog-data/taxonomy.json b/catalog-data/taxonomy.json
+index 71555ef5..148900ba 100644
+--- a/catalog-data/taxonomy.json
++++ b/catalog-data/taxonomy.json
+@@ -32,7 +32,8 @@
+           "sortOrder": 30,
+           "subcategories": [
+             { "slug": "laptops", "name": "Laptops", "sortOrder": 31 },
+-            { "slug": "tablets", "name": "Tablets", "sortOrder": 32 }
++            { "slug": "tablets", "name": "Tablets", "sortOrder": 32 },
++            { "slug": "monitors", "name": "Monitors", "sortOrder": 33 }
+           ]
+         },
+         {
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index 79a8fb48..3d1b10c2 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -24,6 +24,8 @@ import tcl from "../catalog-data/electronics/zz-batch-2/tcl.json" with {type:"js
+ import nintendo from "../catalog-data/electronics/nintendo.json" with {type:"json"};
+ import microsoft from "../catalog-data/electronics/microsoft.json" with {type:"json"};
+ import valve from "../catalog-data/electronics/zz-batch-2/valve.json" with {type:"json"};
++import dell from "../catalog-data/electronics/zz-batch-2/dell.json" with {type:"json"};
++import benq from "../catalog-data/electronics/zz-batch-2/benq.json" with {type:"json"};
+ import shoei from "../catalog-data/automotive/shoei.json" with {type:"json"};
+ import arai from "../catalog-data/automotive/arai.json" with {type:"json"};
+ import ducati from "../catalog-data/automotive/ducati.json" with {type:"json"};
+@@ -271,17 +273,22 @@ function automotiveFacet(identity:string,mode:CreatorAutomotiveMode):Facet|null|
+ }
+ 
+ const electronicsTaxonomy=taxonomy.categories.find(c=>c.slug==="electronics");
+-const electronicsDepartments=new Map(electronicsTaxonomy?.subcategories?.filter(d=>d.slug==="audio"||d.slug==="cameras"||d.slug==="phones"||d.slug==="televisions"||d.slug==="gaming").map(d=>[d.slug,d])??[]);
++const electronicsDepartments=new Map(electronicsTaxonomy?.subcategories?.filter(d=>d.slug==="audio"||d.slug==="cameras"||d.slug==="phones"||d.slug==="televisions"||d.slug==="gaming"||d.slug==="computers").map(d=>[d.slug,d])??[]);
+ // The seven independently attested console parents are deliberately separate
+ // from unreviewed hardware, bundles and accessories. These are creator labels,
+ // not evidence that a photographed console is a specific SKU or configuration.
+ const reviewedGamingMakers=[nintendo,microsoft,valve];
+ const gamingMakerNames=new Set(reviewedGamingMakers.map(maker=>key(maker.brand.name)));
+ const gamingParents=new Set(["nintendo-switch","nintendo-switch-lite","nintendo-switch-oled","nintendo-switch-2","microsoft-xbox-series-x","microsoft-xbox-series-s","valve-steam-deck-oled"]);
+-const reviewedElectronicsMakers:typeof reviewedMakers=[jbl,sony,canon,nikon,otterbox,bowers,klipsch,bangOlufsen,pioneerDj,hisense,tcl,samsung,lg,...reviewedGamingMakers];
++const monitorMakerNames=new Set([key(dell.brand.name),key(benq.brand.name)]);
++const monitorParents=new Set(["dell-ultrasharp-u2723qe","dell-ultrasharp-u3223qe","dell-ultrasharp-u4025qw","dell-ultrasharp-u3423we","benq-pd3220u","benq-pd2705u"]);
++const reviewedElectronicsMakers:typeof reviewedMakers=[jbl,sony,canon,nikon,otterbox,bowers,klipsch,bangOlufsen,pioneerDj,hisense,tcl,samsung,lg,...reviewedGamingMakers,dell,benq];
+ for(const maker of reviewedElectronicsMakers)for(const p of maker.products){
+  // Newly added Samsung and LG makers enter only the reviewed exact TV lane.
+  if((maker===samsung||maker===lg)&&p.subcategoryPath.join("/")!=="televisions/television-models")continue;
++ if(p.subcategoryPath[0]==="computers"||monitorMakerNames.has(key(maker.brand.name))){
++  if(!monitorMakerNames.has(key(maker.brand.name))||!monitorParents.has(p.slug)||p.subcategoryPath.join("/")!=="computers/monitors")continue;
++ }
+  if(p.subcategoryPath[0]==="gaming"||gamingMakerNames.has(key(maker.brand.name))){
+   if(!gamingMakerNames.has(key(maker.brand.name))||!gamingParents.has(p.slug)||p.subcategoryPath.join("/")!=="gaming/consoles")continue;
+  }
+@@ -482,7 +489,7 @@ export function creatorTaggedFitnessRows<T extends Product>(photos:readonly T[],
+   if(category==="fashion"&&!head&&(!olderPair||olderPair.brand!==photo.brand))continue;
+   // The head uses its own current label, never a late older receipt.
+   const isPrivate=isPrivateStagingListingPhoto(photo.image_url);
+-  if((category==="outdoors"||category==="watches"||category==="beauty"||(category==="electronics"&&gamingMakerNames.has(key(photo.brand))))&&isPrivate)continue; // Public photo lane only.
++  if((category==="outdoors"||category==="watches"||category==="beauty"||(category==="electronics"&&(gamingMakerNames.has(key(photo.brand))||monitorMakerNames.has(key(photo.brand)))))&&isPrivate)continue; // Public photo lane only.
+   if(!isPrivate&&(!publicUri(photo.image_url)||!relatedPhotoPreview(photo)))continue;
+   const decodedLabel=isPrivate&&head&&photo.catalog_variant_id===null?privateLabel?.(photo):null;
+   const label=isPrivate?(decodedLabel&&decodedLabel===reviewedPrivatePhotoProductLabel(photo,true)?decodedLabel:null):
+diff --git a/scripts/build-reviewed-manufacturer-model-roster.mjs b/scripts/build-reviewed-manufacturer-model-roster.mjs
+index f00b6fdf..e95983e0 100644
+--- a/scripts/build-reviewed-manufacturer-model-roster.mjs
++++ b/scripts/build-reviewed-manufacturer-model-roster.mjs
+@@ -24,7 +24,10 @@ const WITHHELD_GENERIC_MODEL_KEYS=new Set(["jbl/jbl-charge-5","jbl/jbl-boombox-3
+  "hisense/hisense-65qd6qf","hisense/hisense-75qd6qf","hisense/hisense-100qd6qf",
+  "tcl/tcl-98qm6k","tcl/tcl-65qm7k","tcl/tcl-65qm8k",
+  "samsung/samsung-qn65s90fafxza","samsung/samsung-qn77s90fafxza","lg/lg-oled65c5pua","lg/lg-oled77c5pua",
+- "sony/sony-k-65xr80","sony/sony-k-65xr80m2"]);
++ "sony/sony-k-65xr80","sony/sony-k-65xr80m2",
++ // Source-reviewed computer display names are typed-only until separately calibrated.
++ "dell/dell-ultrasharp-u2723qe","dell/dell-ultrasharp-u3223qe","dell/dell-ultrasharp-u4025qw","dell/dell-ultrasharp-u3423we",
++ "benq/benq-pd3220u","benq/benq-pd2705u"]);
+ // Home source pages verify exact model fields, never a model from a generic
+ // product name or a package-specific page. Keep this first cohort explicit.
+ // The manufacturer order table proves these four complete measuring-tool
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 24909cf5..479591ea 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -18,7 +18,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+  if(["llbean-manual","llbean-manual-off"].includes(knownBrandMode))return knownBrandMode;
+  if(knownBrandMode==="arai-helmet-manual"&&["on","off"].includes(weakMakerGuidanceMode))return (weakMakerLedgerMode?"weak-maker-ledger-":"weak-maker-guidance-")+weakMakerGuidanceMode;
+- if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed","gaming-nintendo-source","gaming-microsoft-source","gaming-valve-source","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
++ if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed","gaming-nintendo-source","gaming-microsoft-source","gaming-valve-source","monitor-dell","monitor-benq","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"){
+   if(["mitutoyo-legacy","mitutoyo-legacy-off","starrett-manual","starrett-manual-off"].includes(knownBrandMode))return knownBrandMode;
+   if(["mitutoyo-model-on","mitutoyo-model-off","stanley-model-on","stanley-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index dd579e85..dc27edcf 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,13 +1,13 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "82c81f7f8438a682faeb6deaa79f022bfbd49a5a67e12e30af0c7ac6b7795db1",
++  "manifestSha256": "6694001a69b832758bb322887fea5dabdcab54353a99666b0b8981c7b79e2ee9",
+   "starterSha256": "536bd78e77cd0aa40a93fae2990fe17b041a37d449ab8cd2736235ea38707471",
+   "manifest": {
+     "files": 258,
+     "brands": 252,
+     "products": 1613,
+-    "sourceBackedProducts": 558,
++    "sourceBackedProducts": 564,
+     "directCodeProducts": 25,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+diff --git a/scripts/photo-led-core-review.mjs b/scripts/photo-led-core-review.mjs
+index b125fee1..3f787946 100644
+--- a/scripts/photo-led-core-review.mjs
++++ b/scripts/photo-led-core-review.mjs
+@@ -19,9 +19,9 @@ const schemaProbes=Object.freeze([
+ const catalogProbes=Object.freeze([
+  ["directBarcode","scripts/staging-photo-barcode-readiness.sql","6dd5a0befabeced6d19389dd0db4f758a29132995190dd4e610d8e396c39553b"],
+  ["variantBarcode","scripts/staging-variant-barcode-readiness.sql","8a9ee3dc3e5d74ffcd9fcaaf13435fd0de6f43bd71c5d7c3cae29c0201c0e275"],
+- ["fashion","scripts/staging/read-reviewed-fashion-catalog-readiness.sql","77eca60262d6ed3a79470e8c658931a710a7dba6db6ad0ef863c2aee4bd5e64e"],
++ ["fashion","scripts/staging/read-reviewed-fashion-catalog-readiness.sql","be1d7a16bda07ff2bdc18fd6711b781cba7f5ab6ab78b2d87a8e594f07ea3a2e"],
+ ].map(Object.freeze));
+-const taxonomyPath="catalog-data/taxonomy.json",taxonomySha="3b0dc03dab64e350b3a019e208f9d6ccd17c7d1c1d25e8bfee0b4451046fb757";
++const taxonomyPath="catalog-data/taxonomy.json",taxonomySha="5b28f51efa712de845c0e300e4b7611c74ee3c52ce22e712ab7bb05047767c9d";
+ const sourceRead=path=>readFileSync(new URL("../"+path,import.meta.url));
+ const flags=["projectVerified","functionalAuthorizationVerified","physicalDeviceVerified","deploymentAuthorized"];
+ const noAttestations=()=>Object.fromEntries(flags.map(k=>[k,false]));
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index bf3de688..3460a2a9 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -341,6 +341,10 @@ const baseSuites = Object.freeze({
+   redBullAdjacentSplitVetoOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"redbull-split-veto-on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   redBullAdjacentSplitVetoOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"redbull-split-veto-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   televisionHisenseCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-hisense"},
++  monitorDellCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"monitor-dell"},
++  webkitMonitorDellCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"monitor-dell",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  monitorBenqCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"monitor-benq"},
++  webkitMonitorBenqCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"monitor-benq",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   gamingNintendoCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"gaming-source-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"gaming-nintendo"},
+   gamingNintendoSourceCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"gaming-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"gaming-nintendo-source"},
+   gamingNintendoPrintedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"gaming-source-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"gaming-nintendo-printed"},
+diff --git a/scripts/staging/read-monitor-model-catalog-readiness.sql b/scripts/staging/read-monitor-model-catalog-readiness.sql
+new file mode 100644
+index 00000000..c9552668
+--- /dev/null
++++ b/scripts/staging/read-monitor-model-catalog-readiness.sql
+@@ -0,0 +1,56 @@
++-- Public manufacturer name and taxonomy metadata only. Separate Staging
++-- authorization is required even to run these read-only checks.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected(brand_slug,brand_name,product_slug,product_name,family_slug,family_name,model_number) as (
++ values
++  ('dell', 'Dell', 'dell-ultrasharp-u2723qe', 'UltraSharp U2723QE', 'ultrasharp', 'UltraSharp', 'U2723QE'),
++  ('dell', 'Dell', 'dell-ultrasharp-u3223qe', 'UltraSharp U3223QE', 'ultrasharp', 'UltraSharp', 'U3223QE'),
++  ('dell', 'Dell', 'dell-ultrasharp-u4025qw', 'UltraSharp U4025QW', 'ultrasharp', 'UltraSharp', 'U4025QW'),
++  ('dell', 'Dell', 'dell-ultrasharp-u3423we', 'UltraSharp U3423WE', 'ultrasharp', 'UltraSharp', 'U3423WE'),
++  ('benq', 'BenQ', 'benq-pd3220u', 'PD3220U', 'pd', 'PD Designer Monitors', 'PD3220U'),
++  ('benq', 'BenQ', 'benq-pd2705u', 'PD2705U', 'pd', 'PD Designer Monitors', 'PD2705U')
++), inspection as (
++ select e.*,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++  (select count(*) from public.catalog_brands b where b.slug=e.brand_slug and b.name=e.brand_name) as maker_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++   where b.slug=e.brand_slug and lower(trim(p.name))=lower(trim(e.product_name))) as name_claims,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++   where b.slug=e.brand_slug and upper(trim(p.model_number))=upper(trim(e.model_number))) as model_claims,
++  (select count(*) from public.catalog_subcategories s join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++   join public.catalog_categories c on c.id=s.category_id where c.slug='electronics' and c.name='Electronics'
++   and s.slug='monitors' and s.name='Monitors' and root.slug='computers' and root.name='Computers'
++   and root.category_id=s.category_id and root.parent_subcategory_id is null) as path_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++   where p.slug=e.product_slug and b.slug=e.brand_slug and b.name=e.brand_name and p.name=e.product_name and p.model_number=e.model_number) as exact_identity,
++  (select count(*) from public.catalog_products p join public.catalog_subcategories s on s.id=p.subcategory_id
++   join public.catalog_subcategories root on root.id=s.parent_subcategory_id join public.catalog_categories c on c.id=s.category_id
++   join public.catalog_product_families f on f.id=p.family_id where p.slug=e.product_slug and c.slug='electronics'
++   and c.name='Electronics' and s.slug='monitors' and s.name='Monitors'
++   and root.slug='computers' and root.name='Computers' and root.category_id=s.category_id and root.parent_subcategory_id is null
++   and f.brand_id=p.brand_id and f.slug=e.family_slug and f.name=e.family_name and f.subcategory_id=s.id) as exact_path_family,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug and p.status='active'
++   and p.release_year is null and p.model_number=e.model_number and p.upc is null and p.gtin is null and p.mpn is null
++   and not exists(select 1 from public.catalog_product_variants v where v.product_id=p.id)) as exact_parent
++ from expected e
++), outcomes as (
++ select product_slug,product_name,brand_slug,
++ case when slug_count=0 then 'missing-parent'
++      when slug_count<>1 or maker_count<>1 then 'ambiguous-identity'
++      when exact_identity<>1 then 'identity-mismatch'
++      when name_claims<>1 then 'name-collision'
++      when model_claims<>1 then 'model-collision'
++      when path_count<>1 or exact_path_family<>1 then 'path-family-mismatch'
++      when exact_parent<>1 then 'unexpected-package-or-status'
++      else 'exact-reviewed-model' end as outcome
++ from inspection
++)
++select jsonb_build_object('scope','public computer monitor model metadata only; not physical identity, serial, display size, configuration, package or availability',
++ 'expected_count',count(*),'exact_count',count(*) filter(where outcome='exact-reviewed-model'),
++ 'monitor_models_present',count(*)=6 and bool_and(outcome='exact-reviewed-model'),
++ 'apply_approved',false,'physical_device_tested',false,
++ 'rows',jsonb_agg(to_jsonb(outcomes) order by product_slug)) as monitor_model_readiness
++from outcomes;
++rollback;
+diff --git a/scripts/staging/read-photo-led-core-catalog.sql b/scripts/staging/read-photo-led-core-catalog.sql
+index 2eee38ee..63e91d6e 100644
+--- a/scripts/staging/read-photo-led-core-catalog.sql
++++ b/scripts/staging/read-photo-led-core-catalog.sql
+@@ -131,6 +131,12 @@ with expected(brand_slug,brand_name,product_slug,product_name,model_number,path,
+   ('arcteryx','Arc''teryx','arcteryx-womens-gamma-pant','Gamma Pant Women''s',null::text,'apparel/pants','women','pants'),
+   ('arcteryx','Arc''teryx','arcteryx-womens-kragg-cotton-flow-state-crew-neck-shirt-ls','Kragg Cotton Flow State Crew Neck Shirt LS Women''s',null::text,'apparel/shirts','women','shirts'),
+   ('arcteryx','Arc''teryx','arcteryx-womens-kragg-sl-cotton-emblem-crew-shirt-ss','Kragg SL Cotton Emblem Crew Shirt SS Women''s',null::text,'apparel/shirts','women','shirts'),
++  ('as-colour','AS Colour','as-colour-chore-jacket-5522','Chore Jacket 5522','5522','outerwear','men','outerwear'),
++  ('as-colour','AS Colour','as-colour-coach-jacket-5520','Coach Jacket 5520','5520','outerwear','men','outerwear'),
++  ('as-colour','AS Colour','as-colour-heavy-tee-5080','Heavy Tee 5080','5080','apparel/shirts','men','shirts'),
++  ('as-colour','AS Colour','as-colour-mens-relax-track-pants-5932','Men''s Relax Track Pants 5932','5932','apparel/pants','men','pants'),
++  ('as-colour','AS Colour','as-colour-womens-maple-tee-4001','Women''s Maple Tee 4001','4001','apparel/shirts','women','shirts'),
++  ('as-colour','AS Colour','as-colour-womens-relax-track-pants-4932','Women''s Relax Track Pants 4932','4932','apparel/pants','women','pants'),
+   ('barbour','Barbour','barbour-mens-ashby-waxed-jacket-mwx0339ol71','Men’s Ashby Waxed Jacket (Olive)',null::text,'outerwear','men','outerwear'),
+   ('barbour','Barbour','barbour-mens-classic-beaufort-waxed-jacket-mwx0002ol71','Men’s Classic Beaufort Waxed Jacket (Olive)',null::text,'outerwear','men','outerwear'),
+   ('barbour','Barbour','barbour-mens-classic-bedale-waxed-jacket-mwx0010ol71','Men’s Classic Bedale Waxed Jacket (Olive)',null::text,'outerwear','men','outerwear'),
+@@ -242,7 +248,7 @@ with expected(brand_slug,brand_name,product_slug,product_name,model_number,path,
+ )
+ select jsonb_build_object('scope','exact public catalog metadata only, not user photo or device verification',
+  'expected_count',count(*),'exact_count',count(*) filter(where result='exact-reviewed-facet'),
+- 'reviewed_fashion_facets_present',count(*)=98 and bool_and(result='exact-reviewed-facet'),
++ 'reviewed_fashion_facets_present',count(*)=104 and bool_and(result='exact-reviewed-facet'),
+  'apply_approved',false,'physical_device_tested',false,
+  'rows',jsonb_agg(to_jsonb(outcome) order by brand_slug,product_slug)) as fashion_readiness from outcome
+ ) probe),
+@@ -262,6 +268,7 @@ with recursive expected(category_slug,category_name,slugs,names) as (
+  ('electronics','Electronics',array['computers']::text[],array['Computers']::text[]),
+  ('electronics','Electronics',array['computers','laptops']::text[],array['Computers','Laptops']::text[]),
+  ('electronics','Electronics',array['computers','tablets']::text[],array['Computers','Tablets']::text[]),
++ ('electronics','Electronics',array['computers','monitors']::text[],array['Computers','Monitors']::text[]),
+  ('electronics','Electronics',array['printers-and-scanners']::text[],array['Printers & Scanners']::text[]),
+  ('electronics','Electronics',array['printers-and-scanners','printing-supplies']::text[],array['Printers & Scanners','Printing Supplies']::text[]),
+  ('electronics','Electronics',array['printers-and-scanners','printing-supplies','ink-cartridges']::text[],array['Printers & Scanners','Printing Supplies','Ink Cartridges']::text[]),
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index fd6269ca..3aa3984e 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -101,3 +101,5 @@ test("every reviewed television maker has its own exact creator-to-viewer termin
+  test("AS Colour creator journey on and off require exact terminal",()=>{for(const clothingMode of ["starter-as-colour","starter-as-colour-off"])assert.equal(requiredCreatorJourneyEndpoint(null,{clothingMode}),clothingMode);});
+ 
+ test("reviewed console creator journeys require the exact maker endpoint",()=>{for(const knownBrandMode of ["gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed","gaming-nintendo-source","gaming-microsoft-source","gaming-valve-source"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
++
++test("office monitor creator journeys require the exact maker endpoint",()=>{for(const knownBrandMode of ["monitor-dell","monitor-benq"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 63828fcb..90d00ab1 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -17033,7 +17033,7 @@ test(discoveryPhotoRecovery
+       let imageLocator;
+       let viewImageReads = 0,precisionWithheldReads=0;
+       const precisionPeerImage=origin+"/fixture-precision-peer.png",precisionWithheldImage=origin+"/fixture-precision-withheld.png";
+-      if(expectedCatalog?.precisionPeers||expectedCatalog?.gamingPeers){
++      if(expectedCatalog?.precisionPeers||expectedCatalog?.gamingPeers||expectedCatalog?.monitorPeers){
+         await page.route(precisionPeerImage,r=>r.fulfill({contentType:"image/png",body:fixtureAvatarPng}));
+         await page.route(precisionWithheldImage,r=>{precisionWithheldReads++;return r.fulfill({contentType:"image/png",body:fixtureAvatarPng});});
+       }
+@@ -17083,6 +17083,16 @@ test(discoveryPhotoRecovery
+               peer(902,"Other exact Mitutoyo caliper","Mitutoyo","ABSOLUTE Digimatic Caliper 500-196-32"),
+               peer(903,"Hidden precision photo","Starrett","Electronic Slide Caliper EC799A-6/150",true));
+           }
++          if(expectedCatalog?.monitorPeers){
++            const peer=(n,title,brand,product_label,hidden=false)=>{
++              const id="95300000-0000-4000-8000-"+String(n).padStart(12,"0");
++              return {...row,id,title,brand,product_label,user_id:sellerId,image_url:hidden?precisionWithheldImage:precisionPeerImage,created_at:"2026-12-21T07:00:00Z",product_moderation:{product_id:id,status:hidden?"hidden":"approved",is_hidden:hidden,is_blurred:false}};
++            };
++            const c=expectedCatalog.monitorPeers;
++            state.collectionAdditions.push(peer(901,"Other reviewed monitor",expectedBrand,c.sameMaker),peer(902,"Competing monitor maker",c.otherMaker,c.otherProduct),
++              peer(903,"Separate console photo","Nintendo","Nintendo Switch 2"),
++              peer(904,"Unreviewed laptop photo","Dell","XPS 13 9340"),peer(905,"Hidden monitor photo",expectedBrand,expectedProductLabel,true));
++          }
+           if(expectedCatalog?.gamingPeers){
+             const peer=(n,title,brand,product_label,hidden=false)=>{
+               const id="95100000-0000-4000-8000-"+String(n).padStart(12,"0");
+@@ -17156,6 +17166,14 @@ test(discoveryPhotoRecovery
+             await choose(expectedProductLabel).press("Enter");await tile(postTitle).waitFor();
+             assert.equal(await tile("Other exact Starrett caliper").count(),0);assert.equal(await tile("Hidden precision photo").count(),0);
+             assert.equal(precisionWithheldReads,0);
++          }else if(expectedCatalog.monitorPeers){
++            const choose=name=>page.getByRole("button",{name:"Browse creator-tagged "+categoryLabel+": "+name,exact:true});
++            const tile=name=>page.getByRole("button",{name:"Open "+name,exact:true});
++            await tile("Separate console photo").waitFor();assert.equal(await tile("Unreviewed laptop photo").count(),0);assert.equal(await tile("Hidden monitor photo").count(),0);
++            await choose("Computers").press("Enter");assert.equal(await tile("Separate console photo").count(),0);
++            await choose("Monitors").press("Enter");await tile(postTitle).waitFor();await tile("Competing monitor maker").waitFor();await tile("Other reviewed monitor").waitFor();
++            await choose(expectedBrand).press("Enter");assert.equal(await tile("Competing monitor maker").count(),0);await tile("Other reviewed monitor").waitFor();
++            await choose(expectedProductLabel).press("Enter");await tile(postTitle).waitFor();assert.equal(await tile("Other reviewed monitor").count(),0);assert.equal(precisionWithheldReads,0);
+           }else if(expectedCatalog.gamingPeers){
+             const choose=name=>page.getByRole("button",{name:"Browse creator-tagged "+categoryLabel+": "+name,exact:true});
+             const tile=name=>page.getByRole("button",{name:"Open "+name,exact:true});
+@@ -17963,6 +17981,24 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,product,{id:null,category:"electronics",creatorDepartment:"Gaming",creatorLeaf:"Consoles",gamingPeers:{otherMaker,otherProduct,sameMaker},...(sourceOn?{url:expectedSource,sourceAttempt:true}:{})});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
++        if(["monitor-dell","monitor-benq"].includes(knownBrandMode)){
++          const [maker,model,otherModel,product,otherProduct,wrongMaker,wrongModel,wrongProduct]={
++            "monitor-dell":["Dell","U2723QE","U3223QE","UltraSharp U2723QE","UltraSharp U3223QE","BenQ","PD3220U","PD3220U"],
++            "monitor-benq":["BenQ","PD3220U","PD2705U","PD3220U","PD2705U","Dell","U2723QE","UltraSharp U2723QE"],
++          }[knownBrandMode];
++          const button=name=>page.getByRole("button",{name,exact:true}),original=await labelBytes(["FIXTURE DISPLAY"]);
++          await pickPhoto(original,"fixture-unmarked-monitor.png");await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
++          assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);assert.equal(publishWrites,0);
++          await brand.fill(maker);await button("Brand suggestion: "+maker).press("Enter");const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});
++          await search.fill(wrongModel);await visibleText("No matching products for "+maker+". You can still post.").waitFor();
++          await search.fill(otherModel);await button("Product suggestion: "+otherProduct+", "+otherModel).press("Enter");
++          await visibleText("Electronics · Filled from the product").waitFor();await button("Change selected product").press("Enter");
++          await search.fill(model);await button("Product suggestion: "+product+", "+model).press("Enter");
++          await visibleText("Electronics · Filled from the product").waitFor();await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
++          assert.equal(await button("Add official product page").count(),0);assert.equal(await page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}).inputValue(),"");
++          assert.equal(await caption.inputValue(),postTitle);assert.equal(await brand.inputValue(),maker);assert.equal(publishWrites,0);
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,product,{id:null,category:"electronics",creatorDepartment:"Computers",creatorLeaf:"Monitors",monitorPeers:{sameMaker:otherProduct,otherMaker:wrongMaker,otherProduct:wrongProduct}});completeCreatorEndpoint(knownBrandMode);return;
++        }
+         if(["television-hisense","television-tcl","television-samsung","television-lg","television-sony"].includes(knownBrandMode)){
+           const [maker,model,alternative,other,product,otherProduct]={
+             "television-hisense":["Hisense","100QD6QF","65QD6QF","98QM6K","QD6 TV 100QD6QF","QD6 TV 65QD6QF"],
+diff --git a/scripts/test-photo-led-core-review.mjs b/scripts/test-photo-led-core-review.mjs
+index 35c396e5..4afab074 100644
+--- a/scripts/test-photo-led-core-review.mjs
++++ b/scripts/test-photo-led-core-review.mjs
+@@ -21,7 +21,7 @@ test("two fixed offline phases are exact, byte-pinned and refuse tampered probe
+  for(const [phase,paths] of [["schema",["scripts/staging/read-optional-candidate-capabilities.sql","scripts/staging/read-private-ledger-owner-metadata.sql","scripts/staging/read-photo-upload-barcode-schema.sql","scripts/staging/read-photo-session-proof-readiness.sql","scripts/staging-photo-upload-readiness.sql","scripts/staging/read-private-collection-capabilities.sql","scripts/staging/read-owner-post-removal-shape.sql"]],["catalog",["scripts/staging-photo-barcode-readiness.sql","scripts/staging-variant-barcode-readiness.sql","scripts/staging/read-reviewed-fashion-catalog-readiness.sql","catalog-data/taxonomy.json"]]]){
+   for(const path of paths)assert.throws(()=>preparePhotoLedCoreReview(phase,p=>p===path?Buffer.concat([read(p),Buffer.from("\n")]):read(p)),/source changed/);
+  }
+- assert.throws(()=>preparePhotoLedCoreReview("apply"));assert.equal(coreTaxonomyPaths().length,117);assert.ok(coreTaxonomyPaths().some(r=>r.path.length===3));
++ assert.throws(()=>preparePhotoLedCoreReview("apply"));assert.equal(coreTaxonomyPaths().length,118);assert.ok(coreTaxonomyPaths().some(r=>r.path.length===3));
+  const home=coreTaxonomyPaths().filter(r=>r.category==="home"&&r.path[0]==="home-improvement").map(r=>r.path.join("/"));
+  assert.deepEqual(home,["home-improvement","home-improvement/garage-door-insulation","home-improvement/rigid-foam-insulation","home-improvement/garage-door-bottom-seals","home-improvement/garage-door-perimeter-seals","home-improvement/garage-door-thresholds","home-improvement/garage-door-openers"]);
+ });
+@@ -105,7 +105,7 @@ test("catalog phase checks every depth-three taxonomy path, reviewed fashion ros
+  create index catalog_product_variants_gtin_idx on catalog_product_variants(gtin);`);
+  let receipt=await parse(db,"catalog");let summary=summarizePhotoLedCoreReview("catalog",receipt);
+  assert.equal(summary.groups.length,4);assert.ok(summary.groups.every(g=>g.status==="reported-mismatch"));
+- assert.ok(flags.every(k=>summary[k]===false));assert.equal(groups(summary)["Canonical taxonomy path coverage"].counts.expected_paths,117);
++ assert.ok(flags.every(k=>summary[k]===false));assert.equal(groups(summary)["Canonical taxonomy path coverage"].counts.expected_paths,118);
+  const categoryIds=new Map(),paths=new Map();
+  for(const p of coreTaxonomyPaths()){
+   if(!categoryIds.has(p.category)){const r=await db.query("insert into catalog_categories(slug,name) values($1,$2) returning id",[p.category,p.categoryName]);categoryIds.set(p.category,r.rows[0].id);}
+@@ -121,28 +121,38 @@ test("catalog phase checks every depth-three taxonomy path, reviewed fashion ros
+  const prod=(await db.query("insert into catalog_products(slug,name,brand_id,subcategory_id,status,upc) values('fixture-coded','Synthetic coded parent',$1,$2,'active',$3) returning id",[brand,paths.get("electronics/printers-and-scanners/printing-supplies/ink-cartridges"),c1])).rows[0].id;
+  await db.query("insert into catalog_product_variants(product_id,upc) values($1,$2)",[prod,c2]);
+  receipt=await parse(db,"catalog");summary=summarizePhotoLedCoreReview("catalog",[{private_photo_led_core_review:receipt}]);
+- assert.equal(summary.matching,4);assert.equal(groups(summary)["Canonical taxonomy path coverage"].counts.exact_paths,117);
++ assert.equal(summary.matching,4);assert.equal(groups(summary)["Canonical taxonomy path coverage"].counts.exact_paths,118);
+  assert.equal(groups(summary)["Reviewed Fashion catalog"].exactCount,fashionReadinessRoster(readRepositoryVisualCatalog()).length);
+  assert.equal(groups(summary)["Direct barcode catalog coverage"].counts.distinct_products_with_an_unambiguous_direct_code,1);
+  assert.equal(groups(summary)["Variant barcode catalog coverage"].counts.variant_rows_with_codes,1);
+  assert.doesNotMatch(JSON.stringify(summary),new RegExp(c1+"|"+c2+"|fixture-coded|Synthetic coded parent"));
+  assert.ok(summary.remainingOperatorChecks.includes("verify-disposable-creator-viewer-canonical-and-fashion-photos"));assert.ok(flags.every(k=>summary[k]===false));
+- // The newly reviewed television model leaf is required. Older 116-path
+- // receipts and a mismatched TV path must not imply complete coverage.
++ // The television leaf is still required. Older 116/117-path receipts
++ // and a mismatched TV path must not imply complete coverage.
+  const tvPath=paths.get("electronics/televisions/television-models");
+  assert.ok(tvPath);
+  await db.query("update catalog_subcategories set name='Drift' where id=$1",[tvPath]);
+  let televisionDrift=await parse(db,"catalog"),tvSummary=summarizePhotoLedCoreReview("catalog",televisionDrift);
+- assert.equal(groups(tvSummary)["Canonical taxonomy path coverage"].counts.exact_paths,116);
++ assert.equal(groups(tvSummary)["Canonical taxonomy path coverage"].counts.exact_paths,117);
+  assert.equal(groups(tvSummary)["Canonical taxonomy path coverage"].status,"reported-mismatch");
+  assert.throws(()=>summarizePhotoLedCoreReview("catalog",{...televisionDrift,probes:{...televisionDrift.probes,taxonomyPaths:{...televisionDrift.probes.taxonomyPaths,expected_paths:116,exact_paths:116}}}));
+  await db.query("update catalog_subcategories set name='Television Models' where id=$1",[tvPath]);
++ // The distinct computer monitor leaf must be present and accurately named.
++ const monitorPath=paths.get("electronics/computers/monitors");assert.ok(monitorPath);
++ await db.query("insert into catalog_products(slug,name,brand_id,subcategory_id,status) values('fixture-monitor','Synthetic monitor parent',$1,$2,'active')",[brand,monitorPath]);
++ await db.query("update catalog_subcategories set name='Drift' where id=$1",[monitorPath]);
++ const monitorDrift=await parse(db,"catalog"),monitorSummary=summarizePhotoLedCoreReview("catalog",monitorDrift);
++ assert.equal(groups(monitorSummary)["Canonical taxonomy path coverage"].counts.exact_paths,117);
++ assert.equal(groups(monitorSummary)["Canonical taxonomy path coverage"].counts.active_products_outside_exact_paths,1);
++ assert.throws(()=>summarizePhotoLedCoreReview("catalog",{...monitorDrift,probes:{...monitorDrift.probes,taxonomyPaths:{...monitorDrift.probes.taxonomyPaths,expected_paths:117,exact_paths:117}}}));
++ await db.query("update catalog_subcategories set name='Monitors' where id=$1",[monitorPath]);
++
+  // Exact latest Home path is required even in a mostly matched catalog.
+  const openerPath=paths.get("home/home-improvement/garage-door-openers");
+  await db.query("insert into catalog_products(slug,name,brand_id,subcategory_id,status) values('fixture-new-home','Synthetic Home parent',$1,$2,'active')",[brand,openerPath]);
+  await db.query("update catalog_subcategories set name='Drift' where id=$1",[openerPath]);
+  let recent=await parse(db,"catalog"),recentSummary=summarizePhotoLedCoreReview("catalog",recent);
+- assert.equal(groups(recentSummary)["Canonical taxonomy path coverage"].counts.exact_paths,116);
++ assert.equal(groups(recentSummary)["Canonical taxonomy path coverage"].counts.exact_paths,117);
+  assert.equal(groups(recentSummary)["Canonical taxonomy path coverage"].counts.active_products_outside_exact_paths,1);
+  assert.throws(()=>summarizePhotoLedCoreReview("catalog",{...recent,probes:{...recent.probes,taxonomyPaths:{...recent.probes.taxonomyPaths,expected_paths:109,exact_paths:109}}}));
+  await db.query("update catalog_subcategories set name='Garage Door Openers' where id=$1",[openerPath]);
+@@ -154,7 +164,7 @@ test("catalog phase checks every depth-three taxonomy path, reviewed fashion ros
+  await db.query("update catalog_subcategories set name='Drift' where id=$1",[paths.get("electronics/printers-and-scanners/printing-supplies")]);
+  await db.query("insert into catalog_products(slug,name,brand_id,subcategory_id,status,upc) values('fixture-other','Other',$1,null,'active',$2)",[brand,c1]);
+  receipt=await parse(db,"catalog");summary=summarizePhotoLedCoreReview("catalog",receipt);
+- assert.ok(groups(summary)["Canonical taxonomy path coverage"].counts.exact_paths<117);
++ assert.ok(groups(summary)["Canonical taxonomy path coverage"].counts.exact_paths<118);
+  assert.ok(groups(summary)["Canonical taxonomy path coverage"].counts.active_products_outside_exact_paths>=2);
+  assert.equal(groups(summary)["Direct barcode catalog coverage"].status,"reported-mismatch");
+  assert.equal(groups(summary)["Variant barcode catalog coverage"].status,"reported-mismatch");
+diff --git a/scripts/test-reviewed-monitor-funnel.mjs b/scripts/test-reviewed-monitor-funnel.mjs
+new file mode 100644
+index 00000000..5c04b796
+--- /dev/null
++++ b/scripts/test-reviewed-monitor-funnel.mjs
+@@ -0,0 +1,44 @@
++import {test} from "node:test";import assert from "node:assert/strict";
++import dell from "../catalog-data/electronics/zz-batch-2/dell.json" with {type:"json"};
++import benq from "../catalog-data/electronics/zz-batch-2/benq.json" with {type:"json"};
++import taxonomy from "../catalog-data/taxonomy.json" with {type:"json"};
++import starter from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import printed from "../lib/reviewedManufacturerModelRoster.json" with {type:"json"};
++import official from "../lib/reviewedOfficialProductPages.json" with {type:"json"};
++import {creatorTaggedFitnessRows,creatorTaggedFitnessChoices,creatorTaggedFitnessPhotos,chooseCreatorTaggedFitnessStep} from "../lib/creatorTaggedFitnessBrowse.ts";
++import {creatorLabelRelatedPhotos} from "../lib/creatorLabelRelatedPhotos.ts";
++import {indexUploadStarterProducts,rankUploadProductSuggestions} from "../lib/uploadProductSuggestionRank.ts";
++const id=n=>"95200000-0000-4000-8000-"+String(n).padStart(12,"0");
++const row=(n,brand,product_label,extra={})=>({id:id(n),title:"Fixture caption",category:"electronics",brand,product_label,user_id:id(999+n),price:null,url:null,image_url:"https://fixture.invalid/p-"+n+".png",catalog_product_id:null,catalog_variant_id:null,created_at:"2026-12-27T12:00:00Z",moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++const docs=[dell,benq],expected=docs.flatMap(d=>d.products.filter(p=>p.subcategoryPath.join("/")==="computers/monitors").map(p=>({d,p})));
++test("six exact manufacturer monitor names form a distinct catalog leaf and remain typed-only",()=>{
++ assert.equal(expected.length,6);
++ assert.deepEqual(expected.map(x=>x.p.modelNumber),["U2723QE","U3223QE","U4025QW","U3423WE","PD3220U","PD2705U"]);
++ assert.equal(taxonomy.categories.find(x=>x.slug==="electronics").subcategories.find(x=>x.slug==="computers").subcategories.find(x=>x.slug==="monitors").name,"Monitors");
++ const idx=indexUploadStarterProducts(starter),fromStarter=p=>({id:null,key:p.slug,name:p.name,model:p.model,category:p.category});
++ for(const {d,p} of expected){
++  const f=d.families.find(x=>x.slug===p.family);assert.deepEqual(f.subcategoryPath,p.subcategoryPath);
++  assert.equal(p.source.type,"manufacturer");assert.equal(p.source.market,"US");assert.equal(p.source.scope,"exact-product-page");
++  assert.ok(p.source.url.toLowerCase().includes(p.modelNumber.toLowerCase()));assert.equal(p.source.lastVerifiedAt,"2026-12-27");
++  assert.equal(printed.some(x=>x.product===p.slug),false);assert.equal(official.some(x=>x.key===p.slug),false);
++  assert.equal(rankUploadProductSuggestions({brand:d.brand.slug,term:p.modelNumber,live:[],starter:idx,fromStarter})[0]?.key,p.slug);
++ }
++ assert.ok(dell.products.filter(x=>x.family==="xps").every(x=>x.subcategoryPath.join("/")==="computers/laptops"));
++ assert.ok(benq.products.filter(x=>x.family==="mobiuz").every(x=>x.subcategoryPath.join("/")==="gaming/gaming-accessories"));
++});
++test("public monitor creator photos narrow by computer monitor, maker and exact label without private or unrelated title inference",()=>{
++ const valid=expected.map(({d,p},i)=>row(i+1,d.brand.name,p.name)),tv=row(10,"Hisense","QD6 TV 100QD6QF"),gaming=row(11,"Nintendo","Nintendo Switch 2");
++ const bad=[row(20,"Dell","XPS 13 9340"),row(21,"BenQ","MOBIUZ EX3210U"),row(22,"Dell","UltraSharp"),row(23,"Dell","PD3220U"),row(24,"Dell","UltraSharp U2723QE kit"),
++ row(25,"Dell",valid[0].product_label,{catalog_product_id:id(37)}),row(26,"Dell",valid[0].product_label,{catalog_variant_id:id(38)}),row(27,"Dell",valid[0].product_label,{moderation:{product_id:id(27),status:"approved",is_hidden:true,is_blurred:false}}),
++ row(28,"Dell",valid[0].product_label,{image_url:"https://vmyxehlsuxkgfebbbzmv.supabase.co/storage/v1/object/public/product-images/"+id(1027)+"/1797850000000-a1.png"})];
++ const all=[...valid,tv,gaming,...bad],heads=new Set(all.map(x=>x.id));const rows=creatorTaggedFitnessRows(all,heads,new Map(),true,"electronics",()=>{throw Error("private computer display must stay outside this lane");});
++ assert.deepEqual(rows.map(x=>x.photo),[...valid,tv,gaming]);
++ const dep=chooseCreatorTaggedFitnessStep(rows,{},"computers"),leaf=chooseCreatorTaggedFitnessStep(rows,dep,"monitors");
++ assert.deepEqual(creatorTaggedFitnessChoices(rows,leaf),[{id:"benq",label:"BenQ",count:2},{id:"dell",label:"Dell",count:4}]);
++ const maker=chooseCreatorTaggedFitnessStep(rows,leaf,"dell");assert.deepEqual(creatorTaggedFitnessPhotos(rows,maker),valid.slice(0,4));
++ const exact=chooseCreatorTaggedFitnessStep(rows,maker,"dell-ultrasharp-u2723qe");assert.deepEqual(creatorTaggedFitnessPhotos(rows,exact),[valid[0]]);
++ assert.deepEqual(creatorTaggedFitnessRows(all,heads,new Map(),false,"electronics"),[]);
++ const peer=row(31,"Dell",valid[0].product_label);
++ assert.deepEqual(creatorLabelRelatedPhotos(valid[0],all.concat(peer),new Set(),()=>true,null,true,false,true),[peer]);
++ assert.deepEqual(creatorLabelRelatedPhotos(bad.at(-1),all.concat(peer),new Set(),()=>true,bad.at(-1).product_label,true,false,true),[]);
++});
+diff --git a/scripts/test-staging-monitor-model-catalog-readiness.mjs b/scripts/test-staging-monitor-model-catalog-readiness.mjs
+new file mode 100644
+index 00000000..ac4cc5a2
+--- /dev/null
++++ b/scripts/test-staging-monitor-model-catalog-readiness.mjs
+@@ -0,0 +1,31 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++import dell from "../catalog-data/electronics/zz-batch-2/dell.json" with {type:"json"};
++import benq from "../catalog-data/electronics/zz-batch-2/benq.json" with {type:"json"};
++test("read-only monitor readiness keeps exact parent model, maker and leaf, with independent drift",async t=>{
++ const db=new PGlite(); t.after(() => db.close());
++ const sql=readFileSync(new URL("./staging/read-monitor-model-catalog-readiness.sql",import.meta.url),"utf8");
++ assert.match(sql,/begin transaction read only;/i);assert.match(sql,/rollback;\s*$/i);assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);
++ const docs=[dell,benq],rows=docs.flatMap(d=>d.products.filter(p=>p.subcategoryPath.join("/")==="computers/monitors").map(p=>({d,p})));
++ assert.equal(rows.length,6);for(const {p} of rows)assert.ok(sql.includes("'"+p.slug+"'"));
++ await db.exec("create table catalog_categories(id serial primary key,slug text,name text);create table catalog_subcategories(id serial primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id serial primary key,slug text,name text);create table catalog_product_families(id serial primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id serial primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id serial primary key,product_id int,slug text,upc text,gtin text);insert into catalog_categories values(1,'electronics','Electronics');insert into catalog_subcategories values(1,1,null,'computers','Computers'),(2,1,1,'monitors','Monitors'),(3,1,1,'laptops','Laptops');");
++ let fid=0;const familyIds=new Map();for(const [i,d] of docs.entries()){
++  await db.query("insert into catalog_brands values($1,$2,$3)",[i+1,d.brand.slug,d.brand.name]);
++  for(const f of d.families.filter(f=>f.subcategoryPath.join("/")==="computers/monitors")){familyIds.set(d.brand.slug+"/"+f.slug,++fid);await db.query("insert into catalog_product_families values($1,$2,2,$3,$4)",[fid,i+1,f.slug,f.name]);}
++ }
++ const read=async()=>{const out=(await db.exec(sql)).flatMap(x=>x.rows??[]);assert.equal(out.length,1);return out[0].monitor_model_readiness;};
++ assert.deepEqual([(await read()).expected_count,(await read()).exact_count],[6,0]);
++ for(const [i,{d,p}] of rows.entries())await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,model_number,status) values($1,$2,$3,$4,2,$5,$6,'active')",[i+1,p.slug,p.name,docs.indexOf(d)+1,familyIds.get(d.brand.slug+"/"+p.family),p.modelNumber]);
++ let r=await read();assert.deepEqual([r.expected_count,r.exact_count,r.monitor_models_present,r.apply_approved,r.physical_device_tested],[6,6,true,false,false]);
++ assert.ok(r.rows.every(x=>Object.keys(x).sort().join(",")==="brand_slug,outcome,product_name,product_slug"));
++ await db.query("insert into catalog_products(id,slug,name,brand_id,model_number,status) values(81,'same-maker-model','Fixture other',1,' u2723qe ','active')");
++ await db.query("update catalog_products set name='Wrong name' where id=2");
++ await db.query("update catalog_products set subcategory_id=3 where id=3");
++ await db.query("update catalog_products set model_number='Fixture wrong suffix' where id=4");
++ await db.query("insert into catalog_product_variants(product_id,slug) values(5,'fixture-edition')");
++ await db.query("delete from catalog_products where id=6");
++ r=await read();assert.equal(r.exact_count,0);assert.equal(r.monitor_models_present,false);
++ assert.deepEqual(r.rows.map(x=>x.outcome).sort(),["identity-mismatch","identity-mismatch","missing-parent","model-collision","path-family-mismatch","unexpected-package-or-status"]);
++});

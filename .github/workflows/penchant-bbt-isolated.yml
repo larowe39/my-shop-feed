@@ -6990,13 +6990,13 @@ jobs:
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          overlay=pathlib.Path("bbt-ci/overlays/reviewed-computer-monitors")
+          overlay=pathlib.Path("bbt-ci/overlays/reviewed-computer-monitors-sanitized")
           sha=lambda b:hashlib.sha256(b).hexdigest()
           m=json.loads((overlay/"manifest.json").read_text())
           patch=(overlay/"candidate.patch").read_bytes()
-          assert m["sourceCommit"]=="5f7e10e616c4777d3452b2334f3d0288298b4a1d" and m["baseSource"]=="7100ee338544c7d43ebaadc2116bfa26d99c6ac3"
+          assert m["sourceCommit"]=="2949dcd4330eac2b9a5a127082c6585ee41b891e" and m["baseSource"]=="7100ee338544c7d43ebaadc2116bfa26d99c6ac3"
           assert m["baseOverlaySha256"]=="f6e81d8b05ee3aba660f70384eb7a8ef4160dacb055f26b0921254f0bfaa8f80"
-          assert len(m["files"])==15 and sha(patch)==m["patchSha256"]=="0028affa8314d2d521a2709bd27e501402e85ab3c73040a7fb200ace451ec3a3"
+          assert len(m["files"])==16 and sha(patch)==m["patchSha256"]=="3bf76f15ab1b863a061d010b1eed0ad6c1b3d271d1087e6048913841e23453c5"
           for f in m["files"]:
             path=root/f["path"]
             assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("lib/","scripts/","catalog-data/"))
@@ -7004,7 +7004,7 @@ jobs:
           subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
           subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
-          print("Verified fifteen exact monitor taxonomy, metadata, source and fixture files.")
+          print("Verified sixteen exact sanitized monitor taxonomy, readiness and fixture files; private operator documentation excluded.")
           PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
@@ -7027,7 +7027,7 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-reviewed-monitor-funnel.mjs scripts/test-canonical-mode-routing.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-creator-label-related-photos.mjs scripts/test-photo-led-core-review.mjs
+          node --test scripts/test-reviewed-monitor-funnel.mjs scripts/test-canonical-mode-routing.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-creator-label-related-photos.mjs scripts/test-photo-led-core-review.mjs scripts/test-staging-monitor-model-catalog-readiness.mjs
           npm run catalog:test
           node scripts/build-reviewed-manufacturer-model-roster.mjs --check
           npx --no-install tsc --noEmit
