@@ -1,0 +1,68 @@
+{
+  "baseOverlaySha256": "4faa15c1adb11daedf013df575a88ea774c8317c31378bb2cd9148626215d3df",
+  "sourceCommit": "5da78174817ae45ecd10279abe90e1903374faed",
+  "baseSource": "e201e8dc49b4003dd66b646150fa4fa1bb96765e",
+  "patchSha256": "23086e38cea2290827b009aab1f16669bfe911af7df5c4233e46e333cb086e44",
+  "files": [
+    {
+      "path": "catalog-data/home/chamberlain.json",
+      "beforeSha256": "c847b40c21d72e25c06d96da52e9311ea576a207f607bbd5914768b097f0311c",
+      "afterSha256": "9ea80edb0b059c9a9e435cd9ca97eabc5b3708758a7246210e92e0265b1f439c"
+    },
+    {
+      "path": "docs/reviewed-garage-opener-catalog.md",
+      "beforeSha256": "5854f5669d700197edcaf11d7e092947bdfb3bbf148d6426fa6d0073422da902",
+      "afterSha256": "97cae1ad053071287666bbd5af7e2d6e9bfb351cb798e18672e7a226f79384ad"
+    },
+    {
+      "path": "lib/reviewedManufacturerModelRoster.json",
+      "beforeSha256": "e93414b990c62f25f9f61bf21b5a0c64fc66e4943b43ebb9cfa332fec1739139",
+      "afterSha256": "37b40337979577fc88c91d9a70fa205786fb7f6f0c0428f89bd8b5a3b93f9913"
+    },
+    {
+      "path": "lib/reviewedManufacturerModelText.ts",
+      "beforeSha256": "bd6f3bcdeb9bfdeb14267a7408321e92d4e394dcb5d0fd082a8e0573f9dba59f",
+      "afterSha256": "8ff91f5916acb442758c5634709db9afc7ecc45454f355261c219d4f8901db51"
+    },
+    {
+      "path": "scripts/build-reviewed-manufacturer-model-roster.mjs",
+      "beforeSha256": "58b6042117ef1cdb984791adf3a0b0770bc23aad68710f6aea27326dac1998e6",
+      "afterSha256": "7c9879bef9ba74326c01a0493d845ad55a71c5e7cd45387392b9c55f92b40523"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "04d222ed799f89c94e759358b1c8ad673f7234f7a15babdf72b907efbff44fe0",
+      "afterSha256": "04bd590cca173bfc36fe8ee05744858b3a08dce46c403c5878e55a984f1973a8"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "563233ee7356cdc3f6bb29b622c02a2dfef30fd430a59c612b2384d8bb84f2ce",
+      "afterSha256": "6c3f6b6d03319d5c9bf407b30cb69086be566bf518d145ada66a6015c3939403"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "5318c87db94a205a6970d1f4f49d3e29e8d7de1b1ea7e6485758a2342535a035",
+      "afterSha256": "4755b7ab61e440903da7e4565cde5556039342ffcabd2344458f681a119d6a40"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "c1ba81370629189c961c25dd386bf21f4911a217ca2aeb8389d982ab5324730f",
+      "afterSha256": "f9f7caf8ef35c17269fb03586db076900c3f73ff2908cd22f307720c533f4e4d"
+    },
+    {
+      "path": "scripts/test-reviewed-garage-opener-catalog.mjs",
+      "beforeSha256": "e53a27b6591aa5ecc4a7094497357b092df4f0c9369d736a5b688c2aa07b5401",
+      "afterSha256": "1e6170fc865b310a80f94980c73bcdc370ffaeb22de4bc1732738d24002dae34"
+    },
+    {
+      "path": "scripts/test-reviewed-garage-opener-model.mjs",
+      "beforeSha256": null,
+      "afterSha256": "abe69e1531d9b1b82a4797a2be4d89474f6b6ca7e486c0ca8be51bbe10fdaa29"
+    },
+    {
+      "path": "scripts/test-reviewed-manufacturer-model-text.mjs",
+      "beforeSha256": "c83bfd00542f34b631eefbd3770a04b9e97a88ce4f5f0f7600625f06c2c4a6ce",
+      "afterSha256": "93d1c0d13c569b4e0dc9ac9482c377697530ff2f7c8429a5fd947d85a961733a"
+    }
+  ]
+}

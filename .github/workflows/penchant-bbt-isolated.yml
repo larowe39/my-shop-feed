@@ -22,10 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Preselected Home gate controlled receipts WebKit
+          - group: Marked garage opener exact model Chromium
+            engine: chromium
+            mode: app
+            suites: '--suite manufacturerGarageOpenerModelOn --suite manufacturerGarageOpenerModelOff --keep-going'
+          - group: Marked garage opener exact model WebKit
             engine: webkit
             mode: app
-            suites: '--suite manufacturerPreselectedHomeControlledWebKit --keep-going'
+            suites: '--suite webkitParityGarageOpenerModelOn --suite webkitParityGarageOpenerModelOff --keep-going'
+          - group: Marked garage opener source and model policy
+            engine: policy
+            mode: policy
+            suites: ''
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -6551,6 +6559,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified two exact preselected Home controlled WebKit receipt fixture files.")
           PYOVERLAY
+      - name: Verify exact strict garage opener marked model and source scope overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/garage-opener-marked-model")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="4faa15c1adb11daedf013df575a88ea774c8317c31378bb2cd9148626215d3df" and len(m["files"])==12
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="23086e38cea2290827b009aab1f16669bfe911af7df5c4233e46e333cb086e44"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("catalog-data/","docs/","app/","components/","lib/","scripts/"))
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"], f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified twelve exact strict garage opener marked model and source scope files.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -6567,7 +6596,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact manufacturer category policies and native source
+      - name: Verify marked garage opener model and catalog policy
         if: matrix.mode == 'policy'
         timeout-minutes: 12
         run: |
@@ -6575,12 +6604,13 @@ jobs:
           node scripts/validate-catalog-data.js
           node scripts/sync-upload-catalog-starter.mjs --check
           node scripts/reviewed-catalog-baseline.mjs --check
-          TESTS='scripts/test-reviewed-manufacturer-model-text.mjs scripts/test-canonical-mode-routing.mjs'
+          node scripts/build-reviewed-manufacturer-model-roster.mjs --check
+          TESTS='scripts/test-reviewed-garage-opener-model.mjs scripts/test-reviewed-garage-opener-catalog.mjs scripts/test-reviewed-manufacturer-model-text.mjs scripts/test-canonical-mode-routing.mjs scripts/test-plan-visual-reference-acquisition.mjs'
           node --test $TESTS
           EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=1 node --test $TESTS
           npx --no-install tsc --noEmit
           node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture --manufacturer-model-fixture "app/(tabs)/upload.tsx"
-      - name: Verify actual WebKit UI with controlled local label receipts and category retirement
+      - name: Verify actual marked model, manual fallback and returning viewer
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:

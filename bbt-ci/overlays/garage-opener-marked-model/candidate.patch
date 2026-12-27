@@ -1,0 +1,336 @@
+diff --git a/catalog-data/home/chamberlain.json b/catalog-data/home/chamberlain.json
+index 068fc14..04e3347 100644
+--- a/catalog-data/home/chamberlain.json
++++ b/catalog-data/home/chamberlain.json
+@@ -31,7 +31,8 @@
+         "type": "manufacturer",
+         "url": "https://www.chamberlain.com/garage-door-openers/high-tech/",
+         "lastVerifiedAt": "2026-12-27",
+-        "market": "US"
++        "market": "US",
++        "scope": "manufacturer-family-page"
+       },
+       "variants": []
+     },
+@@ -48,7 +49,8 @@
+         "type": "manufacturer",
+         "url": "https://www.chamberlain.com/garage-door-openers/high-tech/",
+         "lastVerifiedAt": "2026-12-27",
+-        "market": "US"
++        "market": "US",
++        "scope": "manufacturer-family-page"
+       },
+       "variants": []
+     },
+@@ -65,7 +67,8 @@
+         "type": "manufacturer",
+         "url": "https://www.chamberlain.com/garage-door-openers/high-tech/",
+         "lastVerifiedAt": "2026-12-27",
+-        "market": "US"
++        "market": "US",
++        "scope": "manufacturer-family-page"
+       },
+       "variants": []
+     }
+diff --git a/docs/reviewed-garage-opener-catalog.md b/docs/reviewed-garage-opener-catalog.md
+index 7d3054c..7f52ea0 100644
+--- a/docs/reviewed-garage-opener-catalog.md
++++ b/docs/reviewed-garage-opener-catalog.md
+@@ -2,6 +2,6 @@
+ 
+ Reviewed 2026-12-27. Six manually selectable, manufacturer-listed model parents in Home > Home Improvement > Garage Door Openers. [Chamberlain's US model overview](https://www.chamberlain.com/garage-door-openers/high-tech/) identifies B4603T, B4613T and B6713T. Its individual commerce links redirected to the general homepage during review, so the model overview is evidence only, not an exact product link. Genie independently identifies [2055](https://www.geniecompany.com/garage-door-opener-/model-2055), [6172](https://www.geniecompany.com/garage-door-opener-/model-6172) and [7155](https://www.geniecompany.com/garage-door-opener-/model-7155). Genie marketing family names vary across support pages; use unambiguous model-level names rather than mapping marketing aliases to hardware variants.
+ 
+-No inferred UPC, color, variant, compatibility, price, availability, device integration, installation or link offer. Model suffixes and packages are not collapsed. No OCR or automatic model suggestion from an opener, remote, barcode, serial number, access code or setup QR. Creator photos should not expose access/registration information. No manufacturer images or live device data.
++No inferred UPC, color, variant, compatibility, price, availability, device integration, installation or link offer. Model suffixes and packages are not collapsed. No automatic model suggestion from an opener, remote, barcode, serial number, access code or setup QR. The opt-in local exact printed-label review can offer a manual, unlinked model suggestion only for a complete strong maker and literal MODEL field with one/two readable lines and bounded geometry. Additional readable lines (including access/serial text), bare codes, wrong category or suffixes abstain. Creator photos should not expose access/registration information. No manufacturer images or live device data.
+ 
+ The existing opt-in public Home photo funnel uses exact creator-entered maker and product label only. It does not recognize a device or verify identity. Approved distinct public photos can group by that label; private, linked, withheld, conflicting, pending or unknown photos cannot enter this lane. Readiness SQL checks exact metadata only and requires separately authorized read-only Staging execution.
+diff --git a/lib/reviewedManufacturerModelRoster.json b/lib/reviewedManufacturerModelRoster.json
+index 2ff4b7e..ed1c9ae 100644
+--- a/lib/reviewedManufacturerModelRoster.json
++++ b/lib/reviewedManufacturerModelRoster.json
+@@ -95,6 +95,24 @@
+     "model": "104053",
+     "category": "fashion"
+   },
++  {
++    "brand": "chamberlain",
++    "product": "chamberlain-b4603t",
++    "model": "B4603T",
++    "category": "home"
++  },
++  {
++    "brand": "chamberlain",
++    "product": "chamberlain-b4613t",
++    "model": "B4613T",
++    "category": "home"
++  },
++  {
++    "brand": "chamberlain",
++    "product": "chamberlain-b6713t",
++    "model": "B6713T",
++    "category": "home"
++  },
+   {
+     "brand": "dewalt",
+     "product": "dewalt-dcd999",
+@@ -131,6 +149,24 @@
+     "model": "DCS565P1",
+     "category": "automotive"
+   },
++  {
++    "brand": "genie",
++    "product": "genie-2055",
++    "model": "2055",
++    "category": "home"
++  },
++  {
++    "brand": "genie",
++    "product": "genie-6172",
++    "model": "6172",
++    "category": "home"
++  },
++  {
++    "brand": "genie",
++    "product": "genie-7155",
++    "model": "7155",
++    "category": "home"
++  },
+   {
+     "brand": "govee",
+     "product": "govee-h6022",
+diff --git a/lib/reviewedManufacturerModelText.ts b/lib/reviewedManufacturerModelText.ts
+index 55d7ff1..865ed80 100644
+--- a/lib/reviewedManufacturerModelText.ts
++++ b/lib/reviewedManufacturerModelText.ts
+@@ -3,6 +3,7 @@ import products from "./uploadCatalogProducts.json" with {type:"json"};
+ import food from "./uploadFoodDrinkCatalog.json" with {type:"json"};
+ import roster from "./reviewedManufacturerModelRoster.json" with {type:"json"};
+ import type {WebLabelLine} from "./readLocalWebLabel.ts";
++import {hasPrintedSensitiveMarker} from "./localPrintedSensitiveText.ts";
+ export const LOCAL_MANUFACTURER_MODEL_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW==="1";
+ // The same scope governs source-reviewed model choices and the composer panel.
+ export function supportsReviewedManufacturerCategory(category:unknown):category is ManufacturerModelPick["product"]["category"]{
+@@ -112,6 +113,20 @@ export function reviewedManufacturerModelText(lines:readonly WebLabelLine[],cate
+       (readable[0].confidence>=.96&&readable[1].confidence>=.92);
+     return qualified&&fields.some(field=>literal(readable[0].text)===maker&&literal(readable[1].text)===field&&calibratedStylePair(readable[0].bounds,readable[1].bounds));
+   }
++  if(row.brand.slug==="chamberlain"||row.brand.slug==="genie"){
++    // Only reviewed, complete model fields. A bare numerical Genie marking
++    // could be an address, access code, date or other hardware label. Require
++    // exact maker and explicit MODEL field with strict one/two readable lines
++    // and adjacent bounds. Never infer an item from serial/access/setup text.
++    const readable=lines.filter(line=>line&&Number.isFinite(line.confidence)&&line.confidence>=.75);
++    if(readable.length<1||readable.length>2||readable.some(line=>!valid(line)||line.confidence<.94||hasPrintedSensitiveMarker(line.text)))return false;
++    const literal=(value:string)=>value.normalize("NFKC").trim().replace(/\s+/gu," ").toLowerCase();
++    const code=literal(row.product.model);
++    if(row.brand.slug==="genie"?!/^\d{4}$/.test(code):!/^b\d{4}t$/.test(code))return false;
++    const fields=["model","model no","model no.","model number"].flatMap(prefix=>[prefix+" "+code,prefix+": "+code,prefix+":"+code]);
++    return readable.length===1?fields.some(field=>literal(readable[0].text)===maker+" "+field):
++     fields.some(field=>literal(readable[0].text)===maker&&literal(readable[1].text)===field&&calibratedStylePair(readable[0].bounds,readable[1].bounds));
++  }
+   if(row.brand.slug==="shark"||row.brand.slug==="govee"){
+     // A short maker word or bare five-character code is not proof
+     // of a vacuum or lighting model. Require a complete explicit MODEL field and exact maker,
+diff --git a/scripts/build-reviewed-manufacturer-model-roster.mjs b/scripts/build-reviewed-manufacturer-model-roster.mjs
+index 1f25c31..12b9e83 100644
+--- a/scripts/build-reviewed-manufacturer-model-roster.mjs
++++ b/scripts/build-reviewed-manufacturer-model-roster.mjs
+@@ -29,7 +29,8 @@ const homeModelKeys=new Set(["vitamix/vitamix-e310","ninja/ninja-creami-nc301","
+  "ikea/ikea-billy-20522046","ikea/ikea-kallax-20631663","ikea/ikea-lack-80104268",
+  "ikea/ikea-strandmon-90359829","ikea/ikea-alex-00473546","ikea/ikea-hemnes-70576193",
+  "shark/shark-nv360","shark/shark-la492","shark/shark-rv2120ae",
+- "govee/govee-h6076","govee/govee-h6022","govee/govee-h617f","govee/govee-h617g","govee/govee-h61b3","govee/govee-h61b6"]);
++ "govee/govee-h6076","govee/govee-h6022","govee/govee-h617f","govee/govee-h617g","govee/govee-h61b3","govee/govee-h61b6",
++ "chamberlain/chamberlain-b4603t","chamberlain/chamberlain-b4613t","chamberlain/chamberlain-b6713t","genie/genie-2055","genie/genie-6172","genie/genie-7155"]);
+ // These manufacturer pages explicitly list model identifiers, but some
+ // cover more than one length. Keep family-page evidence separate from a
+ // model-specific link or image, and require the exact reviewed model key.
+@@ -64,7 +65,14 @@ export function buildReviewedManufacturerModelRoster(docs,starterBrands=brands,s
+    item.source?.type==="manufacturer"&&item.source.scope==="manufacturer-family-page"&&item.source.market==="US"&&
+    item.source.url==="https://www.pioneerdj.com/en/product/"+reviewedPioneerFamilyPages.get(item.modelNumber)+"/"&&item.variants?.length===0&&
+    item.status==="active"&&item.subcategoryPath.join("/")==="audio/dj-equipment"&&/^\d{4}-\d{2}-\d{2}$/.test(item.source.lastVerifiedAt);
+-  if((!approved.has(doc.brand.slug+"/"+item.slug)&&!reviewedOrderTable&&!reviewedGoveeFamily&&!reviewedPioneerFamily)||WITHHELD_GENERIC_MODEL_KEYS.has(doc.brand.slug+"/"+item.slug)||!["automotive","fashion","electronics"].includes(doc.category)&&!(doc.category==="home"&&homeModelKeys.has(doc.brand.slug+"/"+item.slug)&&item.source?.market==="US"))continue;
++  // Manufacturer model overview is sufficient metadata for a strict
++  // explicit label review, not an exact product page or source link.
++  const reviewedGarageOpener=doc.category==="home"&&item.name==="Garage Door Opener "+item.modelNumber&&item.subcategoryPath.join("/")==="home-improvement/garage-door-openers"&&
++   item.variants?.length===0&&item.source?.type==="manufacturer"&&item.source.market==="US"&&/^\d{4}-\d{2}-\d{2}$/.test(item.source.lastVerifiedAt)&&
++   ((doc.brand.slug==="chamberlain"&&doc.brand.name==="Chamberlain"&&["B4603T","B4613T","B6713T"].includes(item.modelNumber)&&item.slug==="chamberlain-"+item.modelNumber.toLowerCase()&&item.source.url==="https://www.chamberlain.com/garage-door-openers/high-tech/"&&item.source.scope==="manufacturer-family-page")||
++    (doc.brand.slug==="genie"&&doc.brand.name==="Genie"&&["2055","6172","7155"].includes(item.modelNumber)&&item.slug==="genie-"+item.modelNumber&&item.source.url==="https://www.geniecompany.com/garage-door-opener-/model-"+item.modelNumber));
++  if(["chamberlain","genie"].includes(doc.brand.slug)&&!reviewedGarageOpener)continue;
++  if((!approved.has(doc.brand.slug+"/"+item.slug)&&!reviewedOrderTable&&!reviewedGoveeFamily&&!reviewedPioneerFamily&&!reviewedGarageOpener)||WITHHELD_GENERIC_MODEL_KEYS.has(doc.brand.slug+"/"+item.slug)||!["automotive","fashion","electronics"].includes(doc.category)&&!(doc.category==="home"&&homeModelKeys.has(doc.brand.slug+"/"+item.slug)&&item.source?.market==="US"))continue;
+   const model=item.modelNumber;
+   if(doc.brand.slug==="ikea"&&(!/^\d{3}\.\d{3}\.\d{2}$/.test(model??"")||!item.source?.url?.endsWith("-"+model.replaceAll(".","")+"/")||item.variants?.length!==0))continue;
+   if(doc.brand.slug==="shark"&&(!/^[A-Z0-9]{5,8}$/.test(model??"")||!item.source?.url?.startsWith("https://www.sharkninja.com/")||!item.source.url.endsWith("/"+model+".html")||item.variants?.length!==0))continue;
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 8d2500c..7ec5353 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -27,7 +27,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(mode==="home-tagged"&&homeCreatorViewerJourney){
+   if(["libbey-source","libbey-source-off","ikea-source","ikea-source-off","riedel-source","riedel-source-off","oxo-source","oxo-source-off"].includes(officialPageMode))return officialPageMode;
+   if(["libbey-manual","libbey-manual-off","bialetti-manual","bialetti-manual-off","glencairn-manual","glencairn-manual-off"].includes(knownBrandMode))return knownBrandMode;
+-  if(["home-ninja-air-on","home-ninja-collection-on","ikea-article-on","ikea-article-off","ikea-article-home-on","ikea-article-home-off"].includes(manufacturerModelMode))return manufacturerModelMode;
++  if(["home-ninja-air-on","home-ninja-collection-on","ikea-article-on","ikea-article-off","ikea-article-home-on","ikea-article-home-off","garage-opener-model-on","garage-opener-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+   if(officialPageMode==="home-kitchen")return officialPageMode;
+  }
+  if(mode==="rep-fitness-tagged"&&repCreatorViewerJourney&&["rep-fitness","powerblock","powerblock-off"].includes(officialPageMode))return officialPageMode;
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 68959cc..f6a3bb2 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -66,6 +66,8 @@ const baseSuites = Object.freeze({
+   manufacturerRalphStyleOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_MANUFACTURER_MODEL:"ralph-style-on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   manufacturerRalphStyleOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_MANUFACTURER_MODEL:"ralph-style-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   manufacturerAcneStyleOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_MANUFACTURER_MODEL:"acne-style-on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  manufacturerGarageOpenerModelOn:{PENCHANT_SMOKE_MANUFACTURER_MODEL:"garage-opener-model-on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  manufacturerGarageOpenerModelOff:{PENCHANT_SMOKE_MANUFACTURER_MODEL:"garage-opener-model-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   manufacturerPreselectedHomeControlledWebKit:{PENCHANT_SMOKE_MANUFACTURER_MODEL:"ikea-article-home-on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" ,PENCHANT_SMOKE_PRESELECTED_HOME_CONTROLLED_RECEIPT:"1",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   manufacturerPreselectedHomeOn:{PENCHANT_SMOKE_MANUFACTURER_MODEL:"ikea-article-home-on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   manufacturerPreselectedHomeOff:{PENCHANT_SMOKE_MANUFACTURER_MODEL:"ikea-article-home-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+@@ -1864,6 +1866,8 @@ const webkitPhotoPilotParity = Object.freeze({
+   webkitParityRedBullAdjacentSplitCropRecovery:"redBullAdjacentSplitCropRecovery",
+   webkitParityRedBullAdjacentSplitVetoOn:"redBullAdjacentSplitVetoOn",
+   webkitParityRedBullAdjacentSplitVetoOff:"redBullAdjacentSplitVetoOff",
++  webkitParityGarageOpenerModelOn:"manufacturerGarageOpenerModelOn",
++  webkitParityGarageOpenerModelOff:"manufacturerGarageOpenerModelOff",
+   webkitParityPreselectedHomeOn:"manufacturerPreselectedHomeOn",
+   webkitParityPreselectedHomeOff:"manufacturerPreselectedHomeOff",
+   webkitParityPrintedSensitiveReview:"recoveredPrintedSensitiveReview",
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index 8a1fe84..ee48323 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -90,3 +90,5 @@ test("garage opener exact creator journeys cannot complete via generic Home rout
+ test("private sensitive label review requires the exact creator endpoint",()=>assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode:"printed-sensitive-review"}),"printed-sensitive-review"));
+ 
+ test("preselected Home manufacturer recognition on and off require exact creator endpoints",()=>{for(const manufacturerModelMode of ["ikea-article-home-on","ikea-article-home-off"])assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{manufacturerModelMode,homeCreatorViewerJourney:true}),manufacturerModelMode);});
++
++test("garage opener marked model on and off require distinct exact creator terminals",()=>{for(const manufacturerModelMode of ["garage-opener-model-on","garage-opener-model-off"])assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{manufacturerModelMode,homeCreatorViewerJourney:true}),manufacturerModelMode);});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 762e31f..12322bd 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -806,7 +806,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(["on","frame"].includes(process.env.PENCHANT_SMOKE_PADDED_CURVED_BRAND)?{EXPO_PUBLIC_PENCHANT_LOCAL_PADDED_CURVED_LABEL_REVIEW:"1"}:{}),
+       ...(["on","cancel","conflict","account","sparse-retry","sparse-conflict","sparse-disabled","sparse-cancel","sparse-near-conflict"].includes(process.env.PENCHANT_SMOKE_QUICK_CURVED_BRAND)?{EXPO_PUBLIC_PENCHANT_LOCAL_QUICK_PRINTED_BRAND_REVIEW:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_QUICK_CURVED_BRAND==="sparse-disabled"?{EXPO_PUBLIC_PENCHANT_SPARSE_LABEL_REVIEW:"0"}:{}),
+-      ...(["on","category-on","coexist","electronics-on","electronics-sony-on","acne-style-on","ralph-style-on","bosch-model-on","bosch-source-on","bosch-fallback","mitutoyo-fallback","mitutoyo-model-on","stanley-model-on","home-model-on","shark-model-on","govee-model-on","dj-model-on","ikea-article-on","ikea-article-home-on","home-ninja-on","home-ninja-air-on","home-ninja-collection-on"].includes(manufacturerModelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW:"1"}:{}),
++      ...(["on","category-on","coexist","electronics-on","electronics-sony-on","acne-style-on","ralph-style-on","bosch-model-on","bosch-source-on","bosch-fallback","mitutoyo-fallback","mitutoyo-model-on","stanley-model-on","home-model-on","shark-model-on","govee-model-on","dj-model-on","ikea-article-on","ikea-article-home-on","garage-opener-model-on","home-ninja-on","home-ninja-air-on","home-ninja-collection-on"].includes(manufacturerModelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW:"1"}:{}),
+       ...(["on","ocr-on","split-ocr-on","split-confirm-on"].includes(levisCareLabelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_LEVIS_CARE_LABEL_REVIEW:"1"}:{}),
+       ...(["review","review-package","review-dewalt-package","review-milwaukee-package","review-knipex-part"].includes(workshopLabelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_WORKSHOP_LABEL_REVIEW:"1"}:{}),
+       ...(photoProductLabel?{EXPO_PUBLIC_PENCHANT_PHOTO_PRODUCT_LABEL:"1"}:{}),
+@@ -19097,6 +19097,37 @@ test(discoveryPhotoRecovery
+             return;
+           }
+ 
++          if(manufacturerModelMode.startsWith("garage-opener-model-")){
++            const enabled=manufacturerModelMode.endsWith("-on"),button=name=>page.getByRole("button",{name,exact:true}),maker=enabled?"Genie":"Chamberlain",model=enabled?"6172":"B4613T",product="Garage Door Opener "+model;
++            await button("Category: Home").press("Enter");
++            if(enabled){
++              const render=async wording=>Buffer.from(await page.evaluate(wording=>{
++                const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,c.width,c.height);g.fillStyle="black";g.textAlign="center";
++                let n=120;g.font="bold "+n+"px Arial";while(g.measureText(wording).width>1590){n-=4;g.font="bold "+n+"px Arial";}g.fillText(wording,850,210);return c.toDataURL("image/png").split(",")[1];
++              },wording),"base64");
++              const noMatch=visibleText("No supported product label was recognized. Your photo and caption are unchanged."),read=button("Read label privately");
++              await page.evaluate(()=>{globalThis.__syntheticOpenerModelReads=[];const NativeWorker=globalThis.Worker;globalThis.Worker=class extends NativeWorker{constructor(url,options){super(url,options);if(String(url).includes("/penchant-local-label-v1/recognize-worker.js"))this.addEventListener("message",e=>{if(e.data?.type==="complete")globalThis.__syntheticOpenerModelReads.push(e.data.labels);});}};});
++              const scan=async(words)=>{const before=await page.evaluate(()=>globalThis.__syntheticOpenerModelReads.length);await labelFile.setInputFiles({name:"fixture-garage-opener-label.png",mimeType:"image/png",buffer:await render(words)});await read.press("Enter");await page.waitForFunction(n=>globalThis.__syntheticOpenerModelReads.length>n,before);return page.evaluate(()=>globalThis.__syntheticOpenerModelReads.at(-1));};
++              for(const words of ["GENIE 6172","GENIE ACCESS CODE 6172","GENIE MODEL NO. 6172-TKV"]){await scan(words);await noMatch.waitFor();assert.equal(await apply.count(),0);assert.equal(await brand.inputValue(),"");assert.equal(publishWrites,0);}
++              const chamber=await scan("CHAMBERLAIN MODEL NO. B4613T");assert.ok(chamber.some(l=>l.text.toUpperCase()==="CHAMBERLAIN MODEL NO. B4613T"),JSON.stringify(chamber));
++              const chamberStrong=chamber.some(l=>l.text.toUpperCase()==="CHAMBERLAIN MODEL NO. B4613T"&&l.confidence>=.94);
++              // The actual older Chromium worker read this complete long
++              // line at .93; keep the .94 threshold instead of adapting it
++              // to pass a single synthetic image.
++              if(chamberStrong)await visibleText("Suggested from the label: Garage Door Opener B4613T · Home. Exact printed manufacturer model; confirm the object. No variant or link is inferred.").waitFor();
++              else {await noMatch.waitFor();assert.equal(await apply.count(),0);}
++              assert.equal(await brand.inputValue(),"");
++              const genie=await scan("GENIE MODEL NO. 6172");assert.ok(genie.some(l=>l.text.toUpperCase()==="GENIE MODEL NO. 6172"&&l.confidence>=.94),JSON.stringify(genie));
++              await visibleText("Suggested from the label: "+product+" · Home. Exact printed manufacturer model; confirm the object. No variant or link is inferred.").waitFor();
++              assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);await apply.press("Enter");
++            }else{
++              await labelFile.waitFor({state:"detached"});assert.equal(await apply.count(),0);await brand.fill(maker);await button("Brand suggestion: "+maker).press("Enter");
++              const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await search.fill(model);await button("Product suggestion: "+product+", "+model).press("Enter");
++            }
++            assert.equal(await brand.inputValue(),maker);await visibleText("Home · Filled from the product").waitFor();
++            assert.equal(await page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}).inputValue(),"");assert.equal(await button("Add official product page").count(),0);
++            await publishPhotoOnlyFromUnrecognizedLabel(fixtureAvatarPng,true,maker,product,{id:null,category:"home",creatorLeaf:"Garage Door Openers"});completeCreatorEndpoint(manufacturerModelMode);return;
++          }
+           if(manufacturerModelMode.startsWith("ikea-article-home-")){
+             const controlled=process.env.PENCHANT_SMOKE_PRESELECTED_HOME_CONTROLLED_RECEIPT==="1",enabled=manufacturerModelMode.endsWith("-on"),maker="IKEA",model="004.735.46",product="ALEX Drawer Unit, white, 14 1/8 x 27 1/2 in",button=name=>page.getByRole("button",{name,exact:true});
+             await button("Category: Home").press("Enter");assert.equal(await button("Category: Home").getAttribute("aria-pressed"),"true");
+diff --git a/scripts/test-reviewed-garage-opener-catalog.mjs b/scripts/test-reviewed-garage-opener-catalog.mjs
+index ef21f5d..fce5662 100644
+--- a/scripts/test-reviewed-garage-opener-catalog.mjs
++++ b/scripts/test-reviewed-garage-opener-catalog.mjs
+@@ -25,7 +25,7 @@ test("six reviewed garage opener parents preserve exact brand/model while barrin
+    assert.equal(p.source.url,d===chamberlain?"https://www.chamberlain.com/garage-door-openers/high-tech/":"https://www.geniecompany.com/garage-door-opener-/model-"+p.modelNumber);
+    assert.deepEqual(p.variants,[]);
+    for(const k of ["upc","gtin","mpn","price","compatibility","installation","availability","serialNumber","accessCode"])assert.equal(p[k],undefined);
+-   assert.ok(!printed.some(o=>o.product===p.slug));assert.ok(!official.some(o=>o.key===p.slug));
++   assert.ok(printed.some(o=>o.product===p.slug&&o.model===p.modelNumber&&o.brand===d.brand.slug));assert.ok(!official.some(o=>o.key===p.slug));
+    const choice=fromStarter(products.find(o=>o.slug===p.slug));
+    assert.deepEqual(choice,{id:null,key:p.slug,name:p.name,model:p.modelNumber,category:"home"});
+    assert.equal(officialProductSource({...d.brand,id:null},choice),null);
+diff --git a/scripts/test-reviewed-garage-opener-model.mjs b/scripts/test-reviewed-garage-opener-model.mjs
+new file mode 100644
+index 0000000..a882dd5
+--- /dev/null
++++ b/scripts/test-reviewed-garage-opener-model.mjs
+@@ -0,0 +1,45 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import chamberlain from "../catalog-data/home/chamberlain.json" with {type:"json"};
++import genie from "../catalog-data/home/genie.json" with {type:"json"};
++import {reviewedManufacturerModelText} from "../lib/reviewedManufacturerModelText.ts";
++import {localWebLabelSuggestion,localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {reviewNativeVisionPhoto} from "../lib/nativeVisionLabelPolicy.ts";
++import {officialProductSource} from "../lib/officialProductSource.ts";
++import {buildReviewedManufacturerModelRoster} from "./build-reviewed-manufacturer-model-roster.mjs";
++import {planVisualReferenceAcquisition} from "./plan-visual-reference-acquisition.mjs";
++const docs=[chamberlain,genie],enabled=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW==="1";
++const line=(text,confidence=.98,bounds)=>({text,confidence,...(bounds?{bounds}:{})});
++const makerBounds={left:.3,top:.2,right:.7,bottom:.31},codeBounds={left:.15,top:.35,right:.85,bottom:.46};
++test("six source-reviewed exact models need literal maker and MODEL field, never a bare numeric code or inferred package",()=>{
++ const entries=buildReviewedManufacturerModelRoster(docs);assert.equal(entries.length,6);
++ for(const d of docs)for(const p of d.products){
++  const maker=d.brand.name.toUpperCase(),code=p.modelNumber,a=line(maker,.98,makerBounds),b=line("MODEL NO. "+code,.98,codeBounds);
++  for(const labels of [[a,b],[line(maker+" MODEL: "+code)],[line(maker+" MODEL:"+code)]]){
++   const pick=reviewedManufacturerModelText(labels,"home");assert.equal(pick?.product.key,p.slug);assert.equal(pick.product.id,null);assert.equal(pick.brand.id,null);assert.equal(officialProductSource(pick.brand,pick.product),null);
++   assert.equal(localWebLabelSuggestion(labels,"home")?.product.key,enabled?p.slug:undefined);assert.equal(localAutomaticLabelPick(labels,"home"),null);
++  }
++  for(const labels of [[a,line(code,.98,codeBounds)],[a,line("SERIAL NUMBER "+code,.98,codeBounds)],[a,line("ACCESS CODE "+code,.98,codeBounds)],[a,line("STYLE NO. "+code,.98,codeBounds)],[a,line("MODEL NO. "+code+"-TKV",.98,codeBounds)],[a,b,line("PASSWORD FABLE",.8)],[a,b,line("UNKNOWN ADDITIONAL WORDS",.8)],[a,{...b,confidence:.93}],[a,{...b,bounds:undefined}],[a,{...b,bounds:{...codeBounds,top:.8,bottom:.9}}],[b,a],[b],[line("UNKNOWN MODEL "+code)]]){
++   assert.equal(reviewedManufacturerModelText(labels,"home"),null,JSON.stringify(labels));assert.equal(localAutomaticLabelPick(labels,"home"),null);
++  }
++  assert.equal(reviewedManufacturerModelText([a,b],"automotive"),null);
++ }
++});
++test("native exact garage opener review is optional and manual; no access information, hardware operation, link or automatic tag",async()=>{
++ for(const [maker,code,key] of [["GENIE","6172","genie-6172"],["CHAMBERLAIN","B4613T","chamberlain-b4613t"]]){
++  const defaults={photo:{uri:"file:///private/fixture.jpg",width:600,height:600,fileSize:10000},stillCurrent:()=>true,signal:new AbortController().signal,automatic:true,autoFill:true,selectedCategory:"home"};
++  const result=await reviewNativeVisionPhoto({...defaults,read:async()=>({labels:[line(maker+" MODEL NO. "+code)]})});
++  assert.equal(result.state,enabled?"ready":"empty");if(enabled){assert.equal(result.automatic,false);assert.equal(result.pick.product.key,key);}
++  for(const labels of [[line(maker+" "+code)],[line(maker+" MODEL NO. "+code),line("SETUP CODE FABLE",.9)]])
++   assert.equal((await reviewNativeVisionPhoto({...defaults,read:async()=>({labels})})).state,"empty");
++ }
++});
++test("garage opener roster cannot widen beyond reviewed sources or exact model identity",()=>{
++ const mutations=[copy=>copy.products[0].source.url="https://www.chamberlain.com/p/UNVERIFIED",copy=>delete copy.products[0].source.scope,copy=>copy.products[0].name="Other fixture product",copy=>copy.products[0].variants=[{slug:"unknown"}],copy=>copy.products[0].modelNumber="B4603TC",copy=>copy.brand.name="Different brand"];
++ for(const mutate of mutations){
++  const copy=structuredClone(chamberlain);mutate(copy);
++  assert.ok(!buildReviewedManufacturerModelRoster([copy]).some(row=>row.product==="chamberlain-b4603t"));
++ }
++});
++
++test("Chamberlain model overview is not an exact visual-reference product page",()=>{const rows=planVisualReferenceAcquisition(docs).rows;for(const row of rows){assert.equal(row.referenceReady,false);if(row.key.startsWith("chamberlain/")){assert.equal(row.publisherProductPageReviewable,false);assert.equal(row.productPage,null);assert.equal(row.publisherFamilyPageReviewable,true);}}});
+diff --git a/scripts/test-reviewed-manufacturer-model-text.mjs b/scripts/test-reviewed-manufacturer-model-text.mjs
+index 14363ed..0fe6b89 100644
+--- a/scripts/test-reviewed-manufacturer-model-text.mjs
++++ b/scripts/test-reviewed-manufacturer-model-text.mjs
+@@ -252,7 +252,7 @@ test("Polo parent numeric style fields require the complete maker and exact expl
+ 
+ test("Home exact manufacturer model fields require explicit code, strong aligned maker or complete line; no generic model or variant inference",()=>{
+  const entries=buildReviewedManufacturerModelRoster(readRepositoryVisualCatalog()).filter(r=>r.category==="home"&&r.brand!=="ikea");
+- assert.deepEqual(entries.map(r=>[r.brand,r.model]),[["govee","H6022"],["govee","H6076"],["govee","H617F"],["govee","H617G"],["govee","H61B3"],["govee","H61B6"],["ninja","NC301"],["ninja","DZ550"],["shark","LA492"],["shark","NV360"],["shark","RV2120AE"],["vitamix","E310"]]);
++ assert.deepEqual(entries.map(r=>[r.brand,r.model]),[["chamberlain","B4603T"],["chamberlain","B4613T"],["chamberlain","B6713T"],["genie","2055"],["genie","6172"],["genie","7155"],["govee","H6022"],["govee","H6076"],["govee","H617F"],["govee","H617G"],["govee","H61B3"],["govee","H61B6"],["ninja","NC301"],["ninja","DZ550"],["shark","LA492"],["shark","NV360"],["shark","RV2120AE"],["vitamix","E310"]]);
+  for(const r of entries){
+   const maker=r.brand.toUpperCase(),field="MODEL NO. "+r.model;
+   const a={text:maker,confidence:.98,bounds:{left:.25,top:.20,right:.75,bottom:.30}},b={text:field,confidence:.97,bounds:{left:.15,top:.34,right:.85,bottom:.44}};
