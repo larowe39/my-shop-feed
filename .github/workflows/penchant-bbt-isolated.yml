@@ -22,14 +22,24 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Filtered collection actual touch and drag Chromium
+          - group: Steelcase family typed creator-viewer Chromium
             engine: chromium
             mode: app
-            suites: '--suite privateCollectionFilteredOrganizer --keep-going'
-          - group: Filtered collection keyboard organizer WebKit
+            suites: '--suite steelcaseTypedCreatorViewer --keep-going'
+          - group: Steelcase family typed creator-viewer WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitPrivateCollectionFilteredOrganizer --keep-going'
+            suites: '--suite webkitSteelcaseTypedCreatorViewer --keep-going'
+          - group: Steelcase printed maker review Chromium
+            engine: chromium
+            mode: app
+            suites: '--suite steelcasePrintedCreatorViewer --keep-going'
+          - group: Steelcase catalog readiness and policy
+            engine: none
+            mode: policy
+          - group: Steelcase shared native source maps
+            engine: none
+            mode: native
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -7334,6 +7344,27 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified actual filtered collection organizer regression fixture.")
           PYOVERLAY
+      - name: Verify exact Steelcase chair family catalog and photo funnel overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/steelcase-chair-family")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert m["sourceCommit"]=="e7bb611119f372489b2dab3221e7d1b55c975812" and m["baseSource"]=="c21e26ed342514eb25da8608299a6636993c3bdf"
+          assert m["baseOverlaySha256"]=="24c218d1dd5cccfc0b17df57a65ed9b423e7f03fbfe709262918773d59b64ce1"
+          assert len(m["files"])==11 and sha(patch)==m["patchSha256"]=="54d8d939ce554708221808a66a5a1891fde8038e2c6727ce218d5fb6653ee612"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("scripts/","lib/","catalog-data/"))
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified six Steelcase family sources, exact creator label funnel, and read-only readiness.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -7350,7 +7381,23 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify filtered photo organization and exact other-list membership
+      - name: Verify Steelcase source catalog, policies and disposable metadata
+        if: matrix.mode == 'policy'
+        timeout-minutes: 12
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node scripts/validate-catalog-data.js
+          node scripts/sync-upload-catalog-starter.mjs --check
+          node scripts/reviewed-catalog-baseline.mjs --check
+          node --test scripts/test-reviewed-steelcase-chair-catalog.mjs scripts/test-staging-steelcase-chair-readiness.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-glencairn-catalog.mjs
+          npx --no-install tsc --noEmit
+      - name: Verify shared native Steelcase catalog and creator photo source
+        if: matrix.mode == 'native'
+        timeout-minutes: 12
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture --older-public-label-fixture lib/creatorTaggedFitnessBrowse.ts components/TaggedUploadFields.tsx lib/uploadProductSuggestionRank.ts
+      - name: Verify Steelcase creator photo to returning viewer
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:

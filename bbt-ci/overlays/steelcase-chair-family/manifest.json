@@ -1,0 +1,64 @@
+{
+  "sourceCommit": "e7bb611119f372489b2dab3221e7d1b55c975812",
+  "sourceTree": "66d942c594e3555088609f04395e6fa9641d49dc",
+  "baseSource": "c21e26ed342514eb25da8608299a6636993c3bdf",
+  "baseOverlaySha256": "24c218d1dd5cccfc0b17df57a65ed9b423e7f03fbfe709262918773d59b64ce1",
+  "patchSha256": "54d8d939ce554708221808a66a5a1891fde8038e2c6727ce218d5fb6653ee612",
+  "files": [
+    {
+      "path": "catalog-data/home/zz-batch-2/steelcase.json",
+      "beforeSha256": "e880a6275770fbff8c3a36af0ff56a19b9faae8bda47867bdbd47c9faecbd25f",
+      "afterSha256": "7b869fc66dfd87e6cf45c857d2c68da537b11d7202ba8cdba0846030d5f79ab2"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "48b0788138679882ab3244bb3c1def1ffbf3c6cf0159ddfb304c136d2554985b",
+      "afterSha256": "ff9b3cf5fa1ef3253202c0ec73b76bfab76060f1d30b7f9f9c2fbef1f98c2ce4"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "a522a0d8c36eb3561ddff9d9b1e9bf15edcca19cbb2674c4c13e092c9cae94bd",
+      "afterSha256": "7ff4ce7aaea6d72187b573b3c2f3874e4e781b537d956c492e1bf2507ad0c962"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "63137e8fd26632fcaa39d7b86c103e1c966a9f3a292735bb39c29684a05b3684",
+      "afterSha256": "6d9b3e3b98f812479ab2fcaf72bf8b7e389a2f7af5649b375bc603e0a25371a8"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "9abf85687a9d9fe4e953e29d05180f4397ca56b487ecd5f009943bb3cb473c26",
+      "afterSha256": "c8581b049506c50bb12dc54221c1e35af863cae4b02ffc22e9e6eeda0fafd8e4"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "3c6eced16713510c5b65222a4313edb1d2fdb660c51a30aa13932b4d8892fa32",
+      "afterSha256": "bae45e9480a3a4c404f034d951f068b5b64e42f6e649a387563dbe5fa44fe7ed"
+    },
+    {
+      "path": "scripts/staging/read-steelcase-chair-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "27b4f6a6ca2162b66a0e2bd97113eb9e5f797a7297bd7891a46fe5e8ea494529"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "f5a2a736d7722478af31f6e1e32eb7f31bbe0a70608857fafc0f06fbde7eb91f",
+      "afterSha256": "0b6b40007da25869657e013c3413a2cf9633bb11903c3209069d126901b445cc"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "285b4eab25bb798273c61bce7356d4795a1b72b1ecad7c2cacaad503d09a9006",
+      "afterSha256": "913225c82026142aeb8f71b3030924bce1e92826231052b88405d7d4fdc8166a"
+    },
+    {
+      "path": "scripts/test-reviewed-steelcase-chair-catalog.mjs",
+      "beforeSha256": null,
+      "afterSha256": "9b8db238c91e133d0035a66d3301c8bf2e4dc3d3f71758ea31972f69890e6a15"
+    },
+    {
+      "path": "scripts/test-staging-steelcase-chair-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "65e13997a5df9fd412545f1df3030b004405f99e64870442f66aa9cbe28dd18d"
+    }
+  ]
+}
