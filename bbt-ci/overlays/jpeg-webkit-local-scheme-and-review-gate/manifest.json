@@ -1,0 +1,29 @@
+{
+  "baseSource": "e10f79b0180b9d075b2ef2ef241450d136d39c4e",
+  "candidateSource": "d2643ae749e6a8c10461481b28f027a9072dee54",
+  "baseOverlaySha256": "4aab213a24daa37ed543bb88eb5586b023ad12e3ee2a24198a56107eec79dd06",
+  "patchSha256": "0079683b41cd30c83a0a0932a572073ee2856745b184a77a6d16b07b977ce46a",
+  "scope": "Standalone WebKit local blob scope and exact optional Safari-only review profile; no runtime behavior change.",
+  "files": [
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "1704f603ec3d55cfbf8f0a3a5c1a2249276a929c9341f13c01c948aa5c67e579",
+      "afterSha256": "563c27054100956b5adea571a2c2e6acbfde1df84ac1f6e6b472e034326cb1e0"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "d4e885b903997809055209c04ee50d23d1ea88a9b4b73bd56456dfcea4fd7767",
+      "afterSha256": "75e81895cadf061f69fa9c8bdc2c800480b4827c92ab877f8bf9be02736828d1"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "2bc8850083daa889f2390abbce1765d2c573bdfea20edfe8038790895f13be9f",
+      "afterSha256": "e94ccb50009a57c3ac1512afbf389bb2a71653aec6884a4b702d7577cd8c4281"
+    },
+    {
+      "path": "scripts/test-web-jpeg-upload-decoder.mjs",
+      "beforeSha256": "50ef69fc54e1d7495c883d798cf0d3c6ca66a871682bc764e45c94961c34a927",
+      "afterSha256": "f9a67cc270cf91b925b3ecd88e6b30a191e4dfe1faf5b8222f26fec295160f40"
+    }
+  ]
+}

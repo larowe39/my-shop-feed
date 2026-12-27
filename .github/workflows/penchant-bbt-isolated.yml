@@ -22,23 +22,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Reviewed JPEG generated copy Chromium
-            engine: chromium
-            mode: derivative
-            suites: ''
-          - group: Reviewed JPEG generated copy WebKit
+          - group: Correct standalone JPEG local scheme in WebKit
             engine: webkit
             mode: derivative
             suites: ''
-          - group: Actual staged small JPEG privacy retry and legacy off
-            engine: chromium
-            mode: app
-            suites: '--suite stagedBrowserJpegPrivacyReview --suite stagedBrowserJpegPrivacyReviewOff'
-          - group: Actual staged small JPEG privacy retry WebKit
-            engine: webkit
-            mode: app
-            suites: '--suite webkitStagedBrowserJpegPrivacyReview'
-          - group: JPEG privacy envelope and upload boundary policies
+          - group: JPEG privacy exact optional physical review gate
             engine: native
             mode: policy
             suites: ''
@@ -5517,6 +5505,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 9-file jpeg-exact-color-profile-and-upload overlay.")
           PYOVERLAY
+      - name: Verify exact jpeg-webkit-local-scheme-and-review-gate overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/jpeg-webkit-local-scheme-and-review-gate")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="4aab213a24daa37ed543bb88eb5586b023ad12e3ee2a24198a56107eec79dd06" and len(m["files"])==4
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="0079683b41cd30c83a0a0932a572073ee2856745b184a77a6d16b07b977ce46a"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 4-file jpeg-webkit-local-scheme-and-review-gate overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -5525,9 +5534,8 @@ jobs:
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-pilot-regressions.mjs scripts/test-jpeg-privacy-review.mjs scripts/test-staging-heic-upload.mjs scripts/test-photo-publish-diagnostic.mjs
+          node --test scripts/test-loopback-route-transport.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs lib/storeListingPhoto.ts lib/stagingHeicUpload.ts
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'
