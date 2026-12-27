@@ -1,0 +1,64 @@
+{
+  "baseSource": "093cc0c71504ba830fe2616e0267ddc31df6cbcb",
+  "sourceCommit": "b8763027927a24c572b8fb0332d0b8c60a1fec25",
+  "sourceTree": "5b051ed81d29ddd2581f3a496517184af5f0ce40",
+  "baseOverlaySha256": "6fe91f033b3046cf053b13b31c244be33887d693e7062d779e86b619954acb10",
+  "patchSha256": "a750004804c4a00285b1205f51a18a52c79dc6fdad3d03ae2d188cfaf5fee82b",
+  "files": [
+    {
+      "path": "catalog-data/electronics/zz-batch-2/viewsonic.json",
+      "beforeSha256": "efcc3ba2631b63e17f1814957712718a00e47fa259f132e96636c649657f5839",
+      "afterSha256": "9584e646b172020a7f9573ab2bfac4584955121374300f79f1fcf65a1caa3f69"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "e5a9fd5fa48c21db84b14309d8793ee113a0f0fa011e8c98294ca2359fae6f13",
+      "afterSha256": "48b0788138679882ab3244bb3c1def1ffbf3c6cf0159ddfb304c136d2554985b"
+    },
+    {
+      "path": "scripts/build-reviewed-manufacturer-model-roster.mjs",
+      "beforeSha256": "7e330fd99b1773a4035da59371e09384685a6ced9b6654ad353dba38505bc36b",
+      "afterSha256": "0b59f21ec69d54b6f1a4020399b0597f79031cb97408e08bd472f3f9867b1ed9"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "60798a465b5e232e215ff212dc4ca363b03bcb445ff641d505757b7fc3cf29af",
+      "afterSha256": "63137e8fd26632fcaa39d7b86c103e1c966a9f3a292735bb39c29684a05b3684"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "18ced6cd4ba2e173f453575343fa4114f01900dc47cf9da7cdb1143d91a1f307",
+      "afterSha256": "9abf85687a9d9fe4e953e29d05180f4397ca56b487ecd5f009943bb3cb473c26"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "1757618ddefa0ae17736e8538fffa244fd306a81e407c9d4c79aab98d9961499",
+      "afterSha256": "504568a0deea829f9f53c0fac5351a62a3344770a43964ad01208f0c3354121f"
+    },
+    {
+      "path": "scripts/staging/read-monitor-model-catalog-readiness.sql",
+      "beforeSha256": "84f9048a5ffa0fa7d0e461ae80091a637fbbfbcdeda66c0a98e44bfedda1dcd6",
+      "afterSha256": "7c00440d7252091635f75432f520d2959f8aaecee8a84cae4ea7ab742c541a8b"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "ae9c88dc273061d11e73c1cca70baf4e74c672fac659b61a229bb8fb440c38fe",
+      "afterSha256": "f5a2a736d7722478af31f6e1e32eb7f31bbe0a70608857fafc0f06fbde7eb91f"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "18d5747e1028dad143e692105b88e803f13eec4f5ac52da570febbef96a41b7c",
+      "afterSha256": "4913a4fa7284cb54724e6f607e0ce9f269d758f9f7e43c997fa17ed27392e70a"
+    },
+    {
+      "path": "scripts/test-reviewed-monitor-funnel.mjs",
+      "beforeSha256": "6a6eae5b4f20a2a2bd43e9a3913752abd9209f8446ece77d7322c5fd160021f9",
+      "afterSha256": "ef02eae6539397bdc275b1c5972af4512ce867d1b9649606f24a58624c25aea6"
+    },
+    {
+      "path": "scripts/test-staging-monitor-model-catalog-readiness.mjs",
+      "beforeSha256": "5a0003164dd31f2e830f1b92f14f2b0ee905c791d439fadaff0afef023f9ddff",
+      "afterSha256": "dbab4b1fcdcc67ca02cee967500db547cbb00358cd38530a479d919d6816f047"
+    }
+  ]
+}

@@ -1,0 +1,206 @@
+diff --git a/catalog-data/electronics/zz-batch-2/viewsonic.json b/catalog-data/electronics/zz-batch-2/viewsonic.json
+index 8bafb29e..d1d3a761 100644
+--- a/catalog-data/electronics/zz-batch-2/viewsonic.json
++++ b/catalog-data/electronics/zz-batch-2/viewsonic.json
+@@ -1 +1 @@
+-{"kind":"catalog","version":1,"category":"electronics","brand":{"slug":"viewsonic","name":"ViewSonic","websiteUrl":"https://www.viewsonic.com","description":"ViewSonic monitors and projectors"},"families":[{"slug":"elite","name":"Elite","subcategoryPath":["computers","monitors"]},{"slug":"vp","name":"VP Monitors","subcategoryPath":["computers"]},{"slug":"projectors","name":"Projectors","subcategoryPath":["televisions"]}],"products":[{"slug":"viewsonic-elite-xg270qg","name":"Elite XG270QG","family":"elite","subcategoryPath":["computers","monitors"],"modelNumber":"XG270QG","source":{"type":"manufacturer","url":"https://www.viewsonic.com/us/xg270qg-27-elite-1440p-1ms-165hz-ips-g-sync-gaming-monitor-with-ips-nano-color.html","lastVerifiedAt":"2026-12-27","market":"US","scope":"exact-product-page"}},{"slug":"viewsonic-elite-xg321ug","name":"Elite XG321UG","family":"elite","subcategoryPath":["computers","monitors"],"modelNumber":"XG321UG","source":{"type":"manufacturer","url":"https://www.viewsonic.com/us/xg321ug-32-4k-uhd-144hz-ips-g-sync-gaming-monitor-with-mini-led-hdr1400-nvidia-reflex-and-99-adobergb.html","lastVerifiedAt":"2026-12-27","market":"US","scope":"exact-product-page"}},{"slug":"viewsonic-vp3268a-4k","name":"VP3268a-4K","family":"vp","subcategoryPath":["computers"],"modelNumber":"VP3268a-4K"},{"slug":"viewsonic-vp2756-4k","name":"VP2756-4K","family":"vp","subcategoryPath":["computers"],"modelNumber":"VP2756-4K"},{"slug":"viewsonic-vx2776-4k-mhd","name":"VX2776-4K-MHD","family":"vp","subcategoryPath":["computers"],"modelNumber":"VX2776-4K-MHD"},{"slug":"viewsonic-x100-4k","name":"X100-4K Projector","family":"projectors","subcategoryPath":["televisions"],"modelNumber":"X100-4K"},{"slug":"viewsonic-x2-4k","name":"X2-4K Projector","family":"projectors","subcategoryPath":["televisions"],"modelNumber":"X2-4K"},{"slug":"viewsonic-m2e","name":"M2e Projector","family":"projectors","subcategoryPath":["televisions"],"modelNumber":"M2e"},{"slug":"viewsonic-px701-4k","name":"PX701-4K Projector","family":"projectors","subcategoryPath":["televisions"],"modelNumber":"PX701-4K"},{"slug":"viewsonic-px748-4k","name":"PX748-4K Projector","family":"projectors","subcategoryPath":["televisions"],"modelNumber":"PX748-4K"}]}
++{"kind":"catalog","version":1,"category":"electronics","brand":{"slug":"viewsonic","name":"ViewSonic","websiteUrl":"https://www.viewsonic.com","description":"ViewSonic monitors and projectors"},"families":[{"slug":"elite","name":"Elite","subcategoryPath":["computers","monitors"]},{"slug":"vp","name":"VP Monitors","subcategoryPath":["computers","monitors"]},{"slug":"vx","name":"VX Monitors","subcategoryPath":["computers","monitors"]},{"slug":"projectors","name":"Projectors","subcategoryPath":["televisions"]}],"products":[{"slug":"viewsonic-elite-xg270qg","name":"Elite XG270QG","family":"elite","subcategoryPath":["computers","monitors"],"modelNumber":"XG270QG","source":{"type":"manufacturer","url":"https://www.viewsonic.com/us/xg270qg-27-elite-1440p-1ms-165hz-ips-g-sync-gaming-monitor-with-ips-nano-color.html","lastVerifiedAt":"2026-12-27","market":"US","scope":"exact-product-page"}},{"slug":"viewsonic-elite-xg321ug","name":"Elite XG321UG","family":"elite","subcategoryPath":["computers","monitors"],"modelNumber":"XG321UG","source":{"type":"manufacturer","url":"https://www.viewsonic.com/us/xg321ug-32-4k-uhd-144hz-ips-g-sync-gaming-monitor-with-mini-led-hdr1400-nvidia-reflex-and-99-adobergb.html","lastVerifiedAt":"2026-12-27","market":"US","scope":"exact-product-page"}},{"slug":"viewsonic-vp3268a-4k","name":"VP3268a-4K","family":"vp","subcategoryPath":["computers","monitors"],"modelNumber":"VP3268a-4K","source":{"type":"manufacturer","url":"https://www.viewsonic.com/us/products/monitors/4kuhd-monitors/vp3268a-4k-32-colorprotm-4k-uhd-ips-monitor-with-90w-usb-c-rj45-srgb-and-hdr10.html","lastVerifiedAt":"2026-12-27","market":"US","scope":"exact-product-page"}},{"slug":"viewsonic-vp2756-4k","name":"VP2756-4K","family":"vp","subcategoryPath":["computers","monitors"],"modelNumber":"VP2756-4K","source":{"type":"manufacturer","url":"https://www.viewsonic.com/us/products/monitors/home-and-office/vp2756-4k-27-colorprotm-4k-uhd-ips-monitor-with-60w-usb-c-srgb-and-pantone-validated.html","lastVerifiedAt":"2026-12-27","market":"US","scope":"exact-product-page"}},{"slug":"viewsonic-vx2776-4k-mhd","name":"VX2776-4K-MHD","family":"vx","subcategoryPath":["computers","monitors"],"modelNumber":"VX2776-4K-MHD","source":{"type":"manufacturer","url":"https://www.viewsonic.com/us/products/monitors/vx2776-4k-mhd-27-4k-uhd-thin-bezel-ips-monitor-with-hdmi-and-displayport.html","lastVerifiedAt":"2026-12-27","market":"US","scope":"exact-product-page"}},{"slug":"viewsonic-x100-4k","name":"X100-4K Projector","family":"projectors","subcategoryPath":["televisions"],"modelNumber":"X100-4K"},{"slug":"viewsonic-x2-4k","name":"X2-4K Projector","family":"projectors","subcategoryPath":["televisions"],"modelNumber":"X2-4K"},{"slug":"viewsonic-m2e","name":"M2e Projector","family":"projectors","subcategoryPath":["televisions"],"modelNumber":"M2e"},{"slug":"viewsonic-px701-4k","name":"PX701-4K Projector","family":"projectors","subcategoryPath":["televisions"],"modelNumber":"PX701-4K"},{"slug":"viewsonic-px748-4k","name":"PX748-4K Projector","family":"projectors","subcategoryPath":["televisions"],"modelNumber":"PX748-4K"}]}
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index bfe0d9fc..3032dc7d 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -282,7 +282,7 @@ const reviewedGamingMakers=[nintendo,microsoft,valve];
+ const gamingMakerNames=new Set(reviewedGamingMakers.map(maker=>key(maker.brand.name)));
+ const gamingParents=new Set(["nintendo-switch","nintendo-switch-lite","nintendo-switch-oled","nintendo-switch-2","microsoft-xbox-series-x","microsoft-xbox-series-s","valve-steam-deck-oled"]);
+ const monitorMakerNames=new Set([key(dell.brand.name),key(benq.brand.name),key(viewsonic.brand.name)]);
+-const monitorParents=new Set(["dell-ultrasharp-u2723qe","dell-ultrasharp-u3223qe","dell-ultrasharp-u4025qw","dell-ultrasharp-u3423we","benq-pd3220u","benq-pd2705u","benq-mobiuz-ex3210u","benq-mobiuz-ex2710u","benq-mobiuz-ex270qm","viewsonic-elite-xg270qg","viewsonic-elite-xg321ug"]);
++const monitorParents=new Set(["dell-ultrasharp-u2723qe","dell-ultrasharp-u3223qe","dell-ultrasharp-u4025qw","dell-ultrasharp-u3423we","benq-pd3220u","benq-pd2705u","benq-mobiuz-ex3210u","benq-mobiuz-ex2710u","benq-mobiuz-ex270qm","viewsonic-elite-xg270qg","viewsonic-elite-xg321ug","viewsonic-vp3268a-4k","viewsonic-vp2756-4k","viewsonic-vx2776-4k-mhd"]);
+ const reviewedElectronicsMakers:typeof reviewedMakers=[jbl,sony,canon,nikon,otterbox,bowers,klipsch,bangOlufsen,pioneerDj,hisense,tcl,samsung,lg,...reviewedGamingMakers,dell,benq,viewsonic];
+ for(const maker of reviewedElectronicsMakers)for(const p of maker.products){
+  // Newly added Samsung and LG makers enter only the reviewed exact TV lane.
+diff --git a/scripts/build-reviewed-manufacturer-model-roster.mjs b/scripts/build-reviewed-manufacturer-model-roster.mjs
+index 0db78337..c9692a0f 100644
+--- a/scripts/build-reviewed-manufacturer-model-roster.mjs
++++ b/scripts/build-reviewed-manufacturer-model-roster.mjs
+@@ -28,7 +28,8 @@ const WITHHELD_GENERIC_MODEL_KEYS=new Set(["jbl/jbl-charge-5","jbl/jbl-boombox-3
+  // Source-reviewed computer display names are typed-only until separately calibrated.
+  "dell/dell-ultrasharp-u2723qe","dell/dell-ultrasharp-u3223qe","dell/dell-ultrasharp-u4025qw","dell/dell-ultrasharp-u3423we",
+  "benq/benq-pd3220u","benq/benq-pd2705u",
+- "benq/benq-mobiuz-ex3210u","benq/benq-mobiuz-ex2710u","benq/benq-mobiuz-ex270qm","viewsonic/viewsonic-elite-xg270qg","viewsonic/viewsonic-elite-xg321ug"]);
++ "benq/benq-mobiuz-ex3210u","benq/benq-mobiuz-ex2710u","benq/benq-mobiuz-ex270qm","viewsonic/viewsonic-elite-xg270qg","viewsonic/viewsonic-elite-xg321ug",
++ "viewsonic/viewsonic-vp3268a-4k","viewsonic/viewsonic-vp2756-4k","viewsonic/viewsonic-vx2776-4k-mhd"]);
+ // Home source pages verify exact model fields, never a model from a generic
+ // product name or a package-specific page. Keep this first cohort explicit.
+ // The manufacturer order table proves these four complete measuring-tool
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 3dcee478..fdb1c40b 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -18,7 +18,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+  if(["llbean-manual","llbean-manual-off"].includes(knownBrandMode))return knownBrandMode;
+  if(knownBrandMode==="arai-helmet-manual"&&["on","off"].includes(weakMakerGuidanceMode))return (weakMakerLedgerMode?"weak-maker-ledger-":"weak-maker-guidance-")+weakMakerGuidanceMode;
+- if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed","gaming-nintendo-source","gaming-microsoft-source","gaming-valve-source","monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
++ if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed","gaming-nintendo-source","gaming-microsoft-source","gaming-valve-source","monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"){
+   if(["mitutoyo-legacy","mitutoyo-legacy-off","starrett-manual","starrett-manual-off"].includes(knownBrandMode))return knownBrandMode;
+   if(["mitutoyo-model-on","mitutoyo-model-off","stanley-model-on","stanley-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index 04494394..4a583b89 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,13 +1,13 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "d709831d6c9c515f5b943ce78a00fcd8bd7575acf639098522388350dc4fe9a5",
++  "manifestSha256": "2f738714fff0b9ebefae6b84d8fcfb20b728523bed7d034607c6c524739f9b34",
+   "starterSha256": "536bd78e77cd0aa40a93fae2990fe17b041a37d449ab8cd2736235ea38707471",
+   "manifest": {
+     "files": 258,
+     "brands": 252,
+     "products": 1613,
+-    "sourceBackedProducts": 569,
++    "sourceBackedProducts": 572,
+     "directCodeProducts": 25,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 62efb598..0c23f317 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -349,6 +349,8 @@ const baseSuites = Object.freeze({
+   webkitMonitorBenqGamingCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"monitor-benq-gaming",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   monitorViewsonicCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"monitor-viewsonic"},
+   webkitMonitorViewsonicCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"monitor-viewsonic",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  monitorViewsonicOfficeCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"monitor-viewsonic-office"},
++  webkitMonitorViewsonicOfficeCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"monitor-viewsonic-office",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   gamingNintendoCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"gaming-source-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"gaming-nintendo"},
+   gamingNintendoSourceCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"gaming-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"gaming-nintendo-source"},
+   gamingNintendoPrintedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"gaming-source-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"gaming-nintendo-printed"},
+diff --git a/scripts/staging/read-monitor-model-catalog-readiness.sql b/scripts/staging/read-monitor-model-catalog-readiness.sql
+index dcdb3271..f0aba580 100644
+--- a/scripts/staging/read-monitor-model-catalog-readiness.sql
++++ b/scripts/staging/read-monitor-model-catalog-readiness.sql
+@@ -15,7 +15,10 @@ with expected(brand_slug,brand_name,product_slug,product_name,family_slug,family
+   ('benq', 'BenQ', 'benq-mobiuz-ex2710u', 'MOBIUZ EX2710U', 'mobiuz', 'MOBIUZ', 'EX2710U'),
+   ('benq', 'BenQ', 'benq-mobiuz-ex270qm', 'MOBIUZ EX270QM', 'mobiuz', 'MOBIUZ', 'EX270QM'),
+   ('viewsonic', 'ViewSonic', 'viewsonic-elite-xg270qg', 'Elite XG270QG', 'elite', 'Elite', 'XG270QG'),
+-  ('viewsonic', 'ViewSonic', 'viewsonic-elite-xg321ug', 'Elite XG321UG', 'elite', 'Elite', 'XG321UG')
++  ('viewsonic', 'ViewSonic', 'viewsonic-elite-xg321ug', 'Elite XG321UG', 'elite', 'Elite', 'XG321UG'),
++  ('viewsonic', 'ViewSonic', 'viewsonic-vp3268a-4k', 'VP3268a-4K', 'vp', 'VP Monitors', 'VP3268a-4K'),
++  ('viewsonic', 'ViewSonic', 'viewsonic-vp2756-4k', 'VP2756-4K', 'vp', 'VP Monitors', 'VP2756-4K'),
++  ('viewsonic', 'ViewSonic', 'viewsonic-vx2776-4k-mhd', 'VX2776-4K-MHD', 'vx', 'VX Monitors', 'VX2776-4K-MHD')
+ ), inspection as (
+  select e.*,
+   (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
+@@ -54,7 +57,7 @@ with expected(brand_slug,brand_name,product_slug,product_name,family_slug,family
+ )
+ select jsonb_build_object('scope','public computer monitor model metadata only; not physical identity, serial, display size, configuration, package or availability',
+  'expected_count',count(*),'exact_count',count(*) filter(where outcome='exact-reviewed-model'),
+- 'monitor_models_present',count(*)=11 and bool_and(outcome='exact-reviewed-model'),
++ 'monitor_models_present',count(*)=14 and bool_and(outcome='exact-reviewed-model'),
+  'apply_approved',false,'physical_device_tested',false,
+  'rows',jsonb_agg(to_jsonb(outcomes) order by product_slug)) as monitor_model_readiness
+ from outcomes;
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index 68cc18c3..93034069 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -102,4 +102,4 @@ test("every reviewed television maker has its own exact creator-to-viewer termin
+ 
+ test("reviewed console creator journeys require the exact maker endpoint",()=>{for(const knownBrandMode of ["gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed","gaming-nintendo-source","gaming-microsoft-source","gaming-valve-source"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
+ 
+-test("office monitor creator journeys require the exact maker endpoint",()=>{for(const knownBrandMode of ["monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
++test("office monitor creator journeys require the exact maker endpoint",()=>{for(const knownBrandMode of ["monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 88888e3f..74936d04 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -18048,12 +18048,13 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,product,{id:null,category:"electronics",creatorDepartment:"Gaming",creatorLeaf:"Consoles",gamingPeers:{otherMaker,otherProduct,sameMaker},...(sourceOn?{url:expectedSource,sourceAttempt:true}:{})});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
+-        if(["monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic"].includes(knownBrandMode)){
++        if(["monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office"].includes(knownBrandMode)){
+           const [maker,model,otherModel,product,otherProduct,wrongMaker,wrongModel,wrongProduct]={
+             "monitor-dell":["Dell","U2723QE","U3223QE","UltraSharp U2723QE","UltraSharp U3223QE","BenQ","PD3220U","PD3220U"],
+             "monitor-benq":["BenQ","PD3220U","PD2705U","PD3220U","PD2705U","Dell","U2723QE","UltraSharp U2723QE"],
+             "monitor-benq-gaming":["BenQ","EX3210U","EX2710U","MOBIUZ EX3210U","MOBIUZ EX2710U","ViewSonic","XG321UG","Elite XG321UG"],
+             "monitor-viewsonic":["ViewSonic","XG321UG","XG270QG","Elite XG321UG","Elite XG270QG","BenQ","EX3210U","MOBIUZ EX3210U"],
++            "monitor-viewsonic-office":["ViewSonic","VX2776-4K-MHD","VP2756-4K","VX2776-4K-MHD","VP2756-4K","BenQ","PD3220U","PD3220U"],
+           }[knownBrandMode];
+           const button=name=>page.getByRole("button",{name,exact:true}),original=await labelBytes(["FIXTURE DISPLAY"]);
+           await pickPhoto(original,"fixture-unmarked-monitor.png");await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
+diff --git a/scripts/test-reviewed-monitor-funnel.mjs b/scripts/test-reviewed-monitor-funnel.mjs
+index 2653141d..009aec76 100644
+--- a/scripts/test-reviewed-monitor-funnel.mjs
++++ b/scripts/test-reviewed-monitor-funnel.mjs
+@@ -12,9 +12,9 @@ import {indexUploadStarterProducts,rankUploadProductSuggestions} from "../lib/up
+ const id=n=>"95200000-0000-4000-8000-"+String(n).padStart(12,"0");
+ const row=(n,brand,product_label,extra={})=>({id:id(n),title:"Fixture caption",category:"electronics",brand,product_label,user_id:id(999+n),price:null,url:null,image_url:"https://fixture.invalid/p-"+n+".png",catalog_product_id:null,catalog_variant_id:null,created_at:"2026-12-27T12:00:00Z",moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
+ const docs=[dell,benq,viewsonic],expected=docs.flatMap(d=>d.products.filter(p=>p.subcategoryPath.join("/")==="computers/monitors").map(p=>({d,p})));
+-test("eleven exact manufacturer monitor names form a distinct catalog leaf and remain typed-only",()=>{
+- assert.equal(expected.length,11);
+- assert.deepEqual(expected.map(x=>x.p.modelNumber),["U2723QE","U3223QE","U4025QW","U3423WE","EX3210U","EX2710U","EX270QM","PD3220U","PD2705U","XG270QG","XG321UG"]);
++test("fourteen exact manufacturer monitor names form a distinct catalog leaf and remain typed-only",()=>{
++ assert.equal(expected.length,14);
++ assert.deepEqual(expected.map(x=>x.p.modelNumber),["U2723QE","U3223QE","U4025QW","U3423WE","EX3210U","EX2710U","EX270QM","PD3220U","PD2705U","XG270QG","XG321UG","VP3268a-4K","VP2756-4K","VX2776-4K-MHD"]);
+  assert.equal(taxonomy.categories.find(x=>x.slug==="electronics").subcategories.find(x=>x.slug==="computers").subcategories.find(x=>x.slug==="monitors").name,"Monitors");
+  const idx=indexUploadStarterProducts(starter),fromStarter=p=>({id:null,key:p.slug,name:p.name,model:p.model,category:p.category});
+  for(const {d,p} of expected){
+@@ -26,17 +26,18 @@ test("eleven exact manufacturer monitor names form a distinct catalog leaf and r
+  }
+  assert.ok(dell.products.filter(x=>x.family==="xps").every(x=>x.subcategoryPath.join("/")==="computers/laptops"));
+  assert.ok(benq.products.filter(x=>x.family==="projectors").every(x=>x.subcategoryPath.join("/")==="televisions"));
+- assert.ok(viewsonic.products.filter(x=>x.family==="vp").every(x=>x.subcategoryPath.join("/")==="computers"));
++ assert.ok(viewsonic.products.filter(x=>x.family==="projectors").every(x=>x.subcategoryPath.join("/")==="televisions"));
++ assert.equal(viewsonic.products.find(x=>x.modelNumber==="VX2776-4K-MHD").family,"vx");
+ });
+ test("public monitor creator photos narrow by computer monitor, maker and exact label without private or unrelated title inference",()=>{
+  const valid=expected.map(({d,p},i)=>row(i+1,d.brand.name,p.name)),tv=row(15,"Hisense","QD6 TV 100QD6QF"),gaming=row(16,"Nintendo","Nintendo Switch 2");
+- const bad=[row(20,"Dell","XPS 13 9340"),row(21,"ViewSonic","VP3268a-4K"),row(22,"Dell","UltraSharp"),row(23,"Dell","PD3220U"),row(24,"Dell","UltraSharp U2723QE kit"),
++ const bad=[row(20,"Dell","XPS 13 9340"),row(21,"ViewSonic","X100-4K Projector"),row(22,"Dell","UltraSharp"),row(23,"Dell","PD3220U"),row(24,"Dell","UltraSharp U2723QE kit"),
+  row(25,"Dell",valid[0].product_label,{catalog_product_id:id(37)}),row(26,"Dell",valid[0].product_label,{catalog_variant_id:id(38)}),row(27,"Dell",valid[0].product_label,{moderation:{product_id:id(27),status:"approved",is_hidden:true,is_blurred:false}}),
+  row(28,"Dell",valid[0].product_label,{image_url:"https://vmyxehlsuxkgfebbbzmv.supabase.co/storage/v1/object/public/product-images/"+id(1027)+"/1797850000000-a1.png"})];
+  const all=[...valid,tv,gaming,...bad],heads=new Set(all.map(x=>x.id));const rows=creatorTaggedFitnessRows(all,heads,new Map(),true,"electronics",()=>{throw Error("private computer display must stay outside this lane");});
+  assert.deepEqual(rows.map(x=>x.photo),[...valid,tv,gaming]);
+  const dep=chooseCreatorTaggedFitnessStep(rows,{},"computers"),leaf=chooseCreatorTaggedFitnessStep(rows,dep,"monitors");
+- assert.deepEqual(creatorTaggedFitnessChoices(rows,leaf),[{id:"benq",label:"BenQ",count:5},{id:"dell",label:"Dell",count:4},{id:"viewsonic",label:"ViewSonic",count:2}]);
++ assert.deepEqual(creatorTaggedFitnessChoices(rows,leaf),[{id:"benq",label:"BenQ",count:5},{id:"dell",label:"Dell",count:4},{id:"viewsonic",label:"ViewSonic",count:5}]);
+  const maker=chooseCreatorTaggedFitnessStep(rows,leaf,"dell");assert.deepEqual(creatorTaggedFitnessPhotos(rows,maker),valid.slice(0,4));
+  const exact=chooseCreatorTaggedFitnessStep(rows,maker,"dell-ultrasharp-u2723qe");assert.deepEqual(creatorTaggedFitnessPhotos(rows,exact),[valid[0]]);
+  assert.deepEqual(creatorTaggedFitnessRows(all,heads,new Map(),false,"electronics"),[]);
+diff --git a/scripts/test-staging-monitor-model-catalog-readiness.mjs b/scripts/test-staging-monitor-model-catalog-readiness.mjs
+index 04378d50..82e70f08 100644
+--- a/scripts/test-staging-monitor-model-catalog-readiness.mjs
++++ b/scripts/test-staging-monitor-model-catalog-readiness.mjs
+@@ -10,16 +10,16 @@ test("read-only monitor readiness keeps exact parent model, maker and leaf, with
+  const sql=readFileSync(new URL("./staging/read-monitor-model-catalog-readiness.sql",import.meta.url),"utf8");
+  assert.match(sql,/begin transaction read only;/i);assert.match(sql,/rollback;\s*$/i);assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);
+  const docs=[dell,benq,viewsonic],rows=docs.flatMap(d=>d.products.filter(p=>p.subcategoryPath.join("/")==="computers/monitors").map(p=>({d,p})));
+- assert.equal(rows.length,11);for(const {p} of rows)assert.ok(sql.includes("'"+p.slug+"'"));
++ assert.equal(rows.length,14);for(const {p} of rows)assert.ok(sql.includes("'"+p.slug+"'"));
+  await db.exec("create table catalog_categories(id serial primary key,slug text,name text);create table catalog_subcategories(id serial primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id serial primary key,slug text,name text);create table catalog_product_families(id serial primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id serial primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id serial primary key,product_id int,slug text,upc text,gtin text);insert into catalog_categories values(1,'electronics','Electronics');insert into catalog_subcategories values(1,1,null,'computers','Computers'),(2,1,1,'monitors','Monitors'),(3,1,1,'laptops','Laptops');");
+  let fid=0;const familyIds=new Map();for(const [i,d] of docs.entries()){
+   await db.query("insert into catalog_brands values($1,$2,$3)",[i+1,d.brand.slug,d.brand.name]);
+   for(const f of d.families.filter(f=>f.subcategoryPath.join("/")==="computers/monitors")){familyIds.set(d.brand.slug+"/"+f.slug,++fid);await db.query("insert into catalog_product_families values($1,$2,2,$3,$4)",[fid,i+1,f.slug,f.name]);}
+  }
+  const read=async()=>{const out=(await db.exec(sql)).flatMap(x=>x.rows??[]);assert.equal(out.length,1);return out[0].monitor_model_readiness;};
+- assert.deepEqual([(await read()).expected_count,(await read()).exact_count],[11,0]);
++ assert.deepEqual([(await read()).expected_count,(await read()).exact_count],[14,0]);
+  for(const [i,{d,p}] of rows.entries())await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,model_number,status) values($1,$2,$3,$4,2,$5,$6,'active')",[i+1,p.slug,p.name,docs.indexOf(d)+1,familyIds.get(d.brand.slug+"/"+p.family),p.modelNumber]);
+- let r=await read();assert.deepEqual([r.expected_count,r.exact_count,r.monitor_models_present,r.apply_approved,r.physical_device_tested],[11,11,true,false,false]);
++ let r=await read();assert.deepEqual([r.expected_count,r.exact_count,r.monitor_models_present,r.apply_approved,r.physical_device_tested],[14,14,true,false,false]);
+  assert.ok(r.rows.every(x=>Object.keys(x).sort().join(",")==="brand_slug,outcome,product_name,product_slug"));
+  await db.query("insert into catalog_products(id,slug,name,brand_id,model_number,status) values(81,'same-maker-model','Fixture other',1,' u2723qe ','active')");
+  await db.query("update catalog_products set name='Wrong name' where id=2");
+@@ -27,6 +27,6 @@ test("read-only monitor readiness keeps exact parent model, maker and leaf, with
+  await db.query("update catalog_products set model_number='Fixture wrong suffix' where id=4");
+  await db.query("insert into catalog_product_variants(product_id,slug) values(5,'fixture-edition')");
+  await db.query("delete from catalog_products where id=6");
+- r=await read();assert.equal(r.exact_count,5);assert.equal(r.monitor_models_present,false);
+- assert.deepEqual(r.rows.map(x=>x.outcome).sort(),["exact-reviewed-model","exact-reviewed-model","exact-reviewed-model","exact-reviewed-model","exact-reviewed-model","identity-mismatch","identity-mismatch","missing-parent","model-collision","path-family-mismatch","unexpected-package-or-status"]);
++ r=await read();assert.equal(r.exact_count,8);assert.equal(r.monitor_models_present,false);
++ assert.deepEqual(r.rows.map(x=>x.outcome).sort(),["exact-reviewed-model","exact-reviewed-model","exact-reviewed-model","exact-reviewed-model","exact-reviewed-model","exact-reviewed-model","exact-reviewed-model","exact-reviewed-model","identity-mismatch","identity-mismatch","missing-parent","model-collision","path-family-mismatch","unexpected-package-or-status"]);
+ });

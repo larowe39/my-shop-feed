@@ -22,19 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Coordinated category return and foreground discovery Chromium
+          - group: ViewSonic office monitor creator and returning viewer Chromium
             engine: chromium
             mode: app
-            suites: '--suite windowedCategoryLarge --suite rootCategoryDirectoryPaged --suite discoverHiddenScrollBoundary --keep-going'
-          - group: Coordinated category return and foreground discovery WebKit
+            suites: '--suite monitorViewsonicOfficeCreatorViewer --keep-going'
+          - group: ViewSonic office monitor creator and returning viewer WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitWindowedCategoryLarge --suite webkitDiscoverHiddenScrollBoundary --suite webkitCategoryZeroMatchScroll --keep-going'
-          - group: Discover and category cursor policy
+            suites: '--suite webkitMonitorViewsonicOfficeCreatorViewer --keep-going'
+          - group: Monitor taxonomy and readiness
             engine: policy
             mode: policy
             suites: ''
-          - group: Discover and return shared native source
+          - group: Monitor shared native source
             engine: policy
             mode: native
             suites: ''
@@ -7090,6 +7090,27 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified four exact coordinated category return and regression files.")
           PYOVERLAY
+      - name: Verify exact reviewed ViewSonic office monitor overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/viewsonic-office-monitor")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert m["sourceCommit"]=="b8763027927a24c572b8fb0332d0b8c60a1fec25" and m["baseSource"]=="093cc0c71504ba830fe2616e0267ddc31df6cbcb"
+          assert m["baseOverlaySha256"]=="6fe91f033b3046cf053b13b31c244be33887d693e7062d779e86b619954acb10"
+          assert len(m["files"])==11 and sha(patch)==m["patchSha256"]=="a750004804c4a00285b1205f51a18a52c79dc6fdad3d03ae2d188cfaf5fee82b"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("catalog-data/","scripts/","lib/"))
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified eleven exact ViewSonic monitor taxonomy and regression files.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -7106,20 +7127,22 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify Discover and category cursor scope policy
+      - name: Verify exact monitor creator label, taxonomy and disposable metadata
         if: matrix.mode == 'policy'
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-discover-sparse-continuation.mjs scripts/test-category-sparse-continuation.mjs scripts/test-discovery-catalog-page-flow.mjs scripts/test-discovery-catalog-page-adapter.mjs scripts/test-category-page-presentation.mjs scripts/test-root-category-continuation.mjs
+          node --test scripts/test-reviewed-monitor-funnel.mjs scripts/test-canonical-mode-routing.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-creator-label-related-photos.mjs scripts/test-photo-led-core-review.mjs scripts/test-staging-monitor-model-catalog-readiness.mjs
+          npm run catalog:test
+          node scripts/build-reviewed-manufacturer-model-roster.mjs --check
           npx --no-install tsc --noEmit
-      - name: Verify shared native Discover and category source maps
+      - name: Verify shared native monitor source maps
         if: matrix.mode == 'native'
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --windowed-category-fixture --windowed-discover-fixture "app/category/[category].tsx" "app/(tabs)/search.tsx" lib/categorySparseContinuation.ts lib/discoverSparseContinuation.ts hooks/use-listing-return-focus.ts hooks/use-windowed-photo-return.ts
-      - name: Verify actual foreground scroll and deep category return
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture lib/creatorTaggedFitnessBrowse.ts lib/creatorLabelRelatedPhotos.ts
+      - name: Verify actual monitor creator photo and returning viewer
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
