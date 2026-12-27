@@ -1,0 +1,29 @@
+{
+  "baseSource": "4611b00248c5c569882b96e28c2cfe347e1663d2",
+  "candidateSource": "c98d1e63f3cf1db737b88ec82123c06e7f2cf88c",
+  "baseOverlaySha256": "9b8b095324e6fe33362562445405471ef57796b191d8f5de9a20a8da8ea2bc91",
+  "patchSha256": "e326432931699205a16d0f9d0ce6f237459c02d369490ede4f1eec25876de317",
+  "scope": "Exact paired Pioneer DJ calibrated manual OCR with strong separately bounded maker, no weaker combined fields; read-only synthetic model identity readiness.",
+  "files": [
+    {
+      "path": "lib/reviewedManufacturerModelText.ts",
+      "beforeSha256": "670e785c779ceb4fc3c77202fba730aa7a4173715a1a744b12ec4268a3465e00",
+      "afterSha256": "5a616b038174f4c3b1a0d58473da96582b4fa2878f66c8ef8b8b161ebfce3575"
+    },
+    {
+      "path": "scripts/staging/read-pioneer-dj-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "31c22c4f1244005b7996a28ba8fabeea09292d34e5b6a1eb4fecd52f9af970f1"
+    },
+    {
+      "path": "scripts/test-reviewed-pioneer-dj-marked-model.mjs",
+      "beforeSha256": "187b10bab864f186dbef7511740937f79b45119b37f3fe1711632fe369eaef61",
+      "afterSha256": "d8fdc0f08de9d204bab120dc89bc86f92c13687a387f8c1864571a5704e95470"
+    },
+    {
+      "path": "scripts/test-staging-pioneer-dj-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "19021d248f9973a8bcdfc26205ac6d3081a3ce1f4c890fd3c3fbccca6c2168d3"
+    }
+  ]
+}

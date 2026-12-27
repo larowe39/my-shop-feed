@@ -1,0 +1,138 @@
+diff --git a/lib/reviewedManufacturerModelText.ts b/lib/reviewedManufacturerModelText.ts
+index 69b10688..78e81a78 100644
+--- a/lib/reviewedManufacturerModelText.ts
++++ b/lib/reviewedManufacturerModelText.ts
+@@ -95,13 +95,18 @@ export function reviewedManufacturerModelText(lines:readonly WebLabelLine[],cate
+     // exact literal manufacturer model including hyphen, explicit field,
+     // strict one/two readable lines and spatially bounded pair.
+     const readable=lines.filter(line=>line&&Number.isFinite(line.confidence)&&line.confidence>=.75);
+-    if(readable.length<1||readable.length>2||readable.some(line=>!valid(line)||line.confidence<.94))return false;
++    if(readable.length<1||readable.length>2||readable.some(line=>!valid(line)))return false;
+     const literal=(value:string)=>value.normalize("NFKC").trim().replace(/\s+/gu," ").toLowerCase();
+     const code=literal(row.product.model);
+     if(!/^(ddj|xdj)-[a-z0-9]{3,6}$/.test(code))return false;
+     const fields=["model","model no","model no.","model number"].flatMap(prefix=>[prefix+" "+code,prefix+": "+code]);
+-    return readable.length===1?fields.some(field=>literal(readable[0].text)===maker+" "+field):
+-      fields.some(field=>literal(readable[0].text)===maker&&literal(readable[1].text)===field&&calibratedStylePair(readable[0].bounds,readable[1].bounds));
++    if(readable.length===1)return readable[0].confidence>=.94&&fields.some(field=>literal(readable[0].text)===maker+" "+field);
++    // Pinned Chromium and WebKit decoded complete PIONEER DJ at .96
++    // and the literal separate model fields at .92-.93. Only those
++    // separately aligned exact model fields admit this manual proposal.
++    const qualified=(readable[0].confidence>=.94&&readable[1].confidence>=.94)||
++      (readable[0].confidence>=.96&&readable[1].confidence>=.92);
++    return qualified&&fields.some(field=>literal(readable[0].text)===maker&&literal(readable[1].text)===field&&calibratedStylePair(readable[0].bounds,readable[1].bounds));
+   }
+   if(row.brand.slug==="shark"||row.brand.slug==="govee"){
+     // A short maker word or bare five-character code is not proof
+diff --git a/scripts/staging/read-pioneer-dj-readiness.sql b/scripts/staging/read-pioneer-dj-readiness.sql
+new file mode 100644
+index 00000000..a1e712dc
+--- /dev/null
++++ b/scripts/staging/read-pioneer-dj-readiness.sql
+@@ -0,0 +1,49 @@
++-- Reviewed public DJ equipment model parent metadata only. Execute against designated
++-- Staging only with separate authorization. No account, image or event data.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected(product_slug,product_name,model_number,family_slug,family_name,leaf_slug,leaf_name) as (
++ values ('pioneer-dj-ddj-flx4','DDJ-FLX4','DDJ-FLX4','ddj-flx','DDJ-FLX DJ Controllers','dj-equipment','DJ Equipment'),
++ ('pioneer-dj-ddj-flx10','DDJ-FLX10','DDJ-FLX10','ddj-flx','DDJ-FLX DJ Controllers','dj-equipment','DJ Equipment'),
++ ('pioneer-dj-ddj-rev1','DDJ-REV1','DDJ-REV1','ddj-rev','DDJ-REV DJ Controllers','dj-equipment','DJ Equipment'),
++ ('pioneer-dj-xdj-rx3','XDJ-RX3','XDJ-RX3','xdj','XDJ All-in-one DJ Systems','dj-equipment','DJ Equipment')
++), counts as (
++ select e.*,
++ (select p.id from public.catalog_products p where p.slug=e.product_slug limit 1) as parent_id,
++ (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++ (select count(*) from public.catalog_brands b where b.slug='pioneer-dj' and b.name='Pioneer DJ') as maker_count,
++ (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++  where b.slug='pioneer-dj' and regexp_replace(lower(p.name),'[^a-z0-9]','','g')=regexp_replace(lower(e.product_name),'[^a-z0-9]','','g')) as label_count,
++ (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id where b.slug='pioneer-dj' and lower(trim(p.model_number))=lower(e.model_number)) as model_count,
++ (select count(*) from public.catalog_product_families f join public.catalog_brands b on b.id=f.brand_id where b.slug='pioneer-dj' and f.slug=e.family_slug) as family_count,
++ (select count(*) from public.catalog_subcategories s join public.catalog_categories c on c.id=s.category_id
++  join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++  where c.slug='electronics' and c.name='Electronics' and s.slug=e.leaf_slug and s.name=e.leaf_name and root.slug='audio' and root.name='Audio' and root.category_id=c.id and root.parent_subcategory_id is null) as path_count,
++ (select count(*) from public.catalog_subcategories root join public.catalog_categories c on c.id=root.category_id where c.slug='electronics' and root.slug='audio' and root.parent_subcategory_id is null) as root_count
++ from expected e
++), observed as (
++ select e.product_slug,e.product_name,e.family_slug,
++ case when e.slug_count=0 then 'missing-parent'
++ when e.slug_count<>1 or e.maker_count<>1 then 'ambiguous-identity'
++ when (b.slug='pioneer-dj' and b.name='Pioneer DJ' and p.name=e.product_name and p.model_number=e.model_number and p.release_year is null) is not true then 'identity-mismatch'
++ when e.label_count<>1 or e.model_count<>1 then 'label-or-model-collision'
++ when e.path_count<>1 or e.root_count<>1 or e.family_count<>1 or
++ (c.slug='electronics' and c.name='Electronics' and s.slug=e.leaf_slug and s.name=e.leaf_name and root.slug='audio' and root.name='Audio' and root.category_id=c.id and root.parent_subcategory_id is null
++  and f.brand_id=p.brand_id and f.slug=e.family_slug and f.name=e.family_name and f.subcategory_id=s.id) is not true then 'path-family-mismatch'
++ when (p.status='active' and p.upc is null and p.gtin is null and p.mpn is null) is not true then 'parent-code-or-status'
++ when exists(select 1 from public.catalog_product_variants v where v.product_id=e.parent_id) then 'unexpected-variant'
++ else 'exact-parent' end as outcome
++ from counts e left join public.catalog_products p on p.id=e.parent_id
++ left join public.catalog_brands b on b.id=p.brand_id
++ left join public.catalog_subcategories s on s.id=p.subcategory_id
++ left join public.catalog_categories c on c.id=s.category_id
++ left join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++ left join public.catalog_product_families f on f.id=p.family_id
++)
++select jsonb_build_object('scope','reviewed public DJ equipment model parent metadata only; no color, package, photo or device identity',
++ 'expected_parents',4,'exact_parents',count(*) filter(where outcome='exact-parent'),
++ 'ready',count(*)=4 and bool_and(outcome='exact-parent'),'apply_approved',false,'physical_device_tested',false,
++ 'parents',jsonb_agg(to_jsonb(observed) order by product_slug)) as pioneer_dj_readiness
++from observed;
++rollback;
+diff --git a/scripts/test-reviewed-pioneer-dj-marked-model.mjs b/scripts/test-reviewed-pioneer-dj-marked-model.mjs
+index d6abb75c..5991bd16 100644
+--- a/scripts/test-reviewed-pioneer-dj-marked-model.mjs
++++ b/scripts/test-reviewed-pioneer-dj-marked-model.mjs
+@@ -27,7 +27,7 @@ test("family evidence requires exact maker, path, model, source and no variants"
+  }
+ });
+ test("bare maker/code, missing hyphen, similar model, weak pair, reversed spatial order, and conflicting lines abstain",()=>{
+- const c=code("DDJ-FLX4"),negative=[single("PIONEER MODEL NO. DDJ-FLX4"),single("PIONEER DJ DDJ-FLX4"),single("PIONEER DJ SERIAL NO. DDJ-FLX4"),single("PIONEER DJ MODEL NO. DDJ FLX4"),single("PIONEER DJ MODEL NO. DDJ-FLX4-W"),single("PIONEER DJ MODEL NO. DDJ-FLX4 BLACK"),single("MODEL NO. DDJ-FLX4"),[maker,{...c,confidence:.93}],[{...maker,confidence:.93},c],[maker,{...c,bounds:undefined}],[c,maker],[maker,{...c,bounds:{...c.bounds,top:.7,bottom:.8}}],[maker,c,{text:"MODEL NO. DDJ-FLX10",confidence:.77}],[maker,c,{text:"JBL",confidence:.76}]];
++ const c=code("DDJ-FLX4"),negative=[single("PIONEER MODEL NO. DDJ-FLX4"),single("PIONEER DJ DDJ-FLX4"),single("PIONEER DJ SERIAL NO. DDJ-FLX4"),single("PIONEER DJ MODEL NO. DDJ FLX4"),single("PIONEER DJ MODEL NO. DDJ-FLX4-W"),single("PIONEER DJ MODEL NO. DDJ-FLX4 BLACK"),single("MODEL NO. DDJ-FLX4"),[maker,{...c,confidence:.91}],[{...maker,confidence:.93},c],[maker,{...c,bounds:undefined}],[c,maker],[maker,{...c,bounds:{...c.bounds,top:.7,bottom:.8}}],[maker,c,{text:"MODEL NO. DDJ-FLX10",confidence:.77}],[maker,c,{text:"JBL",confidence:.76}]];
+  for(const lines of negative){assert.equal(reviewedManufacturerModelText(lines),null,JSON.stringify(lines));assert.equal(localAutomaticLabelPick(lines),null);}
+ });
+ test("native exact marker stays manual and no automatic photo tag is accepted",async()=>{
+@@ -35,3 +35,10 @@ test("native exact marker stays manual and no automatic photo tag is accepted",a
+  const result=await reviewNativeVisionPhoto({photo:{uri:"file:///private/fixture-dj.jpg",width:600,height:600,fileSize:1000},stillCurrent:()=>true,signal:new AbortController().signal,read:async()=>({labels:[maker,code("DDJ-FLX4")]}),automatic:true,autoFill:true});
+  assert.equal(result.state,enabled?"ready":"empty");if(enabled){assert.equal(result.automatic,false);assert.equal(result.pick.product.key,"pioneer-dj-ddj-flx4");assert.equal(result.pick.product.id,null);}
+ });
++
++test("only exact aligned separately strong Pioneer DJ model pair admits calibrated .96/.92 observations",()=>{
++ for(const p of doc.products){const a={...maker,confidence:.96},b={...code(p.modelNumber),confidence:.92};
++  assert.equal(reviewedManufacturerModelText([a,b])?.product.key,p.slug);assert.equal(localAutomaticLabelPick([a,b]),null);
++  for(const lines of [[{text:"PIONEER DJ MODEL NO. "+p.modelNumber,confidence:.93}],[{...a,confidence:.95},b],[a,{...b,confidence:.91}],[a,{...b,text:b.text.replace("-"," ")}],[a,b,{text:"JBL",confidence:.76}],[b,a],[a,{...b,bounds:undefined}]])assert.equal(reviewedManufacturerModelText(lines),null);
++ }
++});
+diff --git a/scripts/test-staging-pioneer-dj-readiness.mjs b/scripts/test-staging-pioneer-dj-readiness.mjs
+new file mode 100644
+index 00000000..7367f3ef
+--- /dev/null
++++ b/scripts/test-staging-pioneer-dj-readiness.mjs
+@@ -0,0 +1,27 @@
++import {test} from "node:test";import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++import doc from "../catalog-data/electronics/pioneer-dj.json" with {type:"json"};
++const sql=readFileSync(new URL("./staging/read-pioneer-dj-readiness.sql",import.meta.url),"utf8");
++test("four exact Pioneer DJ electronics parents require reviewed model, maker and DJ family; no package/variant codes",async t=>{
++ const db=new PGlite();t.after(()=>db.close());
++ assert.match(sql,/begin transaction read only;/i);assert.match(sql,/rollback;\s*$/i);assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);assert.doesNotMatch(sql,/public\.(?:products|profiles|user_events|feedback_ledger|listing_photos)\b/);
++ await db.exec("create table catalog_categories(id int primary key,slug text,name text);create table catalog_subcategories(id int primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id int primary key,slug text,name text);create table catalog_product_families(id int primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id int primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id int primary key,product_id int,slug text,name text,upc text,gtin text);insert into catalog_categories values(1,'electronics','Electronics'),(2,'home','Home');insert into catalog_subcategories values(1,1,null,'audio','Audio'),(2,1,1,'dj-equipment','DJ Equipment'),(3,1,1,'home-audio','Home Audio'),(4,2,null,'audio','Audio');insert into catalog_brands values(1,'pioneer-dj','Pioneer DJ'),(2,'pioneer','Pioneer');");
++ const read=async()=>{const rows=(await db.exec(sql)).flatMap(r=>r.rows??[]);assert.equal(rows.length,1);return rows[0].pioneer_dj_readiness;};
++ let r=await read();assert.deepEqual([r.expected_parents,r.exact_parents,r.ready],[4,0,false]);
++ for(const [i,f] of doc.families.entries())await db.query("insert into catalog_product_families values($1,1,2,$2,$3)",[i+1,f.slug,f.name]);
++ for(const [i,p] of doc.products.entries()){
++  for(const name of [p.slug,p.name,p.modelNumber])assert.ok(sql.includes("'"+name+"'"));
++  await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,model_number,status) values($1,$2,$3,1,2,$4,$5,'active')",[i+1,p.slug,p.name,doc.families.findIndex(f=>f.slug===p.family)+1,p.modelNumber]);
++ }
++ r=await read();assert.deepEqual([r.exact_parents,r.ready,r.apply_approved,r.physical_device_tested],[4,true,false,false]);
++ const result=i=>r.parents.find(x=>x.product_slug===doc.products[i-1].slug).outcome;
++ await db.exec("update catalog_products set model_number='DDJ-FLX10' where id=1;update catalog_products set family_id=1 where id=3;insert into catalog_product_variants values(1,4,'fixture-color','Synthetic DJ finish','000000000000',null)");
++ r=await read();assert.deepEqual([result(1),result(2),result(3),result(4)],["identity-mismatch","label-or-model-collision","path-family-mismatch","unexpected-variant"]);assert.doesNotMatch(JSON.stringify(r),/Synthetic DJ finish|000000000000/);
++ await db.exec("update catalog_products set model_number='DDJ-FLX4' where id=1;update catalog_products set family_id=2 where id=3;delete from catalog_product_variants;update catalog_products set brand_id=2 where id=1;update catalog_products set mpn='fixture-code' where id=2");
++ r=await read();assert.deepEqual([result(1),result(2),r.exact_parents],["identity-mismatch","parent-code-or-status",2]);assert.doesNotMatch(JSON.stringify(r),/fixture-code/);
++ await db.exec("update catalog_products set brand_id=1 where id=1;update catalog_products set mpn=null where id=2;update catalog_subcategories set parent_subcategory_id=4 where id=2");
++ r=await read();assert.equal(r.exact_parents,0);assert.equal(r.ready,false);
++ await db.exec("update catalog_subcategories set parent_subcategory_id=1 where id=2");
++ r=await read();assert.equal(r.ready,true);
++});
