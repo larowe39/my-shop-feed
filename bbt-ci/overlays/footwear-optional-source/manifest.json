@@ -1,0 +1,48 @@
+{
+  "sourceCommit": "fdde1070254ae1d7f5ccc51761f1913447dde522",
+  "baseSource": "a2ebed4d32ef87513b54f57a685d09ee609574e7",
+  "baseOverlaySha256": "6c77f524ec41a4fff9786a7fef32912eb98e58e90330bddc3f832f3c9fa18677",
+  "patchSha256": "18dbcc36574fdf69726de456d804d55e93ad7a659c9dfa3d8d7f0cd862075971",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "b49fdcb8a0f65a8bcf41e1de9a107ed4a96596ff9443bb5687bb4520773df548",
+      "afterSha256": "11710c397c7d5941a1938af0b9775cc43edd9e7b4b6b51188996e0941e086acd"
+    },
+    {
+      "path": "docs/reviewed-footwear-parents.md",
+      "beforeSha256": "77e02f99345403b469c8ed2f1b5ebe54378ec62b3e9e5671d3d251e60e41367a",
+      "afterSha256": "a4c51de0115b251c69027ebcbfdf5fd79176a79ac121ba6672c75be12942a36f"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "2ac0c1995fb73a5a9e739db5f9a95db359728a660c4505a2b7c1b0dc3299ebb1",
+      "afterSha256": "592d4349556f4f8a49120b174b330cc6839fecbf3bc53d8f61600a26cc9fdd1d"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "693743c906f596488622f412acbe08983a153c6ad072bbc272b8d8de19674896",
+      "afterSha256": "c16fb49a5e80af64ad6f07e2a6f2bf7b409d568ac47a484020b35e2f64c2bdb0"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "ec001c3079d5b0d2b65c1627f7e653e9e1ec32ed11982b9638d8a1353b3b13dc",
+      "afterSha256": "a30f094200775ade20e8fe7124bc0345d13388c6d92da11d9c359376ce24c50c"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "abed98f9462d175892c03358fdd39a61a9cbc3c634fd927664759b6b77beff5f",
+      "afterSha256": "a4ba1d141a033e757e74804ee46718b649eabdfee1a0bc315fcd186ece522fb8"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "22d1c04054f46d84452ddc605b43482e6c427be45a68c0a15c833edd631e9cdc",
+      "afterSha256": "7cb6e36c01ad729d2bcb1b76f0140b23f7e83eb2995ccaf48a828fece93bd7f5"
+    },
+    {
+      "path": "scripts/test-reviewed-footwear-parents.mjs",
+      "beforeSha256": "2092f0a500d6c482f91c67e7fd66660404b47b57611cfd187a7701f717ee0a46",
+      "afterSha256": "3eb1109640a623fe59b93c8e61d63a791c43109d2e48fb37be7282e0bfac297a"
+    }
+  ]
+}

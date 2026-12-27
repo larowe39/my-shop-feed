@@ -1,0 +1,272 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index dad550eb..ac519061 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -2018,6 +2018,8 @@ function SignedInUpload() {
+                   <Text style={themedText(styles.captionHint)}>Official adjustable dumbbell family page only. Your photo does not establish installed weight, expansion stage, handle or color.</Text>}
+                 {officialSource&&taggedBrand?.slug==="shark"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official page for this exact vacuum model. Check the maker model number yourself; a photo does not establish the color, package or configuration.</Text>}
++                {officialSource&&taggedProduct?.category==="shoes"&&["red-wing","vans"].includes(taggedBrand?.slug??"")&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
++                  <Text style={themedText(styles.captionHint)}>Official footwear style page only. Confirm the size, width and color yourself; a photo does not establish the variant.</Text>}
+                 {officialSource&&taggedProduct?.category==="accessories"&&["timbuk2","peak-design","nomatic","tom-bihn","waterfield-designs"].includes(taggedBrand?.slug??"")&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official bag family page only. Confirm the size and configuration yourself; your photo does not establish capacity, color or variant.</Text>}
+                 {officialSource&&taggedBrand?.slug==="owala"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+diff --git a/docs/reviewed-footwear-parents.md b/docs/reviewed-footwear-parents.md
+index eb5fcb88..d3e90a46 100644
+--- a/docs/reviewed-footwear-parents.md
++++ b/docs/reviewed-footwear-parents.md
+@@ -1,5 +1,5 @@
+ # Reviewed footwear parents — 2026-12-27
+-Nine existing catalog parents received exact public manufacturer metadata. No new parent, variant, shoe size, width, color, price, inventory, image rights, barcode, automatic product recognition or source-link offer is added. Red Wing exact style numbers are supported by the manufacturer product page; they do not identify size or width. Vans official icon pages are neutral family descriptions, not an exact product variant. Era and other legacy names remain unreviewed for this creator-tag lane.
++Nine existing catalog parents received exact public manufacturer metadata. No new parent, variant, shoe size, width, color, price, inventory, image rights, barcode, automatic product recognition is added. Red Wing exact style numbers are supported by the manufacturer product page; they do not identify size or width. Vans official icon pages are neutral family descriptions, not an exact product variant. Era and other legacy names remain unreviewed for this creator-tag lane.
+ 
+ - red-wing: Iron Ranger 8111 — https://www.redwingshoes.com/mens/heritage/iron-ranger/iron-ranger-08111.html
+ - red-wing: Iron Ranger 8085 — https://www.redwingshoes.com/mens/heritage/iron-ranger/iron-ranger--08085.html
+@@ -12,3 +12,5 @@ Nine existing catalog parents received exact public manufacturer metadata. No ne
+ - vans: Half Cab — https://www.vans.com/en-us/about/icons/half-cab
+ 
+ The separate signed-in Shoes creator tag funnel only admits approved visible unlinked public photos with the exact reviewed maker and parent label. No private anchor, private siblings, misleading caption-only identity, automatic size or width is inferred.
++
++Optional manufacturer style information can be offered only on an exact creator selection; the creator chooses Add or Replace. Red Wing pages describe exact named styles, Vans icon information describes only a named family; no shoe variant, size, width, color, stock or price is established.
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index 4461461a..5884c24b 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -519,6 +519,18 @@ const reviewedBagFamilyPages:Readonly<Record<string,readonly [string,string]>>=O
+  "waterfield-designs-pro-executive-laptop-backpack":["waterfield-designs","https://www.sfbags.com/products/pro-executive-laptop-backpack"],
+  "waterfield-designs-tech-folio-backpack":["waterfield-designs","https://www.sfbags.com/products/tech-folio-backpack"],
+ });
++// Exact style code or neutral manufacturer footwear family information. No size/width variant.
++const reviewedFootwearPages:Readonly<Record<string,readonly [string,string|null,string]>>=Object.freeze({
++ "red-wing-iron-ranger-8111":["red-wing","8111","https://www.redwingshoes.com/mens/heritage/iron-ranger/iron-ranger-08111.html"],
++ "red-wing-iron-ranger-8085":["red-wing","8085","https://www.redwingshoes.com/mens/heritage/iron-ranger/iron-ranger--08085.html"],
++ "red-wing-classic-moc-875":["red-wing","875","https://www.redwingshoes.com/mens/heritage/classic-moc/classic-moc-00875.html"],
++ "red-wing-classic-moc-1907":["red-wing","1907","https://www.redwingshoes.com/mens/heritage/classic-moc/classic-moc-01907.html"],
++ "vans-authentic":["vans",null,"https://www.vans.com/en-us/about/icons/authentic"],
++ "vans-old-skool":["vans",null,"https://www.vans.com/en-us/about/icons/old-skool"],
++ "vans-sk8-hi":["vans",null,"https://www.vans.com/en-us/about/icons/sk8-hi"],
++ "vans-slip-on":["vans",null,"https://www.vans.com/en-us/about/icons/slip-on"],
++ "vans-half-cab":["vans",null,"https://www.vans.com/en-us/about/icons/half-cab"],
++});
+ function verifiedUrl(row:Row):string|null{
+  const url=resolveStoreLink(row.url);
+  if(!url||url.protocol!=="https:"||url.search||url.hash||url.port||url.href!==row.url)return null;
+@@ -553,6 +565,9 @@ function verifiedUrl(row:Row):string|null{
+  if(row.brand==="bowers-wilkins"&&row.category==="electronics"&&row.model===null&&host==="www.bowerswilkins.com"&&reviewedBowersWilkinsPaths[row.key]===url.pathname)return row.url;
+  if(row.brand==="powerblock"&&row.category==="fitness"&&row.model===null&&host==="powerblock.com"&&reviewedPowerBlockPaths[row.key]===url.pathname)return row.url;
+  if(row.brand==="rep-fitness"&&row.category==="fitness"&&row.model===null&&host==="repfitness.com"&&reviewedRepFitnessPaths[row.key]===url.pathname)return row.url;
++ if(row.category==="shoes"){
++  const exact=reviewedFootwearPages[row.key];return exact&&exact[0]===row.brand&&exact[1]===row.model&&exact[2]===url.href?row.url:null;
++ }
+  if(row.category==="accessories"&&row.model===null){
+   const exact=reviewedBagFamilyPages[row.key];return exact&&exact[0]===row.brand&&exact[1]===url.href?row.url:null;
+  }
+@@ -603,7 +618,7 @@ function verifiedUrl(row:Row):string|null{
+ }
+ export function officialProductSource(brand:UploadBrand|null,product:UploadProduct|null){
+  if(!brand||!product||product.barcodeVariant)return null;
+- if(["timbuk2","peak-design","nomatic","tom-bihn","waterfield-designs","owala","steelcase","all-clad","lodge-cast-iron","baratza","cuisinart","hario","bialetti","hydro-flask","nalgene","keurig","shark","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","tekton","gearwrench","rep-fitness","rogue-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","minn-kota","lowrance","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op","nintendo","microsoft","valve"].includes(brand.slug)&&product.id!==null)return null;
++ if(["red-wing","vans","timbuk2","peak-design","nomatic","tom-bihn","waterfield-designs","owala","steelcase","all-clad","lodge-cast-iron","baratza","cuisinart","hario","bialetti","hydro-flask","nalgene","keurig","shark","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","tekton","gearwrench","rep-fitness","rogue-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","minn-kota","lowrance","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op","nintendo","microsoft","valve"].includes(brand.slug)&&product.id!==null)return null;
+  const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  if(brand.id!==null&&!uuid.test(brand.id)||product.id!==null&&(!brand.id||!uuid.test(product.id)))return null;
+  const matching=rows.filter(row=>row.brand===brand.slug&&row.brandName===brand.name&&
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index 83a1e321..c3e4b4ec 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -3265,5 +3265,86 @@
+     "model": null,
+     "category": "accessories",
+     "url": "https://www.sfbags.com/products/tech-folio-backpack"
++  },
++  {
++    "brand": "red-wing",
++    "brandName": "Red Wing",
++    "key": "red-wing-iron-ranger-8111",
++    "name": "Iron Ranger 8111",
++    "model": "8111",
++    "category": "shoes",
++    "url": "https://www.redwingshoes.com/mens/heritage/iron-ranger/iron-ranger-08111.html"
++  },
++  {
++    "brand": "red-wing",
++    "brandName": "Red Wing",
++    "key": "red-wing-iron-ranger-8085",
++    "name": "Iron Ranger 8085",
++    "model": "8085",
++    "category": "shoes",
++    "url": "https://www.redwingshoes.com/mens/heritage/iron-ranger/iron-ranger--08085.html"
++  },
++  {
++    "brand": "red-wing",
++    "brandName": "Red Wing",
++    "key": "red-wing-classic-moc-875",
++    "name": "Classic Moc 875",
++    "model": "875",
++    "category": "shoes",
++    "url": "https://www.redwingshoes.com/mens/heritage/classic-moc/classic-moc-00875.html"
++  },
++  {
++    "brand": "red-wing",
++    "brandName": "Red Wing",
++    "key": "red-wing-classic-moc-1907",
++    "name": "Classic Moc 1907",
++    "model": "1907",
++    "category": "shoes",
++    "url": "https://www.redwingshoes.com/mens/heritage/classic-moc/classic-moc-01907.html"
++  },
++  {
++    "brand": "vans",
++    "brandName": "Vans",
++    "key": "vans-authentic",
++    "name": "Authentic",
++    "model": null,
++    "category": "shoes",
++    "url": "https://www.vans.com/en-us/about/icons/authentic"
++  },
++  {
++    "brand": "vans",
++    "brandName": "Vans",
++    "key": "vans-old-skool",
++    "name": "Old Skool",
++    "model": null,
++    "category": "shoes",
++    "url": "https://www.vans.com/en-us/about/icons/old-skool"
++  },
++  {
++    "brand": "vans",
++    "brandName": "Vans",
++    "key": "vans-sk8-hi",
++    "name": "Sk8-Hi",
++    "model": null,
++    "category": "shoes",
++    "url": "https://www.vans.com/en-us/about/icons/sk8-hi"
++  },
++  {
++    "brand": "vans",
++    "brandName": "Vans",
++    "key": "vans-slip-on",
++    "name": "Classic Slip-On",
++    "model": null,
++    "category": "shoes",
++    "url": "https://www.vans.com/en-us/about/icons/slip-on"
++  },
++  {
++    "brand": "vans",
++    "brandName": "Vans",
++    "key": "vans-half-cab",
++    "name": "Half Cab",
++    "model": null,
++    "category": "shoes",
++    "url": "https://www.vans.com/en-us/about/icons/half-cab"
+   }
+ ]
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 79728303..cf5770ce 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -409,6 +409,7 @@ const baseSuites = Object.freeze({
+   webkitOwalaPrintedCreatorViewer:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"owala-manual",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"owala-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   bagCreatorViewerOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bag-manual-on",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bag-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCESSORIES_CREATOR:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"accessories-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   shoeCreatorViewerOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"shoe-manual-on",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"shoe-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_SHOES_CREATOR:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"shoes-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  shoeCreatorSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"shoe-manual-on",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"shoe-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_SHOES_CREATOR:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"shoes-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   bagPrintedMakerCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bag-printed-maker",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bag-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCESSORIES_CREATOR:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"accessories-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   bagCreatorCollectionJourney:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bag-manual-collection",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bag-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCESSORIES_CREATOR:"on",PENCHANT_SMOKE_BAG_CREATOR_COLLECTION_JOURNEY:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"accessories-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   bagCreatorSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bag-manual-on",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bag-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCESSORIES_CREATOR:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"accessories-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+@@ -416,6 +417,7 @@ const baseSuites = Object.freeze({
+   shoeCreatorViewerOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"shoe-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"shoe-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_SHOES_CREATOR:"off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"shoes-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitBagCreatorViewerOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bag-manual-on",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bag-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCESSORIES_CREATOR:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"accessories-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitShoeCreatorViewerOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"shoe-manual-on",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"shoe-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_SHOES_CREATOR:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"shoes-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitShoeCreatorSourceOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"shoe-manual-on",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"shoe-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_SHOES_CREATOR:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"shoes-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitBagPrintedMakerCreatorViewer:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bag-printed-maker",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bag-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCESSORIES_CREATOR:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"accessories-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitBagCreatorCollectionJourney:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bag-manual-collection",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bag-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCESSORIES_CREATOR:"on",PENCHANT_SMOKE_BAG_CREATOR_COLLECTION_JOURNEY:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"accessories-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitBagCreatorSourceOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bag-manual-on",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bag-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCESSORIES_CREATOR:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"accessories-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 1e9a81ac..e2a86287 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -889,7 +889,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(stagePngCopyMode==="preflight"?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_SIZE_PREFLIGHT:"1"}:{}),
+       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+-      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","owala-source","bag-source","shoe-no-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","owala-source","bag-source","shoe-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(["on","conflict","oversize","status-conflict"].includes(stageStorageCaptureMode)?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+       ...((stageOptionalDiagnosticLedger||storageUnknownLedger)?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
+       ...(storageUnknownLedger?{EXPO_PUBLIC_ENABLE_LEDGER:"1"}:{}),
+@@ -18615,13 +18615,18 @@ test(discoveryPhotoRecovery
+           const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await search.waitFor();
+           await button("Product suggestion: Old Skool").waitFor();assert.equal(await button("Product suggestion: Iron Ranger 8111, 8111").count(),0);
+           await button("Product suggestion: Old Skool").press("Enter");await visibleText("Shoes · Filled from the product").waitFor();
++          const sourceOn=officialPageMode==="shoe-source",firstSource="https://www.vans.com/en-us/about/icons/old-skool",nextSource="https://www.redwingshoes.com/mens/heritage/iron-ranger/iron-ranger-08111.html";
++          const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});await link.waitFor();assert.equal(await link.inputValue(),"");
++          if(sourceOn){await visibleText("Official footwear style page only. Confirm the size, width and color yourself; a photo does not establish the variant.").waitFor();await button("Add official product page").press("Enter");assert.equal(await link.inputValue(),firstSource);}
++          else assert.equal(await button("Add official product page").count(),0);
+           await brand.fill("Red Wing");await button("Brand suggestion: Red Wing").press("Enter");
+           await search.fill("Iron Ranger");for(const model of ["8111","8085"])await button("Product suggestion: Iron Ranger "+model+", "+model).waitFor();
+           assert.equal(await button("Product suggestion: Old Skool").count(),0);
+           await button("Product suggestion: Iron Ranger 8111, 8111").press("Enter");await visibleText("Shoes · Filled from the product").waitFor();
+-          const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});await link.waitFor();assert.equal(await link.inputValue(),"");assert.equal(await button("Add official product page").count(),0);
++          if(sourceOn){assert.equal(await link.inputValue(),firstSource);await button("Replace with current official product page").press("Enter");assert.equal(await link.inputValue(),nextSource);}
++          else{assert.equal(await link.inputValue(),"");assert.equal(await button("Add official product page").count(),0);}
+           assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
+-          await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Red Wing","Iron Ranger 8111",{id:null,category:"shoes",creatorLeaf:"Boots",shoePeers:true,shoeOff:knownBrandMode==="shoe-manual-off"});
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Red Wing","Iron Ranger 8111",{id:null,category:"shoes",creatorLeaf:"Boots",shoePeers:true,shoeOff:knownBrandMode==="shoe-manual-off",...(sourceOn?{url:nextSource,sourceAttempt:true}:{})});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
+         if(["bag-manual-on","bag-manual-off","bag-manual-collection","bag-printed-maker"].includes(knownBrandMode)){
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index 429966d4..0cca9392 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -7,10 +7,10 @@ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,363);
+- assert.equal(new Set(rows.map(r=>r.url)).size,363);
++ assert.equal(rows.length,372);
++ assert.equal(new Set(rows.map(r=>r.url)).size,372);
+  for(const r of rows){
+-   const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="accessories"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"||r.brand==="valve"||r.brand==="steelcase"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
++   const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="accessories"||r.category==="shoes"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"||r.brand==="valve"||r.brand==="steelcase"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+    assert.equal(found.length,1);
+    assert.equal(found[0].source.type,"manufacturer");
+diff --git a/scripts/test-reviewed-footwear-parents.mjs b/scripts/test-reviewed-footwear-parents.mjs
+index 84d5e612..f73f8d8f 100644
+--- a/scripts/test-reviewed-footwear-parents.mjs
++++ b/scripts/test-reviewed-footwear-parents.mjs
+@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
+ import redWing from "../catalog-data/shoes/zz-batch-2/red-wing.json" with {type:"json"};
+ import vans from "../catalog-data/shoes/zz-batch-2/vans.json" with {type:"json"};
+ import {creatorTaggedShoesBrowseEnabled,creatorTaggedFitnessRows,creatorTaggedFitnessChoices,chooseCreatorTaggedFitnessStep,creatorTaggedFitnessPhotos} from "../lib/creatorTaggedFitnessBrowse.ts";
++import {officialProductSource,reviewedSourceWarningNeeded,nextAcceptedOfficialSource} from "../lib/officialProductSource.ts";
+ import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
+ import {planVisualReferenceAcquisition} from "./plan-visual-reference-acquisition.mjs";
+ import {requiredCreatorJourneyEndpoint} from "./fixtures/canonical-mode-routing.mjs";
+@@ -15,10 +16,24 @@ test("reviewed footwear upgrades nine existing parent names with exact style or
+   assert.equal(new URL(p.source.url).hostname,d===redWing?"www.redwingshoes.com":"www.vans.com");
+   assert.deepEqual(p.variants??[],[]);assert.equal(p.upc,undefined);assert.equal(p.price,undefined);
+   assert.equal(localAutomaticLabelPick([d.brand.name,p.name].map(text=>({text,confidence:.99}))),null);
++  const maker={id:null,slug:d.brand.slug,name:d.brand.name},product={id:null,key:p.slug,name:p.name,model:p.modelNumber??null,category:"shoes"};
++  assert.equal(officialProductSource(maker,product),p.source.url);
++  for(const changed of [{name:p.name+" 10D"},{model:"10D"},{barcodeVariant:{id:"fixture",name:"10D"}}])assert.equal(officialProductSource(maker,{...product,...changed}),null);
++  assert.equal(officialProductSource({...maker,id:"95900000-0000-4000-8000-000000000001"},{...product,id:"95900000-0000-4000-8000-000000000002",key:"95900000-0000-4000-8000-000000000002"}),null);
+   const planned=plan.rows.find(x=>x.key===d.brand.slug+"/"+p.slug);assert.equal(planned.referenceReady,false);
+  }
+  assert.equal(vans.products.find(p=>p.slug==="vans-era").source,undefined);
+ });
++
++test("replacing reviewed footwear selection keeps explicit former source until reviewed replacement, no variant",()=>{
++ const a="https://www.vans.com/en-us/about/icons/old-skool",b="https://www.redwingshoes.com/mens/heritage/iron-ranger/iron-ranger-08111.html";
++ const accepted=nextAcceptedOfficialSource(null,a,true);assert.equal(accepted,a);
++ assert.equal(reviewedSourceWarningNeeded({value:a,expected:b,hasTaggedProduct:true,acceptedOfferUrl:accepted}),true);
++ assert.equal(reviewedSourceWarningNeeded({value:a,expected:null,hasTaggedProduct:false,acceptedOfferUrl:accepted}),true);
++ assert.equal(nextAcceptedOfficialSource(accepted,b,true),b);
++ assert.equal(reviewedSourceWarningNeeded({value:b,expected:b,hasTaggedProduct:true,acceptedOfferUrl:b}),false);
++ assert.equal(officialProductSource({id:null,slug:"vans",name:"Vans"},{id:null,key:"vans-era",name:"Era",model:null,category:"shoes"}),null);
++});
+ test("separate signed-in public Shoes creator lane defaults off and requires exact reviewed parent",()=>{
+  const flags={flag:"1",accountRequired:"1",backend:"http://127.0.0.1:54321",key:"offline-test-only",labelEnabled:true,canonicalEnabled:true,category:"shoes"};
+  assert.equal(creatorTaggedShoesBrowseEnabled(flags),true);
