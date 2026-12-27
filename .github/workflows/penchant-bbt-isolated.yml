@@ -22,18 +22,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: DJ marked creator and fallback Chromium
+          - group: Core account, header, feed and discover Chromium
             engine: chromium
             mode: app
-            suites: --suite pioneerDjPrintedCreatorViewer --suite pioneerDjPrintedManualFallback
-          - group: DJ marked creator and viewer WebKit
+            suites: --suite accountGateKeepsBackAndReloadSignedOut --suite signedInFeedPinnedWordmark --suite continuedFeedNicheMix --suite pagedDiscoverRetriesAndContinues --keep-going
+          - group: Core category, fashion and collection gestures Chromium
+            engine: chromium
+            mode: app
+            suites: --suite canonicalCategoryBrowseDark --suite recoveredFashionCatalog --suite touchDiscoverDoubleLike --suite touchDiscoverCollectionDrop --keep-going
+          - group: Core photo publish, context, draft and private Ledger Chromium
+            engine: chromium
+            mode: app
+            suites: --suite studioPublishEditViewerReceipts --suite creatorPostContextEditRace --suite creatorDraftContextLocalScope --suite ledgerBrowseTriage --keep-going
+          - group: Core sign-in, category, photo publish and appearance WebKit
             engine: webkit
             mode: app
-            suites: --suite webkitPioneerDjPrintedCreatorViewer
-          - group: DJ creator fixture policy and TypeScript
-            engine: native
-            mode: policy
-            suites: ''
+            suites: --suite webkitParitySharedPhotoAfterRequiredSignIn --suite webkitParityCanonicalCategoryBrowseDark --suite webkitParityStudioPublishEditViewerReceipts --suite webkitAppearanceCrossTab --keep-going
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -5796,9 +5800,9 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund --prefix tools/local-label-ocr
           node tools/local-label-ocr/stage-assets.mjs
           node --test scripts/test-browser-pioneer-dj-marked-model.mjs
-      - name: Verify actual isolated DJ equipment creator photo funnel
+      - name: Verify integrated isolated core photo-led regression
         if: matrix.mode == 'app'
-        timeout-minutes: 7
+        timeout-minutes: 12
         env:
           SUITES: ${{ matrix.suites }}
         run: |
@@ -5806,4 +5810,4 @@ jobs:
           node --test scripts/test-loopback-route-transport.mjs
           npm ci --ignore-scripts --no-audit --no-fund --prefix tools/local-label-ocr
           node tools/local-label-ocr/stage-assets.mjs
-          timeout --kill-after=10s 360s node scripts/pilot-regressions.mjs $SUITES
+          timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs $SUITES
