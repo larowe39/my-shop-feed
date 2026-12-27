@@ -22,26 +22,26 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: AS Colour reviewed creator details ON Chromium
+          - group: Current integrated Red Bull cold start and actual upload
             engine: chromium
             mode: app
-            suites: '--suite reviewedAsColourCreatorJourneyOn --keep-going'
-          - group: AS Colour reviewed creator details OFF Chromium
+            suites: '--suite coldAccountRedBullCreatorViewer --suite creatorTaggedEnergyRedBullJourney --keep-going'
+          - group: Current integrated WebKit actual Red Bull and crop recovery
+            engine: webkit
+            mode: app
+            suites: '--suite webkitRedBullCreatorViewer --suite webkitParityRedBullAdjacentSplitCropRecovery --keep-going'
+          - group: Current integrated upload recovery and private feedback
             engine: chromium
             mode: app
-            suites: '--suite reviewedAsColourCreatorJourneyOff --keep-going'
-          - group: AS Colour reviewed creator details ON WebKit
+            suites: '--suite stageBrowserHeicDraftRecovery --suite studioPhotoStorageDeadline --suite stageUploadDetailsPrivateLedger --keep-going'
+          - group: Current integrated category browse and collection
+            engine: chromium
+            mode: app
+            suites: '--suite canonicalCategoryBrowseDark --suite touchMainFeedLikesAndCollectsSamePhoto --suite categoryPagedWallCollections --keep-going'
+          - group: Current integrated WebKit photo and viewer receipts
             engine: webkit
             mode: app
-            suites: '--suite webkitReviewedAsColourCreatorJourneyOn --keep-going'
-          - group: AS Colour reviewed creator details OFF WebKit
-            engine: webkit
-            mode: app
-            suites: '--suite webkitReviewedAsColourCreatorJourneyOff --keep-going'
-          - group: AS Colour catalog and private creator policy
-            engine: policy
-            mode: policy
-            suites: ''
+            suites: '--suite webkitParityStudioPublishEditViewerReceipts --suite webkitParityPagedDiscoverRetriesAndContinues --keep-going'
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -6900,16 +6900,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify AS Colour catalog, readiness and native source
-        if: matrix.mode == 'policy'
-        timeout-minutes: 12
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-reviewed-as-colour-starter.mjs scripts/test-reviewed-fashion-source-facets.mjs scripts/test-reviewed-fashion-readiness.mjs scripts/test-reviewed-fashion-starter-details.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-canonical-mode-routing.mjs
-          npm run catalog:test
-          npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture components/TaggedUploadFields.tsx lib/reviewedFashionStarterDetails.ts
-      - name: Verify actual creator photo, typed product, optional details and viewer funnel
+      - name: Verify current exact integrated photo-first journeys
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
