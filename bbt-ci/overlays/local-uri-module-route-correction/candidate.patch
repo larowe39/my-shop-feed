@@ -1,0 +1,13 @@
+diff --git a/scripts/test-browser-local-uri-quick-brand.mjs b/scripts/test-browser-local-uri-quick-brand.mjs
+index e18cf795..826fd5f4 100644
+--- a/scripts/test-browser-local-uri-quick-brand.mjs
++++ b/scripts/test-browser-local-uri-quick-brand.mjs
+@@ -29,7 +29,7 @@ test("actual browser URI-only selected-photo reading yields the same bounded loc
+   res.setHeader("Cache-Control","no-store");
+   if(req.method!=="GET"||u.search){denied++;res.writeHead(404).end();return;}
+   if(u.pathname==="/"||u.pathname==="/favicon.ico"){res.setHeader("Content-Type","text/html");res.end("<!doctype html><title>Local URI-only label test</title>");return;}
+-  const script=scripts.get(u.pathname.slice(1));if(script){res.setHeader("Content-Type","text/javascript");res.end(script);return;}
++  const key=u.pathname.slice(1);const script=scripts.get(key)??(!key.endsWith(".ts")?scripts.get(key+".ts"):undefined);if(script){res.setHeader("Content-Type","text/javascript");res.end(script);return;}
+   const name=u.pathname.replace(/^\/penchant-local-label-v1\//,"");
+   if(!u.pathname.startsWith("/penchant-local-label-v1/")||!assets.has(name)){denied++;res.writeHead(404).end();return;}
+   try{assetGets++;res.setHeader("Content-Type",name.endsWith(".gz")?"application/octet-stream":"text/javascript");res.end(await readFile(new URL(name,assetBase)));}catch{denied++;res.writeHead(404).end();}
