@@ -1,0 +1,142 @@
+[
+  {
+    "sequence": 41,
+    "name": "Verify exact creator-tag-release-gates-sanitized overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/creator-tag-release-gates-sanitized\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert m[\"baseOverlaySha256\"]==\"2ef988d04424e04fb8529432e55ab39f45dab56feb65c5fa12c786b19e47cc5a\" and len(m[\"files\"])==3\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert sha(patch)==m[\"patchSha256\"]==\"ec554170ef4f8f3db8e13e63c415f905f24596cf7413d3be50dcee1ee6ec9b1b\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts\n  assert sha(path.read_bytes())==f[\"beforeSha256\"] if f[\"beforeSha256\"] else not path.exists()\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:\n  assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact 3-file creator-tag-release-gates-sanitized overlay.\")\nPYOVERLAY\n",
+    "scriptSha256": "6a4cf889fec51e5163ad49f8fea06e717b1c307f691166aeefe59cbf578970e5"
+  },
+  {
+    "sequence": 42,
+    "name": "Verify exact detach-tag-returning-viewer overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/detach-tag-returning-viewer\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert m[\"baseOverlaySha256\"]==\"ec554170ef4f8f3db8e13e63c415f905f24596cf7413d3be50dcee1ee6ec9b1b\" and len(m[\"files\"])==3\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert sha(patch)==m[\"patchSha256\"]==\"bed359b1ea0a063d84337babe7c562000632e2697e2944ef422469342efb396e\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts\n  assert sha(path.read_bytes())==f[\"beforeSha256\"] if f[\"beforeSha256\"] else not path.exists()\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:\n  assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact 3-file detach-tag-returning-viewer overlay.\")\nPYOVERLAY\n",
+    "scriptSha256": "1cde7ac20d1942bcc42cc64f264d3320d02d6f7d5b9f5972e6b4d8c663a8b145"
+  },
+  {
+    "sequence": 43,
+    "name": "Verify exact detach-tag-cold-route-fixture overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/detach-tag-cold-route-fixture\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert m[\"baseOverlaySha256\"]==\"bed359b1ea0a063d84337babe7c562000632e2697e2944ef422469342efb396e\" and len(m[\"files\"])==2\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert sha(patch)==m[\"patchSha256\"]==\"f5b7c5d5bdff4e1511eabd2ee3a8eb718b01fd78c2e71e4ebf82eab33956c30f\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts\n  assert sha(path.read_bytes())==f[\"beforeSha256\"] if f[\"beforeSha256\"] else not path.exists()\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:\n  assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact 2-file detach-tag-cold-route-fixture overlay.\")\nPYOVERLAY\n",
+    "scriptSha256": "e05ef12b3b04ededc0c1dc3132a9861bae5a19273404dc1657b0375c43e57b54"
+  },
+  {
+    "sequence": 44,
+    "name": "Verify exact canonical-tag-schema-readiness overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/canonical-tag-schema-readiness\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert m[\"baseOverlaySha256\"]==\"f5b7c5d5bdff4e1511eabd2ee3a8eb718b01fd78c2e71e4ebf82eab33956c30f\" and len(m[\"files\"])==5\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert sha(patch)==m[\"patchSha256\"]==\"f829468e7aff9fedd6760577195700eb39d9b95ade6a663e6c4f43e506bbd0a9\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts\n  assert sha(path.read_bytes())==f[\"beforeSha256\"] if f[\"beforeSha256\"] else not path.exists()\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:\n  assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact 5-file canonical-tag-schema-readiness overlay.\")\nPYOVERLAY\n",
+    "scriptSha256": "2d7b4c514d4358a8afea2c0b60f9c6d7e9e2f5690387b3cf99abc00baca0f2bc"
+  },
+  {
+    "sequence": 45,
+    "name": "Verify exact generated-jpeg-metadata-review overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/generated-jpeg-metadata-review\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert m[\"baseOverlaySha256\"]==\"f829468e7aff9fedd6760577195700eb39d9b95ade6a663e6c4f43e506bbd0a9\" and len(m[\"files\"])==6\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert sha(patch)==m[\"patchSha256\"]==\"d8266f4e25d746c9646350d91daa5529ecd14a6821715ce863d2010b00082bfe\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts\n  assert sha(path.read_bytes())==f[\"beforeSha256\"] if f[\"beforeSha256\"] else not path.exists()\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:\n  assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact 6-file generated-jpeg-metadata-review overlay.\")\nPYOVERLAY\n",
+    "scriptSha256": "d9f117c0fc76fe70b0b9f95c03b14fec91a21c4b581691e5275b1567c6f0ce31"
+  },
+  {
+    "sequence": 46,
+    "name": "Verify exact jpeg-browser-encoder-diagnostic overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/jpeg-browser-encoder-diagnostic\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert m[\"baseOverlaySha256\"]==\"d8266f4e25d746c9646350d91daa5529ecd14a6821715ce863d2010b00082bfe\" and len(m[\"files\"])==1\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert sha(patch)==m[\"patchSha256\"]==\"c3d52915af5b15433493b0bdb636e03de065e9d81bf3cd5931bdda52afedf8e1\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts\n  assert sha(path.read_bytes())==f[\"beforeSha256\"] if f[\"beforeSha256\"] else not path.exists()\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:\n  assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact 1-file jpeg-browser-encoder-diagnostic overlay.\")\nPYOVERLAY\n",
+    "scriptSha256": "d1cb8dea2d79fe68d6fcc107533fbf14c600deb54e0c0d41c41453d138012f9a"
+  },
+  {
+    "sequence": 47,
+    "name": "Verify exact jpeg-valid-profile-fingerprint overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/jpeg-valid-profile-fingerprint\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert m[\"baseOverlaySha256\"]==\"c3d52915af5b15433493b0bdb636e03de065e9d81bf3cd5931bdda52afedf8e1\" and len(m[\"files\"])==1\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert sha(patch)==m[\"patchSha256\"]==\"7300af441fa1d6ef2121abae2d095a41cdd8e4a0e2d7d2eabe25e03da3724976\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts\n  assert sha(path.read_bytes())==f[\"beforeSha256\"] if f[\"beforeSha256\"] else not path.exists()\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:\n  assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact 1-file jpeg-valid-profile-fingerprint overlay.\")\nPYOVERLAY\n",
+    "scriptSha256": "1dd6fb9787054f2df6d549d21c9527353fce415b87b810831e9d4d342ce56e12"
+  },
+  {
+    "sequence": 48,
+    "name": "Verify exact jpeg-exact-color-profile-and-upload overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/jpeg-exact-color-profile-and-upload\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert m[\"baseOverlaySha256\"]==\"7300af441fa1d6ef2121abae2d095a41cdd8e4a0e2d7d2eabe25e03da3724976\" and len(m[\"files\"])==9\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert sha(patch)==m[\"patchSha256\"]==\"4aab213a24daa37ed543bb88eb5586b023ad12e3ee2a24198a56107eec79dd06\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts\n  assert sha(path.read_bytes())==f[\"beforeSha256\"] if f[\"beforeSha256\"] else not path.exists()\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:\n  assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact 9-file jpeg-exact-color-profile-and-upload overlay.\")\nPYOVERLAY\n",
+    "scriptSha256": "33eee2bfef1c32814e5c98ce9f24cf157336add41397acd55bf50922169477bf"
+  },
+  {
+    "sequence": 49,
+    "name": "Verify exact jpeg-webkit-local-scheme-and-review-gate overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/jpeg-webkit-local-scheme-and-review-gate\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert m[\"baseOverlaySha256\"]==\"4aab213a24daa37ed543bb88eb5586b023ad12e3ee2a24198a56107eec79dd06\" and len(m[\"files\"])==4\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert sha(patch)==m[\"patchSha256\"]==\"0079683b41cd30c83a0a0932a572073ee2856745b184a77a6d16b07b977ce46a\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts\n  assert sha(path.read_bytes())==f[\"beforeSha256\"] if f[\"beforeSha256\"] else not path.exists()\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:\n  assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact 4-file jpeg-webkit-local-scheme-and-review-gate overlay.\")\nPYOVERLAY\n",
+    "scriptSha256": "cbb4b32f605b73a3a4349fdddc222cee602248436695038f18b65cf0e9ab98cf"
+  },
+  {
+    "sequence": 50,
+    "name": "Verify exact govee-reviewed-lighting-photo-funnel overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/govee-reviewed-lighting-photo-funnel\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert m[\"baseOverlaySha256\"]==\"0079683b41cd30c83a0a0932a572073ee2856745b184a77a6d16b07b977ce46a\" and len(m[\"files\"])==13\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert sha(patch)==m[\"patchSha256\"]==\"d8f2f8da75f8e2bf59c20b6f06ac2387f7679ad35f10557b79a2b8fec3ca0d98\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts\n  assert sha(path.read_bytes())==f[\"beforeSha256\"] if f[\"beforeSha256\"] else not path.exists()\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:\n  assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact 13-file govee-reviewed-lighting-photo-funnel overlay.\")\nPYOVERLAY\n",
+    "scriptSha256": "1f0e812780fe1815038515e2383bc9367055865d917d8e439e045292356e5188"
+  },
+  {
+    "sequence": 51,
+    "name": "Verify exact govee-exact-parent-readiness overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/govee-exact-parent-readiness\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert m[\"baseOverlaySha256\"]==\"d8f2f8da75f8e2bf59c20b6f06ac2387f7679ad35f10557b79a2b8fec3ca0d98\" and len(m[\"files\"])==2\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert sha(patch)==m[\"patchSha256\"]==\"6d7662fb8ba606d9db67d912aab63e18ccd6af92a36e36640534e7f04d8597c1\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts\n  assert sha(path.read_bytes())==f[\"beforeSha256\"] if f[\"beforeSha256\"] else not path.exists()\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:\n  assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact 2-file govee-exact-parent-readiness overlay.\")\nPYOVERLAY\n",
+    "scriptSha256": "d2b2e4222c49246525f24a5779b2efeb458f1b484b5a5de88e764bc1ab1d1e81"
+  },
+  {
+    "sequence": 52,
+    "name": "Verify exact govee-exact-marked-model overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/govee-exact-marked-model\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert m[\"baseOverlaySha256\"]==\"6d7662fb8ba606d9db67d912aab63e18ccd6af92a36e36640534e7f04d8597c1\" and len(m[\"files\"])==6\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert sha(patch)==m[\"patchSha256\"]==\"7caead318c93f53b61712673182e5b278e3537e1e9413983ea4ecebc77908261\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts\n  assert sha(path.read_bytes())==f[\"beforeSha256\"] if f[\"beforeSha256\"] else not path.exists()\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:\n  assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact 6-file govee-exact-marked-model overlay.\")\nPYOVERLAY\n",
+    "scriptSha256": "e32cd59043e859bc8ecb94afa6fe15d5cb6f77753461a8d7e4ccf63bc8e82a0d"
+  },
+  {
+    "sequence": 53,
+    "name": "Verify exact govee-bounded-exact-pair-calibration overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/govee-bounded-exact-pair-calibration\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert m[\"baseOverlaySha256\"]==\"7caead318c93f53b61712673182e5b278e3537e1e9413983ea4ecebc77908261\" and len(m[\"files\"])==3\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert sha(patch)==m[\"patchSha256\"]==\"5240ea38907494f83250f0506642e2c056d46c73910af3c50f8dae84b96f40aa\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts\n  assert sha(path.read_bytes())==f[\"beforeSha256\"] if f[\"beforeSha256\"] else not path.exists()\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:\n  assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact 3-file govee-bounded-exact-pair-calibration overlay.\")\nPYOVERLAY\n",
+    "scriptSha256": "0bffb93f8282fec996e610dc6a81d3778565fce4a72fe0390c5b8f82ee3184dc"
+  },
+  {
+    "sequence": 54,
+    "name": "Verify exact govee-marked-creator-viewer-fixtures overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/govee-marked-creator-viewer-fixtures\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert m[\"baseOverlaySha256\"]==\"5240ea38907494f83250f0506642e2c056d46c73910af3c50f8dae84b96f40aa\" and len(m[\"files\"])==3\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert sha(patch)==m[\"patchSha256\"]==\"15fb0984684d7f4ed3d0e8ed2d622e795ccfcfcd9887acb55b534a4e2a2b5064\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts\n  assert sha(path.read_bytes())==f[\"beforeSha256\"] if f[\"beforeSha256\"] else not path.exists()\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:\n  assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact 3-file govee-marked-creator-viewer-fixtures overlay.\")\nPYOVERLAY\n",
+    "scriptSha256": "d002856ccd30473149fb70311b272789bf52352812c7617b67f26e1730d7634e"
+  },
+  {
+    "sequence": 55,
+    "name": "Verify exact hue-cross-brand-lighting-discovery overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/hue-cross-brand-lighting-discovery\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert m[\"baseOverlaySha256\"]==\"15fb0984684d7f4ed3d0e8ed2d622e795ccfcfcd9887acb55b534a4e2a2b5064\" and len(m[\"files\"])==9\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert sha(patch)==m[\"patchSha256\"]==\"af7638d9171c3835c1e0a383934fe8f5f599cf5c0901b8ba1d0b90d0c773d867\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts\n  assert sha(path.read_bytes())==f[\"beforeSha256\"] if f[\"beforeSha256\"] else not path.exists()\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:\n  assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact 9-file hue-cross-brand-lighting-discovery overlay.\")\nPYOVERLAY\n",
+    "scriptSha256": "30295a208aa9f2e98d27bee295eda17bd7e76b0706b1f924e31fc70844477017"
+  },
+  {
+    "sequence": 56,
+    "name": "Verify exact lighting-related-photo-and-hue-readiness overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/lighting-related-photo-and-hue-readiness\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert m[\"baseOverlaySha256\"]==\"af7638d9171c3835c1e0a383934fe8f5f599cf5c0901b8ba1d0b90d0c773d867\" and len(m[\"files\"])==6\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert sha(patch)==m[\"patchSha256\"]==\"13d443f95b4212a3d1cd24f19dfb9fae26ccef8616cff3d316548951f253b98c\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts\n  assert sha(path.read_bytes())==f[\"beforeSha256\"] if f[\"beforeSha256\"] else not path.exists()\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:\n  assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact 6-file lighting-related-photo-and-hue-readiness overlay.\")\nPYOVERLAY\n",
+    "scriptSha256": "44b2c14f000a0de83f2e204b0a7439bf979eb9966270d83f91f0dc3bb3fe6277"
+  },
+  {
+    "sequence": 57,
+    "name": "Verify exact pioneer-dj-catalog-and-photo-funnel overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/pioneer-dj-catalog-and-photo-funnel\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert m[\"baseOverlaySha256\"]==\"13d443f95b4212a3d1cd24f19dfb9fae26ccef8616cff3d316548951f253b98c\" and len(m[\"files\"])==13\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert sha(patch)==m[\"patchSha256\"]==\"efabc82d1edad6a233cde246164d77ece7e75aa5e732465cabebd98c8512c902\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts\n  assert sha(path.read_bytes())==f[\"beforeSha256\"] if f[\"beforeSha256\"] else not path.exists()\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:\n  assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact 13-file pioneer-dj-catalog-and-photo-funnel overlay.\")\nPYOVERLAY\n",
+    "scriptSha256": "97383f5897c70f762fe0950d5db7d5df99a175920a0685823e1d73a34577d58c"
+  },
+  {
+    "sequence": 58,
+    "name": "Verify exact pioneer-dj-exact-marked-model-review overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/pioneer-dj-exact-marked-model-review\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert m[\"baseOverlaySha256\"]==\"efabc82d1edad6a233cde246164d77ece7e75aa5e732465cabebd98c8512c902\" and len(m[\"files\"])==7\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert sha(patch)==m[\"patchSha256\"]==\"9b8b095324e6fe33362562445405471ef57796b191d8f5de9a20a8da8ea2bc91\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts\n  assert sha(path.read_bytes())==f[\"beforeSha256\"] if f[\"beforeSha256\"] else not path.exists()\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:\n  assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact 7-file pioneer-dj-exact-marked-model-review overlay.\")\nPYOVERLAY\n",
+    "scriptSha256": "5ac280bd9dc8e9c4150fa68fb931168a64629dfc775f13d6085f9cce17457070"
+  },
+  {
+    "sequence": 59,
+    "name": "Verify exact pioneer-dj-paired-ocr-and-readiness overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/pioneer-dj-paired-ocr-and-readiness\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert m[\"baseOverlaySha256\"]==\"9b8b095324e6fe33362562445405471ef57796b191d8f5de9a20a8da8ea2bc91\" and len(m[\"files\"])==4\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert sha(patch)==m[\"patchSha256\"]==\"e326432931699205a16d0f9d0ce6f237459c02d369490ede4f1eec25876de317\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts\n  assert sha(path.read_bytes())==f[\"beforeSha256\"] if f[\"beforeSha256\"] else not path.exists()\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:\n  assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact 4-file pioneer-dj-paired-ocr-and-readiness overlay.\")\nPYOVERLAY\n",
+    "scriptSha256": "2e621fc76bcf2398c963ffa950c3e903f92fca4ffbd8c138ae4b8e9cb7c3c3a1"
+  },
+  {
+    "sequence": 60,
+    "name": "Verify exact pioneer-dj-marked-creator-viewer overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/pioneer-dj-marked-creator-viewer\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert m[\"baseOverlaySha256\"]==\"e326432931699205a16d0f9d0ce6f237459c02d369490ede4f1eec25876de317\" and len(m[\"files\"])==3\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert sha(patch)==m[\"patchSha256\"]==\"5b38e7fea23904bf946f6a093d24b1f9fc26c9a73f820ec41677c7c86aa71294\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts\n  assert sha(path.read_bytes())==f[\"beforeSha256\"] if f[\"beforeSha256\"] else not path.exists()\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:\n  assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact 3-file pioneer-dj-marked-creator-viewer overlay.\")\nPYOVERLAY\n",
+    "scriptSha256": "80c5081c5185c4560686ca7da59fc9f13a8ff669c3d7c8a82fa63763c0775773"
+  }
+]

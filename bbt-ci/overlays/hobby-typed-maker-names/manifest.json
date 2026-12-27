@@ -1,0 +1,53 @@
+{
+  "sourceCommit": "2a4db0eb1c93dcc67938f4e7e1f41304ed8278ed",
+  "baseSource": "649c776d5bbb5a99b96d1b3ffb9134a31eca4d06",
+  "baseOverlaySha256": "592a488f3329f735969b9fa96f915da28cc40b46be62b08103561739e015d971",
+  "patchSha256": "54a4911601a6189bf51a61a4a2856bf6f18573df3aa7ebc024ae6795c20888ff",
+  "files": [
+    {
+      "path": "docs/hobby-maker-name-hints.md",
+      "beforeSha256": null,
+      "afterSha256": "086c073cf47b42be8a9febbc4e224576e4a26658fbaffb4756691e12a5896d77"
+    },
+    {
+      "path": "docs/reviewed-brand-name-hints.json",
+      "beforeSha256": "7297f82dc79cd32126bc9022bb6aa6695f7f42df5fee938fc3e27e2193e4033e",
+      "afterSha256": "799f688296fb039187e6b5d570ad7a60a4b55e45541fc4fbe00aadd747829ce2"
+    },
+    {
+      "path": "lib/localKnownPrintedBrand.ts",
+      "beforeSha256": "e5728b658614ec20d5a47f439c124f1f04cf3f7cc7e292da967d601413155b3d",
+      "afterSha256": "aefa5d4a2587d55eb5e384502d9be9944393324e99e7f1b53aba5e8fdecdefc8"
+    },
+    {
+      "path": "lib/reviewedBrandNameHints.json",
+      "beforeSha256": "aa1ffa6d8d871ae049b3128213c8c26937665d8cb3e456a568b3a337eea85987",
+      "afterSha256": "78d99121e58cce497d1412369b2ef74012b04a980c8f5fdede18beb910343bed"
+    },
+    {
+      "path": "lib/reviewedBrandNameHints.ts",
+      "beforeSha256": "ae3a86383b1dec47bc278b05afde27f95e5edcad24c87fcfc7462f60bcc8f75f",
+      "afterSha256": "66cf045b3816ee32352439a4ba95429bc722fe2bcfa931e7eeaa7343997984ca"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "d7d6396100491c857d864c8bf5a3861dda6b9e01701542acf6d85d2c0d097cea",
+      "afterSha256": "c84757d1aec557704bc14790eaaa18ca3cbc9acd3af3be4a4047cb30ffb4af15"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "18b3618441706989bf47d9db1ad0fc142318661d03a57eabda204a67b87bffe6",
+      "afterSha256": "0d84727cc0239ef761cb69d99cfa93122a52372715f3f15476d3378314161fa5"
+    },
+    {
+      "path": "scripts/test-local-known-printed-brand.mjs",
+      "beforeSha256": "98aa59582b604d26821a6152d7c18b500526e134a4b4a79cf92913ddde4d2cbf",
+      "afterSha256": "b2e5eaa6cd7440868a53a245dfee1606fe771084d8745c17e10793c83857bf59"
+    },
+    {
+      "path": "scripts/test-reviewed-brand-name-hints.mjs",
+      "beforeSha256": "35eaed9875ebbb9dea81c08437716aeb1123cfda3d6183266b95ab7c6e61b7e6",
+      "afterSha256": "28d4b5d459ca076e85c2e4597ade616e0cb056c9659fb8ddee82989b18f34e49"
+    }
+  ]
+}
