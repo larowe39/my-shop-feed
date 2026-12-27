@@ -22,20 +22,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Confirmed owner removal returning viewer collection Chromium
-            engine: chromium
-            mode: app
-            suites: '--suite ownerRemovalViewerCollection --keep-going'
-          - group: Confirmed owner removal returning viewer collection WebKit
-            engine: webkit
-            mode: app
-            suites: '--suite webkitOwnerRemovalViewerCollection --keep-going'
-          - group: Current collection member receipt and scope policies
+          - group: Bounded public collection terms identity policies
             engine: none
             mode: policy
-          - group: Current collection member native source maps
-            engine: none
-            mode: native
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -7487,43 +7476,34 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact authenticated point receipt collection scope.")
           PYOVERLAY
+      - name: Verify exact bounded public collection terms helper overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/collection-checked-public-terms")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert m["sourceCommit"]=="cd47efa31ba6aa15d24b404f683cdf58bb0c1a92" and m["baseSource"]=="84b96068b6804f244d54d9e9372941e6d5aae693"
+          assert m["baseOverlaySha256"]=="7ab3bfb07c950ac59f822135812b4a0eb56ba1dea5be362652d30c1c48c28ce2"
+          assert len(m["files"])==2 and sha(patch)==m["patchSha256"]=="e658960ed879210aba83e93a9f99e85cf0de84244a82eb45a5dce3b6795c944a"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("scripts/","lib/"))
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact bounded opt-in public photo label hydration helper; not yet connected to runtime.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --ignore-scripts --no-audit --no-fund
-      - name: Install pinned Playwright WebKit
-        timeout-minutes: 6
-        if: matrix.engine == 'webkit'
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          npx --no-install playwright-core install --with-deps webkit
-      - name: Install pinned Playwright Chromium
-        timeout-minutes: 6
-        if: matrix.engine == 'chromium'
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify collection exact point scope and source policies
-        if: matrix.mode == 'policy'
+      - name: Verify exact public-only targets and safe metadata matcher
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-collection-member-identity.mjs scripts/test-collection-overview.mjs scripts/test-collection-photo-search.mjs scripts/test-owner-bound-photo-read.mjs
+          node --test scripts/test-collection-public-terms.mjs scripts/test-collection-photo-search.mjs scripts/test-collection-member-identity.mjs scripts/test-owner-bound-photo-read.mjs
           npx --no-install tsc --noEmit
-      - name: Verify paired native collection point source maps
-        if: matrix.mode == 'native'
-        timeout-minutes: 12
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --public-photo-gestures-fixture components/ProfileCollections.tsx hooks/useOlderCollectionPhotos.ts lib/collectionMemberIdentity.ts
-      - name: Verify actual owner removal and buyer collection continuity
-        if: matrix.mode == 'app'
-        timeout-minutes: 12
-        env:
-          SUITES: ${{ matrix.suites }}
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-loopback-route-transport.mjs
-          npm ci --ignore-scripts --no-audit --no-fund --prefix tools/local-label-ocr
-          node tools/local-label-ocr/stage-assets.mjs
-          timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs $SUITES

@@ -1,0 +1,121 @@
+diff --git a/lib/collectionPublicTerms.ts b/lib/collectionPublicTerms.ts
+new file mode 100644
+index 00000000..b8515d74
+--- /dev/null
++++ b/lib/collectionPublicTerms.ts
+@@ -0,0 +1,73 @@
++import type {Product} from "../hooks/ProductsContext";
++import {listingPhotoLocator} from "./publicListingPhotoUri.ts";
++import {canonicalCollectionPhotoId,collectionPhotoIsUuid} from "./collectionMemberIdentity.ts";
++import {publicPhotoPostCaption,PHOTO_POST_CAPTION_MAX_LENGTH} from "./photoPostCaption.ts";
++import {contextualPublicCreatorLabel} from "./searchRanking.ts";
++
++export const MAX_COLLECTION_PUBLIC_TERMS=24;
++export type CollectionTermsTarget={id:string;ownerId:string;imageUrl:string;photo:Product};
++const exactApproved=(photo:Product)=>photo.moderation?.product_id===photo.id&&photo.moderation?.status==="approved"&&
++ photo.moderation.is_hidden===false&&photo.moderation.is_blurred===false;
++// The query is a second, exact public metadata read, not permission to
++// request private captions. Values that cannot be safely expressed in a
++// PostgREST in-list remain title/brand-only; never loosen the URL filter.
++export function checkedCollectionTermsTargets(photos:readonly Product[]):CollectionTermsTarget[]{
++ const seen=new Set<string>(),conflict=new Set<string>(),targets=new Map<string,CollectionTermsTarget>();
++ for(const photo of photos){
++  if(!collectionPhotoIsUuid(photo.id))continue;
++  const id=canonicalCollectionPhotoId(photo.id);
++  if(seen.has(id)){conflict.add(id);targets.delete(id);continue;}seen.add(id);
++  const locator=listingPhotoLocator(photo.image_url),imageUrl=photo.image_url,ownerId=photo.user_id;
++  if(!exactApproved(photo)||!ownerId||!collectionPhotoIsUuid(ownerId)||locator?.kind!=="public"||
++   typeof imageUrl!=="string"||locator.uri!==imageUrl||imageUrl.length>512||/["\\,()\u0000-\u001f\u007f]/.test(imageUrl))continue;
++  targets.set(id,{id,ownerId,imageUrl,photo});
++ }
++ return [...targets.values()].filter(x=>!conflict.has(x.id));
++}
++const inList=(values:readonly string[])=>"in.("+values.map(v=>'"'+v+'"').join(",")+")";
++export function collectionPublicTermsQuery(targets:readonly CollectionTermsTarget[],caption:boolean,label:boolean):URLSearchParams|null{
++ if(!targets.length||targets.length>MAX_COLLECTION_PUBLIC_TERMS||(!caption&&!label))return null;
++ // Revalidate the supplied targets. A caller cannot forge a public locator
++ // or detach the expected owner and URL from the checked thumbnail.
++ const exact=checkedCollectionTermsTargets(targets.map(t=>t.photo));
++ if(exact.length!==targets.length||exact.some((t,i)=>t.id!==targets[i].id||t.ownerId!==targets[i].ownerId||t.imageUrl!==targets[i].imageUrl))return null;
++ const query=new URLSearchParams();
++ query.set("id","in.("+targets.map(t=>t.id).join(",")+")");
++ query.set("image_url",inList(targets.map(t=>t.imageUrl)));
++ query.set("select","id,image_url,user_id,catalog_product_id,catalog_variant_id,product_moderation!inner(product_id,status,is_hidden,is_blurred)"+(caption?",caption":"")+(label?",product_label":""));
++ query.set("product_moderation.status","eq.approved");query.set("product_moderation.is_hidden","eq.false");query.set("product_moderation.is_blurred","eq.false");
++ query.set("limit",String(targets.length));
++ return query.toString().length<=7500?query:null;
++}
++export function partitionCollectionPublicTerms(targets:readonly CollectionTermsTarget[],caption:boolean,label:boolean){
++ const batches:CollectionTermsTarget[][]=[];let batch:CollectionTermsTarget[]=[];
++ for(const target of targets){
++  if(!collectionPublicTermsQuery([target],caption,label))continue;
++  if(!collectionPublicTermsQuery([...batch,target],caption,label)){if(batch.length)batches.push(batch);batch=[];}
++  batch.push(target);
++ }
++ if(batch.length)batches.push(batch);
++ return batches;
++}
++type Row={id:string;image_url?:string;user_id?:string;caption?:unknown;product_label?:unknown;catalog_product_id?:unknown;catalog_variant_id?:unknown;product_moderation?:unknown};
++export function matchCollectionPublicTerms(targets:readonly CollectionTermsTarget[],input:unknown,caption:boolean,label:boolean){
++ if(!Array.isArray(input)||input.length>targets.length||!targets.length||targets.length>MAX_COLLECTION_PUBLIC_TERMS)return null;
++ const exact=checkedCollectionTermsTargets(targets.map(t=>t.photo));
++ if(exact.length!==targets.length||exact.some((t,i)=>t.id!==targets[i].id||t.ownerId!==targets[i].ownerId||t.imageUrl!==targets[i].imageUrl))return null;
++ const expected=new Map(targets.map(t=>[t.id,t])),seen=new Set<string>(),matched:Product[]=[];
++ for(const raw of input as Row[]){
++  if(!raw||typeof raw.id!=="string"||!expected.has(raw.id)||seen.has(raw.id))return null;
++  seen.add(raw.id);const target=expected.get(raw.id)!;
++  const moderation=Array.isArray(raw.product_moderation)&&raw.product_moderation.length===1?raw.product_moderation[0]:raw.product_moderation;
++  if(!moderation||typeof moderation!=="object"||Array.isArray(moderation))continue;
++  const photo={...target.photo,moderation,caption:null,product_label:null,catalog_product_id:null,catalog_variant_id:null} as Product;
++  if(raw.image_url!==target.imageUrl||raw.user_id!==target.ownerId||!exactApproved(photo)||listingPhotoLocator(raw.image_url)?.kind!=="public")continue;
++  if(caption&&typeof raw.caption==="string"&&raw.caption.length<=PHOTO_POST_CAPTION_MAX_LENGTH)photo.caption=publicPhotoPostCaption({...photo,caption:raw.caption});
++  if(label&&raw.catalog_product_id===null&&raw.catalog_variant_id===null&&typeof raw.product_label==="string"){
++   photo.product_label=contextualPublicCreatorLabel({...photo,product_label:raw.product_label});
++  }
++  matched.push(photo);
++ }
++ const valid=new Set(matched.map(p=>canonicalCollectionPhotoId(p.id)));
++ return {matched,missingIds:targets.filter(t=>!valid.has(t.id)).map(t=>t.id)};
++}
+diff --git a/scripts/test-collection-public-terms.mjs b/scripts/test-collection-public-terms.mjs
+new file mode 100644
+index 00000000..02e2b72d
+--- /dev/null
++++ b/scripts/test-collection-public-terms.mjs
+@@ -0,0 +1,36 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++process.env.EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER="1";
++process.env.EXPO_PUBLIC_PENCHANT_PHOTO_PRODUCT_LABEL="1";
++const {checkedCollectionTermsTargets,collectionPublicTermsQuery,partitionCollectionPublicTerms,matchCollectionPublicTerms}=await import("../lib/collectionPublicTerms.ts");
++const {STAGING_LISTING_PHOTO_ORIGIN}=await import("../lib/stagingListingPhotos.ts");
++const id=n=>"98200000-0000-4000-8000-"+String(n).padStart(12,"0");
++const photo=(n,extra={})=>({id:id(n),user_id:id(99),title:"Fixture photo",brand:"Fixture",category:"home",image_url:"https://fixture.invalid/asset"+n+".jpg",caption:"Old caption",product_label:"Old label",moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++test("only exact checked approved public photo URLs are eligible for scoped terms query",()=>{
++ const a=photo(1),b=photo(2,{image_url:STAGING_LISTING_PHOTO_ORIGIN+"/storage/v1/object/public/product-images/fixture/private.jpg"}),c=photo(3,{image_url:"https://fixture.invalid/foo,bar.jpg"}),d=photo(4,{moderation:{product_id:id(99),status:"approved",is_hidden:false,is_blurred:false}});
++ const targets=checkedCollectionTermsTargets([a,b,c,d]);assert.deepEqual(targets.map(x=>x.id),[id(1)]);
++ const q=collectionPublicTermsQuery(targets,true,true);assert.equal(q.get("id"),"in.("+id(1)+")");assert.equal(q.get("image_url"),'in.("'+a.image_url+'")');
++ assert.equal(q.get("product_moderation.is_hidden"),"eq.false");assert.match(q.get("select"),/product_moderation!inner/);
++ assert.equal(collectionPublicTermsQuery([{...targets[0],imageUrl:b.image_url}],true,true),null);
++ assert.deepEqual(checkedCollectionTermsTargets([a,a]),[]);
++ assert.equal(collectionPublicTermsQuery(targets,false,false),null);
++});
++test("fresh terms match exact image and owner, never stale caption/label or changed/private/hidden row",()=>{
++ const a=photo(1),b=photo(2),c=photo(3),targets=checkedCollectionTermsTargets([a,b,c]);
++ const response=(p,extra={})=>({id:p.id,user_id:p.user_id,image_url:p.image_url,catalog_product_id:null,catalog_variant_id:null,caption:"New approved story",product_label:"Air Max 1",product_moderation:p.moderation,...extra});
++ const result=matchCollectionPublicTerms(targets,[response(a),response(b,{image_url:"https://fixture.invalid/changed.jpg"}),response(c,{product_moderation:{...c.moderation,is_hidden:true}})],true,true);
++ assert.deepEqual(result.matched.map(p=>[p.id,p.caption,p.product_label]),[[a.id,"New approved story","Air Max 1"]]);assert.deepEqual(result.missingIds,[b.id,c.id]);
++ const canonical=matchCollectionPublicTerms([targets[0]],[response(a,{catalog_product_id:id(30)})],true,true);
++ assert.equal(canonical.matched[0].product_label,null);
++ const disabled=matchCollectionPublicTerms([targets[0]],[response(a)],false,false);
++ assert.equal(disabled.matched[0].caption,null);assert.equal(disabled.matched[0].product_label,null);
++ assert.equal(matchCollectionPublicTerms(targets,[response(a),response(a)],true,true),null);
++});
++
++test("bounded URL partition keeps exact public targets and forged matcher targets fail closed",()=>{
++ const rows=Array.from({length:48},(_,i)=>photo(i+1,{image_url:"https://fixture.invalid/"+i+"/"+"x".repeat(440)+".jpg"}));
++ const targets=checkedCollectionTermsTargets(rows);
++ const batches=partitionCollectionPublicTerms(targets,true,true);
++ assert.equal(batches.flat().length,48);assert.ok(batches.every(b=>b.length<=24&&collectionPublicTermsQuery(b,true,true).toString().length<=7500));
++ assert.equal(matchCollectionPublicTerms([{...targets[0],imageUrl:"https://fixture.invalid/forged.jpg"}],[],true,true),null);
++});

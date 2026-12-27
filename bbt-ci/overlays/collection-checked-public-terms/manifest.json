@@ -1,0 +1,19 @@
+{
+  "sourceCommit": "cd47efa31ba6aa15d24b404f683cdf58bb0c1a92",
+  "sourceTree": "deeae71ff397f6477d20dd5063b9eed4dedbf875",
+  "baseSource": "84b96068b6804f244d54d9e9372941e6d5aae693",
+  "baseOverlaySha256": "7ab3bfb07c950ac59f822135812b4a0eb56ba1dea5be362652d30c1c48c28ce2",
+  "patchSha256": "e658960ed879210aba83e93a9f99e85cf0de84244a82eb45a5dce3b6795c944a",
+  "files": [
+    {
+      "path": "lib/collectionPublicTerms.ts",
+      "beforeSha256": null,
+      "afterSha256": "f42526051ed2f8490cac8045776ddb58e8c66c7eccb784643c503347d7b03263"
+    },
+    {
+      "path": "scripts/test-collection-public-terms.mjs",
+      "beforeSha256": null,
+      "afterSha256": "100283b32b3c068bd9c98b336bffc2357973140607144be4edffa19d762db814"
+    }
+  ]
+}
