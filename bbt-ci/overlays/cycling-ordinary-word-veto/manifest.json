@@ -1,0 +1,48 @@
+{
+  "sourceCommit": "50dfc3e0e0c931168a569a435b7bf90f2e377098",
+  "baseSource": "a08ea0c01ea4b1bb05d331c8e07db8a6c1aa412c",
+  "baseOverlaySha256": "3c2fd25283e813e5afffc08f42cb84a4e855ecbea0b45c7de0d5822dd8dd2d69",
+  "patchSha256": "9a578b90d7200eaf506c13d5702623d847f2facf17a38d932b6c968dcd2eed77",
+  "files": [
+    {
+      "path": "lib/localKnownPrintedBrand.ts",
+      "beforeSha256": "ca172eaaccbbcb96c2c7c0359edc3539aef42d471c11e5d9e9c4317b5056b209",
+      "afterSha256": "31b663fd604ed940ae35b72bc8ccda45aeaacbacc12c9e088dcac06683139384"
+    },
+    {
+      "path": "lib/localWebLabelSuggestion.ts",
+      "beforeSha256": "1e982c7683bd5d5e122f21ef89e92822ef75d675a57a42553238eb2b97e4e5e1",
+      "afterSha256": "583fbd5b62d5dd212159bbb15f0a94a6f33e4f43599bbaf4b95f3637ec4342e3"
+    },
+    {
+      "path": "lib/reviewedDrinkPrintedLabel.ts",
+      "beforeSha256": "8e48e0d788f6b65fc67238fd33002af282d16f375715b7e82afbd6154d3b76d5",
+      "afterSha256": "cc06f8be04f5eec9da07198d9edd21bfc47b69a190c962ba60191f35e5c08152"
+    },
+    {
+      "path": "lib/typedCyclingMakerEvidence.ts",
+      "beforeSha256": null,
+      "afterSha256": "3230858530d42a7fbfb7b785f84b9de01cf6df21d58af3d760bb45b68785de9a"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "7526f7e8fc1e93fb2d25eefcdad121f9002515e9cb7ab1c15577d6418529dea7",
+      "afterSha256": "2867fe5378fb66555a8c38d1c0b84a0bb9332d1f33056e43f1f922bdb4047caa"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "d0c1a77a7b26321fbcf3dcb360f007cbde53566c6e512a32b431aa2d9d45b67a",
+      "afterSha256": "aa828b1ba6b01ed929264fa96ed927930e1196c571902957fe4f7ef6bb9c2d08"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "f4c42178898b2eb21f3263b0ae02872927f09345d268f239a621ab209fe7a5d7",
+      "afterSha256": "c748b0d510ad464d8fc1c013ec48e57a14e3bde3a2e7a33e0baa2c1feb02f441"
+    },
+    {
+      "path": "scripts/test-local-known-printed-brand.mjs",
+      "beforeSha256": "b2e5eaa6cd7440868a53a245dfee1606fe771084d8745c17e10793c83857bf59",
+      "afterSha256": "40202fac944db07d2b0b245f3b875197e66f636d635463d589eef20f46c5376e"
+    }
+  ]
+}

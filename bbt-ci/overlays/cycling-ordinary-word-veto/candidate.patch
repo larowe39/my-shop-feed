@@ -1,0 +1,209 @@
+diff --git a/lib/localKnownPrintedBrand.ts b/lib/localKnownPrintedBrand.ts
+index 15c231bb..42faaa36 100644
+--- a/lib/localKnownPrintedBrand.ts
++++ b/lib/localKnownPrintedBrand.ts
+@@ -2,6 +2,7 @@ import brands from "./uploadCatalogBrands.json" with {type:"json"};
+ import food from "./uploadFoodDrinkCatalog.json" with {type:"json"};
+ import roster from "./reviewedBrandNameHints.json" with {type:"json"};
+ import {LOCAL_BRAND_NAME_HINTS} from "./reviewedBrandNameHints.ts";
++import {observedExplicitCyclingMakerSlugs,isOrdinaryCyclingMakerWord} from "./typedCyclingMakerEvidence.ts";
+ import type {WebLabelLine} from "./readLocalWebLabel";
+ export const LOCAL_KNOWN_BRAND_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW==="1";
+ export type LocalKnownPrintedBrand={id:null;slug:string;name:string};
+@@ -205,6 +206,7 @@ export function observedCompleteReviewedMakerSlugs(lines:readonly WebLabelLine[]
+    }
+  }
+  for(const slug of adjacentSplitEvidence(lines).keys())found.add(slug);
++ for(const slug of observedExplicitCyclingMakerSlugs(lines))found.add(slug);
+  return [...found];
+ }
+ // Only a diagnostic for an already-unsuggested read, not an identity
+@@ -222,7 +224,8 @@ export function hasOtherCompleteReviewedMakerForName(lines:readonly WebLabelLine
+  const form=clean(expectedName);
+  const expected=[
+   ...choices.filter(row=>row.forms.includes(form)).map(row=>row.brand.slug),
+-  ...nameHints.filter(row=>row.form===form).map(row=>row.brand.slug),
++  ...unique.filter(row=>isOrdinaryCyclingMakerWord(row.slug)&&clean(row.name)===form).map(row=>row.slug),
++  ...nameHints.filter(row=>row.form===form&&!isOrdinaryCyclingMakerWord(row.brand.slug.replace(/^name-hint-/,""))).map(row=>row.brand.slug),
+  ];
+  const observed=observedCompleteReviewedMakerSlugs(lines);
+  if(expected.length>1)return observed.length>0;
+diff --git a/lib/localWebLabelSuggestion.ts b/lib/localWebLabelSuggestion.ts
+index d93a15eb..2eadd3a2 100644
+--- a/lib/localWebLabelSuggestion.ts
++++ b/lib/localWebLabelSuggestion.ts
+@@ -25,6 +25,7 @@ import { catalogEvidenceFromWebLabel } from "./localPhotoRecognition.ts";
+ import type { WebLabelLine } from "./readLocalWebLabel.ts";
+ import reviewedWorkshopModels from "./reviewedWorkshopModels.json" with {type:"json"};
+ import starterBrands from "./uploadCatalogBrands.json" with { type: "json" };
++import {isOrdinaryCyclingMakerWord} from "./typedCyclingMakerEvidence.ts";
+ import starterProducts from "./uploadCatalogProducts.json" with { type: "json" };
+ import foodDrinkCatalog from "./uploadFoodDrinkCatalog.json" with { type: "json" };
+ 
+@@ -54,7 +55,7 @@ export const normalizePrintedLabel = (value: string) => value.normalize("NFKD").
+   .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+ const normalized=normalizePrintedLabel;
+ const allowedNames = new Set(["red bull", "redbull", "sony", "canon"]);
+-const allReviewedBrandNames=[...starterBrands,...foodDrinkCatalog.brands];
++const allReviewedBrandNames=[...starterBrands,...foodDrinkCatalog.brands].filter(row=>!isOrdinaryCyclingMakerWord(row.slug));
+ const competing = new Set(allReviewedBrandNames.flatMap((row) => [normalized(row.name),...(row.slug==="ski-doo"?["skidoo"]:[])])
+   .filter((name) => name && !allowedNames.has(name)));
+ 
+diff --git a/lib/reviewedDrinkPrintedLabel.ts b/lib/reviewedDrinkPrintedLabel.ts
+index b8f08ce6..943cdf2d 100644
+--- a/lib/reviewedDrinkPrintedLabel.ts
++++ b/lib/reviewedDrinkPrintedLabel.ts
+@@ -3,6 +3,7 @@
+ // can be inferred from words alone.
+ import type {WebLabelLine} from "./readLocalWebLabel.ts";
+ import starterBrands from "./uploadCatalogBrands.json" with {type:"json"};
++import {isOrdinaryCyclingMakerWord,observedExplicitCyclingMakerSlugs} from "./typedCyclingMakerEvidence.ts";
+ import foodDrinkCatalog from "./uploadFoodDrinkCatalog.json" with {type:"json"};
+ 
+ export const LOCAL_DRINK_LABEL_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_DRINK_LABEL_REVIEW==="1";
+@@ -73,7 +74,7 @@ const rules:readonly Rule[]=[
+  {brand:"celsius",key:"celsius-sparkling-orange",phrases:["celsius sparkling orange"],heads:["celsius"],tails:["sparkling orange"],reject:/\b(?:mango|peach|cherry|berry|watermelon|grape|kiwi|lemon|lime|tropical|arctic|guava|raspberry)\b/},
+ ];
+ const normalize=(s:string)=>s.normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim().replace(/^redbull\b/,"red bull");
+-const brands=[...starterBrands,...foodDrinkCatalog.brands];
++const brands=[...starterBrands,...foodDrinkCatalog.brands].filter(row=>!isOrdinaryCyclingMakerWord(row.slug));
+ function lineBounds(line:WebLabelLine){
+  const b=line.bounds;return b&&[b.left,b.right,b.top,b.bottom].every(Number.isFinite)&&b.left>=0&&b.top>=0&&b.right<=1&&b.bottom<=1&&b.left<b.right&&b.top<b.bottom?b:null;
+ }
+@@ -98,6 +99,7 @@ export function reviewedDrinkPrintedLabel(lines:readonly WebLabelLine[],category
+  if(allText.some(t=>rule.reject.test(t)))return null;
+  // The exact label must not share the image with a competing recognizable
+  // maker. Avoid short-name substring matches; whole tokens only.
++ if(observedExplicitCyclingMakerSlugs(lines).length>0)return null;
+  if(brands.some(row=>row.slug!==rule.brand&&allText.some(t=>{
+   const names=[normalize(row.name),...(row.slug==="ski-doo"?["skidoo"]:[])];return names.some(name=>name&&(t===name||(name.length>=4&&(" "+t+" ").includes(" "+name+" "))));
+  })))return null;
+diff --git a/lib/typedCyclingMakerEvidence.ts b/lib/typedCyclingMakerEvidence.ts
+new file mode 100644
+index 00000000..d0fbb32b
+--- /dev/null
++++ b/lib/typedCyclingMakerEvidence.ts
+@@ -0,0 +1,19 @@
++// Trek and Canyon are ordinary words. Promotion to the typed product catalog
++// must not turn an unrelated printed word into competing maker evidence.
++// Exact reviewed complete maker + parent text is only a veto, not recognition.
++import trek from "../catalog-data/outdoors/trek.json" with {type:"json"};
++import canyon from "../catalog-data/outdoors/canyon.json" with {type:"json"};
++import type {WebLabelLine} from "./readLocalWebLabel.ts";
++const slugs=new Set(["trek","canyon"]);
++export const isOrdinaryCyclingMakerWord=(slug:string)=>slugs.has(slug);
++const norm=(s:string)=>s.normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
++const reviewed=[trek,canyon].map(d=>({slug:d.brand.slug,maker:norm(d.brand.name),models:d.products.map(p=>norm(p.name))}));
++export function observedExplicitCyclingMakerSlugs(lines:readonly WebLabelLine[]):string[]{
++ if(!Array.isArray(lines)||lines.length>32)return [];
++ const text=lines.filter(l=>l&&typeof l.text==="string"&&l.text.length<=160&&!/[\p{C}@]|https?:\/\/|www\./iu.test(l.text)&&Number.isFinite(l.confidence)&&l.confidence>=.75&&l.confidence<=1).map(l=>norm(l.text));
++ return reviewed.filter(r=>r.models.some(model=>{
++  const marked=["model "+model,"model no "+model,"model number "+model];
++  return text.includes(r.maker+" "+model)||marked.some(f=>text.includes(r.maker+" "+f))||
++   text.includes(r.maker)&&marked.some(f=>text.includes(f));
++ })).map(r=>r.slug);
++}
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index cd29d4b0..eb85b151 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -22,7 +22,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+  if(["llbean-manual","llbean-manual-off"].includes(knownBrandMode))return knownBrandMode;
+  if(knownBrandMode==="arai-helmet-manual"&&["on","off"].includes(weakMakerGuidanceMode))return (weakMakerLedgerMode?"weak-maker-ledger-":"weak-maker-guidance-")+weakMakerGuidanceMode;
+- if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed","gaming-nintendo-source","gaming-microsoft-source","gaming-valve-source","monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office","cycling-trek","cycling-canyon","guitar-fender","guitar-ibanez","guitar-fender-source","guitar-ibanez-source","piano-roland","piano-korg","piano-roland-source","piano-korg-source","piano-roland-30x-marked-on","piano-roland-30x-marked-off","piano-roland-90x-marked-on","piano-roland-90x-marked-off","printer-creality","printer-anycubic","printer-elegoo","printer-prusa","printer-creality-source","printer-anycubic-source","printer-elegoo-source","printer-prusa-source","printer-creality-marked-on","printer-creality-marked-off","printer-anycubic-marked-on","printer-anycubic-marked-off","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
++ if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed","gaming-nintendo-source","gaming-microsoft-source","gaming-valve-source","monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office","cycling-trek","cycling-canyon","guitar-fender","guitar-ibanez","guitar-fender-source","guitar-ibanez-source","piano-roland","piano-korg","piano-roland-source","piano-korg-source","piano-roland-30x-marked-on","piano-roland-30x-marked-off","piano-roland-90x-marked-on","piano-roland-90x-marked-off","printer-creality","printer-anycubic","printer-elegoo","printer-prusa","printer-creality-source","printer-anycubic-source","printer-elegoo-source","printer-prusa-source","printer-creality-marked-on","printer-creality-marked-off","printer-anycubic-marked-on","printer-anycubic-marked-off","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-cycling-word-on","redbull-cycling-word-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"){
+   if(["mitutoyo-legacy","mitutoyo-legacy-off","starrett-manual","starrett-manual-off"].includes(knownBrandMode))return knownBrandMode;
+   if(["mitutoyo-model-on","mitutoyo-model-off","stanley-model-on","stanley-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 51fc8ca0..a5d4209b 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -354,6 +354,8 @@ const baseSuites = Object.freeze({
+   insulationMixedHomeOn:{PENCHANT_SMOKE_INSULATION_MIXED_FIXTURE:"1",PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   insulationMixedHomeOff:{PENCHANT_SMOKE_INSULATION_MIXED_FIXTURE:"1",PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   redBullAdjacentSplitCropRecovery:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"redbull-split-crop-recovery",PENCHANT_SMOKE_DIRECT_LOCAL_CROP_RECOVERY:"on",PENCHANT_SMOKE_COMPACT_LOCAL_LABEL_RECOVERY:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  redBullCyclingWordOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"redbull-cycling-word-on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitRedBullCyclingWordOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"redbull-cycling-word-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   redBullAdjacentSplitVetoOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"redbull-split-veto-on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   redBullAdjacentSplitVetoOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"redbull-split-veto-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   televisionHisenseCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-hisense"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index b8de97b6..1e33ed81 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -811,7 +811,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(["on","soda-on","sports-on","edition-on","water-coffee-on","water-coffee-source-on","water-coffee-source-off"].includes(reviewedDrinkLabelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_DRINK_LABEL_REVIEW:"1"}:{}),
+       ...(reviewedDrinkLabelMode==="snack-on"?{EXPO_PUBLIC_PENCHANT_LOCAL_SNACK_LABEL_REVIEW:"1"}:{}),
+       ...(reviewedPersonalCareLabelMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_PERSONAL_CARE_LABEL_REVIEW:"1"}:{}),
+-      ...(["on","harvey","snowmobile","bosch","mitutoyo-legacy","starrett-manual","libbey-manual","ikea-manual","riedel-manual","bialetti-manual","glencairn-manual","owala-manual","bag-printed-maker","steelcase-manual","ducati-family-manual","honda-family-manual","shoei-helmet-manual","arai-helmet-manual","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","gaming-nintendo-printed","gaming-valve-printed","redbull-split-veto-on","oxo-weak-veto","llbean-manual","maker-veto-on","namehint","namehint-off"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
++      ...(["on","harvey","snowmobile","bosch","mitutoyo-legacy","starrett-manual","libbey-manual","ikea-manual","riedel-manual","bialetti-manual","glencairn-manual","owala-manual","bag-printed-maker","steelcase-manual","ducati-family-manual","honda-family-manual","shoei-helmet-manual","arai-helmet-manual","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","gaming-nintendo-printed","gaming-valve-printed","redbull-split-veto-on","redbull-cycling-word-on","oxo-weak-veto","llbean-manual","maker-veto-on","namehint","namehint-off"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
+       ...(["namehint","namehint-off","llbean-manual","llbean-manual-off","maker-veto-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_BRAND_NAME_HINTS:"1"}:{}),
+       ...(["namehint","llbean-manual","maker-veto-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_PRINTED_NAME_HINT_REVIEW:"1"}:{}),
+       ...(["on","sparse"].includes(process.env.PENCHANT_SMOKE_FOREGROUND_LABEL)?{EXPO_PUBLIC_PENCHANT_FOREGROUND_PRINTED_PRODUCT_REVIEW:"1"}:{}),
+@@ -17971,7 +17971,8 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Red Bull","Red Bull Energy Drink",{id:null,category:"food-drink",saveAfterDiscovery:true});completeCreatorEndpoint(knownBrandMode);
+           console.log("Actual synthetic Red Bull split-background crop: explicit private recovery, original uncropped photo posted and independently viewed.");return;
+         }
+-        if(["redbull-split-veto-on","redbull-split-veto-off"].includes(knownBrandMode)){
++        if(["redbull-split-veto-on","redbull-split-veto-off","redbull-cycling-word-on","redbull-cycling-word-off"].includes(knownBrandMode)){
++          const cyclingWord=knownBrandMode.startsWith("redbull-cycling-word"),maker=knownBrandMode.endsWith("-on")?"TREK":"CANYON",marked=maker==="TREK"?"MODEL NO. DOMANE AL 2 GEN 4":"MODEL NO. ENDURACE CF 7 AXS";
+           const button=name=>page.getByRole("button",{name,exact:true});
+           await page.evaluate(()=>{
+             globalThis.__syntheticSplitReads=[];const NativeWorker=globalThis.Worker;
+@@ -17989,14 +17990,15 @@ test(discoveryPhotoRecovery
+             const observed=await page.evaluate(()=>globalThis.__syntheticSplitReads.at(-1));assert.ok(Array.isArray(observed));return {bytes,observed};
+           };
+           const conflict=async()=>{
+-            const {observed}=await read(["M-D","BUILDING PRODUCTS","RED BULL ENERGY DRINK"],"fixture-split-red-bull-competing.png");
+-            for(const [text,floor] of [["m d",.85],["building products",.85],["red bull energy drink",.92]])assert.ok(observed.some(l=>norm(l.text)===text&&l.confidence>=floor),JSON.stringify(observed));
++            const {observed}=await read(cyclingWord?[maker,marked,"RED BULL ENERGY DRINK"]:["M-D","BUILDING PRODUCTS","RED BULL ENERGY DRINK"],"fixture-split-red-bull-competing.png");
++            for(const [text,floor] of cyclingWord?[[norm(maker),.75],[norm(marked),.75],["red bull energy drink",.92]]:[["m d",.85],["building products",.85],["red bull energy drink",.92]])assert.ok(observed.some(l=>norm(l.text)===text&&l.confidence>=floor),JSON.stringify(observed));
+             await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
+             assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);assert.equal(await button("Use printed brand: Red Bull").count(),0);
+             assert.equal(await visibleText("Food & Drink · Filled from the product").count(),0);assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
+           };
+           const clean=async()=>{
+-            const {bytes,observed}=await read(["RED BULL ENERGY DRINK"],"fixture-isolated-clean-red-bull.png");assert.ok(observed.some(l=>norm(l.text)==="red bull energy drink"&&l.confidence>=.92),JSON.stringify(observed));
++            const {bytes,observed}=await read(cyclingWord?[maker,"RED BULL ENERGY DRINK"]:["RED BULL ENERGY DRINK"],"fixture-isolated-clean-red-bull.png");assert.ok(observed.some(l=>norm(l.text)==="red bull energy drink"&&l.confidence>=.92),JSON.stringify(observed));
++            if(cyclingWord)assert.ok(observed.some(l=>norm(l.text)===norm(maker)&&l.confidence>=.75),JSON.stringify(observed));
+             await visibleText("Food & Drink · Filled from the product").waitFor();assert.equal(await brand.inputValue(),"Red Bull");
+             assert.equal(await caption.inputValue(),postTitle);assert.equal(await page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}).inputValue(),"");
+             assert.equal(publishWrites,0);return bytes;
+diff --git a/scripts/test-local-known-printed-brand.mjs b/scripts/test-local-known-printed-brand.mjs
+index 37e64231..65cb8a5b 100644
+--- a/scripts/test-local-known-printed-brand.mjs
++++ b/scripts/test-local-known-printed-brand.mjs
+@@ -303,3 +303,31 @@ test("unreviewed hobby name hints are never printed maker proposals or observed
+   assert.equal(localAutomaticLabelPick(lines(name)),null,name);
+  }
+ });
++
++test("typed cycling promotion does not veto an incidental word, but exact complete other model evidence still blocks auto recognition",async()=>{
++ const {observedCompleteReviewedMakerSlugs,hasOtherCompleteReviewedMakerForName}=await import("../lib/localKnownPrintedBrand.ts");
++ const {reviewedDrinkPrintedLabel}=await import("../lib/reviewedDrinkPrintedLabel.ts");
++ for(const name of ["TREK","CANYON","A TREK THROUGH THE CANYON"]){
++  const mixed=lines("RED BULL ENERGY DRINK",name);
++  assert.equal(localAutomaticLabelPick(mixed)?.product.key,"red-bull-energy-drink");
++  assert.equal(reviewedDrinkPrintedLabel(lines("RED BULL SUGARFREE",name),"food-drink",true)?.product.key,"red-bull-sugarfree");
++ }
++ for(const [maker,model,slug] of [["TREK","DOMANE AL 2 GEN 4","trek"],["CANYON","ENDURACE CF 7 AXS","canyon"]]){
++  for(const evidence of [[maker+" "+model],[maker,"MODEL NO. "+model]]){
++   const mixed=lines("RED BULL ENERGY DRINK",...evidence);
++   assert.ok(observedCompleteReviewedMakerSlugs(mixed).includes(slug));
++   assert.equal(localAutomaticLabelPick(mixed),null);assert.equal(reviewedDrinkPrintedLabel(lines("RED BULL SUGARFREE",...evidence),"food-drink",true),null);
++   assert.equal(localKnownPrintedBrand(lines(...evidence)),null);
++   assert.equal(hasOtherCompleteReviewedMakerForName(lines(...evidence),maker),false);
++  }
++ }
++});
++
++test("cycling-word Red Bull browser regressions require exact terminal modes",async()=>{
++ const {requiredCreatorJourneyEndpoint}=await import("./fixtures/canonical-mode-routing.mjs");
++ const {environmentForCheck,selectChecks}=await import("./pilot-regressions.mjs");
++ for(const [name,mode,webkit] of [["redBullCyclingWordOn","redbull-cycling-word-on",undefined],["webkitRedBullCyclingWordOff","redbull-cycling-word-off","1"]]){
++  assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode:mode}),mode);const env=environmentForCheck({SUPABASE_ACCESS_TOKEN:"fixture-invalid"},name);
++  assert.equal(env.PENCHANT_SMOKE_KNOWN_PRINTED_BRAND,mode);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,webkit);assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.deepEqual(selectChecks(["--suite",name,"--plan"]).names,[name]);
++ }
++});
