@@ -5332,17 +5332,17 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 3-file attach-tag-returning-viewer overlay.")
           PYOVERLAY
-      - name: Verify exact creator-tag-release-gates overlay
+      - name: Verify exact creator-tag-release-gates-sanitized overlay
         run: |
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          overlay=pathlib.Path("bbt-ci/overlays/creator-tag-release-gates")
+          overlay=pathlib.Path("bbt-ci/overlays/creator-tag-release-gates-sanitized")
           sha=lambda b:hashlib.sha256(b).hexdigest()
           m=json.loads((overlay/"manifest.json").read_text())
-          assert m["baseOverlaySha256"]=="2ef988d04424e04fb8529432e55ab39f45dab56feb65c5fa12c786b19e47cc5a" and len(m["files"])==4
+          assert m["baseOverlaySha256"]=="2ef988d04424e04fb8529432e55ab39f45dab56feb65c5fa12c786b19e47cc5a" and len(m["files"])==3
           patch=(overlay/"candidate.patch").read_bytes()
-          assert sha(patch)==m["patchSha256"]=="d152f013e90b9a1fdbb72784b802b1e2bd40905192a3c9805864d045c16410cf"
+          assert sha(patch)==m["patchSha256"]=="ec554170ef4f8f3db8e13e63c415f905f24596cf7413d3be50dcee1ee6ec9b1b"
           for f in m["files"]:
             path=root/f["path"]
             assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
@@ -5351,7 +5351,7 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
           for f in m["files"]:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
-          print("Verified exact 4-file creator-tag-release-gates overlay.")
+          print("Verified exact 3-file creator-tag-release-gates-sanitized overlay.")
           PYOVERLAY
       - name: Install locked candidate dependencies
         run: |

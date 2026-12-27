@@ -1,0 +1,24 @@
+{
+  "baseSource": "a3c040387deb0b51593380250b35ed617b7e3706",
+  "candidateSource": "3b9c19588240f719fa801dd86baf7fb52f3ed709",
+  "baseOverlaySha256": "2ef988d04424e04fb8529432e55ab39f45dab56feb65c5fa12c786b19e47cc5a",
+  "patchSha256": "ec554170ef4f8f3db8e13e63c415f905f24596cf7413d3be50dcee1ee6ec9b1b",
+  "scope": "Exact three executable readiness source/test files; private documentation is not included in the sanitized runner archive.",
+  "files": [
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "417ef192f18e146abc80ba5ad0f7b66d52c74b852f4dbbf2ea68810c438c6772",
+      "afterSha256": "27eee2e4212b51ce3f7671e56fb98475a9e586e963f878781ef423d86bdeb4be"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "49b48a2fcca6ecf67b13ea8219f38ce3af02c84fbf19f318017913ebc560cf6d",
+      "afterSha256": "9975d50747ba0432e538a65adabbe532aa76b800bcf8a80fd6c0016ec1f6ce60"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "6ff92c0375380523213898deca29105690c628a991dd097c355bc8d87dc3212c",
+      "afterSha256": "2bc8850083daa889f2390abbce1765d2c573bdfea20edfe8038790895f13be9f"
+    }
+  ]
+}
