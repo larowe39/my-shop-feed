@@ -1,0 +1,53 @@
+{
+  "sourceCommit": "341aab1f18c74daa06d0a3d7e24effa8452f328f",
+  "baseSource": "e9b3f089e9ece8f100e14dcad1389821ec50bf1c",
+  "baseOverlaySha256": "5824fa3cca820f1807b32d1587ab03fc52e8109d49e33226d74f0665d3643331",
+  "patchSha256": "68910a6142496b57b0cdb832e3f93e59159602c4c964313344d7e447df861bc2",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "11710c397c7d5941a1938af0b9775cc43edd9e7b4b6b51188996e0941e086acd",
+      "afterSha256": "f2dfde0e23cb36aa05bf1922447e954a40df566d35a8b7cce0bedcb4cc7c6e2d"
+    },
+    {
+      "path": "docs/reviewed-watch-reference-expansion.md",
+      "beforeSha256": "ac0818bca50d7f7445a59bf6c2da9c7f09d55897dd18f6fb9a086ecd12ae6c72",
+      "afterSha256": "383c47ed8fba244066923a26bb5edab7a851d41f264d786fbb67d4148b82da6b"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "592d4349556f4f8a49120b174b330cc6839fecbf3bc53d8f61600a26cc9fdd1d",
+      "afterSha256": "6e8be5097ffb1ccc1cf18caad928ee0074dc728588e5f7ec7ba196f8d5da2805"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "c16fb49a5e80af64ad6f07e2a6f2bf7b409d568ac47a484020b35e2f64c2bdb0",
+      "afterSha256": "e655263794e6e15fc12bc294a7715b6c9f30ed6a5839353209654435947d418a"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "58628eb1cc4ef407d27f4ca9b5470710a1bb057e8545cf14c3b9bebf617fa086",
+      "afterSha256": "93531e265e074fb9ea4b056058d036f1726cef7d661d4e5f4f1f43c264788af5"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "f8253136b0fa0ccb7a3cdfe4d648b82ef52863546ac677dd227081d5eaad479e",
+      "afterSha256": "3c5bc3756cf0882568d72555180a552a9e11d2a0ced471a9439d774a9710cac8"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "4bc8d48c1388efa0ed9f54ce7d7dff56e53dffa998beb24fd58b2466abc2262a",
+      "afterSha256": "6d4878a6793940a3a5388082010856aa471b5a90631aa90807588384c68d0ade"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "7cb6e36c01ad729d2bcb1b76f0140b23f7e83eb2995ccaf48a828fece93bd7f5",
+      "afterSha256": "e325af7370f93b516e1cefd858523982e594757e19e4b27e976f10a3d48ae7de"
+    },
+    {
+      "path": "scripts/test-reviewed-watch-reference-expansion.mjs",
+      "beforeSha256": "7a4e6d681a6a4886690042c83ce308d6c6d93de7332f6d60f3b01dc9d141216d",
+      "afterSha256": "8e6a1309b3b46b444cf06e19e45cc8ebfb09e8df8519eb97bec7100f2ec91dd9"
+    }
+  ]
+}

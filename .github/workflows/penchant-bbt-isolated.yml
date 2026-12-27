@@ -22,18 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Watch exact creator reference Chromium
+          - group: Watch explicit optional link Chromium
             engine: chromium
             mode: app
-            suites: '--suite watchReferenceCreatorOn --suite watchReferenceCreatorOff --keep-going'
-          - group: Watch exact creator reference Linux WebKit
+            suites: '--suite watchReferenceSourceOn --suite watchReferenceSourceOff --keep-going'
+          - group: Watch explicit optional link Linux WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitWatchReferenceCreatorOn --suite webkitWatchReferenceCreatorOff --keep-going'
-          - group: Watch exact reference and unchanged OCR policies
+            suites: '--suite webkitWatchReferenceSourceOn --suite webkitWatchReferenceSourceOff --keep-going'
+          - group: Watch exact optional source and privacy policies
             engine: none
             mode: policy
-          - group: Watch reference paired offline maps
+          - group: Watch optional source paired offline maps
             engine: none
             mode: native
     steps:
@@ -7869,6 +7869,27 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact watch reference metadata, unchanged printed-label roster and synthetic creator fixture.")
           PYOVERLAY
+      - name: Verify exact six watch optional source overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/watch-source-offers")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert m["sourceCommit"]=="341aab1f18c74daa06d0a3d7e24effa8452f328f" and m["baseSource"]=="e9b3f089e9ece8f100e14dcad1389821ec50bf1c"
+          assert m["baseOverlaySha256"]=="5824fa3cca820f1807b32d1587ab03fc52e8109d49e33226d74f0665d3643331"
+          assert len(m["files"])==9 and sha(patch)==m["patchSha256"]=="68910a6142496b57b0cdb832e3f93e59159602c4c964313344d7e447df861bc2"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("docs/","lib/","scripts/","app/"))
+            assert sha(path.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact explicit watch source links and synthetic source choice fixtures.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -7905,8 +7926,8 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --creator-tagged-watch-fixture --watch-printed-reference-fixture lib/creatorTaggedFitnessBrowse.ts lib/reviewedWatchPrintedReference.ts 'app/(tabs)/upload.tsx' 'app/category/[category].tsx'
-      - name: Verify exact Watch creator-to-viewer reference and lane-off
+          node scripts/check-native-pilot.mjs --creator-tagged-watch-fixture --watch-printed-reference-fixture --official-product-source-fixture lib/creatorTaggedFitnessBrowse.ts lib/reviewedWatchPrintedReference.ts lib/officialProductSource.ts 'app/(tabs)/upload.tsx' 'app/category/[category].tsx'
+      - name: Verify exact Watch creator to viewer source acceptance and link-off
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
