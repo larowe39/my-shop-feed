@@ -7844,6 +7844,27 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact public-only Shoes creator related scope.")
           PYOVERLAY
+      - name: Verify exact Footwear public synthetic image teardown fixture overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/footwear-related-teardown")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert m["sourceCommit"]=="989762b528258a2e9d20c01fef552385a7304105" and m["baseSource"]=="078b2274298de181fa850a0f336e501ed515515e"
+          assert m["baseOverlaySha256"]=="3684c34c771bb37ffb0c5ba093b8af9b15212777bc01f4b09839bd307bb8b15f"
+          assert len(m["files"])==1 and sha(patch)==m["patchSha256"]=="7fdaed45941dbfbe622e14076c4f4beb801a1c8dc61750dd4509f59d7f8c4038"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("scripts/","lib/","components/"))
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact test-only public fixture assets; withheld media never materialized.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"

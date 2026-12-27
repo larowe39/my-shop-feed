@@ -1,0 +1,16 @@
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index e7b52f24..10fa7d3c 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -2674,6 +2674,11 @@ test(discoveryPhotoRecovery
+       const sharkNegatives=sharkRelated?[row(25,"Bare vacuum model",{product_label:"NV360"}),row(26,"Unreviewed vacuum color",{product_label:"Navigator Deluxe Upright Vacuum NV360 Black"}),row(27,"Robot vacuum sibling",{product_label:"Navigator Self-Emptying Robot Vacuum RV2120AE"}),row(28,"Conflicting maker label",{brand:"Dyson"})]:[];
+       const lightingNegatives=lightingRelated?[row(25,"Partial lighting parent",{product_label:hueRelated?"Play Gradient Lightstrip":"RGBIC LED Strip Light"}),row(26,"Unreviewed lighting finish",{product_label:hueRelated?"Play Gradient Lightstrip 55 inch White":"RGBIC LED Strip Light 100 ft H617F White"}),row(27,"Different lighting leaf",{product_label:hueRelated?"Signe Gradient Table Lamp":"Table Lamp 2 H6022"}),row(28,"Different lighting maker",{brand:hueRelated?"Govee":"Philips Hue"})]:[];
+       const shoeNegatives=shoesRelated?[row(29,"Unreviewed shoe size",{product_label:"Iron Ranger 8111 10D"}),row(30,"Unreviewed shoe width",{product_label:"Iron Ranger 8111 Wide"}),row(31,"Reviewed other footwear leaf",{brand:"Vans",product_label:"Old Skool"}),privateOther]:[];
++      // These are approved public synthetic photos, including labels that
++      // must not enter the exact-name group. The ordinary related wall may
++      // fetch them near teardown after route interception is removed. Serve
++      // the same fixture bytes locally; never materialize withheld media.
++      if(shoesRelated)for(const n of [29,30,31])await writeFile(join(dist,"creator-related-photo-"+n+".png"),fixtureAvatarPng);
+       const bagNegatives=bagsRelated?[row(25,"Unreviewed bag capacity",{product_label:"Travel Backpack 53L"}),row(26,"Wrong bag finish",{product_label:"Travel Backpack Black"}),row(27,"Generic backpack",{product_label:"Backpack"}),privateOther]:[];
+       const additions=identityCase?[collision,collision2,mismatch,signed]:[];
+       let detailBadReads=0,checkingDetail=identityCase;
