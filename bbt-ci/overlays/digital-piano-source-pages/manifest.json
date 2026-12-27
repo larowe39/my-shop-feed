@@ -1,0 +1,53 @@
+{
+  "sourceCommit": "230c6b9155ae1e3c5eaa945c97bdbd9a4393a062",
+  "baseSource": "0e6e54e6d60d1980cf07d59400769696707f714b",
+  "baseOverlaySha256": "1516ee0633b8db3be27ebfe5ee2faa4f3b71247ce8642e92d226ef187569ae8a",
+  "patchSha256": "2578674e071f72d25edd11dc1a3b218c387e0d770f186ce007d4f2d0a055172a",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "fdd324589ed872d01ec54fa7550dd4a3f1ea0301f47185079c30c7ce1e13fadf",
+      "afterSha256": "2169667815ecf88e8c77f163c8cf21d7f18612b4fe09d5de74a85c8c01c6f6a0"
+    },
+    {
+      "path": "docs/reviewed-digital-piano-parents.md",
+      "beforeSha256": "a3930550e7da17ddf3e6e09205be3a1e5afba214ee2c88da617b90fd756b5ea9",
+      "afterSha256": "f41ffe0c41c3277c05fcd5ffde85bd43c201c44f6badf7e4d87f4cc01fd4c050"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "a035f3fa302e45f528111328d77a0a29a4e1f2c66b4f2fe8a42b9aec7217df12",
+      "afterSha256": "b060a427219400e0acf2358728822a6ba3c2134fbf5e1979fb7748f4e3b54990"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "c9ed681cde93d397cb2eb3a5e593d3382cdc0a545221eec13f67dd2e84dcf8bb",
+      "afterSha256": "ac28dd7f13f5513fff19bba7f8c707d39a599daba5e18b9ad43ef35ae65da328"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "8ac81d87398294f83af866391445cc2e7d93f057c88cd5e41441b64af5ed78ca",
+      "afterSha256": "1ece2e57311dd7906c9de85835638cba81b20039a421ef4208a8ae394b779db8"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "507dc12a102ba3328e6da480ba4e2fc2d3666ee612e51071a10e6ed711f334a3",
+      "afterSha256": "7b2fd6177d8853f2fadcd7a40d18bf824515f7911f3892927228016e1d6e53ea"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "aa029d42a62064285ab4aeb3f43f141b9f6d55342e2b06042b9676ffd4957cbc",
+      "afterSha256": "2f7b73a2bfc9fe28514b519f0fdff27c22f6f626aff8ee967fc091e5d98a3104"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "a2cbe19afab9a955d57f78434e442facef2ea2ab5a5bc4489517f82053540291",
+      "afterSha256": "e1d01a30172ea2611adf22fc7faa5830cf3c21f163e18132fb773381396f53b5"
+    },
+    {
+      "path": "scripts/test-reviewed-digital-piano-parents.mjs",
+      "beforeSha256": "f29a6fea1439ca61fe2f5e787c0e48f0033d5f4998e7b22180f5b94c59117f9d",
+      "afterSha256": "3c77d6e9118d13dc34201d6c8b382f078356293bf86b560549fc23d7ffb5baf9"
+    }
+  ]
+}

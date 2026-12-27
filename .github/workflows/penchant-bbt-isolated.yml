@@ -22,18 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Digital piano creator and returning viewer Chromium
+          - group: Digital piano optional source and returning viewer Chromium
             engine: chromium
             mode: app
-            suites: '--suite pianoRolandCreatorViewer'
-          - group: Digital piano creator and returning viewer Linux WebKit
+            suites: '--suite pianoRolandSourceCreatorViewer --suite pianoRolandCreatorViewer --keep-going'
+          - group: Digital piano optional source and returning viewer Linux WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitPianoKorgCreatorViewer'
-          - group: Digital piano catalog and retained privacy policies
+            suites: '--suite webkitPianoKorgSourceCreatorViewer --suite webkitPianoKorgCreatorViewer --keep-going'
+          - group: Digital piano optional source and retained privacy policies
             engine: none
             mode: policy
-          - group: Digital piano creator native maps
+          - group: Digital piano optional source native maps
             engine: none
             mode: native
     steps:
@@ -43,11 +43,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 181 exact pinned synthetic source verifications
+      - name: Replay 182 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 2e7707c82ddb5b3003874671852eb3210f8d87141196bc203777df7624a3c6da --count 181
+          python3 bbt-ci/replay/replay.py --sha256 bb2507edaefe854031a9b1c972afa2b361a4bae853f1d092be724cb61bc37cff --count 182
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -84,7 +84,7 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --creator-tagged-electronics-fixture 'app/(tabs)/upload.tsx' 'app/category/[category].tsx' lib/creatorTaggedFitnessBrowse.ts lib/localKnownPrintedBrand.ts
+          node scripts/check-native-pilot.mjs --official-product-source-fixture 'app/(tabs)/upload.tsx' lib/officialProductSource.ts
       - name: Verify typed digital piano creator and returning viewer
         if: matrix.mode == 'app'
         timeout-minutes: 12

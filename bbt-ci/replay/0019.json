@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 182,
+    "name": "Verify exact reviewed digital piano optional parent pages overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/digital-piano-source-pages\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"230c6b9155ae1e3c5eaa945c97bdbd9a4393a062\" and m[\"baseSource\"]==\"0e6e54e6d60d1980cf07d59400769696707f714b\"\nassert m[\"baseOverlaySha256\"]==\"1516ee0633b8db3be27ebfe5ee2faa4f3b71247ce8642e92d226ef187569ae8a\"\nassert len(m[\"files\"])==9 and sha(patch)==m[\"patchSha256\"]==\"2578674e071f72d25edd11dc1a3b218c387e0d770f186ce007d4f2d0a055172a\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact reviewed digital piano optional parent pages overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "86b9a9403b425e78a805bf88a4dba5b81b659ba1929993cf6fa56757b29a23bb"
+  }
+]
