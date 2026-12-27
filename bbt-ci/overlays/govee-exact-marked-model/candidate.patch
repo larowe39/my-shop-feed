@@ -1,0 +1,231 @@
+diff --git a/lib/reviewedManufacturerModelRoster.json b/lib/reviewedManufacturerModelRoster.json
+index 7c4715ba..28c8d6ff 100644
+--- a/lib/reviewedManufacturerModelRoster.json
++++ b/lib/reviewedManufacturerModelRoster.json
+@@ -131,6 +131,42 @@
+     "model": "DCS565P1",
+     "category": "automotive"
+   },
++  {
++    "brand": "govee",
++    "product": "govee-h6022",
++    "model": "H6022",
++    "category": "home"
++  },
++  {
++    "brand": "govee",
++    "product": "govee-h6076",
++    "model": "H6076",
++    "category": "home"
++  },
++  {
++    "brand": "govee",
++    "product": "govee-h617f",
++    "model": "H617F",
++    "category": "home"
++  },
++  {
++    "brand": "govee",
++    "product": "govee-h617g",
++    "model": "H617G",
++    "category": "home"
++  },
++  {
++    "brand": "govee",
++    "product": "govee-h61b3",
++    "model": "H61B3",
++    "category": "home"
++  },
++  {
++    "brand": "govee",
++    "product": "govee-h61b6",
++    "model": "H61B6",
++    "category": "home"
++  },
+   {
+     "brand": "harvey-tool",
+     "product": "harvey-tool-47615-c8",
+diff --git a/lib/reviewedManufacturerModelText.ts b/lib/reviewedManufacturerModelText.ts
+index 91748568..8be92228 100644
+--- a/lib/reviewedManufacturerModelText.ts
++++ b/lib/reviewedManufacturerModelText.ts
+@@ -89,9 +89,9 @@ export function reviewedManufacturerModelText(lines:readonly WebLabelLine[],cate
+     return readable.length===1?fields.some(field=>literal(readable[0].text)==="ikea "+field):
+       fields.some(field=>literal(readable[0].text)==="ikea"&&literal(readable[1].text)===field&&calibratedStylePair(readable[0].bounds,readable[1].bounds));
+   }
+-  if(row.brand.slug==="shark"){
+-    // A short generic maker word or a bare five-character code is not proof
+-    // of a vacuum. Require a complete explicit MODEL field and exact maker,
++  if(row.brand.slug==="shark"||row.brand.slug==="govee"){
++    // A short maker word or bare five-character code is not proof
++    // of a vacuum or lighting model. Require a complete explicit MODEL field and exact maker,
+     // with two separately strong spatially aligned lines or one exact line.
+     // Any additional readable line may be another model, attachment or item.
+     const readable=lines.filter(line=>line&&Number.isFinite(line.confidence)&&line.confidence>=.75);
+diff --git a/scripts/build-reviewed-manufacturer-model-roster.mjs b/scripts/build-reviewed-manufacturer-model-roster.mjs
+index 8433716a..15053ef9 100644
+--- a/scripts/build-reviewed-manufacturer-model-roster.mjs
++++ b/scripts/build-reviewed-manufacturer-model-roster.mjs
+@@ -24,7 +24,16 @@ const mitutoyoManualModelKeys=new Set(["mitutoyo-500-196-32","mitutoyo-500-197-3
+ const homeModelKeys=new Set(["vitamix/vitamix-e310","ninja/ninja-creami-nc301","ninja/ninja-foodi-dz550",
+  "ikea/ikea-billy-20522046","ikea/ikea-kallax-20631663","ikea/ikea-lack-80104268",
+  "ikea/ikea-strandmon-90359829","ikea/ikea-alex-00473546","ikea/ikea-hemnes-70576193",
+- "shark/shark-nv360","shark/shark-la492","shark/shark-rv2120ae"]);
++ "shark/shark-nv360","shark/shark-la492","shark/shark-rv2120ae",
++ "govee/govee-h6076","govee/govee-h6022","govee/govee-h617f","govee/govee-h617g","govee/govee-h61b3","govee/govee-h61b6"]);
++// These manufacturer pages explicitly list model identifiers, but some
++// cover more than one length. Keep family-page evidence separate from a
++// model-specific link or image, and require the exact reviewed model key.
++const reviewedGoveeFamilyPages=new Map([
++ ["H6076","govee-rgbicw-smart-corner-floor-lamp"],["H6022","led-table-lamp-2"],
++ ["H617F","govee-rgbic-basic-bluetooth-led-strip-lights-with-smart-control"],["H617G","govee-rgbic-basic-bluetooth-led-strip-lights-with-smart-control"],
++ ["H61B3","govee-rgbic-led-strip-lights-with-covers"],["H61B6","govee-rgbic-led-strip-lights-with-covers"],
++]);
+ const normalize=value=>value.normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
+ export function buildReviewedManufacturerModelRoster(docs,starterBrands=brands,starterProducts=products){
+  const plan=planVisualReferenceAcquisition(docs),approved=new Set(plan.rows.filter(row=>row.publisherProductPageReviewable).map(row=>row.key));
+@@ -37,7 +46,11 @@ export function buildReviewedManufacturerModelRoster(docs,starterBrands=brands,s
+    item.source?.type==="manufacturer"&&item.source.scope==="manufacturer-order-table"&&item.source.market==="US"&&
+    typeof item.source.url==="string"&&item.source.url.startsWith("https://pim.mitutoyo.com/products/")&&
+    /^\d{4}-\d{2}-\d{2}$/.test(item.source.lastVerifiedAt);
+-  if((!approved.has(doc.brand.slug+"/"+item.slug)&&!reviewedOrderTable)||WITHHELD_GENERIC_MODEL_KEYS.has(doc.brand.slug+"/"+item.slug)||!["automotive","fashion","electronics"].includes(doc.category)&&!(doc.category==="home"&&homeModelKeys.has(doc.brand.slug+"/"+item.slug)&&item.source?.market==="US"))continue;
++  const reviewedGoveeFamily=doc.brand.slug==="govee"&&reviewedGoveeFamilyPages.has(item.modelNumber)&&item.slug==="govee-"+item.modelNumber.toLowerCase()&&
++   item.source?.type==="manufacturer"&&item.source.scope==="manufacturer-family-page"&&item.source.market==="US"&&
++   item.source.url==="https://us.govee.com/products/"+reviewedGoveeFamilyPages.get(item.modelNumber)&&item.variants?.length===0&&
++   item.status==="active"&&/^\d{4}-\d{2}-\d{2}$/.test(item.source.lastVerifiedAt);
++  if((!approved.has(doc.brand.slug+"/"+item.slug)&&!reviewedOrderTable&&!reviewedGoveeFamily)||WITHHELD_GENERIC_MODEL_KEYS.has(doc.brand.slug+"/"+item.slug)||!["automotive","fashion","electronics"].includes(doc.category)&&!(doc.category==="home"&&homeModelKeys.has(doc.brand.slug+"/"+item.slug)&&item.source?.market==="US"))continue;
+   const model=item.modelNumber;
+   if(doc.brand.slug==="ikea"&&(!/^\d{3}\.\d{3}\.\d{2}$/.test(model??"")||!item.source?.url?.endsWith("-"+model.replaceAll(".","")+"/")||item.variants?.length!==0))continue;
+   if(doc.brand.slug==="shark"&&(!/^[A-Z0-9]{5,8}$/.test(model??"")||!item.source?.url?.startsWith("https://www.sharkninja.com/")||!item.source.url.endsWith("/"+model+".html")||item.variants?.length!==0))continue;
+diff --git a/scripts/test-browser-govee-marked-model.mjs b/scripts/test-browser-govee-marked-model.mjs
+new file mode 100644
+index 00000000..07463fbb
+--- /dev/null
++++ b/scripts/test-browser-govee-marked-model.mjs
+@@ -0,0 +1,68 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {createServer} from "node:http";
++import {once} from "node:events";
++import {readFileSync} from "node:fs";
++import {chromium,webkit} from "playwright-core";
++import ts from "typescript";
++import {reviewedManufacturerModelText} from "../lib/reviewedManufacturerModelText.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {assertLocalLabelFixtureAssets} from "./fixtures/local-label-asset-preflight.mjs";
++import {fileURLToPath} from "node:url";
++const root=new URL("../",import.meta.url),assets=new URL("public/penchant-local-label-v1/",root);
++const allowed=new Set(["recognize-worker.js","tesseract.min.js","worker.min.js","tesseract-core-lstm.wasm.js","tesseract-core-simd-lstm.wasm.js","eng.traineddata.gz"]);
++test("actual isolated local OCR reviews exact Govee marked lighting model fields only",{timeout:90000},async()=>{
++ assertLocalLabelFixtureAssets(fileURLToPath(root));
++ const adapter=ts.transpileModule(readFileSync(new URL("lib/readLocalWebLabel.ts",root),"utf8"),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
++ const unexpected=[],requests=[];
++ const server=createServer((req,res)=>{
++  const u=new URL(req.url,"http://127.0.0.1"),path=u.pathname;requests.push([req.method,path]);
++  res.setHeader("Content-Security-Policy","default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'");
++  if(req.method!=="GET"||u.search){unexpected.push("unexpected-method-or-query");return res.writeHead(404).end();}
++  if(path==="/"||path==="/favicon.ico"){res.setHeader("Content-Type","text/html");return res.end("<!doctype html><title>Fictional local maker fixture</title>");}
++  if(path==="/adapter.js"){res.setHeader("Content-Type","text/javascript");return res.end(adapter);}
++  const name=path.replace(/^\/penchant-local-label-v1\//,"");if(!path.startsWith("/penchant-local-label-v1/")||!allowed.has(name)){unexpected.push("unexpected-path");return res.writeHead(404).end();}
++  res.setHeader("Content-Type",name.endsWith(".gz")?"application/octet-stream":"text/javascript");res.end(readFileSync(new URL(name,assets)));
++ });
++ server.listen(0,"127.0.0.1");await once(server,"listening");const origin="http://127.0.0.1:"+server.address().port;let browser;
++ try{
++  const executablePath=process.env.PENCHANT_LOCAL_LABEL_WEBKIT_PATH;
++  browser=executablePath?await webkit.launch({executablePath,headless:true}):await chromium.launch({executablePath:process.env.PENCHANT_CHROMIUM_PATH||undefined,args:["--no-sandbox","--disable-background-networking","--host-resolver-rules=MAP * ~NOTFOUND,EXCLUDE 127.0.0.1"]});
++  const ctx=await browser.newContext();await ctx.route("**/*",r=>r.request().url().startsWith(origin+"/")&&r.request().method()==="GET"?r.continue():(unexpected.push("external-or-non-get"),r.abort()));
++  const page=await ctx.newPage();await page.goto(origin);
++  assert.ok(!requests.some(([,p])=>p.startsWith("/penchant-local-label-v1/")));
++  let confirmed=0;
++  for(const entry of [
++   {lines:["GOVEE MODEL NO. H6076"],font:120,key:"govee-h6076"},
++   {lines:["GOVEE","MODEL NO. H6076"],font:120,key:"govee-h6076"},
++   {lines:["GOVEE MODEL NO. H6022"],font:120,key:"govee-h6022"},
++   {lines:["GOVEE MODEL NO. H617F"],font:120,key:"govee-h617f"},
++   {lines:["GOVEE MODEL NO. H617G"],font:120,key:"govee-h617g"},
++   {lines:["GOVEE","MODEL NO. H61B3"],font:120,key:"govee-h61b3"},
++   {lines:["GOVEE MODEL NO. H61B6"],font:120,key:"govee-h61b6"},
++   {lines:["GOVEE","H6076"],font:120,key:null},
++   {lines:["GOVEE SERIAL NO. H6022"],font:120,key:null},
++   {lines:["GOVEE MODEL NO. H617FX"],font:120,key:null},
++   {lines:["GOVEE","MODEL NO. H61B3","PHILIPS"],font:120,key:null},
++   {lines:["GOVEE MODEL NO. H61B6 BLUE"],font:120,key:null},
++   {lines:["GOVEE","MODEL NO. H617F","MODEL NO. H617G"],font:120,key:null},
++  ]){
++   const result=await page.evaluate(async ({lines,font})=>{
++    const {readLocalWebLabel}=await import("/adapter.js");
++    const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";
++    lines.forEach((label,i)=>{let size=font;g.font="bold "+size+"px Arial";while(g.measureText(label).width>1590){size-=4;g.font="bold "+size+"px Arial";}g.fillText(label,850,210+i*150);});
++    const photo=await new Promise(resolve=>c.toBlob(resolve,"image/png"));return readLocalWebLabel(photo,new AbortController().signal);
++   },entry);
++   assert.equal(result.state,"read");const pick=reviewedManufacturerModelText(result.labels);
++   console.log(JSON.stringify({synthetic:entry.lines,lines:result.labels,matched:pick?.product.key??null}));
++   if(entry.key===null)assert.equal(pick,null,JSON.stringify(result.labels));
++   else if(pick){assert.equal(pick.product.key,entry.key,JSON.stringify(result.labels));confirmed++;}
++
++   if(pick){assert.equal(pick.product.id,null);assert.equal(pick.product.barcodeVariant,undefined);}
++   assert.equal(localAutomaticLabelPick(result.labels),null);
++  }
++  console.log(JSON.stringify({confirmedSyntheticModelFixtures:confirmed,expectedPositiveFixtures:7,knownNegatives:6,physicalDeviceTested:false}));
++  assert.ok(confirmed>=1,"No exact positively recognized marked model; keep this candidate unverified.");
++  assert.deepEqual(unexpected,[]);assert.ok(requests.every(([m])=>m==="GET"));
++ }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
++});
+diff --git a/scripts/test-reviewed-govee-marked-model.mjs b/scripts/test-reviewed-govee-marked-model.mjs
+new file mode 100644
+index 00000000..319397b4
+--- /dev/null
++++ b/scripts/test-reviewed-govee-marked-model.mjs
+@@ -0,0 +1,39 @@
++import {test} from "node:test";import assert from "node:assert/strict";
++import {reviewedManufacturerModelText} from "../lib/reviewedManufacturerModelText.ts";
++import {localAutomaticLabelPick,localWebLabelSuggestion} from "../lib/localWebLabelSuggestion.ts";
++import {reviewNativeVisionPhoto} from "../lib/nativeVisionLabelPolicy.ts";
++import {officialProductSource} from "../lib/officialProductSource.ts";
++import {buildReviewedManufacturerModelRoster} from "./build-reviewed-manufacturer-model-roster.mjs";
++import doc from "../catalog-data/home/govee.json" with {type:"json"};
++const single=text=>[{text,confidence:.98}];
++const maker={text:"GOVEE",confidence:.98,bounds:{left:.34,right:.66,top:.17,bottom:.29}};
++const code=model=>({text:"MODEL NO. "+model,confidence:.98,bounds:{left:.22,right:.78,top:.33,bottom:.45}});
++test("six exact Govee manufacturer model fields resolve only as confirmable local parent suggestions",()=>{
++ for(const p of doc.products){
++  for(const lines of [single("GOVEE MODEL NO. "+p.modelNumber),[maker,code(p.modelNumber)]]){
++   const result=reviewedManufacturerModelText(lines,"home");
++   assert.deepEqual(result,{source:"manufacturer-model",brand:{id:null,slug:"govee",name:"Govee"},product:{id:null,key:p.slug,name:p.name,model:p.modelNumber,category:"home"}});
++   assert.equal(localAutomaticLabelPick(lines),null);assert.equal(reviewedManufacturerModelText(lines,"electronics"),null);
++   assert.equal(officialProductSource(result.brand,result.product),null,"family page is not an exact model source link");
++   assert.equal(localWebLabelSuggestion(lines)?.product.key,process.env.EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW==="1"?p.slug:undefined);
++  }
++ }
++});
++test("family-page manufacturer evidence only admits exact matching reviewed identifiers and source",()=>{
++ const roster=buildReviewedManufacturerModelRoster([doc]);assert.equal(roster.length,6);
++ for(const change of [p=>{p.source.url="https://us.govee.com/unknown";},p=>{p.source.market="CA";},p=>{p.status="inactive";},p=>{p.source.type="retailer";},p=>{p.modelNumber="H617X";}]){
++  const changed=structuredClone(doc);change(changed.products[2]);
++  assert.equal(buildReviewedManufacturerModelRoster([changed]).some(r=>r.product===doc.products[2].slug),false);
++ }
++});
++test("bare code, similar generic maker, invalid suffix, weak or conflicting fields, reversed or distant label all abstain",()=>{
++ const n=code("H617F");
++ const negative=[single("GOVEE H617F"),single("GOVEE SERIAL NO. H617F"),single("GOVEE MODEL NO. H617FX"),single("GOVEE MODEL NO. H-617F"),single("GOVEE MODEL NO. H617F BLUE"),single("GOVEE FIN MODEL NO. H617F"),single("MODEL NO. H617F"),[maker,{...n,text:"H617F"}],[maker,{...n,confidence:.93}],[{...maker,confidence:.93},n],[maker,{...n,bounds:undefined}],[n,maker],[maker,{...n,bounds:{...n.bounds,top:.7,bottom:.8}}],[maker,n,{text:"MODEL NO. H617G",confidence:.78}],[maker,n,{text:"PHILIPS",confidence:.78}],[maker,n,{text:"LIGHTING ACCESSORY",confidence:.90}]];
++ for(const lines of negative){assert.equal(reviewedManufacturerModelText(lines),null,JSON.stringify(lines));assert.equal(localAutomaticLabelPick(lines),null);}
++});
++test("native policy keeps exact marker manual and does not infer a variant or link",async()=>{
++ const enabled=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW==="1";
++ const photo={uri:"file:///private/fixture-govee.jpg",width:600,height:600,fileSize:10000};
++ const result=await reviewNativeVisionPhoto({photo,stillCurrent:()=>true,signal:new AbortController().signal,read:async()=>({labels:[maker,code("H617F")]}),automatic:true,autoFill:true});
++ assert.equal(result.state,enabled?"ready":"empty");if(enabled){assert.equal(result.automatic,false);assert.equal(result.pick.product.key,"govee-h617f");assert.equal(result.pick.product.id,null);}
++});
+diff --git a/scripts/test-reviewed-manufacturer-model-text.mjs b/scripts/test-reviewed-manufacturer-model-text.mjs
+index 67191cb3..a195fc6b 100644
+--- a/scripts/test-reviewed-manufacturer-model-text.mjs
++++ b/scripts/test-reviewed-manufacturer-model-text.mjs
+@@ -252,7 +252,7 @@ test("Polo parent numeric style fields require the complete maker and exact expl
+ 
+ test("Home exact manufacturer model fields require explicit code, strong aligned maker or complete line; no generic model or variant inference",()=>{
+  const entries=buildReviewedManufacturerModelRoster(readRepositoryVisualCatalog()).filter(r=>r.category==="home"&&r.brand!=="ikea");
+- assert.deepEqual(entries.map(r=>[r.brand,r.model]),[["ninja","NC301"],["ninja","DZ550"],["shark","LA492"],["shark","NV360"],["shark","RV2120AE"],["vitamix","E310"]]);
++ assert.deepEqual(entries.map(r=>[r.brand,r.model]),[["govee","H6022"],["govee","H6076"],["govee","H617F"],["govee","H617G"],["govee","H61B3"],["govee","H61B6"],["ninja","NC301"],["ninja","DZ550"],["shark","LA492"],["shark","NV360"],["shark","RV2120AE"],["vitamix","E310"]]);
+  for(const r of entries){
+   const maker=r.brand.toUpperCase(),field="MODEL NO. "+r.model;
+   const a={text:maker,confidence:.98,bounds:{left:.25,top:.20,right:.75,bottom:.30}},b={text:field,confidence:.97,bounds:{left:.15,top:.34,right:.85,bottom:.44}};

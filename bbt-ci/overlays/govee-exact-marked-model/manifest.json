@@ -1,0 +1,39 @@
+{
+  "baseSource": "2ca66682ef97f4f6f9ed97870734f99e5e6a6fea",
+  "candidateSource": "c80b0925c137d9fd5ee77d3e1663c833aedfc16e",
+  "baseOverlaySha256": "6d7662fb8ba606d9db67d912aab63e18ccd6af92a36e36640534e7f04d8597c1",
+  "patchSha256": "7caead318c93f53b61712673182e5b278e3537e1e9413983ea4ecebc77908261",
+  "scope": "Manual model-field review from exact Govee manufacturer family metadata; no inferred link, variant or automatic acceptance. Synthetic OCR only.",
+  "files": [
+    {
+      "path": "lib/reviewedManufacturerModelRoster.json",
+      "beforeSha256": "f8d77cf14a598f47b176881ad695ab37c5f4f2cb341e2908ab151431d64fec28",
+      "afterSha256": "6be22752a3738dfd405da1d5d6dc6b8dbf3ef9f3838117590daaa1ff9a384e77"
+    },
+    {
+      "path": "lib/reviewedManufacturerModelText.ts",
+      "beforeSha256": "3765d8094bc94b5791604e75a853be32e27738196672d5287bbf7caa8c7f6bde",
+      "afterSha256": "065c86c0f047eeaacaf79d105d4e72d2e6ee4af60eef01a0e5f212e651934e5e"
+    },
+    {
+      "path": "scripts/build-reviewed-manufacturer-model-roster.mjs",
+      "beforeSha256": "4749a504ea73f7480c3905db6c20ad203d876ba8835a4ea65e3473d2a6ae1c14",
+      "afterSha256": "5bee304729f6dd66ddabff6e7b0cb3e2322b5ebb08bfc29d801d7f4731c4f615"
+    },
+    {
+      "path": "scripts/test-browser-govee-marked-model.mjs",
+      "beforeSha256": null,
+      "afterSha256": "5169ed79a97a8e483d7351a33587fc3192d7baa129b9c0d8a29558cf0efddc25"
+    },
+    {
+      "path": "scripts/test-reviewed-govee-marked-model.mjs",
+      "beforeSha256": null,
+      "afterSha256": "ee65c4bfc5dbb92c9d6871db83bf6142536d3f9177f22bb5b8f0ad951c3f80ea"
+    },
+    {
+      "path": "scripts/test-reviewed-manufacturer-model-text.mjs",
+      "beforeSha256": "322403af33dbd58b24af178312fe1c8300fe74965de0a1e28f20722921748193",
+      "afterSha256": "8a5fea4d6a248e8fe224e2d42dc1e8395ccd4e241d284e177d929dee9bf1f560"
+    }
+  ]
+}
