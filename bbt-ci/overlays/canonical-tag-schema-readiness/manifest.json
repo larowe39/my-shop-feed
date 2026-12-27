@@ -1,0 +1,34 @@
+{
+  "baseSource": "9e55f892a5d579f6e4540449606f3159759c4556",
+  "candidateSource": "9327f50f29068b22ff75f1e70d7ba71f66f22889",
+  "baseOverlaySha256": "f5b7c5d5bdff4e1511eabd2ee3a8eb718b01fd78c2e71e4ebf82eab33956c30f",
+  "patchSha256": "f829468e7aff9fedd6760577195700eb39d9b95ade6a663e6c4f43e506bbd0a9",
+  "scope": "Exact executable readiness, read-only SQL and disposable test files; private documentation excluded.",
+  "files": [
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "27eee2e4212b51ce3f7671e56fb98475a9e586e963f878781ef423d86bdeb4be",
+      "afterSha256": "1704f603ec3d55cfbf8f0a3a5c1a2249276a929c9341f13c01c948aa5c67e579"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "9975d50747ba0432e538a65adabbe532aa76b800bcf8a80fd6c0016ec1f6ce60",
+      "afterSha256": "d4e885b903997809055209c04ee50d23d1ea88a9b4b73bd56456dfcea4fd7767"
+    },
+    {
+      "path": "scripts/canonical-tag-edit-shape-review.mjs",
+      "beforeSha256": null,
+      "afterSha256": "16e382b2589a026af6f996c117a865bc773e7777b8937c23092a70541452ca6e"
+    },
+    {
+      "path": "scripts/staging/read-canonical-tag-edit-shape.sql",
+      "beforeSha256": null,
+      "afterSha256": "39b2ec204a54af1dad23f9bea1ec211f35d4811b9058dc566c59c0015ee47c71"
+    },
+    {
+      "path": "scripts/test-canonical-tag-edit-shape-review.mjs",
+      "beforeSha256": null,
+      "afterSha256": "4fb8bce786422873b181d275104881c48fb8da0e708d7731456922bf14497459"
+    }
+  ]
+}

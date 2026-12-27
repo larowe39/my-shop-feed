@@ -1,0 +1,176 @@
+diff --git a/scripts/assess-pilot-flag-plan.mjs b/scripts/assess-pilot-flag-plan.mjs
+index 9bcdc815..f2b7721e 100644
+--- a/scripts/assess-pilot-flag-plan.mjs
++++ b/scripts/assess-pilot-flag-plan.mjs
+@@ -44,7 +44,7 @@ export const featurePlan=Object.freeze({
+     web:[f("DISCOVER_COLLECTION_WEB_DRAG")],native:[f("NATIVE_COLLECTION_DRAG")],meta:["creator_product_label_metadata_ready"],
+     check:"Physical independent public organizer: confirm focused image loads before add/create/drop; retry unavailable photo, cancel or re-enter on account/scope change. Public picker does not grant private photo access, touch Saved, or count outbound events. Flag-off unchanged."},
+   creatorPostContextEdit:{flags:[...categories,f("CANONICAL_CATEGORY_FUNNEL"),f("PHOTO_PRODUCT_LABEL"),f("CREATOR_LABEL_EDIT_REVIEW"),f("CREATOR_DRAFT_CONTEXT_REVIEW"),f("PUBLISH_DETAILS_RECEIPT"),f("CREATOR_TAGGED_ELECTRONICS_BROWSE"),f("PHOTO_FIRST_RELATED_WALL"),f("CREATOR_LABEL_RELATED_WALL")],
+-    meta:["creator_product_label_metadata_ready"],
++    meta:["creator_product_label_metadata_ready","canonical_tag_edit_shape_ready"],
+     check:"Physical owner changes an unlinked maker/model or attaches/detaches an exact catalog tag while retaining previous optional details. Require explicit review and retire confirmation on discard or undo. Check guarded exact receipt, unchanged photo/caption, returning viewer in Search and Saved, and no stale link, variant or unrelated category. Disabled mode is separate."},
+   fragrancePrintedFormat:{flags:[...categoryContinuation,f("PHOTO_PRODUCT_LABEL"),f("CREATOR_TAGGED_FRAGRANCE_BROWSE"),f("LOCAL_FRAGRANCE_PRINTED_FORMAT_REVIEW"),f("LOCAL_WEB_LABEL"),f("LOCAL_WEB_LABEL_AUTO_PHOTO"),f("LOCAL_IOS_VISION_LABEL")],
+     meta:["creator_product_label_metadata_ready"],
+diff --git a/scripts/assess-private-pilot-evidence.mjs b/scripts/assess-private-pilot-evidence.mjs
+index 9b86d246..f397f9db 100644
+--- a/scripts/assess-private-pilot-evidence.mjs
++++ b/scripts/assess-private-pilot-evidence.mjs
+@@ -991,6 +991,7 @@ const metadataInstructions=Object.freeze({
+   creator_clothing_metadata_ready:"Verify the read-only creator-clothing capability check and column/retirement boundaries.",
+   photo_post_caption_metadata_ready:"Run only the separately authorized exact Staging staging-private-photo-story-readiness.sql. Verify optional text bound, column grants and RLS metadata; actual recipient-visible row and gateway permissions require separate tests.",
+   creator_product_label_metadata_ready:"Verify the read-only product-label capability check and safe unverified label retirement.",
++  canonical_tag_edit_shape_ready:"In separately authorized Staging only, use read-canonical-tag-edit-shape.sql. Check exact nullable product/variant references, guarded context column types, authenticated select/update privileges and products RLS. Missing or mismatched means not ready. This metadata is not owner authorization or functional write proof.",
+   private_ledger_owner_policy_verified:"Review the authorized metadata-only private feedback policies and operator-only read boundary.",
+   retail_barcode_variant_indexes_verified:"Run the authorized read-only staging-variant-barcode-readiness.sql; verify both variant indexes, reviewed exact package codes and absence of conflicting variant or parent identities.",
+   retail_barcode_catalog_index_verified:"Run the authorized Staging barcode readiness check for bounded direct-code indexes and suitable reviewed catalog coverage.",
+diff --git a/scripts/canonical-tag-edit-shape-review.mjs b/scripts/canonical-tag-edit-shape-review.mjs
+new file mode 100644
+index 00000000..053bf967
+--- /dev/null
++++ b/scripts/canonical-tag-edit-shape-review.mjs
+@@ -0,0 +1,29 @@
++// Only interpret bounded read-only metadata receipts; no SQL execution or
++// network. Never create a device/authorization attestation from shape.
++import {readFileSync} from "node:fs";
++import {pathToFileURL} from "node:url";
++import {resolve} from "node:path";
++const keys=["product_rls","context_columns_match","tag_and_label_nullable","authenticated_context_select","authenticated_context_update","catalog_product_fk","catalog_variant_fk"];
++const flags=["functionalAuthorizationVerified","physicalDeviceVerified","deploymentAuthorized"];
++const exact=(value,names)=>value!==null&&typeof value==="object"&&!Array.isArray(value)&&Object.keys(value).length===names.length&&names.every(k=>Object.hasOwn(value,k));
++export function summarizeCanonicalTagEditShape(input){
++ let r=input;
++ if(Array.isArray(r)){
++  if(r.length!==1||!exact(r[0],["private_canonical_tag_edit_shape"]))throw Error("Expected one metadata-only schema result");
++  r=r[0].private_canonical_tag_edit_shape;
++ }
++ if(!exact(r,["schema",...keys,...flags])||r.schema!=="penchant-private-canonical-tag-edit-shape-v1"||
++   keys.some(k=>typeof r[k]!=="boolean")||flags.some(k=>r[k]!==false))throw Error("Invalid metadata-only schema result");
++ const missing=keys.filter(k=>!r[k]);
++ return {schema:"penchant-private-canonical-tag-edit-shape-summary-v1",reportedShapeMatches:missing.length===0,missing,
++   projectVerified:false,functionalAuthorizationVerified:false,physicalDeviceVerified:false,deploymentAuthorized:false,
++   remainingOperatorChecks:["verify-exact-staging-project","verify-disposable-owner-edit-and-other-account-denial","verify-returning-viewer-saved-photo"]};
++}
++if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
++ try{
++  const raw=readFileSync(0);if(raw.length>16384)throw Error("Metadata receipt too large");
++  const result=summarizeCanonicalTagEditShape(JSON.parse(raw.toString("utf8")));
++  console.log(JSON.stringify(result,null,2));
++  process.exitCode=result.reportedShapeMatches?0:2;
++ }catch{console.error("Invalid schema-only receipt; no raw metadata printed.");process.exitCode=1;}
++}
+diff --git a/scripts/staging/read-canonical-tag-edit-shape.sql b/scripts/staging/read-canonical-tag-edit-shape.sql
+new file mode 100644
+index 00000000..e620f9ce
+--- /dev/null
++++ b/scripts/staging/read-canonical-tag-edit-shape.sql
+@@ -0,0 +1,49 @@
++-- Metadata-only candidate for a separately authorized PENCHANT Staging review.
++-- No product, user, photo, saved membership or feedback rows are read.
++begin transaction read only;
++set local statement_timeout = '5s';
++set local lock_timeout = '2s';
++with relations as (
++ select to_regclass('public.products') as product_oid,
++        to_regclass('public.catalog_products') as catalog_oid,
++        to_regclass('public.catalog_product_variants') as variant_oid,
++        (select oid from pg_catalog.pg_roles where rolname='authenticated') as auth_oid
++), expected(column_name,type_name,requires_update) as (
++ values ('id','uuid',false),('user_id','uuid',false),
++        ('brand','text',true),('category','text',true),('url','text',true),
++        ('product_label','text',true),('catalog_product_id','uuid',true),('catalog_variant_id','uuid',true)
++), metadata as (
++ select e.*,a.attnum,a.attnotnull,
++        coalesce(a.atttypid=to_regtype(e.type_name),false) as type_matches,
++        case when a.attnum is not null and r.auth_oid is not null then
++          has_column_privilege(r.auth_oid,r.product_oid,a.attnum,'SELECT') else false end as can_read,
++        case when a.attnum is not null and r.auth_oid is not null then
++          has_column_privilege(r.auth_oid,r.product_oid,a.attnum,'UPDATE') else false end as can_update
++ from expected e cross join relations r
++ left join pg_catalog.pg_attribute a on a.attrelid=r.product_oid and a.attname=e.column_name and a.attnum>0 and not a.attisdropped
++), expected_fk(local_name,target_oid) as (
++ select 'catalog_product_id',catalog_oid from relations union all
++ select 'catalog_variant_id',variant_oid from relations
++), fk_shapes as (
++ select e.local_name,exists(
++  select 1 from relations r
++  join metadata m on m.column_name=e.local_name
++  join pg_catalog.pg_attribute t on t.attrelid=e.target_oid and t.attname='id' and t.attnum>0 and not t.attisdropped and t.atttypid='uuid'::regtype
++  join pg_catalog.pg_constraint c on c.conrelid=r.product_oid and c.confrelid=e.target_oid
++    and c.contype='f' and c.convalidated and c.confdeltype='n'
++    and c.conkey=array[m.attnum]::smallint[] and c.confkey=array[t.attnum]::smallint[]
++ ) as exact_nullable_fk
++ from expected_fk e
++)
++select jsonb_build_object(
++ 'schema','penchant-private-canonical-tag-edit-shape-v1',
++ 'product_rls',coalesce((select relrowsecurity from pg_catalog.pg_class c,relations r where c.oid=r.product_oid and relkind in ('r','p')),false),
++ 'context_columns_match',(select coalesce(bool_and(type_matches),false) from metadata),
++ 'tag_and_label_nullable',(select coalesce(bool_and(attnotnull=false and type_matches),false) from metadata where column_name in ('catalog_product_id','catalog_variant_id','product_label')),
++ 'authenticated_context_select',(select coalesce(bool_and(can_read),false) from metadata),
++ 'authenticated_context_update',(select coalesce(bool_and(can_update),false) from metadata where requires_update),
++ 'catalog_product_fk',(select exact_nullable_fk from fk_shapes where local_name='catalog_product_id'),
++ 'catalog_variant_fk',(select exact_nullable_fk from fk_shapes where local_name='catalog_variant_id'),
++ 'functionalAuthorizationVerified',false,'physicalDeviceVerified',false,'deploymentAuthorized',false
++) as private_canonical_tag_edit_shape;
++rollback;
+diff --git a/scripts/test-canonical-tag-edit-shape-review.mjs b/scripts/test-canonical-tag-edit-shape-review.mjs
+new file mode 100644
+index 00000000..ff5e2a7e
+--- /dev/null
++++ b/scripts/test-canonical-tag-edit-shape-review.mjs
+@@ -0,0 +1,55 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++import {summarizeCanonicalTagEditShape as summarize} from "./canonical-tag-edit-shape-review.mjs";
++import {assessPilotFlagPlan} from "./assess-pilot-flag-plan.mjs";
++import {assessPrivatePilotEvidence} from "./assess-private-pilot-evidence.mjs";
++const sql=readFileSync(new URL("./staging/read-canonical-tag-edit-shape.sql",import.meta.url),"utf8");
++const read=async db=>(await db.exec(sql)).flatMap(x=>x.rows).find(r=>r.private_canonical_tag_edit_shape).private_canonical_tag_edit_shape;
++const fixture=`create role authenticated;
++create table catalog_products(id uuid primary key);
++create table catalog_product_variants(id uuid primary key);
++create table products(id uuid primary key,user_id uuid not null,brand text,category text,url text,product_label text,catalog_product_id uuid references catalog_products(id) on delete set null,catalog_variant_id uuid references catalog_product_variants(id) on delete set null);
++alter table products enable row level security;
++grant select on products to authenticated;
++grant update(brand,category,url,product_label,catalog_product_id,catalog_variant_id) on products to authenticated;`;
++test("schema-only canonical tag worksheet fails closed on absent tables, exact nullable references, and permission drift",async()=>{
++ const db=new PGlite();
++ try{
++  assert.match(sql,/^begin transaction read only;$/m);assert.match(sql,/^rollback;\s*$/m);
++  const absent=summarize(await read(db));assert.equal(absent.reportedShapeMatches,false);assert.equal(absent.missing.length,7);
++  await db.exec(fixture);
++  const match=summarize(await read(db));assert.equal(match.reportedShapeMatches,true);assert.deepEqual(match.missing,[]);
++  for(const key of ["projectVerified","functionalAuthorizationVerified","physicalDeviceVerified","deploymentAuthorized"])assert.equal(match[key],false,key);
++  await db.exec("revoke update(catalog_variant_id) on products from authenticated;");
++  assert.deepEqual(summarize(await read(db)).missing,["authenticated_context_update"]);
++  await db.exec("grant update(catalog_variant_id) on products to authenticated; alter table products disable row level security;");
++  assert.deepEqual(summarize(await read(db)).missing,["product_rls"]);
++  await db.exec("alter table products enable row level security; alter table products alter column catalog_variant_id set not null;");
++  assert.deepEqual(summarize(await read(db)).missing,["tag_and_label_nullable"]);
++  await db.exec("alter table products alter column catalog_variant_id drop not null; alter table products drop constraint products_catalog_variant_id_fkey; alter table products add foreign key(catalog_variant_id) references catalog_product_variants(id) on delete cascade;");
++  assert.deepEqual(summarize(await read(db)).missing,["catalog_variant_fk"]);
++  await db.exec("alter table products drop constraint products_catalog_variant_id_fkey; alter table products add foreign key(catalog_variant_id) references catalog_product_variants(id) on delete set null; revoke select on products from authenticated; grant select(id,user_id,brand,category,url,product_label,catalog_product_id) on products to authenticated;");
++  assert.deepEqual(summarize(await read(db)).missing,["authenticated_context_select"]);
++  await db.exec("grant select(catalog_variant_id) on products to authenticated; alter table products alter column brand type varchar(120);");
++  assert.deepEqual(summarize(await read(db)).missing,["context_columns_match"]);
++ }finally{await db.close();}
++});
++test("metadata summary cannot be converted to actual authorization or accept extra row data",async()=>{
++ const db=new PGlite();
++ try{
++  await db.exec(fixture);const r=await read(db);
++  for(const bad of [{...r,physicalDeviceVerified:true},{...r,functionalAuthorizationVerified:true},{...r,deploymentAuthorized:true},{...r,projectVerified:true},{...r,catalog_variant_fk:"true"},{...r,user_id:"fixture"},[{private_canonical_tag_edit_shape:r},{private_canonical_tag_edit_shape:r}]])assert.throws(()=>summarize(bad));
++  assert.equal(summarize([{private_canonical_tag_edit_shape:r}]).reportedShapeMatches,true);
++  assert.equal(summarize(r).deploymentAuthorized,false);
++ }finally{await db.close();}
++});
++test("the creator edit plan requires canonical tag shape in addition to the old unlinked label metadata",()=>{
++ const input={scope:"staging-review",platform:"web",features:["creatorPostContextEdit"],metadata:{creator_product_label_metadata_ready:true}};
++ const plan=assessPilotFlagPlan(input);assert.deepEqual(plan.missingMetadata,["canonical_tag_edit_shape_ready"]);
++ const r=assessPrivatePilotEvidence({identity:{sourceSha:"a".repeat(40),sourceTree:"b".repeat(40)},platform:"web",profiles:["photoLedCore","creatorPostContextEdit"]});
++ assert.ok(r.next.metadata.includes("canonical_tag_edit_shape_ready"));
++ assert.match(r.operatorChecklist.metadata.find(c=>c.name==="canonical_tag_edit_shape_ready").check,/read-canonical-tag-edit-shape.sql/);
++ assert.equal(r.deploymentAuthorized,false);
++});
