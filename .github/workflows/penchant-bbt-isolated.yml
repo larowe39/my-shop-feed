@@ -22,9 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Planned geometry evidence binding
-            engine: native
-            suites: ''
+          - group: Creator clear optional details and outbound review
+            engine: chromium
+            suites: '--suite clearOptionalPhotoDetails --suite viewerSourceRecheck'
+          - group: Creator context retirement and receipt echo
+            engine: chromium
+            suites: '--suite creatorPostContextEditRetained --suite creatorPostContextEditWrongEcho'
+          - group: Creator context revision on WebKit
+            engine: webkit
+            suites: '--suite webkitCreatorContextEdit'
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -5273,10 +5279,23 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --ignore-scripts --no-audit --no-fund
-      - name: Verify strict planned evidence binding and coverage
+      - name: Install pinned Playwright WebKit
+        timeout-minutes: 6
+        if: matrix.engine == 'webkit'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-evaluate-classical-heldout-cohort.mjs scripts/test-assess-classical-heldout-coverage.mjs
-          npm run catalog:validate
-          npm run catalog:review-baseline:check
-          npx --no-install tsc --noEmit
+          npx --no-install playwright-core install --with-deps webkit
+      - name: Install pinned Playwright Chromium
+        timeout-minutes: 6
+        if: matrix.engine == 'chromium'
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          npx --no-install playwright-core install --with-deps --only-shell chromium
+      - name: Verify creator edit and viewer continuity
+        timeout-minutes: 6
+        env:
+          SUITES: ${{ matrix.suites }}
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-loopback-route-transport.mjs
+          timeout --kill-after=10s 300s node scripts/pilot-regressions.mjs $SUITES
