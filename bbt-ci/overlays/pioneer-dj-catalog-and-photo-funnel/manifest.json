@@ -1,0 +1,74 @@
+{
+  "baseSource": "76615ea468e092c710c5f937deb254da5271d46b",
+  "candidateSource": "dee11761b175636f4f341fd939764522767f1889",
+  "baseOverlaySha256": "13d443f95b4212a3d1cd24f19dfb9fae26ccef8616cff3d316548951f253b98c",
+  "patchSha256": "efabc82d1edad6a233cde246164d77ece7e75aa5e732465cabebd98c8512c902",
+  "scope": "Four reviewed Pioneer DJ parent models and DJ equipment photo funnel; model text is typed-only, no source offer, printed automatic acceptance, image, barcode or package inference.",
+  "files": [
+    {
+      "path": "catalog-data/electronics/pioneer-dj.json",
+      "beforeSha256": null,
+      "afterSha256": "8e7a982d987ba88c6b350c5d969792400a9c1d20447991cb388b951ec30d2aab"
+    },
+    {
+      "path": "catalog-data/taxonomy.json",
+      "beforeSha256": "242eb5846d2a3c8aa526db97321cd7b605364c4d712624763d440d2e3fee9150",
+      "afterSha256": "a115acf7f0e5d5a06653aa2a1f03861fa3f547e8c6cf91ca6ff2b1de14366d2d"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "0f171a543630ff5d5b3cad96eb0ef26d35b37b6ef1e788ff3822aae555180b8f",
+      "afterSha256": "a9c57c31a7de76dd01eafa60a8e9a257badb12d5ad62b53f28c0c41d4427ae4c"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "54a2ebd0e2f7fb2ebc3a1db20bb8d740ae638fd411759ebeeb37d17d86dbbffb",
+      "afterSha256": "618b93ca9d5c2c0c5677662dbad194cf4af284f097915988eced7d4fe4c48d7b"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "d95b9db2067d9f8eba99c4d6ccfc4680e693e749f5ffd20cd943addf7ef62b34",
+      "afterSha256": "0b601dd87c4e07d98001a9923f839f5aeb14ee6302dcca4a3a1cb07558a5a80f"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "a6cf88824c53fce5836a1ac59fe6d7a327fd293ddf11704df6ab9244bf83a260",
+      "afterSha256": "0b06a8cf43b041af2383c2e3fd3489b8785f9e45f147a5f65c5a29de097935fc"
+    },
+    {
+      "path": "scripts/photo-led-core-review.mjs",
+      "beforeSha256": "369a71092eaaac0b30df20e61b6e5f0b30cf12ab7ba5df2b625b11172a21fec5",
+      "afterSha256": "f4b26e364de9f591cacc9df6278e385c433fb9966445c002d069b091864b2399"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "4beca9e988e8a284187c84d1dfd376d9403958a6952a79c319f350e9b8f14823",
+      "afterSha256": "c0143b65051a5ae0be416a87ec6a241ab68b1a670d5c10c5f42392686115ce62"
+    },
+    {
+      "path": "scripts/staging/read-photo-led-core-catalog.sql",
+      "beforeSha256": "0a26bdb5e160a95b2f5d5f488b22611b01b9c75f9a45c50c6a615a669d6890e5",
+      "afterSha256": "dd0a1e7457da09de8b4d1d7492172d75de491d26820bf1afde7d5e55df274540"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "7aef11611ccdee166a962f3eb3a9f6e86d204c9b7ab359f7da5f83197d3b1207",
+      "afterSha256": "dc309125edc888d4d007b03d405d219cfac5ae44b643076a1d1687551dad2a6a"
+    },
+    {
+      "path": "scripts/test-photo-led-core-review.mjs",
+      "beforeSha256": "170e7d5b0dc23a35ffe7620a9f863c8aef1a69dd7ce8ad68e3d2e26b4df4c365",
+      "afterSha256": "60b50569a9fbb07d5560b68458d9a49eb080bab580ef7fa4d1d0b992f1964913"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "7ffdb07726fb734be99be704bcc0c3235aecf4eae793c8431378b6a0e0a47012",
+      "afterSha256": "1fb9e1f6660cfba78b8321d226395c77cfddc239cad90953d76c9fcccea8d327"
+    },
+    {
+      "path": "scripts/test-reviewed-pioneer-dj-catalog.mjs",
+      "beforeSha256": null,
+      "afterSha256": "796acbacf6db9c6254930b8c742c386bfb53962538a443b9d422af3268fa7e81"
+    }
+  ]
+}

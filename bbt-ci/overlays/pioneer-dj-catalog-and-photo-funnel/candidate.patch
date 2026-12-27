@@ -1,0 +1,441 @@
+diff --git a/catalog-data/electronics/pioneer-dj.json b/catalog-data/electronics/pioneer-dj.json
+new file mode 100644
+index 00000000..82441953
+--- /dev/null
++++ b/catalog-data/electronics/pioneer-dj.json
+@@ -0,0 +1,115 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "electronics",
++  "brand": {
++    "slug": "pioneer-dj",
++    "name": "Pioneer DJ",
++    "websiteUrl": "https://www.pioneerdj.com/en/",
++    "description": "DJ controllers and systems"
++  },
++  "families": [
++    {
++      "slug": "ddj-flx",
++      "name": "DDJ-FLX DJ Controllers",
++      "subcategoryPath": [
++        "audio",
++        "dj-equipment"
++      ]
++    },
++    {
++      "slug": "ddj-rev",
++      "name": "DDJ-REV DJ Controllers",
++      "subcategoryPath": [
++        "audio",
++        "dj-equipment"
++      ]
++    },
++    {
++      "slug": "xdj",
++      "name": "XDJ All-in-one DJ Systems",
++      "subcategoryPath": [
++        "audio",
++        "dj-equipment"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "pioneer-dj-ddj-flx4",
++      "name": "DDJ-FLX4",
++      "family": "ddj-flx",
++      "subcategoryPath": [
++        "audio",
++        "dj-equipment"
++      ],
++      "modelNumber": "DDJ-FLX4",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.pioneerdj.com/en/product/dj-controllers/ddj-flx4/",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "pioneer-dj-ddj-flx10",
++      "name": "DDJ-FLX10",
++      "family": "ddj-flx",
++      "subcategoryPath": [
++        "audio",
++        "dj-equipment"
++      ],
++      "modelNumber": "DDJ-FLX10",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.pioneerdj.com/en/product/dj-controllers/ddj-flx10/",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "pioneer-dj-ddj-rev1",
++      "name": "DDJ-REV1",
++      "family": "ddj-rev",
++      "subcategoryPath": [
++        "audio",
++        "dj-equipment"
++      ],
++      "modelNumber": "DDJ-REV1",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.pioneerdj.com/en/product/dj-controllers/ddj-rev1/",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "pioneer-dj-xdj-rx3",
++      "name": "XDJ-RX3",
++      "family": "xdj",
++      "subcategoryPath": [
++        "audio",
++        "dj-equipment"
++      ],
++      "modelNumber": "XDJ-RX3",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.pioneerdj.com/en/product/all-in-one-dj-systems/xdj-rx3/",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/catalog-data/taxonomy.json b/catalog-data/taxonomy.json
+index a9e4482e..d1e1a1ae 100644
+--- a/catalog-data/taxonomy.json
++++ b/catalog-data/taxonomy.json
+@@ -16,7 +16,8 @@
+             { "slug": "portable-speakers", "name": "Portable Speakers", "sortOrder": 11 },
+             { "slug": "headphones", "name": "Headphones", "sortOrder": 12 },
+             { "slug": "home-audio", "name": "Home Audio", "sortOrder": 13 },
+-            { "slug": "smart-speakers", "name": "Smart Speakers", "sortOrder": 14 }
++            { "slug": "smart-speakers", "name": "Smart Speakers", "sortOrder": 14 },
++            { "slug": "dj-equipment", "name": "DJ Equipment", "sortOrder": 15 }
+           ]
+         },
+         { "slug": "phones", "name": "Phones", "sortOrder": 20, "subcategories": [
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index fbf8121f..65716620 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -12,6 +12,7 @@ import bangOlufsen from "../catalog-data/electronics/bang-olufsen.json" with {ty
+ import klipsch from "../catalog-data/electronics/klipsch.json" with {type:"json"};
+ import bowers from "../catalog-data/electronics/bowers-wilkins.json" with {type:"json"};
+ import jbl from "../catalog-data/electronics/jbl.json" with {type:"json"};
++import pioneerDj from "../catalog-data/electronics/pioneer-dj.json" with {type:"json"};
+ import sony from "../catalog-data/electronics/sony.json" with {type:"json"};
+ import canon from "../catalog-data/electronics/canon.json" with {type:"json"};
+ import nikon from "../catalog-data/electronics/nikon.json" with {type:"json"};
+@@ -224,7 +225,7 @@ function automotiveFacet(identity:string,mode:CreatorAutomotiveMode):Facet|null|
+ 
+ const electronicsTaxonomy=taxonomy.categories.find(c=>c.slug==="electronics");
+ const electronicsDepartments=new Map(electronicsTaxonomy?.subcategories?.filter(d=>d.slug==="audio"||d.slug==="cameras"||d.slug==="phones").map(d=>[d.slug,d])??[]);
+-const reviewedElectronicsMakers:typeof reviewedMakers=[jbl,sony,canon,nikon,otterbox,bowers,klipsch,bangOlufsen];
++const reviewedElectronicsMakers:typeof reviewedMakers=[jbl,sony,canon,nikon,otterbox,bowers,klipsch,bangOlufsen,pioneerDj];
+ for(const maker of reviewedElectronicsMakers)for(const p of maker.products){
+  const department=electronicsDepartments.get(p.subcategoryPath[0]),leaf=department?.subcategories?.find(x=>x.slug===p.subcategoryPath[1]);
+  if(!department||!leaf||p.subcategoryPath.length!==2||p.source?.type!=="manufacturer"||p.source.market!=="US")continue;
+diff --git a/lib/uploadCatalogBrands.json b/lib/uploadCatalogBrands.json
+index a2336306..4efd69ba 100644
+--- a/lib/uploadCatalogBrands.json
++++ b/lib/uploadCatalogBrands.json
+@@ -623,6 +623,10 @@
+     "slug": "philips-norelco",
+     "name": "Philips Norelco"
+   },
++  {
++    "slug": "pioneer-dj",
++    "name": "Pioneer DJ"
++  },
+   {
+     "slug": "polaris",
+     "name": "Polaris"
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index 79abf3fe..84f38e87 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -1064,6 +1064,10 @@
+   {"brand":"philips-norelco","slug":"philips-norelco-oneblade-pro","name":"OneBlade Pro","model":null,"category":"beauty"},
+   {"brand":"philips-norelco","slug":"philips-norelco-series-7000","name":"Series 7000 Shaver","model":null,"category":"beauty"},
+   {"brand":"philips-norelco","slug":"philips-norelco-series-9000","name":"Series 9000 Shaver","model":null,"category":"beauty"},
++  {"brand":"pioneer-dj","slug":"pioneer-dj-ddj-flx10","name":"DDJ-FLX10","model":"DDJ-FLX10","category":"electronics"},
++  {"brand":"pioneer-dj","slug":"pioneer-dj-ddj-flx4","name":"DDJ-FLX4","model":"DDJ-FLX4","category":"electronics"},
++  {"brand":"pioneer-dj","slug":"pioneer-dj-ddj-rev1","name":"DDJ-REV1","model":"DDJ-REV1","category":"electronics"},
++  {"brand":"pioneer-dj","slug":"pioneer-dj-xdj-rx3","name":"XDJ-RX3","model":"XDJ-RX3","category":"electronics"},
+   {"brand":"polaris","slug":"polaris-2027-indy-200","name":"2027 INDY 200","model":null,"category":"automotive"},
+   {"brand":"polaris","slug":"polaris-2027-indy-xc","name":"2027 INDY XC","model":null,"category":"automotive"},
+   {"brand":"polaris","slug":"polaris-2027-pro-rmk","name":"2027 PRO RMK","model":null,"category":"automotive"},
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index c409a26a..33dfda47 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "8212bd4b4a5e0c97af6639794ee6a6cfacdb61c252e0fb50fba26f8d0a3cf1b0",
+-  "starterSha256": "9210ca83c6bec376cc2cd7a66f1d066798dde9cfe16868d4d3f8e4d231a1c1c0",
++  "manifestSha256": "3761b77be036125fedcca86c1b9cea5b9245c9815e5f948f0bedb97db075bd33",
++  "starterSha256": "a034dfbd74b1b058367a648028f312e6d7f89cf4fb27d0af3102fcbd0ebf6477",
+   "manifest": {
+-    "files": 242,
+-    "brands": 236,
+-    "products": 1534,
+-    "sourceBackedProducts": 472,
++    "files": 243,
++    "brands": 237,
++    "products": 1538,
++    "sourceBackedProducts": 476,
+     "directCodeProducts": 22,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+-    "brands": 236,
+-    "products": 1534,
++    "brands": 237,
++    "products": 1538,
+     "directCodeProducts": 22,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1413,
++    "noSupportedCodes": 1417,
+     "globallySuggestible": 22,
+     "globallySuggestibleWithVariantIndexes": 121,
+     "suggestibleWithinBrand": 121,
+@@ -61,10 +61,10 @@
+       },
+       {
+         "category": "electronics",
+-        "products": 592,
++        "products": 596,
+         "directCodeProducts": 0,
+         "variantOnlyProducts": 12,
+-        "noSupportedCodes": 580,
++        "noSupportedCodes": 584,
+         "globallySuggestible": 0,
+         "globallySuggestibleWithVariantIndexes": 12,
+         "suggestibleWithinBrand": 12
+diff --git a/scripts/photo-led-core-review.mjs b/scripts/photo-led-core-review.mjs
+index e7b16e19..93c1af01 100644
+--- a/scripts/photo-led-core-review.mjs
++++ b/scripts/photo-led-core-review.mjs
+@@ -19,7 +19,7 @@ const catalogProbes=Object.freeze([
+  ["variantBarcode","scripts/staging-variant-barcode-readiness.sql","8a9ee3dc3e5d74ffcd9fcaaf13435fd0de6f43bd71c5d7c3cae29c0201c0e275"],
+  ["fashion","scripts/staging/read-reviewed-fashion-catalog-readiness.sql","77eca60262d6ed3a79470e8c658931a710a7dba6db6ad0ef863c2aee4bd5e64e"],
+ ].map(Object.freeze));
+-const taxonomyPath="catalog-data/taxonomy.json",taxonomySha="242eb5846d2a3c8aa526db97321cd7b605364c4d712624763d440d2e3fee9150";
++const taxonomyPath="catalog-data/taxonomy.json",taxonomySha="a115acf7f0e5d5a06653aa2a1f03861fa3f547e8c6cf91ca6ff2b1de14366d2d";
+ const sourceRead=path=>readFileSync(new URL("../"+path,import.meta.url));
+ const flags=["projectVerified","functionalAuthorizationVerified","physicalDeviceVerified","deploymentAuthorized"];
+ const noAttestations=()=>Object.fromEntries(flags.map(k=>[k,false]));
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index f7407499..b187b1df 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -452,6 +452,9 @@ const baseSuites = Object.freeze({
+   jblHomeAudioSourceOn:{PENCHANT_SMOKE_JBL_HOME_AUDIO_SOURCE:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   jblHomeAudioSourceOff:{PENCHANT_SMOKE_JBL_HOME_AUDIO_SOURCE:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitJblHomeAudioSourceOn:{PENCHANT_SMOKE_JBL_HOME_AUDIO_SOURCE:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  pioneerDjCreatorBrowse:{PENCHANT_SMOKE_CREATOR_TAGGED_ELECTRONICS:"on",PENCHANT_SMOKE_DJ_EQUIPMENT_FIXTURE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  pioneerDjCreatorBrowseOff:{PENCHANT_SMOKE_CREATOR_TAGGED_ELECTRONICS:"off",PENCHANT_SMOKE_DJ_EQUIPMENT_FIXTURE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitPioneerDjCreatorBrowse:{PENCHANT_SMOKE_CREATOR_TAGGED_ELECTRONICS:"on",PENCHANT_SMOKE_DJ_EQUIPMENT_FIXTURE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   jblHomeAudioBrowse:{PENCHANT_SMOKE_CREATOR_TAGGED_ELECTRONICS:"audio",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitJblHomeAudioBrowse:{PENCHANT_SMOKE_CREATOR_TAGGED_ELECTRONICS:"audio",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   coffeePrintedCreatorOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_COFFEE_PRINTED_CREATOR:"on"},
+diff --git a/scripts/staging/read-photo-led-core-catalog.sql b/scripts/staging/read-photo-led-core-catalog.sql
+index ffe8ec83..238d5e72 100644
+--- a/scripts/staging/read-photo-led-core-catalog.sql
++++ b/scripts/staging/read-photo-led-core-catalog.sql
+@@ -254,6 +254,7 @@ with recursive expected(category_slug,category_name,slugs,names) as (
+  ('electronics','Electronics',array['audio','headphones']::text[],array['Audio','Headphones']::text[]),
+  ('electronics','Electronics',array['audio','home-audio']::text[],array['Audio','Home Audio']::text[]),
+  ('electronics','Electronics',array['audio','smart-speakers']::text[],array['Audio','Smart Speakers']::text[]),
++ ('electronics','Electronics',array['audio','dj-equipment']::text[],array['Audio','DJ Equipment']::text[]),
+  ('electronics','Electronics',array['phones']::text[],array['Phones']::text[]),
+  ('electronics','Electronics',array['phones','phone-cases']::text[],array['Phones','Phone Cases']::text[]),
+  ('electronics','Electronics',array['televisions']::text[],array['Televisions']::text[]),
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index c3f8239a..72e4ee29 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -586,7 +586,7 @@ if(creatorFragranceMode){routes.add("/93510000-0000-4000-8000-000000000900");rou
+ if(creatorWatchMode){routes.add("/93900000-0000-4000-8000-000000000900");routes.add("/93900000-0000-4000-8000-000000000800");}
+ if(creatorCampingMode){routes.add("/93800000-0000-4000-8000-000000000900");routes.add("/93800000-0000-4000-8000-000000000891");}
+ if(creatorFishingMode){routes.add("/93800000-0000-4000-8000-000000000900");routes.add("/93800000-0000-4000-8000-000000000800");}
+-if(creatorElectronicsMode){routes.add("/category/electronics");routes.add("/93700000-0000-4000-8000-000000000900");routes.add("/93700000-0000-4000-8000-000000000800");routes.add("/93700000-0000-4000-8000-000000000889");if(creatorElectronicsMode==="audio")routes.add("/93700000-0000-4000-8000-000000000882");}
++if(creatorElectronicsMode){routes.add("/category/electronics");routes.add("/93700000-0000-4000-8000-000000000900");routes.add("/93700000-0000-4000-8000-000000000800");routes.add("/93700000-0000-4000-8000-000000000889");if(creatorElectronicsMode==="audio")routes.add("/93700000-0000-4000-8000-000000000882");if(process.env.PENCHANT_SMOKE_DJ_EQUIPMENT_FIXTURE==="1")routes.add("/93700000-0000-4000-8000-000000000875");}
+ if(creatorVehicleMode){routes.add("/category/automotive");routes.add("/93600000-0000-4000-8000-000000000900");}
+ if(privateCreatorTagMode)routes.add(privateCreatorTagMode==="electronics"?"/category/electronics":privateCreatorTagMode==="vehicle"?"/category/automotive":privateCreatorTagMode==="clothing"?"/category/fashion":["energy","food"].includes(privateCreatorTagMode)?"/category/food-drink":"/category/home");
+ if(categoryDiagnosticMode)routes.add(categoryDiagnosticMode==="selection"?"/category/food-drink":"/category/home");
+@@ -5690,7 +5690,7 @@ test(discoveryPhotoRecovery
+       assert.equal(forbidden+state.likeWrites+state.saveWrites+state.shopClicks,0);assert.deepEqual(failures,[]);return;
+     }
+     if(creatorElectronicsMode){
+-      const on=creatorElectronicsMode!=="off",paged=creatorElectronicsMode==="older",id=n=>"93700000-0000-4000-8000-"+String(n).padStart(12,"0"),when="2026-12-24T07:00:00.123456Z",photo=origin+"/creator-electronics-fixture.png",withheld=origin+"/creator-electronics-hidden.png";
++      const djFixture=process.env.PENCHANT_SMOKE_DJ_EQUIPMENT_FIXTURE==="1",on=creatorElectronicsMode!=="off",paged=creatorElectronicsMode==="older",id=n=>"93700000-0000-4000-8000-"+String(n).padStart(12,"0"),when="2026-12-24T07:00:00.123456Z",photo=origin+"/creator-electronics-fixture.png",withheld=origin+"/creator-electronics-hidden.png";
+       const row=(n,title,brand,product_label,extra={})=>({id:id(n),title,brand,product_label,category:"electronics",price:null,url:null,image_url:photo,user_id:sellerId,created_at:when,catalog_product_id:null,catalog_variant_id:null,product_moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
+       const sony=row(900,"Creator Sony headphones","Sony","WH-1000XM6"),jbl=row(899,"Creator JBL speaker","JBL","Boombox 4"),canon=row(898,"Creator Canon camera","Canon","EOS R6 Mark II"),nikon=row(897,"Creator Nikon camera","Nikon","D850"),otherSony=row(896,"Creator Sony earbuds","Sony","WF-1000XM6");
+       const wrong=row(895,"Wrong electronics maker","JBL","WH-1000XM6"),unreviewed=row(894,"Unreviewed Sony parent","Sony","WH-1000XM4"),packageText=row(893,"Package not parent","Sony","WH-1000XM6 Black"),captionOnly=row(892,"WH-1000XM6","Sony",null),linked=row(891,"Canonical electronics photo","Sony","WH-1000XM6",{catalog_product_id:id(99)});
+@@ -5700,7 +5700,9 @@ test(discoveryPhotoRecovery
+       const invalidCases=[row(886,"Creator ambiguous case","OtterBox","Commuter Series"),row(885,"Creator unreviewed phone fit","OtterBox","iPhone 17 Pro Commuter Series Case"),row(884,"Linked phone case","OtterBox",caseA.product_label,{catalog_product_id:id(98)}),row(883,"Unreviewed case color","OtterBox",caseA.product_label+" Black")];
+       const audio=[row(882,"Creator compact home speaker","JBL","Cove M1"),row(881,"Creator portable home speaker","JBL","Cove P1"),row(880,"Creator room home speaker","JBL","Cove X1"),row(879,"Creator soundbar","JBL","Bar 700MK2")];
+       const audioInvalid=[row(878,"Creator ambiguous Cove","JBL","Cove"),row(877,"Creator color guess","JBL","Cove M1 Black"),row(876,"Creator foreign maker","Sony","Cove M1")];
+-      const head=[sony,jbl,canon,nikon,otherSony,wrong,unreviewed,packageText,captionOnly,linked,hidden,...(paged?[]:[caseA,caseB,caseC,...invalidCases]),...(creatorElectronicsMode==="audio"?[...audio,...audioInvalid]:[])];
++      const dj=[row(875,"Creator compact DJ controller","Pioneer DJ","DDJ-FLX4"),row(874,"Creator four-channel DJ controller","Pioneer DJ","DDJ-FLX10"),row(873,"Creator scratch DJ controller","Pioneer DJ","DDJ-REV1"),row(872,"Creator all-in-one DJ system","Pioneer DJ","XDJ-RX3")];
++      const djInvalid=[row(871,"Generic Pioneer brand","Pioneer","DDJ-FLX4"),row(870,"Incomplete DJ model","Pioneer DJ","DDJ-FLX"),row(869,"Wrong DJ maker","JBL","DDJ-FLX4"),row(868,"DJ color guess","Pioneer DJ","DDJ-FLX4 Black")];
++      const head=[sony,jbl,canon,nikon,otherSony,wrong,unreviewed,packageText,captionOnly,linked,hidden,...(paged?[]:[caseA,caseB,caseC,...invalidCases]),...(creatorElectronicsMode==="audio"||djFixture?[...audio,...audioInvalid]:[]),...(djFixture?[...dj,...djInvalid]:[])];
+       let forbidden=0,pageReads=0,labelReads=0;await page.setViewportSize({width:360,height:590});await page.route(photo,r=>r.fulfill({contentType:"image/png",body:fixtureAvatarPng}));await page.route(withheld,r=>{forbidden++;return r.fulfill({contentType:"image/png",body:fixtureAvatarPng});});
+       await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products",r=>{
+         if(r.request().method()!=="GET")return r.fallback();const q=new URL(r.request().url()).searchParams,exact=q.get("id")??"",select=q.get("select")??"";
+@@ -5720,9 +5722,20 @@ test(discoveryPhotoRecovery
+       await page.getByRole("tab",{name:/Categories$/}).click();await page.getByRole("button",{name:"Browse Electronics category",exact:true}).click();
+       const tile=title=>page.getByRole("button",{name:"Open "+title,exact:true}),choose=label=>page.getByRole("button",{name:"Browse creator-tagged Electronics: "+label,exact:true}),entry=page.getByRole("button",{name:"Browse Electronics: Creator-tagged electronics",exact:true});
+       await tile(sony.title).waitFor();await tile(jbl.title).waitFor();await tile(linked.title).waitFor();assert.equal(await tile(hidden.title).count(),0);if(!paged)await tile(caseA.title).waitFor();
++      if(djFixture)await tile(dj[0].title).waitFor();
+       if(!on){assert.equal(await entry.count(),0);assert.equal(pageReads+labelReads+forbidden,0);assert.deepEqual(failures,[]);return;}
+       const heading=page.getByTestId("creator-tagged-electronics-funnel").getByRole("heading");
+       await entry.press("Enter");for(const p of [wrong,unreviewed,packageText,captionOnly,linked,hidden])assert.equal(await tile(p.title).count(),0,p.title);
++      if(djFixture){
++        for(const p of djInvalid)assert.equal(await tile(p.title).count(),0);
++        await choose("Audio").press("Enter");await tile(audio[0].title).waitFor();await choose("DJ Equipment").press("Enter");for(const p of dj)await tile(p.title).waitFor();
++        assert.equal(await tile(audio[0].title).count(),0);assert.equal(await tile(jbl.title).count(),0);
++        await choose("Pioneer DJ").press("Enter");await choose("DDJ-FLX4").press("Enter");await tile(dj[0].title).waitFor();for(const p of dj.slice(1))assert.equal(await tile(p.title).count(),0);
++        await tile(dj[0].title).press("Enter");await page.waitForURL(u=>u.pathname==="/"+dj[0].id);await visibleText("Product named by creator: DDJ-FLX4").waitFor();assert.equal(await page.getByRole("button",{name:"Show tagged product",exact:true}).count(),0);assert.equal(await page.getByRole("button",{name:"Open Link",exact:true}).count(),0);
++        await page.getByRole("button",{name:"Back from listing",exact:true}).press("Enter");await heading.filter({hasText:"DDJ-FLX4"}).waitFor();
++        const retreat=page.getByRole("button",{name:"Back one creator label level",exact:true});await retreat.press("Enter");await choose("XDJ-RX3").press("Enter");await tile(dj[3].title).waitFor();assert.equal(await tile(dj[0].title).count(),0);
++        assert.equal(forbidden+state.likeWrites+state.saveWrites+state.shopClicks,0);assert.deepEqual(failures,[]);return;
++      }
+       if(creatorElectronicsMode==="audio"){
+         for(const p of audioInvalid)assert.equal(await tile(p.title).count(),0);
+         await choose("Audio").press("Enter");await choose("Home Audio").press("Enter");for(const p of audio)await tile(p.title).waitFor();assert.equal(await tile(jbl.title).count(),0);
+diff --git a/scripts/test-photo-led-core-review.mjs b/scripts/test-photo-led-core-review.mjs
+index 98cb9c64..69705e3b 100644
+--- a/scripts/test-photo-led-core-review.mjs
++++ b/scripts/test-photo-led-core-review.mjs
+@@ -21,7 +21,7 @@ test("two fixed offline phases are exact, byte-pinned and refuse tampered probe
+  for(const [phase,paths] of [["schema",["scripts/staging/read-optional-candidate-capabilities.sql","scripts/staging/read-private-ledger-owner-metadata.sql","scripts/staging/read-photo-upload-barcode-schema.sql","scripts/staging/read-photo-session-proof-readiness.sql","scripts/staging-photo-upload-readiness.sql"]],["catalog",["scripts/staging-photo-barcode-readiness.sql","scripts/staging-variant-barcode-readiness.sql","scripts/staging/read-reviewed-fashion-catalog-readiness.sql","catalog-data/taxonomy.json"]]]){
+   for(const path of paths)assert.throws(()=>preparePhotoLedCoreReview(phase,p=>p===path?Buffer.concat([read(p),Buffer.from("\n")]):read(p)),/source changed/);
+  }
+- assert.throws(()=>preparePhotoLedCoreReview("apply"));assert.equal(coreTaxonomyPaths().length,105);assert.ok(coreTaxonomyPaths().some(r=>r.path.length===3));
++ assert.throws(()=>preparePhotoLedCoreReview("apply"));assert.equal(coreTaxonomyPaths().length,106);assert.ok(coreTaxonomyPaths().some(r=>r.path.length===3));
+ });
+ test("schema phase works before catalog tables exist, flags bucket and grant drift without reading any private records",async t=>{
+  const db=await openFeedbackLedgerFixture();t.after(()=>db.close());
+@@ -78,7 +78,7 @@ test("catalog phase checks every depth-three taxonomy path, reviewed fashion ros
+  create index catalog_product_variants_gtin_idx on catalog_product_variants(gtin);`);
+  let receipt=await parse(db,"catalog");let summary=summarizePhotoLedCoreReview("catalog",receipt);
+  assert.equal(summary.groups.length,4);assert.ok(summary.groups.every(g=>g.status==="reported-mismatch"));
+- assert.ok(flags.every(k=>summary[k]===false));assert.equal(groups(summary)["Canonical taxonomy path coverage"].counts.expected_paths,105);
++ assert.ok(flags.every(k=>summary[k]===false));assert.equal(groups(summary)["Canonical taxonomy path coverage"].counts.expected_paths,106);
+  const categoryIds=new Map(),paths=new Map();
+  for(const p of coreTaxonomyPaths()){
+   if(!categoryIds.has(p.category)){const r=await db.query("insert into catalog_categories(slug,name) values($1,$2) returning id",[p.category,p.categoryName]);categoryIds.set(p.category,r.rows[0].id);}
+@@ -94,7 +94,7 @@ test("catalog phase checks every depth-three taxonomy path, reviewed fashion ros
+  const prod=(await db.query("insert into catalog_products(slug,name,brand_id,subcategory_id,status,upc) values('fixture-coded','Synthetic coded parent',$1,$2,'active',$3) returning id",[brand,paths.get("electronics/printers-and-scanners/printing-supplies/ink-cartridges"),c1])).rows[0].id;
+  await db.query("insert into catalog_product_variants(product_id,upc) values($1,$2)",[prod,c2]);
+  receipt=await parse(db,"catalog");summary=summarizePhotoLedCoreReview("catalog",[{private_photo_led_core_review:receipt}]);
+- assert.equal(summary.matching,4);assert.equal(groups(summary)["Canonical taxonomy path coverage"].counts.exact_paths,105);
++ assert.equal(summary.matching,4);assert.equal(groups(summary)["Canonical taxonomy path coverage"].counts.exact_paths,106);
+  assert.equal(groups(summary)["Reviewed Fashion catalog"].exactCount,fashionReadinessRoster(readRepositoryVisualCatalog()).length);
+  assert.equal(groups(summary)["Direct barcode catalog coverage"].counts.distinct_products_with_an_unambiguous_direct_code,1);
+  assert.equal(groups(summary)["Variant barcode catalog coverage"].counts.variant_rows_with_codes,1);
+@@ -104,13 +104,13 @@ test("catalog phase checks every depth-three taxonomy path, reviewed fashion ros
+  await db.query("update catalog_subcategories set name='Drift' where id=$1",[paths.get("electronics/printers-and-scanners/printing-supplies")]);
+  await db.query("insert into catalog_products(slug,name,brand_id,subcategory_id,status,upc) values('fixture-other','Other',$1,null,'active',$2)",[brand,c1]);
+  receipt=await parse(db,"catalog");summary=summarizePhotoLedCoreReview("catalog",receipt);
+- assert.ok(groups(summary)["Canonical taxonomy path coverage"].counts.exact_paths<105);
++ assert.ok(groups(summary)["Canonical taxonomy path coverage"].counts.exact_paths<106);
+  assert.ok(groups(summary)["Canonical taxonomy path coverage"].counts.active_products_outside_exact_paths>=2);
+  assert.equal(groups(summary)["Direct barcode catalog coverage"].status,"reported-mismatch");
+  assert.equal(groups(summary)["Variant barcode catalog coverage"].status,"reported-mismatch");
+  for(const altered of [
+   {...receipt,physicalDeviceVerified:true},
+-  {...receipt,probes:{...receipt.probes,taxonomyPaths:{...receipt.probes.taxonomyPaths,exact_paths:106}}},
++  {...receipt,probes:{...receipt.probes,taxonomyPaths:{...receipt.probes.taxonomyPaths,exact_paths:107}}},
+   {...receipt,probes:{...receipt.probes,directBarcode:{...receipt.probes.directBarcode,product_count:1}}},
+   {...receipt,probes:{...receipt.probes,variantBarcode:{...receipt.probes.variantBarcode,codes_with_conflicting_variants:"raw"}}}
+  ])assert.throws(()=>summarizePhotoLedCoreReview("catalog",altered));
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index fe4f920c..ea8ffcff 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1353,3 +1353,11 @@ test("lighting-related photo fixtures isolate exact Hue/Govee parent and explici
+   assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);assert.equal(env.EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_RELATED_WALL,undefined);assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);
+  }
+ });
++
++test("DJ equipment photo fixture is isolated from hosted credentials and inherited flags",()=>{
++ const parent={EXPO_PUBLIC_SUPABASE_URL:"not-for-fixture",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_ELECTRONICS_BROWSE:"1",SUPABASE_ACCESS_TOKEN:"not-for-fixture"};
++ for(const [suite,mode,engine] of [["pioneerDjCreatorBrowse","on",undefined],["pioneerDjCreatorBrowseOff","off",undefined],["webkitPioneerDjCreatorBrowse","on","1"]]){
++  const env=environmentForCheck(parent,suite);assert.equal(env.PENCHANT_SMOKE_DJ_EQUIPMENT_FIXTURE,"1");assert.equal(env.PENCHANT_SMOKE_CREATOR_TAGGED_ELECTRONICS,mode);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,engine);
++  assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);assert.equal(env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_ELECTRONICS_BROWSE,undefined);assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);
++ }
++});
+diff --git a/scripts/test-reviewed-pioneer-dj-catalog.mjs b/scripts/test-reviewed-pioneer-dj-catalog.mjs
+new file mode 100644
+index 00000000..86907bd9
+--- /dev/null
++++ b/scripts/test-reviewed-pioneer-dj-catalog.mjs
+@@ -0,0 +1,43 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import doc from "../catalog-data/electronics/pioneer-dj.json" with {type:"json"};
++import taxonomy from "../catalog-data/taxonomy.json" with {type:"json"};
++import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
++import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import roster from "../lib/reviewedManufacturerModelRoster.json" with {type:"json"};
++import {officialProductSource} from "../lib/officialProductSource.ts";
++import {localKnownPrintedBrand} from "../lib/localKnownPrintedBrand.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {creatorTaggedFitnessRows,creatorTaggedFitnessChoices,creatorTaggedFitnessPhotos,chooseCreatorTaggedFitnessStep} from "../lib/creatorTaggedFitnessBrowse.ts";
++const id=n=>"89a20000-0000-4000-8000-"+String(n).padStart(12,"0");
++test("four exact manufacturer DJ parent labels span two controller families and an all-in-one system without guessing color or package",()=>{
++ const b={id:null,slug:"pioneer-dj",name:"Pioneer DJ"};
++ assert.deepEqual(brands.find(x=>x.slug===b.slug),{slug:b.slug,name:b.name});
++ assert.deepEqual(localKnownPrintedBrand([{text:"PIONEER DJ",confidence:.99}]),b);
++ for(const text of ["PIONEER","DJ","PIONEER DJ CONTROLLER"])assert.equal(localKnownPrintedBrand([{text,confidence:.99}]),null);
++ assert.deepEqual(doc.products.map(p=>p.modelNumber),["DDJ-FLX4","DDJ-FLX10","DDJ-REV1","XDJ-RX3"]);
++ assert.ok(taxonomy.categories.find(c=>c.slug==="electronics").subcategories.find(c=>c.slug==="audio").subcategories.some(c=>c.slug==="dj-equipment"&&c.name==="DJ Equipment"));
++ for(const p of doc.products){
++  assert.deepEqual(p.variants,[]);assert.deepEqual(p.subcategoryPath,["audio","dj-equipment"]);
++  assert.equal(p.source.scope,"manufacturer-family-page");assert.equal(new URL(p.source.url).origin,"https://www.pioneerdj.com");
++  for(const name of ["upc","gtin","imageUrl","releaseYear","mpn","price"])assert.equal(p[name],undefined,name);
++  assert.deepEqual(products.find(x=>x.slug===p.slug),{brand:b.slug,slug:p.slug,name:p.name,model:p.modelNumber,category:"electronics"});
++  assert.equal(officialProductSource(b,{id:null,key:p.slug,name:p.name,model:p.modelNumber,category:"electronics"}),null);
++  assert.ok(!roster.some(r=>r.product===p.slug),"printed model recognition is separate from source review");
++  assert.equal(localAutomaticLabelPick([{text:"PIONEER DJ",confidence:.99},{text:p.modelNumber,confidence:.99}]),null);
++ }
++});
++test("creator electronics audio funnel isolates DJ equipment from speakers, exact DJ controller model from other models, and rejects generic maker labels",()=>{
++ const photo=(n,brand,label,extra={})=>({id:id(n),title:"Fixture "+n,category:"electronics",brand,price:null,url:null,image_url:"https://fixture.invalid/photo.png",user_id:id(99),catalog_product_id:null,catalog_variant_id:null,product_label:label,moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++ const rows=[...doc.products.map((p,i)=>photo(i+1,"Pioneer DJ",p.name)),photo(5,"JBL","Cove M1"),photo(6,"Pioneer","DDJ-FLX4"),photo(7,"Pioneer DJ","DDJ-FLX"),photo(8,"JBL","DDJ-FLX4"),photo(9,"Pioneer DJ","DDJ-FLX4",{moderation:{status:"pending"}})];
++ const head=new Set(rows.map(r=>r.id)),tagged=creatorTaggedFitnessRows(rows,head,new Map(),true,"electronics");
++ assert.equal(tagged.length,5);
++ let s=chooseCreatorTaggedFitnessStep(tagged,{},"audio");
++ assert.deepEqual(creatorTaggedFitnessChoices(tagged,s).map(x=>[x.label,x.count]),[["DJ Equipment",4],["Home Audio",1]]);
++ s=chooseCreatorTaggedFitnessStep(tagged,s,"dj-equipment");s=chooseCreatorTaggedFitnessStep(tagged,s,"pioneer-dj");
++ assert.deepEqual(creatorTaggedFitnessPhotos(tagged,s).map(p=>p.id),[id(1),id(2),id(3),id(4)]);
++ s=chooseCreatorTaggedFitnessStep(tagged,s,"pioneer-dj-ddj-flx4");
++ assert.deepEqual(creatorTaggedFitnessPhotos(tagged,s).map(p=>p.id),[id(1)]);
++ assert.deepEqual(creatorTaggedFitnessPhotos(tagged,{...s,product:"pioneer-dj-ddj-flx"}),[]);
++ assert.deepEqual(creatorTaggedFitnessRows(rows,head,new Map(),false,"electronics"),[]);
++});
