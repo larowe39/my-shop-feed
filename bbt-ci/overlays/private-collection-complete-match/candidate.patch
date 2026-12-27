@@ -1,0 +1,93 @@
+diff --git a/lib/collectionPhotoSearch.ts b/lib/collectionPhotoSearch.ts
+index 0fee1206..47feda3b 100644
+--- a/lib/collectionPhotoSearch.ts
++++ b/lib/collectionPhotoSearch.ts
+@@ -8,7 +8,9 @@ export function prepareCollectionPhotoSearch(
+   checked: readonly Product[],canShow:(photo:Product)=>boolean,includeApprovedCaptions=false,
+ ){
+   const visible=checked.filter(canShow);
+-  const search=preparePhotoWallSearchGroups(visible,canShow,includeApprovedCaptions);
++  // Collections are a filter, not open-ended discovery: all terms must match
++  // or use the existing single catalog typo recovery, never loose fallback.
++  const search=preparePhotoWallSearchGroups(visible,canShow,includeApprovedCaptions,true);
+   return (query:string):Product[]=>{
+     if(!normalizeSearchQuery(query))return visible;
+     const matches=new Set(search(query).matches.map(photo=>photo.id));
+diff --git a/lib/searchRanking.ts b/lib/searchRanking.ts
+index c6dafb79..8dc9e5a2 100644
+--- a/lib/searchRanking.ts
++++ b/lib/searchRanking.ts
+@@ -162,21 +162,21 @@ type ProductSearchGroups = {
+   partialMatches: Product[];
+ };
+ 
+-export function prepareProductSearchGroups(products: Product[], { includeApprovedCaptions = false, includeContextualCreatorLabelSpelling = false } = {}):
++export function prepareProductSearchGroups(products: Product[], { includeApprovedCaptions = false, includeContextualCreatorLabelSpelling = false, requireCompleteMatch = false } = {}):
+   (query: string) => ProductSearchGroups {
+   let rows: PreparedProduct[] | undefined;
+   return (query) => {
+     const tokens = uniqueWords(query);
+     if (!tokens.length) return { ranked: [], matches: [], partialMatches: [] };
+-    return rankPreparedProducts(rows ??= products.map((product) => prepareProduct(product, includeApprovedCaptions, includeContextualCreatorLabelSpelling)), tokens, includeContextualCreatorLabelSpelling);
++    return rankPreparedProducts(rows ??= products.map((product) => prepareProduct(product, includeApprovedCaptions, includeContextualCreatorLabelSpelling)), tokens, includeContextualCreatorLabelSpelling, requireCompleteMatch);
+   };
+ }
+ 
+ // Filter by the exact same account/photo eligibility used for the wall
+ // before ranking. A covered or unavailable literal result cannot suppress a
+ // recoverable visible result, or cause the wall to claim partial matches.
+-export function preparePhotoWallSearchGroups(products: Product[], canShow: (product: Product) => boolean, includeApprovedCaptions = false) {
+-  return prepareProductSearchGroups(products.filter(canShow), {includeApprovedCaptions, includeContextualCreatorLabelSpelling:true});
++export function preparePhotoWallSearchGroups(products: Product[], canShow: (product: Product) => boolean, includeApprovedCaptions = false, requireCompleteMatch=false) {
++  return prepareProductSearchGroups(products.filter(canShow), {includeApprovedCaptions, includeContextualCreatorLabelSpelling:true, requireCompleteMatch});
+ }
+ 
+ export function prepareProductSearch(products: Product[]): (query: string) => Product[] {
+@@ -188,7 +188,7 @@ export function rankSearchProducts(products: Product[], query: string): Product[
+   return prepareProductSearch(products)(query);
+ }
+ 
+-function rankPreparedProducts(rows: PreparedProduct[], queryTokens: string[], contextualLabels: boolean): ProductSearchGroups {
++function rankPreparedProducts(rows: PreparedProduct[], queryTokens: string[], contextualLabels: boolean, requireCompleteMatch: boolean): ProductSearchGroups {
+   const normalizedQuery = queryTokens.join(" ");
+   const candidates = rows.map((row, index) => {
+     const { product, title, brand, combinedTokens, publicCaptionTokens } = row;
+@@ -234,7 +234,7 @@ function rankPreparedProducts(rows: PreparedProduct[], queryTokens: string[], co
+       partialMatches: literal.filter(({ missing }) => missing.length).map(({ product }) => product),
+     };
+   }
+-  if (queryTokens.length > 8) return { ranked, matches: ranked, partialMatches: [] };
++  if (queryTokens.length > 8) return requireCompleteMatch ? { ranked, matches: [], partialMatches: ranked } : { ranked, matches: ranked, partialMatches: [] };
+ 
+   // Only recover a typo if no listing covers every query word literally.
+   // Multi-word searches still require every other word to match unchanged.
+@@ -243,7 +243,7 @@ function rankPreparedProducts(rows: PreparedProduct[], queryTokens: string[], co
+       (contextualLabels && queryTokens.some(token=>token.length>=3&&productLabelTokens.includes(token)) &&
+        productLabelTokens.some(token=>oneTypo(missing[0], token, true))))
+   ).sort((a, b) => b.score - a.score);
+-  if (!recovered.length) return { ranked, matches: ranked, partialMatches: [] };
++  if (!recovered.length) return requireCompleteMatch ? { ranked, matches: [], partialMatches: ranked } : { ranked, matches: ranked, partialMatches: [] };
+   const matches = recovered.map(({ product }) => product);
+   const recoveredProducts = new Set(matches);
+   const partialMatches = ranked.filter((product) => !recoveredProducts.has(product));
+diff --git a/scripts/test-collection-photo-search.mjs b/scripts/test-collection-photo-search.mjs
+index 0c5d7f67..0e3a7193 100644
+--- a/scripts/test-collection-photo-search.mjs
++++ b/scripts/test-collection-photo-search.mjs
+@@ -27,3 +27,16 @@ test("private image caption and label do not become search indexes, even for che
+  assert.deepEqual(r("airmax1"),[]);
+  assert.deepEqual(r("checked"),[privatePhoto]);
+ });
++
++test("collection search requires a complete literal or single recovered catalog term, never loose matches",()=>{
++ const a=row(7,"Workshop lamp","Fixture Workshop",{caption:"Quiet cabinet shade"}),b=row(8,"Other lamp","Other Maker",{caption:"Polished brass cabinet"});
++ const query=prepareCollectionPhotoSearch([a,b],()=>true,true);
++ assert.deepEqual(query("quiet cabinet shade"),[a]);
++ assert.deepEqual(query("polished brass cabinet"),[b]);
++ assert.deepEqual(query("uncollected workshop drawer"),[]);
++ assert.deepEqual(query("workshop nonexistent"),[]);
++ assert.deepEqual(query("workshop lamp nonexistent long extra wrong unavailable another"),[]);
++ assert.deepEqual(query("workshop lmp"),[a]);
++ assert.deepEqual(query("workshop lamp"),[a]);
++ assert.deepEqual(query(""),[a,b]);
++});

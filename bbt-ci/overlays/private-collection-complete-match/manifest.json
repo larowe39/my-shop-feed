@@ -1,0 +1,24 @@
+{
+  "sourceCommit": "1aa9ee76224bf704120f1e1833c803715f2b79e5",
+  "sourceTree": "fcd8d667306ecd04452d2cc92dd20b7af5ee34aa",
+  "baseSource": "f4d830a405451c83032dd28dc1a763fa46a1ccbb",
+  "baseOverlaySha256": "effab75c4042eaa51e65bce1d31dd6aa4c0a1a35128de851596529fc5d11f1a0",
+  "patchSha256": "97f9666c4ef8b126218473ae5097a547e4b6d1c4169a3b155e8a1468eb3f3af4",
+  "files": [
+    {
+      "path": "lib/collectionPhotoSearch.ts",
+      "beforeSha256": "b2a1c7f01979a30724c160446b3554ab914067be7374b7a1c3a0c980d9426b8a",
+      "afterSha256": "878cfe47dff8dcf9d9980cfd66b383c5cbe816c582f68e24a5217369256f0285"
+    },
+    {
+      "path": "lib/searchRanking.ts",
+      "beforeSha256": "79b14a1ea33a91952da849c2287a4ac315c898e3e7e39123081854f709b716ec",
+      "afterSha256": "e6af0634786e2285fc3da32e5ad82349d60277ba5753f7d49f4d2f9d6a7e4af0"
+    },
+    {
+      "path": "scripts/test-collection-photo-search.mjs",
+      "beforeSha256": "9544e726469d85603e1fca15b2e74eb93b4d6c888185c60500554772c8eb98bc",
+      "afterSha256": "898cf38125c274941f4d34a6bdb524097fa4f81dd8d6fc99f56fb3ad08fe76d9"
+    }
+  ]
+}
