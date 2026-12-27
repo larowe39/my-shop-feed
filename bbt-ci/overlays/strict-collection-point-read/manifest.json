@@ -1,0 +1,29 @@
+{
+  "sourceCommit": "84b96068b6804f244d54d9e9372941e6d5aae693",
+  "sourceTree": "3e40c499b7e6cf8b7f4cc04c78bf7d826deff2f6",
+  "baseSource": "1f0ef4070743d30f31584c1484aa361424a00635",
+  "baseOverlaySha256": "cd2c7c1084b2f47e66a10bc374a1b429c3febf4241030fcabd5b1ad51440e78c",
+  "patchSha256": "7ab3bfb07c950ac59f822135812b4a0eb56ba1dea5be362652d30c1c48c28ce2",
+  "files": [
+    {
+      "path": "components/ProfileCollections.tsx",
+      "beforeSha256": "7660d7e54a384d29ccc673b3dce0364d7e8b816e2438802f5d24691c8d63e3ae",
+      "afterSha256": "dd81e9033d2a530c92627f74435b484aeba6776f59339340195b58c6ebfc9903"
+    },
+    {
+      "path": "lib/collectionMemberIdentity.ts",
+      "beforeSha256": "3071ee2b3d4e009be013f6f9b96b1fdd7674b165a85106c56b5f25efcea6cc43",
+      "afterSha256": "ce5153027b53dfcaf3f576fd2d1508ae16b58f2313afde7ddd4b228cdb610071"
+    },
+    {
+      "path": "scripts/test-collection-member-identity.mjs",
+      "beforeSha256": "7cb17a7b247cf5b3cfd9b0e7c311eab73becf08fcfacddf9b7e95f242927511d",
+      "afterSha256": "e4c6d5f0b8fb0d56a924d4ee6752a9fe8b2a453ad3c24502fc2f14120435a26a"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "b67a0a1dcc861dcb8b7d17465d0065f967668a682925365c70fa74cda2948eb1",
+      "afterSha256": "d576d63d199b45876e2fcc093416eb2bf21e04f9abfd9b73cff5d6dd35a34752"
+    }
+  ]
+}

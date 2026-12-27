@@ -1,0 +1,187 @@
+diff --git a/components/ProfileCollections.tsx b/components/ProfileCollections.tsx
+index 2886a7f4..f16fe342 100644
+--- a/components/ProfileCollections.tsx
++++ b/components/ProfileCollections.tsx
+@@ -4,7 +4,7 @@ import {normalizeSearchQuery} from "../lib/searchRanking";
+ import {PHOTO_POST_CAPTION_ENABLED} from "../lib/photoPostCaption";
+ import {CollectionOverview} from "./CollectionOverview";
+ import {collectionCoverTargets,collectionOverviewRows,collectionOverviewEnabled} from "../lib/collectionOverview";
+-import {collectionMissingMembers,collectionMemberCandidates} from "../lib/collectionMemberIdentity";
++import {collectionMissingMembers,collectionMemberCandidates,collectionPointTargets,verifiedCollectionPointMembers} from "../lib/collectionMemberIdentity";
+ import {isAppForeground,subscribeAppForeground} from "../hooks/foregroundVisibility";
+ import {useGestureEpoch} from "../hooks/use-gesture-epoch";
+ import {useReviewedViewerPhotoWallEligibility} from "../hooks/useReviewedViewerPhotoWallEligibility";
+@@ -39,15 +39,17 @@ export function ProfileCollections({ accountId, products, photosReady, photosFai
+   const [focused, setFocused] = useState(false);
+   const [foreground,setForeground]=useState(isAppForeground);
+   React.useEffect(()=>subscribeAppForeground(setForeground),[]);
++  const strictCollectionPointRead=independent&&!!marker&&process.env.EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT==="1"&&process.env.EXPO_PUBLIC_PENCHANT_COLLECTION_POINT_READ==="1";
+   const visualOverview=collectionOverviewEnabled({flag:process.env.EXPO_PUBLIC_PENCHANT_COLLECTION_OVERVIEW,
+     accountRequired:process.env.EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT,backend:process.env.EXPO_PUBLIC_SUPABASE_URL,key:process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,independent});
+   const overviewReady=visualOverview&&!lists.activeList&&lists.phase==="ready"&&photosReady&&focused&&foreground&&!!marker;
+   const coverVisibility={withheld,canShowSeller};
+-  const coverTargets=overviewReady&&signedInOlder?collectionCoverTargets(lists.lists,products,coverVisibility):[];
+-  const coverOlder=useOlderCollectionPhotos(coverTargets,overviewReady&&signedInOlder,accountId,marker,true);
++  const checkCovers=overviewReady&&(signedInOlder||strictCollectionPointRead);
++  const coverTargets=checkCovers?collectionCoverTargets(lists.lists,strictCollectionPointRead?[]:products,coverVisibility):[];
++  const coverOlder=useOlderCollectionPhotos(coverTargets,checkCovers,accountId,marker,true);
+   const coverScope=useMemo(()=>({}),[accountId,marker,focused,foreground,overviewReady]);
+   const coverEpoch=useGestureEpoch(coverScope);
+-  const coverRows=collectionOverviewRows(lists.lists,overviewReady?products:[],overviewReady&&coverOlder.status==="ready"?coverOlder.products:[],coverVisibility);
++  const coverRows=collectionOverviewRows(lists.lists,overviewReady&&!strictCollectionPointRead?products:[],overviewReady&&coverOlder.status==="ready"?coverOlder.products:[],coverVisibility);
+   useFocusEffect(useCallback(() => {
+     setFocused(true);
+     void load.current();
+@@ -56,24 +58,27 @@ export function ProfileCollections({ accountId, products, photosReady, photosFai
+   const photoIds = lists.activeList?.photoIds;
+   const missing = useMemo(() => {
+     if (!independent || !photosReady || !photoIds) return [];
+-    return collectionMissingMembers(photoIds,products,withheld);
+-  }, [independent, photoIds, photosReady, products, withheld]);
++    return strictCollectionPointRead?collectionPointTargets(photoIds,withheld):collectionMissingMembers(photoIds,products,withheld);
++  }, [independent, photoIds, photosReady, products, withheld,strictCollectionPointRead]);
+   // A verified older photo may have been withdrawn while its detail was open.
+   // Stop the read on blur and start a fresh check when this collection returns.
+-  const publicOlder = useOlderSavedPublicPhotos(missing, independent && !signedInOlder && photosReady && focused, accountId);
+-  const signedIn = useOlderCollectionPhotos(missing, independent && signedInOlder && photosReady && focused, accountId, marker);
+-  const older = signedInOlder ? signedIn : publicOlder;
++  const authenticatedCollectionRead=signedInOlder||strictCollectionPointRead;
++  const publicOlder=useOlderSavedPublicPhotos(missing,independent&&!authenticatedCollectionRead&&photosReady&&focused,accountId);
++  const signedIn=useOlderCollectionPhotos(missing,independent&&authenticatedCollectionRead&&photosReady&&focused&&(!strictCollectionPointRead||foreground),accountId,marker);
++  const older=authenticatedCollectionRead?signedIn:publicOlder;
+   const reviewedCollectionCandidates=useMemo(()=>{
+     return collectionMemberCandidates(photoIds??[],products,[],withheld).filter(item=>isPrivateStagingListingPhoto(item.image_url)&&
+       canShowSeller(item.user_id)&&publicDiscoveryDisplaysPost(item));
+   },[photoIds,products,withheld,canShowSeller]);
+   const reviewedCollection=useReviewedViewerPhotoWallEligibility(reviewedCollectionCandidates,
+-    independent&&photosReady&&focused&&process.env.EXPO_PUBLIC_PENCHANT_REVIEWED_VIEWER_PHOTO_GESTURES==="1");
++    independent&&!strictCollectionPointRead&&photosReady&&focused&&process.env.EXPO_PUBLIC_PENCHANT_REVIEWED_VIEWER_PHOTO_GESTURES==="1");
+   const photos = useMemo(() => {
+     if (!photosReady || !photoIds) return [];
+-    return collectionMemberCandidates(photoIds,products,older.products,withheld).filter((item) =>
+-      canShowSeller(item.user_id) && publicDiscoveryDisplaysPost(item) && (relatedPhotoPreview(item)||reviewedCollection.isEligible(item)||signedInOlder&&signedIn.reviewedPrivateIds.includes(item.id)));
+-  }, [photoIds, photosReady, products, older.products, canShowSeller, withheld,reviewedCollection.isEligible,signedInOlder,signedIn.reviewedPrivateIds]);
++    if(strictCollectionPointRead&&older.status!=="ready")return [];
++    const checked=strictCollectionPointRead?verifiedCollectionPointMembers(photoIds,older.products,withheld):collectionMemberCandidates(photoIds,products,older.products,withheld);
++    return checked.filter((item)=>canShowSeller(item.user_id)&&publicDiscoveryDisplaysPost(item)&&
++      (relatedPhotoPreview(item)||!strictCollectionPointRead&&reviewedCollection.isEligible(item)||authenticatedCollectionRead&&signedIn.reviewedPrivateIds.includes(item.id)));
++  }, [photoIds, photosReady, products, older.products, older.status, canShowSeller, withheld,reviewedCollection.isEligible,authenticatedCollectionRead,signedIn.reviewedPrivateIds,strictCollectionPointRead]);
+   const collectionSearchEnabled=independent&&!!marker&&process.env.EXPO_PUBLIC_PENCHANT_COLLECTION_PHOTO_SEARCH==="1";
+   const searchScope=useMemo(()=>Symbol("collection search"),[accountId,marker,lists.activeList?.id,collectionSearchEnabled]);
+   const [searchState,setSearchState]=useState<{scope:symbol;value:string}>({scope:searchScope,value:""});
+@@ -107,7 +112,7 @@ export function ProfileCollections({ accountId, products, photosReady, photosFai
+   },reviewedCollection.isEligible,signedInOlder?{status:signedIn.status,rows:signedIn.products,verifiedIds:signedIn.reviewedPrivateIds}:undefined);
+   const gestures = usePublicWallGestures({
+     enabled: independent && process.env.EXPO_PUBLIC_PENCHANT_HISTORY_COLLECTION_GESTURES === "1",
+-    ready: focused && photosReady && lists.phase === "ready" && !lists.pending && !!lists.activeList,
++    ready: focused && photosReady && lists.phase === "ready" && !lists.pending && !!lists.activeList && (!strictCollectionPointRead||older.status==="ready"),
+     accountId, scope: JSON.stringify([lists.activeList?.id??null,normalizedCollectionQuery]), rows: visibleCollectionPhotos,
+     reviewedPrivate: reviewedGestures ? canReviewed : undefined,
+   });
+@@ -134,12 +139,12 @@ export function ProfileCollections({ accountId, products, photosReady, photosFai
+       ) : (
+         <View style={styles.section}>
+           {older.status === "loading" && (
+-            <Text accessibilityLiveRegion="polite" style={themedText(styles.copy)}>Checking older collection photos…</Text>
++            <Text accessibilityLiveRegion="polite" style={themedText(styles.copy)}>{strictCollectionPointRead?"Checking current collection photos…":"Checking older collection photos…"}</Text>
+           )}
+           {older.status === "error" && (
+             <>
+-              <Text accessibilityRole="alert" style={themedText(styles.copy)}>Can’t check older collection photos right now.</Text>
+-              <RetryCollectionPhotos label="Retry older collection photos" onPress={() => void older.retry()} />
++              <Text accessibilityRole="alert" style={themedText(styles.copy)}>{strictCollectionPointRead?"Can’t check current collection photos right now. Your list is still here.":"Can’t check older collection photos right now."}</Text>
++              <RetryCollectionPhotos label={strictCollectionPointRead?"Retry collection photo check":"Retry older collection photos"} onPress={() => void older.retry()} />
+             </>
+           )}
+           {collectionSearchEnabled&&(photos.length>0||!!normalizedCollectionQuery)&&(
+diff --git a/lib/collectionMemberIdentity.ts b/lib/collectionMemberIdentity.ts
+index 425ad5c6..61893c92 100644
+--- a/lib/collectionMemberIdentity.ts
++++ b/lib/collectionMemberIdentity.ts
+@@ -24,3 +24,19 @@ export function collectionMemberCandidates<T extends {id:string}>(ids:readonly s
+  for(const [id,row] of olderBy)if(row&&!headBy.has(id)&&members.has(id)&&!denied.has(id))rows.push(row);
+  return rows;
+ }
++
++// A verified point-read collection is authoritative over any stale head
++// snapshot. Preserve the private list's membership order and withhold
++// conflicting rows. The caller supplies only the current checked receipt.
++export function collectionPointTargets(ids:readonly string[],withheld:ReadonlySet<string>){
++ const denied=canonicalCollectionIds(withheld);
++ return [...canonicalCollectionIds(ids)].filter(id=>collectionPhotoIsUuid(id)&&!denied.has(id));
++}
++export function verifiedCollectionPointMembers<T extends {id:string}>(ids:readonly string[],checked:readonly T[],withheld:ReadonlySet<string>):T[]{
++ const exact=exactByIdentity(checked),denied=canonicalCollectionIds(withheld),verified:T[]=[];
++ for(const id of canonicalCollectionIds(ids)){
++  const row=exact.get(id);
++  if(row&&collectionPhotoIsUuid(id)&&!denied.has(id))verified.push(row);
++ }
++ return verified;
++}
+diff --git a/scripts/test-collection-member-identity.mjs b/scripts/test-collection-member-identity.mjs
+index 1bbdb839..24d18763 100644
+--- a/scripts/test-collection-member-identity.mjs
++++ b/scripts/test-collection-member-identity.mjs
+@@ -30,3 +30,12 @@ test("membership picker recognizes UUID aliases but never equates opaque IDs",()
+  assert.equal(collectionHasPhoto(["Legacy-A"],"legacy-a"),false);
+  assert.equal(collectionHasPhoto(["Legacy-A"],"Legacy-A"),true);
+ });
++
++test("strict authenticated collection receipt overrides even stale-present head metadata and preserves local order",async()=>{
++ const {collectionPointTargets,verifiedCollectionPointMembers}=await import("../lib/collectionMemberIdentity.ts");
++ const a="90000000-0000-4000-8000-000000000001",b="90000000-0000-4000-8000-000000000002",c="90000000-0000-4000-8000-000000000003";
++ assert.deepEqual(collectionPointTargets([b,a,a,c,"opaque"],new Set([c])),[b,a]);
++ assert.deepEqual(verifiedCollectionPointMembers([b,a,c],[{id:a},{id:b},{id:c}],new Set([c])),[{id:b},{id:a}]);
++ assert.deepEqual(verifiedCollectionPointMembers([b,a],[{id:a}],new Set()),[{id:a}]);
++ assert.deepEqual(verifiedCollectionPointMembers([b,a],[{id:a},{id:a}],new Set()),[]);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 261af7b0..95c3426e 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -783,6 +783,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(process.env.PENCHANT_SMOKE_PRIVATE_COLLECTION_SEARCH==="1"?{EXPO_PUBLIC_PENCHANT_COLLECTION_PHOTO_SEARCH:"1",EXPO_PUBLIC_PHOTO_POST_CAPTIONS:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_FILTERED_COLLECTION_ORGANIZER==="1"?{EXPO_PUBLIC_PENCHANT_HISTORY_COLLECTION_GESTURES:"1"}:{}),
+       ...(ownerRemovalMode?{EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT:"1",EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER:"1",EXPO_PUBLIC_PENCHANT_OWNER_PROFILE_POST_TABS:"1",EXPO_PUBLIC_PENCHANT_OWNER_POST_REMOVAL:ownerRemovalMode==="off"?"0":"1"}:{}),
++      ...(process.env.PENCHANT_SMOKE_OWNER_REMOVAL_VIEWER_COLLECTION==="1"?{EXPO_PUBLIC_PENCHANT_COLLECTION_POINT_READ:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_RECOVERED_OWNER?{EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT:"1",EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER:"1",...(process.env.PENCHANT_SMOKE_RECOVERED_OWNER==="off"?{}:{EXPO_PUBLIC_PENCHANT_OWNER_PROFILE_POST_TABS:"1"})}:{}),
+       ...(process.env.PENCHANT_SMOKE_RECOVERED_SOCIAL?{EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT:"1",EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_OWNER_PROFILE_POST_TABS:"1",...(process.env.PENCHANT_SMOKE_RECOVERED_SOCIAL==="1"?{EXPO_PUBLIC_PENCHANT_OWN_SOCIAL_ACTIVITY:"1"}:{})}:{}),
+       ...(discoverCollectionHold ? {
+@@ -7522,7 +7523,7 @@ test(discoveryPhotoRecovery
+       const db=await openOwnerRemovalFixture({owner:commerceCreatorId,viewer:commerceBuyerId,postId,imageUrl:photo,eligible:ownerRemovalMode!=="denied"});testContext.after(()=>db.close());
+       const actor=req=>{const auth=req.headers().authorization;assert.match(auth??"",/^Bearer (?!offline-test-only$).+/);return JSON.parse(Buffer.from(auth.split(".")[1],"base64url").toString("utf8")).sub;};
+       let availability=0,writes=0,checks=0,availabilityResolved,staleCatalogReads=0,staleOwnerReads=0;
+-      let observingRemovedBuyer=false,removedBuyerPhotoRequests=0,buyerMissingMemberChecks=0;
++      let observingRemovedBuyer=false,removedBuyerPhotoRequests=0,buyerMissingMemberChecks=0,staleBuyerCatalogReads=0;
+       const availabilityReceipt=new Promise(resolve=>availabilityResolved=resolve);
+       const btn=name=>page.getByRole("button",{name,exact:true});
+       const login=async email=>{await page.getByPlaceholder("Email",{exact:true}).waitFor();await page.getByPlaceholder("Email",{exact:true}).fill(email);await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);await btn("Sign in").press("Enter");await page.waitForURL(u=>u.origin===origin&&["/","/profile"].includes(u.pathname));};
+@@ -7535,7 +7536,10 @@ test(discoveryPhotoRecovery
+         const who=actor(req);
+         if(who!==commerceCreatorId&&(!viewerCollectionRemoval||who!==commerceBuyerId))return r.fallback();
+         const {posts}=await ownerRemovalCounts(db);
+-        if(who===commerceBuyerId)return r.fulfill({json:posts===1?[row]:[]});
++        if(who===commerceBuyerId){
++          if(posts===0&&buyerMissingMemberChecks===0){staleBuyerCatalogReads++;return r.fulfill({json:[row]});}
++          return r.fulfill({json:posts===1?[row]:[]});
++        }
+         if(posts===1)return r.fulfill({json:[row]});
+         if(staleCatalogReads===0){staleCatalogReads++;return r.fulfill({json:[row]});}
+         return r.fulfill({json:[]});
+@@ -7630,13 +7634,13 @@ test(discoveryPhotoRecovery
+       await page.getByRole("tab",{name:/Profile$/}).click();await page.waitForURL(origin+"/profile");
+       await page.reload();await visibleText("No posts yet").waitFor();assert.equal(await tile.count(),0);
+       await btn("Sign Out").press("Enter");await page.getByRole("heading",{name:"PENCHANT · Account required",exact:true}).waitFor();
+-      if(viewerCollectionRemoval)observingRemovedBuyer=true;
+       await login(commerceBuyerEmail);
+       if(viewerCollectionRemoval){
+-        await page.goto(origin+"/profile");await page.getByRole("tab",{name:"Collections",exact:true}).press("Enter");
++        await page.goto(origin+"/profile");await page.getByRole("tab",{name:"Collections",exact:true}).waitFor();observingRemovedBuyer=true;
++        await page.getByRole("tab",{name:"Collections",exact:true}).press("Enter");
+         await btn("Open private list: Removal continuity").press("Enter");
+         await visibleText("No available photos in this collection").waitFor();
+-        assert.equal(await btn("Open "+title).count(),0);assert.ok(buyerMissingMemberChecks>0,"the removed collection member was actually rechecked");
++        assert.equal(await btn("Open "+title).count(),0);assert.ok(buyerMissingMemberChecks>0,"the removed collection member was actually rechecked");assert.ok(staleBuyerCatalogReads>0,"the fixture actually returned stale approved buyer head metadata");
+         assert.equal(removedBuyerPhotoRequests,0,"the returning viewer must not request the removed image");
+         await page.reload();await page.getByRole("tab",{name:"Collections",exact:true}).press("Enter");
+         await btn("Open private list: Removal continuity").press("Enter");
