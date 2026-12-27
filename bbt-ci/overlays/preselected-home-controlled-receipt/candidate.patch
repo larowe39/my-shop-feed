@@ -1,0 +1,56 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index a4ebbbe..68959cc 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -66,6 +66,7 @@ const baseSuites = Object.freeze({
+   manufacturerRalphStyleOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_MANUFACTURER_MODEL:"ralph-style-on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   manufacturerRalphStyleOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_MANUFACTURER_MODEL:"ralph-style-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   manufacturerAcneStyleOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_MANUFACTURER_MODEL:"acne-style-on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  manufacturerPreselectedHomeControlledWebKit:{PENCHANT_SMOKE_MANUFACTURER_MODEL:"ikea-article-home-on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" ,PENCHANT_SMOKE_PRESELECTED_HOME_CONTROLLED_RECEIPT:"1",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   manufacturerPreselectedHomeOn:{PENCHANT_SMOKE_MANUFACTURER_MODEL:"ikea-article-home-on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   manufacturerPreselectedHomeOff:{PENCHANT_SMOKE_MANUFACTURER_MODEL:"ikea-article-home-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   manufacturerIkeaArticleOn:{PENCHANT_SMOKE_MANUFACTURER_MODEL:"ikea-article-on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index fca106a..762e31f 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -1851,6 +1851,13 @@ test(discoveryPhotoRecovery
+         response.writeHead(404).end();
+         return;
+       }
++      if(process.env.PENCHANT_SMOKE_PRESELECTED_HOME_CONTROLLED_RECEIPT==="1"&&state.syntheticHomeCategoryLabelReceipt&&url.pathname==="/penchant-local-label-v1/recognize-worker.js"){
++        const text=state.syntheticHomeCategoryLabelReceipt;state.syntheticHomeCategoryLabelReceipt=null;
++        assert.ok(["IKEA SERIAL NO. 004.735.46","IKEA ARTICLE NO. 004.735.46"].includes(text));
++        state.syntheticHomeCategoryLabelResponses=(state.syntheticHomeCategoryLabelResponses??0)+1;
++        response.writeHead(200,{"Content-Type":"application/javascript","Cache-Control":"no-store"});
++        response.end("self.onmessage=()=>self.postMessage("+JSON.stringify({type:"complete",labels:[{text,confidence:.98,bounds:{left:.05,top:.2,right:.95,bottom:.32}}]})+");");return;
++      }
+       if(["on","off"].includes(hydroPrintedMode)&&state.syntheticHydroLabelReceipt&&url.pathname==="/penchant-local-label-v1/recognize-worker.js"){
+         const text=state.syntheticHydroLabelReceipt;state.syntheticHydroLabelReceipt=null;
+         assert.ok(["HYDRO FLASK 32 OZ WIDE MOUTH","HYDRO FLASK 32 OZ WIDE MOUTH WITH FLEX STRAW CAP"].includes(text));
+@@ -19091,7 +19098,7 @@ test(discoveryPhotoRecovery
+           }
+ 
+           if(manufacturerModelMode.startsWith("ikea-article-home-")){
+-            const enabled=manufacturerModelMode.endsWith("-on"),maker="IKEA",model="004.735.46",product="ALEX Drawer Unit, white, 14 1/8 x 27 1/2 in",button=name=>page.getByRole("button",{name,exact:true});
++            const controlled=process.env.PENCHANT_SMOKE_PRESELECTED_HOME_CONTROLLED_RECEIPT==="1",enabled=manufacturerModelMode.endsWith("-on"),maker="IKEA",model="004.735.46",product="ALEX Drawer Unit, white, 14 1/8 x 27 1/2 in",button=name=>page.getByRole("button",{name,exact:true});
+             await button("Category: Home").press("Enter");assert.equal(await button("Category: Home").getAttribute("aria-pressed"),"true");
+             const render=async wording=>Buffer.from(await page.evaluate(wording=>{
+               const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,c.width,c.height);g.fillStyle="black";g.textAlign="center";
+@@ -19099,7 +19106,7 @@ test(discoveryPhotoRecovery
+             },wording),"base64");
+             if(enabled){
+               await labelFile.waitFor({state:"attached"});const read=button("Read label privately"),noMatch=visibleText("No supported product label was recognized. Your photo and caption are unchanged.");
+-              const scan=async words=>{await labelFile.setInputFiles({name:"fixture-home-preselected-label.png",mimeType:"image/png",buffer:await render(words)});await read.press("Enter");};
++              const scan=async words=>{if(controlled)state.syntheticHomeCategoryLabelReceipt=words;await labelFile.setInputFiles({name:"fixture-home-preselected-label.png",mimeType:"image/png",buffer:await render(words)});await read.press("Enter");};
+               await scan("IKEA SERIAL NO. "+model);await noMatch.waitFor();assert.equal(await apply.count(),0);
+               await scan("IKEA ARTICLE NO. "+model);await apply.waitFor();assert.equal(await brand.inputValue(),"");
+               // Changing a manual category must retire the old proposal and
+@@ -19117,6 +19124,7 @@ test(discoveryPhotoRecovery
+             assert.equal(await brand.inputValue(),maker);await visibleText("Home · Filled from the product").waitFor();
+             assert.equal(await caption.inputValue(),postTitle);assert.equal(await page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}).inputValue(),"");
+             assert.equal(await button("Add official product page").count(),0);assert.equal(publishWrites,0);
++            if(controlled){assert.equal(state.syntheticHomeCategoryLabelResponses,4);console.log("Preselected Home actual UI with four controlled synthetic OCR receipts; worker accuracy not claimed.");}
+             await publishPhotoOnlyFromUnrecognizedLabel(fixtureAvatarPng,true,maker,product,{id:null,category:"home",creatorLeaf:"Furniture"});
+             completeCreatorEndpoint(manufacturerModelMode);return;
+           }

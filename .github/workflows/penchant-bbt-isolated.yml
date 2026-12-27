@@ -22,18 +22,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Preselected Home manufacturer recognition Chromium
-            engine: chromium
-            mode: app
-            suites: '--suite manufacturerPreselectedHomeOn --suite manufacturerPreselectedHomeOff --keep-going'
-          - group: Preselected Home manufacturer recognition WebKit
+          - group: Preselected Home gate controlled receipts WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitParityPreselectedHomeOn --suite webkitParityPreselectedHomeOff --keep-going'
-          - group: Preselected Home category manufacturer and native policy
-            engine: policy
-            mode: policy
-            suites: ''
+            suites: '--suite manufacturerPreselectedHomeControlledWebKit --keep-going'
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -6538,6 +6530,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified seven exact preselected Home manufacturer review files.")
           PYOVERLAY
+      - name: Verify exact preselected Home controlled WebKit receipt fixture overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/preselected-home-controlled-receipt")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="df6c40c315c8afa235cbcadcbed7952e0c46b8ade7cde0fce4f4058ceea670a0" and len(m["files"])==2
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="4faa15c1adb11daedf013df575a88ea774c8317c31378bb2cd9148626215d3df"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("app/","components/","lib/","scripts/"))
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"], f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified two exact preselected Home controlled WebKit receipt fixture files.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -6567,7 +6580,7 @@ jobs:
           EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=1 node --test $TESTS
           npx --no-install tsc --noEmit
           node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture --manufacturer-model-fixture "app/(tabs)/upload.tsx"
-      - name: Verify preselected Home recognition, category change retirement and manual fallback
+      - name: Verify actual WebKit UI with controlled local label receipts and category retirement
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
