@@ -1,0 +1,273 @@
+diff --git a/app/edit/[id].tsx b/app/edit/[id].tsx
+index deb26ba3..4ad25836 100644
+--- a/app/edit/[id].tsx
++++ b/app/edit/[id].tsx
+@@ -107,7 +107,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
+   const contextReview=creatorPostContextReview(current,draft,{
+     enabled:creatorPostContextReviewEnabled({flag:process.env.EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_EDIT_REVIEW,
+       accountRequired:process.env.EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT,backend:process.env.EXPO_PUBLIC_SUPABASE_URL,key:process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,tagged:TAGGED_PHOTO_COMPOSER,labelAvailable:labelColumnAvailable}),
+-    unlinked:product.catalog_product_id===null&&product.catalog_variant_id===null&&!choicePending,
++    unlinked:product.catalog_product_id===null&&product.catalog_variant_id===null,attachingTag:choicePending,
+     listingId:product.id,removingTag:tagRemoval.state==="remove"?attachmentKey:null,confirmed:confirmedContext,
+   });
+ 
+@@ -601,6 +601,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
+                 if (tagPickingBusy || savingRef.current || refreshingRef.current) return;
+                 setRemoveTagFrom(null);
+                 setTagChoice(choice);
++                setConfirmedContext({});
+                 setPickingTag(false);
+                 setSaveError(null);
+                 setSaveNotice(null);
+@@ -614,7 +615,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
+               </Text>
+               <Pressable accessibilityRole="button" style={styles.refreshAction}
+                 accessibilityState={{ disabled: optionalDraftBusy }} disabled={optionalDraftBusy}
+-                onPress={() => { setTagChoice(null); setSaveError(null); }}>
++                onPress={() => { setTagChoice(null); setConfirmedContext({}); setSaveError(null); }}>
+                 <Text style={themedText(styles.refreshText)}>Discard proposed product tag</Text>
+               </Pressable>
+             </View>
+diff --git a/hooks/ProductsContext.tsx b/hooks/ProductsContext.tsx
+index ccd75693..b7498a55 100644
+--- a/hooks/ProductsContext.tsx
++++ b/hooks/ProductsContext.tsx
+@@ -1,4 +1,4 @@
+-import {creatorContextCompareFields} from "../lib/creatorPostContextReview";
++import {creatorContextCompareFields,type CreatorContextGuard} from "../lib/creatorPostContextReview";
+ import { PAGED_FOR_YOU_FEED, initialFeedCatalogBoundary } from "../lib/feedPagePresentation";
+ import type { CatalogMarker } from "../lib/discoveryCatalogCursor";
+ import {FASHION_CATALOG_FUNNEL,fashionCatalogFacetIds,parseFashionCatalogFacets,type FashionFacet} from "../lib/fashionCatalogFunnel";
+@@ -117,7 +117,7 @@ type ProductsContextType = {
+     id: string,
+     input: EditableListingPatch,
+     expected: EditableListingExpected,
+-    guardCreatorContext?:boolean,
++    guardCreatorContext?:CreatorContextGuard,
+   ) => Promise<"saved" | "changed" | "unconfirmed">;
+   loading: boolean;
+   error: string | null;
+@@ -942,7 +942,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
+     id: string,
+     input: EditableListingPatch,
+     expected: EditableListingExpected,
+-    guardCreatorContext=false,
++    guardCreatorContext:CreatorContextGuard=false,
+   ): Promise<"saved" | "changed" | "unconfirmed"> => {
+     const owner = user?.id;
+     const token=session?.user.id===owner?session?.access_token:undefined;
+diff --git a/lib/creatorPostContextReview.ts b/lib/creatorPostContextReview.ts
+index 72a4a9b8..7698f590 100644
+--- a/lib/creatorPostContextReview.ts
++++ b/lib/creatorPostContextReview.ts
+@@ -1,4 +1,4 @@
+-import {changedTagBrand} from "./listingCatalogTag.ts";
++import {changedTagBrand,type CatalogTagChoice} from "./listingCatalogTag.ts";
+ import {displayPhotoProductLabel} from "./photoProductLabel.ts";
+ import {resolvePublicStoreLink} from "./storeLink.ts";
+ import {olderPublicPhotoLabelPilotEnabled} from "./olderPublicPhotoLabelHydration.ts";
+@@ -12,11 +12,14 @@ export function creatorPostContextReviewEnabled(o:{flag?:string;accountRequired?
+ }
+ type Fields={brand:string;category:string;product_label:string;url:string};
+ type ContextConfirmation={label?:string;source?:string};
++export type CreatorContextGuard=boolean|{attachProductId:string};
++const uuid=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+ const normalized=(v:string)=>v.normalize("NFKC").trim().replace(/\s+/g," ").toLowerCase();
+ const name=(v:string)=>normalized(displayPhotoProductLabel(v)??"");
+ const category=(v:string)=>{const c=normalized(v);return c==="uncategorized"?"":c;};
+-export function creatorPostContextReview(original:Fields,draft:Fields,options:{enabled:boolean;unlinked:boolean;listingId:string;removingTag?:string|null;confirmed?:ContextConfirmation}){
++export function creatorPostContextReview(original:Fields,draft:Fields,options:{enabled:boolean;unlinked:boolean;listingId:string;removingTag?:string|null;attachingTag?:CatalogTagChoice|null;confirmed?:ContextConfirmation}){
+  const removingTag=!options.unlinked&&!!options.removingTag;
++ const attachingTag=options.unlinked&&options.attachingTag&&uuid.test(options.attachingTag.id)?options.attachingTag:null;
+  if(!options.enabled||(!options.unlinked&&!removingTag)||!options.listingId)return {labelScope:null,sourceScope:null,labelRequired:false,sourceRequired:false,guardContext:false};
+  const brandChanged=changedTagBrand(original.brand,draft.brand),categoryChanged=category(original.category)!==category(draft.category),nameChanged=name(original.product_label)!==name(draft.product_label);
+  // An equivalent formatting correction is not a new product.
+@@ -24,12 +27,12 @@ export function creatorPostContextReview(original:Fields,draft:Fields,options:{e
+  const sameLabel=!!name(original.product_label)&&!nameChanged;
+  const previousSource=resolvePublicStoreLink(original.url)?.toString(),newSource=resolvePublicStoreLink(draft.url)?.toString();
+  const sameSource=!!previousSource&&previousSource===newSource;
+- const scopeIdentity=removingTag?[options.listingId,options.removingTag]:[options.listingId];
+- const labelScope=sameLabel&&(brandChanged||categoryChanged)?JSON.stringify([...scopeIdentity,normalized(original.brand),category(original.category),name(original.product_label),
++ const scopeIdentity=removingTag?[options.listingId,options.removingTag]:attachingTag?[options.listingId,"attach",attachingTag.id,normalized(attachingTag.brand),name(attachingTag.name),category(attachingTag.category??"")]:[options.listingId];
++ const labelScope=!attachingTag&&sameLabel&&(brandChanged||categoryChanged)?JSON.stringify([...scopeIdentity,normalized(original.brand),category(original.category),name(original.product_label),
+    normalized(draft.brand),category(draft.category),name(draft.product_label)]):null;
+- const sourceScope=sameSource&&(brandChanged||categoryChanged||nameChanged)?JSON.stringify([...scopeIdentity,normalized(original.brand),category(original.category),name(original.product_label),previousSource,
++ const sourceScope=sameSource&&(!!attachingTag||brandChanged||categoryChanged||nameChanged)?JSON.stringify([...scopeIdentity,normalized(original.brand),category(original.category),name(original.product_label),previousSource,
+    normalized(draft.brand),category(draft.category),name(draft.product_label),newSource]):null;
+- return {labelScope,sourceScope,guardContext:removingTag||brandChanged||categoryChanged||nameChanged||(previousSource??original.url.trim())!==(newSource??draft.url.trim()),labelRequired:!!labelScope&&labelScope!==options.confirmed?.label,
++ return {labelScope,sourceScope,guardContext:attachingTag?{attachProductId:attachingTag.id}:removingTag||brandChanged||categoryChanged||nameChanged||(previousSource??original.url.trim())!==(newSource??draft.url.trim()),labelRequired:!!labelScope&&labelScope!==options.confirmed?.label,
+    sourceRequired:!!sourceScope&&sourceScope!==options.confirmed?.source};
+ }
+ 
+@@ -38,23 +41,25 @@ export function creatorPostContextReview(original:Fields,draft:Fields,options:{e
+ // tag change must invalidate the prior review, even when the user is only
+ // changing a single field.
+ export const CREATOR_CONTEXT_COMPARE_FIELDS=["brand","category","product_label","url","catalog_product_id","catalog_variant_id"] as const;
+-export function creatorContextCompareFields(expected:Record<string,unknown>,patch:Record<string,unknown>,guard:boolean){
++export function creatorContextCompareFields(expected:Record<string,unknown>,patch:Record<string,unknown>,guard:CreatorContextGuard){
+  if(!guard)return [];
+  const wasLinked=expected.catalog_product_id!==null||expected.catalog_variant_id!==null;
++ const attach=typeof guard==="object"?guard.attachProductId:null;
++ if(attach&&(!uuid.test(attach)||wasLinked||patch.catalog_product_id!==attach||patch.catalog_variant_id!==null))throw Error("Creator label context no longer available");
+  // Linked context is eligible only for an explicit same-query detach. A
+  // replacement or partial detach must never borrow the old confirmation.
+  if(CREATOR_CONTEXT_COMPARE_FIELDS.some(k=>!Object.hasOwn(expected,k)||expected[k]===undefined)||
+    (wasLinked&&(patch.catalog_product_id!==null||patch.catalog_variant_id!==null))||
+-   (!wasLinked&&(patch.catalog_product_id!=null||patch.catalog_variant_id!=null)))throw Error("Creator label context no longer available");
++   (!wasLinked&&!attach&&(patch.catalog_product_id!=null||patch.catalog_variant_id!=null)))throw Error("Creator label context no longer available");
+  return CREATOR_CONTEXT_COMPARE_FIELDS.filter(k=>patch[k]===undefined);
+ }
+ 
+ // Preserve the whole reviewed context across a lost/contradictory receipt.
+ // Matching only the edited fields cannot establish that retained values
+ // remained the same. This is a read-only reconciliation expectation.
+-export function creatorContextExpectedReceipt(expected:Record<string,unknown>,patch:Record<string,unknown>,guard:boolean){
++export function creatorContextExpectedReceipt(expected:Record<string,unknown>,patch:Record<string,unknown>,guard:CreatorContextGuard){
+  if(!guard)return null;
+- creatorContextCompareFields(expected,patch,true);
++ creatorContextCompareFields(expected,patch,guard);
+  return Object.fromEntries(CREATOR_CONTEXT_COMPARE_FIELDS.map(k=>[k,patch[k]===undefined?expected[k]:patch[k]]));
+ }
+ export function creatorContextReceiptMatches(row:Record<string,unknown>,expected:Record<string,unknown>|null){
+diff --git a/scripts/fixtures/creator-post-context-edit.mjs b/scripts/fixtures/creator-post-context-edit.mjs
+index 0c9325ca..b6608f59 100644
+--- a/scripts/fixtures/creator-post-context-edit.mjs
++++ b/scripts/fixtures/creator-post-context-edit.mjs
+@@ -3,7 +3,7 @@ import {testerEmail,testerPassword,commerceCreatorId,commerceBuyerEmail} from ".
+ import {ownedEditListingId as id} from "./iphone-beta-seller-edit.mjs";
+ 
+ export async function exerciseCreatorPostContextEdit({page,origin,photoBytes,mode,state}){
+- const linked=mode==="linked-detach"||mode==="linked-detach-off",on=mode!=="off"&&mode!=="linked-detach-off",race=mode==="race",retained=mode==="retained",wrongEcho=mode==="wrong-echo",originalSource="https://example.invalid/sony-model?ref=fixture",
++ const attach=mode==="attach-review"||mode==="attach-review-off",linked=mode==="linked-detach"||mode==="linked-detach-off",on=!["off","linked-detach-off","attach-review-off"].includes(mode),race=mode==="race",retained=mode==="retained",wrongEcho=mode==="wrong-echo",originalSource="https://example.invalid/sony-model?ref=fixture",
+   changedSource="https://example.invalid/second-editor-source",image=origin+"/creator-context-original.png",detail=origin+"/"+id;
+  const siblingId="93800000-0000-4000-8000-000000000002",oldId="93800000-0000-4000-8000-000000000003";
+  let current={id,user_id:commerceCreatorId,title:"Owner synthetic headphones",brand:"Sony",product_label:"WH-1000XM6",category:"electronics",
+@@ -17,7 +17,15 @@ export async function exerciseCreatorPostContextEdit({page,origin,photoBytes,mod
+  const patches=[],writes=[];
+  let expectedPatch,competing=false;
+  await page.route(u=>u.origin===origin&&u.pathname.startsWith("/creator-context-"),r=>r.fulfill({contentType:"image/png",body:photoBytes}));
+- await page.route(u=>u.origin===origin&&u.pathname.startsWith("/rest/v1/catalog_"),r=>r.fulfill({json:[]}));
++ const attachBrand={id:"93800000-0000-4000-8000-000000000090",slug:"fixture-attach-maker",name:"Fixture Attach Maker"};
++ const attachProduct={id:"93800000-0000-4000-8000-000000000091",brand_id:attachBrand.id,name:"Fixture Speakers",model_number:null,
++  catalog_subcategories:{catalog_categories:{slug:"electronics",name:"Electronics"}}};
++ await page.route(u=>u.origin===origin&&u.pathname.startsWith("/rest/v1/catalog_"),r=>{
++  const u=new URL(r.request().url()),q=u.searchParams;
++  if(attach&&u.pathname==="/rest/v1/catalog_brands"&&(q.get("name")?.toLowerCase().includes("fixture attach maker")||q.get("id")?.includes(attachBrand.id)))return r.fulfill({json:[attachBrand]});
++  if(attach&&u.pathname==="/rest/v1/catalog_products"&&(q.get("brand_id")==="eq."+attachBrand.id||q.get("id")?.includes(attachProduct.id)))return r.fulfill({json:[attachProduct]});
++  return r.fulfill({json:[]});
++ });
+  await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products",r=>{
+   const req=r.request(),query=new URL(req.url()).searchParams,exact=query.get("id")??"";
+   if(req.method()==="GET"){
+@@ -36,7 +44,7 @@ export async function exerciseCreatorPostContextEdit({page,origin,photoBytes,mod
+    // Caption-only saves must not be blocked by unrelated product metadata.
+    for(const key of ["brand","category","product_label","url"])assert.equal(query.get(key),null,key);
+   }
+-  if(!on){assert.equal(query.get("url"),null);assert.equal(query.get("product_label"),linked?"is.null":null);}
++  if(!on){assert.equal(query.get("url"),null);assert.equal(query.get("product_label"),linked?"is.null":attach?"eq."+current.product_label:null);}
+   if(race&&!competing&&Object.hasOwn(patch,"product_label")){
+    // Another editor changed the retained URL after the creator reviewed it.
+    // A compare-only predicate makes this attempt a no-op.
+@@ -53,6 +61,29 @@ export async function exerciseCreatorPostContextEdit({page,origin,photoBytes,mod
+  const brand=page.getByPlaceholder("Brand (optional)",{exact:true}),label=page.getByPlaceholder("Product name (optional)",{exact:true}),source=page.getByPlaceholder("Where to find it (optional link)",{exact:true}),caption=page.getByPlaceholder("Caption",{exact:true});
+  const review=page.getByTestId("creator-post-context-review"),keepName=b("Keep existing product name"),keepLink=b("Keep existing source link"),removeLink=b("Remove retained source link"),save=b("Save changes");
+  const waitDetail=async()=>{await page.waitForURL(detail);await page.getByRole("heading",{name:current.title,exact:true}).waitFor();};
++ if(attach){
++  const add=b("Add product tag"),discard=b("Discard proposed product tag");
++  const choose=async()=>{
++   await add.press("Enter");
++   await page.getByRole("textbox",{name:"Brand",exact:true}).fill(attachBrand.name);
++   await b("Brand suggestion: "+attachBrand.name).press("Enter");
++   await b("Product suggestion: "+attachProduct.name).press("Enter");
++   await b("Use this product tag").press("Enter");await discard.waitFor();
++  };
++  await choose();
++  if(on){
++   await keepLink.waitFor();await save.press("Enter");await visible("Review the previous product name or optional source link before saving these changed details.").waitFor();
++   assert.equal(patches.length,0);
++   await keepLink.press("Enter");await review.waitFor({state:"hidden"});
++   await discard.press("Enter");await add.waitFor();await choose();await keepLink.waitFor();
++   await removeLink.press("Enter");await review.waitFor({state:"hidden"});
++  }else assert.equal(await review.count(),0);
++  expectedPatch={brand:attachBrand.name,category:"electronics",product_label:null,catalog_product_id:attachProduct.id,catalog_variant_id:null,...(on?{url:null}:{})};
++  await save.press("Enter");await waitDetail();assert.equal(writes.length,1);assert.equal(current.image_url,image);assert.equal(current.catalog_product_id,attachProduct.id);
++  assert.equal(current.url,on?null:originalSource);assert.equal(current.product_label,null);
++  if(on)assert.equal(await b("Open Link").count(),0);
++  assert.equal(state.shopClicks+state.commerceBuyerShopClicks,0);return;
++ }
+  if(linked){
+   const detach=b("Remove product tag"),undo=b("Undo product tag removal");
+   await detach.waitFor();await detach.press("Enter");await label.waitFor();
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index a51c12e9..089d7c99 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1591,6 +1591,9 @@ const baseSuites = Object.freeze({
+   creatorDraftContextFirst:{PENCHANT_SMOKE_CREATOR_DRAFT_CONTEXT:"first",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorDraftContextCopy:{PENCHANT_SMOKE_CREATOR_DRAFT_CONTEXT:"copy",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorDraftContextOff:{PENCHANT_SMOKE_CREATOR_DRAFT_CONTEXT:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  creatorPostContextAttachReview:{PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"attach-review",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  creatorPostContextAttachReviewOff:{PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"attach-review-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitCreatorPostContextAttachReview:{PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"attach-review",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorPostContextLinkedDetach:{PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"linked-detach",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorPostContextLinkedDetachOff:{PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"linked-detach-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitCreatorPostContextLinkedDetach:{PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"linked-detach",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-creator-post-context-review.mjs b/scripts/test-creator-post-context-review.mjs
+index 88436f86..63fc46f8 100644
+--- a/scripts/test-creator-post-context-review.mjs
++++ b/scripts/test-creator-post-context-review.mjs
+@@ -91,3 +91,28 @@ test("guarded detach can compare only the exact prior tag and requires both null
+  assert.throws(()=>creatorContextCompareFields(observed,{brand:"JBL",catalog_product_id:"replacement",catalog_variant_id:null},true));
+  assert.throws(()=>creatorContextCompareFields(observed,{brand:"JBL",catalog_variant_id:null},true));
+ });
++
++test("proposed canonical tag requires separate retained link confirmation including exact target identity",()=>{
++ const tag={id:"00000000-0000-4000-8000-000000000100",brand:"JBL",name:"Boombox 4",category:"electronics"};
++ const changed={brand:"JBL",product_label:""};
++ const result=review(changed,{unlinked:true,attachingTag:tag});
++ assert.equal(result.sourceRequired,true);assert.equal(result.labelRequired,false);
++ assert.deepEqual(result.guardContext,{attachProductId:tag.id});
++ const confirmed={source:result.sourceScope};
++ assert.equal(review(changed,{unlinked:true,attachingTag:tag,confirmed}).sourceRequired,false);
++ assert.equal(review(changed,{unlinked:true,attachingTag:{...tag,id:"00000000-0000-4000-8000-000000000101"},confirmed}).sourceRequired,true);
++ assert.equal(review({brand:original.brand,product_label:original.product_label},{unlinked:true,attachingTag:{...tag,brand:original.brand,name:original.product_label}}).sourceRequired,true);
++ assert.equal(review({...changed,url:""},{unlinked:true,attachingTag:tag}).sourceRequired,false);
++});
++test("attach review guard requires exact reviewed target and both tag fields with null variant",()=>{
++ const observed={...original,catalog_product_id:null,catalog_variant_id:null};
++ const target="00000000-0000-4000-8000-000000000100",guard={attachProductId:target};
++ const patch={catalog_product_id:target,catalog_variant_id:null,brand:"JBL",product_label:null};
++ const receipt=creatorContextExpectedReceipt(observed,patch,guard);
++ assert.deepEqual(receipt,{...observed,...patch});
++ assert.deepEqual(creatorContextCompareFields(observed,patch,guard),["category","url"]);
++ assert.throws(()=>creatorContextCompareFields(observed,{...patch,catalog_product_id:"00000000-0000-4000-8000-000000000101"},guard));
++ assert.throws(()=>creatorContextCompareFields(observed,{...patch,catalog_variant_id:undefined},guard));
++ assert.throws(()=>creatorContextCompareFields({...observed,catalog_product_id:target},patch,guard));
++ assert.throws(()=>creatorContextCompareFields(observed,patch,true));
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 3589b5c9..384e6bc4 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -737,7 +737,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(electronicsCreatorJourney||otterBoxMode||jblHomeAudioCreator?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_ELECTRONICS_BROWSE:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_PUBLISH_DETAILS_ECHO&&process.env.PENCHANT_SMOKE_PUBLISH_DETAILS_ECHO!=="off"?{EXPO_PUBLIC_PENCHANT_PUBLISH_DETAILS_RECEIPT:"1"}:{}),
+       ...(creatorDraftContextMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_ELECTRONICS_BROWSE:"1",EXPO_PUBLIC_PENCHANT_PUBLISH_DETAILS_RECEIPT:"1",...(creatorDraftContextMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_DRAFT_CONTEXT_REVIEW:"1"}:{})}:{}),
+-      ...(creatorContextEditMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_ELECTRONICS_BROWSE:"1",EXPO_PUBLIC_PENCHANT_PHOTO_FIRST_RELATED_WALL:"1",EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_RELATED_WALL:"1",...(!["off","linked-detach-off"].includes(creatorContextEditMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_EDIT_REVIEW:"1"}:{})}:{}),
++      ...(creatorContextEditMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_ELECTRONICS_BROWSE:"1",EXPO_PUBLIC_PENCHANT_PHOTO_FIRST_RELATED_WALL:"1",EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_RELATED_WALL:"1",...(!["off","linked-detach-off","attach-review-off"].includes(creatorContextEditMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_EDIT_REVIEW:"1"}:{})}:{}),
+       ...(creatorElectronicsMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorElectronicsMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_ELECTRONICS_BROWSE:"1"}:{}),...(creatorElectronicsMode==="older"?{EXPO_PUBLIC_PENCHANT_PAGED_FOR_YOU_FEED:"1",EXPO_PUBLIC_PENCHANT_PAGED_CATEGORY_PHOTOS:"1"}:{})}:{}),
+       ...(creatorVehicleMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorVehicleMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_VEHICLE_BROWSE:"1"}:{}),...(creatorVehicleMode==="both"||creatorVehicleMode==="all"||creatorVehicleMode==="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_WORKSHOP_BROWSE:"1"}:{}),...(creatorVehicleMode==="all"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_PARTS_BROWSE:"1"}:{})}:{}),
+       ...((workshopCreatorViewerJourney||["on","older","switch"].includes(creatorTaggedWorkshopMode))?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_WORKSHOP_BROWSE:"1",...(["older","switch"].includes(creatorTaggedWorkshopMode)?{EXPO_PUBLIC_PENCHANT_PAGED_FOR_YOU_FEED:"1",EXPO_PUBLIC_PENCHANT_PAGED_CATEGORY_PHOTOS:"1"}:{})}:{}),
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index db876c1e..13fd1104 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1291,7 +1291,7 @@ test("reviewed home appliance printed fixtures isolate on/off and actual WebKit
+ 
+ test("linked detach creator review has explicit on, off and WebKit fixture modes",()=>{
+  const parent={EXPO_PUBLIC_SUPABASE_URL:"not-for-fixture",EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_EDIT_REVIEW:"1",SUPABASE_ACCESS_TOKEN:"not-for-fixture"};
+- for(const [suite,mode,engine] of [["creatorPostContextLinkedDetach","linked-detach",undefined],["creatorPostContextLinkedDetachOff","linked-detach-off",undefined],["webkitCreatorPostContextLinkedDetach","linked-detach","1"]]){
++ for(const [suite,mode,engine] of [["creatorPostContextLinkedDetach","linked-detach",undefined],["creatorPostContextLinkedDetachOff","linked-detach-off",undefined],["webkitCreatorPostContextLinkedDetach","linked-detach","1"],["creatorPostContextAttachReview","attach-review",undefined],["creatorPostContextAttachReviewOff","attach-review-off",undefined],["webkitCreatorPostContextAttachReview","attach-review","1"]]){
+   const env=environmentForCheck(parent,suite);
+   assert.equal(env.PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT,mode);
+   assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,engine);
