@@ -1,0 +1,29 @@
+{
+  "baseSource": "7f9c688a251d1daba576e1ab6b60b96c39661224",
+  "candidateSource": "10325b5d62f17e4eb5216d6b78e3d786efceee6c",
+  "baseOverlaySha256": "73634b46e3c71340ae0463371eb12b6680769080e202a610dc33ecf245e2a20d",
+  "patchSha256": "2b2336cdbd3b0ad6eb68d504d77b27ef7292e4cf563e5c6ae1a040f2d3a14e73",
+  "scope": "Narrow synthetic exact local image handler for retained-context fixture and strict corrected test-only review lineage aggregation. No application runtime source change.",
+  "files": [
+    {
+      "path": "scripts/fixtures/creator-post-context-edit.mjs",
+      "beforeSha256": "16cfd9959bcee390d3222cf6ffa57b9f269d44ce72f199c95de8c70fe937e548",
+      "afterSha256": "12fad55da5d7d4de3a5ec9d9ee637d70058646826407a63054e842d6ff8e3ef5"
+    },
+    {
+      "path": "scripts/summarize-integrated-core-recheck.mjs",
+      "beforeSha256": "00039ca305ea40411edb5ed47e91e02cf2d477ffa8d90d5b28001246616201ec",
+      "afterSha256": "284a9846100bfb83cdfcf0adc30db526f202a5ff7ea6f738edcaebd94ccb2e86"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "d7d4b61d5b7730fce41ef82e0d698589519aacab7dad9f1e6e36f73e76a6a0f8",
+      "afterSha256": "de2dfb428cc0bea6bfa4999d5c337e496c4b7e2f51873236b05bfbf09f28af32"
+    },
+    {
+      "path": "scripts/test-summarize-integrated-core-recheck.mjs",
+      "beforeSha256": "df6e3336e47b136756fd14dac2d3b598b206f86dcd1d78049b8463da70366f07",
+      "afterSha256": "f62caff580d7f03629e80cb09fc7fbcaac62574f92ed1be918083317d3778345"
+    }
+  ]
+}

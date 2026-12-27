@@ -1,0 +1,112 @@
+diff --git a/scripts/fixtures/creator-post-context-edit.mjs b/scripts/fixtures/creator-post-context-edit.mjs
+index ed60a96e..ccd75e19 100644
+--- a/scripts/fixtures/creator-post-context-edit.mjs
++++ b/scripts/fixtures/creator-post-context-edit.mjs
+@@ -179,6 +179,7 @@ export async function exerciseCreatorPostContextEdit({page,origin,photoBytes,mod
+   }else{
+    await waitDetail();await visible("Product named by creator: WH-1000XM6").waitFor();await b("Open Link").waitFor();
+    assert.equal(current.url,originalSource);
++   await page.waitForFunction(src=>[...document.images].some(im=>im.src===src&&im.complete&&im.naturalWidth>0),image);
+   }
+   assert.equal(current.category,"home");assert.equal(current.product_label,"WH-1000XM6");assert.equal(patches.length,1);assert.equal(writes.length,1);
+  }else if(!race){
+diff --git a/scripts/summarize-integrated-core-recheck.mjs b/scripts/summarize-integrated-core-recheck.mjs
+index 85482a22..771e0b5f 100644
+--- a/scripts/summarize-integrated-core-recheck.mjs
++++ b/scripts/summarize-integrated-core-recheck.mjs
+@@ -18,6 +18,9 @@ const reviewOnly=new Set([
+  "scripts/test-assess-private-pilot-evidence.mjs",
+  "scripts/summarize-integrated-core-recheck.mjs",
+  "scripts/test-summarize-integrated-core-recheck.mjs",
++ // Two explicitly reviewed synthetic fixture files. Still not a receipt.
++ "scripts/test-iphone-beta-web.mjs",
++ "scripts/fixtures/creator-post-context-edit.mjs",
+ ]);
+ function requiredSuites(){
+  const selected=[reviewProfiles.photoLedCore,reviewProfiles.creatorPostContextEdit];
+@@ -26,16 +29,24 @@ function requiredSuites(){
+  return names;
+ }
+ export function summarizeIntegratedCoreRecheck(input,changedPaths){
+- if(!exact(input,["schema","runtimeSource","reviewSource","runs"])||input.schema!=="penchant-isolated-integrated-recheck-v1"||
++ const hasPrior=input&&Object.hasOwn(input,"priorReviewSources");
++ if(!exact(input,["schema","runtimeSource","reviewSource","runs",...(hasPrior?["priorReviewSources"]:[])])||input.schema!=="penchant-isolated-integrated-recheck-v1"||
+   !sha.test(input.runtimeSource)||!sha.test(input.reviewSource)||!Array.isArray(input.runs)||!input.runs.length||input.runs.length>100||
+-  !Array.isArray(changedPaths)||changedPaths.some(p=>typeof p!=="string"||!reviewOnly.has(p))||
+-  new Set(changedPaths).size!==changedPaths.length||(input.runtimeSource===input.reviewSource&&changedPaths.length!==0)||
+-  (input.runtimeSource!==input.reviewSource&&changedPaths.length===0))throw Error("Expected exact runtime identity and unchanged app source.");
++  (hasPrior&&(!Array.isArray(input.priorReviewSources)||input.priorReviewSources.length>10||input.priorReviewSources.some(r=>!sha.test(r)))))throw Error("Expected exact runtime identity and unchanged app source.");
++ const revisions=[input.reviewSource,...(input.priorReviewSources??[])];
++ if(new Set(revisions).size!==revisions.length||input.priorReviewSources?.includes(input.runtimeSource))throw Error("Review revisions must be distinct.");
++ const pathsByRevision=hasPrior?changedPaths:{[input.reviewSource]:changedPaths};
++ if(!exact(pathsByRevision,revisions))throw Error("Verify every review revision against the unchanged runtime.");
++ for(const revision of revisions){
++  const paths=pathsByRevision[revision];
++  if(!Array.isArray(paths)||paths.some(p=>typeof p!=="string"||!reviewOnly.has(p))||new Set(paths).size!==paths.length||
++     (input.runtimeSource===revision&&paths.length!==0)||(input.runtimeSource!==revision&&paths.length===0))throw Error("Expected exact runtime identity and unchanged app source.");
++ }
+  const suites=requiredSuites(),required=new Set(suites),current=new Map(),history=[];
+  let priorRun=0;
+  for(const run of input.runs){
+   if(!exact(run,["runId","sourceSha","completed","passedSuites","failedSuites"])||!Number.isSafeInteger(run.runId)||run.runId<=priorRun||
+-   ![input.runtimeSource,input.reviewSource].includes(run.sourceSha)||run.completed!==true||
++   ![input.runtimeSource,...revisions].includes(run.sourceSha)||run.completed!==true||
+    !Array.isArray(run.passedSuites)||!Array.isArray(run.failedSuites))throw Error("Only ordered completed exact-runtime observations qualify.");
+   const observed=[...run.passedSuites,...run.failedSuites];
+   if(!observed.length||observed.length>required.size||new Set(observed).size!==observed.length||observed.some(n=>typeof n!=="string"||!required.has(n)))throw Error("Unknown or duplicate suite outcome.");
+@@ -48,7 +59,7 @@ export function summarizeIntegratedCoreRecheck(input,changedPaths){
+  }
+  const rows=suites.map(suite=>({suite,...(current.get(suite)??{runId:null,outcome:"missing"})}));
+  const passed=rows.filter(r=>r.outcome==="passed").length,failed=rows.filter(r=>r.outcome==="failed").length,missing=rows.filter(r=>r.outcome==="missing").length;
+- return {schema:"penchant-isolated-integrated-recheck-summary-v1",runtimeSource:input.runtimeSource,reviewSource:input.reviewSource,
++ return {schema:"penchant-isolated-integrated-recheck-summary-v1",runtimeSource:input.runtimeSource,reviewSource:input.reviewSource,priorReviewSources:input.priorReviewSources??[],
+   coreSuiteSetSha256,required:rows.length,passed,failed,missing,isolatedBrowserCoverageComplete:failed===0&&missing===0,
+   rows,history,scope:"Isolated browser case observations on unchanged application runtime only; not acceptance receipts.",
+   sourceBoundBrowserReceipt:false,physicalDeviceTested:false,hostedServicesTested:false,deploymentAuthorized:false,releaseReviewState:"not-established"};
+@@ -66,7 +77,10 @@ if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.u
+   if(!target.endsWith(".json")||!st.isFile()||st.size>200000)throw Error("Bounded JSON only.");
+   const input=JSON.parse(readFileSync(target,"utf8"));
+   const root=fileURLToPath(new URL("../",import.meta.url));
+-  const result=summarizeIntegratedCoreRecheck(input,localChangedPaths(root,input.runtimeSource,input.reviewSource));
++  const changed=Object.hasOwn(input,"priorReviewSources")
++    ?Object.fromEntries([input.reviewSource,...input.priorReviewSources].map(revision=>[revision,localChangedPaths(root,input.runtimeSource,revision)]))
++    :localChangedPaths(root,input.runtimeSource,input.reviewSource);
++  const result=summarizeIntegratedCoreRecheck(input,changed);
+   console.log(JSON.stringify(result,null,2));process.exitCode=result.isolatedBrowserCoverageComplete?0:2;
+  }catch{console.error("Could not summarize exact integrated core observations. No receipt, path, or supplied value was printed.");process.exitCode=1;}
+ }
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 826234ea..d8902f11 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -1816,6 +1816,14 @@ test(discoveryPhotoRecovery
+         response.end(commercePhotos.get(url.pathname));
+         return;
+       }
++      // The creator context fixture serves its three known tiny synthetic
++      // images from the loopback server as well as the page route. An image
++      // prefetch may arrive before page interception is installed. Never
++      // fall back for arbitrary media or allow writes/credentialed access.
++      if(creatorContextEditMode&&["/creator-context-original.png","/creator-context-jbl.png","/creator-context-sony.png"].includes(url.pathname)){
++        assert.equal(request.method,"GET");assert.equal(url.search,"");
++        response.writeHead(200,{"Content-Type":"image/png","Cache-Control":"no-store"});response.end(fixtureAvatarPng);return;
++      }
+       if (await handle(request, response, url)) return;
+       if (request.method !== "GET" || /^\/(?:auth|rest|storage|realtime|functions)\//.test(url.pathname)) {
+         throw new Error(`Unexpected fixture request: ${request.method} ${url.pathname}`);
+diff --git a/scripts/test-summarize-integrated-core-recheck.mjs b/scripts/test-summarize-integrated-core-recheck.mjs
+index c02a62a4..f26b4874 100644
+--- a/scripts/test-summarize-integrated-core-recheck.mjs
++++ b/scripts/test-summarize-integrated-core-recheck.mjs
+@@ -29,3 +29,11 @@ test("rejects arbitrary source changes, run reasons, duplicate or unknown cases,
+   assert.throws(()=>summarizeIntegratedCoreRecheck(bad,paths));
+  }
+ });
++
++test("a corrected test-only fixture revision may resolve an isolated failure, but each revision must preserve the runtime",()=>{
++ const correctedSource="c".repeat(40),sources={...input([run(1,runtimeSource,list.slice(0,64)),run(2,reviewSource,[],[list[64]]),run(3,correctedSource,[list[64]])]),reviewSource:correctedSource,priorReviewSources:[reviewSource]};
++ const diffs={[correctedSource]:[...changed,"scripts/test-iphone-beta-web.mjs","scripts/fixtures/creator-post-context-edit.mjs"],[reviewSource]:changed};
++ const result=summarizeIntegratedCoreRecheck(sources,diffs);assert.equal(result.passed,65);assert.equal(result.history.length,1);assert.equal(result.sourceBoundBrowserReceipt,false);
++ assert.throws(()=>summarizeIntegratedCoreRecheck(sources,{...diffs,[reviewSource]:["app/[id].tsx"]}));
++ assert.throws(()=>summarizeIntegratedCoreRecheck(sources,{[correctedSource]:diffs[correctedSource]}));
++});
