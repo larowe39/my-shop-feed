@@ -1,0 +1,99 @@
+diff --git a/docs/reviewed-riding-gear-catalog.md b/docs/reviewed-riding-gear-catalog.md
+index 80a6826..2358579 100644
+--- a/docs/reviewed-riding-gear-catalog.md
++++ b/docs/reviewed-riding-gear-catalog.md
+@@ -31,3 +31,15 @@ The read-only public metadata worksheet checks expected names and path/family
+ integrity, duplicate maker-name claims, and unexpected model/package/status
+ fields across all 21 parents. Its output is not a physical helmet identity or
+ safety assessment, and it authorizes neither import nor deployment.
++
++### Local printed-label follow-up
++
++Controlled synthetic text, not real helmet photography, tested the existing
++local OCR review. SHOEI was read at .96 in both independently verified
++browser engines and offered only an explicit maker proposal. Arai was
++transcribed exactly at .88 but abstained under the existing .94 maker
++threshold. Separate maker/family synthetic lines and an explicit sparse
++retry were examined locally; they did not improve confidence in the tested
++rasters. Do not infer a model or weaken the short-name gate from this
++diagnostic. A better low-confidence explanation and deliberate manual
++entry are safer than guessing fit, model or safety.
+diff --git a/scripts/test-browser-arai-local-corroboration-probe.mjs b/scripts/test-browser-arai-local-corroboration-probe.mjs
+new file mode 100644
+index 0000000..012d8ea
+--- /dev/null
++++ b/scripts/test-browser-arai-local-corroboration-probe.mjs
+@@ -0,0 +1,73 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {createServer} from "node:http";
++import {once} from "node:events";
++import {readFileSync} from "node:fs";
++import {chromium,webkit} from "playwright-core";
++import ts from "typescript";
++import {localKnownPrintedBrand,localCompetingPrintedBrands} from "../lib/localKnownPrintedBrand.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {assertLocalLabelFixtureAssets} from "./fixtures/local-label-asset-preflight.mjs";
++import {fileURLToPath} from "node:url";
++const root=new URL("../",import.meta.url),assets=new URL("public/penchant-local-label-v1/",root);
++const allowed=new Set(["recognize-worker.js","recognize-sparse-worker.js","tesseract.min.js","worker.min.js","tesseract-core-lstm.wasm.js","tesseract-core-simd-lstm.wasm.js","eng.traineddata.gz"]);
++test("actual isolated local reader probes controlled adjacent helmet maker and family labels without inferring products or uploading",{timeout:90000},async()=>{
++ assertLocalLabelFixtureAssets(fileURLToPath(root),{sparse:true});
++ const adapter=ts.transpileModule(readFileSync(new URL("lib/readLocalWebLabel.ts",root),"utf8"),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
++ const unexpected=[],requests=[];
++ const server=createServer((req,res)=>{
++  const u=new URL(req.url,"http://127.0.0.1"),path=u.pathname;requests.push([req.method,path]);
++  res.setHeader("Content-Security-Policy","default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'");
++  if(req.method!=="GET"||u.search){unexpected.push("unexpected-method-or-query");return res.writeHead(404).end();}
++  if(path==="/"||path==="/favicon.ico"){res.setHeader("Content-Type","text/html");return res.end("<!doctype html><title>Fictional local maker fixture</title>");}
++  if(path==="/adapter.js"){res.setHeader("Content-Type","text/javascript");return res.end(adapter);}
++  const name=path.replace(/^\/penchant-local-label-v1\//,"");if(!path.startsWith("/penchant-local-label-v1/")||!allowed.has(name)){unexpected.push("unexpected-path");return res.writeHead(404).end();}
++  res.setHeader("Content-Type",name.endsWith(".gz")?"application/octet-stream":"text/javascript");res.end(readFileSync(new URL(name,assets)));
++ });
++ server.listen(0,"127.0.0.1");await once(server,"listening");const origin="http://127.0.0.1:"+server.address().port;let browser;
++ try{
++  const executablePath=process.env.PENCHANT_LOCAL_LABEL_WEBKIT_PATH;
++  browser=executablePath?await webkit.launch({executablePath,headless:true}):await chromium.launch({executablePath:process.env.PENCHANT_CHROMIUM_PATH||undefined,args:["--no-sandbox","--disable-background-networking","--host-resolver-rules=MAP * ~NOTFOUND,EXCLUDE 127.0.0.1"]});
++  const ctx=await browser.newContext();await ctx.route("**/*",r=>r.request().url().startsWith(origin+"/")&&r.request().method()==="GET"?r.continue():(unexpected.push("external-or-non-get"),r.abort()));
++  const page=await ctx.newPage();await page.goto(origin);
++  assert.ok(!requests.some(([,p])=>p.startsWith("/penchant-local-label-v1/")));
++  for(const entry of [
++   {lines:["ARAI","CORSAIR-X"],font:112},
++   {lines:["ARAI","CONTOUR-X"],font:112},
++   {lines:["ARAI","REGENT-X"],font:112},
++   {lines:["ARAI","SIGNET-X"],font:112},
++   {lines:["ARAI","UNKNOWN"],font:112},
++   {lines:["ARAI","SHOEI"],font:112},
++   {lines:["ARAI","CORSAIR-X","SHOEI"],font:100},
++  ]){
++   const result=await page.evaluate(async ({lines,font})=>{
++    const {readLocalWebLabel,readSparseLocalWebLabel}=await import("/adapter.js");
++    const c=document.createElement("canvas");c.width=1500;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1500,700);g.fillStyle="black";g.textAlign="center";
++    lines.forEach((label,i)=>{let size=font;g.font="bold "+size+"px Arial";while(g.measureText(label).width>1400){size-=4;g.font="bold "+size+"px Arial";}g.fillText(label,750,lines.length===1?340:245+i*140);});
++    const photo=await new Promise(resolve=>c.toBlob(resolve,"image/png"));
++    const controller=new AbortController();
++    const disabled=await readSparseLocalWebLabel(photo,controller.signal,false);
++    const primary=await readLocalWebLabel(photo,controller.signal);
++    const sparse=await readSparseLocalWebLabel(photo,controller.signal,true);
++    return {disabled,primary,sparse};
++   },entry);
++   assert.equal(result.disabled.state,"unsupported");assert.equal(result.primary.state,"read");assert.equal(result.sparse.state,"read");
++   assert.ok(result.primary.labels.length>0);assert.equal(localAutomaticLabelPick(result.primary.labels),null);assert.equal(localAutomaticLabelPick(result.sparse.labels),null);
++   const merged=[...result.primary.labels,...result.sparse.labels];
++   const primary=localKnownPrintedBrand(result.primary.labels)?.slug??null,sparse=localKnownPrintedBrand(result.sparse.labels)?.slug??null,combined=localKnownPrintedBrand(merged)?.slug??null;
++   for(const [labels,pick] of [[result.primary.labels,primary],[result.sparse.labels,sparse],[merged,combined]]){
++    const names=labels.filter(x=>x.confidence>=.75).map(x=>x.text.trim().toUpperCase());
++    assert.ok(names.includes("ARAI"),JSON.stringify(labels));
++    if(entry.lines.includes("SHOEI")){assert.ok(names.includes("SHOEI"),JSON.stringify(labels));assert.equal(pick,null);}
++    else {
++     assert.ok(pick===null||pick==="arai");
++     if(!labels.some(l=>l.text.trim().toUpperCase()==="ARAI"&&l.confidence>=.94))assert.equal(pick,null);
++    }
++   }
++   // No genuine family name, unknown adjacent word, or explicit local
++   // sparse re-read elevates weak evidence to an automatic product.
++   console.log(JSON.stringify({fixture:entry.lines.join("+"),primary:result.primary.labels.map(x=>({text:x.text,confidence:x.confidence})),explicitSparse:result.sparse.labels.map(x=>({text:x.text,confidence:x.confidence})),primaryMaker:primary,sparseMaker:sparse,combinedMaker:combined,autoProduct:false,localOnly:true}));
++  }
++  assert.deepEqual(unexpected,[]);assert.ok(requests.every(([m])=>m==="GET"));assert.ok(requests.some(([,p])=>p.endsWith("/recognize-sparse-worker.js")));
++ }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
++});

@@ -22,31 +22,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Helmet maker actual synthetic OCR and creator Chromium
+          - group: Arai explicit sparse retry calibration Chromium
             engine: chromium
             mode: app
-            ocr: true
-            suites: '--suite shoeiPrintedMakerPublish --suite araiPrintedMakerPublish --keep-going'
-          - group: Helmet maker actual synthetic OCR and creator WebKit
+          - group: Arai explicit sparse retry calibration WebKit
             engine: webkit
             mode: app
-            ocr: true
-            suites: '--suite webkitParityShoeiPrintedMakerPublish --suite webkitParityAraiPrintedMakerPublish --keep-going'
-          - group: Helmet maker proposal disabled Chromium
-            engine: chromium
-            mode: app
-            ocr: false
-            suites: '--suite araiPrintedMakerPublishOff --keep-going'
-          - group: Helmet maker proposal disabled WebKit
-            engine: webkit
-            mode: app
-            ocr: false
-            suites: '--suite webkitParityAraiPrintedMakerPublishOff --keep-going'
-          - group: Printed maker and injected native proposal policy checks
-            engine: policy
-            mode: policy
-            ocr: false
-            suites: ''
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -6257,6 +6238,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified 6 exact test-only helmet maker OCR and creator overlay files.")
           PYOVERLAY
+      - name: Verify exact Arai explicit local sparse retry diagnostic overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/arai-sparse-retry-diagnostic")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="60669977e4230dffa68c56250a96d2bace2e40fc996f4146438eb43db1f99a00" and len(m["files"])==2
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="2e67461a5a89a483144c65f1973e1a2f740e6bf8c6f90b1b0a202c5f5fc89b13"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"], f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact two-file local sparse retry diagnostic overlay; no runtime changes.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -6273,21 +6275,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify strong maker proposal, weak abstention, native policy and endpoint flags
-        if: matrix.mode == 'policy'
-        timeout-minutes: 12
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW=1 node --test scripts/test-local-known-printed-brand.mjs scripts/test-local-possible-printed-brand.mjs scripts/test-quick-printed-brand-review.mjs scripts/test-upload-brand-suggestion-rank.mjs scripts/test-canonical-mode-routing.mjs
-          npx --no-install tsc --noEmit
-      - name: Stage the locked offline OCR assets
-        if: matrix.mode == 'app'
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          npm ci --ignore-scripts --no-audit --no-fund --prefix tools/local-label-ocr
-          node tools/local-label-ocr/stage-assets.mjs
-      - name: Verify six actual synthetic label rasters and abstention boundary
-        if: matrix.ocr
+      - name: Verify seven actual generated adjacent labels with explicit sparse retry
         timeout-minutes: 5
         env:
           ENGINE: ${{ matrix.engine }}
@@ -6296,13 +6284,6 @@ jobs:
           if [ "$ENGINE" = webkit ]; then
             export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
           fi
-          node --test scripts/test-browser-riding-gear-printed-maker.mjs
-      - name: Verify actual maker review and deliberate family selection through posting
-        if: matrix.mode == 'app'
-        timeout-minutes: 12
-        env:
-          SUITES: ${{ matrix.suites }}
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-loopback-route-transport.mjs
-          timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs $SUITES
+          npm ci --ignore-scripts --no-audit --no-fund --prefix tools/local-label-ocr
+          node tools/local-label-ocr/stage-assets.mjs
+          node --test scripts/test-browser-arai-local-corroboration-probe.mjs

@@ -1,0 +1,18 @@
+{
+  "baseOverlaySha256": "60669977e4230dffa68c56250a96d2bace2e40fc996f4146438eb43db1f99a00",
+  "sourceCommit": "b229936e223f4093584a5cfb86187841f1c7d40a",
+  "baseSource": "ff318e359cca6041444b9fdc46c62d53f356e244",
+  "patchSha256": "2e67461a5a89a483144c65f1973e1a2f740e6bf8c6f90b1b0a202c5f5fc89b13",
+  "files": [
+    {
+      "path": "docs/reviewed-riding-gear-catalog.md",
+      "beforeSha256": "62cbedb2f83b9bb11a5f81309a5331365c5f6843340ddc335768a05d120f1dbb",
+      "afterSha256": "fb50345783992b261ddede374a3c19c6cadea909f354ec2052659ed176888e4e"
+    },
+    {
+      "path": "scripts/test-browser-arai-local-corroboration-probe.mjs",
+      "beforeSha256": null,
+      "afterSha256": "b1ecd9e805b23cc034737c8ef3391462afcc69db30acf88bf2b076591b970366"
+    }
+  ]
+}
