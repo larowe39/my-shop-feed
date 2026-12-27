@@ -1,0 +1,99 @@
+{
+  "baseOverlaySha256": "9cc256df6ff27e07516c9272ec2e5964ff9b7b513d1c0c85d2a7bae8d319c001",
+  "sourceCommit": "3e0f72594f1fd94b6ab4a65877c54c3ae878503f",
+  "baseSource": "4d6b8951e84b086f12c80ae982b68b5b6194e8f4",
+  "patchSha256": "163a34546210171668d0cc4f87f600e19d22481f20c07d28263c76d972f32ced",
+  "privateDocumentationExcluded": true,
+  "files": [
+    {
+      "path": "catalog-data/electronics/zz-batch-2/hisense.json",
+      "beforeSha256": "b6b94badd9b3e434ea5e5332bade1ab0f8bf233441b857a1ced37a4dcc768325",
+      "afterSha256": "6bc0c154b0ba187e03913ea4576c1806fc53671e5e02ee4300ef233a2c8a1ec5"
+    },
+    {
+      "path": "catalog-data/electronics/zz-batch-2/tcl.json",
+      "beforeSha256": "6dc2d298026927d760ea8ed394d075a303434a5a82fcd73d473c2405bb046f99",
+      "afterSha256": "fcd06f3b0badd5a59758381c78f457f0ba20e8fc0a6fe45ea4fff96895542129"
+    },
+    {
+      "path": "catalog-data/taxonomy.json",
+      "beforeSha256": "f2779f5639c45483cf8490bf7f12bd33748234ca0d5e5eae7b42e09f5b8fb470",
+      "afterSha256": "3b0dc03dab64e350b3a019e208f9d6ccd17c7d1c1d25e8bfee0b4451046fb757"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "a3e5e77d6506ff78d74184bd0290e9314fc103103d6efd415c5ae55d7ca80b3c",
+      "afterSha256": "04a3d61796ecf7b54ea3ad437d117dced90c9558adce8289360db769aef6ad4b"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "11d77719e5dc6f622c3173585d2616ab2becd2924fb8e7500b370a1cc7eb1990",
+      "afterSha256": "2426cec7e2e17e6877b9755b432716073ef3798079c74ef22180da3706ce487f"
+    },
+    {
+      "path": "scripts/build-reviewed-manufacturer-model-roster.mjs",
+      "beforeSha256": "7c9879bef9ba74326c01a0493d845ad55a71c5e7cd45387392b9c55f92b40523",
+      "afterSha256": "ce9e131e86b4ae7c6b930becf22d3b32e164c568bb1a46cdea6746e009402a10"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "28f4ee6547825ad810132d2ebd3bff04f57d104155dfa5db6e6ade271e4fa7a2",
+      "afterSha256": "8571b9fbe930974e6fbc77b475edd127956ac19667cd03a27ca88b91c3fdc283"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "9c0f4b18a462d61d3af041c7123e25262645d5623e9bc9fc3e5665221654b00b",
+      "afterSha256": "3ecd311baf9859de22a835754a892872fbc8e7bd9204128668aa7b065b228e3f"
+    },
+    {
+      "path": "scripts/photo-led-core-review.mjs",
+      "beforeSha256": "7ef0ebd0596256923d585a2c05748df15ee9a9ffa5ac7e125e2e3107e2b52e38",
+      "afterSha256": "1c2ec842e1ed1d14077b6b2288899ff874a418d0a49a8080be5c258cce6132d3"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "ef1bb46ced2aefefa59b1f8993069f8bf5472ec754448df4a5e94802b83b2d6c",
+      "afterSha256": "68b3a276c314d5a337e5aaebb73ab3e58b6db41c7bfd0b7c8ada134840357d33"
+    },
+    {
+      "path": "scripts/staging/read-photo-led-core-catalog.sql",
+      "beforeSha256": "7815b1581abb15443e14bf55d1e00cf64ddb7fc2f52aa03232e13ae61f741d8c",
+      "afterSha256": "940dfd45621d5fc566b0f7169b7120fb98a0213fb333e144a6b751f61fc45bc9"
+    },
+    {
+      "path": "scripts/staging/read-television-model-catalog-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "66125a77f842fed219832acfecab75448bb7689c4e0bc7f02b499ceabb238be0"
+    },
+    {
+      "path": "scripts/test-creator-label-related-photos.mjs",
+      "beforeSha256": "75eb7fb6f1240a2511d0d3253b4cd6298296c18f2cd1ecad97ac4f447fc8792e",
+      "afterSha256": "bcc1c1955763b1f102e7fc93b5a1cf3ad15e1eb69428d280fccee2494697d58e"
+    },
+    {
+      "path": "scripts/test-creator-tagged-fitness-browse.mjs",
+      "beforeSha256": "e6f123b18e7ed8379e47399301ece0046d7e763181b4c5d1df50dddc9933450d",
+      "afterSha256": "4d368b848a60fbf11dc66c9eab87548c0fc1957cdf3350835ab736476e5e4fbd"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "80ca29cc02b170a26fcd7bb4ddfcd7f7eb188c6e1a3733d6e44902f00413e305",
+      "afterSha256": "ce681d13074cd31e252501b88487d6e456a4c9665c2884f62bdc8e7ac753c976"
+    },
+    {
+      "path": "scripts/test-photo-led-core-review.mjs",
+      "beforeSha256": "66697fbc13310d7dace8019c7fbe91a66c16dc534e80e0bc1e8fb3148f0deb1d",
+      "afterSha256": "9b644fe558100ab80ee98145dea67a980ae412d8c7ce1f8163a1c9e13373cca0"
+    },
+    {
+      "path": "scripts/test-reviewed-television-model-catalog.mjs",
+      "beforeSha256": null,
+      "afterSha256": "ae7809399c16dc6246e59bca7498ba4f2ed6f1fdab6e8cdb72e8c0a7072031d7"
+    },
+    {
+      "path": "scripts/test-staging-television-model-catalog-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "317148ac838ffd45d730504ae7c8d5f386194faa4b609363cb69d17982712775"
+    }
+  ]
+}

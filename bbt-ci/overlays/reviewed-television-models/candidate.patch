@@ -1,0 +1,474 @@
+diff --git a/catalog-data/electronics/zz-batch-2/hisense.json b/catalog-data/electronics/zz-batch-2/hisense.json
+index 417dc206..7b4a6a16 100644
+--- a/catalog-data/electronics/zz-batch-2/hisense.json
++++ b/catalog-data/electronics/zz-batch-2/hisense.json
+@@ -1 +1 @@
+-{"kind":"catalog","version":1,"category":"electronics","brand":{"slug":"hisense","name":"Hisense","websiteUrl":"https://www.hisense-usa.com","description":"Hisense televisions and projectors"},"families":[{"slug":"uled","name":"ULED TVs","subcategoryPath":["televisions"]},{"slug":"laser-tv","name":"Laser TV","subcategoryPath":["televisions"]}],"products":[{"slug":"hisense-u8n","name":"U8N","family":"uled","subcategoryPath":["televisions"]},{"slug":"hisense-u7n","name":"U7N","family":"uled","subcategoryPath":["televisions"]},{"slug":"hisense-u6n","name":"U6N","family":"uled","subcategoryPath":["televisions"]},{"slug":"hisense-u8k","name":"U8K","family":"uled","subcategoryPath":["televisions"]},{"slug":"hisense-u7k","name":"U7K","family":"uled","subcategoryPath":["televisions"]},{"slug":"hisense-u6k","name":"U6K","family":"uled","subcategoryPath":["televisions"]},{"slug":"hisense-l9h","name":"L9H Laser TV","family":"laser-tv","subcategoryPath":["televisions"],"modelNumber":"L9H"},{"slug":"hisense-l5h","name":"L5H Laser TV","family":"laser-tv","subcategoryPath":["televisions"],"modelNumber":"L5H"},{"slug":"hisense-px3-pro","name":"PX3-PRO Laser Cinema","family":"laser-tv","subcategoryPath":["televisions"],"modelNumber":"PX3-PRO"},{"slug":"hisense-c1","name":"C1 Laser Mini Projector","family":"laser-tv","subcategoryPath":["televisions"],"modelNumber":"C1"}]}
++{"kind":"catalog","version":1,"category":"electronics","brand":{"slug":"hisense","name":"Hisense","websiteUrl":"https://www.hisense-usa.com","description":"Hisense televisions and projectors"},"families":[{"slug":"uled","name":"ULED TVs","subcategoryPath":["televisions"]},{"slug":"laser-tv","name":"Laser TV","subcategoryPath":["televisions"]},{"slug":"television-models","name":"Television Models","subcategoryPath":["televisions","television-models"]}],"products":[{"slug":"hisense-u8n","name":"U8N","family":"uled","subcategoryPath":["televisions"]},{"slug":"hisense-u7n","name":"U7N","family":"uled","subcategoryPath":["televisions"]},{"slug":"hisense-u6n","name":"U6N","family":"uled","subcategoryPath":["televisions"]},{"slug":"hisense-u8k","name":"U8K","family":"uled","subcategoryPath":["televisions"]},{"slug":"hisense-u7k","name":"U7K","family":"uled","subcategoryPath":["televisions"]},{"slug":"hisense-u6k","name":"U6K","family":"uled","subcategoryPath":["televisions"]},{"slug":"hisense-l9h","name":"L9H Laser TV","family":"laser-tv","subcategoryPath":["televisions"],"modelNumber":"L9H"},{"slug":"hisense-l5h","name":"L5H Laser TV","family":"laser-tv","subcategoryPath":["televisions"],"modelNumber":"L5H"},{"slug":"hisense-px3-pro","name":"PX3-PRO Laser Cinema","family":"laser-tv","subcategoryPath":["televisions"],"modelNumber":"PX3-PRO"},{"slug":"hisense-c1","name":"C1 Laser Mini Projector","family":"laser-tv","subcategoryPath":["televisions"],"modelNumber":"C1"},{"slug":"hisense-65qd6qf","name":"QD6 TV 65QD6QF","family":"television-models","subcategoryPath":["televisions","television-models"],"modelNumber":"65QD6QF","source":{"type":"manufacturer","url":"https://www.hisense-usa.com/support/televisions-65-class-qd6-series-hi-qled-4k-fire-tv-65qd6qf","lastVerifiedAt":"2026-12-27","market":"US","scope":"manufacturer-family-page"},"variants":[]},{"slug":"hisense-75qd6qf","name":"QD6 TV 75QD6QF","family":"television-models","subcategoryPath":["televisions","television-models"],"modelNumber":"75QD6QF","source":{"type":"manufacturer","url":"https://www.hisense-usa.com/support/televisions-75-class-qd6-series-hi-qled-4k-fire-tv-75qd6qf","lastVerifiedAt":"2026-12-27","market":"US","scope":"manufacturer-family-page"},"variants":[]},{"slug":"hisense-100qd6qf","name":"QD6 TV 100QD6QF","family":"television-models","subcategoryPath":["televisions","television-models"],"modelNumber":"100QD6QF","source":{"type":"manufacturer","url":"https://www.hisense.com/us/en/tv/qd6-series/100-class-hi-qled-4k-fire-tv-100qd6qf","lastVerifiedAt":"2026-12-27","market":"US","scope":"exact-product-page"},"variants":[]}]}
+diff --git a/catalog-data/electronics/zz-batch-2/tcl.json b/catalog-data/electronics/zz-batch-2/tcl.json
+index 5dde434e..faacf273 100644
+--- a/catalog-data/electronics/zz-batch-2/tcl.json
++++ b/catalog-data/electronics/zz-batch-2/tcl.json
+@@ -1 +1 @@
+-{"kind":"catalog","version":1,"category":"electronics","brand":{"slug":"tcl","name":"TCL","websiteUrl":"https://www.tcl.com","description":"TCL televisions and displays"},"families":[{"slug":"qm","name":"QM Series","subcategoryPath":["televisions"]},{"slug":"q","name":"Q Series","subcategoryPath":["televisions"]},{"slug":"alto","name":"Alto","subcategoryPath":["audio","home-audio"]},{"slug":"nxtpaper","name":"NXTPAPER","subcategoryPath":["computers","tablets"]}],"products":[{"slug":"tcl-qm8","name":"QM8","family":"qm","subcategoryPath":["televisions"]},{"slug":"tcl-qm7","name":"QM7","family":"qm","subcategoryPath":["televisions"]},{"slug":"tcl-q7","name":"Q7","family":"q","subcategoryPath":["televisions"]},{"slug":"tcl-q6","name":"Q6","family":"q","subcategoryPath":["televisions"]},{"slug":"tcl-6-series-r655","name":"6-Series R655","family":"q","subcategoryPath":["televisions"],"modelNumber":"R655"},{"slug":"tcl-5-series-s555","name":"5-Series S555","family":"q","subcategoryPath":["televisions"],"modelNumber":"S555"},{"slug":"tcl-alto-9-plus","name":"Alto 9 Plus","family":"alto","subcategoryPath":["audio","home-audio"]},{"slug":"tcl-alto-8i","name":"Alto 8i","family":"alto","subcategoryPath":["audio","home-audio"]},{"slug":"tcl-alto-6-plus","name":"Alto 6 Plus","family":"alto","subcategoryPath":["audio","home-audio"]},{"slug":"tcl-nxtpaper-11","name":"NXTPAPER 11","family":"nxtpaper","subcategoryPath":["computers","tablets"]}]}
++{"kind":"catalog","version":1,"category":"electronics","brand":{"slug":"tcl","name":"TCL","websiteUrl":"https://www.tcl.com","description":"TCL televisions and displays"},"families":[{"slug":"qm","name":"QM Series","subcategoryPath":["televisions"]},{"slug":"q","name":"Q Series","subcategoryPath":["televisions"]},{"slug":"alto","name":"Alto","subcategoryPath":["audio","home-audio"]},{"slug":"nxtpaper","name":"NXTPAPER","subcategoryPath":["computers","tablets"]},{"slug":"television-models","name":"Television Models","subcategoryPath":["televisions","television-models"]}],"products":[{"slug":"tcl-qm8","name":"QM8","family":"qm","subcategoryPath":["televisions"]},{"slug":"tcl-qm7","name":"QM7","family":"qm","subcategoryPath":["televisions"]},{"slug":"tcl-q7","name":"Q7","family":"q","subcategoryPath":["televisions"]},{"slug":"tcl-q6","name":"Q6","family":"q","subcategoryPath":["televisions"]},{"slug":"tcl-6-series-r655","name":"6-Series R655","family":"q","subcategoryPath":["televisions"],"modelNumber":"R655"},{"slug":"tcl-5-series-s555","name":"5-Series S555","family":"q","subcategoryPath":["televisions"],"modelNumber":"S555"},{"slug":"tcl-alto-9-plus","name":"Alto 9 Plus","family":"alto","subcategoryPath":["audio","home-audio"]},{"slug":"tcl-alto-8i","name":"Alto 8i","family":"alto","subcategoryPath":["audio","home-audio"]},{"slug":"tcl-alto-6-plus","name":"Alto 6 Plus","family":"alto","subcategoryPath":["audio","home-audio"]},{"slug":"tcl-nxtpaper-11","name":"NXTPAPER 11","family":"nxtpaper","subcategoryPath":["computers","tablets"]},{"slug":"tcl-98qm6k","name":"QM6K TV 98QM6K","family":"television-models","subcategoryPath":["televisions","television-models"],"modelNumber":"98QM6K","source":{"type":"manufacturer","url":"https://support.tcl.com/en_US/qm6-series","lastVerifiedAt":"2026-12-27","market":"US","scope":"manufacturer-family-page"},"variants":[]},{"slug":"tcl-65qm7k","name":"QM7K TV 65QM7K","family":"television-models","subcategoryPath":["televisions","television-models"],"modelNumber":"65QM7K","source":{"type":"manufacturer","url":"https://support.tcl.com/en_US/qm-series-google-tvs/qm7k-series","lastVerifiedAt":"2026-12-27","market":"US","scope":"manufacturer-family-page"},"variants":[]},{"slug":"tcl-65qm8k","name":"QM8K TV 65QM8K","family":"television-models","subcategoryPath":["televisions","television-models"],"modelNumber":"65QM8K","source":{"type":"manufacturer","url":"https://support.tcl.com/en_US/qm-series-google-tvs/qm8-series","lastVerifiedAt":"2026-12-27","market":"US","scope":"manufacturer-family-page"},"variants":[]}]}
+diff --git a/catalog-data/taxonomy.json b/catalog-data/taxonomy.json
+index 6514d145..71555ef5 100644
+--- a/catalog-data/taxonomy.json
++++ b/catalog-data/taxonomy.json
+@@ -23,7 +23,9 @@
+         { "slug": "phones", "name": "Phones", "sortOrder": 20, "subcategories": [
+           { "slug": "phone-cases", "name": "Phone Cases", "sortOrder": 21 }
+         ] },
+-        { "slug": "televisions", "name": "Televisions", "sortOrder": 25 },
++        { "slug": "televisions", "name": "Televisions", "sortOrder": 25, "subcategories": [
++          { "slug": "television-models", "name": "Television Models", "sortOrder": 26 }
++        ] },
+         {
+           "slug": "computers",
+           "name": "Computers",
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index 9e89e05b..cd00cb8a 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -17,6 +17,8 @@ import sony from "../catalog-data/electronics/sony.json" with {type:"json"};
+ import canon from "../catalog-data/electronics/canon.json" with {type:"json"};
+ import nikon from "../catalog-data/electronics/nikon.json" with {type:"json"};
+ import otterbox from "../catalog-data/electronics/otterbox.json" with {type:"json"};
++import hisense from "../catalog-data/electronics/zz-batch-2/hisense.json" with {type:"json"};
++import tcl from "../catalog-data/electronics/zz-batch-2/tcl.json" with {type:"json"};
+ import shoei from "../catalog-data/automotive/shoei.json" with {type:"json"};
+ import arai from "../catalog-data/automotive/arai.json" with {type:"json"};
+ import ducati from "../catalog-data/automotive/ducati.json" with {type:"json"};
+@@ -264,8 +266,8 @@ function automotiveFacet(identity:string,mode:CreatorAutomotiveMode):Facet|null|
+ }
+ 
+ const electronicsTaxonomy=taxonomy.categories.find(c=>c.slug==="electronics");
+-const electronicsDepartments=new Map(electronicsTaxonomy?.subcategories?.filter(d=>d.slug==="audio"||d.slug==="cameras"||d.slug==="phones").map(d=>[d.slug,d])??[]);
+-const reviewedElectronicsMakers:typeof reviewedMakers=[jbl,sony,canon,nikon,otterbox,bowers,klipsch,bangOlufsen,pioneerDj];
++const electronicsDepartments=new Map(electronicsTaxonomy?.subcategories?.filter(d=>d.slug==="audio"||d.slug==="cameras"||d.slug==="phones"||d.slug==="televisions").map(d=>[d.slug,d])??[]);
++const reviewedElectronicsMakers:typeof reviewedMakers=[jbl,sony,canon,nikon,otterbox,bowers,klipsch,bangOlufsen,pioneerDj,hisense,tcl];
+ for(const maker of reviewedElectronicsMakers)for(const p of maker.products){
+  const department=electronicsDepartments.get(p.subcategoryPath[0]),leaf=department?.subcategories?.find(x=>x.slug===p.subcategoryPath[1]);
+  if(!department||!leaf||p.subcategoryPath.length!==2||p.source?.type!=="manufacturer"||p.source.market!=="US")continue;
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index 88d39a89..a6e425e4 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -588,6 +588,9 @@
+   {"brand":"hilti","slug":"hilti-te-30-a36","name":"TE 30-A36 Cordless Rotary Hammer","model":"TE 30-A36","category":"automotive"},
+   {"brand":"hilti","slug":"hilti-te-4-22","name":"TE 4-22 Cordless Rotary Hammer","model":"TE 4-22","category":"automotive"},
+   {"brand":"hilti","slug":"hilti-te-6-22","name":"TE 6-22 Cordless Rotary Hammer","model":"TE 6-22","category":"automotive"},
++  {"brand":"hisense","slug":"hisense-100qd6qf","name":"QD6 TV 100QD6QF","model":"100QD6QF","category":"electronics"},
++  {"brand":"hisense","slug":"hisense-65qd6qf","name":"QD6 TV 65QD6QF","model":"65QD6QF","category":"electronics"},
++  {"brand":"hisense","slug":"hisense-75qd6qf","name":"QD6 TV 75QD6QF","model":"75QD6QF","category":"electronics"},
+   {"brand":"hisense","slug":"hisense-c1","name":"C1 Laser Mini Projector","model":"C1","category":"electronics"},
+   {"brand":"hisense","slug":"hisense-l5h","name":"L5H Laser TV","model":"L5H","category":"electronics"},
+   {"brand":"hisense","slug":"hisense-l9h","name":"L9H Laser TV","model":"L9H","category":"electronics"},
+@@ -1387,6 +1390,9 @@
+   {"brand":"tamron","slug":"tamron-70-180-f2-8-di-iii-vxd-g2","name":"70-180mm F2.8 Di III VXD G2","model":null,"category":"electronics"},
+   {"brand":"tcl","slug":"tcl-5-series-s555","name":"5-Series S555","model":"S555","category":"electronics"},
+   {"brand":"tcl","slug":"tcl-6-series-r655","name":"6-Series R655","model":"R655","category":"electronics"},
++  {"brand":"tcl","slug":"tcl-65qm7k","name":"QM7K TV 65QM7K","model":"65QM7K","category":"electronics"},
++  {"brand":"tcl","slug":"tcl-65qm8k","name":"QM8K TV 65QM8K","model":"65QM8K","category":"electronics"},
++  {"brand":"tcl","slug":"tcl-98qm6k","name":"QM6K TV 98QM6K","model":"98QM6K","category":"electronics"},
+   {"brand":"tcl","slug":"tcl-alto-6-plus","name":"Alto 6 Plus","model":null,"category":"electronics"},
+   {"brand":"tcl","slug":"tcl-alto-8i","name":"Alto 8i","model":null,"category":"electronics"},
+   {"brand":"tcl","slug":"tcl-alto-9-plus","name":"Alto 9 Plus","model":null,"category":"electronics"},
+diff --git a/scripts/build-reviewed-manufacturer-model-roster.mjs b/scripts/build-reviewed-manufacturer-model-roster.mjs
+index 12b9e83c..67cb4e9e 100644
+--- a/scripts/build-reviewed-manufacturer-model-roster.mjs
++++ b/scripts/build-reviewed-manufacturer-model-roster.mjs
+@@ -18,7 +18,11 @@ const WITHHELD_GENERIC_MODEL_KEYS=new Set(["jbl/jbl-charge-5","jbl/jbl-boombox-3
+ // A socket or rail can be shared across sets. Only typed exact set selection
+ // is reviewed; printed kit recognition and trade codes need separate evidence.
+ "tekton/tekton-shd91106","tekton/tekton-shd91114","tekton/tekton-sid91401",
+-"gearwrench/gearwrench-80552","gearwrench/gearwrench-80553","gearwrench/gearwrench-80565"]);
++ "gearwrench/gearwrench-80552","gearwrench/gearwrench-80553","gearwrench/gearwrench-80565",
++ // Manufacturer documentation supports exact typed model choices only;
++ // a television label can include adjacent serials and regional model suffixes.
++ "hisense/hisense-65qd6qf","hisense/hisense-75qd6qf","hisense/hisense-100qd6qf",
++ "tcl/tcl-98qm6k","tcl/tcl-65qm7k","tcl/tcl-65qm8k"]);
+ // Home source pages verify exact model fields, never a model from a generic
+ // product name or a package-specific page. Keep this first cohort explicit.
+ // The manufacturer order table proves these four complete measuring-tool
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 2fef210f..363d7653 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -18,7 +18,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+  if(["llbean-manual","llbean-manual-off"].includes(knownBrandMode))return knownBrandMode;
+  if(knownBrandMode==="arai-helmet-manual"&&["on","off"].includes(weakMakerGuidanceMode))return (weakMakerLedgerMode?"weak-maker-ledger-":"weak-maker-guidance-")+weakMakerGuidanceMode;
+- if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
++ if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"){
+   if(["mitutoyo-legacy","mitutoyo-legacy-off","starrett-manual","starrett-manual-off"].includes(knownBrandMode))return knownBrandMode;
+   if(["mitutoyo-model-on","mitutoyo-model-off","stanley-model-on","stanley-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index 4ce2bb7b..bebf613f 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "1787f8e8afd0fff590f446034b12bf612e18e03789719eef7737e639b5d607cf",
+-  "starterSha256": "53cc9ce04f4fc83c638af6b1eaa6480226899272a9b9bb7d59547ed028187339",
++  "manifestSha256": "4cc4bdfbdc2d21e295a5bfb6f2963f4f02d7f4d264fa04f04d2892bc8dd87721",
++  "starterSha256": "8a6029d572deb0518a821d929faa141da9b72dca3ba5c4d86647fc20433d50c8",
+   "manifest": {
+     "files": 257,
+     "brands": 251,
+-    "products": 1595,
+-    "sourceBackedProducts": 533,
++    "products": 1601,
++    "sourceBackedProducts": 539,
+     "directCodeProducts": 25,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+     "brands": 251,
+-    "products": 1595,
++    "products": 1601,
+     "directCodeProducts": 25,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1471,
++    "noSupportedCodes": 1477,
+     "globallySuggestible": 25,
+     "globallySuggestibleWithVariantIndexes": 124,
+     "suggestibleWithinBrand": 124,
+@@ -61,10 +61,10 @@
+       },
+       {
+         "category": "electronics",
+-        "products": 596,
++        "products": 602,
+         "directCodeProducts": 0,
+         "variantOnlyProducts": 12,
+-        "noSupportedCodes": 584,
++        "noSupportedCodes": 590,
+         "globallySuggestible": 0,
+         "globallySuggestibleWithVariantIndexes": 12,
+         "suggestibleWithinBrand": 12
+diff --git a/scripts/photo-led-core-review.mjs b/scripts/photo-led-core-review.mjs
+index e7075319..b125fee1 100644
+--- a/scripts/photo-led-core-review.mjs
++++ b/scripts/photo-led-core-review.mjs
+@@ -21,7 +21,7 @@ const catalogProbes=Object.freeze([
+  ["variantBarcode","scripts/staging-variant-barcode-readiness.sql","8a9ee3dc3e5d74ffcd9fcaaf13435fd0de6f43bd71c5d7c3cae29c0201c0e275"],
+  ["fashion","scripts/staging/read-reviewed-fashion-catalog-readiness.sql","77eca60262d6ed3a79470e8c658931a710a7dba6db6ad0ef863c2aee4bd5e64e"],
+ ].map(Object.freeze));
+-const taxonomyPath="catalog-data/taxonomy.json",taxonomySha="f2779f5639c45483cf8490bf7f12bd33748234ca0d5e5eae7b42e09f5b8fb470";
++const taxonomyPath="catalog-data/taxonomy.json",taxonomySha="3b0dc03dab64e350b3a019e208f9d6ccd17c7d1c1d25e8bfee0b4451046fb757";
+ const sourceRead=path=>readFileSync(new URL("../"+path,import.meta.url));
+ const flags=["projectVerified","functionalAuthorizationVerified","physicalDeviceVerified","deploymentAuthorized"];
+ const noAttestations=()=>Object.fromEntries(flags.map(k=>[k,false]));
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 85f51593..7ef1f078 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -336,6 +336,10 @@ const baseSuites = Object.freeze({
+   redBullAdjacentSplitCropRecovery:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"redbull-split-crop-recovery",PENCHANT_SMOKE_DIRECT_LOCAL_CROP_RECOVERY:"on",PENCHANT_SMOKE_COMPACT_LOCAL_LABEL_RECOVERY:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   redBullAdjacentSplitVetoOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"redbull-split-veto-on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   redBullAdjacentSplitVetoOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"redbull-split-veto-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  televisionHisenseCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-hisense"},
++  webkitTelevisionHisenseCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-hisense",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  televisionTclCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-tcl"},
++  webkitTelevisionTclCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-tcl",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   garageOpenerChamberlainViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"garage-opener-chamberlain",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   garageOpenerGenieViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"garage-opener-genie",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   garageSealMdCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"garage-seal-md-manual",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/staging/read-photo-led-core-catalog.sql b/scripts/staging/read-photo-led-core-catalog.sql
+index ac48070d..2eee38ee 100644
+--- a/scripts/staging/read-photo-led-core-catalog.sql
++++ b/scripts/staging/read-photo-led-core-catalog.sql
+@@ -258,6 +258,7 @@ with recursive expected(category_slug,category_name,slugs,names) as (
+  ('electronics','Electronics',array['phones']::text[],array['Phones']::text[]),
+  ('electronics','Electronics',array['phones','phone-cases']::text[],array['Phones','Phone Cases']::text[]),
+  ('electronics','Electronics',array['televisions']::text[],array['Televisions']::text[]),
++ ('electronics','Electronics',array['televisions','television-models']::text[],array['Televisions','Television Models']::text[]),
+  ('electronics','Electronics',array['computers']::text[],array['Computers']::text[]),
+  ('electronics','Electronics',array['computers','laptops']::text[],array['Computers','Laptops']::text[]),
+  ('electronics','Electronics',array['computers','tablets']::text[],array['Computers','Tablets']::text[]),
+diff --git a/scripts/staging/read-television-model-catalog-readiness.sql b/scripts/staging/read-television-model-catalog-readiness.sql
+new file mode 100644
+index 00000000..a2216a5a
+--- /dev/null
++++ b/scripts/staging/read-television-model-catalog-readiness.sql
+@@ -0,0 +1,56 @@
++-- Public manufacturer name and taxonomy metadata only. Separate Staging
++-- authorization is required even to run these read-only checks.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected(brand_slug,brand_name,product_slug,product_name,family_slug,family_name,model_number) as (
++ values
++  ('hisense', 'Hisense', 'hisense-65qd6qf', 'QD6 TV 65QD6QF', 'television-models', 'Television Models', '65QD6QF'),
++  ('hisense', 'Hisense', 'hisense-75qd6qf', 'QD6 TV 75QD6QF', 'television-models', 'Television Models', '75QD6QF'),
++  ('hisense', 'Hisense', 'hisense-100qd6qf', 'QD6 TV 100QD6QF', 'television-models', 'Television Models', '100QD6QF'),
++  ('tcl', 'TCL', 'tcl-98qm6k', 'QM6K TV 98QM6K', 'television-models', 'Television Models', '98QM6K'),
++  ('tcl', 'TCL', 'tcl-65qm7k', 'QM7K TV 65QM7K', 'television-models', 'Television Models', '65QM7K'),
++  ('tcl', 'TCL', 'tcl-65qm8k', 'QM8K TV 65QM8K', 'television-models', 'Television Models', '65QM8K')
++), inspection as (
++ select e.*,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++  (select count(*) from public.catalog_brands b where b.slug=e.brand_slug and b.name=e.brand_name) as maker_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++   where b.slug=e.brand_slug and lower(trim(p.name))=lower(trim(e.product_name))) as name_claims,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++   where b.slug=e.brand_slug and upper(trim(p.model_number))=upper(trim(e.model_number))) as model_claims,
++  (select count(*) from public.catalog_subcategories s join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++   join public.catalog_categories c on c.id=s.category_id where c.slug='electronics' and c.name='Electronics'
++   and s.slug=e.family_slug and s.name=e.family_name and root.slug='televisions' and root.name='Televisions'
++   and root.category_id=s.category_id and root.parent_subcategory_id is null) as path_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++   where p.slug=e.product_slug and b.slug=e.brand_slug and b.name=e.brand_name and p.name=e.product_name and p.model_number=e.model_number) as exact_identity,
++  (select count(*) from public.catalog_products p join public.catalog_subcategories s on s.id=p.subcategory_id
++   join public.catalog_subcategories root on root.id=s.parent_subcategory_id join public.catalog_categories c on c.id=s.category_id
++   join public.catalog_product_families f on f.id=p.family_id where p.slug=e.product_slug and c.slug='electronics'
++   and c.name='Electronics' and s.slug=e.family_slug and s.name=e.family_name
++   and root.slug='televisions' and root.name='Televisions' and root.category_id=s.category_id and root.parent_subcategory_id is null
++   and f.brand_id=p.brand_id and f.slug=e.family_slug and f.name=e.family_name and f.subcategory_id=s.id) as exact_path_family,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug and p.status='active'
++   and p.release_year is null and p.model_number=e.model_number and p.upc is null and p.gtin is null and p.mpn is null
++   and not exists(select 1 from public.catalog_product_variants v where v.product_id=p.id)) as exact_parent
++ from expected e
++), outcomes as (
++ select product_slug,product_name,brand_slug,
++ case when slug_count=0 then 'missing-parent'
++      when slug_count<>1 or maker_count<>1 then 'ambiguous-identity'
++      when exact_identity<>1 then 'identity-mismatch'
++      when name_claims<>1 then 'name-collision'
++      when model_claims<>1 then 'model-collision'
++      when path_count<>1 or exact_path_family<>1 then 'path-family-mismatch'
++      when exact_parent<>1 then 'unexpected-package-or-status'
++      else 'exact-reviewed-model' end as outcome
++ from inspection
++)
++select jsonb_build_object('scope','public television model metadata only; not physical identity, panel size, serial, suffix, package or availability',
++ 'expected_count',count(*),'exact_count',count(*) filter(where outcome='exact-reviewed-model'),
++ 'television_models_present',count(*)=6 and bool_and(outcome='exact-reviewed-model'),
++ 'apply_approved',false,'physical_device_tested',false,
++ 'rows',jsonb_agg(to_jsonb(outcomes) order by product_slug)) as television_model_readiness
++from outcomes;
++rollback;
+diff --git a/scripts/test-creator-label-related-photos.mjs b/scripts/test-creator-label-related-photos.mjs
+index 0b209c38..90e9e403 100644
+--- a/scripts/test-creator-label-related-photos.mjs
++++ b/scripts/test-creator-label-related-photos.mjs
+@@ -174,3 +174,12 @@ test("related lighting photos require exact Hue named size, or exact Govee marke
+   assert.deepEqual(creatorLabelRelatedPhotos(privateAnchor,rows,new Set(),()=>true,label,true),[b]);
+  }
+ });
++
++test("television model related photos require exact selected model and permit no suffix, private or wrong-maker sibling",()=>{
++ const tv=(n,label,extra={})=>row(n,{category:"electronics",brand:"Hisense",product_label:label,...extra});
++ const a=tv(81,"QD6 TV 100QD6QF"),b=tv(82,a.product_label);
++ const bad=[tv(83,"QD6 TV 100QD6QFM"),tv(84,"QD6 TV 65QD6QF"),tv(85,a.product_label,{brand:"TCL"}),tv(86,a.product_label,{catalog_product_id:id(99)}),tv(87,a.product_label,{image_url:stage+"/storage/v1/object/product-images/"+id(187)+"/1797850000000-a1.png"})];
++ const photos=[a,b,...bad];
++ assert.deepEqual(creatorLabelRelatedPhotos(a,photos,new Set(),()=>true,null,true,false,true),[b]);
++ assert.deepEqual(creatorLabelRelatedPhotos(a,photos,new Set(),()=>true,null,true,false,false),[]);
++});
+diff --git a/scripts/test-creator-tagged-fitness-browse.mjs b/scripts/test-creator-tagged-fitness-browse.mjs
+index 79c25228..6695ad02 100644
+--- a/scripts/test-creator-tagged-fitness-browse.mjs
++++ b/scripts/test-creator-tagged-fitness-browse.mjs
+@@ -476,3 +476,16 @@ test("socket sets from two reviewed makers share a leaf, with exact creator tags
+  for(const doc of docs)for(const p of doc.products){const maker=chooseCreatorTaggedFitnessStep(rows,leaf,doc.brand.slug),picked=chooseCreatorTaggedFitnessStep(rows,maker,p.slug);assert.deepEqual(creatorTaggedFitnessPhotos(rows,picked).map(x=>x.product_label),[p.name]);}
+  assert.deepEqual(creatorTaggedFitnessRows(data,head,new Map(),false,"automotive"),[]);
+ });
++
++test("reviewed television model labels create an exact maker-first electronics photo funnel without size or model inference",()=>{
++ const tv=(n,maker,label,extra={})=>photo(n,{category:"electronics",brand:maker,product_label:label,...extra});
++ const a=tv(201,"Hisense","QD6 TV 100QD6QF"),b=tv(202,"Hisense","QD6 TV 65QD6QF"),c=tv(203,"TCL","QM8K TV 65QM8K"),d=tv(204,"TCL","QM6K TV 98QM6K");
++ const bad=[tv(205,"Hisense","QD6"),tv(206,"Hisense","QD6 TV 100QD6QFM"),tv(207,"TCL",a.product_label),tv(208,"TCL","QM8K TV 65QM8K Pro"),tv(209,"Hisense",a.product_label,{catalog_product_id:id(99)}),tv(210,"Hisense",a.product_label,{moderation:{product_id:id(210),status:"pending",is_hidden:false,is_blurred:false}}),tv(211,"TCL",c.product_label,{image_url:"https://vmyxehlsuxkgfebbbzmv.supabase.co/storage/v1/object/product-images/private.jpg"})];
++ const all=[a,b,c,d,...bad],ids=new Set(all.map(x=>x.id));
++ const rows=creatorTaggedFitnessRows(all,ids,new Map(),true,"electronics",()=>{throw Error("private television label must not be read");});
++ assert.deepEqual(rows.map(x=>x.photo),[a,b,c,d]);
++ let s={};for(const step of ["televisions","television-models","hisense","hisense-100qd6qf"])s=chooseCreatorTaggedFitnessStep(rows,s,step);
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,s),[a]);assert.equal(creatorTaggedFitnessHeading(rows,s),"QD6 TV 100QD6QF");
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,{department:"televisions",equipment:"television-models",brand:"tcl"}),[c,d]);
++ assert.deepEqual(creatorTaggedFitnessRows(all,ids,new Map(),false,"electronics"),[]);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index d904f563..17e3fae2 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -17857,6 +17857,26 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(pair,true,"Bialetti","Moka Express",{id:null,category:"home",creatorLeaf:"Coffee Makers"});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
++        if(["television-hisense","television-tcl"].includes(knownBrandMode)){
++          const hisense=knownBrandMode==="television-hisense",maker=hisense?"Hisense":"TCL",model=hisense?"100QD6QF":"98QM6K",alternative=hisense?"65QD6QF":"65QM7K",other=hisense?"98QM6K":"100QD6QF",product=(hisense?"QD6":"QM6K")+" TV "+model,otherProduct=(hisense?"QD6":"QM7K")+" TV "+alternative;
++          const button=name=>page.getByRole("button",{name,exact:true});
++          const original=await labelBytes(["FIXTURE DISPLAY"]);
++          await pickPhoto(original,"fixture-unmarked-television.png");
++          await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
++          assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);assert.equal(publishWrites,0);
++          await brand.fill(maker);await button("Brand suggestion: "+maker).press("Enter");
++          const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await search.fill(other);
++          await visibleText("No matching products for "+maker+". You can still post.").waitFor();
++          await search.fill(alternative);await button("Product suggestion: "+otherProduct+", "+alternative).press("Enter");
++          await visibleText("Electronics · Filled from the product").waitFor();await button("Change selected product").press("Enter");
++          await search.fill(model);await button("Product suggestion: "+product+", "+model).press("Enter");
++          await visibleText("Electronics · Filled from the product").waitFor();await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
++          assert.equal(await button("Add official product page").count(),0);assert.equal(await page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}).inputValue(),"");
++          assert.equal(await brand.inputValue(),maker);assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,product,{id:null,category:"electronics",creatorDepartment:"Televisions",creatorLeaf:"Television Models"});
++          completeCreatorEndpoint(knownBrandMode);
++          console.log("Synthetic television: explicit typed model choice preserved original photo and returning viewer; no variant, device identity or optional source inferred.");return;
++        }
+         if(["garage-opener-chamberlain","garage-opener-genie"].includes(knownBrandMode)){
+           const genie=knownBrandMode==="garage-opener-genie",maker=genie?"Genie":"Chamberlain",model=genie?"6172":"B4613T",alternative=genie?"7155":"B4603T",wrong=genie?"B6713T":"2055",product="Garage Door Opener "+model;
+           const button=name=>page.getByRole("button",{name,exact:true});
+diff --git a/scripts/test-photo-led-core-review.mjs b/scripts/test-photo-led-core-review.mjs
+index bf9d9aa3..35c396e5 100644
+--- a/scripts/test-photo-led-core-review.mjs
++++ b/scripts/test-photo-led-core-review.mjs
+@@ -21,7 +21,7 @@ test("two fixed offline phases are exact, byte-pinned and refuse tampered probe
+  for(const [phase,paths] of [["schema",["scripts/staging/read-optional-candidate-capabilities.sql","scripts/staging/read-private-ledger-owner-metadata.sql","scripts/staging/read-photo-upload-barcode-schema.sql","scripts/staging/read-photo-session-proof-readiness.sql","scripts/staging-photo-upload-readiness.sql","scripts/staging/read-private-collection-capabilities.sql","scripts/staging/read-owner-post-removal-shape.sql"]],["catalog",["scripts/staging-photo-barcode-readiness.sql","scripts/staging-variant-barcode-readiness.sql","scripts/staging/read-reviewed-fashion-catalog-readiness.sql","catalog-data/taxonomy.json"]]]){
+   for(const path of paths)assert.throws(()=>preparePhotoLedCoreReview(phase,p=>p===path?Buffer.concat([read(p),Buffer.from("\n")]):read(p)),/source changed/);
+  }
+- assert.throws(()=>preparePhotoLedCoreReview("apply"));assert.equal(coreTaxonomyPaths().length,116);assert.ok(coreTaxonomyPaths().some(r=>r.path.length===3));
++ assert.throws(()=>preparePhotoLedCoreReview("apply"));assert.equal(coreTaxonomyPaths().length,117);assert.ok(coreTaxonomyPaths().some(r=>r.path.length===3));
+  const home=coreTaxonomyPaths().filter(r=>r.category==="home"&&r.path[0]==="home-improvement").map(r=>r.path.join("/"));
+  assert.deepEqual(home,["home-improvement","home-improvement/garage-door-insulation","home-improvement/rigid-foam-insulation","home-improvement/garage-door-bottom-seals","home-improvement/garage-door-perimeter-seals","home-improvement/garage-door-thresholds","home-improvement/garage-door-openers"]);
+ });
+@@ -105,7 +105,7 @@ test("catalog phase checks every depth-three taxonomy path, reviewed fashion ros
+  create index catalog_product_variants_gtin_idx on catalog_product_variants(gtin);`);
+  let receipt=await parse(db,"catalog");let summary=summarizePhotoLedCoreReview("catalog",receipt);
+  assert.equal(summary.groups.length,4);assert.ok(summary.groups.every(g=>g.status==="reported-mismatch"));
+- assert.ok(flags.every(k=>summary[k]===false));assert.equal(groups(summary)["Canonical taxonomy path coverage"].counts.expected_paths,116);
++ assert.ok(flags.every(k=>summary[k]===false));assert.equal(groups(summary)["Canonical taxonomy path coverage"].counts.expected_paths,117);
+  const categoryIds=new Map(),paths=new Map();
+  for(const p of coreTaxonomyPaths()){
+   if(!categoryIds.has(p.category)){const r=await db.query("insert into catalog_categories(slug,name) values($1,$2) returning id",[p.category,p.categoryName]);categoryIds.set(p.category,r.rows[0].id);}
+@@ -121,18 +121,28 @@ test("catalog phase checks every depth-three taxonomy path, reviewed fashion ros
+  const prod=(await db.query("insert into catalog_products(slug,name,brand_id,subcategory_id,status,upc) values('fixture-coded','Synthetic coded parent',$1,$2,'active',$3) returning id",[brand,paths.get("electronics/printers-and-scanners/printing-supplies/ink-cartridges"),c1])).rows[0].id;
+  await db.query("insert into catalog_product_variants(product_id,upc) values($1,$2)",[prod,c2]);
+  receipt=await parse(db,"catalog");summary=summarizePhotoLedCoreReview("catalog",[{private_photo_led_core_review:receipt}]);
+- assert.equal(summary.matching,4);assert.equal(groups(summary)["Canonical taxonomy path coverage"].counts.exact_paths,116);
++ assert.equal(summary.matching,4);assert.equal(groups(summary)["Canonical taxonomy path coverage"].counts.exact_paths,117);
+  assert.equal(groups(summary)["Reviewed Fashion catalog"].exactCount,fashionReadinessRoster(readRepositoryVisualCatalog()).length);
+  assert.equal(groups(summary)["Direct barcode catalog coverage"].counts.distinct_products_with_an_unambiguous_direct_code,1);
+  assert.equal(groups(summary)["Variant barcode catalog coverage"].counts.variant_rows_with_codes,1);
+  assert.doesNotMatch(JSON.stringify(summary),new RegExp(c1+"|"+c2+"|fixture-coded|Synthetic coded parent"));
+  assert.ok(summary.remainingOperatorChecks.includes("verify-disposable-creator-viewer-canonical-and-fashion-photos"));assert.ok(flags.every(k=>summary[k]===false));
++ // The newly reviewed television model leaf is required. Older 116-path
++ // receipts and a mismatched TV path must not imply complete coverage.
++ const tvPath=paths.get("electronics/televisions/television-models");
++ assert.ok(tvPath);
++ await db.query("update catalog_subcategories set name='Drift' where id=$1",[tvPath]);
++ let televisionDrift=await parse(db,"catalog"),tvSummary=summarizePhotoLedCoreReview("catalog",televisionDrift);
++ assert.equal(groups(tvSummary)["Canonical taxonomy path coverage"].counts.exact_paths,116);
++ assert.equal(groups(tvSummary)["Canonical taxonomy path coverage"].status,"reported-mismatch");
++ assert.throws(()=>summarizePhotoLedCoreReview("catalog",{...televisionDrift,probes:{...televisionDrift.probes,taxonomyPaths:{...televisionDrift.probes.taxonomyPaths,expected_paths:116,exact_paths:116}}}));
++ await db.query("update catalog_subcategories set name='Television Models' where id=$1",[tvPath]);
+  // Exact latest Home path is required even in a mostly matched catalog.
+  const openerPath=paths.get("home/home-improvement/garage-door-openers");
+  await db.query("insert into catalog_products(slug,name,brand_id,subcategory_id,status) values('fixture-new-home','Synthetic Home parent',$1,$2,'active')",[brand,openerPath]);
+  await db.query("update catalog_subcategories set name='Drift' where id=$1",[openerPath]);
+  let recent=await parse(db,"catalog"),recentSummary=summarizePhotoLedCoreReview("catalog",recent);
+- assert.equal(groups(recentSummary)["Canonical taxonomy path coverage"].counts.exact_paths,115);
++ assert.equal(groups(recentSummary)["Canonical taxonomy path coverage"].counts.exact_paths,116);
+  assert.equal(groups(recentSummary)["Canonical taxonomy path coverage"].counts.active_products_outside_exact_paths,1);
+  assert.throws(()=>summarizePhotoLedCoreReview("catalog",{...recent,probes:{...recent.probes,taxonomyPaths:{...recent.probes.taxonomyPaths,expected_paths:109,exact_paths:109}}}));
+  await db.query("update catalog_subcategories set name='Garage Door Openers' where id=$1",[openerPath]);
+@@ -144,7 +154,7 @@ test("catalog phase checks every depth-three taxonomy path, reviewed fashion ros
+  await db.query("update catalog_subcategories set name='Drift' where id=$1",[paths.get("electronics/printers-and-scanners/printing-supplies")]);
+  await db.query("insert into catalog_products(slug,name,brand_id,subcategory_id,status,upc) values('fixture-other','Other',$1,null,'active',$2)",[brand,c1]);
+  receipt=await parse(db,"catalog");summary=summarizePhotoLedCoreReview("catalog",receipt);
+- assert.ok(groups(summary)["Canonical taxonomy path coverage"].counts.exact_paths<116);
++ assert.ok(groups(summary)["Canonical taxonomy path coverage"].counts.exact_paths<117);
+  assert.ok(groups(summary)["Canonical taxonomy path coverage"].counts.active_products_outside_exact_paths>=2);
+  assert.equal(groups(summary)["Direct barcode catalog coverage"].status,"reported-mismatch");
+  assert.equal(groups(summary)["Variant barcode catalog coverage"].status,"reported-mismatch");
+diff --git a/scripts/test-reviewed-television-model-catalog.mjs b/scripts/test-reviewed-television-model-catalog.mjs
+new file mode 100644
+index 00000000..5319f077
+--- /dev/null
++++ b/scripts/test-reviewed-television-model-catalog.mjs
+@@ -0,0 +1,38 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import hisense from "../catalog-data/electronics/zz-batch-2/hisense.json" with {type:"json"};
++import tcl from "../catalog-data/electronics/zz-batch-2/tcl.json" with {type:"json"};
++import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
++import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import taxonomy from "../catalog-data/taxonomy.json" with {type:"json"};
++import printed from "../lib/reviewedManufacturerModelRoster.json" with {type:"json"};
++import official from "../lib/reviewedOfficialProductPages.json" with {type:"json"};
++import {indexUploadStarterProducts,rankUploadProductSuggestions} from "../lib/uploadProductSuggestionRank.ts";
++import {officialProductSource} from "../lib/officialProductSource.ts";
++import {reviewedManufacturerModelText} from "../lib/reviewedManufacturerModelText.ts";
++const docs=[hisense,tcl],newModels=d=>d.products.filter(p=>p.family==="television-models"),index=indexUploadStarterProducts(products);
++const fromStarter=p=>({id:null,key:p.slug,name:p.name,model:p.model,category:p.category});
++const picks=(brand,term)=>rankUploadProductSuggestions({brand,term,live:[],starter:index,fromStarter});
++test("six source-reviewed television model choices do not infer model suffixes, source links or photo identity",()=>{
++ const tv=taxonomy.categories.find(c=>c.slug==="electronics").subcategories.find(c=>c.slug==="televisions");
++ assert.deepEqual(tv.subcategories.map(c=>c.slug),["television-models"]);
++ assert.deepEqual(docs.map(d=>newModels(d).map(p=>p.modelNumber)),[["65QD6QF","75QD6QF","100QD6QF"],["98QM6K","65QM7K","65QM8K"]]);
++ for(const doc of docs){
++  assert.deepEqual(brands.find(x=>x.slug===doc.brand.slug),{slug:doc.brand.slug,name:doc.brand.name});
++  for(const p of newModels(doc)){
++   assert.deepEqual(p.subcategoryPath,["televisions","television-models"]);
++   assert.equal(p.source.type,"manufacturer");assert.equal(p.source.market,"US");assert.equal(p.source.lastVerifiedAt,"2026-12-27");
++   assert.ok((doc===hisense?/^https:\/\/www\.hisense(?:-usa)?\.com\//:/^https:\/\/support\.tcl\.com\//).test(p.source.url));
++   assert.deepEqual(p.variants,[]);assert.ok(!printed.some(r=>r.product===p.slug));assert.ok(!official.some(r=>r.key===p.slug));
++   for(const k of ["upc","gtin","mpn","serialNumber","price","availability","imageUrl","size"])assert.equal(p[k],undefined);
++   const choice=fromStarter(products.find(x=>x.slug===p.slug));assert.equal(choice.id,null);assert.equal(choice.model,p.modelNumber);
++   assert.equal(officialProductSource({...doc.brand,id:null},choice),null);
++   const line=(text,top)=>({text,confidence:.98,bounds:{left:.2,top,right:.8,bottom:top+.12}});
++   assert.equal(reviewedManufacturerModelText([line(doc.brand.name,.1),line("MODEL "+p.modelNumber,.3)],"electronics"),null);
++   assert.equal(picks(doc.brand.slug,p.modelNumber)[0]?.key,p.slug);
++   for(const other of docs.filter(x=>x!==doc))assert.ok(!picks(other.brand.slug,p.modelNumber).some(x=>x.key===p.slug));
++  }
++ }
++ assert.deepEqual(picks("hisense","100QD6QFM"),[]);
++ assert.deepEqual(picks("tcl","65QM8K Pro"),[]);
++});
+diff --git a/scripts/test-staging-television-model-catalog-readiness.mjs b/scripts/test-staging-television-model-catalog-readiness.mjs
+new file mode 100644
+index 00000000..7e04a00d
+--- /dev/null
++++ b/scripts/test-staging-television-model-catalog-readiness.mjs
+@@ -0,0 +1,37 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++import md from "../catalog-data/electronics/zz-batch-2/hisense.json" with {type:"json"};
++import frost from "../catalog-data/electronics/zz-batch-2/tcl.json" with {type:"json"};
++test("read-only television model check reports name, path, package and status drift without hosted or physical evidence",async t=>{
++ const db=new PGlite();t.after(()=>db.close());
++ const sql=readFileSync(new URL("./staging/read-television-model-catalog-readiness.sql",import.meta.url),"utf8");
++ assert.match(sql,/begin transaction read only;/i);assert.match(sql,/rollback;\s*$/i);assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);
++ const docs=[md,frost],rows=docs.flatMap(d=>d.products.filter(p=>p.family==="television-models").map(p=>({d,p})));
++ for(const {p} of rows)assert.ok(sql.includes("'"+p.slug+"'"));
++ await db.exec("create table catalog_categories(id serial primary key,slug text,name text);create table catalog_subcategories(id serial primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id serial primary key,slug text,name text);create table catalog_product_families(id serial primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id serial primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id serial primary key,product_id int,slug text,upc text,gtin text);insert into catalog_categories values(1,'electronics','Electronics');insert into catalog_subcategories values(1,1,null,'televisions','Televisions'),(2,1,1,'television-models','Television Models'),(5,1,null,'audio','Audio');");
++ const familyIds=new Map(),pathId=f=>{assert.equal(f,"television-models");return 2;};
++ let fid=0;
++ for(const [i,d] of docs.entries()){
++  await db.query("insert into catalog_brands values($1,$2,$3)",[i+1,d.brand.slug,d.brand.name]);
++  for(const f of d.families.filter(f=>f.slug==="television-models")){familyIds.set(d.brand.slug+"/"+f.slug,++fid);await db.query("insert into catalog_product_families values($1,$2,$3,$4,$5)",[fid,i+1,pathId(f.slug),f.slug,f.name]);}
++ }
++ const read=async()=>{const out=(await db.exec(sql)).flatMap(x=>x.rows??[]);assert.equal(out.length,1);return out[0].television_model_readiness;};
++ assert.deepEqual([(await read()).expected_count,(await read()).exact_count],[6,0]);
++ for(const [i,{d,p}] of rows.entries())await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,model_number,status) values($1,$2,$3,$4,$5,$6,$7,'active')",[i+1,p.slug,p.name,docs.indexOf(d)+1,pathId(p.family),familyIds.get(d.brand.slug+"/"+p.family),p.modelNumber]);
++ let r=await read();assert.deepEqual([r.expected_count,r.exact_count,r.television_models_present,r.apply_approved,r.physical_device_tested],[6,6,true,false,false]);assert.ok(r.rows.every(x=>Object.keys(x).sort().join(",")==="brand_slug,outcome,product_name,product_slug"));
++ await db.query("insert into catalog_products(id,slug,name,brand_id,model_number,status) values(90,'same-maker-model','Fixture other label',1,' 65qd6qf ','active')");
++ r=await read();assert.equal(r.exact_count,5);assert.equal(r.rows.find(x=>x.product_slug==="hisense-65qd6qf").outcome,"model-collision");
++ await db.query("delete from catalog_products where id=90");
++ // Same generic family across entirely different makers is not a false name collision.
++ await db.query("insert into catalog_products(id,slug,name,brand_id,status) values(80,'other-maker-label',$1,2,'active')",[rows[0].p.name]);assert.equal((await read()).television_models_present,true);
++ await db.query("insert into catalog_products(id,slug,name,brand_id,status) values(81,'same-maker-label',$1,1,'active')",[" qd6 tv 65qd6qf "]);
++ await db.query("update catalog_products set name='Changed name' where id=2");
++ await db.query("update catalog_products set subcategory_id=5 where id=3");
++ await db.query("update catalog_products set model_number='unexpected' where id=4");
++ await db.query("insert into catalog_product_variants(product_id,slug) values(5,'unexpected-variant')");
++ await db.query("delete from catalog_products where id=6");
++ r=await read();assert.equal(r.television_models_present,false);assert.equal(r.exact_count,0);
++ assert.deepEqual(r.rows.filter(x=>x.outcome!=="exact-reviewed-model").map(x=>x.outcome).sort(),["identity-mismatch","identity-mismatch","missing-parent","name-collision","path-family-mismatch","unexpected-package-or-status"]);
++});
