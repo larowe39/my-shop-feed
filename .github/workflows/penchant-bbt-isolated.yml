@@ -28,6 +28,14 @@ jobs:
           - group: Marked Roland local OCR Linux WebKit
             engine: webkit
             mode: worker
+          - group: Marked Roland creator Chromium
+            engine: chromium
+            mode: app
+            suites: '--suite pianoRolandMarkedOn --suite pianoRolandMarkedOff --keep-going'
+          - group: Marked Roland creator Linux WebKit
+            engine: webkit
+            mode: app
+            suites: '--suite webkitPianoRolandMarkedOn --suite webkitPianoRolandMarkedOff --keep-going'
           - group: Marked Roland exact review and retained privacy policies
             engine: none
             mode: policy
@@ -41,11 +49,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 186 exact pinned synthetic source verifications
+      - name: Replay 187 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 5f34b2330bae38497d1bbb93e3216790e77392ed17d3d92a8181247791cb6ac9 --count 186
+          python3 bbt-ci/replay/replay.py --sha256 c8593e0b7c7ae38b098283ae56a2342fceeab3c499b5cbc354f343fbf26a9edd --count 187
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -94,3 +102,14 @@ jobs:
           node tools/local-label-ocr/stage-assets.mjs
           if [ "$ENGINE" = webkit ]; then export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node -p 'require("playwright-core").webkit.executablePath()')"; fi
           node --test scripts/test-browser-piano-marked-model.mjs
+      - name: Verify exact marked Roland creator and returning viewer
+        if: matrix.mode == 'app'
+        timeout-minutes: 12
+        env:
+          SUITES: ${{ matrix.suites }}
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-loopback-route-transport.mjs
+          npm ci --ignore-scripts --no-audit --no-fund --prefix tools/local-label-ocr
+          node tools/local-label-ocr/stage-assets.mjs
+          timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs $SUITES
