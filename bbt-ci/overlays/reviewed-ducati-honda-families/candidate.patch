@@ -1,0 +1,576 @@
+diff --git a/catalog-data/automotive/ducati.json b/catalog-data/automotive/ducati.json
+new file mode 100644
+index 0000000..9d29956
+--- /dev/null
++++ b/catalog-data/automotive/ducati.json
+@@ -0,0 +1,98 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "automotive",
++  "brand": {
++    "slug": "ducati",
++    "name": "Ducati",
++    "websiteUrl": "https://www.ducati.com/us/en/home"
++  },
++  "families": [
++    {
++      "slug": "monster",
++      "name": "Monster",
++      "subcategoryPath": [
++        "vehicles",
++        "motorcycles"
++      ]
++    },
++    {
++      "slug": "multistrada",
++      "name": "Multistrada",
++      "subcategoryPath": [
++        "vehicles",
++        "motorcycles"
++      ]
++    },
++    {
++      "slug": "scrambler",
++      "name": "Scrambler",
++      "subcategoryPath": [
++        "vehicles",
++        "motorcycles"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "ducati-monster",
++      "name": "Monster",
++      "family": "monster",
++      "subcategoryPath": [
++        "vehicles",
++        "motorcycles"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.ducati.com/us/en/bikes/monster",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "aliases": [
++        "Ducati Monster"
++      ],
++      "variants": []
++    },
++    {
++      "slug": "ducati-multistrada-v2",
++      "name": "Multistrada V2",
++      "family": "multistrada",
++      "subcategoryPath": [
++        "vehicles",
++        "motorcycles"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.ducati.com/us/en/bikes/multistrada/multistrada-v2",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "aliases": [
++        "Ducati Multistrada V2"
++      ],
++      "variants": []
++    },
++    {
++      "slug": "ducati-scrambler-icon",
++      "name": "Scrambler Icon",
++      "family": "scrambler",
++      "subcategoryPath": [
++        "vehicles",
++        "motorcycles"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.ducati.com/us/en/bikes/scrambler",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "aliases": [
++        "Ducati Scrambler Icon"
++      ],
++      "variants": []
++    }
++  ]
++}
+diff --git a/catalog-data/automotive/honda.json b/catalog-data/automotive/honda.json
+new file mode 100644
+index 0000000..b31fb9c
+--- /dev/null
++++ b/catalog-data/automotive/honda.json
+@@ -0,0 +1,98 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "automotive",
++  "brand": {
++    "slug": "honda",
++    "name": "Honda",
++    "websiteUrl": "https://powersports.honda.com/motorcycle"
++  },
++  "families": [
++    {
++      "slug": "rebel",
++      "name": "Rebel",
++      "subcategoryPath": [
++        "vehicles",
++        "motorcycles"
++      ]
++    },
++    {
++      "slug": "africa-twin",
++      "name": "Africa Twin",
++      "subcategoryPath": [
++        "vehicles",
++        "motorcycles"
++      ]
++    },
++    {
++      "slug": "nx",
++      "name": "NX",
++      "subcategoryPath": [
++        "vehicles",
++        "motorcycles"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "honda-rebel-500",
++      "name": "Rebel 500",
++      "family": "rebel",
++      "subcategoryPath": [
++        "vehicles",
++        "motorcycles"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://powersports.honda.com/motorcycle/cruiser/rebel-500",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "aliases": [
++        "Honda Rebel 500"
++      ],
++      "variants": []
++    },
++    {
++      "slug": "honda-africa-twin",
++      "name": "Africa Twin",
++      "family": "africa-twin",
++      "subcategoryPath": [
++        "vehicles",
++        "motorcycles"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://powersports.honda.com/motorcycle/adventure/africa-twin",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "aliases": [
++        "Honda Africa Twin"
++      ],
++      "variants": []
++    },
++    {
++      "slug": "honda-nx500",
++      "name": "NX500",
++      "family": "nx",
++      "subcategoryPath": [
++        "vehicles",
++        "motorcycles"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://powersports.honda.com/motorcycle/adventure/nx500",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "aliases": [
++        "Honda NX500"
++      ],
++      "variants": []
++    }
++  ]
++}
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index 1c8135c..99e7739 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -17,6 +17,8 @@ import sony from "../catalog-data/electronics/sony.json" with {type:"json"};
+ import canon from "../catalog-data/electronics/canon.json" with {type:"json"};
+ import nikon from "../catalog-data/electronics/nikon.json" with {type:"json"};
+ import otterbox from "../catalog-data/electronics/otterbox.json" with {type:"json"};
++import ducati from "../catalog-data/automotive/ducati.json" with {type:"json"};
++import honda from "../catalog-data/automotive/honda.json" with {type:"json"};
+ import harley from "../catalog-data/automotive/harley-davidson.json" with {type:"json"};
+ import indian from "../catalog-data/automotive/indian-motorcycle.json" with {type:"json"};
+ import michelin from "../catalog-data/automotive/michelin.json" with {type:"json"};
+@@ -195,7 +197,7 @@ for(const row of workshop){
+ }
+ const vehicleDepartment=taxonomy.categories.find(c=>c.slug==="automotive")?.subcategories?.find(c=>c.slug==="vehicles");
+ const vehicleLeaves=new Map(vehicleDepartment?.subcategories?.map(c=>[c.slug,c.name])??[]);
+-const reviewedVehicleMakers:typeof reviewedMakers=[harley,indian,triumph,skiDoo,polaris,arcticCat,kawasaki];
++const reviewedVehicleMakers:typeof reviewedMakers=[harley,indian,triumph,skiDoo,polaris,arcticCat,kawasaki,ducati,honda];
+ for(const maker of reviewedVehicleMakers)for(const p of maker.products){
+  const equipment=p.subcategoryPath[1],equipmentName=vehicleLeaves.get(equipment);
+  if(!equipmentName||p.subcategoryPath.length!==2||p.subcategoryPath[0]!=="vehicles"||p.source?.type!=="manufacturer"||p.source.market!=="US")continue;
+diff --git a/lib/uploadCatalogBrands.json b/lib/uploadCatalogBrands.json
+index 24e2332..7fcda9f 100644
+--- a/lib/uploadCatalogBrands.json
++++ b/lib/uploadCatalogBrands.json
+@@ -239,6 +239,10 @@
+     "slug": "drunk-elephant",
+     "name": "Drunk Elephant"
+   },
++  {
++    "slug": "ducati",
++    "name": "Ducati"
++  },
+   {
+     "slug": "dyson",
+     "name": "Dyson"
+@@ -327,6 +331,10 @@
+     "slug": "hoka",
+     "name": "Hoka"
+   },
++  {
++    "slug": "honda",
++    "name": "Honda"
++  },
+   {
+     "slug": "hp",
+     "name": "HP"
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index 839892b..bf66d17 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -449,6 +449,9 @@
+   {"brand":"dr-martens","slug":"dr-martens-penton","name":"Penton Loafer","model":null,"category":"shoes"},
+   {"brand":"drunk-elephant","slug":"drunk-elephant-lala-retinoid-cream","name":"Lala Retro Whipped Cream","model":"Lala Retro","category":"beauty"},
+   {"brand":"drunk-elephant","slug":"drunk-elephant-protini-polypeptide-firming-moisturizer","name":"Protini Polypeptide Firming Moisturizer","model":"Protini","category":"beauty"},
++  {"brand":"ducati","slug":"ducati-monster","name":"Monster","model":null,"category":"automotive"},
++  {"brand":"ducati","slug":"ducati-multistrada-v2","name":"Multistrada V2","model":null,"category":"automotive"},
++  {"brand":"ducati","slug":"ducati-scrambler-icon","name":"Scrambler Icon","model":null,"category":"automotive"},
+   {"brand":"dyson","slug":"dyson-fan-am07","name":"Cool AM07","model":"AM07","category":"home"},
+   {"brand":"dyson","slug":"dyson-purifier-cool-tp07","name":"Purifier Cool TP07","model":"TP07","category":"home"},
+   {"brand":"dyson","slug":"dyson-purifier-hot-cool-hp09","name":"Purifier Hot+Cool Formaldehyde HP09","model":"HP09","category":"home"},
+@@ -581,6 +584,9 @@
+   {"brand":"hoka","slug":"hoka-mafate-speed-4","name":"Mafate Speed 4","model":null,"category":"shoes"},
+   {"brand":"hoka","slug":"hoka-speedgoat-5","name":"Speedgoat 5","model":null,"category":"shoes"},
+   {"brand":"hoka","slug":"hoka-speedgoat-6","name":"Speedgoat 6","model":null,"category":"shoes"},
++  {"brand":"honda","slug":"honda-africa-twin","name":"Africa Twin","model":null,"category":"automotive"},
++  {"brand":"honda","slug":"honda-nx500","name":"NX500","model":null,"category":"automotive"},
++  {"brand":"honda","slug":"honda-rebel-500","name":"Rebel 500","model":null,"category":"automotive"},
+   {"brand":"hp","slug":"hp-envy-x360-14","name":"Envy x360 14","model":null,"category":"electronics"},
+   {"brand":"hp","slug":"hp-envy-x360-16","name":"Envy x360 16","model":null,"category":"electronics"},
+   {"brand":"hp","slug":"hp-omen-16","name":"OMEN 16","model":null,"category":"electronics"},
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index df0e5fc..dce6208 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "458375c8df1713d235ff2bf186c5e8cdd64a666615f290749308ac3d933ba4fd",
+-  "starterSha256": "b853c1700b9d7ce48498006a01c690e3fbe35a6ea72434db1ec061aa1c06e601",
++  "manifestSha256": "76303668799c693a290358cd83ac7d5dbd54e13ee52eac3524e2906538ffb412",
++  "starterSha256": "37a861825c807a7b12a4859097f923c70d4b9a8ae114e53c6080e3e6cfa7cf40",
+   "manifest": {
+-    "files": 244,
+-    "brands": 238,
+-    "products": 1542,
+-    "sourceBackedProducts": 480,
++    "files": 246,
++    "brands": 240,
++    "products": 1548,
++    "sourceBackedProducts": 486,
+     "directCodeProducts": 22,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+-    "brands": 238,
+-    "products": 1542,
++    "brands": 240,
++    "products": 1548,
+     "directCodeProducts": 22,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1421,
++    "noSupportedCodes": 1427,
+     "globallySuggestible": 22,
+     "globallySuggestibleWithVariantIndexes": 121,
+     "suggestibleWithinBrand": 121,
+@@ -41,10 +41,10 @@
+       },
+       {
+         "category": "automotive",
+-        "products": 187,
++        "products": 193,
+         "directCodeProducts": 22,
+         "variantOnlyProducts": 0,
+-        "noSupportedCodes": 165,
++        "noSupportedCodes": 171,
+         "globallySuggestible": 22,
+         "globallySuggestibleWithVariantIndexes": 22,
+         "suggestibleWithinBrand": 22
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 355d562..a66df1a 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -555,6 +555,8 @@ const baseSuites = Object.freeze({
+   creatorKawasakiPublishViewer:{PENCHANT_SMOKE_VEHICLE_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_MOTORCYCLE_STARTER:"1",PENCHANT_SMOKE_KAWASAKI_STARTER:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   kawasakiOfficialSourceOn:{PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"kawasaki",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   kawasakiOfficialSourceOff:{PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"kawasaki-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  creatorDucatiFamilyViewer:{PENCHANT_SMOKE_DUCATI_HONDA_CREATOR:"ducati",PENCHANT_SMOKE_VEHICLE_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_MOTORCYCLE_STARTER:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  creatorHondaFamilyViewer:{PENCHANT_SMOKE_DUCATI_HONDA_CREATOR:"honda",PENCHANT_SMOKE_VEHICLE_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_MOTORCYCLE_STARTER:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorMotorcyclePublishViewer:{PENCHANT_SMOKE_VEHICLE_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_MOTORCYCLE_STARTER:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorWatchOptionalSourceViewer:{PENCHANT_SMOKE_WATCH_SOURCE_JOURNEY:"on",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"watch",PENCHANT_SMOKE_WATCH_PRINTED_REFERENCE:"on",PENCHANT_SMOKE_WATCH_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorWatchOptionalSourceOff:{PENCHANT_SMOKE_WATCH_SOURCE_JOURNEY:"off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"watch-off",PENCHANT_SMOKE_WATCH_PRINTED_REFERENCE:"on",PENCHANT_SMOKE_WATCH_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+@@ -1794,6 +1796,8 @@ const webkitPhotoPilotParity = Object.freeze({
+   webkitParitySignedInFeedPinnedWordmark: "signedInFeedPinnedWordmark",
+   webkitParityContinuedFeedNicheMix: "continuedFeedNicheMix",
+   webkitParityCanonicalCategoryBrowseDark: "canonicalCategoryBrowseDark",
++  webkitParityDucatiFamilyViewer:"creatorDucatiFamilyViewer",
++  webkitParityHondaFamilyViewer:"creatorHondaFamilyViewer",
+   webkitParityPhotoHeaderLedgerFeedOn: "photoHeaderLedgerFeedOn",
+   webkitParityPhotoHeaderLedgerFeedOff: "photoHeaderLedgerFeedOff",
+   webkitParityPhotoHeaderLedgerSearchOn: "photoHeaderLedgerSearchOn",
+diff --git a/scripts/staging-ducati-honda-catalog-readiness.sql b/scripts/staging-ducati-honda-catalog-readiness.sql
+new file mode 100644
+index 0000000..1d7e0cb
+--- /dev/null
++++ b/scripts/staging-ducati-honda-catalog-readiness.sql
+@@ -0,0 +1,38 @@
++-- Read-only aggregate metadata worksheet. Run only on separately authorized
++-- designated Staging. No account/photo/user rows. Does not import a catalog,
++-- authorize a rollout, prove viewer access, or establish full product coverage.
++with expected(brand_slug,brand_name,product_slug,product_name,family_slug) as (
++ values
++  ('ducati','Ducati','ducati-monster','Monster','monster'),
++  ('ducati','Ducati','ducati-multistrada-v2','Multistrada V2','multistrada'),
++  ('ducati','Ducati','ducati-scrambler-icon','Scrambler Icon','scrambler'),
++  ('honda','Honda','honda-rebel-500','Rebel 500','rebel'),
++  ('honda','Honda','honda-africa-twin','Africa Twin','africa-twin'),
++  ('honda','Honda','honda-nx500','NX500','nx')
++), paths as (
++ select leaf.id as leaf_id
++ from public.catalog_categories c
++ join public.catalog_subcategories root on root.category_id=c.id and root.slug='vehicles' and root.parent_subcategory_id is null
++ join public.catalog_subcategories leaf on leaf.category_id=c.id and leaf.slug='motorcycles' and leaf.parent_subcategory_id=root.id
++ where c.slug='automotive' and c.name='Automotive' and root.name='Vehicles' and leaf.name='Motorcycles'
++), reviewed as (
++ select e.*,b.id as brand_id,p.id as product_id,
++  coalesce(b.name=e.brand_name,false) as exact_brand,
++  coalesce(p.brand_id=b.id and p.name=e.product_name and p.status='active' and
++    p.model_number is null and p.release_year is null and p.upc is null and p.gtin is null and p.mpn is null and
++    f.brand_id=b.id and f.slug=e.family_slug and
++    p.subcategory_id=f.subcategory_id and p.subcategory_id in (select leaf_id from paths),false) as exact_parent
++ from expected e
++ left join public.catalog_brands b on b.slug=e.brand_slug
++ left join public.catalog_products p on p.slug=e.product_slug
++ left join public.catalog_product_families f on f.id=p.family_id
++)
++select
++ count(*)::integer as expected_model_families,
++ count(distinct brand_slug) filter(where exact_brand)::integer as exact_makers,
++ (select count(*) from paths)::integer as exact_taxonomy_paths,
++ count(product_id)::integer as product_slugs_present,
++ count(*) filter(where exact_brand and exact_parent)::integer as exact_linked_model_families,
++ ((select count(*) from paths)=1 and count(distinct brand_slug) filter(where exact_brand)=2 and
++   count(*) filter(where exact_brand and exact_parent)=6) as reviewed_ducati_honda_catalog_metadata_ready
++from reviewed;
+diff --git a/scripts/staging/read-ducati-honda-catalog-readiness.sql b/scripts/staging/read-ducati-honda-catalog-readiness.sql
+new file mode 100644
+index 0000000..cb16b8f
+--- /dev/null
++++ b/scripts/staging/read-ducati-honda-catalog-readiness.sql
+@@ -0,0 +1,41 @@
++begin transaction read only;
++-- Read-only aggregate metadata worksheet. Run only on separately authorized
++-- designated Staging. No account/photo/user rows. Does not import a catalog,
++-- authorize a rollout, prove viewer access, or establish full product coverage.
++with expected(brand_slug,brand_name,product_slug,product_name,family_slug) as (
++ values
++  ('ducati','Ducati','ducati-monster','Monster','monster'),
++  ('ducati','Ducati','ducati-multistrada-v2','Multistrada V2','multistrada'),
++  ('ducati','Ducati','ducati-scrambler-icon','Scrambler Icon','scrambler'),
++  ('honda','Honda','honda-rebel-500','Rebel 500','rebel'),
++  ('honda','Honda','honda-africa-twin','Africa Twin','africa-twin'),
++  ('honda','Honda','honda-nx500','NX500','nx')
++), paths as (
++ select leaf.id as leaf_id
++ from public.catalog_categories c
++ join public.catalog_subcategories root on root.category_id=c.id and root.slug='vehicles' and root.parent_subcategory_id is null
++ join public.catalog_subcategories leaf on leaf.category_id=c.id and leaf.slug='motorcycles' and leaf.parent_subcategory_id=root.id
++ where c.slug='automotive' and c.name='Automotive' and root.name='Vehicles' and leaf.name='Motorcycles'
++), reviewed as (
++ select e.*,b.id as brand_id,p.id as product_id,
++  coalesce(b.name=e.brand_name,false) as exact_brand,
++  coalesce(p.brand_id=b.id and p.name=e.product_name and p.status='active' and
++    p.model_number is null and p.release_year is null and p.upc is null and p.gtin is null and p.mpn is null and
++    f.brand_id=b.id and f.slug=e.family_slug and
++    p.subcategory_id=f.subcategory_id and p.subcategory_id in (select leaf_id from paths),false) as exact_parent
++ from expected e
++ left join public.catalog_brands b on b.slug=e.brand_slug
++ left join public.catalog_products p on p.slug=e.product_slug
++ left join public.catalog_product_families f on f.id=p.family_id
++)
++select
++ count(*)::integer as expected_model_families,
++ count(distinct brand_slug) filter(where exact_brand)::integer as exact_makers,
++ (select count(*) from paths)::integer as exact_taxonomy_paths,
++ count(product_id)::integer as product_slugs_present,
++ count(*) filter(where exact_brand and exact_parent)::integer as exact_linked_model_families,
++ ((select count(*) from paths)=1 and count(distinct brand_slug) filter(where exact_brand)=2 and
++   count(*) filter(where exact_brand and exact_parent)=6) as reviewed_ducati_honda_catalog_metadata_ready
++from reviewed;
++
++rollback;
+diff --git a/scripts/test-creator-tagged-fitness-browse.mjs b/scripts/test-creator-tagged-fitness-browse.mjs
+index cc6e6bc..86768ec 100644
+--- a/scripts/test-creator-tagged-fitness-browse.mjs
++++ b/scripts/test-creator-tagged-fitness-browse.mjs
+@@ -449,3 +449,16 @@ test("JBL whole-home speakers stay separate from portable speakers; exact names
+  assert.deepEqual(creatorTaggedFitnessPhotos(rows,{department:"audio",equipment:"home-audio",brand:"jbl",product:"jbl-cove-p1"}),[good[1]]);
+  assert.deepEqual(creatorTaggedFitnessRows(data,heads,new Map(),false,"electronics"),[]);
+ });
++
++test("Ducati and Honda creator labels traverse the motorcycle leaf without inventing model years or conflating brands",()=>{
++ const v=(n,brand,label,extra={})=>photo(n,{category:"automotive",brand,product_label:label,...extra});
++ const good=[v(1,"Ducati","Monster"),v(2,"Ducati","Multistrada V2"),v(3,"Ducati","Scrambler Icon"),v(4,"Honda","Rebel 500"),v(5,"Honda","Africa Twin"),v(6,"Honda","NX500")];
++ const bad=[v(7,"Honda","Monster"),v(8,"Ducati","2026 Monster"),v(9,"Honda","Rebel"),v(10,"Ducati","Multistrada V4"),v(11,"Honda","NX500",{catalog_product_id:id(99)}),v(12,"Honda","Africa Twin",{moderation:{product_id:id(12),status:"pending",is_hidden:false,is_blurred:false}})];
++ const photos=[...good,...bad],head=new Set(photos.map(x=>x.id));
++ const rows=creatorTaggedFitnessRows(photos,head,new Map(),true,"automotive",undefined,false,undefined,"vehicles");
++ assert.deepEqual(rows.map(r=>r.photo),good);
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,{equipment:"motorcycles",brand:"ducati"}),good.slice(0,3));
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,{equipment:"motorcycles",brand:"honda",product:"honda-rebel-500"}),[good[3]]);
++ assert.deepEqual(creatorTaggedFitnessRows(photos,head,new Map(),true,"automotive",undefined,false,undefined,"workshop"),[]);
++ assert.deepEqual(creatorTaggedFitnessRows(photos,head,new Map(),false,"automotive",undefined,false,undefined,"vehicles"),[]);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index c90811d..18fa4c4 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -14563,7 +14563,9 @@ test(discoveryPhotoRecovery
+       }
+       if(jblHomeAudioCreator||keurigCreatorJourney||coffeeEquipmentCreator||sharkMode||otterBoxMode||yetiCreatorJourney||fragranceCreatorJourney||watchCreatorJourney||fishingCreatorJourney||(process.env.PENCHANT_SMOKE_MOTORCYCLE_STARTER==="1"||process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER==="1")){
+         const button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true});
+-        const snowmobile=process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER==="1",kawasaki=process.env.PENCHANT_SMOKE_KAWASAKI_STARTER==="1";
++        const snowmobile=process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER==="1",kawasaki=process.env.PENCHANT_SMOKE_KAWASAKI_STARTER==="1",ducatiHonda=process.env.PENCHANT_SMOKE_DUCATI_HONDA_CREATOR;
++        const ducatiChoice=["Ducati","Ducati",["Monster","Multistrada V2","Scrambler Icon"],"Monster"];
++        const hondaChoice=["Honda","Honda",["Rebel 500","Africa Twin","NX500"],"Rebel 500"];
+         const category=(sharkMode||keurigCreatorJourney||coffeeEquipmentCreator)?"home":(otterBoxMode||jblHomeAudioCreator)?"electronics":fragranceCreatorJourney?"beauty":watchCreatorJourney?"watches":(fishingCreatorJourney||yetiCreatorJourney)?"outdoors":"automotive",categoryName=(sharkMode||keurigCreatorJourney||coffeeEquipmentCreator)?"Home":(otterBoxMode||jblHomeAudioCreator)?"Electronics":fragranceCreatorJourney?"Beauty":watchCreatorJourney?"Watches":(fishingCreatorJourney||yetiCreatorJourney)?"Outdoors":"Automotive";
+         const captionText=lowranceCreator?"Synthetic Lowrance fish finder family photo":minnKotaCreator?"Synthetic Minn Kota motor family photo":bialettiCreator?"Synthetic Bialetti coffee equipment photo":cookwareCreator?"Synthetic cookware photo":nalgeneCreator?"Synthetic Nalgene bottle photo":hydroCreator?"Synthetic Hydro Flask bottle photo":harioCreator?"Synthetic Hario equipment photo":coffeeEquipmentCreator?"Fictional coffee grinder photo":bowersHeadphoneCreator?"Fictional headphone photo":jblHomeAudioCreator?(djPrintedMode?"Fictional DJ controller photo":"Fictional whole-home speaker photo"):keurigCreatorJourney?"Fictional kitchen brewer photo":sharkMode?(goveePrintedMode?"Fictional home lighting photo":"Fictional home vacuum photo"):otterBoxMode?"Fictional phone case photo":yetiCoolerMode?"Fictional camping cooler photo":yetiCreatorJourney?"Fictional camping drinkware photo":fragranceCreatorJourney?"Fictional fragrance shelf photo":watchCreatorJourney?"Fictional watch collection photo":fishingCreatorJourney?"Fictional fishing reel photo":snowmobile?"Fictional garage snowmobile photo":"Fictional garage motorcycle photo";await caption.fill(captionText);
+         const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
+@@ -14852,6 +14854,7 @@ test(discoveryPhotoRecovery
+           ["Harley Davidson","Harley-Davidson",["Street Glide","Road Glide","Low Rider S"],"Low Rider S"],
+           ["Indian Motorcycle","Indian Motorcycle",["Scout Bobber","Sport Scout","Chief Bobber"],"Chief Bobber"],
+           ["Triumph Motorcycles","Triumph Motorcycles",["Bonneville T120","Bonneville T120 Black","Trident 660","Speed Triple 1200 RS"],"Bonneville T120"],
++          ...(ducatiHonda==="ducati"?[hondaChoice,ducatiChoice]:ducatiHonda==="honda"?[ducatiChoice,hondaChoice]:[]),
+           ...(kawasaki?[["Kawasaki","Kawasaki",["2026 Ninja 500","2026 Ninja 650","2026 Z500 ABS","2026 Z650 S ABS","2026 Vulcan S","2026 Versys 650 LT ABS"],"2026 Ninja 500"]]:[]),
+           ...(partsCreatorJourney?[["Michelin","Michelin",["Road 6","Road 6 GT","Power 6","Power GP2","Anakee Adventure","Commander III Cruiser"],"Road 6"]]:[]),
+         ])){
+@@ -14870,7 +14873,7 @@ test(discoveryPhotoRecovery
+           assert.equal(publishWrites,0);
+         }
+         if(jblHomeAudioCreator||keurigCreatorJourney||coffeeEquipmentCreator||sharkMode||otterBoxMode||yetiCreatorJourney||vehicleCreatorJourney||partsCreatorJourney||fishingCreatorJourney||watchCreatorJourney||fragranceCreatorJourney){
+-          const maker=lowranceCreator?"Lowrance":minnKotaCreator?"Minn Kota":bialettiCreator?"Bialetti":cookwareCreator?cookwareMaker:nalgeneCreator?"Nalgene":hydroCreator?"Hydro Flask":harioCreator?"Hario":coffeeEquipmentCreator?"Baratza":bowersHeadphoneCreator?"Bowers & Wilkins":klipschAudioCreator?"Klipsch":boAudioCreator?"Bang & Olufsen":jblHomeAudioCreator?(djPrintedMode?"Pioneer DJ":"JBL"):keurigCreatorJourney?"Keurig":sharkMode?(goveePrintedMode?"Govee":"Shark"):otterBoxMode?"OtterBox":yetiCreatorJourney?"YETI":fragranceCreatorJourney?"Le Labo":watchCreatorJourney?"Citizen":fishingCreatorJourney?"Daiwa":snowmobile?"Polaris":kawasaki?"Kawasaki":partsCreatorJourney?"Michelin":"Triumph Motorcycles",parent=lowranceCreator?"Elite FS Family":minnKotaCreator?"Terrova Family":harioCreatorPlan?harioCreatorPlan.parent:coffeePrintedCreator?"Encore ESP":coffeeEquipmentCreator?"Encore":bowersHeadphoneCreator?"Px7 S3":klipschAudioCreator?"The Fives II":boAudioPlan?boAudioPlan.parent:jblHomeAudioCreator?(djPrintedMode?"DDJ-FLX4":"Cove M1"):keurigCreatorJourney?"K-Mini Single Serve Coffee Maker":sharkMode?(goveePrintedMode?"RGBIC LED Strip Light 100 ft H617F":"Navigator Deluxe Upright Vacuum NV360"):otterBoxMode?"iPhone 17 Commuter Series Case":yetiCoolerMode?"Tundra 45 Hard Cooler":yetiCreatorJourney?"Rambler 20 oz Stackable Cup":fragranceCreatorJourney?"Santal 33 Eau de Parfum":watchCreatorJourney?"Promaster Tough BN0211-50E":fishingCreatorJourney?"Fuego LT":snowmobile?"2027 INDY 200":kawasaki?"2026 Ninja 500":partsCreatorJourney?"Road 6":"Bonneville T120",otherParent=lowranceCreator?"HDS PRO Family":minnKotaCreator?"Riptide Terrova Family":harioCreatorPlan?harioCreatorPlan.other:coffeePrintedCreator?"Encore":coffeeEquipmentCreator?"Encore ESP":bowersHeadphoneCreator?"Px7 S2e":klipschAudioCreator?"The Fives":boAudioPlan?boAudioPlan.other:jblHomeAudioCreator?(djPrintedMode?"DDJ-REV1":"Cove P1"):keurigCreatorJourney?"K-Mini Plus Single Serve Coffee Maker":sharkMode?(goveePrintedMode?"RGBIC LED Strip Lights with Covers 9.84 ft H61B3":"Detect Upright Vacuum LA492"):otterBoxMode?"iPhone 17 Symmetry Series Case":yetiCoolerMode?"Tundra 65 Hard Cooler":yetiCreatorJourney?"Rambler 20 oz Tumbler":fragranceCreatorJourney?"Bergamote 22 Eau de Parfum":watchCreatorJourney?"Tsuyosa NJ0150-56E":fishingCreatorJourney?"Regal LT":snowmobile?"2027 INDY XC":kawasaki?"2026 Ninja 650":partsCreatorJourney?"Road 6 GT":"Bonneville T120 Black",leaf=lowranceCreator?"Fish Finders":minnKotaCreator?"Trolling Motors":harioCreatorPlan?harioCreatorPlan.leaf:coffeeEquipmentCreator?"Coffee Grinders":bowersHeadphoneCreator?"Headphones":boAudioPlan?boAudioPlan.leaf:jblHomeAudioCreator?(djPrintedMode?"DJ Equipment":"Home Audio"):keurigCreatorJourney?"Coffee Makers":sharkMode?(goveePrintedMode?"LED Strip Lights":"Upright Vacuums"):otterBoxMode?"Phone Cases":yetiCoolerMode?"Coolers":yetiCreatorJourney?"Drinkware":fragranceCreatorJourney?"Fragrance":watchCreatorJourney?"Sport Watches":fishingCreatorJourney?"Spinning Reels":snowmobile?"Snowmobiles":partsCreatorJourney?"Motorcycle tires":"Motorcycles";
++          const maker=lowranceCreator?"Lowrance":minnKotaCreator?"Minn Kota":bialettiCreator?"Bialetti":cookwareCreator?cookwareMaker:nalgeneCreator?"Nalgene":hydroCreator?"Hydro Flask":harioCreator?"Hario":coffeeEquipmentCreator?"Baratza":bowersHeadphoneCreator?"Bowers & Wilkins":klipschAudioCreator?"Klipsch":boAudioCreator?"Bang & Olufsen":jblHomeAudioCreator?(djPrintedMode?"Pioneer DJ":"JBL"):keurigCreatorJourney?"Keurig":sharkMode?(goveePrintedMode?"Govee":"Shark"):otterBoxMode?"OtterBox":yetiCreatorJourney?"YETI":fragranceCreatorJourney?"Le Labo":watchCreatorJourney?"Citizen":fishingCreatorJourney?"Daiwa":snowmobile?"Polaris":kawasaki?"Kawasaki":ducatiHonda==="ducati"?"Ducati":ducatiHonda==="honda"?"Honda":partsCreatorJourney?"Michelin":"Triumph Motorcycles",parent=lowranceCreator?"Elite FS Family":minnKotaCreator?"Terrova Family":harioCreatorPlan?harioCreatorPlan.parent:coffeePrintedCreator?"Encore ESP":coffeeEquipmentCreator?"Encore":bowersHeadphoneCreator?"Px7 S3":klipschAudioCreator?"The Fives II":boAudioPlan?boAudioPlan.parent:jblHomeAudioCreator?(djPrintedMode?"DDJ-FLX4":"Cove M1"):keurigCreatorJourney?"K-Mini Single Serve Coffee Maker":sharkMode?(goveePrintedMode?"RGBIC LED Strip Light 100 ft H617F":"Navigator Deluxe Upright Vacuum NV360"):otterBoxMode?"iPhone 17 Commuter Series Case":yetiCoolerMode?"Tundra 45 Hard Cooler":yetiCreatorJourney?"Rambler 20 oz Stackable Cup":fragranceCreatorJourney?"Santal 33 Eau de Parfum":watchCreatorJourney?"Promaster Tough BN0211-50E":fishingCreatorJourney?"Fuego LT":snowmobile?"2027 INDY 200":kawasaki?"2026 Ninja 500":ducatiHonda==="ducati"?"Monster":ducatiHonda==="honda"?"Rebel 500":partsCreatorJourney?"Road 6":"Bonneville T120",otherParent=lowranceCreator?"HDS PRO Family":minnKotaCreator?"Riptide Terrova Family":harioCreatorPlan?harioCreatorPlan.other:coffeePrintedCreator?"Encore":coffeeEquipmentCreator?"Encore ESP":bowersHeadphoneCreator?"Px7 S2e":klipschAudioCreator?"The Fives":boAudioPlan?boAudioPlan.other:jblHomeAudioCreator?(djPrintedMode?"DDJ-REV1":"Cove P1"):keurigCreatorJourney?"K-Mini Plus Single Serve Coffee Maker":sharkMode?(goveePrintedMode?"RGBIC LED Strip Lights with Covers 9.84 ft H61B3":"Detect Upright Vacuum LA492"):otterBoxMode?"iPhone 17 Symmetry Series Case":yetiCoolerMode?"Tundra 65 Hard Cooler":yetiCreatorJourney?"Rambler 20 oz Tumbler":fragranceCreatorJourney?"Bergamote 22 Eau de Parfum":watchCreatorJourney?"Tsuyosa NJ0150-56E":fishingCreatorJourney?"Regal LT":snowmobile?"2027 INDY XC":kawasaki?"2026 Ninja 650":ducatiHonda==="ducati"?"Multistrada V2":ducatiHonda==="honda"?"Africa Twin":partsCreatorJourney?"Road 6 GT":"Bonneville T120 Black",leaf=lowranceCreator?"Fish Finders":minnKotaCreator?"Trolling Motors":harioCreatorPlan?harioCreatorPlan.leaf:coffeeEquipmentCreator?"Coffee Grinders":bowersHeadphoneCreator?"Headphones":boAudioPlan?boAudioPlan.leaf:jblHomeAudioCreator?(djPrintedMode?"DJ Equipment":"Home Audio"):keurigCreatorJourney?"Coffee Makers":sharkMode?(goveePrintedMode?"LED Strip Lights":"Upright Vacuums"):otterBoxMode?"Phone Cases":yetiCoolerMode?"Coolers":yetiCreatorJourney?"Drinkware":fragranceCreatorJourney?"Fragrance":watchCreatorJourney?"Sport Watches":fishingCreatorJourney?"Spinning Reels":snowmobile?"Snowmobiles":partsCreatorJourney?"Motorcycle tires":"Motorcycles";
+           // The final starter selection is explicit after changing makers. Its
+           // photo and caption stay independent, and no retailer link is guessed.
+           if(!jblHomeAudioCreator&&!keurigCreatorJourney&&!coffeeEquipmentCreator&&!sharkMode&&!otterBoxMode&&!yetiCoolerMode&&!yetiPrintedMode&&!michelinPrintedMode&&!fishingPrintedMode&&!watchPrintedMode&&!fragrancePrintedMode){const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").press("Enter")]);
+diff --git a/scripts/test-reviewed-ducati-honda-catalog.mjs b/scripts/test-reviewed-ducati-honda-catalog.mjs
+new file mode 100644
+index 0000000..44c3904
+--- /dev/null
++++ b/scripts/test-reviewed-ducati-honda-catalog.mjs
+@@ -0,0 +1,26 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
++import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import official from "../lib/reviewedOfficialProductPages.json" with {type:"json"};
++import models from "../lib/reviewedManufacturerModelRoster.json" with {type:"json"};
++import ducati from "../catalog-data/automotive/ducati.json" with {type:"json"};
++import honda from "../catalog-data/automotive/honda.json" with {type:"json"};
++test("six Ducati and Honda exact family labels remain typed choices, not inferred model year, model number, VIN or source links",()=>{
++ for(const doc of [ducati,honda]){
++  const b=brands.find(x=>x.slug===doc.brand.slug);
++  assert.equal(b.name,doc.brand.name);
++  assert.equal(doc.products.length,3);
++  const starter=products.filter(x=>x.brand===doc.brand.slug);
++  assert.equal(starter.length,3);
++  for(const p of doc.products){
++   assert.deepEqual(p.subcategoryPath, ["vehicles","motorcycles"]);
++   assert.equal(p.source.type,"manufacturer");
++   assert.equal(p.source.market,"US");
++   assert.equal(new URL(p.source.url).hostname,doc.brand.slug==="ducati"?"www.ducati.com":"powersports.honda.com");
++   assert.equal(p.releaseYear,undefined);assert.equal(p.modelNumber,undefined);assert.deepEqual(p.variants,[]);
++   assert.deepEqual(starter.find(x=>x.slug===p.slug),{brand:doc.brand.slug,slug:p.slug,name:p.name,model:null,category:"automotive"});
++   assert.ok(!official.some(x=>x.key===p.slug));assert.ok(!models.some(x=>x.product===p.slug));
++  }
++ }
++});
+diff --git a/scripts/test-staging-ducati-honda-catalog-readiness.mjs b/scripts/test-staging-ducati-honda-catalog-readiness.mjs
+new file mode 100644
+index 0000000..6188434
+--- /dev/null
++++ b/scripts/test-staging-ducati-honda-catalog-readiness.mjs
+@@ -0,0 +1,42 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
++const base=read("supabase/migrations/20260913_add_canonical_product_catalog.sql").split("alter table public.products")[0];
++const query=read("scripts/staging-ducati-honda-catalog-readiness.sql");
++const makers=["ducati","honda"];
++test("read-only Ducati/Honda motorcycle family metadata query discriminates absent, exact, wrong brand/model and wrong taxonomy without user rows",async()=>{
++ const db=new PGlite();try{
++  await db.exec(base);
++  const check=async()=> (await db.query(query)).rows[0];
++  assert.deepEqual(await check(),{expected_model_families:6,exact_makers:0,exact_taxonomy_paths:0,product_slugs_present:0,exact_linked_model_families:0,reviewed_ducati_honda_catalog_metadata_ready:false});
++  const cat=(await db.query("insert into public.catalog_categories(slug,name) values('automotive','Automotive') returning id")).rows[0].id;
++  const root=(await db.query("insert into public.catalog_subcategories(category_id,slug,name) values($1,'vehicles','Vehicles') returning id",[cat])).rows[0].id;
++  const leaf=(await db.query("insert into public.catalog_subcategories(category_id,parent_subcategory_id,slug,name) values($1,$2,'motorcycles','Motorcycles') returning id",[cat,root])).rows[0].id;
++  for(const maker of makers){
++   const doc=JSON.parse(read("catalog-data/automotive/"+maker+".json"));
++   const brand=(await db.query("insert into public.catalog_brands(slug,name) values($1,$2) returning id",[maker,doc.brand.name])).rows[0].id;
++   const ids=new Map();
++   for(const f of doc.families)ids.set(f.slug,(await db.query("insert into public.catalog_product_families(brand_id,subcategory_id,slug,name) values($1,$2,$3,$4) returning id",[brand,leaf,f.slug,f.name])).rows[0].id);
++   for(const p of doc.products)await db.query("insert into public.catalog_products(brand_id,family_id,subcategory_id,slug,name) values($1,$2,$3,$4,$5)",[brand,ids.get(p.family),leaf,p.slug,p.name]);
++  }
++  assert.deepEqual(await check(),{expected_model_families:6,exact_makers:2,exact_taxonomy_paths:1,product_slugs_present:6,exact_linked_model_families:6,reviewed_ducati_honda_catalog_metadata_ready:true});
++  await db.query("update public.catalog_products set release_year=2027 where slug='ducati-monster'");
++  assert.equal((await check()).exact_linked_model_families,5);
++  assert.equal((await check()).reviewed_ducati_honda_catalog_metadata_ready,false);
++  await db.query("update public.catalog_products set release_year=null where slug='ducati-monster'");
++  await db.query("update public.catalog_brands set name='Wrong brand' where slug='honda'");
++  assert.equal((await check()).exact_makers,1);assert.equal((await check()).reviewed_ducati_honda_catalog_metadata_ready,false);
++  await db.query("update public.catalog_brands set name='Honda' where slug='honda'");
++  await db.query("update public.catalog_subcategories set parent_subcategory_id=null where id=$1",[leaf]);
++  assert.equal((await check()).exact_taxonomy_paths,0);assert.equal((await check()).exact_linked_model_families,0);
++  assert.equal((await db.query("select count(*)::int as n from public.catalog_products")).rows[0].n,6);
++ }finally{await db.close();}
++});
++
++test("operator worksheet contains the exact aggregate query within a read-only rollback wrapper",()=>{
++ const staged=read("scripts/staging/read-ducati-honda-catalog-readiness.sql");
++ assert.equal(staged,"begin transaction read only;\n"+query+"\nrollback;\n");
++ assert.doesNotMatch(query,/\b(insert|update|delete|alter|grant|revoke)\s+(into|public\.|from|table|on)\b/i);
++});

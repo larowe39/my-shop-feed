@@ -1,0 +1,73 @@
+{
+  "baseOverlaySha256": "84e38b73ff05c9ffd662b20dcebb2dbc6c4c003db39ef6cb8fd395b8ea218700",
+  "sourceCommit": "102ad9e22d48491a55460506c6a760ee768f2097",
+  "baseSource": "47ac9ac2e1ccc7203ae1dabde6bb69634eda777a",
+  "patchSha256": "b106b8499a2af54eb4254ce3567fa0b4c76ff1484ad22bd586e0d57edd5222cb",
+  "files": [
+    {
+      "path": "catalog-data/automotive/ducati.json",
+      "beforeSha256": null,
+      "afterSha256": "2a79ed035b91abfbaca29ef4dc849e27ffd7e8066e6da34e14043d0a08308e34"
+    },
+    {
+      "path": "catalog-data/automotive/honda.json",
+      "beforeSha256": null,
+      "afterSha256": "d4e7780797dd895f38176e5c4e76afdbddd80b126b1c30c13a74317286fd5cc2"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "20cc4b07697af1956f4a0e34ea482cab401ab56879faffd7190a240a7788d5bb",
+      "afterSha256": "ef5ca8f3f00d3f7097329fa69c9aa7579724f889d4de062fd18dc11b46fdca1e"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "507282981836eeacaca78c31b5bc6aea9dd44f38ecd8d15bc025dda65c3e7ddd",
+      "afterSha256": "568306b37b5c3342ef270cdea2048cc33c4a9fbbee96ed755dd8f2fa216924ba"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "9c8553c62db0de516fabd46b17f024f793cf608e5d367b06e9ce1a742b21c569",
+      "afterSha256": "df2833f156e77d211b240f76a4b1709411ecab4df3804e195086dec436c600ab"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "5815e0487e95ea957fdc87a1094baa1dabd6a1d370d4f23e766e2af98e96de8b",
+      "afterSha256": "ba16ed47d17616433708b2010f431b7048f09acc932b05d059b639d6cfd1446d"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "51b220c7aaf687f1dd20ebb2b7e867b5e98d8301d57a07e73c762e3a131ddeca",
+      "afterSha256": "d0c0a84849feeec08d01cb261117bb1398b6547d2e34e3ae5fd638a7f4e5f4bc"
+    },
+    {
+      "path": "scripts/staging-ducati-honda-catalog-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "aee3d9a914158a5893fbaa7d6bd41cf24b99898fca2151ae64c5eeddeae43f10"
+    },
+    {
+      "path": "scripts/staging/read-ducati-honda-catalog-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "24977a0b100ebb7994fcb14a447d7e0519f69b1e803089a404aff7b2c0765986"
+    },
+    {
+      "path": "scripts/test-creator-tagged-fitness-browse.mjs",
+      "beforeSha256": "8352eba1b19bc1dbb657f337c5961dd5ea2f2a9d6b45b138f6afce3599682a82",
+      "afterSha256": "48ed551d6faef2140712f5026a60e5b7bf3c0f7d73146ac5ffccd9037bb3e205"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "56bb16ff8d254b123a619d9b6a4b0e90906e6d6dac0746073afda09653b96228",
+      "afterSha256": "106690f35b298d374f87b92faa49729e082dd88800e0c9f9f4b16727065c8b46"
+    },
+    {
+      "path": "scripts/test-reviewed-ducati-honda-catalog.mjs",
+      "beforeSha256": null,
+      "afterSha256": "c624197575e5283f67eeab0be6855ccd4a3f97e51b197892d68f9160c57f2c90"
+    },
+    {
+      "path": "scripts/test-staging-ducati-honda-catalog-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "b137db5d73aded0fb01f74b6244f2b8481c698498236dc025aeed489e7e02aab"
+    }
+  ]
+}

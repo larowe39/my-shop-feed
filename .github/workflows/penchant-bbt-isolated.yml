@@ -22,23 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium Feed private Ledger on and off
+          - group: Ducati and Honda creator-to-viewer Chromium
             engine: chromium
             mode: app
-            suites: '--suite photoHeaderLedgerFeedOn --suite photoHeaderLedgerFeedOff --keep-going'
-          - group: WebKit Feed private Ledger on and off
+            suites: '--suite creatorDucatiFamilyViewer --suite creatorHondaFamilyViewer --keep-going'
+          - group: Ducati and Honda creator-to-viewer WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitParityPhotoHeaderLedgerFeedOn --suite webkitParityPhotoHeaderLedgerFeedOff --keep-going'
-          - group: Chromium Discover private Ledger on and off
-            engine: chromium
-            mode: app
-            suites: '--suite photoHeaderLedgerSearchOn --suite photoHeaderLedgerSearchOff --keep-going'
-          - group: WebKit Discover private Ledger on and off
-            engine: webkit
-            mode: app
-            suites: '--suite webkitParityPhotoHeaderLedgerSearchOn --suite webkitParityPhotoHeaderLedgerSearchOff --keep-going'
-          - group: Ledger route policies and paired native source maps
+            suites: '--suite webkitParityDucatiFamilyViewer --suite webkitParityHondaFamilyViewer --keep-going'
+          - group: Reviewed motorcycle metadata and paired native sources
             engine: native
             mode: policy
             suites: ''
@@ -6021,17 +6013,41 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 6-file scrollable-ledger-release-gate overlay.")
           PYOVERLAY
+      - name: Verify exact Ducati and Honda reviewed family overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/reviewed-ducati-honda-families")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="84e38b73ff05c9ffd662b20dcebb2dbc6c4c003db39ef6cb8fd395b8ea218700" and len(m["files"])==13
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="b106b8499a2af54eb4254ce3567fa0b4c76ff1484ad22bd586e0d57edd5222cb"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 13-file reviewed Ducati and Honda families overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --ignore-scripts --no-audit --no-fund
-      - name: Verify route placement, private submission policy and paired native sources
+      - name: Verify catalog provenance, disposable metadata and native source
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-photo-header-ledger-placement.mjs scripts/test-feedback-ledger.mjs scripts/test-feedback-ledger-db.mjs scripts/test-native-export-sources.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-native-pilot-receipt.mjs
+          node scripts/validate-catalog-data.js
+          node scripts/sync-upload-catalog-starter.mjs --check
+          node scripts/reviewed-catalog-baseline.mjs --check
+          node --test scripts/test-reviewed-ducati-honda-catalog.mjs scripts/test-staging-ducati-honda-catalog-readiness.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-motorcycle-canonical-funnel.mjs scripts/test-reviewed-motorcycle-starter-catalog.mjs scripts/test-staging-motorcycle-catalog-readiness.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --photo-header-ledger-fixture "app/(tabs)/index.tsx" "app/(tabs)/search.tsx" components/FeedbackLedger.tsx components/InlinePhotoHeaderLedger.tsx lib/photoHeaderLedgerPlacement.ts
+          node scripts/check-native-pilot.mjs --creator-tagged-vehicle-fixture "app/(tabs)/upload.tsx" "app/category/[category].tsx" lib/creatorTaggedFitnessBrowse.ts
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'
@@ -6044,7 +6060,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify actual scrolling private Ledger entry and scoped submission
+      - name: Verify actual motorcycle photo creator and returning viewer
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
