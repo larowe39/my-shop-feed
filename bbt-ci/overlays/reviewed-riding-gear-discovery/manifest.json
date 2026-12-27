@@ -1,0 +1,128 @@
+{
+  "baseOverlaySha256": "29344b0bbf0ed7dd9324870ae7142118c563c0648ada04767156f7ea03c4e972",
+  "sourceCommit": "e38122f89d30384e9a7b6245f69265b600471750",
+  "baseSource": "fef5dbf3d6962ebbd40839e3735189f440948571",
+  "patchSha256": "066f5dd36b96c6da43a6b3a9a4bfa1239795a9c1ae0cbe3495a25f11f9639354",
+  "files": [
+    {
+      "path": "app/category/[category].tsx",
+      "beforeSha256": "399b993d3f484c64ed4d0f979daddd8ecc5127b52bb24e770e1a990d743dad33",
+      "afterSha256": "80e2b0130862e5a79af768c274d961178455edf70414c39088a62c682e235baf"
+    },
+    {
+      "path": "catalog-data/automotive/arai.json",
+      "beforeSha256": null,
+      "afterSha256": "01800cb65ea937b19644188759a599452176308a4437064492c010d7d8405bad"
+    },
+    {
+      "path": "catalog-data/automotive/shoei.json",
+      "beforeSha256": null,
+      "afterSha256": "ffb8283c3db1a8f180c84174106ebebd2648adcc345eef18479ceef27f1588c0"
+    },
+    {
+      "path": "catalog-data/taxonomy.json",
+      "beforeSha256": "f94b06a2bcf49d087dc3190385dabdc5caef99397c11612e8f4d2616ec26d1b8",
+      "afterSha256": "1b6470ac888a3b2ca1cac1a19a2e906bf75ed6dc861e8a1b4a1f2c668dfaf87b"
+    },
+    {
+      "path": "components/RelatedPhotoWall.tsx",
+      "beforeSha256": "8c21092aa6d32540f881cd0e050b8293dfedb07f1583ed91bc215ed910aa2f6c",
+      "afterSha256": "08a2376e01c3f266ade159a9f4eb420876763a564e7238e3c45f0bf720627cce"
+    },
+    {
+      "path": "docs/reviewed-riding-gear-catalog.md",
+      "beforeSha256": null,
+      "afterSha256": "62cbedb2f83b9bb11a5f81309a5331365c5f6843340ddc335768a05d120f1dbb"
+    },
+    {
+      "path": "lib/creatorLabelRelatedPhotos.ts",
+      "beforeSha256": "9912dbac4f160f29b5ed722c2fd2e7302254087139f14c28612361000173935c",
+      "afterSha256": "f646e9d37b4f83f42012d40c53b722d1caaa205da0da4ff3225d1aed041b8742"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "ef5ca8f3f00d3f7097329fa69c9aa7579724f889d4de062fd18dc11b46fdca1e",
+      "afterSha256": "8a7c18c37537118ec28af739b15b907a34c31f8df6264e67703b68ebf46fe279"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "348fbc5a660a406f4b76a36d5aa1b9bc99fd8c1585fd6bd137ba95851ac026c5",
+      "afterSha256": "ad5a3c0e75ab83fca626695581a5a22cb9b55a1508b3b79a27f595dc1be9b9e2"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "c32b0f861cacb26a567ad8f39e3f5eb372590a158bcc84ee2c85a7b208f7f0ac",
+      "afterSha256": "42bd143ed176dce8b140f9500f24be2c1c08a45079ee7321e2be5d0737f98894"
+    },
+    {
+      "path": "scripts/check-native-pilot.mjs",
+      "beforeSha256": "36332caf756d317800cb1d9586b0b257bcd5c30aef8e3ad0a73226981ed24a77",
+      "afterSha256": "330344c5727e12ae84784c4d8bee6b5099d13b07c77cb6b3dc46368c6dff6e83"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "d0bfa05ebd5299b69a2a5f1fbaed3bb37841da0a3dc61444e8c3a54873455204",
+      "afterSha256": "572ee00a2ce2a0ce07dbf4dea21849e0d5ae0f4b4bd96ed15e0f0bffb6436414"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "1d2dc9c34860056008c81c61657fe4f155df6c806f9135031d5c87784bf208cb",
+      "afterSha256": "9bf3b5f24fc6284cbf67a06b86a2e8ce66d1792b21fcc142c94abc40879ba567"
+    },
+    {
+      "path": "scripts/fixtures/web-riding-gear-creator-viewer.mjs",
+      "beforeSha256": null,
+      "afterSha256": "2f367b884c471cfeba70d0a83b925cf3f9dce35cddd2a71feaa5c1ca0027db31"
+    },
+    {
+      "path": "scripts/photo-led-core-review.mjs",
+      "beforeSha256": "f23ed272ad240db3402adac83c3e9f3682b540710f8bf9d06f18a4ec86f2d515",
+      "afterSha256": "e18e40081f367e8924ea5210fb23ff96d7ad6a146418933fda1e0792b6f48e12"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "6cc39405f2a2a20bad979f06153bd870969dc566801ef30e706519e2e5e14bc2",
+      "afterSha256": "e8707f71efadcfef24de40d97b8bf68ef283557cd269fd4fefa24b968d81c872"
+    },
+    {
+      "path": "scripts/staging/read-photo-led-core-catalog.sql",
+      "beforeSha256": "e75b3606c7baccbdee085996257a83aa20d1f029b7f7c3d6b531eb6bcf3ad4b7",
+      "afterSha256": "f9fc5ff912b4ce10b470fd14af719912df8e378a82ec3d5ef3082d3ca742b90d"
+    },
+    {
+      "path": "scripts/staging/read-riding-gear-catalog-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "ae652a0c24047c27651cbf13e6fb7c75a7cf19de841666f670983979852cfc50"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "8901674f532895dd412afb4d43f7ff0c1b83f79a0db1b9be0f1bf3fad3ffce76",
+      "afterSha256": "8239be4446db7200a910b61da6e11c671d70b87a18a3de34b493332f1af0d80e"
+    },
+    {
+      "path": "scripts/test-check-native-pilot.mjs",
+      "beforeSha256": "c8ef57589790bd8941d0356e8e3c62e619bbf13c7a9c78e8111bb11235484288",
+      "afterSha256": "d3711782656dfd43ff47642e596b1c78acdae297a45de639a33eb661d5df1515"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "7ebf11c453daee443788685db0c9eead83a39a017fec896f9418ef8766077e7d",
+      "afterSha256": "7711777415b5b9c9cc5c495e3a13083c9e4c8be2c567a7c6219cef6c37f3fa0f"
+    },
+    {
+      "path": "scripts/test-photo-led-core-review.mjs",
+      "beforeSha256": "a1ade45f8a047a3c36af28e7f3b8c68fde1b55bb13d2cc8db746a0ad7e790eb0",
+      "afterSha256": "e5782a6b2def5bae96a45b9edef9e9acb5496caf42930a2c61a834dedffc8197"
+    },
+    {
+      "path": "scripts/test-reviewed-riding-gear-catalog.mjs",
+      "beforeSha256": null,
+      "afterSha256": "7f541e26daf1ff8b2268429e1566fc826ced3516e2999da02e178d7045d8d289"
+    },
+    {
+      "path": "scripts/test-staging-riding-gear-catalog-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "ae33b472d3fba57c4a2309707a1027efe180d143ed4b21d98fa2dfd4976e89d6"
+    }
+  ]
+}

@@ -1,0 +1,1382 @@
+diff --git a/app/category/[category].tsx b/app/category/[category].tsx
+index e85a743..a40d834 100644
+--- a/app/category/[category].tsx
++++ b/app/category/[category].tsx
+@@ -13,7 +13,7 @@ import {PAGED_CATEGORY_PHOTOS,PAGED_FASHION_PHOTOS,categoryPageProduct,categoryR
+ import {useDiscoveryCatalogPages} from "../../hooks/useDiscoveryCatalogPages";
+ import {useProgressiveCanonicalCategoryFacets} from "../../hooks/useProgressiveCanonicalCategoryFacets";
+ import {CANONICAL_CATEGORY_FUNNEL,supportsCanonicalCategory,canonicalPhotosAt,canonicalCategoryChoices,canonicalCategoryHeading,chooseCanonicalCategoryStep,retreatCanonicalCategoryStep,type CanonicalCategorySelection} from "../../lib/canonicalCategoryFunnel";
+-import {creatorTaggedFitnessBrowseEnabled,creatorTaggedWorkshopBrowseEnabled,creatorTaggedVehicleBrowseEnabled,creatorTaggedPartsBrowseEnabled,creatorAutomotiveMode,creatorAutomotiveRoot,creatorTaggedElectronicsBrowseEnabled,creatorTaggedFishingBrowseEnabled,creatorTaggedCampingBrowseEnabled,creatorOutdoorsMode,creatorTaggedWatchBrowseEnabled,creatorTaggedFragranceBrowseEnabled,creatorTaggedHomeBrowseEnabled,creatorTaggedEnergyBrowseEnabled,creatorTaggedFoodBrowseEnabled,creatorTaggedClothingBrowseEnabled,creatorTaggedFitnessRows,creatorTaggedFitnessChoices,creatorTaggedFitnessPhotos,creatorTaggedFitnessHeading,chooseCreatorTaggedFitnessStep,retreatCreatorTaggedFitnessStep,type CreatorTaggedFitnessSelection} from "../../lib/creatorTaggedFitnessBrowse";
++import {creatorTaggedFitnessBrowseEnabled,creatorTaggedWorkshopBrowseEnabled,creatorTaggedVehicleBrowseEnabled,creatorTaggedPartsBrowseEnabled,creatorTaggedRidingGearBrowseEnabled,creatorAutomotiveMode,creatorAutomotiveRoot,creatorTaggedElectronicsBrowseEnabled,creatorTaggedFishingBrowseEnabled,creatorTaggedCampingBrowseEnabled,creatorOutdoorsMode,creatorTaggedWatchBrowseEnabled,creatorTaggedFragranceBrowseEnabled,creatorTaggedHomeBrowseEnabled,creatorTaggedEnergyBrowseEnabled,creatorTaggedFoodBrowseEnabled,creatorTaggedClothingBrowseEnabled,creatorTaggedFitnessRows,creatorTaggedFitnessChoices,creatorTaggedFitnessPhotos,creatorTaggedFitnessHeading,chooseCreatorTaggedFitnessStep,retreatCreatorTaggedFitnessStep,type CreatorTaggedFitnessSelection} from "../../lib/creatorTaggedFitnessBrowse";
+ import {useCanonicalCategoryFacets} from "../../hooks/useCanonicalCategoryFacets";
+ import { useAppearanceStyles } from "../../hooks/PenchantAppearance";
+ import {PHOTO_PRODUCT_LABEL_ENABLED,publicPhotoProductLabel} from "../../lib/photoProductLabel";
+@@ -210,10 +210,15 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId,onFashi
+     backend:process.env.EXPO_PUBLIC_SUPABASE_URL,key:process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,labelEnabled:PHOTO_PRODUCT_LABEL_ENABLED,
+     canonicalEnabled:realCanonical,category:categoryParam,
+   });
+-  const automotiveMode=creatorAutomotiveMode(workshopEnabled,vehicleCreatorTag,partsCreatorTag);
++  const ridingGearCreatorTag=!!viewerId&&!!sessionMarker&&creatorTaggedRidingGearBrowseEnabled({
++    flag:process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_RIDING_GEAR_BROWSE,accountRequired:process.env.EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT,
++    backend:process.env.EXPO_PUBLIC_SUPABASE_URL,key:process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,labelEnabled:PHOTO_PRODUCT_LABEL_ENABLED,
++    canonicalEnabled:realCanonical,category:categoryParam,
++  });
++  const automotiveMode=creatorAutomotiveMode(workshopEnabled,vehicleCreatorTag,partsCreatorTag,ridingGearCreatorTag);
+   const creatorTaggedRoot=fragranceCreatorTag?"Creator-tagged fragrances":watchCreatorTag?"Creator-tagged watches":campingCreatorTag?(fishingCreatorTag?"Creator-tagged camping & fishing":"Creator-tagged camping gear"):fishingCreatorTag?"Creator-tagged fishing gear":electronicsCreatorTag?"Creator-tagged electronics":clothingCreatorTag?"Creator-tagged clothing":fullFoodCreatorTag?"Creator-tagged food & drinks":energyCreatorTag?"Creator-tagged energy drinks":homeCreatorTag?"Creator-tagged home items":workshopCreatorTag?creatorAutomotiveRoot(automotiveMode):"Creator-tagged equipment";
+   const creatorTaggedCategory=fragranceCreatorTag?"beauty":watchCreatorTag?"watches":(fishingCreatorTag||campingCreatorTag)?"outdoors":electronicsCreatorTag?"electronics":clothingCreatorTag?"fashion":energyCreatorTag?"food-drink":homeCreatorTag?"home":workshopCreatorTag?"automotive":"fitness";
+-  const creatorTaggedEnabled=fragranceCreatorTag||watchCreatorTag||fishingCreatorTag||campingCreatorTag||electronicsCreatorTag||vehicleCreatorTag||partsCreatorTag||clothingCreatorTag||fullFoodCreatorTag||!!viewerId&&!!sessionMarker&&(energyCreatorTag?creatorTaggedEnergyBrowseEnabled:homeCreatorTag?creatorTaggedHomeBrowseEnabled:workshopCreatorTag?creatorTaggedWorkshopBrowseEnabled:creatorTaggedFitnessBrowseEnabled)({
++  const creatorTaggedEnabled=fragranceCreatorTag||watchCreatorTag||fishingCreatorTag||campingCreatorTag||electronicsCreatorTag||vehicleCreatorTag||partsCreatorTag||ridingGearCreatorTag||clothingCreatorTag||fullFoodCreatorTag||!!viewerId&&!!sessionMarker&&(energyCreatorTag?creatorTaggedEnergyBrowseEnabled:homeCreatorTag?creatorTaggedHomeBrowseEnabled:workshopCreatorTag?creatorTaggedWorkshopBrowseEnabled:creatorTaggedFitnessBrowseEnabled)({
+     flag:energyCreatorTag?process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_ENERGY_BROWSE:homeCreatorTag?process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_HOME_BROWSE:workshopCreatorTag?process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_WORKSHOP_BROWSE:process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FITNESS_BROWSE,
+     accountRequired:process.env.EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT,
+     backend:process.env.EXPO_PUBLIC_SUPABASE_URL,key:process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,
+@@ -257,7 +262,7 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId,onFashi
+   const privateCreatorTags=useReviewedPrivateCreatorTagLabels({
+     rows:categoryHead,eligible:row=>reviewedHead.isEligible(row)&&canShowSeller(row.user_id)&&!withheldCatalogProductIds.has(row.id),
+     viewerId,sessionMarker,revision:feedCatalogWindow?.revision,category:categoryParam,
+-    active:categoryReady&&focused,creatorTagEnabled:creatorTaggedEnabled&&!fishingCreatorTag&&!campingCreatorTag&&!watchCreatorTag&&!fragranceCreatorTag,isFocused:()=>navigation.isFocused(),
++    active:categoryReady&&focused,creatorTagEnabled:creatorTaggedEnabled&&!fishingCreatorTag&&!campingCreatorTag&&!watchCreatorTag&&!fragranceCreatorTag&&(!ridingGearCreatorTag||workshopEnabled||vehicleCreatorTag||partsCreatorTag),isFocused:()=>navigation.isFocused(),
+     fullImageMode:!(Platform.OS==="web"&&windowedCategory&&reviewedThumbnailWallConfigured),
+   });
+   const creatorTaggedRows=useMemo(()=>creatorTaggedFitnessRows(categoryProducts,knownCatalogIds,pager.labelsById,creatorTaggedEnabled,creatorTaggedCategory,privateCreatorTags.readLabel,fullFoodCreatorTag,pager.clothingDetailsById,automotiveMode,outdoorsMode),
+@@ -515,7 +520,7 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId,onFashi
+               style={{minHeight:44,justifyContent:"center",paddingHorizontal:14,backgroundColor:color("#e7ede5","background"),borderRadius:8}}>
+               <Text style={textStyle}>{creatorTaggedRoot} · {creatorTaggedRows.length}</Text>
+             </Pressable></View>}
+-          {creatorTaggedActive&&<View testID={fragranceCreatorTag?"creator-tagged-fragrance-funnel":watchCreatorTag?"creator-tagged-watch-funnel":campingCreatorTag?"creator-tagged-camping-funnel":fishingCreatorTag?"creator-tagged-fishing-funnel":electronicsCreatorTag?"creator-tagged-electronics-funnel":clothingCreatorTag?"creator-tagged-clothing-funnel":fullFoodCreatorTag?"creator-tagged-food-funnel":energyCreatorTag?"creator-tagged-energy-funnel":homeCreatorTag?"creator-tagged-home-funnel":partsCreatorTag?"creator-tagged-parts-funnel":vehicleCreatorTag?"creator-tagged-vehicle-funnel":workshopCreatorTag?"creator-tagged-workshop-funnel":"creator-tagged-fitness-funnel"} style={{padding:16,gap:8}}>
++          {creatorTaggedActive&&<View testID={fragranceCreatorTag?"creator-tagged-fragrance-funnel":watchCreatorTag?"creator-tagged-watch-funnel":campingCreatorTag?"creator-tagged-camping-funnel":fishingCreatorTag?"creator-tagged-fishing-funnel":electronicsCreatorTag?"creator-tagged-electronics-funnel":clothingCreatorTag?"creator-tagged-clothing-funnel":fullFoodCreatorTag?"creator-tagged-food-funnel":energyCreatorTag?"creator-tagged-energy-funnel":homeCreatorTag?"creator-tagged-home-funnel":ridingGearCreatorTag?"creator-tagged-riding-gear-funnel":partsCreatorTag?"creator-tagged-parts-funnel":vehicleCreatorTag?"creator-tagged-vehicle-funnel":workshopCreatorTag?"creator-tagged-workshop-funnel":"creator-tagged-fitness-funnel"} style={{padding:16,gap:8}}>
+             <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={styles.currentSelection}>
+               {creatorTaggedFitnessHeading(creatorTaggedRows,creatorTaggedSelection!,creatorTaggedRoot)}</Text>
+             <Text style={textStyle}>Creator labels, not verified product identities.</Text>
+diff --git a/catalog-data/automotive/arai.json b/catalog-data/automotive/arai.json
+new file mode 100644
+index 0000000..334162e
+--- /dev/null
++++ b/catalog-data/automotive/arai.json
+@@ -0,0 +1,222 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "automotive",
++  "brand": {
++    "slug": "arai",
++    "name": "Arai",
++    "websiteUrl": "https://araiamericas.com/"
++  },
++  "families": [
++    {
++      "slug": "motorcycle-helmets",
++      "name": "Motorcycle helmets",
++      "subcategoryPath": [
++        "riding-gear",
++        "motorcycle-helmets"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "arai-corsair-x-rc",
++      "name": "Corsair-X RC",
++      "family": "motorcycle-helmets",
++      "subcategoryPath": [
++        "riding-gear",
++        "motorcycle-helmets"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://araiamericas.com/helmets",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "aliases": [
++        "Arai Corsair-X RC"
++      ],
++      "variants": []
++    },
++    {
++      "slug": "arai-corsair-x",
++      "name": "Corsair-X",
++      "family": "motorcycle-helmets",
++      "subcategoryPath": [
++        "riding-gear",
++        "motorcycle-helmets"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://araiamericas.com/helmets",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "aliases": [
++        "Arai Corsair-X"
++      ],
++      "variants": []
++    },
++    {
++      "slug": "arai-contour-x",
++      "name": "Contour-X",
++      "family": "motorcycle-helmets",
++      "subcategoryPath": [
++        "riding-gear",
++        "motorcycle-helmets"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://araiamericas.com/helmets",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "aliases": [
++        "Arai Contour-X"
++      ],
++      "variants": []
++    },
++    {
++      "slug": "arai-quantum-x",
++      "name": "Quantum-X",
++      "family": "motorcycle-helmets",
++      "subcategoryPath": [
++        "riding-gear",
++        "motorcycle-helmets"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://araiamericas.com/helmets",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "aliases": [
++        "Arai Quantum-X"
++      ],
++      "variants": []
++    },
++    {
++      "slug": "arai-signet-x",
++      "name": "Signet-X",
++      "family": "motorcycle-helmets",
++      "subcategoryPath": [
++        "riding-gear",
++        "motorcycle-helmets"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://araiamericas.com/helmets",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "aliases": [
++        "Arai Signet-X"
++      ],
++      "variants": []
++    },
++    {
++      "slug": "arai-regent-x",
++      "name": "Regent-X",
++      "family": "motorcycle-helmets",
++      "subcategoryPath": [
++        "riding-gear",
++        "motorcycle-helmets"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://araiamericas.com/helmets",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "aliases": [
++        "Arai Regent-X"
++      ],
++      "variants": []
++    },
++    {
++      "slug": "arai-xd-5",
++      "name": "XD-5",
++      "family": "motorcycle-helmets",
++      "subcategoryPath": [
++        "riding-gear",
++        "motorcycle-helmets"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://araiamericas.com/helmets",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "aliases": [
++        "Arai XD-5"
++      ],
++      "variants": []
++    },
++    {
++      "slug": "arai-classic-v",
++      "name": "Classic-V",
++      "family": "motorcycle-helmets",
++      "subcategoryPath": [
++        "riding-gear",
++        "motorcycle-helmets"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://araiamericas.com/helmets",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "aliases": [
++        "Arai Classic-V"
++      ],
++      "variants": []
++    },
++    {
++      "slug": "arai-ram-x",
++      "name": "Ram-X",
++      "family": "motorcycle-helmets",
++      "subcategoryPath": [
++        "riding-gear",
++        "motorcycle-helmets"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://araiamericas.com/helmets",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "aliases": [
++        "Arai Ram-X"
++      ],
++      "variants": []
++    },
++    {
++      "slug": "arai-vx-pro4",
++      "name": "VX-PRO4",
++      "family": "motorcycle-helmets",
++      "subcategoryPath": [
++        "riding-gear",
++        "motorcycle-helmets"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://araiamericas.com/helmets",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "aliases": [
++        "Arai VX-PRO4"
++      ],
++      "variants": []
++    }
++  ]
++}
+diff --git a/catalog-data/automotive/shoei.json b/catalog-data/automotive/shoei.json
+new file mode 100644
+index 0000000..2687888
+--- /dev/null
++++ b/catalog-data/automotive/shoei.json
+@@ -0,0 +1,242 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "automotive",
++  "brand": {
++    "slug": "shoei",
++    "name": "SHOEI",
++    "websiteUrl": "https://shoei-helmets.com/"
++  },
++  "families": [
++    {
++      "slug": "motorcycle-helmets",
++      "name": "Motorcycle helmets",
++      "subcategoryPath": [
++        "riding-gear",
++        "motorcycle-helmets"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "shoei-rf-1500",
++      "name": "RF-1500",
++      "family": "motorcycle-helmets",
++      "subcategoryPath": [
++        "riding-gear",
++        "motorcycle-helmets"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://shoei-helmets.com/models/rf-1500/",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "aliases": [
++        "SHOEI RF-1500"
++      ],
++      "variants": []
++    },
++    {
++      "slug": "shoei-x-fifteen",
++      "name": "X-Fifteen",
++      "family": "motorcycle-helmets",
++      "subcategoryPath": [
++        "riding-gear",
++        "motorcycle-helmets"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://shoei-helmets.com/models/x-fifteen/",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "aliases": [
++        "SHOEI X-Fifteen"
++      ],
++      "variants": []
++    },
++    {
++      "slug": "shoei-rf-1400",
++      "name": "RF-1400",
++      "family": "motorcycle-helmets",
++      "subcategoryPath": [
++        "riding-gear",
++        "motorcycle-helmets"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://shoei-helmets.com/models/rf-1400/",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "aliases": [
++        "SHOEI RF-1400"
++      ],
++      "variants": []
++    },
++    {
++      "slug": "shoei-rf-sr2",
++      "name": "RF-SR2",
++      "family": "motorcycle-helmets",
++      "subcategoryPath": [
++        "riding-gear",
++        "motorcycle-helmets"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://shoei-helmets.com/models/rf-sr2/",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "aliases": [
++        "SHOEI RF-SR2"
++      ],
++      "variants": []
++    },
++    {
++      "slug": "shoei-rf-sr",
++      "name": "RF-SR",
++      "family": "motorcycle-helmets",
++      "subcategoryPath": [
++        "riding-gear",
++        "motorcycle-helmets"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://shoei-helmets.com/models/rf-sr/",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "aliases": [
++        "SHOEI RF-SR"
++      ],
++      "variants": []
++    },
++    {
++      "slug": "shoei-gt-air-3",
++      "name": "GT-Air 3",
++      "family": "motorcycle-helmets",
++      "subcategoryPath": [
++        "riding-gear",
++        "motorcycle-helmets"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://shoei-helmets.com/models/gt-air-3/",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "aliases": [
++        "SHOEI GT-Air 3"
++      ],
++      "variants": []
++    },
++    {
++      "slug": "shoei-neotec-3",
++      "name": "Neotec 3",
++      "family": "motorcycle-helmets",
++      "subcategoryPath": [
++        "riding-gear",
++        "motorcycle-helmets"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://shoei-helmets.com/models/neotec-3/",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "aliases": [
++        "SHOEI Neotec 3"
++      ],
++      "variants": []
++    },
++    {
++      "slug": "shoei-neotec-ii",
++      "name": "Neotec II",
++      "family": "motorcycle-helmets",
++      "subcategoryPath": [
++        "riding-gear",
++        "motorcycle-helmets"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://shoei-helmets.com/models/neotec-ii/",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "aliases": [
++        "SHOEI Neotec II"
++      ],
++      "variants": []
++    },
++    {
++      "slug": "shoei-j-cruise-3",
++      "name": "J-Cruise 3",
++      "family": "motorcycle-helmets",
++      "subcategoryPath": [
++        "riding-gear",
++        "motorcycle-helmets"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://shoei-helmets.com/models/j-cruise-3/",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "aliases": [
++        "SHOEI J-Cruise 3"
++      ],
++      "variants": []
++    },
++    {
++      "slug": "shoei-hornet-x2",
++      "name": "Hornet X2",
++      "family": "motorcycle-helmets",
++      "subcategoryPath": [
++        "riding-gear",
++        "motorcycle-helmets"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://shoei-helmets.com/models/hornet-x2/",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "aliases": [
++        "SHOEI Hornet X2"
++      ],
++      "variants": []
++    },
++    {
++      "slug": "shoei-vfx-evo",
++      "name": "VFX-EVO",
++      "family": "motorcycle-helmets",
++      "subcategoryPath": [
++        "riding-gear",
++        "motorcycle-helmets"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://shoei-helmets.com/models/vfx-evo/",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "aliases": [
++        "SHOEI VFX-EVO"
++      ],
++      "variants": []
++    }
++  ]
++}
+diff --git a/catalog-data/taxonomy.json b/catalog-data/taxonomy.json
+index c356978..9608961 100644
+--- a/catalog-data/taxonomy.json
++++ b/catalog-data/taxonomy.json
+@@ -169,7 +169,12 @@
+             { "slug": "socket-sets", "name": "Socket Sets", "sortOrder": 140 }
+           ]
+         },
+-        { "slug": "car-care", "name": "Car Care", "sortOrder": 50 }
++        { "slug": "car-care", "name": "Car Care", "sortOrder": 50 },
++        { "slug": "riding-gear", "name": "Riding Gear", "sortOrder": 60,
++          "subcategories": [
++            { "slug": "motorcycle-helmets", "name": "Motorcycle helmets", "sortOrder": 10 }
++          ]
++        }
+       ]
+     },
+     {
+diff --git a/components/RelatedPhotoWall.tsx b/components/RelatedPhotoWall.tsx
+index 211dd50..7fd9e95 100644
+--- a/components/RelatedPhotoWall.tsx
++++ b/components/RelatedPhotoWall.tsx
+@@ -27,13 +27,14 @@ export function RelatedPhotoWall({anchor,creatorLabelEnabled=false,decodedPrivat
+  const ready=!!user?.id&&focused&&!loading&&!error&&status==="ready";
+  const vehicleRelated=creatorLabelEnabled&&process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_VEHICLE_BROWSE==="1"&&!!session?.access_token&&session.user.id===user?.id;
+  const partsRelated=creatorLabelEnabled&&process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_PARTS_BROWSE==="1"&&!!session?.access_token&&session.user.id===user?.id;
++ const ridingGearRelated=creatorLabelEnabled&&process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_RIDING_GEAR_BROWSE==="1"&&!!session?.access_token&&session.user.id===user?.id;
+  const electronicsRelated=creatorLabelEnabled&&process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_ELECTRONICS_BROWSE==="1"&&!!session?.access_token&&session.user.id===user?.id;
+  const fishingRelated=creatorLabelEnabled&&process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FISHING_BROWSE==="1"&&!!session?.access_token&&session.user.id===user?.id;
+  const campingRelated=creatorLabelEnabled&&process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CAMPING_BROWSE==="1"&&!!session?.access_token&&session.user.id===user?.id;
+  const watchRelated=creatorLabelEnabled&&process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_WATCH_BROWSE==="1"&&!!session?.access_token&&session.user.id===user?.id;
+  const fragranceRelated=creatorLabelEnabled&&process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FRAGRANCE_BROWSE==="1"&&!!session?.access_token&&session.user.id===user?.id;
+- const exactNamedPhotos=useMemo(()=>ready?creatorLabelRelatedPhotos(anchor,products,withheldCatalogProductIds,canShowSeller,decodedPrivateAnchorLabel,creatorLabelEnabled,vehicleRelated,electronicsRelated,fishingRelated,watchRelated,fragranceRelated,partsRelated,campingRelated):[],
+-  [ready,anchor,products,withheldCatalogProductIds,canShowSeller,decodedPrivateAnchorLabel,creatorLabelEnabled,vehicleRelated,electronicsRelated,fishingRelated,watchRelated,fragranceRelated,partsRelated,campingRelated]);
++ const exactNamedPhotos=useMemo(()=>ready?creatorLabelRelatedPhotos(anchor,products,withheldCatalogProductIds,canShowSeller,decodedPrivateAnchorLabel,creatorLabelEnabled,vehicleRelated,electronicsRelated,fishingRelated,watchRelated,fragranceRelated,partsRelated,campingRelated,ridingGearRelated):[],
++  [ready,anchor,products,withheldCatalogProductIds,canShowSeller,decodedPrivateAnchorLabel,creatorLabelEnabled,vehicleRelated,electronicsRelated,fishingRelated,watchRelated,fragranceRelated,partsRelated,campingRelated,ridingGearRelated]);
+  const exactIds=useMemo(()=>relatedPhotoIdentitySet(exactNamedPhotos.map(row=>row.id)),[exactNamedPhotos]);
+  const exactUris=useMemo(()=>new Set(exactNamedPhotos.map(row=>row.image_url?.trim()).filter(Boolean)),[exactNamedPhotos]);
+  const candidates=useMemo(()=>ready?relatedPhotoCandidates(anchor,products,withheldCatalogProductIds,canShowSeller).filter(row=>!exactIds.has(relatedPhotoIdentity(row.id))&&!exactUris.has(row.image_url?.trim())):[],[ready,anchor,products,withheldCatalogProductIds,canShowSeller,exactIds,exactUris]);
+diff --git a/docs/reviewed-riding-gear-catalog.md b/docs/reviewed-riding-gear-catalog.md
+new file mode 100644
+index 0000000..80a6826
+--- /dev/null
++++ b/docs/reviewed-riding-gear-catalog.md
+@@ -0,0 +1,33 @@
++# Offline motorcycle helmet family review — December 27, 2026
++
++The US manufacturer lineups list 21 distinct named motorcycle helmet families.
++This catalog supports creator-entered labels in Automotive → Riding Gear →
++Motorcycle helmets. It describes names, not safety or authenticity.
++
++* [SHOEI USA model lineup](https://shoei-helmets.com/): RF-1500, X-Fifteen,
++  RF-1400, RF-SR2, RF-SR, GT-Air 3, Neotec 3, Neotec II, J-Cruise 3, Hornet X2,
++  VFX-EVO. Each linked manufacturer family page was opened and independently
++  matched to its label. The source URL is recorded in each parent record.
++* [Arai Americas motorcycle lineup](https://araiamericas.com/helmets): Corsair-X
++  RC, Corsair-X, Contour-X, Quantum-X, Signet-X, Regent-X, XD-5, Classic-V,
++  Ram-X, VX-PRO4. The manufacturer navigation links to individual graphic or
++  color examples; the parent records deliberately retain the lineup page as
++  name evidence only, not any default colorway, part, or variant.
++
++Both manufacturers differentiate similar generations and models. Only explicitly
++selected creator-written family labels are supported; no automatic model OCR,
++size, fit, impact history, condition, counterfeit status, certification, safety
++rating, part compatibility, SKU, variant, price, link offer or product imagery
++is added. Name evidence is not evidence that any particular helmet is safe
++or that it is currently in stock. No images or image rights have been acquired.
++
++The riding-gear creator-tag lane has an independent, signed-in isolated preview
++flag. Only moderated approved, unlinked, exact maker and family **public**
++photos enter its leaf; canonical links and other automotive departments remain
++separate. Related photo matches use the same exact family roster and flag.
++No live user records or hosted data are read or changed.
++
++The read-only public metadata worksheet checks expected names and path/family
++integrity, duplicate maker-name claims, and unexpected model/package/status
++fields across all 21 parents. Its output is not a physical helmet identity or
++safety assessment, and it authorizes neither import nor deployment.
+diff --git a/lib/creatorLabelRelatedPhotos.ts b/lib/creatorLabelRelatedPhotos.ts
+index dd5e663..fc35e77 100644
+--- a/lib/creatorLabelRelatedPhotos.ts
++++ b/lib/creatorLabelRelatedPhotos.ts
+@@ -15,15 +15,15 @@ export function creatorLabelRelatedEnabled(o:{flag?:string;accountRequired?:stri
+ // its current original decoded label passed by the existing detail surface.
+ // Sibling candidates are public approved head photos only: no new reads,
+ // private labels, owner trials, older pages or authorization expansion.
+-export function creatorLabelRelatedPhotos(anchor:Product,rows:readonly Product[],withheld:ReadonlySet<string>,canShow:(seller?:string|null)=>boolean,decodedPrivateAnchorLabel:string|null,enabled:boolean,vehiclesEnabled=false,electronicsEnabled=false,fishingEnabled=false,watchEnabled=false,fragranceEnabled=false,partsEnabled=false,campingEnabled=false):Product[]{
++export function creatorLabelRelatedPhotos(anchor:Product,rows:readonly Product[],withheld:ReadonlySet<string>,canShow:(seller?:string|null)=>boolean,decodedPrivateAnchorLabel:string|null,enabled:boolean,vehiclesEnabled=false,electronicsEnabled=false,fishingEnabled=false,watchEnabled=false,fragranceEnabled=false,partsEnabled=false,campingEnabled=false,ridingGearEnabled=false):Product[]{
+  const withheldKeys=relatedPhotoIdentitySet(withheld),anchorIdentity=relatedPhotoIdentity(anchor.id);
+  if(!enabled||!categories.includes(anchor.category as Category)||anchor.category==="electronics"&&!electronicsEnabled||anchor.category==="outdoors"&&!fishingEnabled&&!campingEnabled||anchor.category==="watches"&&!watchEnabled||anchor.category==="beauty"&&!fragranceEnabled||!canShow(anchor.user_id)||withheldKeys.has(anchorIdentity))return [];
+  const category=anchor.category as Category,privateAnchor=isPrivateStagingListingPhoto(anchor.image_url);
+  if(privateAnchor&&(category==="outdoors"||category==="watches"||category==="beauty"||!decodedPrivateAnchorLabel))return [];
+- const exactAnchor=creatorTaggedFitnessRows([anchor],new Set([anchor.id]),new Map(),true,category,privateAnchor?()=>decodedPrivateAnchorLabel:undefined,true,undefined,creatorAutomotiveMode(true,vehiclesEnabled,partsEnabled),creatorOutdoorsMode(fishingEnabled,campingEnabled))[0]?.facet;
++ const exactAnchor=creatorTaggedFitnessRows([anchor],new Set([anchor.id]),new Map(),true,category,privateAnchor?()=>decodedPrivateAnchorLabel:undefined,true,undefined,creatorAutomotiveMode(true,vehiclesEnabled,partsEnabled,ridingGearEnabled),creatorOutdoorsMode(fishingEnabled,campingEnabled))[0]?.facet;
+  if(!exactAnchor)return [];
+  const allIds=new Set(rows.map(p=>p.id));
+- const current=creatorTaggedFitnessRows(rows,allIds,new Map(),true,category,undefined,true,undefined,creatorAutomotiveMode(true,vehiclesEnabled,partsEnabled),creatorOutdoorsMode(fishingEnabled,campingEnabled));
++ const current=creatorTaggedFitnessRows(rows,allIds,new Map(),true,category,undefined,true,undefined,creatorAutomotiveMode(true,vehiclesEnabled,partsEnabled,ridingGearEnabled),creatorOutdoorsMode(fishingEnabled,campingEnabled));
+  const match=current.filter(({photo,facet})=>relatedPhotoIdentity(photo.id)!==anchorIdentity&&!withheldKeys.has(relatedPhotoIdentity(photo.id))&&canShow(photo.user_id)&&!!relatedPhotoPreview(photo)&&
+    facet.brand===exactAnchor.brand&&facet.product===exactAnchor.product&&facet.equipment===exactAnchor.equipment&&facet.department===exactAnchor.department).map(x=>x.photo);
+  return selectRelatedPhotos(anchor,match,()=>false,9);
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index 99e7739..a951128 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -17,6 +17,8 @@ import sony from "../catalog-data/electronics/sony.json" with {type:"json"};
+ import canon from "../catalog-data/electronics/canon.json" with {type:"json"};
+ import nikon from "../catalog-data/electronics/nikon.json" with {type:"json"};
+ import otterbox from "../catalog-data/electronics/otterbox.json" with {type:"json"};
++import shoei from "../catalog-data/automotive/shoei.json" with {type:"json"};
++import arai from "../catalog-data/automotive/arai.json" with {type:"json"};
+ import ducati from "../catalog-data/automotive/ducati.json" with {type:"json"};
+ import honda from "../catalog-data/automotive/honda.json" with {type:"json"};
+ import harley from "../catalog-data/automotive/harley-davidson.json" with {type:"json"};
+@@ -96,12 +98,29 @@ export function creatorTaggedWorkshopBrowseEnabled(options:{flag?:string;account
+ // Vehicles are a separately enabled creator-named model-family lane.
+ export const creatorTaggedVehicleBrowseEnabled=creatorTaggedWorkshopBrowseEnabled;
+ export const creatorTaggedPartsBrowseEnabled=creatorTaggedWorkshopBrowseEnabled;
+-export type CreatorAutomotiveMode="workshop"|"vehicles"|"both"|"parts"|"vehicles-parts"|"workshop-parts"|"all";
+-export function creatorAutomotiveMode(workshop:boolean,vehicles:boolean,parts:boolean):CreatorAutomotiveMode{
+- if(parts)return vehicles?(workshop?"all":"vehicles-parts"):workshop?"workshop-parts":"parts";
+- return vehicles?(workshop?"both":"vehicles"):"workshop";
++// Riding gear is not a vehicle or a motor part. Its independently opted-in
++// roster is only a creator-written family label, never a fit or safety claim.
++export const creatorTaggedRidingGearBrowseEnabled=creatorTaggedWorkshopBrowseEnabled;
++type CreatorAutomotiveBaseMode="workshop"|"vehicles"|"both"|"parts"|"vehicles-parts"|"workshop-parts"|"all";
++export type CreatorAutomotiveMode=CreatorAutomotiveBaseMode|"gear"|`${CreatorAutomotiveBaseMode}-gear`;
++export function creatorAutomotiveMode(workshop:boolean,vehicles:boolean,parts:boolean,ridingGear=false):CreatorAutomotiveMode{
++ if(ridingGear&&!workshop&&!vehicles&&!parts)return "gear";
++ const base:CreatorAutomotiveBaseMode=parts?(vehicles?(workshop?"all":"vehicles-parts"):workshop?"workshop-parts":"parts"):vehicles?(workshop?"both":"vehicles"):"workshop";
++ return ridingGear?`${base}-gear`:base;
++}
++function automotiveDepartments(mode:CreatorAutomotiveMode){
++ const gear=mode==="gear"||mode.endsWith("-gear");
++ const base=mode==="gear"?null:gear?mode.slice(0,-5):mode;
++ return {gear,workshop:base==="workshop"||base==="both"||base==="workshop-parts"||base==="all",
++  vehicles:base==="vehicles"||base==="both"||base==="vehicles-parts"||base==="all",
++  parts:base==="parts"||base==="workshop-parts"||base==="vehicles-parts"||base==="all"};
+ }
+ export function creatorAutomotiveRoot(mode:CreatorAutomotiveMode):string{
++ const d=automotiveDepartments(mode);
++ if(d.gear){
++  const labels=[...(d.vehicles?["vehicles"]:[]),...(d.workshop?["tools"]:[]),...(d.parts?["parts"]:[]),"riding gear"];
++  return "Creator-tagged "+(labels.length===1?labels[0]:labels.slice(0,-1).join(", ")+" & "+labels.at(-1));
++ }
+  switch(mode){
+   case "vehicles":return "Creator-tagged vehicles";
+   case "both":return "Creator-tagged vehicles & tools";
+@@ -174,6 +193,7 @@ const localRows=new Map<string,Facet|null>();
+ const workshopRows=new Map<string,Facet|null>();
+ const vehicleRows=new Map<string,Facet|null>();
+ const partRows=new Map<string,Facet|null>();
++const ridingGearRows=new Map<string,Facet|null>();
+ const electronicsRows=new Map<string,Facet|null>();
+ const fishingRows=new Map<string,Facet|null>();
+ const campingRows=new Map<string,Facet|null>();
+@@ -213,11 +233,21 @@ for(const maker of reviewedPartsMakers)for(const p of maker.products){
+  const identity=key(maker.brand.name)+"\u0000"+key(p.name);
+  partRows.set(identity,partRows.has(identity)?null:{equipment,equipmentName,brand:maker.brand.slug,brandName:maker.brand.name,product:p.slug,productName:p.name});
+ }
++const ridingGearDepartment=taxonomy.categories.find(c=>c.slug==="automotive")?.subcategories?.find(c=>c.slug==="riding-gear");
++const ridingGearLeaves=new Map(ridingGearDepartment?.subcategories?.map(c=>[c.slug,c.name])??[]);
++for(const maker of [shoei,arai])for(const p of maker.products){
++ const equipment=p.subcategoryPath[1],equipmentName=ridingGearLeaves.get(equipment);
++ if(!equipmentName||p.subcategoryPath.length!==2||p.subcategoryPath[0]!=="riding-gear"||equipment!=="motorcycle-helmets"||p.source?.type!=="manufacturer"||p.source.market!=="US")continue;
++ const identity=key(maker.brand.name)+"\u0000"+key(p.name);
++ ridingGearRows.set(identity,ridingGearRows.has(identity)?null:{equipment,equipmentName,brand:maker.brand.slug,brandName:maker.brand.name,product:p.slug,productName:p.name});
++}
+ function automotiveFacet(identity:string,mode:CreatorAutomotiveMode):Facet|null|undefined{
++ const d=automotiveDepartments(mode);
+  const lanes=[
+-  {enabled:mode==="workshop"||mode==="both"||mode==="workshop-parts"||mode==="all",rows:workshopRows,department:"tools",departmentName:"Workshop tools"},
+-  {enabled:mode==="vehicles"||mode==="both"||mode==="vehicles-parts"||mode==="all",rows:vehicleRows,department:"vehicles",departmentName:"Vehicles"},
+-  {enabled:mode==="parts"||mode==="workshop-parts"||mode==="vehicles-parts"||mode==="all",rows:partRows,department:"parts",departmentName:"Parts"},
++  {enabled:d.workshop,rows:workshopRows,department:"tools",departmentName:"Workshop tools"},
++  {enabled:d.vehicles,rows:vehicleRows,department:"vehicles",departmentName:"Vehicles"},
++  {enabled:d.parts,rows:partRows,department:"parts",departmentName:"Parts"},
++  {enabled:d.gear,rows:ridingGearRows,department:"riding-gear",departmentName:"Riding Gear"},
+  ].filter(x=>x.enabled);
+  const matching=lanes.filter(x=>x.rows.has(identity));
+  // A source name collision across any enabled departments is ambiguous.
+@@ -415,6 +445,7 @@ export function creatorTaggedFitnessRows<T extends Product>(photos:readonly T[],
+   if(!label||seen.has(identityKey))continue;
+   const identity=key(photo.brand)+"\u0000"+key(label);
+   const facet=category==="automotive"?automotiveFacet(identity,automotiveMode):category==="outdoors"?outdoorsFacet(identity,outdoorsMode):(category==="electronics"?electronicsRows:category==="watches"?watchRows:category==="beauty"?fragranceRows:category==="home"?homeRows:category==="food-drink"?(fullFood?foodRows:energyRows):category==="fashion"?clothingRows:localRows).get(identity);
++  if(facet?.equipment==="motorcycle-helmets"&&isPrivate)continue;
+   if(facet&&category==="fashion"){const declared=head?readCreatorFashionDetails(photo):olderPair;if(!declared||declared.audience!==facet.department||declared.garment!==facet.equipment)continue;}
+   if(facet){rows.push({photo,facet});seen.add(identityKey);}
+  }
+diff --git a/lib/uploadCatalogBrands.json b/lib/uploadCatalogBrands.json
+index 10908c6..a0730e2 100644
+--- a/lib/uploadCatalogBrands.json
++++ b/lib/uploadCatalogBrands.json
+@@ -43,6 +43,10 @@
+     "slug": "apple",
+     "name": "Apple"
+   },
++  {
++    "slug": "arai",
++    "name": "Arai"
++  },
+   {
+     "slug": "arcteryx",
+     "name": "Arc'teryx"
+@@ -735,6 +739,10 @@
+     "slug": "shimano",
+     "name": "Shimano"
+   },
++  {
++    "slug": "shoei",
++    "name": "SHOEI"
++  },
+   {
+     "slug": "shure",
+     "name": "Shure"
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index 426b463..e11c394 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -133,6 +133,16 @@
+   {"brand":"apple","slug":"apple-watch-se","name":"Apple Watch SE","model":null,"category":"watches"},
+   {"brand":"apple","slug":"apple-watch-series-10","name":"Apple Watch Series 10","model":null,"category":"watches"},
+   {"brand":"apple","slug":"apple-watch-ultra-2","name":"Apple Watch Ultra 2","model":null,"category":"watches"},
++  {"brand":"arai","slug":"arai-classic-v","name":"Classic-V","model":null,"category":"automotive"},
++  {"brand":"arai","slug":"arai-contour-x","name":"Contour-X","model":null,"category":"automotive"},
++  {"brand":"arai","slug":"arai-corsair-x","name":"Corsair-X","model":null,"category":"automotive"},
++  {"brand":"arai","slug":"arai-corsair-x-rc","name":"Corsair-X RC","model":null,"category":"automotive"},
++  {"brand":"arai","slug":"arai-quantum-x","name":"Quantum-X","model":null,"category":"automotive"},
++  {"brand":"arai","slug":"arai-ram-x","name":"Ram-X","model":null,"category":"automotive"},
++  {"brand":"arai","slug":"arai-regent-x","name":"Regent-X","model":null,"category":"automotive"},
++  {"brand":"arai","slug":"arai-signet-x","name":"Signet-X","model":null,"category":"automotive"},
++  {"brand":"arai","slug":"arai-vx-pro4","name":"VX-PRO4","model":null,"category":"automotive"},
++  {"brand":"arai","slug":"arai-xd-5","name":"XD-5","model":null,"category":"automotive"},
+   {"brand":"arcteryx","slug":"arcteryx-alpha-sv-jacket","name":"Alpha SV Jacket","model":null,"category":"fashion"},
+   {"brand":"arcteryx","slug":"arcteryx-atom-hoody","name":"Atom Hoody","model":null,"category":"fashion"},
+   {"brand":"arcteryx","slug":"arcteryx-beta-ar-jacket","name":"Beta AR Jacket","model":null,"category":"fashion"},
+@@ -1229,6 +1239,17 @@
+   {"brand":"shimano","slug":"shimano-nasci-fc","name":"Nasci FC","model":null,"category":"outdoors"},
+   {"brand":"shimano","slug":"shimano-stradic-fm","name":"Stradic FM","model":null,"category":"outdoors"},
+   {"brand":"shimano","slug":"shimano-vanford-fa","name":"Vanford FA","model":null,"category":"outdoors"},
++  {"brand":"shoei","slug":"shoei-gt-air-3","name":"GT-Air 3","model":null,"category":"automotive"},
++  {"brand":"shoei","slug":"shoei-hornet-x2","name":"Hornet X2","model":null,"category":"automotive"},
++  {"brand":"shoei","slug":"shoei-j-cruise-3","name":"J-Cruise 3","model":null,"category":"automotive"},
++  {"brand":"shoei","slug":"shoei-neotec-3","name":"Neotec 3","model":null,"category":"automotive"},
++  {"brand":"shoei","slug":"shoei-neotec-ii","name":"Neotec II","model":null,"category":"automotive"},
++  {"brand":"shoei","slug":"shoei-rf-1400","name":"RF-1400","model":null,"category":"automotive"},
++  {"brand":"shoei","slug":"shoei-rf-1500","name":"RF-1500","model":null,"category":"automotive"},
++  {"brand":"shoei","slug":"shoei-rf-sr","name":"RF-SR","model":null,"category":"automotive"},
++  {"brand":"shoei","slug":"shoei-rf-sr2","name":"RF-SR2","model":null,"category":"automotive"},
++  {"brand":"shoei","slug":"shoei-vfx-evo","name":"VFX-EVO","model":null,"category":"automotive"},
++  {"brand":"shoei","slug":"shoei-x-fifteen","name":"X-Fifteen","model":null,"category":"automotive"},
+   {"brand":"shure","slug":"shure-aonic-215","name":"Aonic 215","model":null,"category":"electronics"},
+   {"brand":"shure","slug":"shure-aonic-50-gen-2","name":"Aonic 50 Gen 2","model":null,"category":"electronics"},
+   {"brand":"shure","slug":"shure-mv7","name":"MV7","model":"MV7","category":"electronics"},
+diff --git a/scripts/check-native-pilot.mjs b/scripts/check-native-pilot.mjs
+index 81d277d..a2584f8 100644
+--- a/scripts/check-native-pilot.mjs
++++ b/scripts/check-native-pilot.mjs
+@@ -32,7 +32,7 @@ export const CATALOG_NAVIGATION_SOURCES=Object.freeze([
+   "lib/ownerBoundCategoryFacets.ts","lib/ownerBoundPhotoRead.ts","lib/ownerBoundSearchTerms.ts",
+ ]);
+ 
+-export function offlineNativeEnvironment(base, temp, { captionFixture = false, taggedComposerFixture = false, retailBarcodeFixture = false, automaticRetailBarcodeFixture = false, reviewedNativeNonFoodFixture=false,typedBarcodeReviewFixture=false,syntheticNativeVisualFixture=false,typedBarcodeLedgerFixture=false,officialProductSourceFixture=false,reviewedWaterCoffeeLabelFixture=false,reviewedAudioLabelFixture=false,reviewedCoffeeParentLabelFixture=false,reviewedStarterClothingFixture=false,reviewedBrandNameHintFixture=false, nativeSizeCopyFixture=false,iosVisionAdapterFixture=false,iosVisionCatalogFixture=false,creatorPhotoToolsFixture=false,discoveryPracticeFixture=false,fashionContinuationFixture=false,catalogNavigationFixture=false,analyticsSessionFenceFixture=false,photoFirstAffinityFixture=false,productSuggestionRankFixture=false,cloudPrivateCollectionsFixture=false,reviewedViewerPhotoFixture=false,reviewedViewerWallFixture=false,reviewedCommunityFixture=false,manufacturerModelFixture=false,publicSourceHostFixture=false,photoFirstFeedCardFixture=false,rootCategoryDirectoryFixture=false,rootCategoryContinuationFixture=false,followingContinuationFixture=false,creatorWallFixture=false,creatorWallExpansionFixture=false,creatorWallServerPagesFixture=false,brandWallFixture=false,brandWallServerPagesFixture=false,relatedWallFixture=false,recognitionLedgerFixture=false,scopedTypedDiscoverFixture=false,searchLedgerFixture=false,photoHeaderLedgerFixture=false,ownerPostRemovalFixture=false,categoryLedgerFixture=false,windowedDiscoverFixture=false,windowedTypedDiscoverFixture=false,foregroundPrintedProductFixture=false,windowedCategoryFixture=false,olderPublicLabelFixture=false,creatorTaggedFitnessFixture=false,creatorTaggedWorkshopFixture=false,creatorTaggedHomeFixture=false,reviewedPrivateCreatorTagsFixture=false,creatorTaggedEnergyFixture=false,creatorTaggedFoodFixture=false,creatorTaggedClothingFixture=false,creatorTaggedVehicleFixture=false,fragrancePrintedFormatFixture=false,watchPrintedReferenceFixture=false,fishingPrintedParentFixture=false,creatorTaggedFragranceFixture=false,creatorTaggedWatchFixture=false,creatorTaggedFishingFixture=false,creatorTaggedElectronicsFixture=false,creatorPostContextEditFixture=false,creatorLabelRelatedFixture=false,catalogAliasReceiptFixture=false,fallbackCanonicalAffinityFixture=false,publicPhotoGesturesFixture=false,nativeCollectionDragFixture=false,reviewedGalleryGesturesFixture=false } = {}) {
++export function offlineNativeEnvironment(base, temp, { captionFixture = false, taggedComposerFixture = false, retailBarcodeFixture = false, automaticRetailBarcodeFixture = false, reviewedNativeNonFoodFixture=false,typedBarcodeReviewFixture=false,syntheticNativeVisualFixture=false,typedBarcodeLedgerFixture=false,officialProductSourceFixture=false,reviewedWaterCoffeeLabelFixture=false,reviewedAudioLabelFixture=false,reviewedCoffeeParentLabelFixture=false,reviewedStarterClothingFixture=false,reviewedBrandNameHintFixture=false, nativeSizeCopyFixture=false,iosVisionAdapterFixture=false,iosVisionCatalogFixture=false,creatorPhotoToolsFixture=false,discoveryPracticeFixture=false,fashionContinuationFixture=false,catalogNavigationFixture=false,analyticsSessionFenceFixture=false,photoFirstAffinityFixture=false,productSuggestionRankFixture=false,cloudPrivateCollectionsFixture=false,reviewedViewerPhotoFixture=false,reviewedViewerWallFixture=false,reviewedCommunityFixture=false,manufacturerModelFixture=false,publicSourceHostFixture=false,photoFirstFeedCardFixture=false,rootCategoryDirectoryFixture=false,rootCategoryContinuationFixture=false,followingContinuationFixture=false,creatorWallFixture=false,creatorWallExpansionFixture=false,creatorWallServerPagesFixture=false,brandWallFixture=false,brandWallServerPagesFixture=false,relatedWallFixture=false,recognitionLedgerFixture=false,scopedTypedDiscoverFixture=false,searchLedgerFixture=false,photoHeaderLedgerFixture=false,ownerPostRemovalFixture=false,categoryLedgerFixture=false,windowedDiscoverFixture=false,windowedTypedDiscoverFixture=false,foregroundPrintedProductFixture=false,windowedCategoryFixture=false,olderPublicLabelFixture=false,creatorTaggedFitnessFixture=false,creatorTaggedWorkshopFixture=false,creatorTaggedHomeFixture=false,reviewedPrivateCreatorTagsFixture=false,creatorTaggedEnergyFixture=false,creatorTaggedFoodFixture=false,creatorTaggedClothingFixture=false,creatorTaggedVehicleFixture=false,creatorTaggedRidingGearFixture=false,fragrancePrintedFormatFixture=false,watchPrintedReferenceFixture=false,fishingPrintedParentFixture=false,creatorTaggedFragranceFixture=false,creatorTaggedWatchFixture=false,creatorTaggedFishingFixture=false,creatorTaggedElectronicsFixture=false,creatorPostContextEditFixture=false,creatorLabelRelatedFixture=false,catalogAliasReceiptFixture=false,fallbackCanonicalAffinityFixture=false,publicPhotoGesturesFixture=false,nativeCollectionDragFixture=false,reviewedGalleryGesturesFixture=false } = {}) {
+   const filtered = offlineFixtureParentEnvironment(base, { isolateTemp: true });
+   return {
+     ...filtered,
+@@ -60,6 +60,7 @@ export function offlineNativeEnvironment(base, temp, { captionFixture = false, t
+     ...(creatorTaggedWatchFixture?Object.fromEntries(["REQUIRE_APP_ACCOUNT","TAGGED_COMPOSER","CATEGORY_PHOTO_WALL","CENTERED_CATEGORY_SELECTION","PHOTO_PRODUCT_LABEL","CANONICAL_CATEGORY_FUNNEL","CREATOR_TAGGED_WATCH_BROWSE","PAGED_FOR_YOU_FEED","PAGED_CATEGORY_PHOTOS"].map(name=>["EXPO_PUBLIC_PENCHANT_"+name,"1"])):{}),
+     ...(creatorTaggedFishingFixture?Object.fromEntries(["REQUIRE_APP_ACCOUNT","TAGGED_COMPOSER","CATEGORY_PHOTO_WALL","CENTERED_CATEGORY_SELECTION","PHOTO_PRODUCT_LABEL","CANONICAL_CATEGORY_FUNNEL","CREATOR_TAGGED_FISHING_BROWSE","PAGED_FOR_YOU_FEED","PAGED_CATEGORY_PHOTOS"].map(name=>["EXPO_PUBLIC_PENCHANT_"+name,"1"])):{}),
+     ...(creatorTaggedElectronicsFixture?Object.fromEntries(["REQUIRE_APP_ACCOUNT","TAGGED_COMPOSER","CATEGORY_PHOTO_WALL","CENTERED_CATEGORY_SELECTION","PHOTO_PRODUCT_LABEL","CANONICAL_CATEGORY_FUNNEL","CREATOR_TAGGED_ELECTRONICS_BROWSE","PAGED_FOR_YOU_FEED","PAGED_CATEGORY_PHOTOS"].map(name=>["EXPO_PUBLIC_PENCHANT_"+name,"1"])):{}),
++    ...(creatorTaggedRidingGearFixture?Object.fromEntries(["REQUIRE_APP_ACCOUNT","TAGGED_COMPOSER","CATEGORY_PHOTO_WALL","CENTERED_CATEGORY_SELECTION","PHOTO_PRODUCT_LABEL","CANONICAL_CATEGORY_FUNNEL","CREATOR_TAGGED_RIDING_GEAR_BROWSE","PHOTO_FIRST_RELATED_WALL","CREATOR_LABEL_RELATED_WALL"].map(name=>["EXPO_PUBLIC_PENCHANT_"+name,"1"])):{}),
+     ...(creatorTaggedVehicleFixture?Object.fromEntries(["REQUIRE_APP_ACCOUNT","TAGGED_COMPOSER","CATEGORY_PHOTO_WALL","CENTERED_CATEGORY_SELECTION","PHOTO_PRODUCT_LABEL","CANONICAL_CATEGORY_FUNNEL","CREATOR_TAGGED_VEHICLE_BROWSE","CREATOR_TAGGED_WORKSHOP_BROWSE"].map(name=>["EXPO_PUBLIC_PENCHANT_"+name,"1"])):{}),
+     ...(creatorTaggedClothingFixture?Object.fromEntries(["REQUIRE_APP_ACCOUNT","TAGGED_COMPOSER","FOOD_DRINK_DISCOVERY","CATEGORY_PHOTO_WALL","CENTERED_CATEGORY_SELECTION","PHOTO_PRODUCT_LABEL","CREATOR_FASHION_DETAILS","CREATOR_TAGGED_CLOTHING_BROWSE","OLDER_CREATOR_CLOTHING","PAGED_FOR_YOU_FEED","PAGED_FASHION_PHOTOS"].map(name=>["EXPO_PUBLIC_PENCHANT_"+name,"1"])):{}),
+     ...(creatorTaggedFoodFixture?Object.fromEntries(["REQUIRE_APP_ACCOUNT","TAGGED_COMPOSER","FOOD_DRINK_DISCOVERY","CATEGORY_PHOTO_WALL","CENTERED_CATEGORY_SELECTION","PHOTO_PRODUCT_LABEL","CREATOR_TAGGED_FOOD_BROWSE"].map(name=>["EXPO_PUBLIC_PENCHANT_"+name,"1"])):{}),
+@@ -133,7 +134,7 @@ export async function checkNativePilot(paths, {
+   automaticRetailBarcodeFixture = false,
+   reviewedNativeNonFoodFixture=false,typedBarcodeReviewFixture=false,syntheticNativeVisualFixture=false,typedBarcodeLedgerFixture=false,officialProductSourceFixture=false,reviewedWaterCoffeeLabelFixture=false,reviewedAudioLabelFixture=false,reviewedCoffeeParentLabelFixture=false,reviewedStarterClothingFixture=false,reviewedBrandNameHintFixture=false,
+   nativeSizeCopyFixture=false,
+-  iosVisionAdapterFixture=false,iosVisionCatalogFixture=false,creatorPhotoToolsFixture=false,discoveryPracticeFixture=false,fashionContinuationFixture=false,catalogNavigationFixture=false,analyticsSessionFenceFixture=false,photoFirstAffinityFixture=false,productSuggestionRankFixture=false,cloudPrivateCollectionsFixture=false,reviewedViewerPhotoFixture=false,reviewedViewerWallFixture=false,reviewedCommunityFixture=false,manufacturerModelFixture=false,publicSourceHostFixture=false,photoFirstFeedCardFixture=false,rootCategoryDirectoryFixture=false,rootCategoryContinuationFixture=false,followingContinuationFixture=false,creatorWallFixture=false,creatorWallExpansionFixture=false,creatorWallServerPagesFixture=false,brandWallFixture=false,brandWallServerPagesFixture=false,relatedWallFixture=false,recognitionLedgerFixture=false,scopedTypedDiscoverFixture=false,searchLedgerFixture=false,photoHeaderLedgerFixture=false,ownerPostRemovalFixture=false,categoryLedgerFixture=false,windowedDiscoverFixture=false,windowedTypedDiscoverFixture=false,foregroundPrintedProductFixture=false,windowedCategoryFixture=false,olderPublicLabelFixture=false,creatorTaggedFitnessFixture=false,creatorTaggedWorkshopFixture=false,creatorTaggedHomeFixture=false,reviewedPrivateCreatorTagsFixture=false,creatorTaggedEnergyFixture=false,creatorTaggedFoodFixture=false,creatorTaggedClothingFixture=false,creatorTaggedVehicleFixture=false,fragrancePrintedFormatFixture=false,watchPrintedReferenceFixture=false,fishingPrintedParentFixture=false,creatorTaggedFragranceFixture=false,creatorTaggedWatchFixture=false,creatorTaggedFishingFixture=false,creatorTaggedElectronicsFixture=false,creatorPostContextEditFixture=false,creatorLabelRelatedFixture=false,catalogAliasReceiptFixture=false,fallbackCanonicalAffinityFixture=false,publicPhotoGesturesFixture=false,nativeCollectionDragFixture=false,reviewedGalleryGesturesFixture=false,
++  iosVisionAdapterFixture=false,iosVisionCatalogFixture=false,creatorPhotoToolsFixture=false,discoveryPracticeFixture=false,fashionContinuationFixture=false,catalogNavigationFixture=false,analyticsSessionFenceFixture=false,photoFirstAffinityFixture=false,productSuggestionRankFixture=false,cloudPrivateCollectionsFixture=false,reviewedViewerPhotoFixture=false,reviewedViewerWallFixture=false,reviewedCommunityFixture=false,manufacturerModelFixture=false,publicSourceHostFixture=false,photoFirstFeedCardFixture=false,rootCategoryDirectoryFixture=false,rootCategoryContinuationFixture=false,followingContinuationFixture=false,creatorWallFixture=false,creatorWallExpansionFixture=false,creatorWallServerPagesFixture=false,brandWallFixture=false,brandWallServerPagesFixture=false,relatedWallFixture=false,recognitionLedgerFixture=false,scopedTypedDiscoverFixture=false,searchLedgerFixture=false,photoHeaderLedgerFixture=false,ownerPostRemovalFixture=false,categoryLedgerFixture=false,windowedDiscoverFixture=false,windowedTypedDiscoverFixture=false,foregroundPrintedProductFixture=false,windowedCategoryFixture=false,olderPublicLabelFixture=false,creatorTaggedFitnessFixture=false,creatorTaggedWorkshopFixture=false,creatorTaggedHomeFixture=false,reviewedPrivateCreatorTagsFixture=false,creatorTaggedEnergyFixture=false,creatorTaggedFoodFixture=false,creatorTaggedClothingFixture=false,creatorTaggedVehicleFixture=false,creatorTaggedRidingGearFixture=false,fragrancePrintedFormatFixture=false,watchPrintedReferenceFixture=false,fishingPrintedParentFixture=false,creatorTaggedFragranceFixture=false,creatorTaggedWatchFixture=false,creatorTaggedFishingFixture=false,creatorTaggedElectronicsFixture=false,creatorPostContextEditFixture=false,creatorLabelRelatedFixture=false,catalogAliasReceiptFixture=false,fallbackCanonicalAffinityFixture=false,publicPhotoGesturesFixture=false,nativeCollectionDragFixture=false,reviewedGalleryGesturesFixture=false,
+   run = spawnSync,
+   scratch = requireOfflineScratch,
+ } = {}) {
+@@ -181,7 +182,7 @@ export async function checkNativePilot(paths, {
+       join(root, "node_modules", "expo", "bin", "cli"),
+       "export", "--clear", "--dump-sourcemap", "--platform", "ios", "--platform", "android",
+       "--output-dir", output, "--max-workers", baseEnv.PENCHANT_METRO_WORKERS === "1" ? "1" : "2",
+-    ], { cwd: root, env: offlineNativeEnvironment(baseEnv, temp, { captionFixture, taggedComposerFixture, retailBarcodeFixture, automaticRetailBarcodeFixture,reviewedNativeNonFoodFixture,typedBarcodeReviewFixture,syntheticNativeVisualFixture,typedBarcodeLedgerFixture,officialProductSourceFixture,reviewedWaterCoffeeLabelFixture,reviewedAudioLabelFixture,reviewedCoffeeParentLabelFixture,reviewedStarterClothingFixture,reviewedBrandNameHintFixture,nativeSizeCopyFixture,iosVisionAdapterFixture,iosVisionCatalogFixture,creatorPhotoToolsFixture,discoveryPracticeFixture,fashionContinuationFixture,catalogNavigationFixture,analyticsSessionFenceFixture,photoFirstAffinityFixture,productSuggestionRankFixture,cloudPrivateCollectionsFixture,reviewedViewerPhotoFixture,reviewedViewerWallFixture,reviewedCommunityFixture,manufacturerModelFixture,publicSourceHostFixture,photoFirstFeedCardFixture,rootCategoryDirectoryFixture,rootCategoryContinuationFixture,followingContinuationFixture,creatorWallFixture,creatorWallExpansionFixture,creatorWallServerPagesFixture,brandWallFixture,brandWallServerPagesFixture,relatedWallFixture,recognitionLedgerFixture,scopedTypedDiscoverFixture,searchLedgerFixture,photoHeaderLedgerFixture,ownerPostRemovalFixture,categoryLedgerFixture,windowedDiscoverFixture,windowedTypedDiscoverFixture,foregroundPrintedProductFixture,windowedCategoryFixture,olderPublicLabelFixture,creatorTaggedFitnessFixture,creatorTaggedWorkshopFixture,creatorTaggedHomeFixture,reviewedPrivateCreatorTagsFixture,creatorTaggedEnergyFixture,creatorTaggedFoodFixture,creatorTaggedClothingFixture,creatorTaggedVehicleFixture,fragrancePrintedFormatFixture,watchPrintedReferenceFixture,fishingPrintedParentFixture,creatorTaggedFragranceFixture,creatorTaggedWatchFixture,creatorTaggedFishingFixture,creatorTaggedElectronicsFixture,creatorPostContextEditFixture,creatorLabelRelatedFixture,catalogAliasReceiptFixture,fallbackCanonicalAffinityFixture,publicPhotoGesturesFixture,nativeCollectionDragFixture,reviewedGalleryGesturesFixture }), stdio: "inherit" });
++    ], { cwd: root, env: offlineNativeEnvironment(baseEnv, temp, { captionFixture, taggedComposerFixture, retailBarcodeFixture, automaticRetailBarcodeFixture,reviewedNativeNonFoodFixture,typedBarcodeReviewFixture,syntheticNativeVisualFixture,typedBarcodeLedgerFixture,officialProductSourceFixture,reviewedWaterCoffeeLabelFixture,reviewedAudioLabelFixture,reviewedCoffeeParentLabelFixture,reviewedStarterClothingFixture,reviewedBrandNameHintFixture,nativeSizeCopyFixture,iosVisionAdapterFixture,iosVisionCatalogFixture,creatorPhotoToolsFixture,discoveryPracticeFixture,fashionContinuationFixture,catalogNavigationFixture,analyticsSessionFenceFixture,photoFirstAffinityFixture,productSuggestionRankFixture,cloudPrivateCollectionsFixture,reviewedViewerPhotoFixture,reviewedViewerWallFixture,reviewedCommunityFixture,manufacturerModelFixture,publicSourceHostFixture,photoFirstFeedCardFixture,rootCategoryDirectoryFixture,rootCategoryContinuationFixture,followingContinuationFixture,creatorWallFixture,creatorWallExpansionFixture,creatorWallServerPagesFixture,brandWallFixture,brandWallServerPagesFixture,relatedWallFixture,recognitionLedgerFixture,scopedTypedDiscoverFixture,searchLedgerFixture,photoHeaderLedgerFixture,ownerPostRemovalFixture,categoryLedgerFixture,windowedDiscoverFixture,windowedTypedDiscoverFixture,foregroundPrintedProductFixture,windowedCategoryFixture,olderPublicLabelFixture,creatorTaggedFitnessFixture,creatorTaggedWorkshopFixture,creatorTaggedHomeFixture,reviewedPrivateCreatorTagsFixture,creatorTaggedEnergyFixture,creatorTaggedFoodFixture,creatorTaggedClothingFixture,creatorTaggedVehicleFixture,creatorTaggedRidingGearFixture,fragrancePrintedFormatFixture,watchPrintedReferenceFixture,fishingPrintedParentFixture,creatorTaggedFragranceFixture,creatorTaggedWatchFixture,creatorTaggedFishingFixture,creatorTaggedElectronicsFixture,creatorPostContextEditFixture,creatorLabelRelatedFixture,catalogAliasReceiptFixture,fallbackCanonicalAffinityFixture,publicPhotoGesturesFixture,nativeCollectionDragFixture,reviewedGalleryGesturesFixture }), stdio: "inherit" });
+     if (result.error) throw result.error;
+     if (result.status !== 0) {
+       throw new Error(result.signal ? `Expo export interrupted: ${result.signal}` : `Expo export failed: ${result.status}`);
+@@ -306,6 +307,7 @@ export async function checkNativePilot(paths, {
+     if(creatorTaggedWatchFixture)await verifyNativeExportSources(output,["app/category/[category].tsx","lib/creatorTaggedFitnessBrowse.ts","hooks/useDiscoveryCatalogPages.ts","lib/olderPublicPhotoLabelHydration.ts","lib/photoProductLabel.ts"],root,{onlyPlatforms:["ios","android"]});
+     if(creatorTaggedFishingFixture)await verifyNativeExportSources(output,["app/category/[category].tsx","lib/creatorTaggedFitnessBrowse.ts","hooks/useDiscoveryCatalogPages.ts","lib/olderPublicPhotoLabelHydration.ts","lib/photoProductLabel.ts"],root,{onlyPlatforms:["ios","android"]});
+     if(creatorTaggedElectronicsFixture)await verifyNativeExportSources(output,["app/category/[category].tsx","lib/creatorTaggedFitnessBrowse.ts","hooks/useDiscoveryCatalogPages.ts","lib/olderPublicPhotoLabelHydration.ts","lib/photoProductLabel.ts"],root,{onlyPlatforms:["ios","android"]});
++    if(creatorTaggedRidingGearFixture)await verifyNativeExportSources(output,["app/category/[category].tsx","lib/creatorTaggedFitnessBrowse.ts","components/RelatedPhotoWall.tsx","lib/creatorLabelRelatedPhotos.ts"],root,{onlyPlatforms:["ios","android"]});
+     if(creatorTaggedVehicleFixture)await verifyNativeExportSources(output,["app/category/[category].tsx","lib/creatorTaggedFitnessBrowse.ts","hooks/useDiscoveryCatalogPages.ts","lib/olderPublicPhotoLabelHydration.ts","lib/photoProductLabel.ts"],root,{onlyPlatforms:["ios","android"]});
+     if(creatorTaggedClothingFixture)await verifyNativeExportSources(output,["hooks/useDiscoveryCatalogPages.ts","lib/olderPublicPhotoLabelHydration.ts","app/category/[category].tsx","lib/creatorTaggedFitnessBrowse.ts","lib/reviewedPrivateCreatorTagReceipt.ts","lib/photoProductLabel.ts","lib/creatorFashionDetails.ts","lib/fashionCatalogFunnel.ts"],root,{onlyPlatforms:["ios","android"]});
+     if(creatorTaggedFoodFixture)await verifyNativeExportSources(output,["app/category/[category].tsx","lib/creatorTaggedFitnessBrowse.ts","lib/reviewedPrivateCreatorTagReceipt.ts","lib/photoProductLabel.ts"],root,{onlyPlatforms:["ios","android"]});
+@@ -329,7 +331,7 @@ export function parseNativePilotArgs(args) {
+   let retailBarcodeFixture = false;
+   let automaticRetailBarcodeFixture=false,reviewedNativeNonFoodFixture=false,typedBarcodeReviewFixture=false,syntheticNativeVisualFixture=false,typedBarcodeLedgerFixture=false,officialProductSourceFixture=false,reviewedWaterCoffeeLabelFixture=false,reviewedAudioLabelFixture=false,reviewedCoffeeParentLabelFixture=false,reviewedStarterClothingFixture=false,reviewedBrandNameHintFixture=false;
+   let nativeSizeCopyFixture=false;
+-  let iosVisionAdapterFixture=false,iosVisionCatalogFixture=false,creatorPhotoToolsFixture=false,discoveryPracticeFixture=false,fashionContinuationFixture=false,catalogNavigationFixture=false,analyticsSessionFenceFixture=false,photoFirstAffinityFixture=false,productSuggestionRankFixture=false,cloudPrivateCollectionsFixture=false,reviewedViewerPhotoFixture=false,reviewedViewerWallFixture=false,reviewedCommunityFixture=false,manufacturerModelFixture=false,publicSourceHostFixture=false,photoFirstFeedCardFixture=false,rootCategoryDirectoryFixture=false,rootCategoryContinuationFixture=false,followingContinuationFixture=false,creatorWallFixture=false,creatorWallExpansionFixture=false,creatorWallServerPagesFixture=false,brandWallFixture=false,brandWallServerPagesFixture=false,relatedWallFixture=false,recognitionLedgerFixture=false,scopedTypedDiscoverFixture=false,searchLedgerFixture=false,photoHeaderLedgerFixture=false,ownerPostRemovalFixture=false,categoryLedgerFixture=false,windowedDiscoverFixture=false,windowedTypedDiscoverFixture=false,foregroundPrintedProductFixture=false,windowedCategoryFixture=false,olderPublicLabelFixture=false,creatorTaggedFitnessFixture=false,creatorTaggedWorkshopFixture=false,creatorTaggedHomeFixture=false,reviewedPrivateCreatorTagsFixture=false,creatorTaggedEnergyFixture=false,creatorTaggedFoodFixture=false,creatorTaggedClothingFixture=false,creatorTaggedVehicleFixture=false,fragrancePrintedFormatFixture=false,watchPrintedReferenceFixture=false,fishingPrintedParentFixture=false,creatorTaggedFragranceFixture=false,creatorTaggedWatchFixture=false,creatorTaggedFishingFixture=false,creatorTaggedElectronicsFixture=false,creatorPostContextEditFixture=false,creatorLabelRelatedFixture=false,catalogAliasReceiptFixture=false,fallbackCanonicalAffinityFixture=false,publicPhotoGesturesFixture=false,nativeCollectionDragFixture=false,reviewedGalleryGesturesFixture=false;
++  let iosVisionAdapterFixture=false,iosVisionCatalogFixture=false,creatorPhotoToolsFixture=false,discoveryPracticeFixture=false,fashionContinuationFixture=false,catalogNavigationFixture=false,analyticsSessionFenceFixture=false,photoFirstAffinityFixture=false,productSuggestionRankFixture=false,cloudPrivateCollectionsFixture=false,reviewedViewerPhotoFixture=false,reviewedViewerWallFixture=false,reviewedCommunityFixture=false,manufacturerModelFixture=false,publicSourceHostFixture=false,photoFirstFeedCardFixture=false,rootCategoryDirectoryFixture=false,rootCategoryContinuationFixture=false,followingContinuationFixture=false,creatorWallFixture=false,creatorWallExpansionFixture=false,creatorWallServerPagesFixture=false,brandWallFixture=false,brandWallServerPagesFixture=false,relatedWallFixture=false,recognitionLedgerFixture=false,scopedTypedDiscoverFixture=false,searchLedgerFixture=false,photoHeaderLedgerFixture=false,ownerPostRemovalFixture=false,categoryLedgerFixture=false,windowedDiscoverFixture=false,windowedTypedDiscoverFixture=false,foregroundPrintedProductFixture=false,windowedCategoryFixture=false,olderPublicLabelFixture=false,creatorTaggedFitnessFixture=false,creatorTaggedWorkshopFixture=false,creatorTaggedHomeFixture=false,reviewedPrivateCreatorTagsFixture=false,creatorTaggedEnergyFixture=false,creatorTaggedFoodFixture=false,creatorTaggedClothingFixture=false,creatorTaggedVehicleFixture=false,creatorTaggedRidingGearFixture=false,fragrancePrintedFormatFixture=false,watchPrintedReferenceFixture=false,fishingPrintedParentFixture=false,creatorTaggedFragranceFixture=false,creatorTaggedWatchFixture=false,creatorTaggedFishingFixture=false,creatorTaggedElectronicsFixture=false,creatorPostContextEditFixture=false,creatorLabelRelatedFixture=false,catalogAliasReceiptFixture=false,fallbackCanonicalAffinityFixture=false,publicPhotoGesturesFixture=false,nativeCollectionDragFixture=false,reviewedGalleryGesturesFixture=false;
+   const paths = [];
+   let receipt, evidenceFor;
+   for (let i = 0; i < args.length; i++) {
+@@ -385,6 +387,7 @@ export function parseNativePilotArgs(args) {
+     else if(arg==="--creator-tagged-fishing-fixture"&&!creatorTaggedFishingFixture)creatorTaggedFishingFixture=true;
+     else if(arg==="--creator-tagged-electronics-fixture"&&!creatorTaggedElectronicsFixture)creatorTaggedElectronicsFixture=true;
+     else if(arg==="--creator-tagged-vehicle-fixture"&&!creatorTaggedVehicleFixture)creatorTaggedVehicleFixture=true;
++    else if(arg==="--creator-tagged-riding-gear-fixture"&&!creatorTaggedRidingGearFixture)creatorTaggedRidingGearFixture=true;
+     else if(arg==="--creator-tagged-clothing-fixture"&&!creatorTaggedClothingFixture)creatorTaggedClothingFixture=true;
+     else if(arg==="--creator-tagged-food-fixture"&&!creatorTaggedFoodFixture)creatorTaggedFoodFixture=true;
+     else if(arg==="--creator-tagged-energy-fixture"&&!creatorTaggedEnergyFixture)creatorTaggedEnergyFixture=true;
+@@ -417,13 +420,13 @@ export function parseNativePilotArgs(args) {
+   }
+   if (Boolean(receipt) !== Boolean(evidenceFor)) throw new Error("--receipt and --evidence-for must be used together.");
+   return { paths, captionFixture, ...(taggedComposerFixture ? { taggedComposerFixture } : {}),
+-    ...(retailBarcodeFixture ? { retailBarcodeFixture } : {}), ...(automaticRetailBarcodeFixture ? { automaticRetailBarcodeFixture } : {}), ...(reviewedNativeNonFoodFixture?{reviewedNativeNonFoodFixture}:{}), ...(typedBarcodeReviewFixture?{typedBarcodeReviewFixture}:{}), ...(syntheticNativeVisualFixture?{syntheticNativeVisualFixture}:{}), ...(typedBarcodeLedgerFixture?{typedBarcodeLedgerFixture}:{}), ...(officialProductSourceFixture?{officialProductSourceFixture}:{}), ...(reviewedWaterCoffeeLabelFixture?{reviewedWaterCoffeeLabelFixture}:{}), ...(reviewedAudioLabelFixture?{reviewedAudioLabelFixture}:{}), ...(reviewedCoffeeParentLabelFixture?{reviewedCoffeeParentLabelFixture}:{}), ...(reviewedStarterClothingFixture?{reviewedStarterClothingFixture}:{}), ...(reviewedBrandNameHintFixture?{reviewedBrandNameHintFixture}:{}), ...(nativeSizeCopyFixture?{nativeSizeCopyFixture}:{}), ...(iosVisionAdapterFixture?{iosVisionAdapterFixture}:{}), ...(iosVisionCatalogFixture?{iosVisionCatalogFixture}:{}), ...(creatorPhotoToolsFixture?{creatorPhotoToolsFixture}:{}), ...(discoveryPracticeFixture?{discoveryPracticeFixture}:{}), ...(fashionContinuationFixture?{fashionContinuationFixture}:{}), ...(catalogNavigationFixture?{catalogNavigationFixture}:{}), ...(analyticsSessionFenceFixture?{analyticsSessionFenceFixture}:{}),...(photoFirstAffinityFixture?{photoFirstAffinityFixture}:{}), ...(productSuggestionRankFixture?{productSuggestionRankFixture}:{}), ...(cloudPrivateCollectionsFixture?{cloudPrivateCollectionsFixture}:{}), ...(reviewedViewerPhotoFixture?{reviewedViewerPhotoFixture}:{}), ...(reviewedViewerWallFixture?{reviewedViewerWallFixture}:{}), ...(reviewedCommunityFixture?{reviewedCommunityFixture}:{}), ...(manufacturerModelFixture?{manufacturerModelFixture}:{}), ...(publicSourceHostFixture?{publicSourceHostFixture}:{}), ...(photoFirstFeedCardFixture?{photoFirstFeedCardFixture}:{}), ...(rootCategoryDirectoryFixture?{rootCategoryDirectoryFixture}:{}), ...(rootCategoryContinuationFixture?{rootCategoryContinuationFixture}:{}), ...(followingContinuationFixture?{followingContinuationFixture}:{}), ...(creatorWallFixture?{creatorWallFixture}:{}), ...(creatorWallExpansionFixture?{creatorWallExpansionFixture}:{}), ...(creatorWallServerPagesFixture?{creatorWallServerPagesFixture}:{}), ...(brandWallFixture?{brandWallFixture}:{}), ...(brandWallServerPagesFixture?{brandWallServerPagesFixture}:{}), ...(relatedWallFixture?{relatedWallFixture}:{}), ...(recognitionLedgerFixture?{recognitionLedgerFixture}:{}), ...(scopedTypedDiscoverFixture?{scopedTypedDiscoverFixture}:{}), ...(searchLedgerFixture?{searchLedgerFixture}:{}), ...(photoHeaderLedgerFixture?{photoHeaderLedgerFixture}:{}), ...(ownerPostRemovalFixture?{ownerPostRemovalFixture}:{}), ...(categoryLedgerFixture?{categoryLedgerFixture}:{}), ...(windowedDiscoverFixture?{windowedDiscoverFixture}:{}), ...(windowedTypedDiscoverFixture?{windowedTypedDiscoverFixture}:{}), ...(foregroundPrintedProductFixture?{foregroundPrintedProductFixture}:{}),...(windowedCategoryFixture?{windowedCategoryFixture}:{}), ...(olderPublicLabelFixture?{olderPublicLabelFixture}:{}), ...(creatorTaggedFitnessFixture?{creatorTaggedFitnessFixture}:{}), ...(creatorTaggedWorkshopFixture?{creatorTaggedWorkshopFixture}:{}), ...(creatorTaggedHomeFixture?{creatorTaggedHomeFixture}:{}), ...(reviewedPrivateCreatorTagsFixture?{reviewedPrivateCreatorTagsFixture}:{}), ...(creatorTaggedEnergyFixture?{creatorTaggedEnergyFixture}:{}), ...(creatorTaggedFoodFixture?{creatorTaggedFoodFixture}:{}), ...(creatorTaggedClothingFixture?{creatorTaggedClothingFixture}:{}), ...(creatorTaggedVehicleFixture?{creatorTaggedVehicleFixture}:{}), ...(fragrancePrintedFormatFixture?{fragrancePrintedFormatFixture}:{}), ...(watchPrintedReferenceFixture?{watchPrintedReferenceFixture}:{}), ...(fishingPrintedParentFixture?{fishingPrintedParentFixture}:{}), ...(creatorTaggedFragranceFixture?{creatorTaggedFragranceFixture}:{}), ...(creatorTaggedWatchFixture?{creatorTaggedWatchFixture}:{}), ...(creatorTaggedFishingFixture?{creatorTaggedFishingFixture}:{}), ...(creatorTaggedElectronicsFixture?{creatorTaggedElectronicsFixture}:{}), ...(creatorPostContextEditFixture?{creatorPostContextEditFixture}:{}), ...(creatorLabelRelatedFixture?{creatorLabelRelatedFixture}:{}),...(catalogAliasReceiptFixture?{catalogAliasReceiptFixture}:{}), ...(fallbackCanonicalAffinityFixture?{fallbackCanonicalAffinityFixture}:{}), ...(publicPhotoGesturesFixture?{publicPhotoGesturesFixture}:{}), ...(nativeCollectionDragFixture?{nativeCollectionDragFixture}:{}), ...(reviewedGalleryGesturesFixture?{reviewedGalleryGesturesFixture}:{}), ...(receipt ? { receipt, evidenceFor } : {}) };
++    ...(retailBarcodeFixture ? { retailBarcodeFixture } : {}), ...(automaticRetailBarcodeFixture ? { automaticRetailBarcodeFixture } : {}), ...(reviewedNativeNonFoodFixture?{reviewedNativeNonFoodFixture}:{}), ...(typedBarcodeReviewFixture?{typedBarcodeReviewFixture}:{}), ...(syntheticNativeVisualFixture?{syntheticNativeVisualFixture}:{}), ...(typedBarcodeLedgerFixture?{typedBarcodeLedgerFixture}:{}), ...(officialProductSourceFixture?{officialProductSourceFixture}:{}), ...(reviewedWaterCoffeeLabelFixture?{reviewedWaterCoffeeLabelFixture}:{}), ...(reviewedAudioLabelFixture?{reviewedAudioLabelFixture}:{}), ...(reviewedCoffeeParentLabelFixture?{reviewedCoffeeParentLabelFixture}:{}), ...(reviewedStarterClothingFixture?{reviewedStarterClothingFixture}:{}), ...(reviewedBrandNameHintFixture?{reviewedBrandNameHintFixture}:{}), ...(nativeSizeCopyFixture?{nativeSizeCopyFixture}:{}), ...(iosVisionAdapterFixture?{iosVisionAdapterFixture}:{}), ...(iosVisionCatalogFixture?{iosVisionCatalogFixture}:{}), ...(creatorPhotoToolsFixture?{creatorPhotoToolsFixture}:{}), ...(discoveryPracticeFixture?{discoveryPracticeFixture}:{}), ...(fashionContinuationFixture?{fashionContinuationFixture}:{}), ...(catalogNavigationFixture?{catalogNavigationFixture}:{}), ...(analyticsSessionFenceFixture?{analyticsSessionFenceFixture}:{}),...(photoFirstAffinityFixture?{photoFirstAffinityFixture}:{}), ...(productSuggestionRankFixture?{productSuggestionRankFixture}:{}), ...(cloudPrivateCollectionsFixture?{cloudPrivateCollectionsFixture}:{}), ...(reviewedViewerPhotoFixture?{reviewedViewerPhotoFixture}:{}), ...(reviewedViewerWallFixture?{reviewedViewerWallFixture}:{}), ...(reviewedCommunityFixture?{reviewedCommunityFixture}:{}), ...(manufacturerModelFixture?{manufacturerModelFixture}:{}), ...(publicSourceHostFixture?{publicSourceHostFixture}:{}), ...(photoFirstFeedCardFixture?{photoFirstFeedCardFixture}:{}), ...(rootCategoryDirectoryFixture?{rootCategoryDirectoryFixture}:{}), ...(rootCategoryContinuationFixture?{rootCategoryContinuationFixture}:{}), ...(followingContinuationFixture?{followingContinuationFixture}:{}), ...(creatorWallFixture?{creatorWallFixture}:{}), ...(creatorWallExpansionFixture?{creatorWallExpansionFixture}:{}), ...(creatorWallServerPagesFixture?{creatorWallServerPagesFixture}:{}), ...(brandWallFixture?{brandWallFixture}:{}), ...(brandWallServerPagesFixture?{brandWallServerPagesFixture}:{}), ...(relatedWallFixture?{relatedWallFixture}:{}), ...(recognitionLedgerFixture?{recognitionLedgerFixture}:{}), ...(scopedTypedDiscoverFixture?{scopedTypedDiscoverFixture}:{}), ...(searchLedgerFixture?{searchLedgerFixture}:{}), ...(photoHeaderLedgerFixture?{photoHeaderLedgerFixture}:{}), ...(ownerPostRemovalFixture?{ownerPostRemovalFixture}:{}), ...(categoryLedgerFixture?{categoryLedgerFixture}:{}), ...(windowedDiscoverFixture?{windowedDiscoverFixture}:{}), ...(windowedTypedDiscoverFixture?{windowedTypedDiscoverFixture}:{}), ...(foregroundPrintedProductFixture?{foregroundPrintedProductFixture}:{}),...(windowedCategoryFixture?{windowedCategoryFixture}:{}), ...(olderPublicLabelFixture?{olderPublicLabelFixture}:{}), ...(creatorTaggedFitnessFixture?{creatorTaggedFitnessFixture}:{}), ...(creatorTaggedWorkshopFixture?{creatorTaggedWorkshopFixture}:{}), ...(creatorTaggedHomeFixture?{creatorTaggedHomeFixture}:{}), ...(reviewedPrivateCreatorTagsFixture?{reviewedPrivateCreatorTagsFixture}:{}), ...(creatorTaggedEnergyFixture?{creatorTaggedEnergyFixture}:{}), ...(creatorTaggedFoodFixture?{creatorTaggedFoodFixture}:{}), ...(creatorTaggedClothingFixture?{creatorTaggedClothingFixture}:{}), ...(creatorTaggedVehicleFixture?{creatorTaggedVehicleFixture}:{}), ...(creatorTaggedRidingGearFixture?{creatorTaggedRidingGearFixture}:{}), ...(fragrancePrintedFormatFixture?{fragrancePrintedFormatFixture}:{}), ...(watchPrintedReferenceFixture?{watchPrintedReferenceFixture}:{}), ...(fishingPrintedParentFixture?{fishingPrintedParentFixture}:{}), ...(creatorTaggedFragranceFixture?{creatorTaggedFragranceFixture}:{}), ...(creatorTaggedWatchFixture?{creatorTaggedWatchFixture}:{}), ...(creatorTaggedFishingFixture?{creatorTaggedFishingFixture}:{}), ...(creatorTaggedElectronicsFixture?{creatorTaggedElectronicsFixture}:{}), ...(creatorPostContextEditFixture?{creatorPostContextEditFixture}:{}), ...(creatorLabelRelatedFixture?{creatorLabelRelatedFixture}:{}),...(catalogAliasReceiptFixture?{catalogAliasReceiptFixture}:{}), ...(fallbackCanonicalAffinityFixture?{fallbackCanonicalAffinityFixture}:{}), ...(publicPhotoGesturesFixture?{publicPhotoGesturesFixture}:{}), ...(nativeCollectionDragFixture?{nativeCollectionDragFixture}:{}), ...(reviewedGalleryGesturesFixture?{reviewedGalleryGesturesFixture}:{}), ...(receipt ? { receipt, evidenceFor } : {}) };
+ }
+ 
+ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+   Promise.resolve().then(async () => {
+-    const { paths, captionFixture, taggedComposerFixture, retailBarcodeFixture, automaticRetailBarcodeFixture, reviewedNativeNonFoodFixture, typedBarcodeReviewFixture, syntheticNativeVisualFixture, typedBarcodeLedgerFixture, officialProductSourceFixture, reviewedWaterCoffeeLabelFixture,reviewedAudioLabelFixture, reviewedCoffeeParentLabelFixture, reviewedStarterClothingFixture,reviewedBrandNameHintFixture, nativeSizeCopyFixture,iosVisionAdapterFixture,iosVisionCatalogFixture,creatorPhotoToolsFixture,discoveryPracticeFixture,fashionContinuationFixture,catalogNavigationFixture,analyticsSessionFenceFixture,photoFirstAffinityFixture,productSuggestionRankFixture,cloudPrivateCollectionsFixture,reviewedViewerPhotoFixture,reviewedViewerWallFixture,reviewedCommunityFixture,manufacturerModelFixture,publicSourceHostFixture,photoFirstFeedCardFixture,rootCategoryDirectoryFixture,rootCategoryContinuationFixture,followingContinuationFixture,creatorWallFixture,creatorWallExpansionFixture,creatorWallServerPagesFixture,brandWallFixture,brandWallServerPagesFixture,relatedWallFixture,recognitionLedgerFixture,scopedTypedDiscoverFixture,searchLedgerFixture,photoHeaderLedgerFixture,ownerPostRemovalFixture,categoryLedgerFixture,windowedDiscoverFixture,windowedTypedDiscoverFixture,foregroundPrintedProductFixture,windowedCategoryFixture,olderPublicLabelFixture,creatorTaggedFitnessFixture,creatorTaggedWorkshopFixture,creatorTaggedHomeFixture,reviewedPrivateCreatorTagsFixture,creatorTaggedEnergyFixture,creatorTaggedFoodFixture,creatorTaggedClothingFixture,creatorTaggedVehicleFixture,fragrancePrintedFormatFixture,watchPrintedReferenceFixture,fishingPrintedParentFixture,creatorTaggedFragranceFixture,creatorTaggedWatchFixture,creatorTaggedFishingFixture,creatorTaggedElectronicsFixture,creatorPostContextEditFixture,creatorLabelRelatedFixture,catalogAliasReceiptFixture,fallbackCanonicalAffinityFixture,publicPhotoGesturesFixture,nativeCollectionDragFixture,reviewedGalleryGesturesFixture, receipt, evidenceFor } = parseNativePilotArgs(process.argv.slice(2));
+-    const fixtures = { captionFixture, taggedComposerFixture, retailBarcodeFixture, automaticRetailBarcodeFixture,reviewedNativeNonFoodFixture,typedBarcodeReviewFixture,syntheticNativeVisualFixture,typedBarcodeLedgerFixture,officialProductSourceFixture,reviewedWaterCoffeeLabelFixture,reviewedAudioLabelFixture,reviewedCoffeeParentLabelFixture,reviewedStarterClothingFixture,reviewedBrandNameHintFixture,nativeSizeCopyFixture,iosVisionAdapterFixture,iosVisionCatalogFixture,creatorPhotoToolsFixture,discoveryPracticeFixture,fashionContinuationFixture,catalogNavigationFixture,analyticsSessionFenceFixture,photoFirstAffinityFixture,productSuggestionRankFixture,cloudPrivateCollectionsFixture,reviewedViewerPhotoFixture,reviewedViewerWallFixture,reviewedCommunityFixture,manufacturerModelFixture,publicSourceHostFixture,photoFirstFeedCardFixture,rootCategoryDirectoryFixture,rootCategoryContinuationFixture,followingContinuationFixture,creatorWallFixture,creatorWallExpansionFixture,creatorWallServerPagesFixture,brandWallFixture,brandWallServerPagesFixture,relatedWallFixture,recognitionLedgerFixture,scopedTypedDiscoverFixture,searchLedgerFixture,photoHeaderLedgerFixture,ownerPostRemovalFixture,categoryLedgerFixture,windowedDiscoverFixture,windowedTypedDiscoverFixture,foregroundPrintedProductFixture,windowedCategoryFixture,olderPublicLabelFixture,creatorTaggedFitnessFixture,creatorTaggedWorkshopFixture,creatorTaggedHomeFixture,reviewedPrivateCreatorTagsFixture,creatorTaggedEnergyFixture,creatorTaggedFoodFixture,creatorTaggedClothingFixture,creatorTaggedVehicleFixture,fragrancePrintedFormatFixture,watchPrintedReferenceFixture,fishingPrintedParentFixture,creatorTaggedFragranceFixture,creatorTaggedWatchFixture,creatorTaggedFishingFixture,creatorTaggedElectronicsFixture,creatorPostContextEditFixture,creatorLabelRelatedFixture,catalogAliasReceiptFixture,fallbackCanonicalAffinityFixture,publicPhotoGesturesFixture,nativeCollectionDragFixture,reviewedGalleryGesturesFixture };
++    const { paths, captionFixture, taggedComposerFixture, retailBarcodeFixture, automaticRetailBarcodeFixture, reviewedNativeNonFoodFixture, typedBarcodeReviewFixture, syntheticNativeVisualFixture, typedBarcodeLedgerFixture, officialProductSourceFixture, reviewedWaterCoffeeLabelFixture,reviewedAudioLabelFixture, reviewedCoffeeParentLabelFixture, reviewedStarterClothingFixture,reviewedBrandNameHintFixture, nativeSizeCopyFixture,iosVisionAdapterFixture,iosVisionCatalogFixture,creatorPhotoToolsFixture,discoveryPracticeFixture,fashionContinuationFixture,catalogNavigationFixture,analyticsSessionFenceFixture,photoFirstAffinityFixture,productSuggestionRankFixture,cloudPrivateCollectionsFixture,reviewedViewerPhotoFixture,reviewedViewerWallFixture,reviewedCommunityFixture,manufacturerModelFixture,publicSourceHostFixture,photoFirstFeedCardFixture,rootCategoryDirectoryFixture,rootCategoryContinuationFixture,followingContinuationFixture,creatorWallFixture,creatorWallExpansionFixture,creatorWallServerPagesFixture,brandWallFixture,brandWallServerPagesFixture,relatedWallFixture,recognitionLedgerFixture,scopedTypedDiscoverFixture,searchLedgerFixture,photoHeaderLedgerFixture,ownerPostRemovalFixture,categoryLedgerFixture,windowedDiscoverFixture,windowedTypedDiscoverFixture,foregroundPrintedProductFixture,windowedCategoryFixture,olderPublicLabelFixture,creatorTaggedFitnessFixture,creatorTaggedWorkshopFixture,creatorTaggedHomeFixture,reviewedPrivateCreatorTagsFixture,creatorTaggedEnergyFixture,creatorTaggedFoodFixture,creatorTaggedClothingFixture,creatorTaggedVehicleFixture,creatorTaggedRidingGearFixture,fragrancePrintedFormatFixture,watchPrintedReferenceFixture,fishingPrintedParentFixture,creatorTaggedFragranceFixture,creatorTaggedWatchFixture,creatorTaggedFishingFixture,creatorTaggedElectronicsFixture,creatorPostContextEditFixture,creatorLabelRelatedFixture,catalogAliasReceiptFixture,fallbackCanonicalAffinityFixture,publicPhotoGesturesFixture,nativeCollectionDragFixture,reviewedGalleryGesturesFixture, receipt, evidenceFor } = parseNativePilotArgs(process.argv.slice(2));
++    const fixtures = { captionFixture, taggedComposerFixture, retailBarcodeFixture, automaticRetailBarcodeFixture,reviewedNativeNonFoodFixture,typedBarcodeReviewFixture,syntheticNativeVisualFixture,typedBarcodeLedgerFixture,officialProductSourceFixture,reviewedWaterCoffeeLabelFixture,reviewedAudioLabelFixture,reviewedCoffeeParentLabelFixture,reviewedStarterClothingFixture,reviewedBrandNameHintFixture,nativeSizeCopyFixture,iosVisionAdapterFixture,iosVisionCatalogFixture,creatorPhotoToolsFixture,discoveryPracticeFixture,fashionContinuationFixture,catalogNavigationFixture,analyticsSessionFenceFixture,photoFirstAffinityFixture,productSuggestionRankFixture,cloudPrivateCollectionsFixture,reviewedViewerPhotoFixture,reviewedViewerWallFixture,reviewedCommunityFixture,manufacturerModelFixture,publicSourceHostFixture,photoFirstFeedCardFixture,rootCategoryDirectoryFixture,rootCategoryContinuationFixture,followingContinuationFixture,creatorWallFixture,creatorWallExpansionFixture,creatorWallServerPagesFixture,brandWallFixture,brandWallServerPagesFixture,relatedWallFixture,recognitionLedgerFixture,scopedTypedDiscoverFixture,searchLedgerFixture,photoHeaderLedgerFixture,ownerPostRemovalFixture,categoryLedgerFixture,windowedDiscoverFixture,windowedTypedDiscoverFixture,foregroundPrintedProductFixture,windowedCategoryFixture,olderPublicLabelFixture,creatorTaggedFitnessFixture,creatorTaggedWorkshopFixture,creatorTaggedHomeFixture,reviewedPrivateCreatorTagsFixture,creatorTaggedEnergyFixture,creatorTaggedFoodFixture,creatorTaggedClothingFixture,creatorTaggedVehicleFixture,creatorTaggedRidingGearFixture,fragrancePrintedFormatFixture,watchPrintedReferenceFixture,fishingPrintedParentFixture,creatorTaggedFragranceFixture,creatorTaggedWatchFixture,creatorTaggedFishingFixture,creatorTaggedElectronicsFixture,creatorPostContextEditFixture,creatorLabelRelatedFixture,catalogAliasReceiptFixture,fallbackCanonicalAffinityFixture,publicPhotoGesturesFixture,nativeCollectionDragFixture,reviewedGalleryGesturesFixture };
+     const destination = receipt ? await nativeReceiptDestination(repo, receipt) : null;
+     const before = destination ? readNativePilotIdentity(repo, evidenceFor, paths) : null;
+     const verified = await checkNativePilot(paths, fixtures);
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 79d3bf2..18ce65f 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -9,7 +9,8 @@ export function canonicalCategoryScenario(mode){
+ }
+ 
+ 
+-export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufacturerModelMode="",knownBrandMode="",repCreatorViewerJourney=false,homeCreatorViewerJourney=false,clothingMode="",socketSetMode="",workshopPackageSourceMode=""}={}){
++export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufacturerModelMode="",knownBrandMode="",repCreatorViewerJourney=false,homeCreatorViewerJourney=false,clothingMode="",socketSetMode="",workshopPackageSourceMode="",ridingGearMode=""}={}){
++ if(mode==="workshop-tagged"&&["on","off","mixed"].includes(ridingGearMode))return "riding-gear-"+ridingGearMode;
+  if(mode==="workshop-tagged"&&["gearwrench-package-source","gearwrench-package-source-off"].includes(workshopPackageSourceMode))return workshopPackageSourceMode;
+  if(mode==="workshop-tagged"&&["tekton","gearwrench","gearwrench-off"].includes(socketSetMode))return socketSetMode;
+  if(clothingMode==="starter-rei"&&["rei-style","rei-style-off"].includes(officialPageMode))return officialPageMode;
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index 77f0179..f616c7f 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "48c69c733ce349fba49412dfb22baddbc696c4086a581e7647bc3175eed2b623",
+-  "starterSha256": "35be99a70944b0653aafb13ad63c00e5f1d16679e691119a96a768cb1ee248cd",
++  "manifestSha256": "be73e42c07a7827559bc623a352505981e6dc09b2d5b6971b77373d0570bf6c7",
++  "starterSha256": "f1d8c74fb031ac31a2b740a630f4b1b260ec1d57bcc495af0e652e508b55a679",
+   "manifest": {
+-    "files": 248,
+-    "brands": 242,
+-    "products": 1554,
+-    "sourceBackedProducts": 492,
++    "files": 250,
++    "brands": 244,
++    "products": 1575,
++    "sourceBackedProducts": 513,
+     "directCodeProducts": 25,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+-    "brands": 242,
+-    "products": 1554,
++    "brands": 244,
++    "products": 1575,
+     "directCodeProducts": 25,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1430,
++    "noSupportedCodes": 1451,
+     "globallySuggestible": 25,
+     "globallySuggestibleWithVariantIndexes": 124,
+     "suggestibleWithinBrand": 124,
+@@ -41,10 +41,10 @@
+       },
+       {
+         "category": "automotive",
+-        "products": 199,
++        "products": 220,
+         "directCodeProducts": 25,
+         "variantOnlyProducts": 0,
+-        "noSupportedCodes": 174,
++        "noSupportedCodes": 195,
+         "globallySuggestible": 25,
+         "globallySuggestibleWithVariantIndexes": 25,
+         "suggestibleWithinBrand": 25
+diff --git a/scripts/fixtures/web-riding-gear-creator-viewer.mjs b/scripts/fixtures/web-riding-gear-creator-viewer.mjs
+new file mode 100644
+index 0000000..c9ba162
+--- /dev/null
++++ b/scripts/fixtures/web-riding-gear-creator-viewer.mjs
+@@ -0,0 +1,79 @@
++import assert from "node:assert/strict";
++import {Buffer} from "node:buffer";
++import {fixturePhotoPublishCore} from "./fixture-photo-publish-core.mjs";
++export async function exerciseRidingGearCreatorViewer({page,origin,mode,testerEmail,testerPassword,creatorId,publishedId,avatar,state,buyerEmail,buyerId}){
++ assert.ok(["on","off","mixed"].includes(mode));
++ const on=mode!=="off",mixed=mode==="mixed",captionText="My synthetic motorcycle helmet photo";
++ const button=name=>page.getByRole("button",{name,exact:true}),text=value=>page.getByText(value,{exact:true}).filter({visible:true});
++ const tile=title=>button("Open "+title),choose=name=>button("Browse creator-tagged Automotive: "+name),entry=name=>button("Browse Automotive: "+name);
++ const id=n=>"9a710000-0000-4000-8000-"+String(n).padStart(12,"0");
++ let uploads=0,posts=0,moderation=0,locator="",published=null,forbidden=0;
++ await page.route(u=>u.origin===origin&&u.pathname.startsWith("/rest/v1/catalog_"),r=>{assert.equal(r.request().method(),"GET");return r.fulfill({json:[]});});
++ await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/rpc/catalog_exact_brand_name_ids_v1",r=>{assert.equal(r.request().method(),"POST");assert.equal(typeof r.request().postDataJSON().p_name,"string");return r.fulfill({json:[]});});
++ await page.route(u=>u.origin===origin&&u.pathname.startsWith("/storage/v1/object/product-images/"),r=>{
++  const req=r.request();assert.equal(req.method(),"POST");const key=new URL(req.url()).pathname.split("/object/")[1];
++  assert.ok(key.startsWith("product-images/"+creatorId+"/"));assert.deepEqual(req.postDataBuffer(),Buffer.from(avatar));uploads++;locator=origin+"/storage/v1/object/public/"+key;return r.fulfill({json:{Key:key}});
++ });
++ await page.route(u=>u.origin===origin&&u.pathname.startsWith("/storage/v1/object/public/product-images/"),r=>r.request().url()===locator&&r.request().method()==="GET"?r.fulfill({contentType:"image/png",body:Buffer.from(avatar)}):r.fallback());
++ await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products",r=>{
++  if(r.request().method()!=="POST")return r.fallback();
++  posts++;const v=r.request().postDataJSON();assert.equal(v.user_id,creatorId);assert.equal(v.title,captionText);assert.equal(v.brand,"SHOEI");assert.equal(v.category,"automotive");assert.equal(v.product_label,"RF-1400");assert.equal(v.image_url,locator);
++  for(const field of ["url","price","catalog_product_id","catalog_variant_id"])assert.equal(v[field]??null,null,field);
++  published={...v,id:publishedId,price:null,url:null,catalog_product_id:null,catalog_variant_id:null,created_at:"2026-12-26T08:00:00Z",product_moderation:{product_id:publishedId,status:"approved",is_hidden:false,is_blurred:false}};
++  return r.fulfill({status:201,json:{...fixturePhotoPublishCore(r.request()),id:publishedId,catalog_product_id:null,catalog_variant_id:null,product_label:v.product_label}});
++ });
++ await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/product_moderation",r=>{if(r.request().method()!=="POST")return r.fallback();moderation++;return r.fulfill({status:201,body:""});});
++ await page.route(u=>u.origin===origin&&u.pathname==="/functions/v1/moderate-product-image",r=>r.fulfill({status:503,json:{message:"Synthetic review timeout"}}));
++ await page.setViewportSize({width:360,height:590});
++ const signIn=async email=>{await page.goto(origin+"/sign-in");await page.getByPlaceholder("Email",{exact:true}).fill(email);await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);await button("Sign in").press("Enter");};
++ await signIn(testerEmail);await page.getByRole("tab",{name:/Upload$/}).click();
++ const caption=page.getByRole("textbox",{name:"Caption",exact:true}),brand=page.getByRole("textbox",{name:"Brand",exact:true}),search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true}),link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
++ await caption.fill(captionText);
++ const [picker]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").press("Enter")]);await picker.setFiles({name:"synthetic-rider.png",mimeType:"image/png",buffer:avatar});await text("Photo Ready").waitFor();
++ const list=page.getByRole("button",{name:/^Product suggestion:/});
++ for(const [maker,bad,good] of [["Arai","RF-1400","Corsair-X RC"],["SHOEI","Corsair-X","RF-1400"]]){
++  await brand.fill(maker.toLowerCase());await button("Brand suggestion: "+maker).waitFor();await button("Brand suggestion: "+maker).press("Enter");
++  await search.fill(bad);await text("No matching products for "+maker+". You can still post.").waitFor();assert.equal(await list.count(),0);
++  await search.fill(good);await button("Product suggestion: "+good).press("Enter");
++  await text(good+" · Change").waitFor();await text("Automotive · Filled from the product").waitFor();
++  await text("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
++  assert.equal(await caption.inputValue(),captionText);assert.equal(await link.inputValue(),"");assert.equal(await button("Add official product page").count(),0);assert.equal(await button("Replace with current official product page").count(),0);
++  assert.deepEqual([uploads,posts,moderation],[0,0,0]);
++ }
++ const receipt=page.waitForResponse(r=>new URL(r.url()).pathname==="/rest/v1/product_moderation"&&r.request().method()==="POST"&&r.status()===201);
++ await button("Publish to Feed").press("Enter");await text("Post saved.").waitFor();await receipt;assert.ok(published);assert.deepEqual([uploads,posts,moderation],[1,1,1]);
++ const row=(n,title,brand,product_label,more={})=>({...published,id:id(n),title,brand,product_label,image_url:origin+"/synthetic-riding-gear-"+n+".png",user_id:id(n+100),product_moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...more});
++ const sibling=row(1,"Synthetic same family helmet","SHOEI","RF-1400"),other=row(2,"Synthetic different generation","SHOEI","RF-1500"),arai=row(3,"Synthetic Arai family","Arai","Corsair-X"),rc=row(4,"Synthetic Arai RC family","Arai","Corsair-X RC"),wrong=row(5,"Synthetic wrong maker","Arai","RF-1400"),captionOnly=row(6,"Synthetic caption only RF-1400","SHOEI",null),size=row(7,"Synthetic unreviewed helmet size","SHOEI","RF-1400 size M"),linked=row(8,"Synthetic canonical helmet","SHOEI","RF-1400",{catalog_product_id:id(99)}),hidden=row(9,"Synthetic hidden helmet","SHOEI","RF-1400",{product_moderation:{product_id:id(9),status:"hidden",is_hidden:true,is_blurred:false}}),tool=row(10,"Synthetic workshop photo","Makita","LXT Circular Saw XSH06Z"),motor=row(11,"Synthetic motorcycle photo","Kawasaki","2026 Ninja 500"),tire=row(12,"Synthetic tire photo","Michelin","Road 6");
++ const fixtures=[sibling,other,arai,rc,wrong,captionOnly,size,linked,hidden,tool,motor,tire];
++ for(const p of fixtures)await page.route(p.image_url,r=>{assert.equal(r.request().method(),"GET");if(p===hidden)forbidden++;return r.fulfill({contentType:"image/png",body:Buffer.from(avatar)});});
++ state.collectionAdditions=[published,...fixtures];
++ await page.goto(origin+"/profile");await button("Sign Out").press("Enter");await page.getByRole("heading",{name:"PENCHANT · Account required",exact:true}).waitFor();
++ await signIn(buyerEmail);
++ await page.getByRole("tab",{name:/Categories$/}).click();await button("Browse Automotive category").click();await tile(captionText).waitFor();await tile(linked.title).waitFor();assert.equal(await tile(hidden.title).count(),0);
++ const root=mixed?"Creator-tagged vehicles, tools, parts & riding gear":"Creator-tagged riding gear";
++ if(!on){
++  assert.equal(await entry(root).count(),0);await entry("Creator-tagged workshop tools").press("Enter");await tile(tool.title).waitFor();assert.equal(await tile(captionText).count(),0);
++  await button("All Automotive").press("Enter");
++ }else{
++  await entry(root).press("Enter");
++  const heading=page.getByTestId("creator-tagged-riding-gear-funnel").getByRole("heading");
++  await heading.filter({hasText:root}).waitFor();
++  if(mixed){for(const name of ["Vehicles","Workshop tools","Parts","Riding Gear"])await choose(name).waitFor();await choose("Riding Gear").press("Enter");}
++  await choose("Motorcycle helmets").press("Enter");
++  for(const excluded of [wrong,captionOnly,size,linked,hidden,tool,motor,tire])assert.equal(await tile(excluded.title).count(),0);
++  await tile(arai.title).waitFor();await tile(rc.title).waitFor();
++  const s=await heading.evaluate(x=>[getComputedStyle(x).textAlign,parseFloat(getComputedStyle(x).fontSize)]);assert.equal(s[0],"center");assert.ok(s[1]>=24);
++  await choose("SHOEI").press("Enter");await tile(other.title).waitFor();assert.equal(await tile(arai.title).count(),0);
++  await choose("RF-1400").press("Enter");await tile(sibling.title).waitFor();assert.equal(await tile(other.title).count(),0);
++ }
++ const post=tile(captionText);await post.waitFor();await post.locator("img").evaluate(i=>i.decode());await post.press("Enter");await page.waitForURL(u=>u.pathname==="/"+publishedId);
++ await page.getByRole("heading",{name:captionText,exact:true}).waitFor();await text("Product named by creator: RF-1400").waitFor();
++ for(const name of ["Edit Post","Show tagged product","Open Link"])assert.equal(await button(name).count(),0);
++ const related=page.getByTestId("creator-label-related-photos");
++ if(on){await related.waitFor();await related.getByRole("button",{name:"Open "+sibling.title,exact:true}).waitFor();for(const p of [other,arai,rc,wrong,size,linked,hidden])assert.equal(await related.getByRole("button",{name:"Open "+p.title,exact:true}).count(),0);}
++ else assert.equal(await related.count(),0);
++ await button("Back from listing").press("Enter");
++ if(on)await page.getByTestId("creator-tagged-riding-gear-funnel").getByRole("heading").filter({hasText:"RF-1400"}).waitFor();
++ else await tile(captionText).waitFor();
++ assert.ok(buyerId!==creatorId);assert.equal(state.commerceBuyerSignIns,1);assert.equal(state.shopClicks+state.commerceBuyerShopClicks+state.likeWrites+state.saveWrites+forbidden,0);assert.deepEqual([uploads,posts,moderation],[1,1,1]);
++}
+diff --git a/scripts/photo-led-core-review.mjs b/scripts/photo-led-core-review.mjs
+index ffd9a70..c74c93a 100644
+--- a/scripts/photo-led-core-review.mjs
++++ b/scripts/photo-led-core-review.mjs
+@@ -19,7 +19,7 @@ const catalogProbes=Object.freeze([
+  ["variantBarcode","scripts/staging-variant-barcode-readiness.sql","8a9ee3dc3e5d74ffcd9fcaaf13435fd0de6f43bd71c5d7c3cae29c0201c0e275"],
+  ["fashion","scripts/staging/read-reviewed-fashion-catalog-readiness.sql","77eca60262d6ed3a79470e8c658931a710a7dba6db6ad0ef863c2aee4bd5e64e"],
+ ].map(Object.freeze));
+-const taxonomyPath="catalog-data/taxonomy.json",taxonomySha="f94b06a2bcf49d087dc3190385dabdc5caef99397c11612e8f4d2616ec26d1b8";
++const taxonomyPath="catalog-data/taxonomy.json",taxonomySha="1b6470ac888a3b2ca1cac1a19a2e906bf75ed6dc861e8a1b4a1f2c668dfaf87b";
+ const sourceRead=path=>readFileSync(new URL("../"+path,import.meta.url));
+ const flags=["projectVerified","functionalAuthorizationVerified","physicalDeviceVerified","deploymentAuthorized"];
+ const noAttestations=()=>Object.fromEntries(flags.map(k=>[k,false]));
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 4e6fbe8..336b08c 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -641,6 +641,9 @@ const baseSuites = Object.freeze({
+   creatorTaggedElectronicsOff:{PENCHANT_SMOKE_CREATOR_TAGGED_ELECTRONICS:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorTaggedElectronicsOlder:{PENCHANT_SMOKE_CREATOR_TAGGED_ELECTRONICS:"older",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedPrivateCreatorElectronicsTagsOn:{PENCHANT_SMOKE_REVIEWED_PRIVATE_CREATOR_TAGS:"electronics",PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_REVIEWED_VIEWER_PHOTOS:"on",PENCHANT_SMOKE_REVIEWED_VIEWER_WALL:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1"},
++  ridingGearCreatorViewerOn:{PENCHANT_SMOKE_RIDING_GEAR_CREATOR:"on",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  ridingGearCreatorViewerOff:{PENCHANT_SMOKE_RIDING_GEAR_CREATOR:"off",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  ridingGearCreatorViewerMixed:{PENCHANT_SMOKE_RIDING_GEAR_CREATOR:"mixed",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorTaggedVehicleHead:{PENCHANT_SMOKE_CREATOR_TAGGED_VEHICLE:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorTaggedVehicleAllDepartments:{PENCHANT_SMOKE_CREATOR_TAGGED_VEHICLE:"all",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorTaggedVehicleBoth:{PENCHANT_SMOKE_CREATOR_TAGGED_VEHICLE:"both",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+@@ -1813,6 +1816,9 @@ const webkitPhotoPilotParity = Object.freeze({
+   webkitParitySignedInFeedPinnedWordmark: "signedInFeedPinnedWordmark",
+   webkitParityContinuedFeedNicheMix: "continuedFeedNicheMix",
+   webkitParityCanonicalCategoryBrowseDark: "canonicalCategoryBrowseDark",
++  webkitParityRidingGearCreatorViewerOn:"ridingGearCreatorViewerOn",
++  webkitParityRidingGearCreatorViewerOff:"ridingGearCreatorViewerOff",
++  webkitParityRidingGearCreatorViewerMixed:"ridingGearCreatorViewerMixed",
+   webkitParityGearwrenchPackageSourceCreatorViewerOn:"gearwrenchPackageSourceCreatorViewerOn",
+   webkitParityGearwrenchPackageSourceCreatorViewerOff:"gearwrenchPackageSourceCreatorViewerOff",
+   webkitParityGearwrenchBarcode:"realWebReviewedGearwrenchBarcode",
+diff --git a/scripts/staging/read-photo-led-core-catalog.sql b/scripts/staging/read-photo-led-core-catalog.sql
+index a95a0a7..5441078 100644
+--- a/scripts/staging/read-photo-led-core-catalog.sql
++++ b/scripts/staging/read-photo-led-core-catalog.sql
+@@ -312,6 +312,8 @@ with recursive expected(category_slug,category_name,slugs,names) as (
+  ('automotive','Automotive',array['tools','squares']::text[],array['Tools','Squares']::text[]),
+  ('automotive','Automotive',array['tools','socket-sets']::text[],array['Tools','Socket Sets']::text[]),
+  ('automotive','Automotive',array['car-care']::text[],array['Car Care']::text[]),
++ ('automotive','Automotive',array['riding-gear']::text[],array['Riding Gear']::text[]),
++ ('automotive','Automotive',array['riding-gear','motorcycle-helmets']::text[],array['Riding Gear','Motorcycle helmets']::text[]),
+  ('home','Home',array['furniture']::text[],array['Furniture']::text[]),
+  ('home','Home',array['kitchen']::text[],array['Kitchen']::text[]),
+  ('home','Home',array['kitchen','coffee-grinders']::text[],array['Kitchen','Coffee Grinders']::text[]),
+diff --git a/scripts/staging/read-riding-gear-catalog-readiness.sql b/scripts/staging/read-riding-gear-catalog-readiness.sql
+new file mode 100644
+index 0000000..02f6f15
+--- /dev/null
++++ b/scripts/staging/read-riding-gear-catalog-readiness.sql
+@@ -0,0 +1,68 @@
++-- Public manufacturer name and taxonomy metadata only. Separate Staging
++-- authorization is required even to run these read-only checks.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected(brand_slug,brand_name,product_slug,product_name) as (
++ values
++  ('shoei','SHOEI','shoei-rf-1500','RF-1500'),
++  ('shoei','SHOEI','shoei-x-fifteen','X-Fifteen'),
++  ('shoei','SHOEI','shoei-rf-1400','RF-1400'),
++  ('shoei','SHOEI','shoei-rf-sr2','RF-SR2'),
++  ('shoei','SHOEI','shoei-rf-sr','RF-SR'),
++  ('shoei','SHOEI','shoei-gt-air-3','GT-Air 3'),
++  ('shoei','SHOEI','shoei-neotec-3','Neotec 3'),
++  ('shoei','SHOEI','shoei-neotec-ii','Neotec II'),
++  ('shoei','SHOEI','shoei-j-cruise-3','J-Cruise 3'),
++  ('shoei','SHOEI','shoei-hornet-x2','Hornet X2'),
++  ('shoei','SHOEI','shoei-vfx-evo','VFX-EVO'),
++  ('arai','Arai','arai-corsair-x-rc','Corsair-X RC'),
++  ('arai','Arai','arai-corsair-x','Corsair-X'),
++  ('arai','Arai','arai-contour-x','Contour-X'),
++  ('arai','Arai','arai-quantum-x','Quantum-X'),
++  ('arai','Arai','arai-signet-x','Signet-X'),
++  ('arai','Arai','arai-regent-x','Regent-X'),
++  ('arai','Arai','arai-xd-5','XD-5'),
++  ('arai','Arai','arai-classic-v','Classic-V'),
++  ('arai','Arai','arai-ram-x','Ram-X'),
++  ('arai','Arai','arai-vx-pro4','VX-PRO4')
++), inspection as (
++ select e.*,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++  (select count(*) from public.catalog_brands b where b.slug=e.brand_slug and b.name=e.brand_name) as maker_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++   where b.slug=e.brand_slug and lower(trim(p.name))=lower(trim(e.product_name))) as name_claims,
++  (select count(*) from public.catalog_subcategories s join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++   join public.catalog_categories c on c.id=s.category_id where c.slug='automotive' and c.name='Automotive'
++   and s.slug='motorcycle-helmets' and s.name='Motorcycle helmets' and root.slug='riding-gear' and root.name='Riding Gear'
++   and root.category_id=s.category_id and root.parent_subcategory_id is null) as path_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++   where p.slug=e.product_slug and b.slug=e.brand_slug and b.name=e.brand_name and p.name=e.product_name) as exact_identity,
++  (select count(*) from public.catalog_products p join public.catalog_subcategories s on s.id=p.subcategory_id
++   join public.catalog_subcategories root on root.id=s.parent_subcategory_id join public.catalog_categories c on c.id=s.category_id
++   join public.catalog_product_families f on f.id=p.family_id where p.slug=e.product_slug and c.slug='automotive'
++   and c.name='Automotive' and s.slug='motorcycle-helmets' and s.name='Motorcycle helmets'
++   and root.slug='riding-gear' and root.name='Riding Gear' and root.category_id=s.category_id and root.parent_subcategory_id is null
++   and f.brand_id=p.brand_id and f.slug='motorcycle-helmets' and f.name='Motorcycle helmets' and f.subcategory_id=s.id) as exact_path_family,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug and p.status='active'
++   and p.release_year is null and p.model_number is null and p.upc is null and p.gtin is null and p.mpn is null
++   and not exists(select 1 from public.catalog_product_variants v where v.product_id=p.id)) as exact_parent
++ from expected e
++), outcomes as (
++ select product_slug,product_name,brand_slug,
++ case when slug_count=0 then 'missing-parent'
++      when slug_count<>1 or maker_count<>1 then 'ambiguous-identity'
++      when exact_identity<>1 then 'identity-mismatch'
++      when name_claims<>1 then 'name-collision'
++      when path_count<>1 or exact_path_family<>1 then 'path-family-mismatch'
++      when exact_parent<>1 then 'unexpected-package-or-status'
++      else 'exact-reviewed-family' end as outcome
++ from inspection
++)
++select jsonb_build_object('scope','public helmet family metadata only; not physical identity, fit, certification, condition or safety',
++ 'expected_count',count(*),'exact_count',count(*) filter(where outcome='exact-reviewed-family'),
++ 'riding_gear_families_present',count(*)=21 and bool_and(outcome='exact-reviewed-family'),
++ 'apply_approved',false,'physical_device_tested',false,
++ 'rows',jsonb_agg(to_jsonb(outcomes) order by product_slug)) as riding_gear_readiness
++from outcomes;
++rollback;
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index aea0eb3..516f7bc 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -61,3 +61,9 @@ test("the barcode-to-source workshop journeys require their own full endpoint",(
+  }
+  assert.equal(requiredCreatorJourneyEndpoint("workshop-tagged",{workshopPackageSourceMode:"unknown"}),null);
+ });
++
++test("riding gear must reach its dedicated exact creator-to-viewer endpoint",()=>{
++ for(const ridingGearMode of ["on","off","mixed"])assert.equal(requiredCreatorJourneyEndpoint("workshop-tagged",{ridingGearMode}),"riding-gear-"+ridingGearMode);
++ assert.equal(requiredCreatorJourneyEndpoint("workshop-tagged",{ridingGearMode:"unknown"}),null);
++ assert.equal(requiredCreatorJourneyEndpoint("1",{ridingGearMode:"on"}),null);
++});
+diff --git a/scripts/test-check-native-pilot.mjs b/scripts/test-check-native-pilot.mjs
+index ed276be..f0c1974 100644
+--- a/scripts/test-check-native-pilot.mjs
++++ b/scripts/test-check-native-pilot.mjs
+@@ -477,3 +477,15 @@ test("contradictory platform-specific paired source requests fail before scratch
+     }), /Platform-scoped source cannot be requested as a paired native source/);
+   }
+ });
++
++test("riding gear native fixture is separately opted in with no inherited hosted or other automotive flags",()=>{
++ const flag="EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_RIDING_GEAR_BROWSE";
++ assert.equal(offlineNativeEnvironment({[flag]:"1"},"/tmp")[flag],undefined);
++ const opts=parseNativePilotArgs(["--creator-tagged-riding-gear-fixture",sourcePath]);
++ assert.equal(opts.creatorTaggedRidingGearFixture,true);
++ assert.throws(()=>parseNativePilotArgs(["--creator-tagged-riding-gear-fixture","--creator-tagged-riding-gear-fixture",sourcePath]),/repeated/);
++ const env=offlineNativeEnvironment({EXPO_PUBLIC_SUPABASE_URL:"https://untrusted.invalid",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_WORKSHOP_BROWSE:"1"},"/tmp",opts);
++ for(const name of ["REQUIRE_APP_ACCOUNT","TAGGED_COMPOSER","CATEGORY_PHOTO_WALL","CENTERED_CATEGORY_SELECTION","PHOTO_PRODUCT_LABEL","CANONICAL_CATEGORY_FUNNEL","CREATOR_TAGGED_RIDING_GEAR_BROWSE","PHOTO_FIRST_RELATED_WALL","CREATOR_LABEL_RELATED_WALL"])assert.equal(env["EXPO_PUBLIC_PENCHANT_"+name],"1");
++ assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,"http://127.0.0.1:54321");
++ for(const name of ["CREATOR_TAGGED_WORKSHOP_BROWSE","CREATOR_TAGGED_PARTS_BROWSE","CREATOR_TAGGED_VEHICLE_BROWSE","REVIEWED_PRIVATE_CREATOR_TAGS"])assert.equal(env["EXPO_PUBLIC_PENCHANT_"+name],undefined);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 91bf5dc..e64aea7 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -300,6 +300,7 @@ const workshopCreatorViewerJourney=process.env.PENCHANT_SMOKE_WORKSHOP_CREATOR_T
+ const socketSetMode=process.env.PENCHANT_SMOKE_SOCKET_SET_CREATOR;
+ const socketSourceMode=process.env.PENCHANT_SMOKE_SOCKET_SOURCE;
+ const workshopPackageSourceMode=process.env.PENCHANT_SMOKE_WORKSHOP_PACKAGE_SOURCE_JOURNEY;
++const ridingGearMode=process.env.PENCHANT_SMOKE_RIDING_GEAR_CREATOR;
+ const homeCreatorViewerJourney=process.env.PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER==="1";
+ const homeCreatorCollectionJourney=process.env.PENCHANT_SMOKE_HOME_CREATOR_COLLECTION_JOURNEY==="1";
+ const fashionCatalogFunnel=process.env.PENCHANT_SMOKE_FASHION_CATALOG_FUNNEL==="1";
+@@ -752,6 +753,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(creatorDraftContextMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_ELECTRONICS_BROWSE:"1",EXPO_PUBLIC_PENCHANT_PUBLISH_DETAILS_RECEIPT:"1",...(creatorDraftContextMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_DRAFT_CONTEXT_REVIEW:"1"}:{})}:{}),
+       ...(creatorContextEditMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_ELECTRONICS_BROWSE:"1",EXPO_PUBLIC_PENCHANT_PHOTO_FIRST_RELATED_WALL:"1",EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_RELATED_WALL:"1",...(!["off","linked-detach-off","attach-review-off"].includes(creatorContextEditMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_EDIT_REVIEW:"1"}:{})}:{}),
+       ...(creatorElectronicsMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorElectronicsMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_ELECTRONICS_BROWSE:"1"}:{}),...(creatorElectronicsMode==="older"?{EXPO_PUBLIC_PENCHANT_PAGED_FOR_YOU_FEED:"1",EXPO_PUBLIC_PENCHANT_PAGED_CATEGORY_PHOTOS:"1"}:{})}:{}),
++      ...(ridingGearMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1",EXPO_PUBLIC_PENCHANT_PHOTO_FIRST_RELATED_WALL:"1",EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_RELATED_WALL:"1",...(ridingGearMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_RIDING_GEAR_BROWSE:"1"}:{}),...(ridingGearMode==="mixed"||ridingGearMode==="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_WORKSHOP_BROWSE:"1"}:{}),...(ridingGearMode==="mixed"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_VEHICLE_BROWSE:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_PARTS_BROWSE:"1"}:{})}:{}),
+       ...(creatorVehicleMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorVehicleMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_VEHICLE_BROWSE:"1"}:{}),...(creatorVehicleMode==="both"||creatorVehicleMode==="all"||creatorVehicleMode==="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_WORKSHOP_BROWSE:"1"}:{}),...(creatorVehicleMode==="all"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_PARTS_BROWSE:"1"}:{})}:{}),
+       ...((workshopCreatorViewerJourney||["on","older","switch"].includes(creatorTaggedWorkshopMode))?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_WORKSHOP_BROWSE:"1",...(["older","switch"].includes(creatorTaggedWorkshopMode)?{EXPO_PUBLIC_PENCHANT_PAGED_FOR_YOU_FEED:"1",EXPO_PUBLIC_PENCHANT_PAGED_CATEGORY_PHOTOS:"1"}:{})}:{}),
+       ...(clothingCreatorJourney?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CLOTHING_BROWSE:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1"}:{}),
+@@ -1408,7 +1410,7 @@ test(discoveryPhotoRecovery
+   : "real web app: sign in, browse, save, reload, open a store, report, block or unblock a seller, follow or unfollow, publish and edit with retry, and verify the deletion gate", {
+   timeout: FIXTURE_WEB_CASE_LIMIT_MS,
+ }, async (testContext) => {
+-  const requiredEndpoint=requiredCreatorJourneyEndpoint(canonicalCategoryMode,{officialPageMode,manufacturerModelMode,knownBrandMode,repCreatorViewerJourney,homeCreatorViewerJourney,clothingMode:process.env.PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING,socketSetMode,workshopPackageSourceMode});
++  const requiredEndpoint=requiredCreatorJourneyEndpoint(canonicalCategoryMode,{officialPageMode,manufacturerModelMode,knownBrandMode,repCreatorViewerJourney,homeCreatorViewerJourney,clothingMode:process.env.PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING,socketSetMode,workshopPackageSourceMode,ridingGearMode});
+   let completedEndpoint=null;
+   const completeCreatorEndpoint=name=>{if(requiredEndpoint){assert.equal(name,requiredEndpoint);assert.equal(completedEndpoint,null);completedEndpoint=name;}};
+   if(requiredEndpoint)testContext.after(()=>assert.equal(completedEndpoint,requiredEndpoint,"the named creator workflow must reach its own terminal checks"));
+@@ -3920,6 +3922,11 @@ test(discoveryPhotoRecovery
+       const {exerciseComposerFullFrame}=await import("./fixtures/web-composer-full-frame.mjs");
+       await exerciseComposerFullFrame({page,origin,testerEmail,testerPassword,mode});assert.deepEqual(failures,[]);return;
+     }
++    if(ridingGearMode){
++      const {exerciseRidingGearCreatorViewer}=await import("./fixtures/web-riding-gear-creator-viewer.mjs");
++      await exerciseRidingGearCreatorViewer({page,origin,mode:ridingGearMode,testerEmail,testerPassword,creatorId:commerceCreatorId,publishedId:publishedSellerListingId,avatar:fixtureAvatarPng,state,buyerEmail:commerceBuyerEmail,buyerId:commerceBuyerId});
++      completeCreatorEndpoint("riding-gear-"+ridingGearMode);assert.deepEqual(failures,[]);return;
++    }
+     if(webRetailBarcodeMode){
+       assert.ok(["on","off","fallback","variant","variant-off","variant-file","variant-local","variant-local-off","variant-local-auto","variant-local-expanded","variant-local-expanded-auto","variant-local-sports","variant-local-sports-off","variant-local-sports-auto","variant-local-water","variant-local-water-off","variant-local-water-auto","variant-local-coffee","variant-local-coffee-off","variant-local-coffee-auto","variant-local-stok","variant-local-snack","variant-local-snack-off","variant-local-fever-tree","variant-local-fever-tree-off","variant-local-edition","variant-local-edition-off","variant-local-edge-auto","variant-workshop","variant-workshop-off","variant-electronics","variant-electronics-off","variant-personal-care","variant-personal-care-off","variant-outdoor-drinkware","variant-outdoor-drinkware-off","variant-home-drinkware","variant-home-drinkware-off","ordered","ordered-off"].includes(webRetailBarcodeMode));
+       const args={page,origin,testerEmail,testerPassword,mode:webRetailBarcodeMode,creatorId:commerceCreatorId,publishedId:publishedSellerListingId,avatar:fixtureAvatarPng,state,buyerEmail:commerceBuyerEmail,buyerId:commerceBuyerId};
+diff --git a/scripts/test-photo-led-core-review.mjs b/scripts/test-photo-led-core-review.mjs
+index c08af3b..656c9e1 100644
+--- a/scripts/test-photo-led-core-review.mjs
++++ b/scripts/test-photo-led-core-review.mjs
+@@ -21,7 +21,7 @@ test("two fixed offline phases are exact, byte-pinned and refuse tampered probe
+  for(const [phase,paths] of [["schema",["scripts/staging/read-optional-candidate-capabilities.sql","scripts/staging/read-private-ledger-owner-metadata.sql","scripts/staging/read-photo-upload-barcode-schema.sql","scripts/staging/read-photo-session-proof-readiness.sql","scripts/staging-photo-upload-readiness.sql"]],["catalog",["scripts/staging-photo-barcode-readiness.sql","scripts/staging-variant-barcode-readiness.sql","scripts/staging/read-reviewed-fashion-catalog-readiness.sql","catalog-data/taxonomy.json"]]]){
+   for(const path of paths)assert.throws(()=>preparePhotoLedCoreReview(phase,p=>p===path?Buffer.concat([read(p),Buffer.from("\n")]):read(p)),/source changed/);
+  }
+- assert.throws(()=>preparePhotoLedCoreReview("apply"));assert.equal(coreTaxonomyPaths().length,107);assert.ok(coreTaxonomyPaths().some(r=>r.path.length===3));
++ assert.throws(()=>preparePhotoLedCoreReview("apply"));assert.equal(coreTaxonomyPaths().length,109);assert.ok(coreTaxonomyPaths().some(r=>r.path.length===3));
+ });
+ test("schema phase works before catalog tables exist, flags bucket and grant drift without reading any private records",async t=>{
+  const db=await openFeedbackLedgerFixture();t.after(()=>db.close());
+@@ -78,7 +78,7 @@ test("catalog phase checks every depth-three taxonomy path, reviewed fashion ros
+  create index catalog_product_variants_gtin_idx on catalog_product_variants(gtin);`);
+  let receipt=await parse(db,"catalog");let summary=summarizePhotoLedCoreReview("catalog",receipt);
+  assert.equal(summary.groups.length,4);assert.ok(summary.groups.every(g=>g.status==="reported-mismatch"));
+- assert.ok(flags.every(k=>summary[k]===false));assert.equal(groups(summary)["Canonical taxonomy path coverage"].counts.expected_paths,107);
++ assert.ok(flags.every(k=>summary[k]===false));assert.equal(groups(summary)["Canonical taxonomy path coverage"].counts.expected_paths,109);
+  const categoryIds=new Map(),paths=new Map();
+  for(const p of coreTaxonomyPaths()){
+   if(!categoryIds.has(p.category)){const r=await db.query("insert into catalog_categories(slug,name) values($1,$2) returning id",[p.category,p.categoryName]);categoryIds.set(p.category,r.rows[0].id);}
+@@ -94,7 +94,7 @@ test("catalog phase checks every depth-three taxonomy path, reviewed fashion ros
+  const prod=(await db.query("insert into catalog_products(slug,name,brand_id,subcategory_id,status,upc) values('fixture-coded','Synthetic coded parent',$1,$2,'active',$3) returning id",[brand,paths.get("electronics/printers-and-scanners/printing-supplies/ink-cartridges"),c1])).rows[0].id;
+  await db.query("insert into catalog_product_variants(product_id,upc) values($1,$2)",[prod,c2]);
+  receipt=await parse(db,"catalog");summary=summarizePhotoLedCoreReview("catalog",[{private_photo_led_core_review:receipt}]);
+- assert.equal(summary.matching,4);assert.equal(groups(summary)["Canonical taxonomy path coverage"].counts.exact_paths,107);
++ assert.equal(summary.matching,4);assert.equal(groups(summary)["Canonical taxonomy path coverage"].counts.exact_paths,109);
+  assert.equal(groups(summary)["Reviewed Fashion catalog"].exactCount,fashionReadinessRoster(readRepositoryVisualCatalog()).length);
+  assert.equal(groups(summary)["Direct barcode catalog coverage"].counts.distinct_products_with_an_unambiguous_direct_code,1);
+  assert.equal(groups(summary)["Variant barcode catalog coverage"].counts.variant_rows_with_codes,1);
+@@ -104,13 +104,13 @@ test("catalog phase checks every depth-three taxonomy path, reviewed fashion ros
+  await db.query("update catalog_subcategories set name='Drift' where id=$1",[paths.get("electronics/printers-and-scanners/printing-supplies")]);
+  await db.query("insert into catalog_products(slug,name,brand_id,subcategory_id,status,upc) values('fixture-other','Other',$1,null,'active',$2)",[brand,c1]);
+  receipt=await parse(db,"catalog");summary=summarizePhotoLedCoreReview("catalog",receipt);
+- assert.ok(groups(summary)["Canonical taxonomy path coverage"].counts.exact_paths<107);
++ assert.ok(groups(summary)["Canonical taxonomy path coverage"].counts.exact_paths<109);
+  assert.ok(groups(summary)["Canonical taxonomy path coverage"].counts.active_products_outside_exact_paths>=2);
+  assert.equal(groups(summary)["Direct barcode catalog coverage"].status,"reported-mismatch");
+  assert.equal(groups(summary)["Variant barcode catalog coverage"].status,"reported-mismatch");
+  for(const altered of [
+   {...receipt,physicalDeviceVerified:true},
+-  {...receipt,probes:{...receipt.probes,taxonomyPaths:{...receipt.probes.taxonomyPaths,exact_paths:108}}},
++  {...receipt,probes:{...receipt.probes,taxonomyPaths:{...receipt.probes.taxonomyPaths,exact_paths:coreTaxonomyPaths().length+1}}},
+   {...receipt,probes:{...receipt.probes,directBarcode:{...receipt.probes.directBarcode,product_count:1}}},
+   {...receipt,probes:{...receipt.probes,variantBarcode:{...receipt.probes.variantBarcode,codes_with_conflicting_variants:"raw"}}}
+  ])assert.throws(()=>summarizePhotoLedCoreReview("catalog",altered));
+diff --git a/scripts/test-reviewed-riding-gear-catalog.mjs b/scripts/test-reviewed-riding-gear-catalog.mjs
+new file mode 100644
+index 0000000..5e2ef17
+--- /dev/null
++++ b/scripts/test-reviewed-riding-gear-catalog.mjs
+@@ -0,0 +1,84 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import shoei from "../catalog-data/automotive/shoei.json" with {type:"json"};
++import arai from "../catalog-data/automotive/arai.json" with {type:"json"};
++import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
++import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import taxonomy from "../catalog-data/taxonomy.json" with {type:"json"};
++import printed from "../lib/reviewedManufacturerModelRoster.json" with {type:"json"};
++import official from "../lib/reviewedOfficialProductPages.json" with {type:"json"};
++import {indexUploadStarterProducts,rankUploadProductSuggestions} from "../lib/uploadProductSuggestionRank.ts";
++import {officialProductSource} from "../lib/officialProductSource.ts";
++import {creatorTaggedRidingGearBrowseEnabled,creatorAutomotiveMode,creatorAutomotiveRoot,creatorTaggedFitnessRows,creatorTaggedFitnessChoices,creatorTaggedFitnessPhotos,chooseCreatorTaggedFitnessStep} from "../lib/creatorTaggedFitnessBrowse.ts";
++import {creatorLabelRelatedPhotos} from "../lib/creatorLabelRelatedPhotos.ts";
++
++const expected=[
++ [shoei,["RF-1500","X-Fifteen","RF-1400","RF-SR2","RF-SR","GT-Air 3","Neotec 3","Neotec II","J-Cruise 3","Hornet X2","VFX-EVO"]],
++ [arai,["Corsair-X RC","Corsair-X","Contour-X","Quantum-X","Signet-X","Regent-X","XD-5","Classic-V","Ram-X","VX-PRO4"]],
++];
++const index=indexUploadStarterProducts(products),fromStarter=p=>({id:null,key:p.slug,name:p.name,model:p.model,category:p.category});
++const picks=(brand,term)=>rankUploadProductSuggestions({brand,term,live:[],starter:index,fromStarter});
++test("21 manufacturer-listed helmet families remain optional name-only parent choices, not identification or safety claims",()=>{
++ const gear=taxonomy.categories.find(c=>c.slug==="automotive").subcategories.find(d=>d.slug==="riding-gear");
++ assert.deepEqual(gear.subcategories.map(c=>[c.slug,c.name]),[["motorcycle-helmets","Motorcycle helmets"]]);
++ for(const [doc,names] of expected){
++  assert.deepEqual(doc.products.map(p=>p.name),names);
++  const brand={id:null,slug:doc.brand.slug,name:doc.brand.name};
++  assert.deepEqual(brands.find(b=>b.slug===brand.slug),{slug:brand.slug,name:brand.name});
++  for(const p of doc.products){
++   assert.deepEqual(p.subcategoryPath,["riding-gear","motorcycle-helmets"]);
++   assert.deepEqual(p.variants,[]);for(const k of ["modelNumber","upc","gtin","mpn","releaseYear","price","size","certification","safetyRating"])assert.equal(p[k],undefined);
++   assert.equal(p.source.type,"manufacturer");assert.equal(p.source.market,"US");
++   assert.equal(new URL(p.source.url).hostname,doc===shoei?"shoei-helmets.com":"araiamericas.com");
++   assert.ok(!printed.some(o=>o.product===p.slug));assert.ok(!official.some(o=>o.key===p.slug));
++   const choice=fromStarter(products.find(x=>x.slug===p.slug));
++   assert.equal(choice.model,null);assert.equal(choice.category,"automotive");
++   assert.ok(picks(brand.slug,p.name).some(x=>x.key===p.slug));
++   assert.ok(picks(expected.find(x=>x[0]!==doc)[0].brand.slug,p.name).every(x=>x.key!==p.slug));
++   assert.equal(officialProductSource(brand,choice),null);
++  }
++  assert.deepEqual(picks(brand.slug,"unknown X307"),[]);
++ }
++});
++const id=n=>"9a700000-0000-4000-8000-"+String(n).padStart(12,"0");
++const photo=(n,more={})=>({id:id(n),title:"Synthetic rider photo",category:"automotive",brand:"SHOEI",product_label:"RF-1400",user_id:id(n+100),price:null,url:null,created_at:"2026-12-26T00:00:00Z",image_url:"https://fixture.invalid/helmet-"+n+".png",catalog_product_id:null,catalog_variant_id:null,moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...more});
++const flags={flag:"1",accountRequired:"1",backend:"http://127.0.0.1:54321",key:"offline-test-only",labelEnabled:true,canonicalEnabled:true,category:"automotive"};
++const stage="https://vmyxehlsuxkgfebbbzmv.supabase.co";
++test("riding gear is separately scoped and cannot admit a private, hidden, linked or guessed safety label",()=>{
++ assert.equal(creatorTaggedRidingGearBrowseEnabled(flags),true);
++ for(const override of [{flag:"0"},{accountRequired:"0"},{backend:"https://foreign.invalid"},{labelEnabled:false},{canonicalEnabled:false},{category:"fashion"}])assert.equal(creatorTaggedRidingGearBrowseEnabled({...flags,...override}),false);
++ const a=photo(1),b=photo(2,{brand:"Arai",product_label:"Corsair-X"}),c=photo(3,{brand:"Arai",product_label:"Corsair-X RC"}),d=photo(4,{product_label:"RF-1500"});
++ const wrong=[photo(5,{brand:"Arai"}),photo(6,{product_label:"RF"}),photo(7,{product_label:"RF-1400 size M"}),photo(8,{product_label:null,title:"RF-1400"}),photo(9,{catalog_product_id:id(70)}),photo(10,{catalog_variant_id:id(71)}),photo(11,{moderation:{product_id:id(11),status:"pending",is_hidden:false,is_blurred:false}}),photo(12,{moderation:{product_id:id(12),status:"approved",is_hidden:true,is_blurred:false}}),photo(13,{moderation:{product_id:id(99),status:"approved",is_hidden:false,is_blurred:false}}),photo(14,{image_url:stage+"/storage/v1/object/public/product-images/"+id(114)+"/1797850000000-a1.png"}),photo(15,{product_label:"RF-1400 DOT certified"}),photo(16),photo(16,{brand:"Arai"})];
++ const data=[a,b,c,d,...wrong];
++ const rows=(mode,enabled=true)=>creatorTaggedFitnessRows(data,new Set(data.map(p=>p.id)),new Map(),enabled,"automotive",p=>p.product_label,false,undefined,mode);
++ assert.deepEqual(rows("gear").map(r=>r.photo.id),[a.id,b.id,c.id,d.id]);
++ for(const mode of ["workshop","vehicles","parts","both","all"])assert.deepEqual(rows(mode),[]);
++ assert.deepEqual(rows("gear",false),[]);
++ assert.equal(creatorAutomotiveRoot(creatorAutomotiveMode(false,false,false,true)),"Creator-tagged riding gear");
++ const r=rows("gear"),leaf=chooseCreatorTaggedFitnessStep(r,{},"motorcycle-helmets");
++ assert.deepEqual(creatorTaggedFitnessChoices(r,{}).map(x=>x.label),["Motorcycle helmets"]);
++ const maker=chooseCreatorTaggedFitnessStep(r,leaf,"arai");
++ assert.deepEqual(creatorTaggedFitnessChoices(r,maker).map(x=>x.label),["Corsair-X","Corsair-X RC"]);
++ const parent=chooseCreatorTaggedFitnessStep(r,maker,"arai-corsair-x");
++ assert.deepEqual(creatorTaggedFitnessPhotos(r,parent),[b]);
++ assert.deepEqual(chooseCreatorTaggedFitnessStep(r,maker,"shoei-rf-1400"),maker);
++});
++test("every mixed automotive mode keeps the four label departments independently fenced",()=>{
++ const photos=[photo(1),photo(2,{brand:"Kawasaki",product_label:"2026 Ninja 500"}),photo(3,{brand:"GEARWRENCH",product_label:"13 Piece 3/8 in Drive 6-Point Standard SAE Socket Set"}),photo(4,{brand:"Michelin",product_label:"Road 6"})];
++ for(let mask=1;mask<16;mask++){
++  const flags=[!!(mask&2),!!(mask&1),!!(mask&4),!!(mask&8)];
++  const mode=creatorAutomotiveMode(...flags);
++  const rows=creatorTaggedFitnessRows(photos,new Set(photos.map(p=>p.id)),new Map(),true,"automotive",undefined,false,undefined,mode);
++  const wanted=photos.filter((p,i)=>mask&[8,1,2,4][i]);
++  assert.deepEqual(rows.map(x=>x.photo.id),wanted.map(x=>x.id));
++  if(flags.filter(Boolean).length>1)assert.ok(rows.every(x=>!!x.facet.department));else assert.ok(rows.every(x=>!x.facet.department));
++ }
++});
++test("related riding gear uses the exact family only with its own flag and approved distinct public photographs",()=>{
++ const a=photo(1),b=photo(2),c=photo(3,{product_label:"RF-1500"}),privateAnchor=photo(4,{image_url:stage+"/storage/v1/object/public/product-images/"+id(104)+"/1797850000000-a1.png"}),otherMaker=photo(5,{brand:"Arai"}),blocked=photo(6),hidden=photo(7,{moderation:{product_id:id(7),status:"approved",is_hidden:true,is_blurred:false}});
++ const data=[a,b,c,privateAnchor,otherMaker,blocked,hidden];
++ const related=(anchor,gear,decoded=null)=>creatorLabelRelatedPhotos(anchor,data,new Set([blocked.id]),()=>true,decoded,true,false,false,false,false,false,false,false,gear);
++ assert.deepEqual(related(a,false),[]);
++ assert.deepEqual(related(a,true),[b]);
++ assert.deepEqual(related(privateAnchor,true,privateAnchor.product_label),[]);
++});
+diff --git a/scripts/test-staging-riding-gear-catalog-readiness.mjs b/scripts/test-staging-riding-gear-catalog-readiness.mjs
+new file mode 100644
+index 0000000..7f62a7f
+--- /dev/null
++++ b/scripts/test-staging-riding-gear-catalog-readiness.mjs
+@@ -0,0 +1,31 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++import shoei from "../catalog-data/automotive/shoei.json" with {type:"json"};
++import arai from "../catalog-data/automotive/arai.json" with {type:"json"};
++test("read-only 21-family helmet metadata check reports exact presence and distinct drift without safety or hosted evidence",async t=>{
++ const db=new PGlite();t.after(()=>db.close());
++ const sql=readFileSync(new URL("./staging/read-riding-gear-catalog-readiness.sql",import.meta.url),"utf8");
++ assert.match(sql,/begin transaction read only;/i);assert.match(sql,/rollback;\s*$/i);assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);
++ const docs=[shoei,arai];for(const doc of docs)for(const p of doc.products)assert.ok(sql.includes("'"+p.slug+"'"));
++ await db.exec("create table catalog_categories(id serial primary key,slug text,name text);create table catalog_subcategories(id serial primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id serial primary key,slug text,name text);create table catalog_product_families(id serial primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id serial primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id serial primary key,product_id int,slug text,upc text,gtin text);insert into catalog_categories values(1,'automotive','Automotive');insert into catalog_subcategories values(1,1,null,'riding-gear','Riding Gear'),(2,1,1,'motorcycle-helmets','Motorcycle helmets'),(3,1,null,'automotive-accessories','Accessories');");
++ for(const [i,d] of docs.entries()){
++  await db.query("insert into catalog_brands values($1,$2,$3)",[i+1,d.brand.slug,d.brand.name]);
++  await db.query("insert into catalog_product_families values($1,$1,2,'motorcycle-helmets','Motorcycle helmets')",[i+1]);
++ }
++ const read=async()=>{const out=(await db.exec(sql)).flatMap(x=>x.rows??[]);assert.equal(out.length,1);return out[0].riding_gear_readiness;};
++ assert.deepEqual([(await read()).expected_count,(await read()).exact_count],[21,0]);
++ let n=0;for(const [i,d] of docs.entries())for(const p of d.products)await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,status) values($1,$2,$3,$4,2,$4,'active')",[++n,p.slug,p.name,i+1]);
++ let r=await read();assert.deepEqual([r.expected_count,r.exact_count,r.riding_gear_families_present,r.apply_approved,r.physical_device_tested],[21,21,true,false,false]);
++ assert.ok(r.rows.every(x=>Object.keys(x).sort().join(",")==="brand_slug,outcome,product_name,product_slug"));
++ await db.query("insert into catalog_products(id,slug,name,brand_id,status) values(50,'fixture-other-maker',$1,2,'active')",[shoei.products[0].name]);assert.equal((await read()).riding_gear_families_present,true);
++ await db.query("insert into catalog_products(id,slug,name,brand_id,status) values(51,'fixture-name-collision',$1,1,'active')",[" rf-1500 "]);
++ await db.query("update catalog_products set name='Changed name' where id=2");
++ await db.query("update catalog_products set subcategory_id=3 where id=3");
++ await db.query("update catalog_products set model_number='unexpected' where id=4");
++ await db.query("insert into catalog_product_variants(product_id,slug) values(5,'unexpected-variant')");
++ await db.query("delete from catalog_products where id=6");
++ r=await read();assert.equal(r.riding_gear_families_present,false);assert.equal(r.exact_count,15);
++ assert.deepEqual(r.rows.filter(x=>x.outcome!=="exact-reviewed-family").map(x=>x.outcome).sort(),["identity-mismatch","missing-parent","name-collision","path-family-mismatch","unexpected-package-or-status","unexpected-package-or-status"]);
++});
