@@ -7827,6 +7827,13 @@ jobs:
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
           overlay=pathlib.Path("bbt-ci/overlays/native-buffered-metadata")
           sha=lambda b:hashlib.sha256(b).hexdigest()
+          # The reviewed, safe integrated rehearsal note was omitted from the
+          # original sanitized app archive. Restore exact base bytes first.
+          base_doc=(overlay/"base-integrated-photo-pilot-rehearsal.md").read_bytes()
+          assert sha(base_doc)=="b738579f84475360aaa9452fca5e61493793ac5c4bf8eda22b8508f60509b9aa"
+          target=root/"docs/integrated-photo-pilot-rehearsal.md"
+          if target.exists():assert sha(target.read_bytes())==sha(base_doc)
+          else:target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(base_doc)
           m=json.loads((overlay/"manifest.json").read_text())
           patch=(overlay/"candidate.patch").read_bytes()
           assert m["sourceCommit"]=="99c8f432ea4b191e6354bcbb749aea55d8d97e88" and m["baseSource"]=="341aab1f18c74daa06d0a3d7e24effa8452f328f"
