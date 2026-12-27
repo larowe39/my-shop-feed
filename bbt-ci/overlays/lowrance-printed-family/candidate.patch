@@ -1,0 +1,160 @@
+diff --git a/components/LocalNativeLabelReview.ios.tsx b/components/LocalNativeLabelReview.ios.tsx
+index e6d2a590..738c0f56 100644
+--- a/components/LocalNativeLabelReview.ios.tsx
++++ b/components/LocalNativeLabelReview.ios.tsx
+@@ -232,7 +232,7 @@ export function LocalNativeLabelReview({photo,accountMarker,disabled:externallyD
+      </>}
+      {status==="unavailable"&&<Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>The local label reader couldn't finish. Your photo and caption are unchanged.</Text>}
+      {status==="review"&&pick&&<>
+-       <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Suggested label: {pick.product.name} · {LOCAL_LABEL_CATEGORY_TITLES[pick.product.category]}. {("source" in pick&&pick.source==="knipex-printed-part")?"Exact printed part number; confirm the tool. No package or link is inferred.":("source" in pick&&pick.source==="manufacturer-model")?(pick.brand.slug==="ikea"?"Exact printed IKEA article number; confirm your furniture configuration. No link is inferred.":"Exact printed manufacturer model; confirm the object. No variant or link is inferred."):("source" in pick&&pick.source==="fishing-printed-parent")?(pick.brand.slug==="minn-kota"?"Exact printed motor family; confirm the family. No generation, voltage, shaft, thrust, sonar or link is inferred.":"Exact printed parent name; confirm the reel. No size, variant or link is inferred."):("source" in pick&&pick.source==="milwaukee-m12-printed-model")?"Exact marked tool model; confirm the individual tool. No kit, package or link is inferred.":("source" in pick&&pick.source==="yeti-printed-parent")?"Exact printed drinkware name; confirm capacity and format. No color, variant, package or link is inferred.":("source" in pick&&pick.source==="michelin-printed-parent")?"Exact printed tire line; confirm it on your tire. No size, fitment, variant or link is inferred.":("source" in pick&&pick.source==="watch-printed-reference")?"Exact printed reference; confirm the watch. This does not verify authenticity or value.":("source" in pick&&pick.source==="fragrance-printed-format")?"Exact printed fragrance format; confirm the item. No bottle size, variant or link is inferred.":"No product link will be added."}</Text>
++       <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Suggested label: {pick.product.name} · {LOCAL_LABEL_CATEGORY_TITLES[pick.product.category]}. {("source" in pick&&pick.source==="knipex-printed-part")?"Exact printed part number; confirm the tool. No package or link is inferred.":("source" in pick&&pick.source==="manufacturer-model")?(pick.brand.slug==="ikea"?"Exact printed IKEA article number; confirm your furniture configuration. No link is inferred.":"Exact printed manufacturer model; confirm the object. No variant or link is inferred."):("source" in pick&&pick.source==="fishing-printed-parent")?(pick.brand.slug==="minn-kota"?"Exact printed motor family; confirm the family. No generation, voltage, shaft, thrust, sonar or link is inferred.":pick.brand.slug==="lowrance"?"Exact printed fish finder family; confirm the family. No model, display, sonar, chart, transducer or link is inferred.":"Exact printed parent name; confirm the reel. No size, variant or link is inferred."):("source" in pick&&pick.source==="milwaukee-m12-printed-model")?"Exact marked tool model; confirm the individual tool. No kit, package or link is inferred.":("source" in pick&&pick.source==="yeti-printed-parent")?"Exact printed drinkware name; confirm capacity and format. No color, variant, package or link is inferred.":("source" in pick&&pick.source==="michelin-printed-parent")?"Exact printed tire line; confirm it on your tire. No size, fitment, variant or link is inferred.":("source" in pick&&pick.source==="watch-printed-reference")?"Exact printed reference; confirm the watch. This does not verify authenticity or value.":("source" in pick&&pick.source==="fragrance-printed-format")?"Exact printed fragrance format; confirm the item. No bottle size, variant or link is inferred.":"No product link will be added."}</Text>
+        <Pressable accessibilityRole="button" disabled={disabled} onPress={()=>{if(active.current&&!request.current&&!disabled&&onApply(pick))cancel();}} style={styles.button}>
+          <Text style={themedText(styles.buttonText)}>Use local label suggestion</Text>
+        </Pressable>
+diff --git a/components/LocalWebLabelReview.web.tsx b/components/LocalWebLabelReview.web.tsx
+index 762854d6..91f5ce97 100644
+--- a/components/LocalWebLabelReview.web.tsx
++++ b/components/LocalWebLabelReview.web.tsx
+@@ -554,7 +554,7 @@ export function LocalWebLabelReview({ postPhoto, disabled, selectedCategory, aut
+       {pick && status === "review" ? (
+         <View>
+           {extraReview&&<Text style={themedText(styles.hint)}>A possible printed label was recovered locally. Confirm the product before using this suggestion.</Text>}
+-          <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Suggested from the label: {pick.product.name} · {LOCAL_LABEL_CATEGORY_TITLES[pick.product.category]}. {("source" in pick&&pick.source==="knipex-printed-part")?"Exact printed part number; confirm the tool. No package or link is inferred.":("source" in pick&&pick.source==="manufacturer-model")?(pick.brand.slug==="ikea"?"Exact printed IKEA article number; confirm your furniture configuration. No link is inferred.":"Exact printed manufacturer model; confirm the object. No variant or link is inferred."):("source" in pick&&pick.source==="fishing-printed-parent")?(pick.brand.slug==="minn-kota"?"Exact printed motor family; confirm the family. No generation, voltage, shaft, thrust, sonar or link is inferred.":"Exact printed parent name; confirm the reel. No size, variant or link is inferred."):("source" in pick&&pick.source==="milwaukee-m12-printed-model")?"Exact marked tool model; confirm the individual tool. No kit, package or link is inferred.":("source" in pick&&pick.source==="bang-olufsen-printed-parent")?"Exact printed audio family; confirm the product. No finish, edition, package or link is inferred.":("source" in pick&&pick.source==="klipsch-printed-parent")?"Exact printed speaker generation; confirm the product. No finish, pair, package or link is inferred.":("source" in pick&&pick.source==="bowers-printed-parent")?"Exact printed headphone family; confirm the product. No finish, limited edition, package or link is inferred.":("source" in pick&&pick.source==="powerblock-printed-parent")?"Exact printed dumbbell family; confirm the product. No installed weight, expansion stage, color or link is inferred.":("source" in pick&&pick.source==="coffee-printed-parent")?"Exact printed coffee equipment name; confirm the product. No color, package, SKU or link is inferred.":("source" in pick&&pick.source==="home-appliance-printed-parent")?"Exact printed appliance name; confirm the product. No color, configuration, SKU or link is inferred.":("source" in pick&&["hydro-flask-printed-parent","nalgene-printed-parent"].includes(pick.source))?"Exact printed drinkware name; confirm capacity and cap. No color, variant, SKU or link is inferred.":("source" in pick&&pick.source==="yeti-printed-parent")?"Exact printed drinkware name; confirm capacity and format. No color, variant, package or link is inferred.":("source" in pick&&pick.source==="michelin-printed-parent")?"Exact printed tire line; confirm it on your tire. No size, fitment, variant or link is inferred.":("source" in pick&&pick.source==="watch-printed-reference")?"Exact printed reference; confirm the watch. This does not verify authenticity or value.":("source" in pick&&pick.source==="fragrance-printed-format")?"Exact printed fragrance format; confirm the item. No bottle size, variant or link is inferred.":"No product link will be added."}</Text>
++          <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Suggested from the label: {pick.product.name} · {LOCAL_LABEL_CATEGORY_TITLES[pick.product.category]}. {("source" in pick&&pick.source==="knipex-printed-part")?"Exact printed part number; confirm the tool. No package or link is inferred.":("source" in pick&&pick.source==="manufacturer-model")?(pick.brand.slug==="ikea"?"Exact printed IKEA article number; confirm your furniture configuration. No link is inferred.":"Exact printed manufacturer model; confirm the object. No variant or link is inferred."):("source" in pick&&pick.source==="fishing-printed-parent")?(pick.brand.slug==="minn-kota"?"Exact printed motor family; confirm the family. No generation, voltage, shaft, thrust, sonar or link is inferred.":pick.brand.slug==="lowrance"?"Exact printed fish finder family; confirm the family. No model, display, sonar, chart, transducer or link is inferred.":"Exact printed parent name; confirm the reel. No size, variant or link is inferred."):("source" in pick&&pick.source==="milwaukee-m12-printed-model")?"Exact marked tool model; confirm the individual tool. No kit, package or link is inferred.":("source" in pick&&pick.source==="bang-olufsen-printed-parent")?"Exact printed audio family; confirm the product. No finish, edition, package or link is inferred.":("source" in pick&&pick.source==="klipsch-printed-parent")?"Exact printed speaker generation; confirm the product. No finish, pair, package or link is inferred.":("source" in pick&&pick.source==="bowers-printed-parent")?"Exact printed headphone family; confirm the product. No finish, limited edition, package or link is inferred.":("source" in pick&&pick.source==="powerblock-printed-parent")?"Exact printed dumbbell family; confirm the product. No installed weight, expansion stage, color or link is inferred.":("source" in pick&&pick.source==="coffee-printed-parent")?"Exact printed coffee equipment name; confirm the product. No color, package, SKU or link is inferred.":("source" in pick&&pick.source==="home-appliance-printed-parent")?"Exact printed appliance name; confirm the product. No color, configuration, SKU or link is inferred.":("source" in pick&&["hydro-flask-printed-parent","nalgene-printed-parent"].includes(pick.source))?"Exact printed drinkware name; confirm capacity and cap. No color, variant, SKU or link is inferred.":("source" in pick&&pick.source==="yeti-printed-parent")?"Exact printed drinkware name; confirm capacity and format. No color, variant, package or link is inferred.":("source" in pick&&pick.source==="michelin-printed-parent")?"Exact printed tire line; confirm it on your tire. No size, fitment, variant or link is inferred.":("source" in pick&&pick.source==="watch-printed-reference")?"Exact printed reference; confirm the watch. This does not verify authenticity or value.":("source" in pick&&pick.source==="fragrance-printed-format")?"Exact printed fragrance format; confirm the item. No bottle size, variant or link is inferred.":"No product link will be added."}</Text>
+           <Pressable accessibilityRole="button" disabled={disabled} style={styles.action} onPress={() => {
+             if (!active.current || disabled) return;
+             onApply(pick);
+diff --git a/lib/reviewedFishingPrintedParent.ts b/lib/reviewedFishingPrintedParent.ts
+index a5e6b840..40bc7935 100644
+--- a/lib/reviewedFishingPrintedParent.ts
++++ b/lib/reviewedFishingPrintedParent.ts
+@@ -1,6 +1,7 @@
+ import shimano from "../catalog-data/outdoors/shimano.json" with {type:"json"};
+ import daiwa from "../catalog-data/outdoors/daiwa.json" with {type:"json"};
+ import minnKota from "../catalog-data/outdoors/minn-kota.json" with {type:"json"};
++import lowrance from "../catalog-data/outdoors/lowrance.json" with {type:"json"};
+ import brands from "./uploadCatalogBrands.json" with {type:"json"};
+ import products from "./uploadCatalogProducts.json" with {type:"json"};
+ import type {WebLabelLine,WebLabelBounds} from "./readLocalWebLabel.ts";
+@@ -14,8 +15,8 @@ export type FishingPrintedParentPick={
+  product:{id:null;key:string;name:string;category:"outdoors";model:null};
+ };
+ const word=(text:string)=>text.trim().normalize("NFKC").replace(/\s+/gu," ").toLowerCase();
+-const roster=[shimano,daiwa,minnKota].flatMap(doc=>doc.products.flatMap(p=>{
+- if(p.source.type!=="manufacturer"||p.source.market!=="US"||!["fishing/spinning-reels","fishing/trolling-motors"].includes(p.subcategoryPath.join("/")))return [];
++const roster=[shimano,daiwa,minnKota,lowrance].flatMap(doc=>doc.products.flatMap(p=>{
++ if(p.source.type!=="manufacturer"||p.source.market!=="US"||!["fishing/spinning-reels","fishing/trolling-motors","fishing/fish-finders"].includes(p.subcategoryPath.join("/")))return [];
+  const brand=brands.find(b=>b.slug===doc.brand.slug&&b.name===doc.brand.name);
+  const product=products.find(row=>row.brand===doc.brand.slug&&row.slug===p.slug&&row.name===p.name&&row.category==="outdoors");
+  return brand&&product?[{leaf:p.subcategoryPath[1],brand:{id:null as null,slug:brand.slug,name:brand.name},product:{id:null as null,key:product.slug,name:product.name,category:"outdoors" as const,model:null}}]:[];
+@@ -38,6 +39,15 @@ export function reviewedFishingPrintedParent(lines:readonly WebLabelLine[],categ
+  const observations=lines.filter(isValid).map(line=>({line,text:word(line.text)})).filter(r=>r.text);
+  const matches=roster.filter(row=>{
+   const motor=row.leaf==="trolling-motors";
++  // The printed fish-finder family is not a model. Require the entire
++  // maker and exact family on separate aligned lines with no other OCR
++  // text; EAGLE EYE, display numbers and HDS generations are not aliases.
++  if(row.leaf==="fish-finders"){
++   const maker=word(row.brand.name),parent=word(row.product.name).replace(/ family$/u,"");
++   if(lines.length!==2||observations.length!==2)return false;
++   const a=observations[0],b=observations[1];
++   return a.text===maker&&b.text===parent&&a.line.confidence>=.94&&b.line.confidence>=.94&&aligned(a.line,b.line);
++  }
+   const neutral=new Set(motor?["trolling motor","trolling motors"]:["spinning reel","spinning reels"]);
+   const relevant=observations.filter(r=>!neutral.has(r.text));
+   const maker=word(row.brand.name),parent=word(row.product.name);
+diff --git a/scripts/test-browser-lowrance-printed-family.mjs b/scripts/test-browser-lowrance-printed-family.mjs
+new file mode 100644
+index 00000000..07265ede
+--- /dev/null
++++ b/scripts/test-browser-lowrance-printed-family.mjs
+@@ -0,0 +1,70 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {createServer} from "node:http";
++import {once} from "node:events";
++import {readFileSync} from "node:fs";
++import {chromium,webkit} from "playwright-core";
++import ts from "typescript";
++import {reviewedFishingPrintedParent} from "../lib/reviewedFishingPrintedParent.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {localKnownPrintedBrand,hasCompetingReviewedMakerEvidence} from "../lib/localKnownPrintedBrand.ts";
++import {assertLocalLabelFixtureAssets} from "./fixtures/local-label-asset-preflight.mjs";
++import {fileURLToPath} from "node:url";
++const root=new URL("../",import.meta.url),assets=new URL("public/penchant-local-label-v1/",root);
++const allowed=new Set(["recognize-worker.js","tesseract.min.js","worker.min.js","tesseract-core-lstm.wasm.js","tesseract-core-simd-lstm.wasm.js","eng.traineddata.gz"]);
++test("actual pinned local raster OCR can propose only a reviewed fish finder family, never a configuration or automatic tag", {timeout:120000}, async()=>{
++ assertLocalLabelFixtureAssets(fileURLToPath(root));
++ const adapter=ts.transpileModule(readFileSync(new URL("lib/readLocalWebLabel.ts",root),"utf8"),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
++ const unexpected=[],requests=[];
++ const server=createServer((req,res)=>{
++  const u=new URL(req.url,"http://127.0.0.1"),path=u.pathname;requests.push([req.method,path]);
++  res.setHeader("Content-Security-Policy","default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'");
++  if(req.method!=="GET"||u.search){unexpected.push("unexpected-method-or-query");return res.writeHead(404).end();}
++  if(path==="/"||path==="/favicon.ico"){res.setHeader("Content-Type","text/html");return res.end("<!doctype html><title>Synthetic fish finder family fixture</title>");}
++  if(path==="/adapter.js"){res.setHeader("Content-Type","text/javascript");return res.end(adapter);}
++  const name=path.replace(/^\/penchant-local-label-v1\//,"");if(!path.startsWith("/penchant-local-label-v1/")||!allowed.has(name)){unexpected.push("unexpected-path");return res.writeHead(404).end();}
++  res.setHeader("Content-Type",name.endsWith(".gz")?"application/octet-stream":"text/javascript");res.end(readFileSync(new URL(name,assets)));
++ });
++ server.listen(0,"127.0.0.1");await once(server,"listening");const origin="http://127.0.0.1:"+server.address().port;let browser;
++ try{
++  const useWebKit=process.env.PENCHANT_LOWRANCE_WORKER_WEBKIT==="1";
++  browser=useWebKit?await webkit.launch({headless:true}):await chromium.launch({executablePath:process.env.PENCHANT_CHROMIUM_PATH||undefined,args:["--no-sandbox","--disable-background-networking","--host-resolver-rules=MAP * ~NOTFOUND,EXCLUDE 127.0.0.1"]});
++  assert.equal(browser.browserType().name(),useWebKit?"webkit":"chromium");
++  const ctx=await browser.newContext();await ctx.route("**/*",r=>r.request().url().startsWith(origin+"/")&&r.request().method()==="GET"?r.continue():(unexpected.push("external-or-non-get"),r.abort()));
++  const page=await ctx.newPage();await page.goto(origin);
++  assert.ok(!requests.some(([,p])=>p.startsWith("/penchant-local-label-v1/")));
++  const cases=[
++   {lines:["LOWRANCE","EAGLE"],family:"lowrance-eagle-family",font:120},
++   {lines:["LOWRANCE","ELITE FS"],family:"lowrance-elite-fs-family",font:120},
++   {lines:["LOWRANCE","HDS PRO"],family:"lowrance-hds-pro-family",font:120},
++   {lines:["LOWRANCE"],family:null,font:120},
++   {lines:["EAGLE"],family:null,font:120},
++   {lines:["LOWRANCE","EAGLE EYE"],family:null,font:115},
++   {lines:["LOWRANCE","ELITE FS 9"],family:null,font:110},
++   {lines:["LOWRANCE","HDS LIVE"],family:null,font:110},
++   {lines:["LOWRANCE","HDS PRO 12"],family:null,font:110},
++   {lines:["LOWRANCE","SHIMANO"],family:null,font:120,competing:true}
++  ];
++  const confirmed=new Set();
++  for(const entry of cases){
++   const result=await page.evaluate(async ({lines,font})=>{
++    const {readLocalWebLabel}=await import("/adapter.js");
++    const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";
++    lines.forEach((label,i)=>{let size=font;g.font="bold "+size+"px Arial";while(g.measureText(label).width>1590){size-=4;g.font="bold "+size+"px Arial";}g.fillText(label,850,lines.length===1?335:240+i*125);});
++    const photo=await new Promise(resolve=>c.toBlob(resolve,"image/png"));return readLocalWebLabel(photo,new AbortController().signal);
++   },entry);
++   assert.equal(result.state,"read");const pick=reviewedFishingPrintedParent(result.labels);
++   const maker=localKnownPrintedBrand(result.labels);
++   console.log(JSON.stringify({engine:browser.browserType().name(),synthetic:entry.lines,lines:result.labels,manualMaker:maker?.slug??null,manualFamily:pick?.product.key??null}));
++   if(entry.family===null)assert.equal(pick,null,JSON.stringify(result.labels));
++   else if(pick){assert.equal(pick.product.key,entry.family);assert.equal(pick.brand.slug,"lowrance");assert.equal(pick.product.id,null);assert.equal(pick.product.model,null);assert.equal(pick.brand.id,null);confirmed.add(pick.product.key);}
++   if(entry.competing){assert.ok(hasCompetingReviewedMakerEvidence(result.labels));assert.equal(maker,null);}
++   assert.equal(localAutomaticLabelPick(result.labels),null);
++  }
++  console.log(JSON.stringify({actualBrowserEngine:browser.browserType().name(),confirmedManualFamilies:[...confirmed],physicalDeviceTested:false}));
++  // Exact observed matches or safe abstention; a separate controlled policy test proves positive eligibility.
++  assert.ok(confirmed.size<=3);
++  assert.deepEqual(unexpected,[]);assert.ok(requests.every(([m])=>m==="GET"));
++  assert.ok(requests.some(([,path])=>path.endsWith("/eng.traineddata.gz")));
++ }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
++});
+diff --git a/scripts/test-reviewed-fishing-printed-parent.mjs b/scripts/test-reviewed-fishing-printed-parent.mjs
+index 92f62675..7972c4c5 100644
+--- a/scripts/test-reviewed-fishing-printed-parent.mjs
++++ b/scripts/test-reviewed-fishing-printed-parent.mjs
+@@ -51,3 +51,14 @@ test("Only exact two-line bounded Minn Kota family has calibrated manual recover
+  }
+  assert.equal(reviewedFishingPrintedParent([line("SHIMANO",.92,makerBox),line("STRADIC FM",.92,parentBox)]),null);
+ });
++
++test("Lowrance requires exact separate bounded maker and family, never generation or automatic tag",async()=>{
++ const {localWebLabelSuggestion,localAutomaticLabelPick}=await import("../lib/localWebLabelSuggestion.ts");
++ for(const family of ["EAGLE","ELITE FS","HDS PRO"]){
++  const labels=pair("LOWRANCE",family),key="lowrance-"+family.toLowerCase().replaceAll(" ","-")+"-family";
++  const p=reviewedFishingPrintedParent(labels);assert.equal(p?.product.key,key);assert.equal(p.product.model,null);assert.equal(p.product.id,null);assert.equal(p.brand.id,null);
++  assert.equal(localWebLabelSuggestion(labels)?.product.key,key);assert.equal(localAutomaticLabelPick(labels),null);
++  for(const bad of [[line("LOWRANCE "+family)],[line(family)],pair("LOWRANCE",family+" 9"),pair("LOWRANCE",family+" FAMILY"),[labels[0],line(family,.93,parentBox)],[line("LOWRANCE",.93,makerBox),labels[1]],[labels[0],line(family,.98)],[...labels,line("FISH FINDER",.9)],[...labels,line("unreadable",.1)],pair(family,"LOWRANCE"),pair("GARMIN",family)])assert.equal(reviewedFishingPrintedParent(bad),null,JSON.stringify(bad));
++ }
++ for(const family of ["EAGLE EYE","HDS LIVE","HDS","ELITE","ELITE TI","EAGLE 7","HDS PRO 12"])assert.equal(reviewedFishingPrintedParent(pair("LOWRANCE",family)),null);
++});

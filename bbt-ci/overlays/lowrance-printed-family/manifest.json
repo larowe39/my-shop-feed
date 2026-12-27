@@ -1,0 +1,33 @@
+{
+  "baseSource": "641e753cd20bbe117221168f6806713e939c9a5f",
+  "candidateSource": "7e7582d83ad94b31951a60e9b66138923d1c4e15",
+  "baseOverlaySha256": "0a371e42c14370a8af746b4f2b104593f6bef82995378abe972c0cd072a54634",
+  "patchSha256": "c8e1f6a17812e0e7918a03237d0e552edbf7bd81ae6662a1865e6289c7b328f6",
+  "files": [
+    {
+      "path": "components/LocalNativeLabelReview.ios.tsx",
+      "beforeSha256": "9487c016cc9dee2215e9feb452897946cdebf2664931ad4e80e064d992cd410b",
+      "afterSha256": "a4a63c2869b7d2ae6a9bb94c9c51743e36e150961ab94f84bf1f15b86f41a0ac"
+    },
+    {
+      "path": "components/LocalWebLabelReview.web.tsx",
+      "beforeSha256": "fc02586c855c8c09f5c8be220ed163858b046226409618d65ea8f65e4197b180",
+      "afterSha256": "022a3dd803c2c895de20b836942275875ad592eddc74fefdb57e2fdc62a1bd92"
+    },
+    {
+      "path": "lib/reviewedFishingPrintedParent.ts",
+      "beforeSha256": "209c057fb3c55cfc89c1752a1dccf7c6fa7190e1f1da1a648e0103f1f4f0ad8e",
+      "afterSha256": "3d4fe40b3664741c2749f6d03f8fac39c7f8dbf764a42725c204d0dc46f67654"
+    },
+    {
+      "path": "scripts/test-browser-lowrance-printed-family.mjs",
+      "beforeSha256": null,
+      "afterSha256": "8fb9e8da249980d66c65ce48af91a4c71e1b32059605ba119ee0f7f03caaff72"
+    },
+    {
+      "path": "scripts/test-reviewed-fishing-printed-parent.mjs",
+      "beforeSha256": "368330591b9cc819cf2b6cd55ca063461746e9215e316778aa6db4fdb3031b80",
+      "afterSha256": "1e503b350f32d421fc7bd63201e1ad4512750f17c7699718631f4c4ee5c55a0c"
+    }
+  ]
+}
