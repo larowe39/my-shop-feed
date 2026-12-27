@@ -1,0 +1,88 @@
+{
+  "baseOverlaySha256": "570c30deb509ed966bf5680294612d27811c1e1e404fd0a6148dcf3537dceee2",
+  "sourceCommit": "d0121e9f397e27feb6a72c29cb59c98988c56258",
+  "baseSource": "43f1dad1218adfed05dba2fec7788331f7ae43a5",
+  "patchSha256": "a8c0969f408ccf93706d1d47c9fa68366a450085a89dc4e6abec69c6d057c797",
+  "files": [
+    {
+      "path": "catalog-data/home/frost-king.json",
+      "beforeSha256": null,
+      "afterSha256": "f32e113b208989661818668e48fa4c788bf6e3b8d9b0f0c116f22d5ddd1ab504"
+    },
+    {
+      "path": "catalog-data/home/m-d-building-products.json",
+      "beforeSha256": null,
+      "afterSha256": "3177301a9015e7b3c887e5d9e721019b5e404fc2e6f7a206022966e86e78186b"
+    },
+    {
+      "path": "catalog-data/taxonomy.json",
+      "beforeSha256": "310ba60b7112b66844050c04b9ee1853b316e84bceb5346268f2973e9be16165",
+      "afterSha256": "21b091b2c43a78cca0ac0e782f2b6cbcd5f4578b7dbc4bcb49052c03b0725dba"
+    },
+    {
+      "path": "docs/reviewed-garage-seal-catalog.md",
+      "beforeSha256": null,
+      "afterSha256": "0946d59fc9a52283f57aa5619b7a19973d5b8fe94760b542fb5fcb849141ff10"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "77b32c43d948e93f78bd8de0386cf5bac6960d8bd9690b9c2bb0b6350b0d777c",
+      "afterSha256": "5a8d1df5acd2fc4f891cf6c5b8b4107b00524b4c1ccdc30fd201b21e758cf3ee"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "9daa7c5717bb69fc36e5095daf5f640f5480ff03eb80ad8e73428a6f6cbc0371",
+      "afterSha256": "e3b718490145ec57c8efa4ea9dbe65a756fbea0404a8fa3af5434eb0cfb1c784"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "eb5f0a6e96b932c744505417e7d1ce469232f9a1f1fac74200891afc6c317ee9",
+      "afterSha256": "d8b2545abc6451d788929f742c7091fa864172f2f5b151018b282f76a1e365dd"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "2cfe639668ac1eb4ef7a7188de501afcb11a06ccd02262afccdc35c7c02044d2",
+      "afterSha256": "a3da5b2aa176bafb5f91ef819cf49e48d6af32302d722e095b8d19116753b36b"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "ed21e8a54572d5afcaf518ec3f9d96a1cf11412a82c97a3ba44dd25333e32ddc",
+      "afterSha256": "8c129ba7f7a638dec2d66f9454ce3009d06ff5b7e2b451f16fc6759347b88c52"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "45583cb95cee73d988d7f4086d1da0419042ba7c03ffc15f3ae8e2a6c79b20c5",
+      "afterSha256": "b38edef554a9edf524e7bdf243f22383682f4085e905f9d77f257cbe5275c05b"
+    },
+    {
+      "path": "scripts/staging/read-garage-seal-catalog-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "2314543bf0744e6014dda571fd1817e916ebc9d0721f34a6ff415a95677bd610"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "6428b26ff3012428ec804aa87606f393aeb1e41af8a94b3164c58e357cfea7f3",
+      "afterSha256": "b49cbe058dce5c7c51ebf7aeca01e0937f9267665b06f2b6be5269bceecdf440"
+    },
+    {
+      "path": "scripts/test-garage-seal-public-discovery.mjs",
+      "beforeSha256": null,
+      "afterSha256": "5cee9f63bd871a78677a133c7e11d2f13f41724d95418cc8e8fe055a4f9dfc89"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "8dbf4f26057fe11eca271bf210f8af52eb38928e8ba825be7ca303e4b901dcde",
+      "afterSha256": "3327eed0c8615680c634b5c42efafe97fac2562d9b48c1ed18402719fcb73ee2"
+    },
+    {
+      "path": "scripts/test-reviewed-garage-seal-catalog.mjs",
+      "beforeSha256": null,
+      "afterSha256": "6ca89eacd66a33042a6dcc26302ed308a7a2d0ce8cb52ee7cb0f62aff5abad51"
+    },
+    {
+      "path": "scripts/test-staging-garage-seal-catalog-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "2b4d7ded2dae3056be5016ff9e2ee39db30a3e53f85fa7d4b2b83179fbe3e986"
+    }
+  ]
+}

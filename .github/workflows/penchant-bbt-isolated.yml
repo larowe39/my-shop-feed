@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Mixed insulation funnel, related photos and account reset Chromium
+          - group: Garage seal catalog creator to public funnel Chromium
             engine: chromium
             mode: app
-            suites: '--suite insulationMixedHomeOn --suite insulationMixedHomeOff --keep-going'
-          - group: Mixed insulation funnel, related photos and account reset WebKit
+            suites: '--suite garageSealMdDiscoveryViewer --suite garageSealFrostDiscoveryViewer --keep-going'
+          - group: Garage seal catalog creator to public funnel WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitParityInsulationMixedHomeOn --suite webkitParityInsulationMixedHomeOff --keep-going'
-          - group: Mixed insulation fixture and account-boundary policies
+            suites: '--suite webkitParityGarageSealMdDiscoveryViewer --suite webkitParityGarageSealFrostDiscoveryViewer --keep-going'
+          - group: Garage seal families, public discovery and metadata policies
             engine: policy
             mode: policy
             suites: ''
@@ -6370,6 +6370,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified two exact mixed insulation browser fixture files.")
           PYOVERLAY
+      - name: Verify exact garage seal catalog and public discovery overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/garage-seal-catalog-discovery")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="570c30deb509ed966bf5680294612d27811c1e1e404fd0a6148dcf3537dceee2" and len(m["files"])==16
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="a8c0969f408ccf93706d1d47c9fa68366a450085a89dc4e6abec69c6d057c797"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"], f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified sixteen exact garage seal catalog and public discovery files.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -6386,7 +6407,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact related-photo and category boundary policies
+      - name: Verify garage seal families, exact public discovery and read-only metadata
         if: matrix.mode == 'policy'
         timeout-minutes: 12
         run: |
@@ -6394,9 +6415,10 @@ jobs:
           node scripts/validate-catalog-data.js
           node scripts/sync-upload-catalog-starter.mjs --check
           node scripts/reviewed-catalog-baseline.mjs --check
-          node --test scripts/test-insulation-public-discovery.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-creator-label-related-photos.mjs scripts/test-canonical-mode-routing.mjs
+          node --test scripts/test-reviewed-garage-seal-catalog.mjs scripts/test-staging-garage-seal-catalog-readiness.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-garage-seal-public-discovery.mjs scripts/test-insulation-public-discovery.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-creator-label-related-photos.mjs scripts/test-canonical-mode-routing.mjs
           npx --no-install tsc --noEmit
-      - name: Verify mixed-maker category and related-photo return plus signed-in account boundary
+          node scripts/check-native-pilot.mjs --creator-tagged-home-fixture "app/category/[category].tsx" "app/(tabs)/upload.tsx" lib/creatorTaggedFitnessBrowse.ts lib/uploadCatalog.ts
+      - name: Verify actual garage seal manual posting and independent returning viewer through public funnel
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:

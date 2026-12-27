@@ -1,0 +1,675 @@
+diff --git a/catalog-data/home/frost-king.json b/catalog-data/home/frost-king.json
+new file mode 100644
+index 0000000..95286cc
+--- /dev/null
++++ b/catalog-data/home/frost-king.json
+@@ -0,0 +1,78 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "home",
++  "brand": {
++    "slug": "frost-king",
++    "name": "Frost King",
++    "websiteUrl": "https://www.frostking.com/"
++  },
++  "families": [
++    {
++      "slug": "garage-door-bottom-seals",
++      "name": "Garage Door Bottom Seals",
++      "subcategoryPath": [
++        "home-improvement",
++        "garage-door-bottom-seals"
++      ]
++    },
++    {
++      "slug": "garage-door-perimeter-seals",
++      "name": "Garage Door Perimeter Seals",
++      "subcategoryPath": [
++        "home-improvement",
++        "garage-door-perimeter-seals"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "frost-king-epdm-rubber-garage-door-bottom-kit",
++      "name": "EPDM Rubber Garage Door Bottom Kit",
++      "family": "garage-door-bottom-seals",
++      "subcategoryPath": [
++        "home-improvement",
++        "garage-door-bottom-seals"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.frostking.com/products/garage-accessories/rubber-garage-door-bottom-kit",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "frost-king-vinyl-garage-door-bottom-weatherseal-replacement",
++      "name": "Vinyl Garage Door Bottom Weatherseal Replacement",
++      "family": "garage-door-bottom-seals",
++      "subcategoryPath": [
++        "home-improvement",
++        "garage-door-bottom-seals"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.frostking.com/products/garage-accessories/vinyl-garage-door-bottom-weatherseal-replacement",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "frost-king-dual-vinyl-garage-door-side-and-top-weatherseal",
++      "name": "Dual Vinyl Garage Door Side and Top Weatherseal",
++      "family": "garage-door-perimeter-seals",
++      "subcategoryPath": [
++        "home-improvement",
++        "garage-door-perimeter-seals"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.frostking.com/products/garage-accessories/dual-vinyl-garage-door-side-and-top-weatherseal",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/catalog-data/home/m-d-building-products.json b/catalog-data/home/m-d-building-products.json
+new file mode 100644
+index 0000000..5cc9beb
+--- /dev/null
++++ b/catalog-data/home/m-d-building-products.json
+@@ -0,0 +1,102 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "home",
++  "brand": {
++    "slug": "m-d-building-products",
++    "name": "M-D Building Products",
++    "websiteUrl": "https://mdbuildingproducts.com/"
++  },
++  "families": [
++    {
++      "slug": "garage-door-bottom-seals",
++      "name": "Garage Door Bottom Seals",
++      "subcategoryPath": [
++        "home-improvement",
++        "garage-door-bottom-seals"
++      ]
++    },
++    {
++      "slug": "garage-door-perimeter-seals",
++      "name": "Garage Door Perimeter Seals",
++      "subcategoryPath": [
++        "home-improvement",
++        "garage-door-perimeter-seals"
++      ]
++    },
++    {
++      "slug": "garage-door-thresholds",
++      "name": "Garage Door Thresholds",
++      "subcategoryPath": [
++        "home-improvement",
++        "garage-door-thresholds"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "m-d-black-rubber-garage-door-bottom-seal",
++      "name": "Black Rubber Garage Door Bottom Seal",
++      "family": "garage-door-bottom-seals",
++      "subcategoryPath": [
++        "home-improvement",
++        "garage-door-bottom-seals"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://mdbuildingproducts.com/products/black-rubber-garage-door-bottom-seal",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "m-d-platinum-flex-alloy-garage-door-bottom-seal",
++      "name": "PLATINUM FLEX ALLOY Replacement Garage Door Bottom Seal",
++      "family": "garage-door-bottom-seals",
++      "subcategoryPath": [
++        "home-improvement",
++        "garage-door-bottom-seals"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://mdbuildingproducts.com/products/extra-strength-vinyl-platinum-flex-alloy-replacement-garage-door-bottom-seal",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "m-d-vinyl-garage-door-top-and-sides-seal",
++      "name": "Vinyl Garage Door Top and Sides Seal",
++      "family": "garage-door-perimeter-seals",
++      "subcategoryPath": [
++        "home-improvement",
++        "garage-door-perimeter-seals"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://mdbuildingproducts.com/products/vinyl-garage-door-top-and-sides-seal",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "m-d-gray-vinyl-garage-door-threshold-kit",
++      "name": "Gray Vinyl Garage Door Threshold Kit",
++      "family": "garage-door-thresholds",
++      "subcategoryPath": [
++        "home-improvement",
++        "garage-door-thresholds"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://mdbuildingproducts.com/products/gray-vinyl-garage-door-threshold-kit",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/catalog-data/taxonomy.json b/catalog-data/taxonomy.json
+index 0638789..32631a6 100644
+--- a/catalog-data/taxonomy.json
++++ b/catalog-data/taxonomy.json
+@@ -216,7 +216,10 @@
+           "slug": "home-improvement", "name": "Home Improvement", "sortOrder": 50,
+           "subcategories": [
+             { "slug": "garage-door-insulation", "name": "Garage Door Insulation", "sortOrder": 10 },
+-            { "slug": "rigid-foam-insulation", "name": "Rigid Foam Insulation", "sortOrder": 20 }
++            { "slug": "rigid-foam-insulation", "name": "Rigid Foam Insulation", "sortOrder": 20 },
++            { "slug": "garage-door-bottom-seals", "name": "Garage Door Bottom Seals", "sortOrder": 30 },
++            { "slug": "garage-door-perimeter-seals", "name": "Garage Door Perimeter Seals", "sortOrder": 40 },
++            { "slug": "garage-door-thresholds", "name": "Garage Door Thresholds", "sortOrder": 50 }
+           ]
+         }
+       ]
+diff --git a/docs/reviewed-garage-seal-catalog.md b/docs/reviewed-garage-seal-catalog.md
+new file mode 100644
+index 0000000..b73050d
+--- /dev/null
++++ b/docs/reviewed-garage-seal-catalog.md
+@@ -0,0 +1,5 @@
++# Garage weatherseal families, offline candidate
++Reviewed December 27, 2026. Home > Home Improvement > Garage Door Bottom Seals, Garage Door Perimeter Seals, or Garage Door Thresholds. Seven manufacturer-named parent families: four from M-D Building Products and three from Frost King. Both sites distinguish multiple package lengths and variants; no UPC, variant or dimension is assigned to a family name. M-D pages with Climaloc descriptions and Frost King pages branded PortaSeal are intentionally omitted rather than treating retailer/portfolio ownership as proof of the product’s brand.
++These are manually selected family names for a creator photo; a generic black rubber strip, vinyl channel, installed garage door, or threshold cannot identify the exact item or guarantee compatibility. No price, stock, installation, seal performance, certification, source link offer or automatic recognition; no images reused from manufacturers. No customer data or hosted services read or changed. Read-only metadata worksheet checks exact maker/name/path/family, status and absence of package-level claims; no promotion or rollout authorized.
++
++Existing opt-in public Home discovery uses exact creator-written maker and family names only, separated into bottom/perimeter/threshold leaves; linked, partial, hidden, pending, conflicting or private photos are excluded from this new lane. Same exact family label can group independently posted public photos, not infer that the installed components are interchangeable.
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index 1852034..6723dd4 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -40,6 +40,8 @@ import glencairn from "../catalog-data/home/glencairn.json" with {type:"json"};
+ import owensCorning from "../catalog-data/home/owens-corning.json" with {type:"json"};
+ import insulfoam from "../catalog-data/home/insulfoam.json" with {type:"json"};
+ import matador from "../catalog-data/home/matador.json" with {type:"json"};
++import mdBuildingProducts from "../catalog-data/home/m-d-building-products.json" with {type:"json"};
++import frostKing from "../catalog-data/home/frost-king.json" with {type:"json"};
+ import oxo from "../catalog-data/home/oxo.json" with {type:"json"};
+ import keurig from "../catalog-data/home/keurig.json" with {type:"json"};
+ import baratza from "../catalog-data/home/baratza.json" with {type:"json"};
+@@ -357,19 +359,21 @@ for(const doc of [govee,hue])for(const p of doc.products){
+  const facet={equipment:type,equipmentName,brand:doc.brand.slug,brandName:doc.brand.name,product:p.slug,productName:p.name};
+  homeRows.set(identity,homeRows.has(identity)?null:facet);
+ }
+-// Insulation is an exact creator-written family name only. No photo-derived
+-// installation, rating, dimensions, source offer or product package claim.
+-const insulation=taxonomy.categories.find(c=>c.slug==="home")?.subcategories?.find(c=>c.slug==="home-improvement");
+-const insulationLeaves=new Map(insulation?.subcategories?.map(c=>[c.slug,c.name])??[]);
+-const insulationOrigins:Readonly<Record<string,string>>=Object.freeze({
++// Home improvement uses exact creator-written family names only. No photo-derived
++// installation, compatibility, rating, dimensions, source offer or package claim.
++const homeImprovement=taxonomy.categories.find(c=>c.slug==="home")?.subcategories?.find(c=>c.slug==="home-improvement");
++const homeImprovementLeaves=new Map(homeImprovement?.subcategories?.map(c=>[c.slug,c.name])??[]);
++const homeImprovementOrigins:Readonly<Record<string,string>>=Object.freeze({
+  "owens-corning":"https://www.owenscorning.com",
+  insulfoam:"https://www.insulfoam.com",
+  matador:"https://www.matadorinsulation.com",
++ "m-d-building-products":"https://mdbuildingproducts.com",
++ "frost-king":"https://www.frostking.com",
+ });
+-for(const doc of [owensCorning,insulfoam,matador])for(const p of doc.products){
+- const type=p.subcategoryPath[1],equipmentName=insulationLeaves.get(type);
++for(const doc of [owensCorning,insulfoam,matador,mdBuildingProducts,frostKing])for(const p of doc.products){
++ const type=p.subcategoryPath[1],equipmentName=homeImprovementLeaves.get(type);
+  if(!equipmentName||p.subcategoryPath.join("/")!=="home-improvement/"+type||p.family!==type||p.source.type!=="manufacturer"||p.source.market!=="US"||
+-    new URL(p.source.url).origin!==insulationOrigins[doc.brand.slug]||p.variants.length!==0)continue;
++    new URL(p.source.url).origin!==homeImprovementOrigins[doc.brand.slug]||p.variants.length!==0)continue;
+  const identity=key(doc.brand.name)+"\u0000"+key(p.name);
+  const facet={equipment:type,equipmentName,brand:doc.brand.slug,brandName:doc.brand.name,product:p.slug,productName:p.name};
+  homeRows.set(identity,homeRows.has(identity)?null:facet);
+@@ -465,7 +469,7 @@ export function creatorTaggedFitnessRows<T extends Product>(photos:readonly T[],
+   if(!label||seen.has(identityKey))continue;
+   const identity=key(photo.brand)+"\u0000"+key(label);
+   const facet=category==="automotive"?automotiveFacet(identity,automotiveMode):category==="outdoors"?outdoorsFacet(identity,outdoorsMode):(category==="electronics"?electronicsRows:category==="watches"?watchRows:category==="beauty"?fragranceRows:category==="home"?homeRows:category==="food-drink"?(fullFood?foodRows:energyRows):category==="fashion"?clothingRows:localRows).get(identity);
+-  if(facet&&isPrivate&&(facet.equipment==="motorcycle-helmets"||(category==="home"&&insulationLeaves.has(facet.equipment))))continue;
++  if(facet&&isPrivate&&(facet.equipment==="motorcycle-helmets"||(category==="home"&&homeImprovementLeaves.has(facet.equipment))))continue;
+   if(facet&&category==="fashion"){const declared=head?readCreatorFashionDetails(photo):olderPair;if(!declared||declared.audience!==facet.department||declared.garment!==facet.equipment)continue;}
+   if(facet){rows.push({photo,facet});seen.add(identityKey);}
+  }
+diff --git a/lib/uploadCatalogBrands.json b/lib/uploadCatalogBrands.json
+index efbc723..619e688 100644
+--- a/lib/uploadCatalogBrands.json
++++ b/lib/uploadCatalogBrands.json
+@@ -275,6 +275,10 @@
+     "slug": "fjallraven",
+     "name": "Fjällräven"
+   },
++  {
++    "slug": "frost-king",
++    "name": "Frost King"
++  },
+   {
+     "slug": "fujifilm",
+     "name": "Fujifilm"
+@@ -495,6 +499,10 @@
+     "slug": "lululemon",
+     "name": "Lululemon"
+   },
++  {
++    "slug": "m-d-building-products",
++    "name": "M-D Building Products"
++  },
+   {
+     "slug": "maison-francis-kurkdjian",
+     "name": "Maison Francis Kurkdjian"
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index 8471ab6..0d833d9 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -503,6 +503,9 @@
+   {"brand":"fjallraven","slug":"fjallraven-stina-jacket-w","name":"Stina Jacket W","model":null,"category":"fashion"},
+   {"brand":"fjallraven","slug":"fjallraven-vidda-pro-trousers-m","name":"Vidda Pro Trousers M","model":null,"category":"fashion"},
+   {"brand":"fjallraven","slug":"fjallraven-vidda-pro-trousers-w","name":"Vidda Pro Trousers W","model":null,"category":"fashion"},
++  {"brand":"frost-king","slug":"frost-king-dual-vinyl-garage-door-side-and-top-weatherseal","name":"Dual Vinyl Garage Door Side and Top Weatherseal","model":null,"category":"home"},
++  {"brand":"frost-king","slug":"frost-king-epdm-rubber-garage-door-bottom-kit","name":"EPDM Rubber Garage Door Bottom Kit","model":null,"category":"home"},
++  {"brand":"frost-king","slug":"frost-king-vinyl-garage-door-bottom-weatherseal-replacement","name":"Vinyl Garage Door Bottom Weatherseal Replacement","model":null,"category":"home"},
+   {"brand":"fujifilm","slug":"fujifilm-x-h2","name":"X-H2","model":"X-H2","category":"electronics"},
+   {"brand":"fujifilm","slug":"fujifilm-x-h2s","name":"X-H2S","model":"X-H2S","category":"electronics"},
+   {"brand":"fujifilm","slug":"fujifilm-x-s20","name":"X-S20","model":"X-S20","category":"electronics"},
+@@ -835,6 +838,10 @@
+   {"brand":"lululemon","slug":"lululemon-womens-align-high-rise-pant-25","name":"Women’s Align High-Rise Pant 25 inch","model":null,"category":"fashion"},
+   {"brand":"lululemon","slug":"lululemon-womens-define-jacket-luon","name":"Women’s Define Jacket Luon","model":null,"category":"fashion"},
+   {"brand":"lululemon","slug":"lululemon-womens-swiftly-tech-ss-2-hip","name":"Women’s Swiftly Tech Short-Sleeve Shirt 2.0 Hip Length","model":null,"category":"fashion"},
++  {"brand":"m-d-building-products","slug":"m-d-black-rubber-garage-door-bottom-seal","name":"Black Rubber Garage Door Bottom Seal","model":null,"category":"home"},
++  {"brand":"m-d-building-products","slug":"m-d-gray-vinyl-garage-door-threshold-kit","name":"Gray Vinyl Garage Door Threshold Kit","model":null,"category":"home"},
++  {"brand":"m-d-building-products","slug":"m-d-platinum-flex-alloy-garage-door-bottom-seal","name":"PLATINUM FLEX ALLOY Replacement Garage Door Bottom Seal","model":null,"category":"home"},
++  {"brand":"m-d-building-products","slug":"m-d-vinyl-garage-door-top-and-sides-seal","name":"Vinyl Garage Door Top and Sides Seal","model":null,"category":"home"},
+   {"brand":"maison-francis-kurkdjian","slug":"maison-francis-kurkdjian-aqua-universalis","name":"Aqua Universalis","model":null,"category":"beauty"},
+   {"brand":"maison-francis-kurkdjian","slug":"maison-francis-kurkdjian-baccarat-rouge-540","name":"Baccarat Rouge 540","model":null,"category":"beauty"},
+   {"brand":"maison-francis-kurkdjian","slug":"maison-francis-kurkdjian-gentle-fluidity-silver","name":"Gentle Fluidity Silver","model":null,"category":"beauty"},
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 5f8ae30..2aabbcc 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -18,7 +18,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+  if(["llbean-manual","llbean-manual-off"].includes(knownBrandMode))return knownBrandMode;
+  if(knownBrandMode==="arai-helmet-manual"&&["on","off"].includes(weakMakerGuidanceMode))return (weakMakerLedgerMode?"weak-maker-ledger-":"weak-maker-guidance-")+weakMakerGuidanceMode;
+- if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery"].includes(knownBrandMode))return knownBrandMode;
++ if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"){
+   if(["mitutoyo-legacy","mitutoyo-legacy-off","starrett-manual","starrett-manual-off"].includes(knownBrandMode))return knownBrandMode;
+   if(["mitutoyo-model-on","mitutoyo-model-off","stanley-model-on","stanley-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index 3a0c0f9..372e160 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "a30865b985cb73e99c8b503407929044c3e44437d21c096aa2e82cec457394a5",
+-  "starterSha256": "754c73283f0c1684221bf55820647b5010bbbdf4f6a4b23f5c9abc9b19eb4c0b",
++  "manifestSha256": "e42c2511682f5ad4f76a854f3e470506fb568a65f3654f55d7b40dbd8ad5f2dc",
++  "starterSha256": "b2844e3bb8f50f437b5eb68b90929d061b3165941ebd913c6e5d6eb1e00e9f7a",
+   "manifest": {
+-    "files": 253,
+-    "brands": 247,
+-    "products": 1582,
+-    "sourceBackedProducts": 520,
++    "files": 255,
++    "brands": 249,
++    "products": 1589,
++    "sourceBackedProducts": 527,
+     "directCodeProducts": 25,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+-    "brands": 247,
+-    "products": 1582,
++    "brands": 249,
++    "products": 1589,
+     "directCodeProducts": 25,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1458,
++    "noSupportedCodes": 1465,
+     "globallySuggestible": 25,
+     "globallySuggestibleWithVariantIndexes": 124,
+     "suggestibleWithinBrand": 124,
+@@ -101,10 +101,10 @@
+       },
+       {
+         "category": "home",
+-        "products": 158,
++        "products": 165,
+         "directCodeProducts": 0,
+         "variantOnlyProducts": 5,
+-        "noSupportedCodes": 153,
++        "noSupportedCodes": 160,
+         "globallySuggestible": 0,
+         "globallySuggestibleWithVariantIndexes": 5,
+         "suggestibleWithinBrand": 5
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 22c2ec6..424e039 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -328,6 +328,10 @@ const baseSuites = Object.freeze({
+   riedelExactSetSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"riedel-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"riedel-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   insulationMixedHomeOn:{PENCHANT_SMOKE_INSULATION_MIXED_FIXTURE:"1",PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   insulationMixedHomeOff:{PENCHANT_SMOKE_INSULATION_MIXED_FIXTURE:"1",PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  garageSealMdCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"garage-seal-md-manual",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  garageSealMdDiscoveryViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"garage-seal-md-discovery",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  garageSealFrostCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"garage-seal-frost-manual",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  garageSealFrostDiscoveryViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"garage-seal-frost-discovery",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   insulationMatadorCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"insulation-matador-manual",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"insulation-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   insulationMatadorDiscoveryViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"insulation-matador-discovery",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"insulation-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   insulationFoamularCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"insulation-foamular-manual",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"insulation-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+@@ -1845,6 +1849,10 @@ const webkitPhotoPilotParity = Object.freeze({
+   webkitParityWeakMakerGuidanceOn:"weakMakerGuidanceOn",
+   webkitParityInsulationMixedHomeOn:"insulationMixedHomeOn",
+   webkitParityInsulationMixedHomeOff:"insulationMixedHomeOff",
++  webkitParityGarageSealMdCreatorViewer:"garageSealMdCreatorViewer",
++  webkitParityGarageSealMdDiscoveryViewer:"garageSealMdDiscoveryViewer",
++  webkitParityGarageSealFrostCreatorViewer:"garageSealFrostCreatorViewer",
++  webkitParityGarageSealFrostDiscoveryViewer:"garageSealFrostDiscoveryViewer",
+   webkitParityInsulationMatadorCreatorViewer:"insulationMatadorCreatorViewer",
+   webkitParityInsulationMatadorDiscoveryViewer:"insulationMatadorDiscoveryViewer",
+   webkitParityInsulationFoamularCreatorViewer:"insulationFoamularCreatorViewer",
+diff --git a/scripts/staging/read-garage-seal-catalog-readiness.sql b/scripts/staging/read-garage-seal-catalog-readiness.sql
+new file mode 100644
+index 0000000..a0e914f
+--- /dev/null
++++ b/scripts/staging/read-garage-seal-catalog-readiness.sql
+@@ -0,0 +1,54 @@
++-- Public manufacturer name and taxonomy metadata only. Separate Staging
++-- authorization is required even to run these read-only checks.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected(brand_slug,brand_name,product_slug,product_name,family_slug,family_name) as (
++ values
++  ('m-d-building-products','M-D Building Products','m-d-black-rubber-garage-door-bottom-seal','Black Rubber Garage Door Bottom Seal','garage-door-bottom-seals','Garage Door Bottom Seals'),
++  ('m-d-building-products','M-D Building Products','m-d-platinum-flex-alloy-garage-door-bottom-seal','PLATINUM FLEX ALLOY Replacement Garage Door Bottom Seal','garage-door-bottom-seals','Garage Door Bottom Seals'),
++  ('m-d-building-products','M-D Building Products','m-d-vinyl-garage-door-top-and-sides-seal','Vinyl Garage Door Top and Sides Seal','garage-door-perimeter-seals','Garage Door Perimeter Seals'),
++  ('m-d-building-products','M-D Building Products','m-d-gray-vinyl-garage-door-threshold-kit','Gray Vinyl Garage Door Threshold Kit','garage-door-thresholds','Garage Door Thresholds'),
++  ('frost-king','Frost King','frost-king-epdm-rubber-garage-door-bottom-kit','EPDM Rubber Garage Door Bottom Kit','garage-door-bottom-seals','Garage Door Bottom Seals'),
++  ('frost-king','Frost King','frost-king-vinyl-garage-door-bottom-weatherseal-replacement','Vinyl Garage Door Bottom Weatherseal Replacement','garage-door-bottom-seals','Garage Door Bottom Seals'),
++  ('frost-king','Frost King','frost-king-dual-vinyl-garage-door-side-and-top-weatherseal','Dual Vinyl Garage Door Side and Top Weatherseal','garage-door-perimeter-seals','Garage Door Perimeter Seals')
++), inspection as (
++ select e.*,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++  (select count(*) from public.catalog_brands b where b.slug=e.brand_slug and b.name=e.brand_name) as maker_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++   where b.slug=e.brand_slug and lower(trim(p.name))=lower(trim(e.product_name))) as name_claims,
++  (select count(*) from public.catalog_subcategories s join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++   join public.catalog_categories c on c.id=s.category_id where c.slug='home' and c.name='Home'
++   and s.slug=e.family_slug and s.name=e.family_name and root.slug='home-improvement' and root.name='Home Improvement'
++   and root.category_id=s.category_id and root.parent_subcategory_id is null) as path_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++   where p.slug=e.product_slug and b.slug=e.brand_slug and b.name=e.brand_name and p.name=e.product_name) as exact_identity,
++  (select count(*) from public.catalog_products p join public.catalog_subcategories s on s.id=p.subcategory_id
++   join public.catalog_subcategories root on root.id=s.parent_subcategory_id join public.catalog_categories c on c.id=s.category_id
++   join public.catalog_product_families f on f.id=p.family_id where p.slug=e.product_slug and c.slug='home'
++   and c.name='Home' and s.slug=e.family_slug and s.name=e.family_name
++   and root.slug='home-improvement' and root.name='Home Improvement' and root.category_id=s.category_id and root.parent_subcategory_id is null
++   and f.brand_id=p.brand_id and f.slug=e.family_slug and f.name=e.family_name and f.subcategory_id=s.id) as exact_path_family,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug and p.status='active'
++   and p.release_year is null and p.model_number is null and p.upc is null and p.gtin is null and p.mpn is null
++   and not exists(select 1 from public.catalog_product_variants v where v.product_id=p.id)) as exact_parent
++ from expected e
++), outcomes as (
++ select product_slug,product_name,brand_slug,
++ case when slug_count=0 then 'missing-parent'
++      when slug_count<>1 or maker_count<>1 then 'ambiguous-identity'
++      when exact_identity<>1 then 'identity-mismatch'
++      when name_claims<>1 then 'name-collision'
++      when path_count<>1 or exact_path_family<>1 then 'path-family-mismatch'
++      when exact_parent<>1 then 'unexpected-package-or-status'
++      else 'exact-reviewed-family' end as outcome
++ from inspection
++)
++select jsonb_build_object('scope','public garage seal family metadata only; not physical identity, fit, dimensions, package, installation, safety or availability',
++ 'expected_count',count(*),'exact_count',count(*) filter(where outcome='exact-reviewed-family'),
++ 'garage_seal_families_present',count(*)=7 and bool_and(outcome='exact-reviewed-family'),
++ 'apply_approved',false,'physical_device_tested',false,
++ 'rows',jsonb_agg(to_jsonb(outcomes) order by product_slug)) as garage_seal_readiness
++from outcomes;
++rollback;
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index d7b5f18..5d89268 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -80,3 +80,5 @@ test("weak maker guidance variants require their own whole posting endpoint",()=
+ });
+ 
+ test("manual insulation journeys must reach their own full posting endpoint",()=>{for(const knownBrandMode of ["insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
++
++test("manual garage seal journeys require their own exact creator endpoint",()=>{for(const knownBrandMode of ["garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
+diff --git a/scripts/test-garage-seal-public-discovery.mjs b/scripts/test-garage-seal-public-discovery.mjs
+new file mode 100644
+index 0000000..befaa71
+--- /dev/null
++++ b/scripts/test-garage-seal-public-discovery.mjs
+@@ -0,0 +1,42 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import md from "../catalog-data/home/m-d-building-products.json" with {type:"json"};
++import frost from "../catalog-data/home/frost-king.json" with {type:"json"};
++import {creatorTaggedHomeBrowseEnabled,creatorTaggedFitnessRows,creatorTaggedFitnessChoices,creatorTaggedFitnessPhotos,chooseCreatorTaggedFitnessStep,retreatCreatorTaggedFitnessStep} from "../lib/creatorTaggedFitnessBrowse.ts";
++import {creatorLabelRelatedPhotos} from "../lib/creatorLabelRelatedPhotos.ts";
++const id=n=>"9a720000-0000-4000-8000-"+String(n).padStart(12,"0");
++const photo=(n,brand,product_label,extra={})=>({id:id(n),title:"Synthetic garage seal photo",category:"home",brand,product_label,user_id:id(n+100),price:null,url:null,created_at:"2026-12-26T00:00:00Z",image_url:"https://fixture.invalid/weatherseal-"+n+".png",catalog_product_id:null,catalog_variant_id:null,moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++const docs=[md,frost],samples=docs.flatMap(d=>d.products.map(p=>({brand:d.brand.name,label:p.name}))),valid=samples.map((p,i)=>photo(i+1,p.brand,p.label));
++const unknown=[
++ photo(20,"Frost King","Garage Door Bottom Seal"),photo(21,"Frost King","EPDM Rubber Garage Door Bottom Kit 16 ft"),photo(22,"M-D Building Products","EPDM Rubber Garage Door Bottom Kit"),
++ photo(23,"Frost King","EPDM Rubber Garage Door Bottom Kit",{category:"automotive"}),photo(24,"Frost King",null,{title:"EPDM Rubber Garage Door Bottom Kit"}),
++ photo(25,"Frost King","EPDM Rubber Garage Door Bottom Kit",{catalog_product_id:id(300)}),photo(26,"Frost King","EPDM Rubber Garage Door Bottom Kit",{catalog_variant_id:id(301)}),
++ photo(27,"Frost King","EPDM Rubber Garage Door Bottom Kit",{moderation:{product_id:id(27),status:"pending",is_hidden:false,is_blurred:false}}),
++ photo(28,"Frost King","EPDM Rubber Garage Door Bottom Kit",{moderation:{product_id:id(28),status:"approved",is_hidden:true,is_blurred:false}}),
++ photo(29,"Frost King","EPDM Rubber Garage Door Bottom Kit",{moderation:{product_id:id(99),status:"approved",is_hidden:false,is_blurred:false}}),
++ photo(30,"Frost King","EPDM Rubber Garage Door Bottom Kit",{image_url:"https://vmyxehlsuxkgfebbbzmv.supabase.co/storage/v1/object/public/product-images/"+id(130)+"/1797850000000-a1.png"}),
++ photo(31,"Frost King","EPDM Rubber Garage Door Bottom Kit"),photo(31,"M-D Building Products","Black Rubber Garage Door Bottom Seal")
++];
++const filter=(photos,enabled=true,headIds=new Set(photos.map(p=>p.id)),older=new Map(),decoded)=>creatorTaggedFitnessRows(photos,headIds,older,enabled,"home",decoded);
++test("public garage seal photo funnel groups only exact maker/family labels and keeps three leaves separate",()=>{
++ const flags={flag:"1",accountRequired:"1",backend:"http://127.0.0.1:54321",key:"offline-test-only",labelEnabled:true,canonicalEnabled:true,category:"home"};
++ assert.equal(creatorTaggedHomeBrowseEnabled(flags),true);
++ for(const over of [{flag:"0"},{accountRequired:"0"},{backend:"https://foreign.invalid"},{labelEnabled:false},{canonicalEnabled:false},{category:"automotive"}])assert.equal(creatorTaggedHomeBrowseEnabled({...flags,...over}),false);
++ const rows=filter([...valid,...unknown],true,undefined,undefined,()=>"EPDM Rubber Garage Door Bottom Kit");assert.deepEqual(rows.map(r=>r.photo.id),valid.map(p=>p.id));
++ assert.deepEqual(creatorTaggedFitnessChoices(rows,{}).map(x=>[x.label,x.count]),[["Garage Door Bottom Seals",4],["Garage Door Perimeter Seals",2],["Garage Door Thresholds",1]]);
++ let s=chooseCreatorTaggedFitnessStep(rows,{},"garage-door-bottom-seals");
++ assert.deepEqual(creatorTaggedFitnessChoices(rows,s).map(x=>[x.label,x.count]),[["Frost King",2],["M-D Building Products",2]]);
++ s=chooseCreatorTaggedFitnessStep(rows,s,"frost-king");s=chooseCreatorTaggedFitnessStep(rows,s,"frost-king-epdm-rubber-garage-door-bottom-kit");assert.deepEqual(creatorTaggedFitnessPhotos(rows,s).map(p=>p.id),[id(5)]);
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,{...s,product:"m-d-black-rubber-garage-door-bottom-seal"}),[]);
++ assert.equal(filter([...valid,...unknown],false).length,0);
++ const old=photo(50,"Frost King","EPDM Rubber Garage Door Bottom Kit");
++ assert.equal(filter([old],true,new Set(),new Map()).length,0);
++ assert.equal(filter([old],true,new Set(),new Map([[old.id,"Vinyl Garage Door Bottom Weatherseal Replacement"]]))[0]?.facet.product,"frost-king-vinyl-garage-door-bottom-weatherseal-replacement");
++});
++test("related garage seal photos never infer fit nor admit generic, linked, private or withheld rows",()=>{
++ const anchor=valid[4],matching=photo(60,"Frost King","EPDM Rubber Garage Door Bottom Kit"),blocked=photo(61,"Frost King","EPDM Rubber Garage Door Bottom Kit"),withheld=photo(62,"Frost King","EPDM Rubber Garage Door Bottom Kit");
++ const data=[anchor,matching,blocked,withheld,...valid.filter(p=>p!==anchor),...unknown];
++ assert.deepEqual(creatorLabelRelatedPhotos(anchor,data,new Set([withheld.id]),seller=>seller!==blocked.user_id,null,true).map(p=>p.id),[matching.id]);
++ assert.deepEqual(creatorLabelRelatedPhotos(anchor,data,new Set(),()=>true,null,false),[]);
++ assert.deepEqual(creatorLabelRelatedPhotos(unknown.find(p=>p.id===id(30)),data,new Set(),()=>true,"EPDM Rubber Garage Door Bottom Kit",true),[]);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 00261e8..aa49df3 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -881,7 +881,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(stagePngCopyMode==="preflight"?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_SIZE_PREFLIGHT:"1"}:{}),
+       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+-      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","insulation-no-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","insulation-no-source","garage-seal-no-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(["on","conflict","oversize","status-conflict"].includes(stageStorageCaptureMode)?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+       ...((stageOptionalDiagnosticLedger||storageUnknownLedger)?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
+       ...(storageUnknownLedger?{EXPO_PUBLIC_ENABLE_LEDGER:"1"}:{}),
+@@ -17794,6 +17794,27 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(pair,true,"Bialetti","Moka Express",{id:null,category:"home",creatorLeaf:"Coffee Makers"});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
++        if(["garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery"].includes(knownBrandMode)){
++          const frost=knownBrandMode.startsWith("garage-seal-frost-"),discover=knownBrandMode.endsWith("-discovery"),maker=frost?"Frost King":"M-D Building Products",product=frost?"EPDM Rubber Garage Door Bottom Kit":"Gray Vinyl Garage Door Threshold Kit";
++          const button=name=>page.getByRole("button",{name,exact:true});
++          const original=await labelBytes(["UNMARKED WEATHERSEAL"]);
++          await pickPhoto(original,"fixture-unmarked-weatherseal.png");await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
++          assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);
++          await brand.fill(maker);await button("Brand suggestion: "+maker).press("Enter");
++          const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await search.waitFor();assert.equal(await search.inputValue(),"");
++          await search.fill(frost?"Gray Vinyl Garage Door Threshold Kit":"EPDM Rubber Garage Door Bottom Kit");
++          await visibleText("No matching products for "+maker+". You can still post.").waitFor();
++          if(!frost){
++            await search.fill("Black Rubber");await button("Product suggestion: Black Rubber Garage Door Bottom Seal").press("Enter");
++            await visibleText("Home · Filled from the product").waitFor();await button("Change selected product").press("Enter");
++          }
++          await search.fill(frost?"EPDM Rubber":"Gray Vinyl Garage Door Threshold");await button("Product suggestion: "+product).press("Enter");await visibleText("Home · Filled from the product").waitFor();
++          await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
++          assert.equal(await page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}).inputValue(),"");assert.equal(await button("Add official product page").count(),0);
++          assert.equal(await brand.inputValue(),maker);assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,product,{id:null,category:"home",...(discover?{creatorLeaf:frost?"Garage Door Bottom Seals":"Garage Door Thresholds"}:{})});completeCreatorEndpoint(knownBrandMode);
++          console.log("Synthetic garage weatherseal: explicit maker and family, no automatic fit or source; saved and independently viewed.");return;
++        }
+         if(["insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery"].includes(knownBrandMode)){
+           const matador=knownBrandMode.startsWith("insulation-matador-"),discover=knownBrandMode.endsWith("-discovery"),maker=matador?"Matador":"Owens Corning",product=matador?"Garage Door Insulation Kit":"FOAMULAR NGX 250";
+           const button=name=>page.getByRole("button",{name,exact:true});
+diff --git a/scripts/test-reviewed-garage-seal-catalog.mjs b/scripts/test-reviewed-garage-seal-catalog.mjs
+new file mode 100644
+index 0000000..be2d228
+--- /dev/null
++++ b/scripts/test-reviewed-garage-seal-catalog.mjs
+@@ -0,0 +1,59 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import md from "../catalog-data/home/m-d-building-products.json" with {type:"json"};
++import frost from "../catalog-data/home/frost-king.json" with {type:"json"};
++import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
++import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import taxonomy from "../catalog-data/taxonomy.json" with {type:"json"};
++import official from "../lib/reviewedOfficialProductPages.json" with {type:"json"};
++import printed from "../lib/reviewedManufacturerModelRoster.json" with {type:"json"};
++import {indexUploadStarterProducts,rankUploadProductSuggestions} from "../lib/uploadProductSuggestionRank.ts";
++import {officialProductSource} from "../lib/officialProductSource.ts";
++import {reviewedManufacturerModelText} from "../lib/reviewedManufacturerModelText.ts";
++import {localKnownPrintedBrand,localCompetingPrintedBrands,hasWeakReviewedPrintedMaker} from "../lib/localKnownPrintedBrand.ts";
++const docs=[md,frost],index=indexUploadStarterProducts(products);
++const fromStarter=p=>({id:null,key:p.slug,name:p.name,model:p.model,category:p.category});
++const picks=(brand,term)=>rankUploadProductSuggestions({brand,term,live:[],starter:index,fromStarter});
++test("seven garage seal parents retain distinct official maker, path and family without package or installation inference",()=>{
++ const home=taxonomy.categories.find(c=>c.slug==="home").subcategories.find(d=>d.slug==="home-improvement");
++ assert.ok(["garage-door-bottom-seals","garage-door-perimeter-seals","garage-door-thresholds"].every(key=>home.subcategories.some(c=>c.slug===key)));
++ assert.deepEqual(docs.map(d=>d.products.length),[4,3]);
++ for(const [d,host] of [[md,"mdbuildingproducts.com"],[frost,"www.frostking.com"]]){
++  assert.deepEqual(brands.find(b=>b.slug===d.brand.slug),{slug:d.brand.slug,name:d.brand.name});
++  for(const p of d.products){
++   assert.deepEqual(p.subcategoryPath,["home-improvement",p.family]);assert.deepEqual(p.variants,[]);assert.equal(p.source.market,"US");assert.equal(p.source.type,"manufacturer");assert.equal(new URL(p.source.url).hostname,host);
++   assert.doesNotMatch(p.source.url,/portaseal|climaloc/i);
++   for(const k of ["modelNumber","upc","gtin","mpn","price","length","width","installation","compatibility","availability"])assert.equal(p[k],undefined);
++   assert.ok(!printed.some(o=>o.product===p.slug));assert.ok(!official.some(o=>o.key===p.slug));
++   const choice=fromStarter(products.find(o=>o.slug===p.slug));assert.deepEqual(choice,{id:null,key:p.slug,name:p.name,model:null,category:"home"});
++   assert.equal(officialProductSource({...d.brand,id:null},choice),null);
++   const line=(text,top)=>({text,confidence:.98,bounds:{left:.2,top,right:.8,bottom:top+.12}});
++   assert.equal(reviewedManufacturerModelText([line(d.brand.name,.1),line(p.name,.3)]),null);
++  }
++ }
++});
++test("maker-scoped selection separates kit, perimeter, insert and threshold while keeping generic strip unconfirmed",()=>{
++ for(const d of docs){
++  assert.equal(picks(d.brand.slug,"").length,d.products.length);
++  for(const p of d.products){
++   assert.ok(picks(d.brand.slug,p.name).some(x=>x.key===p.slug));
++   for(const other of docs.filter(x=>x!==d))assert.ok(picks(other.brand.slug,p.name).every(x=>x.key!==p.slug));
++  }
++  assert.deepEqual(picks(d.brand.slug,"unreviewed garage threshold 999"),[]);
++ }
++ assert.equal(picks(md.brand.slug,"threshold")[0].key,"m-d-gray-vinyl-garage-door-threshold-kit");
++ assert.equal(picks(frost.brand.slug,"EPDM rubber")[0].key,"frost-king-epdm-rubber-garage-door-bottom-kit");
++});
++
++test("the existing exact printed-brand path may offer maker confirmation only, not a garage seal package",()=>{
++ const line=(text,confidence=.98)=>({text,confidence,bounds:{left:.2,top:.2,right:.8,bottom:.35}});
++ assert.deepEqual(localKnownPrintedBrand([line("FROST KING")]),{id:null,slug:"frost-king",name:"Frost King"});
++ assert.deepEqual(localKnownPrintedBrand([line("M-D BUILDING PRODUCTS")]),{id:null,slug:"m-d-building-products",name:"M-D Building Products"});
++ for(const text of ["FROST","KING","M-D","BUILDING PRODUCTS","UNMARKED WEATHERSEAL"])assert.equal(localKnownPrintedBrand([line(text)]),null);
++ assert.equal(localKnownPrintedBrand([line("FROST KING",.88)]),null);
++ assert.equal(hasWeakReviewedPrintedMaker([line("FROST KING",.88)],true),true);
++ const competing=[line("FROST KING"),line("M-D BUILDING PRODUCTS")];
++ assert.equal(localKnownPrintedBrand(competing),null);
++ assert.deepEqual(localCompetingPrintedBrands(competing).map(x=>x.slug).sort(),["frost-king","m-d-building-products"]);
++ assert.equal(reviewedManufacturerModelText([line("FROST KING"),line("EPDM RUBBER GARAGE DOOR BOTTOM KIT")]),null);
++});
+diff --git a/scripts/test-staging-garage-seal-catalog-readiness.mjs b/scripts/test-staging-garage-seal-catalog-readiness.mjs
+new file mode 100644
+index 0000000..b94e777
+--- /dev/null
++++ b/scripts/test-staging-garage-seal-catalog-readiness.mjs
+@@ -0,0 +1,34 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++import md from "../catalog-data/home/m-d-building-products.json" with {type:"json"};
++import frost from "../catalog-data/home/frost-king.json" with {type:"json"};
++test("read-only garage weatherseal family check reports name, path, package and status drift without hosted or physical evidence",async t=>{
++ const db=new PGlite();t.after(()=>db.close());
++ const sql=readFileSync(new URL("./staging/read-garage-seal-catalog-readiness.sql",import.meta.url),"utf8");
++ assert.match(sql,/begin transaction read only;/i);assert.match(sql,/rollback;\s*$/i);assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);
++ const docs=[md,frost],rows=docs.flatMap(d=>d.products.map(p=>({d,p})));
++ for(const {p} of rows)assert.ok(sql.includes("'"+p.slug+"'"));
++ await db.exec("create table catalog_categories(id serial primary key,slug text,name text);create table catalog_subcategories(id serial primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id serial primary key,slug text,name text);create table catalog_product_families(id serial primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id serial primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id serial primary key,product_id int,slug text,upc text,gtin text);insert into catalog_categories values(1,'home','Home');insert into catalog_subcategories values(1,1,null,'home-improvement','Home Improvement'),(2,1,1,'garage-door-bottom-seals','Garage Door Bottom Seals'),(3,1,1,'garage-door-perimeter-seals','Garage Door Perimeter Seals'),(4,1,1,'garage-door-thresholds','Garage Door Thresholds'),(5,1,null,'lighting','Lighting');");
++ const familyIds=new Map(),pathId=f=>f==="garage-door-bottom-seals"?2:f==="garage-door-perimeter-seals"?3:4;
++ let fid=0;
++ for(const [i,d] of docs.entries()){
++  await db.query("insert into catalog_brands values($1,$2,$3)",[i+1,d.brand.slug,d.brand.name]);
++  for(const f of d.families){familyIds.set(d.brand.slug+"/"+f.slug,++fid);await db.query("insert into catalog_product_families values($1,$2,$3,$4,$5)",[fid,i+1,pathId(f.slug),f.slug,f.name]);}
++ }
++ const read=async()=>{const out=(await db.exec(sql)).flatMap(x=>x.rows??[]);assert.equal(out.length,1);return out[0].garage_seal_readiness;};
++ assert.deepEqual([(await read()).expected_count,(await read()).exact_count],[7,0]);
++ for(const [i,{d,p}] of rows.entries())await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,status) values($1,$2,$3,$4,$5,$6,'active')",[i+1,p.slug,p.name,docs.indexOf(d)+1,pathId(p.family),familyIds.get(d.brand.slug+"/"+p.family)]);
++ let r=await read();assert.deepEqual([r.expected_count,r.exact_count,r.garage_seal_families_present,r.apply_approved,r.physical_device_tested],[7,7,true,false,false]);assert.ok(r.rows.every(x=>Object.keys(x).sort().join(",")==="brand_slug,outcome,product_name,product_slug"));
++ // Same generic family across entirely different makers is not a false name collision.
++ await db.query("insert into catalog_products(id,slug,name,brand_id,status) values(80,'other-maker-label',$1,2,'active')",[md.products[0].name]);assert.equal((await read()).garage_seal_families_present,true);
++ await db.query("insert into catalog_products(id,slug,name,brand_id,status) values(81,'same-maker-label',$1,1,'active')",[" black rubber garage door bottom seal "]);
++ await db.query("update catalog_products set name='Changed name' where id=2");
++ await db.query("update catalog_products set subcategory_id=2 where id=3");
++ await db.query("update catalog_products set model_number='unexpected' where id=4");
++ await db.query("insert into catalog_product_variants(product_id,slug) values(5,'unexpected-variant')");
++ await db.query("delete from catalog_products where id=6");
++ r=await read();assert.equal(r.garage_seal_families_present,false);assert.equal(r.exact_count,1);
++ assert.deepEqual(r.rows.filter(x=>x.outcome!=="exact-reviewed-family").map(x=>x.outcome).sort(),["identity-mismatch","missing-parent","name-collision","path-family-mismatch","unexpected-package-or-status","unexpected-package-or-status"]);
++});
