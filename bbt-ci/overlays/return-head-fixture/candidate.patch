@@ -1,0 +1,48 @@
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index d7b1f53f..762f9b79 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -4415,10 +4415,10 @@ test(discoveryPhotoRecovery
+       }});
+       const pagedFixturePhoto=origin+"/large-wall-fixture.png";await page.route(pagedFixturePhoto,r=>r.fulfill({contentType:"image/png",body:fixtureAvatarPng}));
+       const entries=Array.from({length:241},(_,i)=>({id:"90000000-0000-4000-8000-"+String(800-i).padStart(12,"0"),title:"Large wall fixture "+i,category:"Fashion",brand:"Fixture Fabric",user_id:sellerId,created_at:"2026-12-21T08:00:00.011112Z",image_url:pagedFixturePhoto,product_moderation:null}));
+-      let reads=0;const cursors=[];let originalAuthorization="";
++      let reads=0;const cursors=[];
+       await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products"&&u.searchParams.get("order")==="created_at.desc,id.desc",r=>{
+         const q=new URL(r.request().url()).searchParams;assert.equal(r.request().method(),"GET");cursors.push(q.get("or"));
+-        if(retireReturn){originalAuthorization = r.request().headers().authorization??"";reads++;return r.fulfill({json:entries.slice(0,36)});}
++        if(retireReturn){reads++;return r.fulfill({json:entries.slice(0,36)});}
+         const start=reads++*120;return r.fulfill({json:entries.slice(start,start+121)});
+       });
+       await page.setViewportSize({width:375,height:640});await page.goto(origin+"/sign-in");await page.getByPlaceholder("Email",{exact:true}).fill(testerEmail);await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);await page.getByRole("button",{name:"Sign in",exact:true}).press("Enter");await page.getByRole("tab",{name:/Search$/}).click();
+@@ -4438,17 +4438,24 @@ test(discoveryPhotoRecovery
+           const original=HTMLElement.prototype.focus;globalThis.__retiredDiscoverFocusCalls=0;
+           HTMLElement.prototype.focus=function(options){if(this.getAttribute("aria-label")===label&&options?.preventScroll===true)globalThis.__retiredDiscoverFocusCalls++;return original.call(this,options);};
+         },{label});
+-        const retiredAuthorization=originalAuthorization;assert.ok(retiredAuthorization);
+-        const refreshedHead=page.waitForResponse(r=>{const req=r.request(),u=new URL(req.url());return u.pathname==="/rest/v1/products"&&u.searchParams.get("order")==="created_at.desc,id.desc"&&!!req.headers().authorization&&req.headers().authorization!==retiredAuthorization;});
+-        await page.evaluate(async({origin,email,password})=>{
++        const replacement=await page.evaluate(async({origin,email,password})=>{
+           const key=Object.keys(localStorage).find(k=>/auth-token$/.test(k)),old=JSON.parse(localStorage.getItem(key));
+           const res=await fetch(origin+"/auth/v1/token?grant_type=password",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password})});
+           if(!res.ok)throw Error("Synthetic credential rotation failed");
+           const issued=await res.json();if(issued.user.id!==old.user.id||issued.access_token===old.access_token)throw Error("Expected a fresh same-viewer synthetic credential");
+-          const session={...issued,expires_at:Math.floor(Date.now()/1000)+issued.expires_in};localStorage.setItem(key,JSON.stringify(session));
+-          const channel=new BroadcastChannel(key);channel.postMessage({event:"TOKEN_REFRESHED",session});await new Promise(resolve=>setTimeout(resolve,30));channel.close();
++          return {key,next:{...issued,expires_at:Math.floor(Date.now()/1000)+issued.expires_in}};
+         },{origin,email:testerEmail,password:testerPassword});
+-        await refreshedHead;await back();await target.waitFor();await page.waitForTimeout(2600);
++        // This suite uses an unpaged Feed head (created_at.desc). The
++        // Discover continuation adds id.desc separately. Wait for the real
++        // replacement-session head, not a hidden Search cursor that must
++        // remain dormant while Detail is open.
++        const refreshedHead=page.waitForResponse(r=>{const req=r.request(),u=new URL(req.url());return u.origin===origin&&u.pathname==="/rest/v1/products"&&req.method()==="GET"&&u.searchParams.get("order")==="created_at.desc"&&req.headers().authorization==="Bearer "+replacement.next.access_token&&r.ok();});
++        await page.evaluate(async({key,next})=>{
++          localStorage.setItem(key,JSON.stringify(next));
++          const channel=new BroadcastChannel(key);channel.postMessage({event:"TOKEN_REFRESHED",session:next});await new Promise(resolve=>setTimeout(resolve,30));channel.close();
++        },replacement);
++        await refreshedHead;assert.equal(new URL(page.url()).pathname,"/"+row.id);
++        await back();await target.waitFor();await page.waitForTimeout(2600);
+         assert.equal(await page.evaluate(()=>globalThis.__retiredDiscoverFocusCalls),0,"retired detail entry must not restore focus under a replacement credential");
+         await open();await back();await target.and(page.locator(":focus")).waitFor({timeout:3500});
+         assert.ok(await page.evaluate(()=>globalThis.__retiredDiscoverFocusCalls)>0,"fresh deliberate return still restores focus");

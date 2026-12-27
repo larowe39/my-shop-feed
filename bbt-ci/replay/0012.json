@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 175,
+    "name": "Verify exact credential return unpaged head fixture overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/return-head-fixture\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"29f156a1868bb54f48ffa58ba02e27085c4fe42c\" and m[\"baseSource\"]==\"2f22e3585e6b05ca0d48a3516e14c78080258b00\"\nassert m[\"baseOverlaySha256\"]==\"26c46afcfc2a5bbf59fa2c51a217d854de0d24a2e2fdc9148c5ef685a84b1502\"\nassert len(m[\"files\"])==1 and sha(patch)==m[\"patchSha256\"]==\"5ee24e5ff06b49718d9f1b181bfcf7be2034461cadbea50eaea7b96160775fb8\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact credential return unpaged head fixture overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "7ae72738bdedb4e80efd176b2569224dc795f8e5d7cf49ab19519001ee28dfe1"
+  }
+]
