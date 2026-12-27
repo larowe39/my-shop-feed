@@ -1,0 +1,19 @@
+{
+  "baseSource": "f70af3535a431afbbdd165641bb27115824d1c1c",
+  "candidateSource": "6230193caac41c3b632acf314c18d1a929c77fee",
+  "baseOverlaySha256": "5b38e7fea23904bf946f6a093d24b1f9fc26c9a73f820ec41677c7c86aa71294",
+  "patchSha256": "e9cf53a744315dcb53dbae9488ac75fdc62527ee31548d7bf648ef079b302867",
+  "scope": "Two explicit optional private physical-device review profiles with blank gates; tooling only, no runtime change or hosted/device authorization.",
+  "files": [
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "75e81895cadf061f69fa9c8bdc2c800480b4827c92ab877f8bf9be02736828d1",
+      "afterSha256": "da2af7fddbc03e15558616409f13f5550201343fb03283317373cc8fb170bfc5"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "e94ccb50009a57c3ac1512afbf389bb2a71653aec6884a4b702d7577cd8c4281",
+      "afterSha256": "bcf91785e7cb9c023c49ddf2b0e29bf56106dfe21ded1e5372d591b8f7e6ef29"
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+diff --git a/scripts/assess-private-pilot-evidence.mjs b/scripts/assess-private-pilot-evidence.mjs
+index 550e4c4d..09761cfa 100644
+--- a/scripts/assess-private-pilot-evidence.mjs
++++ b/scripts/assess-private-pilot-evidence.mjs
+@@ -273,6 +273,18 @@ export const reviewProfiles=Object.freeze({
+     device:["physicalManufacturerLabelConfirmed","physicalManufacturerLabelConflict","physicalManufacturerLabelCategoryAndPrivacy","physicalManufacturerLabelOff","physicalElectronicsExplicitModelAndUnlinkedPublish"],
+     nativeDevice:["nativeVisionSwiftCompiledAndLinked","nativeVisionModuleInstalled"],
+   },
++  lightingModelCreatorReview:{
++    features:["creatorManufacturerModel","creatorTaggedHome","officialProductReference"],nativeFeatures:["iphoneVisionCatalog"],groups:[],
++    suites:["goveePrintedModelCreatorViewer","goveePrintedModelManualFallback","webkitGoveePrintedModelCreatorViewer","goveeHomeCreatorOn","goveeHomeCreatorOff","webkitGoveeHomeCreatorOn","hueHomeCreatorOn","hueHomeCreatorOff","webkitHueHomeCreatorOn"],
++    nativeSources:[...nativeVisionSources,"components/TaggedUploadFields.tsx","lib/reviewedManufacturerModelText.ts","app/category/[category].tsx","lib/creatorTaggedFitnessBrowse.ts","hooks/useDiscoveryCatalogPages.ts","lib/photoProductLabel.ts"],
++    device:["physicalGoveeExactModelCreatorViewer","physicalHueLightingCrossBrandWall","physicalManufacturerLabelConflict","physicalManufacturerLabelOff"],nativeDevice:["nativeVisionSwiftCompiledAndLinked","nativeVisionModuleInstalled"],
++  },
++  pioneerDjModelCreatorReview:{
++    features:["creatorManufacturerModel","creatorTaggedElectronics","officialProductReference"],nativeFeatures:["iphoneVisionCatalog"],groups:[],
++    suites:["pioneerDjPrintedCreatorViewer","pioneerDjPrintedManualFallback","webkitPioneerDjPrintedCreatorViewer","pioneerDjCreatorBrowse","pioneerDjCreatorBrowseOff","webkitPioneerDjCreatorBrowse"],
++    nativeSources:[...nativeVisionSources,"components/TaggedUploadFields.tsx","lib/reviewedManufacturerModelText.ts","app/category/[category].tsx","lib/creatorTaggedFitnessBrowse.ts","hooks/useDiscoveryCatalogPages.ts","lib/photoProductLabel.ts"],
++    device:["physicalPioneerDjExactModelCreatorViewer","physicalManufacturerLabelConflict","physicalManufacturerLabelOff"],nativeDevice:["nativeVisionSwiftCompiledAndLinked","nativeVisionModuleInstalled"],
++  },
+   reviewedThumbnailWall:{
+     features:["reviewedThumbnailWall"],groups:[],suites:["windowedReviewedThumbnailDiscoverOn","windowedReviewedThumbnailDiscoverOff","windowedReviewedThumbnailCategoryOn","windowedReviewedThumbnailOverlap","windowedReviewedThumbnailCrossOrigin"],
+     nativeSources:[],device:["reviewedThumbnailExactBytesAndDetail","reviewedThumbnailBothPrivateBuckets","reviewedThumbnailRetirementAndWithdrawal","reviewedThumbnailScrollQualityAndTransfer","reviewedThumbnailFeatureOff"],
+@@ -779,6 +791,9 @@ const deviceInstructions=Object.freeze({
+   publicSourceHostPreservesExactPublicDestination:"Use a separately authorized fixture website; the original path, repeated query parameters and fragment survive a deliberate handoff. Count only the signed-in attempt, not retailer-confirmed traffic.",
+   publicSourceHostFeatureOff:"Verify the exact disabled review build retains its original product source controls. Do not open any unsafe or real private network address.",
+   physicalAcneStyleCodeReview:"In an authorized Staging pilot read a permitted original tag with an exact reviewed Acne Studios Style ID, or type that exact ID manually. Confirm only the parent, preserve photo and caption, and do not infer size, color, link, or canonical ID.",
++  physicalGoveeExactModelCreatorViewer:"On the exact authorized disposable device, read one full reviewed Govee model field; confirm manually, preserve caption/photo, never infer a variant or link. Publish one permitted photo and use a separate test viewer to confirm exact model filtering and private save. Record abstention instead of assuming unsupported model identity.",
++  physicalHueLightingCrossBrandWall:"In the authorized test account, choose Home lighting, LED strips, and Philips Hue or Govee. Verify exact named photos filter by maker and model; bare Philips, unrelated lights and pending images must not appear as exact matches.",
++  physicalPioneerDjExactModelCreatorViewer:"On the exact authorized disposable device, read an explicit PIONEER DJ model field with literal complete code, confirm manually only; preserve caption/photo and no inferred link or variant. Verify exact safe publication, separate viewer DJ Equipment filter, and private save; do not infer model from its physical appearance.",
+   physicalManufacturerLabelConfirmed:"On the exact authorized Staging device, select a permitted workshop or clothing label with an exact listed model. Confirm the suggestion is manual, unlinked, and does not edit the caption/photo.",
+   physicalCollectionOverviewCovers:"In the exact signed-in device build, open Collections and verify public approved member covers, collected counts, empty or missing-photo placeholders, and tap to enter the exact list. No cover implies all listed photos are available.",
+   physicalCollectionOverviewOlderAndAccount:"With separately authorized synthetic older list members, check bounded cover lookup and retry if naturally unavailable; switch accounts and verify the old album grid and covers disappear.",
+@@ -1227,7 +1242,7 @@ export function assessPrivatePilotEvidence({
+   const reviewedViewerPhotoFixtureMatched=!reviewedViewerPhotoFixtureRequired||nativeReceipt?.fixtures?.reviewedViewerPhoto===true;
+   const reviewedCommunityFixtureRequired=platform!=="web"&&profiles.some(p=>p==="windowedCategory"||p==="windowedTypedDiscover"||p==="scopedTypedDiscover"||p==="reviewedCommunityPhotos"||p==="reviewedFollowingContinuation"||p==="reviewedCreatorWall"||p==="reviewedCreatorWallExpansion"||p==="reviewedCreatorWallServerPages"||p==="reviewedBrandWall"||p==="reviewedBrandWallServerPages"||p==="photoFirstRelatedWall");
+   const reviewedCommunityFixtureMatched=!reviewedCommunityFixtureRequired||nativeReceipt?.fixtures?.reviewedCommunity===true;
+-  const manufacturerModelFixtureRequired=platform==="ios"&&(profiles.includes("reviewedStarrettManual")||profiles.includes("reviewedMitutoyoLegacy")||profiles.includes("reviewedMitutoyoPrecision")||profiles.includes("manufacturerModelReview")||profiles.includes("manufacturerAcneStyle")||profiles.includes("manufacturerRalphStyle")||profiles.includes("manufacturerBoschModel")||profiles.includes("manufacturerHomeModel")||profiles.includes("ninjaHomeCreatorJourney")||profiles.includes("officialBoschProductReference")||profiles.includes("boschPrintedMakerRecovery"));
++  const manufacturerModelFixtureRequired=platform==="ios"&&(profiles.includes("reviewedStarrettManual")||profiles.includes("reviewedMitutoyoLegacy")||profiles.includes("reviewedMitutoyoPrecision")||profiles.includes("manufacturerModelReview")||profiles.includes("manufacturerAcneStyle")||profiles.includes("manufacturerRalphStyle")||profiles.includes("manufacturerBoschModel")||profiles.includes("manufacturerHomeModel")||profiles.includes("ninjaHomeCreatorJourney")||profiles.includes("officialBoschProductReference")||profiles.includes("boschPrintedMakerRecovery")||profiles.includes("lightingModelCreatorReview")||profiles.includes("pioneerDjModelCreatorReview"));
+   const manufacturerModelFixtureMatched=!manufacturerModelFixtureRequired||nativeReceipt?.fixtures?.manufacturerModel===true;
+   const foregroundPrintedFixtureRequired=platform==="ios"&&profiles.includes("foregroundPrintedProductReview");
+   const foregroundPrintedFixtureMatched=!foregroundPrintedFixtureRequired||nativeReceipt?.fixtures?.foregroundPrintedProduct===true;
+@@ -1255,7 +1270,7 @@ export function assessPrivatePilotEvidence({
+   const creatorTaggedWatchFixtureMatched=!creatorTaggedWatchFixtureRequired||nativeReceipt?.fixtures?.creatorTaggedWatch===true;
+   const creatorTaggedFishingFixtureRequired=platform!=="web"&&(profiles.includes("creatorTaggedFishing")||profiles.includes("reviewedMinnKotaFamily")||fishingPrintedParentFixtureRequired);
+   const creatorTaggedFishingFixtureMatched=!creatorTaggedFishingFixtureRequired||nativeReceipt?.fixtures?.creatorTaggedFishing===true;
+-  const creatorTaggedElectronicsFixtureRequired=platform!=="web"&&profiles.some(p=>p==="creatorTaggedElectronics"||p==="creatorLabelRelatedElectronics");
++  const creatorTaggedElectronicsFixtureRequired=platform!=="web"&&profiles.some(p=>p==="creatorTaggedElectronics"||p==="creatorLabelRelatedElectronics"||p==="pioneerDjModelCreatorReview");
+   const creatorTaggedElectronicsFixtureMatched=!creatorTaggedElectronicsFixtureRequired||nativeReceipt?.fixtures?.creatorTaggedElectronics===true;
+   const creatorTaggedVehicleFixtureRequired=platform!=="web"&&profiles.some(p=>p==="creatorTaggedVehicle"||p==="creatorLabelRelatedVehicle");
+   const creatorTaggedVehicleFixtureMatched=!creatorTaggedVehicleFixtureRequired||nativeReceipt?.fixtures?.creatorTaggedVehicle===true;
+@@ -1267,7 +1282,7 @@ export function assessPrivatePilotEvidence({
+   const creatorTaggedEnergyFixtureMatched=!creatorTaggedEnergyFixtureRequired||nativeReceipt?.fixtures?.creatorTaggedEnergy===true;
+   const reviewedPrivateCreatorTagsFixtureMatched=!reviewedPrivateCreatorTagsFixtureRequired||(nativeReceipt?.fixtures?.reviewedPrivateCreatorTags===true&&nativeReceipt?.fixtures?.reviewedViewerWall===true&&nativeReceipt?.fixtures?.creatorTaggedHome===true);
+   const reviewedPrivateCreatorWallFixtureMatched=!reviewedPrivateCreatorTagsFixtureRequired||nativeReceipt?.fixtures?.reviewedViewerWall===true;
+-  const creatorTaggedHomeFixtureRequired=platform!=="web"&&profiles.some(p=>p==="creatorTaggedHome"||p==="ninjaHomeCreatorJourney"||p==="reviewedPrivateCreatorTags"||p==="creatorTaggedEnergy"||p==="creatorTaggedFoodDepartment"||p==="creatorTaggedClothing"||p==="creatorTaggedVehicle"||p==="creatorTaggedElectronics");
++  const creatorTaggedHomeFixtureRequired=platform!=="web"&&profiles.some(p=>p==="creatorTaggedHome"||p==="lightingModelCreatorReview"||p==="pioneerDjModelCreatorReview"||p==="ninjaHomeCreatorJourney"||p==="reviewedPrivateCreatorTags"||p==="creatorTaggedEnergy"||p==="creatorTaggedFoodDepartment"||p==="creatorTaggedClothing"||p==="creatorTaggedVehicle"||p==="creatorTaggedElectronics");
+   const creatorTaggedHomeFixtureMatched=!creatorTaggedHomeFixtureRequired||nativeReceipt?.fixtures?.creatorTaggedHome===true;
+   const creatorTaggedWorkshopFixtureRequired=platform!=="web"&&profiles.some(p=>p==="reviewedStarrettManual"||p==="reviewedMitutoyoLegacy"||p==="reviewedMitutoyoPrecision"||p==="creatorTaggedWorkshop"||p==="reviewedMakitaWorkshopJourney");
+   const creatorTaggedWorkshopFixtureMatched=!creatorTaggedWorkshopFixtureRequired||nativeReceipt?.fixtures?.creatorTaggedWorkshop===true;
+diff --git a/scripts/test-assess-private-pilot-evidence.mjs b/scripts/test-assess-private-pilot-evidence.mjs
+index a32c7326..7fa109c9 100644
+--- a/scripts/test-assess-private-pilot-evidence.mjs
++++ b/scripts/test-assess-private-pilot-evidence.mjs
+@@ -1565,3 +1565,20 @@ test("JPEG privacy review is explicit Safari-only, not implied by the ordinary p
+  assert.equal(browserOnly.deploymentAuthorized,false);
+  assert.equal(browserOnly.physicalDeviceIndependentlyVerified,false);
+ });
++
++test("optional lighting and DJ model review remains source-bound and requires exact physical, browser, metadata and iOS-specific fixture evidence",()=>{
++ for(const [profile,deviceKey,requiredSuite] of [
++  ["lightingModelCreatorReview","physicalGoveeExactModelCreatorViewer","goveePrintedModelCreatorViewer"],
++  ["pioneerDjModelCreatorReview","physicalPioneerDjExactModelCreatorViewer","pioneerDjPrintedCreatorViewer"],
++ ]){
++  for(const platform of ["web","ios"]){
++   const r=assessPrivatePilotEvidence({...opts,platform,profiles:[profile]});
++   assert.equal(r.state,"review-blocked");assert.equal(r.deploymentAuthorized,false);assert.equal(r.physicalDeviceIndependentlyVerified,false);
++   assert.ok(r.browserGate.required.some(x=>x.suite===requiredSuite&&x.status==="missing"));
++   assert.equal(r.blankAttestationTemplates.device.checks[deviceKey],null);
++   assert.equal(r.blankAttestationTemplates.metadata.checks.creator_product_label_metadata_ready,null);
++   assert.ok(r.plan.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW"));
++   if(platform==="ios"){assert.equal(r.nativeSources.manufacturerModelFixtureRequired,true);assert.equal(r.nativeSources.manufacturerModelFixtureMatched,false);assert.equal(r.blankAttestationTemplates.device.checks.nativeVisionSwiftCompiledAndLinked,null);}
++  }
++ }
++});
