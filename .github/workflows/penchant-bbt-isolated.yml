@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Pioneer DJ calibrated paired OCR Chromium
+          - group: DJ marked creator and fallback Chromium
             engine: chromium
-            mode: derivative
-            suites: ''
-          - group: Pioneer DJ calibrated paired OCR WebKit
+            mode: app
+            suites: --suite pioneerDjPrintedCreatorViewer --suite pioneerDjPrintedManualFallback
+          - group: DJ marked creator and viewer WebKit
             engine: webkit
-            mode: derivative
-            suites: ''
-          - group: Pioneer DJ exact readiness and calibrated native policy
+            mode: app
+            suites: --suite webkitPioneerDjPrintedCreatorViewer
+          - group: DJ creator fixture policy and TypeScript
             engine: native
             mode: policy
             suites: ''
@@ -5740,6 +5740,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 4-file pioneer-dj-paired-ocr-and-readiness overlay.")
           PYOVERLAY
+      - name: Verify exact pioneer-dj-marked-creator-viewer overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/pioneer-dj-marked-creator-viewer")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="e326432931699205a16d0f9d0ce6f237459c02d369490ede4f1eec25876de317" and len(m["files"])==3
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="5b38e7fea23904bf946f6a093d24b1f9fc26c9a73f820ec41677c7c86aa71294"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 3-file pioneer-dj-marked-creator-viewer overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -5748,11 +5769,8 @@ jobs:
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/build-reviewed-manufacturer-model-roster.mjs --check
-          EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=1 node --test scripts/test-reviewed-pioneer-dj-marked-model.mjs scripts/test-reviewed-pioneer-dj-catalog.mjs scripts/test-reviewed-manufacturer-model-text.mjs scripts/test-reviewed-govee-marked-model.mjs scripts/test-staging-pioneer-dj-readiness.mjs
-          EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=0 node --test scripts/test-reviewed-pioneer-dj-marked-model.mjs scripts/test-reviewed-pioneer-dj-catalog.mjs scripts/test-reviewed-manufacturer-model-text.mjs scripts/test-reviewed-govee-marked-model.mjs
+          node --test scripts/test-pilot-regressions.mjs scripts/test-reviewed-pioneer-dj-marked-model.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --manufacturer-model-fixture "app/(tabs)/upload.tsx"
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'
@@ -5786,4 +5804,6 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-loopback-route-transport.mjs
+          npm ci --ignore-scripts --no-audit --no-fund --prefix tools/local-label-ocr
+          node tools/local-label-ocr/stage-assets.mjs
           timeout --kill-after=10s 360s node scripts/pilot-regressions.mjs $SUITES

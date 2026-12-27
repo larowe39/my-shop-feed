@@ -1,0 +1,24 @@
+{
+  "baseSource": "c98d1e63f3cf1db737b88ec82123c06e7f2cf88c",
+  "candidateSource": "f70af3535a431afbbdd165641bb27115824d1c1c",
+  "baseOverlaySha256": "e326432931699205a16d0f9d0ce6f237459c02d369490ede4f1eec25876de317",
+  "patchSha256": "5b38e7fea23904bf946f6a093d24b1f9fc26c9a73f820ec41677c7c86aa71294",
+  "scope": "Synthetic test-only local Pioneer DJ exact marked model manual review, draft preservation, publish, viewer funnel and save retry. No runtime source change.",
+  "files": [
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "c0143b65051a5ae0be416a87ec6a241ab68b1a670d5c10c5f42392686115ce62",
+      "afterSha256": "de401824c9ef157a3c4dd17e4dd57670a68640fa9f59d1f42b7754c9d46e0461"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "dc309125edc888d4d007b03d405d219cfac5ae44b643076a1d1687551dad2a6a",
+      "afterSha256": "d7d4b61d5b7730fce41ef82e0d698589519aacab7dad9f1e6e36f73e76a6a0f8"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "1fb9e1f6660cfba78b8321d226395c77cfddc239cad90953d76c9fcccea8d327",
+      "afterSha256": "68b78f7351c57f2826051b10451eb16bec71c10b72f53c921a2c43858a995f47"
+    }
+  ]
+}
