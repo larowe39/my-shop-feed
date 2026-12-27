@@ -1,0 +1,69 @@
+diff --git a/scripts/test-web-jpeg-privacy-diagnostic.mjs b/scripts/test-web-jpeg-privacy-diagnostic.mjs
+new file mode 100644
+index 00000000..bb25a993
+--- /dev/null
++++ b/scripts/test-web-jpeg-privacy-diagnostic.mjs
+@@ -0,0 +1,63 @@
++import {createServer} from "node:http";
++import {once} from "node:events";
++import {readFile} from "node:fs/promises";
++import assert from "node:assert/strict";
++import {test} from "node:test";
++import ts from "typescript";
++import {chromium,webkit} from "playwright-core";
++const root=new URL("../",import.meta.url);
++const modules=["webJpegDerivative.ts","jpegPrivacyReview.ts","stagingHeicUpload.ts","catalogReadDeadline.ts","browserLabelBitmap.ts","readLocalWebLabel.ts"];
++test("diagnostic only: observe actual synthetic browser JPEG encoder marker layout",{timeout:30000},async()=>{
++  const scripts=new Map(await Promise.all(modules.map(async file=>[file,ts.transpileModule(await readFile(new URL("lib/"+file,root),"utf8"),
++   {compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText])));
++  const unexpected=[];const server=createServer((req,res)=>{
++    const url=new URL(req.url,"http://127.0.0.1");res.setHeader("Content-Security-Policy","default-src 'self'; script-src 'self'; img-src 'self' blob:; connect-src 'none'; object-src 'none'");
++    if(req.method!=="GET"||url.search){unexpected.push(url.pathname);res.writeHead(404).end();return;}
++    if(url.pathname==="/"||url.pathname==="/favicon.ico"){res.setHeader("Content-Type","text/html");res.end("<!doctype html><title>Local upload copy</title>");return;}
++    const module=url.pathname.slice(1),code=scripts.get(module)??scripts.get(module+".ts");
++    if(code===undefined){unexpected.push(url.pathname);res.writeHead(404).end();return;}
++    res.setHeader("Content-Type","text/javascript");res.end(code);
++  });
++  server.listen(0,"127.0.0.1");await once(server,"listening");const origin="http://127.0.0.1:"+server.address().port;let browser;
++  try{
++    browser=process.env.PENCHANT_LOCAL_LABEL_WEBKIT_PATH?await webkit.launch({executablePath:process.env.PENCHANT_LOCAL_LABEL_WEBKIT_PATH}):await chromium.launch({executablePath:process.env.PENCHANT_CHROMIUM_PATH||undefined,args:["--no-sandbox","--disable-background-networking","--host-resolver-rules=MAP * ~NOTFOUND,EXCLUDE 127.0.0.1"]});
++    const context=await browser.newContext();await context.route("**/*",r=>{
++      if(r.request().url().startsWith(origin+"/")&&r.request().method()==="GET")return r.continue();unexpected.push("outbound-or-write");return r.abort();
++    });
++    const page=await context.newPage();await page.goto(origin);
++    const result=await page.evaluate(async()=>{
++      globalThis.process={env:{}};
++      const {webJpegDerivative}=await import("/webJpegDerivative"),{inspectJpegPrivacyEnvelope}=await import("/jpegPrivacyReview");
++      const c=document.createElement("canvas");c.width=32;c.height=24;const g=c.getContext("2d");g.fillStyle="#c1945a";g.fillRect(0,0,32,24);
++      const source=await new Promise(resolve=>c.toBlob(resolve,"image/jpeg",.9));
++      const original=new Uint8Array(await source.arrayBuffer());
++      const markers=bytes=>{
++        const list=[];let p=2;
++        while(p+4<bytes.length&&bytes[p]===255){const m=bytes[p+1];if(m===218)break;const len=bytes[p+2]*256+bytes[p+3];list.push([m,len]);if(len<2)break;p+=2+len;}
++        return list;
++      };
++      const cases=[];
++      for(const kind of ["original","comment","xmp"]){
++        const marker=kind==="comment"?254:225,payload=new TextEncoder().encode(kind==="comment"?"SYNTHETIC_COMMENT":"http://ns.adobe.com/xap/1.0/\0SYNTHETIC_PRIVATE_METADATA");
++        const chosen=kind==="original"?source:new Blob([original.slice(0,2),Uint8Array.of(255,marker,(payload.length+2)>>8,(payload.length+2)&255),payload,original.slice(2)],{type:"image/jpeg"});
++        const bytes=new Uint8Array(await chosen.arrayBuffer()),row={kind,source:inspectJpegPrivacyEnvelope(bytes),sourceMarkers:markers(bytes)};
++        try{
++          const copy=await webJpegDerivative(chosen,new AbortController().signal,true,false);
++          const output=new Uint8Array(await copy.blob.arrayBuffer());
++          row.output=inspectJpegPrivacyEnvelope(output);row.outputMarkers=markers(output);row.copySize=[copy.width,copy.height];
++          try{await webJpegDerivative(chosen,new AbortController().signal,true,true);row.reviewAccepted=true;}catch{row.reviewAccepted=false;}
++        }catch(e){row.decodeFailed=true;row.failure=e.message==="Local JPEG copy unavailable"?"local-copy-unavailable":"other-local-copy-failure";}
++        const after=new Uint8Array(await chosen.arrayBuffer());row.unchanged=bytes.length===after.length&&bytes.every((b,i)=>b===after[i]);cases.push(row);
++      }
++      return {cases,nativeBitmap:typeof createImageBitmap==="function"};
++    });
++    console.log("Synthetic encoder observations (marker codes and lengths only):",JSON.stringify(result));
++    assert.equal(result.cases.length,3);
++    for(const row of result.cases){
++      assert.equal(row.unchanged,true);
++      if(row.output)assert.equal(row.reviewAccepted,row.output.status==="no-optional-metadata");
++      else assert.equal(row.decodeFailed,true);
++    }
++    assert.deepEqual(unexpected,[]);
++  }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
++});

@@ -1,0 +1,14 @@
+{
+  "baseSource": "2f58270b4b360e2d1a0e0bd9887f5024f2d765f6",
+  "candidateSource": "1d0a244589656a471f714f041ab3d3792227c217",
+  "baseOverlaySha256": "d8266f4e25d746c9646350d91daa5529ecd14a6821715ce863d2010b00082bfe",
+  "patchSha256": "c3d52915af5b15433493b0bdb636e03de065e9d81bf3cd5931bdda52afedf8e1",
+  "scope": "Diagnostic-only synthetic output marker codes and lengths; no metadata payload or real images.",
+  "files": [
+    {
+      "path": "scripts/test-web-jpeg-privacy-diagnostic.mjs",
+      "beforeSha256": null,
+      "afterSha256": "054f4518a6baba030aa74a9d3eebf95aa9fdc1ac143bfeba3fd98d35e47b1719"
+    }
+  ]
+}

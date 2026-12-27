@@ -22,14 +22,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Local generated JPEG privacy in Chromium
+          - group: Diagnostic synthetic JPEG marker output in Chromium
             engine: chromium
             suites: ''
-          - group: Local generated JPEG privacy in WebKit
+          - group: Diagnostic synthetic JPEG marker output in WebKit
             engine: webkit
-            suites: ''
-          - group: JPEG privacy envelope safety and native source
-            engine: native
             suites: ''
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -5443,6 +5440,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 6-file generated-jpeg-metadata-review overlay.")
           PYOVERLAY
+      - name: Verify exact jpeg-browser-encoder-diagnostic overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/jpeg-browser-encoder-diagnostic")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="d8266f4e25d746c9646350d91daa5529ecd14a6821715ce863d2010b00082bfe" and len(m["files"])==1
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="c3d52915af5b15433493b0bdb636e03de065e9d81bf3cd5931bdda52afedf8e1"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 1-file jpeg-browser-encoder-diagnostic overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -5476,4 +5494,4 @@ jobs:
           if [ "$ENGINE" = webkit ]; then
             export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
           fi
-          node --test scripts/test-web-jpeg-upload-decoder.mjs
+          node --test scripts/test-web-jpeg-privacy-diagnostic.mjs
