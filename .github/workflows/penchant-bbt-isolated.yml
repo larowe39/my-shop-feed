@@ -22,11 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Current integrated core corrected privacy notice case
-            engine: chromium
-            mode: app
-            suites: '--suite cumulativeRootClassicalCorroborationJourney --keep-going'
-          - group: Exact corrected integrated summary policy
+          - group: Private source-link Ledger reporting and comparison
             engine: policy
             mode: policy
             suites: ''
@@ -6702,6 +6698,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified three exact fixture and summary tooling files; no application runtime change.")
           PYOVERLAY
+      - name: Verify exact private source-link Ledger topic overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/private-source-ledger-triage")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="b25328735fef7946365a7e540e340a06d995141940d283b3fad04d0f88037592" and len(m["files"])==4
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="9cc256df6ff27e07516c9272ec2e5964ff9b7b513d1c0c85d2a7bae8d319c001"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("app/","lib/","scripts/"))
+            assert sha(path.read_bytes())==f["beforeSha256"], f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified four exact private Ledger reporting files; no real feedback or deployment.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -6718,12 +6735,12 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify fixed historical suite set and exact separate optional-source gate
+      - name: Verify private source-link feedback topics and aggregate-only comparison
         if: matrix.mode == 'policy'
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-native-pilot-receipt.mjs scripts/test-canonical-mode-routing.mjs scripts/test-summarize-integrated-core-recheck.mjs
+          node --test scripts/test-feedback-topic-mentions.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-compare-separate-ledger-exports.mjs scripts/test-feedback-ledger-csv.mjs scripts/test-recognition-diagnostic-ledger.mjs
       - name: Verify current exact integrated photo-led core case segment
         if: matrix.mode == 'app'
         timeout-minutes: 12

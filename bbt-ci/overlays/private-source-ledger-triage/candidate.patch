@@ -1,0 +1,104 @@
+diff --git a/lib/feedbackTopics.mjs b/lib/feedbackTopics.mjs
+index d6bcff58..6b9f1cf0 100644
+--- a/lib/feedbackTopics.mjs
++++ b/lib/feedbackTopics.mjs
+@@ -125,6 +125,8 @@ export function ledgerTopicMentions(body, { surface } = {}) {
+     // Report the symptom explicitly described on the composer, not guesses
+     // about storage, recognition, or whether a database write happened.
+     const studioRules = [
++      ["post-retained-source-review", /\b(?:this official page may describe a different item(?:[.! ]+review or remove it before posting)?|(?:the |my |this )?retained (?:official )?source link (?:review |warning )?(?:wouldn[’']t go away|didn[’']t disappear|is stuck|was stuck|kept showing)|(?:couldn[’']t|could not|can[’']t|cannot) (?:dismiss|clear|resolve) (?:the |my |this )?retained (?:official )?source link (?:review|warning))\b/i],
++      ["post-source-link-validation", /\b(?:fix or remove the optional source link|enter an http\(s\) store link|(?:couldn[’']t|could not|can[’']t|cannot) (?:correct|remove|clear) (?:the |my |this )?invalid (?:optional )?source link)\b/i],
+       ["post-starter-catalog-check-incomplete", /\b(?:only some catalog (?:results|matches) (?:were|could be) checked for (?:my |the )?starter category|(?:my |the )?starter category catalog check (?:was incomplete|didn[’']t finish))\b/i],
+       ["post-missing-brand-suggestion", /\b(?:missing brand suggestion|brand (?:was |is )?missing from (?:the )?(?:catalog |brand )?suggestions|no matching brands? (?:came up|appeared|were shown))\b/i],
+       ["post-missing-product-suggestion", /\b(?:missing product suggestion|product (?:was |is )?missing from (?:the )?(?:catalog |product )?suggestions|no matching products? (?:came up|appeared|were shown))\b/i],
+diff --git a/scripts/summarize-feedback-ledger.mjs b/scripts/summarize-feedback-ledger.mjs
+index c505c0d8..69137820 100644
+--- a/scripts/summarize-feedback-ledger.mjs
++++ b/scripts/summarize-feedback-ledger.mjs
+@@ -217,6 +217,8 @@ const TOPIC_LABELS = Object.freeze({
+   "account-profile-editor-stalled": "Edit Profile not loading",
+   "account-profile-save-unconfirmed": "Profile save awaiting confirmation",
+   "post-edit-save-unconfirmed": "Post edit awaiting confirmation",
++  "post-retained-source-review": "Retained official page review",
++  "post-source-link-validation": "Optional source link validation",
+   "post-photo-size-limit": "Photo reported too large to upload",
+   "post-local-copy-failed": "Local JPEG copy could not be prepared",
+   "post-local-label-preparation-failed": "Local label reader preparation or execution failure",
+@@ -309,6 +311,8 @@ const STUDIO_FIRST_CHECKS = Object.freeze({
+   "post:post-curved-label-review": "Use a disposable curved package photo; frame the printed brand, choose the ink color, verify that a possible brand requires explicit confirmation and does not infer a product. Keep manual entry, original photo and caption available when it abstains.",
+   "post:post-care-label-marker-confirmation": "Use a permitted disposable care-label photo with a clear code and unclear marker. Confirm that the person must verify the marker before the optional product suggestion; manual entry, original photo and caption must remain available.",
+ 
++  "post:post-retained-source-review": "On a disposable draft, explicitly add the reviewed page, clear the product tag and change only surrounding whitespace; verify the warning remains until a deliberate different manual link or removal, without opening the retailer. Preserve the photo and caption.",
++  "post:post-source-link-validation": "Use a disposable draft with an invalid URL; verify the creator can correct or remove the optional link while the photo and caption remain. No post should be attempted while the invalid link remains.",
+   "post:post-photo-size-limit": "Use a disposable still PNG below the local preparation cap, check the definite size rejection and explicit smaller copy or replacement; do not infer this from generic HTTP 400.",
+   "post:post-local-copy-failed": "Keep the original and caption. On the actual permitted device, check the supported still image and explicit local copy; do not silently convert or repeatedly submit it.",
+   "post:post-local-label-preparation-failed": "Verify the local File, reader startup and bounded crop. Do not infer a missing brand or failed post from a label reader preparation problem.",
+diff --git a/scripts/test-feedback-topic-mentions.mjs b/scripts/test-feedback-topic-mentions.mjs
+index d9d11551..50a2bc81 100644
+--- a/scripts/test-feedback-topic-mentions.mjs
++++ b/scripts/test-feedback-topic-mentions.mjs
+@@ -154,3 +154,28 @@ test("uncertain Storage acceptance is separately reported from refusal and post-
+   const mentions=ledgerTopicMentions(line,{surface:"post"});assert.ok(mentions.includes("post-photo-transfer-unconfirmed"));assert.ok(!mentions.includes("post-photo-transfer-rejected"));assert.ok(!mentions.includes("post-publish-unconfirmed"));assert.ok(!ledgerTopicMentions(line,{surface:"feed"}).includes("post-photo-transfer-unconfirmed"));
+  }
+ });
++
++test("creator source review and invalid optional links have separate private triage, not external navigation failures",()=>{
++ const retained="post-retained-source-review",validation="post-source-link-validation";
++ const t=(body,surface="post")=>ledgerTopicMentions(body,{surface});
++ for(const text of [
++   "This official page may describe a different item. Review or remove it before posting.",
++   "The retained source link warning wouldn't go away after I cleared the product tag.",
++   "I couldn't dismiss the retained source link warning.",
++ ]) {
++   assert.ok(t(text).includes(retained),text);assert.ok(!t(text).includes(validation),text);
++   assert.ok(!t(text,"photo").includes(retained),text);
++ }
++ for(const text of [
++   "Fix or remove the optional source link. Your photo and caption are still here.",
++   "Enter an HTTP(S) store link, like brand.com/product.",
++   "I couldn't remove the invalid optional source link.",
++ ]) {
++   assert.ok(t(text).includes(validation),text);assert.ok(!t(text).includes(retained),text);
++   assert.ok(!t(text,"feed").includes(validation),text);
++ }
++ for(const text of ["I left the optional source link blank, which was fine.","I removed the retained source link and posted successfully.","I opened a retailer link after seeing the photo.","The retained source link warning was helpful."]) {
++   assert.ok(!t(text).includes(retained),text);assert.ok(!t(text).includes(validation),text);
++ }
++ assert.ok(!t("This source link isn’t available.", "photo").includes(validation));
++});
+diff --git a/scripts/test-summarize-feedback-ledger.mjs b/scripts/test-summarize-feedback-ledger.mjs
+index ef6780aa..aa302f0c 100644
+--- a/scripts/test-summarize-feedback-ledger.mjs
++++ b/scripts/test-summarize-feedback-ledger.mjs
+@@ -946,3 +946,31 @@ test("native weak drinkware diagnostic counts one fixed user-reported mention pe
+  assert.deepEqual(report.recognitionDiagnosticReports,[{reader:"iphone-label",outcome:"native-drinkware-weak-label",count:2,blocked:1,disliked:1,suggestion:0}]);
+  assert.doesNotMatch(JSON.stringify(report),/HYDRO FLASK|PRIVATE_FIXTURE|\.91/);
+ });
++
++test("private operator first checks distinguish retained official source review from invalid optional link input",()=>{
++ const cli=new URL("./summarize-feedback-ledger.mjs",import.meta.url);
++ const rows=[
++  {...entry(1101,"blocked",2,"post"),body:"This official page may describe a different item. Review or remove it before posting. https://example.invalid/private-source-review"},
++  {...entry(1102,"blocked",2,"post"),body:"Fix or remove the optional source link. Your photo and caption are still here. fixture-private@example.invalid"},
++  {...entry(1103,"suggestion",2,"post"),body:"Leaving the optional source link blank worked."},
++  {...entry(1104,"blocked",2,"photo"),body:"I could not open the optional product source."},
++ ];
++ const report=summarizeLedger(rows,{expected:rows.length});
++ assert.equal(report.total,4);
++ for(const topic of ["post-retained-source-review","post-source-link-validation","photo-source-launch-failed"]){
++  assert.equal(report.topicMentions.find(x=>x.topic===topic)?.count,1,topic);
++ }
++ assert.doesNotMatch(JSON.stringify(report),/private-source-review|fixture-private|example\.invalid/);
++ const prior={...entry(1105,"blocked",1,"post"),body:"Fix or remove the optional source link. Previous private contact fixture@example.invalid."};
++ const compared=compareLedgerWindows([...rows,prior],{from:"2026-10-02T00:00:00Z",until:"2026-10-03T00:00:00Z",expected:4,expectedPrevious:1});
++ for(const [topic,current,previous] of [["post-retained-source-review",1,0],["post-source-link-validation",1,1]]){
++  const delta=compared.topicMentions.find(x=>x.topic===topic);
++  assert.deepEqual({current:delta.current,previous:delta.previous,change:delta.change},{current,previous,change:current-previous});
++ }
++ assert.doesNotMatch(JSON.stringify(compared),/private-source-review|fixture-private|example\.invalid/);
++ for(const [i,expected] of [[0,/Retained official page review: .*clear the product tag.*whitespace.*without opening/i],[1,/Optional source link validation: .*correct or remove.*photo and caption/i]]){
++  const rendered=spawnSync(process.execPath,[cli.pathname,"--expected","1","--format","markdown"],{input:JSON.stringify([rows[i]]),encoding:"utf8"});
++  assert.equal(rendered.status,0,rendered.stderr);assert.match(rendered.stdout.split("## Suggested first checks")[1],expected);
++  assert.doesNotMatch(rendered.stdout,/private-source-review|fixture-private|example\.invalid/);
++ }
++});
