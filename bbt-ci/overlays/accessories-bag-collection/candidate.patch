@@ -1,0 +1,118 @@
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 2c58e2e0..a8b6445a 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -10,7 +10,7 @@ export function canonicalCategoryScenario(mode){
+ 
+ 
+ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufacturerModelMode="",knownBrandMode="",repCreatorViewerJourney=false,homeCreatorViewerJourney=false,clothingMode="",socketSetMode="",workshopPackageSourceMode="",ridingGearMode="",weakMakerGuidanceMode="",weakMakerLedgerMode=false}={}){
+- if(mode==="accessories-tagged"&&["bag-manual-on","bag-manual-off"].includes(knownBrandMode))return knownBrandMode;
++ if(mode==="accessories-tagged"&&["bag-manual-on","bag-manual-off","bag-manual-collection"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"&&["on","off","mixed"].includes(ridingGearMode))return "riding-gear-"+ridingGearMode;
+  if(mode==="workshop-tagged"&&["gearwrench-package-source","gearwrench-package-source-off"].includes(workshopPackageSourceMode))return workshopPackageSourceMode;
+  if(mode==="workshop-tagged"&&["tekton","gearwrench","gearwrench-off"].includes(socketSetMode))return socketSetMode;
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 65bf0d1b..fbda1ed8 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -408,9 +408,11 @@ const baseSuites = Object.freeze({
+   owalaPrintedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"owala-manual",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"owala-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitOwalaPrintedCreatorViewer:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"owala-manual",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"owala-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   bagCreatorViewerOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bag-manual-on",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bag-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCESSORIES_CREATOR:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"accessories-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  bagCreatorCollectionJourney:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bag-manual-collection",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bag-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCESSORIES_CREATOR:"on",PENCHANT_SMOKE_BAG_CREATOR_COLLECTION_JOURNEY:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"accessories-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   bagCreatorSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bag-manual-on",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bag-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCESSORIES_CREATOR:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"accessories-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   bagCreatorViewerOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bag-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bag-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCESSORIES_CREATOR:"off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"accessories-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitBagCreatorViewerOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bag-manual-on",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bag-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCESSORIES_CREATOR:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"accessories-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitBagCreatorCollectionJourney:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bag-manual-collection",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bag-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCESSORIES_CREATOR:"on",PENCHANT_SMOKE_BAG_CREATOR_COLLECTION_JOURNEY:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"accessories-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitBagCreatorSourceOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bag-manual-on",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bag-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCESSORIES_CREATOR:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"accessories-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitBagCreatorViewerOff:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bag-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bag-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCESSORIES_CREATOR:"off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"accessories-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   owalaTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"owala-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"owala-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 46ef0fbd..3546a306 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -305,6 +305,7 @@ const weakMakerGuidanceMode=process.env.PENCHANT_SMOKE_WEAK_MAKER_GUIDANCE;
+ const weakMakerLedgerMode=process.env.PENCHANT_SMOKE_WEAK_MAKER_LEDGER==="1";
+ const homeCreatorViewerJourney=process.env.PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER==="1";
+ const homeCreatorCollectionJourney=process.env.PENCHANT_SMOKE_HOME_CREATOR_COLLECTION_JOURNEY==="1";
++const bagCreatorCollectionJourney=process.env.PENCHANT_SMOKE_BAG_CREATOR_COLLECTION_JOURNEY==="1";
+ const fashionCatalogFunnel=process.env.PENCHANT_SMOKE_FASHION_CATALOG_FUNNEL==="1";
+ const collectFilteredCategory = process.env.PENCHANT_SMOKE_CENTERED_CATEGORY_COLLECTION === "1";
+ const centeredCategorySelection = process.env.PENCHANT_SMOKE_CENTERED_CATEGORY_SELECTION === "1";
+@@ -767,7 +768,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(energyCreatorJourney?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_ENERGY_BROWSE:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1"}:{}),
+       ...(creatorTaggedEnergyMode?{EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorTaggedEnergyMode==="on"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_ENERGY_BROWSE:"1"}:{})}:{}),
+       ...((homeCreatorViewerJourney||["on","older","switch"].includes(creatorTaggedHomeMode))?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_HOME_BROWSE:"1",...(["older","switch"].includes(creatorTaggedHomeMode)?{EXPO_PUBLIC_PENCHANT_PAGED_FOR_YOU_FEED:"1",EXPO_PUBLIC_PENCHANT_PAGED_CATEGORY_PHOTOS:"1"}:{})}:{}),
+-      ...(homeCreatorCollectionJourney?{EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_GESTURES:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_COLLECTION_HOLD:"1",EXPO_PUBLIC_PENCHANT_DISCOVER_COLLECTION_WEB_DRAG:"1",EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_OWNER_PROFILE_POST_TABS:"1",EXPO_PUBLIC_PENCHANT_PAGED_DISCOVER:"1",EXPO_PUBLIC_PENCHANT_PAGED_PHOTO_WALL:"1"}:{}),
++      ...((homeCreatorCollectionJourney||bagCreatorCollectionJourney)?{EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_GESTURES:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_COLLECTION_HOLD:"1",...(process.env.PENCHANT_SMOKE_WEBKIT_APP==="1"?{}:{EXPO_PUBLIC_PENCHANT_DISCOVER_COLLECTION_WEB_DRAG:"1"}),EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_OWNER_PROFILE_POST_TABS:"1",EXPO_PUBLIC_PENCHANT_PAGED_DISCOVER:"1",EXPO_PUBLIC_PENCHANT_PAGED_PHOTO_WALL:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_INSULATION_MIXED_FIXTURE==="1"?{EXPO_PUBLIC_PENCHANT_PHOTO_FIRST_RELATED_WALL:"1",...(creatorTaggedHomeMode==="on"?{EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_RELATED_WALL:"1"}:{})}:{}),
+       ...(process.env.PENCHANT_SMOKE_ACCESSORIES_CREATOR==="on"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_ACCESSORIES_BROWSE:"1"}:{}),
+       ...(canonicalCategoryMode?{EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(canonicalCategoryMode==="off"?{}:{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1"})}:{}),
+@@ -17496,7 +17497,7 @@ test(discoveryPhotoRecovery
+         await page.getByPlaceholder("Password", {exact:true}).fill(testerPassword);
+         await page.getByRole("button", {name:"Sign in",exact:true}).click();
+         let newPhotoLikes=0,ownerLikes=false;
+-        const collectionName="Synthetic kitchen collection";
++        const collectionName=expectedCatalog?.category==="accessories"?"Synthetic bag collection":"Synthetic kitchen collection";
+         if(expectedCatalog?.creatorCollection){
+           // The creator's and viewer's Like rows stay distinct; this mock
+           // only permits the exact viewer/photo pair and no silent Save.
+@@ -17593,17 +17594,22 @@ test(discoveryPhotoRecovery
+         if(expectedCatalog?.creatorCollection){
+           await searched.and(page.getByTestId("discover-double-tap-photo")).waitFor();
+           await searched.click({trial:true});await searched.locator("img").evaluate(i=>i.decode());
+-          const cdp=await context.newCDPSession(page),box=await searched.boundingBox();assert.ok(box?.width&&box?.height);
++          const cdp=appWebKit?null:await context.newCDPSession(page),box=await searched.boundingBox();assert.ok(box?.width&&box?.height);
+           const point={x:Math.round(box.x+box.width/2),y:Math.round(box.y+box.height/2),id:2};
+-          const touch=async()=>{await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[point]});await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});};
++          if(appWebKit)await page.evaluate(()=>{window.__bagTouchEvidence=[];for(const type of ["touchstart","touchend"])document.addEventListener(type,e=>window.__bagTouchEvidence.push({type,trusted:e.isTrusted,count:e.changedTouches.length}),{capture:true});});
++          const touch=async()=>{if(appWebKit){await page.touchscreen.tap(point.x,point.y);return;}await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[point]});await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});};
+           await touch();await touch();await visibleText("♥ Liked").waitFor();assert.equal(newPhotoLikes,1);
+           await touch();await touch();await visibleText("♥ Liked").waitFor();assert.equal(newPhotoLikes,1);
+-          assert.equal(new URL(page.url()).pathname,"/category/home");
+-          const dialog=page.getByRole("dialog");await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[point]});
++          assert.equal(new URL(page.url()).pathname,"/category/"+expectedCatalog.category);
++          if(appWebKit){const touches=await page.evaluate(()=>window.__bagTouchEvidence);assert.equal(touches.length,8);assert.ok(touches.every(t=>t.trusted&&t.count===1));}
++          const dialog=page.getByRole("dialog");
++          if(appWebKit)await searched.press("Shift+F10");else await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[point]});
+           await dialog.getByText("Organize photo",{exact:true}).waitFor();await dialog.getByTestId("collection-held-photo-preview").waitFor();
+-          const add=dialog.getByRole("button",{name:"Add to list: "+collectionName,exact:true});await add.waitFor();const dest=await add.boundingBox();assert.ok(dest?.height&&dest?.width);
++          const add=dialog.getByRole("button",{name:"Add to list: "+collectionName,exact:true});await add.waitFor();
++          if(appWebKit){await add.tap();await dialog.getByRole("button",{name:"Remove from list: "+collectionName,exact:true}).waitFor();}
++          else{const dest=await add.boundingBox();assert.ok(dest?.height&&dest?.width);
+           await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{id:2,x:Math.round(dest.x+dest.width/2),y:Math.round(dest.y+dest.height/2)}]});
+-          await dialog.getByTestId("collection-drag-ghost").waitFor();await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
++          await dialog.getByTestId("collection-drag-ghost").waitFor();await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});}
+           await dialog.getByText("Added to "+collectionName+".",{exact:true}).waitFor();await dialog.getByRole("button",{name:"Done organizing",exact:true}).tap();await dialog.waitFor({state:"hidden"});assert.equal(state.commerceBuyerSaved,false);
+           await page.getByRole("button",{name:"Back from category",exact:true}).press("Enter");await page.getByRole("tab",{name:/Profile$/}).click();
+           const open=async()=>{await page.getByRole("tab",{name:"Collections",exact:true}).press("Enter");await page.getByRole("button",{name:"Open private list: "+collectionName,exact:true}).press("Enter");await searched.waitFor();};
+@@ -18574,7 +18580,7 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Glencairn","Glencairn Water Jug",{id:null,category:"home",creatorLeaf:"Drinkware"});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
+-        if(knownBrandMode==="bag-manual-on"||knownBrandMode==="bag-manual-off"){
++        if(["bag-manual-on","bag-manual-off","bag-manual-collection"].includes(knownBrandMode)){
+           const original=await labelBytes(["PEAK DESIGN"]);
+           const button=name=>page.getByRole("button",{name,exact:true});
+           await pickPhoto(original,"fixture-peak-design-bag.png");
+@@ -18601,7 +18607,7 @@ test(discoveryPhotoRecovery
+             await button("Replace with current official product page").press("Enter");assert.equal(await link.inputValue(),nextSource);
+           }else{assert.equal(await link.inputValue(),"");assert.equal(await button("Add official product page").count(),0);}
+           assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
+-          await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Peak Design","Travel Backpack",{id:null,category:"accessories",creatorLeaf:"Bags",bagPeers:true,bagOff:knownBrandMode==="bag-manual-off",...(sourceOn?{url:nextSource,sourceAttempt:true}:{})});
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Peak Design","Travel Backpack",{id:null,category:"accessories",creatorLeaf:"Bags",bagPeers:true,bagOff:knownBrandMode==="bag-manual-off",...(bagCreatorCollectionJourney?{creatorCollection:true}:{}),...(sourceOn?{url:nextSource,sourceAttempt:true}:{})});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
+         if(knownBrandMode==="owala-manual-off"||knownBrandMode==="owala-manual"){
+diff --git a/scripts/test-reviewed-accessories-bag-catalog.mjs b/scripts/test-reviewed-accessories-bag-catalog.mjs
+index 205a77a5..ac8aacba 100644
+--- a/scripts/test-reviewed-accessories-bag-catalog.mjs
++++ b/scripts/test-reviewed-accessories-bag-catalog.mjs
+@@ -58,6 +58,6 @@ test("public approved exact labels narrow to maker and product; no private, link
+  assert.deepEqual(creatorTaggedFitnessRows([exact[3]],new Set(),new Map(),true,"accessories"),[]);
+ });
+ test("browser fixture must reach the creator viewer endpoint",()=>{
+- for(const mode of ["bag-manual-on","bag-manual-off"])assert.equal(requiredCreatorJourneyEndpoint("accessories-tagged",{knownBrandMode:mode}),mode);
++ for(const mode of ["bag-manual-on","bag-manual-off","bag-manual-collection"])assert.equal(requiredCreatorJourneyEndpoint("accessories-tagged",{knownBrandMode:mode}),mode);
+  assert.equal(requiredCreatorJourneyEndpoint("accessories-tagged",{knownBrandMode:"owala-manual-off"}),null);
+ });

@@ -1,0 +1,28 @@
+{
+  "sourceCommit": "6fdd5262860fbbdbbc04e00b0980bfc0eca58516",
+  "baseSource": "cf56a662686a55ec40c20d5f04a8fcf4a7064072",
+  "baseOverlaySha256": "137594432e4dcdc6dd0602eebcc3f50df2cad986a740407a5223f1d1a3f7e16e",
+  "patchSha256": "1e6117f858afe7c783f2cb1ab9460bb93689efca56f939b180ae98d7f632cfd6",
+  "files": [
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "4a3b21a4ad6d0c4fa666c706b0050f8d85015cd14a903505a5d51cda195eaf09",
+      "afterSha256": "419cc7689f14867e9e7719ea96447816820fa71a6a3a6b46563d210e38157347"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "6abd7debf562874311b22965949be83e4c5864395e99b3ae2b2e1c7ebf9022a1",
+      "afterSha256": "c760df089da1a9220269fbcdb51ef64ad493cb73dbf0a78a09728c31799a01f6"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "b8c278095f03e9406f2e5766346ae536ab37ebdebeb6252ca9b5a12428cd908d",
+      "afterSha256": "267e091551394272f130f52447c74421eab61c51fe93962a84b4560e25e6e5f1"
+    },
+    {
+      "path": "scripts/test-reviewed-accessories-bag-catalog.mjs",
+      "beforeSha256": "bafc23f16bd2b0a288f57ce6298769665317f9d3bdd65dc86f02cc60e8ccf461",
+      "afterSha256": "6dbd05d58bcf91ff3cb8b493799e07f0612ba848056c6f3e35f7707008c1229d"
+    }
+  ]
+}

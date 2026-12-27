@@ -22,18 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Accessories optional source creator and viewer Chromium
+          - group: Accessories category collection Chromium trusted drag
             engine: chromium
             mode: app
-            suites: '--suite bagCreatorSourceOn --suite bagCreatorViewerOn --keep-going'
-          - group: Accessories optional source creator and viewer WebKit
+            suites: '--suite bagCreatorCollectionJourney --suite manufacturerNinjaFrozenTreatCollectionJourney --keep-going'
+          - group: Accessories category collection Linux WebKit trusted tap
             engine: webkit
             mode: app
-            suites: '--suite webkitBagCreatorSourceOn --suite webkitBagCreatorViewerOn --keep-going'
-          - group: Accessories exact optional source policies
+            suites: '--suite webkitBagCreatorCollectionJourney --keep-going'
+          - group: Accessories exact collection and endpoint policies
             engine: none
             mode: policy
-          - group: Accessories optional source paired offline maps
+          - group: Accessories collection paired offline maps
             engine: none
             mode: native
     steps:
@@ -7676,6 +7676,27 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact optional neutral source offer; never automatic or a size/variant identity.")
           PYOVERLAY
+      - name: Verify exact Accessories creator photo collection fixtures overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/accessories-bag-collection")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert m["sourceCommit"]=="6fdd5262860fbbdbbc04e00b0980bfc0eca58516" and m["baseSource"]=="cf56a662686a55ec40c20d5f04a8fcf4a7064072"
+          assert m["baseOverlaySha256"]=="137594432e4dcdc6dd0602eebcc3f50df2cad986a740407a5223f1d1a3f7e16e"
+          assert len(m["files"])==4 and sha(patch)==m["patchSha256"]=="1e6117f858afe7c783f2cb1ab9460bb93689efca56f939b180ae98d7f632cfd6"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("scripts/","docs/","catalog-data/","lib/","app/"))
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact synthetic collection journeys; no real photos or user data.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -7710,8 +7731,8 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --creator-tagged-accessories-fixture --official-product-source-fixture lib/officialProductSource.ts 'app/(tabs)/upload.tsx' 'app/category/[category].tsx'
-      - name: Verify explicit source acceptance, replacement and optional off path
+          node scripts/check-native-pilot.mjs --creator-tagged-accessories-fixture --native-collection-drag-fixture lib/creatorTaggedFitnessBrowse.ts 'app/(tabs)/upload.tsx' 'app/category/[category].tsx'
+      - name: Verify focused creator photo double-tap, drag, alternate keyboard and account scope
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
