@@ -1,0 +1,214 @@
+diff --git a/lib/jpegPrivacyReview.ts b/lib/jpegPrivacyReview.ts
+new file mode 100644
+index 00000000..bb77a83d
+--- /dev/null
++++ b/lib/jpegPrivacyReview.ts
+@@ -0,0 +1,64 @@
++// Local, bounded inspection only. Never reads metadata values, opens a URI,
++// fetches, decodes, uploads or edits the selected photo. "No optional metadata"
++// is an envelope observation, not proof that a photo cannot identify someone.
++export type JpegPrivacyReview =
++  | {status:"unsupported"}
++  | {status:"no-optional-metadata"|"metadata-present";optionalSegments:number;hasExifOrXmp:boolean;hasComment:boolean};
++const MAX_BYTES=30*1024*1024,MAX_SEGMENTS=1024,MAX_SCANS=64;
++const isFrame=(m:number)=>m>=0xc0&&m<=0xcf&&![0xc4,0xc8,0xcc].includes(m);
++const isCoding=(m:number)=>isFrame(m)||[0xc4,0xcc,0xdb,0xdd].includes(m);
++const bytesAt=(b:Uint8Array,start:number,end:number,expected:number[])=>start+expected.length<=end&&expected.every((value,i)=>b[start+i]===value);
++const unsupported=():JpegPrivacyReview=>({status:"unsupported"});
++
++export function inspectJpegPrivacyEnvelope(bytes:Uint8Array):JpegPrivacyReview{
++ if(!(bytes instanceof Uint8Array)||bytes.length<12||bytes.length>MAX_BYTES||bytes[0]!==0xff||bytes[1]!==0xd8)return unsupported();
++ let pos=2,scan=false,frame=false,scans=0,segments=0,optionalSegments=0,hasExifOrXmp=false,hasComment=false;
++ while(pos<bytes.length){
++  if(scan){
++   // Compressed scan data: a stuffed FF00 byte and restart markers are not
++   // metadata. A genuine marker exits entropy data, including between scans.
++   while(pos<bytes.length&&bytes[pos]!==0xff)pos++;
++   if(pos===bytes.length)return unsupported();
++  }else if(bytes[pos]!==0xff)return unsupported();
++  const markerStart=pos;
++  while(pos<bytes.length&&bytes[pos]===0xff)pos++;
++  if(pos===bytes.length)return unsupported();
++  const m=bytes[pos++];
++  if(scan&&(m===0||m>=0xd0&&m<=0xd7))continue;
++  scan=false;
++  if(++segments>MAX_SEGMENTS)return unsupported();
++  if(m===0xd9){
++   if(!frame||!scans||pos!==bytes.length)return unsupported();
++   return {status:optionalSegments?"metadata-present":"no-optional-metadata",optionalSegments,hasExifOrXmp,hasComment};
++  }
++  if(m===0||m===0xd8||m===0x01||m>=0xd0&&m<=0xd7||markerStart<2||pos+2>bytes.length)return unsupported();
++  const length=bytes[pos]*256+bytes[pos+1],start=pos+2,end=pos+length;
++  if(length<2||end>bytes.length)return unsupported();
++  pos=end;
++  if(m===0xda){
++   // At least one frame and a minimally shaped SOS. We do not validate
++   // entropy or claim to establish that a decoder can render this image.
++   if(!frame||++scans>MAX_SCANS||end-start<6||bytes[start]<1||end-start!==1+2*bytes[start]+3)return unsupported();
++   scan=true;continue;
++  }
++  if(isFrame(m)){
++   if(frame||end-start<9||!bytes[start+1]&&!bytes[start+2]||!bytes[start+3]&&!bytes[start+4]||
++     bytes[start+5]<1||end-start!==6+3*bytes[start+5])return unsupported();
++   frame=true;
++  }
++  if(m===0xfe||m>=0xe0&&m<=0xef){
++   // Standard JFIF without an embedded thumbnail and the fixed Adobe color
++   // transform marker are the only innocuous envelope exceptions. Arbitrary
++   // APP/ICC/EXIF/XMP/IPTC/COM payloads are conservatively flagged, not read.
++   const plainJfif=m===0xe0&&end-start===14&&bytesAt(bytes,start,end,[74,70,73,70,0])&&
++     bytes[start+12]===0&&bytes[start+13]===0;
++   const adobeColor=m===0xee&&end-start===12&&bytesAt(bytes,start,end,[65,100,111,98,101]);
++   if(!plainJfif&&!adobeColor){
++    optionalSegments++;
++    hasExifOrXmp=hasExifOrXmp||m===0xe1;
++    hasComment=hasComment||m===0xfe;
++   }
++  }else if(!isCoding(m))return unsupported();
++ }
++ return unsupported();
++}
+diff --git a/lib/storeListingPhoto.ts b/lib/storeListingPhoto.ts
+index 1a9a4c44..b78daf79 100644
+--- a/lib/storeListingPhoto.ts
++++ b/lib/storeListingPhoto.ts
+@@ -70,7 +70,7 @@ export async function storeListingPhoto(
+           if (!isCurrentOwner() || signal.aborted) throw new Error("Photo preparation cancelled");
+           onProgress?.("preparing");
+           const { webJpegDerivative } = await import("./webJpegDerivative");
+-          const copy = await webJpegDerivative(new Blob([Uint8Array.from(bytes)], { type: "image/jpeg" }), signal);
++          const copy = await webJpegDerivative(new Blob([Uint8Array.from(bytes)], { type: "image/jpeg" }), signal,undefined,process.env.EXPO_PUBLIC_PENCHANT_STAGING_WEB_JPEG_PRIVACY_REVIEW === "1");
+           if (!isCurrentOwner() || signal.aborted) throw new Error("Photo preparation cancelled");
+           return new Uint8Array(await copy.blob.arrayBuffer());
+         } : undefined)
+diff --git a/lib/webJpegDerivative.ts b/lib/webJpegDerivative.ts
+index 858caeba..69587b19 100644
+--- a/lib/webJpegDerivative.ts
++++ b/lib/webJpegDerivative.ts
+@@ -1,6 +1,7 @@
+ import { isBoundedImageSize, MAX_SDK_HEIC_INPUT_BYTES } from "./stagingHeicUpload";
+ import {encodeLocalCanvas,decodeBrowserLabelBitmap,type BrowserLabelBitmap} from "./browserLabelBitmap";
+ import {inspectWebLabelHeader} from "./readLocalWebLabel";
++import {inspectJpegPrivacyEnvelope} from "./jpegPrivacyReview";
+ export const WEB_JPEG_UPLOAD_DECODER_FALLBACK=process.env.EXPO_PUBLIC_PENCHANT_STAGING_WEB_JPEG_DECODER_FALLBACK==="1";
+ const maxSide = 1600;
+ const maxCopyBytes = 4 * 1024 * 1024;
+@@ -10,7 +11,7 @@ function assertActive(signal: AbortSignal) {
+ 
+ // The caller supplies local bytes. This encoder never fetches or uploads a
+ // photo. The new decoder flag is independent of the printed-label reader.
+-export async function webJpegDerivative(input: Blob, signal: AbortSignal, allowFallback=WEB_JPEG_UPLOAD_DECODER_FALLBACK) {
++export async function webJpegDerivative(input: Blob, signal: AbortSignal, allowFallback=WEB_JPEG_UPLOAD_DECODER_FALLBACK,requireCleanMetadata=false) {
+   assertActive(signal);
+   if(!allowFallback&&typeof createImageBitmap!=="function")throw new Error("Local JPEG copy unavailable");
+   if (input.size < 6 || input.size > MAX_SDK_HEIC_INPUT_BYTES) throw new Error("JPEG size outside local limits");
+@@ -45,6 +46,11 @@ export async function webJpegDerivative(input: Blob, signal: AbortSignal, allowF
+     if(!output)throw new Error("JPEG copy unavailable");
+     assertActive(signal);
+     if (output.type !== "image/jpeg" || output.size < 6 || output.size > maxCopyBytes) throw new Error("JPEG copy too large");
++    if(requireCleanMetadata){
++      const review=inspectJpegPrivacyEnvelope(new Uint8Array(await output.arrayBuffer()));
++      assertActive(signal);
++      if(review.status!=="no-optional-metadata")throw new Error("Generated JPEG metadata could not be verified");
++    }
+     return { blob: output, width: canvas.width, height: canvas.height };
+   } finally {
+     bitmap?.release();
+diff --git a/scripts/test-browser-large-png-label.mjs b/scripts/test-browser-large-png-label.mjs
+index 42bccebd..cf2181b5 100644
+--- a/scripts/test-browser-large-png-label.mjs
++++ b/scripts/test-browser-large-png-label.mjs
+@@ -7,7 +7,7 @@ import ts from "typescript";
+ import {chromium,webkit} from "playwright-core";
+ import {localAutomaticLabelPick,localWebLabelSuggestion} from "../lib/localWebLabelSuggestion.ts";
+ const root=new URL("../",import.meta.url);
+-const modules=["localSelectedPhotoLabel.ts","readLocalWebLabel.ts","browserLabelBitmap.ts","cropLocalWebLabel.ts","localProductCropProposal.ts","webJpegDerivative.ts","stagingHeicUpload.ts","catalogReadDeadline.ts"];
++const modules=["localSelectedPhotoLabel.ts","readLocalWebLabel.ts","browserLabelBitmap.ts","cropLocalWebLabel.ts","localProductCropProposal.ts","webJpegDerivative.ts","jpegPrivacyReview.ts","stagingHeicUpload.ts","catalogReadDeadline.ts"];
+ const assets=new Set(["recognize-worker.js","tesseract.min.js","worker.min.js","tesseract-core-lstm.wasm.js","tesseract-core-simd-lstm.wasm.js","eng.traineddata.gz"]);
+ test("oversize PNG post label uses bounded on-device copy without modifying photo bytes",{timeout:90000},async()=>{
+  const scripts=new Map(await Promise.all(modules.map(async file=>[file,ts.transpileModule(await readFile(new URL("lib/"+file,root),"utf8"),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText])));
+diff --git a/scripts/test-jpeg-privacy-review.mjs b/scripts/test-jpeg-privacy-review.mjs
+new file mode 100644
+index 00000000..aa9b5cc4
+--- /dev/null
++++ b/scripts/test-jpeg-privacy-review.mjs
+@@ -0,0 +1,29 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import jpeg from "jpeg-js";
++import {inspectJpegPrivacyEnvelope as inspect} from "../lib/jpegPrivacyReview.ts";
++const source=Uint8Array.from(jpeg.encode({data:Buffer.alloc(16*12*4,177),width:16,height:12},85).data);
++const segment=(marker,data)=>Buffer.concat([Buffer.from([255,marker,(data.length+2)>>8,(data.length+2)&255]),Buffer.from(data)]);
++const insert=(offset,part)=>Uint8Array.from(Buffer.concat([source.slice(0,offset),part,source.slice(offset)]));
++test("a real synthetic JPEG with no optional metadata is not itself anonymized or altered",()=>{
++ const old=Uint8Array.from(source);
++ assert.deepEqual(inspect(source),{status:"no-optional-metadata",optionalSegments:0,hasExifOrXmp:false,hasComment:false});
++ assert.deepEqual(source,old);
++});
++test("metadata segments are detected without reading or returning private payload contents",()=>{
++ const payload=Buffer.from("Exif\0\0FAKE_LOCATION_FIXTURE");
++ const exif=insert(2,segment(0xe1,payload));
++ const results=inspect(exif);
++ assert.deepEqual(results,{status:"metadata-present",optionalSegments:1,hasExifOrXmp:true,hasComment:false});
++ assert.doesNotMatch(JSON.stringify(results),/FAKE_LOCATION_FIXTURE/);
++ const late=insert(source.length-2,segment(0xfe,Buffer.from("FAKE_COMMENT")));
++ assert.deepEqual(inspect(late),{status:"metadata-present",optionalSegments:1,hasExifOrXmp:false,hasComment:true});
++ const mult=insert(2,Buffer.concat([segment(0xe2,Buffer.from("ICC_PROFILE\0fixture")),segment(0xed,Buffer.from("IPTC fixture")),segment(0xe1,payload)]));
++ assert.deepEqual(inspect(mult),{status:"metadata-present",optionalSegments:3,hasExifOrXmp:true,hasComment:false});
++ assert.deepEqual(Buffer.from(jpeg.decode(exif).data),Buffer.from(jpeg.decode(source).data));
++});
++test("truncated, trailing, oversized, malformed and unsupported envelopes fail closed",()=>{
++ for(const bad of [source.slice(0,-1),insert(source.length,Buffer.from("trailing")),insert(2,Buffer.from([255,225,255,255,0])),insert(2,Buffer.from([255,225,0,1])),Uint8Array.of(255,216,255,217),Uint8Array.of(0,1,2),new Uint8Array(31*1024*1024),insert(2,Buffer.from([255,216]))])assert.equal(inspect(bad).status,"unsupported");
++ const stuffed=insert(source.length-2,Buffer.from([255,0,225,0,5,0,1,2]));
++ assert.equal(inspect(stuffed).status,"no-optional-metadata","stuffed entropy is not an APP1 marker");
++});
+diff --git a/scripts/test-web-jpeg-upload-decoder.mjs b/scripts/test-web-jpeg-upload-decoder.mjs
+index ecc4a707..fb05ed87 100644
+--- a/scripts/test-web-jpeg-upload-decoder.mjs
++++ b/scripts/test-web-jpeg-upload-decoder.mjs
+@@ -6,7 +6,7 @@ import {test} from "node:test";
+ import ts from "typescript";
+ import {chromium,webkit} from "playwright-core";
+ const root=new URL("../",import.meta.url);
+-const modules=["webJpegDerivative.ts","stagingHeicUpload.ts","catalogReadDeadline.ts","browserLabelBitmap.ts","readLocalWebLabel.ts"];
++const modules=["webJpegDerivative.ts","jpegPrivacyReview.ts","stagingHeicUpload.ts","catalogReadDeadline.ts","browserLabelBitmap.ts","readLocalWebLabel.ts"];
+ test("local JPEG upload derivative falls back to a short-lived image element with no network or original mutation",{timeout:30000},async()=>{
+   const scripts=new Map(await Promise.all(modules.map(async file=>[file,ts.transpileModule(await readFile(new URL("lib/"+file,root),"utf8"),
+    {compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText])));
+@@ -71,11 +71,34 @@ test("local JPEG upload derivative falls back to a short-lived image element wit
+           lateEncodeRefused=actual instanceof Blob&&refused&&!accepted;
+         }finally{HTMLCanvasElement.prototype.toBlob=nativeToBlob;}
+       }
++      const originalCreate=create,originalRevoke=revoke;
++      Object.defineProperty(globalThis,"createImageBitmap",{configurable:true,value:nativeBitmap});
++      const {inspectJpegPrivacyEnvelope}=await import("/jpegPrivacyReview");
++      const addMetadata=async blob=>{
++        const original=new Uint8Array(await blob.arrayBuffer()),payload=new TextEncoder().encode("http://ns.adobe.com/xap/1.0/\0SYNTHETIC_PRIVATE_METADATA");
++        const head=Uint8Array.of(255,225,(payload.length+2)>>8,(payload.length+2)&255);
++        return new Blob([original.slice(0,2),head,payload,original.slice(2)],{type:"image/jpeg"});
++      };
++      const tagged=await addMetadata(source),taggedBefore=new Uint8Array(await tagged.arrayBuffer());
++      const copy=await webJpegDerivative(tagged,new AbortController().signal,true,true);
++      const sourceReview=inspectJpegPrivacyEnvelope(taggedBefore),copyReview=inspectJpegPrivacyEnvelope(new Uint8Array(await copy.blob.arrayBuffer()));
++      const nativeToBlob=HTMLCanvasElement.prototype.toBlob;
++      let rejectedOutput=false,legacyOutput=false;
++      HTMLCanvasElement.prototype.toBlob=function(callback,type,quality){
++        nativeToBlob.call(this,blob=>{if(!blob){callback(null);return;}void addMetadata(blob).then(callback);},type,quality);
++      };
++      try{
++        await webJpegDerivative(source,new AbortController().signal,true,true).catch(e=>{rejectedOutput=e.message==="Generated JPEG metadata could not be verified";});
++        const legacyCopy=await webJpegDerivative(source,new AbortController().signal,true,false);
++        legacyOutput=inspectJpegPrivacyEnvelope(new Uint8Array(await legacyCopy.blob.arrayBuffer())).status==="metadata-present";
++      }finally{HTMLCanvasElement.prototype.toBlob=nativeToBlob;}
++      const taggedAfter=new Uint8Array(await tagged.arrayBuffer());
++      const metadataProof={sourceReview:sourceReview.status,copyReview:copyReview.status,unchanged:taggedBefore.length===taggedAfter.length&&taggedBefore.every((v,i)=>v===taggedAfter[i]),rejectedOutput,legacyOutput,width:copy.width,height:copy.height};
+       const after=await source.arrayBuffer();c.width=c.height=1;
+-      return {modes,create,revoke,offRefused,lateClosed,abortedRefused,lateEncodeRefused,unchanged:new Uint8Array(before).every((v,i)=>v===new Uint8Array(after)[i])};
++      return {modes,create:originalCreate,revoke:originalRevoke,offRefused,lateClosed,abortedRefused,lateEncodeRefused,metadataProof,unchanged:new Uint8Array(before).every((v,i)=>v===new Uint8Array(after)[i])};
+     });
+     assert.equal(result.modes.length,2);
+     for(const mode of result.modes){assert.equal(mode.width,1600);assert.equal(mode.height,1200);assert.equal(mode.type,"image/jpeg");assert.ok(mode.bytes>6&&mode.bytes<4*1024*1024);}
+-    assert.equal(result.create,2);assert.equal(result.revoke,2);assert.equal(result.offRefused,true);assert.equal(result.unchanged,true);if(result.lateClosed!==null){assert.equal(result.lateClosed,true);assert.equal(result.abortedRefused,true);assert.equal(result.lateEncodeRefused,true);}assert.deepEqual(unexpected,[]);
++    assert.equal(result.create,2);assert.equal(result.revoke,2);assert.equal(result.offRefused,true);assert.equal(result.unchanged,true);if(result.lateClosed!==null){assert.equal(result.lateClosed,true);assert.equal(result.abortedRefused,true);assert.equal(result.lateEncodeRefused,true);}assert.deepEqual(result.metadataProof,{sourceReview:"metadata-present",copyReview:"no-optional-metadata",unchanged:true,rejectedOutput:true,legacyOutput:true,width:1600,height:1200});assert.deepEqual(unexpected,[]);
+   }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
+ });

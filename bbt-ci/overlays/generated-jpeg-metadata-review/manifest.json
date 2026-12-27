@@ -1,0 +1,39 @@
+{
+  "baseSource": "9327f50f29068b22ff75f1e70d7ba71f66f22889",
+  "candidateSource": "2f58270b4b360e2d1a0e0bd9887f5024f2d765f6",
+  "baseOverlaySha256": "f829468e7aff9fedd6760577195700eb39d9b95ade6a663e6c4f43e506bbd0a9",
+  "patchSha256": "d8266f4e25d746c9646350d91daa5529ecd14a6821715ce863d2010b00082bfe",
+  "scope": "Exact executable helpers, staging-only copy review and synthetic tests; private documentation excluded.",
+  "files": [
+    {
+      "path": "lib/jpegPrivacyReview.ts",
+      "beforeSha256": null,
+      "afterSha256": "a2ec9ffe731cf6c4a9bd57990fa12e1909ee3965966b12a6f52c28771b20b4eb"
+    },
+    {
+      "path": "lib/storeListingPhoto.ts",
+      "beforeSha256": "4a01e3f352f4dcd9c9b3869ec24981ea4251c3d3ef9c335560fed89c24dab94d",
+      "afterSha256": "fccf9fa98ea5b2e55570f72e68be8379cdb48f408936a898299729e2d2b39d0e"
+    },
+    {
+      "path": "lib/webJpegDerivative.ts",
+      "beforeSha256": "37b578d31d1f08b749a84ce00efcf96ea603580b87c6bd14629f907ac6721960",
+      "afterSha256": "ba5c04dffc975b024783e3f4b9684cebf492a60f191c9d38699b560c25cb97f4"
+    },
+    {
+      "path": "scripts/test-browser-large-png-label.mjs",
+      "beforeSha256": "8071438ab46561831e8d47bc19d5f729c4fefc3450e82ce3483dc8f13e8e2b9e",
+      "afterSha256": "add1c4702cf42692e0080917d7de8a9bc948b84cc53d0d01ce35ff577338b8fd"
+    },
+    {
+      "path": "scripts/test-jpeg-privacy-review.mjs",
+      "beforeSha256": null,
+      "afterSha256": "bedeb0533c6d08fc7837d9380b96a7c7845377c12bf16adaadffa499575f4fa5"
+    },
+    {
+      "path": "scripts/test-web-jpeg-upload-decoder.mjs",
+      "beforeSha256": "cdf79b567f03dea2bdca5b7663c460d2d84fe0fc3750d775847ddacfd3f40c70",
+      "afterSha256": "a955820cee3038cbd46295279d972ba18d0a03adbe7026563f2a45806e1177e9"
+    }
+  ]
+}
