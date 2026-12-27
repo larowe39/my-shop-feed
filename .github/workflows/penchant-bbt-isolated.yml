@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Red Bull adjacent conflict and clean replacement Chromium
+          - group: Private label crop and original Red Bull photo Chromium
             engine: chromium
             mode: app
-            suites: '--suite redBullAdjacentSplitVetoOn --suite redBullAdjacentSplitVetoOff --keep-going'
-          - group: Red Bull adjacent conflict and clean replacement WebKit
+            suites: '--suite redBullAdjacentSplitCropRecovery --keep-going'
+          - group: Private label crop and original Red Bull photo WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitParityRedBullAdjacentSplitVetoOn --suite webkitParityRedBullAdjacentSplitVetoOff --keep-going'
-          - group: Red Bull exact product conflict policy
+            suites: '--suite webkitParityRedBullAdjacentSplitCropRecovery --keep-going'
+          - group: Red Bull private crop and exact source policies
             engine: policy
             mode: policy
             suites: ''
@@ -6454,6 +6454,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified four exact Red Bull adjacent conflict recovery test files.")
           PYOVERLAY
+      - name: Verify exact Red Bull private crop recovery overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/red-bull-adjacent-split-crop")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="3167d736f092aab1c0a29ee3bad4e775c5669d0a571fffeb752ee1809f1e1840" and len(m["files"])==4
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="c21f3ddddff12544d8c5adeec7b51ecf85d3ea20dfa232649d77dfa7c4a8351b"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith("scripts/")
+            assert sha(path.read_bytes())==f["beforeSha256"], f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified four exact private crop recovery test files.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -6482,7 +6503,7 @@ jobs:
           node --test $TESTS
           EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW=1 EXPO_PUBLIC_PENCHANT_LOCAL_WEAK_REVIEWED_MAKER_GUIDANCE=1 node --test $TESTS
           npx --no-install tsc --noEmit
-      - name: Verify actual Red Bull competing photo, clean replacement, publish and viewer recovery
+      - name: Verify explicit private crop, unchanged original publish and independent viewer recovery
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
