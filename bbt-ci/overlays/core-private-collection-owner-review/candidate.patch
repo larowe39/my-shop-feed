@@ -1,0 +1,371 @@
+diff --git a/scripts/photo-led-core-review.mjs b/scripts/photo-led-core-review.mjs
+index afacfee..e707531 100644
+--- a/scripts/photo-led-core-review.mjs
++++ b/scripts/photo-led-core-review.mjs
+@@ -13,6 +13,8 @@ const schemaProbes=Object.freeze([
+  ["uploadBarcodeSchema","scripts/staging/read-photo-upload-barcode-schema.sql","14c828e443c782acbe4828c911bdfd21922e0a94b4f2b01c8e8e4b948d644533"],
+  ["session","scripts/staging/read-photo-session-proof-readiness.sql","39c84102cb8d2910faeb63f90894e72fe512600ea0877890f84191a2dc72fb11"],
+  ["bucket","scripts/staging-photo-upload-readiness.sql","87f926be3fb8c8cdbd0e1ec27b6c55f28c4e7f8508ab4bc6b3bc02a0bcd545fb"],
++ ["collections","scripts/staging/read-private-collection-capabilities.sql","5c480a1fa06ecacee7cc41d8584111f5037a353816b23968f427a99ca66dca7d"],
++ ["ownerRemoval","scripts/staging/read-owner-post-removal-shape.sql","d3606921206bcb00499b1ad48bde9458dea9f2bf90e74ad49163f57bfcd0075d"],
+ ].map(Object.freeze));
+ const catalogProbes=Object.freeze([
+  ["directBarcode","scripts/staging-photo-barcode-readiness.sql","6dd5a0befabeced6d19389dd0db4f758a29132995190dd4e610d8e396c39553b"],
+@@ -99,6 +101,7 @@ function catalogShapeQuery(){
+  Object.keys(publicCatalogColumns).map(name=>"(select bool_and(ok) from checked where table_name="+quote(name)+") as "+name+"_ready").join(", ");
+ }
+ function parts(phase){if(phase==="schema")return schemaProbes;if(phase==="catalog")return catalogProbes;throw Error("Choose schema or catalog");}
++const phaseVersion=phase=>phase==="schema"?"v2":"v1";
+ export function preparePhotoLedCoreReview(phase,read=sourceRead){
+  const selected=parts(phase),fields=selected.map(([key,path,digest])=>{
+   // Only the creator label readiness boolean, not unrelated taste/index detail.
+@@ -112,7 +115,7 @@ export function preparePhotoLedCoreReview(phase,read=sourceRead){
+  "-- Phase "+(phase==="schema"?"1: metadata and named bucket configuration; no user, post, photo or feedback rows.":"2: run only after schema review, exact public catalog metadata and aggregate code counts, no personal rows."),
+  "-- This worksheet cannot establish functional authorization, a device result, or deployment approval.",
+  "begin transaction read only;","set local statement_timeout='20s';","set local lock_timeout='2s';","set local search_path=pg_catalog,public;",
+- "select jsonb_build_object('schema','penchant-private-photo-led-core-"+phase+"-review-v1','projectVerified',false,'functionalAuthorizationVerified',false,'physicalDeviceVerified',false,'deploymentAuthorized',false,",
++ "select jsonb_build_object('schema','penchant-private-photo-led-core-"+phase+"-review-"+phaseVersion(phase)+"','projectVerified',false,'functionalAuthorizationVerified',false,'physicalDeviceVerified',false,'deploymentAuthorized',false,",
+  "'probes',jsonb_build_object(\n"+fields.join(",\n")+"\n)) as private_photo_led_core_review;","rollback;",""
+  ].join("\n");
+ }
+@@ -122,6 +125,25 @@ const sessionKeys=["sessionSchema","proofExists","proofSecurity","proofGrants","
+ const group=(title,status,issues=[])=>({title,status,issues});
+ const booleans=(value,keys)=>exact(value,keys)&&keys.every(k=>bool(value[k]));
+ const counts=(value,keys)=>exact(value,keys)&&keys.every(k=>count(value[k]));
++// Optional candidate metadata is not a functional or rollout approval.
++const collectionChecks=["collection_table_present","rpc_signatures_present","rls_enabled_no_direct_policies","no_app_role_direct_table_access","authenticated_rpc_only","pinned_function_security_and_path","account_deletion_cascade","unique_owner_row","expected_document_columns"];
++const removalChecks=["private_relation_shape","exact_function_shape","private_bucket","session_prerequisite"];
++function optionalSchemaGroups(p){
++ const collection=p.collections?.private_collection_capabilities,removal=p.ownerRemoval;
++ if(!exact(p.collections,["private_collection_capabilities"])||!exact(collection,["scope","metadata_ready","checks","authorization_verified","physical_device_verified","deployment_approved"])||
++    collection.scope!=="metadata-only"||!booleans(collection.checks,collectionChecks)||!bool(collection.metadata_ready)||
++    collection.metadata_ready!==collectionChecks.every(k=>collection.checks[k])||
++    ["authorization_verified","physical_device_verified","deployment_approved"].some(k=>collection[k]!==false))throw Error("Invalid private collection metadata receipt");
++ if(!exact(removal,["candidate_relation_count","candidate_function_count",...removalChecks,"owner_post_removal_metadata_ready"])||
++    !count(removal.candidate_relation_count)||removal.candidate_relation_count>2||!count(removal.candidate_function_count)||removal.candidate_function_count>3||
++    !removalChecks.every(k=>bool(removal[k]))||!bool(removal.owner_post_removal_metadata_ready)||
++    (removal.private_relation_shape&&removal.candidate_relation_count!==2)||(removal.exact_function_shape&&removal.candidate_function_count!==3)||
++    removal.owner_post_removal_metadata_ready!==removalChecks.every(k=>removal[k]))throw Error("Invalid private owner removal metadata receipt");
++ return [
++  {...group("Private cloud collections candidate",collection.metadata_ready?"reported-checks-match":"reported-mismatch",collectionChecks.filter(k=>!collection.checks[k])),optionalCandidate:true},
++  {...group("Owner post removal candidate",removal.owner_post_removal_metadata_ready?"reported-checks-match":"reported-mismatch",removalChecks.filter(k=>!removal[k])),optionalCandidate:true}
++ ];
++}
+ function summarizeSchema(p){
+  if(!booleans(p.label,["creator_product_label_metadata_ready"])||!exact(p.ledger,["private_ledger_owner_metadata"])||
+     !booleans(p.catalogShape,publicShapeKeys)||!booleans(p.uploadBarcodeSchema,[...uploadTrue,...uploadFalse])||uploadFalse.some(k=>p.uploadBarcodeSchema[k]!==false)||
+@@ -140,6 +162,7 @@ function summarizeSchema(p){
+  shape("Variant barcode index structure",uploadTrue.slice(7)),
+  group("Photo session fence",sessionKeys.every(k=>session[k])?"reported-checks-match":"reported-mismatch",sessionKeys.filter(k=>!session[k])),
+  group("Public catalog read shape",publicShapeKeys.every(k=>p.catalogShape[k])?"reported-checks-match":"reported-mismatch",publicShapeKeys.filter(k=>!p.catalogShape[k])),
++ ...optionalSchemaGroups(p),
+  ];
+ }
+ function summarizeCatalog(p){
+@@ -169,10 +192,10 @@ export function summarizePhotoLedCoreReview(phase,input){
+  const selected=parts(phase);let r=input;
+  if(Array.isArray(r)){if(r.length!==1)throw Error("Expected one receipt");r=r[0];}
+  if(exact(r,["private_photo_led_core_review"]))r=r.private_photo_led_core_review;
+- if(!exact(r,["schema",...flags,"probes"])||r.schema!=="penchant-private-photo-led-core-"+phase+"-review-v1"||flags.some(k=>r[k]!==false)||
++ if(!exact(r,["schema",...flags,"probes"])||r.schema!=="penchant-private-photo-led-core-"+phase+"-review-"+phaseVersion(phase)||flags.some(k=>r[k]!==false)||
+     !exact(r.probes,[...selected.map(([key])=>key),...(phase==="catalog"?["taxonomyPaths"]:["catalogShape"])]))throw Error("Expected bounded phase metadata receipt, not approval");
+  const groups=phase==="schema"?summarizeSchema(r.probes):summarizeCatalog(r.probes);
+- return {schema:"penchant-private-photo-led-core-"+phase+"-summary-v1",groups,matching:groups.filter(g=>g.status==="reported-checks-match").length,reportedMismatch:groups.filter(g=>g.status==="reported-mismatch").length,incomplete:groups.filter(g=>g.status==="incomplete").length,
++ return {schema:"penchant-private-photo-led-core-"+phase+"-summary-"+phaseVersion(phase),groups,matching:groups.filter(g=>g.status==="reported-checks-match").length,reportedMismatch:groups.filter(g=>g.status==="reported-mismatch").length,incomplete:groups.filter(g=>g.status==="incomplete").length,
+   ...noAttestations(),...(phase==="schema"?{catalogPhaseShapeReportedReady:publicShapeKeys.every(k=>r.probes.catalogShape[k])}:{}),physicalDeviceRequired:true,remainingOperatorChecks:remaining};
+ }
+ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
+diff --git a/scripts/staging/read-owner-post-removal-shape.sql b/scripts/staging/read-owner-post-removal-shape.sql
+index 1c498d7..bb382db 100644
+--- a/scripts/staging/read-owner-post-removal-shape.sql
++++ b/scripts/staging/read-owner-post-removal-shape.sql
+@@ -7,14 +7,42 @@ with rels as (
+  from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid=c.relnamespace
+  where n.nspname='public' and c.relkind='r' and c.relname in (
+  'staging_owner_post_removal_allowlist_v1','staging_owner_post_removal_receipts_v1')
++), expected_columns(relname,attname,type_name,required) as (
++ values
++  ('staging_owner_post_removal_allowlist_v1','owner_id','uuid',true),
++  ('staging_owner_post_removal_allowlist_v1','post_id','uuid',true),
++  ('staging_owner_post_removal_allowlist_v1','expires_at','timestamp with time zone',true),
++  ('staging_owner_post_removal_receipts_v1','owner_id','uuid',true),
++  ('staging_owner_post_removal_receipts_v1','post_id','uuid',true),
++  ('staging_owner_post_removal_receipts_v1','removed_at','timestamp with time zone',true),
++  ('staging_owner_post_removal_receipts_v1','cleanup_state','text',true),
++  ('staging_owner_post_removal_receipts_v1','object_path','text',false)
++), observed_columns as (
++ select r.relname::text,a.attname::text,pg_catalog.format_type(a.atttypid,a.atttypmod) as type_name,a.attnotnull as required
++ from rels r join pg_catalog.pg_attribute a on a.attrelid=r.oid
++ where a.attnum>0 and not a.attisdropped
++), column_checks as (
++ select (select count(*) from observed_columns)=8
++   and not exists(select * from expected_columns except select * from observed_columns)
++   and not exists(select * from observed_columns except select * from expected_columns) as exact
+ ), rel_checks as (
+- select count(*)=2 and coalesce(bool_and(relrowsecurity
+-   and not pg_catalog.has_table_privilege('anon',oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
+-   and not pg_catalog.has_table_privilege('authenticated',oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
+-   and not pg_catalog.has_table_privilege('service_role',oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')),false) as exact
++ select count(*)=2 and (select exact from column_checks) and coalesce(bool_and(relrowsecurity
++   and not exists(select 1 from pg_catalog.pg_policy p where p.polrelid=rels.oid)
++   and not exists(select 1 from (values ('anon'),('authenticated'),('service_role')) as roles(role_name)
++    where pg_catalog.has_table_privilege(roles.role_name,rels.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
++       or pg_catalog.has_any_column_privilege(roles.role_name,rels.oid,'SELECT,INSERT,UPDATE,REFERENCES'))
++   and exists(select 1 from pg_catalog.pg_constraint c
++    where c.conrelid=rels.oid and c.contype='p' and cardinality(c.conkey)=2
++    and (select array_agg(a.attname::text order by a.attname) from pg_catalog.pg_attribute a where a.attrelid=rels.oid and a.attnum=any(c.conkey))=array['owner_id','post_id'])
++   and exists(select 1 from pg_catalog.pg_constraint c
++    join pg_catalog.pg_attribute a on a.attrelid=c.conrelid and a.attnum=c.conkey[1]
++    join pg_catalog.pg_attribute b on b.attrelid=c.confrelid and b.attnum=c.confkey[1]
++    where c.conrelid=rels.oid and c.contype='f' and c.confdeltype='c'
++    and c.confrelid=pg_catalog.to_regclass('auth.users') and cardinality(c.conkey)=1 and cardinality(c.confkey)=1
++    and a.attname='owner_id' and b.attname='id')),false) as exact
+  from rels
+ ), funcs as (
+- select p.oid,p.proname,p.prosecdef,p.provolatile,p.proconfig
++ select p.oid,p.proname,p.prosecdef,p.provolatile,p.proconfig,p.prorettype
+  from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid=p.pronamespace
+  where n.nspname='public' and p.proname in (
+  'staging_own_post_removal_available_v1','read_staging_own_post_removal_v1','remove_staging_own_post_v1')
+@@ -22,6 +50,7 @@ with rels as (
+ ), fn_checks as (
+  select count(*)=3 and coalesce(bool_and(prosecdef
+    and provolatile=case when proname='remove_staging_own_post_v1' then 'v'::"char" else 's'::"char" end
++   and prorettype=case when proname='staging_own_post_removal_available_v1' then 'boolean'::pg_catalog.regtype else 'jsonb'::pg_catalog.regtype end
+    and exists(select 1 from pg_catalog.unnest(proconfig) c(value) where c.value in ('search_path=""','search_path='))
+    and pg_catalog.has_function_privilege('authenticated',oid,'EXECUTE')
+    and not pg_catalog.has_function_privilege('anon',oid,'EXECUTE')
+diff --git a/scripts/staging/read-photo-led-core-schema.sql b/scripts/staging/read-photo-led-core-schema.sql
+index 342b06d..e775336 100644
+--- a/scripts/staging/read-photo-led-core-schema.sql
++++ b/scripts/staging/read-photo-led-core-schema.sql
+@@ -5,7 +5,7 @@ begin transaction read only;
+ set local statement_timeout='20s';
+ set local lock_timeout='2s';
+ set local search_path=pg_catalog,public;
+-select jsonb_build_object('schema','penchant-private-photo-led-core-schema-review-v1','projectVerified',false,'functionalAuthorizationVerified',false,'physicalDeviceVerified',false,'deploymentAuthorized',false,
++select jsonb_build_object('schema','penchant-private-photo-led-core-schema-review-v2','projectVerified',false,'functionalAuthorizationVerified',false,'physicalDeviceVerified',false,'deploymentAuthorized',false,
+ 'probes',jsonb_build_object(
+ 'label', (select jsonb_build_object('creator_product_label_metadata_ready',probe.optional_candidate_capabilities->'creator_product_label_metadata_ready') from (
+ with objects as (
+@@ -221,6 +221,127 @@ select
+   exists (select from policies where policyname = 'penchant_stage_product_image_insert') as expected_fixture_insert_policy_present,
+   exists (select from policies where policyname = 'penchant_stage_product_image_scope') as expected_fixture_scope_policy_present
+ ) probe),
++'collections', (select to_jsonb(probe) from (
++with objects as (
++ select to_regclass('public.private_photo_collection_snapshots') as tbl,
++  to_regprocedure('public.read_private_photo_collections_v1()') as reader,
++  to_regprocedure('public.write_private_photo_collections_v1(text,uuid,jsonb)') as writer,
++  to_regprocedure('public.valid_private_photo_collection_document_v1(jsonb)') as validator
++), checks as (
++ select
++  tbl is not null as collection_table_present,
++  reader is not null and writer is not null and validator is not null as rpc_signatures_present,
++  coalesce((select relrowsecurity from pg_class where oid=tbl),false)
++    and not exists(select 1 from pg_policy where polrelid=tbl) as rls_enabled_no_direct_policies,
++  case when tbl is null then false else
++   not has_table_privilege('authenticated',tbl,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
++   and not has_any_column_privilege('authenticated',tbl,'SELECT,INSERT,UPDATE,REFERENCES')
++   and not has_table_privilege('anon',tbl,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
++   and not has_any_column_privilege('anon',tbl,'SELECT,INSERT,UPDATE,REFERENCES')
++   and not has_table_privilege('service_role',tbl,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
++   and not has_any_column_privilege('service_role',tbl,'SELECT,INSERT,UPDATE,REFERENCES')
++  end as no_app_role_direct_table_access,
++  case when reader is null or writer is null or validator is null then false else
++   has_function_privilege('authenticated',reader,'EXECUTE') and has_function_privilege('authenticated',writer,'EXECUTE')
++   and not has_function_privilege('authenticated',validator,'EXECUTE')
++   and not has_function_privilege('anon',reader,'EXECUTE') and not has_function_privilege('anon',writer,'EXECUTE')
++   and not has_function_privilege('anon',validator,'EXECUTE')
++   and not has_function_privilege('service_role',reader,'EXECUTE') and not has_function_privilege('service_role',writer,'EXECUTE')
++   and not has_function_privilege('service_role',validator,'EXECUTE')
++  end as authenticated_rpc_only,
++  coalesce((select prosecdef and provolatile='s' and proconfig @> array['search_path=pg_catalog, public'] from pg_proc where oid=reader),false)
++   and coalesce((select prosecdef and provolatile='v' and proconfig @> array['search_path=pg_catalog, public'] from pg_proc where oid=writer),false)
++   and coalesce((select not prosecdef and provolatile='i' and proconfig @> array['search_path=pg_catalog, public'] from pg_proc where oid=validator),false)
++   as pinned_function_security_and_path,
++  exists(select 1 from pg_constraint c
++   join pg_attribute a on a.attrelid=c.conrelid and a.attnum=c.conkey[1]
++   join pg_attribute b on b.attrelid=c.confrelid and b.attnum=c.confkey[1]
++   where c.conrelid=tbl and c.contype='f' and c.confdeltype='c' and c.confrelid=to_regclass('auth.users')
++     and cardinality(c.conkey)=1 and cardinality(c.confkey)=1 and a.attname='user_id' and b.attname='id') as account_deletion_cascade,
++  exists(select 1 from pg_index i join pg_attribute a on a.attrelid=i.indrelid and a.attnum=i.indkey[0] where i.indrelid=tbl and i.indisprimary and i.indnkeyatts=1 and a.attname='user_id') as unique_owner_row,
++  (select count(*)=5 from pg_attribute a where a.attrelid=tbl and a.attnum>0 and not a.attisdropped and
++    ((a.attname='user_id' and a.atttypid='uuid'::regtype and a.attnotnull)
++    or (a.attname='revision' and a.atttypid='bigint'::regtype and a.attnotnull)
++    or (a.attname='document' and a.atttypid='jsonb'::regtype and a.attnotnull)
++    or (a.attname='last_mutation_id' and a.atttypid='uuid'::regtype)
++    or (a.attname='updated_at' and a.atttypid='timestamptz'::regtype and a.attnotnull))) and
++    (select count(*)=5 from pg_attribute a where a.attrelid=tbl and a.attnum>0 and not a.attisdropped)
++    as expected_document_columns
++ from objects
++), result as (select to_jsonb(checks) as checks from checks)
++select jsonb_build_object('scope','metadata-only','metadata_ready',not exists(select 1 from jsonb_each(checks) v where v.value is distinct from 'true'::jsonb),
++  'checks',checks,'authorization_verified',false,'physical_device_verified',false,'deployment_approved',false) as private_collection_capabilities
++from result
++) probe),
++'ownerRemoval', (select to_jsonb(probe) from (
++with rels as (
++ select c.oid,c.relname,c.relrowsecurity
++ from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid=c.relnamespace
++ where n.nspname='public' and c.relkind='r' and c.relname in (
++ 'staging_owner_post_removal_allowlist_v1','staging_owner_post_removal_receipts_v1')
++), expected_columns(relname,attname,type_name,required) as (
++ values
++  ('staging_owner_post_removal_allowlist_v1','owner_id','uuid',true),
++  ('staging_owner_post_removal_allowlist_v1','post_id','uuid',true),
++  ('staging_owner_post_removal_allowlist_v1','expires_at','timestamp with time zone',true),
++  ('staging_owner_post_removal_receipts_v1','owner_id','uuid',true),
++  ('staging_owner_post_removal_receipts_v1','post_id','uuid',true),
++  ('staging_owner_post_removal_receipts_v1','removed_at','timestamp with time zone',true),
++  ('staging_owner_post_removal_receipts_v1','cleanup_state','text',true),
++  ('staging_owner_post_removal_receipts_v1','object_path','text',false)
++), observed_columns as (
++ select r.relname::text,a.attname::text,pg_catalog.format_type(a.atttypid,a.atttypmod) as type_name,a.attnotnull as required
++ from rels r join pg_catalog.pg_attribute a on a.attrelid=r.oid
++ where a.attnum>0 and not a.attisdropped
++), column_checks as (
++ select (select count(*) from observed_columns)=8
++   and not exists(select * from expected_columns except select * from observed_columns)
++   and not exists(select * from observed_columns except select * from expected_columns) as exact
++), rel_checks as (
++ select count(*)=2 and (select exact from column_checks) and coalesce(bool_and(relrowsecurity
++   and not exists(select 1 from pg_catalog.pg_policy p where p.polrelid=rels.oid)
++   and not exists(select 1 from (values ('anon'),('authenticated'),('service_role')) as roles(role_name)
++    where pg_catalog.has_table_privilege(roles.role_name,rels.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
++       or pg_catalog.has_any_column_privilege(roles.role_name,rels.oid,'SELECT,INSERT,UPDATE,REFERENCES'))
++   and exists(select 1 from pg_catalog.pg_constraint c
++    where c.conrelid=rels.oid and c.contype='p' and cardinality(c.conkey)=2
++    and (select array_agg(a.attname::text order by a.attname) from pg_catalog.pg_attribute a where a.attrelid=rels.oid and a.attnum=any(c.conkey))=array['owner_id','post_id'])
++   and exists(select 1 from pg_catalog.pg_constraint c
++    join pg_catalog.pg_attribute a on a.attrelid=c.conrelid and a.attnum=c.conkey[1]
++    join pg_catalog.pg_attribute b on b.attrelid=c.confrelid and b.attnum=c.confkey[1]
++    where c.conrelid=rels.oid and c.contype='f' and c.confdeltype='c'
++    and c.confrelid=pg_catalog.to_regclass('auth.users') and cardinality(c.conkey)=1 and cardinality(c.confkey)=1
++    and a.attname='owner_id' and b.attname='id')),false) as exact
++ from rels
++), funcs as (
++ select p.oid,p.proname,p.prosecdef,p.provolatile,p.proconfig,p.prorettype
++ from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid=p.pronamespace
++ where n.nspname='public' and p.proname in (
++ 'staging_own_post_removal_available_v1','read_staging_own_post_removal_v1','remove_staging_own_post_v1')
++ and p.pronargs=1 and p.proargtypes[0]='uuid'::pg_catalog.regtype
++), fn_checks as (
++ select count(*)=3 and coalesce(bool_and(prosecdef
++   and provolatile=case when proname='remove_staging_own_post_v1' then 'v'::"char" else 's'::"char" end
++   and prorettype=case when proname='staging_own_post_removal_available_v1' then 'boolean'::pg_catalog.regtype else 'jsonb'::pg_catalog.regtype end
++   and exists(select 1 from pg_catalog.unnest(proconfig) c(value) where c.value in ('search_path=""','search_path='))
++   and pg_catalog.has_function_privilege('authenticated',oid,'EXECUTE')
++   and not pg_catalog.has_function_privilege('anon',oid,'EXECUTE')
++   and not pg_catalog.has_function_privilege('service_role',oid,'EXECUTE')),false) as exact
++ from funcs
++), bucket_check as (
++ select count(*)=1 and coalesce(bool_and(public is false),false) as private_bucket
++ from storage.buckets where id='product-images'
++)
++select
++ (select count(*) from rels)::integer as candidate_relation_count,
++ (select exact from rel_checks) as private_relation_shape,
++ (select count(*) from funcs)::integer as candidate_function_count,
++ (select exact from fn_checks) as exact_function_shape,
++ (select private_bucket from bucket_check) as private_bucket,
++ (to_regprocedure('public.penchant_current_photo_session_present_v1()') is not null) as session_prerequisite,
++ ((select exact from rel_checks) and (select exact from fn_checks) and (select private_bucket from bucket_check)
++   and to_regprocedure('public.penchant_current_photo_session_present_v1()') is not null) as owner_post_removal_metadata_ready
++) probe),
+ 'catalogShape', (select to_jsonb(probe) from (
+ with expected(table_name,column_name,type_name) as (values
+  ('catalog_categories','id','uuid'),
+diff --git a/scripts/test-photo-led-core-review.mjs b/scripts/test-photo-led-core-review.mjs
+index 9ae9e28..bf9d9aa 100644
+--- a/scripts/test-photo-led-core-review.mjs
++++ b/scripts/test-photo-led-core-review.mjs
+@@ -15,10 +15,10 @@ test("two fixed offline phases are exact, byte-pinned and refuse tampered probe
+  for(const phase of ["schema","catalog"]){
+   const sql=preparePhotoLedCoreReview(phase);assert.equal(sql,read("scripts/staging/read-photo-led-core-"+phase+".sql").toString());
+   assert.equal((sql.match(/begin transaction read only;/g)||[]).length,1);assert.equal((sql.match(/rollback;/g)||[]).length,1);
+-  assert.doesNotMatch(sql,/from public\.(?:products|feedback_ledger|profiles|user_events)\b|from storage\.objects\b|from auth\.sessions\b/i);
++  assert.doesNotMatch(sql,/from public\.(?:products|feedback_ledger|profiles|user_events|private_photo_collection_snapshots|staging_owner_post_removal_allowlist_v1|staging_owner_post_removal_receipts_v1)\b|from storage\.objects\b|from auth\.sessions\b/i);
+   assert.doesNotMatch(sql,/\b(?:insert into|update public\.|delete from|alter table|create table|drop table)\b/i);
+  }
+- for(const [phase,paths] of [["schema",["scripts/staging/read-optional-candidate-capabilities.sql","scripts/staging/read-private-ledger-owner-metadata.sql","scripts/staging/read-photo-upload-barcode-schema.sql","scripts/staging/read-photo-session-proof-readiness.sql","scripts/staging-photo-upload-readiness.sql"]],["catalog",["scripts/staging-photo-barcode-readiness.sql","scripts/staging-variant-barcode-readiness.sql","scripts/staging/read-reviewed-fashion-catalog-readiness.sql","catalog-data/taxonomy.json"]]]){
++ for(const [phase,paths] of [["schema",["scripts/staging/read-optional-candidate-capabilities.sql","scripts/staging/read-private-ledger-owner-metadata.sql","scripts/staging/read-photo-upload-barcode-schema.sql","scripts/staging/read-photo-session-proof-readiness.sql","scripts/staging-photo-upload-readiness.sql","scripts/staging/read-private-collection-capabilities.sql","scripts/staging/read-owner-post-removal-shape.sql"]],["catalog",["scripts/staging-photo-barcode-readiness.sql","scripts/staging-variant-barcode-readiness.sql","scripts/staging/read-reviewed-fashion-catalog-readiness.sql","catalog-data/taxonomy.json"]]]){
+   for(const path of paths)assert.throws(()=>preparePhotoLedCoreReview(phase,p=>p===path?Buffer.concat([read(p),Buffer.from("\n")]):read(p)),/source changed/);
+  }
+  assert.throws(()=>preparePhotoLedCoreReview("apply"));assert.equal(coreTaxonomyPaths().length,116);assert.ok(coreTaxonomyPaths().some(r=>r.path.length===3));
+@@ -37,11 +37,14 @@ test("schema phase works before catalog tables exist, flags bucket and grant dri
+  insert into storage.buckets values('product-images',true,10000000,array['image/jpeg']);
+  alter table storage.objects enable row level security;grant insert on storage.objects to authenticated;`);
+  let receipt=await parse(db,"schema"),summary=summarizePhotoLedCoreReview("schema",receipt);
+- assert.ok(flags.every(k=>summary[k]===false));assert.equal(summary.groups.length,8);assert.equal(summary.catalogPhaseShapeReportedReady,false);
++ assert.ok(flags.every(k=>summary[k]===false));assert.equal(summary.groups.length,10);assert.equal(summary.catalogPhaseShapeReportedReady,false);
+  assert.equal(groups(summary)["Creator optional product label"].status,"reported-mismatch");
+  assert.equal(groups(summary)["Private Ledger operator boundary"].status,"reported-checks-match");
+  assert.equal(groups(summary)["Private photo bucket configuration"].status,"reported-mismatch");
+  assert.equal(groups(summary)["Direct barcode index structure"].status,"reported-mismatch");assert.equal(groups(summary)["Public catalog read shape"].status,"reported-mismatch");
++ assert.equal(groups(summary)["Private cloud collections candidate"].status,"reported-mismatch");
++ assert.equal(groups(summary)["Owner post removal candidate"].status,"reported-mismatch");
++ assert.equal(groups(summary)["Private cloud collections candidate"].optionalCandidate,true);
+  assert.doesNotMatch(JSON.stringify([receipt,summary]),/private-(post|photo)-sentinel/);
+  // Review the schema first: absent catalog tables make phase 2 fail closed.
+  await assert.rejects(parse(db,"catalog"));await db.exec("rollback;");
+@@ -58,12 +61,34 @@ test("schema phase works before catalog tables exist, flags bucket and grant dri
+  assert.equal(groups(summary)["Private photo bucket configuration"].status,"reported-checks-match");
+  assert.equal(groups(summary)["Storage upload policy structure"].status,"reported-checks-match");assert.equal(summary.catalogPhaseShapeReportedReady,true);assert.equal(groups(summary)["Private photo bucket configuration"].reportedBucketMaxBytes,10000000);
+  assert.equal(receipt.probes.uploadBarcodeSchema.functional_upload_verified,false);assert.ok(flags.every(k=>summary[k]===false));
++ // Only disposable schema; populate private sentinels to prove review does
++ // not return rows. Optional groups may report metadata ready, never access.
++ await db.exec("create table auth.users(id uuid primary key); alter table public.products add column user_id uuid;alter table public.products add column image_url text; create function public.penchant_current_photo_session_present_v1() returns boolean language sql stable as $$select false$$;");
++ await db.exec(read("supabase/candidates/private_photo_collection_snapshot_v1.sql").toString());
++ await db.exec(read("supabase/candidates/staging_owner_post_removal_v1.sql").toString());
++ const owner="8b810000-0000-4000-8000-000000000001",post="8b810000-0000-4000-8000-000000000002",privateObject=owner+"/1790000000000-cafe.jpg";
++ await db.query("insert into auth.users(id) values($1)",[owner]);
++ await db.query("insert into private_photo_collection_snapshots(user_id,document) values($1,$2)",[owner,JSON.stringify({nextId:2,lists:[{id:1,name:"private-collection-sentinel",photoIds:[]}]})]);
++ await db.query("insert into staging_owner_post_removal_receipts_v1(owner_id,post_id,cleanup_state,object_path) values($1,$2,'pending-private-object',$3)",[owner,post,privateObject]);
++ receipt=await parse(db,"schema");summary=summarizePhotoLedCoreReview("schema",receipt);
++ assert.equal(groups(summary)["Private cloud collections candidate"].status,"reported-checks-match");assert.equal(groups(summary)["Owner post removal candidate"].status,"reported-checks-match");
++ assert.ok(flags.every(k=>summary[k]===false));assert.doesNotMatch(JSON.stringify([receipt,summary]),new RegExp("private-collection-sentinel|"+owner+"|"+post+"|cafe\.jpg"));
++ await db.exec("grant select(document) on public.private_photo_collection_snapshots to authenticated;grant select(object_path) on public.staging_owner_post_removal_receipts_v1 to authenticated");
++ receipt=await parse(db,"schema");summary=summarizePhotoLedCoreReview("schema",receipt);
++ assert.equal(groups(summary)["Private cloud collections candidate"].status,"reported-mismatch");assert.ok(groups(summary)["Private cloud collections candidate"].issues.includes("no_app_role_direct_table_access"));
++ assert.equal(groups(summary)["Owner post removal candidate"].status,"reported-mismatch");assert.ok(groups(summary)["Owner post removal candidate"].issues.includes("private_relation_shape"));
++ assert.ok(flags.every(k=>summary[k]===false));
++
+  for(const altered of [
+   {...receipt,projectVerified:true},
+   {...receipt,probes:{...receipt.probes,extra:{raw:"private"}}},
+   {...receipt,probes:{...receipt.probes,uploadBarcodeSchema:{...receipt.probes.uploadBarcodeSchema,functional_upload_verified:true}}},
+   {...receipt,probes:{...receipt.probes,uploadBarcodeSchema:{...receipt.probes.uploadBarcodeSchema,user_id:"private"}}},
+-  {...receipt,probes:{...receipt.probes,bucket:{...receipt.probes.bucket,raw:"private"}}}
++  {...receipt,probes:{...receipt.probes,bucket:{...receipt.probes.bucket,raw:"private"}}},
++  {...receipt,schema:"penchant-private-photo-led-core-schema-review-v1"},
++  {...receipt,probes:{...receipt.probes,collections:{private_collection_capabilities:{...receipt.probes.collections.private_collection_capabilities,authorization_verified:true}}}},
++  {...receipt,probes:{...receipt.probes,ownerRemoval:{...receipt.probes.ownerRemoval,owner_post_removal_metadata_ready:true}}},
++  {...receipt,probes:{...receipt.probes,ownerRemoval:{...receipt.probes.ownerRemoval,raw:"private"}}}
+  ])assert.throws(()=>summarizePhotoLedCoreReview("schema",altered));
+ });
+ const code=s=>{const sum=[...s].reduce((n,c,i)=>n+Number(c)*(i%2===0?3:1),0);return s+((10-sum%10)%10);};
+diff --git a/scripts/test-staging-owner-post-removal.mjs b/scripts/test-staging-owner-post-removal.mjs
+index 885c092..83d181d 100644
+--- a/scripts/test-staging-owner-post-removal.mjs
++++ b/scripts/test-staging-owner-post-removal.mjs
+@@ -104,6 +104,19 @@ test("operator readiness worksheet is metadata-only and fails closed for missing
+   assert.deepEqual(await check(),{candidate_relation_count:0,private_relation_shape:false,candidate_function_count:0,exact_function_shape:false,private_bucket:true,session_prerequisite:true,owner_post_removal_metadata_ready:false});
+   await db.exec(sql);
+   assert.deepEqual(await check(),{candidate_relation_count:2,private_relation_shape:true,candidate_function_count:3,exact_function_shape:true,private_bucket:true,session_prerequisite:true,owner_post_removal_metadata_ready:true});
++  await db.exec("grant select(object_path) on public.staging_owner_post_removal_receipts_v1 to authenticated");
++  assert.equal((await check()).owner_post_removal_metadata_ready,false,"column-level read grant is drift");
++  await db.exec("revoke select(object_path) on public.staging_owner_post_removal_receipts_v1 from authenticated");
++  await db.exec("grant insert(post_id) on public.staging_owner_post_removal_allowlist_v1 to service_role");
++  assert.equal((await check()).private_relation_shape,false);
++  await db.exec("revoke insert(post_id) on public.staging_owner_post_removal_allowlist_v1 from service_role");
++  await db.exec("create policy unexpected_direct_read on public.staging_owner_post_removal_receipts_v1 for select to authenticated using(true)");
++  assert.equal((await check()).private_relation_shape,false);
++  await db.exec("drop policy unexpected_direct_read on public.staging_owner_post_removal_receipts_v1");
++  await db.exec("alter table public.staging_owner_post_removal_receipts_v1 add column surprise text");
++  assert.equal((await check()).private_relation_shape,false);
++  await db.exec("alter table public.staging_owner_post_removal_receipts_v1 drop column surprise");
++  assert.equal((await check()).owner_post_removal_metadata_ready,true);
+   await db.exec("grant select on public.staging_owner_post_removal_receipts_v1 to authenticated");
+   assert.equal((await check()).owner_post_removal_metadata_ready,false);assert.equal((await check()).private_relation_shape,false);
+   await db.exec("revoke select on public.staging_owner_post_removal_receipts_v1 from authenticated");

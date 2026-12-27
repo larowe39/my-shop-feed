@@ -22,7 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Marked garage opener baseline and current two-phase operator readiness
+          - group: Private collection and owner removal core metadata checks
             engine: policy
             mode: policy
             suites: ''
@@ -6593,6 +6593,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified four sanitized exact corrected baseline and two-phase operator taxonomy files.")
           PYOVERLAY
+      - name: Verify exact private collection and owner removal metadata-only review overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/core-private-collection-owner-review")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="2f41f6e105d4e05ca09ec280c4cedf655ad19f459dc0b9c1fdbddb383c414fab" and len(m["files"])==5 and m["privateDocumentationExcluded"] is True
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="8448a9b3a4c9f6effd8b71ce4e37d19e2a162d4e6e59685160158d03827eb548"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("catalog-data/","docs/","app/","components/","lib/","scripts/"))
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"], f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified five sanitized exact private collection and owner removal metadata-only review files.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -6609,7 +6630,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact marked model baseline and complete 116-path metadata review
+      - name: Verify optional private collection and exact owner removal metadata with disposable DB
         if: matrix.mode == 'policy'
         timeout-minutes: 12
         run: |
@@ -6617,13 +6638,7 @@ jobs:
           node scripts/validate-catalog-data.js
           node scripts/sync-upload-catalog-starter.mjs --check
           node scripts/reviewed-catalog-baseline.mjs --check
-          node scripts/build-reviewed-manufacturer-model-roster.mjs --check
-          TESTS='scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-garage-opener-model.mjs scripts/test-reviewed-garage-opener-catalog.mjs scripts/test-reviewed-manufacturer-model-text.mjs scripts/test-canonical-mode-routing.mjs scripts/test-plan-visual-reference-acquisition.mjs'
-          node --test $TESTS
-          EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=1 node --test $TESTS
-          node --test scripts/test-photo-led-core-review.mjs
-          npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture --manufacturer-model-fixture "app/(tabs)/upload.tsx"
+          node --test scripts/test-photo-led-core-review.mjs scripts/test-private-cloud-collection-readiness.mjs scripts/test-staging-owner-post-removal.mjs
       - name: Verify actual marked model, manual fallback and returning viewer
         if: matrix.mode == 'app'
         timeout-minutes: 12
