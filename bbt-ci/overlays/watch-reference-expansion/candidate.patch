@@ -1,0 +1,439 @@
+diff --git a/catalog-data/watches/zz-batch-2/citizen.json b/catalog-data/watches/zz-batch-2/citizen.json
+index 9f6faabd..1f844be8 100644
+--- a/catalog-data/watches/zz-batch-2/citizen.json
++++ b/catalog-data/watches/zz-batch-2/citizen.json
+@@ -99,7 +99,14 @@
+       "subcategoryPath": [
+         "sport-watches"
+       ],
+-      "modelNumber": "JY8078-52L"
++      "modelNumber": "JY8078-52L",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.citizenwatch.com/us/en/product/JY8078-52L",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "exact-product-page"
++      }
+     },
+     {
+       "slug": "citizen-tsuyosa-nj0150-56e",
+@@ -123,7 +130,14 @@
+       "subcategoryPath": [
+         "sport-watches"
+       ],
+-      "modelNumber": "NK5010-51L"
++      "modelNumber": "NK5010-51L",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.citizenwatch.com/us/en/product/NK5010-51L",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "exact-product-page"
++      }
+     },
+     {
+       "slug": "citizen-forza-nj0180-80x",
+diff --git a/catalog-data/watches/zz-batch-2/tissot.json b/catalog-data/watches/zz-batch-2/tissot.json
+index 863d4f38..19a71b86 100644
+--- a/catalog-data/watches/zz-batch-2/tissot.json
++++ b/catalog-data/watches/zz-batch-2/tissot.json
+@@ -76,7 +76,14 @@
+       "subcategoryPath": [
+         "sport-watches"
+       ],
+-      "modelNumber": "T137.207.11.111.00"
++      "modelNumber": "T137.207.11.111.00",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.tissotwatches.com/en-us/T1372071111100.html",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "exact-product-page"
++      }
+     },
+     {
+       "slug": "tissot-seastar-1000-powermatic-80-t120-407-11-041-03",
+@@ -85,7 +92,14 @@
+       "subcategoryPath": [
+         "dive-watches"
+       ],
+-      "modelNumber": "T120.407.11.041.03"
++      "modelNumber": "T120.407.11.041.03",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.tissotwatches.com/en-us/T1204071104103.html",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "exact-product-page"
++      }
+     },
+     {
+       "slug": "tissot-seastar-2000-professional-t120-607-11-041-00",
+@@ -94,7 +108,14 @@
+       "subcategoryPath": [
+         "dive-watches"
+       ],
+-      "modelNumber": "T120.607.11.041.00"
++      "modelNumber": "T120.607.11.041.00",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.tissotwatches.com/en-us/T1206071104100.html",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "exact-product-page"
++      }
+     },
+     {
+       "slug": "tissot-gentleman-powermatic-80-t127-407-11-041-00",
+@@ -103,7 +124,14 @@
+       "subcategoryPath": [
+         "dress-watches"
+       ],
+-      "modelNumber": "T127.407.11.041.00"
++      "modelNumber": "T127.407.11.041.00",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.tissotwatches.com/en-us/T1274071104100.html",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "exact-product-page"
++      }
+     },
+     {
+       "slug": "tissot-heritage-1938-t142-464-16-332-00",
+diff --git a/docs/reviewed-watch-reference-expansion.md b/docs/reviewed-watch-reference-expansion.md
+new file mode 100644
+index 00000000..357bafd3
+--- /dev/null
++++ b/docs/reviewed-watch-reference-expansion.md
+@@ -0,0 +1,12 @@
++# Six existing Citizen and Tissot exact references — 2026-12-27
++
++Manufacturer US pages independently reviewed exact reference names and codes, no new product or variant, no authenticity/value claim, no image rights, no size or serial inference, no OCR or source-link promotion. The separate signed-in public Watches creator label filter admits approved visible exact parent names only. Other regional or inaccessible pages excluded.
++
++- Tissot: PRX 35 Powermatic 80 T137.207.11.111.00 — https://www.tissotwatches.com/en-us/T1372071111100.html
++- Tissot: Seastar 1000 Powermatic 80 T120.407.11.041.03 — https://www.tissotwatches.com/en-us/T1204071104103.html
++- Tissot: Seastar 2000 Professional T120.607.11.041.00 — https://www.tissotwatches.com/en-us/T1206071104100.html
++- Tissot: Gentleman Powermatic 80 T127.407.11.041.00 — https://www.tissotwatches.com/en-us/T1274071104100.html
++- Citizen: Promaster Skyhawk JY8078-52L — https://www.citizenwatch.com/us/en/product/JY8078-52L
++- Citizen: Tsuyosa Small Second NK5010-51L — https://www.citizenwatch.com/us/en/product/NK5010-51L
++
++Catalog metadata is a separate review from automatic or explicit printed-label recognition. The seven previously qualified watch printed references remain an exact model allowlist; these six new references do not enlarge that OCR roster or the separate convenience link allowlist.
+diff --git a/lib/reviewedWatchPrintedReference.ts b/lib/reviewedWatchPrintedReference.ts
+index cea78de2..69d0687a 100644
+--- a/lib/reviewedWatchPrintedReference.ts
++++ b/lib/reviewedWatchPrintedReference.ts
+@@ -12,8 +12,20 @@ export type WatchPrintedReferencePick={
+  product:{id:null;key:string;name:string;category:"watches";model:string};
+ };
+ const word=(text:string)=>text.normalize("NFKC").trim().replace(/\s+/gu," ").toLowerCase();
++// Catalog metadata review and printed-label qualification are separate.
++// Keep the previously tested exact model identities until dedicated OCR evidence
++// exists for any additional reference; a metadata update alone must not widen it.
++const qualified=new Map([
++ ["rolex-submariner-124060","124060"],
++ ["rolex-submariner-date-126610ln","126610LN"],
++ ["citizen-promaster-diver-bn0150-28e","BN0150-28E"],
++ ["citizen-promaster-tough-bn0211-50e","BN0211-50E"],
++ ["citizen-tsuyosa-nj0150-56e","NJ0150-56E"],
++ ["tissot-prx-powermatic-80-t137-407-11-041-00","T137.407.11.041.00"],
++ ["tissot-prx-quartz-t137-410-11-041-00","T137.410.11.041.00"],
++]);
+ const roster=[rolex,citizen,tissot].flatMap(doc=>doc.products.flatMap(p=>{
+- if(!("source" in p)||!p.source||p.source.type!=="manufacturer"||p.source.market!=="US"||typeof p.modelNumber!=="string")return [];
++ if(!("source" in p)||!p.source||p.source.type!=="manufacturer"||p.source.market!=="US"||typeof p.modelNumber!=="string"||qualified.get(p.slug)!==p.modelNumber)return [];
+  const b=brands.find(b=>b.slug===doc.brand.slug&&b.name===doc.brand.name);
+  const model=p.modelNumber,product=products.find(row=>row.brand===doc.brand.slug&&row.slug===p.slug&&row.name===p.name&&row.model===model&&row.category==="watches");
+  if(!b||!product)return [];
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index b4bcbce8..f6771a0e 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -3,13 +3,14 @@
+ // unknown values rather than accidentally running an unrelated regression.
+ export function canonicalCategoryScenario(mode){
+  if(mode===undefined||mode===null||mode==="")return null;
+- if(["home-tagged","rep-fitness-tagged","workshop-tagged","accessories-tagged","shoes-tagged"].includes(mode))return null;
++ if(["home-tagged","rep-fitness-tagged","workshop-tagged","accessories-tagged","shoes-tagged","watch-reference-tagged"].includes(mode))return null;
+  if(["1","off","home-kitchen","rep-fitness","snowmobile","workshop","workshop-bosch"].includes(mode))return mode;
+  throw Error("Unknown canonical category fixture mode");
+ }
+ 
+ 
+ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufacturerModelMode="",knownBrandMode="",repCreatorViewerJourney=false,homeCreatorViewerJourney=false,clothingMode="",socketSetMode="",workshopPackageSourceMode="",ridingGearMode="",weakMakerGuidanceMode="",weakMakerLedgerMode=false}={}){
++ if(mode==="watch-reference-tagged"&&["watch-reference-manual-on","watch-reference-manual-off"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="shoes-tagged"&&["red-wing-style-on","red-wing-style-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+  if(mode==="shoes-tagged"&&["shoe-manual-on","shoe-manual-off","shoe-manual-collection"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="accessories-tagged"&&["bag-manual-on","bag-manual-off","bag-manual-collection","bag-printed-maker"].includes(knownBrandMode))return knownBrandMode;
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index 6a6319af..2e4c1fef 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,13 +1,13 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "48200db55fb2455a6ecf602c91b61c1fa54306ef29c7b217bd0a00fd110ff9a3",
++  "manifestSha256": "4d9224ad05db4b17d6ae2d97c76b1364d0287c279c0f5a28de331814330fbc17",
+   "starterSha256": "290f7a0f99668da1641b5abb3ae562c889d9c736789530250534d8a6d985b9a0",
+   "manifest": {
+     "files": 265,
+     "brands": 259,
+     "products": 1637,
+-    "sourceBackedProducts": 609,
++    "sourceBackedProducts": 615,
+     "directCodeProducts": 25,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 4149df74..5518950b 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -413,6 +413,7 @@ const baseSuites = Object.freeze({
+   webkitOwalaPrintedCreatorViewer:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"owala-manual",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"owala-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   bagCreatorViewerOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bag-manual-on",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bag-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCESSORIES_CREATOR:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"accessories-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   shoeCreatorViewerOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"shoe-manual-on",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"shoe-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_SHOES_CREATOR:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"shoes-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  watchReferenceCreatorOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"watch-reference-manual-on",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"watch-reference-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_NEW_WATCH_CREATOR:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"watch-reference-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   shoeCreatorCollectionJourney:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"shoe-manual-collection",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"shoe-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_SHOES_CREATOR:"on",PENCHANT_SMOKE_SHOE_CREATOR_COLLECTION_JOURNEY:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"shoes-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   shoeCreatorSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"shoe-manual-on",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"shoe-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_SHOES_CREATOR:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"shoes-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   bagPrintedMakerCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bag-printed-maker",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bag-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCESSORIES_CREATOR:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"accessories-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+@@ -420,8 +421,10 @@ const baseSuites = Object.freeze({
+   bagCreatorSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bag-manual-on",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bag-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCESSORIES_CREATOR:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"accessories-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   bagCreatorViewerOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bag-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bag-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCESSORIES_CREATOR:"off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"accessories-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   shoeCreatorViewerOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"shoe-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"shoe-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_SHOES_CREATOR:"off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"shoes-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  watchReferenceCreatorOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"watch-reference-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"watch-reference-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_NEW_WATCH_CREATOR:"off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"watch-reference-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitBagCreatorViewerOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bag-manual-on",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bag-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCESSORIES_CREATOR:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"accessories-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitShoeCreatorViewerOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"shoe-manual-on",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"shoe-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_SHOES_CREATOR:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"shoes-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitWatchReferenceCreatorOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"watch-reference-manual-on",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"watch-reference-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_NEW_WATCH_CREATOR:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"watch-reference-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitShoeCreatorCollectionJourney:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"shoe-manual-collection",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"shoe-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_SHOES_CREATOR:"on",PENCHANT_SMOKE_SHOE_CREATOR_COLLECTION_JOURNEY:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"shoes-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitShoeCreatorSourceOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"shoe-manual-on",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"shoe-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_SHOES_CREATOR:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"shoes-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitBagPrintedMakerCreatorViewer:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bag-printed-maker",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bag-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCESSORIES_CREATOR:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"accessories-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+@@ -429,6 +432,7 @@ const baseSuites = Object.freeze({
+   webkitBagCreatorSourceOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bag-manual-on",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bag-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCESSORIES_CREATOR:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"accessories-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitBagCreatorViewerOff:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bag-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bag-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCESSORIES_CREATOR:"off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"accessories-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitShoeCreatorViewerOff:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"shoe-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"shoe-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_SHOES_CREATOR:"off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"shoes-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitWatchReferenceCreatorOff:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"watch-reference-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"watch-reference-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_NEW_WATCH_CREATOR:"off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"watch-reference-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   owalaTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"owala-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"owala-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitOwalaTypedCreatorViewer:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"owala-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"owala-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   glencairnTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"glencairn-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"glencairn-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/staging/read-all-reviewed-parent-metadata.sql b/scripts/staging/read-all-reviewed-parent-metadata.sql
+index 46298628..8fc89685 100644
+--- a/scripts/staging/read-all-reviewed-parent-metadata.sql
++++ b/scripts/staging/read-all-reviewed-parent-metadata.sql
+@@ -1,5 +1,5 @@
+ -- Generated from exact checked-in manufacturer-backed parent metadata.
+--- Reviewed parent projection SHA-256: ce3543996bbbbd47df1369bf70b46c8a3291e3364d0e839696baa05b1b6a51b0
++-- Reviewed parent projection SHA-256: 8e35a0d43597a89de005aa96cebbcd244e6bcea4a6dc7c5a9e828202f0a49245
+ -- Designated Staging SQL editor only after separate explicit approval.
+ -- One bounded, read-only receipt across all reviewed parents, not a rollout.
+ -- No photo, account, feedback, variant, barcode, source URL or retailer traffic checks.
+@@ -129,8 +129,10 @@ with recursive expected(product_slug,product_name,brand_slug,brand_name,category
+  ('cheetos-crunchy-flamin-hot'::text,'Cheetos Crunchy Flamin'' Hot Cheese Flavored Snacks'::text,'cheetos'::text,'Cheetos'::text,'food-drink'::text,'Food & Drink'::text,array['snacks'::text,'cheese-snacks'::text]::text[],array['Snacks'::text,'Cheese Snacks'::text]::text[],'cheese-snacks'::text,'Cheese Snacks'::text,array['snacks'::text,'cheese-snacks'::text]::text[],array['Snacks'::text,'Cheese Snacks'::text]::text[],null::text,'active'::text),
+  ('cheetos-puffs-cheese'::text,'Cheetos Puffs Cheese Flavored Snacks'::text,'cheetos'::text,'Cheetos'::text,'food-drink'::text,'Food & Drink'::text,array['snacks'::text,'cheese-snacks'::text]::text[],array['Snacks'::text,'Cheese Snacks'::text]::text[],'cheese-snacks'::text,'Cheese Snacks'::text,array['snacks'::text,'cheese-snacks'::text]::text[],array['Snacks'::text,'Cheese Snacks'::text]::text[],null::text,'active'::text),
+  ('citizen-promaster-diver-bn0150-28e'::text,'Promaster Diver BN0150-28E'::text,'citizen'::text,'Citizen'::text,'watches'::text,'Watches'::text,array['dive-watches'::text]::text[],array['Dive Watches'::text]::text[],'promaster-dive'::text,'Promaster Dive'::text,array['dive-watches'::text]::text[],array['Dive Watches'::text]::text[],'BN0150-28E'::text,'active'::text),
++ ('citizen-promaster-skyhawk-jy8078-52l'::text,'Promaster Skyhawk JY8078-52L'::text,'citizen'::text,'Citizen'::text,'watches'::text,'Watches'::text,array['sport-watches'::text]::text[],array['Sport Watches'::text]::text[],'promaster'::text,'Promaster'::text,array['sport-watches'::text]::text[],array['Sport Watches'::text]::text[],'JY8078-52L'::text,'active'::text),
+  ('citizen-promaster-tough-bn0211-50e'::text,'Promaster Tough BN0211-50E'::text,'citizen'::text,'Citizen'::text,'watches'::text,'Watches'::text,array['sport-watches'::text]::text[],array['Sport Watches'::text]::text[],'promaster'::text,'Promaster'::text,array['sport-watches'::text]::text[],array['Sport Watches'::text]::text[],'BN0211-50E'::text,'active'::text),
+  ('citizen-tsuyosa-nj0150-56e'::text,'Tsuyosa NJ0150-56E'::text,'citizen'::text,'Citizen'::text,'watches'::text,'Watches'::text,array['sport-watches'::text]::text[],array['Sport Watches'::text]::text[],'tsuyosa'::text,'Tsuyosa'::text,array['sport-watches'::text]::text[],array['Sport Watches'::text]::text[],'NJ0150-56E'::text,'active'::text),
++ ('citizen-tsuyosa-small-second-nk5010-51l'::text,'Tsuyosa Small Second NK5010-51L'::text,'citizen'::text,'Citizen'::text,'watches'::text,'Watches'::text,array['sport-watches'::text]::text[],array['Sport Watches'::text]::text[],'tsuyosa'::text,'Tsuyosa'::text,array['sport-watches'::text]::text[],array['Sport Watches'::text]::text[],'NK5010-51L'::text,'active'::text),
+  ('coca-cola-cherry'::text,'Coca-Cola Cherry'::text,'coca-cola'::text,'Coca-Cola'::text,'food-drink'::text,'Food & Drink'::text,array['beverages'::text,'soft-drinks'::text]::text[],array['Beverages'::text,'Soft Drinks'::text]::text[],'soft-drinks'::text,'Soft Drinks'::text,array['beverages'::text,'soft-drinks'::text]::text[],array['Beverages'::text,'Soft Drinks'::text]::text[],null::text,'active'::text),
+  ('coca-cola-cherry-zero-sugar'::text,'Coca-Cola Cherry Zero Sugar'::text,'coca-cola'::text,'Coca-Cola'::text,'food-drink'::text,'Food & Drink'::text,array['beverages'::text,'soft-drinks'::text]::text[],array['Beverages'::text,'Soft Drinks'::text]::text[],'soft-drinks'::text,'Soft Drinks'::text,array['beverages'::text,'soft-drinks'::text]::text[],array['Beverages'::text,'Soft Drinks'::text]::text[],null::text,'active'::text),
+  ('coca-cola-original'::text,'Coca-Cola Original'::text,'coca-cola'::text,'Coca-Cola'::text,'food-drink'::text,'Food & Drink'::text,array['beverages'::text,'soft-drinks'::text]::text[],array['Beverages'::text,'Soft Drinks'::text]::text[],'soft-drinks'::text,'Soft Drinks'::text,array['beverages'::text,'soft-drinks'::text]::text[],array['Beverages'::text,'Soft Drinks'::text]::text[],null::text,'active'::text),
+@@ -586,8 +588,12 @@ with recursive expected(product_slug,product_name,brand_slug,brand_name,category
+  ('the-north-face-womens-flex-short-sleeve-regular-tee'::text,'Women’s Flex Short-Sleeve Regular Tee'::text,'the-north-face'::text,'The North Face'::text,'fashion'::text,'Fashion'::text,array['apparel'::text,'shirts'::text]::text[],array['Apparel'::text,'Shirts'::text]::text[],'tees'::text,'Tees'::text,array['apparel'::text,'shirts'::text]::text[],array['Apparel'::text,'Shirts'::text]::text[],null::text,'active'::text),
+  ('timbuk2-authority-laptop-backpack-deluxe'::text,'Authority Laptop Backpack Deluxe'::text,'timbuk2'::text,'Timbuk2'::text,'accessories'::text,'Accessories'::text,array['bags'::text]::text[],array['Bags'::text]::text[],'bags'::text,'Bags'::text,array['bags'::text]::text[],array['Bags'::text]::text[],null::text,'active'::text),
+  ('timbuk2-classic-messenger-bag'::text,'Classic Messenger Bag'::text,'timbuk2'::text,'Timbuk2'::text,'accessories'::text,'Accessories'::text,array['bags'::text]::text[],array['Bags'::text]::text[],'bags'::text,'Bags'::text,array['bags'::text]::text[],array['Bags'::text]::text[],null::text,'active'::text),
++ ('tissot-gentleman-powermatic-80-t127-407-11-041-00'::text,'Gentleman Powermatic 80 T127.407.11.041.00'::text,'tissot'::text,'Tissot'::text,'watches'::text,'Watches'::text,array['dress-watches'::text]::text[],array['Dress Watches'::text]::text[],'gentleman'::text,'Gentleman'::text,array['dress-watches'::text]::text[],array['Dress Watches'::text]::text[],'T127.407.11.041.00'::text,'active'::text),
++ ('tissot-prx-35-powermatic-80-t137-207-11-111-00'::text,'PRX 35 Powermatic 80 T137.207.11.111.00'::text,'tissot'::text,'Tissot'::text,'watches'::text,'Watches'::text,array['sport-watches'::text]::text[],array['Sport Watches'::text]::text[],'prx'::text,'PRX'::text,array['sport-watches'::text]::text[],array['Sport Watches'::text]::text[],'T137.207.11.111.00'::text,'active'::text),
+  ('tissot-prx-powermatic-80-t137-407-11-041-00'::text,'PRX Powermatic 80 T137.407.11.041.00'::text,'tissot'::text,'Tissot'::text,'watches'::text,'Watches'::text,array['sport-watches'::text]::text[],array['Sport Watches'::text]::text[],'prx'::text,'PRX'::text,array['sport-watches'::text]::text[],array['Sport Watches'::text]::text[],'T137.407.11.041.00'::text,'active'::text),
+  ('tissot-prx-quartz-t137-410-11-041-00'::text,'PRX Quartz T137.410.11.041.00'::text,'tissot'::text,'Tissot'::text,'watches'::text,'Watches'::text,array['sport-watches'::text]::text[],array['Sport Watches'::text]::text[],'prx'::text,'PRX'::text,array['sport-watches'::text]::text[],array['Sport Watches'::text]::text[],'T137.410.11.041.00'::text,'active'::text),
++ ('tissot-seastar-1000-powermatic-80-t120-407-11-041-03'::text,'Seastar 1000 Powermatic 80 T120.407.11.041.03'::text,'tissot'::text,'Tissot'::text,'watches'::text,'Watches'::text,array['dive-watches'::text]::text[],array['Dive Watches'::text]::text[],'seastar'::text,'Seastar'::text,array['dive-watches'::text]::text[],array['Dive Watches'::text]::text[],'T120.407.11.041.03'::text,'active'::text),
++ ('tissot-seastar-2000-professional-t120-607-11-041-00'::text,'Seastar 2000 Professional T120.607.11.041.00'::text,'tissot'::text,'Tissot'::text,'watches'::text,'Watches'::text,array['dive-watches'::text]::text[],array['Dive Watches'::text]::text[],'seastar'::text,'Seastar'::text,array['dive-watches'::text]::text[],array['Dive Watches'::text]::text[],'T120.607.11.041.00'::text,'active'::text),
+  ('tom-bihn-synapse-25'::text,'Synapse 25'::text,'tom-bihn'::text,'TOM BIHN'::text,'accessories'::text,'Accessories'::text,array['bags'::text]::text[],array['Bags'::text]::text[],'bags'::text,'Bags'::text,array['bags'::text]::text[],array['Bags'::text]::text[],null::text,'active'::text),
+  ('tom-bihn-synik-30'::text,'Synik 30'::text,'tom-bihn'::text,'TOM BIHN'::text,'accessories'::text,'Accessories'::text,array['bags'::text]::text[],array['Bags'::text]::text[],'bags'::text,'Bags'::text,array['bags'::text]::text[],array['Bags'::text]::text[],null::text,'active'::text),
+  ('triumph-motorcycles-bonneville-t120'::text,'Bonneville T120'::text,'triumph-motorcycles'::text,'Triumph Motorcycles'::text,'automotive'::text,'Automotive'::text,array['vehicles'::text,'motorcycles'::text]::text[],array['Vehicles'::text,'Motorcycles'::text]::text[],'modern-classics'::text,'Modern Classics'::text,array['vehicles'::text,'motorcycles'::text]::text[],array['Vehicles'::text,'Motorcycles'::text]::text[],null::text,'active'::text),
+@@ -654,9 +660,9 @@ with recursive expected(product_slug,product_name,brand_slug,brand_name,category
+  select outcome,count(*) as count from outcomes group by outcome
+ )
+ select jsonb_build_object('scope','manufacturer-reviewed parent metadata only; source, code, variant, photo and device proof separate',
+- 'expected_parent_projection_sha256','ce3543996bbbbd47df1369bf70b46c8a3291e3364d0e839696baa05b1b6a51b0',
++ 'expected_parent_projection_sha256','8e35a0d43597a89de005aa96cebbcd244e6bcea4a6dc7c5a9e828202f0a49245',
+  'expected_count',count(*),'exact_count',count(*) filter(where outcome='exact-reviewed-parent'),
+- 'all_expected_parent_metadata_present',count(*)=609 and bool_and(outcome='exact-reviewed-parent'),
++ 'all_expected_parent_metadata_present',count(*)=615 and bool_and(outcome='exact-reviewed-parent'),
+  'outcome_counts',(select jsonb_object_agg(outcome,count) from tally),
+  'apply_approved',false,'physical_device_tested',false,'source_url_checked',false,'variant_or_code_checked',false,
+  'rows',jsonb_agg(to_jsonb(outcomes) order by product_slug)) as all_reviewed_parent_metadata
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index ee19e2cb..4ce16f58 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -280,6 +280,7 @@ const fragrancePrintedMode=process.env.PENCHANT_SMOKE_FRAGRANCE_PRINTED_FORMAT;
+ const creatorFragranceMode=process.env.PENCHANT_SMOKE_CREATOR_TAGGED_FRAGRANCE;
+ const fragranceCreatorJourney=process.env.PENCHANT_SMOKE_FRAGRANCE_CREATOR_JOURNEY==="1";
+ const creatorWatchMode=process.env.PENCHANT_SMOKE_CREATOR_TAGGED_WATCH;
++const newWatchCreatorMode=process.env.PENCHANT_SMOKE_NEW_WATCH_CREATOR;
+ const watchCreatorJourney=process.env.PENCHANT_SMOKE_WATCH_CREATOR_JOURNEY==="1";
+ const creatorCampingMode=process.env.PENCHANT_SMOKE_CREATOR_TAGGED_CAMPING;
+ const creatorFishingMode=process.env.PENCHANT_SMOKE_CREATOR_TAGGED_FISHING;
+@@ -593,7 +594,7 @@ if(ownerRemovalMode)routes.add("/c9200000-0000-4000-8000-000000000111");
+ if(creatorTaggedWorkshopMode)routes.add("/94000000-0000-4000-8000-000000000899");
+ if(["older","switch"].includes(creatorTaggedWorkshopMode))routes.add("/93000000-0000-4000-8000-000000000800");
+ if(process.env.PENCHANT_SMOKE_OUTDOOR_PACKAGE_VIEWER==="1"||yetiCreatorJourney||fishingCreatorJourney||creatorFishingMode||creatorCampingMode)routes.add("/category/outdoors");
+-if(watchCreatorJourney||creatorWatchMode)routes.add("/category/watches");
++if(watchCreatorJourney||creatorWatchMode||newWatchCreatorMode)routes.add("/category/watches");
+ if(fragranceCreatorJourney||creatorFragranceMode)routes.add("/category/beauty");
+ if(creatorFragranceMode){routes.add("/93510000-0000-4000-8000-000000000900");routes.add("/93510000-0000-4000-8000-000000000800");}
+ if(creatorWatchMode){routes.add("/93900000-0000-4000-8000-000000000900");routes.add("/93900000-0000-4000-8000-000000000800");}
+@@ -773,6 +774,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(process.env.PENCHANT_SMOKE_INSULATION_MIXED_FIXTURE==="1"?{EXPO_PUBLIC_PENCHANT_PHOTO_FIRST_RELATED_WALL:"1",...(creatorTaggedHomeMode==="on"?{EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_RELATED_WALL:"1"}:{})}:{}),
+       ...(process.env.PENCHANT_SMOKE_ACCESSORIES_CREATOR==="on"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_ACCESSORIES_BROWSE:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_SHOES_CREATOR==="on"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_SHOES_BROWSE:"1"}:{}),
++      ...(newWatchCreatorMode==="on"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_WATCH_BROWSE:"1"}:{}),
+       ...(canonicalCategoryMode?{EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(canonicalCategoryMode==="off"?{}:{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1"})}:{}),
+       ...(process.env.PENCHANT_SMOKE_FASHION_OLDER_PAGE?{EXPO_PUBLIC_PENCHANT_FASHION_CATALOG_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_PAGED_FOR_YOU_FEED:"1",...(process.env.PENCHANT_SMOKE_FASHION_OLDER_PAGE==="on"?{EXPO_PUBLIC_PENCHANT_PAGED_FASHION_PHOTOS:"1"}:{})}:{}),
+       ...(fashionCatalogFunnel?{EXPO_PUBLIC_PENCHANT_FASHION_CATALOG_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CREATOR_FASHION_DETAILS:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1"}:{}),
+@@ -890,7 +892,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(stagePngCopyMode==="preflight"?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_SIZE_PREFLIGHT:"1"}:{}),
+       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+-      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","owala-source","bag-source","shoe-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","owala-source","bag-source","shoe-source","watch-reference-no-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(["on","conflict","oversize","status-conflict"].includes(stageStorageCaptureMode)?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+       ...((stageOptionalDiagnosticLedger||storageUnknownLedger)?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
+       ...(storageUnknownLedger?{EXPO_PUBLIC_ENABLE_LEDGER:"1"}:{}),
+@@ -17397,7 +17399,7 @@ test(discoveryPhotoRecovery
+       let imageLocator;
+       let viewImageReads = 0,precisionWithheldReads=0;
+       const precisionPeerImage=origin+"/fixture-precision-peer.png",precisionWithheldImage=origin+"/fixture-precision-withheld.png";
+-      if(expectedCatalog?.precisionPeers||expectedCatalog?.gamingPeers||expectedCatalog?.monitorPeers||expectedCatalog?.owalaPeers||expectedCatalog?.bagPeers||expectedCatalog?.shoePeers){
++      if(expectedCatalog?.precisionPeers||expectedCatalog?.gamingPeers||expectedCatalog?.monitorPeers||expectedCatalog?.owalaPeers||expectedCatalog?.bagPeers||expectedCatalog?.shoePeers||expectedCatalog?.newWatchPeers){
+         await page.route(precisionPeerImage,r=>r.fulfill({contentType:"image/png",body:fixtureAvatarPng}));
+         await page.route(precisionWithheldImage,r=>{precisionWithheldReads++;return r.fulfill({contentType:"image/png",body:fixtureAvatarPng});});
+       }
+@@ -17457,6 +17459,16 @@ test(discoveryPhotoRecovery
+               peer(903,"Separate console photo","Nintendo","Nintendo Switch 2"),
+               peer(904,"Unreviewed laptop photo","Dell","XPS 13 9340"),peer(905,"Hidden monitor photo",expectedBrand,expectedProductLabel,true));
+           }
++          if(expectedCatalog?.newWatchPeers){
++            const peer=(n,title,brand,product_label,hidden=false)=>{
++              const id="95800000-0000-4000-8000-"+String(n).padStart(12,"0");
++              return {...row,id,title,brand,product_label,user_id:sellerId,image_url:hidden?precisionWithheldImage:precisionPeerImage,created_at:"2026-12-21T07:00:00Z",product_moderation:{product_id:id,status:hidden?"hidden":"approved",is_hidden:hidden,is_blurred:false}};
++            };
++            state.collectionAdditions.push(peer(901,"Other reviewed sport reference","Tissot","PRX Quartz T137.410.11.041.00"),
++              peer(902,"Reviewed Citizen sport reference","Citizen","Tsuyosa Small Second NK5010-51L"),
++              peer(903,"Reviewed dive reference","Tissot","Seastar 1000 Powermatic 80 T120.407.11.041.03"),
++              peer(904,"Unreviewed partial reference","Tissot","PRX 35 Powermatic 80"),peer(905,"Hidden watch photo","Tissot","PRX 35 Powermatic 80 T137.207.11.111.00",true));
++          }
+           if(expectedCatalog?.shoePeers){
+             const peer=(n,title,brand,product_label,hidden=false)=>{
+               const id="95600000-0000-4000-8000-"+String(n).padStart(12,"0");
+@@ -17544,9 +17556,9 @@ test(discoveryPhotoRecovery
+           await page.getByRole("button",{name:"Open private list: "+collectionName,exact:true}).waitFor();
+         }
+         if(expectedCatalog?.creatorLeaf){
+-          const categoryLabel=expectedCatalog.category==="electronics"?"Electronics":expectedCatalog.category==="automotive"?"Automotive":expectedCatalog.category==="accessories"?"Accessories":expectedCatalog.category==="shoes"?"Shoes":"Home",root=categoryLabel==="Electronics"?"Creator-tagged electronics":categoryLabel==="Automotive"?"Creator-tagged workshop tools":categoryLabel==="Accessories"?"Creator-tagged bags":categoryLabel==="Shoes"?"Creator-tagged footwear":"Creator-tagged home items";
++          const categoryLabel=expectedCatalog.category==="electronics"?"Electronics":expectedCatalog.category==="automotive"?"Automotive":expectedCatalog.category==="accessories"?"Accessories":expectedCatalog.category==="shoes"?"Shoes":expectedCatalog.category==="watches"?"Watches":"Home",root=categoryLabel==="Electronics"?"Creator-tagged electronics":categoryLabel==="Automotive"?"Creator-tagged workshop tools":categoryLabel==="Accessories"?"Creator-tagged bags":categoryLabel==="Shoes"?"Creator-tagged footwear":categoryLabel==="Watches"?"Creator-tagged watches":"Creator-tagged home items";
+           await page.getByRole("tab",{name:/Categories$/}).click();await page.getByRole("button",{name:"Browse "+categoryLabel+" category",exact:true}).click();
+-          if(expectedCatalog.bagOff||expectedCatalog.shoeOff){
++          if(expectedCatalog.bagOff||expectedCatalog.shoeOff||expectedCatalog.newWatchOff){
+             await page.getByRole("button",{name:"Open "+postTitle,exact:true}).waitFor();
+             assert.equal(await page.getByRole("button",{name:"Browse "+categoryLabel+": "+root,exact:true}).count(),0);
+           }else{
+@@ -17571,6 +17583,15 @@ test(discoveryPhotoRecovery
+             await choose("Monitors").press("Enter");await tile(postTitle).waitFor();await tile("Competing monitor maker").waitFor();await tile("Other reviewed monitor").waitFor();
+             await choose(expectedBrand).press("Enter");assert.equal(await tile("Competing monitor maker").count(),0);await tile("Other reviewed monitor").waitFor();
+             await choose(expectedProductLabel).press("Enter");await tile(postTitle).waitFor();assert.equal(await tile("Other reviewed monitor").count(),0);assert.equal(precisionWithheldReads,0);
++          }else if(expectedCatalog.newWatchPeers){
++            const choose=name=>page.getByRole("button",{name:"Browse creator-tagged "+categoryLabel+": "+name,exact:true});
++            const tile=name=>page.getByRole("button",{name:"Open "+name,exact:true});
++            await choose("Dive Watches").press("Enter");await tile("Reviewed dive reference").waitFor();assert.equal(await tile(postTitle).count(),0);
++            await page.getByRole("button",{name:"Back one creator label level",exact:true}).press("Enter");
++            await choose("Sport Watches").press("Enter");await tile(postTitle).waitFor();await tile("Other reviewed sport reference").waitFor();await tile("Reviewed Citizen sport reference").waitFor();
++            assert.equal(await tile("Unreviewed partial reference").count(),0);assert.equal(await tile("Hidden watch photo").count(),0);assert.equal(await tile("Reviewed dive reference").count(),0);
++            await choose("Tissot").press("Enter");assert.equal(await tile("Reviewed Citizen sport reference").count(),0);await tile("Other reviewed sport reference").waitFor();
++            await choose("PRX 35 Powermatic 80 T137.207.11.111.00").press("Enter");await tile(postTitle).waitFor();assert.equal(await tile("Other reviewed sport reference").count(),0);assert.equal(precisionWithheldReads,0);
+           }else if(expectedCatalog.shoePeers){
+             const choose=name=>page.getByRole("button",{name:"Browse creator-tagged "+categoryLabel+": "+name,exact:true});
+             const tile=name=>page.getByRole("button",{name:"Open "+name,exact:true});
+@@ -18614,6 +18635,21 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Glencairn","Glencairn Water Jug",{id:null,category:"home",creatorLeaf:"Drinkware"});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
++        if(["watch-reference-manual-on","watch-reference-manual-off"].includes(knownBrandMode)){
++          const original=await labelBytes(["TISSOT"]),button=name=>page.getByRole("button",{name,exact:true});
++          await pickPhoto(original,"fixture-reviewed-watch.png");await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
++          assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);
++          const citizenProduct="Tsuyosa Small Second NK5010-51L",product="PRX 35 Powermatic 80 T137.207.11.111.00",model="T137.207.11.111.00";
++          await brand.fill("Citizen");await button("Brand suggestion: Citizen").press("Enter");
++          const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await search.waitFor();await search.fill("NK5010-51L");await button("Product suggestion: "+citizenProduct+", NK5010-51L").press("Enter");await visibleText("Watches · Filled from the product").waitFor();
++          await brand.fill("Tissot");await button("Brand suggestion: Tissot").press("Enter");await search.fill("PRX");
++          await button("Product suggestion: "+product+", "+model).waitFor();assert.equal(await button("Product suggestion: "+citizenProduct+", NK5010-51L").count(),0);
++          await button("Product suggestion: "+product+", "+model).press("Enter");await visibleText("Watches · Filled from the product").waitFor();
++          const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});await link.waitFor();assert.equal(await link.inputValue(),"");assert.equal(await button("Add official product page").count(),0);
++          assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Tissot",product,{id:null,category:"watches",creatorLeaf:"Sport Watches",newWatchPeers:true,newWatchOff:knownBrandMode==="watch-reference-manual-off"});
++          completeCreatorEndpoint(knownBrandMode);return;
++        }
+         if(["shoe-manual-on","shoe-manual-off","shoe-manual-collection"].includes(knownBrandMode)){
+           const original=await labelBytes(["RED WING"]),button=name=>page.getByRole("button",{name,exact:true});
+           await pickPhoto(original,"fixture-reviewed-boot.png");await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
+diff --git a/scripts/test-reviewed-watch-reference-expansion.mjs b/scripts/test-reviewed-watch-reference-expansion.mjs
+new file mode 100644
+index 00000000..0500a9c7
+--- /dev/null
++++ b/scripts/test-reviewed-watch-reference-expansion.mjs
+@@ -0,0 +1,53 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import citizen from "../catalog-data/watches/zz-batch-2/citizen.json" with {type:"json"};
++import tissot from "../catalog-data/watches/zz-batch-2/tissot.json" with {type:"json"};
++import {creatorTaggedWatchBrowseEnabled,creatorTaggedFitnessRows,creatorTaggedFitnessChoices,chooseCreatorTaggedFitnessStep,creatorTaggedFitnessPhotos} from "../lib/creatorTaggedFitnessBrowse.ts";
++import {officialProductSource} from "../lib/officialProductSource.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {reviewedWatchPrintedReference} from "../lib/reviewedWatchPrintedReference.ts";
++import {requiredCreatorJourneyEndpoint} from "./fixtures/canonical-mode-routing.mjs";
++import {planVisualReferenceAcquisition} from "./plan-visual-reference-acquisition.mjs";
++const cohort=[
++ [tissot,"tissot-prx-35-powermatic-80-t137-207-11-111-00","T137.207.11.111.00","sport-watches","https://www.tissotwatches.com/en-us/T1372071111100.html"],
++ [tissot,"tissot-seastar-1000-powermatic-80-t120-407-11-041-03","T120.407.11.041.03","dive-watches","https://www.tissotwatches.com/en-us/T1204071104103.html"],
++ [tissot,"tissot-seastar-2000-professional-t120-607-11-041-00","T120.607.11.041.00","dive-watches","https://www.tissotwatches.com/en-us/T1206071104100.html"],
++ [tissot,"tissot-gentleman-powermatic-80-t127-407-11-041-00","T127.407.11.041.00","dress-watches","https://www.tissotwatches.com/en-us/T1274071104100.html"],
++ [citizen,"citizen-promaster-skyhawk-jy8078-52l","JY8078-52L","sport-watches","https://www.citizenwatch.com/us/en/product/JY8078-52L"],
++ [citizen,"citizen-tsuyosa-small-second-nk5010-51l","NK5010-51L","sport-watches","https://www.citizenwatch.com/us/en/product/NK5010-51L"]
++];
++const id=n=>"95800000-0000-4000-8000-"+String(n).padStart(12,"0");
++const photo=(n,brand,product_label,extra={})=>({id:id(n),title:"Synthetic watch photo",category:"watches",brand,user_id:id(99),price:null,url:null,created_at:"2026-12-27T08:00:00Z",image_url:"https://fixture.invalid/"+n+".png",catalog_product_id:null,catalog_variant_id:null,product_label,moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++test("six source-backed exact existing watch references do not create variants, source offers or OCR support",()=>{
++ process.env.EXPO_PUBLIC_PENCHANT_LOCAL_WATCH_PRINTED_REFERENCE_REVIEW="1";
++ const plan=planVisualReferenceAcquisition([citizen,tissot]);
++ for(const [d,key,code,leaf,url] of cohort){
++  const p=d.products.find(p=>p.slug===key);assert.ok(p,key);assert.equal(p.modelNumber,code);if(leaf)assert.deepEqual(p.subcategoryPath,[leaf]);
++  assert.deepEqual(p.source,{type:"manufacturer",url,lastVerifiedAt:"2026-12-27",market:"US",scope:"exact-product-page"});
++  assert.deepEqual(p.variants??[],[]);assert.equal(p.upc,undefined);assert.equal(p.price,undefined);
++  const brand={id:null,slug:d.brand.slug,name:d.brand.name},product={id:null,key,name:p.name,model:code,category:"watches"};
++  assert.equal(officialProductSource(brand,product),null);
++  const lines=[{text:d.brand.name.toUpperCase()+" MODEL "+code,confidence:.99}];
++  assert.equal(reviewedWatchPrintedReference(lines),null);assert.equal(localAutomaticLabelPick(lines),null);
++  assert.equal(plan.rows.find(r=>r.key===d.brand.slug+"/"+key).referenceReady,false);
++ }
++});
++test("new exact public creator labels filter maker and taxonomy; no private, hidden or partial match",()=>{
++ const opts={flag:"1",accountRequired:"1",backend:"http://127.0.0.1:54321",key:"offline-test-only",labelEnabled:true,canonicalEnabled:true,category:"watches"};
++ assert.equal(creatorTaggedWatchBrowseEnabled(opts),true);assert.equal(creatorTaggedWatchBrowseEnabled({...opts,flag:"0"}),false);
++ const exact=cohort.map(([d,key],i)=>photo(i+1,d.brand.name,d.products.find(p=>p.slug===key).name));
++ const first=exact[0];const bad=[photo(20,"Tissot","PRX 35 Powermatic 80"),photo(21,"Citizen",first.product_label),photo(22,"Tissot",first.product_label,{catalog_product_id:id(88)}),photo(23,"Tissot",first.product_label,{image_url:"https://fixture.invalid/storage/v1/object/sign/product-images/p.jpg?token=fixture"}),photo(24,"Tissot",first.product_label,{moderation:{product_id:id(24),status:"approved",is_hidden:true,is_blurred:false}}),photo(25,"Tissot",null,{title:first.product_label})];
++ const all=[...exact,...bad],head=new Set(all.map(p=>p.id));
++ let reads=0;const rows=creatorTaggedFitnessRows(all,head,new Map(),true,"watches",()=>{reads++;return first.product_label});
++ assert.equal(reads,0);assert.deepEqual(rows.map(r=>r.photo),exact);
++ const sport=chooseCreatorTaggedFitnessStep(rows,{},"sport-watches"),maker=chooseCreatorTaggedFitnessStep(rows,sport,"tissot");
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,chooseCreatorTaggedFitnessStep(rows,maker,cohort[0][1])),[first]);
++ assert.equal(creatorTaggedFitnessChoices(rows,{}).some(c=>c.label==="Dive Watches"),true);
++ assert.equal(creatorTaggedFitnessChoices(rows,{}).some(c=>c.label==="Dress Watches"),true);
++ assert.deepEqual(creatorTaggedFitnessRows(all,head,new Map(),false,"watches"),[]);
++ assert.deepEqual(creatorTaggedFitnessRows([first,{...first,brand:"Citizen"}],head,new Map(),true,"watches"),[]);
++});
++test("watch browser modes require independent exact completion",()=>{
++ for(const mode of ["watch-reference-manual-on","watch-reference-manual-off"])assert.equal(requiredCreatorJourneyEndpoint("watch-reference-tagged",{knownBrandMode:mode}),mode);
++ assert.equal(requiredCreatorJourneyEndpoint("watch-reference-tagged",{knownBrandMode:"shoe-manual-on"}),null);
++});

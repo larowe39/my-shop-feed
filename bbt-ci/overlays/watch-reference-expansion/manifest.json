@@ -1,0 +1,58 @@
+{
+  "sourceCommit": "e9b3f089e9ece8f100e14dcad1389821ec50bf1c",
+  "baseSource": "96349c0bd4c967ebc49dd25ebaa42896b7352c32",
+  "baseOverlaySha256": "4283c7c91b68c5be871d3c9baab0cda8becc116acd270eeb507c00d2d9487163",
+  "patchSha256": "5824fa3cca820f1807b32d1587ab03fc52e8109d49e33226d74f0665d3643331",
+  "files": [
+    {
+      "path": "catalog-data/watches/zz-batch-2/citizen.json",
+      "beforeSha256": "6c39fcf48a8506b4c724fe72785913e92f69c51673416e0e08d8e48318463ef7",
+      "afterSha256": "024954b0ef1317477af117d29830b2dc7040a1d475eb97b0dff9d149a138ec47"
+    },
+    {
+      "path": "catalog-data/watches/zz-batch-2/tissot.json",
+      "beforeSha256": "4dd6db3bff60a0e6c7707b553f15e0e9a9ba9f6a323465338798652c8de7d870",
+      "afterSha256": "95470398f4b08698bfcaf05e03ebeffe89493c98df1d9f5de5d1f2589edf8e02"
+    },
+    {
+      "path": "docs/reviewed-watch-reference-expansion.md",
+      "beforeSha256": null,
+      "afterSha256": "ac0818bca50d7f7445a59bf6c2da9c7f09d55897dd18f6fb9a086ecd12ae6c72"
+    },
+    {
+      "path": "lib/reviewedWatchPrintedReference.ts",
+      "beforeSha256": "7cfd4ff7295e3b97dd95004267cb31ea9d1515be581e97ab61bbb6721e64226e",
+      "afterSha256": "d5f36f6814a5f296e370b9d5f55f6899e6b023ffc1e27bf9f13319f245a2ac15"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "f33b2992c2eaf1bbaab2ddd086f6b4f0c34d4f9093b1fd840a227052a8968d04",
+      "afterSha256": "58628eb1cc4ef407d27f4ca9b5470710a1bb057e8545cf14c3b9bebf617fa086"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "35f2068f158e7d4499a5b8148d732cfe155bcbc1161e83ea05dadacb859f4170",
+      "afterSha256": "d240e7c96230958274768a0e7d19ae85c584aeeb1380e3fb446ab3974af5e7a7"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "38ef6d9d4a9ea0d36467f9b0487f4aeacd2d5e846bad306aa62948490e3d2d3f",
+      "afterSha256": "f8253136b0fa0ccb7a3cdfe4d648b82ef52863546ac677dd227081d5eaad479e"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "5076d326dae7e0d9903e685b870429ce55ae6e7ed93fadfc13aab56066ab3f09",
+      "afterSha256": "c61c945fe6b41782c1aa13648c863caf5b47a61235f21c80a1d4fe89a256bf22"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "52ccff3aa320a77e7fd0f6306a0ce99a5d4a4f5b7be0cc8c8cf38063974eff1e",
+      "afterSha256": "4bc8d48c1388efa0ed9f54ce7d7dff56e53dffa998beb24fd58b2466abc2262a"
+    },
+    {
+      "path": "scripts/test-reviewed-watch-reference-expansion.mjs",
+      "beforeSha256": null,
+      "afterSha256": "7a4e6d681a6a4886690042c83ce308d6c6d93de7332f6d60f3b01dc9d141216d"
+    }
+  ]
+}

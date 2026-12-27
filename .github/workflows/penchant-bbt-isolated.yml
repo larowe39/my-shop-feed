@@ -22,18 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Footwear category photo collection Chromium
+          - group: Watch exact creator reference Chromium
             engine: chromium
             mode: app
-            suites: '--suite shoeCreatorCollectionJourney --suite bagCreatorCollectionJourney --keep-going'
-          - group: Footwear category photo collection Linux WebKit
+            suites: '--suite watchReferenceCreatorOn --suite watchReferenceCreatorOff --keep-going'
+          - group: Watch exact creator reference Linux WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitShoeCreatorCollectionJourney --keep-going'
-          - group: Footwear exact collection endpoint and privacy policies
+            suites: '--suite webkitWatchReferenceCreatorOn --suite webkitWatchReferenceCreatorOff --keep-going'
+          - group: Watch exact reference and unchanged OCR policies
             engine: none
             mode: policy
-          - group: Footwear collection paired offline maps
+          - group: Watch reference paired offline maps
             engine: none
             mode: native
     steps:
@@ -7928,6 +7928,27 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact synthetic footwear private collection fixtures, no real photos.")
           PYOVERLAY
+      - name: Verify exact six watch reference overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/watch-reference-expansion")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert m["sourceCommit"]=="e9b3f089e9ece8f100e14dcad1389821ec50bf1c" and m["baseSource"]=="96349c0bd4c967ebc49dd25ebaa42896b7352c32"
+          assert m["baseOverlaySha256"]=="4283c7c91b68c5be871d3c9baab0cda8becc116acd270eeb507c00d2d9487163"
+          assert len(m["files"])==10 and sha(patch)==m["patchSha256"]=="5824fa3cca820f1807b32d1587ab03fc52e8109d49e33226d74f0665d3643331"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("catalog-data/","docs/","lib/","scripts/","app/"))
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact watch reference metadata, unchanged printed-label roster and synthetic creator fixture.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -7944,7 +7965,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact accessories choices, source facets, and recognition boundary
+      - name: Verify exact watch reference scope and recognition boundary
         if: matrix.mode == 'policy'
         timeout-minutes: 12
         run: |
@@ -7957,15 +7978,15 @@ jobs:
           node scripts/build-reviewed-fashion-readiness.mjs --check
           node scripts/build-reviewed-manufacturer-model-roster.mjs --check
           EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=1 node --test scripts/test-reviewed-manufacturer-model-text.mjs
-          node --test scripts/test-reviewed-manufacturer-model-text.mjs scripts/test-reviewed-footwear-parents.mjs scripts/test-creator-label-related-photos.mjs scripts/test-related-photo-wall.mjs scripts/test-official-product-source.mjs scripts/test-reviewed-accessories-bag-catalog.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-everlane-fashion.mjs scripts/test-reviewed-fashion-source-facets.mjs scripts/test-reviewed-fashion-starter-details.mjs scripts/test-reviewed-fashion-readiness.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-local-known-printed-brand.mjs scripts/test-recovered-label-autofill.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-parent-readiness.mjs
+          node --test scripts/test-reviewed-manufacturer-model-text.mjs scripts/test-reviewed-footwear-parents.mjs scripts/test-reviewed-watch-reference-expansion.mjs scripts/test-reviewed-watch-printed-reference.mjs scripts/test-creator-label-related-photos.mjs scripts/test-related-photo-wall.mjs scripts/test-official-product-source.mjs scripts/test-reviewed-accessories-bag-catalog.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-everlane-fashion.mjs scripts/test-reviewed-fashion-source-facets.mjs scripts/test-reviewed-fashion-starter-details.mjs scripts/test-reviewed-fashion-readiness.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-local-known-printed-brand.mjs scripts/test-recovered-label-autofill.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-parent-readiness.mjs
           npx --no-install tsc --noEmit
-      - name: Verify paired offline creator bag source maps
+      - name: Verify paired offline creator watch source maps
         if: matrix.mode == 'native'
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --creator-tagged-shoes-fixture --native-collection-drag-fixture lib/creatorTaggedFitnessBrowse.ts 'app/(tabs)/upload.tsx' 'app/category/[category].tsx'
-      - name: Verify exact public Shoes creator photo double tap, drag, fallback and private account
+          node scripts/check-native-pilot.mjs --creator-tagged-watch-fixture --watch-printed-reference-fixture lib/creatorTaggedFitnessBrowse.ts lib/reviewedWatchPrintedReference.ts 'app/(tabs)/upload.tsx' 'app/category/[category].tsx'
+      - name: Verify exact Watch creator-to-viewer reference and lane-off
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
