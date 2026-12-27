@@ -1,0 +1,126 @@
+diff --git a/lib/searchRanking.ts b/lib/searchRanking.ts
+index dfc03288..4090daf4 100644
+--- a/lib/searchRanking.ts
++++ b/lib/searchRanking.ts
+@@ -94,10 +94,22 @@ function oneTypo(query: string, target: string, hasContext: boolean): boolean {
+   return shorter.slice(offset) === longer.slice(offset + 1);
+ }
+ 
++// Joined spelling recovery is display-only and exact, not an alias, a
++// product identity, or distance-based model guessing. Use only explicit
++// multi-word brand or reviewed public creator label text.
++function compactSearchLabel(label:string|null|undefined):string|null {
++  const normalized=normalizeSearchQuery(label);
++  if(!normalized.includes(" "))return null;
++  const compact=normalized.replace(/ /g,"");
++  return /^[\p{L}\p{N}]{4,40}$/u.test(compact)&&/\p{L}/u.test(compact)?compact:null;
++}
++
+ type PreparedProduct = {
+   product: Product;
+   title: string;
+   brand: string;
++  compactBrand: string|null;
++  compactLabel: string|null;
+   titleTokens: string[];
+   brandTokens: string[];
+   catalogTokens: string[];
+@@ -123,17 +135,20 @@ function prepareProduct(product: Product, includeApprovedCaptions: boolean, cont
+   const category = normalizeSearchQuery(product.category);
+   const catalogTerms = (product.catalog_search_terms ?? []).join(" ");
+   const publicCaption = includeApprovedCaptions ? publicPhotoPostCaption(product) : null;
++  const productLabel=PHOTO_PRODUCT_LABEL_ENABLED?(contextualLabels?contextualPublicCreatorLabel(product):publicPhotoProductLabel(product)):null;
+   return {
+     product,
+     title,
+     brand,
++    compactBrand:contextualLabels?compactSearchLabel(brand):null,
++    compactLabel:contextualLabels?compactSearchLabel(productLabel):null,
+     titleTokens: uniqueWords(title),
+     brandTokens: uniqueWords(brand),
+     catalogTokens: uniqueWords(catalogTerms),
+     categoryTokens: uniqueWords(category),
+     publicCaptionTokens: publicCaption
+       ? uniqueWords(publicCaption.slice(0, PHOTO_POST_CAPTION_MAX_LENGTH)).filter((token) => token.length >= 3) : [],
+-    productLabelTokens: PHOTO_PRODUCT_LABEL_ENABLED ? uniqueWords((contextualLabels ? contextualPublicCreatorLabel(product) : publicPhotoProductLabel(product)) ?? "").filter(token=>contextualLabels || token.length>=2) : [],
++    productLabelTokens: productLabel ? uniqueWords(productLabel).filter(token=>contextualLabels || token.length>=2) : [],
+     combinedTokens: uniqueWords(`${brand} ${title} ${catalogTerms}`),
+   };
+ }
+@@ -184,7 +199,8 @@ function rankPreparedProducts(rows: PreparedProduct[], queryTokens: string[], co
+     // A caption is context, not item identification. Match whole words only;
+     // leave shorter fragments and typo recovery to the existing catalog fields.
+     const missing = queryTokens.filter((queryToken) =>
+-      !combinedTokens.some((fieldToken) => containsToken(fieldToken, queryToken)) && !publicCaptionTokens.includes(queryToken) && !productLabelTokens.includes(queryToken)
++      !combinedTokens.some((fieldToken) => containsToken(fieldToken, queryToken)) && !publicCaptionTokens.includes(queryToken) && !productLabelTokens.includes(queryToken) &&
++      row.compactBrand!==queryToken&&row.compactLabel!==queryToken
+     );
+     const matchedTokenCount = queryTokens.length - missing.length;
+     if (!matchedTokenCount) return { product, score: 0, missing, combinedTokens, productLabelTokens };
+@@ -192,7 +208,8 @@ function rankPreparedProducts(rows: PreparedProduct[], queryTokens: string[], co
+     let score = matchedTokenCount * 180;
+     if (title === normalizedQuery) score += 1000;
+     if (`${brand} ${title}` === normalizedQuery) score += 1200;
+-    if (brand === normalizedQuery) score += 700;
++    if (brand === normalizedQuery || row.compactBrand===normalizedQuery) score += 700;
++    if (row.compactLabel && queryTokens.includes(row.compactLabel)) score += 200;
+     score += wordRelevance(row.titleTokens, queryTokens) * 4;
+     score += wordRelevance(row.brandTokens, queryTokens) * 5;
+     score += wordRelevance(row.catalogTokens, queryTokens) * 3;
+diff --git a/scripts/test-contextual-creator-photo-label-search.mjs b/scripts/test-contextual-creator-photo-label-search.mjs
+index 0f6e84cf..15e65f1d 100644
+--- a/scripts/test-contextual-creator-photo-label-search.mjs
++++ b/scripts/test-contextual-creator-photo-label-search.mjs
+@@ -54,3 +54,22 @@ test("ineligible literal title cannot outrank a visible contextual creator-label
+  assert.deepEqual(preparePhotoWallSearchGroups([covered,signed,safe],()=>false)("mini plsu").ranked,[]);
+  assert.deepEqual(prepareProductSearchGroups([covered,signed,safe])("mini plsu").matches,[covered,signed]);
+ });
++
++test("exact joined explicit brand or reviewed full label spelling works without fuzzy identity",()=>{
++ const red=photo(31,"Energy Drink 12 oz",{brand:"Red Bull",title:"Bench break"});
++ const racing=photo(32,null,{brand:"Red Bull Racing",title:"Model car"});
++ const nike=photo(33,"Air Max 1",{brand:"Nike",title:"On the shelf"});
++ const nike2=photo(34,"Air Max 2",{brand:"Nike",title:"Another pair"});
++ const privateRow=photo(35,"Air Max 1",{brand:"Fixture",image_url:STAGING_LISTING_PHOTO_ORIGIN+"/storage/v1/object/public/product-images/synthetic/fixture.jpg"});
++ const mismatched=photo(36,"Air Max 1",{brand:"Fixture",catalog_product_id:id(500)});
++ const hidden=photo(37,"Air Max 1",{brand:"Fixture",moderation:{product_id:id(37),status:"approved",is_hidden:true,is_blurred:false}});
++ const r=search([racing,red,nike2,nike,privateRow,mismatched,hidden]);
++ assert.deepEqual(r("redbull").matches,[red]);
++ assert.deepEqual(r("redbull energy").matches,[red]);
++ assert.deepEqual(r("redbul").ranked,[],"no typo on joined identity");
++ assert.deepEqual(r("airmax1").matches,[nike]);
++ assert.deepEqual(r("airmax2").matches,[nike2]);
++ assert.deepEqual(r("airmax3").ranked,[]);
++ assert.deepEqual(r("airmax").ranked,[],"no joined model-prefix inference");
++ assert.deepEqual(prepareProductSearchGroups([red,nike])("redbull").ranked,[],"legacy photo search unchanged");
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 00767960..f6c301d9 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -4681,7 +4681,11 @@ test(discoveryPhotoRecovery
+       let detailReads=0;const requests=[];
+       await page.route(u=>u.origin==="https://public.example.invalid",r=>{assert.equal(r.request().method(),"GET");const p=new URL(r.request().url()).pathname;requests.push(p);assert.match(p,/^\/fixture-\d+\.jpg$/);return r.fulfill({contentType:"image/png",body:fixtureAvatarPng});});
+       const covered=row(576,"Mini Plsu","K-Mini Plus",{product_moderation:{product_id:key(576),status:"blurred",is_hidden:false,is_blurred:true}});
+-      const head=[target,other,wrong,signed,pending,covered];
++      const drink=row(577,"Fixture break at bench","Energy Drink 12 oz",{brand:"Red Bull"});
++      const shoe=row(578,"Fixture shelf photo","Air Max 1",{brand:"Nike"});
++      const wrongShoe=row(579,"Fixture canonical shoe","Air Max 1",{brand:"Fixture",catalog_product_id:key(700)});
++      const hiddenShoe=row(580,"Fixture hidden shoe","Air Max 1",{product_moderation:{product_id:key(580),status:"approved",is_hidden:true,is_blurred:false}});
++      const head=[target,other,wrong,signed,pending,covered,drink,shoe,wrongShoe,hiddenShoe];
+       const project=rows=>enabled?rows:rows.map(({product_label,...rest})=>rest);
+       await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products"&&u.searchParams.has("order"),r=>{
+         const q=new URL(r.request().url()).searchParams;assert.equal(r.request().method(),"GET");
+@@ -4692,6 +4696,12 @@ test(discoveryPhotoRecovery
+       const tile=title=>page.getByRole("button",{name:"Open "+title,exact:true});await tile(target.title).waitFor();await tile(other.title).waitFor();
+       const search=page.getByPlaceholder("Photos, creators, categories, brands",{exact:true});
+       const noMatch=term=>page.getByText(new RegExp("^No (?:matches in the results checked so far\\.|photos match “"+term+"”)$")).filter({visible:true});
++      await search.fill("Redbull");await tile(drink.title).waitFor();await tile(other.title).waitFor({state:"hidden"});
++      await search.fill("airmax1");
++      if(enabled){await tile(shoe.title).waitFor();assert.equal(await tile(wrongShoe.title).count(),0);assert.equal(await tile(hiddenShoe.title).count(),0);
++        await search.fill("redbull energy");await tile(drink.title).waitFor();await tile(shoe.title).waitFor({state:"hidden"});
++        await search.fill("airmax3");await noMatch("airmax3").waitFor();
++      }else{await noMatch("airmax1").waitFor();assert.equal(await tile(shoe.title).count(),0);}
+       await search.fill("Mini Plsu");
+       if(!enabled){await noMatch("mini plsu").waitFor();assert.equal(await tile(target.title).count(),0);assert.equal(await tile(other.title).count(),0);assert.equal(detailReads,0);assert.deepEqual(failures,[]);return;}
+       await tile(other.title).waitFor({state:"hidden"});await tile(target.title).waitFor();assert.equal(await tile(wrong.title).count(),0);assert.equal(await tile(signed.title).count(),0);assert.equal(await tile(pending.title).count(),0);
