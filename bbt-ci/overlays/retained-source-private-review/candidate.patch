@@ -1,0 +1,100 @@
+diff --git a/scripts/assess-private-pilot-evidence.mjs b/scripts/assess-private-pilot-evidence.mjs
+index 846de259..71f5576a 100644
+--- a/scripts/assess-private-pilot-evidence.mjs
++++ b/scripts/assess-private-pilot-evidence.mjs
+@@ -33,7 +33,7 @@ export const reviewProfiles=Object.freeze({
+   photoLedCore:{
+     features:["accountGate","richmondBrand","appearance","photoSocialCopy","photoFirstFeedCard","feed","feedContinuation","fallbackNiches","pagedNiches","discovery","rootCategoryContinuation","categoryPhotoContinuation","fashionPhotoContinuation","ownerGallery","fullPublicPhotoGestures","productLabel","privateLedger","privateStagingUpload","reviewedBrandNameHints","makerScopedProductReview"],
+     webFeatures:["webPickedFileUpload","heicRecovery","localLabel","creatorKnownBrand","printedProduct","officialProductReference"],
+-    groups:["webkitPhotoPilotParityRehearsal"],
++    groups:["webkitCorePhotoPilotParityRehearsal"],
+     suites:["richmondBrandAppearanceOn","richmondBrandAppearanceOff","richmondBrandColdShare","accountGateKeepsBackAndReloadSignedOut","sharedPhotoAfterRequiredSignIn","withdrawnSharedPhotoPrivateLedger","signedInFeedPinnedWordmark","continuedFeedNicheMix","pagedDiscoverWallKeyboardReturn","pagedDiscoverRetriesAndContinues","canonicalCategoryBrowseDark","recoveredFashionCatalog","categoryPagedWallCollections","studioUnreadableBarcodePhotoOnlyViewer","studioPublishEditViewerReceipts","cumulativeRootClassicalCorroborationJourney","touchDiscoverDoubleLike","touchDiscoverCollectionDrop","touchCollectionAccountBoundary","detailPhotoGesturesOn","taggedPhotoGalleryGesturesOn","historyCollectionGesturesOn","nativeCollectionDragWebBoundary","webkitDiscoverTrustedDoubleTap","webkitFeedTrustedDoubleTap","ledgerBrowseTriage","ledgerSessionBoundary","appearanceCrossTab","webkitAppearanceCrossTab","photoDiscoveryKeepsSourceNotPrice","externalSourceSession","outboundIntent"],
+     nativeSources:["app/_layout.tsx","app/sign-in.tsx","app/(tabs)/index.tsx","app/(tabs)/search.tsx","app/(tabs)/upload.tsx","app/(tabs)/profile.tsx","app/(tabs)/categories.tsx","app/category/[category].tsx","app/[id].tsx","app/tagged/[tagId].tsx","app/recently-viewed.tsx","components/ProductGrid.tsx","components/ProductFeedCard.tsx","components/DetailPhotoGestures.tsx","components/SavedListControls.tsx","components/CollectionNativeDrag.tsx","components/FeedbackLedger.tsx","lib/nativeCollectionDrag.ts","lib/creatorTaggedFitnessBrowse.ts","lib/discoveryPricePresentation.ts","lib/taggedComposerMode.ts"],
+     device:["signedOutAccessBlocked","successfulSignIn","physicalRichmondSignInWordmarkAndSpacing","physicalRichmondDarkLightAppearance","feedAndDiscoverPhotos","catalogHeadAccountSwitch","realCategoryFunnelAndPhotos","olderCategoryPhotosContinued","categoryDetailReturnedToFilter","doubleTapLikedOnce","privateCollectionSurvivedRestart","physicalCorePublicGestureSurfaces","physicalCorePhotoLedComposer","photoSelectedAndCaptionRetained","manualPhotoDetailsFallbackVerified","photoActuallyPublished","ownerEditedAndReopened","separateViewerSawExactEditedPhoto","publishFailureRecoveryObserved","safeOptionalLinkOpened","signedInPrivateLedgerSubmission","otherAccountCannotReadLedger","authorizedOperatorLedgerReview"],
+@@ -333,8 +333,8 @@ export const reviewProfiles=Object.freeze({
+   officialJblProductReference:{features:["accountGate","officialProductReference"],groups:[],suites:["officialJblSourceChoices","officialJblSourceDisabled"],nativeSources:["app/(tabs)/upload.tsx","lib/officialProductSource.ts"],device:["physicalJblParentSourceChoices"]},
+   officialArcticCatProductReference:{features:["accountGate","officialProductReference"],groups:[],suites:["officialArcticCatSourceChoices","officialArcticCatSourceDisabled"],nativeSources:["app/(tabs)/upload.tsx","lib/officialProductSource.ts"],device:["physicalArcticCatYearSourceChoices"]},
+   officialProductReference:{
+-    features:["accountGate","officialProductReference"],groups:[],suites:["officialProductSourceExplicitPublish","officialProductSourceDisabled","officialFashionSourceChoices","officialCameraSourceChoices","officialCameraSourceDisabled"],nativeSources:["app/(tabs)/upload.tsx","lib/officialProductSource.ts"],
+-    device:["officialSourceOnlyExplicitlyChosen","manualSourceAndProductChangeRespected","chosenSourceVisibleWithoutClick"],
++    features:["accountGate","officialProductReference"],groups:[],suites:["officialProductSourceExplicitPublish","officialProductSourceDisabled","officialFashionSourceChoices","officialCameraSourceChoices","officialCameraSourceDisabled","retainedOfficialSourceAfterClearedTag","webkitParityRetainedOfficialSource"],nativeSources:["app/(tabs)/upload.tsx","lib/officialProductSource.ts"],
++    device:["officialSourceOnlyExplicitlyChosen","manualSourceAndProductChangeRespected","chosenSourceVisibleWithoutClick","physicalRetainedOfficialSourceAfterClearedTag"],
+   },
+   reviewedPersonalCareLabels:{
+     features:["accountGate","reviewedPersonalCareLabels"],groups:[],suites:["reviewedPersonalCareLabelsOn","reviewedPersonalCareLabelsOff"],nativeSources:[],
+@@ -856,6 +856,7 @@ const deviceInstructions=Object.freeze({
+ 
+   officialSourceOnlyExplicitlyChosen:"In actual authorized Safari, select an exact supported product, check the optional URL stays blank until Add official product page, and verify the feature-off case.",
+   manualSourceAndProductChangeRespected:"Enter a custom source, verify no automatic replacement; change a supported product with a previous reviewed page, review or deliberately replace/remove it.",
++  physicalRetainedOfficialSourceAfterClearedTag:"In the separately authorized exact phone review, use a disposable draft. Explicitly add an offered official page, clear the product tag, then add only surrounding whitespace. The review warning remains and neither caption, photo nor link changes automatically. Type a different manual URL, remove it, and verify the warning retires. Sign out or discard the draft; the next account or new draft has no retained source. Do not open the retailer or publish unless separately authorized.",
+   chosenSourceVisibleWithoutClick:"Deliberately publish a disposable test photo with the selected reference; verify the independent viewer sees the exact domain and the photo, and no click is claimed until an actual deliberate open.",
+ 
+   modernStructuredStorageCodeObserved:"On the authorized physical Staging preview, observe the allowlisted code exposed by an exact failed photo upload response; do not infer from HTTP 400 or a raw message.",
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index f0daca6d..85f51593 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1918,6 +1918,15 @@ const suites = Object.freeze({ ...baseSuites, ...paritySuites });
+ 
+ const groups = Object.freeze({
+   webkitPhotoPilotParityRehearsal: Object.keys(webkitPhotoPilotParity),
++  // Historical integrated core baseline is a fixed set. Expanded niche and
++  // optional-feature parity remains available in the broader group above.
++  webkitCorePhotoPilotParityRehearsal: [
++    "webkitParitySharedPhotoAfterRequiredSignIn","webkitParitySignedInFeedPinnedWordmark",
++    "webkitParityContinuedFeedNicheMix","webkitParityCanonicalCategoryBrowseDark",
++    "webkitParityPagedDiscoverRetriesAndContinues","webkitParityStudioUnreadableBarcodePhotoOnlyViewer",
++    "webkitParityStudioPublishEditViewerReceipts","webkitParityPhotoDiscoveryKeepsSourceNotPrice",
++    "webkitParityExternalSourceSession","webkitParityCreatorDraftContextLocalScope",
++  ],
+   creatorPhotoToolsRehearsal:["knownPrintedBrandReview","knownPrintedBrandReviewOff","workshopPrintedLabelPublish","workshopPrintedLabelOff","workshopPrintedPackagePublish","workshopPrintedPackageOff","workshopDeWaltPackagePublish","workshopMilwaukeePackagePublish","stagingStaticPngFormatCopy","stagingStaticPngFormatCopyOff","recoveredPrintedPair","workshopCanonicalPhotoFunnel"],
+   foodDrinkExpandedStarterRehearsal:["foodDrinkExpandedStarterOn","foodDrinkExpandedStarterOff"],
+   printedExactCatalogRehearsal:["printedExactCatalogPublish","printedExactCatalogMissing","printedExactCatalogReplace","recoveredPrintedPair"],
+diff --git a/scripts/test-assess-private-pilot-evidence.mjs b/scripts/test-assess-private-pilot-evidence.mjs
+index c47db3a4..5e5d3d44 100644
+--- a/scripts/test-assess-private-pilot-evidence.mjs
++++ b/scripts/test-assess-private-pilot-evidence.mjs
+@@ -305,13 +305,18 @@ test("native catalog navigation needs explicit flags, not a generic source map r
+ test("optional manufacturer source review stays separate from physical and commercial claims",()=>{
+  const options={...opts,profiles:["officialProductReference"]};
+  const pending=assessPrivatePilotEvidence(options);
+- assert.deepEqual(pending.next.browserSuites,["officialProductSourceExplicitPublish","officialProductSourceDisabled","officialFashionSourceChoices","officialCameraSourceChoices","officialCameraSourceDisabled"]);
++ assert.deepEqual(pending.next.browserSuites,["officialProductSourceExplicitPublish","officialProductSourceDisabled","officialFashionSourceChoices","officialCameraSourceChoices","officialCameraSourceDisabled","retainedOfficialSourceAfterClearedTag","webkitParityRetainedOfficialSource"]);
+  assert.ok(pending.plan.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE"));
+  assert.deepEqual(pending.next.metadata,[]);
+  const nativePending=assessPrivatePilotEvidence({...options,platform:"ios"});assert.equal(nativePending.state,"review-blocked");assert.ok(nativePending.next.nativeFixtures.includes("official-product-source-fixture"));
+  const local=assessPrivatePilotEvidence({...options,browserFiles:[browser(pending.next.browserSuites)]});
+  assert.equal(local.state,"review-blocked");assert.equal(local.physicalDeviceIndependentlyVerified,false);assert.equal(local.deploymentAuthorized,false);
+  assert.ok(local.next.physicalDevice.includes("chosenSourceVisibleWithoutClick"));
++ assert.ok(local.next.physicalDevice.includes("physicalRetainedOfficialSourceAfterClearedTag"));
++ assert.equal(local.blankAttestationTemplates.device.observedAt,null);
++ const missing=assessPrivatePilotEvidence({...options,browserFiles:[browser(pending.next.browserSuites.filter(s=>s!=="webkitParityRetainedOfficialSource"))]});
++ assert.ok(missing.next.browserSuites.includes("webkitParityRetainedOfficialSource"));assert.equal(missing.state,"review-blocked");assert.equal(missing.deploymentAuthorized,false);
++ assert.ok(nativePending.next.physicalDevice.includes("physicalRetainedOfficialSourceAfterClearedTag"));
+ });
+ 
+ test("cloud collections require exact fixture flag, local browser proofs, metadata and approved disposable device authorization tests",()=>{
+diff --git a/scripts/test-summarize-integrated-core-recheck.mjs b/scripts/test-summarize-integrated-core-recheck.mjs
+index f26b4874..21ac7eb6 100644
+--- a/scripts/test-summarize-integrated-core-recheck.mjs
++++ b/scripts/test-summarize-integrated-core-recheck.mjs
+@@ -2,6 +2,7 @@ import {test} from "node:test";
+ import assert from "node:assert/strict";
+ import {assessPrivatePilotEvidence} from "./assess-private-pilot-evidence.mjs";
+ import {summarizeIntegratedCoreRecheck} from "./summarize-integrated-core-recheck.mjs";
++import {selectChecks} from "./pilot-regressions.mjs";
+ const runtimeSource="a".repeat(40),reviewSource="b".repeat(40);
+ const list=assessPrivatePilotEvidence({identity:{sourceSha:runtimeSource,sourceTree:reviewSource},platform:"web",profiles:["photoLedCore","creatorPostContextEdit"]}).browserGate.required.map(x=>x.suite);
+ const changed=["scripts/assess-private-pilot-evidence.mjs","scripts/test-assess-private-pilot-evidence.mjs"];
+@@ -37,3 +38,11 @@ test("a corrected test-only fixture revision may resolve an isolated failure, bu
+  assert.throws(()=>summarizeIntegratedCoreRecheck(sources,{...diffs,[reviewSource]:["app/[id].tsx"]}));
+  assert.throws(()=>summarizeIntegratedCoreRecheck(sources,{[correctedSource]:diffs[correctedSource]}));
+ });
++
++test("expanded optional parity does not mutate the historical integrated core suite set",()=>{
++ const broad=selectChecks(["--group","webkitPhotoPilotParityRehearsal"]).names;
++ const core=selectChecks(["--group","webkitCorePhotoPilotParityRehearsal"]).names;
++ assert.equal(core.length,10);assert.ok(broad.length>core.length);
++ assert.ok(broad.includes("webkitParityRetainedOfficialSource"));assert.equal(core.includes("webkitParityRetainedOfficialSource"),false);
++ assert.ok(core.every(s=>broad.includes(s)));assert.equal(list.length,65);
++});

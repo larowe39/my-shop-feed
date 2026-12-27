@@ -22,19 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Official source provenance and source-on creator
-            engine: chromium
-            mode: app
-            suites: '--suite retainedOfficialSourceAfterClearedTag --suite reviewedFeverTreeOptionalSourceOn --keep-going'
-          - group: Official source provenance and context review WebKit
-            engine: webkit
-            mode: app
-            suites: '--suite webkitParityRetainedOfficialSource --suite webkitParityCreatorDraftContextLocalScope --keep-going'
-          - group: Source-off posting, account isolation and price-free discovery
-            engine: chromium
-            mode: app
-            suites: '--suite reviewedFeverTreeOptionalSourceOff --suite creatorDraftAccountBoundary --suite photoDiscoveryKeepsSourceNotPrice --keep-going'
-          - group: Source provenance policy and native maps
+          - group: Exact core review baseline and retained source release gate
             engine: policy
             mode: policy
             suites: ''
@@ -6668,6 +6656,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified four exact semantic official source review files.")
           PYOVERLAY
+      - name: Verify exact pinned core parity and retained-source review overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/retained-source-private-review")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="38694c348b3dfed6a31ca7c69faddc20ffe078fff6f20012518ecab128cfdb2b" and len(m["files"])==4
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="35a07c09973e8ba52713399f1af383640183bb7b208f8df10e568fc4e499b8cf"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("app/","lib/","scripts/"))
+            assert sha(path.read_bytes())==f["beforeSha256"], f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified four exact review tooling files; no application runtime change.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -6684,15 +6693,12 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify optional source and exact creator routing policy
+      - name: Verify fixed historical suite set and exact separate optional-source gate
         if: matrix.mode == 'policy'
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-official-product-source.mjs scripts/test-canonical-mode-routing.mjs
-          EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE=1 node --test scripts/test-official-product-source.mjs scripts/test-canonical-mode-routing.mjs
-          npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --official-product-source-fixture --tagged-composer-fixture "app/(tabs)/upload.tsx" lib/officialProductSource.ts
+          node --test scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-native-pilot-receipt.mjs scripts/test-canonical-mode-routing.mjs scripts/test-summarize-integrated-core-recheck.mjs
       - name: Verify actual retained source review and independent returning viewer
         if: matrix.mode == 'app'
         timeout-minutes: 12

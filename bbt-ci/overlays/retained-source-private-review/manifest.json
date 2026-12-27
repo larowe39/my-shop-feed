@@ -1,0 +1,28 @@
+{
+  "baseOverlaySha256": "38694c348b3dfed6a31ca7c69faddc20ffe078fff6f20012518ecab128cfdb2b",
+  "sourceCommit": "a6dc3c8460eba0cbfb52340993d83e993c323075",
+  "baseSource": "ad399cd36885812b35c3595f0102a76d56fd5d36",
+  "patchSha256": "35a07c09973e8ba52713399f1af383640183bb7b208f8df10e568fc4e499b8cf",
+  "files": [
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "fca1347c1986a6bcee8c7c7ee458345c9203db8c49f2f1fbe2204e3e36ee9f9f",
+      "afterSha256": "69e6675398e4010671d6e584d3884539a1a9f4c844520999e4be5fb9a66d85eb"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "8e0f0c42b5a4d913d5d8c7a71beb67b78e9898f271ad398d377d908f05160475",
+      "afterSha256": "ef1bb46ced2aefefa59b1f8993069f8bf5472ec754448df4a5e94802b83b2d6c"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "63bc2012df1de7f77b4ef708ce26bf7e80ba2580becd44aaa4610b27aff862fb",
+      "afterSha256": "93fa1c2d8fa61a428d8aed514dbdf2a28c66d219b49c8d49a2a97c994dda6887"
+    },
+    {
+      "path": "scripts/test-summarize-integrated-core-recheck.mjs",
+      "beforeSha256": "f62caff580d7f03629e80cb09fc7fbcaac62574f92ed1be918083317d3778345",
+      "afterSha256": "848b661d28c9e2b9d71fd1e4eaf9b9102188175b5175aace8cffa59cdc94f890"
+    }
+  ]
+}
