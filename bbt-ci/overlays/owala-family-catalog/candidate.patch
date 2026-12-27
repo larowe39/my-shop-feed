@@ -1,0 +1,517 @@
+diff --git a/catalog-data/home/owala.json b/catalog-data/home/owala.json
+new file mode 100644
+index 00000000..bec9a708
+--- /dev/null
++++ b/catalog-data/home/owala.json
+@@ -0,0 +1,139 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "home",
++  "brand": {
++    "slug": "owala",
++    "name": "Owala",
++    "websiteUrl": "https://owalalife.com/",
++    "description": "Reusable bottles and drinkware"
++  },
++  "families": [
++    {
++      "slug": "freesip",
++      "name": "FreeSip",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ]
++    },
++    {
++      "slug": "smoothsip",
++      "name": "SmoothSip",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "owala-freesip",
++      "name": "FreeSip",
++      "family": "freesip",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "scope": "manufacturer-family-page",
++        "url": "https://owalalife.com/products/freesip",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "owala-freesip-twist",
++      "name": "FreeSip Twist",
++      "family": "freesip",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "scope": "manufacturer-family-page",
++        "url": "https://owalalife.com/products/freesip-twist",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "owala-freesip-sway",
++      "name": "FreeSip Sway",
++      "family": "freesip",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "scope": "manufacturer-family-page",
++        "url": "https://owalalife.com/products/freesip-sway",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "owala-freesip-tumbler",
++      "name": "FreeSip Tumbler",
++      "family": "freesip",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "scope": "manufacturer-family-page",
++        "url": "https://owalalife.com/products/freesip-tumbler",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "owala-smoothsip-slider",
++      "name": "SmoothSip Slider",
++      "family": "smoothsip",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "scope": "manufacturer-family-page",
++        "url": "https://owalalife.com/products/smoothsip-slider",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "owala-smoothsip-slider-with-handle",
++      "name": "SmoothSip Slider with Handle",
++      "family": "smoothsip",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "scope": "manufacturer-family-page",
++        "url": "https://owalalife.com/products/smoothsip-slider-with-handle",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/docs/reviewed-owala-drinkware-families.md b/docs/reviewed-owala-drinkware-families.md
+new file mode 100644
+index 00000000..aaef2479
+--- /dev/null
++++ b/docs/reviewed-owala-drinkware-families.md
+@@ -0,0 +1,27 @@
++# Owala six named drinkware choices (manufacturer source review)
++
++On 2026-12-27 the manufacturer product pages below opened to their exact
++family headings. The pages offer different sizes, materials and colors.
++The parent label is the only supported identity in this first cohort;
++no variant, UPC, model number, physical identification, price, image
++rights, or retailer link is inferred.
++
++| Creator-entered family | Manufacturer family page |
++|---|---|
++| FreeSip | https://owalalife.com/products/freesip |
++| FreeSip Twist | https://owalalife.com/products/freesip-twist |
++| FreeSip Sway | https://owalalife.com/products/freesip-sway |
++| FreeSip Tumbler | https://owalalife.com/products/freesip-tumbler |
++| SmoothSip Slider | https://owalalife.com/products/smoothsip-slider |
++| SmoothSip Slider with Handle | https://owalalife.com/products/smoothsip-slider-with-handle |
++
++The pages redirect to the displayed variant picker, not one unambiguous
++size or finish. Preserve neutral family-page metadata for operator review
++only. All six local typed choices are under Home / Kitchen / Drinkware;
++the previous Owala text-only hint yields to the product-backed starter.
++An explicitly chosen label on a reviewed, approved, unlinked public
++creator photo can participate in the gated Home browse funnel. Unmatched,
++ambiguous or category-mismatched labels remain outside this narrow
++family filter. No caption, OCR, or visual guess produces a tag, and no
++official link is offered by this candidate. Separate hosted readiness
++and physical acceptance remain necessary before any rollout.
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index ded2e7e1..a6f9bbd1 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -63,6 +63,7 @@ import hario from "../catalog-data/home/hario.json" with {type:"json"};
+ import bialetti from "../catalog-data/home/bialetti.json" with {type:"json"};
+ import hydroFlask from "../catalog-data/home/hydro-flask.json" with {type:"json"};
+ import nalgene from "../catalog-data/home/nalgene.json" with {type:"json"};
++import owala from "../catalog-data/home/owala.json" with {type:"json"};
+ import allClad from "../catalog-data/home/all-clad.json" with {type:"json"};
+ import lodgeCastIron from "../catalog-data/home/lodge-cast-iron.json" with {type:"json"};
+ import shark from "../catalog-data/home/shark.json" with {type:"json"};
+@@ -350,6 +351,25 @@ for(const maker of reviewedHomeMakers)for(const p of maker.products){
+  const facet={equipment:type,equipmentName,brand:maker.brand.slug,brandName:maker.brand.name,product:p.slug,productName:p.name};
+  homeRows.set(identity,homeRows.has(identity)?null:facet);
+ }
++// These exact Owala family headings are explicit creator-selected names,
++ // not a size, material, color, barcode, optical identity or retail SKU.
++const owalaReviewedFamilies:Readonly<Record<string,{name:string;family:string}>>=Object.freeze({
++ "owala-freesip":{name:"FreeSip",family:"freesip"},
++ "owala-freesip-twist":{name:"FreeSip Twist",family:"freesip"},
++ "owala-freesip-sway":{name:"FreeSip Sway",family:"freesip"},
++ "owala-freesip-tumbler":{name:"FreeSip Tumbler",family:"freesip"},
++ "owala-smoothsip-slider":{name:"SmoothSip Slider",family:"smoothsip"},
++ "owala-smoothsip-slider-with-handle":{name:"SmoothSip Slider with Handle",family:"smoothsip"},
++});
++for(const p of owala.products){
++ const reviewed=owalaReviewedFamilies[p.slug],equipmentName=kitchenLeaves.get("drinkware");
++ if(!reviewed||!equipmentName||p.name!==reviewed.name||p.family!==reviewed.family||
++    p.subcategoryPath.join("/")!=="kitchen/drinkware"||p.source.type!=="manufacturer"||p.source.market!=="US"||
++    p.source.scope!=="manufacturer-family-page"||p.source.url!=="https://owalalife.com/products/"+p.slug.slice("owala-".length)||p.variants.length!==0)continue;
++ const identity=key(owala.brand.name)+"\u0000"+key(p.name);
++ const facet={equipment:"drinkware",equipmentName,brand:owala.brand.slug,brandName:owala.brand.name,product:p.slug,productName:p.name};
++ homeRows.set(identity,homeRows.has(identity)?null:facet);
++}
+ // These four manufacturer-reviewed GB glassware *parents* are explicit
+ // creator-written labels, not market-specific retail packages or US source
+ // offers. Do not widen the existing US-only kitchen lane for other makers.
+diff --git a/lib/uploadCatalogBrands.json b/lib/uploadCatalogBrands.json
+index 85e80358..68954cac 100644
+--- a/lib/uploadCatalogBrands.json
++++ b/lib/uploadCatalogBrands.json
+@@ -643,6 +643,10 @@
+     "slug": "otterbox",
+     "name": "OtterBox"
+   },
++  {
++    "slug": "owala",
++    "name": "Owala"
++  },
+   {
+     "slug": "owens-corning",
+     "name": "Owens Corning"
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index 7b9b32df..6028c4cc 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -1059,6 +1059,12 @@
+   {"brand":"otterbox","slug":"otterbox-iphone-17-commuter-series-case","name":"iPhone 17 Commuter Series Case","model":null,"category":"electronics"},
+   {"brand":"otterbox","slug":"otterbox-iphone-17-defender-series-pro-case","name":"iPhone 17 Defender Series Pro Case","model":null,"category":"electronics"},
+   {"brand":"otterbox","slug":"otterbox-iphone-17-symmetry-series-case","name":"iPhone 17 Symmetry Series Case","model":null,"category":"electronics"},
++  {"brand":"owala","slug":"owala-freesip","name":"FreeSip","model":null,"category":"home"},
++  {"brand":"owala","slug":"owala-freesip-sway","name":"FreeSip Sway","model":null,"category":"home"},
++  {"brand":"owala","slug":"owala-freesip-tumbler","name":"FreeSip Tumbler","model":null,"category":"home"},
++  {"brand":"owala","slug":"owala-freesip-twist","name":"FreeSip Twist","model":null,"category":"home"},
++  {"brand":"owala","slug":"owala-smoothsip-slider","name":"SmoothSip Slider","model":null,"category":"home"},
++  {"brand":"owala","slug":"owala-smoothsip-slider-with-handle","name":"SmoothSip Slider with Handle","model":null,"category":"home"},
+   {"brand":"owens-corning","slug":"owens-corning-foamular-ngx-150","name":"FOAMULAR NGX 150","model":null,"category":"home"},
+   {"brand":"owens-corning","slug":"owens-corning-foamular-ngx-250","name":"FOAMULAR NGX 250","model":null,"category":"home"},
+   {"brand":"owens-corning","slug":"owens-corning-foamular-ngx-half-inch","name":"FOAMULAR NGX Half-Inch","model":null,"category":"home"},
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index a656fad4..ad887e54 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -26,7 +26,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  }
+  if(mode==="home-tagged"&&homeCreatorViewerJourney){
+   if(["libbey-source","libbey-source-off","ikea-source","ikea-source-off","riedel-source","riedel-source-off","oxo-source","oxo-source-off"].includes(officialPageMode))return officialPageMode;
+-  if(["libbey-manual","libbey-manual-off","bialetti-manual","bialetti-manual-off","glencairn-manual","glencairn-manual-off","steelcase-manual","steelcase-manual-off"].includes(knownBrandMode))return knownBrandMode;
++  if(["libbey-manual","libbey-manual-off","bialetti-manual","bialetti-manual-off","glencairn-manual","glencairn-manual-off","steelcase-manual","steelcase-manual-off","owala-manual-off"].includes(knownBrandMode))return knownBrandMode;
+   if(["home-ninja-air-on","home-ninja-collection-on","ikea-article-on","ikea-article-off","ikea-article-home-on","ikea-article-home-off","garage-opener-model-on","garage-opener-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+   if(officialPageMode==="home-kitchen")return officialPageMode;
+  }
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index 74a568ae..765fb0d5 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "6515750fc074d0911aa92548e50afe3be34e4e9ca6fc5256aeb8549f876d378e",
+-  "starterSha256": "98c96c385ebe85d2f4ee0e6104a99d54c292f55395b819f27c94ab814b3f0a56",
++  "manifestSha256": "43f7fe3a9cc9156bf107fd4151032a2351a556fd47de7f210bf63c8bafe65797",
++  "starterSha256": "7964180f3e08569a9d35c4c7b182e17515b0a40d71c01bdb6d2e98d4c0538da1",
+   "manifest": {
+-    "files": 258,
+-    "brands": 252,
+-    "products": 1615,
+-    "sourceBackedProducts": 578,
++    "files": 259,
++    "brands": 253,
++    "products": 1621,
++    "sourceBackedProducts": 584,
+     "directCodeProducts": 25,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+-    "brands": 252,
+-    "products": 1615,
++    "brands": 253,
++    "products": 1621,
+     "directCodeProducts": 25,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1491,
++    "noSupportedCodes": 1497,
+     "globallySuggestible": 25,
+     "globallySuggestibleWithVariantIndexes": 124,
+     "suggestibleWithinBrand": 124,
+@@ -101,10 +101,10 @@
+       },
+       {
+         "category": "home",
+-        "products": 173,
++        "products": 179,
+         "directCodeProducts": 0,
+         "variantOnlyProducts": 5,
+-        "noSupportedCodes": 168,
++        "noSupportedCodes": 174,
+         "globallySuggestible": 0,
+         "globallySuggestibleWithVariantIndexes": 5,
+         "suggestibleWithinBrand": 5
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index a6b7dc26..57335f2f 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -399,6 +399,8 @@ const baseSuites = Object.freeze({
+   insulationMatadorDiscoveryViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"insulation-matador-discovery",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"insulation-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   insulationFoamularCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"insulation-foamular-manual",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"insulation-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   insulationFoamularDiscoveryViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"insulation-foamular-discovery",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"insulation-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  owalaTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"owala-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"owala-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitOwalaTypedCreatorViewer:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"owala-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"owala-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   glencairnTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"glencairn-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"glencairn-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   steelcaseTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"steelcase-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"steelcase-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   steelcaseOptionalSourceCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"steelcase-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"steelcase-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/staging/read-all-reviewed-parent-metadata.sql b/scripts/staging/read-all-reviewed-parent-metadata.sql
+index 2a3bab20..69acf549 100644
+--- a/scripts/staging/read-all-reviewed-parent-metadata.sql
++++ b/scripts/staging/read-all-reviewed-parent-metadata.sql
+@@ -1,5 +1,5 @@
+ -- Generated from exact checked-in manufacturer-backed parent metadata.
+--- Reviewed parent projection SHA-256: 59610ef5c4e1555177572f4e98f1457d900eb614b03640482611b4a1a8aae440
++-- Reviewed parent projection SHA-256: 8e61f554c7ce3b0998b33f39f6dfc366c20814faef8259cbd1c7ee5f286e32fe
+ -- Designated Staging SQL editor only after separate explicit approval.
+ -- One bounded, read-only receipt across all reviewed parents, not a rollout.
+ -- No photo, account, feedback, variant, barcode, source URL or retailer traffic checks.
+@@ -400,6 +400,12 @@ with recursive expected(product_slug,product_name,brand_slug,brand_name,category
+  ('otterbox-iphone-17-commuter-series-case'::text,'iPhone 17 Commuter Series Case'::text,'otterbox'::text,'OtterBox'::text,'electronics'::text,'Electronics'::text,array['phones'::text,'phone-cases'::text]::text[],array['Phones'::text,'Phone Cases'::text]::text[],'commuter'::text,'Commuter Series'::text,array['phones'::text,'phone-cases'::text]::text[],array['Phones'::text,'Phone Cases'::text]::text[],null::text,'active'::text),
+  ('otterbox-iphone-17-defender-series-pro-case'::text,'iPhone 17 Defender Series Pro Case'::text,'otterbox'::text,'OtterBox'::text,'electronics'::text,'Electronics'::text,array['phones'::text,'phone-cases'::text]::text[],array['Phones'::text,'Phone Cases'::text]::text[],'defender-pro'::text,'Defender Series Pro'::text,array['phones'::text,'phone-cases'::text]::text[],array['Phones'::text,'Phone Cases'::text]::text[],null::text,'active'::text),
+  ('otterbox-iphone-17-symmetry-series-case'::text,'iPhone 17 Symmetry Series Case'::text,'otterbox'::text,'OtterBox'::text,'electronics'::text,'Electronics'::text,array['phones'::text,'phone-cases'::text]::text[],array['Phones'::text,'Phone Cases'::text]::text[],'symmetry'::text,'Symmetry Series'::text,array['phones'::text,'phone-cases'::text]::text[],array['Phones'::text,'Phone Cases'::text]::text[],null::text,'active'::text),
++ ('owala-freesip'::text,'FreeSip'::text,'owala'::text,'Owala'::text,'home'::text,'Home'::text,array['kitchen'::text,'drinkware'::text]::text[],array['Kitchen'::text,'Drinkware'::text]::text[],'freesip'::text,'FreeSip'::text,array['kitchen'::text,'drinkware'::text]::text[],array['Kitchen'::text,'Drinkware'::text]::text[],null::text,'active'::text),
++ ('owala-freesip-sway'::text,'FreeSip Sway'::text,'owala'::text,'Owala'::text,'home'::text,'Home'::text,array['kitchen'::text,'drinkware'::text]::text[],array['Kitchen'::text,'Drinkware'::text]::text[],'freesip'::text,'FreeSip'::text,array['kitchen'::text,'drinkware'::text]::text[],array['Kitchen'::text,'Drinkware'::text]::text[],null::text,'active'::text),
++ ('owala-freesip-tumbler'::text,'FreeSip Tumbler'::text,'owala'::text,'Owala'::text,'home'::text,'Home'::text,array['kitchen'::text,'drinkware'::text]::text[],array['Kitchen'::text,'Drinkware'::text]::text[],'freesip'::text,'FreeSip'::text,array['kitchen'::text,'drinkware'::text]::text[],array['Kitchen'::text,'Drinkware'::text]::text[],null::text,'active'::text),
++ ('owala-freesip-twist'::text,'FreeSip Twist'::text,'owala'::text,'Owala'::text,'home'::text,'Home'::text,array['kitchen'::text,'drinkware'::text]::text[],array['Kitchen'::text,'Drinkware'::text]::text[],'freesip'::text,'FreeSip'::text,array['kitchen'::text,'drinkware'::text]::text[],array['Kitchen'::text,'Drinkware'::text]::text[],null::text,'active'::text),
++ ('owala-smoothsip-slider'::text,'SmoothSip Slider'::text,'owala'::text,'Owala'::text,'home'::text,'Home'::text,array['kitchen'::text,'drinkware'::text]::text[],array['Kitchen'::text,'Drinkware'::text]::text[],'smoothsip'::text,'SmoothSip'::text,array['kitchen'::text,'drinkware'::text]::text[],array['Kitchen'::text,'Drinkware'::text]::text[],null::text,'active'::text),
++ ('owala-smoothsip-slider-with-handle'::text,'SmoothSip Slider with Handle'::text,'owala'::text,'Owala'::text,'home'::text,'Home'::text,array['kitchen'::text,'drinkware'::text]::text[],array['Kitchen'::text,'Drinkware'::text]::text[],'smoothsip'::text,'SmoothSip'::text,array['kitchen'::text,'drinkware'::text]::text[],array['Kitchen'::text,'Drinkware'::text]::text[],null::text,'active'::text),
+  ('owens-corning-foamular-ngx-150'::text,'FOAMULAR NGX 150'::text,'owens-corning'::text,'Owens Corning'::text,'home'::text,'Home'::text,array['home-improvement'::text,'rigid-foam-insulation'::text]::text[],array['Home Improvement'::text,'Rigid Foam Insulation'::text]::text[],'rigid-foam-insulation'::text,'Rigid Foam Insulation'::text,array['home-improvement'::text,'rigid-foam-insulation'::text]::text[],array['Home Improvement'::text,'Rigid Foam Insulation'::text]::text[],null::text,'active'::text),
+  ('owens-corning-foamular-ngx-250'::text,'FOAMULAR NGX 250'::text,'owens-corning'::text,'Owens Corning'::text,'home'::text,'Home'::text,array['home-improvement'::text,'rigid-foam-insulation'::text]::text[],array['Home Improvement'::text,'Rigid Foam Insulation'::text]::text[],'rigid-foam-insulation'::text,'Rigid Foam Insulation'::text,array['home-improvement'::text,'rigid-foam-insulation'::text]::text[],array['Home Improvement'::text,'Rigid Foam Insulation'::text]::text[],null::text,'active'::text),
+  ('owens-corning-foamular-ngx-half-inch'::text,'FOAMULAR NGX Half-Inch'::text,'owens-corning'::text,'Owens Corning'::text,'home'::text,'Home'::text,array['home-improvement'::text,'rigid-foam-insulation'::text]::text[],array['Home Improvement'::text,'Rigid Foam Insulation'::text]::text[],'rigid-foam-insulation'::text,'Rigid Foam Insulation'::text,array['home-improvement'::text,'rigid-foam-insulation'::text]::text[],array['Home Improvement'::text,'Rigid Foam Insulation'::text]::text[],null::text,'active'::text),
+@@ -623,9 +629,9 @@ with recursive expected(product_slug,product_name,brand_slug,brand_name,category
+  select outcome,count(*) as count from outcomes group by outcome
+ )
+ select jsonb_build_object('scope','manufacturer-reviewed parent metadata only; source, code, variant, photo and device proof separate',
+- 'expected_parent_projection_sha256','59610ef5c4e1555177572f4e98f1457d900eb614b03640482611b4a1a8aae440',
++ 'expected_parent_projection_sha256','8e61f554c7ce3b0998b33f39f6dfc366c20814faef8259cbd1c7ee5f286e32fe',
+  'expected_count',count(*),'exact_count',count(*) filter(where outcome='exact-reviewed-parent'),
+- 'all_expected_parent_metadata_present',count(*)=578 and bool_and(outcome='exact-reviewed-parent'),
++ 'all_expected_parent_metadata_present',count(*)=584 and bool_and(outcome='exact-reviewed-parent'),
+  'outcome_counts',(select jsonb_object_agg(outcome,count) from tally),
+  'apply_approved',false,'physical_device_tested',false,'source_url_checked',false,'variant_or_code_checked',false,
+  'rows',jsonb_agg(to_jsonb(outcomes) order by product_slug)) as all_reviewed_parent_metadata
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index cac4351c..4a20af62 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -886,7 +886,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(stagePngCopyMode==="preflight"?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_SIZE_PREFLIGHT:"1"}:{}),
+       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+-      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","owala-no-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(["on","conflict","oversize","status-conflict"].includes(stageStorageCaptureMode)?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+       ...((stageOptionalDiagnosticLedger||storageUnknownLedger)?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
+       ...(storageUnknownLedger?{EXPO_PUBLIC_ENABLE_LEDGER:"1"}:{}),
+@@ -17377,7 +17377,7 @@ test(discoveryPhotoRecovery
+       let imageLocator;
+       let viewImageReads = 0,precisionWithheldReads=0;
+       const precisionPeerImage=origin+"/fixture-precision-peer.png",precisionWithheldImage=origin+"/fixture-precision-withheld.png";
+-      if(expectedCatalog?.precisionPeers||expectedCatalog?.gamingPeers||expectedCatalog?.monitorPeers){
++      if(expectedCatalog?.precisionPeers||expectedCatalog?.gamingPeers||expectedCatalog?.monitorPeers||expectedCatalog?.owalaPeers){
+         await page.route(precisionPeerImage,r=>r.fulfill({contentType:"image/png",body:fixtureAvatarPng}));
+         await page.route(precisionWithheldImage,r=>{precisionWithheldReads++;return r.fulfill({contentType:"image/png",body:fixtureAvatarPng});});
+       }
+@@ -17437,6 +17437,16 @@ test(discoveryPhotoRecovery
+               peer(903,"Separate console photo","Nintendo","Nintendo Switch 2"),
+               peer(904,"Unreviewed laptop photo","Dell","XPS 13 9340"),peer(905,"Hidden monitor photo",expectedBrand,expectedProductLabel,true));
+           }
++          if(expectedCatalog?.owalaPeers){
++            const peer=(n,title,brand,product_label,hidden=false)=>{
++              const id="95400000-0000-4000-8000-"+String(n).padStart(12,"0");
++              return {...row,id,title,brand,product_label,user_id:sellerId,image_url:hidden?precisionWithheldImage:precisionPeerImage,created_at:"2026-12-21T07:00:00Z",product_moderation:{product_id:id,status:hidden?"hidden":"approved",is_hidden:hidden,is_blurred:false}};
++            };
++            state.collectionAdditions.push(peer(901,"Other reviewed Owala family","Owala","SmoothSip Slider"),
++              peer(902,"Other reviewed bottle maker","Nalgene","32 oz Wide Mouth Bottle"),
++              peer(903,"Unreviewed Owala size","Owala","FreeSip 32 oz"),
++              peer(904,"Hidden Owala photo","Owala","FreeSip Sway",true));
++          }
+           if(expectedCatalog?.gamingPeers){
+             const peer=(n,title,brand,product_label,hidden=false)=>{
+               const id="95100000-0000-4000-8000-"+String(n).padStart(12,"0");
+@@ -17518,6 +17528,16 @@ test(discoveryPhotoRecovery
+             await choose("Monitors").press("Enter");await tile(postTitle).waitFor();await tile("Competing monitor maker").waitFor();await tile("Other reviewed monitor").waitFor();
+             await choose(expectedBrand).press("Enter");assert.equal(await tile("Competing monitor maker").count(),0);await tile("Other reviewed monitor").waitFor();
+             await choose(expectedProductLabel).press("Enter");await tile(postTitle).waitFor();assert.equal(await tile("Other reviewed monitor").count(),0);assert.equal(precisionWithheldReads,0);
++          }else if(expectedCatalog.owalaPeers){
++            const choose=name=>page.getByRole("button",{name:"Browse creator-tagged "+categoryLabel+": "+name,exact:true});
++            const tile=name=>page.getByRole("button",{name:"Open "+name,exact:true});
++            await choose("Drinkware").press("Enter");await tile(postTitle).waitFor();
++            await tile("Other reviewed Owala family").waitFor();await tile("Other reviewed bottle maker").waitFor();
++            assert.equal(await tile("Unreviewed Owala size").count(),0);assert.equal(await tile("Hidden Owala photo").count(),0);
++            await choose("Owala").press("Enter");await tile("Other reviewed Owala family").waitFor();
++            assert.equal(await tile("Other reviewed bottle maker").count(),0);
++            await choose("FreeSip Sway").press("Enter");await tile(postTitle).waitFor();
++            assert.equal(await tile("Other reviewed Owala family").count(),0);assert.equal(precisionWithheldReads,0);
+           }else if(expectedCatalog.gamingPeers){
+             const choose=name=>page.getByRole("button",{name:"Browse creator-tagged "+categoryLabel+": "+name,exact:true});
+             const tile=name=>page.getByRole("button",{name:"Open "+name,exact:true});
+@@ -18526,6 +18546,30 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Glencairn","Glencairn Water Jug",{id:null,category:"home",creatorLeaf:"Drinkware"});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
++        if(knownBrandMode==="owala-manual-off"){
++          const original=await labelBytes(["OWALA"]);
++          const button=name=>page.getByRole("button",{name,exact:true});
++          await pickPhoto(original,"fixture-owala-family.png");
++          await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
++          assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);
++          await brand.fill("Owala");await button("Brand suggestion: Owala").press("Enter");
++          const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await search.waitFor();
++          const names=["FreeSip","FreeSip Twist","FreeSip Sway","FreeSip Tumbler","SmoothSip Slider","SmoothSip Slider with Handle"];
++          for(const n of names)await button("Product suggestion: "+n).waitFor();
++          assert.equal(await page.getByRole("button",{name:/^Product suggestion:/}).count(),6);
++          await search.fill("SmoothSip");for(const n of names.slice(4))await button("Product suggestion: "+n).waitFor();
++          assert.equal(await page.getByRole("button",{name:/^Product suggestion:/}).count(),2);
++          assert.equal(await button("Product suggestion: FreeSip Sway").count(),0);
++          await button("Product suggestion: SmoothSip Slider with Handle").press("Enter");
++          await visibleText("Home · Filled from the product").waitFor();
++          const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});await link.waitFor();
++          assert.equal(await link.inputValue(),"");assert.equal(await button("Add official product page").count(),0);
++          await button("Change selected product").press("Enter");await search.fill("FreeSip Sway");
++          await button("Product suggestion: FreeSip Sway").press("Enter");await visibleText("Home · Filled from the product").waitFor();
++          assert.equal(await link.inputValue(),"");assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Owala","FreeSip Sway",{id:null,category:"home",creatorLeaf:"Drinkware",owalaPeers:true});
++          completeCreatorEndpoint(knownBrandMode);return;
++        }
+         if(knownBrandMode==="steelcase-manual-off"||knownBrandMode==="steelcase-manual"){
+           const original=await labelBytes(["STEELCASE"]);
+           const button=name=>page.getByRole("button",{name,exact:true});
+diff --git a/scripts/test-reviewed-brand-name-hints.mjs b/scripts/test-reviewed-brand-name-hints.mjs
+index 3a795cd7..879e39f2 100644
+--- a/scripts/test-reviewed-brand-name-hints.mjs
++++ b/scripts/test-reviewed-brand-name-hints.mjs
+@@ -12,7 +12,7 @@ test("109 manufacturer names have source evidence but no runtime URL, product or
+  assert.deepEqual(roster,sources.map(r=>({slug:"name-hint-"+r.slug,name:r.name})));
+  const catalogRows=[...brands,...food.brands].map(r=>({...r,id:null}));
+  const occupied=new Set(catalogRows.map(r=>key(r.name)));
+- const promoted=new Set(["Harley-Davidson","Indian Motorcycle","Triumph Motorcycles","Arctic Cat","Ski-Doo","Polaris","Dickies","Ralph Lauren","L.L.Bean","REI Co-op","Buck Mason","Kawasaki","OtterBox","PowerBlock","Bowers & Wilkins","Klipsch","Bang & Olufsen","Hario","Hydro Flask","Nalgene","All-Clad","Lodge Cast Iron","Bialetti","Minn Kota","Ducati","Honda","TEKTON","GEARWRENCH"]);
++ const promoted=new Set(["Harley-Davidson","Indian Motorcycle","Triumph Motorcycles","Arctic Cat","Ski-Doo","Polaris","Dickies","Ralph Lauren","L.L.Bean","REI Co-op","Buck Mason","Kawasaki","OtterBox","PowerBlock","Bowers & Wilkins","Klipsch","Bang & Olufsen","Hario","Hydro Flask","Nalgene","All-Clad","Lodge Cast Iron","Bialetti","Minn Kota","Ducati","Honda","TEKTON","GEARWRENCH","Owala"]);
+  assert.equal(new Set(roster.map(r=>key(r.name))).size,109);
+  for(const row of roster){
+   assert.equal(occupied.has(key(row.name)),promoted.has(row.name));
+diff --git a/scripts/test-reviewed-owala-drinkware-catalog.mjs b/scripts/test-reviewed-owala-drinkware-catalog.mjs
+new file mode 100644
+index 00000000..1c3ff6fa
+--- /dev/null
++++ b/scripts/test-reviewed-owala-drinkware-catalog.mjs
+@@ -0,0 +1,51 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import doc from "../catalog-data/home/owala.json" with {type:"json"};
++import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
++import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import roster from "../lib/reviewedManufacturerModelRoster.json" with {type:"json"};
++import {indexUploadStarterProducts,rankUploadProductSuggestions} from "../lib/uploadProductSuggestionRank.ts";
++import {officialProductSource} from "../lib/officialProductSource.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {mergeReviewedBrandNameHints} from "../lib/reviewedBrandNameHints.ts";
++import {planVisualReferenceAcquisition} from "./plan-visual-reference-acquisition.mjs";
++import {creatorTaggedFitnessRows,creatorTaggedFitnessChoices,creatorTaggedFitnessPhotos,chooseCreatorTaggedFitnessStep} from "../lib/creatorTaggedFitnessBrowse.ts";
++import {requiredCreatorJourneyEndpoint} from "./fixtures/canonical-mode-routing.mjs";
++const maker={id:null,slug:"owala",name:"Owala"};
++const index=indexUploadStarterProducts(products);
++const search=(slug,term)=>rankUploadProductSuggestions({brand:slug,term,live:[],starter:index,fromStarter:r=>({id:null,key:r.slug,name:r.name,model:r.model,category:r.category})});
++const review=[["freesip","FreeSip","freesip"],["freesip-twist","FreeSip Twist","freesip"],["freesip-sway","FreeSip Sway","freesip"],["freesip-tumbler","FreeSip Tumbler","freesip"],["smoothsip-slider","SmoothSip Slider","smoothsip"],["smoothsip-slider-with-handle","SmoothSip Slider with Handle","smoothsip"]];
++test("six exact source family labels stay model/SKU/size/variant/price free, typed only",()=>{
++ assert.equal(doc.products.length,6);assert.equal(search("owala","").length,6);
++ assert.deepEqual(brands.filter(b=>b.slug==="owala"),[{slug:"owala",name:"Owala"}]);
++ assert.deepEqual(mergeReviewedBrandNameHints("Owala",[maker],[maker],true),[maker]);
++ assert.ok(!roster.some(r=>r.brand==="owala"));
++ const plan=planVisualReferenceAcquisition([doc]);assert.equal(plan.rows.length,6);
++ for(const [slug,name,family] of review){
++  const p=doc.products.find(p=>p.slug==="owala-"+slug);assert.equal(p.name,name);assert.equal(p.family,family);
++  assert.deepEqual(p.subcategoryPath,["kitchen","drinkware"]);assert.deepEqual(p.variants,[]);
++  for(const field of ["modelNumber","upc","gtin","mpn","price"])assert.equal(p[field],undefined);
++  assert.deepEqual(p.source,{type:"manufacturer",scope:"manufacturer-family-page",url:"https://owalalife.com/products/"+slug,lastVerifiedAt:"2026-12-27",market:"US"});
++  const pick=search("owala",name)[0];assert.equal(pick.key,p.slug);assert.equal(pick.id,null);assert.equal(pick.model,null);assert.equal(pick.category,"home");
++  assert.equal(officialProductSource(maker,pick),null);assert.ok(!search("nalgene",name).some(x=>x.key===pick.key));
++  const refs=plan.rows.find(row=>row.key==="owala/"+p.slug);assert.equal(refs.publisherFamilyPageReviewable,true);assert.equal(refs.publisherProductPageReviewable,false);assert.equal(refs.referenceReady,false);
++ }
++ assert.equal(localAutomaticLabelPick(["OWALA","FREESIP SWAY"].map(text=>({text,confidence:.99}))),null);
++});
++test("Home Drinkware admits only exact approved unlinked creator labels and preserves maker/product scope",()=>{
++ const id=n=>"95900000-0000-4000-8000-"+String(n).padStart(12,"0");
++ const photo=(n,label,extra={})=>({id:id(n),title:"Fictional bottle",category:"home",brand:"Owala",user_id:id(99),url:null,price:null,created_at:"2026-12-27T06:20:00Z",image_url:"https://fixture.invalid/post.png",catalog_product_id:null,catalog_variant_id:null,product_label:label,moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++ const exact=review.map(([_,name],i)=>photo(i+1,name));
++ const other=photo(15,"32 oz Wide Mouth Bottle",{brand:"Nalgene"});
++ const bad=[photo(20,"FreeSip 32 oz"),photo(21,"SmoothSip"),photo(22,"FreeSip Twist",{brand:"Nalgene"}),photo(23,"FreeSip",{catalog_product_id:id(89)}),photo(24,"FreeSip Sway",{moderation:{product_id:id(99),status:"approved",is_hidden:false,is_blurred:false}}),photo(25,"FreeSip",{moderation:{product_id:id(25),status:"approved",is_hidden:true,is_blurred:false}}),photo(26,null,{title:"FreeSip"}),photo(27,"FreeSip Sway",{category:"fitness"})];
++ const all=[...exact,other,...bad],rows=creatorTaggedFitnessRows(all,new Set(all.map(p=>p.id)),new Map(),true,"home");
++ assert.deepEqual(rows.map(r=>r.photo.id),[...exact,other].map(p=>p.id));
++ const leaf=chooseCreatorTaggedFitnessStep(rows,{},"drinkware"),brand=chooseCreatorTaggedFitnessStep(rows,leaf,"owala");
++ assert.equal(creatorTaggedFitnessChoices(rows,brand).length,6);
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,chooseCreatorTaggedFitnessStep(rows,brand,"owala-freesip-sway")),[exact[2]]);
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,chooseCreatorTaggedFitnessStep(rows,leaf,"nalgene")),[other]);
++});
++test("actual Home fixture must reach the creator-to-viewer endpoint",()=>{
++ assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{knownBrandMode:"owala-manual-off",officialPageMode:"owala-no-source",homeCreatorViewerJourney:true}),"owala-manual-off");
++ assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{knownBrandMode:"owala-manual-off",homeCreatorViewerJourney:false}),null);
++});

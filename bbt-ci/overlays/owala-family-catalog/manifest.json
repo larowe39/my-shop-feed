@@ -1,0 +1,69 @@
+{
+  "sourceCommit": "55707d0dfa1f72cb7e11265c854d6cd067535af9",
+  "sourceTree": "a2131ede0f22da44f03afed31824da82b3d0e3c4",
+  "baseSource": "7a3af7cee786837b87902e17e87584dbc1c86bc1",
+  "baseOverlaySha256": "a5684ffa2d876a4b8a402aa4160a064d20d76348c1ae11acb2dbfb858b184591",
+  "patchSha256": "2bfa96aa1326be95c832f226aac7c74a7f1e95bda56c1749eb01fb04bca5b93d",
+  "files": [
+    {
+      "path": "catalog-data/home/owala.json",
+      "beforeSha256": null,
+      "afterSha256": "928585cdbd55f9f1ce8f2665f809f809e0e62b40ec0d7e085d8f0aca88f82066"
+    },
+    {
+      "path": "docs/reviewed-owala-drinkware-families.md",
+      "beforeSha256": null,
+      "afterSha256": "c2458e9a35ee10fe8b798222fa2cbfa6c8304accd7eea986849e34af3249f729"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "ff9b3cf5fa1ef3253202c0ec73b76bfab76060f1d30b7f9f9c2fbef1f98c2ce4",
+      "afterSha256": "ec6e04339c132a0c79095f44c6ca4a303a90fee819545b4762a126d8466cebe3"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "2c996b38dfdf7d68b240d1c71b6e182ed597f8033d079a86b78af9c3e65d5665",
+      "afterSha256": "c69bb99936dbd88b2497fbbda8468ebe2f5341b9eb54112f972d0d660ad94704"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "7ff4ce7aaea6d72187b573b3c2f3874e4e781b537d956c492e1bf2507ad0c962",
+      "afterSha256": "e9052ef6617fb78c0c8296fdf4d5b1068bef34be9b52dc3da2679bc8eaa7315c"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "6d9b3e3b98f812479ab2fcaf72bf8b7e389a2f7af5649b375bc603e0a25371a8",
+      "afterSha256": "34ba8fc8e74139b061d1a4ddd532687e99f03619c1b6d364a90aaddb3f108405"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "c8581b049506c50bb12dc54221c1e35af863cae4b02ffc22e9e6eeda0fafd8e4",
+      "afterSha256": "3fe633a0a232f3608c302ba57e3803cbdc3151b87be7fa756d25dfacf5529807"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "50d0ea17658023b8286ff7f32854c2d7ce37fda63d7a9711a5e65c0d0307d735",
+      "afterSha256": "27176d00cb2586e10a28240d33c2d5f570d7697a812fd10f80e9d100f2d08ff8"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "72cfcf5b69e2c44deb0fd5554234ab7d3489a6b5aecc955750f2d3c00a8289d1",
+      "afterSha256": "ed343d85b3143d44237b2a1cca4e5c4dafbf05599e1f85a7cc254218642a16d2"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "bdc404a02e49a6a3286063581125765064086004558318652dfd9a29dd55a5f6",
+      "afterSha256": "33a42b9383e5bdf62ec388138f59d9790a163520e7f4377b3496cd899306cb0d"
+    },
+    {
+      "path": "scripts/test-reviewed-brand-name-hints.mjs",
+      "beforeSha256": "29af69c4068be662d6082ce6f7b09082fe5777f8e2577d20d3101b5ac7e01013",
+      "afterSha256": "72ba13fa86e63f73708ea11cdc8a198029b0c921db98168c898cb7bd0bfb99f0"
+    },
+    {
+      "path": "scripts/test-reviewed-owala-drinkware-catalog.mjs",
+      "beforeSha256": null,
+      "afterSha256": "dc325cb227d43f06584cac5a80cc016d71187eaeec1493148bd6ac61b7e52acb"
+    }
+  ]
+}
