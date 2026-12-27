@@ -22,22 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Steelcase optional family reference Chromium
+          - group: Exact joined creator wall Chromium
             engine: chromium
             mode: app
-            suites: '--suite steelcaseOptionalSourceCreatorViewer --keep-going'
-          - group: Steelcase optional family reference WebKit
+            suites: '--suite joinedCreatorPhotoSearch --keep-going'
+          - group: Exact joined creator wall WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitSteelcaseOptionalSourceCreatorViewer --keep-going'
-          - group: Steelcase optional reference disabled Chromium
-            engine: chromium
-            mode: app
-            suites: '--suite steelcaseTypedCreatorViewer --keep-going'
-          - group: Exact Steelcase source and other source policies
+            suites: '--suite webkitJoinedCreatorPhotoSearch --keep-going'
+          - group: Creator scoped search policies
             engine: none
             mode: policy
-          - group: Steelcase optional source native maps
+          - group: Creator scoped search native maps
             engine: none
             mode: native
     steps:
@@ -7386,6 +7382,27 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified optional exact Steelcase family page source and explicit creator review.")
           PYOVERLAY
+      - name: Verify exact joined creator gallery search overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/creator-joined-search")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert m["sourceCommit"]=="9205cc752b53ecdfebe340f15d86b7f8f25a36a0" and m["baseSource"]=="72216dac10b3b137fd42d4548faa67a8e7d334d7"
+          assert m["baseOverlaySha256"]=="148d2e9ff8cd74b664384e504d0fcc5dadff63ebe7d8e5a5fb05b422cf669566"
+          assert len(m["files"])==5 and sha(patch)==m["patchSha256"]=="3a49c076274052c5dae845a173efe4418bd06ab2cac3c9a8d3d3743d18652e2d"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("scripts/","lib/","app/"))
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified scoped creator gallery search.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -7402,20 +7419,20 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify Steelcase reference and unchanged exact source policies
+      - name: Verify creator gallery local search and private label exclusion
         if: matrix.mode == 'policy'
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-reviewed-steelcase-chair-catalog.mjs scripts/test-official-product-source.mjs scripts/test-canonical-mode-routing.mjs
+          node --test scripts/test-creator-post-search.mjs scripts/test-search-ranking.mjs scripts/test-contextual-creator-photo-label-search.mjs
           npx --no-install tsc --noEmit
-      - name: Verify paired native optional family source maps
+      - name: Verify shared creator search native source maps
         if: matrix.mode == 'native'
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture --official-product-source-fixture "app/(tabs)/upload.tsx" lib/officialProductSource.ts lib/creatorTaggedFitnessBrowse.ts
-      - name: Verify Steelcase optional source selection, switch and returning viewer
+          node scripts/check-native-pilot.mjs --older-public-label-fixture "app/seller/[userId].tsx" lib/creatorPostSearch.ts lib/searchRanking.ts
+      - name: Verify exact creator-only gallery joined search
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:

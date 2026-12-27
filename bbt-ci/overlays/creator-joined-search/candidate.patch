@@ -1,0 +1,138 @@
+diff --git a/app/seller/[userId].tsx b/app/seller/[userId].tsx
+index e8451980..a2c2bba1 100644
+--- a/app/seller/[userId].tsx
++++ b/app/seller/[userId].tsx
+@@ -48,7 +48,8 @@ import { stagingCatalogRequiresSignIn } from "../../lib/stagingEnvironment";
+ import { type Product, useProducts } from "../../hooks/ProductsContext";
+ import {FOLLOW_UNCONFIRMED} from "../../lib/reactionWriteDeadline";
+ import { createImpressionTracker, trackEvent } from "../../lib/analytics";
+-import { approvedCollectionCaptionWords, collectionCaptionContainsWords, normalizeSearchQuery, searchPhotoCaptionExcerpt } from "../../lib/searchRanking";
++import { normalizeSearchQuery, searchPhotoCaptionExcerpt } from "../../lib/searchRanking";
++import {prepareCreatorPostSearch} from "../../lib/creatorPostSearch";
+ import { PHOTO_POST_CAPTION_ENABLED } from "../../lib/photoPostCaption";
+ import { sortListingsByPrice, type ListingSortOrder } from "../../lib/listingPrice";
+ import { canSortDiscoveryPrices } from "../../lib/discoveryPricePresentation";
+@@ -177,11 +178,9 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
+     : products.filter((product) => product.user_id === sellerId && canShowSeller(product.user_id) &&
+         (isOwnProfile || !withheldCatalogProductIds.has(product.id) && publicDiscoveryDisplaysPost(product)))
+     : [], [products, sellerId, canShowSeller, showListings, isOwnProfile, withheldCatalogProductIds,creatorWall,creatorReviewedEligible,creatorSourceRows]);
+-  const searchablePosts = useMemo(() => visibleProducts.map((product) => ({
+-    product,
+-    titleBrandCategory: normalizeSearchQuery([product.title, product.brand, product.category].filter(Boolean).join(" ")),
+-    caption: approvedCollectionCaptionWords(product, PHOTO_POST_CAPTION_ENABLED),
+-  })), [visibleProducts]);
++  const joinedCreatorSearch=creatorWall&&process.env.EXPO_PUBLIC_PENCHANT_JOINED_CREATOR_SEARCH==="1";
++  const searchablePosts=useMemo(()=>prepareCreatorPostSearch(visibleProducts,PHOTO_POST_CAPTION_ENABLED,joinedCreatorSearch),
++    [visibleProducts,joinedCreatorSearch]);
+   const listingQuery = normalizeSearchQuery(listingFilter);
+   const creatorScrollScope=JSON.stringify([sellerId,viewerId,listingQuery,listingOrder]);
+   const listingFocusPrefix = useId();
+@@ -194,14 +193,7 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
+     JSON.stringify([sellerId, user?.id, listingQuery, listingOrder]),
+     2500, listingHeadingId,
+   );
+-  const matchedProducts = useMemo(() => {
+-    if (!listingQuery) return visibleProducts;
+-    const words = listingQuery.split(" ");
+-    return searchablePosts.filter(({ titleBrandCategory, caption }) =>
+-      words.every((word) => titleBrandCategory.includes(word)) ||
+-      collectionCaptionContainsWords(caption, words))
+-      .map(({ product }) => product);
+-  }, [listingQuery, searchablePosts, visibleProducts]);
++  const matchedProducts=useMemo(()=>searchablePosts(listingQuery),[listingQuery,searchablePosts]);
+   const canSortCreatorPostsByPrice = !creatorWall&&canSortDiscoveryPrices(visibleProducts);
+   const filteredProducts = !canSortCreatorPostsByPrice || listingOrder === "default"
+     ? matchedProducts : sortListingsByPrice(matchedProducts, listingOrder);
+diff --git a/lib/creatorPostSearch.ts b/lib/creatorPostSearch.ts
+new file mode 100644
+index 00000000..e177bb12
+--- /dev/null
++++ b/lib/creatorPostSearch.ts
+@@ -0,0 +1,23 @@
++import type {Product} from "../hooks/ProductsContext";
++import {approvedCollectionCaptionWords,collectionCaptionContainsWords,normalizeSearchQuery,preparePhotoWallSearchGroups} from "./searchRanking.ts";
++
++// A creator gallery is a filter over already eligible posts, not global
++// discovery. Preserve existing category, title and caption matching; opt in
++// to consistent exact joined maker / approved creator-label search without
++// introducing loose partial results, another creator, or a new catalog read.
++export function prepareCreatorPostSearch(visible:Product[],includeApprovedCaptions:boolean,joined:boolean){
++  const legacy=visible.map(product=>({
++    product,titleBrandCategory:normalizeSearchQuery([product.title,product.brand,product.category].filter(Boolean).join(" ")),
++    caption:approvedCollectionCaptionWords(product,includeApprovedCaptions),
++  }));
++  const scoped=joined?preparePhotoWallSearchGroups(visible,()=>true,includeApprovedCaptions,true):null;
++  return (query:string)=>{
++    const normalized=normalizeSearchQuery(query);
++    if(!normalized)return visible;
++    const words=normalized.split(" ");
++    const contextual=new Set(scoped?.(normalized).matches.map(p=>p.id)??[]);
++    return legacy.filter(({product,titleBrandCategory,caption})=>contextual.has(product.id)||
++      words.every(word=>titleBrandCategory.includes(word))||
++      collectionCaptionContainsWords(caption,words)).map(({product})=>product);
++  };
++}
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index cb0e1f1d..1d0b9913 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -38,6 +38,8 @@ const baseSuites = Object.freeze({
+   reviewedCreatorPhotoWallReturn:{PENCHANT_SMOKE_REVIEWED_CREATOR_WALL:"return",PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_REVIEWED_VIEWER_PHOTOS:"on",PENCHANT_SMOKE_REVIEWED_VIEWER_WALL:"on",PENCHANT_SMOKE_REVIEWED_VIEWER_OLDER:"on",PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedCreatorPhotoWallGestures:{PENCHANT_SMOKE_REVIEWED_CREATOR_WALL:"gestures",PENCHANT_SMOKE_CREATOR_WALL_GESTURES:"1",PENCHANT_SMOKE_INDEPENDENT_COLLECTIONS:"1",PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG:"1",PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_REVIEWED_VIEWER_PHOTOS:"on",PENCHANT_SMOKE_REVIEWED_VIEWER_WALL:"on",PENCHANT_SMOKE_REVIEWED_VIEWER_OLDER:"on",PENCHANT_SMOKE_REVIEWED_VIEWER_GESTURES:"on",PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedCreatorPhotoWallOn:{PENCHANT_SMOKE_REVIEWED_CREATOR_WALL:"on",PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_REVIEWED_VIEWER_PHOTOS:"on",PENCHANT_SMOKE_REVIEWED_VIEWER_WALL:"on",PENCHANT_SMOKE_REVIEWED_VIEWER_OLDER:"on",PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  joinedCreatorPhotoSearch:{PENCHANT_SMOKE_REVIEWED_CREATOR_WALL:"on",PENCHANT_SMOKE_JOINED_CREATOR_SEARCH:"1",PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_REVIEWED_VIEWER_PHOTOS:"on",PENCHANT_SMOKE_REVIEWED_VIEWER_WALL:"on",PENCHANT_SMOKE_REVIEWED_VIEWER_OLDER:"on",PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitJoinedCreatorPhotoSearch:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_REVIEWED_CREATOR_WALL:"on",PENCHANT_SMOKE_JOINED_CREATOR_SEARCH:"1",PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_REVIEWED_VIEWER_PHOTOS:"on",PENCHANT_SMOKE_REVIEWED_VIEWER_WALL:"on",PENCHANT_SMOKE_REVIEWED_VIEWER_OLDER:"on",PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedCreatorPhotoWallOff:{PENCHANT_SMOKE_REVIEWED_CREATOR_WALL:"off",PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_REVIEWED_VIEWER_PHOTOS:"off",PENCHANT_SMOKE_REVIEWED_VIEWER_WALL:"off",PENCHANT_SMOKE_REVIEWED_VIEWER_OLDER:"off",PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedFollowingOlderPhotoReviewRecovery:{PENCHANT_SMOKE_REVIEWED_FOLLOWING_PRIVATE_PHOTO:"tail-recovery",PENCHANT_SMOKE_PAGED_FOLLOWING_FEED:"1",PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_REVIEWED_VIEWER_PHOTOS:"on",PENCHANT_SMOKE_REVIEWED_VIEWER_WALL:"on",PENCHANT_SMOKE_REVIEWED_VIEWER_OLDER:"on",PENCHANT_SMOKE_REVIEWED_VIEWER_DETAIL:"on",PENCHANT_SMOKE_REVIEWED_VIEWER_FEED:"on",PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_FOR_YOU_FEED:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedFollowingOlderPhotos:{PENCHANT_SMOKE_REVIEWED_FOLLOWING_PRIVATE_PHOTO:"continuation",PENCHANT_SMOKE_PAGED_FOLLOWING_FEED:"1",PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_REVIEWED_VIEWER_PHOTOS:"on",PENCHANT_SMOKE_REVIEWED_VIEWER_WALL:"on",PENCHANT_SMOKE_REVIEWED_VIEWER_OLDER:"on",PENCHANT_SMOKE_REVIEWED_VIEWER_DETAIL:"on",PENCHANT_SMOKE_REVIEWED_VIEWER_FEED:"on",PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_FOR_YOU_FEED:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-creator-post-search.mjs b/scripts/test-creator-post-search.mjs
+new file mode 100644
+index 00000000..966b36d4
+--- /dev/null
++++ b/scripts/test-creator-post-search.mjs
+@@ -0,0 +1,17 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++process.env.EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER="1";
++process.env.EXPO_PUBLIC_PENCHANT_PHOTO_PRODUCT_LABEL="1";
++const {prepareCreatorPostSearch}=await import("../lib/creatorPostSearch.ts");
++const {STAGING_LISTING_PHOTO_ORIGIN}=await import("../lib/stagingListingPhotos.ts");
++const id=n=>"98100000-0000-4000-8000-"+String(n).padStart(12,"0");
++const photo=(n,title,brand,extra={})=>({id:id(n),title,brand,category:"home",user_id:id(99),image_url:"https://fixture.invalid/entry"+n+".jpg",catalog_product_id:null,catalog_variant_id:null,moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++test("creator gallery preserves old filters and adds only complete local joined maker and exact public label matches",()=>{
++ const a=photo(1,"Cafe chair","Red Bull",{caption:"Restored oak finish"}),b=photo(2,"Studio table","Nike",{product_label:"Air Max 1"}),c=photo(3,"Other","Other",{product_label:"Air Max 1",catalog_product_id:id(99)});
++ const privatePhoto=photo(4,"Private eligible table","Other",{caption:"Hidden story",product_label:"Air Max 1",image_url:STAGING_LISTING_PHOTO_ORIGIN+"/storage/v1/object/public/product-images/synthetic/fixture.jpg"});
++ const input=[b,a,c,privatePhoto],off=prepareCreatorPostSearch(input,true,false),on=prepareCreatorPostSearch(input,true,true);
++ assert.deepEqual(off("redbull"),[]);assert.deepEqual(on("redbull"),[a]);
++ assert.deepEqual(off("airmax1"),[]);assert.deepEqual(on("airmax1"),[b]);
++ for(const q of [off,on]){assert.deepEqual(q("café"),[a]);assert.deepEqual(q("home"),input);assert.deepEqual(q("restored oak"),[a]);assert.deepEqual(q("hidden story"),[]);assert.deepEqual(q("uncollected redbull impossible"),[]);assert.deepEqual(q(""),input);}
++ assert.deepEqual(prepareCreatorPostSearch([c,privatePhoto],true,true)("airmax1"),[]);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 69c652f0..7fdedc35 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -899,6 +899,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(process.env.PENCHANT_SMOKE_REVIEWED_STARTER_PRIVATE==="1"?{EXPO_PUBLIC_PENCHANT_REVIEWED_VIEWER_PHOTOS:"1",EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT:"1",EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_OWNER_PROFILE_POST_TABS:"1",EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_REVIEWED_STARTER_SEARCH==="1"?{EXPO_PUBLIC_PENCHANT_PAGED_DISCOVER:"1",EXPO_PUBLIC_PENCHANT_PAGED_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_REVIEWED_VIEWER_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_REVIEWED_VIEWER_OLDER_PAGES:"1"}:{}),
+       ...(["on","gestures","return","expanded","server"].includes(reviewedCreatorWallMode)?{EXPO_PUBLIC_PENCHANT_REVIEWED_CREATOR_PHOTO_WALL:"1"}:{}),
++      ...(process.env.PENCHANT_SMOKE_JOINED_CREATOR_SEARCH==="1"?{EXPO_PUBLIC_PENCHANT_JOINED_CREATOR_SEARCH:"1"}:{}),
+       ...(["on","gestures","return","server","cold"].includes(reviewedBrandWallMode)?{EXPO_PUBLIC_PENCHANT_REVIEWED_BRAND_PHOTO_WALL:"1"}:{}),
+       ...(reviewedBrandWallMode==="gestures"?{EXPO_PUBLIC_PENCHANT_BRAND_WALL_GESTURES:"1"}:{}),
+       ...(reviewedBrandWallMode==="server"?{EXPO_PUBLIC_PENCHANT_BRAND_WALL_SERVER_PAGES:"1"}:{}),
+@@ -3164,6 +3165,15 @@ test(discoveryPhotoRecovery
+         if(reviewedCreatorWallMode!=="expanded")assert.equal(await page.getByRole("button",{name:"Check more creator photos",exact:true}).count(),0);
+         if(reviewedCreatorWallMode!=="off"){
+           await tile.locator('img[src^="blob:"]').waitFor();assert.ok(reviewedWallReads>0&&reviewedViewerReads>0);
++          if(process.env.PENCHANT_SMOKE_JOINED_CREATOR_SEARCH==="1"){
++            const search=page.getByPlaceholder("Search this creator’s posts",{exact:true});
++            await search.fill("fixturesupply");await tile.waitFor();
++            await search.fill("fixturesupply impossible");await tile.waitFor({state:"hidden"});
++            await search.fill("bags");await tile.waitFor();
++            await search.fill("");await tile.waitFor();
++            assert.equal(await page.getByRole("button",{name:"Open "+fixtureTitle,exact:true}).count(),0);
++            console.log("Exact joined creator filter preserves verified creator-only gallery and existing category filter.");
++          }
+           if(reviewedCreatorWallMode==="server"){
+             const more=page.getByRole("button",{name:"Load older creator photos",exact:true}),retry=page.getByRole("button",{name:"Retry older creator photos",exact:true}),tail=page.getByRole("button",{name:"Open Expansion tail fixture",exact:true});
+             await more.waitFor();assert.equal(expandedCreatorRequested.size,48);assert.equal(await tail.count(),0);
