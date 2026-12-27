@@ -1,0 +1,34 @@
+{
+  "baseSource": "19fa53ad3e03a701c05ad6708d3ea8db304e7d0e",
+  "candidateSource": "8fabc4e85048e7265320df740d84853719d211d1",
+  "baseOverlaySha256": "283262c3accafffc97763079f5334af3b4ee4de1d87785d1c56df96819766186",
+  "patchSha256": "17cd85168f48615843652add1d073942c6cf5680c30ca9497ab3f0cb6d3e5112",
+  "scope": "Explicit local sparse retry of the same synthetic test mask; possible brand only, no automatic product or real photo or record. Controlled synthetic worker receipts, disabled and retirement fences.",
+  "files": [
+    {
+      "path": "components/LocalWebLabelReview.web.tsx",
+      "beforeSha256": "022a3dd803c2c895de20b836942275875ad592eddc74fefdb57e2fdc62a1bd92",
+      "afterSha256": "a16254757ea56ccb7c00000b97e03d5fac7fd95634fa22da4d6ef540cf39888f"
+    },
+    {
+      "path": "lib/quickPrintedBrandReview.ts",
+      "beforeSha256": "48aeb315f0dc6d7a7cebbe2295ed2f41b55fde2f045fbc2e7084ac7cb3745db4",
+      "afterSha256": "865aaf04bee58c74376d2c800ee52472fd7ea36e35294c6ae71649eddb79f065"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "de401824c9ef157a3c4dd17e4dd57670a68640fa9f59d1f42b7754c9d46e0461",
+      "afterSha256": "c925c0c735cd6466aa74bfae0e851882f9fe6bdda865e8ec015fdb55d63c4c74"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "6eb9abd2c1935d14d3525b0cb24f9bd321bf41614d12b12d0ceb9872423b3c55",
+      "afterSha256": "0cffc7bd4823f45111b5379b723ba12f26c701ddafe5d85ba5b9041efcb171a0"
+    },
+    {
+      "path": "scripts/test-quick-printed-brand-review.mjs",
+      "beforeSha256": "1d53d5b76336c0c16fc9a5f322b5debdcc9b26451566bee99822165ec0c38283",
+      "afterSha256": "6230cf9a4c70d5a341067bd4431fe8647f52c9be38b20b2bd1b0f2a7b43a86ec"
+    }
+  ]
+}

@@ -1,0 +1,238 @@
+diff --git a/components/LocalWebLabelReview.web.tsx b/components/LocalWebLabelReview.web.tsx
+index 91f5ce97..a453d28d 100644
+--- a/components/LocalWebLabelReview.web.tsx
++++ b/components/LocalWebLabelReview.web.tsx
+@@ -291,7 +291,7 @@ export function LocalWebLabelReview({ postPhoto, disabled, selectedCategory, aut
+     const live=()=>active.current&&request.current===controller&&!controller.signal.aborted&&quickScope.current===scope;
+     const timeout=setTimeout(()=>{if(live()){controller.abort();request.current=null;setStatus("empty");setCurvedOutcome("unavailable");setHelp("The local brand check took too long. Try another color or enter it yourself.");}},21_000);
+     try{
+-      const outcome=await reviewQuickPrintedBrand({source,color,priorMakerSlugs:scope.makers,explicit:true,signal:controller.signal});
++      const outcome=await reviewQuickPrintedBrand({source,color,priorMakerSlugs:scope.makers,explicit:true,signal:controller.signal,allowSparseRetry:SPARSE_LABEL_REVIEW});
+       if(!live())return;
+       setStatus("empty");setCurvedOutcome(outcome.state==="possible"?"possible":outcome.state==="unavailable"?"unavailable":"no-match");
+       if(outcome.state==="possible"){setPossibleBrand(outcome.brand);retireQuick();setHelp(null);}
+diff --git a/lib/quickPrintedBrandReview.ts b/lib/quickPrintedBrandReview.ts
+index 43f9775f..990e46dc 100644
+--- a/lib/quickPrintedBrandReview.ts
++++ b/lib/quickPrintedBrandReview.ts
+@@ -1,9 +1,9 @@
+ import {cropLocalWebLabel,type WebLabelCrop} from "./cropLocalWebLabel.ts";
+ import {suggestLocalPrintedInkFrame} from "./localPrintedInkFrame.ts";
+-import {localKnownPrintedBrand,type LocalKnownPrintedBrand} from "./localKnownPrintedBrand.ts";
++import {localKnownPrintedBrand,observedPrintedMakerSlugs,observedCompleteReviewedMakerSlugs,type LocalKnownPrintedBrand} from "./localKnownPrintedBrand.ts";
+ import {localPossiblePrintedBrand} from "./localPossiblePrintedBrand.ts";
+ import {preparePaddedPrintedInkContrast,type PrintedInkColor} from "./widePrintedInkContrast.ts";
+-import {readLocalWebLabel,type LocalWebLabelRead} from "./readLocalWebLabel.ts";
++import {readLocalWebLabel,readSparseLocalWebLabel,type LocalWebLabelRead} from "./readLocalWebLabel.ts";
+ 
+ export const LOCAL_QUICK_PRINTED_BRAND_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_QUICK_PRINTED_BRAND_REVIEW==="1";
+ type Outcome=
+@@ -14,19 +14,21 @@ type Steps={
+  crop:(source:Blob,area:WebLabelCrop,signal:AbortSignal)=>Promise<Blob|null>;
+  mask:(source:Blob,color:PrintedInkColor,signal:AbortSignal)=>Promise<Blob|null>;
+  read:(source:Blob,signal:AbortSignal,budget:number)=>Promise<LocalWebLabelRead>;
++ readSparse?:(source:Blob,signal:AbortSignal,budget:number)=>Promise<LocalWebLabelRead>;
+ };
+ const steps:Steps={
+  frame:suggestLocalPrintedInkFrame,
+  crop:(source,area,signal)=>cropLocalWebLabel(source,area,signal,0,true,true),
+  mask:(source,color,signal)=>preparePaddedPrintedInkContrast(source,color,signal,true),
+  read:readLocalWebLabel,
++ readSparse:(source,signal,budget)=>readSparseLocalWebLabel(source,signal,true,budget),
+ };
+ /** One deliberate recovery attempt, never an automatic scan or a product
+  * prediction. The original photo stays unchanged. A readable competing
+  * maker from the whole photo or either crop pass vetoes a single proposal.
+  * Only an allowed catalog maker escapes, never OCR text or crop pixels. */
+-export async function reviewQuickPrintedBrand({source,color,priorMakerSlugs,explicit,signal}:{
+- source:Blob;color:PrintedInkColor;priorMakerSlugs:readonly string[];explicit:boolean;signal:AbortSignal;
++export async function reviewQuickPrintedBrand({source,color,priorMakerSlugs,explicit,signal,allowSparseRetry=false}:{
++ source:Blob;color:PrintedInkColor;priorMakerSlugs:readonly string[];explicit:boolean;signal:AbortSignal;allowSparseRetry?:boolean;
+ },run:Steps=steps):Promise<Outcome>{
+  if(signal.aborted)return {state:"cancelled"};
+  if(!explicit||typeof Blob==="undefined"||!(source instanceof Blob)||source.size<24||source.size>20*1024*1024||
+@@ -60,7 +62,35 @@ export async function reviewQuickPrintedBrand({source,color,priorMakerSlugs,expl
+   const exact=localKnownPrintedBrand(joined);
+   const approximate=localPossiblePrintedBrand(primary.labels,enhanced.labels,true);
+   if(exact&&approximate&&exact.slug!==approximate.slug)return {state:"no-match"};
+-  const brand=exact??approximate;
++  let brand=exact??approximate;
++  // A dense layout read can miss the only readable line on a curved label.
++  // Only after a deliberate colored-line action and a complete but unhelpful
++  // pair of reads, optionally try the SAME local mask with the opt-in sparse
++  // reader. Keep every earlier observation; never use this to pick a product,
++  // bypass a conflicting maker, repeat an already useful read, or extend the
++  // original twenty-second deadline.
++  if(!brand&&allowSparseRetry===true&&run.readSparse){
++    const earlierMakers=new Set([...prior,...observedPrintedMakerSlugs(joined),...observedCompleteReviewedMakerSlugs(joined)]);
++    if(earlierMakers.size>1)return {state:"no-match"};
++    const remaining=budget();if(remaining===0)return {state:"unavailable"};
++    const sparse=await run.readSparse(mask,controller.signal,remaining);
++    if(controller.signal.aborted)return ended();
++    if(sparse.state!=="read")return {state:"unavailable"};
++    const all=[...joined,...sparse.labels];
++    if(all.length>32)return {state:"no-match"};
++    // Require a nonempty earlier pair. A one-character error remains only a
++    // possible maker; a complete high-confidence name must also survive the
++    // combined-read veto. Neither can establish a product or variant.
++    const sparseExact=localKnownPrintedBrand(sparse.labels);
++    const combinedExact=localKnownPrintedBrand(all);
++    const exactRetry=joined.length&&sparseExact&&combinedExact?.slug===sparseExact.slug?sparseExact:null;
++    const possible=localPossiblePrintedBrand(joined,sparse.labels,true);
++    if(exactRetry&&possible&&exactRetry.slug!==possible.slug)return {state:"no-match"};
++    const proposal=exactRetry??possible;
++    const seen=new Set([...earlierMakers,...observedPrintedMakerSlugs(all),...observedCompleteReviewedMakerSlugs(all)]);
++    if(!proposal||[...seen].some(slug=>slug!==proposal.slug))return {state:"no-match"};
++    brand=proposal;
++  }
+   if(!brand||prior.some(name=>name!==brand.slug))return {state:"no-match"};
+   return {state:"possible",brand};
+  }catch{return ended();}finally{clearTimeout(deadline);signal.removeEventListener("abort",retire);}
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 94f8dcc7..fdec50fc 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -272,6 +272,12 @@ const baseSuites = Object.freeze({
+   discoveryPracticePhotoWallOff:{PENCHANT_SMOKE_DISCOVERY_PRACTICE:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorBrandPngPublishLoop:{PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_STATIC_PNG_COPY:"brand",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   quickCurvedBrandRecoveryOn:{PENCHANT_SMOKE_QUICK_CURVED_BRAND:"on",PENCHANT_SMOKE_PADDED_CURVED_BRAND:"frame",PENCHANT_SMOKE_POSSIBLE_PRINTED_BRAND:"on",PENCHANT_SMOKE_POSSIBLE_PRINTED_BRAND_PUBLISH:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_COMPACT_LOCAL_LABEL_RECOVERY:"on",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  quickCurvedSparseRecovery:{PENCHANT_SMOKE_QUICK_CURVED_BRAND:"sparse-retry",PENCHANT_SMOKE_PADDED_CURVED_BRAND:"frame",PENCHANT_SMOKE_POSSIBLE_PRINTED_BRAND:"on",PENCHANT_SMOKE_POSSIBLE_PRINTED_BRAND_PUBLISH:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_COMPACT_LOCAL_LABEL_RECOVERY:"on",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitQuickCurvedSparseRecovery:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_QUICK_CURVED_BRAND:"sparse-retry",PENCHANT_SMOKE_PADDED_CURVED_BRAND:"frame",PENCHANT_SMOKE_POSSIBLE_PRINTED_BRAND:"on",PENCHANT_SMOKE_POSSIBLE_PRINTED_BRAND_PUBLISH:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_COMPACT_LOCAL_LABEL_RECOVERY:"on",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  quickCurvedSparseConflict:{PENCHANT_SMOKE_QUICK_CURVED_BRAND:"sparse-conflict",PENCHANT_SMOKE_PADDED_CURVED_BRAND:"frame",PENCHANT_SMOKE_POSSIBLE_PRINTED_BRAND:"on",PENCHANT_SMOKE_POSSIBLE_PRINTED_BRAND_PUBLISH:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_COMPACT_LOCAL_LABEL_RECOVERY:"on",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitQuickCurvedSparseConflict:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_QUICK_CURVED_BRAND:"sparse-conflict",PENCHANT_SMOKE_PADDED_CURVED_BRAND:"frame",PENCHANT_SMOKE_POSSIBLE_PRINTED_BRAND:"on",PENCHANT_SMOKE_POSSIBLE_PRINTED_BRAND_PUBLISH:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_COMPACT_LOCAL_LABEL_RECOVERY:"on",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  quickCurvedSparseDisabled:{PENCHANT_SMOKE_QUICK_CURVED_BRAND:"sparse-disabled",PENCHANT_SMOKE_PADDED_CURVED_BRAND:"frame",PENCHANT_SMOKE_POSSIBLE_PRINTED_BRAND:"on",PENCHANT_SMOKE_POSSIBLE_PRINTED_BRAND_PUBLISH:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_COMPACT_LOCAL_LABEL_RECOVERY:"on",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  quickCurvedSparseCancellation:{PENCHANT_SMOKE_QUICK_CURVED_BRAND:"sparse-cancel",PENCHANT_SMOKE_PADDED_CURVED_BRAND:"frame",PENCHANT_SMOKE_POSSIBLE_PRINTED_BRAND:"on",PENCHANT_SMOKE_POSSIBLE_PRINTED_BRAND_PUBLISH:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_COMPACT_LOCAL_LABEL_RECOVERY:"on",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   quickCurvedBrandRecoveryOff:{PENCHANT_SMOKE_QUICK_CURVED_BRAND:"off",PENCHANT_SMOKE_PADDED_CURVED_BRAND:"frame",PENCHANT_SMOKE_POSSIBLE_PRINTED_BRAND:"on",PENCHANT_SMOKE_POSSIBLE_PRINTED_BRAND_PUBLISH:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_COMPACT_LOCAL_LABEL_RECOVERY:"on",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   quickCurvedBrandRecoveryCancel:{PENCHANT_SMOKE_QUICK_CURVED_BRAND:"cancel",PENCHANT_SMOKE_PADDED_CURVED_BRAND:"frame",PENCHANT_SMOKE_POSSIBLE_PRINTED_BRAND:"on",PENCHANT_SMOKE_POSSIBLE_PRINTED_BRAND_PUBLISH:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_COMPACT_LOCAL_LABEL_RECOVERY:"on",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   quickCurvedBrandRecoveryAccount:{PENCHANT_SMOKE_QUICK_CURVED_BRAND:"account",PENCHANT_SMOKE_PADDED_CURVED_BRAND:"frame",PENCHANT_SMOKE_POSSIBLE_PRINTED_BRAND:"on",PENCHANT_SMOKE_POSSIBLE_PRINTED_BRAND_PUBLISH:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_COMPACT_LOCAL_LABEL_RECOVERY:"on",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index d09b0ffc..a95cc94a 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -789,7 +789,8 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(["on","off","sparse"].includes(process.env.PENCHANT_SMOKE_FOREGROUND_LABEL)?{EXPO_PUBLIC_PENCHANT_SPARSE_LABEL_REVIEW:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_POSSIBLE_PRINTED_BRAND==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_POSSIBLE_PRINTED_BRAND_REVIEW:"1",EXPO_PUBLIC_PENCHANT_SPARSE_LABEL_REVIEW:"1"}:{}),
+       ...(["on","frame"].includes(process.env.PENCHANT_SMOKE_PADDED_CURVED_BRAND)?{EXPO_PUBLIC_PENCHANT_LOCAL_PADDED_CURVED_LABEL_REVIEW:"1"}:{}),
+-      ...(["on","cancel","conflict","account"].includes(process.env.PENCHANT_SMOKE_QUICK_CURVED_BRAND)?{EXPO_PUBLIC_PENCHANT_LOCAL_QUICK_PRINTED_BRAND_REVIEW:"1"}:{}),
++      ...(["on","cancel","conflict","account","sparse-retry","sparse-conflict","sparse-disabled","sparse-cancel"].includes(process.env.PENCHANT_SMOKE_QUICK_CURVED_BRAND)?{EXPO_PUBLIC_PENCHANT_LOCAL_QUICK_PRINTED_BRAND_REVIEW:"1"}:{}),
++      ...(process.env.PENCHANT_SMOKE_QUICK_CURVED_BRAND==="sparse-disabled"?{EXPO_PUBLIC_PENCHANT_SPARSE_LABEL_REVIEW:"0"}:{}),
+       ...(["on","category-on","coexist","electronics-on","electronics-sony-on","acne-style-on","ralph-style-on","bosch-model-on","bosch-source-on","bosch-fallback","mitutoyo-fallback","mitutoyo-model-on","stanley-model-on","home-model-on","shark-model-on","govee-model-on","dj-model-on","ikea-article-on","home-ninja-on","home-ninja-air-on","home-ninja-collection-on"].includes(manufacturerModelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW:"1"}:{}),
+       ...(["on","ocr-on","split-ocr-on","split-confirm-on"].includes(levisCareLabelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_LEVIS_CARE_LABEL_REVIEW:"1"}:{}),
+       ...(["review","review-package","review-dewalt-package","review-milwaukee-package","review-knipex-part"].includes(workshopLabelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_WORKSHOP_LABEL_REVIEW:"1"}:{}),
+@@ -1895,6 +1896,32 @@ test(discoveryPhotoRecovery
+         response.end('self.onmessage=()=>self.postMessage({type:"complete",labels:[{text:"RED BULL ENERGY DRINK",confidence:.98},{text:"ZERO",confidence:NaN}]});');
+         return;
+       }
++      // Controlled synthetic OCR receipts exercise the third-reader UI
++      // path separately from the independent real local worker tests. The
++      // fixed synthetic pixels and labels are unrelated to any user upload.
++      if(state.syntheticQuickSparseControlled&&["/penchant-local-label-v1/recognize-worker.js","/penchant-local-label-v1/recognize-sparse-worker.js"].includes(url.pathname)){
++        assert.equal(request.method,"GET");assert.equal(url.search,"");
++        const mode=process.env.PENCHANT_SMOKE_QUICK_CURVED_BRAND;
++        assert.ok(["sparse-retry","sparse-conflict","sparse-disabled","sparse-cancel"].includes(mode));
++        const sparse=url.pathname.endsWith("/recognize-sparse-worker.js");
++        const stats=state.syntheticQuickSparseControlled;
++        let labels;
++        if(sparse){
++          stats.sparse++;assert.equal(stats.sparse,1);assert.equal(stats.normal,3);
++          if(mode==="sparse-cancel"&&state.syntheticQuickSparseHold){
++            const {started,release}=state.syntheticQuickSparseHold;started();
++            await Promise.race([release,new Promise(resolve=>response.once("close",resolve))]);
++            if(response.destroyed)return;
++          }
++          labels=[{text:"RED BUL",confidence:.96,bounds:{left:.15,right:.84,top:.3,bottom:.62}}];
++        }else{
++          stats.normal++;assert.ok(stats.normal<=3);
++          const text=stats.normal===3&&mode==="sparse-conflict"?"NIKE":"UNREADABLE";
++          labels=[{text,confidence:text==="NIKE"?.80:.34}];
++        }
++        response.writeHead(200,{"Content-Type":"text/javascript","Cache-Control":"no-store","Content-Security-Policy":"default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'none'"});
++        response.end("self.onmessage=()=>self.postMessage("+JSON.stringify({type:"complete",labels})+");");return;
++      }
+       const data = url.pathname==="/penchant-local-label-v1/recognize-sparse-worker.js"&&["on","off","sparse"].includes(process.env.PENCHANT_SMOKE_FOREGROUND_LABEL)
+         ?await (async()=>{const original=await readFile(join(dist,"penchant-local-label-v1","recognize-worker.js"));
+           const packet=buildSparseLocalLabelWorker({source:original,expectedSha256:sparseFixtureHash("sha256").update(original).digest("hex"),explicitReviewOnly:true});
+@@ -17176,6 +17203,8 @@ test(discoveryPhotoRecovery
+               assert.equal(state.syntheticLocalLabelRequests?.length??0,before);
+             }
+           };
++          const controlledSparse=quickMode?.startsWith("sparse-")===true;
++          if(controlledSparse)state.syntheticQuickSparseControlled={normal:0,sparse:0};
+           const initial=await partial();await pickPhoto(initial,"fixture-curved-partial-brand.png");
+           await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
+           assert.equal(await brand.inputValue(),"");assert.equal(await confirm.count(),0);
+@@ -17229,8 +17258,29 @@ test(discoveryPhotoRecovery
+               assert.equal(await confirm.count(),0);assert.equal(await brand.inputValue(),"");
+               assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;
+             }
++            if(quickMode==="sparse-cancel"){
++              let started,release;const seen=new Promise(resolve=>{started=resolve;});const hold=new Promise(resolve=>{release=resolve;});testContext.after(release);
++              state.syntheticQuickSparseHold={started,release:hold};
++              await quick.click();await Promise.race([seen,new Promise((_,reject)=>setTimeout(()=>reject(Error("Expected held synthetic sparse reader")),10000))]);
++              try{
++                const stats=state.syntheticQuickSparseControlled;assert.deepEqual(stats,{normal:3,sparse:1});
++                // Retire the old read before a new photo can start its own
++                // normal worker. No stale confirmation on the replacement.
++                state.syntheticQuickSparseControlled=null;
++                await pickPhoto(await labelBytes(["FICTIONAL HARBOUR"]),"replacement-sparse-recovery.png");
++                release();
++                await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
++                assert.equal(await confirm.count(),0);assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;
++              }finally{release();}
++            }
+             await quick.click();
++            if(quickMode==="sparse-conflict"||quickMode==="sparse-disabled"){
++              await visibleText("No unambiguous brand was suggested. Your photo and caption are unchanged.").waitFor();
++              assert.deepEqual(state.syntheticQuickSparseControlled,{normal:3,sparse:quickMode==="sparse-disabled"?0:1});
++              assert.equal(await confirm.count(),0);assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;
++            }
+             await confirm.waitFor({timeout:30000});
++            if(controlledSparse){assert.deepEqual(state.syntheticQuickSparseControlled,{normal:3,sparse:1});state.syntheticQuickSparseControlled=null;}
+           }else{
+             await doCrop();
+             if(paddedMode==="off"){assert.equal(await brand.inputValue(),"");return;}
+diff --git a/scripts/test-quick-printed-brand-review.mjs b/scripts/test-quick-printed-brand-review.mjs
+index 33615dd1..0ed3acd7 100644
+--- a/scripts/test-quick-printed-brand-review.mjs
++++ b/scripts/test-quick-printed-brand-review.mjs
+@@ -69,3 +69,40 @@ test("whole-photo guard retains only readable reviewed maker slugs, never text",
+  assert.ok(values.every(v=>/^[-a-z0-9]+$/.test(v)));
+  assert.deepEqual(observedPrintedMakerSlugs(Array(33).fill({text:"NIKE",confidence:.98})),[]);
+ });
++
++test("a deliberate sparse retry can recover a weakly printed brand after both regular reads abstain",async()=>{
++ const {input,run,calls}=fixture({primary:read(["unreadable",.30]),enhanced:read(["unclear",.42])});
++ input.allowSparseRetry=true;
++ run.readSparse=async(blob,signal,budget)=>{calls.push("sparse");assert.equal(blob,mask);assert.equal(signal.aborted,false);assert.ok(budget>0&&budget<=8000);return read(["RED BUL",.96]);};
++ assert.deepEqual(await reviewQuickPrintedBrand(input,run),{state:"possible",brand:{id:null,slug:"red-bull",name:"Red Bull"}});
++ assert.deepEqual(calls,["frame","crop","primary","mask","enhanced","sparse"]);
++});
++test("sparse fallback is explicit, bounded, and preserves every earlier competing maker",async()=>{
++ for(const [setup,allowSparseRetry,sparse,expectedState,expectedCalls] of [
++  [{enhanced:read(["unclear",.40])},false,read(["RED BUL",.96]),"no-match",0],
++  [{enhanced:read(["unclear",.40])},true,read(["RED BUL",.96],["NIKE",.80]),"no-match",1],
++  [{primary:read(["NIKE",.80]),enhanced:read(["unclear",.40])},true,read(["RED BUL",.96]),"no-match",1],
++  [{primary:read(["NIKE",.81],["SONY",.80]),enhanced:read(["unclear",.40])},true,read(["RED BUL",.96]),"no-match",0],
++  [{enhanced:read(["unclear",.40]),priorMakerSlugs:["nike"]},true,read(["RED BUL",.96]),"no-match",1],
++  [{enhanced:read(["unclear",.40])},true,read(["RED BU",.98]),"no-match",1],
++  [{enhanced:read(["unclear",.40])},true,read(["RED BUL",.84]),"no-match",1],
++  [{enhanced:read(["unclear",.40])},true,read(["RED BULL",.98]),"possible",1],
++  [{primary:read(),enhanced:read()},true,read(["RED BULL",.98]),"no-match",1],
++  [{primary:read(["NIKE",.78]),enhanced:read(["unclear",.40])},true,read(["RED BULL",.98]),"no-match",1],
++  [{enhanced:read(["unclear",.40])},true,{state:"unavailable",reason:"worker"},"unavailable",1],
++  [{primary:read(),enhanced:read()},true,read(["RED BUL",.96]),"no-match",1],
++  [{primary:read(...Array.from({length:30},()=>["unknown",.30])),enhanced:read(["unknown",.40])},true,read(["RED BUL",.96],["extra",.30]),"no-match",1],
++  [{enhanced:read(["RED BUL",.96])},true,read(["NIKE",.98]),"possible",0],
++ ]){
++  const {input,run}=fixture(setup);input.allowSparseRetry=allowSparseRetry;
++  let calls=0;run.readSparse=async()=>{calls++;return sparse;};
++  assert.equal((await reviewQuickPrintedBrand(input,run)).state,expectedState,JSON.stringify(setup));
++  assert.equal(calls,expectedCalls,JSON.stringify(setup));
++ }
++});
++test("retiring the third local read cannot return a suggestion",async()=>{
++ const ctrl=new AbortController(),{input,run}=fixture({signal:ctrl.signal,enhanced:read(["unclear",.40])});
++ input.allowSparseRetry=true;
++ run.readSparse=async()=>{ctrl.abort();return read(["RED BUL",.96]);};
++ assert.deepEqual(await reviewQuickPrintedBrand(input,run),{state:"cancelled"});
++});
