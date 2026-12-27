@@ -22,18 +22,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Printer reference choice Chromium
+          - group: Marked printer OCR Chromium
             engine: chromium
-            mode: app
-            suites: '--suite printerCrealitySourceCreatorViewer --suite printerAnycubicSourceCreatorViewer --suite printerCrealityCreatorViewer --keep-going'
-          - group: Printer reference choice Linux WebKit
+            mode: worker
+          - group: Marked printer OCR Linux WebKit
             engine: webkit
-            mode: app
-            suites: '--suite webkitPrinterElegooSourceCreatorViewer --suite webkitPrinterPrusaSourceCreatorViewer --suite webkitPrinterPrusaCreatorViewer --keep-going'
-          - group: Printer source scope and retained privacy policies
+            mode: worker
+          - group: Marked printer model and retained privacy policies
             engine: none
             mode: policy
-          - group: Printer source native maps
+          - group: Marked printer review native maps
             engine: none
             mode: native
     steps:
@@ -43,11 +41,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 177 exact pinned synthetic source verifications
+      - name: Replay 178 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 308524d70eb2c8a233279bd20879261d0456473fffcae89cabb3b2c25c48e359 --count 177
+          python3 bbt-ci/replay/replay.py --sha256 3c306df36f284f2d78d560cf36aa16ecdb93eb9a0df4122555481d18ad50b3b3 --count 178
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -64,7 +62,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact printer source scope and retained privacy policies
+      - name: Verify exact marked printer model scope and retained privacy policies
         if: matrix.mode == 'policy'
         timeout-minutes: 12
         run: |
@@ -76,23 +74,24 @@ jobs:
           node scripts/build-reviewed-fashion-starter-details.mjs --check
           node scripts/build-reviewed-fashion-readiness.mjs --check
           node scripts/build-reviewed-manufacturer-model-roster.mjs --check
-          EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=1 node --test scripts/test-reviewed-manufacturer-model-text.mjs
-          node --test scripts/test-reviewed-manufacturer-model-text.mjs scripts/test-reviewed-footwear-parents.mjs scripts/test-reviewed-watch-reference-expansion.mjs scripts/test-reviewed-watch-printed-reference.mjs scripts/test-owner-bound-photo-read.mjs scripts/test-owner-bound-photo-receipt.mjs scripts/test-owner-bound-search-terms.mjs scripts/test-owner-bound-category-facets.mjs scripts/test-collection-public-terms.mjs scripts/test-report-write-scope.mjs scripts/test-report-trigger-focus.mjs scripts/test-discover-sparse-continuation.mjs scripts/test-discovery-page-niche-mix.mjs scripts/test-canonical-photo-membership.mjs scripts/test-brand-photo-wall.mjs scripts/test-creator-photo-wall.mjs scripts/test-related-photo-wall.mjs scripts/test-related-listings.mjs scripts/test-feed-page-presentation.mjs scripts/test-analytics-viewer.mjs scripts/test-font-free-chrome.mjs scripts/test-creator-label-related-photos.mjs scripts/test-related-photo-wall.mjs scripts/test-official-product-source.mjs scripts/test-reviewed-accessories-bag-catalog.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-everlane-fashion.mjs scripts/test-reviewed-fashion-source-facets.mjs scripts/test-reviewed-fashion-starter-details.mjs scripts/test-reviewed-fashion-readiness.mjs scripts/test-reviewed-3d-printer-parents.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-local-known-printed-brand.mjs scripts/test-local-brand-spelling-review.mjs scripts/test-recovered-label-autofill.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-parent-readiness.mjs
+          EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=1 node --test scripts/test-reviewed-manufacturer-model-text.mjs scripts/test-reviewed-printer-marked-model.mjs
+          node --test scripts/test-reviewed-manufacturer-model-text.mjs scripts/test-reviewed-printer-marked-model.mjs scripts/test-reviewed-footwear-parents.mjs scripts/test-reviewed-watch-reference-expansion.mjs scripts/test-reviewed-watch-printed-reference.mjs scripts/test-owner-bound-photo-read.mjs scripts/test-owner-bound-photo-receipt.mjs scripts/test-owner-bound-search-terms.mjs scripts/test-owner-bound-category-facets.mjs scripts/test-collection-public-terms.mjs scripts/test-report-write-scope.mjs scripts/test-report-trigger-focus.mjs scripts/test-discover-sparse-continuation.mjs scripts/test-discovery-page-niche-mix.mjs scripts/test-canonical-photo-membership.mjs scripts/test-brand-photo-wall.mjs scripts/test-creator-photo-wall.mjs scripts/test-related-photo-wall.mjs scripts/test-related-listings.mjs scripts/test-feed-page-presentation.mjs scripts/test-analytics-viewer.mjs scripts/test-font-free-chrome.mjs scripts/test-creator-label-related-photos.mjs scripts/test-related-photo-wall.mjs scripts/test-official-product-source.mjs scripts/test-reviewed-accessories-bag-catalog.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-everlane-fashion.mjs scripts/test-reviewed-fashion-source-facets.mjs scripts/test-reviewed-fashion-starter-details.mjs scripts/test-reviewed-fashion-readiness.mjs scripts/test-reviewed-3d-printer-parents.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-local-known-printed-brand.mjs scripts/test-local-brand-spelling-review.mjs scripts/test-recovered-label-autofill.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-parent-readiness.mjs
           npx --no-install tsc --noEmit
-      - name: Verify paired offline printer source choice maps
+      - name: Verify paired offline marked printer review maps
         if: matrix.mode == 'native'
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs lib/officialProductSource.ts 'app/(tabs)/upload.tsx' 'app/[id].tsx'
-      - name: Verify optional printer references and returning viewer on/off
-        if: matrix.mode == 'app'
+          node scripts/check-native-pilot.mjs lib/reviewedManufacturerModelText.ts lib/localWebLabelSuggestion.ts 'app/(tabs)/upload.tsx'
+      - name: Verify exact marked printer model using actual local browser worker
+        if: matrix.mode == 'worker'
         timeout-minutes: 12
         env:
-          SUITES: ${{ matrix.suites }}
+          ENGINE: ${{ matrix.engine }}
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-loopback-route-transport.mjs
           npm ci --ignore-scripts --no-audit --no-fund --prefix tools/local-label-ocr
           node tools/local-label-ocr/stage-assets.mjs
-          timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs $SUITES
+          if [ "$ENGINE" = webkit ]; then export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node -p 'require("playwright-core").webkit.executablePath()')"; fi
+          node --test scripts/test-browser-printer-marked-model.mjs

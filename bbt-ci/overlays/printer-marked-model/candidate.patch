@@ -1,0 +1,254 @@
+diff --git a/docs/reviewed-3d-printer-parents.md b/docs/reviewed-3d-printer-parents.md
+index c6bdd98c..d0817d50 100644
+--- a/docs/reviewed-3d-printer-parents.md
++++ b/docs/reviewed-3d-printer-parents.md
+@@ -2,4 +2,6 @@
+ 
+ Eight model parents from four manufacturer US product pages checked December 27, 2026: Creality Ender-3 V3 SE and K1C; Anycubic Kobra 4 and Photon Mono M7 Pro; ELEGOO Neptune 4 Pro and Mars 5 Ultra; Original Prusa MK4S and CORE One+ (Gen 2). Exact source URLs are in each catalog manifest. Manufacturer family identity only (no bundle, specific kit or generation beyond the explicit CORE One+ Gen 2 page, SKU, barcode, price, image rights, or automatic printed recognition). The Creality US store footer and explicit product name establish US identity; Anycubic and ELEGOO US sites and Prusa US/USD destination identify their US pages. K1C parent does not distinguish the 2025 revision.
+ 
+-Local composer typing explicitly offers the known model; category is Electronics. The creator-tagged public-photo funnel has a distinct Printers & Scanners → 3D Printers leaf, maker then exact model; does not include ink, material, unrelated models or unreviewed private photo labels. All four promoted makers deliberately remain excluded from printed-label proposals until independently calibrated. Seven separately approved convenience references use their exact manufacturer parent URLs, only after deliberate creator selection and explicit Add. The rolling CORE One URL is intentionally withheld because its generation can change. Nothing is inferred from a printed label, canonical ID, revision, cart configuration, or SKU. No hosted import or deployment.
++Local composer typing explicitly offers the known model; category is Electronics. The creator-tagged public-photo funnel has a distinct Printers & Scanners → 3D Printers leaf, maker then exact model; does not include ink, material, unrelated models or unreviewed private photo labels. All four promoted makers remain excluded from maker-only printed proposals. The two exact marked model-field candidates below are a separately bounded review. Seven separately approved convenience references use their exact manufacturer parent URLs, only after deliberate creator selection and explicit Add. The rolling CORE One URL is intentionally withheld because its generation can change. Nothing is inferred from a printed label, canonical ID, revision, cart configuration, or SKU. No hosted import or deployment.
++
++Two long model names are separately considered for a strict manual marked-field read: Ender-3 V3 SE, Photon Mono M7 Pro. Exactly two readable, strongly recognized, aligned lines with a full manufacturer name and explicit literal MODEL field are required. Bare names, comparisons, serials, kits, extra lines or weak evidence stay unfilled. Other makers/models remain typed-only. Synthetic calibration does not prove a physical iPhone or any real label.
+diff --git a/lib/reviewedManufacturerModelRoster.json b/lib/reviewedManufacturerModelRoster.json
+index aa1d7e7f..72effb23 100644
+--- a/lib/reviewedManufacturerModelRoster.json
++++ b/lib/reviewedManufacturerModelRoster.json
+@@ -17,6 +17,12 @@
+     "model": "FN-UX-OUTW000062",
+     "category": "fashion"
+   },
++  {
++    "brand": "anycubic",
++    "product": "anycubic-photon-mono-m7-pro",
++    "model": "Photon Mono M7 Pro",
++    "category": "electronics"
++  },
+   {
+     "brand": "bosch",
+     "product": "bosch-gdr18v-215n",
+@@ -113,6 +119,12 @@
+     "model": "B6713T",
+     "category": "home"
+   },
++  {
++    "brand": "creality",
++    "product": "creality-ender-3-v3-se",
++    "model": "Ender-3 V3 SE",
++    "category": "electronics"
++  },
+   {
+     "brand": "dewalt",
+     "product": "dewalt-dcd999",
+diff --git a/lib/reviewedManufacturerModelText.ts b/lib/reviewedManufacturerModelText.ts
+index 9471ce5d..405fc9a1 100644
+--- a/lib/reviewedManufacturerModelText.ts
++++ b/lib/reviewedManufacturerModelText.ts
+@@ -106,6 +106,19 @@ export function reviewedManufacturerModelText(lines:readonly WebLabelLine[],cate
+     return readable.length===1?fields.some(field=>literal(readable[0].text)==="ikea "+field):
+       fields.some(field=>literal(readable[0].text)==="ikea"&&literal(readable[1].text)===field&&calibratedStylePair(readable[0].bounds,readable[1].bounds));
+   }
++  if(row.brand.slug==="creality"||row.brand.slug==="anycubic"){
++    // Long marked printer model only. A generic label, filament/bundle
++    // marking, comparison photo or alternate hardware never identifies
++    // an object or kit. Deliberately strict two-line exact manual review.
++    const allowed=new Map([["creality-ender-3-v3-se","ender-3 v3 se"],["anycubic-photon-mono-m7-pro","photon mono m7 pro"]]);
++    const literal=(value:string)=>value.normalize("NFKC").trim().replace(/\s+/gu," ").toLowerCase();
++    const code=literal(row.product.model);
++    if(allowed.get(row.product.key)!==code)return false;
++    const readable=lines.filter(line=>line&&Number.isFinite(line.confidence)&&line.confidence>=.75);
++    if(readable.length!==2||readable.some(line=>!valid(line)||line.confidence<.94||hasPrintedSensitiveMarker(line.text)))return false;
++    const fields=["model","model no","model no.","model number"].flatMap(prefix=>[prefix+" "+code,prefix+": "+code]);
++    return literal(readable[0].text)===maker&&fields.includes(literal(readable[1].text))&&calibratedStylePair(readable[0].bounds,readable[1].bounds);
++  }
+   if(row.brand.slug==="pioneer-dj"){
+     // A bare product family code or generic Pioneer maker can describe
+     // another object. Require the complete printed PIONEER DJ maker and
+diff --git a/scripts/build-reviewed-manufacturer-model-roster.mjs b/scripts/build-reviewed-manufacturer-model-roster.mjs
+index 2ace9438..42272b9a 100644
+--- a/scripts/build-reviewed-manufacturer-model-roster.mjs
++++ b/scripts/build-reviewed-manufacturer-model-roster.mjs
+@@ -58,6 +58,12 @@ const reviewedPioneerFamilyPages=new Map([
+ ]);
+ // Three independently reviewed four-digit Red Wing style numbers. The
+ // shorter 875 remains typed-only; do not treat a shoe size or width as style.
++// Exact manufacturer-backed long parent names; no short K1C or rolling
++// generation identity. Explicit aligned printed MODEL fields only.
++const reviewedPrinterFields=new Map([
++ ["creality-ender-3-v3-se",["creality","Creality","Ender-3 V3 SE","https://store.creality.com/products/ender-3-v3-se-3d-printer"]],
++ ["anycubic-photon-mono-m7-pro",["anycubic","Anycubic","Photon Mono M7 Pro","https://us.anycubic3d.com/products/photon-mono-m7-pro"]],
++]);
+ const reviewedRedWingStyles=new Map([
+  ["red-wing-iron-ranger-8111",["8111","https://www.redwingshoes.com/mens/heritage/iron-ranger/iron-ranger-08111.html"]],
+  ["red-wing-iron-ranger-8085",["8085","https://www.redwingshoes.com/mens/heritage/iron-ranger/iron-ranger--08085.html"]],
+@@ -89,11 +95,14 @@ export function buildReviewedManufacturerModelRoster(docs,starterBrands=brands,s
+    item.variants?.length===0&&item.source?.type==="manufacturer"&&item.source.market==="US"&&/^\d{4}-\d{2}-\d{2}$/.test(item.source.lastVerifiedAt)&&
+    ((doc.brand.slug==="chamberlain"&&doc.brand.name==="Chamberlain"&&["B4603T","B4613T","B6713T"].includes(item.modelNumber)&&item.slug==="chamberlain-"+item.modelNumber.toLowerCase()&&item.source.url==="https://www.chamberlain.com/garage-door-openers/high-tech/"&&item.source.scope==="manufacturer-family-page")||
+     (doc.brand.slug==="genie"&&doc.brand.name==="Genie"&&["2055","6172","7155"].includes(item.modelNumber)&&item.slug==="genie-"+item.modelNumber&&item.source.url==="https://www.geniecompany.com/garage-door-opener-/model-"+item.modelNumber));
++  const printerField=reviewedPrinterFields.get(item.slug);
++  const reviewedPrinter=printerField&&doc.category==="electronics"&&doc.brand.slug===printerField[0]&&doc.brand.name===printerField[1]&&item.modelNumber===printerField[2]&&item.name===printerField[2]&&item.source?.url===printerField[3]&&item.source?.type==="manufacturer"&&item.source.scope==="manufacturer-family-page"&&item.source.market==="US"&&item.variants?.length===0&&item.status==="active"&&item.subcategoryPath.join("/")==="printers-and-scanners/3d-printers"&&/^\d{4}-\d{2}-\d{2}$/.test(item.source.lastVerifiedAt);
+   const shoeStyle=reviewedRedWingStyles.get(item.slug);
+   const reviewedShoe=doc.category==="shoes"&&doc.brand.slug==="red-wing"&&doc.brand.name==="Red Wing"&&shoeStyle&&item.modelNumber===shoeStyle[0]&&item.source?.url===shoeStyle[1]&&item.source?.type==="manufacturer"&&item.source?.scope==="exact-product-page"&&item.source?.market==="US"&&item.subcategoryPath.join("/")==="boots"&&(item.variants??[]).length===0;
+   if(doc.category==="shoes"&&!reviewedShoe)continue;
+   if(["chamberlain","genie"].includes(doc.brand.slug)&&!reviewedGarageOpener)continue;
+-  if((!approved.has(doc.brand.slug+"/"+item.slug)&&!reviewedOrderTable&&!reviewedGoveeFamily&&!reviewedPioneerFamily&&!reviewedGarageOpener)||WITHHELD_GENERIC_MODEL_KEYS.has(doc.brand.slug+"/"+item.slug)||!["automotive","fashion","electronics"].includes(doc.category)&&!(doc.category==="home"&&homeModelKeys.has(doc.brand.slug+"/"+item.slug)&&item.source?.market==="US")&&!reviewedShoe)continue;
++  if(["creality","anycubic","elegoo","original-prusa"].includes(doc.brand.slug)&&!reviewedPrinter)continue;
++  if((!approved.has(doc.brand.slug+"/"+item.slug)&&!reviewedOrderTable&&!reviewedGoveeFamily&&!reviewedPioneerFamily&&!reviewedGarageOpener&&!reviewedPrinter)||WITHHELD_GENERIC_MODEL_KEYS.has(doc.brand.slug+"/"+item.slug)||!["automotive","fashion","electronics"].includes(doc.category)&&!(doc.category==="home"&&homeModelKeys.has(doc.brand.slug+"/"+item.slug)&&item.source?.market==="US")&&!reviewedShoe)continue;
+   const model=item.modelNumber;
+   if(doc.brand.slug==="ikea"&&(!/^\d{3}\.\d{3}\.\d{2}$/.test(model??"")||!item.source?.url?.endsWith("-"+model.replaceAll(".","")+"/")||item.variants?.length!==0))continue;
+   if(doc.brand.slug==="shark"&&(!/^[A-Z0-9]{5,8}$/.test(model??"")||!item.source?.url?.startsWith("https://www.sharkninja.com/")||!item.source.url.endsWith("/"+model+".html")||item.variants?.length!==0))continue;
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index bb146266..bb78be5d 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -197,16 +197,16 @@
+     ]
+   },
+   "modelReviewed": {
+-    "parents": 115,
+-    "brands": 25,
++    "parents": 117,
++    "brands": 27,
+     "byCategory": {
+       "automotive": 41,
+-      "electronics": 22,
++      "electronics": 24,
+       "fashion": 25,
+       "home": 24,
+       "shoes": 3
+     },
+-    "sha256": "bb641374ee8b6278900e646692a212ca1526699182b6e993e6b5bbf2f330b7c7"
++    "sha256": "65a471b3b528bc38da2cf1765d60805f3cbf4e703e39786394abf79bbce5d901"
+   },
+   "providerRead": false,
+   "databaseRead": false,
+diff --git a/scripts/test-browser-printer-marked-model.mjs b/scripts/test-browser-printer-marked-model.mjs
+new file mode 100644
+index 00000000..2afa862a
+--- /dev/null
++++ b/scripts/test-browser-printer-marked-model.mjs
+@@ -0,0 +1,66 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {createServer} from "node:http";
++import {once} from "node:events";
++import {readFileSync} from "node:fs";
++import {chromium,webkit} from "playwright-core";
++import ts from "typescript";
++import {reviewedManufacturerModelText} from "../lib/reviewedManufacturerModelText.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {assertLocalLabelFixtureAssets} from "./fixtures/local-label-asset-preflight.mjs";
++import {fileURLToPath} from "node:url";
++const root=new URL("../",import.meta.url),assets=new URL("public/penchant-local-label-v1/",root);
++const allowed=new Set(["recognize-worker.js","tesseract.min.js","worker.min.js","tesseract-core-lstm.wasm.js","tesseract-core-simd-lstm.wasm.js","eng.traineddata.gz"]);
++test("actual isolated local OCR reviews exact printer marked equipment model fields only",{timeout:90000},async()=>{
++ assertLocalLabelFixtureAssets(fileURLToPath(root));
++ const adapter=ts.transpileModule(readFileSync(new URL("lib/readLocalWebLabel.ts",root),"utf8"),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
++ const unexpected=[],requests=[];
++ const server=createServer((req,res)=>{
++  const u=new URL(req.url,"http://127.0.0.1"),path=u.pathname;requests.push([req.method,path]);
++  res.setHeader("Content-Security-Policy","default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'");
++  if(req.method!=="GET"||u.search){unexpected.push("unexpected-method-or-query");return res.writeHead(404).end();}
++  if(path==="/"||path==="/favicon.ico"){res.setHeader("Content-Type","text/html");return res.end("<!doctype html><title>Fictional local maker fixture</title>");}
++  if(path==="/adapter.js"){res.setHeader("Content-Type","text/javascript");return res.end(adapter);}
++  const name=path.replace(/^\/penchant-local-label-v1\//,"");if(!path.startsWith("/penchant-local-label-v1/")||!allowed.has(name)){unexpected.push("unexpected-path");return res.writeHead(404).end();}
++  res.setHeader("Content-Type",name.endsWith(".gz")?"application/octet-stream":"text/javascript");res.end(readFileSync(new URL(name,assets)));
++ });
++ server.listen(0,"127.0.0.1");await once(server,"listening");const origin="http://127.0.0.1:"+server.address().port;let browser;
++ try{
++  const executablePath=process.env.PENCHANT_LOCAL_LABEL_WEBKIT_PATH;
++  browser=executablePath?await webkit.launch({executablePath,headless:true}):await chromium.launch({executablePath:process.env.PENCHANT_CHROMIUM_PATH||undefined,args:["--no-sandbox","--disable-background-networking","--host-resolver-rules=MAP * ~NOTFOUND,EXCLUDE 127.0.0.1"]});
++  const ctx=await browser.newContext();await ctx.route("**/*",r=>r.request().url().startsWith(origin+"/")&&r.request().method()==="GET"?r.continue():(unexpected.push("external-or-non-get"),r.abort()));
++  const page=await ctx.newPage();await page.goto(origin);
++  assert.ok(!requests.some(([,p])=>p.startsWith("/penchant-local-label-v1/")));
++  let confirmed=0;
++  const confirmedKeys=new Set();
++  for(const entry of [
++   {lines:["CREALITY","MODEL NO. ENDER-3 V3 SE"],font:120,key:"creality-ender-3-v3-se"},
++   {lines:["CREALITY","MODEL ENDER-3 V3 SE"],font:130,key:"creality-ender-3-v3-se"},
++   {lines:["ANYCUBIC","MODEL NO. PHOTON MONO M7 PRO"],font:120,key:"anycubic-photon-mono-m7-pro"},
++   {lines:["ANYCUBIC","MODEL PHOTON MONO M7 PRO"],font:130,key:"anycubic-photon-mono-m7-pro"},
++   {lines:["CREALITY","ENDER-3 V3 SE"],font:120,key:null},
++   {lines:["CREALITY","SERIAL NO. ENDER-3 V3 SE"],font:120,key:null},
++   {lines:["CREALITY","MODEL NO. ENDER 3 V3 SE"],font:120,key:null},
++   {lines:["ANYCUBIC","MODEL NO. PHOTON MONO M7 PRO BUNDLE"],font:120,key:null},
++   {lines:["ANYCUBIC","MODEL NO. PHOTON MONO M7 PRO","ELEGOO"],font:120,key:null},
++   {lines:["CREALITY","MODEL NO. K1C"],font:120,key:null},
++  ]){
++   const result=await page.evaluate(async ({lines,font})=>{
++    const {readLocalWebLabel}=await import("/adapter.js");
++    const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";
++    lines.forEach((label,i)=>{let size=font;g.font="bold "+size+"px Arial";while(g.measureText(label).width>1590){size-=4;g.font="bold "+size+"px Arial";}g.fillText(label,850,210+i*150);});
++    const photo=await new Promise(resolve=>c.toBlob(resolve,"image/png"));return readLocalWebLabel(photo,new AbortController().signal);
++   },entry);
++   assert.equal(result.state,"read");const pick=reviewedManufacturerModelText(result.labels);
++   console.log(JSON.stringify({synthetic:entry.lines,lines:result.labels,matched:pick?.product.key??null}));
++   if(entry.key===null)assert.equal(pick,null,JSON.stringify(result.labels));
++   else if(pick){assert.equal(pick.product.key,entry.key,JSON.stringify(result.labels));confirmed++;confirmedKeys.add(pick.product.key);}
++
++   if(pick){assert.equal(pick.product.id,null);assert.equal(pick.product.barcodeVariant,undefined);}
++   assert.equal(localAutomaticLabelPick(result.labels),null);
++  }
++  console.log(JSON.stringify({confirmedSyntheticModelFixtures:confirmed,expectedPositiveFixtures:4,knownNegatives:6,physicalDeviceTested:false}));
++  assert.deepEqual([...confirmedKeys].sort(),["anycubic-photon-mono-m7-pro","creality-ender-3-v3-se"],"At least one exact marked synthetic fixture per model must be confirmed by this browser.");
++  assert.deepEqual(unexpected,[]);assert.ok(requests.every(([m])=>m==="GET"));
++ }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
++});
+diff --git a/scripts/test-reviewed-3d-printer-parents.mjs b/scripts/test-reviewed-3d-printer-parents.mjs
+index 4efa9537..7033ddda 100644
+--- a/scripts/test-reviewed-3d-printer-parents.mjs
++++ b/scripts/test-reviewed-3d-printer-parents.mjs
+@@ -28,7 +28,7 @@ test("eight explicit US manufacturer parents belong to the 3D printer leaf, neve
+    const f=d.families.find(x=>x.slug===p.family);
+    assert.deepEqual(f.subcategoryPath,path);assert.deepEqual(p.subcategoryPath,path);
+    assert.equal(p.source.type,"manufacturer");assert.equal(p.source.market,"US");assert.equal(p.source.lastVerifiedAt,"2026-12-27");assert.equal(p.source.scope,"manufacturer-family-page");assert.equal(new URL(p.source.url).protocol,"https:");
+-   assert.deepEqual(p.variants,[]);assert.equal(printed.some(x=>x.product===p.slug),false);assert.equal(official.some(x=>x.key===p.slug),p.slug!=="original-prusa-core-one-plus-gen-2");
++   assert.deepEqual(p.variants,[]);assert.equal(printed.some(x=>x.product===p.slug),["creality-ender-3-v3-se","anycubic-photon-mono-m7-pro"].includes(p.slug));assert.equal(official.some(x=>x.key===p.slug),p.slug!=="original-prusa-core-one-plus-gen-2");
+    const choice=rankUploadProductSuggestions({brand:d.brand.slug,term:p.modelNumber,live:[],starter:idx,fromStarter});
+    assert.equal(choice[0]?.key,p.slug);assert.equal(choice[0]?.category,"electronics");
+    for(const other of docs.filter(x=>x!==d))assert.equal(rankUploadProductSuggestions({brand:other.brand.slug,term:p.modelNumber,live:[],starter:idx,fromStarter}).some(x=>x.key===p.slug),false);
+diff --git a/scripts/test-reviewed-manufacturer-model-text.mjs b/scripts/test-reviewed-manufacturer-model-text.mjs
+index 075a6e7a..cf3ed886 100644
+--- a/scripts/test-reviewed-manufacturer-model-text.mjs
++++ b/scripts/test-reviewed-manufacturer-model-text.mjs
+@@ -64,7 +64,7 @@ test("broader metadata flags cannot bypass existing workshop reviewed-model geom
+ 
+ test("source-reviewed consumer electronics require an explicit model field and remain unlinked",()=>{
+  const catalog=readRepositoryVisualCatalog();
+- const roster=buildReviewedManufacturerModelRoster(catalog).filter(r=>r.category==="electronics"&&r.brand!=="pioneer-dj");
++ const roster=buildReviewedManufacturerModelRoster(catalog).filter(r=>r.category==="electronics"&&!["pioneer-dj","creality","anycubic"].includes(r.brand));
+  assert.equal(roster.length,18);
+  for(const row of roster){
+   const doc=catalog.find(d=>d.category==="electronics"&&d.brand.slug===row.brand&&d.products.some(p=>p.slug===row.product));
+diff --git a/scripts/test-reviewed-printer-marked-model.mjs b/scripts/test-reviewed-printer-marked-model.mjs
+new file mode 100644
+index 00000000..db9f70be
+--- /dev/null
++++ b/scripts/test-reviewed-printer-marked-model.mjs
+@@ -0,0 +1,26 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {reviewedManufacturerModelText} from "../lib/reviewedManufacturerModelText.ts";
++import {localAutomaticLabelPick,localWebLabelSuggestion} from "../lib/localWebLabelSuggestion.ts";
++import {localKnownPrintedBrand} from "../lib/localKnownPrintedBrand.ts";
++import roster from "../lib/reviewedManufacturerModelRoster.json" with {type:"json"};
++const top={left:.2,right:.8,top:.15,bottom:.3},bottom={left:.15,right:.85,top:.36,bottom:.48};
++const pair=(a,b,ma=.97,mb=.97)=>[{text:a,confidence:ma,bounds:top},{text:b,confidence:mb,bounds:bottom}];
++test("only two exact marked 3D printer parent identifiers are reviewed; never an automatic tag",()=>{
++ const r=roster.filter(x=>["creality","anycubic","elegoo","original-prusa"].includes(x.brand));
++ assert.deepEqual(r.map(x=>[x.brand,x.product,x.model]),[["anycubic","anycubic-photon-mono-m7-pro","Photon Mono M7 Pro"],["creality","creality-ender-3-v3-se","Ender-3 V3 SE"]]);
++ for(const [maker,code,slug] of [["Creality","Ender-3 V3 SE","creality-ender-3-v3-se"],["Anycubic","Photon Mono M7 Pro","anycubic-photon-mono-m7-pro"]]){
++  const q=pair(maker,"MODEL NO. "+code),pick=reviewedManufacturerModelText(q,"electronics");
++  assert.equal(pick?.product.key,slug);assert.equal(pick?.brand.id,null);assert.equal(pick?.product.id,null);
++  assert.equal(pick?.product.category,"electronics");assert.equal(localAutomaticLabelPick(q),null);
++  assert.equal(localKnownPrintedBrand(q),null);assert.equal(reviewedManufacturerModelText(q,"home"),null);
++  assert.equal(localWebLabelSuggestion(q)?.product?.key??null,process.env.EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW==="1"?slug:null);
++  const negatives=[pair(maker,code),pair(maker,"SERIAL NO. "+code),pair(maker,"MODEL NO. "+code+" kit"),pair(maker,"MODEL NO. "+code,.97,.93),pair(maker,"MODEL NO. "+code,.93,.97),pair("Other maker","MODEL NO. "+code),[{...q[0],bounds:undefined},q[1]],[q[1],q[0]],[...q,{text:"BATCH",confidence:.75,bounds:bottom}],[...q,{text:"ELEGOO",confidence:.79,bounds:bottom}]];
++  for(const n of negatives){assert.equal(reviewedManufacturerModelText(n),null,JSON.stringify(n));assert.equal(localAutomaticLabelPick(n),null);}
++ }
++ assert.equal(reviewedManufacturerModelText(pair("Creality","MODEL NO. Ender 3 V3 SE")),null);
++ assert.equal(reviewedManufacturerModelText(pair("Creality","MODEL NO. K1C")),null);
++ assert.equal(reviewedManufacturerModelText(pair("Anycubic","MODEL NO. Kobra 4")),null);
++ assert.equal(reviewedManufacturerModelText(pair("ELEGOO","MODEL NO. Mars 5 Ultra")),null);
++ assert.equal(reviewedManufacturerModelText(pair("Original Prusa","MODEL NO. MK4S")),null);
++});

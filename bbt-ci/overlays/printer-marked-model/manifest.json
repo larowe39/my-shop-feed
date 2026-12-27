@@ -1,0 +1,53 @@
+{
+  "sourceCommit": "0177483ab887d27a5d9e1b321e1ef248e517c067",
+  "baseSource": "05c720df9aa345cc0d6d1d926780bb4bb3a7bdbe",
+  "baseOverlaySha256": "ffddeeaaf4d2ab9f2ba593cf96a62ad8632488b36570f50775d24f4026618a51",
+  "patchSha256": "72cabeab66aff84971e98fb6843cf96b2578abb429419b7aa7d7376462b570d6",
+  "files": [
+    {
+      "path": "docs/reviewed-3d-printer-parents.md",
+      "beforeSha256": "cbda7d0bfa714db7323b97dc1a38df2c3d9ad180ad5aabd6a8c931c4a18b0d52",
+      "afterSha256": "b5d952f0e4cb8a096fbcc0f39ad189ac6e7111ec27ae21567c956cea46e4ce2e"
+    },
+    {
+      "path": "lib/reviewedManufacturerModelRoster.json",
+      "beforeSha256": "09e0670cdb26ec2fa74a5a3283240eabff5758e604391b3187038592e4a829c8",
+      "afterSha256": "a78e9b240e6ca9de8c452b3b180bcd34fb2e2ad3726241bcaedfed34c1012e92"
+    },
+    {
+      "path": "lib/reviewedManufacturerModelText.ts",
+      "beforeSha256": "46bcc1297768eb8482432356bd5c1d45e4a42ddf9d904a273f718bd0e4f6fd5e",
+      "afterSha256": "ed285d143dac144e29655ef3b762bdac8249e7fdcd8ad91290a2ec5775563fcf"
+    },
+    {
+      "path": "scripts/build-reviewed-manufacturer-model-roster.mjs",
+      "beforeSha256": "be9bf3f508093504ef77d30b1bec9b83d91480c5fd44382e49a969726fa71258",
+      "afterSha256": "314d47aa6448becd384d7600ad3fa040562d93ef61cca85cbcbccaaa1f05693e"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "6b118099e765b34744c3ec75867113fe77893e5b3d614bb4d53f6f9ead27f188",
+      "afterSha256": "bb937ba8b3ab02d11ac1ddbe46b44019e8e65f4e3a2b4b70038d1a60133e066a"
+    },
+    {
+      "path": "scripts/test-browser-printer-marked-model.mjs",
+      "beforeSha256": null,
+      "afterSha256": "8e924c5dcb33316cc7c5eac338e6fa6830ba00747d7b8e4a61e6244665ab687d"
+    },
+    {
+      "path": "scripts/test-reviewed-3d-printer-parents.mjs",
+      "beforeSha256": "f423be46e2035d363da56466a4a1c3849617a208ad3204a4e79230c03bfff8b1",
+      "afterSha256": "ba2569d2bffb2697e3f50bd0df6e8e3d66c25c0985a3537e2e6dca6a1963003b"
+    },
+    {
+      "path": "scripts/test-reviewed-manufacturer-model-text.mjs",
+      "beforeSha256": "119816d76868fbc9a5f2a164799c89d347d63344e18f964cdd69fcc89b36d245",
+      "afterSha256": "2105ba8632582a2e3dabd1afa37c7e7a531c83866286e193fb356fe8574ba31f"
+    },
+    {
+      "path": "scripts/test-reviewed-printer-marked-model.mjs",
+      "beforeSha256": null,
+      "afterSha256": "cd91ecf1af37a90cb5930a200a5ae496f24796878441e455438b40038fa28218"
+    }
+  ]
+}
