@@ -1,0 +1,115 @@
+diff --git a/scripts/summarize-integrated-core-recheck.mjs b/scripts/summarize-integrated-core-recheck.mjs
+new file mode 100644
+index 00000000..85482a22
+--- /dev/null
++++ b/scripts/summarize-integrated-core-recheck.mjs
+@@ -0,0 +1,72 @@
++// Aggregate explicitly observed isolated GitHub case outcomes on an exact
++// unchanged runtime. This is a planning summary, NOT a source-bound browser
++// receipt, hosted authorization attestation, or physical device evidence.
++import {execFileSync} from "node:child_process";
++import {createHash} from "node:crypto";
++import {readFileSync,statSync} from "node:fs";
++import {resolve} from "node:path";
++import {fileURLToPath,pathToFileURL} from "node:url";
++import {reviewProfiles} from "./assess-private-pilot-evidence.mjs";
++import {selectChecks} from "./pilot-regressions.mjs";
++
++const sha=/^[a-f0-9]{40}$/u;
++const coreSuiteSetSha256="0837b7e7f3390629df582672384018ccba0cbd9a41d904fb1cceffee5d8b8cc7";
++const exact=(value,keys)=>value!==null&&typeof value==="object"&&!Array.isArray(value)&&
++ Object.keys(value).sort().join("\0")===[...keys].sort().join("\0");
++const reviewOnly=new Set([
++ "scripts/assess-private-pilot-evidence.mjs",
++ "scripts/test-assess-private-pilot-evidence.mjs",
++ "scripts/summarize-integrated-core-recheck.mjs",
++ "scripts/test-summarize-integrated-core-recheck.mjs",
++]);
++function requiredSuites(){
++ const selected=[reviewProfiles.photoLedCore,reviewProfiles.creatorPostContextEdit];
++ const names=selectChecks(selected.flatMap(p=>[...p.groups.flatMap(g=>["--group",g]),...[...p.suites,...(p.webSuites??[])].flatMap(s=>["--suite",s])])).names;
++ if(names.length!==65||createHash("sha256").update(JSON.stringify(names)).digest("hex")!==coreSuiteSetSha256)throw Error("Core review suite set changed; require explicit new review baseline.");
++ return names;
++}
++export function summarizeIntegratedCoreRecheck(input,changedPaths){
++ if(!exact(input,["schema","runtimeSource","reviewSource","runs"])||input.schema!=="penchant-isolated-integrated-recheck-v1"||
++  !sha.test(input.runtimeSource)||!sha.test(input.reviewSource)||!Array.isArray(input.runs)||!input.runs.length||input.runs.length>100||
++  !Array.isArray(changedPaths)||changedPaths.some(p=>typeof p!=="string"||!reviewOnly.has(p))||
++  new Set(changedPaths).size!==changedPaths.length||(input.runtimeSource===input.reviewSource&&changedPaths.length!==0)||
++  (input.runtimeSource!==input.reviewSource&&changedPaths.length===0))throw Error("Expected exact runtime identity and unchanged app source.");
++ const suites=requiredSuites(),required=new Set(suites),current=new Map(),history=[];
++ let priorRun=0;
++ for(const run of input.runs){
++  if(!exact(run,["runId","sourceSha","completed","passedSuites","failedSuites"])||!Number.isSafeInteger(run.runId)||run.runId<=priorRun||
++   ![input.runtimeSource,input.reviewSource].includes(run.sourceSha)||run.completed!==true||
++   !Array.isArray(run.passedSuites)||!Array.isArray(run.failedSuites))throw Error("Only ordered completed exact-runtime observations qualify.");
++  const observed=[...run.passedSuites,...run.failedSuites];
++  if(!observed.length||observed.length>required.size||new Set(observed).size!==observed.length||observed.some(n=>typeof n!=="string"||!required.has(n)))throw Error("Unknown or duplicate suite outcome.");
++  priorRun=run.runId;
++  for(const [outcome,names] of [["passed",run.passedSuites],["failed",run.failedSuites]])for(const suite of names){
++   const prev=current.get(suite);
++   if(prev)history.push({suite,priorRunId:prev.runId,priorOutcome:prev.outcome,nextRunId:run.runId,nextOutcome:outcome});
++   current.set(suite,{runId:run.runId,outcome});
++  }
++ }
++ const rows=suites.map(suite=>({suite,...(current.get(suite)??{runId:null,outcome:"missing"})}));
++ const passed=rows.filter(r=>r.outcome==="passed").length,failed=rows.filter(r=>r.outcome==="failed").length,missing=rows.filter(r=>r.outcome==="missing").length;
++ return {schema:"penchant-isolated-integrated-recheck-summary-v1",runtimeSource:input.runtimeSource,reviewSource:input.reviewSource,
++  coreSuiteSetSha256,required:rows.length,passed,failed,missing,isolatedBrowserCoverageComplete:failed===0&&missing===0,
++  rows,history,scope:"Isolated browser case observations on unchanged application runtime only; not acceptance receipts.",
++  sourceBoundBrowserReceipt:false,physicalDeviceTested:false,hostedServicesTested:false,deploymentAuthorized:false,releaseReviewState:"not-established"};
++}
++function localChangedPaths(root,from,to){
++ if(!sha.test(from)||!sha.test(to))throw Error("Exact revisions required.");
++ for(const revision of [from,to])execFileSync("git",["cat-file","-e",revision+"^{commit}"],{cwd:root,stdio:"ignore"});
++ const data=execFileSync("git",["diff","--name-only","--no-renames","-z",from,to],{cwd:root,encoding:"utf8",stdio:["ignore","pipe","ignore"]});
++ return data.split("\0").filter(Boolean);
++}
++if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
++ try{
++  if(process.argv.length!==3)throw Error("One local observation file required.");
++  const target=resolve(process.argv[2]),st=statSync(target);
++  if(!target.endsWith(".json")||!st.isFile()||st.size>200000)throw Error("Bounded JSON only.");
++  const input=JSON.parse(readFileSync(target,"utf8"));
++  const root=fileURLToPath(new URL("../",import.meta.url));
++  const result=summarizeIntegratedCoreRecheck(input,localChangedPaths(root,input.runtimeSource,input.reviewSource));
++  console.log(JSON.stringify(result,null,2));process.exitCode=result.isolatedBrowserCoverageComplete?0:2;
++ }catch{console.error("Could not summarize exact integrated core observations. No receipt, path, or supplied value was printed.");process.exitCode=1;}
++}
+diff --git a/scripts/test-summarize-integrated-core-recheck.mjs b/scripts/test-summarize-integrated-core-recheck.mjs
+new file mode 100644
+index 00000000..c02a62a4
+--- /dev/null
++++ b/scripts/test-summarize-integrated-core-recheck.mjs
+@@ -0,0 +1,31 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {assessPrivatePilotEvidence} from "./assess-private-pilot-evidence.mjs";
++import {summarizeIntegratedCoreRecheck} from "./summarize-integrated-core-recheck.mjs";
++const runtimeSource="a".repeat(40),reviewSource="b".repeat(40);
++const list=assessPrivatePilotEvidence({identity:{sourceSha:runtimeSource,sourceTree:reviewSource},platform:"web",profiles:["photoLedCore","creatorPostContextEdit"]}).browserGate.required.map(x=>x.suite);
++const changed=["scripts/assess-private-pilot-evidence.mjs","scripts/test-assess-private-pilot-evidence.mjs"];
++const run=(runId,sourceSha,passedSuites,failedSuites=[])=>({runId,sourceSha,completed:true,passedSuites,failedSuites});
++const input=(runs,extra={})=>({schema:"penchant-isolated-integrated-recheck-v1",runtimeSource,reviewSource,runs,...extra});
++test("actual distinct cases cover the integrated runtime without treating the recheck as a physical or hosted approval",()=>{
++ assert.equal(list.length,65);
++ const partial=summarizeIntegratedCoreRecheck(input([run(1,runtimeSource,list.slice(0,16))]),changed);
++ assert.deepEqual([partial.required,partial.passed,partial.failed,partial.missing,partial.isolatedBrowserCoverageComplete],[65,16,0,49,false]);
++ const full=summarizeIntegratedCoreRecheck(input([run(1,runtimeSource,list.slice(0,16)),run(2,reviewSource,list.slice(16,40)),run(3,reviewSource,list.slice(40))]),changed);
++ assert.deepEqual([full.passed,full.failed,full.missing,full.isolatedBrowserCoverageComplete],[65,0,0,true]);
++ for(const key of ["sourceBoundBrowserReceipt","physicalDeviceTested","hostedServicesTested","deploymentAuthorized"])assert.equal(full[key],false);
++ assert.equal(full.releaseReviewState,"not-established");
++ assert.equal(full.coreSuiteSetSha256,"0837b7e7f3390629df582672384018ccba0cbd9a41d904fb1cceffee5d8b8cc7");
++});
++test("mixed outcomes stay visible and only explicit later completed tests update an existing outcome",()=>{
++ const partial=summarizeIntegratedCoreRecheck(input([run(1,runtimeSource,list.slice(0,64),[list[64]])]),changed);
++ assert.deepEqual([partial.passed,partial.failed,partial.isolatedBrowserCoverageComplete],[64,1,false]);
++ const fixed=summarizeIntegratedCoreRecheck(input([run(1,runtimeSource,list.slice(0,64),[list[64]]),run(2,reviewSource,[list[64]])]),changed);
++ assert.equal(fixed.passed,65);assert.equal(fixed.history.length,1);assert.deepEqual(fixed.history[0],{suite:list[64],priorRunId:1,priorOutcome:"failed",nextRunId:2,nextOutcome:"passed"});
++});
++test("rejects arbitrary source changes, run reasons, duplicate or unknown cases, incomplete or unrelated executions",()=>{
++ const valid=run(1,runtimeSource,[list[0]]);
++ for(const [bad,paths] of [[input([valid]),["app/(tabs)/upload.tsx"]],[input([valid]),[]],[input([{...valid,completed:false}]),changed],[input([run(1,"c".repeat(40),[list[0]])]),changed],[input([run(1,runtimeSource,[list[0]],[list[0]])]),changed],[input([run(1,runtimeSource,["not-a-suite"])]),changed],[input([valid,valid]),changed],[input([valid],{deploymentAuthorized:true}),changed]]){
++  assert.throws(()=>summarizeIntegratedCoreRecheck(bad,paths));
++ }
++});

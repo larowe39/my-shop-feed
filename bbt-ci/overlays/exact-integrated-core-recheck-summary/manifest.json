@@ -1,0 +1,19 @@
+{
+  "baseSource": "6230193caac41c3b632acf314c18d1a929c77fee",
+  "candidateSource": "7f9c688a251d1daba576e1ab6b60b96c39661224",
+  "baseOverlaySha256": "e9cf53a744315dcb53dbae9488ac75fdc62527ee31548d7bf648ef079b302867",
+  "patchSha256": "73634b46e3c71340ae0463371eb12b6680769080e202a610dc33ecf245e2a20d",
+  "scope": "Optional offline integrated core observation summary. Exact pinned 65-suite set, source diff must be review-tool only, failed/unknown outcomes remain distinct. No physical or hosted acceptance inference.",
+  "files": [
+    {
+      "path": "scripts/summarize-integrated-core-recheck.mjs",
+      "beforeSha256": null,
+      "afterSha256": "00039ca305ea40411edb5ed47e91e02cf2d477ffa8d90d5b28001246616201ec"
+    },
+    {
+      "path": "scripts/test-summarize-integrated-core-recheck.mjs",
+      "beforeSha256": null,
+      "afterSha256": "df6e3336e47b136756fd14dac2d3b598b206f86dcd1d78049b8463da70366f07"
+    }
+  ]
+}

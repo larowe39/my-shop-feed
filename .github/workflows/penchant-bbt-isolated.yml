@@ -22,26 +22,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Integrated core creator and recovery breadth 1 chromium
-            engine: chromium
-            mode: app
-            suites: --suite historyCollectionGesturesOn --suite nativeCollectionDragWebBoundary --suite ledgerSessionBoundary --suite appearanceCrossTab --suite photoDiscoveryKeepsSourceNotPrice --keep-going
-          - group: Integrated core creator and recovery breadth 2 chromium
-            engine: chromium
-            mode: app
-            suites: --suite externalSourceSession --suite outboundIntent --suite creatorPostContextEditReview --suite creatorPostContextEditOff --suite creatorPostContextEditRetained --keep-going
-          - group: Integrated core creator and recovery breadth 3 chromium
-            engine: chromium
-            mode: app
-            suites: --suite creatorPostContextEditWrongEcho --suite creatorPostContextLinkedDetach --suite creatorPostContextLinkedDetachOff --suite creatorPostContextAttachReview --suite creatorPostContextAttachReviewOff --keep-going
-          - group: Integrated core creator and recovery breadth 4 chromium
-            engine: chromium
-            mode: app
-            suites: --suite creatorPostContextAttachViewer --suite studioPublishDetailsExact --suite studioPublishDetailsMismatch --suite studioPublishDetailsMissing --suite studioPublishDetailsOff --keep-going
-          - group: Integrated core creator and recovery breadth 5 chromium
-            engine: chromium
-            mode: app
-            suites: --suite creatorDraftContextBrand --suite creatorDraftContextPhoto --suite creatorDraftContextFirst --suite creatorDraftContextOff --suite creatorDraftContextCopy --keep-going
+          - group: Exact pinned core coverage aggregation policy
+            engine: native
+            mode: policy
+            suites: ''
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -5790,6 +5774,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file optional-lighting-and-dj-physical-review-gates overlay.")
           PYOVERLAY
+      - name: Verify exact exact-integrated-core-recheck-summary overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/exact-integrated-core-recheck-summary")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="e9cf53a744315dcb53dbae9488ac75fdc62527ee31548d7bf648ef079b302867" and len(m["files"])==2
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="73634b46e3c71340ae0463371eb12b6680769080e202a610dc33ecf245e2a20d"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 2-file exact-integrated-core-recheck-summary overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -5798,7 +5803,7 @@ jobs:
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs
+          node --test scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-summarize-integrated-core-recheck.mjs
           npx --no-install tsc --noEmit
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
