@@ -1,0 +1,43 @@
+{
+  "baseSource": "ad4aeef2d3d55b82e42e4bc68269a8b595d9b972",
+  "candidateSource": "dc5a426c0bd8811fc1cc7c6cbf02811e65fcd07c",
+  "baseOverlaySha256": "28b23afceda6bc3c88aded9af4c8029814393d201132bef7d00d3ebd2dadb951",
+  "patchSha256": "96b95decc56aacfe872d6b2d334de0f5d7087cc555fc4adc87d62632f3aa30ff",
+  "files": [
+    {
+      "path": "catalog-data/outdoors/lowrance.json",
+      "beforeSha256": "fb584c4c3743bf6fbb26bf173ce9b5aef46a41ee34a36922d1702c0e0758cd18",
+      "afterSha256": "b36d26777c25bbef0e77241cfe7dbe3ee7bf3abadd0e0828d792176b27c0bba9"
+    },
+    {
+      "path": "catalog-data/outdoors/minn-kota.json",
+      "beforeSha256": "8e42def79a6125ea9e159527005c7e28b429c54ee1fb2972ee45c11d8b3bbc7d",
+      "afterSha256": "be29eebdf88cdd1c5305eefe78ff30569467771fbc6e32c93bf155e528f0941a"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "d8cb202c38e3268ccaf955cb96296ef8e8e53e6e02de67db4c73f658fef14888",
+      "afterSha256": "5ee7ac7a8c7fabef3dd10a0147e8ca0bc531d71502e28b050b907b0e1bd4049b"
+    },
+    {
+      "path": "scripts/plan-local-visual-reference-cohorts.mjs",
+      "beforeSha256": "2c1ee59496b2e9ce53a99e9c147dcaf8c8e11c0fc8132340aa2423889b173ed5",
+      "afterSha256": "1953827286b94c8311cc1b4644dd26824098bdfc5f328caa1227640efdeaa038"
+    },
+    {
+      "path": "scripts/plan-visual-reference-acquisition.mjs",
+      "beforeSha256": "45178eecc30223a0d4dc183a12d14627d257cabf1351eb909c3269989c95a9f4",
+      "afterSha256": "321e93b037ed6bb2de9ffd7996d604a70c5fb5ef0867ce25d056263e9a894282"
+    },
+    {
+      "path": "scripts/test-plan-local-visual-reference-cohorts.mjs",
+      "beforeSha256": "c601b2d51c97ab0eb5d1819853d7b43d4cdd6b5100a5cad4b83bd5763bdf445f",
+      "afterSha256": "dab01ef6d965a98738b031990fac587e9a105d3ab60e7473a6f3e15ce9b7b1b1"
+    },
+    {
+      "path": "scripts/test-plan-visual-reference-acquisition.mjs",
+      "beforeSha256": "3094fdac5c326154a9673bafece9485235529144dd68f40afdb84a1b878e42c5",
+      "afterSha256": "56fe017e94246276b47bd3a0cc8d1433ae08f2b30c26b4692f04a17a3eac9871"
+    }
+  ]
+}

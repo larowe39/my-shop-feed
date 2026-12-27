@@ -1,0 +1,212 @@
+diff --git a/catalog-data/outdoors/lowrance.json b/catalog-data/outdoors/lowrance.json
+index 78bcbd4f..494a9fc0 100644
+--- a/catalog-data/outdoors/lowrance.json
++++ b/catalog-data/outdoors/lowrance.json
+@@ -32,7 +32,8 @@
+         "type": "manufacturer",
+         "url": "https://www.lowrance.com/products/fish-finders/eagle/",
+         "lastVerifiedAt": "2026-12-27",
+-        "market": "US"
++        "market": "US",
++        "scope": "manufacturer-family-page"
+       },
+       "variants": []
+     },
+@@ -49,7 +50,8 @@
+         "type": "manufacturer",
+         "url": "https://www.lowrance.com/products/fish-finders/elite-fs/",
+         "lastVerifiedAt": "2026-12-27",
+-        "market": "US"
++        "market": "US",
++        "scope": "manufacturer-family-page"
+       },
+       "variants": []
+     },
+@@ -66,7 +68,8 @@
+         "type": "manufacturer",
+         "url": "https://www.lowrance.com/products/fish-finders/hds-pro/",
+         "lastVerifiedAt": "2026-12-27",
+-        "market": "US"
++        "market": "US",
++        "scope": "manufacturer-family-page"
+       },
+       "variants": []
+     }
+diff --git a/catalog-data/outdoors/minn-kota.json b/catalog-data/outdoors/minn-kota.json
+index 5b4c5e6b..42b706b6 100644
+--- a/catalog-data/outdoors/minn-kota.json
++++ b/catalog-data/outdoors/minn-kota.json
+@@ -32,7 +32,8 @@
+         "type": "manufacturer",
+         "url": "https://minnkota.johnsonoutdoors.com/us/shop/freshwater-trolling-motors/ultrex",
+         "lastVerifiedAt": "2026-12-26",
+-        "market": "US"
++        "market": "US",
++        "scope": "manufacturer-family-page"
+       },
+       "variants": []
+     },
+@@ -49,7 +50,8 @@
+         "type": "manufacturer",
+         "url": "https://minnkota.johnsonoutdoors.com/us/shop/freshwater-trolling-motors/ulterra",
+         "lastVerifiedAt": "2026-12-26",
+-        "market": "US"
++        "market": "US",
++        "scope": "manufacturer-family-page"
+       },
+       "variants": []
+     },
+@@ -66,7 +68,8 @@
+         "type": "manufacturer",
+         "url": "https://minnkota.johnsonoutdoors.com/us/shop/freshwater-trolling-motors/terrova",
+         "lastVerifiedAt": "2026-12-26",
+-        "market": "US"
++        "market": "US",
++        "scope": "manufacturer-family-page"
+       },
+       "variants": []
+     },
+@@ -83,7 +86,8 @@
+         "type": "manufacturer",
+         "url": "https://minnkota.johnsonoutdoors.com/us/shop/saltwater-trolling-motors/riptide-terrova",
+         "lastVerifiedAt": "2026-12-26",
+-        "market": "US"
++        "market": "US",
++        "scope": "manufacturer-family-page"
+       },
+       "variants": []
+     }
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index 9c5367e7..2015a565 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,7 +1,7 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "8e0b822784834299879996da6b5e202039d9391fe345f32358b665ea316aa5b7",
++  "manifestSha256": "4b01699c8953ed4d248cbe748f388cf01eb6eaa36af91839de955fb41aee4d03",
+   "starterSha256": "6e2a23660f159693e4b7aef9dd1425e345ae49ebfcdfdd757ddd692ee7020cc4",
+   "manifest": {
+     "files": 240,
+diff --git a/scripts/plan-local-visual-reference-cohorts.mjs b/scripts/plan-local-visual-reference-cohorts.mjs
+index 3a09e1f2..39878922 100644
+--- a/scripts/plan-local-visual-reference-cohorts.mjs
++++ b/scripts/plan-local-visual-reference-cohorts.mjs
+@@ -14,7 +14,8 @@ export function planLocalVisualReferenceCohorts(plan){
+  const groups=new Map(),seen=new Set();
+  for(const row of plan.rows){
+   if(!row||typeof row.key!=="string"||!keyPattern.test(row.key)||seen.has(row.key)||typeof row.category!=="string"||
+-   typeof row.publisherProductPageReviewable!=="boolean"||!Number.isInteger(row.variantCount)||row.variantCount<0||row.variantCount>100)throw Error("Invalid source product record.");
++   typeof row.publisherProductPageReviewable!=="boolean"||row.publisherFamilyPageReviewable!==undefined&&typeof row.publisherFamilyPageReviewable!=="boolean"||
++   row.publisherFamilyPageReviewable===true&&row.publisherProductPageReviewable||!Number.isInteger(row.variantCount)||row.variantCount<0||row.variantCount>100)throw Error("Invalid source product record.");
+   seen.add(row.key);
+   const [brand]=row.key.split("/"),id=row.category+"/"+brand;
+   if(!groups.has(id))groups.set(id,{brand,category:row.category,rows:[]});
+@@ -23,18 +24,19 @@ export function planLocalVisualReferenceCohorts(plan){
+  const clusters=[];
+  for(const group of groups.values()){
+   const rows=group.rows.sort((a,b)=>a.key.localeCompare(b.key,"en-US"));
+-  const candidates=rows.filter(r=>r.publisherProductPageReviewable),knownVariants=rows.reduce((sum,r)=>sum+r.variantCount,0);
++  const candidates=rows.filter(r=>r.publisherProductPageReviewable),familyCandidates=rows.filter(r=>r.publisherFamilyPageReviewable===true),knownVariants=rows.reduce((sum,r)=>sum+r.variantCount,0);
+   const referenceViews=rows.length*minViews;
+   const bounded=rows.length>=2&&referenceViews<=limit,allKnownPages=candidates.length===rows.length;
+   let status="missing-manufacturer-pages";
+   if(!bounded)status=rows.length<2?"needs-known-competitor":"exceeds-bounded-prototype";
++  else if(familyCandidates.length)status="family-configuration-review-required";
+   else if(allKnownPages)status="rights-review-required";
+-  clusters.push({brand:group.brand,category:group.category,knownBaseProducts:rows.length,manufacturerPageCandidates:candidates.length,
++  clusters.push({brand:group.brand,category:group.category,knownBaseProducts:rows.length,manufacturerPageCandidates:candidates.length,manufacturerFamilyPageCandidates:familyCandidates.length,
+     knownVariants,minimumPlannedViews:referenceViews,minimumWithOneViewPerKnownVariant:referenceViews+knownVariants,
+     variantViewAuditRequired:knownVariants>0,allKnownVariantViewsFitPrototype:referenceViews+knownVariants<=limit,boundedPrototype:bounded,allKnownPages,
+     estimatedCompactBytes:Math.ceil(referenceViews*syntheticBytes/syntheticReferences),status,referenceRightsVerified:false,runtimeReady:false,
+     scope:"exact maker plus category; competing products still need independent review",variantAutofill:false,
+-    sourceKeys:rows.map(r=>r.key),candidateKeys:candidates.map(r=>r.key)});
++    sourceKeys:rows.map(r=>r.key),candidateKeys:candidates.map(r=>r.key),familyCandidateKeys:familyCandidates.map(r=>r.key)});
+  }
+  clusters.sort((a,b)=>Number(b.status==="rights-review-required")-Number(a.status==="rights-review-required")||
+   b.knownBaseProducts-a.knownBaseProducts||a.brand.localeCompare(b.brand,"en-US")||a.category.localeCompare(b.category,"en-US"));
+diff --git a/scripts/plan-visual-reference-acquisition.mjs b/scripts/plan-visual-reference-acquisition.mjs
+index 2bd32bf6..4f5361f8 100644
+--- a/scripts/plan-visual-reference-acquisition.mjs
++++ b/scripts/plan-visual-reference-acquisition.mjs
+@@ -25,7 +25,13 @@ export function planVisualReferenceAcquisition(documents){
+    seen.add(key);
+    if(p.status!==undefined&&p.status!=="active")continue;
+    const source=p.source;
+-   const publisherCandidate=Boolean(plain(source)&&source.type==="manufacturer"&&(source.scope===undefined||source.scope==="exact-product-page")&&publicHttps(source.url)&&date(source.lastVerifiedAt));
++   const validPublisher=Boolean(plain(source)&&source.type==="manufacturer"&&publicHttps(source.url)&&date(source.lastVerifiedAt));
++   // Reviewed catalog family choices are not exact physical products.
++   // Protect older rows whose explicit family name/key predated scope metadata.
++   // A contradictory "exact" marker cannot make a configurable family exact.
++   const family=source?.scope==="manufacturer-family-page"||/\bFamily$/iu.test(p.name)||/-family$/u.test(p.slug);
++   const publisherFamilyCandidate=validPublisher&&family&&(source.scope===undefined||source.scope==="exact-product-page"||source.scope==="manufacturer-family-page");
++   const publisherCandidate=validPublisher&&!family&&(source.scope===undefined||source.scope==="exact-product-page");
+    const variants=Array.isArray(p.variants)?p.variants:[];
+    if(variants.length>100||variants.some(v=>!plain(v)||!slug(v.slug)))throw Error("Unreviewed variant identity");
+    // No image rights attached in catalog source. Do not promote product-page
+@@ -33,12 +39,15 @@ export function planVisualReferenceAcquisition(documents){
+    rows.push({key,category:doc.category,brand:doc.brand.name,product:p.name,
+      publisherProductPageReviewable:publisherCandidate,
+      productPage:publisherCandidate?source.url:null,
++     publisherFamilyPageReviewable:publisherFamilyCandidate,
++     familyPage:publisherFamilyCandidate?source.url:null,
++     sourceReviewScope:family?"family-configuration-review":publisherCandidate?"product-page-review":"unresolved",
+      referenceRights:"unverified",referenceReady:false,
+      variantCount:variants.length,variantAutofill:"never-from-product-image"});
+   }
+  }
+  const categoryCounts={};
+- for(const item of rows){const c=categoryCounts[item.category]??{products:0,publisherCandidates:0,variants:0,referenceReady:0};c.products++;c.publisherCandidates+=Number(item.publisherProductPageReviewable);c.variants+=item.variantCount;categoryCounts[item.category]=c;}
++ for(const item of rows){const c=categoryCounts[item.category]??{products:0,publisherCandidates:0,familyPageCandidates:0,variants:0,referenceReady:0};c.products++;c.publisherCandidates+=Number(item.publisherProductPageReviewable);c.familyPageCandidates+=Number(item.publisherFamilyPageReviewable);c.variants+=item.variantCount;categoryCounts[item.category]=c;}
+  rows.sort((a,b)=>a.key.localeCompare(b.key,"en-US"));
+  return {source:"catalog-metadata-only",brands:brands.size,products:rows.length,referenceReady:0,categories:categoryCounts,rows};
+ }
+diff --git a/scripts/test-plan-local-visual-reference-cohorts.mjs b/scripts/test-plan-local-visual-reference-cohorts.mjs
+index a8169f96..91de806b 100644
+--- a/scripts/test-plan-local-visual-reference-cohorts.mjs
++++ b/scripts/test-plan-local-visual-reference-cohorts.mjs
+@@ -4,8 +4,8 @@ import {readRepositoryVisualCatalog,planVisualReferenceAcquisition} from "./plan
+ test("source-only brand-scoped candidates include competing known Red Bull base products but never infer rights",()=>{
+  const plan=planVisualReferenceAcquisition(readRepositoryVisualCatalog()),p=planLocalVisualReferenceCohorts(plan);
+  const rb=p.clusters.find(r=>r.brand==="red-bull");
+- assert.equal(rb.knownBaseProducts,3);assert.equal(rb.manufacturerPageCandidates,3);assert.equal(rb.minimumPlannedViews,6);assert.equal(rb.status,"rights-review-required");
+- assert.ok(rb.sourceKeys.includes("red-bull/red-bull-sugarfree"));assert.equal(rb.runtimeReady,false);assert.equal(rb.variantViewAuditRequired,true);assert.equal(rb.minimumWithOneViewPerKnownVariant,18);assert.equal(rb.allKnownVariantViewsFitPrototype,false);
++ assert.equal(rb.knownBaseProducts,8);assert.equal(rb.manufacturerPageCandidates,8);assert.equal(rb.minimumPlannedViews,16);assert.equal(rb.status,"exceeds-bounded-prototype");
++ assert.ok(rb.sourceKeys.includes("red-bull/red-bull-sugarfree"));assert.equal(rb.runtimeReady,false);assert.equal(rb.variantViewAuditRequired,true);assert.equal(rb.minimumWithOneViewPerKnownVariant,44);assert.equal(rb.allKnownVariantViewsFitPrototype,false);
+  assert.equal(p.actualReferenceImageRightsVerified,0);assert.equal(p.runtimeReady,false);assert.ok(p.candidateClusters>0);
+  assert(p.clusters.every(c=>!c.referenceRightsVerified&&!c.variantAutofill&&!c.runtimeReady));
+  const reversed=planLocalVisualReferenceCohorts({...plan,rows:[...plan.rows].reverse()});assert.deepEqual(reversed,p);
+@@ -18,3 +18,11 @@ test("poor source coverage and oversized competing family never become an approv
+  assert.equal(planLocalVisualReferenceCohorts(plan(Array.from({length:7},(_,i)=>item("item-"+i)))).clusters[0].status,"exceeds-bounded-prototype");
+  assert.throws(()=>planLocalVisualReferenceCohorts(plan([item("a"),item("a")])));
+ });
++
++test("configurable family cohorts are separate from exact-product rights review",()=>{
++ const plan=planVisualReferenceAcquisition(readRepositoryVisualCatalog()),p=planLocalVisualReferenceCohorts(plan);
++ for(const [brand,n] of [["lowrance",3],["minn-kota",4]]){
++  const group=p.clusters.find(x=>x.brand===brand);assert.equal(group.status,"family-configuration-review-required");assert.equal(group.manufacturerPageCandidates,0);assert.equal(group.manufacturerFamilyPageCandidates,n);assert.equal(group.allKnownPages,false);assert.deepEqual(group.candidateKeys,[]);assert.equal(group.familyCandidateKeys.length,n);assert.equal(group.runtimeReady,false);
++ }
++ assert.throws(()=>planLocalVisualReferenceCohorts({source:"catalog-metadata-only",rows:[{key:"example/one",category:"fixture",publisherProductPageReviewable:true,publisherFamilyPageReviewable:true,variantCount:0}]}),/Invalid source product/);
++});
+diff --git a/scripts/test-plan-visual-reference-acquisition.mjs b/scripts/test-plan-visual-reference-acquisition.mjs
+index 5d47843b..d4573eb4 100644
+--- a/scripts/test-plan-visual-reference-acquisition.mjs
++++ b/scripts/test-plan-visual-reference-acquisition.mjs
+@@ -44,3 +44,16 @@ test("repository audit covers the second catalog batch without claiming image ri
+  assert(out.rows.some(r=>r.key==="tissot/tissot-prx-powermatic-80-t137-407-11-041-00"));
+  assert(out.products>=1000);assert(out.brands>=170);assert.equal(out.referenceReady,0);
+ });
++
++test("reviewed configurable family pages never become exact-product image acquisition candidates",()=>{
++ const out=planVisualReferenceAcquisition(readRepositoryVisualCatalog());
++ const fish=out.rows.filter(r=>r.key.startsWith("lowrance/")||r.key.startsWith("minn-kota/"));
++ assert.equal(fish.length,7);for(const row of fish){assert.equal(row.publisherProductPageReviewable,false);assert.equal(row.productPage,null);assert.equal(row.publisherFamilyPageReviewable,true);assert.equal(row.sourceReviewScope,"family-configuration-review");assert.ok(row.familyPage.startsWith("https://"));assert.equal(row.referenceReady,false);}
++ for(const scope of [undefined,"exact-product-page","manufacturer-family-page"]){
++  const row=planVisualReferenceAcquisition([{kind:"catalog",version:1,category:"outdoors",brand:{slug:"example",name:"Example"},products:[{slug:"example-family",name:"Example Family",source:{type:"manufacturer",scope,url:"https://example.invalid/family",lastVerifiedAt:"2026-12-27"}}]}]).rows[0];
++  assert.equal(row.publisherProductPageReviewable,false);assert.equal(row.publisherFamilyPageReviewable,true);
++ }
++ const orderTable=planVisualReferenceAcquisition([{kind:"catalog",version:1,category:"outdoors",brand:{slug:"example",name:"Example"},products:[{slug:"example-family",name:"Example Family",source:{type:"manufacturer",scope:"manufacturer-order-table",url:"https://example.invalid/table",lastVerifiedAt:"2026-12-27"}}]}]).rows[0];
++ assert.equal(orderTable.publisherProductPageReviewable,false);assert.equal(orderTable.publisherFamilyPageReviewable,false);assert.equal(orderTable.familyPage,null);
++ assert.equal(out.categories.outdoors.familyPageCandidates,7);
++});
