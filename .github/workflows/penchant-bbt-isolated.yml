@@ -7697,6 +7697,27 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact synthetic collection journeys; no real photos or user data.")
           PYOVERLAY
+      - name: Verify exact Accessories trusted tap confirmation assertion overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/accessories-bag-collection-confirmation")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert m["sourceCommit"]=="ed51a8497795485ecc0d036c53285946a1148e6c" and m["baseSource"]=="6fdd5262860fbbdbbc04e00b0980bfc0eca58516"
+          assert m["baseOverlaySha256"]=="1e6117f858afe7c783f2cb1ab9460bb93689efca56f939b180ae98d7f632cfd6"
+          assert len(m["files"])==1 and sha(patch)==m["patchSha256"]=="8ebaa5c6c7e3ed1c002254960d28e11f38cfb6c4893b907efc9e4bf3e3402ce8"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("scripts/","docs/","catalog-data/","lib/","app/"))
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact test-only assertion of confirmed membership for WebKit tap.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"

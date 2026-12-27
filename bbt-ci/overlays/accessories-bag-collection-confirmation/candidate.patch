@@ -1,0 +1,13 @@
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 3546a306..a4e23cc7 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -17610,7 +17610,7 @@ test(discoveryPhotoRecovery
+           else{const dest=await add.boundingBox();assert.ok(dest?.height&&dest?.width);
+           await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{id:2,x:Math.round(dest.x+dest.width/2),y:Math.round(dest.y+dest.height/2)}]});
+           await dialog.getByTestId("collection-drag-ghost").waitFor();await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});}
+-          await dialog.getByText("Added to "+collectionName+".",{exact:true}).waitFor();await dialog.getByRole("button",{name:"Done organizing",exact:true}).tap();await dialog.waitFor({state:"hidden"});assert.equal(state.commerceBuyerSaved,false);
++          if(!appWebKit)await dialog.getByText("Added to "+collectionName+".",{exact:true}).waitFor();else await dialog.getByRole("button",{name:"Remove from list: "+collectionName,exact:true}).waitFor();await dialog.getByRole("button",{name:"Done organizing",exact:true}).tap();await dialog.waitFor({state:"hidden"});assert.equal(state.commerceBuyerSaved,false);
+           await page.getByRole("button",{name:"Back from category",exact:true}).press("Enter");await page.getByRole("tab",{name:/Profile$/}).click();
+           const open=async()=>{await page.getByRole("tab",{name:"Collections",exact:true}).press("Enter");await page.getByRole("button",{name:"Open private list: "+collectionName,exact:true}).press("Enter");await searched.waitFor();};
+           await open();await page.reload();await open();await searched.locator("img").evaluate(i=>i.decode());
