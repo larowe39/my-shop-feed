@@ -22,18 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Private collection photo search Chromium
+          - group: Collection caption membership Chromium
             engine: chromium
             mode: app
             suites: '--suite privateCollectionLocalSearch --keep-going'
-          - group: Private collection photo search WebKit
+          - group: Collection caption membership WebKit
             engine: webkit
             mode: app
             suites: '--suite webkitPrivateCollectionLocalSearch --keep-going'
-          - group: Private collection photo search policies
+          - group: Collection caption and search policies
             engine: none
             mode: policy
-          - group: Native collection photo search source maps
+          - group: Native collection caption input source maps
             engine: none
             mode: native
     steps:
@@ -7276,6 +7276,27 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact private collection search and regression source.")
+          PYOVERLAY
+      - name: Verify exact private collection caption and input scope overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/private-collection-caption-scope")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert m["sourceCommit"]=="f4d830a405451c83032dd28dc1a763fa46a1ccbb" and m["baseSource"]=="ec9a38e320f5de8506427e0e52a614671d37553a"
+          assert m["baseOverlaySha256"]=="71a426f730b8bec6d13ca40a87c4149723ae50fc4586469b8d4da0463c14a81d"
+          assert len(m["files"])==2 and sha(patch)==m["patchSha256"]=="effab75c4042eaa51e65bce1d31dd6aa4c0a1a35128de851596529fc5d11f1a0"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("scripts/","components/"))
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact collection caption and input scope.")
           PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
