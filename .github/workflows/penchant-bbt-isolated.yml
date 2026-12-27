@@ -22,14 +22,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Motorcycle maker review and manual parent publish Chromium
+          - group: Owner removal confirmation and lost receipt Chromium
             engine: chromium
             mode: app
-            suites: '--suite ducatiPrintedMakerPublish --suite hondaPrintedMakerPublish --suite hondaPrintedMakerPublishOff --keep-going'
-          - group: Motorcycle maker review and manual parent publish WebKit
+            suites: '--suite ownerPostRemovalConfirm --suite ownerPostRemovalLost --keep-going'
+          - group: Owner removal off and denied Chromium
+            engine: chromium
+            mode: app
+            suites: '--suite ownerPostRemovalOff --suite ownerPostRemovalDenied --keep-going'
+          - group: Owner removal confirmation and lost receipt WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitParityDucatiPrintedMakerPublish --suite webkitParityHondaPrintedMakerPublish --suite webkitParityHondaPrintedMakerPublishOff --keep-going'
+            suites: '--suite webkitParityOwnerPostRemovalConfirm --suite webkitParityOwnerPostRemovalLost --keep-going'
+          - group: Owner removal policies and paired native maps
+            engine: native
+            mode: policy
+            suites: ''
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -6072,6 +6080,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact two-file app maker confirmation test overlay.")
           PYOVERLAY
+      - name: Verify exact owner removal candidate overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/owner-post-removal-candidate")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="0ca2523aeff6d3cc80dabef77cd37f83106e848cf9512d1e5c840daf3d38798d" and len(m["files"])==19
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="e170d84ca37c571c85e26f1067b25171378538ba430d4a5f49ec6aec41bfc081"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact nineteen-file owner removal candidate overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -6088,13 +6117,20 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify actual local maker review and manually confirmed motorcycle parent
+      - name: Verify isolated owner removal policies and paired native maps
+        if: matrix.mode == 'policy'
+        timeout-minutes: 12
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-staging-owner-post-removal.mjs scripts/test-owner-post-removal.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-native-pilot-receipt.mjs scripts/test-native-export-sources.mjs
+          npx --no-install tsc --noEmit
+          node scripts/check-native-pilot.mjs --owner-post-removal-fixture "app/[id].tsx" components/OwnerPhotoRemovalAction.tsx lib/ownerPostRemoval.ts hooks/ProductsContext.tsx
+      - name: Verify isolated actual browser owner removal
+        if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
           SUITES: ${{ matrix.suites }}
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-loopback-route-transport.mjs
-          npm ci --ignore-scripts --no-audit --no-fund --prefix tools/local-label-ocr
-          node tools/local-label-ocr/stage-assets.mjs
           timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs $SUITES

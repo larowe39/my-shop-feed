@@ -1,0 +1,103 @@
+{
+  "baseOverlaySha256": "0ca2523aeff6d3cc80dabef77cd37f83106e848cf9512d1e5c840daf3d38798d",
+  "sourceCommit": "bf254f63ec0083ebcfb03ce5e790eb61dcaab9bd",
+  "baseSource": "939492588b65c585a3c8b02a4787c6b2c66826c8",
+  "patchSha256": "e170d84ca37c571c85e26f1067b25171378538ba430d4a5f49ec6aec41bfc081",
+  "files": [
+    {
+      "path": "app/[id].tsx",
+      "beforeSha256": "f06aab29851303aa6fd0a1f8917524640cde3fc6f40b6b3d5b08ad298cae4d90",
+      "afterSha256": "d91e50ff48e748cad1a63f961022c461bd159abfe6ec10641784a775042989fb"
+    },
+    {
+      "path": "components/OwnerPhotoRemovalAction.tsx",
+      "beforeSha256": null,
+      "afterSha256": "0037dcfff5d074a529542f66d6c34996be4cf208d8e07c7ee207da8070550a64"
+    },
+    {
+      "path": "docs/owner-post-removal-review.md",
+      "beforeSha256": null,
+      "afterSha256": "5fb6f9a9f68901cbc008916f24b23aca46a2de86ba43ea2fd919f3592b5c2f89"
+    },
+    {
+      "path": "hooks/ProductsContext.tsx",
+      "beforeSha256": "4151ef1946668ae18343c4fd19b60dc9d2ba28f20fa32cf1067a2a6fb5bfdfa8",
+      "afterSha256": "8ffc262711836f5029e36eef674897e8152ea900150a077bc1e7fd6bc146e25a"
+    },
+    {
+      "path": "lib/ownerPostRemoval.ts",
+      "beforeSha256": null,
+      "afterSha256": "d1a2c438bff72dc7a24bcea9270d51178ee4a54da6d3ea4e3d7f9ad6a7d44887"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "79cce8bb2bd5c726b8273b532b6a86059d20fb9c67abe92681f4559935ff0387",
+      "afterSha256": "c0b0f1398c4fd06fb251e5f4f2a21dbddc967f002f582839d1929295295e8aad"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "5da9a8f7c0991d90b416c8b6f76362ba1f6a28c3d50d8e86bef36cceb2ba1e53",
+      "afterSha256": "87843a1053919e16ccd798508833f609e40186c369266cd2cfcb5902dd1756fd"
+    },
+    {
+      "path": "scripts/check-native-pilot.mjs",
+      "beforeSha256": "3541449e64a66e5adc2635049a52511cb4fdae0c3f14f076bc51aa2710828090",
+      "afterSha256": "36332caf756d317800cb1d9586b0b257bcd5c30aef8e3ad0a73226981ed24a77"
+    },
+    {
+      "path": "scripts/fixtures/owner-post-removal-db.mjs",
+      "beforeSha256": null,
+      "afterSha256": "705c696fdd41c286bd89bd622ec42e2766a3ffc8acb50e90bff33e6a49363aa2"
+    },
+    {
+      "path": "scripts/native-pilot-receipt.mjs",
+      "beforeSha256": "a8d125b3d4f62ebc59079bf34ae342761ff7d8451fb5dea62eac2e48a62397cf",
+      "afterSha256": "42779f9b1610ce2dac67a11b230be575cfc8f124937ea9e7c3f53fd6aa2474da"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "56a3e7d4b6dd29be7ba8f4c903da57f686e4c895c0da998096148610aab0026c",
+      "afterSha256": "11630ba9c63541b19a7241752b41c5bc60849083680836e851f7aa756accf880"
+    },
+    {
+      "path": "scripts/staging/read-owner-post-removal-shape.sql",
+      "beforeSha256": null,
+      "afterSha256": "caabf168dd8cda448ef29e2ca1a9882e9f92f422aec30be44f804e7d3c7d7e6b"
+    },
+    {
+      "path": "scripts/test-assess-pilot-flag-plan.mjs",
+      "beforeSha256": "a616317da8bdcf04179943cdbb774631f4adcbdc71682a976391581c411d7d99",
+      "afterSha256": "c134e462f20bb6b84eeed80c0daee0da3372ff60dc54e7a7d070210c8609bfbf"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "da1435f2f0d8df20b83d2bba4fb937d81390525addb28d55ce203c6fcaa755b3",
+      "afterSha256": "70139caec6e85a7b9728d59351f2fdde691dbcf5b86e979e295ab32e63808818"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "0f884c974f331a1a0bf9522aae14e5bb22563a4662047be1b0a9aca6108df484",
+      "afterSha256": "ef004b661fc6471ed03f073d9f9fa903a1f3a950737b21a3a409f55f5d948b36"
+    },
+    {
+      "path": "scripts/test-native-pilot-receipt.mjs",
+      "beforeSha256": "a73d138e9f07653a04eb2d920324f2c69a7d7b26d3e02a20eaf76550fc14e181",
+      "afterSha256": "b34f4ba0343f50c57a0eb76a35584aeb565cd000a550093fd52ac7e40d0d1458"
+    },
+    {
+      "path": "scripts/test-owner-post-removal.mjs",
+      "beforeSha256": null,
+      "afterSha256": "deb2ce4198064f0baa91ad210bbfd17f5dc3782dce23f2ab964b9f7fbe87440c"
+    },
+    {
+      "path": "scripts/test-staging-owner-post-removal.mjs",
+      "beforeSha256": null,
+      "afterSha256": "6a067166b0c94d912a881e6f136a9097fd0a699e5b47d46fab4a779f75bd5147"
+    },
+    {
+      "path": "supabase/candidates/staging_owner_post_removal_v1.sql",
+      "beforeSha256": null,
+      "afterSha256": "b9df38f2d7bd0f7db694bb1511b0c4639eb8fed597ffc842848fa6a5f2737410"
+    }
+  ]
+}

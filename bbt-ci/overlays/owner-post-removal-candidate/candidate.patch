@@ -1,0 +1,1173 @@
+diff --git a/app/[id].tsx b/app/[id].tsx
+index 6a543b0..e815972 100644
+--- a/app/[id].tsx
++++ b/app/[id].tsx
+@@ -1,3 +1,4 @@
++import {OwnerPhotoRemovalAction} from "../components/OwnerPhotoRemovalAction";
+ import {creatorLabelRelatedEnabled} from "../lib/creatorLabelRelatedPhotos";
+ import {photoCopy} from "../lib/photoSocialCopy";
+ import {PHOTO_FIRST_RELATED_WALL,relatedPhotoOrigin,relatedPhotoBackCount} from "../lib/relatedPhotoWall";
+@@ -90,7 +91,7 @@ export default function ProductDetailsScreen() {
+   const { status: blocksStatus, canShowSeller } = useSellerBlocks();
+   const {
+     products,
+-    withheldCatalogProductIds, withholdFeedPhoto,
++    withheldCatalogProductIds, withholdFeedPhoto, recordConfirmedOwnerRemoval,
+     sellerProfiles,
+     likedIds,
+     savedIds,
+@@ -737,6 +738,10 @@ export default function ProductDetailsScreen() {
+             </Pressable>
+           ) : null}
+ 
++          {isOwner && ownerDetail && <OwnerPhotoRemovalAction key={`${viewerId}:${product.id}`} postId={product.id}
++            ownerId={product.user_id} viewerId={viewerId} marker={session?.access_token} ownerDetail={ownerDetail}
++            onRemoved={claim=>{recordConfirmedOwnerRemoval(claim);withholdFeedPhoto(product.id);void refreshCatalog().catch(()=>{});router.dismissTo("/profile");}} />}
++
+           {!isOwner && viewerId && (
+             <ListingReportAction key={`${viewerId}:${product.id}`} productId={product.id} />
+           )}
+diff --git a/components/OwnerPhotoRemovalAction.tsx b/components/OwnerPhotoRemovalAction.tsx
+new file mode 100644
+index 0000000..cda0a10
+--- /dev/null
++++ b/components/OwnerPhotoRemovalAction.tsx
+@@ -0,0 +1,97 @@
++import React,{useEffect,useRef,useState} from "react";
++import {Modal,Pressable,ScrollView,StyleSheet,Text,View} from "react-native";
++import {SafeAreaView} from "react-native-safe-area-context";
++import {useFocusEffect} from "expo-router";
++import {useCallback} from "react";
++import {useAppearanceStyles} from "../hooks/PenchantAppearance";
++import {isAppForeground,subscribeAppForeground} from "../hooks/foregroundVisibility";
++import {supabase} from "../lib/supabase";
++import {OWNER_POST_REMOVAL_ENABLED,ownerPostRemovalAllowed,performOwnerRemoval,type OwnerRemovalTransport,type OwnerRemovalScope} from "../lib/ownerPostRemoval";
++type Props={postId:string;ownerId:string|null|undefined;viewerId:string|undefined;marker:string|undefined;ownerDetail:boolean;onRemoved:(scope:OwnerRemovalScope)=>void};
++type Phase="confirm"|"unconfirmed"|"removed"|"not-started";
++type ActiveScope={controller:AbortController;ownerId:string;postId:string;marker:string;busy:boolean};
++const transport:OwnerRemovalTransport={
++  currentSession:async()=>{const result=await supabase.auth.getSession();if(result.error)throw Error("Unavailable session");return result.data.session;},
++  request:(name,args,authorization,signal)=>supabase.rpc(name,args).setHeader("Authorization",authorization).abortSignal(signal),
++};
++export function OwnerPhotoRemovalAction({postId,ownerId,viewerId,marker,ownerDetail,onRemoved}:Props){
++ const {styles,themedText}=useAppearanceStyles(baseStyles);
++ const allowed=ownerPostRemovalAllowed({enabled:OWNER_POST_REMOVAL_ENABLED,project:process.env.EXPO_PUBLIC_SUPABASE_URL,
++  accountRequired:process.env.EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT==="1",ownerDetail,ownerId,viewerId,marker,postId});
++ const [foreground,setForeground]=useState(isAppForeground);
++ useEffect(()=>subscribeAppForeground(setForeground),[]);
++ const ref=useRef<ActiveScope|null>(null);
++ const [ready,setReady]=useState<ActiveScope|null>(null);
++ const [modalScope,setModalScope]=useState<ActiveScope|null>(null);
++ const [phase,setPhase]=useState<Phase>("confirm");
++ const [busy,setBusy]=useState(false);
++ const current=useCallback((scope:ActiveScope)=>ref.current===scope&&!scope.controller.signal.aborted&&isAppForeground(),[]);
++ useFocusEffect(useCallback(()=>{
++   if(!allowed||!foreground||!viewerId||!marker)return;
++   const scope={controller:new AbortController(),ownerId:viewerId,marker,postId,busy:false};
++   ref.current=scope;setReady(null);setModalScope(null);setBusy(false);setPhase("confirm");
++   void performOwnerRemoval(scope,"availability",transport,scope.controller.signal).then(result=>{
++     if(current(scope)&&result==="eligible")setReady(scope);
++   });
++   return ()=>{scope.controller.abort();if(ref.current===scope){ref.current=null;setReady(null);setModalScope(null);setBusy(false);}};
++ },[allowed,foreground,viewerId,marker,postId,current]));
++ const active=ref.current;
++ if(!allowed||!active||!foreground||active.marker!==marker||active.ownerId!==viewerId||active.postId!==postId||!current(active)||ready!==active)return null;
++ const visible=modalScope===active;
++ const close=()=>{if(active.busy||phase==="removed")return;setModalScope(null);setPhase("confirm");};
++ const begin=(operation:"remove"|"check")=>{
++   if(!visible||active.busy||!current(active)||(operation==="remove"&&phase!=="confirm")||(operation==="check"&&phase!=="unconfirmed"))return;
++   active.busy=true;setBusy(true);
++   void performOwnerRemoval(active,operation,transport,active.controller.signal).then(result=>{
++     if(!current(active))return;
++     if(result==="confirmed"){setPhase("removed");return;}
++     if(result==="not-started"&&operation==="remove"){setPhase("not-started");return;}
++     setPhase("unconfirmed");
++   }).finally(()=>{active.busy=false;if(current(active))setBusy(false);});
++ };
++ return <>
++   <Pressable testID="owner-post-removal" accessibilityRole="button" accessibilityHint="Review removal before taking action" style={styles.open}
++      onPress={()=>{if(current(active)&&!active.busy){setPhase("confirm");setModalScope(active);}}}>
++     <Text style={themedText(styles.danger)}>Remove post</Text>
++   </Pressable>
++   <Modal visible={visible} presentationStyle="pageSheet" animationType="slide" onRequestClose={close}>
++     <SafeAreaView accessibilityViewIsModal style={styles.page}>
++       <ScrollView contentContainerStyle={styles.content}>
++         <Text accessibilityRole="header" style={themedText(styles.title)}>{phase==="removed"?"Post removed":phase==="unconfirmed"?"Removal not confirmed":"Remove this post?"}</Text>
++         {phase==="removed"?<>
++           <Text accessibilityLiveRegion="polite" style={themedText(styles.body)}>The post has been removed. Private image-file cleanup still requires separate operator review.</Text>
++           <Pressable accessibilityRole="button" style={styles.primary} onPress={()=>{if(current(active)){setModalScope(null);onRemoved({ownerId:active.ownerId,postId:active.postId,marker:active.marker});}}}>
++             <Text style={themedText(styles.primaryText)}>Return to Profile</Text>
++           </Pressable>
++         </>:phase==="unconfirmed"?<>
++           <Text accessibilityRole="alert" style={themedText(styles.body)}>We couldn’t confirm whether your post was removed. Check the private removal receipt before deciding to try again.</Text>
++           <Pressable accessibilityRole="button" disabled={busy} accessibilityState={{disabled:busy,busy}} style={styles.primary} onPress={()=>begin("check")}>
++             <Text style={themedText(styles.primaryText)}>{busy?"Checking…":"Check removal status"}</Text>
++           </Pressable>
++           <Pressable accessibilityRole="button" disabled={busy} style={styles.open} onPress={()=>setPhase("confirm")}><Text style={themedText(styles.danger)}>Review a new removal attempt</Text></Pressable>
++         </>:phase==="not-started"?<>
++           <Text accessibilityRole="alert" style={themedText(styles.body)}>Your account could not be verified before sending the removal request. Nothing was sent.</Text>
++           <Pressable accessibilityRole="button" style={styles.open} onPress={()=>setPhase("confirm")}><Text style={themedText(styles.danger)}>Review removal again</Text></Pressable>
++         </>:<>
++           <Text style={themedText(styles.body)}>This removes your post and its attached likes and saves from PENCHANT. It cannot be undone. Private image-file cleanup is handled separately; it is not performed by this action.</Text>
++           <Pressable accessibilityRole="button" disabled={busy} accessibilityState={{disabled:busy,busy}} style={styles.primary} onPress={()=>begin("remove")}>
++             <Text style={themedText(styles.primaryText)}>{busy?"Removing…":"Confirm removal"}</Text>
++           </Pressable>
++         </>}
++         {phase!=="removed"&&<Pressable accessibilityRole="button" disabled={busy} style={styles.open} onPress={close}><Text style={themedText(styles.cancel)}>Cancel</Text></Pressable>}
++       </ScrollView>
++     </SafeAreaView>
++   </Modal>
++ </>;
++}
++const baseStyles=StyleSheet.create({
++ open:{minHeight:44,alignItems:"center",justifyContent:"center",padding:8},
++ danger:{color:"#a63739",fontSize:15,fontWeight:"700"},
++ cancel:{color:"#314e61",fontSize:16,fontWeight:"700"},
++ page:{flex:1,backgroundColor:"#fff"},
++ content:{padding:24,gap:18},
++ title:{color:"#17242c",fontSize:24,fontWeight:"800"},
++ body:{color:"#36424a",fontSize:16,lineHeight:24},
++ primary:{minHeight:48,borderRadius:9,backgroundColor:"#8d3032",padding:12,alignItems:"center",justifyContent:"center"},
++ primaryText:{color:"#fff",fontSize:16,fontWeight:"700"},
++});
+diff --git a/docs/owner-post-removal-review.md b/docs/owner-post-removal-review.md
+new file mode 100644
+index 0000000..10ca420
+--- /dev/null
++++ b/docs/owner-post-removal-review.md
+@@ -0,0 +1,37 @@
++# Owner-only post removal candidate (review only)
++
++This is not a deployed feature. No real post or file has been removed. Do not apply
++the candidate SQL, grant an account/post, or test against actual user data without
++separate explicit authorization and confirmation of the intended Staging project.
++
++## What the proposed action does
++
++- The action is gated by the Staging project, signed-in owner-detail view, explicit
++  feature flag, and a verified expiring exact account + post grant. The grant
++  table is empty by default. The app shows the action only after a read-only
++  eligibility receipt.
++- An explicit confirmation removes the exact owned database post in a transaction
++  with an owner-only durable receipt. Dependent relational memberships may
++  cascade; the private image file is not deleted by this action.
++- Missing or failed confirmation never means success. The user can check the
++  same-owner receipt without attempting the write again. A new attempt requires
++  a separate deliberate confirmation. The UI never returns raw object keys.
++- Any private image-file cleanup is a separate operator review, not automatic.
++  The receipt retains a strictly verified owned object key only if it passes the
++  private first-party storage shape; foreign, malformed and external locators
++  are not queued as managed objects. A separate authorized inventory must confirm
++  there are no remaining references before any actual object cleanup.
++- This candidate makes no changes to existing production or Staging permissions.
++  The SQL is under supabase/candidates, not migrations. No deployment is implied.
++
++## Offline proof and later review
++
++1. Run the local DB and client tests on disposable fixtures.
++2. Run the account-gated owner detail fixture: cancellation, confirmed removal,
++   lost receipt recovery, denied grant, feature off, and foreign direct view.
++3. An exact native source export proves only JavaScript source identity. The
++   optional ownerPostRemoval review requires independent physical observations
++   and read-only shape metadata before any separately authorized disposable-device
++   experiment. Use a newly generated test post, never an existing user post.
++4. The read-only operator worksheet checks candidate table/RPC privilege shape and
++   bucket privacy; it does not create account/post grants or authorize a rollout.
+diff --git a/hooks/ProductsContext.tsx b/hooks/ProductsContext.tsx
+index b7498a5..3b68004 100644
+--- a/hooks/ProductsContext.tsx
++++ b/hooks/ProductsContext.tsx
+@@ -1,3 +1,5 @@
++import {OWNER_POST_REMOVAL_ENABLED,ownerRemovalMatchesCatalogScope,type OwnerRemovalScope} from "../lib/ownerPostRemoval";
++import {isStagingPhotoUpload} from "../lib/stagingHeicUpload";
+ import {creatorContextCompareFields,type CreatorContextGuard} from "../lib/creatorPostContextReview";
+ import { PAGED_FOR_YOU_FEED, initialFeedCatalogBoundary } from "../lib/feedPagePresentation";
+ import type { CatalogMarker } from "../lib/discoveryCatalogCursor";
+@@ -90,6 +92,7 @@ type ProductsContextType = {
+   /** Only for the opt-in Feed, from a completed same-session, raw ordered read. */
+   feedCatalogWindow: { revision: number; after?: CatalogMarker } | null;
+   withholdFeedPhoto: (id:string) => void;
++  recordConfirmedOwnerRemoval: (scope:OwnerRemovalScope) => void;
+   sellerProfiles: Record<string, SellerProfile>;
+   likedIds: string[];
+   savedIds: string[];
+@@ -194,6 +197,17 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
+   const [catalogReceiptScope,setCatalogReceiptScope]=useState<typeof catalogScope|null>(null);
+   const catalogVisible=!REQUIRE_APP_ACCOUNT||!!viewerId&&!!catalogMarker&&catalogReceiptScope===catalogScope;
+ 
++  const [confirmedOwnerRemovals,setConfirmedOwnerRemovals]=useState<{scope:typeof catalogScope;ids:ReadonlySet<string>}|null>(null);
++  useLayoutEffect(()=>setConfirmedOwnerRemovals(null),[catalogScope]);
++  const recordConfirmedOwnerRemoval=useCallback((claim:OwnerRemovalScope)=>{
++    if(!OWNER_POST_REMOVAL_ENABLED||!REQUIRE_APP_ACCOUNT||!isStagingPhotoUpload(process.env.EXPO_PUBLIC_SUPABASE_URL)||
++      latestCatalogScope.current!==catalogScope||!ownerRemovalMatchesCatalogScope(claim,catalogScope))return;
++    setConfirmedOwnerRemovals(previous=>{
++      if(latestCatalogScope.current!==catalogScope)return previous;
++      const ids=new Set(previous?.scope===catalogScope?previous.ids:[]);
++      ids.add(claim.postId);return {scope:catalogScope,ids};
++    });
++  },[catalogScope]);
+   const [feedWindow, setFeedWindow] = useState<{owner:string;marker:string;revision:number;after?:CatalogMarker}|null>(null);
+   const [feedDetailWithheld, setFeedDetailWithheld] = useState<{revision:number;ids:ReadonlySet<string>}|null>(null);
+   const withholdFeedPhoto = useCallback((id:string) => {
+@@ -1008,8 +1022,10 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
+   };
+ 
+   const { visibleProducts, withheldCatalogProductIds } = useMemo(() => {
+-    if(!catalogVisible)return {visibleProducts:[] as Product[],withheldCatalogProductIds:new Set<string>()};
++    const removedIds=confirmedOwnerRemovals?.scope===catalogScope?confirmedOwnerRemovals.ids:undefined;
++    if(!catalogVisible)return {visibleProducts:[] as Product[],withheldCatalogProductIds:new Set<string>(removedIds)};
+     const withheld = new Set(moderationHiddenProductIds);
++    for(const id of removedIds??[])withheld.add(id);
+     if (feedWindow && feedWindow.owner===viewerId && feedWindow.marker===feedSessionMarker &&
+         feedDetailWithheld?.revision===feedWindow.revision) {
+       for(const id of feedDetailWithheld.ids) withheld.add(id);
+@@ -1023,7 +1039,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
+       return false;
+     });
+     return { visibleProducts: visible, withheldCatalogProductIds: withheld };
+-  }, [catalogVisible,products, canShowSeller, moderationHiddenProductIds,feedWindow,viewerId,feedSessionMarker,feedDetailWithheld]);
++  }, [catalogVisible,products, canShowSeller, moderationHiddenProductIds,feedWindow,viewerId,feedSessionMarker,feedDetailWithheld,confirmedOwnerRemovals,catalogScope]);
+ 
+   const feedCatalogWindow = useMemo(() => feedWindow && feedWindow.owner===viewerId && feedWindow.marker===feedSessionMarker
+     ? {revision:feedWindow.revision,after:feedWindow.after} : null,[feedWindow,viewerId,feedSessionMarker]);
+@@ -1037,7 +1053,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
+     () => ({
+       products: visibleProducts,
+       withheldCatalogProductIds,
+-      feedCatalogWindow, withholdFeedPhoto,
++      feedCatalogWindow, withholdFeedPhoto, recordConfirmedOwnerRemoval,
+       sellerProfiles:catalogVisible?sellerProfiles:{},
+       likedIds: viewerId && reactionOwner === viewerId ? likedIds : EMPTY_IDS,
+       savedIds: viewerId && reactionOwner === viewerId ? savedIds : EMPTY_IDS,
+@@ -1071,7 +1087,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
+       visibleProducts,
+       catalogVisible,
+       withheldCatalogProductIds,
+-      feedCatalogWindow, withholdFeedPhoto,
++      feedCatalogWindow, withholdFeedPhoto, recordConfirmedOwnerRemoval,
+       sellerProfiles,
+       likedIds,
+       savedIds,
+diff --git a/lib/ownerPostRemoval.ts b/lib/ownerPostRemoval.ts
+new file mode 100644
+index 0000000..058057d
+--- /dev/null
++++ b/lib/ownerPostRemoval.ts
+@@ -0,0 +1,68 @@
++import {isStagingPhotoUpload} from "./stagingHeicUpload.ts";
++import {ownerPhotoReadAuthorization} from "./ownerProfilePosts.ts";
++import {catalogReadWithDeadline} from "./catalogReadDeadline.ts";
++
++const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
++export const OWNER_POST_REMOVAL_ENABLED=process.env.EXPO_PUBLIC_PENCHANT_OWNER_POST_REMOVAL==="1";
++export function ownerPostRemovalAllowed(options:{
++  enabled:boolean; project:string|undefined; accountRequired:boolean; ownerDetail:boolean;
++  ownerId:string|null|undefined; viewerId:string|null|undefined; marker:string|null|undefined; postId:string;
++}){
++  return options.enabled&&isStagingPhotoUpload(options.project)&&options.accountRequired&&options.ownerDetail&&
++    typeof options.ownerId==="string"&&uuid.test(options.ownerId)&&options.ownerId===options.viewerId&&uuid.test(options.postId)&&
++    !!options.marker&&ownerPhotoReadAuthorization({id:options.ownerId,marker:options.marker},{user:{id:options.ownerId},access_token:options.marker})!==null;
++}
++export type OwnerRemovalScope={ownerId:string; marker:string;postId:string};
++// Hide a confirmed removal only within the same live owner/catalog session;
++// a delayed callback cannot retire another account's photos.
++export function ownerRemovalMatchesCatalogScope(scope:OwnerRemovalScope,current:{viewerId:string|undefined;marker:string|undefined}){
++  return uuid.test(scope.postId)&&uuid.test(scope.ownerId)&&!!scope.marker&&
++    current.viewerId===scope.ownerId&&current.marker===scope.marker;
++}
++type ActiveSession={user?:{id?:unknown}|null;access_token?:unknown}|null|undefined;
++type OwnerRemovalOperation="availability"|"remove"|"check";
++export const OWNER_REMOVAL_RPC:Readonly<Record<OwnerRemovalOperation,string>>={
++  availability:"staging_own_post_removal_available_v1",
++  remove:"remove_staging_own_post_v1",
++  check:"read_staging_own_post_removal_v1",
++};
++type RpcResponse={data:unknown;error?:unknown};
++export type OwnerRemovalTransport={
++  currentSession:()=>Promise<ActiveSession>;
++  request:(name:string,args:{p_post_id:string},authorization:string,signal:AbortSignal)=>PromiseLike<RpcResponse>;
++};
++export type OwnerRemovalResult="eligible"|"unavailable"|"confirmed"|"unconfirmed"|"not-started";
++export function exactOwnerRemovalReceipt(data:unknown,postId:string):boolean{
++  if(!uuid.test(postId)||!data||typeof data!=="object"||Array.isArray(data))return false;
++  const row=data as Record<string,unknown>;
++  return Object.keys(row).sort().join(",")==="cleanup,postId,status"&&row.postId===postId&&
++    row.status==="removed"&&row.cleanup==="pending-operator-review";
++}
++// A captured owner token binds both the write and readback. A timeout or
++// missing acknowledgement is not evidence of deletion, and never triggers
++// an automatic second mutation.
++export async function performOwnerRemoval(scope:OwnerRemovalScope,operation:OwnerRemovalOperation,
++ transport:OwnerRemovalTransport,ownerSignal?:AbortSignal,timeoutMs=8000):Promise<OwnerRemovalResult>{
++  if(!uuid.test(scope.postId)||!uuid.test(scope.ownerId)||ownerSignal?.aborted||!Object.hasOwn(OWNER_REMOVAL_RPC,operation))return "not-started";
++  let dispatched=false;
++  const authorization=async(signal:AbortSignal)=>{
++    const active=await transport.currentSession();
++    const header=ownerPhotoReadAuthorization({id:scope.ownerId,marker:scope.marker},active);
++    if(signal.aborted||ownerSignal?.aborted||!header)throw Error("Owner session unavailable");
++    return header;
++  };
++  try{
++    return await catalogReadWithDeadline(async signal=>{
++      const header=await authorization(signal);
++      if(signal.aborted||ownerSignal?.aborted)return "not-started";
++      dispatched=true;
++      const response=await transport.request(OWNER_REMOVAL_RPC[operation],{p_post_id:scope.postId},header,signal);
++      await authorization(signal);
++      if(response.error)return operation==="availability"?"unavailable":"unconfirmed";
++      if(operation==="availability")return response.data===true?"eligible":"unavailable";
++      return exactOwnerRemovalReceipt(response.data,scope.postId)?"confirmed":"unconfirmed";
++    },timeoutMs,ownerSignal);
++  }catch{
++    return operation==="availability"?"unavailable":dispatched?"unconfirmed":"not-started";
++  }
++}
+diff --git a/scripts/assess-pilot-flag-plan.mjs b/scripts/assess-pilot-flag-plan.mjs
+index 14f9489..c971b6a 100644
+--- a/scripts/assess-pilot-flag-plan.mjs
++++ b/scripts/assess-pilot-flag-plan.mjs
+@@ -282,6 +282,7 @@ export const featurePlan=Object.freeze({
+   jpegPrivacyReview:{flags:[...composer,f("STAGING_WEB_JPEG_DERIVATIVE"),f("STAGING_WEB_JPEG_PRIVACY_REVIEW")],platforms:["web"],meta:["staging_photo_upload_metadata_ready"],check:"Separately authorized private Staging Safari only: a permitted synthetic JPEG with optional metadata receives a locally reviewed copy before Storage. Preserve local draft and caption, reject uncertain generated bytes without raw fallback, confirm exact approved standard color profile or clean envelope. Default off, no other formats, native or anonymization claim."},
+   jpegRecovery:{flags:[...composer,f("STAGING_WEB_JPEG_DERIVATIVE")],platforms:["web"],check:"Current upload 400 reason verified, original retained, explicit retry; no public bucket change."},
+   heicRecovery:{flags:[...composer,f("WEB_STILL_HEIC_COPY")],platforms:["web"],check:"Physical Safari HEIC and JPEG recovery with caption retained."},
++  ownerPostRemoval:{flags:[...account,f("PROFILE_COLLECTIONS"),f("OWNER_PROFILE_POST_TABS"),f("TAGGED_COMPOSER"),f("OWNER_POST_REMOVAL")],meta:["owner_post_removal_metadata_ready"],check:"Separate owner authorization before any disposable Staging test. Remove only a synthetic post with an exact expiring allowlist entry and private bucket, explicit confirmation and read-only receipt recovery; never delete image bytes or a real user's post."},
+   photoHeaderLedger:{flags:[...account,f("FEED_WORDMARK_ONLY"),f("PAGED_DISCOVER"),f("PAGED_PHOTO_WALL"),"EXPO_PUBLIC_ENABLE_LEDGER",f("PHOTO_HEADER_LEDGER")],meta:["private_ledger_owner_policy_verified"],check:"Physical signed-in Feed and three-wide Discover: one Ledger entry in the scrolling heading, correct private feedback section, other routes retain global entry, no guest submission."},
+   privateLedger:{flags:[...account,"EXPO_PUBLIC_ENABLE_LEDGER"],meta:["private_ledger_owner_policy_verified"],check:"Signed-in submit only; other account cannot read; authorized owner digest."},
+   catalogAliasReceipt:{flags:[...composer,f("EXACT_BRAND_SUGGESTION_RANK"),f("EXACT_BRAND_INDEX_LOOKUP"),f("PRODUCT_SUGGESTION_RANK")],
+diff --git a/scripts/assess-private-pilot-evidence.mjs b/scripts/assess-private-pilot-evidence.mjs
+index c579c9b..1a62c23 100644
+--- a/scripts/assess-private-pilot-evidence.mjs
++++ b/scripts/assess-private-pilot-evidence.mjs
+@@ -212,6 +212,12 @@ export const reviewProfiles=Object.freeze({
+     features:["webSourceProblemLedger"],groups:[],suites:["publicSourceHostPrivateLedger","publicSourceHostPrivateLedgerAccountGate","publicSourceHostReviewOn","publicSourceHostReviewOff"],
+     nativeSources:[],device:["physicalSourceProblemBlankFeedback","physicalSourceProblemGuestBoundary","physicalSourceProblemRecovery"],
+   },
++  ownerPostRemoval:{
++    features:["ownerPostRemoval"],groups:[],
++    suites:["ownerPostRemovalConfirm","ownerPostRemovalLost","ownerPostRemovalOff","ownerPostRemovalDenied","webkitParityOwnerPostRemovalConfirm","webkitParityOwnerPostRemovalLost"],
++    nativeSources:["app/[id].tsx","components/OwnerPhotoRemovalAction.tsx","lib/ownerPostRemoval.ts","hooks/ProductsContext.tsx"],
++    device:["physicalOwnerRemovalAllowlistedSyntheticOnly","physicalOwnerRemovalExplicitConfirmCancel","physicalOwnerRemovalLostReceiptRecovery","physicalOwnerRemovalPrivateFileBoundary"],
++  },
+   photoHeaderLedger:{
+     features:["photoHeaderLedger"],groups:[],
+     suites:["photoHeaderLedgerFeedOn","photoHeaderLedgerFeedOff","photoHeaderLedgerSearchOn","photoHeaderLedgerSearchOff","webkitParityPhotoHeaderLedgerFeedOn","webkitParityPhotoHeaderLedgerFeedOff","webkitParityPhotoHeaderLedgerSearchOn","webkitParityPhotoHeaderLedgerSearchOff"],
+@@ -902,6 +908,10 @@ const deviceInstructions=Object.freeze({
+   webRecognitionAmbiguousAndIndexFailure:"Verify two distinct codes, conflicting product/variant rows or an unavailable index produce no automatic tag and allow manual recovery.",
+   webRecognitionDisabledIndependent:"Confirm disabled/legacy controls cannot start the new automatic barcode read. Verify manual local read and printed-label settings are independent.",
+ 
++  physicalOwnerRemovalAllowlistedSyntheticOnly:"Only after separate operator and owner authorization, use a newly generated synthetic disposable test photo and exact expiring Staging account/post allowlist entry. Feature off, nonexistent grant, other owner and guest cannot display the removal control. Never use an existing real user's post.",
++  physicalOwnerRemovalExplicitConfirmCancel:"On the authorized disposable device inspect Cancel and explicit removal confirmation. No mutation until the second deliberate confirmation; confirmed post leaves owner gallery and stays absent on reload.",
++  physicalOwnerRemovalLostReceiptRecovery:"Only in an isolated authorized disposable test, simulate a lost response after commit; use Check removal status, verify one mutation and same-account receipt. Retired session, different account, and recycled ID cannot claim success.",
++  physicalOwnerRemovalPrivateFileBoundary:"On the disposable Staging test verify the bucket stays private and image bytes are not deleted by the post action; cleanup is explicitly pending operator review, not implied complete. Never perform live cleanup under this review.",
+   physicalFeedLedgerScrollAndWordmark:"On the actual authorized phone and disposable signed-in account, scroll Feed: only PENCHANT stays pinned; Ledger, subtitle, and other controls scroll away. Return to top and open the blank feedback form.",
+   physicalDiscoverLedgerScrollAndPhotoWall:"Open Search on the same exact build. One Ledger entry sits above the search bar and three-wide photo grid; scroll through photos, then return to the top. No sticky Ledger, no extra tile captions or overlap.",
+   physicalPhotoHeaderLedgerPrivateReceipt:"On an authorized disposable account submit one synthetic suggestion from each of Feed and Search. Verify the fixed section, no raw address, no duplicate submission, and that ordinary viewers cannot read either entry. Close and return to the same view.",
+@@ -1008,6 +1018,8 @@ const deviceInstructions=Object.freeze({
+   existingNormalAccountUnchanged:"In a separate authorized test, ensure a different normal signed-in account is not replaced by the recovery session.",
+ });
+ const metadataInstructions=Object.freeze({
++  owner_post_removal_metadata_ready:"Run only the read-only candidate shape worksheet after separate authorization in the intended Staging project. Confirm private bucket, exact RPC privileges and relation shape; this does not create an account/post grant, authorize deletion, or verify a device.",
++
+   scoped_photo_search_index_metadata_ready:"Run read-scoped-photo-search-index-capabilities.sql only on separately authorized exact Staging. Check raw trigram and cursor indexes, RLS and authenticated columns; metadata is not a performance or access proof.",
+   scoped_photo_search_authorized_plan_verified:"Separately verify representative authenticated search query plans and measured read latency under actual unchanged RLS. Synthetic restrictive RLS prevented trigram use despite valid indexes; do not substitute an owner plan or weaken RLS.",
+   reviewed_viewer_thumbnail_metadata_ready:"Run only the separate read-reviewed-viewer-thumbnail-capabilities.sql against the separately authorized exact Staging project. The metadata-only result must be true and cannot attest Storage, access or device behavior.",
+@@ -1125,6 +1137,7 @@ function inspectNative(receipt,identity,requiredSources){
+         ...(Object.hasOwn(receipt.fixtures,"scopedTypedDiscover")?["scopedTypedDiscover"]:[]),
+         ...(Object.hasOwn(receipt.fixtures,"searchLedger")?["searchLedger"]:[]),
+         ...(Object.hasOwn(receipt.fixtures,"photoHeaderLedger")?["photoHeaderLedger"]:[]),
++        ...(Object.hasOwn(receipt.fixtures,"ownerPostRemoval")?["ownerPostRemoval"]:[]),
+         ...(Object.hasOwn(receipt.fixtures,"categoryLedger")?["categoryLedger"]:[]),
+         ...(Object.hasOwn(receipt.fixtures,"windowedDiscover")?["windowedDiscover"]:[]),
+         ...(Object.hasOwn(receipt.fixtures,"windowedTypedDiscover")?["windowedTypedDiscover"]:[]),
+@@ -1144,6 +1157,7 @@ function inspectNative(receipt,identity,requiredSources){
+       (!Object.hasOwn(receipt.fixtures,"categoryLedger")||(receipt.fixtures.categoryLedger===true&&receipt.fixtures.taggedComposer===true))&&
+       (!Object.hasOwn(receipt.fixtures,"searchLedger")||(receipt.fixtures.searchLedger===true&&receipt.fixtures.taggedComposer===true))&&
+       (!Object.hasOwn(receipt.fixtures,"photoHeaderLedger")||receipt.fixtures.photoHeaderLedger===true)&&
++      (!Object.hasOwn(receipt.fixtures,"ownerPostRemoval")||receipt.fixtures.ownerPostRemoval===true)&&
+       (!Object.hasOwn(receipt.fixtures,"scopedTypedDiscover")||(receipt.fixtures.scopedTypedDiscover===true&&receipt.fixtures.reviewedCommunity===true&&receipt.fixtures.taggedComposer===true))&&
+       (!Object.hasOwn(receipt.fixtures,"ledgerRecognition")||(receipt.fixtures.ledgerRecognition===true&&receipt.fixtures.iosVisionAdapter===true&&receipt.fixtures.taggedComposer===true&&receipt.fixtures.retailBarcode===true))&&
+       (!Object.hasOwn(receipt.fixtures,"photoFirstRelatedWall")||(receipt.fixtures.photoFirstRelatedWall===true&&receipt.fixtures.reviewedCommunity===true&&receipt.fixtures.taggedComposer===true))&&
+@@ -1322,6 +1336,8 @@ export function assessPrivatePilotEvidence({
+   const windowedTypedDiscoverFixtureMatched=!windowedTypedDiscoverFixtureRequired||nativeReceipt?.fixtures?.windowedTypedDiscover===true;
+   const categoryLedgerFixtureRequired=platform!=="web"&&profiles.includes("ledgerCategoryDiagnostic");
+   const categoryLedgerFixtureMatched=!categoryLedgerFixtureRequired||nativeReceipt?.fixtures?.categoryLedger===true;
++  const ownerPostRemovalFixtureRequired=platform!=="web"&&profiles.includes("ownerPostRemoval");
++  const ownerPostRemovalFixtureMatched=!ownerPostRemovalFixtureRequired||nativeReceipt?.fixtures?.ownerPostRemoval===true;
+   const photoHeaderLedgerFixtureRequired=platform!=="web"&&profiles.includes("photoHeaderLedger");
+   const photoHeaderLedgerFixtureMatched=!photoHeaderLedgerFixtureRequired||nativeReceipt?.fixtures?.photoHeaderLedger===true;
+   const searchLedgerFixtureRequired=platform!=="web"&&profiles.includes("ledgerSearchDiagnostic");
+@@ -1356,8 +1372,8 @@ export function assessPrivatePilotEvidence({
+   const analyticsSessionFenceFixtureMatched=!analyticsSessionFenceFixtureRequired||nativeReceipt?.fixtures?.analyticsSessionFence===true;
+   const fallbackCanonicalAffinityFixtureRequired=platform!=="web"&&profiles.includes("fallbackCanonicalAffinity");
+   const fallbackCanonicalAffinityFixtureMatched=!fallbackCanonicalAffinityFixtureRequired||nativeReceipt?.fixtures?.fallbackCanonicalAffinity===true;
+-  const missingNativeFixtures=[...corePhotoPilotMissingFixtures,...(!analyticsSessionFenceFixtureMatched?["analytics-session-fence-fixture"]:[]),...(!fragrancePrintedFormatFixtureMatched?["fragrance-printed-format-fixture"]:[]),...(!creatorTaggedFragranceFixtureMatched?["creator-tagged-fragrance-fixture"]:[]),...(!watchPrintedReferenceFixtureMatched?["watch-printed-reference-fixture"]:[]),...(!creatorTaggedWatchFixtureMatched?["creator-tagged-watch-fixture"]:[]),...(!fishingPrintedParentFixtureMatched?["fishing-printed-parent-fixture"]:[]),...(!creatorTaggedFishingFixtureMatched?["creator-tagged-fishing-fixture"]:[]),...(!creatorLabelRelatedFixtureMatched?["creator-label-related-fixture"]:[]),...(!creatorTaggedClothingFixtureMatched?["creator-tagged-clothing-fixture"]:[]),...(!creatorTaggedVehicleFixtureMatched?["creator-tagged-vehicle-fixture"]:[]),...(!creatorTaggedElectronicsFixtureMatched?["creator-tagged-electronics-fixture"]:[]),...(!creatorPostContextEditFixtureMatched?["creator-post-context-edit-fixture"]:[]),...(!categoryLedgerFixtureMatched?["category-ledger-fixture"]:[]),...(!creatorTaggedFoodFixtureMatched?["creator-tagged-food-fixture"]:[]),...(!creatorTaggedEnergyFixtureMatched?["creator-tagged-energy-fixture"]:[]),...(!reviewedPrivateCreatorWallFixtureMatched?["reviewed-viewer-wall-fixture"]:[]),...(!reviewedPrivateCreatorTagsFixtureMatched?["reviewed-private-creator-tags-fixture"]:[]),...(!rootCategoryContinuationFixtureMatched?["root-category-continuation-fixture"]:[]),...(!rootCategoryDirectoryFixtureMatched?["root-category-directory-fixture"]:[]),...(!reviewedStarterClothingFixtureMatched?["reviewed-starter-clothing-fixture"]:[]),...(!reviewedBrandNameHintFixtureMatched?["reviewed-brand-name-hint-fixture"]:[]),...(!reviewedWaterCoffeeLabelFixtureMatched?["reviewed-water-coffee-label-fixture","ios-vision-adapter-fixture"]:[]),...(!typedBarcodeLedgerFixtureMatched?["typed-barcode-ledger-fixture"]:[]),...(!officialSourceFixtureMatched?["official-product-source-fixture"]:[]),...(!typedBarcodeFixtureMatched?["typed-barcode-review-fixture"]:[]),...(!reviewedNonFoodFixtureMatched?["reviewed-native-nonfood-fixture"]:[]),...(!fallbackCanonicalAffinityFixtureMatched?["fallback-canonical-affinity-fixture"]:[]),...(!olderPublicLabelFixtureMatched?["older-public-label-fixture"]:[]),...(!creatorTaggedFitnessFixtureMatched?["creator-tagged-fitness-fixture"]:[]),...(!creatorTaggedWorkshopFixtureMatched?["creator-tagged-workshop-fixture"]:[]),...(!creatorTaggedHomeFixtureMatched?["creator-tagged-home-fixture"]:[]),...(!nativeCollectionDragFixtureMatched?["native-collection-drag-fixture"]:[]),...(!catalogAliasReceiptFixtureMatched?["catalog-alias-receipt-fixture"]:[]),...(!windowedCategoryFixtureMatched?["windowed-category-fixture"]:[]),...(!foregroundPrintedFixtureMatched?["foreground-printed-product-fixture"]:[]),...(!windowedDiscoverFixtureMatched?["windowed-discover-fixture"]:[]),...(!windowedTypedDiscoverFixtureMatched?["windowed-typed-discover-fixture"]:[]),...(!searchLedgerFixtureMatched?["search-ledger-fixture"]:[]),...(!photoHeaderLedgerFixtureMatched?["photo-header-ledger-fixture"]:[]),...(!scopedTypedDiscoverFixtureMatched?["scoped-typed-discover-fixture"]:[]),...(!recognitionLedgerFixtureMatched?["recognition-ledger-fixture"]:[]),...(!relatedWallFixtureMatched?["photo-first-related-wall-fixture"]:[]),...(!brandWallServerPagesFixtureMatched?["brand-wall-server-pages-fixture"]:[]),...(!brandWallFixtureMatched?["brand-wall-fixture"]:[]),...(!creatorWallServerPagesFixtureMatched?["creator-wall-server-pages-fixture"]:[]),...(!creatorWallExpansionFixtureMatched?["creator-wall-expansion-fixture"]:[]),...(!creatorWallFixtureMatched?["creator-wall-fixture"]:[]),...(!followingContinuationFixtureMatched?["following-continuation-fixture"]:[]),...(!photoFirstFeedCardFixtureMatched?["photo-first-feed-card-fixture"]:[]),...(!privateStoryCaptionFixtureMatched?["caption-fixture"]:[]),...(!publicSourceHostFixtureMatched?["public-source-host-fixture"]:[]),...(!manufacturerModelFixtureMatched?["manufacturer-model-fixture"]:[]),...(!reviewedCommunityFixtureMatched?["reviewed-community-photo-fixture"]:[]),...(!reviewedViewerPhotoFixtureMatched?["reviewed-viewer-photo-fixture"]:[]),...(!cloudCollectionsFixtureMatched?["cloud-private-collections-fixture"]:[]),...(!catalogNavigationFixtureMatched?["catalog-navigation-fixture"]:[]),...(!fashionContinuationFixtureMatched?["fashion-continuation-fixture"]:[]),...(!practiceArtworkFixtureMatched?["discovery-practice-artwork-fixture"]:[]),...(!creatorToolsFixtureMatched?["creator-photo-tools-fixture"]:[]),...(!nativeVisionFixtureMatched?["ios-vision-full-flags-fixture"]:[]),...(!retailNativeFixtureMatched?["automatic-retail-barcode-fixture"]:[]),...(!nativeSizeCopyFixtureMatched?["native-size-copy-fixture"]:[])];
+-  const complete=plan.unavailable.length===0&&corePhotoPilotFixturesMatched&&analyticsSessionFenceFixtureMatched&&fragrancePrintedFormatFixtureMatched&&creatorTaggedFragranceFixtureMatched&&watchPrintedReferenceFixtureMatched&&creatorTaggedWatchFixtureMatched&&fishingPrintedParentFixtureMatched&&creatorTaggedFishingFixtureMatched&&creatorLabelRelatedFixtureMatched&&creatorTaggedClothingFixtureMatched&&creatorTaggedVehicleFixtureMatched&&creatorTaggedElectronicsFixtureMatched&&creatorPostContextEditFixtureMatched&&categoryLedgerFixtureMatched&&creatorTaggedFoodFixtureMatched&&creatorTaggedEnergyFixtureMatched&&reviewedPrivateCreatorTagsFixtureMatched&&rootCategoryContinuationFixtureMatched&&rootCategoryDirectoryFixtureMatched&&reviewedStarterClothingFixtureMatched&&reviewedBrandNameHintFixtureMatched&&reviewedWaterCoffeeLabelFixtureMatched&&typedBarcodeLedgerFixtureMatched&&officialSourceFixtureMatched&&typedBarcodeFixtureMatched&&reviewedNonFoodFixtureMatched&&fallbackCanonicalAffinityFixtureMatched&&browser.gate.passed&&(platform==="web"||native.matched)&&retailNativeFixtureMatched&&nativeSizeCopyFixtureMatched&&nativeVisionFixtureMatched&&creatorToolsFixtureMatched&&practiceArtworkFixtureMatched&&fashionContinuationFixtureMatched&&catalogNavigationFixtureMatched&&cloudCollectionsFixtureMatched&&reviewedViewerPhotoFixtureMatched&&reviewedCommunityFixtureMatched&&manufacturerModelFixtureMatched&&publicSourceHostFixtureMatched&&privateStoryCaptionFixtureMatched&&photoFirstFeedCardFixtureMatched&&followingContinuationFixtureMatched&&creatorWallFixtureMatched&&creatorWallExpansionFixtureMatched&&creatorWallServerPagesFixtureMatched&&brandWallFixtureMatched&&brandWallServerPagesFixtureMatched&&relatedWallFixtureMatched&&recognitionLedgerFixtureMatched&&scopedTypedDiscoverFixtureMatched&&searchLedgerFixtureMatched&&photoHeaderLedgerFixtureMatched&&windowedDiscoverFixtureMatched&&windowedTypedDiscoverFixtureMatched&&olderPublicLabelFixtureMatched&&creatorTaggedFitnessFixtureMatched&&creatorTaggedWorkshopFixtureMatched&&creatorTaggedHomeFixtureMatched&&nativeCollectionDragFixtureMatched&&catalogAliasReceiptFixtureMatched&&windowedCategoryFixtureMatched&&foregroundPrintedFixtureMatched&&
++  const missingNativeFixtures=[...corePhotoPilotMissingFixtures,...(!analyticsSessionFenceFixtureMatched?["analytics-session-fence-fixture"]:[]),...(!fragrancePrintedFormatFixtureMatched?["fragrance-printed-format-fixture"]:[]),...(!creatorTaggedFragranceFixtureMatched?["creator-tagged-fragrance-fixture"]:[]),...(!watchPrintedReferenceFixtureMatched?["watch-printed-reference-fixture"]:[]),...(!creatorTaggedWatchFixtureMatched?["creator-tagged-watch-fixture"]:[]),...(!fishingPrintedParentFixtureMatched?["fishing-printed-parent-fixture"]:[]),...(!creatorTaggedFishingFixtureMatched?["creator-tagged-fishing-fixture"]:[]),...(!creatorLabelRelatedFixtureMatched?["creator-label-related-fixture"]:[]),...(!creatorTaggedClothingFixtureMatched?["creator-tagged-clothing-fixture"]:[]),...(!creatorTaggedVehicleFixtureMatched?["creator-tagged-vehicle-fixture"]:[]),...(!creatorTaggedElectronicsFixtureMatched?["creator-tagged-electronics-fixture"]:[]),...(!creatorPostContextEditFixtureMatched?["creator-post-context-edit-fixture"]:[]),...(!categoryLedgerFixtureMatched?["category-ledger-fixture"]:[]),...(!creatorTaggedFoodFixtureMatched?["creator-tagged-food-fixture"]:[]),...(!creatorTaggedEnergyFixtureMatched?["creator-tagged-energy-fixture"]:[]),...(!reviewedPrivateCreatorWallFixtureMatched?["reviewed-viewer-wall-fixture"]:[]),...(!reviewedPrivateCreatorTagsFixtureMatched?["reviewed-private-creator-tags-fixture"]:[]),...(!rootCategoryContinuationFixtureMatched?["root-category-continuation-fixture"]:[]),...(!rootCategoryDirectoryFixtureMatched?["root-category-directory-fixture"]:[]),...(!reviewedStarterClothingFixtureMatched?["reviewed-starter-clothing-fixture"]:[]),...(!reviewedBrandNameHintFixtureMatched?["reviewed-brand-name-hint-fixture"]:[]),...(!reviewedWaterCoffeeLabelFixtureMatched?["reviewed-water-coffee-label-fixture","ios-vision-adapter-fixture"]:[]),...(!typedBarcodeLedgerFixtureMatched?["typed-barcode-ledger-fixture"]:[]),...(!officialSourceFixtureMatched?["official-product-source-fixture"]:[]),...(!typedBarcodeFixtureMatched?["typed-barcode-review-fixture"]:[]),...(!reviewedNonFoodFixtureMatched?["reviewed-native-nonfood-fixture"]:[]),...(!fallbackCanonicalAffinityFixtureMatched?["fallback-canonical-affinity-fixture"]:[]),...(!olderPublicLabelFixtureMatched?["older-public-label-fixture"]:[]),...(!creatorTaggedFitnessFixtureMatched?["creator-tagged-fitness-fixture"]:[]),...(!creatorTaggedWorkshopFixtureMatched?["creator-tagged-workshop-fixture"]:[]),...(!creatorTaggedHomeFixtureMatched?["creator-tagged-home-fixture"]:[]),...(!nativeCollectionDragFixtureMatched?["native-collection-drag-fixture"]:[]),...(!catalogAliasReceiptFixtureMatched?["catalog-alias-receipt-fixture"]:[]),...(!windowedCategoryFixtureMatched?["windowed-category-fixture"]:[]),...(!foregroundPrintedFixtureMatched?["foreground-printed-product-fixture"]:[]),...(!windowedDiscoverFixtureMatched?["windowed-discover-fixture"]:[]),...(!windowedTypedDiscoverFixtureMatched?["windowed-typed-discover-fixture"]:[]),...(!searchLedgerFixtureMatched?["search-ledger-fixture"]:[]),...(!photoHeaderLedgerFixtureMatched?["photo-header-ledger-fixture"]:[]),...(!ownerPostRemovalFixtureMatched?["owner-post-removal-fixture"]:[]),...(!scopedTypedDiscoverFixtureMatched?["scoped-typed-discover-fixture"]:[]),...(!recognitionLedgerFixtureMatched?["recognition-ledger-fixture"]:[]),...(!relatedWallFixtureMatched?["photo-first-related-wall-fixture"]:[]),...(!brandWallServerPagesFixtureMatched?["brand-wall-server-pages-fixture"]:[]),...(!brandWallFixtureMatched?["brand-wall-fixture"]:[]),...(!creatorWallServerPagesFixtureMatched?["creator-wall-server-pages-fixture"]:[]),...(!creatorWallExpansionFixtureMatched?["creator-wall-expansion-fixture"]:[]),...(!creatorWallFixtureMatched?["creator-wall-fixture"]:[]),...(!followingContinuationFixtureMatched?["following-continuation-fixture"]:[]),...(!photoFirstFeedCardFixtureMatched?["photo-first-feed-card-fixture"]:[]),...(!privateStoryCaptionFixtureMatched?["caption-fixture"]:[]),...(!publicSourceHostFixtureMatched?["public-source-host-fixture"]:[]),...(!manufacturerModelFixtureMatched?["manufacturer-model-fixture"]:[]),...(!reviewedCommunityFixtureMatched?["reviewed-community-photo-fixture"]:[]),...(!reviewedViewerPhotoFixtureMatched?["reviewed-viewer-photo-fixture"]:[]),...(!cloudCollectionsFixtureMatched?["cloud-private-collections-fixture"]:[]),...(!catalogNavigationFixtureMatched?["catalog-navigation-fixture"]:[]),...(!fashionContinuationFixtureMatched?["fashion-continuation-fixture"]:[]),...(!practiceArtworkFixtureMatched?["discovery-practice-artwork-fixture"]:[]),...(!creatorToolsFixtureMatched?["creator-photo-tools-fixture"]:[]),...(!nativeVisionFixtureMatched?["ios-vision-full-flags-fixture"]:[]),...(!retailNativeFixtureMatched?["automatic-retail-barcode-fixture"]:[]),...(!nativeSizeCopyFixtureMatched?["native-size-copy-fixture"]:[])];
++  const complete=plan.unavailable.length===0&&corePhotoPilotFixturesMatched&&analyticsSessionFenceFixtureMatched&&fragrancePrintedFormatFixtureMatched&&creatorTaggedFragranceFixtureMatched&&watchPrintedReferenceFixtureMatched&&creatorTaggedWatchFixtureMatched&&fishingPrintedParentFixtureMatched&&creatorTaggedFishingFixtureMatched&&creatorLabelRelatedFixtureMatched&&creatorTaggedClothingFixtureMatched&&creatorTaggedVehicleFixtureMatched&&creatorTaggedElectronicsFixtureMatched&&creatorPostContextEditFixtureMatched&&categoryLedgerFixtureMatched&&creatorTaggedFoodFixtureMatched&&creatorTaggedEnergyFixtureMatched&&reviewedPrivateCreatorTagsFixtureMatched&&rootCategoryContinuationFixtureMatched&&rootCategoryDirectoryFixtureMatched&&reviewedStarterClothingFixtureMatched&&reviewedBrandNameHintFixtureMatched&&reviewedWaterCoffeeLabelFixtureMatched&&typedBarcodeLedgerFixtureMatched&&officialSourceFixtureMatched&&typedBarcodeFixtureMatched&&reviewedNonFoodFixtureMatched&&fallbackCanonicalAffinityFixtureMatched&&browser.gate.passed&&(platform==="web"||native.matched)&&retailNativeFixtureMatched&&nativeSizeCopyFixtureMatched&&nativeVisionFixtureMatched&&creatorToolsFixtureMatched&&practiceArtworkFixtureMatched&&fashionContinuationFixtureMatched&&catalogNavigationFixtureMatched&&cloudCollectionsFixtureMatched&&reviewedViewerPhotoFixtureMatched&&reviewedCommunityFixtureMatched&&manufacturerModelFixtureMatched&&publicSourceHostFixtureMatched&&privateStoryCaptionFixtureMatched&&photoFirstFeedCardFixtureMatched&&followingContinuationFixtureMatched&&creatorWallFixtureMatched&&creatorWallExpansionFixtureMatched&&creatorWallServerPagesFixtureMatched&&brandWallFixtureMatched&&brandWallServerPagesFixtureMatched&&relatedWallFixtureMatched&&recognitionLedgerFixtureMatched&&scopedTypedDiscoverFixtureMatched&&searchLedgerFixtureMatched&&photoHeaderLedgerFixtureMatched&&ownerPostRemovalFixtureMatched&&windowedDiscoverFixtureMatched&&windowedTypedDiscoverFixtureMatched&&olderPublicLabelFixtureMatched&&creatorTaggedFitnessFixtureMatched&&creatorTaggedWorkshopFixtureMatched&&creatorTaggedHomeFixtureMatched&&nativeCollectionDragFixtureMatched&&catalogAliasReceiptFixtureMatched&&windowedCategoryFixtureMatched&&foregroundPrintedFixtureMatched&&
+     metadataChecks.every(x=>x.status==="operator-attested")&&deviceChecks.every(x=>x.status==="operator-attested");
+   const missingMetadata=metadataChecks.filter(x=>x.status!=="operator-attested").map(x=>x.name);
+   const missingDevice=deviceChecks.filter(x=>x.status!=="operator-attested").map(x=>x.name);
+@@ -1373,7 +1389,7 @@ export function assessPrivatePilotEvidence({
+   return {scope:"private Staging review only; no hosted services accessed",sourceSha:identity.sourceSha,sourceTree:identity.sourceTree,platform,profiles,
+     state:plan.unavailable.length?"platform-incompatible":complete?"evidence-complete-for-review":"review-blocked",
+     deploymentAuthorized:false,physicalDeviceIndependentlyVerified:false,
+-    plan,browserGate:browser.gate,nativeSources:{...native,corePhotoPilotRequired,corePhotoPilotFixturesMatched,analyticsSessionFenceFixtureRequired,analyticsSessionFenceFixtureMatched,fragrancePrintedFormatFixtureRequired,fragrancePrintedFormatFixtureMatched,creatorTaggedFragranceFixtureRequired,creatorTaggedFragranceFixtureMatched,watchPrintedReferenceFixtureRequired,watchPrintedReferenceFixtureMatched,creatorTaggedWatchFixtureRequired,creatorTaggedWatchFixtureMatched,fishingPrintedParentFixtureRequired,fishingPrintedParentFixtureMatched,creatorTaggedFishingFixtureRequired,creatorTaggedFishingFixtureMatched,creatorLabelRelatedFixtureRequired,creatorLabelRelatedFixtureMatched,creatorTaggedClothingFixtureRequired,creatorTaggedClothingFixtureMatched,creatorTaggedVehicleFixtureRequired,creatorTaggedVehicleFixtureMatched,creatorTaggedElectronicsFixtureRequired,creatorTaggedElectronicsFixtureMatched,creatorPostContextEditFixtureRequired,creatorPostContextEditFixtureMatched,categoryLedgerFixtureRequired,categoryLedgerFixtureMatched,creatorTaggedFoodFixtureRequired,creatorTaggedFoodFixtureMatched,creatorTaggedEnergyFixtureRequired,creatorTaggedEnergyFixtureMatched,reviewedPrivateCreatorTagsFixtureRequired,reviewedPrivateCreatorTagsFixtureMatched,rootCategoryContinuationFixtureRequired,rootCategoryContinuationFixtureMatched,rootCategoryDirectoryFixtureRequired,rootCategoryDirectoryFixtureMatched,reviewedStarterClothingFixtureRequired,reviewedStarterClothingFixtureMatched,reviewedBrandNameHintFixtureRequired,reviewedBrandNameHintFixtureMatched,reviewedWaterCoffeeLabelFixtureRequired,reviewedWaterCoffeeLabelFixtureMatched,typedBarcodeLedgerFixtureRequired,typedBarcodeLedgerFixtureMatched,officialSourceFixtureRequired,officialSourceFixtureMatched,typedBarcodeFixtureRequired,typedBarcodeFixtureMatched,reviewedNonFoodFixtureRequired,reviewedNonFoodFixtureMatched,fallbackCanonicalAffinityFixtureRequired,fallbackCanonicalAffinityFixtureMatched,retailBarcodeFixtureRequired:retailNativeFixtureRequired,retailBarcodeFixtureMatched:retailNativeFixtureMatched,nativeSizeCopyFixtureRequired,nativeSizeCopyFixtureMatched,nativeVisionFixtureRequired,nativeVisionFixtureMatched,creatorToolsFixtureRequired,creatorToolsFixtureMatched,practiceArtworkFixtureRequired,practiceArtworkFixtureMatched,catalogNavigationFixtureRequired,catalogNavigationFixtureMatched,cloudCollectionsFixtureRequired,cloudCollectionsFixtureMatched,reviewedViewerPhotoFixtureRequired,reviewedViewerPhotoFixtureMatched,reviewedCommunityFixtureRequired,reviewedCommunityFixtureMatched,manufacturerModelFixtureRequired,manufacturerModelFixtureMatched,publicSourceHostFixtureRequired,publicSourceHostFixtureMatched,privateStoryCaptionFixtureRequired,privateStoryCaptionFixtureMatched,photoFirstFeedCardFixtureRequired,photoFirstFeedCardFixtureMatched,followingContinuationFixtureRequired,followingContinuationFixtureMatched,creatorWallFixtureRequired,creatorWallFixtureMatched,creatorWallExpansionFixtureRequired,creatorWallExpansionFixtureMatched,creatorWallServerPagesFixtureRequired,creatorWallServerPagesFixtureMatched,brandWallFixtureRequired,brandWallFixtureMatched,brandWallServerPagesFixtureRequired,brandWallServerPagesFixtureMatched,relatedWallFixtureRequired,relatedWallFixtureMatched,recognitionLedgerFixtureRequired,recognitionLedgerFixtureMatched,scopedTypedDiscoverFixtureRequired,scopedTypedDiscoverFixtureMatched,searchLedgerFixtureRequired,searchLedgerFixtureMatched,photoHeaderLedgerFixtureRequired,photoHeaderLedgerFixtureMatched,windowedDiscoverFixtureRequired,windowedDiscoverFixtureMatched,windowedTypedDiscoverFixtureRequired,windowedTypedDiscoverFixtureMatched,foregroundPrintedFixtureRequired,foregroundPrintedFixtureMatched,windowedCategoryFixtureRequired,windowedCategoryFixtureMatched,olderPublicLabelFixtureRequired,olderPublicLabelFixtureMatched,creatorTaggedFitnessFixtureRequired,creatorTaggedFitnessFixtureMatched,creatorTaggedWorkshopFixtureRequired,creatorTaggedWorkshopFixtureMatched,creatorTaggedHomeFixtureRequired,creatorTaggedHomeFixtureMatched,nativeCollectionDragFixtureRequired,nativeCollectionDragFixtureMatched,catalogAliasReceiptFixtureRequired,catalogAliasReceiptFixtureMatched},
++    plan,browserGate:browser.gate,nativeSources:{...native,corePhotoPilotRequired,corePhotoPilotFixturesMatched,analyticsSessionFenceFixtureRequired,analyticsSessionFenceFixtureMatched,fragrancePrintedFormatFixtureRequired,fragrancePrintedFormatFixtureMatched,creatorTaggedFragranceFixtureRequired,creatorTaggedFragranceFixtureMatched,watchPrintedReferenceFixtureRequired,watchPrintedReferenceFixtureMatched,creatorTaggedWatchFixtureRequired,creatorTaggedWatchFixtureMatched,fishingPrintedParentFixtureRequired,fishingPrintedParentFixtureMatched,creatorTaggedFishingFixtureRequired,creatorTaggedFishingFixtureMatched,creatorLabelRelatedFixtureRequired,creatorLabelRelatedFixtureMatched,creatorTaggedClothingFixtureRequired,creatorTaggedClothingFixtureMatched,creatorTaggedVehicleFixtureRequired,creatorTaggedVehicleFixtureMatched,creatorTaggedElectronicsFixtureRequired,creatorTaggedElectronicsFixtureMatched,creatorPostContextEditFixtureRequired,creatorPostContextEditFixtureMatched,categoryLedgerFixtureRequired,categoryLedgerFixtureMatched,creatorTaggedFoodFixtureRequired,creatorTaggedFoodFixtureMatched,creatorTaggedEnergyFixtureRequired,creatorTaggedEnergyFixtureMatched,reviewedPrivateCreatorTagsFixtureRequired,reviewedPrivateCreatorTagsFixtureMatched,rootCategoryContinuationFixtureRequired,rootCategoryContinuationFixtureMatched,rootCategoryDirectoryFixtureRequired,rootCategoryDirectoryFixtureMatched,reviewedStarterClothingFixtureRequired,reviewedStarterClothingFixtureMatched,reviewedBrandNameHintFixtureRequired,reviewedBrandNameHintFixtureMatched,reviewedWaterCoffeeLabelFixtureRequired,reviewedWaterCoffeeLabelFixtureMatched,typedBarcodeLedgerFixtureRequired,typedBarcodeLedgerFixtureMatched,officialSourceFixtureRequired,officialSourceFixtureMatched,typedBarcodeFixtureRequired,typedBarcodeFixtureMatched,reviewedNonFoodFixtureRequired,reviewedNonFoodFixtureMatched,fallbackCanonicalAffinityFixtureRequired,fallbackCanonicalAffinityFixtureMatched,retailBarcodeFixtureRequired:retailNativeFixtureRequired,retailBarcodeFixtureMatched:retailNativeFixtureMatched,nativeSizeCopyFixtureRequired,nativeSizeCopyFixtureMatched,nativeVisionFixtureRequired,nativeVisionFixtureMatched,creatorToolsFixtureRequired,creatorToolsFixtureMatched,practiceArtworkFixtureRequired,practiceArtworkFixtureMatched,catalogNavigationFixtureRequired,catalogNavigationFixtureMatched,cloudCollectionsFixtureRequired,cloudCollectionsFixtureMatched,reviewedViewerPhotoFixtureRequired,reviewedViewerPhotoFixtureMatched,reviewedCommunityFixtureRequired,reviewedCommunityFixtureMatched,manufacturerModelFixtureRequired,manufacturerModelFixtureMatched,publicSourceHostFixtureRequired,publicSourceHostFixtureMatched,privateStoryCaptionFixtureRequired,privateStoryCaptionFixtureMatched,photoFirstFeedCardFixtureRequired,photoFirstFeedCardFixtureMatched,followingContinuationFixtureRequired,followingContinuationFixtureMatched,creatorWallFixtureRequired,creatorWallFixtureMatched,creatorWallExpansionFixtureRequired,creatorWallExpansionFixtureMatched,creatorWallServerPagesFixtureRequired,creatorWallServerPagesFixtureMatched,brandWallFixtureRequired,brandWallFixtureMatched,brandWallServerPagesFixtureRequired,brandWallServerPagesFixtureMatched,relatedWallFixtureRequired,relatedWallFixtureMatched,recognitionLedgerFixtureRequired,recognitionLedgerFixtureMatched,scopedTypedDiscoverFixtureRequired,scopedTypedDiscoverFixtureMatched,searchLedgerFixtureRequired,searchLedgerFixtureMatched,photoHeaderLedgerFixtureRequired,photoHeaderLedgerFixtureMatched,ownerPostRemovalFixtureRequired,ownerPostRemovalFixtureMatched,windowedDiscoverFixtureRequired,windowedDiscoverFixtureMatched,windowedTypedDiscoverFixtureRequired,windowedTypedDiscoverFixtureMatched,foregroundPrintedFixtureRequired,foregroundPrintedFixtureMatched,windowedCategoryFixtureRequired,windowedCategoryFixtureMatched,olderPublicLabelFixtureRequired,olderPublicLabelFixtureMatched,creatorTaggedFitnessFixtureRequired,creatorTaggedFitnessFixtureMatched,creatorTaggedWorkshopFixtureRequired,creatorTaggedWorkshopFixtureMatched,creatorTaggedHomeFixtureRequired,creatorTaggedHomeFixtureMatched,nativeCollectionDragFixtureRequired,nativeCollectionDragFixtureMatched,catalogAliasReceiptFixtureRequired,catalogAliasReceiptFixtureMatched},
+     metadata:{basis:metadata?.basis??"missing",fresh:!!metadata&&fresh(metadata.observedAt,now),acceptedForReview:!!metadataAcceptable,checks:metadataChecks},
+     physicalDevice:{basis:device?.basis??"missing",fresh:!!device&&fresh(device.observedAt,now),acceptedForReview:!!deviceAcceptable,checks:deviceChecks},
+     next:{
+diff --git a/scripts/check-native-pilot.mjs b/scripts/check-native-pilot.mjs
+index d54a39c..81d277d 100644
+--- a/scripts/check-native-pilot.mjs
++++ b/scripts/check-native-pilot.mjs
+@@ -32,7 +32,7 @@ export const CATALOG_NAVIGATION_SOURCES=Object.freeze([
+   "lib/ownerBoundCategoryFacets.ts","lib/ownerBoundPhotoRead.ts","lib/ownerBoundSearchTerms.ts",
+ ]);
+ 
+-export function offlineNativeEnvironment(base, temp, { captionFixture = false, taggedComposerFixture = false, retailBarcodeFixture = false, automaticRetailBarcodeFixture = false, reviewedNativeNonFoodFixture=false,typedBarcodeReviewFixture=false,syntheticNativeVisualFixture=false,typedBarcodeLedgerFixture=false,officialProductSourceFixture=false,reviewedWaterCoffeeLabelFixture=false,reviewedAudioLabelFixture=false,reviewedCoffeeParentLabelFixture=false,reviewedStarterClothingFixture=false,reviewedBrandNameHintFixture=false, nativeSizeCopyFixture=false,iosVisionAdapterFixture=false,iosVisionCatalogFixture=false,creatorPhotoToolsFixture=false,discoveryPracticeFixture=false,fashionContinuationFixture=false,catalogNavigationFixture=false,analyticsSessionFenceFixture=false,photoFirstAffinityFixture=false,productSuggestionRankFixture=false,cloudPrivateCollectionsFixture=false,reviewedViewerPhotoFixture=false,reviewedViewerWallFixture=false,reviewedCommunityFixture=false,manufacturerModelFixture=false,publicSourceHostFixture=false,photoFirstFeedCardFixture=false,rootCategoryDirectoryFixture=false,rootCategoryContinuationFixture=false,followingContinuationFixture=false,creatorWallFixture=false,creatorWallExpansionFixture=false,creatorWallServerPagesFixture=false,brandWallFixture=false,brandWallServerPagesFixture=false,relatedWallFixture=false,recognitionLedgerFixture=false,scopedTypedDiscoverFixture=false,searchLedgerFixture=false,photoHeaderLedgerFixture=false,categoryLedgerFixture=false,windowedDiscoverFixture=false,windowedTypedDiscoverFixture=false,foregroundPrintedProductFixture=false,windowedCategoryFixture=false,olderPublicLabelFixture=false,creatorTaggedFitnessFixture=false,creatorTaggedWorkshopFixture=false,creatorTaggedHomeFixture=false,reviewedPrivateCreatorTagsFixture=false,creatorTaggedEnergyFixture=false,creatorTaggedFoodFixture=false,creatorTaggedClothingFixture=false,creatorTaggedVehicleFixture=false,fragrancePrintedFormatFixture=false,watchPrintedReferenceFixture=false,fishingPrintedParentFixture=false,creatorTaggedFragranceFixture=false,creatorTaggedWatchFixture=false,creatorTaggedFishingFixture=false,creatorTaggedElectronicsFixture=false,creatorPostContextEditFixture=false,creatorLabelRelatedFixture=false,catalogAliasReceiptFixture=false,fallbackCanonicalAffinityFixture=false,publicPhotoGesturesFixture=false,nativeCollectionDragFixture=false,reviewedGalleryGesturesFixture=false } = {}) {
++export function offlineNativeEnvironment(base, temp, { captionFixture = false, taggedComposerFixture = false, retailBarcodeFixture = false, automaticRetailBarcodeFixture = false, reviewedNativeNonFoodFixture=false,typedBarcodeReviewFixture=false,syntheticNativeVisualFixture=false,typedBarcodeLedgerFixture=false,officialProductSourceFixture=false,reviewedWaterCoffeeLabelFixture=false,reviewedAudioLabelFixture=false,reviewedCoffeeParentLabelFixture=false,reviewedStarterClothingFixture=false,reviewedBrandNameHintFixture=false, nativeSizeCopyFixture=false,iosVisionAdapterFixture=false,iosVisionCatalogFixture=false,creatorPhotoToolsFixture=false,discoveryPracticeFixture=false,fashionContinuationFixture=false,catalogNavigationFixture=false,analyticsSessionFenceFixture=false,photoFirstAffinityFixture=false,productSuggestionRankFixture=false,cloudPrivateCollectionsFixture=false,reviewedViewerPhotoFixture=false,reviewedViewerWallFixture=false,reviewedCommunityFixture=false,manufacturerModelFixture=false,publicSourceHostFixture=false,photoFirstFeedCardFixture=false,rootCategoryDirectoryFixture=false,rootCategoryContinuationFixture=false,followingContinuationFixture=false,creatorWallFixture=false,creatorWallExpansionFixture=false,creatorWallServerPagesFixture=false,brandWallFixture=false,brandWallServerPagesFixture=false,relatedWallFixture=false,recognitionLedgerFixture=false,scopedTypedDiscoverFixture=false,searchLedgerFixture=false,photoHeaderLedgerFixture=false,ownerPostRemovalFixture=false,categoryLedgerFixture=false,windowedDiscoverFixture=false,windowedTypedDiscoverFixture=false,foregroundPrintedProductFixture=false,windowedCategoryFixture=false,olderPublicLabelFixture=false,creatorTaggedFitnessFixture=false,creatorTaggedWorkshopFixture=false,creatorTaggedHomeFixture=false,reviewedPrivateCreatorTagsFixture=false,creatorTaggedEnergyFixture=false,creatorTaggedFoodFixture=false,creatorTaggedClothingFixture=false,creatorTaggedVehicleFixture=false,fragrancePrintedFormatFixture=false,watchPrintedReferenceFixture=false,fishingPrintedParentFixture=false,creatorTaggedFragranceFixture=false,creatorTaggedWatchFixture=false,creatorTaggedFishingFixture=false,creatorTaggedElectronicsFixture=false,creatorPostContextEditFixture=false,creatorLabelRelatedFixture=false,catalogAliasReceiptFixture=false,fallbackCanonicalAffinityFixture=false,publicPhotoGesturesFixture=false,nativeCollectionDragFixture=false,reviewedGalleryGesturesFixture=false } = {}) {
+   const filtered = offlineFixtureParentEnvironment(base, { isolateTemp: true });
+   return {
+     ...filtered,
+@@ -72,6 +72,7 @@ export function offlineNativeEnvironment(base, temp, { captionFixture = false, t
+     ...(foregroundPrintedProductFixture?{EXPO_PUBLIC_PENCHANT_FOREGROUND_PRINTED_PRODUCT_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
+     ...(windowedTypedDiscoverFixture?{EXPO_PUBLIC_PENCHANT_WINDOWED_TYPED_DISCOVER:"1",EXPO_PUBLIC_PENCHANT_TYPED_DISCOVER_DEFAULT_PHOTOS:"1"}:{}),
+     ...(categoryLedgerFixture?{EXPO_PUBLIC_PENCHANT_LEDGER_CATEGORY_DIAGNOSTIC:"1",EXPO_PUBLIC_ENABLE_LEDGER:"1",EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT:"1",EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER:"1",EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1"}:{}),
++    ...(ownerPostRemovalFixture?{EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT:"1",EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_OWNER_PROFILE_POST_TABS:"1",EXPO_PUBLIC_PENCHANT_OWNER_POST_REMOVAL:"1",EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER:"1"}:{}),
+     ...(photoHeaderLedgerFixture?{EXPO_PUBLIC_ENABLE_LEDGER:"1",EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT:"1",EXPO_PUBLIC_PENCHANT_FEED_WORDMARK_ONLY:"1",EXPO_PUBLIC_PENCHANT_PAGED_DISCOVER:"1",EXPO_PUBLIC_PENCHANT_PAGED_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_PHOTO_HEADER_LEDGER:"1"}:{}),
+     ...(searchLedgerFixture?{EXPO_PUBLIC_PENCHANT_LEDGER_SEARCH_DIAGNOSTIC:"1",EXPO_PUBLIC_ENABLE_LEDGER:"1",EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT:"1",EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER:"1",EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY:"1",EXPO_PUBLIC_PENCHANT_PAGED_DISCOVER:"1",EXPO_PUBLIC_PENCHANT_PAGED_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_TYPED_DISCOVER_DEFAULT_PHOTOS:"1",EXPO_PUBLIC_PENCHANT_SCOPED_TYPED_DISCOVER:"1"}:{}),
+     ...(scopedTypedDiscoverFixture?{EXPO_PUBLIC_PENCHANT_SCOPED_TYPED_DISCOVER:"1",EXPO_PUBLIC_PENCHANT_TYPED_DISCOVER_DEFAULT_PHOTOS:"1"}:{}),
+@@ -132,7 +133,7 @@ export async function checkNativePilot(paths, {
+   automaticRetailBarcodeFixture = false,
+   reviewedNativeNonFoodFixture=false,typedBarcodeReviewFixture=false,syntheticNativeVisualFixture=false,typedBarcodeLedgerFixture=false,officialProductSourceFixture=false,reviewedWaterCoffeeLabelFixture=false,reviewedAudioLabelFixture=false,reviewedCoffeeParentLabelFixture=false,reviewedStarterClothingFixture=false,reviewedBrandNameHintFixture=false,
+   nativeSizeCopyFixture=false,
+-  iosVisionAdapterFixture=false,iosVisionCatalogFixture=false,creatorPhotoToolsFixture=false,discoveryPracticeFixture=false,fashionContinuationFixture=false,catalogNavigationFixture=false,analyticsSessionFenceFixture=false,photoFirstAffinityFixture=false,productSuggestionRankFixture=false,cloudPrivateCollectionsFixture=false,reviewedViewerPhotoFixture=false,reviewedViewerWallFixture=false,reviewedCommunityFixture=false,manufacturerModelFixture=false,publicSourceHostFixture=false,photoFirstFeedCardFixture=false,rootCategoryDirectoryFixture=false,rootCategoryContinuationFixture=false,followingContinuationFixture=false,creatorWallFixture=false,creatorWallExpansionFixture=false,creatorWallServerPagesFixture=false,brandWallFixture=false,brandWallServerPagesFixture=false,relatedWallFixture=false,recognitionLedgerFixture=false,scopedTypedDiscoverFixture=false,searchLedgerFixture=false,photoHeaderLedgerFixture=false,categoryLedgerFixture=false,windowedDiscoverFixture=false,windowedTypedDiscoverFixture=false,foregroundPrintedProductFixture=false,windowedCategoryFixture=false,olderPublicLabelFixture=false,creatorTaggedFitnessFixture=false,creatorTaggedWorkshopFixture=false,creatorTaggedHomeFixture=false,reviewedPrivateCreatorTagsFixture=false,creatorTaggedEnergyFixture=false,creatorTaggedFoodFixture=false,creatorTaggedClothingFixture=false,creatorTaggedVehicleFixture=false,fragrancePrintedFormatFixture=false,watchPrintedReferenceFixture=false,fishingPrintedParentFixture=false,creatorTaggedFragranceFixture=false,creatorTaggedWatchFixture=false,creatorTaggedFishingFixture=false,creatorTaggedElectronicsFixture=false,creatorPostContextEditFixture=false,creatorLabelRelatedFixture=false,catalogAliasReceiptFixture=false,fallbackCanonicalAffinityFixture=false,publicPhotoGesturesFixture=false,nativeCollectionDragFixture=false,reviewedGalleryGesturesFixture=false,
++  iosVisionAdapterFixture=false,iosVisionCatalogFixture=false,creatorPhotoToolsFixture=false,discoveryPracticeFixture=false,fashionContinuationFixture=false,catalogNavigationFixture=false,analyticsSessionFenceFixture=false,photoFirstAffinityFixture=false,productSuggestionRankFixture=false,cloudPrivateCollectionsFixture=false,reviewedViewerPhotoFixture=false,reviewedViewerWallFixture=false,reviewedCommunityFixture=false,manufacturerModelFixture=false,publicSourceHostFixture=false,photoFirstFeedCardFixture=false,rootCategoryDirectoryFixture=false,rootCategoryContinuationFixture=false,followingContinuationFixture=false,creatorWallFixture=false,creatorWallExpansionFixture=false,creatorWallServerPagesFixture=false,brandWallFixture=false,brandWallServerPagesFixture=false,relatedWallFixture=false,recognitionLedgerFixture=false,scopedTypedDiscoverFixture=false,searchLedgerFixture=false,photoHeaderLedgerFixture=false,ownerPostRemovalFixture=false,categoryLedgerFixture=false,windowedDiscoverFixture=false,windowedTypedDiscoverFixture=false,foregroundPrintedProductFixture=false,windowedCategoryFixture=false,olderPublicLabelFixture=false,creatorTaggedFitnessFixture=false,creatorTaggedWorkshopFixture=false,creatorTaggedHomeFixture=false,reviewedPrivateCreatorTagsFixture=false,creatorTaggedEnergyFixture=false,creatorTaggedFoodFixture=false,creatorTaggedClothingFixture=false,creatorTaggedVehicleFixture=false,fragrancePrintedFormatFixture=false,watchPrintedReferenceFixture=false,fishingPrintedParentFixture=false,creatorTaggedFragranceFixture=false,creatorTaggedWatchFixture=false,creatorTaggedFishingFixture=false,creatorTaggedElectronicsFixture=false,creatorPostContextEditFixture=false,creatorLabelRelatedFixture=false,catalogAliasReceiptFixture=false,fallbackCanonicalAffinityFixture=false,publicPhotoGesturesFixture=false,nativeCollectionDragFixture=false,reviewedGalleryGesturesFixture=false,
+   run = spawnSync,
+   scratch = requireOfflineScratch,
+ } = {}) {
+@@ -180,7 +181,7 @@ export async function checkNativePilot(paths, {
+       join(root, "node_modules", "expo", "bin", "cli"),
+       "export", "--clear", "--dump-sourcemap", "--platform", "ios", "--platform", "android",
+       "--output-dir", output, "--max-workers", baseEnv.PENCHANT_METRO_WORKERS === "1" ? "1" : "2",
+-    ], { cwd: root, env: offlineNativeEnvironment(baseEnv, temp, { captionFixture, taggedComposerFixture, retailBarcodeFixture, automaticRetailBarcodeFixture,reviewedNativeNonFoodFixture,typedBarcodeReviewFixture,syntheticNativeVisualFixture,typedBarcodeLedgerFixture,officialProductSourceFixture,reviewedWaterCoffeeLabelFixture,reviewedAudioLabelFixture,reviewedCoffeeParentLabelFixture,reviewedStarterClothingFixture,reviewedBrandNameHintFixture,nativeSizeCopyFixture,iosVisionAdapterFixture,iosVisionCatalogFixture,creatorPhotoToolsFixture,discoveryPracticeFixture,fashionContinuationFixture,catalogNavigationFixture,analyticsSessionFenceFixture,photoFirstAffinityFixture,productSuggestionRankFixture,cloudPrivateCollectionsFixture,reviewedViewerPhotoFixture,reviewedViewerWallFixture,reviewedCommunityFixture,manufacturerModelFixture,publicSourceHostFixture,photoFirstFeedCardFixture,rootCategoryDirectoryFixture,rootCategoryContinuationFixture,followingContinuationFixture,creatorWallFixture,creatorWallExpansionFixture,creatorWallServerPagesFixture,brandWallFixture,brandWallServerPagesFixture,relatedWallFixture,recognitionLedgerFixture,scopedTypedDiscoverFixture,searchLedgerFixture,photoHeaderLedgerFixture,categoryLedgerFixture,windowedDiscoverFixture,windowedTypedDiscoverFixture,foregroundPrintedProductFixture,windowedCategoryFixture,olderPublicLabelFixture,creatorTaggedFitnessFixture,creatorTaggedWorkshopFixture,creatorTaggedHomeFixture,reviewedPrivateCreatorTagsFixture,creatorTaggedEnergyFixture,creatorTaggedFoodFixture,creatorTaggedClothingFixture,creatorTaggedVehicleFixture,fragrancePrintedFormatFixture,watchPrintedReferenceFixture,fishingPrintedParentFixture,creatorTaggedFragranceFixture,creatorTaggedWatchFixture,creatorTaggedFishingFixture,creatorTaggedElectronicsFixture,creatorPostContextEditFixture,creatorLabelRelatedFixture,catalogAliasReceiptFixture,fallbackCanonicalAffinityFixture,publicPhotoGesturesFixture,nativeCollectionDragFixture,reviewedGalleryGesturesFixture }), stdio: "inherit" });
++    ], { cwd: root, env: offlineNativeEnvironment(baseEnv, temp, { captionFixture, taggedComposerFixture, retailBarcodeFixture, automaticRetailBarcodeFixture,reviewedNativeNonFoodFixture,typedBarcodeReviewFixture,syntheticNativeVisualFixture,typedBarcodeLedgerFixture,officialProductSourceFixture,reviewedWaterCoffeeLabelFixture,reviewedAudioLabelFixture,reviewedCoffeeParentLabelFixture,reviewedStarterClothingFixture,reviewedBrandNameHintFixture,nativeSizeCopyFixture,iosVisionAdapterFixture,iosVisionCatalogFixture,creatorPhotoToolsFixture,discoveryPracticeFixture,fashionContinuationFixture,catalogNavigationFixture,analyticsSessionFenceFixture,photoFirstAffinityFixture,productSuggestionRankFixture,cloudPrivateCollectionsFixture,reviewedViewerPhotoFixture,reviewedViewerWallFixture,reviewedCommunityFixture,manufacturerModelFixture,publicSourceHostFixture,photoFirstFeedCardFixture,rootCategoryDirectoryFixture,rootCategoryContinuationFixture,followingContinuationFixture,creatorWallFixture,creatorWallExpansionFixture,creatorWallServerPagesFixture,brandWallFixture,brandWallServerPagesFixture,relatedWallFixture,recognitionLedgerFixture,scopedTypedDiscoverFixture,searchLedgerFixture,photoHeaderLedgerFixture,ownerPostRemovalFixture,categoryLedgerFixture,windowedDiscoverFixture,windowedTypedDiscoverFixture,foregroundPrintedProductFixture,windowedCategoryFixture,olderPublicLabelFixture,creatorTaggedFitnessFixture,creatorTaggedWorkshopFixture,creatorTaggedHomeFixture,reviewedPrivateCreatorTagsFixture,creatorTaggedEnergyFixture,creatorTaggedFoodFixture,creatorTaggedClothingFixture,creatorTaggedVehicleFixture,fragrancePrintedFormatFixture,watchPrintedReferenceFixture,fishingPrintedParentFixture,creatorTaggedFragranceFixture,creatorTaggedWatchFixture,creatorTaggedFishingFixture,creatorTaggedElectronicsFixture,creatorPostContextEditFixture,creatorLabelRelatedFixture,catalogAliasReceiptFixture,fallbackCanonicalAffinityFixture,publicPhotoGesturesFixture,nativeCollectionDragFixture,reviewedGalleryGesturesFixture }), stdio: "inherit" });
+     if (result.error) throw result.error;
+     if (result.status !== 0) {
+       throw new Error(result.signal ? `Expo export interrupted: ${result.signal}` : `Expo export failed: ${result.status}`);
+@@ -328,7 +329,7 @@ export function parseNativePilotArgs(args) {
+   let retailBarcodeFixture = false;
+   let automaticRetailBarcodeFixture=false,reviewedNativeNonFoodFixture=false,typedBarcodeReviewFixture=false,syntheticNativeVisualFixture=false,typedBarcodeLedgerFixture=false,officialProductSourceFixture=false,reviewedWaterCoffeeLabelFixture=false,reviewedAudioLabelFixture=false,reviewedCoffeeParentLabelFixture=false,reviewedStarterClothingFixture=false,reviewedBrandNameHintFixture=false;
+   let nativeSizeCopyFixture=false;
+-  let iosVisionAdapterFixture=false,iosVisionCatalogFixture=false,creatorPhotoToolsFixture=false,discoveryPracticeFixture=false,fashionContinuationFixture=false,catalogNavigationFixture=false,analyticsSessionFenceFixture=false,photoFirstAffinityFixture=false,productSuggestionRankFixture=false,cloudPrivateCollectionsFixture=false,reviewedViewerPhotoFixture=false,reviewedViewerWallFixture=false,reviewedCommunityFixture=false,manufacturerModelFixture=false,publicSourceHostFixture=false,photoFirstFeedCardFixture=false,rootCategoryDirectoryFixture=false,rootCategoryContinuationFixture=false,followingContinuationFixture=false,creatorWallFixture=false,creatorWallExpansionFixture=false,creatorWallServerPagesFixture=false,brandWallFixture=false,brandWallServerPagesFixture=false,relatedWallFixture=false,recognitionLedgerFixture=false,scopedTypedDiscoverFixture=false,searchLedgerFixture=false,photoHeaderLedgerFixture=false,categoryLedgerFixture=false,windowedDiscoverFixture=false,windowedTypedDiscoverFixture=false,foregroundPrintedProductFixture=false,windowedCategoryFixture=false,olderPublicLabelFixture=false,creatorTaggedFitnessFixture=false,creatorTaggedWorkshopFixture=false,creatorTaggedHomeFixture=false,reviewedPrivateCreatorTagsFixture=false,creatorTaggedEnergyFixture=false,creatorTaggedFoodFixture=false,creatorTaggedClothingFixture=false,creatorTaggedVehicleFixture=false,fragrancePrintedFormatFixture=false,watchPrintedReferenceFixture=false,fishingPrintedParentFixture=false,creatorTaggedFragranceFixture=false,creatorTaggedWatchFixture=false,creatorTaggedFishingFixture=false,creatorTaggedElectronicsFixture=false,creatorPostContextEditFixture=false,creatorLabelRelatedFixture=false,catalogAliasReceiptFixture=false,fallbackCanonicalAffinityFixture=false,publicPhotoGesturesFixture=false,nativeCollectionDragFixture=false,reviewedGalleryGesturesFixture=false;
++  let iosVisionAdapterFixture=false,iosVisionCatalogFixture=false,creatorPhotoToolsFixture=false,discoveryPracticeFixture=false,fashionContinuationFixture=false,catalogNavigationFixture=false,analyticsSessionFenceFixture=false,photoFirstAffinityFixture=false,productSuggestionRankFixture=false,cloudPrivateCollectionsFixture=false,reviewedViewerPhotoFixture=false,reviewedViewerWallFixture=false,reviewedCommunityFixture=false,manufacturerModelFixture=false,publicSourceHostFixture=false,photoFirstFeedCardFixture=false,rootCategoryDirectoryFixture=false,rootCategoryContinuationFixture=false,followingContinuationFixture=false,creatorWallFixture=false,creatorWallExpansionFixture=false,creatorWallServerPagesFixture=false,brandWallFixture=false,brandWallServerPagesFixture=false,relatedWallFixture=false,recognitionLedgerFixture=false,scopedTypedDiscoverFixture=false,searchLedgerFixture=false,photoHeaderLedgerFixture=false,ownerPostRemovalFixture=false,categoryLedgerFixture=false,windowedDiscoverFixture=false,windowedTypedDiscoverFixture=false,foregroundPrintedProductFixture=false,windowedCategoryFixture=false,olderPublicLabelFixture=false,creatorTaggedFitnessFixture=false,creatorTaggedWorkshopFixture=false,creatorTaggedHomeFixture=false,reviewedPrivateCreatorTagsFixture=false,creatorTaggedEnergyFixture=false,creatorTaggedFoodFixture=false,creatorTaggedClothingFixture=false,creatorTaggedVehicleFixture=false,fragrancePrintedFormatFixture=false,watchPrintedReferenceFixture=false,fishingPrintedParentFixture=false,creatorTaggedFragranceFixture=false,creatorTaggedWatchFixture=false,creatorTaggedFishingFixture=false,creatorTaggedElectronicsFixture=false,creatorPostContextEditFixture=false,creatorLabelRelatedFixture=false,catalogAliasReceiptFixture=false,fallbackCanonicalAffinityFixture=false,publicPhotoGesturesFixture=false,nativeCollectionDragFixture=false,reviewedGalleryGesturesFixture=false;
+   const paths = [];
+   let receipt, evidenceFor;
+   for (let i = 0; i < args.length; i++) {
+@@ -403,6 +404,7 @@ export function parseNativePilotArgs(args) {
+     else if(arg==="--category-ledger-fixture"&&!categoryLedgerFixture)categoryLedgerFixture=true;
+     else if(arg==="--search-ledger-fixture"&&!searchLedgerFixture)searchLedgerFixture=true;
+     else if(arg==="--photo-header-ledger-fixture"&&!photoHeaderLedgerFixture)photoHeaderLedgerFixture=true;
++    else if(arg==="--owner-post-removal-fixture"&&!ownerPostRemovalFixture)ownerPostRemovalFixture=true;
+     else if(arg==="--scoped-typed-discover-fixture"&&!scopedTypedDiscoverFixture)scopedTypedDiscoverFixture=true;
+     else if(arg==="--recognition-ledger-fixture"&&!recognitionLedgerFixture)recognitionLedgerFixture=true;
+     else if ((arg === "--receipt" && !receipt) || (arg === "--evidence-for" && !evidenceFor)) {
+@@ -415,13 +417,13 @@ export function parseNativePilotArgs(args) {
+   }
+   if (Boolean(receipt) !== Boolean(evidenceFor)) throw new Error("--receipt and --evidence-for must be used together.");
+   return { paths, captionFixture, ...(taggedComposerFixture ? { taggedComposerFixture } : {}),
+-    ...(retailBarcodeFixture ? { retailBarcodeFixture } : {}), ...(automaticRetailBarcodeFixture ? { automaticRetailBarcodeFixture } : {}), ...(reviewedNativeNonFoodFixture?{reviewedNativeNonFoodFixture}:{}), ...(typedBarcodeReviewFixture?{typedBarcodeReviewFixture}:{}), ...(syntheticNativeVisualFixture?{syntheticNativeVisualFixture}:{}), ...(typedBarcodeLedgerFixture?{typedBarcodeLedgerFixture}:{}), ...(officialProductSourceFixture?{officialProductSourceFixture}:{}), ...(reviewedWaterCoffeeLabelFixture?{reviewedWaterCoffeeLabelFixture}:{}), ...(reviewedAudioLabelFixture?{reviewedAudioLabelFixture}:{}), ...(reviewedCoffeeParentLabelFixture?{reviewedCoffeeParentLabelFixture}:{}), ...(reviewedStarterClothingFixture?{reviewedStarterClothingFixture}:{}), ...(reviewedBrandNameHintFixture?{reviewedBrandNameHintFixture}:{}), ...(nativeSizeCopyFixture?{nativeSizeCopyFixture}:{}), ...(iosVisionAdapterFixture?{iosVisionAdapterFixture}:{}), ...(iosVisionCatalogFixture?{iosVisionCatalogFixture}:{}), ...(creatorPhotoToolsFixture?{creatorPhotoToolsFixture}:{}), ...(discoveryPracticeFixture?{discoveryPracticeFixture}:{}), ...(fashionContinuationFixture?{fashionContinuationFixture}:{}), ...(catalogNavigationFixture?{catalogNavigationFixture}:{}), ...(analyticsSessionFenceFixture?{analyticsSessionFenceFixture}:{}),...(photoFirstAffinityFixture?{photoFirstAffinityFixture}:{}), ...(productSuggestionRankFixture?{productSuggestionRankFixture}:{}), ...(cloudPrivateCollectionsFixture?{cloudPrivateCollectionsFixture}:{}), ...(reviewedViewerPhotoFixture?{reviewedViewerPhotoFixture}:{}), ...(reviewedViewerWallFixture?{reviewedViewerWallFixture}:{}), ...(reviewedCommunityFixture?{reviewedCommunityFixture}:{}), ...(manufacturerModelFixture?{manufacturerModelFixture}:{}), ...(publicSourceHostFixture?{publicSourceHostFixture}:{}), ...(photoFirstFeedCardFixture?{photoFirstFeedCardFixture}:{}), ...(rootCategoryDirectoryFixture?{rootCategoryDirectoryFixture}:{}), ...(rootCategoryContinuationFixture?{rootCategoryContinuationFixture}:{}), ...(followingContinuationFixture?{followingContinuationFixture}:{}), ...(creatorWallFixture?{creatorWallFixture}:{}), ...(creatorWallExpansionFixture?{creatorWallExpansionFixture}:{}), ...(creatorWallServerPagesFixture?{creatorWallServerPagesFixture}:{}), ...(brandWallFixture?{brandWallFixture}:{}), ...(brandWallServerPagesFixture?{brandWallServerPagesFixture}:{}), ...(relatedWallFixture?{relatedWallFixture}:{}), ...(recognitionLedgerFixture?{recognitionLedgerFixture}:{}), ...(scopedTypedDiscoverFixture?{scopedTypedDiscoverFixture}:{}), ...(searchLedgerFixture?{searchLedgerFixture}:{}), ...(photoHeaderLedgerFixture?{photoHeaderLedgerFixture}:{}), ...(categoryLedgerFixture?{categoryLedgerFixture}:{}), ...(windowedDiscoverFixture?{windowedDiscoverFixture}:{}), ...(windowedTypedDiscoverFixture?{windowedTypedDiscoverFixture}:{}), ...(foregroundPrintedProductFixture?{foregroundPrintedProductFixture}:{}),...(windowedCategoryFixture?{windowedCategoryFixture}:{}), ...(olderPublicLabelFixture?{olderPublicLabelFixture}:{}), ...(creatorTaggedFitnessFixture?{creatorTaggedFitnessFixture}:{}), ...(creatorTaggedWorkshopFixture?{creatorTaggedWorkshopFixture}:{}), ...(creatorTaggedHomeFixture?{creatorTaggedHomeFixture}:{}), ...(reviewedPrivateCreatorTagsFixture?{reviewedPrivateCreatorTagsFixture}:{}), ...(creatorTaggedEnergyFixture?{creatorTaggedEnergyFixture}:{}), ...(creatorTaggedFoodFixture?{creatorTaggedFoodFixture}:{}), ...(creatorTaggedClothingFixture?{creatorTaggedClothingFixture}:{}), ...(creatorTaggedVehicleFixture?{creatorTaggedVehicleFixture}:{}), ...(fragrancePrintedFormatFixture?{fragrancePrintedFormatFixture}:{}), ...(watchPrintedReferenceFixture?{watchPrintedReferenceFixture}:{}), ...(fishingPrintedParentFixture?{fishingPrintedParentFixture}:{}), ...(creatorTaggedFragranceFixture?{creatorTaggedFragranceFixture}:{}), ...(creatorTaggedWatchFixture?{creatorTaggedWatchFixture}:{}), ...(creatorTaggedFishingFixture?{creatorTaggedFishingFixture}:{}), ...(creatorTaggedElectronicsFixture?{creatorTaggedElectronicsFixture}:{}), ...(creatorPostContextEditFixture?{creatorPostContextEditFixture}:{}), ...(creatorLabelRelatedFixture?{creatorLabelRelatedFixture}:{}),...(catalogAliasReceiptFixture?{catalogAliasReceiptFixture}:{}), ...(fallbackCanonicalAffinityFixture?{fallbackCanonicalAffinityFixture}:{}), ...(publicPhotoGesturesFixture?{publicPhotoGesturesFixture}:{}), ...(nativeCollectionDragFixture?{nativeCollectionDragFixture}:{}), ...(reviewedGalleryGesturesFixture?{reviewedGalleryGesturesFixture}:{}), ...(receipt ? { receipt, evidenceFor } : {}) };
++    ...(retailBarcodeFixture ? { retailBarcodeFixture } : {}), ...(automaticRetailBarcodeFixture ? { automaticRetailBarcodeFixture } : {}), ...(reviewedNativeNonFoodFixture?{reviewedNativeNonFoodFixture}:{}), ...(typedBarcodeReviewFixture?{typedBarcodeReviewFixture}:{}), ...(syntheticNativeVisualFixture?{syntheticNativeVisualFixture}:{}), ...(typedBarcodeLedgerFixture?{typedBarcodeLedgerFixture}:{}), ...(officialProductSourceFixture?{officialProductSourceFixture}:{}), ...(reviewedWaterCoffeeLabelFixture?{reviewedWaterCoffeeLabelFixture}:{}), ...(reviewedAudioLabelFixture?{reviewedAudioLabelFixture}:{}), ...(reviewedCoffeeParentLabelFixture?{reviewedCoffeeParentLabelFixture}:{}), ...(reviewedStarterClothingFixture?{reviewedStarterClothingFixture}:{}), ...(reviewedBrandNameHintFixture?{reviewedBrandNameHintFixture}:{}), ...(nativeSizeCopyFixture?{nativeSizeCopyFixture}:{}), ...(iosVisionAdapterFixture?{iosVisionAdapterFixture}:{}), ...(iosVisionCatalogFixture?{iosVisionCatalogFixture}:{}), ...(creatorPhotoToolsFixture?{creatorPhotoToolsFixture}:{}), ...(discoveryPracticeFixture?{discoveryPracticeFixture}:{}), ...(fashionContinuationFixture?{fashionContinuationFixture}:{}), ...(catalogNavigationFixture?{catalogNavigationFixture}:{}), ...(analyticsSessionFenceFixture?{analyticsSessionFenceFixture}:{}),...(photoFirstAffinityFixture?{photoFirstAffinityFixture}:{}), ...(productSuggestionRankFixture?{productSuggestionRankFixture}:{}), ...(cloudPrivateCollectionsFixture?{cloudPrivateCollectionsFixture}:{}), ...(reviewedViewerPhotoFixture?{reviewedViewerPhotoFixture}:{}), ...(reviewedViewerWallFixture?{reviewedViewerWallFixture}:{}), ...(reviewedCommunityFixture?{reviewedCommunityFixture}:{}), ...(manufacturerModelFixture?{manufacturerModelFixture}:{}), ...(publicSourceHostFixture?{publicSourceHostFixture}:{}), ...(photoFirstFeedCardFixture?{photoFirstFeedCardFixture}:{}), ...(rootCategoryDirectoryFixture?{rootCategoryDirectoryFixture}:{}), ...(rootCategoryContinuationFixture?{rootCategoryContinuationFixture}:{}), ...(followingContinuationFixture?{followingContinuationFixture}:{}), ...(creatorWallFixture?{creatorWallFixture}:{}), ...(creatorWallExpansionFixture?{creatorWallExpansionFixture}:{}), ...(creatorWallServerPagesFixture?{creatorWallServerPagesFixture}:{}), ...(brandWallFixture?{brandWallFixture}:{}), ...(brandWallServerPagesFixture?{brandWallServerPagesFixture}:{}), ...(relatedWallFixture?{relatedWallFixture}:{}), ...(recognitionLedgerFixture?{recognitionLedgerFixture}:{}), ...(scopedTypedDiscoverFixture?{scopedTypedDiscoverFixture}:{}), ...(searchLedgerFixture?{searchLedgerFixture}:{}), ...(photoHeaderLedgerFixture?{photoHeaderLedgerFixture}:{}), ...(ownerPostRemovalFixture?{ownerPostRemovalFixture}:{}), ...(categoryLedgerFixture?{categoryLedgerFixture}:{}), ...(windowedDiscoverFixture?{windowedDiscoverFixture}:{}), ...(windowedTypedDiscoverFixture?{windowedTypedDiscoverFixture}:{}), ...(foregroundPrintedProductFixture?{foregroundPrintedProductFixture}:{}),...(windowedCategoryFixture?{windowedCategoryFixture}:{}), ...(olderPublicLabelFixture?{olderPublicLabelFixture}:{}), ...(creatorTaggedFitnessFixture?{creatorTaggedFitnessFixture}:{}), ...(creatorTaggedWorkshopFixture?{creatorTaggedWorkshopFixture}:{}), ...(creatorTaggedHomeFixture?{creatorTaggedHomeFixture}:{}), ...(reviewedPrivateCreatorTagsFixture?{reviewedPrivateCreatorTagsFixture}:{}), ...(creatorTaggedEnergyFixture?{creatorTaggedEnergyFixture}:{}), ...(creatorTaggedFoodFixture?{creatorTaggedFoodFixture}:{}), ...(creatorTaggedClothingFixture?{creatorTaggedClothingFixture}:{}), ...(creatorTaggedVehicleFixture?{creatorTaggedVehicleFixture}:{}), ...(fragrancePrintedFormatFixture?{fragrancePrintedFormatFixture}:{}), ...(watchPrintedReferenceFixture?{watchPrintedReferenceFixture}:{}), ...(fishingPrintedParentFixture?{fishingPrintedParentFixture}:{}), ...(creatorTaggedFragranceFixture?{creatorTaggedFragranceFixture}:{}), ...(creatorTaggedWatchFixture?{creatorTaggedWatchFixture}:{}), ...(creatorTaggedFishingFixture?{creatorTaggedFishingFixture}:{}), ...(creatorTaggedElectronicsFixture?{creatorTaggedElectronicsFixture}:{}), ...(creatorPostContextEditFixture?{creatorPostContextEditFixture}:{}), ...(creatorLabelRelatedFixture?{creatorLabelRelatedFixture}:{}),...(catalogAliasReceiptFixture?{catalogAliasReceiptFixture}:{}), ...(fallbackCanonicalAffinityFixture?{fallbackCanonicalAffinityFixture}:{}), ...(publicPhotoGesturesFixture?{publicPhotoGesturesFixture}:{}), ...(nativeCollectionDragFixture?{nativeCollectionDragFixture}:{}), ...(reviewedGalleryGesturesFixture?{reviewedGalleryGesturesFixture}:{}), ...(receipt ? { receipt, evidenceFor } : {}) };
+ }
+ 
+ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+   Promise.resolve().then(async () => {
+-    const { paths, captionFixture, taggedComposerFixture, retailBarcodeFixture, automaticRetailBarcodeFixture, reviewedNativeNonFoodFixture, typedBarcodeReviewFixture, syntheticNativeVisualFixture, typedBarcodeLedgerFixture, officialProductSourceFixture, reviewedWaterCoffeeLabelFixture,reviewedAudioLabelFixture, reviewedCoffeeParentLabelFixture, reviewedStarterClothingFixture,reviewedBrandNameHintFixture, nativeSizeCopyFixture,iosVisionAdapterFixture,iosVisionCatalogFixture,creatorPhotoToolsFixture,discoveryPracticeFixture,fashionContinuationFixture,catalogNavigationFixture,analyticsSessionFenceFixture,photoFirstAffinityFixture,productSuggestionRankFixture,cloudPrivateCollectionsFixture,reviewedViewerPhotoFixture,reviewedViewerWallFixture,reviewedCommunityFixture,manufacturerModelFixture,publicSourceHostFixture,photoFirstFeedCardFixture,rootCategoryDirectoryFixture,rootCategoryContinuationFixture,followingContinuationFixture,creatorWallFixture,creatorWallExpansionFixture,creatorWallServerPagesFixture,brandWallFixture,brandWallServerPagesFixture,relatedWallFixture,recognitionLedgerFixture,scopedTypedDiscoverFixture,searchLedgerFixture,photoHeaderLedgerFixture,categoryLedgerFixture,windowedDiscoverFixture,windowedTypedDiscoverFixture,foregroundPrintedProductFixture,windowedCategoryFixture,olderPublicLabelFixture,creatorTaggedFitnessFixture,creatorTaggedWorkshopFixture,creatorTaggedHomeFixture,reviewedPrivateCreatorTagsFixture,creatorTaggedEnergyFixture,creatorTaggedFoodFixture,creatorTaggedClothingFixture,creatorTaggedVehicleFixture,fragrancePrintedFormatFixture,watchPrintedReferenceFixture,fishingPrintedParentFixture,creatorTaggedFragranceFixture,creatorTaggedWatchFixture,creatorTaggedFishingFixture,creatorTaggedElectronicsFixture,creatorPostContextEditFixture,creatorLabelRelatedFixture,catalogAliasReceiptFixture,fallbackCanonicalAffinityFixture,publicPhotoGesturesFixture,nativeCollectionDragFixture,reviewedGalleryGesturesFixture, receipt, evidenceFor } = parseNativePilotArgs(process.argv.slice(2));
+-    const fixtures = { captionFixture, taggedComposerFixture, retailBarcodeFixture, automaticRetailBarcodeFixture,reviewedNativeNonFoodFixture,typedBarcodeReviewFixture,syntheticNativeVisualFixture,typedBarcodeLedgerFixture,officialProductSourceFixture,reviewedWaterCoffeeLabelFixture,reviewedAudioLabelFixture,reviewedCoffeeParentLabelFixture,reviewedStarterClothingFixture,reviewedBrandNameHintFixture,nativeSizeCopyFixture,iosVisionAdapterFixture,iosVisionCatalogFixture,creatorPhotoToolsFixture,discoveryPracticeFixture,fashionContinuationFixture,catalogNavigationFixture,analyticsSessionFenceFixture,photoFirstAffinityFixture,productSuggestionRankFixture,cloudPrivateCollectionsFixture,reviewedViewerPhotoFixture,reviewedViewerWallFixture,reviewedCommunityFixture,manufacturerModelFixture,publicSourceHostFixture,photoFirstFeedCardFixture,rootCategoryDirectoryFixture,rootCategoryContinuationFixture,followingContinuationFixture,creatorWallFixture,creatorWallExpansionFixture,creatorWallServerPagesFixture,brandWallFixture,brandWallServerPagesFixture,relatedWallFixture,recognitionLedgerFixture,scopedTypedDiscoverFixture,searchLedgerFixture,photoHeaderLedgerFixture,categoryLedgerFixture,windowedDiscoverFixture,windowedTypedDiscoverFixture,foregroundPrintedProductFixture,windowedCategoryFixture,olderPublicLabelFixture,creatorTaggedFitnessFixture,creatorTaggedWorkshopFixture,creatorTaggedHomeFixture,reviewedPrivateCreatorTagsFixture,creatorTaggedEnergyFixture,creatorTaggedFoodFixture,creatorTaggedClothingFixture,creatorTaggedVehicleFixture,fragrancePrintedFormatFixture,watchPrintedReferenceFixture,fishingPrintedParentFixture,creatorTaggedFragranceFixture,creatorTaggedWatchFixture,creatorTaggedFishingFixture,creatorTaggedElectronicsFixture,creatorPostContextEditFixture,creatorLabelRelatedFixture,catalogAliasReceiptFixture,fallbackCanonicalAffinityFixture,publicPhotoGesturesFixture,nativeCollectionDragFixture,reviewedGalleryGesturesFixture };
++    const { paths, captionFixture, taggedComposerFixture, retailBarcodeFixture, automaticRetailBarcodeFixture, reviewedNativeNonFoodFixture, typedBarcodeReviewFixture, syntheticNativeVisualFixture, typedBarcodeLedgerFixture, officialProductSourceFixture, reviewedWaterCoffeeLabelFixture,reviewedAudioLabelFixture, reviewedCoffeeParentLabelFixture, reviewedStarterClothingFixture,reviewedBrandNameHintFixture, nativeSizeCopyFixture,iosVisionAdapterFixture,iosVisionCatalogFixture,creatorPhotoToolsFixture,discoveryPracticeFixture,fashionContinuationFixture,catalogNavigationFixture,analyticsSessionFenceFixture,photoFirstAffinityFixture,productSuggestionRankFixture,cloudPrivateCollectionsFixture,reviewedViewerPhotoFixture,reviewedViewerWallFixture,reviewedCommunityFixture,manufacturerModelFixture,publicSourceHostFixture,photoFirstFeedCardFixture,rootCategoryDirectoryFixture,rootCategoryContinuationFixture,followingContinuationFixture,creatorWallFixture,creatorWallExpansionFixture,creatorWallServerPagesFixture,brandWallFixture,brandWallServerPagesFixture,relatedWallFixture,recognitionLedgerFixture,scopedTypedDiscoverFixture,searchLedgerFixture,photoHeaderLedgerFixture,ownerPostRemovalFixture,categoryLedgerFixture,windowedDiscoverFixture,windowedTypedDiscoverFixture,foregroundPrintedProductFixture,windowedCategoryFixture,olderPublicLabelFixture,creatorTaggedFitnessFixture,creatorTaggedWorkshopFixture,creatorTaggedHomeFixture,reviewedPrivateCreatorTagsFixture,creatorTaggedEnergyFixture,creatorTaggedFoodFixture,creatorTaggedClothingFixture,creatorTaggedVehicleFixture,fragrancePrintedFormatFixture,watchPrintedReferenceFixture,fishingPrintedParentFixture,creatorTaggedFragranceFixture,creatorTaggedWatchFixture,creatorTaggedFishingFixture,creatorTaggedElectronicsFixture,creatorPostContextEditFixture,creatorLabelRelatedFixture,catalogAliasReceiptFixture,fallbackCanonicalAffinityFixture,publicPhotoGesturesFixture,nativeCollectionDragFixture,reviewedGalleryGesturesFixture, receipt, evidenceFor } = parseNativePilotArgs(process.argv.slice(2));
++    const fixtures = { captionFixture, taggedComposerFixture, retailBarcodeFixture, automaticRetailBarcodeFixture,reviewedNativeNonFoodFixture,typedBarcodeReviewFixture,syntheticNativeVisualFixture,typedBarcodeLedgerFixture,officialProductSourceFixture,reviewedWaterCoffeeLabelFixture,reviewedAudioLabelFixture,reviewedCoffeeParentLabelFixture,reviewedStarterClothingFixture,reviewedBrandNameHintFixture,nativeSizeCopyFixture,iosVisionAdapterFixture,iosVisionCatalogFixture,creatorPhotoToolsFixture,discoveryPracticeFixture,fashionContinuationFixture,catalogNavigationFixture,analyticsSessionFenceFixture,photoFirstAffinityFixture,productSuggestionRankFixture,cloudPrivateCollectionsFixture,reviewedViewerPhotoFixture,reviewedViewerWallFixture,reviewedCommunityFixture,manufacturerModelFixture,publicSourceHostFixture,photoFirstFeedCardFixture,rootCategoryDirectoryFixture,rootCategoryContinuationFixture,followingContinuationFixture,creatorWallFixture,creatorWallExpansionFixture,creatorWallServerPagesFixture,brandWallFixture,brandWallServerPagesFixture,relatedWallFixture,recognitionLedgerFixture,scopedTypedDiscoverFixture,searchLedgerFixture,photoHeaderLedgerFixture,ownerPostRemovalFixture,categoryLedgerFixture,windowedDiscoverFixture,windowedTypedDiscoverFixture,foregroundPrintedProductFixture,windowedCategoryFixture,olderPublicLabelFixture,creatorTaggedFitnessFixture,creatorTaggedWorkshopFixture,creatorTaggedHomeFixture,reviewedPrivateCreatorTagsFixture,creatorTaggedEnergyFixture,creatorTaggedFoodFixture,creatorTaggedClothingFixture,creatorTaggedVehicleFixture,fragrancePrintedFormatFixture,watchPrintedReferenceFixture,fishingPrintedParentFixture,creatorTaggedFragranceFixture,creatorTaggedWatchFixture,creatorTaggedFishingFixture,creatorTaggedElectronicsFixture,creatorPostContextEditFixture,creatorLabelRelatedFixture,catalogAliasReceiptFixture,fallbackCanonicalAffinityFixture,publicPhotoGesturesFixture,nativeCollectionDragFixture,reviewedGalleryGesturesFixture };
+     const destination = receipt ? await nativeReceiptDestination(repo, receipt) : null;
+     const before = destination ? readNativePilotIdentity(repo, evidenceFor, paths) : null;
+     const verified = await checkNativePilot(paths, fixtures);
+diff --git a/scripts/fixtures/owner-post-removal-db.mjs b/scripts/fixtures/owner-post-removal-db.mjs
+new file mode 100644
+index 0000000..1d985d5
+--- /dev/null
++++ b/scripts/fixtures/owner-post-removal-db.mjs
+@@ -0,0 +1,53 @@
++// Disposable synthetic database for browser verification only. Never contacts
++// Staging or reads actual user/post records.
++import {PGlite} from "@electric-sql/pglite";
++import {readFileSync} from "node:fs";
++const migration=readFileSync(new URL("../../supabase/candidates/staging_owner_post_removal_v1.sql",import.meta.url),"utf8");
++export async function openOwnerRemovalFixture({owner,viewer,postId,imageUrl,eligible}){
++ const db=new PGlite();
++ try{
++  await db.exec(`create role anon; create role authenticated; create role service_role bypassrls;
++    create schema auth;create schema storage;grant usage on schema auth to authenticated;
++    create table auth.users(id uuid primary key);
++    create function auth.uid() returns uuid language sql stable as
++      'select nullif(current_setting(''request.jwt.claim.sub'',true),'''')::uuid';
++    create function public.penchant_current_photo_session_present_v1() returns boolean language sql stable as
++      'select current_setting(''fixture.session'',true) = ''active''';
++    create table storage.buckets(id text primary key,public boolean);
++    insert into storage.buckets values('product-images',false);
++    create table storage.objects(id text primary key);
++    insert into storage.objects values('synthetic-owner-object');
++    create table public.products(id uuid primary key,user_id uuid references auth.users(id),image_url text);
++    create table public.product_saves(product_id uuid references public.products(id) on delete cascade,user_id uuid);
++    create table public.product_moderation(product_id uuid references public.products(id) on delete cascade);
++  `);
++  await db.exec(migration);
++  await db.query("insert into auth.users values($1),($2)",[owner,viewer]);
++  await db.query("insert into public.products values($1,$2,$3)",[postId,owner,imageUrl]);
++  await db.query("insert into public.product_saves values($1,$2)",[postId,viewer]);
++  await db.query("insert into public.product_moderation values($1)",[postId]);
++  if(eligible)await db.query("insert into public.staging_owner_post_removal_allowlist_v1 values($1,$2,now()+interval '10 minutes')",[owner,postId]);
++  return db;
++ }catch(err){await db.close();throw err;}
++}
++const operations={
++ staging_own_post_removal_available_v1:"select public.staging_own_post_removal_available_v1($1) as value",
++ remove_staging_own_post_v1:"select public.remove_staging_own_post_v1($1) as value",
++ read_staging_own_post_removal_v1:"select public.read_staging_own_post_removal_v1($1) as value",
++};
++export function callOwnerRemovalFixture(db,actor,op,postId){
++ if(!Object.hasOwn(operations,op))throw Error("Unknown local fixture RPC");
++ return db.transaction(async tx=>{
++  await tx.exec("set local role authenticated");
++  await tx.query("select set_config('request.jwt.claim.sub',$1,true),set_config('fixture.session','active',true)",[actor]);
++  return (await tx.query(operations[op],[postId])).rows[0].value;
++ });
++}
++export async function ownerRemovalCounts(db){
++ return (await db.query(`select
++ (select count(*)::int from public.products) as posts,
++ (select count(*)::int from public.staging_owner_post_removal_receipts_v1) as receipts,
++ (select count(*)::int from public.product_saves) as saves,
++ (select count(*)::int from public.product_moderation) as moderation,
++ (select count(*)::int from storage.objects) as objects`)).rows[0];
++}
+diff --git a/scripts/native-pilot-receipt.mjs b/scripts/native-pilot-receipt.mjs
+index f7ee268..08ed366 100644
+--- a/scripts/native-pilot-receipt.mjs
++++ b/scripts/native-pilot-receipt.mjs
+@@ -92,6 +92,7 @@ export function nativePilotReceipt({ before, after, paths, verified, fixtures =
+       ...(fixtures.scopedTypedDiscoverFixture===true?{scopedTypedDiscover:true}:{}),
+       ...(fixtures.searchLedgerFixture===true?{searchLedger:true}:{}),
+       ...(fixtures.photoHeaderLedgerFixture===true?{photoHeaderLedger:true}:{}),
++      ...(fixtures.ownerPostRemovalFixture===true?{ownerPostRemoval:true}:{}),
+       ...(fixtures.categoryLedgerFixture===true?{categoryLedger:true}:{}),
+       ...((fixtures.windowedDiscoverFixture===true||fixtures.windowedTypedDiscoverFixture===true)?{windowedDiscover:true}:{}),
+       ...(fixtures.windowedTypedDiscoverFixture===true?{windowedTypedDiscover:true}:{}),
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 58cf8b3..42a6b1c 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -731,6 +731,10 @@ const baseSuites = Object.freeze({
+   richmondBrandColdShare:{PENCHANT_SMOKE_ACCOUNT_SHARED_POST:"1",PENCHANT_SMOKE_RICHMOND_BRAND:"1",PENCHANT_SMOKE_PHOTO_SOCIAL_COPY:"on",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   recoveredDeviceAppearance: { PENCHANT_SMOKE_APPEARANCE:"1" },
+   recoveredFashionDark: { PENCHANT_SMOKE_APPEARANCE:"1",PENCHANT_SMOKE_FASHION_CATALOG_FUNNEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot" },
++  ownerPostRemovalConfirm:{PENCHANT_SMOKE_OWNER_POST_REMOVAL:"confirm",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  ownerPostRemovalLost:{PENCHANT_SMOKE_OWNER_POST_REMOVAL:"lost",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  ownerPostRemovalOff:{PENCHANT_SMOKE_OWNER_POST_REMOVAL:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  ownerPostRemovalDenied:{PENCHANT_SMOKE_OWNER_POST_REMOVAL:"denied",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   recoveredOwnerGalleryLabel: { PENCHANT_SMOKE_RECOVERED_OWNER:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1" },
+   recoveredOwnerGalleryRotation: { PENCHANT_SMOKE_RECOVERED_OWNER:"1",PENCHANT_SMOKE_OWNER_GALLERY_ROTATION:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1" },
+   recoveredOwnerGalleryOff: { PENCHANT_SMOKE_RECOVERED_OWNER:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1" },
+@@ -1799,6 +1803,8 @@ const webkitPhotoPilotParity = Object.freeze({
+   webkitParitySignedInFeedPinnedWordmark: "signedInFeedPinnedWordmark",
+   webkitParityContinuedFeedNicheMix: "continuedFeedNicheMix",
+   webkitParityCanonicalCategoryBrowseDark: "canonicalCategoryBrowseDark",
++  webkitParityOwnerPostRemovalConfirm:"ownerPostRemovalConfirm",
++  webkitParityOwnerPostRemovalLost:"ownerPostRemovalLost",
+   webkitParityDucatiPrintedMakerPublish:"ducatiPrintedMakerPublish",
+   webkitParityHondaPrintedMakerPublish:"hondaPrintedMakerPublish",
+   webkitParityHondaPrintedMakerPublishOff:"hondaPrintedMakerPublishOff",
+diff --git a/scripts/staging/read-owner-post-removal-shape.sql b/scripts/staging/read-owner-post-removal-shape.sql
+new file mode 100644
+index 0000000..1c498d7
+--- /dev/null
++++ b/scripts/staging/read-owner-post-removal-shape.sql
+@@ -0,0 +1,43 @@
++-- Operator-only candidate readiness worksheet. No product, account, session,
++-- receipt, permission grant rows or image objects are read. Metadata match
++-- does not authorize any action, prove actual device behavior, or enable a flag.
++begin transaction read only;
++with rels as (
++ select c.oid,c.relname,c.relrowsecurity
++ from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid=c.relnamespace
++ where n.nspname='public' and c.relkind='r' and c.relname in (
++ 'staging_owner_post_removal_allowlist_v1','staging_owner_post_removal_receipts_v1')
++), rel_checks as (
++ select count(*)=2 and coalesce(bool_and(relrowsecurity
++   and not pg_catalog.has_table_privilege('anon',oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
++   and not pg_catalog.has_table_privilege('authenticated',oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
++   and not pg_catalog.has_table_privilege('service_role',oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')),false) as exact
++ from rels
++), funcs as (
++ select p.oid,p.proname,p.prosecdef,p.provolatile,p.proconfig
++ from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid=p.pronamespace
++ where n.nspname='public' and p.proname in (
++ 'staging_own_post_removal_available_v1','read_staging_own_post_removal_v1','remove_staging_own_post_v1')
++ and p.pronargs=1 and p.proargtypes[0]='uuid'::pg_catalog.regtype
++), fn_checks as (
++ select count(*)=3 and coalesce(bool_and(prosecdef
++   and provolatile=case when proname='remove_staging_own_post_v1' then 'v'::"char" else 's'::"char" end
++   and exists(select 1 from pg_catalog.unnest(proconfig) c(value) where c.value in ('search_path=""','search_path='))
++   and pg_catalog.has_function_privilege('authenticated',oid,'EXECUTE')
++   and not pg_catalog.has_function_privilege('anon',oid,'EXECUTE')
++   and not pg_catalog.has_function_privilege('service_role',oid,'EXECUTE')),false) as exact
++ from funcs
++), bucket_check as (
++ select count(*)=1 and coalesce(bool_and(public is false),false) as private_bucket
++ from storage.buckets where id='product-images'
++)
++select
++ (select count(*) from rels)::integer as candidate_relation_count,
++ (select exact from rel_checks) as private_relation_shape,
++ (select count(*) from funcs)::integer as candidate_function_count,
++ (select exact from fn_checks) as exact_function_shape,
++ (select private_bucket from bucket_check) as private_bucket,
++ (to_regprocedure('public.penchant_current_photo_session_present_v1()') is not null) as session_prerequisite,
++ ((select exact from rel_checks) and (select exact from fn_checks) and (select private_bucket from bucket_check)
++   and to_regprocedure('public.penchant_current_photo_session_present_v1()') is not null) as owner_post_removal_metadata_ready;
++rollback;
+diff --git a/scripts/test-assess-pilot-flag-plan.mjs b/scripts/test-assess-pilot-flag-plan.mjs
+index e756069..a053a69 100644
+--- a/scripts/test-assess-pilot-flag-plan.mjs
++++ b/scripts/test-assess-pilot-flag-plan.mjs
+@@ -314,3 +314,12 @@ test("photo-header Ledger plan requires private signed-in feedback and both phot
+   assert.equal(plan.status,"metadata-prerequisites-unverified");
+  }
+ });
++
++test("owner removal plan is independent, requires signed-in owner posts and never approves an actual deletion",()=>{
++ const p=assessPilotFlagPlan({scope:"staging-review",platform:"web",features:["ownerPostRemoval"]});
++ for(const name of ["REQUIRE_APP_ACCOUNT","PROFILE_COLLECTIONS","OWNER_PROFILE_POST_TABS","OWNER_POST_REMOVAL"])
++   assert.ok(p.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_"+name));
++ assert.deepEqual(p.missingMetadata,["owner_post_removal_metadata_ready"]);
++ assert.equal(p.status,"metadata-prerequisites-unverified");
++ assert.ok(!p.proposedFlagNames.includes("EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS"));
++});
+diff --git a/scripts/test-assess-private-pilot-evidence.mjs b/scripts/test-assess-private-pilot-evidence.mjs
+index 90aef4f..5cae562 100644
+--- a/scripts/test-assess-private-pilot-evidence.mjs
++++ b/scripts/test-assess-private-pilot-evidence.mjs
+@@ -1622,3 +1622,20 @@ test("scrollable private Ledger requires all eight browser suites, exact native
+  const web=assessPrivatePilotEvidence({...options,platform:"web"});
+  assert.equal(web.nativeSources.photoHeaderLedgerFixtureRequired,false);
+ });
++
++test("owner post removal remains a separate authorized disposable review, never an actual deletion or deployment permission",()=>{
++ const options={...opts,platform:"ios",profiles:["ownerPostRemoval"]};
++ const pending=assessPrivatePilotEvidence(options);
++ assert.equal(pending.state,"review-blocked");assert.equal(pending.deploymentAuthorized,false);
++ assert.equal(pending.next.browserSuites.length,6);assert.equal(pending.next.nativeSources.length,4);
++ assert.deepEqual(pending.next.metadata,["owner_post_removal_metadata_ready"]);
++ assert.deepEqual(pending.next.nativeFixtures,["owner-post-removal-fixture"]);
++ const physical=["physicalOwnerRemovalAllowlistedSyntheticOnly","physicalOwnerRemovalExplicitConfirmCancel","physicalOwnerRemovalLostReceiptRecovery","physicalOwnerRemovalPrivateFileBoundary"];
++ for(const key of physical)assert.equal(pending.blankAttestationTemplates.device.checks[key],null);
++ assert.ok(pending.operatorChecklist.physicalDevice.some(x=>/Never use an existing real user's post/.test(x.check)));
++ const exact=native(pending.next.nativeSources,{fixtures:{caption:false,taggedComposer:false,retailBarcode:false,ownerPostRemoval:true}});
++ const verifiedOffline=assessPrivatePilotEvidence({...options,nativeReceipt:exact,browserFiles:[browser(pending.next.browserSuites)]});
++ assert.equal(verifiedOffline.nativeSources.ownerPostRemovalFixtureMatched,true);assert.equal(verifiedOffline.browserGate.passed,true);
++ assert.equal(verifiedOffline.state,"review-blocked");assert.equal(verifiedOffline.deploymentAuthorized,false);assert.equal(verifiedOffline.physicalDeviceIndependentlyVerified,false);
++ assert.throws(()=>assessPrivatePilotEvidence({...options,nativeReceipt:{...exact,fixtures:{...exact.fixtures,ownerPostRemoval:false}}}));
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 5a8ae69..6501ecc 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -1,3 +1,4 @@
++import {openOwnerRemovalFixture,callOwnerRemovalFixture,ownerRemovalCounts} from "./fixtures/owner-post-removal-db.mjs";
+ import {canonicalCategoryScenario,requiredCreatorJourneyEndpoint} from "./fixtures/canonical-mode-routing.mjs";
+ import {loopbackRouteTransport,assertGuardedFixtureRouteSources,fixtureRequestNeedsInterception} from "./fixtures/loopback-route-transport.mjs";
+ import { exerciseCollectionOverview } from "./fixtures/collection-overview-browser.mjs";
+@@ -540,7 +541,8 @@ const searchDiagnosticMode=process.env.PENCHANT_SMOKE_SEARCH_DIAGNOSTIC_LEDGER;
+ const typedBarcodeLedgerMode=process.env.PENCHANT_SMOKE_TYPED_BARCODE_LEDGER??"";
+ const typedCatalogGapMode=process.env.PENCHANT_SMOKE_TYPED_CATALOG_GAP_DIAGNOSTIC??"";
+ const storageUnknownLedger=process.env.PENCHANT_SMOKE_STUDIO_STORAGE_UNKNOWN_LEDGER==="1";
+-const mockStagingHost = storageUnknownLedger||creatorLabelRelatedMode?.startsWith("private") || !!categoryDiagnosticMode || !!typedBarcodeLedgerMode || !!typedCatalogGapMode || process.env.PENCHANT_SMOKE_REVIEWED_STARTER_PRIVATE==="1" || !!searchDiagnosticMode || barcodeRecognitionDiagnosticMode || !!recognitionDiagnosticMode || stagingGuestCreator || stageCollectionSignIn || stageBrowserHeicDraft || stagingGuestSearchSmoke || stagingSetupDiagnosticSmoke || stagingGuestFeedSmoke || stagingGuestListingSmoke || stagingIndicatorSmoke || privatePhotoSmoke || sellerAccentSmoke || photoReplacementSmoke;
++const ownerRemovalMode=process.env.PENCHANT_SMOKE_OWNER_POST_REMOVAL;
++const mockStagingHost = !!ownerRemovalMode || storageUnknownLedger||creatorLabelRelatedMode?.startsWith("private") || !!categoryDiagnosticMode || !!typedBarcodeLedgerMode || !!typedCatalogGapMode || process.env.PENCHANT_SMOKE_REVIEWED_STARTER_PRIVATE==="1" || !!searchDiagnosticMode || barcodeRecognitionDiagnosticMode || !!recognitionDiagnosticMode || stagingGuestCreator || stageCollectionSignIn || stageBrowserHeicDraft || stagingGuestSearchSmoke || stagingSetupDiagnosticSmoke || stagingGuestFeedSmoke || stagingGuestListingSmoke || stagingIndicatorSmoke || privatePhotoSmoke || sellerAccentSmoke || photoReplacementSmoke;
+ const brandEncodingSmoke = process.env.PENCHANT_SMOKE_BRAND_ENCODING === "1";
+ const searchFollowSmoke = process.env.PENCHANT_SMOKE_SEARCH_FOLLOW === "1";
+ const authShortViewportSmoke = process.env.PENCHANT_SMOKE_AUTH_SHORT_VIEWPORT === "1";
+@@ -579,6 +581,7 @@ const returnOtherPhotoCaption = "My new worktable fits beside the window.";
+ const returnNextPhotoTitle = "Fixture Workshop Clamp Rack";
+ const returnOtherPhotoTitle = "Fixture Another Creator’s Worktable";
+ const routes = new Set(["/90000000-0000-4000-8000-000000000680","/00000000-0000-4000-8000-000000005991","/edit/00000000-0000-4000-8000-000000005991","/" + returnNextPhotoId, "/" + returnOtherPhotoId, `/seller/${commerceCreatorId}`, `/${publishedSellerListingId}`, `/edit/${publishedSellerListingId}`, retiredBrandPath, "/", "/profile", "/recently-viewed", "/social-activity", "/edit-profile", "/seller-follows", "/seller-followers", "/seller-following", "/shoe-brands", "/category/shoes", "/sign-in", "/search", "/categories", "/category/accessories","/category/fashion", `/brand/${encodeURIComponent(sellerName)}`, "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", "/onboarding", `/${productId}`, `/${otherProductId}`, `/${missingListingId}`, `/seller/${sellerId}`, `/seller/${missingSellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${otherProductId}`, `/edit/${ownedEditListingId}`]);
++if(ownerRemovalMode)routes.add("/c9200000-0000-4000-8000-000000000111");
+ if(creatorTaggedWorkshopMode)routes.add("/94000000-0000-4000-8000-000000000899");
+ if(["older","switch"].includes(creatorTaggedWorkshopMode))routes.add("/93000000-0000-4000-8000-000000000800");
+ if(process.env.PENCHANT_SMOKE_OUTDOOR_PACKAGE_VIEWER==="1"||yetiCreatorJourney||fishingCreatorJourney||creatorFishingMode||creatorCampingMode)routes.add("/category/outdoors");
+@@ -767,6 +770,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(independentCollections ? { EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS: "1" } : {}),
+       ...(cloudPrivateCollections?{EXPO_PUBLIC_PENCHANT_PRIVATE_CLOUD_COLLECTIONS:"1"}:{}),
+       ...(profileCollections ? { EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS: "1" } : {}),
++      ...(ownerRemovalMode?{EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT:"1",EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER:"1",EXPO_PUBLIC_PENCHANT_OWNER_PROFILE_POST_TABS:"1",EXPO_PUBLIC_PENCHANT_OWNER_POST_REMOVAL:ownerRemovalMode==="off"?"0":"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_RECOVERED_OWNER?{EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT:"1",EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER:"1",...(process.env.PENCHANT_SMOKE_RECOVERED_OWNER==="off"?{}:{EXPO_PUBLIC_PENCHANT_OWNER_PROFILE_POST_TABS:"1"})}:{}),
+       ...(process.env.PENCHANT_SMOKE_RECOVERED_SOCIAL?{EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT:"1",EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_OWNER_PROFILE_POST_TABS:"1",...(process.env.PENCHANT_SMOKE_RECOVERED_SOCIAL==="1"?{EXPO_PUBLIC_PENCHANT_OWN_SOCIAL_ACTIVITY:"1"}:{})}:{}),
+       ...(discoverCollectionHold ? {
+@@ -1496,7 +1500,7 @@ test(discoveryPhotoRecovery
+   } : null;
+   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
+     privatePhoto: photoFixture,
+-  } : { historyPhotos: !!photoFirstFeedCardMode || recentlyViewedSmoke || stageReturningPhotoHistory || historyBlockReturn || detailPrivateListsSmoke, searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_RETURNING_VIEWER==="1" ? publishedSellerListingId : process.env.PENCHANT_SMOKE_CUMULATIVE_ROOT_CLASSICAL === "1" ? taggedPhotoDiscoveryFixtureId : process.env.PENCHANT_SMOKE_PAGED_FOR_YOU_FEED === "1" ? otherProductId : feedCollectionOwnerSwitch ? productId : studioReceiptReturningViewer || studioReceiptRestartReview || studioPartialTagReturningViewer ? studioKeyboardReceiptFixtureId : starterLedgerSessionSmoke || starterCappedViewerSmoke || ["photo-barcode-viewer", "photo-barcode-label-retry-viewer", "photo-barcode-label-retry-source", "photo-barcode-label-retry-size-viewer", "photo-barcode-label-retry-size-touch", "unlisted-photo-only-viewer", "unlisted-photo-category-viewer", "photo-scan-boundary", "separate-label-session-boundary"].includes(taggedComposer) ? taggedPhotoDiscoveryFixtureId : postEditLostReceipt === "returning-viewer" ? ownedEditListingId : commerceJourney || clearOptionalDetailsSmoke || workshopCategoryHandoff || unreadablePhotoOnlyViewer || localWebLabelNoMatchViewer || recoveredAutoLabel || photoProductLabel || process.env.PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING || process.env.PENCHANT_SMOKE_RECOVERED_SOCIAL || process.env.PENCHANT_SMOKE_RECOVERED_OWNER || process.env.PENCHANT_SMOKE_RESIZED_WEB_JPEG_VIEWER === "1" ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (draftAccountBoundary || historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || studioReviewAccountSwitch || studioStorageAccountSwitch || authorReviewAccountBoundary || searchFreshAccountBoundary || editProfileAccountBoundary || savedPrivateListsSmoke || process.env.PENCHANT_SMOKE_PAGED_DISCOVER_SWITCH === "1" || process.env.PENCHANT_SMOKE_DISCOVER_WALL_OWNER_AUTOPAGE === "1" || process.env.PENCHANT_SMOKE_PAGED_DETAIL_SWITCH === "1" || returningFoodViewer) ? otherProductId : null, commercePhotoPaths: clearOptionalDetailsSmoke || collectionFreshPhotos || collectionCaptionSearch || workshopCategoryHandoff || sparseRelatedEscape || listingMobileSmoke ? [] : [...commercePhotos.keys()], approvedSetupPhotos: mockStagingHost, photoOnlySetup: stagePhotoOnlySetup || stageCategoryPhotoLedger, photoPilotLedger, stageCategoryLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, setupAccountBoundary: stagingSetupAccountBoundary, additionalBuyerSaveId: process.env.PENCHANT_SMOKE_GUEST_TAG_COLLECT === "1" ? taggedBrowseNextFixtureId : savedCaptionWorkshop ? returnNextPhotoId : creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
++  } : { historyPhotos: !!photoFirstFeedCardMode || recentlyViewedSmoke || stageReturningPhotoHistory || historyBlockReturn || detailPrivateListsSmoke, searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: ownerRemovalMode ? productId : process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_RETURNING_VIEWER==="1" ? publishedSellerListingId : process.env.PENCHANT_SMOKE_CUMULATIVE_ROOT_CLASSICAL === "1" ? taggedPhotoDiscoveryFixtureId : process.env.PENCHANT_SMOKE_PAGED_FOR_YOU_FEED === "1" ? otherProductId : feedCollectionOwnerSwitch ? productId : studioReceiptReturningViewer || studioReceiptRestartReview || studioPartialTagReturningViewer ? studioKeyboardReceiptFixtureId : starterLedgerSessionSmoke || starterCappedViewerSmoke || ["photo-barcode-viewer", "photo-barcode-label-retry-viewer", "photo-barcode-label-retry-source", "photo-barcode-label-retry-size-viewer", "photo-barcode-label-retry-size-touch", "unlisted-photo-only-viewer", "unlisted-photo-category-viewer", "photo-scan-boundary", "separate-label-session-boundary"].includes(taggedComposer) ? taggedPhotoDiscoveryFixtureId : postEditLostReceipt === "returning-viewer" ? ownedEditListingId : commerceJourney || clearOptionalDetailsSmoke || workshopCategoryHandoff || unreadablePhotoOnlyViewer || localWebLabelNoMatchViewer || recoveredAutoLabel || photoProductLabel || process.env.PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING || process.env.PENCHANT_SMOKE_RECOVERED_SOCIAL || process.env.PENCHANT_SMOKE_RECOVERED_OWNER || process.env.PENCHANT_SMOKE_RESIZED_WEB_JPEG_VIEWER === "1" ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (draftAccountBoundary || historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || studioReviewAccountSwitch || studioStorageAccountSwitch || authorReviewAccountBoundary || searchFreshAccountBoundary || editProfileAccountBoundary || savedPrivateListsSmoke || process.env.PENCHANT_SMOKE_PAGED_DISCOVER_SWITCH === "1" || process.env.PENCHANT_SMOKE_DISCOVER_WALL_OWNER_AUTOPAGE === "1" || process.env.PENCHANT_SMOKE_PAGED_DETAIL_SWITCH === "1" || returningFoodViewer) ? otherProductId : null, commercePhotoPaths: clearOptionalDetailsSmoke || collectionFreshPhotos || collectionCaptionSearch || workshopCategoryHandoff || sparseRelatedEscape || listingMobileSmoke ? [] : [...commercePhotos.keys()], approvedSetupPhotos: mockStagingHost, photoOnlySetup: stagePhotoOnlySetup || stageCategoryPhotoLedger, photoPilotLedger, stageCategoryLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, setupAccountBoundary: stagingSetupAccountBoundary, additionalBuyerSaveId: process.env.PENCHANT_SMOKE_GUEST_TAG_COLLECT === "1" ? taggedBrowseNextFixtureId : savedCaptionWorkshop ? returnNextPhotoId : creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
+   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
+   const replacementUpload = "/storage/v1/object/product-images/";
+   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
+@@ -7246,6 +7250,100 @@ test(discoveryPhotoRecovery
+       await visibleText("Clothing described by creator: Women’s · Outerwear").waitFor();assert.equal(edited,1);
+       assert.equal(state.shopClicks+state.saveWrites+state.likeWrites,0);assert.deepEqual(failures,[]);return;
+     }
++    if(ownerRemovalMode){
++      await page.setViewportSize({width:360,height:650});
++      const postId="c9200000-0000-4000-8000-000000000111";
++      const photo=origin+"/synthetic-owner-removal-photo.png",title="Synthetic removable owner photo";
++      const row={id:postId,title,user_id:commerceCreatorId,created_at:"2026-12-27T01:00:00Z",category:"home",brand:null,price:null,url:null,image_url:photo,catalog_product_id:null,catalog_variant_id:null,
++        product_moderation:{product_id:postId,status:"approved",is_hidden:false,is_blurred:false}};
++      const db=await openOwnerRemovalFixture({owner:commerceCreatorId,viewer:commerceBuyerId,postId,imageUrl:photo,eligible:ownerRemovalMode!=="denied"});testContext.after(()=>db.close());
++      const actor=req=>{const auth=req.headers().authorization;assert.match(auth??"",/^Bearer (?!offline-test-only$).+/);return JSON.parse(Buffer.from(auth.split(".")[1],"base64url").toString("utf8")).sub;};
++      let availability=0,writes=0,checks=0,availabilityResolved,staleCatalogReads=0;
++      const availabilityReceipt=new Promise(resolve=>availabilityResolved=resolve);
++      const btn=name=>page.getByRole("button",{name,exact:true});
++      const login=async email=>{await page.getByPlaceholder("Email",{exact:true}).waitFor();await page.getByPlaceholder("Email",{exact:true}).fill(email);await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);await btn("Sign in").press("Enter");await page.waitForURL(u=>u.origin===origin&&["/","/profile"].includes(u.pathname));};
++      await page.route(photo,r=>r.fulfill({contentType:"image/png",body:fixtureAvatarPng}));
++      // Replay one stale public catalog snapshot after a confirmed removal:
++      // it must not bring back the owner's removed photo in this session.
++      await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products"&&u.searchParams.get("order")==="created_at.desc"&&
++        !u.searchParams.has("id")&&!u.searchParams.has("user_id")&&u.searchParams.get("select")?.includes("product_moderation"),async r=>{
++        const req=r.request();if(req.method()!=="GET")return r.fallback();
++        if(actor(req)!==commerceCreatorId)return r.fallback();
++        const {posts}=await ownerRemovalCounts(db);
++        if(posts===1)return r.fulfill({json:[row]});
++        if(staleCatalogReads===0){staleCatalogReads++;return r.fulfill({json:[row]});}
++        return r.fulfill({json:[]});
++      });
++      await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products"&&
++        (u.searchParams.get("limit")==="61"||u.searchParams.get("id")==="eq."+postId),async r=>{
++        const req=r.request(),q=new URL(req.url()).searchParams;
++        assert.equal(req.method(),"GET");const a=actor(req);
++        assert.equal(q.get("user_id"),"eq."+a);
++        const counts=await ownerRemovalCounts(db);
++        return r.fulfill({json:a===commerceCreatorId&&counts.posts===1?[row]:[]});
++      });
++      await page.route(u=>u.origin===origin&&u.pathname.startsWith("/rest/v1/rpc/")&&["staging_own_post_removal_available_v1","remove_staging_own_post_v1","read_staging_own_post_removal_v1"].includes(u.pathname.split("/").at(-1)),async r=>{
++        const req=r.request(),op=new URL(req.url()).pathname.split("/").at(-1),who=actor(req);
++        assert.equal(req.method(),"POST");assert.deepEqual(req.postDataJSON(),{p_post_id:postId});assert.equal(who,commerceCreatorId);
++        if(op==="staging_own_post_removal_available_v1")availability++;
++        if(op==="remove_staging_own_post_v1")writes++;
++        if(op==="read_staging_own_post_removal_v1")checks++;
++        const value=await callOwnerRemovalFixture(db,who,op,postId);
++        if(ownerRemovalMode==="lost"&&op==="remove_staging_own_post_v1"&&writes===1){assert.equal(value?.status,"removed");return r.fulfill({status:503,json:{message:"Synthetic response lost after commit"}});}
++        const response=await r.fulfill({status:200,json:value});
++        if(op==="staging_own_post_removal_available_v1")availabilityResolved();
++        return response;
++      });
++      await page.goto(origin+"/profile");await page.getByRole("heading",{name:"PENCHANT · Account required",exact:true}).waitFor();
++      assert.equal(await btn("Remove post").count(),0);
++      await login(testerEmail);await page.goto(origin+"/profile");
++      const tile=btn("Open "+title);await tile.waitFor();await tile.press("Enter");
++      await page.waitForURL(u=>u.pathname==="/"+postId&&u.searchParams.get("fromOwner")==="1");
++      await page.getByRole("heading",{name:title,exact:true}).waitFor();
++      if(ownerRemovalMode==="off"||ownerRemovalMode==="denied"){
++        if(ownerRemovalMode==="denied"){await availabilityReceipt;await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));assert.ok(availability>=1);}
++        assert.equal(await btn("Remove post").count(),0);
++        if(ownerRemovalMode==="denied")assert.ok(availability>=1);
++        else assert.equal(availability,0);
++        assert.deepEqual([writes,checks],[0,0]);assert.equal((await ownerRemovalCounts(db)).posts,1);
++        const previous=availability;
++        await btn("Back from listing").press("Enter");await page.waitForURL(origin+"/profile");
++        await btn("Sign Out").press("Enter");await page.getByRole("heading",{name:"PENCHANT · Account required",exact:true}).waitFor();
++        await login(commerceBuyerEmail);await page.goto(origin+"/"+postId+"?fromOwner=1");
++        await visibleText("This private post is unavailable.").waitFor();
++        assert.equal(await btn("Remove post").count(),0);assert.equal(availability,previous);
++        assert.deepEqual([writes,checks],[0,0]);assert.equal((await ownerRemovalCounts(db)).posts,1);
++        assert.deepEqual(failures,[]);return;
++      }
++      await btn("Remove post").waitFor();
++      await btn("Remove post").press("Enter");await page.getByRole("heading",{name:"Remove this post?",exact:true}).waitFor();
++      await btn("Cancel").press("Enter");await page.getByRole("heading",{name:"Remove this post?",exact:true}).waitFor({state:"hidden"});
++      assert.equal(writes,0);assert.equal((await ownerRemovalCounts(db)).posts,1);
++      await btn("Remove post").press("Enter");await btn("Confirm removal").press("Enter");
++      if(ownerRemovalMode==="lost"){
++        await page.getByRole("heading",{name:"Removal not confirmed",exact:true}).waitFor();
++        assert.equal(writes,1);assert.equal((await ownerRemovalCounts(db)).posts,0);
++        await btn("Check removal status").press("Enter");
++      }
++      await page.getByRole("heading",{name:"Post removed",exact:true}).waitFor();
++      await visibleText("The post has been removed. Private image-file cleanup still requires separate operator review.").waitFor();
++      assert.deepEqual([writes,checks],[1,ownerRemovalMode==="lost"?1:0]);
++      assert.deepEqual(await ownerRemovalCounts(db),{posts:0,receipts:1,saves:0,moderation:0,objects:1});
++      await btn("Return to Profile").press("Enter");await page.waitForURL(origin+"/profile");
++      await visibleText("No posts yet").waitFor();assert.equal(await tile.count(),0);
++      for(let attempt=0;attempt<30&&staleCatalogReads===0;attempt++)await new Promise(resolve=>setTimeout(resolve,100));
++      assert.equal(staleCatalogReads,1,"fixture actually returned one stale catalog snapshot after confirmation");
++      await page.getByRole("tab",{name:/Feed$/}).click();await page.waitForURL(origin+"/");
++      await page.getByRole("heading",{name:"PENCHANT",exact:true}).waitFor();
++      assert.equal(await btn("View details for "+title).count(),0,"confirmed removal is fenced from the stale Feed");
++      await page.getByRole("tab",{name:/Profile$/}).click();await page.waitForURL(origin+"/profile");
++      await page.reload();await visibleText("No posts yet").waitFor();assert.equal(await tile.count(),0);
++      await btn("Sign Out").press("Enter");await page.getByRole("heading",{name:"PENCHANT · Account required",exact:true}).waitFor();
++      await login(commerceBuyerEmail);await page.goto(origin+"/"+postId+"?fromOwner=1");
++      await visibleText("This private post is unavailable.").waitFor();
++      assert.equal(await btn("Remove post").count(),0);assert.deepEqual([writes,checks],[1,ownerRemovalMode==="lost"?1:0]);
++      assert.deepEqual(failures,[]);return;
++    }
+     if(process.env.PENCHANT_SMOKE_RECOVERED_OWNER){
+       const on=process.env.PENCHANT_SMOKE_RECOVERED_OWNER!=="off";
+       const labels=photoProductLabel,initialLabel="Owner draft model",updatedLabel="Updated owner model";let ownLabel=initialLabel;
+diff --git a/scripts/test-native-pilot-receipt.mjs b/scripts/test-native-pilot-receipt.mjs
+index b73df6e..c36fb99 100644
+--- a/scripts/test-native-pilot-receipt.mjs
++++ b/scripts/test-native-pilot-receipt.mjs
+@@ -561,3 +561,17 @@ test("photo-header Ledger native receipt uses an explicit opt-in and does not cl
+  const old=nativePilotReceipt({before:clean,after:clean,paths:[path],verified:[path],fixtures:{}});
+  assert.equal(old.fixtures.photoHeaderLedger,undefined);
+ });
++
++test("owner post removal fixture proof is exact, offline and independent of inherited hosted flags",async()=>{
++ const {parseNativePilotArgs,offlineNativeEnvironment}=await import("./check-native-pilot.mjs");
++ const flag="EXPO_PUBLIC_PENCHANT_OWNER_POST_REMOVAL";
++ const launch=parseNativePilotArgs(["--owner-post-removal-fixture",path]);
++ assert.equal(launch.ownerPostRemovalFixture,true);
++ assert.throws(()=>parseNativePilotArgs(["--owner-post-removal-fixture","--owner-post-removal-fixture",path]),/repeated/);
++ assert.equal(offlineNativeEnvironment({[flag]:"1"},"/tmp")[flag],undefined);
++ const env=offlineNativeEnvironment({EXPO_PUBLIC_SUPABASE_URL:"not-live",EXPO_TOKEN:"never-inherit"},"/tmp",launch);
++ assert.equal(env[flag],"1");assert.equal(env.EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT,"1");assert.equal(env.EXPO_PUBLIC_PENCHANT_OWNER_PROFILE_POST_TABS,"1");
++ assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,"http://127.0.0.1:54321");assert.equal(env.EXPO_TOKEN,undefined);
++ const proof=nativePilotReceipt({before:clean,after:clean,paths:[path],verified:[path],fixtures:launch});
++ assert.equal(proof.fixtures.ownerPostRemoval,true);assert.equal(proof.physicalDeviceTested,false);assert.equal(proof.hostedServicesTested,false);
++});
+diff --git a/scripts/test-owner-post-removal.mjs b/scripts/test-owner-post-removal.mjs
+new file mode 100644
+index 0000000..ba1ff1d
+--- /dev/null
++++ b/scripts/test-owner-post-removal.mjs
+@@ -0,0 +1,70 @@
++import assert from "node:assert/strict";
++import {test} from "node:test";
++import {exactOwnerRemovalReceipt,ownerPostRemovalAllowed,performOwnerRemoval,OWNER_REMOVAL_RPC} from "../lib/ownerPostRemoval.ts";
++const owner="c9200000-0000-4000-8000-000000000001",other="c9200000-0000-4000-8000-000000000002",post="c9200000-0000-4000-8000-000000000003";
++const scope={ownerId:owner,marker:"synthetic-session-marker",postId:post};
++const current={user:{id:owner},access_token:scope.marker};
++const receipt={postId:post,status:"removed",cleanup:"pending-operator-review"};
++const config={enabled:true,project:"https://vmyxehlsuxkgfebbbzmv.supabase.co",accountRequired:true,ownerDetail:true,ownerId:owner,viewerId:owner,marker:scope.marker,postId:post};
++test("remove control is confined to the owner detail in the signed-in Staging candidate",()=>{
++ assert.equal(ownerPostRemovalAllowed(config),true);
++ for(const change of [{enabled:false},{project:"https://example.invalid"},{project:undefined},{accountRequired:false},{ownerDetail:false},
++   {viewerId:other},{ownerId:null},{viewerId:undefined},{marker:""},{marker:"invalid token"},{postId:"bad"}])
++  assert.equal(ownerPostRemovalAllowed({...config,...change}),false);
++});
++test("confirmation receipt is exact, with a fixed pending cleanup status and no raw object path",()=>{
++ assert.equal(exactOwnerRemovalReceipt(receipt,post),true);
++ for(const wrong of [null,[],[receipt],true,{...receipt,postId:other},{...receipt,cleanup:"deleted"},{...receipt,object_path:"fake"},
++  {postId:post,status:"removed"},{...receipt,status:"failed"}])assert.equal(exactOwnerRemovalReceipt(wrong,post),false);
++});
++test("availability is a read-only fixed section, never dispatches a mutation or leaks other fields",async()=>{
++ const sent=[];
++ const t={currentSession:async()=>current,request:async(name,args,header,signal)=>{sent.push({name,args,header,aborted:signal.aborted});return {data:true};}};
++ assert.equal(await performOwnerRemoval(scope,"availability",t), "eligible");
++ assert.deepEqual(sent,[{name:OWNER_REMOVAL_RPC.availability,args:{p_post_id:post},header:"Bearer "+scope.marker,aborted:false}]);
++ assert.equal(await performOwnerRemoval(scope,"availability",{...t,request:async()=>({data:{eligible:true}})}),"unavailable");
++});
++test("lost write response is unconfirmed; independent receipt check never repeats a mutation",async()=>{
++ const sent=[];
++ const t={currentSession:async()=>current,request:async(name,args,header)=>{
++  sent.push({name,args,header});if(name===OWNER_REMOVAL_RPC.remove)throw Error("Synthetic response lost");
++  return{data:receipt};
++ }};
++ assert.equal(await performOwnerRemoval(scope,"remove",t),"unconfirmed");
++ assert.equal(await performOwnerRemoval(scope,"check",t),"confirmed");
++ assert.deepEqual(sent.map(x=>x.name),[OWNER_REMOVAL_RPC.remove,OWNER_REMOVAL_RPC.check]);
++ assert.ok(sent.every(x=>Object.keys(x.args).join(",")==="p_post_id"&&x.args.p_post_id===post&&x.header==="Bearer "+scope.marker));
++});
++test("account and token rotation are fenced before and after requests",async()=>{
++ let requests=0;
++ for(const changed of [null,{user:{id:other},access_token:scope.marker},{user:{id:owner},access_token:"rotated"}]){
++  const t={currentSession:async()=>changed,request:async()=>{requests++;return{data:receipt}}};
++  assert.equal(await performOwnerRemoval(scope,"remove",t),"not-started");
++ }
++ assert.equal(requests,0);
++ let reads=0;
++ const refreshed={currentSession:async()=>reads++===0?current:{user:{id:owner},access_token:"rotated"},request:async()=>{requests++;return{data:receipt}}};
++ assert.equal(await performOwnerRemoval(scope,"remove",refreshed),"unconfirmed");assert.equal(requests,1);
++});
++test("bounded deadline cancels transport and does not auto-retry; aborted before press starts nothing",async()=>{
++ let calls=0,seenSignal;
++ const blocked={currentSession:async()=>current,request:(_name,_args,_header,signal)=>{calls++;seenSignal=signal;return new Promise(()=>{});}};
++ assert.equal(await performOwnerRemoval(scope,"remove",blocked,undefined,15),"unconfirmed");
++ assert.equal(seenSignal.aborted,true);assert.equal(calls,1);
++ const canceled=new AbortController();canceled.abort();assert.equal(await performOwnerRemoval(scope,"remove",blocked,canceled.signal),"not-started");assert.equal(calls,1);
++});
++test("malformed response, readback missing, and auth errors never assert a completed removal",async()=>{
++ for(const response of [{data:null},{data:true},{data:{...receipt,cleanup:"deleted"}},{data:receipt,error:{code:"403"}}]){
++  const t={currentSession:async()=>current,request:async()=>response};
++  assert.equal(await performOwnerRemoval(scope,"remove",t),"unconfirmed");
++  assert.equal(await performOwnerRemoval(scope,"check",t),"unconfirmed");
++ }
++});
++
++test("local confirmed removal exclusions cannot cross the owner or catalog session markers",async()=>{
++ const {ownerRemovalMatchesCatalogScope}=await import("../lib/ownerPostRemoval.ts");
++ assert.equal(ownerRemovalMatchesCatalogScope(scope,{viewerId:owner,marker:scope.marker}),true);
++ for(const active of [{viewerId:other,marker:scope.marker},{viewerId:owner,marker:"rotated"},{viewerId:undefined,marker:undefined}])
++  assert.equal(ownerRemovalMatchesCatalogScope(scope,active),false);
++ assert.equal(ownerRemovalMatchesCatalogScope({...scope,postId:"not-local-id"},{viewerId:owner,marker:scope.marker}),false);
++});
+diff --git a/scripts/test-staging-owner-post-removal.mjs b/scripts/test-staging-owner-post-removal.mjs
+new file mode 100644
+index 0000000..885c092
+--- /dev/null
++++ b/scripts/test-staging-owner-post-removal.mjs
+@@ -0,0 +1,115 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++const sql=readFileSync(new URL("../supabase/candidates/staging_owner_post_removal_v1.sql",import.meta.url),"utf8");
++const id=n=>"c9200000-0000-4000-8000-"+String(n).padStart(12,"0");
++const owner=id(1),other=id(2),post=id(3),foreignPost=id(4),backup=id(5),restricted=id(6),unsafe=id(7),recorded=id(8),expired=id(9);
++const stage="https://vmyxehlsuxkgfebbbzmv.supabase.co/storage/v1/object/public/product-images/";
++const key=owner+"/1797770000000-a1b2.jpg";
++const create=`
++ create role anon; create role authenticated; create role service_role bypassrls;
++ create schema auth; create schema storage;
++ grant usage on schema public,auth to authenticated,anon,service_role;
++ create table auth.users(id uuid primary key);
++ create function auth.uid() returns uuid language sql stable as
++  'select nullif(current_setting(''request.jwt.claim.sub'',true),'''')::uuid';
++ create function public.penchant_current_photo_session_present_v1() returns boolean language sql stable as
++  'select current_setting(''fixture.session'',true) = ''active''';
++ create table storage.buckets(id text primary key,public boolean);
++ insert into storage.buckets values('product-images',false);
++ create table storage.objects(id text primary key);
++ create table public.products(id uuid primary key,user_id uuid references auth.users(id) on delete cascade,image_url text,title text);
++ alter table public.products enable row level security;
++ grant select on public.products to authenticated;
++ create policy p_read on public.products for select to authenticated using(true);
++ create table public.product_saves(product_id uuid references public.products(id) on delete cascade,user_id uuid);
++ create table public.product_moderation(product_id uuid references public.products(id) on delete cascade);
++ create table public.reviewed_bytes(photo_id uuid references public.products(id) on delete cascade);
++ create table public.block_removal(photo_id uuid references public.products(id) on delete restrict);
++`;
++const call=(db,who,fn,postId,session="active",role="authenticated")=>db.transaction(async tx=>{
++ await tx.exec("set local role "+role);
++ await tx.query("select set_config('request.jwt.claim.sub',$1,true), set_config('fixture.session',$2,true)",[who??"",session]);
++ return (await tx.query("select public."+fn+"($1) as r",[postId])).rows[0].r;
++});
++const remove="remove_staging_own_post_v1",receipt="read_staging_own_post_removal_v1",available="staging_own_post_removal_available_v1";
++const expected=postId=>({postId,status:"removed",cleanup:"pending-operator-review"});
++async function setup(){
++ const db=new PGlite();await db.exec(create);await db.exec(sql);
++ await db.query("insert into auth.users values($1),($2)",[owner,other]);
++ for(const [pid,who,uri] of [[post,owner,stage+key],[foreignPost,other,stage+other+"/1797770000000-acde.jpg"],[backup,owner,stage+key],[restricted,owner,stage+owner+"/1797770000000-bb.jpg"],[unsafe,owner,stage+other+"/1797770000000-ab.jpg"],[recorded,owner,"https://example.invalid/photo.jpg"],[expired,owner,stage+owner+"/1797770000000-ab.jpg"]])
++  await db.query("insert into public.products values($1,$2,$3,'synthetic private title')",[pid,who,uri]);
++ for(const pid of [post,foreignPost,restricted,unsafe,recorded]) await db.query("insert into public.staging_owner_post_removal_allowlist_v1 values($1,$2,now()+interval '10 minutes')",[owner,pid]);
++ await db.query("insert into public.staging_owner_post_removal_allowlist_v1 values($1,$2,now()-interval '1 second')",[owner,expired]);
++ await db.query("insert into storage.objects values($1)",[key]);await db.query("insert into public.product_saves values($1,$2)",[post,other]);await db.query("insert into public.product_moderation values($1)",[post]);await db.query("insert into public.reviewed_bytes values($1)",[post]);await db.query("insert into public.block_removal values($1)",[restricted]);
++ return db;
++}
++test("preconditions refuse a public photo bucket before creating candidate objects",async()=>{
++ const db=new PGlite();try{await db.exec(create);await db.exec("update storage.buckets set public=true");
++ await assert.rejects(db.exec(sql),/prerequisites/);await db.exec("rollback");
++ assert.equal((await db.query("select to_regclass('public.staging_owner_post_removal_receipts_v1') as r")).rows[0].r,null);
++ }finally{await db.close();}
++});
++test("only current session, explicit grant, private bucket, and exact owner may remove",async()=>{
++ const db=await setup();try{
++  assert.equal(await call(db,owner,available,post),true);
++  for(const [who,pid,s] of [[other,post,"active"],[owner,foreignPost,"active"],[owner,backup,"active"],[owner,expired,"active"],[owner,post,"retired"],[null,post,"active"],[owner,id(98),"active"]]){assert.equal(await call(db,who,available,pid,s),false);assert.equal(await call(db,who,remove,pid,s),null);}
++  await assert.rejects(call(db,null,remove,post,"active","anon"),/permission denied/);
++  await assert.rejects(call(db,owner,remove,post,"active","service_role"),/permission denied/);
++  await db.exec("update storage.buckets set public=true");assert.equal(await call(db,owner,remove,post),null);
++  assert.equal((await db.query("select count(*)::int as n from public.products")).rows[0].n,7);
++  assert.equal((await db.query("select count(*)::int as n from public.staging_owner_post_removal_receipts_v1")).rows[0].n,0);
++ }finally{await db.close();}
++});
++test("confirmed removal cascades catalog membership, never touches storage, and recovers lost receipts without another mutation",async()=>{
++ const db=await setup();try{
++  assert.equal(await call(db,owner,receipt,post),null);
++  assert.deepEqual(await call(db,owner,remove,post),expected(post));assert.equal(await call(db,owner,available,post),false);
++  for(const table of ["product_saves","product_moderation","reviewed_bytes"]) assert.equal((await db.query("select count(*)::int as n from public."+table)).rows[0].n,0);
++  assert.equal((await db.query("select count(*)::int as n from storage.objects")).rows[0].n,1);
++  assert.equal((await db.query("select count(*)::int as n from public.products where id=$1",[backup])).rows[0].n,1,"shared object is retained");
++  const [row]=(await db.query("select cleanup_state,object_path from public.staging_owner_post_removal_receipts_v1")).rows;
++  assert.deepEqual(row,{cleanup_state:"pending-private-object",object_path:key});
++  assert.deepEqual(await call(db,owner,receipt,post),expected(post));assert.equal(await call(db,other,receipt,post),null);
++  assert.equal(await call(db,owner,receipt,post,"retired"),null);
++  await db.query("delete from public.staging_owner_post_removal_allowlist_v1 where post_id=$1",[post]);
++  assert.deepEqual(await call(db,owner,remove,post),expected(post));
++  assert.equal((await db.query("select count(*)::int as n from public.staging_owner_post_removal_receipts_v1")).rows[0].n,1);
++  await assert.rejects(db.transaction(async tx=>{await tx.exec("set local role authenticated");await tx.query("select * from public.staging_owner_post_removal_receipts_v1");}),/permission denied/);
++  await assert.rejects(db.transaction(async tx=>{await tx.exec("set local role authenticated");await tx.query("delete from public.products where id=$1",[backup]);}),/permission denied/);
++ }finally{await db.close();}
++});
++test("restricting foreign keys roll back removal and receipt; malformed/foreign path never queues storage deletion",async()=>{
++ const db=await setup();try{
++  await assert.rejects(call(db,owner,remove,restricted),/foreign key|violates/);
++  assert.equal(await call(db,owner,receipt,restricted),null);
++  assert.equal((await db.query("select count(*)::int as n from public.products where id=$1",[restricted])).rows[0].n,1);
++  for(const pid of [unsafe,recorded])assert.deepEqual(await call(db,owner,remove,pid),expected(pid));
++  const rows=(await db.query("select cleanup_state,object_path from public.staging_owner_post_removal_receipts_v1 order by post_id")).rows;
++  assert.deepEqual(rows,[{cleanup_state:"operator-review",object_path:null},{cleanup_state:"operator-review",object_path:null}]);
++  await db.query("insert into public.products values($1,$2,'https://example.invalid/new.jpg','recycled fixture')",[unsafe,owner]);
++  assert.equal(await call(db,owner,receipt,unsafe),null);assert.equal(await call(db,owner,remove,unsafe),null);
++  assert.equal((await db.query("select count(*)::int as n from public.products where id=$1",[unsafe])).rows[0].n,1);
++ }finally{await db.close();}
++});
++
++test("operator readiness worksheet is metadata-only and fails closed for missing or widened candidate grants",async()=>{
++ const worksheet=readFileSync(new URL("../scripts/staging/read-owner-post-removal-shape.sql",import.meta.url),"utf8");
++ assert.match(worksheet,/^begin transaction read only;$/m);assert.match(worksheet,/^rollback;\s*$/m);
++ const query=worksheet.replace(/^begin transaction read only;$/m,"").replace(/^rollback;\s*$/m,"");
++ const db=new PGlite();try{
++  await db.exec(create);
++  const check=async()=>(await db.query(query)).rows[0];
++  assert.deepEqual(await check(),{candidate_relation_count:0,private_relation_shape:false,candidate_function_count:0,exact_function_shape:false,private_bucket:true,session_prerequisite:true,owner_post_removal_metadata_ready:false});
++  await db.exec(sql);
++  assert.deepEqual(await check(),{candidate_relation_count:2,private_relation_shape:true,candidate_function_count:3,exact_function_shape:true,private_bucket:true,session_prerequisite:true,owner_post_removal_metadata_ready:true});
++  await db.exec("grant select on public.staging_owner_post_removal_receipts_v1 to authenticated");
++  assert.equal((await check()).owner_post_removal_metadata_ready,false);assert.equal((await check()).private_relation_shape,false);
++  await db.exec("revoke select on public.staging_owner_post_removal_receipts_v1 from authenticated");
++  await db.exec("grant execute on function public.remove_staging_own_post_v1(uuid) to anon");
++  assert.equal((await check()).exact_function_shape,false);
++  await db.exec("revoke execute on function public.remove_staging_own_post_v1(uuid) from anon");
++  await db.exec("update storage.buckets set public=true");assert.equal((await check()).owner_post_removal_metadata_ready,false);
++ }finally{await db.close();}
++});
+diff --git a/supabase/candidates/staging_owner_post_removal_v1.sql b/supabase/candidates/staging_owner_post_removal_v1.sql
+new file mode 100644
+index 0000000..260a7db
+--- /dev/null
++++ b/supabase/candidates/staging_owner_post_removal_v1.sql
+@@ -0,0 +1,126 @@
++-- REVIEW ONLY: isolated Staging candidate. Never apply automatically.
++-- The empty expiring account and exact post allowlist requires an independent
++-- operator decision. Only a private bucket is eligible. Post removal is
++-- transactional; image bytes are NOT deleted here. An operator must verify
++-- object references, custody, and separately authorized cleanup.
++begin;
++do $guard$
++begin
++ if to_regclass('public.products') is null
++   or to_regclass('auth.users') is null
++   or to_regclass('storage.buckets') is null
++   or to_regprocedure('public.penchant_current_photo_session_present_v1()') is null
++   or not exists (select 1 from storage.buckets b where b.id='product-images' and b.public is false)
++ then raise exception 'Owner removal prerequisites are not verified';
++ end if;
++end
++$guard$;
++create table public.staging_owner_post_removal_allowlist_v1 (
++ owner_id uuid not null references auth.users(id) on delete cascade,
++ post_id uuid not null,
++ expires_at timestamptz not null,
++ primary key(owner_id,post_id)
++);
++create table public.staging_owner_post_removal_receipts_v1 (
++ owner_id uuid not null references auth.users(id) on delete cascade,
++ post_id uuid not null,
++ removed_at timestamptz not null default clock_timestamp(),
++ cleanup_state text not null check(cleanup_state in ('pending-private-object','operator-review')),
++ object_path text null,
++ primary key(owner_id,post_id),
++ check ((cleanup_state='pending-private-object')=(object_path is not null)),
++ check (object_path is null or (
++  object_path ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/[0-9]{13}-[0-9a-f]{1,32}\.(jpg|png|webp)$'
++  and split_part(object_path,'/',1)=owner_id::text))
++);
++alter table public.staging_owner_post_removal_allowlist_v1 enable row level security;
++alter table public.staging_owner_post_removal_receipts_v1 enable row level security;
++revoke all on table public.staging_owner_post_removal_allowlist_v1,public.staging_owner_post_removal_receipts_v1 from public,anon,authenticated,service_role;
++
++-- Read-only availability, not authority to remove. The mutation rechecks
++-- the exact grant, session, ownership and private bucket under its own scope.
++create function public.staging_own_post_removal_available_v1(p_post_id uuid)
++returns boolean language sql stable security definer set search_path='' as $$
++ select coalesce(auth.uid() is not null
++ and public.penchant_current_photo_session_present_v1() is true
++ and exists(select 1 from storage.buckets b where b.id='product-images' and b.public is false)
++ and exists(select 1 from public.products p
++  join public.staging_owner_post_removal_allowlist_v1 a on a.owner_id=p.user_id and a.post_id=p.id
++  where p.id=p_post_id and p.user_id=auth.uid() and a.expires_at>pg_catalog.statement_timestamp())
++ and not exists(select 1 from public.staging_owner_post_removal_receipts_v1 r where r.owner_id=auth.uid() and r.post_id=p_post_id),false);
++$$;
++
++-- A lost acknowledgement is recoverable by a strictly read-only, owner-bound
++-- receipt lookup; absent, foreign, recycled, or retired sessions reveal nothing.
++create function public.read_staging_own_post_removal_v1(p_post_id uuid)
++returns jsonb
++language sql stable security definer set search_path='' as $$
++ select pg_catalog.jsonb_build_object('postId',r.post_id,'status','removed','cleanup','pending-operator-review')
++ from public.staging_owner_post_removal_receipts_v1 r
++ where r.post_id=p_post_id and r.owner_id=auth.uid()
++ and auth.uid() is not null
++ and public.penchant_current_photo_session_present_v1() is true
++ and not exists(select 1 from public.products p where p.id=p_post_id);
++$$;
++
++create function public.remove_staging_own_post_v1(p_post_id uuid)
++returns jsonb
++language plpgsql volatile security definer set search_path='' as $$
++declare
++ actor uuid:=auth.uid();
++ stored_uri text;
++ key_path text;
++ cleanup text:='operator-review';
++ prior jsonb;
++ removed_count integer;
++begin
++ if actor is null or p_post_id is null
++  or public.penchant_current_photo_session_present_v1() is distinct from true
++  or not exists(select 1 from storage.buckets b where b.id='product-images' and b.public is false)
++ then return null; end if;
++ -- Serialize with bucket configuration changes during the removal transaction.
++ perform 1 from storage.buckets b where b.id='product-images' and b.public is false for share;
++ if not found then return null; end if;
++ -- Request may be a deliberate retry after a confirmed receipt.
++ prior:=public.read_staging_own_post_removal_v1(p_post_id);
++ if prior is not null then return prior; end if;
++ -- Lock the exact grant and post. Do not accept account or object path from
++ -- the request. Locking the grant lets operator revocation serialize with
++ -- removal and prevents two simultaneous accepted requests.
++ perform 1 from public.staging_owner_post_removal_allowlist_v1 a
++ where a.owner_id=actor and a.post_id=p_post_id and a.expires_at>pg_catalog.clock_timestamp()
++ for update;
++ if not found then return null; end if;
++ select p.image_url into stored_uri from public.products p
++ where p.id=p_post_id and p.user_id=actor for update;
++ if not found then return public.read_staging_own_post_removal_v1(p_post_id); end if;
++ if exists(select 1 from public.staging_owner_post_removal_receipts_v1 r where r.owner_id=actor and r.post_id=p_post_id)
++ then return null; end if; -- recycled identifier, never claim removal
++ if public.penchant_current_photo_session_present_v1() is distinct from true
++  or not exists(select 1 from storage.buckets b where b.id='product-images' and b.public is false)
++  or not exists(select 1 from public.staging_owner_post_removal_allowlist_v1 a where a.owner_id=actor and a.post_id=p_post_id and a.expires_at>pg_catalog.clock_timestamp())
++ then return null; end if;
++ -- Retain only a strictly shaped first-party owned object key for separate
++ -- operator inventory. Never pass a URL or key back to a caller, and never
++ -- delete storage here, even where the locator looks valid.
++ if stored_uri like 'https://vmyxehlsuxkgfebbbzmv.supabase.co/storage/v1/object/public/product-images/%' then
++  key_path:=pg_catalog.substr(stored_uri,pg_catalog.length('https://vmyxehlsuxkgfebbbzmv.supabase.co/storage/v1/object/public/product-images/')+1);
++ elsif stored_uri like 'https://vmyxehlsuxkgfebbbzmv.supabase.co/storage/v1/object/authenticated/product-images/%' then
++  key_path:=pg_catalog.substr(stored_uri,pg_catalog.length('https://vmyxehlsuxkgfebbbzmv.supabase.co/storage/v1/object/authenticated/product-images/')+1);
++ end if;
++ if key_path is not null and key_path ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/[0-9]{13}-[0-9a-f]{1,32}\.(jpg|png|webp)$'
++  and pg_catalog.split_part(key_path,'/',1)=actor::text
++ then cleanup:='pending-private-object'; else key_path:=null; end if;
++ insert into public.staging_owner_post_removal_receipts_v1(owner_id,post_id,cleanup_state,object_path)
++ values(actor,p_post_id,cleanup,key_path);
++ delete from public.products p where p.id=p_post_id and p.user_id=actor;
++ get diagnostics removed_count=row_count;
++ if removed_count<>1 then raise exception 'Post removal unconfirmed'; end if;
++ -- The receipt and removal commit together. Existing referential actions
++ -- are tested against a disposable schema; any failed FK rolls back both.
++ return pg_catalog.jsonb_build_object('postId',p_post_id,'status','removed','cleanup','pending-operator-review');
++end
++$$;
++revoke all on function public.read_staging_own_post_removal_v1(uuid),public.remove_staging_own_post_v1(uuid),public.staging_own_post_removal_available_v1(uuid) from public,anon,authenticated,service_role;
++grant execute on function public.read_staging_own_post_removal_v1(uuid),public.remove_staging_own_post_v1(uuid),public.staging_own_post_removal_available_v1(uuid) to authenticated;
++commit;
