@@ -1,0 +1,206 @@
+diff --git a/docs/integrated-photo-pilot-rehearsal.md b/docs/integrated-photo-pilot-rehearsal.md
+index 2305d747..1bf33c12 100644
+--- a/docs/integrated-photo-pilot-rehearsal.md
++++ b/docs/integrated-photo-pilot-rehearsal.md
+@@ -36,3 +36,7 @@ flag off. It also covers the paged wall, a withdrawn link with private
+ feedback, device-local collections without Save, and touch Like. Verify the
+ exact receipt before attributing results to a release candidate. None of
+ these test flags turns a feature on in a hosted app.
++
++## Bounded native photo metadata and collection-term recovery
++
++Native already-buffered metadata prefers strict UTF-8 decoding of raw bytes when supported, checks the actual byte cap, and retires a held body promise on the owning abort signal. Text-only native responses fail closed on literal replacement characters or unpaired surrogate code units; a late body cannot re-enter the retired read. No metadata, URL, image or user identifier is emitted by the error. The synthetic collection verification sends an HTTP 200 response whose invalid UTF-8 occurs inside otherwise valid JSON, not a server outage. Checked collection photos stay visible, optional caption matches do not enter search, an explicit retry recovers safe caption terms, and later withdrawn membership still disappears. Browser evidence is not native device evidence.
+diff --git a/lib/boundedPhotoJsonResponse.ts b/lib/boundedPhotoJsonResponse.ts
+index d9d9ee72..96a037f0 100644
+--- a/lib/boundedPhotoJsonResponse.ts
++++ b/lib/boundedPhotoJsonResponse.ts
+@@ -5,6 +5,19 @@ export const PHOTO_METADATA_MAX_BYTES=256*1024;
+ export const PHOTO_RECEIPT_MAX_BYTES=32*1024;
+ export const DISCOVERY_METADATA_MAX_BYTES=512*1024;
+ const unavailable=()=>new Error("Photo response unavailable.");
++// Native response bodies may already be buffered and may not honor a
++// transport AbortSignal while returning that buffer. Retire our read even
++// when the platform's pending body promise cannot be canceled.
++async function readBufferedBody<T>(read:()=>Promise<T>,signal:AbortSignal):Promise<T>{
++ if(signal.aborted)throw unavailable();
++ let abort!:()=>void;
++ const retired=new Promise<never>((_resolve,reject)=>{abort=()=>reject(unavailable());signal.addEventListener("abort",abort,{once:true});});
++ try{
++  const result=await Promise.race([Promise.resolve().then(()=>{if(signal.aborted)throw unavailable();return read();}),retired]);
++  if(signal.aborted)throw unavailable();
++  return result;
++ }finally{signal.removeEventListener("abort",abort);}
++}
+ export async function boundedPhotoJsonResponse(response:Response,max:number,signal:AbortSignal):Promise<unknown>{
+  const length=response.headers.get("content-length");
+  const cancelBody=()=>{void response.body?.cancel?.().catch(()=>{});};
+@@ -32,16 +45,26 @@ export async function boundedPhotoJsonResponse(response:Response,max:number,sign
+   }catch{cancel();throw unavailable();}
+   finally{signal.removeEventListener("abort",cancel);reader.releaseLock();}
+  }else{
+-  // Native fetch may provide already-buffered text without a stream.
+-  // Enforce the same byte cap before parsing or returning any metadata.
+-  text=await response.text();
+-  if(signal.aborted)throw unavailable();
+-  let bytes=0;
+-  for(const char of text){
+-   const cp=char.codePointAt(0)!;
+-   bytes+=cp<128?1:cp<2048?2:cp<65536?3:4;
+-   if(bytes>max)throw unavailable();
+-  }
++  // Prefer the already-buffered raw bytes when native supports them. A
++  // lossy text conversion can silently turn bad UTF-8 into a valid JSON
++  // string. Where bytes cannot be decoded strictly, fail closed on a
++  // literal replacement character or an unpaired UTF-16 surrogate.
++  try{
++   if(typeof TextDecoder!=="undefined"&&typeof response.arrayBuffer==="function"){
++    const bytes=await readBufferedBody(()=>response.arrayBuffer(),signal);
++    if(bytes.byteLength>max)throw unavailable();
++    text=new TextDecoder("utf-8",{fatal:true}).decode(bytes);
++   }else{
++    text=await readBufferedBody(()=>response.text(),signal);
++    let bytes=0;
++    for(const char of text){
++     const cp=char.codePointAt(0)!;
++     if(cp===0xfffd||cp>=0xd800&&cp<=0xdfff)throw unavailable();
++     bytes+=cp<128?1:cp<2048?2:cp<65536?3:4;
++     if(bytes>max)throw unavailable();
++    }
++   }
++  }catch{throw unavailable();}
+  }
+  if(signal.aborted)throw unavailable();
+  try{return JSON.parse(text);}catch{throw unavailable();}
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index f92dd0ff..2caa5e3f 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1219,6 +1219,14 @@ const baseSuites = Object.freeze({
+     PENCHANT_SMOKE_PAGED_DISCOVER_WALL: "1", PENCHANT_SMOKE_SEARCH_TAB_WITH_QUERY: "1",
+     PENCHANT_SMOKE_TYPED_PHOTO_WALL: "1", PENCHANT_SMOKE_TYPED_WALL_GESTURES: "1",
+     PENCHANT_SMOKE_TYPED_WALL_KEYBOARD_ORGANIZE: "1", PENCHANT_SMOKE_PRIVATE_COLLECTION_SEARCH:"1",PENCHANT_SMOKE_STRICT_COLLECTION_TERMS:"1",PENCHANT_SMOKE_WEBKIT_APP:"1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  strictPrivateCollectionMalformedTerms: { PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_PAGED_DISCOVER: "1",
++    PENCHANT_SMOKE_PAGED_DISCOVER_WALL: "1", PENCHANT_SMOKE_SEARCH_TAB_WITH_QUERY: "1",
++    PENCHANT_SMOKE_TYPED_PHOTO_WALL: "1", PENCHANT_SMOKE_TYPED_WALL_GESTURES: "1",
++    PENCHANT_SMOKE_TYPED_WALL_KEYBOARD_ORGANIZE: "1", PENCHANT_SMOKE_PRIVATE_COLLECTION_SEARCH:"1",PENCHANT_SMOKE_STRICT_COLLECTION_TERMS:"1",PENCHANT_SMOKE_MALFORMED_COLLECTION_TERMS:"1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  webkitStrictPrivateCollectionMalformedTerms: { PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_PAGED_DISCOVER: "1",
++    PENCHANT_SMOKE_PAGED_DISCOVER_WALL: "1", PENCHANT_SMOKE_SEARCH_TAB_WITH_QUERY: "1",
++    PENCHANT_SMOKE_TYPED_PHOTO_WALL: "1", PENCHANT_SMOKE_TYPED_WALL_GESTURES: "1",
++    PENCHANT_SMOKE_TYPED_WALL_KEYBOARD_ORGANIZE: "1", PENCHANT_SMOKE_PRIVATE_COLLECTION_SEARCH:"1",PENCHANT_SMOKE_STRICT_COLLECTION_TERMS:"1",PENCHANT_SMOKE_MALFORMED_COLLECTION_TERMS:"1",PENCHANT_SMOKE_WEBKIT_APP:"1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   privateCollectionFilteredOrganizer: { PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_PAGED_DISCOVER: "1",
+     PENCHANT_SMOKE_PAGED_DISCOVER_WALL: "1", PENCHANT_SMOKE_SEARCH_TAB_WITH_QUERY: "1",
+     PENCHANT_SMOKE_TYPED_PHOTO_WALL: "1", PENCHANT_SMOKE_TYPED_WALL_GESTURES: "1",
+@@ -1803,6 +1811,9 @@ const baseSuites = Object.freeze({
+   stagingRecoveredPhotoOwnerReceiptRoute: { PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT: "1",
+     PENCHANT_SMOKE_STAGED_WEB_JPEG_DERIVATIVE: "1", PENCHANT_SMOKE_RESIZED_WEB_JPEG_RETRY: "1",
+     PENCHANT_SMOKE_STAGING_PHOTO_LOST_RECEIPT: "1", PENCHANT_SMOKE_RECOVERED_RECEIPT_OWNER: "on", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  webkitStagingRecoveredPhotoOwnerReceiptRoute: { PENCHANT_SMOKE_WEBKIT_APP:"1", PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT: "1",
++    PENCHANT_SMOKE_STAGED_WEB_JPEG_DERIVATIVE: "1", PENCHANT_SMOKE_RESIZED_WEB_JPEG_RETRY: "1",
++    PENCHANT_SMOKE_STAGING_PHOTO_LOST_RECEIPT: "1", PENCHANT_SMOKE_RECOVERED_RECEIPT_OWNER: "on", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   stagingRecoveredPhotoOwnerReceiptRouteOff: { PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT: "1",
+     PENCHANT_SMOKE_STAGED_WEB_JPEG_DERIVATIVE: "1", PENCHANT_SMOKE_RESIZED_WEB_JPEG_RETRY: "1",
+     PENCHANT_SMOKE_STAGING_PHOTO_LOST_RECEIPT: "1", PENCHANT_SMOKE_RECOVERED_RECEIPT_OWNER: "off", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index df663f02..184b066b 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -13502,6 +13502,7 @@ test(discoveryPhotoRecovery
+         product_moderation:{status:"approved",is_hidden:false,is_blurred:false},
+       }));
+       const strictTerms=process.env.PENCHANT_SMOKE_STRICT_COLLECTION_TERMS==="1";
++      const malformedTerms=process.env.PENCHANT_SMOKE_MALFORMED_COLLECTION_TERMS==="1";
+       let termsReads=0,pointReads=0,termsUnavailable=false,termsRemoved=false;
+       if(strictTerms){
+         for(const row of state.collectionAdditions)row.product_moderation.product_id=row.id;
+@@ -13522,7 +13523,17 @@ test(discoveryPhotoRecovery
+             assert.equal(url.searchParams.get("product_moderation.is_blurred"),"eq.false");
+             assert.match(url.searchParams.get("image_url"),/fixture-search-tab-query[.]png/);
+             assert.match(select,/,caption/);assert.match(select,/,product_label/);
+-            if(termsUnavailable)return route.fulfill({status:503,json:{code:"fixture",message:"Synthetic outage"}});
++            if(termsUnavailable){
++              if(malformedTerms){
++                const text=JSON.stringify(rows);
++                // A nominally successful JSON response with an invalid raw
++                // UTF-8 byte must not authorize optional public search terms.
++                const marker=rows[0].title,offset=text.indexOf(marker);assert.ok(offset>=0);
++                const malformed=Buffer.concat([Buffer.from(text.slice(0,offset+marker.length)),Buffer.from([0xc3]),Buffer.from(text.slice(offset+marker.length))]);
++                return route.fulfill({status:200,contentType:"application/json",body:malformed});
++              }
++              return route.fulfill({status:503,json:{code:"fixture",message:"Synthetic outage"}});
++            }
+             return route.fulfill({json:rows.filter(row=>!termsRemoved||row.id!==state.collectionAdditions[1].id)});
+           }
+           pointReads++;
+@@ -13756,8 +13767,22 @@ test(discoveryPhotoRecovery
+             await storedPhoto.waitFor();await secondPhoto.waitFor();
+             await localSearch.fill("polished brass cabinet");
+             await visibleText("No matching photos in the collection checked so far").waitFor();
+-            termsUnavailable=false;termsRemoved=true;
+-            await page.getByRole("button",{name:"Retry collection search details",exact:true}).press("Enter");
++            termsUnavailable=false;
++            if(malformedTerms){
++              // Failure did not leak candidate terms or remove checked photos.
++              // Explicit retry restores the verified caption on the same list.
++              await page.getByRole("button",{name:"Retry collection search details",exact:true}).press("Enter");
++              await secondPhoto.waitFor();await storedPhoto.waitFor({state:"hidden"});
++              await page.getByRole("button",{name:"Clear search text",exact:true}).press("Enter");await storedPhoto.waitFor();await secondPhoto.waitFor();
++              termsRemoved=true;
++              await page.getByRole("button",{name:"All collections",exact:true}).press("Enter");
++              await page.getByRole("button",{name:"Open private list: Fixture Search List",exact:true}).press("Enter");
++              await storedPhoto.waitFor();await secondPhoto.waitFor({state:"hidden"});
++              await localSearch.fill("polished brass cabinet");
++            }else{
++              termsRemoved=true;
++              await page.getByRole("button",{name:"Retry collection search details",exact:true}).press("Enter");
++            }
+             await visibleText("No photos match this collection search").waitFor();
+             await page.getByRole("button",{name:"Clear search text",exact:true}).press("Enter");
+             await storedPhoto.waitFor();await secondPhoto.waitFor({state:"hidden"});
+diff --git a/scripts/test-owner-bound-photo-read.mjs b/scripts/test-owner-bound-photo-read.mjs
+index 0e99cd65..354d7856 100644
+--- a/scripts/test-owner-bound-photo-read.mjs
++++ b/scripts/test-owner-bound-photo-read.mjs
+@@ -110,3 +110,43 @@ test("public terms requests use only checked public identities and the captured
+  await assert.rejects(reader(selection,signal()),/expired/);
+  assert.equal(calls,2);
+ });
++
++test("native buffered photo metadata decodes actual bytes strictly, not lossy replacement text",async()=>{
++ const {boundedPhotoJsonResponse}=await import("../lib/boundedPhotoJsonResponse.ts");
++ const enc=new TextEncoder(),decoder=new TextDecoder();
++ const native=bytes=>({headers:new Headers(),redirected:false,body:null,arrayBuffer:async()=>Uint8Array.from(bytes).buffer,text:async()=>decoder.decode(bytes)});
++ const valid=enc.encode(JSON.stringify({label:"é😀�"}));assert.deepEqual(await boundedPhotoJsonResponse(native(valid),valid.byteLength,signal()),{label:"é😀�"});
++ const malformed=Uint8Array.from([...enc.encode('{"label":"'),0xc3,0x28,...enc.encode('"}')]);
++ await assert.rejects(boundedPhotoJsonResponse(native(malformed),64,signal()),/Photo response/);
++ const oversized=enc.encode(JSON.stringify({label:"é".repeat(30)}));
++ await assert.rejects(boundedPhotoJsonResponse(native(oversized),oversized.byteLength-1,signal()),/Photo response/);
++ const textOnly=text=>({headers:new Headers(),redirected:false,body:null,text:async()=>text});
++ assert.deepEqual(await boundedPhotoJsonResponse(textOnly('{"label":"正常😀"}'),64,signal()),{label:"正常😀"});
++ await assert.rejects(boundedPhotoJsonResponse(textOnly('{"label":"�"}'),64,signal()),/Photo response/);
++ await assert.rejects(boundedPhotoJsonResponse(textOnly('{"label":"'+String.fromCharCode(0xd800)+'"}'),64,signal()),/Photo response/);
++});
++
++test("retiring native buffered body read rejects immediately and never returns its late response",async()=>{
++ const {boundedPhotoJsonResponse}=await import("../lib/boundedPhotoJsonResponse.ts");
++ for(const method of ["text","arrayBuffer"]){
++  let resolve,called=false;const held=new Promise(r=>resolve=r),controller=new AbortController();
++  const response={headers:new Headers(),redirected:false,body:null,[method]:()=>{called=true;return held}};
++  const result=boundedPhotoJsonResponse(response,64,controller.signal);
++  const receipt=Promise.race([result.then(()=> "accepted",()=> "rejected"),new Promise(r=>setTimeout(()=>r("still-held"),75))]);
++  await Promise.resolve();await Promise.resolve();assert.equal(called,true);
++  controller.abort();assert.equal(await receipt,"rejected");
++  resolve(method==="text"?'{"label":"late"}':new TextEncoder().encode('{"label":"late"}').buffer);
++  await assert.rejects(result,/Photo response/);
++ }
++});
++
++test("native bytes cannot silently fall back to decoded text, and a pre-aborted read never starts",async()=>{
++ const {boundedPhotoJsonResponse}=await import("../lib/boundedPhotoJsonResponse.ts");
++ let bytesCalls=0,textCalls=0;
++ const response={headers:new Headers(),redirected:false,body:null,arrayBuffer:async()=>{bytesCalls++;throw Error("fixture byte read failure");},text:async()=>{textCalls++;return '{"label":"lossy fallback"}';}};
++ await assert.rejects(boundedPhotoJsonResponse(response,64,signal()),/Photo response/);
++ assert.equal(bytesCalls,1);assert.equal(textCalls,0);
++ const retired=new AbortController();retired.abort();
++ await assert.rejects(boundedPhotoJsonResponse(response,64,retired.signal),/Photo response/);
++ assert.equal(bytesCalls,1);assert.equal(textCalls,0);
++});
