@@ -6127,21 +6127,21 @@ jobs:
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          overlay=pathlib.Path("bbt-ci/overlays/reviewed-socket-set-catalog")
+          overlay=pathlib.Path("bbt-ci/overlays/reviewed-socket-set-catalog-runtime")
           sha=lambda b:hashlib.sha256(b).hexdigest()
           m=json.loads((overlay/"manifest.json").read_text())
-          assert m["baseOverlaySha256"]=="8a38a69b97aa33926c99fca47af9bc5eed896cc969701751abc5dbd8da1c12fb" and len(m["files"])==23
+          assert m["baseOverlaySha256"]=="8a38a69b97aa33926c99fca47af9bc5eed896cc969701751abc5dbd8da1c12fb" and len(m["files"])==22
           patch=(overlay/"candidate.patch").read_bytes()
-          assert sha(patch)==m["patchSha256"]=="5751dc93c86282c68accacae542025bd8d249306a9c32302ccc89bae2f44a934"
+          assert sha(patch)==m["patchSha256"]=="ae1a81fd336bdd4dc593e3d8c1520d9d3dfdaaa6033435122f2d2e91dc043c78"
           for f in m["files"]:
             path=root/f["path"]
             assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
-            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"], f["path"]
           subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
           subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
           for f in m["files"]:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
-          print("Verified exact 23-file reviewed socket set catalog overlay.")
+          print("Verified exact 22-file reviewed socket set catalog overlay; private README not in sanitized base.")
           PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
