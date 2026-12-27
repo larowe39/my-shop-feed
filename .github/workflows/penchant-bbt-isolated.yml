@@ -22,13 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Fishing reels preserved with broader Fishing gear leaf
+          - group: Minn Kota explicit local family creator and disabled route
             engine: chromium
-            suites: '--suite creatorFishingPublishViewer --suite creatorLabelFishingRelated'
-          - group: Actual WebKit Minn Kota family review on exact candidate
+            suites: '--suite minnKotaPrintedOn --suite minnKotaPrintedOff'
+          - group: Actual WebKit local Minn Kota family creator viewer
             engine: webkit
-            suites: '--suite webkitMinnKotaCreatorOn'
-          - group: Minn Kota multi-engine and physical evidence profile policy
+            suites: '--suite webkitMinnKotaPrintedOn'
+          - group: Actual Chromium printed motor family raster worker
+            engine: chromium-worker
+            suites: ''
+          - group: Actual WebKit printed motor family raster worker
+            engine: webkit-worker
+            suites: ''
+          - group: Fishing family policy and paired native source proof
             engine: native
             suites: ''
     steps:
@@ -5065,6 +5071,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file minn-kota-private-review-profile overlay.")
           PYOVERLAY
+      - name: Verify exact minn-kota-printed-family overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/minn-kota-printed-family")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="997669d91cd65670c5b180e370c5bb6bf2cb6d4561e280e49bf2eeae103011a2" and len(m["files"])==7
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="0941f0afc11419e12977f1bee6156d223db991be9eef685596ff6da71eb68ec0"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 7-file minn-kota-printed-family overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -5074,13 +5101,13 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
-      - name: Verify fishing and Minn Kota private device evidence criteria
+      - name: Verify printed fishing family and privacy scope
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-assess-private-pilot-evidence.mjs scripts/test-pilot-regressions.mjs scripts/test-reviewed-minn-kota-parents.mjs scripts/test-creator-label-related-photos.mjs scripts/test-reviewed-fishing-printed-parent.mjs scripts/test-staging-fishing-catalog-readiness.mjs
+          node --test scripts/test-pilot-regressions.mjs scripts/test-reviewed-fishing-printed-parent.mjs scripts/test-reviewed-minn-kota-parents.mjs scripts/test-native-pilot-receipt.mjs scripts/test-staging-fishing-catalog-readiness.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --creator-tagged-fishing-fixture --official-product-source-fixture --creator-label-related-fixture 'app/(tabs)/upload.tsx' 'app/category/[category].tsx' lib/creatorTaggedFitnessBrowse.ts lib/officialProductSource.ts lib/creatorLabelRelatedPhotos.ts
+          node scripts/check-native-pilot.mjs --fishing-printed-parent-fixture --creator-tagged-fishing-fixture --official-product-source-fixture --creator-label-related-fixture 'app/(tabs)/upload.tsx' components/LocalNativeLabelReview.ios.tsx lib/reviewedFishingPrintedParent.ts lib/localWebLabelSuggestion.ts
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit' || matrix.engine == 'webkit-worker'
@@ -5093,13 +5120,13 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Exercise actual pinned local cookware maker raster worker
+      - name: Exercise actual pinned local motor family raster worker
         if: matrix.engine == 'chromium-worker' || matrix.engine == 'webkit-worker'
         env:
-          PENCHANT_COOKWARE_WORKER_WEBKIT: ${{ matrix.engine == 'webkit-worker' && '1' || '0' }}
+          PENCHANT_FISHING_WORKER_WEBKIT: ${{ matrix.engine == 'webkit-worker' && '1' || '0' }}
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-browser-cookware-printed-maker.mjs
+          node --experimental-strip-types --test scripts/test-browser-minn-kota-printed-family.mjs
       - name: Run offline discovery app journey
         timeout-minutes: 6
         if: matrix.engine == 'chromium' || matrix.engine == 'webkit'
