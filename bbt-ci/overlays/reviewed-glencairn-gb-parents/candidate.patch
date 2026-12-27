@@ -1,0 +1,464 @@
+diff --git a/catalog-data/home/glencairn.json b/catalog-data/home/glencairn.json
+new file mode 100644
+index 00000000..f7812819
+--- /dev/null
++++ b/catalog-data/home/glencairn.json
+@@ -0,0 +1,87 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "home",
++  "brand": {
++    "slug": "glencairn",
++    "name": "Glencairn",
++    "websiteUrl": "https://glencairn.com/",
++    "description": "Glassware"
++  },
++  "families": [
++    {
++      "slug": "glencairn-glassware",
++      "name": "Glencairn Glassware",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "glencairn-glass",
++      "name": "Glencairn Glass",
++      "family": "glencairn-glassware",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://glencairn.com/product/glencairn-glass/",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "GB"
++      },
++      "variants": []
++    },
++    {
++      "slug": "glencairn-copita",
++      "name": "Glencairn Copita",
++      "family": "glencairn-glassware",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://glencairn.com/product/glencairn-copita/",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "GB"
++      },
++      "variants": []
++    },
++    {
++      "slug": "glencairn-mixer",
++      "name": "Glencairn Mixer",
++      "family": "glencairn-glassware",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://glencairn.com/product/glencairn-mixer/",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "GB"
++      },
++      "variants": []
++    },
++    {
++      "slug": "glencairn-water-jug",
++      "name": "Glencairn Water Jug",
++      "family": "glencairn-glassware",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://glencairn.com/product/glencairn-water-jug/",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "GB"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index 65716620..1c8135cb 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -32,6 +32,7 @@ import fellow from "../catalog-data/home/fellow.json" with {type:"json"};
+ import ikea from "../catalog-data/home/ikea.json" with {type:"json"};
+ import libbey from "../catalog-data/home/libbey.json" with {type:"json"};
+ import riedel from "../catalog-data/home/riedel.json" with {type:"json"};
++import glencairn from "../catalog-data/home/glencairn.json" with {type:"json"};
+ import oxo from "../catalog-data/home/oxo.json" with {type:"json"};
+ import keurig from "../catalog-data/home/keurig.json" with {type:"json"};
+ import baratza from "../catalog-data/home/baratza.json" with {type:"json"};
+@@ -283,6 +284,23 @@ for(const maker of reviewedHomeMakers)for(const p of maker.products){
+  const facet={equipment:type,equipmentName,brand:maker.brand.slug,brandName:maker.brand.name,product:p.slug,productName:p.name};
+  homeRows.set(identity,homeRows.has(identity)?null:facet);
+ }
++// These four manufacturer-reviewed GB glassware *parents* are explicit
++// creator-written labels, not market-specific retail packages or US source
++// offers. Do not widen the existing US-only kitchen lane for other makers.
++const glencairnArticlePaths:Readonly<Record<string,string>>=Object.freeze({
++ "glencairn-glass":"/product/glencairn-glass/",
++ "glencairn-copita":"/product/glencairn-copita/",
++ "glencairn-mixer":"/product/glencairn-mixer/",
++ "glencairn-water-jug":"/product/glencairn-water-jug/",
++});
++for(const p of glencairn.products){
++ const path=glencairnArticlePaths[p.slug],equipmentName=kitchenLeaves.get("drinkware");
++ if(!path||!equipmentName||p.subcategoryPath.join("/")!=="kitchen/drinkware"||p.source.type!=="manufacturer"||p.source.market!=="GB"||
++    p.source.url!=="https://glencairn.com"+path||p.variants.length!==0)continue;
++ const identity=key(glencairn.brand.name)+"\u0000"+key(p.name);
++ const facet={equipment:"drinkware",equipmentName,brand:glencairn.brand.slug,brandName:glencairn.brand.name,product:p.slug,productName:p.name};
++ homeRows.set(identity,homeRows.has(identity)?null:facet);
++}
+ // Cleaning appliances use maker-reviewed model labels and explicit leaf paths.
+ const cleaning=taxonomy.categories.find(c=>c.slug==="home")?.subcategories?.find(c=>c.slug==="cleaning");
+ const cleaningLeaves=new Map(cleaning?.subcategories?.map(c=>[c.slug,c.name])??[]);
+diff --git a/lib/uploadCatalogBrands.json b/lib/uploadCatalogBrands.json
+index 4efd69ba..24e2332f 100644
+--- a/lib/uploadCatalogBrands.json
++++ b/lib/uploadCatalogBrands.json
+@@ -275,6 +275,10 @@
+     "slug": "garmin",
+     "name": "Garmin"
+   },
++  {
++    "slug": "glencairn",
++    "name": "Glencairn"
++  },
+   {
+     "slug": "google",
+     "name": "Google"
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index 84f38e87..839892bf 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -498,6 +498,10 @@
+   {"brand":"garmin","slug":"garmin-fenix-8","name":"Fenix 8","model":null,"category":"watches"},
+   {"brand":"garmin","slug":"garmin-forerunner-965","name":"Forerunner 965","model":null,"category":"watches"},
+   {"brand":"garmin","slug":"garmin-instinct-2","name":"Instinct 2","model":null,"category":"watches"},
++  {"brand":"glencairn","slug":"glencairn-copita","name":"Glencairn Copita","model":null,"category":"home"},
++  {"brand":"glencairn","slug":"glencairn-glass","name":"Glencairn Glass","model":null,"category":"home"},
++  {"brand":"glencairn","slug":"glencairn-mixer","name":"Glencairn Mixer","model":null,"category":"home"},
++  {"brand":"glencairn","slug":"glencairn-water-jug","name":"Glencairn Water Jug","model":null,"category":"home"},
+   {"brand":"google","slug":"google-nest-audio","name":"Nest Audio","model":null,"category":"electronics"},
+   {"brand":"google","slug":"google-pixel-8","name":"Pixel 8","model":"G1A","category":"electronics"},
+   {"brand":"google","slug":"google-pixel-8-pro","name":"Pixel 8 Pro","model":"G1B","category":"electronics"},
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index e767ec95..e118e2d1 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -22,7 +22,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  }
+  if(mode==="home-tagged"&&homeCreatorViewerJourney){
+   if(["libbey-source","libbey-source-off","ikea-source","ikea-source-off","riedel-source","riedel-source-off","oxo-source","oxo-source-off"].includes(officialPageMode))return officialPageMode;
+-  if(["libbey-manual","libbey-manual-off","bialetti-manual","bialetti-manual-off"].includes(knownBrandMode))return knownBrandMode;
++  if(["libbey-manual","libbey-manual-off","bialetti-manual","bialetti-manual-off","glencairn-manual","glencairn-manual-off"].includes(knownBrandMode))return knownBrandMode;
+   if(["home-ninja-air-on","home-ninja-collection-on","ikea-article-on","ikea-article-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+   if(officialPageMode==="home-kitchen")return officialPageMode;
+  }
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index 33dfda47..df0e5fce 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "3761b77be036125fedcca86c1b9cea5b9245c9815e5f948f0bedb97db075bd33",
+-  "starterSha256": "a034dfbd74b1b058367a648028f312e6d7f89cf4fb27d0af3102fcbd0ebf6477",
++  "manifestSha256": "458375c8df1713d235ff2bf186c5e8cdd64a666615f290749308ac3d933ba4fd",
++  "starterSha256": "b853c1700b9d7ce48498006a01c690e3fbe35a6ea72434db1ec061aa1c06e601",
+   "manifest": {
+-    "files": 243,
+-    "brands": 237,
+-    "products": 1538,
+-    "sourceBackedProducts": 476,
++    "files": 244,
++    "brands": 238,
++    "products": 1542,
++    "sourceBackedProducts": 480,
+     "directCodeProducts": 22,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+-    "brands": 237,
+-    "products": 1538,
++    "brands": 238,
++    "products": 1542,
+     "directCodeProducts": 22,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1417,
++    "noSupportedCodes": 1421,
+     "globallySuggestible": 22,
+     "globallySuggestibleWithVariantIndexes": 121,
+     "suggestibleWithinBrand": 121,
+@@ -101,10 +101,10 @@
+       },
+       {
+         "category": "home",
+-        "products": 147,
++        "products": 151,
+         "directCodeProducts": 0,
+         "variantOnlyProducts": 5,
+-        "noSupportedCodes": 142,
++        "noSupportedCodes": 146,
+         "globallySuggestible": 0,
+         "globallySuggestibleWithVariantIndexes": 5,
+         "suggestibleWithinBrand": 5
+@@ -197,15 +197,15 @@
+     ]
+   },
+   "modelReviewed": {
+-    "parents": 102,
+-    "brands": 21,
++    "parents": 106,
++    "brands": 22,
+     "byCategory": {
+       "automotive": 41,
+-      "electronics": 18,
++      "electronics": 22,
+       "fashion": 25,
+       "home": 18
+     },
+-    "sha256": "030f97a09512bef61a86f2865883bc234cd7a72402508742c7d8ab73db7fc299"
++    "sha256": "d3e1d789da49c3674ee1844da236ba0018ebb094e2a2b5aafd006202076bfdc3"
+   },
+   "providerRead": false,
+   "databaseRead": false,
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 0b1b7874..70a7200a 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -312,6 +312,9 @@ const baseSuites = Object.freeze({
+   printedNameHintReviewOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"namehint-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
+   snowmobilePrintedMakerReview:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"snowmobile",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   riedelExactSetSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"riedel-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"riedel-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  glencairnTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"glencairn-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"glencairn-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitGlencairnTypedCreatorViewer:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"glencairn-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"glencairn-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  glencairnPrintedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"glencairn-manual",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"glencairn-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   oxoExactSkuSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"oxo-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"oxo-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   oxoWeakMakerVetoCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"oxo-weak-veto",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"oxo-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   oxoExactSkuSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"oxo-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"oxo-source-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/staging/read-glencairn-glassware-readiness.sql b/scripts/staging/read-glencairn-glassware-readiness.sql
+new file mode 100644
+index 00000000..ab3141e5
+--- /dev/null
++++ b/scripts/staging/read-glencairn-glassware-readiness.sql
+@@ -0,0 +1,45 @@
++-- Four manufacturer-reviewed GB glassware parent names, not US offers.
++-- Designated Staging SQL editor only after separate explicit approval.
++-- Public catalog metadata only; no photos, accounts, or live feedback.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected(product_slug,product_name) as (
++ values
++ ('glencairn-glass','Glencairn Glass'),
++ ('glencairn-copita','Glencairn Copita'),
++ ('glencairn-mixer','Glencairn Mixer'),
++ ('glencairn-water-jug','Glencairn Water Jug')
++), inspection as (
++ select e.*,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++  (select count(*) from public.catalog_brands b where b.slug='glencairn' and b.name='Glencairn') as maker_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++    where p.slug=e.product_slug and b.slug='glencairn' and b.name='Glencairn' and p.name=e.product_name) as exact_identity,
++  (select count(*) from public.catalog_products p join public.catalog_subcategories s on s.id=p.subcategory_id
++    join public.catalog_subcategories root on root.id=s.parent_subcategory_id join public.catalog_categories c on c.id=s.category_id
++    join public.catalog_product_families f on f.id=p.family_id where p.slug=e.product_slug and c.slug='home' and c.name='Home'
++    and s.slug='drinkware' and s.name='Drinkware' and root.slug='kitchen' and root.name='Kitchen'
++    and root.category_id=s.category_id and root.parent_subcategory_id is null
++    and f.brand_id=p.brand_id and f.slug='glencairn-glassware' and f.name='Glencairn Glassware' and f.subcategory_id=s.id) as exact_path_family,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug and p.status='active'
++    and p.model_number is null and p.release_year is null and p.upc is null and p.gtin is null and p.mpn is null
++    and not exists(select 1 from public.catalog_product_variants v where v.product_id=p.id)) as exact_parent
++ from expected e
++), outcomes as (
++ select product_slug,
++ case when slug_count=0 then 'missing-parent'
++      when slug_count<>1 or maker_count<>1 then 'ambiguous-identity'
++      when exact_identity<>1 then 'identity-mismatch'
++      when exact_path_family<>1 then 'path-family-mismatch'
++      when exact_parent<>1 then 'unexpected-package-or-status'
++      else 'exact-reviewed-parent' end as outcome
++ from inspection
++)
++select jsonb_build_object('scope','public GB parent metadata only, no US offer or photo identity',
++ 'expected_count',count(*),'exact_count',count(*) filter(where outcome='exact-reviewed-parent'),
++ 'glencairn_parents_present',count(*)=4 and bool_and(outcome='exact-reviewed-parent'),
++ 'apply_approved',false,'physical_device_tested',false,
++ 'rows',jsonb_agg(to_jsonb(outcomes) order by product_slug)) as glencairn_glassware_readiness
++from outcomes;
++rollback;
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index f6fbce4e..0c825edc 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -42,3 +42,8 @@ test("named creator journeys require an exact terminal endpoint marker, not a ge
+  assert.equal(requiredCreatorJourneyEndpoint(null,{clothingMode:"starter-rei",officialPageMode:"rei-style-off"}),"rei-style-off");
+  assert.equal(requiredCreatorJourneyEndpoint("1",{officialPageMode:"knipex-workshop"}),null);
+ });
++
++test("the GB parent-only glassware workflow must reach its own exact creator endpoint",()=>{
++ for(const mode of ["glencairn-manual","glencairn-manual-off"])
++  assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{knownBrandMode:mode,officialPageMode:"glencairn-no-source",homeCreatorViewerJourney:true}),mode);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 43f4dcef..fb9ecefc 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -782,7 +782,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(["on","soda-on","sports-on","edition-on","water-coffee-on","water-coffee-source-on","water-coffee-source-off"].includes(reviewedDrinkLabelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_DRINK_LABEL_REVIEW:"1"}:{}),
+       ...(reviewedDrinkLabelMode==="snack-on"?{EXPO_PUBLIC_PENCHANT_LOCAL_SNACK_LABEL_REVIEW:"1"}:{}),
+       ...(reviewedPersonalCareLabelMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_PERSONAL_CARE_LABEL_REVIEW:"1"}:{}),
+-      ...(["on","harvey","snowmobile","bosch","mitutoyo-legacy","starrett-manual","libbey-manual","ikea-manual","riedel-manual","bialetti-manual","oxo-weak-veto","llbean-manual","maker-veto-on","namehint","namehint-off"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
++      ...(["on","harvey","snowmobile","bosch","mitutoyo-legacy","starrett-manual","libbey-manual","ikea-manual","riedel-manual","bialetti-manual","glencairn-manual","oxo-weak-veto","llbean-manual","maker-veto-on","namehint","namehint-off"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
+       ...(["namehint","namehint-off","llbean-manual","llbean-manual-off","maker-veto-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_BRAND_NAME_HINTS:"1"}:{}),
+       ...(["namehint","llbean-manual","maker-veto-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_PRINTED_NAME_HINT_REVIEW:"1"}:{}),
+       ...(["on","sparse"].includes(process.env.PENCHANT_SMOKE_FOREGROUND_LABEL)?{EXPO_PUBLIC_PENCHANT_FOREGROUND_PRINTED_PRODUCT_REVIEW:"1"}:{}),
+@@ -866,7 +866,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(stagePngCopyMode==="preflight"?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_SIZE_PREFLIGHT:"1"}:{}),
+       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+-      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","oxo-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(["on","conflict","oversize","status-conflict"].includes(stageStorageCaptureMode)?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+       ...((stageOptionalDiagnosticLedger||storageUnknownLedger)?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
+       ...(storageUnknownLedger?{EXPO_PUBLIC_ENABLE_LEDGER:"1"}:{}),
+@@ -17501,6 +17501,33 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(pair,true,"Bialetti","Moka Express",{id:null,category:"home",creatorLeaf:"Coffee Makers"});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
++        if(knownBrandMode==="glencairn-manual-off"||knownBrandMode==="glencairn-manual"){
++          const original=await labelBytes(["GLENCAIRN"]);
++          const button=name=>page.getByRole("button",{name,exact:true});
++          await pickPhoto(original,"fixture-glencairn-maker.png");
++          if(knownBrandMode==="glencairn-manual"){
++            const use=button("Use printed brand: Glencairn");await use.waitFor();
++            assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);
++            await use.press("Enter");
++          }else{
++            await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
++            await brand.fill("Glencairn");await button("Brand suggestion: Glencairn").press("Enter");
++          }
++          assert.equal(await brand.inputValue(),"Glencairn");assert.equal(await button("Use label suggestion").count(),0);
++          const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await search.waitFor();assert.equal(await search.inputValue(),"");
++          await search.fill("Copita");await button("Product suggestion: Glencairn Copita").waitFor();
++          assert.equal(await button("Product suggestion: Glencairn Mixer").count(),0);
++          assert.equal(await button("Product suggestion: Drink Specific Glassware Coffee Glass, Set of 2").count(),0);
++          await button("Product suggestion: Glencairn Copita").press("Enter");await visibleText("Home · Filled from the product").waitFor();
++          const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});await link.waitFor();
++          // Reviewed GB parent evidence does not establish a US shop source.
++          assert.equal(await link.inputValue(),"");assert.equal(await button("Add official product page").count(),0);
++          await button("Change selected product").press("Enter");await search.fill("Water Jug");await button("Product suggestion: Glencairn Water Jug").press("Enter");
++          await visibleText("Home · Filled from the product").waitFor();assert.equal(await link.inputValue(),"");
++          assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Glencairn","Glencairn Water Jug",{id:null,category:"home",creatorLeaf:"Drinkware"});
++          completeCreatorEndpoint(knownBrandMode);return;
++        }
+         if(knownBrandMode==="riedel-manual-off"||knownBrandMode==="riedel-manual"){
+           // Match the independent pinned-worker positive and competing geometry.
+           const exactRiedelLabel=async(lines)=>Buffer.from(await page.evaluate(lines=>{
+diff --git a/scripts/test-reviewed-glencairn-catalog.mjs b/scripts/test-reviewed-glencairn-catalog.mjs
+new file mode 100644
+index 00000000..52ea163b
+--- /dev/null
++++ b/scripts/test-reviewed-glencairn-catalog.mjs
+@@ -0,0 +1,54 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import doc from "../catalog-data/home/glencairn.json" with {type:"json"};
++import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
++import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import barcode from "../lib/uploadReviewedHomeDrinkwareBarcodeCatalog.json" with {type:"json"};
++import roster from "../lib/reviewedManufacturerModelRoster.json" with {type:"json"};
++import {indexUploadStarterProducts,rankUploadProductSuggestions} from "../lib/uploadProductSuggestionRank.ts";
++import {officialProductSource} from "../lib/officialProductSource.ts";
++import {localKnownPrintedBrand} from "../lib/localKnownPrintedBrand.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {creatorTaggedFitnessRows,creatorTaggedFitnessChoices,creatorTaggedFitnessPhotos,chooseCreatorTaggedFitnessStep} from "../lib/creatorTaggedFitnessBrowse.ts";
++
++const maker={id:null,slug:"glencairn",name:"Glencairn"};
++const index=indexUploadStarterProducts(products);
++const search=(slug,term)=>rankUploadProductSuggestions({brand:slug,term,live:[],starter:index,fromStarter:r=>({id:null,key:r.slug,name:r.name,model:r.model,category:r.category})});
++const review=[["glass","Glencairn Glass"],["copita","Glencairn Copita"],["mixer","Glencairn Mixer"],["water-jug","Glencairn Water Jug"]];
++test("four manufacturer-reviewed glassware parents stay unlinked, distinct, and maker-scoped",()=>{
++ assert.equal(doc.products.length,4);assert.equal(search("glencairn","").length,4);
++ assert.equal(brands.filter(b=>b.slug==="glencairn"&&b.name==="Glencairn").length,1);
++ assert.ok(!barcode.some(b=>b.brand==="glencairn"));assert.ok(!roster.some(b=>b.brand==="glencairn"));
++ for(const [slug,name] of review){
++  const p=doc.products.find(p=>p.slug==="glencairn-"+slug);assert.equal(p.name,name);
++  assert.deepEqual(p.subcategoryPath,["kitchen","drinkware"]);assert.deepEqual(p.variants,[]);
++  for(const field of ["modelNumber","upc","gtin","mpn","price"])assert.equal(p[field],undefined);
++  assert.deepEqual(p.source,{type:"manufacturer",url:"https://glencairn.com/product/glencairn-"+slug+"/",lastVerifiedAt:"2026-12-27",market:"GB"});
++  const pick=search("glencairn",name)[0];assert.equal(pick.key,p.slug);assert.equal(pick.id,null);assert.equal(pick.category,"home");
++  // The UK catalog page is source evidence, not a verified US merchant
++  // destination or an optional source offer in this review.
++  assert.equal(officialProductSource(maker,pick),null);
++  assert.ok(!search("riedel",name).some(row=>row.key===pick.key));
++ }
++ assert.deepEqual(search("glencairn","6417/04"),[]);
++});
++test("complete printed maker can be manually reviewed, but not auto-filled product or package",()=>{
++ const lines=(...text)=>text.map(text=>({text,confidence:.99}));
++ assert.deepEqual(localKnownPrintedBrand(lines("GLENCAIRN")),maker);
++ assert.equal(localKnownPrintedBrand(lines("GLENCAIRN","RIEDEL")),null);
++ for(const words of [["GLENCAIRN"],["GLENCAIRN","COPITA"],["GLENCAIRN","GG1"],["GLENCAIRN GLASS"]])assert.equal(localAutomaticLabelPick(lines(...words)),null);
++});
++test("reviewed Home drinkware wall filters approved exact parent labels, never glass shape",()=>{
++ const id=n=>"95100000-0000-4000-8000-"+String(n).padStart(12,"0");
++ const photo=(n,label,extra={})=>({id:id(n),title:"Synthetic glassware photo",category:"home",brand:"Glencairn",user_id:id(99),url:null,price:null,created_at:"2026-12-27T06:20:00Z",image_url:"https://fixture.invalid/post.png",catalog_product_id:null,catalog_variant_id:null,product_label:label,moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++ const exact=doc.products.map((p,i)=>photo(i+1,p.name));
++ const other=photo(15,"Drink Specific Glassware Coffee Glass, Set of 2",{brand:"RIEDEL"});
++ const data=[...exact,other,photo(20,"Whisky glass"),photo(21,doc.products[0].name,{brand:"Libbey"}),photo(22,doc.products[0].name,{catalog_product_id:id(89)}),photo(23,doc.products[0].name,{moderation:{product_id:id(99),status:"approved",is_hidden:false,is_blurred:false}})];
++ const rows=creatorTaggedFitnessRows(data,new Set(data.map(p=>p.id)),new Map(),true,"home");
++ assert.deepEqual(rows.map(r=>r.photo.id),[...exact,other].map(p=>p.id));
++ const leaf=chooseCreatorTaggedFitnessStep(rows,{},"drinkware");
++ const makerStep=chooseCreatorTaggedFitnessStep(rows,leaf,"glencairn");
++ assert.equal(creatorTaggedFitnessChoices(rows,makerStep).length,4);
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,chooseCreatorTaggedFitnessStep(rows,makerStep,"glencairn-copita")),[exact[1]]);
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,chooseCreatorTaggedFitnessStep(rows,leaf,"riedel")),[other]);
++});
+diff --git a/scripts/test-staging-glencairn-glassware-readiness.mjs b/scripts/test-staging-glencairn-glassware-readiness.mjs
+new file mode 100644
+index 00000000..dc985903
+--- /dev/null
++++ b/scripts/test-staging-glencairn-glassware-readiness.mjs
+@@ -0,0 +1,22 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++import doc from "../catalog-data/home/glencairn.json" with {type:"json"};
++test("read-only Glencairn parent receipt distinguishes exact glassware from packaging and metadata drift",async t=>{
++ const db=new PGlite();t.after(()=>db.close());
++ const sql=readFileSync(new URL("./staging/read-glencairn-glassware-readiness.sql",import.meta.url),"utf8");
++ assert.match(sql,/begin transaction read only;/i);assert.match(sql,/rollback;\s*$/i);assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);
++ await db.exec("create table catalog_categories(id serial primary key,slug text,name text);create table catalog_subcategories(id serial primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id serial primary key,slug text,name text);create table catalog_product_families(id serial primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id serial primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id serial primary key,product_id int,slug text);insert into catalog_categories values(1,'home','Home');insert into catalog_subcategories values(1,1,null,'kitchen','Kitchen'),(2,1,1,'drinkware','Drinkware'),(3,1,null,'furniture','Furniture');insert into catalog_brands values(1,'glencairn','Glencairn'),(2,'fixture','Fixture');insert into catalog_product_families values(1,1,2,'glencairn-glassware','Glencairn Glassware');");
++ const read=async()=>{const out=(await db.exec(sql)).flatMap(r=>r.rows??[]);assert.equal(out.length,1);return out[0].glencairn_glassware_readiness;};
++ let r=await read();assert.deepEqual([r.expected_count,r.exact_count],[4,0]);assert.ok(r.rows.every(x=>x.outcome==="missing-parent"));
++ for(const [i,p] of doc.products.entries())await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,status) values($1,$2,$3,1,2,1,'active')",[i+1,p.slug,p.name]);
++ r=await read();assert.equal(r.glencairn_parents_present,true);assert.deepEqual([r.expected_count,r.exact_count],[4,4]);assert.equal(r.apply_approved,false);assert.equal(r.physical_device_tested,false);
++ assert.ok(r.rows.every(x=>Object.keys(x).sort().join(",")==="outcome,product_slug"));
++ await db.query("update catalog_products set model_number='FIXTURE-PACK' where id=1");
++ await db.query("update catalog_products set brand_id=2 where id=2");
++ await db.query("update catalog_products set subcategory_id=3 where id=3");
++ await db.query("delete from catalog_products where id=4");
++ r=await read();assert.equal(r.glencairn_parents_present,false);assert.equal(r.exact_count,0);
++ assert.deepEqual(r.rows.map(x=>x.outcome).sort(),["identity-mismatch","missing-parent","path-family-mismatch","unexpected-package-or-status"]);
++});

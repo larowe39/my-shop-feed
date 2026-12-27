@@ -1,0 +1,69 @@
+{
+  "baseSource": "bb57bb778fb83424969b8333b631d1dd8b7d0a16",
+  "candidateSource": "84099ba529ff37175c2965044d0ee80936de21f1",
+  "baseOverlaySha256": "a851956fb5b62c90857eb90390b17031f9b7679054ec02f7c85677d90ac61628",
+  "patchSha256": "6d43560c457433388d5c15683e694a7a8d9b9b8045fdae62e42b0b6e7eacd10b",
+  "scope": "Four manufacturer-reviewed GB glassware parent names and explicit creator photo facets; no US merchant offer, UPC, variant, inferred product or price. Synthetic app and read-only disposable metadata checks.",
+  "files": [
+    {
+      "path": "catalog-data/home/glencairn.json",
+      "beforeSha256": null,
+      "afterSha256": "b92819dac51a9d44ba2d21ac975f10886483d2eb0f849c7d7b5f64cb376c3a6b"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "a9c57c31a7de76dd01eafa60a8e9a257badb12d5ad62b53f28c0c41d4427ae4c",
+      "afterSha256": "20cc4b07697af1956f4a0e34ea482cab401ab56879faffd7190a240a7788d5bb"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "618b93ca9d5c2c0c5677662dbad194cf4af284f097915988eced7d4fe4c48d7b",
+      "afterSha256": "507282981836eeacaca78c31b5bc6aea9dd44f38ecd8d15bc025dda65c3e7ddd"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "0b601dd87c4e07d98001a9923f839f5aeb14ee6302dcca4a3a1cb07558a5a80f",
+      "afterSha256": "9c8553c62db0de516fabd46b17f024f793cf608e5d367b06e9ce1a742b21c569"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "5297e0bdd3d14d31187f69108eb92e4fb18b9360569b6370283034d72d1bcad6",
+      "afterSha256": "bacd447e0eb2e0067ca4b6eeb3d2bed4eddbc6468ac8e90077feb671e7324a1c"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "0b06a8cf43b041af2383c2e3fd3489b8785f9e45f147a5f65c5a29de097935fc",
+      "afterSha256": "5815e0487e95ea957fdc87a1094baa1dabd6a1d370d4f23e766e2af98e96de8b"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "658cbdc5d6479723d91ee210fe34dc3cb235fd2e6cff3180a9d22ead6c57b657",
+      "afterSha256": "76e1a59d8db3c9f1efae262a9e1ee5a88844d67cb5a72d3ba7a1248ae53ce4b4"
+    },
+    {
+      "path": "scripts/staging/read-glencairn-glassware-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "824a1830e63d0859dabbae6241c56e2a2e4195757bf827a4182bee3c46f4164b"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "2be1227d9fdbd9997cff28ab9872eda3263ea5fca93e730c557589cc125a4b67",
+      "afterSha256": "d30908bcd398ab2aaef8c810a085f5565a668d869225e0c87a00e43d63f85e3b"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "8a95f9e04b17835612aac1db86ecbd4a7bfc8e208cdd07d360ea3855062a22cf",
+      "afterSha256": "7b2b84b90ff998aebf6415f2dc52bd10db0a308bff7d9dc57970a49125ae2f93"
+    },
+    {
+      "path": "scripts/test-reviewed-glencairn-catalog.mjs",
+      "beforeSha256": null,
+      "afterSha256": "34f17920eecc10f0fb0225788ec88f2c0d9466daeb0ccf62c4687bec8795abf6"
+    },
+    {
+      "path": "scripts/test-staging-glencairn-glassware-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "75a5d47a5e6708a421f7b24c41438ee5f98357ec8af9fb9a427aa61748f0a6c3"
+    }
+  ]
+}
