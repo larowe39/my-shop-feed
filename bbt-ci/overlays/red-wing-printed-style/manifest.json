@@ -1,0 +1,48 @@
+{
+  "sourceCommit": "25284a589c9f897af59e3d36adc14d72d5adb5f9",
+  "baseSource": "989762b528258a2e9d20c01fef552385a7304105",
+  "baseOverlaySha256": "7fdaed45941dbfbe622e14076c4f4beb801a1c8dc61750dd4509f59d7f8c4038",
+  "patchSha256": "8827047c63cc9503969717628496d2395e6b5e7a3ae3189f47b310a158b34455",
+  "files": [
+    {
+      "path": "lib/localWebLabelSuggestion.ts",
+      "beforeSha256": "6ca6adb7e4a168208a9209f36515c273a68dc27c80ea2cfd58adff61efd525a9",
+      "afterSha256": "1e982c7683bd5d5e122f21ef89e92822ef75d675a57a42553238eb2b97e4e5e1"
+    },
+    {
+      "path": "lib/reviewedManufacturerModelRoster.json",
+      "beforeSha256": "37b40337979577fc88c91d9a70fa205786fb7f6f0c0428f89bd8b5a3b93f9913",
+      "afterSha256": "09e0670cdb26ec2fa74a5a3283240eabff5758e604391b3187038592e4a829c8"
+    },
+    {
+      "path": "lib/reviewedManufacturerModelText.ts",
+      "beforeSha256": "8ff91f5916acb442758c5634709db9afc7ecc45454f355261c219d4f8901db51",
+      "afterSha256": "46bcc1297768eb8482432356bd5c1d45e4a42ddf9d904a273f718bd0e4f6fd5e"
+    },
+    {
+      "path": "scripts/build-reviewed-manufacturer-model-roster.mjs",
+      "beforeSha256": "0b59f21ec69d54b6f1a4020399b0597f79031cb97408e08bd472f3f9867b1ed9",
+      "afterSha256": "be9bf3f508093504ef77d30b1bec9b83d91480c5fd44382e49a969726fa71258"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "e3fb9e3068a49cc163edf36a320cf5ae07cf74a9e6a1dced76a441c24286af43",
+      "afterSha256": "517d2de6df87dbb64cd8d2dcc664665fc79240d3983b5427217f8ec1b00e1c77"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "e061d9513284acd376ae7790f7975df735bc77a85f4628deb53d76ac7c6ac9f0",
+      "afterSha256": "16e944723e1059c5ed12b02db152288a8e90522fd9ce8019efceacfe0c38e69a"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "3fa51207c36fd324630b743f2e4676b53be2af65dceea5473203e2ba00dd2128",
+      "afterSha256": "10035c9da3882768a23afcb7b1a672038c63e2d47444bd0e7f2ed9656179a331"
+    },
+    {
+      "path": "scripts/test-reviewed-manufacturer-model-text.mjs",
+      "beforeSha256": "93d1c0d13c569b4e0dc9ac9482c377697530ff2f7c8429a5fd947d85a961733a",
+      "afterSha256": "119816d76868fbc9a5f2a164799c89d347d63344e18f964cdd69fcc89b36d245"
+    }
+  ]
+}

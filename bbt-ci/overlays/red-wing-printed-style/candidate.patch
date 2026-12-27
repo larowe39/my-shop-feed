@@ -1,0 +1,218 @@
+diff --git a/lib/localWebLabelSuggestion.ts b/lib/localWebLabelSuggestion.ts
+index 4afa3727..d93a15eb 100644
+--- a/lib/localWebLabelSuggestion.ts
++++ b/lib/localWebLabelSuggestion.ts
+@@ -68,7 +68,7 @@ export function hasOtherKnownPrintedBrand(lines:readonly WebLabelLine[], except:
+   return lines.some(line=>Number.isFinite(line.confidence)&&line.confidence>=.75&&line.confidence<=1&&
+     names.some(name=>normalized(line.text)===name||(name.length>=4&&(" "+normalized(line.text)+" ").includes(" "+name+" "))));
+ }
+-export const LOCAL_LABEL_CATEGORY_TITLES = { "food-drink": "Food & Drink", electronics: "Electronics", automotive: "Automotive", fashion: "Fashion", beauty: "Beauty", home: "Home", fitness:"Fitness", outdoors:"Outdoors", watches:"Watches" } as const;
++export const LOCAL_LABEL_CATEGORY_TITLES = { "food-drink": "Food & Drink", electronics: "Electronics", automotive: "Automotive", fashion: "Fashion", beauty: "Beauty", home: "Home", fitness:"Fitness", outdoors:"Outdoors", watches:"Watches", shoes:"Shoes" } as const;
+ export type LocalWebLabelPick = KnipexPrintedPartPick | FragrancePrintedFormatPick | WatchPrintedReferencePick | FishingPrintedParentPick | MichelinPrintedParentPick | YetiPrintedParentPick | CoffeePrintedParentPick | HydroFlaskPrintedParentPick | NalgenePrintedParentPick | HomeAppliancePrintedParentPick | PowerBlockPrintedParentPick | BowersPrintedParentPick | KlipschPrintedParentPick | BangOlufsenPrintedParentPick | MilwaukeeM12PrintedModelPick | ReviewedWaterCoffeeLabelPick | ReviewedSnackLabelPick | PersonalCareLabelPick | WorkshopLabelPick | ReviewedDrinkLabelPick | ManufacturerModelPick | {
+   brand: { id: null; slug: (typeof approvedBrands)[number]["key"]; name: (typeof approvedBrands)[number]["name"] };
+   product: { id: null; key: string; name: string; category: keyof typeof LOCAL_LABEL_CATEGORY_TITLES; model: string | null };
+diff --git a/lib/reviewedManufacturerModelRoster.json b/lib/reviewedManufacturerModelRoster.json
+index ed1c9ae9..aa1d7e7f 100644
+--- a/lib/reviewedManufacturerModelRoster.json
++++ b/lib/reviewedManufacturerModelRoster.json
+@@ -557,6 +557,24 @@
+     "model": "100087757",
+     "category": "fashion"
+   },
++  {
++    "brand": "red-wing",
++    "product": "red-wing-classic-moc-1907",
++    "model": "1907",
++    "category": "shoes"
++  },
++  {
++    "brand": "red-wing",
++    "product": "red-wing-iron-ranger-8085",
++    "model": "8085",
++    "category": "shoes"
++  },
++  {
++    "brand": "red-wing",
++    "product": "red-wing-iron-ranger-8111",
++    "model": "8111",
++    "category": "shoes"
++  },
+   {
+     "brand": "shark",
+     "product": "shark-la492",
+diff --git a/lib/reviewedManufacturerModelText.ts b/lib/reviewedManufacturerModelText.ts
+index 865ed804..9471ce5d 100644
+--- a/lib/reviewedManufacturerModelText.ts
++++ b/lib/reviewedManufacturerModelText.ts
+@@ -7,7 +7,7 @@ import {hasPrintedSensitiveMarker} from "./localPrintedSensitiveText.ts";
+ export const LOCAL_MANUFACTURER_MODEL_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW==="1";
+ // The same scope governs source-reviewed model choices and the composer panel.
+ export function supportsReviewedManufacturerCategory(category:unknown):category is ManufacturerModelPick["product"]["category"]{
+- return category==="automotive"||category==="fashion"||category==="electronics"||category==="home";
++ return category==="automotive"||category==="fashion"||category==="electronics"||category==="home"||category==="shoes";
+ }
+ const normal=(value:string)=>value.normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
+ const contains=(line:string,phrase:string)=>(" "+line+" ").includes(" "+phrase+" ");
+@@ -25,7 +25,7 @@ const valid=(line:WebLabelLine)=>typeof line?.text==="string"&&line.text.length<
+ export type ManufacturerModelPick={
+  source:"manufacturer-model";
+  brand:{id:null;slug:string;name:string};
+- product:{id:null;key:string;name:string;model:string;category:"automotive"|"fashion"|"electronics"|"home"};
++ product:{id:null;key:string;name:string;model:string;category:"automotive"|"fashion"|"electronics"|"home"|"shoes"};
+ };
+ const allBrands=[...brands,...food.brands].flatMap(b=>{
+  const text=normal(b.name),compact=text.replace(/ /g,"");
+@@ -70,7 +70,7 @@ const allModels=products.filter(p=>typeof p.model==="string"&&/[0-9]/.test(p.mod
+ const reviewed=roster.flatMap(row=>{
+  const b=brands.find(x=>x.slug===row.brand),p=products.find(x=>x.slug===row.product&&x.brand===row.brand&&x.model===row.model&&x.category===row.category);
+  if(!b||!p||!supportsReviewedManufacturerCategory(row.category))return [];
+- return [{brand:{id:null as null,slug:b.slug,name:b.name},product:{id:null as null,key:p.slug,name:p.name,model:row.model,category:row.category as "automotive"|"fashion"|"electronics"|"home"}}];
++ return [{brand:{id:null as null,slug:b.slug,name:b.name},product:{id:null as null,key:p.slug,name:p.name,model:row.model,category:row.category as "automotive"|"fashion"|"electronics"|"home"|"shoes"}}];
+ });
+ /** Exact, independently manufacturer-sourced model metadata + visible exact
+  * maker text. Manual proposal only; no logo, barcode, package variant or ID.
+@@ -81,6 +81,18 @@ export function reviewedManufacturerModelText(lines:readonly WebLabelLine[],cate
+  const strong=observed.filter(l=>l.strong).map(l=>l.text);
+  const matches=reviewed.filter(row=>{
+   const maker=normal(row.brand.name),model=normal(row.product.model);
++  if(row.brand.slug==="red-wing"&&row.product.category==="shoes"){
++    // A four-digit number is not a shoe style without an explicit style
++    // field. Only a complete strong maker + exact marked field, one line
++    // or two aligned lines, may offer a manual parent. Any additional
++    // readable text (size/width, code, competing label) safely abstains.
++    const readable=lines.filter(line=>line&&Number.isFinite(line.confidence)&&line.confidence>=.75);
++    if(readable.length<1||readable.length>2||readable.some(line=>!valid(line)||line.confidence<.94))return false;
++    const literal=(value:string)=>value.normalize("NFKC").trim().replace(/\s+/gu," ").toLowerCase();
++    const forms=["style number","style no","style no."].flatMap(prefix=>[prefix+" "+model,prefix+": "+model]);
++    return readable.length===1?forms.some(form=>literal(readable[0].text)===maker+" "+form):
++      forms.some(form=>literal(readable[0].text)===maker&&literal(readable[1].text)===form&&calibratedStylePair(readable[0].bounds,readable[1].bounds));
++  }
+   if(row.brand.slug==="ikea"){
+     // A number is not an article unless the complete field and maker are
+     // visible. Preserve the literal dotted 3-3-2 number and require strong
+diff --git a/scripts/build-reviewed-manufacturer-model-roster.mjs b/scripts/build-reviewed-manufacturer-model-roster.mjs
+index c9692a0f..2ace9438 100644
+--- a/scripts/build-reviewed-manufacturer-model-roster.mjs
++++ b/scripts/build-reviewed-manufacturer-model-roster.mjs
+@@ -56,6 +56,13 @@ const reviewedPioneerFamilyPages=new Map([
+  ["DDJ-FLX4","dj-controllers/ddj-flx4"],["DDJ-FLX10","dj-controllers/ddj-flx10"],
+  ["DDJ-REV1","dj-controllers/ddj-rev1"],["XDJ-RX3","all-in-one-dj-systems/xdj-rx3"],
+ ]);
++// Three independently reviewed four-digit Red Wing style numbers. The
++// shorter 875 remains typed-only; do not treat a shoe size or width as style.
++const reviewedRedWingStyles=new Map([
++ ["red-wing-iron-ranger-8111",["8111","https://www.redwingshoes.com/mens/heritage/iron-ranger/iron-ranger-08111.html"]],
++ ["red-wing-iron-ranger-8085",["8085","https://www.redwingshoes.com/mens/heritage/iron-ranger/iron-ranger--08085.html"]],
++ ["red-wing-classic-moc-1907",["1907","https://www.redwingshoes.com/mens/heritage/classic-moc/classic-moc-01907.html"]],
++]);
+ const normalize=value=>value.normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
+ export function buildReviewedManufacturerModelRoster(docs,starterBrands=brands,starterProducts=products){
+  const plan=planVisualReferenceAcquisition(docs),approved=new Set(plan.rows.filter(row=>row.publisherProductPageReviewable).map(row=>row.key));
+@@ -82,8 +89,11 @@ export function buildReviewedManufacturerModelRoster(docs,starterBrands=brands,s
+    item.variants?.length===0&&item.source?.type==="manufacturer"&&item.source.market==="US"&&/^\d{4}-\d{2}-\d{2}$/.test(item.source.lastVerifiedAt)&&
+    ((doc.brand.slug==="chamberlain"&&doc.brand.name==="Chamberlain"&&["B4603T","B4613T","B6713T"].includes(item.modelNumber)&&item.slug==="chamberlain-"+item.modelNumber.toLowerCase()&&item.source.url==="https://www.chamberlain.com/garage-door-openers/high-tech/"&&item.source.scope==="manufacturer-family-page")||
+     (doc.brand.slug==="genie"&&doc.brand.name==="Genie"&&["2055","6172","7155"].includes(item.modelNumber)&&item.slug==="genie-"+item.modelNumber&&item.source.url==="https://www.geniecompany.com/garage-door-opener-/model-"+item.modelNumber));
++  const shoeStyle=reviewedRedWingStyles.get(item.slug);
++  const reviewedShoe=doc.category==="shoes"&&doc.brand.slug==="red-wing"&&doc.brand.name==="Red Wing"&&shoeStyle&&item.modelNumber===shoeStyle[0]&&item.source?.url===shoeStyle[1]&&item.source?.type==="manufacturer"&&item.source?.scope==="exact-product-page"&&item.source?.market==="US"&&item.subcategoryPath.join("/")==="boots"&&(item.variants??[]).length===0;
++  if(doc.category==="shoes"&&!reviewedShoe)continue;
+   if(["chamberlain","genie"].includes(doc.brand.slug)&&!reviewedGarageOpener)continue;
+-  if((!approved.has(doc.brand.slug+"/"+item.slug)&&!reviewedOrderTable&&!reviewedGoveeFamily&&!reviewedPioneerFamily&&!reviewedGarageOpener)||WITHHELD_GENERIC_MODEL_KEYS.has(doc.brand.slug+"/"+item.slug)||!["automotive","fashion","electronics"].includes(doc.category)&&!(doc.category==="home"&&homeModelKeys.has(doc.brand.slug+"/"+item.slug)&&item.source?.market==="US"))continue;
++  if((!approved.has(doc.brand.slug+"/"+item.slug)&&!reviewedOrderTable&&!reviewedGoveeFamily&&!reviewedPioneerFamily&&!reviewedGarageOpener)||WITHHELD_GENERIC_MODEL_KEYS.has(doc.brand.slug+"/"+item.slug)||!["automotive","fashion","electronics"].includes(doc.category)&&!(doc.category==="home"&&homeModelKeys.has(doc.brand.slug+"/"+item.slug)&&item.source?.market==="US")&&!reviewedShoe)continue;
+   const model=item.modelNumber;
+   if(doc.brand.slug==="ikea"&&(!/^\d{3}\.\d{3}\.\d{2}$/.test(model??"")||!item.source?.url?.endsWith("-"+model.replaceAll(".","")+"/")||item.variants?.length!==0))continue;
+   if(doc.brand.slug==="shark"&&(!/^[A-Z0-9]{5,8}$/.test(model??"")||!item.source?.url?.startsWith("https://www.sharkninja.com/")||!item.source.url.endsWith("/"+model+".html")||item.variants?.length!==0))continue;
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 14dea2be..0bb68b82 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -10,6 +10,7 @@ export function canonicalCategoryScenario(mode){
+ 
+ 
+ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufacturerModelMode="",knownBrandMode="",repCreatorViewerJourney=false,homeCreatorViewerJourney=false,clothingMode="",socketSetMode="",workshopPackageSourceMode="",ridingGearMode="",weakMakerGuidanceMode="",weakMakerLedgerMode=false}={}){
++ if(mode==="shoes-tagged"&&["red-wing-style-on","red-wing-style-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+  if(mode==="shoes-tagged"&&["shoe-manual-on","shoe-manual-off"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="accessories-tagged"&&["bag-manual-on","bag-manual-off","bag-manual-collection","bag-printed-maker"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"&&["on","off","mixed"].includes(ridingGearMode))return "riding-gear-"+ridingGearMode;
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 910bc3aa..ac38410b 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -71,6 +71,10 @@ const baseSuites = Object.freeze({
+   manufacturerRalphStyleOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_MANUFACTURER_MODEL:"ralph-style-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   manufacturerAcneStyleOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_MANUFACTURER_MODEL:"acne-style-on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   manufacturerGarageOpenerModelOn:{PENCHANT_SMOKE_MANUFACTURER_MODEL:"garage-opener-model-on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitRedWingPrintedStyleOff:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_MANUFACTURER_MODEL:"red-wing-style-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_SHOES_CREATOR:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"shoes-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"shoe-no-source",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitRedWingPrintedStyleOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_MANUFACTURER_MODEL:"red-wing-style-on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_SHOES_CREATOR:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"shoes-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"shoe-no-source",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  redWingPrintedStyleOff:{PENCHANT_SMOKE_MANUFACTURER_MODEL:"red-wing-style-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_SHOES_CREATOR:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"shoes-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"shoe-no-source",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  redWingPrintedStyleOn:{PENCHANT_SMOKE_MANUFACTURER_MODEL:"red-wing-style-on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_SHOES_CREATOR:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"shoes-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"shoe-no-source",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   manufacturerGarageOpenerModelOff:{PENCHANT_SMOKE_MANUFACTURER_MODEL:"garage-opener-model-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   manufacturerPreselectedHomeControlledWebKit:{PENCHANT_SMOKE_MANUFACTURER_MODEL:"ikea-article-home-on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" ,PENCHANT_SMOKE_PRESELECTED_HOME_CONTROLLED_RECEIPT:"1",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   manufacturerPreselectedHomeOn:{PENCHANT_SMOKE_MANUFACTURER_MODEL:"ikea-article-home-on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 10fa7d3c..483f5292 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -814,7 +814,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(["on","frame"].includes(process.env.PENCHANT_SMOKE_PADDED_CURVED_BRAND)?{EXPO_PUBLIC_PENCHANT_LOCAL_PADDED_CURVED_LABEL_REVIEW:"1"}:{}),
+       ...(["on","cancel","conflict","account","sparse-retry","sparse-conflict","sparse-disabled","sparse-cancel","sparse-near-conflict"].includes(process.env.PENCHANT_SMOKE_QUICK_CURVED_BRAND)?{EXPO_PUBLIC_PENCHANT_LOCAL_QUICK_PRINTED_BRAND_REVIEW:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_QUICK_CURVED_BRAND==="sparse-disabled"?{EXPO_PUBLIC_PENCHANT_SPARSE_LABEL_REVIEW:"0"}:{}),
+-      ...(["on","category-on","coexist","electronics-on","electronics-sony-on","acne-style-on","ralph-style-on","bosch-model-on","bosch-source-on","bosch-fallback","mitutoyo-fallback","mitutoyo-model-on","stanley-model-on","home-model-on","shark-model-on","govee-model-on","dj-model-on","ikea-article-on","ikea-article-home-on","garage-opener-model-on","home-ninja-on","home-ninja-air-on","home-ninja-collection-on"].includes(manufacturerModelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW:"1"}:{}),
++      ...(["on","category-on","coexist","electronics-on","electronics-sony-on","acne-style-on","ralph-style-on","bosch-model-on","bosch-source-on","bosch-fallback","mitutoyo-fallback","mitutoyo-model-on","stanley-model-on","home-model-on","shark-model-on","govee-model-on","dj-model-on","ikea-article-on","ikea-article-home-on","garage-opener-model-on","red-wing-style-on","home-ninja-on","home-ninja-air-on","home-ninja-collection-on"].includes(manufacturerModelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW:"1"}:{}),
+       ...(["on","ocr-on","split-ocr-on","split-confirm-on"].includes(levisCareLabelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_LEVIS_CARE_LABEL_REVIEW:"1"}:{}),
+       ...(["review","review-package","review-dewalt-package","review-milwaukee-package","review-knipex-part"].includes(workshopLabelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_WORKSHOP_LABEL_REVIEW:"1"}:{}),
+       ...(photoProductLabel?{EXPO_PUBLIC_PENCHANT_PHOTO_PRODUCT_LABEL:"1"}:{}),
+@@ -19901,6 +19901,29 @@ test(discoveryPhotoRecovery
+             return;
+           }
+ 
++          if(manufacturerModelMode.startsWith("red-wing-style-")){
++            const enabled=manufacturerModelMode.endsWith("-on"),button=name=>page.getByRole("button",{name,exact:true}),maker="Red Wing",model="8111",product="Iron Ranger 8111";
++            await button("Category: Shoes").press("Enter");
++            const manual=async()=>{await brand.fill(maker);await button("Brand suggestion: "+maker).press("Enter");const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await search.fill(model);await button("Product suggestion: "+product+", "+model).press("Enter");};
++            if(enabled){
++              const render=async wording=>Buffer.from(await page.evaluate(wording=>{
++                const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,c.width,c.height);g.fillStyle="black";g.textAlign="center";
++                let n=120;g.font="bold "+n+"px Arial";while(g.measureText(wording).width>1590){n-=4;g.font="bold "+n+"px Arial";}g.fillText(wording,850,210);return c.toDataURL("image/png").split(",")[1];
++              },wording),"base64");
++              const noMatch=visibleText("No supported product label was recognized. Your photo and caption are unchanged."),read=button("Read label privately");
++              await page.evaluate(()=>{globalThis.__syntheticBootStyleReads=[];const NativeWorker=globalThis.Worker;globalThis.Worker=class extends NativeWorker{constructor(url,options){super(url,options);if(String(url).includes("/penchant-local-label-v1/recognize-worker.js"))this.addEventListener("message",e=>{if(e.data?.type==="complete")globalThis.__syntheticBootStyleReads.push(e.data.labels);});}};});
++              const scan=async(words)=>{const before=await page.evaluate(()=>globalThis.__syntheticBootStyleReads.length);await labelFile.setInputFiles({name:"fixture-boot-style.png",mimeType:"image/png",buffer:await render(words)});await read.press("Enter");await page.waitForFunction(n=>globalThis.__syntheticBootStyleReads.length>n,before);return page.evaluate(()=>globalThis.__syntheticBootStyleReads.at(-1));};
++              for(const words of ["RED WING 8111","RED WING SIZE 8111","RED WING STYLE NO. 875","RED WING STYLE NO. 8111 10D"]){await scan(words);await noMatch.waitFor();assert.equal(await apply.count(),0);assert.equal(await brand.inputValue(),"");assert.equal(publishWrites,0);}
++              const style=await scan("RED WING STYLE NO. 8111");
++              const strong=style.length===1&&style.some(l=>l.text.toUpperCase()==="RED WING STYLE NO. 8111"&&l.confidence>=.94);
++              if(strong){await visibleText("Suggested from the label: "+product+" · Shoes. Exact printed manufacturer model; confirm the object. No variant or link is inferred.").waitFor();assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);console.log("Red Wing actual synthetic OCR: explicit style proposal");await apply.press("Enter");}
++              else{await noMatch.waitFor();assert.equal(await apply.count(),0);assert.equal(await brand.inputValue(),"");console.log("Red Wing actual synthetic OCR: honest abstention");await manual();}
++            }else{await labelFile.waitFor({state:"detached"});assert.equal(await apply.count(),0);await manual();}
++            assert.equal(await brand.inputValue(),maker);await visibleText("Shoes · Filled from the product").waitFor();
++            assert.equal(await page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}).inputValue(),"");assert.equal(await button("Add official product page").count(),0);
++            assert.equal(await caption.inputValue(),postTitle);
++            await publishPhotoOnlyFromUnrecognizedLabel(fixtureAvatarPng,true,maker,product,{id:null,category:"shoes",creatorLeaf:"Boots",shoePeers:true});completeCreatorEndpoint(manufacturerModelMode);return;
++          }
+           if(manufacturerModelMode.startsWith("garage-opener-model-")){
+             const enabled=manufacturerModelMode.endsWith("-on"),button=name=>page.getByRole("button",{name,exact:true}),maker=enabled?"Genie":"Chamberlain",model=enabled?"6172":"B4613T",product="Garage Door Opener "+model;
+             await button("Category: Home").press("Enter");
+diff --git a/scripts/test-reviewed-manufacturer-model-text.mjs b/scripts/test-reviewed-manufacturer-model-text.mjs
+index 0fe6b891..075a6e7a 100644
+--- a/scripts/test-reviewed-manufacturer-model-text.mjs
++++ b/scripts/test-reviewed-manufacturer-model-text.mjs
+@@ -289,4 +289,19 @@ test("real pinned-worker Home calibration admits only exact separately aligned m
+  }
+ });
+ 
+-test("composer manufacturer review covers Home and all reviewed departments without expanding to unrelated categories",()=>{for(const category of ["home","automotive","fashion","electronics"])assert.equal(supportsReviewedManufacturerCategory(category),true);for(const category of [undefined,null,"food-drink","fitness","beauty","watches","outdoors","other","Home"])assert.equal(supportsReviewedManufacturerCategory(category),false);});
++test("composer manufacturer review covers Home and all reviewed departments without expanding to unrelated categories",()=>{for(const category of ["home","automotive","fashion","electronics","shoes"])assert.equal(supportsReviewedManufacturerCategory(category),true);for(const category of [undefined,null,"food-drink","fitness","beauty","watches","outdoors","other","Home"])assert.equal(supportsReviewedManufacturerCategory(category),false);});
++
++
++test("Red Wing four-digit source-backed style code is manual only after a complete explicit maker field",async()=>{
++ const {localAutomaticLabelPick,localWebLabelSuggestion}=await import("../lib/localWebLabelSuggestion.ts");
++ const enabled=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW==="1";
++ for(const [model,key] of [["8111","red-wing-iron-ranger-8111"],["8085","red-wing-iron-ranger-8085"],["1907","red-wing-classic-moc-1907"]]){
++  const combined=lines("RED WING STYLE NO. "+model),pick=reviewedManufacturerModelText(combined,"shoes");assert.equal(pick.product.key,key);assert.equal(pick.product.id,null);
++  const split=[{text:"RED WING",confidence:.98,bounds:{left:.15,right:.85,top:.10,bottom:.20}},{text:"STYLE NUMBER "+model,confidence:.98,bounds:{left:.20,right:.80,top:.23,bottom:.33}}];
++  assert.equal(reviewedManufacturerModelText(split,"shoes")?.product.key,key);
++  assert.equal(localAutomaticLabelPick(combined),null);assert.equal(localWebLabelSuggestion(combined,"shoes")?.source,enabled?"manufacturer-model":undefined);
++  for(const input of [lines(model),lines("RED WING",model),lines("RED WING "+model),lines("RED WING SIZE "+model),lines("RED WING MODEL NO. "+model),lines("RED WING STYLE NO. "+model+" 10D"),lines("RED WING STYLE NO. "+model,"NIKE"),lines("RED WING STYLE NO. "+model,"12"),[{text:"RED WING STYLE NO. "+model,confidence:.93}],lines("RED WING","STYLE NUMBER "+model)])assert.equal(reviewedManufacturerModelText(input),null);
++ }
++ for(const input of [lines("RED WING STYLE NO. 875"),lines("RED WING STYLE NO. 3343"),lines("VANS STYLE NO. 8111")])assert.equal(reviewedManufacturerModelText(input),null);
++ assert.equal(reviewedManufacturerModelText(lines("RED WING STYLE NO. 8111"),"home"),null);
++});
