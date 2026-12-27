@@ -1,0 +1,48 @@
+{
+  "sourceCommit": "0b55c276ad7c11258da2740f3c50f6d8aa7be18e",
+  "baseSource": "2f91f501d3b631f25f9eedfc68ad8093c1340a3c",
+  "baseOverlaySha256": "cba1714050ff496e51e0c983691392e6d487311d7845856828f3013988639ff9",
+  "patchSha256": "e5abf0fe67116f69861fa01a31ca2b952990fcf731c4899facf859a8990c0f19",
+  "files": [
+    {
+      "path": "app/[id].tsx",
+      "beforeSha256": "3f4c3e02badca4ad422931be949a8186667bb7fc4e1cee1c608a9e30204c6630",
+      "afterSha256": "14f2835c0ee7bc1c2f192f043b3265a8bf3f2a4670d21c9574e7d2dac75c55d1"
+    },
+    {
+      "path": "components/ProductFeedCard.tsx",
+      "beforeSha256": "3e415e661166e90f818a7242bcc730bd855238947b60414561a19c6262c03220",
+      "afterSha256": "35ce0731ae46aa45e77e08b12b446d63efb4bd6a0eafedd325bfe86c172f3748"
+    },
+    {
+      "path": "components/ReportProductModal.tsx",
+      "beforeSha256": "d3c79d32da68f77c8e4b742da606e6c66f3da6e6a35e51def762728eb7a14dba",
+      "afterSha256": "d7cdc0994ed555043a926a72c311f7fda7cda1f507e27f4634caf726933f7537"
+    },
+    {
+      "path": "docs/report-credential-ownership.md",
+      "beforeSha256": "40791f1c49c9eca80c4cdcd3352b91856283664f7d18aa50461c6b88c1a417a2",
+      "afterSha256": "551d6547939904baef3459f52359739d32fd77cde329c4c17b82ff43708f3be5"
+    },
+    {
+      "path": "lib/reportTriggerFocus.ts",
+      "beforeSha256": null,
+      "afterSha256": "c48d2655182089b24f73121582916e8ae306ac11d643db6a64ac8e727883ef56"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "fbdfefde889277eadd00a84f175612169a3b2287ab442efdc9e08487920d2a5e",
+      "afterSha256": "b1d8ce97392743635655ef51a45ff21b805e9ca6b31008f8e18a8199b539730f"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "34a85ae33b841c1d84e19c79a20b92f840cd3ed874b2191d8b4f501bb39f8fa1",
+      "afterSha256": "429ce7eca27d83952e1b37694502d2eb560206e3aae53419d38e859da1ba927b"
+    },
+    {
+      "path": "scripts/test-report-trigger-focus.mjs",
+      "beforeSha256": null,
+      "afterSha256": "6e16546790897172afd5a615f793e9bb34d59eabd4eb8108cf200e8087b13816"
+    }
+  ]
+}

@@ -1,0 +1,158 @@
+diff --git a/app/[id].tsx b/app/[id].tsx
+index 46dfd446..e53b5eab 100644
+--- a/app/[id].tsx
++++ b/app/[id].tsx
+@@ -1,3 +1,4 @@
++import {restoreReportTriggerFocus} from "../lib/reportTriggerFocus";
+ import {OwnerPhotoRemovalAction} from "../components/OwnerPhotoRemovalAction";
+ import {creatorLabelRelatedEnabled} from "../lib/creatorLabelRelatedPhotos";
+ import {photoCopy} from "../lib/photoSocialCopy";
+@@ -1034,7 +1035,10 @@ function ListingReportAction({ productId }: { productId: string }) {
+   const close = () => {
+     if(activeScope.current!==scope)return;
+     setOpenScope(null);
+-    if (Platform.OS === "web") requestAnimationFrame(() => {if(activeScope.current===scope)reportTrigger.current?.focus();});
++    if (Platform.OS === "web"){
++      const origin=reportTrigger.current as unknown as HTMLElement|null;
++      requestAnimationFrame(()=>restoreReportTriggerFocus(origin,()=>activeScope.current===scope&&reportTrigger.current===origin));
++    }
+   };
+   return (
+     <>
+diff --git a/components/ProductFeedCard.tsx b/components/ProductFeedCard.tsx
+index 4d0abe4f..67a8a79c 100644
+--- a/components/ProductFeedCard.tsx
++++ b/components/ProductFeedCard.tsx
+@@ -1,3 +1,4 @@
++import {restoreReportTriggerFocus} from "../lib/reportTriggerFocus";
+ import {photoCopy} from "../lib/photoSocialCopy";
+ import {useAuth} from "../hooks/AuthContext";
+ import {isPrivateStagingListingPhoto} from "../lib/stagingListingPhotos";
+@@ -131,7 +132,8 @@ export function ProductFeedCard({
+     if (Platform.OS === "web") {
+       // Wait for the modal's focus handling to finish before restoring focus
+       // to the disclosure; the original Report button is no longer mounted.
+-      requestAnimationFrame(() => {if(activeActionScope.current===actionScope) optionsTrigger.current?.focus();});
++      const origin=optionsTrigger.current as unknown as HTMLElement|null;
++      requestAnimationFrame(() => restoreReportTriggerFocus(origin,()=>activeActionScope.current===actionScope&&optionsTrigger.current===origin));
+     }
+   };
+   const actionScope=useMemo(()=>({}),[viewerId,session?.access_token,product.id,product.image_url,product.user_id]);
+diff --git a/components/ReportProductModal.tsx b/components/ReportProductModal.tsx
+index cfb87a31..09452607 100644
+--- a/components/ReportProductModal.tsx
++++ b/components/ReportProductModal.tsx
+@@ -6,6 +6,7 @@ import { useAuth } from "../hooks/AuthContext";
+ import { trackEvent } from "../lib/analytics";
+ import { createOwnerBoundReportClient,supabase } from "../lib/supabase";
+ import {ReportReceiptUnknown,waitForReportReceipt,type ReportDraft} from "../lib/reportWrite";
++const unknownReportMessage="We couldn’t confirm your report. Your draft is still here. If you retry this reason and it was already accepted, you’ll see Already reported.";
+ 
+ const REASONS = [
+   ["nudity", "Nudity or sexual content"],
+@@ -91,7 +92,8 @@ export function ReportProductModal({ visible, productId, onClose }: Props) {
+         if(!current()||!fresh||fresh.error||fresh.data.session?.user.id!==reporterId||fresh.data.session.access_token!==token)return null;
+         return result;
+       })());
+-      if(!receipt||!current())return;
++      if(!current())return;
++      if(!receipt){setFailure(unknownReportMessage);return;}
+       const {error}=receipt;
+       if (error?.code === "23505") {
+         setConfirmation({ title: "Already reported", message: "You’ve already sent a report with this reason." });
+@@ -103,7 +105,7 @@ export function ReportProductModal({ visible, productId, onClose }: Props) {
+       }
+     } catch (error) {
+       if(current())setFailure(error instanceof ReportReceiptUnknown?
+-        "We couldn’t confirm your report. Your draft is still here. If you retry this reason and it was already accepted, you’ll see Already reported.":
++        unknownReportMessage:
+         "We couldn't submit your report right now. Please try again.");
+     } finally {
+       if(current()){submitLock.current=null;setSubmitting(false);}
+diff --git a/docs/report-credential-ownership.md b/docs/report-credential-ownership.md
+index b80f5ce8..71c4af80 100644
+--- a/docs/report-credential-ownership.md
++++ b/docs/report-credential-ownership.md
+@@ -20,3 +20,8 @@ report was canceled or failed. The exact optional details and reason stay
+ in the current draft. An explicit retry may return Already reported for
+ the same accepted reason; a fresh confirmed insert records a single local
+ event. Late acknowledgements cannot overwrite either outcome.
++
++Web dismissal restores keyboard focus only to the same connected, visible
++Report/More control when no other live control has been deliberately focused.
++An unresolved session read after an acknowledgement also remains explicitly
++unconfirmed rather than silently showing success.
+diff --git a/lib/reportTriggerFocus.ts b/lib/reportTriggerFocus.ts
+new file mode 100644
+index 00000000..6d93c232
+--- /dev/null
++++ b/lib/reportTriggerFocus.ts
+@@ -0,0 +1,10 @@
++// Report closure may restore focus for a keyboard user, but it must not
++// override a different live control deliberately chosen after dismissal.
++export function restoreReportTriggerFocus(target:HTMLElement|null,current:()=>boolean):boolean{
++ if(!current()||!target?.isConnected||!target.getClientRects().length||target.closest('[aria-hidden="true"], [inert]'))return false;
++ const doc=target.ownerDocument,focused=doc.activeElement;
++ if(focused===target)return true;
++ if(focused&&focused!==doc.body&&focused.isConnected&&focused.getClientRects().length)return false;
++ target.focus({preventScroll:true});
++ return true;
++}
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 52610f96..4671fb22 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1900,6 +1900,8 @@ const baseSuites = Object.freeze({
+   editProfileRecoveryPrivateLedger: { PENCHANT_SMOKE_EDIT_PROFILE_READ_DEADLINE: "1", PENCHANT_SMOKE_EDIT_PROFILE_PRIVATE_LEDGER: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   profileRetry: { PENCHANT_SMOKE_PROFILE_RETRY: "1" },
+   reportKeyboard: { PENCHANT_SMOKE_REPORT_KEYBOARD: "1" },
++  reportKeyboardFocusRace:{PENCHANT_SMOKE_REPORT_KEYBOARD:"1",PENCHANT_SMOKE_REPORT_FOCUS_RACE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitReportKeyboardFocusRace:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_REPORT_KEYBOARD:"1",PENCHANT_SMOKE_REPORT_FOCUS_RACE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reportCredentialRotation:{PENCHANT_SMOKE_REPORT_OWNERSHIP:"1",PENCHANT_SMOKE_REPORT_CREDENTIAL_ROTATION:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reportReceiptUnknownApplied:{PENCHANT_SMOKE_REPORT_OWNERSHIP:"1",PENCHANT_SMOKE_REPORT_RECEIPT_DEADLINE:"applied",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reportReceiptUnknownNotApplied:{PENCHANT_SMOKE_REPORT_OWNERSHIP:"1",PENCHANT_SMOKE_REPORT_RECEIPT_DEADLINE:"not-applied",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 83a3ebc2..1e0fa321 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -27079,6 +27079,20 @@ test(discoveryPhotoRecovery
+       await done.waitFor({ state: "hidden" });
+       await page.waitForFunction(() => document.activeElement?.textContent === "Report");
+       assert.equal(await isFocused(trigger), true);
++      if(process.env.PENCHANT_SMOKE_REPORT_FOCUS_RACE==="1"){
++        await trigger.press("Enter");const cancel=page.getByRole("button",{name:"Cancel",exact:true});await cancel.waitFor();
++        const chosen=page.getByRole("button",{name:"Open Link",exact:true});const node=await chosen.elementHandle();assert.ok(node);
++        await cancel.evaluate(async(closing,chosen)=>{
++          if(!(chosen instanceof HTMLElement))throw Error("Missing underlying deliberate focus target");
++          await new Promise(resolve=>{
++            const observer=new MutationObserver(()=>{if(!closing.isConnected){observer.disconnect();chosen.focus();resolve();}});
++            observer.observe(document.body,{childList:true,subtree:true});closing.click();
++            if(!closing.isConnected){observer.disconnect();chosen.focus();resolve();}
++          });
++          await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
++        },node);await node.dispose();
++        await chosen.and(page.locator(":focus")).waitFor();assert.equal(state.shopClicks,0);
++      }
+       assert.equal(state.reportAttempts, 2);
+       assert.equal(state.reportWrites, 1);
+       assert.deepEqual(failures, []);
+diff --git a/scripts/test-report-trigger-focus.mjs b/scripts/test-report-trigger-focus.mjs
+new file mode 100644
+index 00000000..f81526a6
+--- /dev/null
++++ b/scripts/test-report-trigger-focus.mjs
+@@ -0,0 +1,14 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {restoreReportTriggerFocus} from "../lib/reportTriggerFocus.ts";
++test("report close restores only to exact current connected visible trigger, never stealing focus",()=>{
++ const doc={body:{},activeElement:null};let focus=0;
++ const target={ownerDocument:doc,isConnected:true,getClientRects:()=>({length:1}),closest:()=>null,focus:o=>{focus++;assert.deepEqual(o,{preventScroll:true});doc.activeElement=target;}};
++ doc.activeElement=doc.body;assert.equal(restoreReportTriggerFocus(target,()=>true),true);assert.equal(focus,1);
++ assert.equal(restoreReportTriggerFocus(target,()=>true),true);assert.equal(focus,1);
++ doc.activeElement={isConnected:true,getClientRects:()=>({length:1})};assert.equal(restoreReportTriggerFocus(target,()=>true),false);assert.equal(focus,1);
++ doc.activeElement=doc.body;assert.equal(restoreReportTriggerFocus(target,()=>false),false);assert.equal(focus,1);
++ assert.equal(restoreReportTriggerFocus({...target,isConnected:false},()=>true),false);
++ assert.equal(restoreReportTriggerFocus({...target,closest:()=>({})},()=>true),false);assert.equal(focus,1);
++ doc.activeElement={isConnected:false,getClientRects:()=>({length:0})};assert.equal(restoreReportTriggerFocus(target,()=>true),true);assert.equal(focus,2);
++});
