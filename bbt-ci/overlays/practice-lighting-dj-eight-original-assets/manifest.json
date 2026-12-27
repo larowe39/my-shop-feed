@@ -1,0 +1,99 @@
+{
+  "baseSource": "10325b5d62f17e4eb5216d6b78e3d786efceee6c",
+  "candidateSource": "19fa53ad3e03a701c05ad6708d3ea8db304e7d0e",
+  "baseOverlaySha256": "2b2336cdbd3b0ad6eb68d504d77b27ef7292e4cf563e5c6ae1a040f2d3a14e73",
+  "patchSha256": "283262c3accafffc97763079f5334af3b4ee4de1d87785d1c56df96819766186",
+  "scope": "Eight deterministic original fictional Discover illustrations, exact local assets, private practice-only flag and ephemeral collections preserved. No live seed, external photo, music, brand or user data.",
+  "files": [
+    {
+      "path": "assets/discovery-practice/discovery-49.png",
+      "beforeSha256": null,
+      "afterSha256": "29f07f25624a84d5f07a090ed0867e1010ba5d16bc285ba116111d7dee086443"
+    },
+    {
+      "path": "assets/discovery-practice/discovery-50.png",
+      "beforeSha256": null,
+      "afterSha256": "382d4f1c82ee9ebf03eaaedcae8e33c931a05e61cd087a37e4acd90fdc11b9ec"
+    },
+    {
+      "path": "assets/discovery-practice/discovery-51.png",
+      "beforeSha256": null,
+      "afterSha256": "49fe4705ff8b8f2edf9232e28ed623d1253c0de7aba9f2a44a9e8ea073377376"
+    },
+    {
+      "path": "assets/discovery-practice/discovery-52.png",
+      "beforeSha256": null,
+      "afterSha256": "dd02d5dbbf3366e56ed56c8d73d6316a81760df324ff380e52f7153d89bb1d6f"
+    },
+    {
+      "path": "assets/discovery-practice/discovery-53.png",
+      "beforeSha256": null,
+      "afterSha256": "b3998b4bfc5c1e62e50e17fd20c95fe0cb56911eb35e4b25431ab72c95919634"
+    },
+    {
+      "path": "assets/discovery-practice/discovery-54.png",
+      "beforeSha256": null,
+      "afterSha256": "e34e2c212f915e8e16935986db7c84f063d8baee5269af5db1cecfb249391b4a"
+    },
+    {
+      "path": "assets/discovery-practice/discovery-55.png",
+      "beforeSha256": null,
+      "afterSha256": "e3ffde79678489d4b570cff76fcf00a8f84b97be4b4449a3c702fded26214897"
+    },
+    {
+      "path": "assets/discovery-practice/discovery-56.png",
+      "beforeSha256": null,
+      "afterSha256": "fde5e58b9ee628b2bc0b283a78326bb954f575d77cb9125dd7e38f445a0d9627"
+    },
+    {
+      "path": "assets/discovery-practice/manifest.json",
+      "beforeSha256": "186a61ae1a00d9f0f23b73fb076f85466d8419bbe117008debff7fccb4cefb90",
+      "afterSha256": "97bcbd790abd99e919c23b6361e64fb542742d3774d1dc7ed2151f9f4b60fb78"
+    },
+    {
+      "path": "lib/discoveryPracticeArtwork.ts",
+      "beforeSha256": "60b25b051e5d92220b725052ea6667aaebf65795aa6d673e96929f1abeb3f8f1",
+      "afterSha256": "e9d710c074e394960304dd97f73731fd9ff3c8522c33dad14b8db2f548ab33be"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "563c27054100956b5adea571a2c2e6acbfde1df84ac1f6e6b472e034326cb1e0",
+      "afterSha256": "9569d3c66f4742dfd88ee81ad16e6e9e19f64b898f2d1340b21717d974fd6e2a"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "da2af7fddbc03e15558616409f13f5550201343fb03283317373cc8fb170bfc5",
+      "afterSha256": "68252acd8596083a7df4bcaa2f96380add1458984a7ecbdf9bab728bca0d7184"
+    },
+    {
+      "path": "scripts/check-native-pilot.mjs",
+      "beforeSha256": "26b999d9445ada559fd53c3fa894c0a2b12540a01fec4500bb86b39ed2838b3f",
+      "afterSha256": "5fea4e1a97603b35e1d0a7f53cd593bc6cf02f1c8c5ad1b1e079d9d559c1602e"
+    },
+    {
+      "path": "scripts/generate-discovery-practice-art.py",
+      "beforeSha256": "ca3347e69f3d6e30a9c9259c05d8791694ff933fbb0e59842b21d37909e7de7d",
+      "afterSha256": "e08d720a7bfd9cd267fe1afe96122a7fd9a885970252622cf5bc965f3c84f121"
+    },
+    {
+      "path": "scripts/test-discovery-practice.mjs",
+      "beforeSha256": "b326b0bbbf9dc6f1e6c10dcf1d4b2702e211dd2b7ce64f680c456a55a69df36f",
+      "afterSha256": "2db9fc2cdfeefa207c8708c13312967c442752ba664635c0ac44c097efe9670d"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "de2dfb428cc0bea6bfa4999d5c337e496c4b7e2f51873236b05bfbf09f28af32",
+      "afterSha256": "6eb9abd2c1935d14d3525b0cb24f9bd321bf41614d12b12d0ceb9872423b3c55"
+    },
+    {
+      "path": "scripts/test-verify-fashion-practice-artwork.mjs",
+      "beforeSha256": "b309133c4fa6b69b891eb1a8bd773c50d099f5c54e4dfddd8245d27ea3dee91a",
+      "afterSha256": "286084f401e97bd047e6c2d6e58522e0c0fffa186eecaba55359adf2f6c7c55c"
+    },
+    {
+      "path": "scripts/verify-fashion-practice-artwork.mjs",
+      "beforeSha256": "657375381548332a933523ee5ccebb23a277311fbcd9d5787102883e6a8f70c5",
+      "afterSha256": "ed73f3d21eb3bf08f1b1bfac69aac687b79a80172cb62e9603216991c81379c3"
+    }
+  ]
+}
