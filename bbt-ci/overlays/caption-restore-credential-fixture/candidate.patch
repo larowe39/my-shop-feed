@@ -1,0 +1,14 @@
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 02f5b34f..141cc411 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -20489,7 +20489,8 @@ test(discoveryPhotoRecovery
+           !!process.env.PENCHANT_SMOKE_STUDIO_ATTACH_LATER ||
+           process.env.PENCHANT_SMOKE_STUDIO_STARTER_CAPPED_SOURCE === "1" ? 1 : 0);
+       }
+-      assert.equal(state.signIns, withdrawCappedSourceSmoke ? 2 : 1);
++      const intentionalCaptionCredentialRotation=taggedComposer==="caption-backup"&&process.env.PENCHANT_SMOKE_CAPTION_BACKUP_RACE==="1";
++      assert.equal(state.signIns, withdrawCappedSourceSmoke || intentionalCaptionCredentialRotation ? 2 : 1);
+       assert.deepEqual(failures, []);
+       return;
+     }
