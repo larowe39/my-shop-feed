@@ -1,0 +1,44 @@
+{
+  "baseSource": "eb88eb5445cc4df6b598b0c416841d721eed1e5d",
+  "sourceCommit": "c65769d57a308009aeb77ee5e0b0961aab098d6a",
+  "sourceTree": "abeabe5069a70d0db5116ee772f479c2bcd761e5",
+  "baseOverlaySha256": "4ea203fb335e855fc49b1df35edb9bbafb387148b1d7316e95d03a2f776fbdbe",
+  "patchSha256": "575304ba96976db1a7796a4100fc76b23383fb589dfea607541532f574896bf5",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "cd1727cf26108c89a62fdcf3ed24cf622fe86f073e735b0e027fcd2193cdc902",
+      "afterSha256": "0e4f5ddb8b8fd9f6ef4586199530a234b832ed33fc91fae9e421ae12d4a01f40"
+    },
+    {
+      "path": "components/DeviceCaptionBackup.tsx",
+      "beforeSha256": "849659e59a6f5ce9f780d154ec825d2c4112da5794577bf935334f3e3190fda5",
+      "afterSha256": "5408d365526535d6b4aedd2252fdfb34bca6e96dba98ad20fbab0b0772165551"
+    },
+    {
+      "path": "lib/captionBackupInteraction.ts",
+      "beforeSha256": null,
+      "afterSha256": "83fc48cfb2b5b520ea743cc115ac31171453cc3e795a6391dc61698233b5e464"
+    },
+    {
+      "path": "lib/nativeCaptionDraft.ts",
+      "beforeSha256": "d055dcbe3caf9d7254d8abf73c1974d50e20aa3bbbd92dd781ca7763df406f99",
+      "afterSha256": "c7839d51aba1c10c3d8fc9f95f1feb73142b1b4c9fbf29a04fb0371ce32371ad"
+    },
+    {
+      "path": "scripts/fixtures/iphone-beta-tagged-upload.mjs",
+      "beforeSha256": "e149db36b0c845f9b97c63f98d1abe6ee6cf82d2ac9b7127f9cd0e747ade2399",
+      "afterSha256": "aa54e8e003c1f3cc4a380bb6f281e4776bd5aa35459ec3d17c5758a85e89c854"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "25e1a063a7992da4261e05501bd9a9ddd7353da33ee93f92e4532917dfb7cde6",
+      "afterSha256": "2511c289e4b5c075cc981fe6c78b8060598480cd47671693aaea104dde486a53"
+    },
+    {
+      "path": "scripts/test-caption-backup-interaction.mjs",
+      "beforeSha256": null,
+      "afterSha256": "099bb4304a6cf3c4bea79593b28ae33a805878e17386d9d7193698e99bbf9b7c"
+    }
+  ]
+}

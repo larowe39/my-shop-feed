@@ -22,19 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Joined brand destination and category Chromium
+          - group: Studio caption backup retired restore Chromium
             engine: chromium
             mode: app
-            suites: '--suite joinedCategorySearch --keep-going'
-          - group: Joined brand destination and category WebKit
+            suites: '--suite captionBackupRetiredRestore --suite studioClearsRecoveredCaptionBackup --suite studioRetainsDifferentCaptionBackup --keep-going'
+          - group: Studio caption backup retired restore WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitJoinedCategorySearch --keep-going'
-          - group: Joined category and brand Search policy
+            suites: '--suite webkitCaptionBackupRetiredRestore --keep-going'
+          - group: Caption backup and receipt policy
             engine: policy
             mode: policy
             suites: ''
-          - group: Joined category and brand shared native source
+          - group: Caption backup shared native source
             engine: policy
             mode: native
             suites: ''
@@ -7216,6 +7216,27 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified three joined category and brand Search consistency and regression files.")
           PYOVERLAY
+      - name: Verify exact caption backup scoped restore overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/caption-backup-restore-fence")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert m["sourceCommit"]=="c65769d57a308009aeb77ee5e0b0961aab098d6a" and m["baseSource"]=="eb88eb5445cc4df6b598b0c416841d721eed1e5d"
+          assert m["baseOverlaySha256"]=="4ea203fb335e855fc49b1df35edb9bbafb387148b1d7316e95d03a2f776fbdbe"
+          assert len(m["files"])==7 and sha(patch)==m["patchSha256"]=="575304ba96976db1a7796a4100fc76b23383fb589dfea607541532f574896bf5"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("scripts/","app/","lib/","components/"))
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified three caption backup scoped restore and regression files.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -7232,20 +7253,20 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact brand and category joined label search scope
+      - name: Verify caption restore scope and device publish receipts
         if: matrix.mode == 'policy'
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-search-suggestions.mjs scripts/test-search-ranking.mjs scripts/test-contextual-creator-photo-label-search.mjs scripts/test-category-matching.mjs
+          node --test scripts/test-caption-backup-interaction.mjs scripts/test-device-caption-draft.mjs scripts/test-creator-draft-context-review.mjs scripts/test-device-publish-review.mjs scripts/test-photo-publish-receipt.mjs
           npx --no-install tsc --noEmit
-      - name: Verify shared native brand/category Search source maps
+      - name: Verify shared native Studio caption source maps
         if: matrix.mode == 'native'
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --older-public-label-fixture --windowed-category-fixture --windowed-discover-fixture "app/(tabs)/search.tsx" "app/category/[category].tsx" lib/searchRanking.ts lib/searchSuggestions.ts
-      - name: Verify actual joined brand result and exact category photo
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture "app/(tabs)/upload.tsx" components/DeviceCaptionBackup.tsx lib/captionBackupInteraction.ts lib/nativeCaptionDraft.ts
+      - name: Verify actual Studio delayed backup restore and publish recovery
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:

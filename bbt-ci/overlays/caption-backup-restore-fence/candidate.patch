@@ -1,0 +1,235 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index 5207ec3e..a5c4e947 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -70,6 +70,7 @@ import { SYNTHETIC_NATIVE_VISUAL_REVIEW, NativeVisualReferenceReview } from "../
+ import { TaggedUploadFields } from "../../components/TaggedUploadFields";
+ import { PostDraftPreview } from "../../components/PostDraftPreview";
+ import { DeviceCaptionBackup } from "../../components/DeviceCaptionBackup";
++import {createCaptionBackupInteractionFence} from "../../lib/captionBackupInteraction";
+ import { captionBackupFixture, nativeCaptionDraft } from "../../lib/nativeCaptionDraft";
+ import { nativePublishReview, publishReviewFixture } from "../../lib/nativePublishReview";
+ import { nextPublishReviewAnnouncement, RESTORED_PUBLISH_NOTICE, UNLOCK_PUBLISH_NOTICE } from "../../lib/publishReviewAnnouncement";
+@@ -456,6 +457,17 @@ function SignedInUpload() {
+   const catalogReviewHeading = useRef<React.ComponentRef<typeof Text>>(null);
+   const publishControl = useRef<React.ComponentRef<typeof TouchableOpacity>>(null);
+   const uploadFocused = useRef(false);
++  const [captionBackupFocusEpoch,setCaptionBackupFocusEpoch]=useState(0);
++  const captionBackupScope=useMemo(()=>({ownerId,marker:session?.access_token,photo,title,pickerPending,needsPublishReview,submitting,captionBackupFocusEpoch}),
++    [ownerId,session?.access_token,photo,title,pickerPending,needsPublishReview,submitting,captionBackupFocusEpoch]);
++  const captionBackupFence=useRef(createCaptionBackupInteractionFence());
++  useLayoutEffect(()=>{
++    const fence=captionBackupFence.current;
++    fence.show(captionBackupScope,!!ownerId&&!!session?.access_token&&!submitting&&!needsPublishReview&&!pickerPending);
++    return()=>fence.retire();
++  },[captionBackupScope,ownerId,session?.access_token,submitting,needsPublishReview,pickerPending]);
++  const canUseCaptionBackup=()=>!!ownerId&&currentOwnerId.current===ownerId&&uploadFocused.current&&
++    !submitLock.current&&!uncertainOwnerRef.current&&pendingPickerAttempt.current===null&&captionBackupFence.current.current(captionBackupScope);
+   const restorePublishFocus = useRef(false);
+   const closeCatalogReview = useCallback((choice: CatalogReviewChoice) => {
+     const reply = catalogReviewReply.current;
+@@ -465,6 +477,7 @@ function SignedInUpload() {
+   }, []);
+   useFocusEffect(useCallback(() => {
+     uploadFocused.current = true;
++    if(CAPTION_BACKUP_STORE)setCaptionBackupFocusEpoch(epoch=>epoch+1);
+     if(OFFICIAL_PRODUCT_SOURCE)setOfficialSourceFocusEpoch(epoch=>epoch+1);
+     if(REVIEWED_STARTER_CLOTHING_DETAILS)setClothingOfferFocusEpoch(epoch=>epoch+1);
+     if (pickerLeftWithRoute.current) {
+@@ -474,6 +487,7 @@ function SignedInUpload() {
+     }
+     return () => {
+       uploadFocused.current = false;
++      captionBackupFence.current.retire();
+       officialSourceFence.current.retire();clothingOfferFence.current.retire();
+       setConfirmPublishRetry(false);
+       copyAbort.current?.abort();
+@@ -1575,12 +1589,12 @@ function SignedInUpload() {
+               )}
+               {CAPTION_BACKUP_STORE && ownerId && (
+                 <DeviceCaptionBackup key={captionBackupRevision} owner={ownerId} caption={title} publishedId={publishedListingId} store={CAPTION_BACKUP_STORE}
+-                  disabled={submitting || needsPublishReview}
++                  disabled={submitting || needsPublishReview || pickerPending}
++                  canStart={canUseCaptionBackup}
+                   onRestore={(restored) => {
+-                    if (currentOwnerId.current === ownerId && !submitLock.current && !uncertainOwnerRef.current) {
+-                      setTitle((current) => current.trim() ? current : restored);
+-                      clearError("title");
+-                    }
++                    if(!canUseCaptionBackup()||title.trim())return false;
++                    setTitle((current) => current.trim() ? current : restored);
++                    clearError("title");return true;
+                   }} />
+               )}
+             </View>
+diff --git a/components/DeviceCaptionBackup.tsx b/components/DeviceCaptionBackup.tsx
+index f6e650da..fd337b27 100644
+--- a/components/DeviceCaptionBackup.tsx
++++ b/components/DeviceCaptionBackup.tsx
+@@ -4,13 +4,14 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
+ import type { createDeviceCaptionDraft } from "../lib/deviceCaptionDraft";
+ 
+ export function DeviceCaptionBackup({
+-  owner, caption, disabled, publishedId, onRestore, store,
++  owner, caption, disabled, publishedId, canStart, onRestore, store,
+ }: {
+   owner: string;
+   caption: string;
+   disabled: boolean;
+   publishedId: string | null | undefined;
+-  onRestore: (caption: string) => void;
++  canStart: () => boolean;
++  onRestore: (caption: string) => boolean;
+   store: ReturnType<typeof createDeviceCaptionDraft>;
+ }) {
+   const { styles, color, textStyle, themedText, placeholder } = useAppearanceStyles(baseStyles);
+@@ -35,7 +36,7 @@ export function DeviceCaptionBackup({
+   useEffect(() => () => { generation.current++; }, []);
+ 
+   const change = async (action: "save" | "restore" | "remove") => {
+-    if (disabled || operation.current) return;
++    if (disabled || operation.current || !canStart()) return;
+     const version = ++generation.current;
+     operation.current = true;
+     setBusy(true);
+@@ -46,8 +47,8 @@ export function DeviceCaptionBackup({
+       if (generation.current === version) {
+         setSaved(next);
+         if (action === "restore") {
+-          if (next) onRestore(next);
+-          setNotice(next ? "" : "There’s no saved caption to restore.");
++          const applied=next?onRestore(next):false;
++          setNotice(next ? (applied?"":"Saved caption kept. Your current draft wasn’t changed.") : "There’s no saved caption to restore.");
+         } else {
+           setNotice(action === "remove" ? "Saved caption removed from this phone." : "Caption saved on this phone.");
+         }
+diff --git a/lib/captionBackupInteraction.ts b/lib/captionBackupInteraction.ts
+new file mode 100644
+index 00000000..6cf4704b
+--- /dev/null
++++ b/lib/captionBackupInteraction.ts
+@@ -0,0 +1,12 @@
++// Local caption storage belongs to the signed-in account, but applying its
++// contents belongs to one specific active Studio draft interaction.
++// Explicit backup saves/removes can finish on-device; a late restore must
++// not change a newly edited photo/caption or a retired credential/route.
++export function createCaptionBackupInteractionFence(){
++ let active:object|null=null;
++ return {
++  show(scope:object,enabled:boolean){active=enabled?scope:null;},
++  current(scope:object){return active===scope;},
++  retire(){active=null;},
++ };
++}
+diff --git a/lib/nativeCaptionDraft.ts b/lib/nativeCaptionDraft.ts
+index d8df2186..43403991 100644
+--- a/lib/nativeCaptionDraft.ts
++++ b/lib/nativeCaptionDraft.ts
+@@ -11,7 +11,14 @@ export const nativeCaptionDraft = createDeviceCaptionDraft({
+ // A test-only seam for the real composer reload. This is not enabled for a
+ // normal web build, and cannot write to a hosted project.
+ export const captionBackupFixture = createDeviceCaptionDraft({
+-  get: async (key) => window.sessionStorage.getItem(key),
++  get: async (key) => {
++    const value=window.sessionStorage.getItem(key);
++    // Offline browser rehearsal only. Hold a captured synthetic local read
++    // to verify route/draft/credential retirement without exposing its text.
++    const gate=(globalThis as typeof globalThis&{__penchantCaptionBackupReadGate?:()=>Promise<void>}).__penchantCaptionBackupReadGate;
++    if(typeof gate==="function")await gate();
++    return value;
++  },
+   set: async (key, value) => window.sessionStorage.setItem(key, value),
+   remove: async (key) => window.sessionStorage.removeItem(key),
+ });
+diff --git a/scripts/fixtures/iphone-beta-tagged-upload.mjs b/scripts/fixtures/iphone-beta-tagged-upload.mjs
+index ebc7af59..ada7cac2 100644
+--- a/scripts/fixtures/iphone-beta-tagged-upload.mjs
++++ b/scripts/fixtures/iphone-beta-tagged-upload.mjs
+@@ -867,6 +867,56 @@ export async function exerciseTaggedComposer({ page, origin, fixtureOrigin, mode
+     await caption.fill("Another caption already in progress");
+     assert.equal(await restore.count(), 0, "restoring must not replace in-progress text");
+     await caption.fill("");
++    if(process.env.PENCHANT_SMOKE_CAPTION_BACKUP_RACE==="1"){
++      const arm=async()=>page.evaluate(()=>{
++        globalThis.__penchantCaptionBackupEntered=false;
++        globalThis.__penchantCaptionBackupReadGate=()=>{
++          delete globalThis.__penchantCaptionBackupReadGate;
++          globalThis.__penchantCaptionBackupEntered=true;
++          return new Promise(resolve=>{globalThis.__penchantCaptionBackupRelease=resolve;});
++        };
++      });
++      const entered=()=>page.waitForFunction(()=>globalThis.__penchantCaptionBackupEntered===true);
++      const release=()=>page.evaluate(()=>{globalThis.__penchantCaptionBackupRelease?.();delete globalThis.__penchantCaptionBackupRelease;});
++      await arm();await restore.press("Enter");await entered();
++      try{
++        // A creator can type and erase a different caption before the old
++        // read returns. Merely observing "blank" at settle is insufficient.
++        await caption.fill("A new caption I changed my mind about");await caption.fill("");
++      }finally{await release();}
++      await page.getByText("Saved caption kept. Your current draft wasn’t changed.",{exact:true}).waitFor();
++      assert.equal(await caption.inputValue(),"");await restore.waitFor();
++      await arm();await restore.press("Enter");await entered();
++      try{
++        await page.getByRole("tab",{name:/Feed$/}).click();await page.waitForURL(origin+"/");
++        await page.getByRole("tab",{name:/Upload$/}).click();await caption.waitFor();
++      }finally{await release();}
++      await restore.waitFor();
++      for(let n=0;n<30&&!(await restore.isEnabled());n++)await page.waitForTimeout(70);
++      assert.equal(await caption.inputValue(),"","retired Studio restore cannot overwrite a returning blank draft");
++      assert.equal(await restore.isEnabled(),true);
++      await arm();await restore.press("Enter");await entered();
++      try{
++        // Same viewer, new synthetic credential. No sign out/re-mount, and
++        // no actual account/service involved.
++        await page.evaluate(async({origin,email,password})=>{
++          const key=Object.keys(localStorage).find(k=>/auth-token$/.test(k));
++          const old=JSON.parse(localStorage.getItem(key));
++          const response=await fetch(origin+"/auth/v1/token?grant_type=password",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password})});
++          if(!response.ok)throw Error("Synthetic credential rotation failed");
++          const issued=await response.json();
++          if(issued.user.id!==old.user.id||issued.access_token===old.access_token)throw Error("Expected distinct same-viewer credential");
++          const next={...issued,expires_at:Math.floor(Date.now()/1000)+issued.expires_in};
++          localStorage.setItem(key,JSON.stringify(next));
++          const channel=new BroadcastChannel(key);channel.postMessage({event:"TOKEN_REFRESHED",session:next});
++          await new Promise(resolve=>setTimeout(resolve,150));channel.close();
++        },{origin,email:testerEmail,password:testerPassword});
++      }finally{await release();}
++      await restore.waitFor();
++      for(let n=0;n<30&&!(await restore.isEnabled());n++)await page.waitForTimeout(70);
++      assert.equal(await caption.inputValue(),"","retired credential restore cannot apply to current Studio");
++      assert.equal(await restore.isEnabled(),true);
++    }
+     await restore.press("Enter");
+     await page.waitForFunction((text) => document.querySelector('[aria-label="Caption"]')?.value === text, postText);
+     assert.equal(await caption.inputValue(), postText);
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 6a10c912..cc14201c 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1268,6 +1268,8 @@ const baseSuites = Object.freeze({
+   taggedComposerRejectionPrivateLedger: { PENCHANT_SMOKE_TAGGED_COMPOSER: "discovery-retry-ledger", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   taggedComposerRecoveredProductDiscovery: { PENCHANT_SMOKE_TAGGED_COMPOSER: "discovery-retry", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   taggedCaptionEdit: { PENCHANT_SMOKE_TAGGED_COMPOSER: "caption-edit", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  captionBackupRetiredRestore: { PENCHANT_SMOKE_TAGGED_COMPOSER: "caption-backup", PENCHANT_SMOKE_CAPTION_BACKUP_RACE:"1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  webkitCaptionBackupRetiredRestore: { PENCHANT_SMOKE_TAGGED_COMPOSER: "caption-backup", PENCHANT_SMOKE_CAPTION_BACKUP_RACE:"1", PENCHANT_SMOKE_WEBKIT_APP:"1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   taggedComposerCaptionBackup: { PENCHANT_SMOKE_TAGGED_COMPOSER: "caption-backup", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   taggedComposerSlowCatalog: { PENCHANT_SMOKE_TAGGED_COMPOSER: "slow-catalog", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   taggedComposerManualCategory: { PENCHANT_SMOKE_TAGGED_COMPOSER: "manual-category", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+diff --git a/scripts/test-caption-backup-interaction.mjs b/scripts/test-caption-backup-interaction.mjs
+new file mode 100644
+index 00000000..c6f6a9d7
+--- /dev/null
++++ b/scripts/test-caption-backup-interaction.mjs
+@@ -0,0 +1,12 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {createCaptionBackupInteractionFence} from "../lib/captionBackupInteraction.ts";
++test("late local caption restore cannot enter a new draft, credential epoch, or retired route",()=>{
++ const f=createCaptionBackupInteractionFence(),original={},newDraft={},sameViewerNewCredential={},returningRoute={};
++ f.show(original,true);assert.equal(f.current(original),true);
++ f.show(newDraft,true);assert.equal(f.current(original),false);assert.equal(f.current(newDraft),true);
++ f.show(sameViewerNewCredential,true);assert.equal(f.current(newDraft),false);
++ f.retire();assert.equal(f.current(sameViewerNewCredential),false);
++ f.show(returningRoute,true);assert.equal(f.current(sameViewerNewCredential),false);assert.equal(f.current(returningRoute),true);
++ f.show(returningRoute,false);assert.equal(f.current(returningRoute),false);
++});
