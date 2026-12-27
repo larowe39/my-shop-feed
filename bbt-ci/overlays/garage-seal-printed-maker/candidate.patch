@@ -1,0 +1,242 @@
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 2aabbcc..899a5c8 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -18,7 +18,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+  if(["llbean-manual","llbean-manual-off"].includes(knownBrandMode))return knownBrandMode;
+  if(knownBrandMode==="arai-helmet-manual"&&["on","off"].includes(weakMakerGuidanceMode))return (weakMakerLedgerMode?"weak-maker-ledger-":"weak-maker-guidance-")+weakMakerGuidanceMode;
+- if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery"].includes(knownBrandMode))return knownBrandMode;
++ if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"){
+   if(["mitutoyo-legacy","mitutoyo-legacy-off","starrett-manual","starrett-manual-off"].includes(knownBrandMode))return knownBrandMode;
+   if(["mitutoyo-model-on","mitutoyo-model-off","stanley-model-on","stanley-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 424e039..f38935f 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -330,8 +330,10 @@ const baseSuites = Object.freeze({
+   insulationMixedHomeOff:{PENCHANT_SMOKE_INSULATION_MIXED_FIXTURE:"1",PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   garageSealMdCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"garage-seal-md-manual",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   garageSealMdDiscoveryViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"garage-seal-md-discovery",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  garageSealMdPrintedViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"garage-seal-md-printed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_WEAK_MAKER_GUIDANCE:"on",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   garageSealFrostCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"garage-seal-frost-manual",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   garageSealFrostDiscoveryViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"garage-seal-frost-discovery",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  garageSealFrostPrintedViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"garage-seal-frost-printed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_WEAK_MAKER_GUIDANCE:"on",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   insulationMatadorCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"insulation-matador-manual",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"insulation-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   insulationMatadorDiscoveryViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"insulation-matador-discovery",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"insulation-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   insulationFoamularCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"insulation-foamular-manual",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"insulation-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+@@ -1851,8 +1853,10 @@ const webkitPhotoPilotParity = Object.freeze({
+   webkitParityInsulationMixedHomeOff:"insulationMixedHomeOff",
+   webkitParityGarageSealMdCreatorViewer:"garageSealMdCreatorViewer",
+   webkitParityGarageSealMdDiscoveryViewer:"garageSealMdDiscoveryViewer",
++  webkitParityGarageSealMdPrintedViewer:"garageSealMdPrintedViewer",
+   webkitParityGarageSealFrostCreatorViewer:"garageSealFrostCreatorViewer",
+   webkitParityGarageSealFrostDiscoveryViewer:"garageSealFrostDiscoveryViewer",
++  webkitParityGarageSealFrostPrintedViewer:"garageSealFrostPrintedViewer",
+   webkitParityInsulationMatadorCreatorViewer:"insulationMatadorCreatorViewer",
+   webkitParityInsulationMatadorDiscoveryViewer:"insulationMatadorDiscoveryViewer",
+   webkitParityInsulationFoamularCreatorViewer:"insulationFoamularCreatorViewer",
+diff --git a/scripts/test-browser-garage-seal-printed-maker.mjs b/scripts/test-browser-garage-seal-printed-maker.mjs
+new file mode 100644
+index 0000000..5195923
+--- /dev/null
++++ b/scripts/test-browser-garage-seal-printed-maker.mjs
+@@ -0,0 +1,71 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {createServer} from "node:http";
++import {once} from "node:events";
++import {readFileSync} from "node:fs";
++import {chromium,webkit} from "playwright-core";
++import ts from "typescript";
++import {localKnownPrintedBrand,localCompetingPrintedBrands,hasWeakReviewedPrintedMaker} from "../lib/localKnownPrintedBrand.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {assertLocalLabelFixtureAssets} from "./fixtures/local-label-asset-preflight.mjs";
++import {fileURLToPath} from "node:url";
++const root=new URL("../",import.meta.url),assets=new URL("public/penchant-local-label-v1/",root);
++const allowed=new Set(["recognize-worker.js","tesseract.min.js","worker.min.js","tesseract-core-lstm.wasm.js","tesseract-core-simd-lstm.wasm.js","eng.traineddata.gz"]);
++test("actual isolated local reader reviews exact garage weatherseal maker names without inferring product or fit",{timeout:90000},async()=>{
++ assertLocalLabelFixtureAssets(fileURLToPath(root));
++ const adapter=ts.transpileModule(readFileSync(new URL("lib/readLocalWebLabel.ts",root),"utf8"),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
++ const unexpected=[],requests=[];
++ const server=createServer((req,res)=>{
++  const u=new URL(req.url,"http://127.0.0.1"),path=u.pathname;requests.push([req.method,path]);
++  res.setHeader("Content-Security-Policy","default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'");
++  if(req.method!=="GET"||u.search){unexpected.push("unexpected-method-or-query");return res.writeHead(404).end();}
++  if(path==="/"||path==="/favicon.ico"){res.setHeader("Content-Type","text/html");return res.end("<!doctype html><title>Fictional local maker fixture</title>");}
++  if(path==="/adapter.js"){res.setHeader("Content-Type","text/javascript");return res.end(adapter);}
++  const name=path.replace(/^\/penchant-local-label-v1\//,"");if(!path.startsWith("/penchant-local-label-v1/")||!allowed.has(name)){unexpected.push("unexpected-path");return res.writeHead(404).end();}
++  res.setHeader("Content-Type",name.endsWith(".gz")?"application/octet-stream":"text/javascript");res.end(readFileSync(new URL(name,assets)));
++ });
++ server.listen(0,"127.0.0.1");await once(server,"listening");const origin="http://127.0.0.1:"+server.address().port;let browser;
++ try{
++  const executablePath=process.env.PENCHANT_LOCAL_LABEL_WEBKIT_PATH;
++  browser=executablePath?await webkit.launch({executablePath,headless:true}):await chromium.launch({executablePath:process.env.PENCHANT_CHROMIUM_PATH||undefined,args:["--no-sandbox","--disable-background-networking","--host-resolver-rules=MAP * ~NOTFOUND,EXCLUDE 127.0.0.1"]});
++  const ctx=await browser.newContext();await ctx.route("**/*",r=>r.request().url().startsWith(origin+"/")&&r.request().method()==="GET"?r.continue():(unexpected.push("external-or-non-get"),r.abort()));
++  const page=await ctx.newPage();await page.goto(origin);
++  assert.ok(!requests.some(([,p])=>p.startsWith("/penchant-local-label-v1/")));
++  for(const entry of [
++   {lines:["FROST KING"],font:126,observed:"frost king",maker:"frost-king",choices:[]},
++   {lines:["M-D BUILDING PRODUCTS"],font:126,observed:"m d building products",maker:"m-d-building-products",choices:[]},
++   {lines:["FROST KING","EPDM RUBBER GARAGE DOOR BOTTOM KIT"],font:112,observed:"frost king",maker:"frost-king",choices:[]},
++   {lines:["FROST KING","M-D BUILDING PRODUCTS"],font:112,competing:true,choices:null},
++   {lines:["FROST"],font:126,maker:null,choices:[]},
++   {lines:["M-D"],font:126,maker:null,choices:[]},
++   {lines:["UNMARKED WEATHERSEAL"],font:112,maker:null,choices:[]},
++   {lines:["FROST KING STYLE"],font:112,maker:null,choices:[]},
++  ]){
++   const result=await page.evaluate(async ({lines,font})=>{
++    const {readLocalWebLabel}=await import("/adapter.js");
++    const c=document.createElement("canvas");c.width=1500;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1500,700);g.fillStyle="black";g.textAlign="center";
++    lines.forEach((label,i)=>{let size=font;g.font="bold "+size+"px Arial";while(g.measureText(label).width>1400){size-=4;g.font="bold "+size+"px Arial";}g.fillText(label,750,lines.length===1?340:245+i*140);});
++    const photo=await new Promise(resolve=>c.toBlob(resolve,"image/png"));return readLocalWebLabel(photo,new AbortController().signal);
++   },entry);
++   assert.equal(result.state,"read");
++   const picked=localKnownPrintedBrand(result.labels)?.slug??null;
++   const norm=text=>text.normalize("NFKD").replace(/\p{M}/gu,"").toLocaleLowerCase("en-US").replace(/[^\p{L}\p{N}]+/gu," ").trim();
++   if(entry.observed){
++    const exact=result.labels.find(l=>norm(l.text)===entry.observed);
++    assert.ok(exact&&exact.confidence>=.75,JSON.stringify(result.labels));
++    assert.equal(picked,exact.confidence>=.94?entry.maker:null,JSON.stringify(result.labels));
++    if(exact.confidence>=.85&&exact.confidence<.94)assert.equal(hasWeakReviewedPrintedMaker(result.labels,true),true,JSON.stringify(result.labels));
++   }else if(entry.competing){
++    const names=result.labels.filter(l=>l.confidence>=.75).map(l=>norm(l.text));
++    assert.ok(names.includes("frost king")&&names.includes("m d building products"),JSON.stringify(result.labels));
++    assert.equal(picked,null);
++    const choices=localCompetingPrintedBrands(result.labels).map(x=>x.slug).sort();
++    assert.ok(choices.length===0||choices.join(",")==="frost-king,m-d-building-products",JSON.stringify(result.labels));
++   }else assert.equal(picked,entry.maker,JSON.stringify(result.labels));
++   if(entry.choices!==null)assert.deepEqual(localCompetingPrintedBrands(result.labels).map(x=>x.slug),entry.choices);
++   assert.equal(localAutomaticLabelPick(result.labels),null);
++   console.log(JSON.stringify({fixture:entry.lines.join("+"),maker:picked,confidence:result.labels.map(l=>l.confidence),autoProduct:false,localOnly:true}));
++  }
++  assert.deepEqual(unexpected,[]);assert.ok(requests.every(([m])=>m==="GET"));
++ }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
++});
+diff --git a/scripts/test-browser-garage-seal-split-probe.mjs b/scripts/test-browser-garage-seal-split-probe.mjs
+new file mode 100644
+index 0000000..fbd22fa
+--- /dev/null
++++ b/scripts/test-browser-garage-seal-split-probe.mjs
+@@ -0,0 +1,60 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {createServer} from "node:http";
++import {once} from "node:events";
++import {readFileSync} from "node:fs";
++import {chromium,webkit} from "playwright-core";
++import ts from "typescript";
++import {localKnownPrintedBrand,localCompetingPrintedBrands,hasWeakReviewedPrintedMaker} from "../lib/localKnownPrintedBrand.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {assertLocalLabelFixtureAssets} from "./fixtures/local-label-asset-preflight.mjs";
++import {fileURLToPath} from "node:url";
++const root=new URL("../",import.meta.url),assets=new URL("public/penchant-local-label-v1/",root);
++const allowed=new Set(["recognize-worker.js","tesseract.min.js","worker.min.js","tesseract-core-lstm.wasm.js","tesseract-core-simd-lstm.wasm.js","eng.traineddata.gz"]);
++test("actual isolated local reader observes separately printed weatherseal name fragments without assembling identities",{timeout:90000},async()=>{
++ assertLocalLabelFixtureAssets(fileURLToPath(root));
++ const adapter=ts.transpileModule(readFileSync(new URL("lib/readLocalWebLabel.ts",root),"utf8"),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
++ const unexpected=[],requests=[];
++ const server=createServer((req,res)=>{
++  const u=new URL(req.url,"http://127.0.0.1"),path=u.pathname;requests.push([req.method,path]);
++  res.setHeader("Content-Security-Policy","default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'");
++  if(req.method!=="GET"||u.search){unexpected.push("unexpected-method-or-query");return res.writeHead(404).end();}
++  if(path==="/"||path==="/favicon.ico"){res.setHeader("Content-Type","text/html");return res.end("<!doctype html><title>Fictional local maker fixture</title>");}
++  if(path==="/adapter.js"){res.setHeader("Content-Type","text/javascript");return res.end(adapter);}
++  const name=path.replace(/^\/penchant-local-label-v1\//,"");if(!path.startsWith("/penchant-local-label-v1/")||!allowed.has(name)){unexpected.push("unexpected-path");return res.writeHead(404).end();}
++  res.setHeader("Content-Type",name.endsWith(".gz")?"application/octet-stream":"text/javascript");res.end(readFileSync(new URL(name,assets)));
++ });
++ server.listen(0,"127.0.0.1");await once(server,"listening");const origin="http://127.0.0.1:"+server.address().port;let browser;
++ try{
++  const executablePath=process.env.PENCHANT_LOCAL_LABEL_WEBKIT_PATH;
++  browser=executablePath?await webkit.launch({executablePath,headless:true}):await chromium.launch({executablePath:process.env.PENCHANT_CHROMIUM_PATH||undefined,args:["--no-sandbox","--disable-background-networking","--host-resolver-rules=MAP * ~NOTFOUND,EXCLUDE 127.0.0.1"]});
++  const ctx=await browser.newContext();await ctx.route("**/*",r=>r.request().url().startsWith(origin+"/")&&r.request().method()==="GET"?r.continue():(unexpected.push("external-or-non-get"),r.abort()));
++  const page=await ctx.newPage();await page.goto(origin);
++  assert.ok(!requests.some(([,p])=>p.startsWith("/penchant-local-label-v1/")));
++  for(const entry of [
++   {lines:["M-D","BUILDING PRODUCTS"],font:112,maker:null,choices:[]},
++   {lines:["BUILDING PRODUCTS","M-D"],font:112,maker:null,choices:[]},
++   {lines:["M-D","BUILDING PRODUCTS","FROST KING"],font:98,choices:null},
++   {lines:["FROST","KING"],font:112,maker:null,choices:[]},
++   {lines:["KING","FROST"],font:112,maker:null,choices:[]},
++  ]){
++   const result=await page.evaluate(async ({lines,font})=>{
++    const {readLocalWebLabel}=await import("/adapter.js");
++    const c=document.createElement("canvas");c.width=1500;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1500,700);g.fillStyle="black";g.textAlign="center";
++    lines.forEach((label,i)=>{let size=font;g.font="bold "+size+"px Arial";while(g.measureText(label).width>1400){size-=4;g.font="bold "+size+"px Arial";}g.fillText(label,750,lines.length===1?340:245+i*140);});
++    const photo=await new Promise(resolve=>c.toBlob(resolve,"image/png"));return readLocalWebLabel(photo,new AbortController().signal);
++   },entry);
++   assert.equal(result.state,"read");
++   const picked=localKnownPrintedBrand(result.labels)?.slug??null;
++   // Record what the locked local reader actually sees in an expressly
++   // synthetic two-line drawing; no confidence threshold is changed.
++   const norm=text=>text.normalize("NFKD").replace(/\p{M}/gu,"").toLocaleLowerCase("en-US").replace(/[^\p{L}\p{N}]+/gu," ").trim();
++   console.log(JSON.stringify({fixture:entry.lines.join("+"),observed:result.labels.map(l=>({text:norm(l.text),confidence:l.confidence,bounds:l.bounds})),maker:picked,localOnly:true}));
++   if(entry.lines.length===2)assert.equal(picked,null);
++   else assert.equal(picked,"frost-king");
++   assert.equal(localAutomaticLabelPick(result.labels),null);
++   console.log(JSON.stringify({fixture:entry.lines.join("+"),maker:picked,confidence:result.labels.map(l=>l.confidence),autoProduct:false,localOnly:true}));
++  }
++  assert.deepEqual(unexpected,[]);assert.ok(requests.every(([m])=>m==="GET"));
++ }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
++});
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index 5d89268..8b3bdbe 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -81,4 +81,4 @@ test("weak maker guidance variants require their own whole posting endpoint",()=
+ 
+ test("manual insulation journeys must reach their own full posting endpoint",()=>{for(const knownBrandMode of ["insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
+ 
+-test("manual garage seal journeys require their own exact creator endpoint",()=>{for(const knownBrandMode of ["garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
++test("manual garage seal journeys require their own exact creator endpoint",()=>{for(const knownBrandMode of ["garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index aa49df3..eb46474 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -797,7 +797,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(["on","soda-on","sports-on","edition-on","water-coffee-on","water-coffee-source-on","water-coffee-source-off"].includes(reviewedDrinkLabelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_DRINK_LABEL_REVIEW:"1"}:{}),
+       ...(reviewedDrinkLabelMode==="snack-on"?{EXPO_PUBLIC_PENCHANT_LOCAL_SNACK_LABEL_REVIEW:"1"}:{}),
+       ...(reviewedPersonalCareLabelMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_PERSONAL_CARE_LABEL_REVIEW:"1"}:{}),
+-      ...(["on","harvey","snowmobile","bosch","mitutoyo-legacy","starrett-manual","libbey-manual","ikea-manual","riedel-manual","bialetti-manual","glencairn-manual","ducati-family-manual","honda-family-manual","shoei-helmet-manual","arai-helmet-manual","oxo-weak-veto","llbean-manual","maker-veto-on","namehint","namehint-off"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
++      ...(["on","harvey","snowmobile","bosch","mitutoyo-legacy","starrett-manual","libbey-manual","ikea-manual","riedel-manual","bialetti-manual","glencairn-manual","ducati-family-manual","honda-family-manual","shoei-helmet-manual","arai-helmet-manual","garage-seal-md-printed","garage-seal-frost-printed","oxo-weak-veto","llbean-manual","maker-veto-on","namehint","namehint-off"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
+       ...(["namehint","namehint-off","llbean-manual","llbean-manual-off","maker-veto-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_BRAND_NAME_HINTS:"1"}:{}),
+       ...(["namehint","llbean-manual","maker-veto-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_PRINTED_NAME_HINT_REVIEW:"1"}:{}),
+       ...(["on","sparse"].includes(process.env.PENCHANT_SMOKE_FOREGROUND_LABEL)?{EXPO_PUBLIC_PENCHANT_FOREGROUND_PRINTED_PRODUCT_REVIEW:"1"}:{}),
+@@ -17794,13 +17794,31 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(pair,true,"Bialetti","Moka Express",{id:null,category:"home",creatorLeaf:"Coffee Makers"});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
+-        if(["garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery"].includes(knownBrandMode)){
+-          const frost=knownBrandMode.startsWith("garage-seal-frost-"),discover=knownBrandMode.endsWith("-discovery"),maker=frost?"Frost King":"M-D Building Products",product=frost?"EPDM Rubber Garage Door Bottom Kit":"Gray Vinyl Garage Door Threshold Kit";
++        if(["garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed"].includes(knownBrandMode)){
++          const frost=knownBrandMode.startsWith("garage-seal-frost-"),printed=knownBrandMode.endsWith("-printed"),discover=knownBrandMode.endsWith("-discovery")||printed,maker=frost?"Frost King":"M-D Building Products",product=frost?"EPDM Rubber Garage Door Bottom Kit":"Gray Vinyl Garage Door Threshold Kit";
+           const button=name=>page.getByRole("button",{name,exact:true});
+-          const original=await labelBytes(["UNMARKED WEATHERSEAL"]);
+-          await pickPhoto(original,"fixture-unmarked-weatherseal.png");await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
++          const raster=async lines=>Buffer.from(await page.evaluate(labels=>{
++            const c=document.createElement("canvas");c.width=1500;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1500,700);g.fillStyle="black";g.textAlign="center";
++            labels.forEach((label,i)=>{let size=labels.length===1?126:112;g.font="bold "+size+"px Arial";while(g.measureText(label).width>1400){size-=4;g.font="bold "+size+"px Arial";}g.fillText(label,750,labels.length===1?340:245+i*140);});return c.toDataURL("image/png").split(",")[1];
++          },lines),"base64");
++          const original=printed?await raster([frost?"FROST KING":"M-D BUILDING PRODUCTS"]):await labelBytes(["UNMARKED WEATHERSEAL"]);
++          const negative=visibleText("No supported product label was recognized. Your photo and caption are unchanged."),use=button("Use printed brand: "+maker),weakHelp=visibleText("A printed brand name was not clear enough to confirm. Crop closer around the name or enter the brand yourself.");
++          if(printed){
++            await pickPhoto(await raster(["FROST KING","M-D BUILDING PRODUCTS"]),"fixture-competing-weatherseal.png");
++            await negative.or(button("Choose printed brand: Frost King")).first().waitFor();
++            assert.equal(await use.count(),0);assert.equal(await button("Use label suggestion").count(),0);assert.equal(await brand.inputValue(),"");
++            if(await button("Choose printed brand: Frost King").isVisible())await button("Choose printed brand: M-D Building Products").waitFor();
++          }
++          await pickPhoto(original,"fixture-selected-weatherseal.png");
++          if(printed){await use.or(negative).first().waitFor();}else await negative.waitFor();
+           assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);
+-          await brand.fill(maker);await button("Brand suggestion: "+maker).press("Enter");
++          if(printed&&await use.isVisible()){await use.press("Enter");console.log("Actual synthetic weatherseal printed maker: explicit confirmation",maker);}
++          else{
++            if(printed&&frost)throw Error("Expected exact strong Frost King in independent synthetic fixture");
++            if(printed&&!frost)await weakHelp.waitFor();
++            await brand.fill(maker);await button("Brand suggestion: "+maker).press("Enter");
++            if(printed)console.log("Actual synthetic weatherseal printed maker: weak or abstained, deliberate typed fallback",maker);
++          }
+           const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await search.waitFor();assert.equal(await search.inputValue(),"");
+           await search.fill(frost?"Gray Vinyl Garage Door Threshold Kit":"EPDM Rubber Garage Door Bottom Kit");
+           await visibleText("No matching products for "+maker+". You can still post.").waitFor();

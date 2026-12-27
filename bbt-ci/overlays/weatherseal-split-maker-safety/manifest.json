@@ -1,0 +1,48 @@
+{
+  "baseOverlaySha256": "20b047f9cd9e53735bf58df82aee887c28305383a85fe24e26811131037423e6",
+  "sourceCommit": "35c4c3ff630f4fdee148f7c778896b71acd0028b",
+  "baseSource": "c226c3f130f1c8c3627f9b6c4fc979e03f3a552a",
+  "patchSha256": "ef6b14a062ee12927a5ed1569daf07f2979bd5b1d3e23d1f3c20f11d4d516dfc",
+  "files": [
+    {
+      "path": "docs/weatherseal-adjacent-split-maker-safety.md",
+      "beforeSha256": null,
+      "afterSha256": "2becb050294537efbf25f950b464622aace5bab5e1a7a46774d75c2f81741081"
+    },
+    {
+      "path": "lib/localKnownPrintedBrand.ts",
+      "beforeSha256": "2184d5e965e2df095d4d9ef9eb09be1eeeb5ac5c372f06229e7899f3b8e48fd6",
+      "afterSha256": "9c8885dc5b32fa05345cb37edf6e5731a9d96f0216e8bc66fcf044e4186214d2"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "311ed0963afd5cba391c1026eb0ccc384102ec7c12912abe648936d33440e413",
+      "afterSha256": "1cd6b1bed880013515dfc699bd2f1e636a5d09fb67e1e2f5116e001e1c4f17ed"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "0ba207b83115998debe2e4b3bdc4b0b465d6cf7c0782f733742dd75e59f8dbcf",
+      "afterSha256": "e2d1cba2ba636e730711672f9d80ca8bee5df952c7a23b9b851690878938c976"
+    },
+    {
+      "path": "scripts/test-browser-garage-seal-split-probe.mjs",
+      "beforeSha256": "0184fab7d9396d21f81b6b0aedecb61d3a7da5a4f3f8c2bca5352df4e26ca105",
+      "afterSha256": "947a76f26cac818127109164a77f00e7a4851db9c93a9f17205ba0752dd146a4"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "314a3ae52f3ed797ac7a668ec7c85bbdde2714e7228928795583d4c65282ba21",
+      "afterSha256": "bf28c84d499bb25edc90febee523c330d1aebca467a233e2bb567efaff66b666"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "1fe1d7d578e5d826f5ed283acadc642b7a0eabe909786c0ee5e29d848ac5d088",
+      "afterSha256": "cef4c4c5e08f85a311b0d486d139640cbf703f8c1e15a785777e8d498e88417f"
+    },
+    {
+      "path": "scripts/test-split-reviewed-maker-safety.mjs",
+      "beforeSha256": null,
+      "afterSha256": "044ccfdb36c7838cf90378726ff16b9a7b412952c486800fe548a10ea5c727e1"
+    }
+  ]
+}

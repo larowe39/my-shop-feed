@@ -1,0 +1,281 @@
+diff --git a/docs/weatherseal-adjacent-split-maker-safety.md b/docs/weatherseal-adjacent-split-maker-safety.md
+new file mode 100644
+index 0000000..77bb36f
+--- /dev/null
++++ b/docs/weatherseal-adjacent-split-maker-safety.md
+@@ -0,0 +1,2 @@
++# Adjacent split maker label safety, offline candidate
++The pinned local synthetic reader returned M-D (.92) and BUILDING PRODUCTS (.95–.96) on separate aligned lines, plus a distinct FROST KING (.96). Previously the partial lines were ignored and a single Frost King proposal appeared although the photo contained another complete printed name. This candidate detects only the reviewed exact adjacent M-D + BUILDING PRODUCTS and FROST + KING pairs, in order, with finite bounded boxes, close vertical gap, strong horizontal alignment, and both line confidences at least .85. It treats the split solely as a competing-maker safety veto or weak generic guidance when the pair's minimum confidence is below .94. It never constructs a proposal from a split, lowers the existing single-line threshold, invents a product/package/fit or transmits OCR. Reversed, distant, disjoint, overlapping, weak or malformed observations cannot create this evidence; unrelated words do not qualify. Existing strong single-line manual confirmation and competing complete-name policies remain unchanged. Synthetic local reads and tests only; no actual uploaded photo or device, hosted access, paid service, or deployment.
+diff --git a/lib/localKnownPrintedBrand.ts b/lib/localKnownPrintedBrand.ts
+index ef93b7f..f196149 100644
+--- a/lib/localKnownPrintedBrand.ts
++++ b/lib/localKnownPrintedBrand.ts
+@@ -16,6 +16,36 @@ const contains=(line:string,phrase:string)=>(" "+line+" ").includes(" "+phrase+"
+ // printed name cannot identify which maker; only a complete explicit
+ // STANLEY TOOLS line can be offered as a manual tools maker proposal.
+ const ambiguousStanley=(form:string)=>form==="stanley";
++// Only these explicitly reviewed complete maker names may be recognized
++// as adjacent fragments for a competing-name veto and weak help. A pair
++// is never a brand proposal by itself, product result, or raw OCR export.
++const splitMakerPairs=Object.freeze([
++ {slug:"m-d-building-products",first:"m d",second:"building products"},
++ {slug:"frost-king",first:"frost",second:"king"},
++]);
++const validBox=(b:WebLabelLine["bounds"])=>!!b&&[b.left,b.right,b.top,b.bottom].every(Number.isFinite)&&b.left>=0&&b.top>=0&&b.right<=1&&b.bottom<=1&&b.left<b.right&&b.top<b.bottom;
++function adjacentSplitEvidence(lines:readonly WebLabelLine[]){
++ const found=new Map<string,number>();
++ if(!Array.isArray(lines)||!lines.length||lines.length>32)return found;
++ for(let i=0;i+1<lines.length;i++){
++  const a=lines[i],b=lines[i+1];
++  if(!valid(a)||!valid(b)||!validBox(a.bounds)||!validBox(b.bounds))continue;
++  const x=a.bounds!,y=b.bounds!,gap=y.top-x.bottom;
++  // The complete name must be read top-to-bottom in two adjacent
++  // observations, with a well-contained aligned horizontal center.
++  // No fuzzy aliases, nonadjacent stitch, or text from widely separated
++  // labels. The minimum line confidence is retained only inside this helper.
++  const overlap=Math.min(x.right,y.right)-Math.max(x.left,y.left);
++  if(gap<0||gap>Math.min(.14,1.35*Math.max(x.bottom-x.top,y.bottom-y.top))||
++     overlap<.70*Math.min(x.right-x.left,y.right-y.left)||
++     Math.abs((x.left+x.right-y.left-y.right)/2)>.14)continue;
++  const first=clean(a.text),second=clean(b.text);
++  for(const pair of splitMakerPairs)if(first===pair.first&&second===pair.second&&choices.some(c=>c.brand.slug===pair.slug)){
++   found.set(pair.slug,Math.max(found.get(pair.slug)??0,Math.min(a.confidence,b.confidence)));
++  }
++ }
++ return found;
++}
+ const otherForm=(text:string,form:string)=>!(text==="stanley tools"&&form==="stanley")&&
+  (text===form||(form.length>=4&&contains(text,form)));
+ // The pinned real local reader consistently transcribed synthetic SKI-DOO
+@@ -89,6 +119,7 @@ export function observedPrintedMakerSlugs(lines:readonly WebLabelLine[]):readonl
+  const observed=lines.filter(line=>validText(line)&&line.confidence>=.75).map(line=>clean(line.text));
+  const found=new Set(choices.filter(({forms})=>observed.some(text=>forms.some(form=>otherForm(text,form)))).map(row=>row.brand.slug));
+  if(observed.some(ambiguousStanley))found.add("stanley-tools");
++ for(const slug of adjacentSplitEvidence(lines).keys())found.add(slug);
+  return [...found];
+ }
+ 
+@@ -150,6 +181,7 @@ export function observedCompleteReviewedMakerSlugs(lines:readonly WebLabelLine[]
+      if(!typedOnlyGenericNameHintSlugs.has(hint.brand.slug)&&(hint.form.replace(/ /g,"").length>=6||distinctiveShortNameHintSlugs.has(hint.brand.slug))&&form===hint.form)found.add(hint.brand.slug);
+    }
+  }
++ for(const slug of adjacentSplitEvidence(lines).keys())found.add(slug);
+  return [...found];
+ }
+ // Only a diagnostic for an already-unsuggested read, not an identity
+@@ -194,6 +226,7 @@ export function hasWeakReviewedPrintedMaker(lines:readonly WebLabelLine[],enable
+   if(exact.length>1)return false;
+   if(exact.length===1)weakNames.add(exact[0].brand.slug);
+  }
++ for(const [slug,confidence] of adjacentSplitEvidence(lines))if(confidence<.94)weakNames.add(slug);
+  if(weakNames.size!==1)return false;
+  const [maker]=weakNames;
+  // A different complete catalog name, even at the lower corroboration
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 899a5c8..c30d990 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -18,7 +18,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+  if(["llbean-manual","llbean-manual-off"].includes(knownBrandMode))return knownBrandMode;
+  if(knownBrandMode==="arai-helmet-manual"&&["on","off"].includes(weakMakerGuidanceMode))return (weakMakerLedgerMode?"weak-maker-ledger-":"weak-maker-guidance-")+weakMakerGuidanceMode;
+- if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed"].includes(knownBrandMode))return knownBrandMode;
++ if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"){
+   if(["mitutoyo-legacy","mitutoyo-legacy-off","starrett-manual","starrett-manual-off"].includes(knownBrandMode))return knownBrandMode;
+   if(["mitutoyo-model-on","mitutoyo-model-off","stanley-model-on","stanley-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index f38935f..a1c4ff3 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -334,6 +334,7 @@ const baseSuites = Object.freeze({
+   garageSealFrostCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"garage-seal-frost-manual",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   garageSealFrostDiscoveryViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"garage-seal-frost-discovery",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   garageSealFrostPrintedViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"garage-seal-frost-printed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_WEAK_MAKER_GUIDANCE:"on",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  garageSealFrostSplitVetoViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"garage-seal-frost-split-veto",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_WEAK_MAKER_GUIDANCE:"on",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   insulationMatadorCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"insulation-matador-manual",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"insulation-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   insulationMatadorDiscoveryViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"insulation-matador-discovery",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"insulation-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   insulationFoamularCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"insulation-foamular-manual",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"insulation-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+@@ -1857,6 +1858,7 @@ const webkitPhotoPilotParity = Object.freeze({
+   webkitParityGarageSealFrostCreatorViewer:"garageSealFrostCreatorViewer",
+   webkitParityGarageSealFrostDiscoveryViewer:"garageSealFrostDiscoveryViewer",
+   webkitParityGarageSealFrostPrintedViewer:"garageSealFrostPrintedViewer",
++  webkitParityGarageSealFrostSplitVetoViewer:"garageSealFrostSplitVetoViewer",
+   webkitParityInsulationMatadorCreatorViewer:"insulationMatadorCreatorViewer",
+   webkitParityInsulationMatadorDiscoveryViewer:"insulationMatadorDiscoveryViewer",
+   webkitParityInsulationFoamularCreatorViewer:"insulationFoamularCreatorViewer",
+diff --git a/scripts/test-browser-garage-seal-split-probe.mjs b/scripts/test-browser-garage-seal-split-probe.mjs
+index fbd22fa..d23e027 100644
+--- a/scripts/test-browser-garage-seal-split-probe.mjs
++++ b/scripts/test-browser-garage-seal-split-probe.mjs
+@@ -5,13 +5,13 @@ import {once} from "node:events";
+ import {readFileSync} from "node:fs";
+ import {chromium,webkit} from "playwright-core";
+ import ts from "typescript";
+-import {localKnownPrintedBrand,localCompetingPrintedBrands,hasWeakReviewedPrintedMaker} from "../lib/localKnownPrintedBrand.ts";
++import {localKnownPrintedBrand,localCompetingPrintedBrands,hasWeakReviewedPrintedMaker,hasCompetingReviewedMakerEvidence,observedCompleteReviewedMakerSlugs} from "../lib/localKnownPrintedBrand.ts";
+ import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
+ import {assertLocalLabelFixtureAssets} from "./fixtures/local-label-asset-preflight.mjs";
+ import {fileURLToPath} from "node:url";
+ const root=new URL("../",import.meta.url),assets=new URL("public/penchant-local-label-v1/",root);
+ const allowed=new Set(["recognize-worker.js","tesseract.min.js","worker.min.js","tesseract-core-lstm.wasm.js","tesseract-core-simd-lstm.wasm.js","eng.traineddata.gz"]);
+-test("actual isolated local reader observes separately printed weatherseal name fragments without assembling identities",{timeout:90000},async()=>{
++test("actual isolated local reader vetoes conflicting adjacent weatherseal name fragments without assembling a proposal",{timeout:90000},async()=>{
+  assertLocalLabelFixtureAssets(fileURLToPath(root));
+  const adapter=ts.transpileModule(readFileSync(new URL("lib/readLocalWebLabel.ts",root),"utf8"),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
+  const unexpected=[],requests=[];
+@@ -37,6 +37,8 @@ test("actual isolated local reader observes separately printed weatherseal name
+    {lines:["M-D","BUILDING PRODUCTS","FROST KING"],font:98,choices:null},
+    {lines:["FROST","KING"],font:112,maker:null,choices:[]},
+    {lines:["KING","FROST"],font:112,maker:null,choices:[]},
++   {lines:["RED BULL ENERGY DRINK"],font:126,redBullControl:true,maker:null,choices:[]},
++   {lines:["M-D","BUILDING PRODUCTS","RED BULL ENERGY DRINK"],font:98,redBullMixed:true,choices:null},
+   ]){
+    const result=await page.evaluate(async ({lines,font})=>{
+     const {readLocalWebLabel}=await import("/adapter.js");
+@@ -50,10 +52,24 @@ test("actual isolated local reader observes separately printed weatherseal name
+    // synthetic two-line drawing; no confidence threshold is changed.
+    const norm=text=>text.normalize("NFKD").replace(/\p{M}/gu,"").toLocaleLowerCase("en-US").replace(/[^\p{L}\p{N}]+/gu," ").trim();
+    console.log(JSON.stringify({fixture:entry.lines.join("+"),observed:result.labels.map(l=>({text:norm(l.text),confidence:l.confidence,bounds:l.bounds})),maker:picked,localOnly:true}));
+-   if(entry.lines.length===2)assert.equal(picked,null);
+-   else assert.equal(picked,"frost-king");
+-   assert.equal(localAutomaticLabelPick(result.labels),null);
+-   console.log(JSON.stringify({fixture:entry.lines.join("+"),maker:picked,confidence:result.labels.map(l=>l.confidence),autoProduct:false,localOnly:true}));
++   assert.equal(picked,null,JSON.stringify(result.labels));
++   const observed=observedCompleteReviewedMakerSlugs(result.labels);
++   if(entry.lines.join("+")==="M-D+BUILDING PRODUCTS"){
++    assert.deepEqual(observed,["m-d-building-products"]);
++    assert.equal(hasWeakReviewedPrintedMaker(result.labels,true),Math.min(...result.labels.map(l=>l.confidence))<.94);
++   }else if(entry.redBullMixed){
++    assert.deepEqual(observed,["m-d-building-products"]);
++    assert.equal(hasCompetingReviewedMakerEvidence(result.labels),true);
++   }else if(entry.lines.length===3){
++    assert.deepEqual(observed.slice().sort(),["frost-king","m-d-building-products"]);
++    assert.equal(hasCompetingReviewedMakerEvidence(result.labels),true);
++    assert.equal(hasWeakReviewedPrintedMaker(result.labels,true),false);
++   }else if(entry.lines.join("+")==="FROST+KING")assert.deepEqual(observed,["frost-king"]);
++   else assert.deepEqual(observed,[]);
++   const auto=localAutomaticLabelPick(result.labels);
++   if(entry.redBullControl)assert.equal(auto?.product.key,"red-bull-energy-drink",JSON.stringify(result.labels));
++   else assert.equal(auto,null);
++   console.log(JSON.stringify({fixture:entry.lines.join("+"),maker:picked,confidence:result.labels.map(l=>l.confidence),autoProduct:auto?.product.key??false,localOnly:true}));
+   }
+   assert.deepEqual(unexpected,[]);assert.ok(requests.every(([m])=>m==="GET"));
+  }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index 8b3bdbe..f61ee98 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -81,4 +81,4 @@ test("weak maker guidance variants require their own whole posting endpoint",()=
+ 
+ test("manual insulation journeys must reach their own full posting endpoint",()=>{for(const knownBrandMode of ["insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
+ 
+-test("manual garage seal journeys require their own exact creator endpoint",()=>{for(const knownBrandMode of ["garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
++test("manual garage seal journeys require their own exact creator endpoint",()=>{for(const knownBrandMode of ["garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index eb46474..322eb91 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -797,7 +797,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(["on","soda-on","sports-on","edition-on","water-coffee-on","water-coffee-source-on","water-coffee-source-off"].includes(reviewedDrinkLabelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_DRINK_LABEL_REVIEW:"1"}:{}),
+       ...(reviewedDrinkLabelMode==="snack-on"?{EXPO_PUBLIC_PENCHANT_LOCAL_SNACK_LABEL_REVIEW:"1"}:{}),
+       ...(reviewedPersonalCareLabelMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_PERSONAL_CARE_LABEL_REVIEW:"1"}:{}),
+-      ...(["on","harvey","snowmobile","bosch","mitutoyo-legacy","starrett-manual","libbey-manual","ikea-manual","riedel-manual","bialetti-manual","glencairn-manual","ducati-family-manual","honda-family-manual","shoei-helmet-manual","arai-helmet-manual","garage-seal-md-printed","garage-seal-frost-printed","oxo-weak-veto","llbean-manual","maker-veto-on","namehint","namehint-off"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
++      ...(["on","harvey","snowmobile","bosch","mitutoyo-legacy","starrett-manual","libbey-manual","ikea-manual","riedel-manual","bialetti-manual","glencairn-manual","ducati-family-manual","honda-family-manual","shoei-helmet-manual","arai-helmet-manual","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","oxo-weak-veto","llbean-manual","maker-veto-on","namehint","namehint-off"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
+       ...(["namehint","namehint-off","llbean-manual","llbean-manual-off","maker-veto-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_BRAND_NAME_HINTS:"1"}:{}),
+       ...(["namehint","llbean-manual","maker-veto-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_PRINTED_NAME_HINT_REVIEW:"1"}:{}),
+       ...(["on","sparse"].includes(process.env.PENCHANT_SMOKE_FOREGROUND_LABEL)?{EXPO_PUBLIC_PENCHANT_FOREGROUND_PRINTED_PRODUCT_REVIEW:"1"}:{}),
+@@ -17794,8 +17794,8 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(pair,true,"Bialetti","Moka Express",{id:null,category:"home",creatorLeaf:"Coffee Makers"});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
+-        if(["garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed"].includes(knownBrandMode)){
+-          const frost=knownBrandMode.startsWith("garage-seal-frost-"),printed=knownBrandMode.endsWith("-printed"),discover=knownBrandMode.endsWith("-discovery")||printed,maker=frost?"Frost King":"M-D Building Products",product=frost?"EPDM Rubber Garage Door Bottom Kit":"Gray Vinyl Garage Door Threshold Kit";
++        if(["garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto"].includes(knownBrandMode)){
++          const frost=knownBrandMode.startsWith("garage-seal-frost-"),splitVeto=knownBrandMode.endsWith("-split-veto"),printed=knownBrandMode.endsWith("-printed")||splitVeto,discover=knownBrandMode.endsWith("-discovery")||printed,maker=frost?"Frost King":"M-D Building Products",product=frost?"EPDM Rubber Garage Door Bottom Kit":"Gray Vinyl Garage Door Threshold Kit";
+           const button=name=>page.getByRole("button",{name,exact:true});
+           const raster=async lines=>Buffer.from(await page.evaluate(labels=>{
+             const c=document.createElement("canvas");c.width=1500;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1500,700);g.fillStyle="black";g.textAlign="center";
+@@ -17809,6 +17809,14 @@ test(discoveryPhotoRecovery
+             assert.equal(await use.count(),0);assert.equal(await button("Use label suggestion").count(),0);assert.equal(await brand.inputValue(),"");
+             if(await button("Choose printed brand: Frost King").isVisible())await button("Choose printed brand: M-D Building Products").waitFor();
+           }
++          if(splitVeto){
++            await pickPhoto(await raster(["M-D","BUILDING PRODUCTS","FROST KING"]),"fixture-split-competing-weatherseal.png");
++            await negative.waitFor();assert.equal(await use.count(),0);assert.equal(await button("Use label suggestion").count(),0);
++            assert.equal(await brand.inputValue(),"");assert.equal(await weakHelp.count(),0);assert.equal(await caption.inputValue(),postTitle);
++            await pickPhoto(await raster(["M-D","BUILDING PRODUCTS"]),"fixture-adjacent-weak-weatherseal.png");
++            await negative.waitFor();assert.equal(await use.count(),0);assert.equal(await brand.inputValue(),"");await weakHelp.waitFor();
++            console.log("Actual synthetic adjacent split maker: conflicting strong maker withheld; weak split alone gives generic help.");
++          }
+           await pickPhoto(original,"fixture-selected-weatherseal.png");
+           if(printed){await use.or(negative).first().waitFor();}else await negative.waitFor();
+           assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);
+diff --git a/scripts/test-split-reviewed-maker-safety.mjs b/scripts/test-split-reviewed-maker-safety.mjs
+new file mode 100644
+index 0000000..18bed5f
+--- /dev/null
++++ b/scripts/test-split-reviewed-maker-safety.mjs
+@@ -0,0 +1,62 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {localKnownPrintedBrand,localCompetingPrintedBrands,observedPrintedMakerSlugs,observedCompleteReviewedMakerSlugs,hasCompetingReviewedMakerEvidence,hasOtherCompleteReviewedMakerForName,hasWeakReviewedPrintedMaker} from "../lib/localKnownPrintedBrand.ts";
++import {localAutomaticLabelPick,localWebLabelSuggestion,localLabelNoMatchReason} from "../lib/localWebLabelSuggestion.ts";
++import {reviewNativeVisionPhoto} from "../lib/nativeVisionLabelPolicy.ts";
++const line=(text,confidence=.96,bounds={left:.3,right:.7,top:.1,bottom:.2})=>({text,confidence,bounds});
++const md=line("M-D",.92,{left:.434,right:.568,top:.24,bottom:.35}),building=line("BUILDING PRODUCTS",.95,{left:.104,right:.898,top:.438,bottom:.552}),frost=line("FROST KING",.96,{left:.303,right:.697,top:.65,bottom:.752});
++const fst=line("FROST",.96,{left:.378,right:.626,top:.238,bottom:.352}),king=line("KING",.95,{left:.411,right:.589,top:.438,bottom:.552});
++test("two exact aligned split maker fragments veto a false single strong competing maker, without selecting either",()=>{
++ const split=[md,building],both=[...split,frost];
++ assert.deepEqual(observedCompleteReviewedMakerSlugs(split),["m-d-building-products"]);
++ assert.deepEqual(observedPrintedMakerSlugs(split),["m-d-building-products"]);
++ assert.equal(localKnownPrintedBrand(split),null);
++ assert.equal(hasCompetingReviewedMakerEvidence(split),false);
++ assert.equal(hasWeakReviewedPrintedMaker(split,true),true);assert.equal(hasWeakReviewedPrintedMaker(split,false),false);
++ assert.equal(localKnownPrintedBrand(both),null);assert.deepEqual(localCompetingPrintedBrands(both),[]);
++ assert.equal(hasCompetingReviewedMakerEvidence(both),true);
++ assert.equal(hasWeakReviewedPrintedMaker(both,true),false);
++ assert.equal(hasOtherCompleteReviewedMakerForName(both,"Frost King"),true);
++ assert.equal(localAutomaticLabelPick(both),null);
++ assert.deepEqual(localKnownPrintedBrand([frost]),{id:null,slug:"frost-king",name:"Frost King"});
++ assert.deepEqual(observedCompleteReviewedMakerSlugs([fst,king]),["frost-king"]);
++ assert.equal(localKnownPrintedBrand([fst,king]),null);
++ assert.equal(hasWeakReviewedPrintedMaker([fst,king],true),false);
++ const mdStrong=line("M-D BUILDING PRODUCTS",.97,{left:.1,right:.9,top:.65,bottom:.75});
++ assert.equal(localKnownPrintedBrand([fst,king,mdStrong]),null);
++ assert.equal(hasCompetingReviewedMakerEvidence([fst,king,mdStrong]),true);
++});
++test("split evidence rejects reversed, distant, unaligned, overlapping, malformed, low confidence and unrelated text",()=>{
++ const alter=(l,bounds)=>({...l,bounds});
++ const bad=[
++  [building,md],
++  [md,alter(building,{left:.1,right:.9,top:.70,bottom:.82})],
++  [md,alter(building,{left:.01,right:.35,top:.438,bottom:.55})],
++  [md,alter(building,{left:.1,right:.9,top:.3,bottom:.42})],
++  [md,{...building,bounds:undefined}],
++  [md,{...building,confidence:.84}],
++  [md,{...building,text:"BUILDING PRODUCT"}],
++  [md,line("OTHER WORDS",.96),building],
++  [line("M-D STYLE",.96,md.bounds),building],
++  [line("M-D",.92,{left:NaN,right:.568,top:.24,bottom:.35}),building],
++ ];
++ for(const rows of bad){
++  assert.deepEqual(observedCompleteReviewedMakerSlugs(rows),[],JSON.stringify(rows));
++  assert.equal(hasWeakReviewedPrintedMaker(rows,true),false);
++  assert.deepEqual(localKnownPrintedBrand([...rows,frost]),{id:null,slug:"frost-king",name:"Frost King"});
++ }
++ assert.deepEqual(observedCompleteReviewedMakerSlugs([king,fst]),[]);
++});
++
++test("an aligned split competing name prevents even a strong Red Bull automatic product, including native policy",async()=>{
++ const red=line("RED BULL ENERGY DRINK",.99,{left:.12,right:.88,top:.65,bottom:.75});
++ assert.equal(localAutomaticLabelPick([red])?.product.key,"red-bull-energy-drink");
++ const mixed=[md,building,red];
++ assert.equal(localWebLabelSuggestion(mixed),null);assert.equal(localAutomaticLabelPick(mixed),null);
++ assert.equal(localLabelNoMatchReason(mixed),"competing-maker");
++ const source={uri:"file:///cache/synthetic-label.png",width:1500,height:700,fileSize:8192};
++ const base={photo:source,stillCurrent:()=>true,signal:new AbortController().signal,automatic:true,autoFill:true,allowKnownBrandReview:true};
++ const control=await reviewNativeVisionPhoto({...base,read:async()=>({labels:[red]})});assert.equal(control.state,"ready");
++ const result=await reviewNativeVisionPhoto({...base,read:async()=>({labels:mixed})});
++ assert.equal(result.state,"empty");assert.equal(result.knownBrand,undefined);assert.equal(result.weakMakerGuidance,undefined);assert.equal(result.uncertainPrintedName,true);
++});

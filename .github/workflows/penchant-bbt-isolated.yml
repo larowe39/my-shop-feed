@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Garage seal catalog creator to public funnel Chromium
+          - group: Weatherseal printed maker, adjacent split veto and creator proof Chromium
             engine: chromium
             mode: app
-            suites: '--suite garageSealMdDiscoveryViewer --suite garageSealFrostDiscoveryViewer --keep-going'
-          - group: Garage seal catalog creator to public funnel WebKit
+            suites: '--suite garageSealFrostPrintedViewer --suite garageSealMdPrintedViewer --suite garageSealFrostSplitVetoViewer --keep-going'
+          - group: Weatherseal printed maker, adjacent split veto and creator proof WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitParityGarageSealMdDiscoveryViewer --suite webkitParityGarageSealFrostDiscoveryViewer --keep-going'
-          - group: Garage seal families, public discovery and metadata policies
+            suites: '--suite webkitParityGarageSealFrostPrintedViewer --suite webkitParityGarageSealMdPrintedViewer --suite webkitParityGarageSealFrostSplitVetoViewer --keep-going'
+          - group: Split reviewed maker safety and native policy
             engine: policy
             mode: policy
             suites: ''
@@ -6391,6 +6391,48 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified sixteen exact garage seal catalog and public discovery files.")
           PYOVERLAY
+      - name: Verify exact printed weatherseal fixture overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/garage-seal-printed-maker")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="a8c0969f408ccf93706d1d47c9fa68366a450085a89dc4e6abec69c6d057c797" and len(m["files"])==6
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="20b047f9cd9e53735bf58df82aee887c28305383a85fe24e26811131037423e6"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"], f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified six exact printed weatherseal test-only files.")
+          PYOVERLAY
+      - name: Verify exact adjacent split maker safety overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/weatherseal-split-maker-safety")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="20b047f9cd9e53735bf58df82aee887c28305383a85fe24e26811131037423e6" and len(m["files"])==8
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="ef6b14a062ee12927a5ed1569daf07f2979bd5b1d3e23d1f3c20f11d4d516dfc"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"], f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified eight exact split-maker safety and test files.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -6407,7 +6449,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify garage seal families, exact public discovery and read-only metadata
+      - name: Verify adjacent maker fragments, Red Bull product veto, and native policy
         if: matrix.mode == 'policy'
         timeout-minutes: 12
         run: |
@@ -6415,10 +6457,12 @@ jobs:
           node scripts/validate-catalog-data.js
           node scripts/sync-upload-catalog-starter.mjs --check
           node scripts/reviewed-catalog-baseline.mjs --check
-          node --test scripts/test-reviewed-garage-seal-catalog.mjs scripts/test-staging-garage-seal-catalog-readiness.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-garage-seal-public-discovery.mjs scripts/test-insulation-public-discovery.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-creator-label-related-photos.mjs scripts/test-canonical-mode-routing.mjs
+          TESTS='scripts/test-split-reviewed-maker-safety.mjs scripts/test-local-known-printed-brand.mjs scripts/test-weak-reviewed-maker-guidance.mjs scripts/test-local-web-label-input.mjs scripts/test-native-vision-label-policy.mjs scripts/test-native-label-region.mjs scripts/test-reviewed-garage-seal-catalog.mjs scripts/test-canonical-mode-routing.mjs'
+          node --test $TESTS
+          EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW=1 EXPO_PUBLIC_PENCHANT_LOCAL_WEAK_REVIEWED_MAKER_GUIDANCE=1 node --test $TESTS
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --creator-tagged-home-fixture "app/category/[category].tsx" "app/(tabs)/upload.tsx" lib/creatorTaggedFitnessBrowse.ts lib/uploadCatalog.ts
-      - name: Verify actual garage seal manual posting and independent returning viewer through public funnel
+          node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture --weak-reviewed-maker-guidance-fixture "app/(tabs)/upload.tsx"
+      - name: Verify actual weatherseal printed maker, split recovery and returning viewer
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
@@ -6428,4 +6472,8 @@ jobs:
           node --test scripts/test-loopback-route-transport.mjs
           npm ci --ignore-scripts --no-audit --no-fund --prefix tools/local-label-ocr
           node tools/local-label-ocr/stage-assets.mjs
+          if [ "${{ matrix.engine }}" = webkit ]; then
+            export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
+          fi
+          node --test scripts/test-browser-garage-seal-printed-maker.mjs scripts/test-browser-garage-seal-split-probe.mjs
           timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs $SUITES
