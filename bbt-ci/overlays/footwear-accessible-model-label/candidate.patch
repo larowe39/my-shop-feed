@@ -1,0 +1,20 @@
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 264f9de0..1e9a81ac 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -18613,12 +18613,12 @@ test(discoveryPhotoRecovery
+           assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);
+           await brand.fill("Vans");await button("Brand suggestion: Vans").press("Enter");
+           const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await search.waitFor();
+-          await button("Product suggestion: Old Skool").waitFor();assert.equal(await button("Product suggestion: Iron Ranger 8111").count(),0);
++          await button("Product suggestion: Old Skool").waitFor();assert.equal(await button("Product suggestion: Iron Ranger 8111, 8111").count(),0);
+           await button("Product suggestion: Old Skool").press("Enter");await visibleText("Shoes · Filled from the product").waitFor();
+           await brand.fill("Red Wing");await button("Brand suggestion: Red Wing").press("Enter");
+-          await search.fill("Iron Ranger");for(const n of ["Iron Ranger 8111","Iron Ranger 8085"])await button("Product suggestion: "+n).waitFor();
++          await search.fill("Iron Ranger");for(const model of ["8111","8085"])await button("Product suggestion: Iron Ranger "+model+", "+model).waitFor();
+           assert.equal(await button("Product suggestion: Old Skool").count(),0);
+-          await button("Product suggestion: Iron Ranger 8111").press("Enter");await visibleText("Shoes · Filled from the product").waitFor();
++          await button("Product suggestion: Iron Ranger 8111, 8111").press("Enter");await visibleText("Shoes · Filled from the product").waitFor();
+           const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});await link.waitFor();assert.equal(await link.inputValue(),"");assert.equal(await button("Add official product page").count(),0);
+           assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
+           await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Red Wing","Iron Ranger 8111",{id:null,category:"shoes",creatorLeaf:"Boots",shoePeers:true,shoeOff:knownBrandMode==="shoe-manual-off"});
