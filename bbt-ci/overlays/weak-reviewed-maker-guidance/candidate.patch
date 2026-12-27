@@ -1,0 +1,499 @@
+diff --git a/components/LocalNativeLabelReview.ios.tsx b/components/LocalNativeLabelReview.ios.tsx
+index 738c0f5..3bfe6a5 100644
+--- a/components/LocalNativeLabelReview.ios.tsx
++++ b/components/LocalNativeLabelReview.ios.tsx
+@@ -3,7 +3,7 @@ import {FOREGROUND_PRINTED_PRODUCT_REVIEW} from "../lib/foregroundPrintedProduct
+ import {RecognitionFeedbackAction} from "./RecognitionFeedbackAction";
+ import {nativeAutoRecognitionForeground} from "../lib/orderedWebPhotoRecognition";
+ import {labelRecognitionDiagnostic,type NativeAudioGuidance,type NativeCoffeeGuidance,type NativeDrinkwareGuidance} from "../lib/recognitionDiagnosticLedger";
+-import {LOCAL_KNOWN_BRAND_REVIEW,type LocalKnownPrintedBrand} from "../lib/localKnownPrintedBrand";
++import {LOCAL_KNOWN_BRAND_REVIEW,weakReviewedMakerHelp,type LocalKnownPrintedBrand} from "../lib/localKnownPrintedBrand";
+ import React,{useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState} from "react";
+ import {AppState,Image,Pressable,StyleSheet,Text,View} from "react-native";
+ import {useFocusEffect} from "expo-router";
+@@ -37,6 +37,7 @@ export function LocalNativeLabelReview({photo,accountMarker,disabled:externallyD
+  const [status,setStatus]=useState<"idle"|"reading"|"empty"|"unavailable"|"review">("idle");
+  const [knownBrand,setKnownBrand]=useState<LocalKnownPrintedBrand|null>(null);
+  const [uncertainName,setUncertainName]=useState(false);
++ const [weakMakerGuidance,setWeakMakerGuidance]=useState(false);
+  const [audioGuidance,setAudioGuidance]=useState<NativeAudioGuidance|undefined>(undefined);
+  const [coffeeGuidance,setCoffeeGuidance]=useState<NativeCoffeeGuidance|undefined>(undefined);
+  const [drinkwareGuidance,setDrinkwareGuidance]=useState<NativeDrinkwareGuidance|undefined>(undefined);
+@@ -64,7 +65,7 @@ export function LocalNativeLabelReview({photo,accountMarker,disabled:externallyD
+    setExactStatus("idle");setExactPick(null);
+  },[]);
+  const clearPrinted=useCallback(()=>{cancelExact();setChoices(null);setPrintedDraft({brand:null,product:null});setShowChoices(false);},[cancelExact]);
+- const cancel=useCallback(()=>{request.current?.abort();request.current=null;setStatus("idle");setPick(null);setKnownBrand(null);setUncertainName(false);setAudioGuidance(undefined);setCoffeeGuidance(undefined);setDrinkwareGuidance(undefined);setCompetingReview();setRegionMode(false);setRegionPreset("center");clearPrinted();},[clearPrinted,setCompetingReview]);
++ const cancel=useCallback(()=>{request.current?.abort();request.current=null;setStatus("idle");setPick(null);setKnownBrand(null);setUncertainName(false);setWeakMakerGuidance(false);setAudioGuidance(undefined);setCoffeeGuidance(undefined);setDrinkwareGuidance(undefined);setCompetingReview();setRegionMode(false);setRegionPreset("center");clearPrinted();},[clearPrinted,setCompetingReview]);
+  useFocusEffect(useCallback(()=>{active.current=true;setFocused(true);return()=>{active.current=false;setFocused(false);cancel();};},[cancel]));
+  useLayoutEffect(()=>{currentPhotoScope.current={photo,accountMarker};cancel();},[photo,accountMarker,disabled,selectedCategory,printedEnabled,exactEnabled,Boolean(onUseKnownBrand),cancel]);
+  useEffect(()=>{
+@@ -80,7 +81,7 @@ export function LocalNativeLabelReview({photo,accountMarker,disabled:externallyD
+  const read=async(automatic=false,region?:NativeLabelRegion)=>{
+   if(!scopeCurrent()||automatic&&explicitlyFocusing()||region&&(!regionReady||!previewConfirmed))return;
+   if(!ready||!active.current||disabled||request.current||AppState.currentState!=="active")return;
+-  clearPrinted();const controller=new AbortController();request.current=controller;setStatus("reading");setPick(null);setKnownBrand(null);setUncertainName(false);setAudioGuidance(undefined);setCoffeeGuidance(undefined);setDrinkwareGuidance(undefined);setCompetingReview();
++  clearPrinted();const controller=new AbortController();request.current=controller;setStatus("reading");setPick(null);setKnownBrand(null);setUncertainName(false);setWeakMakerGuidance(false);setAudioGuidance(undefined);setCoffeeGuidance(undefined);setDrinkwareGuidance(undefined);setCompetingReview();
+   const stillCurrent=()=>scopeCurrent()&&active.current&&!controller.signal.aborted&&request.current===controller&&AppState.currentState==="active";
+   const options={photo,stillCurrent,signal:controller.signal,
+     allowPrintedReview:printedEnabled,allowKnownBrandReview:LOCAL_KNOWN_BRAND_REVIEW&&!!onUseKnownBrand,allowForegroundProductReview:FOREGROUND_PRINTED_PRODUCT_REVIEW,allowAudioGuidance:LOCAL_IOS_AUDIO_LABEL_GUIDANCE,allowCoffeeGuidance:LOCAL_IOS_COFFEE_LABEL_GUIDANCE,allowDrinkwareGuidance:LOCAL_IOS_DRINKWARE_LABEL_GUIDANCE,selectedCategory};
+@@ -92,7 +93,7 @@ export function LocalNativeLabelReview({photo,accountMarker,disabled:externallyD
+     if(result.automatic&&onApply(result.pick,true)){cancel();return;}
+     setPick(result.pick);setStatus("review");
+   }else if(result.state==="unavailable")setStatus("unavailable");
+-  else {if(result.state==="empty"){if(result.printedChoices)setChoices(result.printedChoices);if(result.knownBrand)setKnownBrand(result.knownBrand);setUncertainName(result.uncertainPrintedName===true);setAudioGuidance(result.audioGuidance);setCoffeeGuidance(result.coffeeGuidance);setDrinkwareGuidance(result.drinkwareGuidance);if(result.knownBrandChoices)setCompetingReview(result.knownBrandChoices,result.foregroundPick??null);}setStatus("empty");}
++  else {if(result.state==="empty"){if(result.printedChoices)setChoices(result.printedChoices);if(result.knownBrand)setKnownBrand(result.knownBrand);setUncertainName(result.uncertainPrintedName===true);setWeakMakerGuidance(result.weakMakerGuidance===true);setAudioGuidance(result.audioGuidance);setCoffeeGuidance(result.coffeeGuidance);setDrinkwareGuidance(result.drinkwareGuidance);if(result.knownBrandChoices)setCompetingReview(result.knownBrandChoices,result.foregroundPick??null);}setStatus("empty");}
+  };
+  const checkExact=async()=>{
+    const details=validatePrintedTextDetails(printedDraft);
+@@ -126,6 +127,7 @@ export function LocalNativeLabelReview({photo,accountMarker,disabled:externallyD
+    {status==="empty"&&audioGuidance&&<Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>{audioGuidance==="native-audio-generation-confirmation-needed"?"This audio family may have more than one generation. Check the full model name or focus on the label before choosing a product.":"The printed audio label was not clear enough to confirm. Focus closer or type the details."}</Text>}
+    {status==="empty"&&coffeeGuidance&&<Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>The printed coffee equipment label was not clear enough to confirm. Focus closer on the complete name or enter the details.</Text>}
+    {status==="empty"&&drinkwareGuidance&&<Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>The printed drinkware label was not clear enough to confirm. Focus closer on the complete capacity and cap name or enter the details.</Text>}
++   {status==="empty"&&weakMakerGuidance&&<Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>{weakReviewedMakerHelp}</Text>}
+    {status==="empty"&&uncertainName&&<Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Printed names were uncertain or competing. Enter product details yourself.</Text>}
+    {onManualBrandEntry&&(!ready||status==="empty"||status==="unavailable")&&
+      <Pressable accessibilityRole="button" disabled={disabled||exactStatus==="checking"} style={styles.button} onPress={()=>{
+@@ -167,7 +169,7 @@ export function LocalNativeLabelReview({photo,accountMarker,disabled:externallyD
+      </View>}
+      {status==="reading"&&<><Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Reading the local label…</Text>
+        <Pressable accessibilityRole="button" onPress={cancel} style={styles.button}><Text style={themedText(styles.buttonText)}>Cancel label read</Text></Pressable></>}
+-     {status==="empty"&&!audioGuidance&&!coffeeGuidance&&!drinkwareGuidance&&!(onUseKnownBrand&&(knownBrand||competingBrands.length>1))&&<Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>No reviewed product label matched. Enter details yourself or skip them.</Text>}
++     {status==="empty"&&!audioGuidance&&!coffeeGuidance&&!drinkwareGuidance&&!weakMakerGuidance&&!(onUseKnownBrand&&(knownBrand||competingBrands.length>1))&&<Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>No reviewed product label matched. Enter details yourself or skip them.</Text>}
+      {status==="empty"&&competingBrands.length>1&&onUseKnownBrand&&<>
+        <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>{foregroundPick?"Several printed labels were read. Review the larger foreground product or choose a brand; nothing has been filled.":"Several supported printed brand names were read. Choose the brand of your post; no product was inferred."}</Text>
+        <Text accessibilityRole="header" style={themedText(styles.title)}>Choose the printed brand for this photo</Text>
+diff --git a/docs/weak-reviewed-maker-guidance.md b/docs/weak-reviewed-maker-guidance.md
+new file mode 100644
+index 0000000..02f30c5
+--- /dev/null
++++ b/docs/weak-reviewed-maker-guidance.md
+@@ -0,0 +1,29 @@
++# Weak reviewed maker guidance (offline candidate, December 27, 2026)
++
++The pinned browser reader transcribed the generated Arai label correctly at
++.88 in both engines, but it did not meet the existing .94 proposal threshold.
++Separate adjacent family text and an explicit sparse retry did not safely
++establish a high-confidence maker in the tested rasters. This is not an actual
++helmet photograph or evidence of product or physical-device recognition.
++
++When the independent `EXPO_PUBLIC_PENCHANT_LOCAL_WEAK_REVIEWED_MAKER_GUIDANCE`
++flag is enabled, a completed local read with one exact, weak product-backed
++maker name can show this fixed guidance:
++
++> A printed brand name was not clear enough to confirm. Crop closer around
++> the name or enter the brand yourself.
++
++No confidence threshold is lowered. Any existing actual product match,
++strong or calibrated maker proposal, competing maker read, selected-category
++conflict or specialized weak-product/generation guidance takes precedence.
++Malformed receipts, partial names, unknown names, ambiguous maker scopes and
++short generic names are rejected. Weak maker evidence is not weak product
++evidence; no new analytics outcome or Ledger event is added.
++
++Only a boolean/fixed message leaves the guidance policy, with no new name,
++score, text, identity, link, inferred product, extra scan or persisted pixels.
++On the iPhone the optional injected Vision policy returns a single boolean
++only. Photo/account changes, cancellation and replacement reads retire the
++message. Browser and native mode remain opt-in; the existing manual workflow
++and disabled behavior are unchanged. No hosted action, privacy expansion or
++deployment is authorized.
+diff --git a/lib/localKnownPrintedBrand.ts b/lib/localKnownPrintedBrand.ts
+index f5c8ac9..ef93b7f 100644
+--- a/lib/localKnownPrintedBrand.ts
++++ b/lib/localKnownPrintedBrand.ts
+@@ -176,6 +176,32 @@ export function hasOtherCompleteReviewedMakerForName(lines:readonly WebLabelLine
+ export function hasOtherCompleteReviewedMaker(lines:readonly WebLabelLine[],expectedSlug:string):boolean{
+  return observedCompleteReviewedMakerSlugs(lines).some(slug=>slug!==expectedSlug);
+ }
++// Optional, fixed guidance only. An exact weak maker read may explain a
++// failed scan, but it must never relax a proposal threshold or return a
++// name, score, image region, ID, URL, or inferred product. A generic
++// close-up/manual-entry prompt is safer than treating a low score as proof.
++export const LOCAL_WEAK_REVIEWED_MAKER_GUIDANCE=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_WEAK_REVIEWED_MAKER_GUIDANCE==="1";
++export const weakReviewedMakerHelp="A printed brand name was not clear enough to confirm. Crop closer around the name or enter the brand yourself.";
++export function hasWeakReviewedPrintedMaker(lines:readonly WebLabelLine[],enabled=LOCAL_WEAK_REVIEWED_MAKER_GUIDANCE):boolean{
++ if(!enabled||!Array.isArray(lines)||!lines.length||lines.length>32||lines.some(line=>!validText(line)))return false;
++ // Leave the established strong and competing maker behavior untouched.
++ if(localKnownPrintedBrand(lines)||hasCompetingReviewedMakerEvidence(lines)||reviewPrintedNameHint(lines).state!=="none")return false;
++ const weakNames=new Set<string>();
++ for(const line of lines){
++  const form=clean(line.text);
++  if(line.confidence<.85||line.confidence>=.94||form.replace(/ /g,"").length<4||ambiguousStanley(form))continue;
++  const exact=choices.filter(c=>c.forms.includes(form));
++  if(exact.length>1)return false;
++  if(exact.length===1)weakNames.add(exact[0].brand.slug);
++ }
++ if(weakNames.size!==1)return false;
++ const [maker]=weakNames;
++ // A different complete catalog name, even at the lower corroboration
++ // floor, vetoes a single-maker explanation. Never adopt name-only hints
++ // or substrings as proof of this weak maker.
++ if(lines.some(line=>line.confidence>=.60&&choices.some(c=>c.brand.slug!==maker&&c.forms.includes(clean(line.text)))))return false;
++ return !hasOtherCompleteReviewedMaker(lines,maker);
++}
+ export type PrintedNameHintReview={state:"none"}|{state:"ambiguous"}|{state:"review";brand:LocalKnownPrintedBrand};
+ export function reviewPrintedNameHint(lines:readonly WebLabelLine[],enabled=LOCAL_PRINTED_NAME_HINT_REVIEW):PrintedNameHintReview{
+  if(!enabled||!Array.isArray(lines)||lines.length>32)return {state:"none"};
+diff --git a/lib/localWebLabelSuggestion.ts b/lib/localWebLabelSuggestion.ts
+index cde5c29..7a59d5e 100644
+--- a/lib/localWebLabelSuggestion.ts
++++ b/lib/localWebLabelSuggestion.ts
+@@ -1,4 +1,4 @@
+-import {hasOtherCompleteReviewedMaker,hasCompetingReviewedMakerEvidence} from "./localKnownPrintedBrand.ts";
++import {hasOtherCompleteReviewedMaker,hasCompetingReviewedMakerEvidence,hasWeakReviewedPrintedMaker,weakReviewedMakerHelp} from "./localKnownPrintedBrand.ts";
+ import {hasKnipexPrintedMaker,reviewedKnipexPrintedPart,type KnipexPrintedPartPick} from "./reviewedKnipexPrintedPart.ts";
+ import {LOCAL_FRAGRANCE_PRINTED_FORMAT_REVIEW,reviewedFragrancePrintedFormat,type FragrancePrintedFormatPick} from "./reviewedFragrancePrintedFormat.ts";
+ import {LOCAL_WATCH_PRINTED_REFERENCE_REVIEW,reviewedWatchPrintedReference,type WatchPrintedReferencePick} from "./reviewedWatchPrintedReference.ts";
+@@ -150,7 +150,7 @@ export const localWebLabelReviewSuggestion=(lines:readonly WebLabelLine[],catego
+ // Bounded, local-only failure explanations; never expose raw OCR or confidence.
+ export const LOCAL_WEAK_REVIEWED_LABEL_DIAGNOSTIC=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_WEAK_REVIEWED_LABEL_DIAGNOSTIC==="1";
+ export const LOCAL_KLIPSCH_GENERATION_DIAGNOSTIC=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_KLIPSCH_GENERATION_DIAGNOSTIC==="1";
+-export type LocalLabelNoMatch="generation-confirmation-needed"|"weak-reviewed-label"|"no-text"|"unclear-text"|"category-conflict"|"competing-maker"|"unreviewed-match";
++export type LocalLabelNoMatch="generation-confirmation-needed"|"weak-reviewed-label"|"weak-reviewed-maker"|"no-text"|"unclear-text"|"category-conflict"|"competing-maker"|"unreviewed-match";
+ export function localLabelNoMatchReason(lines:readonly WebLabelLine[],selectedCategory?:string):LocalLabelNoMatch{
+   const usable=lines.filter(line=>typeof line.text==="string"&&line.text.trim()&&line.text.length<=160&&Number.isFinite(line.confidence)&&line.confidence>=0&&line.confidence<=1);
+   if(!usable.length)return "no-text";
+@@ -170,10 +170,12 @@ export function localLabelNoMatchReason(lines:readonly WebLabelLine[],selectedCa
+     LOCAL_HYDRO_FLASK_PRINTED_PARENT_REVIEW&&hasWeakHydroFlaskPrintedParent(lines,selectedCategory)||
+     LOCAL_NALGENE_PRINTED_PARENT_REVIEW&&hasWeakNalgenePrintedParent(lines,selectedCategory)||
+     LOCAL_HOME_APPLIANCE_PRINTED_PARENT_REVIEW&&hasWeakHomeAppliancePrintedParent(lines,selectedCategory)))return "weak-reviewed-label";
++  if(hasWeakReviewedPrintedMaker(lines)&&!localWebLabelSuggestion(lines,selectedCategory))return "weak-reviewed-maker";
+   return "unreviewed-match";
+ }
+ export const localLabelNoMatchHelp:Readonly<Record<LocalLabelNoMatch,string>>={
+   "generation-confirmation-needed":"This speaker family has more than one generation. Check the full model name or crop its label before choosing a product.",
++  "weak-reviewed-maker":weakReviewedMakerHelp,
+   "weak-reviewed-label":"The printed words resemble a reviewed product, but the read was not clear enough to confirm it. Crop closer or type the details.",
+   "no-text":"No readable printed text was found. Crop tightly around the label or type the brand.",
+   "unclear-text":"Some text was detected, but it was not clear enough to trust. Try a closer, well-lit crop.",
+diff --git a/lib/nativeVisionLabelPolicy.ts b/lib/nativeVisionLabelPolicy.ts
+index 6a06f42..895d07c 100644
+--- a/lib/nativeVisionLabelPolicy.ts
++++ b/lib/nativeVisionLabelPolicy.ts
+@@ -6,7 +6,7 @@ import {LOCAL_HYDRO_FLASK_PRINTED_PARENT_REVIEW,hasWeakHydroFlaskPrintedParent}
+ import {LOCAL_NALGENE_PRINTED_PARENT_REVIEW,hasWeakNalgenePrintedParent} from "./reviewedNalgenePrintedParent.ts";
+ import {foregroundPrintedProductReview} from "./foregroundPrintedProductReview.ts";
+ import {validNativeLabelRegion,type NativeLabelRegion} from "./nativeLabelRegion.ts";
+-import {LOCAL_KNOWN_BRAND_REVIEW,localKnownPrintedBrand,localCompetingPrintedBrands,hasCompetingReviewedMakerEvidence,reviewPrintedNameHint,type LocalKnownPrintedBrand} from "./localKnownPrintedBrand.ts";
++import {LOCAL_KNOWN_BRAND_REVIEW,localKnownPrintedBrand,localCompetingPrintedBrands,hasCompetingReviewedMakerEvidence,hasWeakReviewedPrintedMaker,reviewPrintedNameHint,type LocalKnownPrintedBrand} from "./localKnownPrintedBrand.ts";
+ import {localPrintedTextChoices} from "./localPrintedTextReview.ts";
+ import {localPrintedProductChoices} from "./localPrintedProductReview.ts";
+ import {catalogReadWithDeadline} from "./catalogReadDeadline.ts";
+@@ -16,7 +16,7 @@ import type {WebLabelLine,WebLabelBounds} from "./readLocalWebLabel.ts";
+ import type {PickedListingPhoto} from "./storeListingPhoto";
+ 
+ export type NativePrintedChoices={brands:readonly string[];products:readonly string[]};
+-type Result={state:"unavailable"|"stale"}|{state:"empty";printedChoices?:NativePrintedChoices;knownBrand?:LocalKnownPrintedBrand;uncertainPrintedName?:true;knownBrandChoices?:readonly LocalKnownPrintedBrand[];foregroundPick?:LocalWebLabelPick;audioGuidance?:NativeAudioGuidance;coffeeGuidance?:NativeCoffeeGuidance;drinkwareGuidance?:NativeDrinkwareGuidance}|{state:"ready";pick:LocalWebLabelPick;automatic:boolean};
++type Result={state:"unavailable"|"stale"}|{state:"empty";printedChoices?:NativePrintedChoices;knownBrand?:LocalKnownPrintedBrand;uncertainPrintedName?:true;weakMakerGuidance?:true;knownBrandChoices?:readonly LocalKnownPrintedBrand[];foregroundPick?:LocalWebLabelPick;audioGuidance?:NativeAudioGuidance;coffeeGuidance?:NativeCoffeeGuidance;drinkwareGuidance?:NativeDrinkwareGuidance}|{state:"ready";pick:LocalWebLabelPick;automatic:boolean};
+ const record=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==="object"&&!Array.isArray(v);
+ 
+ export function canInspectNativeVisionPhoto(photo:PickedListingPhoto):boolean{
+@@ -94,8 +94,9 @@ export async function reviewNativeVisionPhoto({photo,stillCurrent,signal,read,au
+    const audioGuidance=allowAudioGuidance===true&&!pick&&!knownBrand?nativeAudioGuidanceFromLines(lines,selectedCategory):undefined;
+    const coffeeGuidance:NativeCoffeeGuidance|undefined=allowCoffeeGuidance===true&&LOCAL_COFFEE_PRINTED_PARENT_REVIEW&&!pick&&!knownBrand&&!audioGuidance&&!hasCompetingReviewedMakerEvidence(lines)&&hasWeakCoffeePrintedParent(lines,selectedCategory)?"native-coffee-weak-label":undefined;
+    const drinkwareGuidance:NativeDrinkwareGuidance|undefined=allowDrinkwareGuidance===true&&!pick&&!knownBrand&&!audioGuidance&&!coffeeGuidance&&!hasCompetingReviewedMakerEvidence(lines)&&(LOCAL_HYDRO_FLASK_PRINTED_PARENT_REVIEW&&hasWeakHydroFlaskPrintedParent(lines,selectedCategory)||LOCAL_NALGENE_PRINTED_PARENT_REVIEW&&hasWeakNalgenePrintedParent(lines,selectedCategory))?"native-drinkware-weak-label":undefined;
++   const weakMakerGuidance=!pick&&!knownBrand&&!audioGuidance&&!coffeeGuidance&&!drinkwareGuidance&&hasWeakReviewedPrintedMaker(lines)&&(!selectedCategory||!localWebLabelSuggestion(lines));
+    return pick?{state:"ready",pick,automatic:false}:{
+-     state:"empty",...(audioGuidance?{audioGuidance}:{}),...(coffeeGuidance?{coffeeGuidance}:{}),...(drinkwareGuidance?{drinkwareGuidance}:{}),...(knownBrand?{knownBrand}:{}),...(!knownBrand&&hasCompetingReviewedMakerEvidence(lines)?{uncertainPrintedName:true as const}:{}),...(allowPrintedReview?{printedChoices:{brands:localPrintedTextChoices(lines),products:localPrintedProductChoices(lines)}}:{})};
++     state:"empty",...(audioGuidance?{audioGuidance}:{}),...(coffeeGuidance?{coffeeGuidance}:{}),...(drinkwareGuidance?{drinkwareGuidance}:{}),...(knownBrand?{knownBrand}:{}),...(weakMakerGuidance?{weakMakerGuidance:true as const}:{}),...(!knownBrand&&hasCompetingReviewedMakerEvidence(lines)?{uncertainPrintedName:true as const}:{}),...(allowPrintedReview?{printedChoices:{brands:localPrintedTextChoices(lines),products:localPrintedProductChoices(lines)}}:{})};
+  }catch(error){
+    if(signal.aborted||!stillCurrent())return {state:"stale"};
+    return {state:"unavailable"};
+diff --git a/scripts/check-native-pilot.mjs b/scripts/check-native-pilot.mjs
+index a2584f8..2c1566e 100644
+--- a/scripts/check-native-pilot.mjs
++++ b/scripts/check-native-pilot.mjs
+@@ -32,7 +32,7 @@ export const CATALOG_NAVIGATION_SOURCES=Object.freeze([
+   "lib/ownerBoundCategoryFacets.ts","lib/ownerBoundPhotoRead.ts","lib/ownerBoundSearchTerms.ts",
+ ]);
+ 
+-export function offlineNativeEnvironment(base, temp, { captionFixture = false, taggedComposerFixture = false, retailBarcodeFixture = false, automaticRetailBarcodeFixture = false, reviewedNativeNonFoodFixture=false,typedBarcodeReviewFixture=false,syntheticNativeVisualFixture=false,typedBarcodeLedgerFixture=false,officialProductSourceFixture=false,reviewedWaterCoffeeLabelFixture=false,reviewedAudioLabelFixture=false,reviewedCoffeeParentLabelFixture=false,reviewedStarterClothingFixture=false,reviewedBrandNameHintFixture=false, nativeSizeCopyFixture=false,iosVisionAdapterFixture=false,iosVisionCatalogFixture=false,creatorPhotoToolsFixture=false,discoveryPracticeFixture=false,fashionContinuationFixture=false,catalogNavigationFixture=false,analyticsSessionFenceFixture=false,photoFirstAffinityFixture=false,productSuggestionRankFixture=false,cloudPrivateCollectionsFixture=false,reviewedViewerPhotoFixture=false,reviewedViewerWallFixture=false,reviewedCommunityFixture=false,manufacturerModelFixture=false,publicSourceHostFixture=false,photoFirstFeedCardFixture=false,rootCategoryDirectoryFixture=false,rootCategoryContinuationFixture=false,followingContinuationFixture=false,creatorWallFixture=false,creatorWallExpansionFixture=false,creatorWallServerPagesFixture=false,brandWallFixture=false,brandWallServerPagesFixture=false,relatedWallFixture=false,recognitionLedgerFixture=false,scopedTypedDiscoverFixture=false,searchLedgerFixture=false,photoHeaderLedgerFixture=false,ownerPostRemovalFixture=false,categoryLedgerFixture=false,windowedDiscoverFixture=false,windowedTypedDiscoverFixture=false,foregroundPrintedProductFixture=false,windowedCategoryFixture=false,olderPublicLabelFixture=false,creatorTaggedFitnessFixture=false,creatorTaggedWorkshopFixture=false,creatorTaggedHomeFixture=false,reviewedPrivateCreatorTagsFixture=false,creatorTaggedEnergyFixture=false,creatorTaggedFoodFixture=false,creatorTaggedClothingFixture=false,creatorTaggedVehicleFixture=false,creatorTaggedRidingGearFixture=false,fragrancePrintedFormatFixture=false,watchPrintedReferenceFixture=false,fishingPrintedParentFixture=false,creatorTaggedFragranceFixture=false,creatorTaggedWatchFixture=false,creatorTaggedFishingFixture=false,creatorTaggedElectronicsFixture=false,creatorPostContextEditFixture=false,creatorLabelRelatedFixture=false,catalogAliasReceiptFixture=false,fallbackCanonicalAffinityFixture=false,publicPhotoGesturesFixture=false,nativeCollectionDragFixture=false,reviewedGalleryGesturesFixture=false } = {}) {
++export function offlineNativeEnvironment(base, temp, { captionFixture = false, taggedComposerFixture = false, retailBarcodeFixture = false, automaticRetailBarcodeFixture = false, reviewedNativeNonFoodFixture=false,typedBarcodeReviewFixture=false,syntheticNativeVisualFixture=false,typedBarcodeLedgerFixture=false,officialProductSourceFixture=false,reviewedWaterCoffeeLabelFixture=false,reviewedAudioLabelFixture=false,reviewedCoffeeParentLabelFixture=false,weakReviewedMakerFixture=false,reviewedStarterClothingFixture=false,reviewedBrandNameHintFixture=false, nativeSizeCopyFixture=false,iosVisionAdapterFixture=false,iosVisionCatalogFixture=false,creatorPhotoToolsFixture=false,discoveryPracticeFixture=false,fashionContinuationFixture=false,catalogNavigationFixture=false,analyticsSessionFenceFixture=false,photoFirstAffinityFixture=false,productSuggestionRankFixture=false,cloudPrivateCollectionsFixture=false,reviewedViewerPhotoFixture=false,reviewedViewerWallFixture=false,reviewedCommunityFixture=false,manufacturerModelFixture=false,publicSourceHostFixture=false,photoFirstFeedCardFixture=false,rootCategoryDirectoryFixture=false,rootCategoryContinuationFixture=false,followingContinuationFixture=false,creatorWallFixture=false,creatorWallExpansionFixture=false,creatorWallServerPagesFixture=false,brandWallFixture=false,brandWallServerPagesFixture=false,relatedWallFixture=false,recognitionLedgerFixture=false,scopedTypedDiscoverFixture=false,searchLedgerFixture=false,photoHeaderLedgerFixture=false,ownerPostRemovalFixture=false,categoryLedgerFixture=false,windowedDiscoverFixture=false,windowedTypedDiscoverFixture=false,foregroundPrintedProductFixture=false,windowedCategoryFixture=false,olderPublicLabelFixture=false,creatorTaggedFitnessFixture=false,creatorTaggedWorkshopFixture=false,creatorTaggedHomeFixture=false,reviewedPrivateCreatorTagsFixture=false,creatorTaggedEnergyFixture=false,creatorTaggedFoodFixture=false,creatorTaggedClothingFixture=false,creatorTaggedVehicleFixture=false,creatorTaggedRidingGearFixture=false,fragrancePrintedFormatFixture=false,watchPrintedReferenceFixture=false,fishingPrintedParentFixture=false,creatorTaggedFragranceFixture=false,creatorTaggedWatchFixture=false,creatorTaggedFishingFixture=false,creatorTaggedElectronicsFixture=false,creatorPostContextEditFixture=false,creatorLabelRelatedFixture=false,catalogAliasReceiptFixture=false,fallbackCanonicalAffinityFixture=false,publicPhotoGesturesFixture=false,nativeCollectionDragFixture=false,reviewedGalleryGesturesFixture=false } = {}) {
+   const filtered = offlineFixtureParentEnvironment(base, { isolateTemp: true });
+   return {
+     ...filtered,
+@@ -94,6 +94,7 @@ export function offlineNativeEnvironment(base, temp, { captionFixture = false, t
+     ...(reviewedBrandNameHintFixture&&creatorPhotoToolsFixture?{EXPO_PUBLIC_PENCHANT_LOCAL_PRINTED_NAME_HINT_REVIEW:"1"}:{}),
+     ...(reviewedBrandNameHintFixture?Object.fromEntries(["REQUIRE_APP_ACCOUNT","TAGGED_COMPOSER","FOOD_DRINK_DISCOVERY","PHOTO_PRODUCT_LABEL","EXACT_BRAND_SUGGESTION_RANK","LOCAL_BRAND_NAME_HINTS"].map(name=>["EXPO_PUBLIC_PENCHANT_"+name,"1"])):{}),
+     ...(reviewedWaterCoffeeLabelFixture?{EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT:"1",EXPO_PUBLIC_PENCHANT_LOCAL_DRINK_LABEL_REVIEW:"1"}:{}),
++    ...(weakReviewedMakerFixture?{EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT:"1",EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_WEAK_REVIEWED_MAKER_GUIDANCE:"1"}:{}),
+     ...(reviewedCoffeeParentLabelFixture?{EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT:"1",EXPO_PUBLIC_PENCHANT_LOCAL_COFFEE_PRINTED_PARENT_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_HYDRO_FLASK_PRINTED_PARENT_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_NALGENE_PRINTED_PARENT_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_HOME_APPLIANCE_PRINTED_PARENT_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_IOS_DRINKWARE_LABEL_GUIDANCE:"1",EXPO_PUBLIC_PENCHANT_LOCAL_IOS_COFFEE_LABEL_GUIDANCE:"1"}:{}),
+     ...(reviewedAudioLabelFixture?{EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT:"1",EXPO_PUBLIC_PENCHANT_LOCAL_KLIPSCH_PRINTED_PARENT_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_BANG_OLUFSEN_PRINTED_PARENT_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_IOS_AUDIO_LABEL_GUIDANCE:"1"}:{}),
+     ...(officialProductSourceFixture?{EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT:"1",EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER:"1",EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY:"1",EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+@@ -132,7 +133,7 @@ export async function checkNativePilot(paths, {
+   taggedComposerFixture = false,
+   retailBarcodeFixture = false,
+   automaticRetailBarcodeFixture = false,
+-  reviewedNativeNonFoodFixture=false,typedBarcodeReviewFixture=false,syntheticNativeVisualFixture=false,typedBarcodeLedgerFixture=false,officialProductSourceFixture=false,reviewedWaterCoffeeLabelFixture=false,reviewedAudioLabelFixture=false,reviewedCoffeeParentLabelFixture=false,reviewedStarterClothingFixture=false,reviewedBrandNameHintFixture=false,
++  reviewedNativeNonFoodFixture=false,typedBarcodeReviewFixture=false,syntheticNativeVisualFixture=false,typedBarcodeLedgerFixture=false,officialProductSourceFixture=false,reviewedWaterCoffeeLabelFixture=false,reviewedAudioLabelFixture=false,reviewedCoffeeParentLabelFixture=false,weakReviewedMakerFixture=false,reviewedStarterClothingFixture=false,reviewedBrandNameHintFixture=false,
+   nativeSizeCopyFixture=false,
+   iosVisionAdapterFixture=false,iosVisionCatalogFixture=false,creatorPhotoToolsFixture=false,discoveryPracticeFixture=false,fashionContinuationFixture=false,catalogNavigationFixture=false,analyticsSessionFenceFixture=false,photoFirstAffinityFixture=false,productSuggestionRankFixture=false,cloudPrivateCollectionsFixture=false,reviewedViewerPhotoFixture=false,reviewedViewerWallFixture=false,reviewedCommunityFixture=false,manufacturerModelFixture=false,publicSourceHostFixture=false,photoFirstFeedCardFixture=false,rootCategoryDirectoryFixture=false,rootCategoryContinuationFixture=false,followingContinuationFixture=false,creatorWallFixture=false,creatorWallExpansionFixture=false,creatorWallServerPagesFixture=false,brandWallFixture=false,brandWallServerPagesFixture=false,relatedWallFixture=false,recognitionLedgerFixture=false,scopedTypedDiscoverFixture=false,searchLedgerFixture=false,photoHeaderLedgerFixture=false,ownerPostRemovalFixture=false,categoryLedgerFixture=false,windowedDiscoverFixture=false,windowedTypedDiscoverFixture=false,foregroundPrintedProductFixture=false,windowedCategoryFixture=false,olderPublicLabelFixture=false,creatorTaggedFitnessFixture=false,creatorTaggedWorkshopFixture=false,creatorTaggedHomeFixture=false,reviewedPrivateCreatorTagsFixture=false,creatorTaggedEnergyFixture=false,creatorTaggedFoodFixture=false,creatorTaggedClothingFixture=false,creatorTaggedVehicleFixture=false,creatorTaggedRidingGearFixture=false,fragrancePrintedFormatFixture=false,watchPrintedReferenceFixture=false,fishingPrintedParentFixture=false,creatorTaggedFragranceFixture=false,creatorTaggedWatchFixture=false,creatorTaggedFishingFixture=false,creatorTaggedElectronicsFixture=false,creatorPostContextEditFixture=false,creatorLabelRelatedFixture=false,catalogAliasReceiptFixture=false,fallbackCanonicalAffinityFixture=false,publicPhotoGesturesFixture=false,nativeCollectionDragFixture=false,reviewedGalleryGesturesFixture=false,
+   run = spawnSync,
+@@ -141,6 +142,7 @@ export async function checkNativePilot(paths, {
+   if(reviewedPrivateCreatorTagsFixture&&(!creatorTaggedHomeFixture||!reviewedViewerWallFixture))throw new Error("Private creator labels need independent Home and reviewed viewer wall fixtures.");
+   if(reviewedWaterCoffeeLabelFixture&&!iosVisionAdapterFixture)throw new Error("Water and coffee label review needs the independent iPhone Vision adapter fixture.");
+   if(reviewedAudioLabelFixture&&!iosVisionAdapterFixture)throw new Error("Reviewed audio label review needs the independent iPhone Vision adapter fixture.");
++  if(weakReviewedMakerFixture&&!iosVisionAdapterFixture)throw new Error("Weak maker guidance needs the independent iPhone Vision adapter fixture.");
+   if(reviewedCoffeeParentLabelFixture&&!iosVisionAdapterFixture)throw new Error("Reviewed coffee parent review needs the independent iPhone Vision adapter fixture.");
+   if(typedBarcodeLedgerFixture&&!typedBarcodeReviewFixture)throw new Error("Typed barcode Ledger needs the independent typed barcode fixture.");
+   if(reviewedGalleryGesturesFixture&&!reviewedCommunityFixture)throw new Error("Reviewed gallery gestures need the proven reviewed community policy fixture.");
+@@ -182,7 +184,7 @@ export async function checkNativePilot(paths, {
+       join(root, "node_modules", "expo", "bin", "cli"),
+       "export", "--clear", "--dump-sourcemap", "--platform", "ios", "--platform", "android",
+       "--output-dir", output, "--max-workers", baseEnv.PENCHANT_METRO_WORKERS === "1" ? "1" : "2",
+-    ], { cwd: root, env: offlineNativeEnvironment(baseEnv, temp, { captionFixture, taggedComposerFixture, retailBarcodeFixture, automaticRetailBarcodeFixture,reviewedNativeNonFoodFixture,typedBarcodeReviewFixture,syntheticNativeVisualFixture,typedBarcodeLedgerFixture,officialProductSourceFixture,reviewedWaterCoffeeLabelFixture,reviewedAudioLabelFixture,reviewedCoffeeParentLabelFixture,reviewedStarterClothingFixture,reviewedBrandNameHintFixture,nativeSizeCopyFixture,iosVisionAdapterFixture,iosVisionCatalogFixture,creatorPhotoToolsFixture,discoveryPracticeFixture,fashionContinuationFixture,catalogNavigationFixture,analyticsSessionFenceFixture,photoFirstAffinityFixture,productSuggestionRankFixture,cloudPrivateCollectionsFixture,reviewedViewerPhotoFixture,reviewedViewerWallFixture,reviewedCommunityFixture,manufacturerModelFixture,publicSourceHostFixture,photoFirstFeedCardFixture,rootCategoryDirectoryFixture,rootCategoryContinuationFixture,followingContinuationFixture,creatorWallFixture,creatorWallExpansionFixture,creatorWallServerPagesFixture,brandWallFixture,brandWallServerPagesFixture,relatedWallFixture,recognitionLedgerFixture,scopedTypedDiscoverFixture,searchLedgerFixture,photoHeaderLedgerFixture,ownerPostRemovalFixture,categoryLedgerFixture,windowedDiscoverFixture,windowedTypedDiscoverFixture,foregroundPrintedProductFixture,windowedCategoryFixture,olderPublicLabelFixture,creatorTaggedFitnessFixture,creatorTaggedWorkshopFixture,creatorTaggedHomeFixture,reviewedPrivateCreatorTagsFixture,creatorTaggedEnergyFixture,creatorTaggedFoodFixture,creatorTaggedClothingFixture,creatorTaggedVehicleFixture,creatorTaggedRidingGearFixture,fragrancePrintedFormatFixture,watchPrintedReferenceFixture,fishingPrintedParentFixture,creatorTaggedFragranceFixture,creatorTaggedWatchFixture,creatorTaggedFishingFixture,creatorTaggedElectronicsFixture,creatorPostContextEditFixture,creatorLabelRelatedFixture,catalogAliasReceiptFixture,fallbackCanonicalAffinityFixture,publicPhotoGesturesFixture,nativeCollectionDragFixture,reviewedGalleryGesturesFixture }), stdio: "inherit" });
++    ], { cwd: root, env: offlineNativeEnvironment(baseEnv, temp, { captionFixture, taggedComposerFixture, retailBarcodeFixture, automaticRetailBarcodeFixture,reviewedNativeNonFoodFixture,typedBarcodeReviewFixture,syntheticNativeVisualFixture,typedBarcodeLedgerFixture,officialProductSourceFixture,reviewedWaterCoffeeLabelFixture,reviewedAudioLabelFixture,reviewedCoffeeParentLabelFixture,weakReviewedMakerFixture,reviewedStarterClothingFixture,reviewedBrandNameHintFixture,nativeSizeCopyFixture,iosVisionAdapterFixture,iosVisionCatalogFixture,creatorPhotoToolsFixture,discoveryPracticeFixture,fashionContinuationFixture,catalogNavigationFixture,analyticsSessionFenceFixture,photoFirstAffinityFixture,productSuggestionRankFixture,cloudPrivateCollectionsFixture,reviewedViewerPhotoFixture,reviewedViewerWallFixture,reviewedCommunityFixture,manufacturerModelFixture,publicSourceHostFixture,photoFirstFeedCardFixture,rootCategoryDirectoryFixture,rootCategoryContinuationFixture,followingContinuationFixture,creatorWallFixture,creatorWallExpansionFixture,creatorWallServerPagesFixture,brandWallFixture,brandWallServerPagesFixture,relatedWallFixture,recognitionLedgerFixture,scopedTypedDiscoverFixture,searchLedgerFixture,photoHeaderLedgerFixture,ownerPostRemovalFixture,categoryLedgerFixture,windowedDiscoverFixture,windowedTypedDiscoverFixture,foregroundPrintedProductFixture,windowedCategoryFixture,olderPublicLabelFixture,creatorTaggedFitnessFixture,creatorTaggedWorkshopFixture,creatorTaggedHomeFixture,reviewedPrivateCreatorTagsFixture,creatorTaggedEnergyFixture,creatorTaggedFoodFixture,creatorTaggedClothingFixture,creatorTaggedVehicleFixture,creatorTaggedRidingGearFixture,fragrancePrintedFormatFixture,watchPrintedReferenceFixture,fishingPrintedParentFixture,creatorTaggedFragranceFixture,creatorTaggedWatchFixture,creatorTaggedFishingFixture,creatorTaggedElectronicsFixture,creatorPostContextEditFixture,creatorLabelRelatedFixture,catalogAliasReceiptFixture,fallbackCanonicalAffinityFixture,publicPhotoGesturesFixture,nativeCollectionDragFixture,reviewedGalleryGesturesFixture }), stdio: "inherit" });
+     if (result.error) throw result.error;
+     if (result.status !== 0) {
+       throw new Error(result.signal ? `Expo export interrupted: ${result.signal}` : `Expo export failed: ${result.status}`);
+@@ -204,6 +206,9 @@ export async function checkNativePilot(paths, {
+     }
+     if(reviewedStarterClothingFixture)await verifyNativeExportSources(output,["app/(tabs)/upload.tsx","components/CreatorFashionDetailsFields.tsx","lib/reviewedFashionStarterDetails.ts","lib/creatorFashionDetails.ts","app/category/[category].tsx"],root,{onlyPlatforms:["ios","android"]});
+     if(reviewedBrandNameHintFixture)await verifyNativeExportSources(output,["app/(tabs)/upload.tsx","components/TaggedUploadFields.tsx","lib/uploadCatalog.ts","lib/reviewedBrandNameHints.ts"],root,{onlyPlatforms:["ios","android"]});
++    if(weakReviewedMakerFixture){
++      await verifyNativeExportSources(output,["components/LocalNativeLabelReview.ios.tsx","lib/nativeVisionLabelPolicy.ts","lib/localKnownPrintedBrand.ts","lib/localWebLabelSuggestion.ts"],root,{onlyPlatforms:["ios"]});
++    }
+     if(reviewedCoffeeParentLabelFixture){
+       // Upload imports the shared coffee feature gate on both platforms.
+       // The actual Vision decision adapter remains iPhone-only.
+@@ -329,7 +334,7 @@ export function parseNativePilotArgs(args) {
+   let captionFixture = false;
+   let taggedComposerFixture = false;
+   let retailBarcodeFixture = false;
+-  let automaticRetailBarcodeFixture=false,reviewedNativeNonFoodFixture=false,typedBarcodeReviewFixture=false,syntheticNativeVisualFixture=false,typedBarcodeLedgerFixture=false,officialProductSourceFixture=false,reviewedWaterCoffeeLabelFixture=false,reviewedAudioLabelFixture=false,reviewedCoffeeParentLabelFixture=false,reviewedStarterClothingFixture=false,reviewedBrandNameHintFixture=false;
++  let automaticRetailBarcodeFixture=false,reviewedNativeNonFoodFixture=false,typedBarcodeReviewFixture=false,syntheticNativeVisualFixture=false,typedBarcodeLedgerFixture=false,officialProductSourceFixture=false,reviewedWaterCoffeeLabelFixture=false,reviewedAudioLabelFixture=false,reviewedCoffeeParentLabelFixture=false,weakReviewedMakerFixture=false,reviewedStarterClothingFixture=false,reviewedBrandNameHintFixture=false;
+   let nativeSizeCopyFixture=false;
+   let iosVisionAdapterFixture=false,iosVisionCatalogFixture=false,creatorPhotoToolsFixture=false,discoveryPracticeFixture=false,fashionContinuationFixture=false,catalogNavigationFixture=false,analyticsSessionFenceFixture=false,photoFirstAffinityFixture=false,productSuggestionRankFixture=false,cloudPrivateCollectionsFixture=false,reviewedViewerPhotoFixture=false,reviewedViewerWallFixture=false,reviewedCommunityFixture=false,manufacturerModelFixture=false,publicSourceHostFixture=false,photoFirstFeedCardFixture=false,rootCategoryDirectoryFixture=false,rootCategoryContinuationFixture=false,followingContinuationFixture=false,creatorWallFixture=false,creatorWallExpansionFixture=false,creatorWallServerPagesFixture=false,brandWallFixture=false,brandWallServerPagesFixture=false,relatedWallFixture=false,recognitionLedgerFixture=false,scopedTypedDiscoverFixture=false,searchLedgerFixture=false,photoHeaderLedgerFixture=false,ownerPostRemovalFixture=false,categoryLedgerFixture=false,windowedDiscoverFixture=false,windowedTypedDiscoverFixture=false,foregroundPrintedProductFixture=false,windowedCategoryFixture=false,olderPublicLabelFixture=false,creatorTaggedFitnessFixture=false,creatorTaggedWorkshopFixture=false,creatorTaggedHomeFixture=false,reviewedPrivateCreatorTagsFixture=false,creatorTaggedEnergyFixture=false,creatorTaggedFoodFixture=false,creatorTaggedClothingFixture=false,creatorTaggedVehicleFixture=false,creatorTaggedRidingGearFixture=false,fragrancePrintedFormatFixture=false,watchPrintedReferenceFixture=false,fishingPrintedParentFixture=false,creatorTaggedFragranceFixture=false,creatorTaggedWatchFixture=false,creatorTaggedFishingFixture=false,creatorTaggedElectronicsFixture=false,creatorPostContextEditFixture=false,creatorLabelRelatedFixture=false,catalogAliasReceiptFixture=false,fallbackCanonicalAffinityFixture=false,publicPhotoGesturesFixture=false,nativeCollectionDragFixture=false,reviewedGalleryGesturesFixture=false;
+   const paths = [];
+@@ -349,6 +354,7 @@ export function parseNativePilotArgs(args) {
+     else if(arg==="--reviewed-water-coffee-label-fixture"&&!reviewedWaterCoffeeLabelFixture)reviewedWaterCoffeeLabelFixture=true;
+     else if(arg==="--reviewed-audio-label-fixture"&&!reviewedAudioLabelFixture)reviewedAudioLabelFixture=true;
+     else if(arg==="--reviewed-coffee-parent-label-fixture"&&!reviewedCoffeeParentLabelFixture)reviewedCoffeeParentLabelFixture=true;
++    else if(arg==="--weak-reviewed-maker-guidance-fixture"&&!weakReviewedMakerFixture)weakReviewedMakerFixture=true;
+     else if(arg==="--official-product-source-fixture"&&!officialProductSourceFixture)officialProductSourceFixture=true;
+     else if(arg==="--native-size-copy-fixture"&&!nativeSizeCopyFixture)nativeSizeCopyFixture=true;
+     else if(arg==="--ios-vision-adapter-fixture"&&!iosVisionAdapterFixture)iosVisionAdapterFixture=true;
+@@ -420,13 +426,13 @@ export function parseNativePilotArgs(args) {
+   }
+   if (Boolean(receipt) !== Boolean(evidenceFor)) throw new Error("--receipt and --evidence-for must be used together.");
+   return { paths, captionFixture, ...(taggedComposerFixture ? { taggedComposerFixture } : {}),
+-    ...(retailBarcodeFixture ? { retailBarcodeFixture } : {}), ...(automaticRetailBarcodeFixture ? { automaticRetailBarcodeFixture } : {}), ...(reviewedNativeNonFoodFixture?{reviewedNativeNonFoodFixture}:{}), ...(typedBarcodeReviewFixture?{typedBarcodeReviewFixture}:{}), ...(syntheticNativeVisualFixture?{syntheticNativeVisualFixture}:{}), ...(typedBarcodeLedgerFixture?{typedBarcodeLedgerFixture}:{}), ...(officialProductSourceFixture?{officialProductSourceFixture}:{}), ...(reviewedWaterCoffeeLabelFixture?{reviewedWaterCoffeeLabelFixture}:{}), ...(reviewedAudioLabelFixture?{reviewedAudioLabelFixture}:{}), ...(reviewedCoffeeParentLabelFixture?{reviewedCoffeeParentLabelFixture}:{}), ...(reviewedStarterClothingFixture?{reviewedStarterClothingFixture}:{}), ...(reviewedBrandNameHintFixture?{reviewedBrandNameHintFixture}:{}), ...(nativeSizeCopyFixture?{nativeSizeCopyFixture}:{}), ...(iosVisionAdapterFixture?{iosVisionAdapterFixture}:{}), ...(iosVisionCatalogFixture?{iosVisionCatalogFixture}:{}), ...(creatorPhotoToolsFixture?{creatorPhotoToolsFixture}:{}), ...(discoveryPracticeFixture?{discoveryPracticeFixture}:{}), ...(fashionContinuationFixture?{fashionContinuationFixture}:{}), ...(catalogNavigationFixture?{catalogNavigationFixture}:{}), ...(analyticsSessionFenceFixture?{analyticsSessionFenceFixture}:{}),...(photoFirstAffinityFixture?{photoFirstAffinityFixture}:{}), ...(productSuggestionRankFixture?{productSuggestionRankFixture}:{}), ...(cloudPrivateCollectionsFixture?{cloudPrivateCollectionsFixture}:{}), ...(reviewedViewerPhotoFixture?{reviewedViewerPhotoFixture}:{}), ...(reviewedViewerWallFixture?{reviewedViewerWallFixture}:{}), ...(reviewedCommunityFixture?{reviewedCommunityFixture}:{}), ...(manufacturerModelFixture?{manufacturerModelFixture}:{}), ...(publicSourceHostFixture?{publicSourceHostFixture}:{}), ...(photoFirstFeedCardFixture?{photoFirstFeedCardFixture}:{}), ...(rootCategoryDirectoryFixture?{rootCategoryDirectoryFixture}:{}), ...(rootCategoryContinuationFixture?{rootCategoryContinuationFixture}:{}), ...(followingContinuationFixture?{followingContinuationFixture}:{}), ...(creatorWallFixture?{creatorWallFixture}:{}), ...(creatorWallExpansionFixture?{creatorWallExpansionFixture}:{}), ...(creatorWallServerPagesFixture?{creatorWallServerPagesFixture}:{}), ...(brandWallFixture?{brandWallFixture}:{}), ...(brandWallServerPagesFixture?{brandWallServerPagesFixture}:{}), ...(relatedWallFixture?{relatedWallFixture}:{}), ...(recognitionLedgerFixture?{recognitionLedgerFixture}:{}), ...(scopedTypedDiscoverFixture?{scopedTypedDiscoverFixture}:{}), ...(searchLedgerFixture?{searchLedgerFixture}:{}), ...(photoHeaderLedgerFixture?{photoHeaderLedgerFixture}:{}), ...(ownerPostRemovalFixture?{ownerPostRemovalFixture}:{}), ...(categoryLedgerFixture?{categoryLedgerFixture}:{}), ...(windowedDiscoverFixture?{windowedDiscoverFixture}:{}), ...(windowedTypedDiscoverFixture?{windowedTypedDiscoverFixture}:{}), ...(foregroundPrintedProductFixture?{foregroundPrintedProductFixture}:{}),...(windowedCategoryFixture?{windowedCategoryFixture}:{}), ...(olderPublicLabelFixture?{olderPublicLabelFixture}:{}), ...(creatorTaggedFitnessFixture?{creatorTaggedFitnessFixture}:{}), ...(creatorTaggedWorkshopFixture?{creatorTaggedWorkshopFixture}:{}), ...(creatorTaggedHomeFixture?{creatorTaggedHomeFixture}:{}), ...(reviewedPrivateCreatorTagsFixture?{reviewedPrivateCreatorTagsFixture}:{}), ...(creatorTaggedEnergyFixture?{creatorTaggedEnergyFixture}:{}), ...(creatorTaggedFoodFixture?{creatorTaggedFoodFixture}:{}), ...(creatorTaggedClothingFixture?{creatorTaggedClothingFixture}:{}), ...(creatorTaggedVehicleFixture?{creatorTaggedVehicleFixture}:{}), ...(creatorTaggedRidingGearFixture?{creatorTaggedRidingGearFixture}:{}), ...(fragrancePrintedFormatFixture?{fragrancePrintedFormatFixture}:{}), ...(watchPrintedReferenceFixture?{watchPrintedReferenceFixture}:{}), ...(fishingPrintedParentFixture?{fishingPrintedParentFixture}:{}), ...(creatorTaggedFragranceFixture?{creatorTaggedFragranceFixture}:{}), ...(creatorTaggedWatchFixture?{creatorTaggedWatchFixture}:{}), ...(creatorTaggedFishingFixture?{creatorTaggedFishingFixture}:{}), ...(creatorTaggedElectronicsFixture?{creatorTaggedElectronicsFixture}:{}), ...(creatorPostContextEditFixture?{creatorPostContextEditFixture}:{}), ...(creatorLabelRelatedFixture?{creatorLabelRelatedFixture}:{}),...(catalogAliasReceiptFixture?{catalogAliasReceiptFixture}:{}), ...(fallbackCanonicalAffinityFixture?{fallbackCanonicalAffinityFixture}:{}), ...(publicPhotoGesturesFixture?{publicPhotoGesturesFixture}:{}), ...(nativeCollectionDragFixture?{nativeCollectionDragFixture}:{}), ...(reviewedGalleryGesturesFixture?{reviewedGalleryGesturesFixture}:{}), ...(receipt ? { receipt, evidenceFor } : {}) };
++    ...(retailBarcodeFixture ? { retailBarcodeFixture } : {}), ...(automaticRetailBarcodeFixture ? { automaticRetailBarcodeFixture } : {}), ...(reviewedNativeNonFoodFixture?{reviewedNativeNonFoodFixture}:{}), ...(typedBarcodeReviewFixture?{typedBarcodeReviewFixture}:{}), ...(syntheticNativeVisualFixture?{syntheticNativeVisualFixture}:{}), ...(typedBarcodeLedgerFixture?{typedBarcodeLedgerFixture}:{}), ...(officialProductSourceFixture?{officialProductSourceFixture}:{}), ...(reviewedWaterCoffeeLabelFixture?{reviewedWaterCoffeeLabelFixture}:{}), ...(reviewedAudioLabelFixture?{reviewedAudioLabelFixture}:{}), ...(reviewedCoffeeParentLabelFixture?{reviewedCoffeeParentLabelFixture}:{}), ...(weakReviewedMakerFixture?{weakReviewedMakerFixture}:{}), ...(reviewedStarterClothingFixture?{reviewedStarterClothingFixture}:{}), ...(reviewedBrandNameHintFixture?{reviewedBrandNameHintFixture}:{}), ...(nativeSizeCopyFixture?{nativeSizeCopyFixture}:{}), ...(iosVisionAdapterFixture?{iosVisionAdapterFixture}:{}), ...(iosVisionCatalogFixture?{iosVisionCatalogFixture}:{}), ...(creatorPhotoToolsFixture?{creatorPhotoToolsFixture}:{}), ...(discoveryPracticeFixture?{discoveryPracticeFixture}:{}), ...(fashionContinuationFixture?{fashionContinuationFixture}:{}), ...(catalogNavigationFixture?{catalogNavigationFixture}:{}), ...(analyticsSessionFenceFixture?{analyticsSessionFenceFixture}:{}),...(photoFirstAffinityFixture?{photoFirstAffinityFixture}:{}), ...(productSuggestionRankFixture?{productSuggestionRankFixture}:{}), ...(cloudPrivateCollectionsFixture?{cloudPrivateCollectionsFixture}:{}), ...(reviewedViewerPhotoFixture?{reviewedViewerPhotoFixture}:{}), ...(reviewedViewerWallFixture?{reviewedViewerWallFixture}:{}), ...(reviewedCommunityFixture?{reviewedCommunityFixture}:{}), ...(manufacturerModelFixture?{manufacturerModelFixture}:{}), ...(publicSourceHostFixture?{publicSourceHostFixture}:{}), ...(photoFirstFeedCardFixture?{photoFirstFeedCardFixture}:{}), ...(rootCategoryDirectoryFixture?{rootCategoryDirectoryFixture}:{}), ...(rootCategoryContinuationFixture?{rootCategoryContinuationFixture}:{}), ...(followingContinuationFixture?{followingContinuationFixture}:{}), ...(creatorWallFixture?{creatorWallFixture}:{}), ...(creatorWallExpansionFixture?{creatorWallExpansionFixture}:{}), ...(creatorWallServerPagesFixture?{creatorWallServerPagesFixture}:{}), ...(brandWallFixture?{brandWallFixture}:{}), ...(brandWallServerPagesFixture?{brandWallServerPagesFixture}:{}), ...(relatedWallFixture?{relatedWallFixture}:{}), ...(recognitionLedgerFixture?{recognitionLedgerFixture}:{}), ...(scopedTypedDiscoverFixture?{scopedTypedDiscoverFixture}:{}), ...(searchLedgerFixture?{searchLedgerFixture}:{}), ...(photoHeaderLedgerFixture?{photoHeaderLedgerFixture}:{}), ...(ownerPostRemovalFixture?{ownerPostRemovalFixture}:{}), ...(categoryLedgerFixture?{categoryLedgerFixture}:{}), ...(windowedDiscoverFixture?{windowedDiscoverFixture}:{}), ...(windowedTypedDiscoverFixture?{windowedTypedDiscoverFixture}:{}), ...(foregroundPrintedProductFixture?{foregroundPrintedProductFixture}:{}),...(windowedCategoryFixture?{windowedCategoryFixture}:{}), ...(olderPublicLabelFixture?{olderPublicLabelFixture}:{}), ...(creatorTaggedFitnessFixture?{creatorTaggedFitnessFixture}:{}), ...(creatorTaggedWorkshopFixture?{creatorTaggedWorkshopFixture}:{}), ...(creatorTaggedHomeFixture?{creatorTaggedHomeFixture}:{}), ...(reviewedPrivateCreatorTagsFixture?{reviewedPrivateCreatorTagsFixture}:{}), ...(creatorTaggedEnergyFixture?{creatorTaggedEnergyFixture}:{}), ...(creatorTaggedFoodFixture?{creatorTaggedFoodFixture}:{}), ...(creatorTaggedClothingFixture?{creatorTaggedClothingFixture}:{}), ...(creatorTaggedVehicleFixture?{creatorTaggedVehicleFixture}:{}), ...(creatorTaggedRidingGearFixture?{creatorTaggedRidingGearFixture}:{}), ...(fragrancePrintedFormatFixture?{fragrancePrintedFormatFixture}:{}), ...(watchPrintedReferenceFixture?{watchPrintedReferenceFixture}:{}), ...(fishingPrintedParentFixture?{fishingPrintedParentFixture}:{}), ...(creatorTaggedFragranceFixture?{creatorTaggedFragranceFixture}:{}), ...(creatorTaggedWatchFixture?{creatorTaggedWatchFixture}:{}), ...(creatorTaggedFishingFixture?{creatorTaggedFishingFixture}:{}), ...(creatorTaggedElectronicsFixture?{creatorTaggedElectronicsFixture}:{}), ...(creatorPostContextEditFixture?{creatorPostContextEditFixture}:{}), ...(creatorLabelRelatedFixture?{creatorLabelRelatedFixture}:{}),...(catalogAliasReceiptFixture?{catalogAliasReceiptFixture}:{}), ...(fallbackCanonicalAffinityFixture?{fallbackCanonicalAffinityFixture}:{}), ...(publicPhotoGesturesFixture?{publicPhotoGesturesFixture}:{}), ...(nativeCollectionDragFixture?{nativeCollectionDragFixture}:{}), ...(reviewedGalleryGesturesFixture?{reviewedGalleryGesturesFixture}:{}), ...(receipt ? { receipt, evidenceFor } : {}) };
+ }
+ 
+ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+   Promise.resolve().then(async () => {
+-    const { paths, captionFixture, taggedComposerFixture, retailBarcodeFixture, automaticRetailBarcodeFixture, reviewedNativeNonFoodFixture, typedBarcodeReviewFixture, syntheticNativeVisualFixture, typedBarcodeLedgerFixture, officialProductSourceFixture, reviewedWaterCoffeeLabelFixture,reviewedAudioLabelFixture, reviewedCoffeeParentLabelFixture, reviewedStarterClothingFixture,reviewedBrandNameHintFixture, nativeSizeCopyFixture,iosVisionAdapterFixture,iosVisionCatalogFixture,creatorPhotoToolsFixture,discoveryPracticeFixture,fashionContinuationFixture,catalogNavigationFixture,analyticsSessionFenceFixture,photoFirstAffinityFixture,productSuggestionRankFixture,cloudPrivateCollectionsFixture,reviewedViewerPhotoFixture,reviewedViewerWallFixture,reviewedCommunityFixture,manufacturerModelFixture,publicSourceHostFixture,photoFirstFeedCardFixture,rootCategoryDirectoryFixture,rootCategoryContinuationFixture,followingContinuationFixture,creatorWallFixture,creatorWallExpansionFixture,creatorWallServerPagesFixture,brandWallFixture,brandWallServerPagesFixture,relatedWallFixture,recognitionLedgerFixture,scopedTypedDiscoverFixture,searchLedgerFixture,photoHeaderLedgerFixture,ownerPostRemovalFixture,categoryLedgerFixture,windowedDiscoverFixture,windowedTypedDiscoverFixture,foregroundPrintedProductFixture,windowedCategoryFixture,olderPublicLabelFixture,creatorTaggedFitnessFixture,creatorTaggedWorkshopFixture,creatorTaggedHomeFixture,reviewedPrivateCreatorTagsFixture,creatorTaggedEnergyFixture,creatorTaggedFoodFixture,creatorTaggedClothingFixture,creatorTaggedVehicleFixture,creatorTaggedRidingGearFixture,fragrancePrintedFormatFixture,watchPrintedReferenceFixture,fishingPrintedParentFixture,creatorTaggedFragranceFixture,creatorTaggedWatchFixture,creatorTaggedFishingFixture,creatorTaggedElectronicsFixture,creatorPostContextEditFixture,creatorLabelRelatedFixture,catalogAliasReceiptFixture,fallbackCanonicalAffinityFixture,publicPhotoGesturesFixture,nativeCollectionDragFixture,reviewedGalleryGesturesFixture, receipt, evidenceFor } = parseNativePilotArgs(process.argv.slice(2));
+-    const fixtures = { captionFixture, taggedComposerFixture, retailBarcodeFixture, automaticRetailBarcodeFixture,reviewedNativeNonFoodFixture,typedBarcodeReviewFixture,syntheticNativeVisualFixture,typedBarcodeLedgerFixture,officialProductSourceFixture,reviewedWaterCoffeeLabelFixture,reviewedAudioLabelFixture,reviewedCoffeeParentLabelFixture,reviewedStarterClothingFixture,reviewedBrandNameHintFixture,nativeSizeCopyFixture,iosVisionAdapterFixture,iosVisionCatalogFixture,creatorPhotoToolsFixture,discoveryPracticeFixture,fashionContinuationFixture,catalogNavigationFixture,analyticsSessionFenceFixture,photoFirstAffinityFixture,productSuggestionRankFixture,cloudPrivateCollectionsFixture,reviewedViewerPhotoFixture,reviewedViewerWallFixture,reviewedCommunityFixture,manufacturerModelFixture,publicSourceHostFixture,photoFirstFeedCardFixture,rootCategoryDirectoryFixture,rootCategoryContinuationFixture,followingContinuationFixture,creatorWallFixture,creatorWallExpansionFixture,creatorWallServerPagesFixture,brandWallFixture,brandWallServerPagesFixture,relatedWallFixture,recognitionLedgerFixture,scopedTypedDiscoverFixture,searchLedgerFixture,photoHeaderLedgerFixture,ownerPostRemovalFixture,categoryLedgerFixture,windowedDiscoverFixture,windowedTypedDiscoverFixture,foregroundPrintedProductFixture,windowedCategoryFixture,olderPublicLabelFixture,creatorTaggedFitnessFixture,creatorTaggedWorkshopFixture,creatorTaggedHomeFixture,reviewedPrivateCreatorTagsFixture,creatorTaggedEnergyFixture,creatorTaggedFoodFixture,creatorTaggedClothingFixture,creatorTaggedVehicleFixture,creatorTaggedRidingGearFixture,fragrancePrintedFormatFixture,watchPrintedReferenceFixture,fishingPrintedParentFixture,creatorTaggedFragranceFixture,creatorTaggedWatchFixture,creatorTaggedFishingFixture,creatorTaggedElectronicsFixture,creatorPostContextEditFixture,creatorLabelRelatedFixture,catalogAliasReceiptFixture,fallbackCanonicalAffinityFixture,publicPhotoGesturesFixture,nativeCollectionDragFixture,reviewedGalleryGesturesFixture };
++    const { paths, captionFixture, taggedComposerFixture, retailBarcodeFixture, automaticRetailBarcodeFixture, reviewedNativeNonFoodFixture, typedBarcodeReviewFixture, syntheticNativeVisualFixture, typedBarcodeLedgerFixture, officialProductSourceFixture, reviewedWaterCoffeeLabelFixture,reviewedAudioLabelFixture, reviewedCoffeeParentLabelFixture,weakReviewedMakerFixture, reviewedStarterClothingFixture,reviewedBrandNameHintFixture, nativeSizeCopyFixture,iosVisionAdapterFixture,iosVisionCatalogFixture,creatorPhotoToolsFixture,discoveryPracticeFixture,fashionContinuationFixture,catalogNavigationFixture,analyticsSessionFenceFixture,photoFirstAffinityFixture,productSuggestionRankFixture,cloudPrivateCollectionsFixture,reviewedViewerPhotoFixture,reviewedViewerWallFixture,reviewedCommunityFixture,manufacturerModelFixture,publicSourceHostFixture,photoFirstFeedCardFixture,rootCategoryDirectoryFixture,rootCategoryContinuationFixture,followingContinuationFixture,creatorWallFixture,creatorWallExpansionFixture,creatorWallServerPagesFixture,brandWallFixture,brandWallServerPagesFixture,relatedWallFixture,recognitionLedgerFixture,scopedTypedDiscoverFixture,searchLedgerFixture,photoHeaderLedgerFixture,ownerPostRemovalFixture,categoryLedgerFixture,windowedDiscoverFixture,windowedTypedDiscoverFixture,foregroundPrintedProductFixture,windowedCategoryFixture,olderPublicLabelFixture,creatorTaggedFitnessFixture,creatorTaggedWorkshopFixture,creatorTaggedHomeFixture,reviewedPrivateCreatorTagsFixture,creatorTaggedEnergyFixture,creatorTaggedFoodFixture,creatorTaggedClothingFixture,creatorTaggedVehicleFixture,creatorTaggedRidingGearFixture,fragrancePrintedFormatFixture,watchPrintedReferenceFixture,fishingPrintedParentFixture,creatorTaggedFragranceFixture,creatorTaggedWatchFixture,creatorTaggedFishingFixture,creatorTaggedElectronicsFixture,creatorPostContextEditFixture,creatorLabelRelatedFixture,catalogAliasReceiptFixture,fallbackCanonicalAffinityFixture,publicPhotoGesturesFixture,nativeCollectionDragFixture,reviewedGalleryGesturesFixture, receipt, evidenceFor } = parseNativePilotArgs(process.argv.slice(2));
++    const fixtures = { captionFixture, taggedComposerFixture, retailBarcodeFixture, automaticRetailBarcodeFixture,reviewedNativeNonFoodFixture,typedBarcodeReviewFixture,syntheticNativeVisualFixture,typedBarcodeLedgerFixture,officialProductSourceFixture,reviewedWaterCoffeeLabelFixture,reviewedAudioLabelFixture,reviewedCoffeeParentLabelFixture,weakReviewedMakerFixture,reviewedStarterClothingFixture,reviewedBrandNameHintFixture,nativeSizeCopyFixture,iosVisionAdapterFixture,iosVisionCatalogFixture,creatorPhotoToolsFixture,discoveryPracticeFixture,fashionContinuationFixture,catalogNavigationFixture,analyticsSessionFenceFixture,photoFirstAffinityFixture,productSuggestionRankFixture,cloudPrivateCollectionsFixture,reviewedViewerPhotoFixture,reviewedViewerWallFixture,reviewedCommunityFixture,manufacturerModelFixture,publicSourceHostFixture,photoFirstFeedCardFixture,rootCategoryDirectoryFixture,rootCategoryContinuationFixture,followingContinuationFixture,creatorWallFixture,creatorWallExpansionFixture,creatorWallServerPagesFixture,brandWallFixture,brandWallServerPagesFixture,relatedWallFixture,recognitionLedgerFixture,scopedTypedDiscoverFixture,searchLedgerFixture,photoHeaderLedgerFixture,ownerPostRemovalFixture,categoryLedgerFixture,windowedDiscoverFixture,windowedTypedDiscoverFixture,foregroundPrintedProductFixture,windowedCategoryFixture,olderPublicLabelFixture,creatorTaggedFitnessFixture,creatorTaggedWorkshopFixture,creatorTaggedHomeFixture,reviewedPrivateCreatorTagsFixture,creatorTaggedEnergyFixture,creatorTaggedFoodFixture,creatorTaggedClothingFixture,creatorTaggedVehicleFixture,creatorTaggedRidingGearFixture,fragrancePrintedFormatFixture,watchPrintedReferenceFixture,fishingPrintedParentFixture,creatorTaggedFragranceFixture,creatorTaggedWatchFixture,creatorTaggedFishingFixture,creatorTaggedElectronicsFixture,creatorPostContextEditFixture,creatorLabelRelatedFixture,catalogAliasReceiptFixture,fallbackCanonicalAffinityFixture,publicPhotoGesturesFixture,nativeCollectionDragFixture,reviewedGalleryGesturesFixture };
+     const destination = receipt ? await nativeReceiptDestination(repo, receipt) : null;
+     const before = destination ? readNativePilotIdentity(repo, evidenceFor, paths) : null;
+     const verified = await checkNativePilot(paths, fixtures);
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 56f32e8..739cca7 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -9,7 +9,7 @@ export function canonicalCategoryScenario(mode){
+ }
+ 
+ 
+-export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufacturerModelMode="",knownBrandMode="",repCreatorViewerJourney=false,homeCreatorViewerJourney=false,clothingMode="",socketSetMode="",workshopPackageSourceMode="",ridingGearMode=""}={}){
++export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufacturerModelMode="",knownBrandMode="",repCreatorViewerJourney=false,homeCreatorViewerJourney=false,clothingMode="",socketSetMode="",workshopPackageSourceMode="",ridingGearMode="",weakMakerGuidanceMode=""}={}){
+  if(mode==="workshop-tagged"&&["on","off","mixed"].includes(ridingGearMode))return "riding-gear-"+ridingGearMode;
+  if(mode==="workshop-tagged"&&["gearwrench-package-source","gearwrench-package-source-off"].includes(workshopPackageSourceMode))return workshopPackageSourceMode;
+  if(mode==="workshop-tagged"&&["tekton","gearwrench","gearwrench-off"].includes(socketSetMode))return socketSetMode;
+@@ -17,6 +17,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(["starter-barbour","starter-barbour-off","starter-llbean","starter-llbean-off","starter-rei","starter-rei-off","starter-buck","starter-buck-off","starter-fjallraven","starter-fjallraven-off","starter-arc-atom","starter-arc-atom-off"].includes(clothingMode))return clothingMode;
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+  if(["llbean-manual","llbean-manual-off"].includes(knownBrandMode))return knownBrandMode;
++ if(knownBrandMode==="arai-helmet-manual"&&["on","off"].includes(weakMakerGuidanceMode))return "weak-maker-guidance-"+weakMakerGuidanceMode;
+  if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"){
+   if(["mitutoyo-legacy","mitutoyo-legacy-off","starrett-manual","starrett-manual-off"].includes(knownBrandMode))return knownBrandMode;
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 6dabeef..51bb4c2 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -314,6 +314,8 @@ const baseSuites = Object.freeze({
+   webkitPrintedExpandedNameHintReview:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"namehint",PENCHANT_SMOKE_CROSS_NICHE_NAME_HINT:"2",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
+   printedNameHintReview:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"namehint",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
+   printedNameHintReviewOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"namehint-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
++  weakMakerGuidanceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"arai-helmet-manual",PENCHANT_SMOKE_WEAK_MAKER_GUIDANCE:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  weakMakerGuidanceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"arai-helmet-manual",PENCHANT_SMOKE_WEAK_MAKER_GUIDANCE:"off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   shoeiPrintedMakerPublish:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"shoei-helmet-manual",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   araiPrintedMakerPublish:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"arai-helmet-manual",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   araiPrintedMakerPublishOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"arai-helmet-manual-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+@@ -1832,6 +1834,8 @@ const webkitPhotoPilotParity = Object.freeze({
+   webkitParityCreatorGearwrenchSocketSetViewer:"creatorGearwrenchSocketSetViewer",
+   webkitParityOwnerPostRemovalConfirm:"ownerPostRemovalConfirm",
+   webkitParityOwnerPostRemovalLost:"ownerPostRemovalLost",
++  webkitParityWeakMakerGuidanceOn:"weakMakerGuidanceOn",
++  webkitParityWeakMakerGuidanceOff:"weakMakerGuidanceOff",
+   webkitParityShoeiPrintedMakerPublish:"shoeiPrintedMakerPublish",
+   webkitParityAraiPrintedMakerPublish:"araiPrintedMakerPublish",
+   webkitParityAraiPrintedMakerPublishOff:"araiPrintedMakerPublishOff",
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index 2f44079..3ea5920 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -71,3 +71,9 @@ test("riding gear must reach its dedicated exact creator-to-viewer endpoint",()=
+ test("helmet printed-name on and off journeys require their own confirmation and publish endpoint",()=>{
+  for(const knownBrandMode of ["shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);
+ });
++
++test("weak maker guidance variants require their own whole posting endpoint",()=>{
++ for(const weakMakerGuidanceMode of ["on","off"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode:"arai-helmet-manual",weakMakerGuidanceMode}),"weak-maker-guidance-"+weakMakerGuidanceMode);
++ assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode:"arai-helmet-manual-off",weakMakerGuidanceMode:"on"}),"arai-helmet-manual-off");
++ assert.equal(requiredCreatorJourneyEndpoint(null,{weakMakerGuidanceMode:"on"}),null);
++});
+diff --git a/scripts/test-check-native-pilot.mjs b/scripts/test-check-native-pilot.mjs
+index f0c1974..1192af7 100644
+--- a/scripts/test-check-native-pilot.mjs
++++ b/scripts/test-check-native-pilot.mjs
+@@ -489,3 +489,15 @@ test("riding gear native fixture is separately opted in with no inherited hosted
+  assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,"http://127.0.0.1:54321");
+  for(const name of ["CREATOR_TAGGED_WORKSHOP_BROWSE","CREATOR_TAGGED_PARTS_BROWSE","CREATOR_TAGGED_VEHICLE_BROWSE","REVIEWED_PRIVATE_CREATOR_TAGS"])assert.equal(env["EXPO_PUBLIC_PENCHANT_"+name],undefined);
+ });
++
++test("weak reviewed maker guidance fixture is explicit, uses iOS Vision only and never inherits hosted flags",()=>{
++ const flag="EXPO_PUBLIC_PENCHANT_LOCAL_WEAK_REVIEWED_MAKER_GUIDANCE";
++ assert.equal(offlineNativeEnvironment({[flag]:"1"},"/tmp")[flag],undefined);
++ const opts=parseNativePilotArgs(["--ios-vision-adapter-fixture","--weak-reviewed-maker-guidance-fixture",sourcePath]);
++ assert.equal(opts.weakReviewedMakerFixture,true);
++ assert.throws(()=>parseNativePilotArgs(["--weak-reviewed-maker-guidance-fixture","--weak-reviewed-maker-guidance-fixture",sourcePath]),/repeated/);
++ const env=offlineNativeEnvironment({EXPO_PUBLIC_SUPABASE_URL:"https://untrusted.invalid"},"/tmp",opts);
++ assert.equal(env[flag],"1");assert.equal(env.EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW,"1");
++ assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,"http://127.0.0.1:54321");
++ assert.equal(env.EXPO_PUBLIC_PENCHANT_LOCAL_WEAK_REVIEWED_LABEL_DIAGNOSTIC,undefined);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 1b83103..d88db90 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -301,6 +301,7 @@ const socketSetMode=process.env.PENCHANT_SMOKE_SOCKET_SET_CREATOR;
+ const socketSourceMode=process.env.PENCHANT_SMOKE_SOCKET_SOURCE;
+ const workshopPackageSourceMode=process.env.PENCHANT_SMOKE_WORKSHOP_PACKAGE_SOURCE_JOURNEY;
+ const ridingGearMode=process.env.PENCHANT_SMOKE_RIDING_GEAR_CREATOR;
++const weakMakerGuidanceMode=process.env.PENCHANT_SMOKE_WEAK_MAKER_GUIDANCE;
+ const homeCreatorViewerJourney=process.env.PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER==="1";
+ const homeCreatorCollectionJourney=process.env.PENCHANT_SMOKE_HOME_CREATOR_COLLECTION_JOURNEY==="1";
+ const fashionCatalogFunnel=process.env.PENCHANT_SMOKE_FASHION_CATALOG_FUNNEL==="1";
+@@ -730,6 +731,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(creatorFishingMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorFishingMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FISHING_BROWSE:"1"}:{}),...(creatorFishingMode==="older"?{EXPO_PUBLIC_PENCHANT_PAGED_FOR_YOU_FEED:"1",EXPO_PUBLIC_PENCHANT_PAGED_CATEGORY_PHOTOS:"1"}:{})}:{}),
+       ...(process.env.PENCHANT_SMOKE_OUTDOOR_PACKAGE_VIEWER==="1"?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CAMPING_BROWSE:"1"}:{}),
+       ...(socketSourceMode==="on"||yetiSourceJourney==="on"||otterBoxSourceJourney==="on"||sharkSourceJourney==="on"||goveePrintedMode||djPrintedMode||(coffeeEquipmentTypedSource==="on"||coffeeEquipmentTypedSource==="hario-on")||keurigTypedSource==="on"||jblHomeAudioSource==="on"||jblHomeAudioCreator==="on"||keurigCreatorJourney==="on"||coffeeEquipmentCreator==="on"?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...(weakMakerGuidanceMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_WEAK_REVIEWED_MAKER_GUIDANCE:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_WEAK_REVIEWED_LABEL_DIAGNOSTIC==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_WEAK_REVIEWED_LABEL_DIAGNOSTIC:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_KLIPSCH_GENERATION_DIAGNOSTIC==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_KLIPSCH_GENERATION_DIAGNOSTIC:"1"}:{}),
+       ...(boPrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_BANG_OLUFSEN_PRINTED_PARENT_REVIEW:"1"}:{}),
+@@ -1410,7 +1412,7 @@ test(discoveryPhotoRecovery
+   : "real web app: sign in, browse, save, reload, open a store, report, block or unblock a seller, follow or unfollow, publish and edit with retry, and verify the deletion gate", {
+   timeout: FIXTURE_WEB_CASE_LIMIT_MS,
+ }, async (testContext) => {
+-  const requiredEndpoint=requiredCreatorJourneyEndpoint(canonicalCategoryMode,{officialPageMode,manufacturerModelMode,knownBrandMode,repCreatorViewerJourney,homeCreatorViewerJourney,clothingMode:process.env.PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING,socketSetMode,workshopPackageSourceMode,ridingGearMode});
++  const requiredEndpoint=requiredCreatorJourneyEndpoint(canonicalCategoryMode,{officialPageMode,manufacturerModelMode,knownBrandMode,repCreatorViewerJourney,homeCreatorViewerJourney,clothingMode:process.env.PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING,socketSetMode,workshopPackageSourceMode,ridingGearMode,weakMakerGuidanceMode});
+   let completedEndpoint=null;
+   const completeCreatorEndpoint=name=>{if(requiredEndpoint){assert.equal(name,requiredEndpoint);assert.equal(completedEndpoint,null);completedEndpoint=name;}};
+   if(requiredEndpoint)testContext.after(()=>assert.equal(completedEndpoint,requiredEndpoint,"the named creator workflow must reach its own terminal checks"));
+@@ -18164,7 +18166,21 @@ test(discoveryPhotoRecovery
+           const original=await raster([maker.toUpperCase()]),competing=await raster(["SHOEI","ARAI"]);
+           const use=button("Use printed brand: "+maker),negative=visibleText("No supported product label was recognized. Your photo and caption are unchanged.");
+           await pickPhoto(original,"fixture-riding-gear-maker.png");
+-          if(off){await negative.waitFor();assert.equal(await use.count(),0);}
++          if(weakMakerGuidanceMode){
++            assert.ok(!shoei&&!off&&["on","off"].includes(weakMakerGuidanceMode));
++            const guide=visibleText("A printed brand name was not clear enough to confirm. Crop closer around the name or enter the brand yourself.");
++            const assertWeak=async()=>{
++              await negative.waitFor();assert.equal(await use.count(),0);
++              if(weakMakerGuidanceMode==="on")await guide.waitFor();else assert.equal(await guide.count(),0);
++              assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),postTitle);assert.equal(await button("Use label suggestion").count(),0);assert.equal(publishWrites,0);
++            };
++            await assertWeak();
++            await pickPhoto(await raster(["SHOEI"]),"fixture-weak-maker-strong-replacement.png");await button("Use printed brand: SHOEI").waitFor();assert.equal(await guide.count(),0);assert.equal(await brand.inputValue(),"");
++            await pickPhoto(competing,"fixture-weak-maker-competing-replacement.png");
++            const multi=button("Choose printed brand: SHOEI");await multi.or(negative).first().waitFor();assert.equal(await guide.count(),0);assert.equal(await use.count(),0);assert.equal(await brand.inputValue(),"");
++            await pickPhoto(await raster(["UNREVIEWED LABEL"]),"fixture-weak-maker-unknown-replacement.png");await negative.waitFor();assert.equal(await guide.count(),0);assert.equal(await brand.inputValue(),"");
++            await pickPhoto(original,"fixture-weak-maker-return.png");await assertWeak();
++          }else if(off){await negative.waitFor();assert.equal(await use.count(),0);}
+           else{
+             await use.or(negative).first().waitFor();
+             if(shoei)await use.waitFor(); // Independently verified strong printed name.
+@@ -18186,7 +18202,7 @@ test(discoveryPhotoRecovery
+           await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
+           assert.equal(await page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}).inputValue(),"");assert.equal(await button("Add official product page").count(),0);
+           assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
+-          await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,parent,{id:null,category:"automotive"});completeCreatorEndpoint(knownBrandMode);return;
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,parent,{id:null,category:"automotive"});completeCreatorEndpoint(weakMakerGuidanceMode?"weak-maker-guidance-"+weakMakerGuidanceMode:knownBrandMode);return;
+         }
+         if(["ducati-family-manual","honda-family-manual","honda-family-manual-off"].includes(knownBrandMode)){
+           const isDucati=knownBrandMode==="ducati-family-manual";
+diff --git a/scripts/test-weak-reviewed-maker-guidance.mjs b/scripts/test-weak-reviewed-maker-guidance.mjs
+new file mode 100644
+index 0000000..2911cec
+--- /dev/null
++++ b/scripts/test-weak-reviewed-maker-guidance.mjs
+@@ -0,0 +1,62 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {hasWeakReviewedPrintedMaker,weakReviewedMakerHelp,localKnownPrintedBrand,LOCAL_WEAK_REVIEWED_MAKER_GUIDANCE} from "../lib/localKnownPrintedBrand.ts";
++import {localLabelNoMatchHelp,localLabelNoMatchReason,localAutomaticLabelPick,localWebLabelSuggestion} from "../lib/localWebLabelSuggestion.ts";
++import {reviewNativeVisionPhoto,reviewNativeVisionRegion} from "../lib/nativeVisionLabelPolicy.ts";
++const line=(text,confidence=.88)=>({text,confidence});
++const weak=[line("ARAI")];
++const weakWithFamily=[...weak,line("CONTOUR-X",.92)];
++const strong=[line("SHOEI",.96)];
++const competing=[...weak,...strong];
++const source={uri:"file:///cache/synthetic-label.png",width:1500,height:700,fileSize:8192};
++const base={photo:source,stillCurrent:()=>true,signal:new AbortController().signal,automatic:true,autoFill:true,allowKnownBrandReview:true};
++test("weak maker help is a boolean about exact weak name evidence, never an identity proposal",()=>{
++ assert.equal(hasWeakReviewedPrintedMaker(weak,true),true);
++ assert.equal(hasWeakReviewedPrintedMaker(weakWithFamily,true),true);
++ assert.equal(hasWeakReviewedPrintedMaker([line("ARAI",.85)],true),true);
++ assert.equal(hasWeakReviewedPrintedMaker([line("ARAI",.939)],true),true);
++ assert.equal(hasWeakReviewedPrintedMaker(weak,false),false);
++ assert.equal(hasWeakReviewedPrintedMaker(weak),LOCAL_WEAK_REVIEWED_MAKER_GUIDANCE);
++ for(const evidence of [
++  [],[line("ARAI",.8499)],[line("ARAI",.94)],[line("ARAI",Infinity)],[line("ARAIISH")],[line("ARAI CORSAIR-X")],[line("CORSAIR-X")],
++  strong,competing,[...weak,line("CORSAIR-X",.89)],[line("ARAI",.88),line("SHOEI",.76)],[line("ARAI"),line("OXO",.63)],[line("ARAI"),line("SHOEI",.88)],[line("STANLEY")],
++  [line("ARAI"),line("ARAI",.96)],[line("ARAI"),line("sensitive@example.invalid",.6)],[line("ARAI"),line("https://example.invalid")],[line("ARAI"),line("x",Infinity)],
++  [null,...weak],Array.from({length:33},()=>line("ARAI")),[line("OXO")],
++ ])assert.equal(hasWeakReviewedPrintedMaker(evidence,true),false,JSON.stringify(evidence));
++ for(const evidence of [weak,weakWithFamily]){
++  assert.equal(localKnownPrintedBrand(evidence),null);
++  assert.equal(localWebLabelSuggestion(evidence),null);
++  assert.equal(localAutomaticLabelPick(evidence),null);
++ }
++ assert.doesNotMatch(weakReviewedMakerHelp,/ARAI|SHOEI|CORSAIR|0\.88|https?:|\bID\b/i);
++});
++test("browser failure help is only enabled deliberately and keeps stronger reasons first",()=>{
++ const expected=LOCAL_WEAK_REVIEWED_MAKER_GUIDANCE?"weak-reviewed-maker":"unreviewed-match";
++ assert.equal(localLabelNoMatchReason(weak),expected);
++ assert.equal(localLabelNoMatchReason(weakWithFamily,"automotive"),expected);
++ assert.equal(localLabelNoMatchHelp["weak-reviewed-maker"],weakReviewedMakerHelp);
++ assert.equal(localLabelNoMatchReason(competing),"competing-maker");
++ assert.equal(localLabelNoMatchReason([...weak,line("CORSAIR-X",.89)]),"competing-maker");
++ assert.equal(localLabelNoMatchReason(strong),"unreviewed-match");
++ assert.equal(localLabelNoMatchReason([line("ARAI",.7)]),"unclear-text");
++ assert.equal(localLabelNoMatchReason([]),"no-text");
++ assert.equal(localLabelNoMatchReason([line("SONY",.99),line("ILCE-7M4",.99)],"food-drink"),"category-conflict");
++});
++test("native selected-photo and explicit region return only generic weak-maker guidance, on or off",async()=>{
++ const read=async()=>({labels:weak});
++ const result=await reviewNativeVisionPhoto({...base,read});
++ assert.deepEqual(result,LOCAL_WEAK_REVIEWED_MAKER_GUIDANCE?{state:"empty",weakMakerGuidance:true}:{state:"empty"});
++ const region={left:.1,top:.1,width:.8,height:.8};
++ const cropped=await reviewNativeVisionRegion({...base,region,read});
++ assert.deepEqual(cropped,result);
++ const strongResult=await reviewNativeVisionPhoto({...base,read:async()=>({labels:strong})});
++ assert.equal(strongResult.state,"empty");
++ assert.equal(strongResult.weakMakerGuidance,undefined);
++ const conflict=await reviewNativeVisionPhoto({...base,read:async()=>({labels:competing})});
++ assert.equal(conflict.state,"empty");assert.equal(conflict.weakMakerGuidance,undefined);assert.equal(conflict.uncertainPrintedName,true);
++ const malformed=await reviewNativeVisionPhoto({...base,read:async()=>({labels:[...weak,line("bad",Infinity)]})});
++ assert.deepEqual(malformed,{state:"empty"});
++ assert.deepEqual(await reviewNativeVisionPhoto({...base,stillCurrent:()=>false,read}),{state:"stale"});
++ const product=await reviewNativeVisionPhoto({...base,read:async()=>({labels:[line("RED BULL ENERGY DRINK",.99)]})});
++ assert.equal(product.state,"ready");assert.equal(product.weakMakerGuidance,undefined);
++});

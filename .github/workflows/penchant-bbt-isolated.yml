@@ -22,12 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Arai explicit sparse retry calibration Chromium
+          - group: Weak maker guidance on and off Chromium
             engine: chromium
             mode: app
-          - group: Arai explicit sparse retry calibration WebKit
+            suites: '--suite weakMakerGuidanceOn --suite weakMakerGuidanceOff --keep-going'
+          - group: Weak maker guidance on and off WebKit
             engine: webkit
             mode: app
+            suites: '--suite webkitParityWeakMakerGuidanceOn --suite webkitParityWeakMakerGuidanceOff --keep-going'
+          - group: Weak maker privacy and paired iOS source-map policy
+            engine: policy
+            mode: policy
+            suites: ''
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -6259,6 +6265,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact two-file local sparse retry diagnostic overlay; no runtime changes.")
           PYOVERLAY
+      - name: Verify exact weak reviewed maker guidance overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/weak-reviewed-maker-guidance")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="2e67461a5a89a483144c65f1973e1a2f740e6bf8c6f90b1b0a202c5f5fc89b13" and len(m["files"])==12
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="022684bb192e17eeb92e3b2f3ca4289b0c97bd6586ea9fcd9c5687b9f31aa733"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"], f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified 12 exact weak-reviewed-maker guidance overlay files.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -6275,15 +6302,24 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify seven actual generated adjacent labels with explicit sparse retry
-        timeout-minutes: 5
-        env:
-          ENGINE: ${{ matrix.engine }}
+      - name: Verify weak maker guidance phone policy on and off with isolated native source maps
+        if: matrix.mode == 'policy'
+        timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          if [ "$ENGINE" = webkit ]; then
-            export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
-          fi
+          TESTS='scripts/test-local-known-printed-brand.mjs scripts/test-local-web-label-input.mjs scripts/test-native-vision-label-policy.mjs scripts/test-native-label-region.mjs scripts/test-check-native-pilot.mjs scripts/test-canonical-mode-routing.mjs scripts/test-weak-reviewed-maker-guidance.mjs'
+          node --test $TESTS
+          EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW=1 EXPO_PUBLIC_PENCHANT_LOCAL_WEAK_REVIEWED_MAKER_GUIDANCE=1 node --test $TESTS
+          npx --no-install tsc --noEmit
+          node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture --weak-reviewed-maker-guidance-fixture "app/(tabs)/upload.tsx"
+      - name: Verify weak maker guide through photo replacement, manual confirmation and independent viewer
+        if: matrix.mode == 'app'
+        timeout-minutes: 12
+        env:
+          SUITES: ${{ matrix.suites }}
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-loopback-route-transport.mjs
           npm ci --ignore-scripts --no-audit --no-fund --prefix tools/local-label-ocr
           node tools/local-label-ocr/stage-assets.mjs
-          node --test scripts/test-browser-arai-local-corroboration-probe.mjs
+          timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs $SUITES
