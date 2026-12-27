@@ -1,0 +1,99 @@
+{
+  "baseOverlaySha256": "79ecff951baef9aeb3746841b22cf860883079f28b5a869058d5e35bc2c06f21",
+  "sourceCommit": "679ceff909cb0c2d66ae3656372a25599392181c",
+  "baseSource": "077c0f2c0d3b69357d4c031cc64ad0e8b7058750",
+  "patchSha256": "81d0660cbdfc5069075df61801862c888082d5c2c050864a83acb7a6c19df22d",
+  "manualModelChoicesOnly": true,
+  "files": [
+    {
+      "path": "catalog-data/electronics/lg.json",
+      "beforeSha256": "518144b36fe27e2dd5a933f224ecdd43f9cc25fea325e7d634f7a924c513566e",
+      "afterSha256": "c3bac468784c644ca7002c71511aa3754679e27b0190c190f02ee036d383eb39"
+    },
+    {
+      "path": "catalog-data/electronics/samsung.json",
+      "beforeSha256": "9607bce59599afa4a85fe4f2638371205fbdf463c46e6b743c4ef6d6b1ec0182",
+      "afterSha256": "eb2ceb300014feddb5257c090e6441e442af0aed200aa86d22d86bca4149aa51"
+    },
+    {
+      "path": "catalog-data/electronics/sony.json",
+      "beforeSha256": "756bee11384e34c02ce5a0108c2d03f75d63b9f99c1891cc642a8d2e344ab2df",
+      "afterSha256": "fc94d255824c778422345107a96a4639f11899ad25273d1d6909429ab2a73584"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "04a3d61796ecf7b54ea3ad437d117dced90c9558adce8289360db769aef6ad4b",
+      "afterSha256": "5be19474ad325b7872c6e17162f26959b09b321b441827e88a27f99bb3a20f7e"
+    },
+    {
+      "path": "lib/localMarkedModelGuidance.ts",
+      "beforeSha256": "d18bf0b13246ff89357b377c1c907b6d2833b1119166af9ede4f47111be8f18c",
+      "afterSha256": "cbb8f2bdd75997a22fc9a64272d0a169c293e603c7e2e0de77de16dda7ee9f57"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "2426cec7e2e17e6877b9755b432716073ef3798079c74ef22180da3706ce487f",
+      "afterSha256": "421b10fdd147345205c7bd2b3e65d0c40b1837253f7fd271ca7c7805369f5668"
+    },
+    {
+      "path": "scripts/build-reviewed-manufacturer-model-roster.mjs",
+      "beforeSha256": "ce9e131e86b4ae7c6b930becf22d3b32e164c568bb1a46cdea6746e009402a10",
+      "afterSha256": "eecff2617e2d50f8e0137963002a359c171f56d60caa1a56968144f358dc5086"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "8571b9fbe930974e6fbc77b475edd127956ac19667cd03a27ca88b91c3fdc283",
+      "afterSha256": "6743fd37b607d5cab6a14b804a58110e91084a3af6ab286b5ee893dbd2496848"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "3ecd311baf9859de22a835754a892872fbc8e7bd9204128668aa7b065b228e3f",
+      "afterSha256": "315a316a51364fe946028044d02eba926df05cfc5430eee7ea5ab17abc75a29e"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "37bbb016232502c468c0b0dafa49e5ac80f97fa45803a8b0471c6c2e58f30683",
+      "afterSha256": "47e0c4bf42a8f73a4fe25b9b379f5d8bab3336220fb84a1a7dff45b61916946c"
+    },
+    {
+      "path": "scripts/staging/read-television-model-catalog-readiness.sql",
+      "beforeSha256": "66125a77f842fed219832acfecab75448bb7689c4e0bc7f02b499ceabb238be0",
+      "afterSha256": "5eeb12456e12f22a55710dc8f417489d9d2fbb9a4b1c0132af3465563ad2c928"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "4755b7ab61e440903da7e4565cde5556039342ffcabd2344458f681a119d6a40",
+      "afterSha256": "4af806a97f94bf9e67626a30750b2af997ec12d3b973744724f441a57e7181d1"
+    },
+    {
+      "path": "scripts/test-creator-label-related-photos.mjs",
+      "beforeSha256": "bcc1c1955763b1f102e7fc93b5a1cf3ad15e1eb69428d280fccee2494697d58e",
+      "afterSha256": "e72a9487401eef2a3352753c67ffeac3fa4b931004415db75ed14cbcd0707b68"
+    },
+    {
+      "path": "scripts/test-creator-tagged-fitness-browse.mjs",
+      "beforeSha256": "4d368b848a60fbf11dc66c9eab87548c0fc1957cdf3350835ab736476e5e4fbd",
+      "afterSha256": "dde893876ed716d3c75c4719600d9ad1c2fc35f5e3774a3d324e5e1ce926455e"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "ee1bb174243be871ce5dee6a18166a4ac38ebd01b651f9cf05312c575b192a75",
+      "afterSha256": "d90a2371d2f0484dc2ca1f3cac1a3c1454fb84084e27f059b9633ccf98e22283"
+    },
+    {
+      "path": "scripts/test-reviewed-television-model-catalog.mjs",
+      "beforeSha256": "ae7809399c16dc6246e59bca7498ba4f2ed6f1fdab6e8cdb72e8c0a7072031d7",
+      "afterSha256": "d6d57f68a5066cc0fc85dd13d4911915e6de592493773ddc8823d4884077ba03"
+    },
+    {
+      "path": "scripts/test-staging-television-model-catalog-readiness.mjs",
+      "beforeSha256": "317148ac838ffd45d730504ae7c8d5f386194faa4b609363cb69d17982712775",
+      "afterSha256": "cc8de70dc857e02dd780c0c15e5cee63aed1a1ed50c516b3be1c41eca28fa9a2"
+    },
+    {
+      "path": "scripts/test-unconfirmed-marked-model-guidance.mjs",
+      "beforeSha256": "b65140d45d74f121802e7a4436bd8e6516c42a08f4f193b0924c73308a49ddc3",
+      "afterSha256": "7002101b551793903913b0bacb7beb883e3602e7cca4d357b998cf56ef8f1789"
+    }
+  ]
+}

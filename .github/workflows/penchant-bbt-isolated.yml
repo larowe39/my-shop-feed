@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Unconfirmed marked model guidance Chromium
+          - group: Major television maker exact creator viewer Chromium
             engine: chromium
             mode: app
-            suites: '--suite televisionHisenseModelGuidanceOn --suite televisionTclModelGuidanceOn --suite televisionTclModelGuidanceOff --keep-going'
-          - group: Unconfirmed marked model guidance WebKit
+            suites: '--suite televisionSamsungCreatorViewer --suite televisionLgCreatorViewer --suite televisionSonyCreatorViewer --keep-going'
+          - group: Major television maker exact creator viewer WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitTelevisionHisenseModelGuidanceOn --suite webkitTelevisionHisenseModelGuidanceOff --suite webkitTelevisionTclModelGuidanceOff --keep-going'
-          - group: Unconfirmed marked model and private native source policy
+            suites: '--suite webkitTelevisionSamsungCreatorViewer --suite webkitTelevisionLgCreatorViewer --suite webkitTelevisionSonyCreatorViewer --keep-going'
+          - group: Major television model catalog and source policy
             engine: policy
             mode: policy
             suites: ''
@@ -6770,6 +6770,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified nine exact source-only marked model guidance files; private recognition draft excluded.")
           PYOVERLAY
+      - name: Verify exact source-reviewed major television model overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/major-television-models")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert m["sourceCommit"]=="679ceff909cb0c2d66ae3656372a25599392181c" and m["baseSource"]=="077c0f2c0d3b69357d4c031cc64ad0e8b7058750"
+          assert m["baseOverlaySha256"]=="79ecff951baef9aeb3746841b22cf860883079f28b5a869058d5e35bc2c06f21"
+          assert len(m["files"])==18 and m["manualModelChoicesOnly"] is True
+          assert sha(patch)==m["patchSha256"]=="81d0660cbdfc5069075df61801862c888082d5c2c050864a83acb7a6c19df22d"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("lib/","scripts/","catalog-data/"))
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified eighteen exact source-only television manual model files. No identity or automatic model promotion.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -6786,18 +6808,21 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact unconfirmed model guidance and existing recognition policies
+      - name: Verify exact major television maker models and photo lanes
         if: matrix.mode == 'policy'
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-check-native-pilot.mjs scripts/test-native-vision-label-policy.mjs scripts/test-weak-reviewed-maker-guidance.mjs scripts/test-recognition-diagnostic-ledger.mjs scripts/test-reviewed-television-model-catalog.mjs scripts/test-reviewed-manufacturer-model-text.mjs
+          node scripts/validate-catalog-data.js
+          node scripts/sync-upload-catalog-starter.mjs --check
+          node scripts/reviewed-catalog-baseline.mjs --check
+          node scripts/build-reviewed-manufacturer-model-roster.mjs --check
+          node --test scripts/test-reviewed-television-model-catalog.mjs scripts/test-staging-television-model-catalog-readiness.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-creator-label-related-photos.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-manufacturer-model-text.mjs scripts/test-upload-product-suggestion-rank.mjs scripts/test-reviewed-catalog-baseline.mjs
           EXPO_PUBLIC_PENCHANT_LOCAL_MARKED_MODEL_GUIDANCE=1 EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=1 node --test scripts/test-unconfirmed-marked-model-guidance.mjs
           EXPO_PUBLIC_PENCHANT_LOCAL_MARKED_MODEL_GUIDANCE=0 EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=1 node --test scripts/test-unconfirmed-marked-model-guidance.mjs
-          node scripts/build-reviewed-manufacturer-model-roster.mjs --check
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --manufacturer-model-fixture "app/(tabs)/upload.tsx"
-      - name: Verify actual local unconfirmed label, manual creator and independent returning viewer
+          node scripts/check-native-pilot.mjs --manufacturer-model-fixture --creator-tagged-electronics-fixture --tagged-composer-fixture "app/(tabs)/upload.tsx" "app/category/[category].tsx" lib/creatorTaggedFitnessBrowse.ts
+      - name: Verify exact typed major television maker creator and independent returning viewer
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:

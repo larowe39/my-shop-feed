@@ -1,0 +1,574 @@
+diff --git a/catalog-data/electronics/lg.json b/catalog-data/electronics/lg.json
+index 173f1164..8006fb22 100644
+--- a/catalog-data/electronics/lg.json
++++ b/catalog-data/electronics/lg.json
+@@ -38,6 +38,14 @@
+         "audio",
+         "headphones"
+       ]
++    },
++    {
++      "slug": "television-models",
++      "name": "Television Models",
++      "subcategoryPath": [
++        "televisions",
++        "television-models"
++      ]
+     }
+   ],
+   "products": [
+@@ -144,6 +152,42 @@
+         "LG Tone Free FP9"
+       ],
+       "variants": []
++    },
++    {
++      "slug": "lg-oled65c5pua",
++      "name": "C5 OLED TV OLED65C5PUA",
++      "family": "television-models",
++      "subcategoryPath": [
++        "televisions",
++        "television-models"
++      ],
++      "modelNumber": "OLED65C5PUA",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.lg.com/us/tvs/lg-oled65c5pua-oled-4k-tv",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "exact-product-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "lg-oled77c5pua",
++      "name": "C5 OLED TV OLED77C5PUA",
++      "family": "television-models",
++      "subcategoryPath": [
++        "televisions",
++        "television-models"
++      ],
++      "modelNumber": "OLED77C5PUA",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.lg.com/us/tvs/lg-oled77c5pua-oled-4k-tv",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "exact-product-page"
++      },
++      "variants": []
+     }
+   ]
+ }
+diff --git a/catalog-data/electronics/samsung.json b/catalog-data/electronics/samsung.json
+index b49ca106..0d59f8e5 100644
+--- a/catalog-data/electronics/samsung.json
++++ b/catalog-data/electronics/samsung.json
+@@ -38,6 +38,14 @@
+         "audio",
+         "headphones"
+       ]
++    },
++    {
++      "slug": "television-models",
++      "name": "Television Models",
++      "subcategoryPath": [
++        "televisions",
++        "television-models"
++      ]
+     }
+   ],
+   "products": [
+@@ -252,6 +260,42 @@
+       "status": "active",
+       "aliases": [],
+       "variants": []
++    },
++    {
++      "slug": "samsung-qn65s90fafxza",
++      "name": "S90F OLED TV QN65S90FAFXZA",
++      "family": "television-models",
++      "subcategoryPath": [
++        "televisions",
++        "television-models"
++      ],
++      "modelNumber": "QN65S90FAFXZA",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.samsung.com/us/tvs/oled-tv/65-class-oled-tvs90f-sku-qn65s90fafxza/",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "exact-product-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "samsung-qn77s90fafxza",
++      "name": "S90F OLED TV QN77S90FAFXZA",
++      "family": "television-models",
++      "subcategoryPath": [
++        "televisions",
++        "television-models"
++      ],
++      "modelNumber": "QN77S90FAFXZA",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.samsung.com/us/tvs/oled-tv/77-class-oled-tvs90f-sku-qn77s90fafxza/",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "exact-product-page"
++      },
++      "variants": []
+     }
+   ]
+-}
+\ No newline at end of file
++}
+diff --git a/catalog-data/electronics/sony.json b/catalog-data/electronics/sony.json
+index a02a5a39..5f497397 100644
+--- a/catalog-data/electronics/sony.json
++++ b/catalog-data/electronics/sony.json
+@@ -48,6 +48,14 @@
+         "audio",
+         "headphones"
+       ]
++    },
++    {
++      "slug": "television-models",
++      "name": "Television Models",
++      "subcategoryPath": [
++        "televisions",
++        "television-models"
++      ]
+     }
+   ],
+   "products": [
+@@ -528,6 +536,42 @@
+           }
+         }
+       ]
++    },
++    {
++      "slug": "sony-k-65xr80",
++      "name": "BRAVIA 8 TV K-65XR80",
++      "family": "television-models",
++      "subcategoryPath": [
++        "televisions",
++        "television-models"
++      ],
++      "modelNumber": "K-65XR80",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://electronics.sony.com/tv-video/televisions/all-tvs/p/k65xr80",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "exact-product-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "sony-k-65xr80m2",
++      "name": "BRAVIA 8 II TV K-65XR80M2",
++      "family": "television-models",
++      "subcategoryPath": [
++        "televisions",
++        "television-models"
++      ],
++      "modelNumber": "K-65XR80M2",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://electronics.sony.com/tv-video/televisions/all-tvs/p/k65xr80m2",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "exact-product-page"
++      },
++      "variants": []
+     }
+   ]
+ }
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index cd00cb8a..35599bab 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -1,3 +1,5 @@
++import samsung from "../catalog-data/electronics/samsung.json" with {type:"json"};
++import lg from "../catalog-data/electronics/lg.json" with {type:"json"};
+ import joMalone from "../catalog-data/beauty/zz-batch-2/jo-malone.json" with {type:"json"};
+ import leLabo from "../catalog-data/beauty/le-labo.json" with {type:"json"};
+ import rolex from "../catalog-data/watches/rolex.json" with {type:"json"};
+@@ -267,8 +269,10 @@ function automotiveFacet(identity:string,mode:CreatorAutomotiveMode):Facet|null|
+ 
+ const electronicsTaxonomy=taxonomy.categories.find(c=>c.slug==="electronics");
+ const electronicsDepartments=new Map(electronicsTaxonomy?.subcategories?.filter(d=>d.slug==="audio"||d.slug==="cameras"||d.slug==="phones"||d.slug==="televisions").map(d=>[d.slug,d])??[]);
+-const reviewedElectronicsMakers:typeof reviewedMakers=[jbl,sony,canon,nikon,otterbox,bowers,klipsch,bangOlufsen,pioneerDj,hisense,tcl];
++const reviewedElectronicsMakers:typeof reviewedMakers=[jbl,sony,canon,nikon,otterbox,bowers,klipsch,bangOlufsen,pioneerDj,hisense,tcl,samsung,lg];
+ for(const maker of reviewedElectronicsMakers)for(const p of maker.products){
++ // Newly added Samsung and LG makers enter only the reviewed exact TV lane.
++ if((maker===samsung||maker===lg)&&p.subcategoryPath.join("/")!=="televisions/television-models")continue;
+  const department=electronicsDepartments.get(p.subcategoryPath[0]),leaf=department?.subcategories?.find(x=>x.slug===p.subcategoryPath[1]);
+  if(!department||!leaf||p.subcategoryPath.length!==2||p.source?.type!=="manufacturer"||p.source.market!=="US")continue;
+  const identity=key(maker.brand.name)+"\u0000"+key(p.name);
+diff --git a/lib/localMarkedModelGuidance.ts b/lib/localMarkedModelGuidance.ts
+index 8f833fcb..c5474d33 100644
+--- a/lib/localMarkedModelGuidance.ts
++++ b/lib/localMarkedModelGuidance.ts
+@@ -7,9 +7,10 @@ import type {WebLabelLine} from "./readLocalWebLabel.ts";
+ export const LOCAL_MARKED_MODEL_GUIDANCE=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_MARKED_MODEL_GUIDANCE==="1";
+ export const unconfirmedMarkedModelHelp="A possible printed model field was found, but no product was confirmed. Crop the maker and model label, or choose the product yourself. Check the photo for serial numbers or setup codes before posting.";
+ 
+-// These six manufacturer-reviewed typed choices are deliberately NOT in the
++// These manufacturer-reviewed typed choices are deliberately NOT in the
+ // printed-model suggestion roster. This diagnostic never adds an identity.
+-const manualTvKeys=new Set(["hisense-65qd6qf","hisense-75qd6qf","hisense-100qd6qf","tcl-98qm6k","tcl-65qm7k","tcl-65qm8k"]);
++const manualTvKeys=new Set(["hisense-65qd6qf","hisense-75qd6qf","hisense-100qd6qf","tcl-98qm6k","tcl-65qm7k","tcl-65qm8k",
++ "samsung-qn65s90fafxza","samsung-qn77s90fafxza","lg-oled65c5pua","lg-oled77c5pua","sony-k-65xr80","sony-k-65xr80m2"]);
+ const literal=(x:string)=>x.normalize("NFKC").trim().replace(/\s+/gu," ").toLowerCase();
+ const reviewedKeys=new Set(roster.map(r=>r.product));
+ const candidates=products.flatMap(p=>{
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index a6e425e4..3912fff9 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -802,6 +802,8 @@
+   {"brand":"lg","slug":"lg-gram-16","name":"Gram 16","model":"16Z90R","category":"electronics"},
+   {"brand":"lg","slug":"lg-oled-c4","name":"OLED C4","model":null,"category":"electronics"},
+   {"brand":"lg","slug":"lg-oled-g4","name":"OLED G4","model":null,"category":"electronics"},
++  {"brand":"lg","slug":"lg-oled65c5pua","name":"C5 OLED TV OLED65C5PUA","model":"OLED65C5PUA","category":"electronics"},
++  {"brand":"lg","slug":"lg-oled77c5pua","name":"C5 OLED TV OLED77C5PUA","model":"OLED77C5PUA","category":"electronics"},
+   {"brand":"lg","slug":"lg-tone-free-fp9","name":"Tone Free FP9","model":"HBS-FP9","category":"electronics"},
+   {"brand":"libbey","slug":"libbey-ascent-black-ribbon-16","name":"Ascent Black Ribbon 16-Piece Tumbler and Rocks Glass Set","model":null,"category":"home"},
+   {"brand":"libbey","slug":"libbey-ascent-black-ribbon-8","name":"Ascent Black Ribbon Cooler Glasses, 16 oz, Set of 8","model":null,"category":"home"},
+@@ -1238,6 +1240,8 @@
+   {"brand":"samsung","slug":"samsung-galaxy-z-flip6","name":"Galaxy Z Flip6","model":null,"category":"electronics"},
+   {"brand":"samsung","slug":"samsung-galaxy-z-fold5","name":"Galaxy Z Fold5","model":"SM-F946B","category":"electronics"},
+   {"brand":"samsung","slug":"samsung-galaxy-z-fold6","name":"Galaxy Z Fold6","model":null,"category":"electronics"},
++  {"brand":"samsung","slug":"samsung-qn65s90fafxza","name":"S90F OLED TV QN65S90FAFXZA","model":"QN65S90FAFXZA","category":"electronics"},
++  {"brand":"samsung","slug":"samsung-qn77s90fafxza","name":"S90F OLED TV QN77S90FAFXZA","model":"QN77S90FAFXZA","category":"electronics"},
+   {"brand":"saucony","slug":"saucony-endorphin-pro-4","name":"Endorphin Pro 4","model":null,"category":"shoes"},
+   {"brand":"saucony","slug":"saucony-endorphin-speed-4","name":"Endorphin Speed 4","model":null,"category":"shoes"},
+   {"brand":"saucony","slug":"saucony-guide-17","name":"Guide 17","model":null,"category":"shoes"},
+@@ -1317,6 +1321,8 @@
+   {"brand":"sony","slug":"sony-a7-iv","name":"Alpha 7 IV","model":"ILCE-7M4","category":"electronics"},
+   {"brand":"sony","slug":"sony-a7r-v","name":"Alpha 7R V","model":"ILCE-7RM5","category":"electronics"},
+   {"brand":"sony","slug":"sony-alpha-9-iii","name":"Alpha 9 III","model":"ILCE-9M3","category":"electronics"},
++  {"brand":"sony","slug":"sony-k-65xr80","name":"BRAVIA 8 TV K-65XR80","model":"K-65XR80","category":"electronics"},
++  {"brand":"sony","slug":"sony-k-65xr80m2","name":"BRAVIA 8 II TV K-65XR80M2","model":"K-65XR80M2","category":"electronics"},
+   {"brand":"sony","slug":"sony-playstation-5","name":"PlayStation 5","model":null,"category":"electronics"},
+   {"brand":"sony","slug":"sony-playstation-5-digital","name":"PlayStation 5 Digital Edition","model":"CFI-1000B","category":"electronics"},
+   {"brand":"sony","slug":"sony-playstation-5-pro","name":"PlayStation 5 Pro","model":null,"category":"electronics"},
+diff --git a/scripts/build-reviewed-manufacturer-model-roster.mjs b/scripts/build-reviewed-manufacturer-model-roster.mjs
+index 67cb4e9e..7d464d78 100644
+--- a/scripts/build-reviewed-manufacturer-model-roster.mjs
++++ b/scripts/build-reviewed-manufacturer-model-roster.mjs
+@@ -22,7 +22,9 @@ const WITHHELD_GENERIC_MODEL_KEYS=new Set(["jbl/jbl-charge-5","jbl/jbl-boombox-3
+  // Manufacturer documentation supports exact typed model choices only;
+  // a television label can include adjacent serials and regional model suffixes.
+  "hisense/hisense-65qd6qf","hisense/hisense-75qd6qf","hisense/hisense-100qd6qf",
+- "tcl/tcl-98qm6k","tcl/tcl-65qm7k","tcl/tcl-65qm8k"]);
++ "tcl/tcl-98qm6k","tcl/tcl-65qm7k","tcl/tcl-65qm8k",
++ "samsung/samsung-qn65s90fafxza","samsung/samsung-qn77s90fafxza","lg/lg-oled65c5pua","lg/lg-oled77c5pua",
++ "sony/sony-k-65xr80","sony/sony-k-65xr80m2"]);
+ // Home source pages verify exact model fields, never a model from a generic
+ // product name or a package-specific page. Keep this first cohort explicit.
+ // The manufacturer order table proves these four complete measuring-tool
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 363d7653..aec59b8f 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -18,7 +18,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+  if(["llbean-manual","llbean-manual-off"].includes(knownBrandMode))return knownBrandMode;
+  if(knownBrandMode==="arai-helmet-manual"&&["on","off"].includes(weakMakerGuidanceMode))return (weakMakerLedgerMode?"weak-maker-ledger-":"weak-maker-guidance-")+weakMakerGuidanceMode;
+- if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
++ if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"){
+   if(["mitutoyo-legacy","mitutoyo-legacy-off","starrett-manual","starrett-manual-off"].includes(knownBrandMode))return knownBrandMode;
+   if(["mitutoyo-model-on","mitutoyo-model-off","stanley-model-on","stanley-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index bebf613f..8c0716ad 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "4cc4bdfbdc2d21e295a5bfb6f2963f4f02d7f4d264fa04f04d2892bc8dd87721",
+-  "starterSha256": "8a6029d572deb0518a821d929faa141da9b72dca3ba5c4d86647fc20433d50c8",
++  "manifestSha256": "9a5b542476e443b6b68f37e6bcdaa0eba755f50c763ffb2db003aa1eef9e142f",
++  "starterSha256": "d3d9451ec67c4ddab2db728de0ccca9b2a48cb1d9cee4ab1c3b5b219fa25c92d",
+   "manifest": {
+     "files": 257,
+     "brands": 251,
+-    "products": 1601,
+-    "sourceBackedProducts": 539,
++    "products": 1607,
++    "sourceBackedProducts": 545,
+     "directCodeProducts": 25,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+     "brands": 251,
+-    "products": 1601,
++    "products": 1607,
+     "directCodeProducts": 25,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1477,
++    "noSupportedCodes": 1483,
+     "globallySuggestible": 25,
+     "globallySuggestibleWithVariantIndexes": 124,
+     "suggestibleWithinBrand": 124,
+@@ -61,10 +61,10 @@
+       },
+       {
+         "category": "electronics",
+-        "products": 602,
++        "products": 608,
+         "directCodeProducts": 0,
+         "variantOnlyProducts": 12,
+-        "noSupportedCodes": 590,
++        "noSupportedCodes": 596,
+         "globallySuggestible": 0,
+         "globallySuggestibleWithVariantIndexes": 12,
+         "suggestibleWithinBrand": 12
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 6e6af35b..807765ed 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -337,8 +337,14 @@ const baseSuites = Object.freeze({
+   redBullAdjacentSplitVetoOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"redbull-split-veto-on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   redBullAdjacentSplitVetoOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"redbull-split-veto-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   televisionHisenseCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-hisense"},
++  televisionSamsungCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-samsung"},
++  televisionLgCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-lg"},
++  televisionSonyCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-sony"},
+   televisionHisenseModelGuidanceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-hisense",PENCHANT_SMOKE_MARKED_MODEL_GUIDANCE:"on"},
+   webkitTelevisionHisenseCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-hisense",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  webkitTelevisionSamsungCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-samsung",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  webkitTelevisionLgCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-lg",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  webkitTelevisionSonyCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-sony",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   webkitTelevisionHisenseModelGuidanceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-hisense",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_MARKED_MODEL_GUIDANCE:"off"},
+   webkitTelevisionHisenseModelGuidanceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-hisense",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_MARKED_MODEL_GUIDANCE:"on"},
+   televisionTclCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-tcl"},
+diff --git a/scripts/staging/read-television-model-catalog-readiness.sql b/scripts/staging/read-television-model-catalog-readiness.sql
+index a2216a5a..f4bab294 100644
+--- a/scripts/staging/read-television-model-catalog-readiness.sql
++++ b/scripts/staging/read-television-model-catalog-readiness.sql
+@@ -10,7 +10,13 @@ with expected(brand_slug,brand_name,product_slug,product_name,family_slug,family
+   ('hisense', 'Hisense', 'hisense-100qd6qf', 'QD6 TV 100QD6QF', 'television-models', 'Television Models', '100QD6QF'),
+   ('tcl', 'TCL', 'tcl-98qm6k', 'QM6K TV 98QM6K', 'television-models', 'Television Models', '98QM6K'),
+   ('tcl', 'TCL', 'tcl-65qm7k', 'QM7K TV 65QM7K', 'television-models', 'Television Models', '65QM7K'),
+-  ('tcl', 'TCL', 'tcl-65qm8k', 'QM8K TV 65QM8K', 'television-models', 'Television Models', '65QM8K')
++  ('tcl', 'TCL', 'tcl-65qm8k', 'QM8K TV 65QM8K', 'television-models', 'Television Models', '65QM8K'),
++  ('samsung', 'Samsung', 'samsung-qn65s90fafxza', 'S90F OLED TV QN65S90FAFXZA', 'television-models', 'Television Models', 'QN65S90FAFXZA'),
++  ('samsung', 'Samsung', 'samsung-qn77s90fafxza', 'S90F OLED TV QN77S90FAFXZA', 'television-models', 'Television Models', 'QN77S90FAFXZA'),
++  ('lg', 'LG', 'lg-oled65c5pua', 'C5 OLED TV OLED65C5PUA', 'television-models', 'Television Models', 'OLED65C5PUA'),
++  ('lg', 'LG', 'lg-oled77c5pua', 'C5 OLED TV OLED77C5PUA', 'television-models', 'Television Models', 'OLED77C5PUA'),
++  ('sony', 'Sony', 'sony-k-65xr80', 'BRAVIA 8 TV K-65XR80', 'television-models', 'Television Models', 'K-65XR80'),
++  ('sony', 'Sony', 'sony-k-65xr80m2', 'BRAVIA 8 II TV K-65XR80M2', 'television-models', 'Television Models', 'K-65XR80M2')
+ ), inspection as (
+  select e.*,
+   (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
+@@ -49,7 +55,7 @@ with expected(brand_slug,brand_name,product_slug,product_name,family_slug,family
+ )
+ select jsonb_build_object('scope','public television model metadata only; not physical identity, panel size, serial, suffix, package or availability',
+  'expected_count',count(*),'exact_count',count(*) filter(where outcome='exact-reviewed-model'),
+- 'television_models_present',count(*)=6 and bool_and(outcome='exact-reviewed-model'),
++ 'television_models_present',count(*)=12 and bool_and(outcome='exact-reviewed-model'),
+  'apply_approved',false,'physical_device_tested',false,
+  'rows',jsonb_agg(to_jsonb(outcomes) order by product_slug)) as television_model_readiness
+ from outcomes;
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index ee483230..bea02701 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -92,3 +92,8 @@ test("private sensitive label review requires the exact creator endpoint",()=>as
+ test("preselected Home manufacturer recognition on and off require exact creator endpoints",()=>{for(const manufacturerModelMode of ["ikea-article-home-on","ikea-article-home-off"])assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{manufacturerModelMode,homeCreatorViewerJourney:true}),manufacturerModelMode);});
+ 
+ test("garage opener marked model on and off require distinct exact creator terminals",()=>{for(const manufacturerModelMode of ["garage-opener-model-on","garage-opener-model-off"])assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{manufacturerModelMode,homeCreatorViewerJourney:true}),manufacturerModelMode);});
++
++test("every reviewed television maker has its own exact creator-to-viewer terminal",()=>{
++ for(const knownBrandMode of ["television-hisense","television-tcl","television-samsung","television-lg","television-sony"])
++  assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);
++});
+diff --git a/scripts/test-creator-label-related-photos.mjs b/scripts/test-creator-label-related-photos.mjs
+index 90e9e403..a81656a6 100644
+--- a/scripts/test-creator-label-related-photos.mjs
++++ b/scripts/test-creator-label-related-photos.mjs
+@@ -183,3 +183,12 @@ test("television model related photos require exact selected model and permit no
+  assert.deepEqual(creatorLabelRelatedPhotos(a,photos,new Set(),()=>true,null,true,false,true),[b]);
+  assert.deepEqual(creatorLabelRelatedPhotos(a,photos,new Set(),()=>true,null,true,false,false),[]);
+ });
++
++
++test("exact television model siblings do not merge adjacent Sony generations",()=>{
++ const a=row(901,{category:"electronics",brand:"Sony",product_label:"BRAVIA 8 TV K-65XR80"}),b=row(902,{category:"electronics",brand:"Sony",product_label:a.product_label});
++ const other=row(903,{category:"electronics",brand:"Sony",product_label:"BRAVIA 8 II TV K-65XR80M2"});
++ const bad=row(904,{category:"electronics",brand:"Sony",product_label:"BRAVIA 8 TV K-65XR80M2"});
++ assert.deepEqual(creatorLabelRelatedPhotos(a,[a,b,other,bad],new Set(),()=>true,null,true,false,true),[b]);
++ assert.deepEqual(creatorLabelRelatedPhotos(other,[a,b,other,bad],new Set(),()=>true,null,true,false,true),[]);
++});
+diff --git a/scripts/test-creator-tagged-fitness-browse.mjs b/scripts/test-creator-tagged-fitness-browse.mjs
+index 6695ad02..534fae08 100644
+--- a/scripts/test-creator-tagged-fitness-browse.mjs
++++ b/scripts/test-creator-tagged-fitness-browse.mjs
+@@ -489,3 +489,23 @@ test("reviewed television model labels create an exact maker-first electronics p
+  assert.deepEqual(creatorTaggedFitnessPhotos(rows,{department:"televisions",equipment:"television-models",brand:"tcl"}),[c,d]);
+  assert.deepEqual(creatorTaggedFitnessRows(all,ids,new Map(),false,"electronics"),[]);
+ });
++
++
++test("the major television makers extend only the exact TV model leaf and preserve generation distinctions",()=>{
++ const tv=(n,maker,label,extra={})=>photo(n,{category:"electronics",brand:maker,product_label:label,...extra});
++ const valid=[
++ tv(1201,"Samsung","S90F OLED TV QN65S90FAFXZA"),tv(1202,"Samsung","S90F OLED TV QN77S90FAFXZA"),
++ tv(1203,"LG","C5 OLED TV OLED65C5PUA"),tv(1204,"LG","C5 OLED TV OLED77C5PUA"),
++ tv(1205,"Sony","BRAVIA 8 TV K-65XR80"),tv(1206,"Sony","BRAVIA 8 II TV K-65XR80M2")];
++ const bad=[tv(1207,"Samsung","S90F OLED TV QN65S90FAF"),tv(1208,"LG","OLED C4"),tv(1209,"Sony","BRAVIA 8 TV K-65XR80M2"),
++ tv(1210,"Samsung",valid[2].product_label),tv(1211,"Sony",valid[5].product_label,{catalog_product_id:id(88)}),
++ tv(1212,"LG",valid[3].product_label,{moderation:{product_id:id(1212),status:"pending",is_hidden:false,is_blurred:false}}),
++ tv(1213,"Samsung",valid[0].product_label,{image_url:"https://vmyxehlsuxkgfebbbzmv.supabase.co/storage/v1/object/product-images/private.jpg"})];
++ const all=[...valid,...bad],ids=new Set(all.map(x=>x.id));
++ const rows=creatorTaggedFitnessRows(all,ids,new Map(),true,"electronics",()=>{throw Error("private television must not be read");});
++ assert.deepEqual(rows.map(x=>x.photo),valid);
++ let s={};for(const step of ["televisions","television-models","sony","sony-k-65xr80m2"])s=chooseCreatorTaggedFitnessStep(rows,s,step);
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,s),[valid[5]]);
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,{department:"televisions",equipment:"television-models",brand:"samsung"}),valid.slice(0,2));
++ assert.deepEqual(creatorTaggedFitnessRows(all,ids,new Map(),false,"electronics"),[]);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index efbc0616..7419ed39 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -17858,8 +17858,14 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(pair,true,"Bialetti","Moka Express",{id:null,category:"home",creatorLeaf:"Coffee Makers"});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
+-        if(["television-hisense","television-tcl"].includes(knownBrandMode)){
+-          const hisense=knownBrandMode==="television-hisense",maker=hisense?"Hisense":"TCL",model=hisense?"100QD6QF":"98QM6K",alternative=hisense?"65QD6QF":"65QM7K",other=hisense?"98QM6K":"100QD6QF",product=(hisense?"QD6":"QM6K")+" TV "+model,otherProduct=(hisense?"QD6":"QM7K")+" TV "+alternative;
++        if(["television-hisense","television-tcl","television-samsung","television-lg","television-sony"].includes(knownBrandMode)){
++          const [maker,model,alternative,other,product,otherProduct]={
++            "television-hisense":["Hisense","100QD6QF","65QD6QF","98QM6K","QD6 TV 100QD6QF","QD6 TV 65QD6QF"],
++            "television-tcl":["TCL","98QM6K","65QM7K","100QD6QF","QM6K TV 98QM6K","QM7K TV 65QM7K"],
++            "television-samsung":["Samsung","QN65S90FAFXZA","QN77S90FAFXZA","OLED65C5PUA","S90F OLED TV QN65S90FAFXZA","S90F OLED TV QN77S90FAFXZA"],
++            "television-lg":["LG","OLED65C5PUA","OLED77C5PUA","QN65S90FAFXZA","C5 OLED TV OLED65C5PUA","C5 OLED TV OLED77C5PUA"],
++            "television-sony":["Sony","K-65XR80M2","K-65XR80","OLED77C5PUA","BRAVIA 8 II TV K-65XR80M2","BRAVIA 8 TV K-65XR80"]
++          }[knownBrandMode];
+           const button=name=>page.getByRole("button",{name,exact:true});
+           const guideMode=process.env.PENCHANT_SMOKE_MARKED_MODEL_GUIDANCE;
+           const guide=visibleText("A possible printed model field was found, but no product was confirmed. Crop the maker and model label, or choose the product yourself. Check the photo for serial numbers or setup codes before posting.");
+diff --git a/scripts/test-reviewed-television-model-catalog.mjs b/scripts/test-reviewed-television-model-catalog.mjs
+index 5319f077..6147eca4 100644
+--- a/scripts/test-reviewed-television-model-catalog.mjs
++++ b/scripts/test-reviewed-television-model-catalog.mjs
+@@ -2,6 +2,9 @@ import {test} from "node:test";
+ import assert from "node:assert/strict";
+ import hisense from "../catalog-data/electronics/zz-batch-2/hisense.json" with {type:"json"};
+ import tcl from "../catalog-data/electronics/zz-batch-2/tcl.json" with {type:"json"};
++import samsung from "../catalog-data/electronics/samsung.json" with {type:"json"};
++import lg from "../catalog-data/electronics/lg.json" with {type:"json"};
++import sony from "../catalog-data/electronics/sony.json" with {type:"json"};
+ import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
+ import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
+ import taxonomy from "../catalog-data/taxonomy.json" with {type:"json"};
+@@ -10,19 +13,20 @@ import official from "../lib/reviewedOfficialProductPages.json" with {type:"json
+ import {indexUploadStarterProducts,rankUploadProductSuggestions} from "../lib/uploadProductSuggestionRank.ts";
+ import {officialProductSource} from "../lib/officialProductSource.ts";
+ import {reviewedManufacturerModelText} from "../lib/reviewedManufacturerModelText.ts";
+-const docs=[hisense,tcl],newModels=d=>d.products.filter(p=>p.family==="television-models"),index=indexUploadStarterProducts(products);
++const docs=[hisense,tcl,samsung,lg,sony],newModels=d=>d.products.filter(p=>p.family==="television-models"),index=indexUploadStarterProducts(products);
+ const fromStarter=p=>({id:null,key:p.slug,name:p.name,model:p.model,category:p.category});
+ const picks=(brand,term)=>rankUploadProductSuggestions({brand,term,live:[],starter:index,fromStarter});
+-test("six source-reviewed television model choices do not infer model suffixes, source links or photo identity",()=>{
++test("twelve source-reviewed television model choices do not infer model suffixes, source links or photo identity",()=>{
+  const tv=taxonomy.categories.find(c=>c.slug==="electronics").subcategories.find(c=>c.slug==="televisions");
+  assert.deepEqual(tv.subcategories.map(c=>c.slug),["television-models"]);
+- assert.deepEqual(docs.map(d=>newModels(d).map(p=>p.modelNumber)),[["65QD6QF","75QD6QF","100QD6QF"],["98QM6K","65QM7K","65QM8K"]]);
++ assert.deepEqual(docs.map(d=>newModels(d).map(p=>p.modelNumber)),[["65QD6QF","75QD6QF","100QD6QF"],["98QM6K","65QM7K","65QM8K"],["QN65S90FAFXZA","QN77S90FAFXZA"],["OLED65C5PUA","OLED77C5PUA"],["K-65XR80","K-65XR80M2"]]);
+  for(const doc of docs){
+   assert.deepEqual(brands.find(x=>x.slug===doc.brand.slug),{slug:doc.brand.slug,name:doc.brand.name});
+   for(const p of newModels(doc)){
+    assert.deepEqual(p.subcategoryPath,["televisions","television-models"]);
+    assert.equal(p.source.type,"manufacturer");assert.equal(p.source.market,"US");assert.equal(p.source.lastVerifiedAt,"2026-12-27");
+-   assert.ok((doc===hisense?/^https:\/\/www\.hisense(?:-usa)?\.com\//:/^https:\/\/support\.tcl\.com\//).test(p.source.url));
++   const hosts={hisense:["www.hisense.com","www.hisense-usa.com"],tcl:["support.tcl.com"],samsung:["www.samsung.com"],lg:["www.lg.com"],sony:["electronics.sony.com"]};
++   const url=new URL(p.source.url);assert.equal(url.protocol,"https:");assert.ok(hosts[doc.brand.slug].includes(url.hostname));assert.equal(url.search,"");
+    assert.deepEqual(p.variants,[]);assert.ok(!printed.some(r=>r.product===p.slug));assert.ok(!official.some(r=>r.key===p.slug));
+    for(const k of ["upc","gtin","mpn","serialNumber","price","availability","imageUrl","size"])assert.equal(p[k],undefined);
+    const choice=fromStarter(products.find(x=>x.slug===p.slug));assert.equal(choice.id,null);assert.equal(choice.model,p.modelNumber);
+@@ -35,4 +39,9 @@ test("six source-reviewed television model choices do not infer model suffixes,
+  }
+  assert.deepEqual(picks("hisense","100QD6QFM"),[]);
+  assert.deepEqual(picks("tcl","65QM8K Pro"),[]);
++ assert.equal(picks("sony","K-65XR80")[0]?.key,"sony-k-65xr80");
++ assert.equal(picks("sony","K-65XR80M2")[0]?.key,"sony-k-65xr80m2");
++ assert.deepEqual(picks("sony","K-65XR80M3"),[]);
++ assert.deepEqual(picks("samsung","QN65S90FAFXZB"),[]);
++ assert.deepEqual(picks("lg","OLED65C5PUB"),[]);
+ });
+diff --git a/scripts/test-staging-television-model-catalog-readiness.mjs b/scripts/test-staging-television-model-catalog-readiness.mjs
+index 7e04a00d..dd9d62b8 100644
+--- a/scripts/test-staging-television-model-catalog-readiness.mjs
++++ b/scripts/test-staging-television-model-catalog-readiness.mjs
+@@ -4,11 +4,14 @@ import {readFileSync} from "node:fs";
+ import {PGlite} from "@electric-sql/pglite";
+ import md from "../catalog-data/electronics/zz-batch-2/hisense.json" with {type:"json"};
+ import frost from "../catalog-data/electronics/zz-batch-2/tcl.json" with {type:"json"};
++import samsung from "../catalog-data/electronics/samsung.json" with {type:"json"};
++import lg from "../catalog-data/electronics/lg.json" with {type:"json"};
++import sony from "../catalog-data/electronics/sony.json" with {type:"json"};
+ test("read-only television model check reports name, path, package and status drift without hosted or physical evidence",async t=>{
+  const db=new PGlite();t.after(()=>db.close());
+  const sql=readFileSync(new URL("./staging/read-television-model-catalog-readiness.sql",import.meta.url),"utf8");
+  assert.match(sql,/begin transaction read only;/i);assert.match(sql,/rollback;\s*$/i);assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);
+- const docs=[md,frost],rows=docs.flatMap(d=>d.products.filter(p=>p.family==="television-models").map(p=>({d,p})));
++ const docs=[md,frost,samsung,lg,sony],rows=docs.flatMap(d=>d.products.filter(p=>p.family==="television-models").map(p=>({d,p})));
+  for(const {p} of rows)assert.ok(sql.includes("'"+p.slug+"'"));
+  await db.exec("create table catalog_categories(id serial primary key,slug text,name text);create table catalog_subcategories(id serial primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id serial primary key,slug text,name text);create table catalog_product_families(id serial primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id serial primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id serial primary key,product_id int,slug text,upc text,gtin text);insert into catalog_categories values(1,'electronics','Electronics');insert into catalog_subcategories values(1,1,null,'televisions','Televisions'),(2,1,1,'television-models','Television Models'),(5,1,null,'audio','Audio');");
+  const familyIds=new Map(),pathId=f=>{assert.equal(f,"television-models");return 2;};
+@@ -18,11 +21,11 @@ test("read-only television model check reports name, path, package and status dr
+   for(const f of d.families.filter(f=>f.slug==="television-models")){familyIds.set(d.brand.slug+"/"+f.slug,++fid);await db.query("insert into catalog_product_families values($1,$2,$3,$4,$5)",[fid,i+1,pathId(f.slug),f.slug,f.name]);}
+  }
+  const read=async()=>{const out=(await db.exec(sql)).flatMap(x=>x.rows??[]);assert.equal(out.length,1);return out[0].television_model_readiness;};
+- assert.deepEqual([(await read()).expected_count,(await read()).exact_count],[6,0]);
++ assert.deepEqual([(await read()).expected_count,(await read()).exact_count],[12,0]);
+  for(const [i,{d,p}] of rows.entries())await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,model_number,status) values($1,$2,$3,$4,$5,$6,$7,'active')",[i+1,p.slug,p.name,docs.indexOf(d)+1,pathId(p.family),familyIds.get(d.brand.slug+"/"+p.family),p.modelNumber]);
+- let r=await read();assert.deepEqual([r.expected_count,r.exact_count,r.television_models_present,r.apply_approved,r.physical_device_tested],[6,6,true,false,false]);assert.ok(r.rows.every(x=>Object.keys(x).sort().join(",")==="brand_slug,outcome,product_name,product_slug"));
++ let r=await read();assert.deepEqual([r.expected_count,r.exact_count,r.television_models_present,r.apply_approved,r.physical_device_tested],[12,12,true,false,false]);assert.ok(r.rows.every(x=>Object.keys(x).sort().join(",")==="brand_slug,outcome,product_name,product_slug"));
+  await db.query("insert into catalog_products(id,slug,name,brand_id,model_number,status) values(90,'same-maker-model','Fixture other label',1,' 65qd6qf ','active')");
+- r=await read();assert.equal(r.exact_count,5);assert.equal(r.rows.find(x=>x.product_slug==="hisense-65qd6qf").outcome,"model-collision");
++ r=await read();assert.equal(r.exact_count,11);assert.equal(r.rows.find(x=>x.product_slug==="hisense-65qd6qf").outcome,"model-collision");
+  await db.query("delete from catalog_products where id=90");
+  // Same generic family across entirely different makers is not a false name collision.
+  await db.query("insert into catalog_products(id,slug,name,brand_id,status) values(80,'other-maker-label',$1,2,'active')",[rows[0].p.name]);assert.equal((await read()).television_models_present,true);
+@@ -32,6 +35,9 @@ test("read-only television model check reports name, path, package and status dr
+  await db.query("update catalog_products set model_number='unexpected' where id=4");
+  await db.query("insert into catalog_product_variants(product_id,slug) values(5,'unexpected-variant')");
+  await db.query("delete from catalog_products where id=6");
+- r=await read();assert.equal(r.television_models_present,false);assert.equal(r.exact_count,0);
++ r=await read();assert.equal(r.television_models_present,false);assert.equal(r.exact_count,6);
+  assert.deepEqual(r.rows.filter(x=>x.outcome!=="exact-reviewed-model").map(x=>x.outcome).sort(),["identity-mismatch","identity-mismatch","missing-parent","name-collision","path-family-mismatch","unexpected-package-or-status"]);
++ // A Sony generation suffix may not silently collapse into the earlier model.
++ await db.query("update catalog_products set model_number='K-65XR80' where id=12");
++ r=await read();assert.equal(r.rows.find(x=>x.product_slug==="sony-k-65xr80m2").outcome,"identity-mismatch");assert.equal(r.rows.find(x=>x.product_slug==="sony-k-65xr80").outcome,"model-collision");
+ });
+diff --git a/scripts/test-unconfirmed-marked-model-guidance.mjs b/scripts/test-unconfirmed-marked-model-guidance.mjs
+index 73c50e63..2c7165b5 100644
+--- a/scripts/test-unconfirmed-marked-model-guidance.mjs
++++ b/scripts/test-unconfirmed-marked-model-guidance.mjs
+@@ -48,3 +48,15 @@ test("read-only native region is scoped, guidance retires on stale or malformed
+  assert.deepEqual(await check(labels,"electronics",{read:async()=>({labels:[...labels,{text:"bad",confidence:2}]})}),{state:"empty"});
+  assert.deepEqual(await check(labels,"electronics",{stillCurrent:()=>false}),{state:"stale"});
+ });
++
++test("new exact typed manufacturer television models retain generic guidance without identity or suffix repair",async()=>{
++ for(const [maker,code] of [["Samsung","QN65S90FAFXZA"],["Samsung","QN77S90FAFXZA"],["LG","OLED65C5PUA"],["LG","OLED77C5PUA"],["Sony","K-65XR80"],["Sony","K-65XR80M2"]]){
++  const labels=pair(maker,code);
++  assert.equal(hasUnconfirmedMarkedModelField(labels,"electronics"),true);
++  assert.equal(localWebLabelSuggestion(labels,"electronics"),null);
++  assert.equal(localAutomaticLabelPick(labels,"electronics"),null);
++  assert.deepEqual(await check(labels),{state:"empty",...(enabled?{markedModelGuidance:true}:{})});
++  assert.equal(hasUnconfirmedMarkedModelField(pair(maker,code+"EU"),"electronics"),false);
++  assert.equal(hasUnconfirmedMarkedModelField([...labels,line("SERIAL NUMBER FABLE")],"electronics"),false);
++ }
++});
