@@ -22,7 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Private collection and owner removal core metadata checks
+          - group: Retained official source Chromium
+            engine: chromium
+            mode: app
+            suites: '--suite retainedOfficialSourceAfterClearedTag --keep-going'
+          - group: Retained official source WebKit
+            engine: webkit
+            mode: app
+            suites: '--suite webkitParityRetainedOfficialSource --keep-going'
+          - group: Retained official source policy and native maps
             engine: policy
             mode: policy
             suites: ''
@@ -6614,6 +6622,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified five sanitized exact private collection and owner removal metadata-only review files.")
           PYOVERLAY
+      - name: Verify exact retained official source review overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/retained-official-source-review")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="8448a9b3a4c9f6effd8b71ce4e37d19e2a162d4e6e59685160158d03827eb548" and len(m["files"])==6
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="1cff346ea9476391089967020716773a068e26846ee1135c122a7e03a99e2179"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("app/","lib/","scripts/"))
+            assert sha(path.read_bytes())==f["beforeSha256"], f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified six exact retained official source review files.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -6630,16 +6659,16 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify optional private collection and exact owner removal metadata with disposable DB
+      - name: Verify optional source and exact creator routing policy
         if: matrix.mode == 'policy'
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/validate-catalog-data.js
-          node scripts/sync-upload-catalog-starter.mjs --check
-          node scripts/reviewed-catalog-baseline.mjs --check
-          node --test scripts/test-photo-led-core-review.mjs scripts/test-private-cloud-collection-readiness.mjs scripts/test-staging-owner-post-removal.mjs
-      - name: Verify actual marked model, manual fallback and returning viewer
+          node --test scripts/test-official-product-source.mjs scripts/test-canonical-mode-routing.mjs
+          EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE=1 node --test scripts/test-official-product-source.mjs scripts/test-canonical-mode-routing.mjs
+          npx --no-install tsc --noEmit
+          node scripts/check-native-pilot.mjs --official-product-source-fixture --tagged-composer-fixture "app/(tabs)/upload.tsx" lib/officialProductSource.ts
+      - name: Verify actual retained source review and independent returning viewer
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:

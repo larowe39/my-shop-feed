@@ -1,0 +1,178 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index 5ea65ff1..41ea5817 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -1,5 +1,5 @@
+ import {REVIEWED_STARTER_CLOTHING_DETAILS,reviewedStarterClothingDetails,currentClothingDraft,clothingDetailsOfferLabel,createStarterClothingChoiceFence} from "../../lib/reviewedFashionStarterDetails";
+-import {OFFICIAL_PRODUCT_SOURCE,officialProductSource,reviewedCarharttDetroitParentSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedSourceForDifferentProduct,createOfficialSourceChoiceFence} from "../../lib/officialProductSource";
++import {OFFICIAL_PRODUCT_SOURCE,officialProductSource,reviewedCarharttDetroitParentSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedSourceWarningNeeded,createOfficialSourceChoiceFence} from "../../lib/officialProductSource";
+ import {LEDGER_UPLOAD_DIAGNOSTIC,formatStagingUploadDetails,type SafeStagingUploadDetails} from "../../lib/uploadDiagnosticLedger";
+ import { useAppearanceStyles } from "../../hooks/PenchantAppearance";
+ import {PRINTED_EXACT_CATALOG_REVIEW} from "../../lib/printedExactCatalogReview";
+@@ -329,10 +329,11 @@ function SignedInUpload() {
+   const [customCategory, setCustomCategory] = useState("");
+   const [price, setPrice] = useState("");
+   const [url, setUrl] = useState("");
++  const [acceptedOfficialSourceUrl,setAcceptedOfficialSourceUrl]=useState<string|null>(null);
+   const officialSource=OFFICIAL_PRODUCT_SOURCE&&TAGGED_PHOTO_COMPOSER?
+     officialProductSource(taggedBrand,taggedProduct):null;
+-  const differentOfficialSource=OFFICIAL_PRODUCT_SOURCE&&TAGGED_PHOTO_COMPOSER&&!!taggedProduct&&
+-    reviewedSourceForDifferentProduct(url,officialSource);
++  const differentOfficialSource=OFFICIAL_PRODUCT_SOURCE&&TAGGED_PHOTO_COMPOSER&&
++    reviewedSourceWarningNeeded({value:url,expected:officialSource,hasTaggedProduct:!!taggedProduct,acceptedOfferUrl:acceptedOfficialSourceUrl});
+   const [officialSourceFocusEpoch,setOfficialSourceFocusEpoch]=useState(0);
+   const officialSourceScope=useMemo(()=>({ownerId,marker:session?.access_token,photo,taggedBrand,taggedProduct,url,officialSource,differentOfficialSource,needsPublishReview,officialSourceFocusEpoch}),
+     [ownerId,session?.access_token,photo,taggedBrand,taggedProduct,url,officialSource,differentOfficialSource,needsPublishReview,officialSourceFocusEpoch]);
+@@ -618,8 +619,9 @@ function SignedInUpload() {
+     manualBrandInput.current.focus();return true;
+   };
+ 
+-  const updateOptionalSource = (value: string) => {
++  const updateOptionalSource = (value: string,fromOffer=false) => {
+     officialSourceFence.current.retire();
++    setAcceptedOfficialSourceUrl(fromOffer?value:null);
+     setUrl(value);
+     clearError("url");
+     setSubmitError((current) => current === SOURCE_LINK_VALIDATION_SUMMARY ? null : current);
+@@ -856,7 +858,7 @@ function SignedInUpload() {
+     setSelectedCategory(DEFAULT_CATEGORY);
+     setCustomCategory("");
+     setPrice("");
+-    setUrl("");
++    setUrl("");setAcceptedOfficialSourceUrl(null);
+     setDetailsExpanded(false);
+     setRequestCatalogMatch(false);
+     setFormErrors({});
+@@ -1957,7 +1959,7 @@ function SignedInUpload() {
+                 <TextInput ref={sourceLinkInput}
+                   {...fields.input("url", "Where to find it (optional link)", false, "You can post without this link.")} value={url}
+                   placeholder="https://example.com/item" placeholderTextColor={color("#666")}
+-                  onChangeText={updateOptionalSource}
++                  onChangeText={value=>updateOptionalSource(value)}
+                   autoCapitalize="none" autoCorrect={false} keyboardType="url" editable={!submitting}
+                   style={themedText([styles.input, !!formErrors.url && styles.inputError])} />
+                 {!!formErrors.url && (
+@@ -2015,7 +2017,7 @@ function SignedInUpload() {
+                     onPress={()=>{
+                       if(!ownerId||!session?.access_token||currentOwnerId.current!==ownerId||!uploadFocused.current||
+                         submitLock.current||pendingPickerAttempt.current!==null||needsPublishReview||!officialSourceFence.current.claim(officialSourceScope))return;
+-                      updateOptionalSource(officialSource);
++                      updateOptionalSource(officialSource,true);
+                     }}>
+                     <Text style={themedText(styles.reviewLink)}>{differentOfficialSource?"Replace with current official product page":"Add official product page"}</Text>
+                   </TouchableOpacity>
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index 5514f955..80a668a3 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -563,6 +563,13 @@ export function reviewedSourceForDifferentProduct(value:string,expected:string|n
+  return Boolean(source&&source!==expected&&rows.some(row=>verifiedUrl(row)===source));
+ }
+ 
++/** If the creator explicitly used an offered page, retain the mismatch review
++ * when that tag disappears. A manually entered link on an untagged post is
++ * still a creator choice, not an app claim about product identity. */
++export function reviewedSourceWarningNeeded({value,expected,hasTaggedProduct,acceptedOfferUrl}:{value:string;expected:string|null;hasTaggedProduct:boolean;acceptedOfferUrl:string|null}){
++ return (hasTaggedProduct||acceptedOfferUrl!==null&&value.trim()===acceptedOfferUrl)&&reviewedSourceForDifferentProduct(value,expected);
++}
++
+ /** Exact current user-intent fence for accepting an offered source page.
+  * Editing the field, replacing the product, leaving the account or changing
+  * the photo retires the prior receipt. The link is still a user choice. */
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 7ec5353d..2fef210f 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -18,7 +18,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+  if(["llbean-manual","llbean-manual-off"].includes(knownBrandMode))return knownBrandMode;
+  if(knownBrandMode==="arai-helmet-manual"&&["on","off"].includes(weakMakerGuidanceMode))return (weakMakerLedgerMode?"weak-maker-ledger-":"weak-maker-guidance-")+weakMakerGuidanceMode;
+- if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","garage-opener-chamberlain","garage-opener-genie","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
++ if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"){
+   if(["mitutoyo-legacy","mitutoyo-legacy-off","starrett-manual","starrett-manual-off"].includes(knownBrandMode))return knownBrandMode;
+   if(["mitutoyo-model-on","mitutoyo-model-off","stanley-model-on","stanley-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index f6a3bb25..f0daca6d 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -782,6 +782,7 @@ const baseSuites = Object.freeze({
+   recoveredOwnerGalleryRotation: { PENCHANT_SMOKE_RECOVERED_OWNER:"1",PENCHANT_SMOKE_OWNER_GALLERY_ROTATION:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1" },
+   recoveredOwnerGalleryOff: { PENCHANT_SMOKE_RECOVERED_OWNER:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1" },
+   recoveredLargePngLabelPublish:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_LARGE_PNG_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  retainedOfficialSourceAfterClearedTag:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"retained-source-after-cleared-tag",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   recoveredPrintedSensitiveReview:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PRINTED_PRODUCT_PAIR:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"printed-sensitive-review"},
+   recoveredPrintedPair: { PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PRINTED_PRODUCT_PAIR:"1" },
+   windowedCategoryCollections: {PENCHANT_SMOKE_CATEGORY_PAGED_WALL:"collections",PENCHANT_SMOKE_WINDOWED_CATEGORY:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG:"1"},
+@@ -1871,6 +1872,7 @@ const webkitPhotoPilotParity = Object.freeze({
+   webkitParityPreselectedHomeOn:"manufacturerPreselectedHomeOn",
+   webkitParityPreselectedHomeOff:"manufacturerPreselectedHomeOff",
+   webkitParityPrintedSensitiveReview:"recoveredPrintedSensitiveReview",
++  webkitParityRetainedOfficialSource:"retainedOfficialSourceAfterClearedTag",
+   webkitParityGarageOpenerChamberlainViewer:"garageOpenerChamberlainViewer",
+   webkitParityGarageOpenerGenieViewer:"garageOpenerGenieViewer",
+   webkitParityGarageSealMdCreatorViewer:"garageSealMdCreatorViewer",
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 12322bd6..9a72adc9 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -18540,6 +18540,29 @@ test(discoveryPhotoRecovery
+           assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
+           await publishPhotoOnlyFromUnrecognizedLabel(exact,true,"Ski-Doo","2027 MXZ",{id:null,category:"automotive"});return;
+         }
++        if(knownBrandMode==="retained-source-after-cleared-tag"){
++          const button=name=>page.getByRole("button",{name,exact:true});
++          const warning=visibleText("This official page may describe a different item. Review or remove it before posting.");
++          const source="https://www.sharkninja.com/shark-navigator-lift-away-deluxe-upright-vacuum/NV360.html";
++          const original=fixtureAvatarPng;
++          await pickPhoto(original,"fixture-optional-source.png");
++          await brand.fill("Shark");await button("Brand suggestion: Shark").press("Enter");
++          const productSearch=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});
++          await productSearch.fill("NV360");await button("Product suggestion: Navigator Deluxe Upright Vacuum NV360, NV360").press("Enter");
++          const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
++          await button("Add official product page").press("Enter");
++          assert.equal(await link.inputValue(),source);assert.equal(await warning.count(),0);
++          await brand.fill("Fixture Maker");
++          await warning.waitFor();assert.equal(await link.inputValue(),source);assert.equal(await caption.inputValue(),postTitle);
++          await link.fill("https://example.com/creator-owned-reference");
++          await warning.waitFor({state:"hidden"});
++          await link.fill(source);assert.equal(await link.inputValue(),source);assert.equal(await warning.count(),0);
++          await button("Remove source link").press("Enter");assert.equal(await link.inputValue(),"");
++          await brand.fill("");assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true);
++          completeCreatorEndpoint(knownBrandMode);
++          console.log("Explicit optional official page remains subject to mismatch review after tag clear; manual entry is distinct; original photo-only post and independent viewer preserved.");return;
++        }
+         if(knownBrandMode==="printed-sensitive-review"){
+           const button=name=>page.getByRole("button",{name,exact:true}),review=button("Review extracted words"),selectBrand=button("Select printed brand: NOVA FORGE"),selectProduct=button("Select printed product: WORKBENCH FIXTURE"),apply=button("Apply printed text details");
+           await page.evaluate(()=>{globalThis.__syntheticSensitiveLabelReads=[];const NativeWorker=globalThis.Worker;
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index 2b132701..754ac48d 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -1,7 +1,7 @@
+ import {test} from "node:test";
+ import assert from "node:assert/strict";
+ import {readFileSync} from "node:fs";
+-import {officialProductSource,reviewedCarharttDetroitParentSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedSourceForDifferentProduct,OFFICIAL_PRODUCT_SOURCE,createOfficialSourceChoiceFence,officialProductSourceEnabled} from "../lib/officialProductSource.ts";
++import {officialProductSource,reviewedCarharttDetroitParentSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedSourceForDifferentProduct,reviewedSourceWarningNeeded,OFFICIAL_PRODUCT_SOURCE,createOfficialSourceChoiceFence,officialProductSourceEnabled} from "../lib/officialProductSource.ts";
+ const rows=JSON.parse(readFileSync(new URL("../lib/reviewedOfficialProductPages.json",import.meta.url),"utf8"));
+ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+@@ -401,3 +401,16 @@ test("exact reviewed socket set references are optional local parent pages; no v
+   const id="90000000-0000-4000-8000-000000000001";assert.equal(officialProductSource({...b,id},{...p,id,key:id}),null);
+  }
+ });
++
++test("explicitly offered optional source keeps review warning after clearing tag, but manual links remain creator choices",()=>{
++ const row=get("shark-nv360"), source=row.url;
++ const warning=(value,expected,hasTaggedProduct,acceptedOfferUrl)=>reviewedSourceWarningNeeded({value,expected,hasTaggedProduct,acceptedOfferUrl});
++ assert.equal(warning(source,source,true,source),false);
++ assert.equal(warning(source,null,false,source),true);
++ assert.equal(warning(" "+source+" ",null,false,source),true);
++ assert.equal(warning(source,null,false,null),false);
++ assert.equal(warning(source,null,true,null),true);
++ assert.equal(warning(source,"https://example.com/other",true,source),true);
++ assert.equal(warning("https://example.com/own",null,false,source),false);
++ assert.equal(warning("",null,false,source),false);
++});
