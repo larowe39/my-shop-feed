@@ -1,0 +1,420 @@
+diff --git a/catalog-data/home/philips-hue.json b/catalog-data/home/philips-hue.json
+new file mode 100644
+index 00000000..0cf1c7b7
+--- /dev/null
++++ b/catalog-data/home/philips-hue.json
+@@ -0,0 +1,163 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "home",
++  "brand": {
++    "slug": "philips-hue",
++    "name": "Philips Hue",
++    "websiteUrl": "https://www.philips-hue.com/en-us/",
++    "description": "Smart lighting"
++  },
++  "families": [
++    {
++      "slug": "signe-gradient-lamps",
++      "name": "Signe Gradient Floor Lamps",
++      "subcategoryPath": [
++        "lighting",
++        "floor-lamps"
++      ]
++    },
++    {
++      "slug": "signe-gradient-table-lamps",
++      "name": "Signe Gradient Table Lamps",
++      "subcategoryPath": [
++        "lighting",
++        "table-lamps"
++      ]
++    },
++    {
++      "slug": "lightstrip-plus",
++      "name": "Lightstrip Plus",
++      "subcategoryPath": [
++        "lighting",
++        "led-strip-lights"
++      ]
++    },
++    {
++      "slug": "gradient-lightstrip",
++      "name": "Gradient Lightstrip",
++      "subcategoryPath": [
++        "lighting",
++        "led-strip-lights"
++      ]
++    },
++    {
++      "slug": "play-gradient-lightstrip",
++      "name": "Play Gradient Lightstrip",
++      "subcategoryPath": [
++        "lighting",
++        "led-strip-lights"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "philips-hue-signe-gradient-floor-lamp",
++      "name": "Signe Gradient Floor Lamp",
++      "family": "signe-gradient-lamps",
++      "subcategoryPath": [
++        "lighting",
++        "floor-lamps"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-gradient-signe-floor-lamp/046677803506",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "philips-hue-signe-gradient-table-lamp",
++      "name": "Signe Gradient Table Lamp",
++      "family": "signe-gradient-table-lamps",
++      "subcategoryPath": [
++        "lighting",
++        "table-lamps"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-signe-gradient-table-lamp/046677803483",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "philips-hue-lightstrip-plus-v4-80",
++      "name": "Lightstrip Plus Base V4 80 inch",
++      "family": "lightstrip-plus",
++      "subcategoryPath": [
++        "lighting",
++        "led-strip-lights"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-lightstrip-plus-base-v4-80-inch/046677555313",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "philips-hue-gradient-lightstrip-80",
++      "name": "Gradient Lightstrip 80 inch",
++      "family": "gradient-lightstrip",
++      "subcategoryPath": [
++        "lighting",
++        "led-strip-lights"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-gradient-lightstrip-80-inch/046677570552",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "philips-hue-play-gradient-lightstrip-55",
++      "name": "Play Gradient Lightstrip 55 inch",
++      "family": "play-gradient-lightstrip",
++      "subcategoryPath": [
++        "lighting",
++        "led-strip-lights"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-play-gradient-lightstrip-55-inch/046677560409",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "philips-hue-play-gradient-lightstrip-65",
++      "name": "Play Gradient Lightstrip 65 inch",
++      "family": "play-gradient-lightstrip",
++      "subcategoryPath": [
++        "lighting",
++        "led-strip-lights"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-play-gradient-lightstrip-65-inch/046677560416",
++        "lastVerifiedAt": "2026-12-27",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index 4f1d509a..fbf8121f 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -43,6 +43,7 @@ import allClad from "../catalog-data/home/all-clad.json" with {type:"json"};
+ import lodgeCastIron from "../catalog-data/home/lodge-cast-iron.json" with {type:"json"};
+ import shark from "../catalog-data/home/shark.json" with {type:"json"};
+ import govee from "../catalog-data/home/govee.json" with {type:"json"};
++import hue from "../catalog-data/home/philips-hue.json" with {type:"json"};
+ import ninja from "../catalog-data/home/zz-batch-2/ninja.json" with {type:"json"};
+ import vitamix from "../catalog-data/home/zz-batch-2/vitamix.json" with {type:"json"};
+ import feverTree from "../catalog-data/food-drink/fever-tree.json" with {type:"json"};
+@@ -295,11 +296,11 @@ for(const p of shark.products){
+ // installed-light appearance inference. Family pages do not grant a link.
+ const lighting=taxonomy.categories.find(c=>c.slug==="home")?.subcategories?.find(c=>c.slug==="lighting");
+ const lightingLeaves=new Map(lighting?.subcategories?.map(c=>[c.slug,c.name])??[]);
+-for(const p of govee.products){
++for(const doc of [govee,hue])for(const p of doc.products){
+  const type=p.subcategoryPath[1],equipmentName=lightingLeaves.get(type);
+  if(!equipmentName||p.subcategoryPath.length!==2||p.subcategoryPath[0]!=="lighting"||p.source.type!=="manufacturer"||p.source.market!=="US"||p.source.scope!=="manufacturer-family-page")continue;
+- const identity=key(govee.brand.name)+"\u0000"+key(p.name);
+- const facet={equipment:type,equipmentName,brand:govee.brand.slug,brandName:govee.brand.name,product:p.slug,productName:p.name};
++ const identity=key(doc.brand.name)+"\u0000"+key(p.name);
++ const facet={equipment:type,equipmentName,brand:doc.brand.slug,brandName:doc.brand.name,product:p.slug,productName:p.name};
+  homeRows.set(identity,homeRows.has(identity)?null:facet);
+ }
+ // Furniture is a distinct top-level taxonomy leaf; only exact reviewed
+diff --git a/lib/uploadCatalogBrands.json b/lib/uploadCatalogBrands.json
+index 6743e2e4..a2336306 100644
+--- a/lib/uploadCatalogBrands.json
++++ b/lib/uploadCatalogBrands.json
+@@ -615,6 +615,10 @@
+     "slug": "peloton",
+     "name": "Peloton"
+   },
++  {
++    "slug": "philips-hue",
++    "name": "Philips Hue"
++  },
+   {
+     "slug": "philips-norelco",
+     "name": "Philips Norelco"
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index bad27f02..79abf3fe 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -1053,6 +1053,12 @@
+   {"brand":"peloton","slug":"peloton-row","name":"Row","model":null,"category":"fitness"},
+   {"brand":"peloton","slug":"peloton-tread","name":"Tread","model":null,"category":"fitness"},
+   {"brand":"peloton","slug":"peloton-tread-plus","name":"Tread Plus","model":null,"category":"fitness"},
++  {"brand":"philips-hue","slug":"philips-hue-gradient-lightstrip-80","name":"Gradient Lightstrip 80 inch","model":null,"category":"home"},
++  {"brand":"philips-hue","slug":"philips-hue-lightstrip-plus-v4-80","name":"Lightstrip Plus Base V4 80 inch","model":null,"category":"home"},
++  {"brand":"philips-hue","slug":"philips-hue-play-gradient-lightstrip-55","name":"Play Gradient Lightstrip 55 inch","model":null,"category":"home"},
++  {"brand":"philips-hue","slug":"philips-hue-play-gradient-lightstrip-65","name":"Play Gradient Lightstrip 65 inch","model":null,"category":"home"},
++  {"brand":"philips-hue","slug":"philips-hue-signe-gradient-floor-lamp","name":"Signe Gradient Floor Lamp","model":null,"category":"home"},
++  {"brand":"philips-hue","slug":"philips-hue-signe-gradient-table-lamp","name":"Signe Gradient Table Lamp","model":null,"category":"home"},
+   {"brand":"philips-norelco","slug":"philips-norelco-multigroom-9000","name":"Multigroom 9000","model":null,"category":"beauty"},
+   {"brand":"philips-norelco","slug":"philips-norelco-oneblade-360","name":"OneBlade 360","model":null,"category":"beauty"},
+   {"brand":"philips-norelco","slug":"philips-norelco-oneblade-pro","name":"OneBlade Pro","model":null,"category":"beauty"},
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index 3dafc801..c409a26a 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "75f60850958b761ba0137e9b2aa06230380bbc4c30a23d3f95f9cc3041491c5d",
+-  "starterSha256": "8baf9dacfb8f30cc77470a7fcf106b62632f198eb7aecb123d5948357c2e599b",
++  "manifestSha256": "8212bd4b4a5e0c97af6639794ee6a6cfacdb61c252e0fb50fba26f8d0a3cf1b0",
++  "starterSha256": "9210ca83c6bec376cc2cd7a66f1d066798dde9cfe16868d4d3f8e4d231a1c1c0",
+   "manifest": {
+-    "files": 241,
+-    "brands": 235,
+-    "products": 1528,
+-    "sourceBackedProducts": 466,
++    "files": 242,
++    "brands": 236,
++    "products": 1534,
++    "sourceBackedProducts": 472,
+     "directCodeProducts": 22,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+-    "brands": 235,
+-    "products": 1528,
++    "brands": 236,
++    "products": 1534,
+     "directCodeProducts": 22,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1407,
++    "noSupportedCodes": 1413,
+     "globallySuggestible": 22,
+     "globallySuggestibleWithVariantIndexes": 121,
+     "suggestibleWithinBrand": 121,
+@@ -101,10 +101,10 @@
+       },
+       {
+         "category": "home",
+-        "products": 141,
++        "products": 147,
+         "directCodeProducts": 0,
+         "variantOnlyProducts": 5,
+-        "noSupportedCodes": 136,
++        "noSupportedCodes": 142,
+         "globallySuggestible": 0,
+         "globallySuggestibleWithVariantIndexes": 5,
+         "suggestibleWithinBrand": 5
+@@ -197,15 +197,15 @@
+     ]
+   },
+   "modelReviewed": {
+-    "parents": 96,
+-    "brands": 20,
++    "parents": 102,
++    "brands": 21,
+     "byCategory": {
+       "automotive": 41,
+       "electronics": 18,
+       "fashion": 25,
+-      "home": 12
++      "home": 18
+     },
+-    "sha256": "91edc5745cc75a41a8570fbd7e47508a712608f4bb53f4148b1ed3933a33689f"
++    "sha256": "030f97a09512bef61a86f2865883bc234cd7a72402508742c7d8ab73db7fc299"
+   },
+   "providerRead": false,
+   "databaseRead": false,
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 40c78bb4..bca22a70 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -519,6 +519,9 @@ const baseSuites = Object.freeze({
+   webkitKeurigTypedSourceOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KEURIG_TYPED_SOURCE:"on"},
+   sharkHomeCreatorOn:{PENCHANT_SMOKE_SHARK_HOME_FIXTURE:"1",PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   sharkHomeCreatorOff:{PENCHANT_SMOKE_SHARK_HOME_FIXTURE:"1",PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  hueHomeCreatorOn:{PENCHANT_SMOKE_HUE_LIGHTING_FIXTURE:"1",PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  hueHomeCreatorOff:{PENCHANT_SMOKE_HUE_LIGHTING_FIXTURE:"1",PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitHueHomeCreatorOn:{PENCHANT_SMOKE_HUE_LIGHTING_FIXTURE:"1",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   goveeHomeCreatorOn:{PENCHANT_SMOKE_GOVEE_LIGHTING_FIXTURE:"1",PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   goveeHomeCreatorOff:{PENCHANT_SMOKE_GOVEE_LIGHTING_FIXTURE:"1",PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitGoveeHomeCreatorOn:{PENCHANT_SMOKE_GOVEE_LIGHTING_FIXTURE:"1",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 744eab82..f415a3ce 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -6026,22 +6026,23 @@ test(discoveryPhotoRecovery
+     }
+     if(creatorTaggedEnergyMode||creatorTaggedHomeMode||creatorTaggedFitnessMode||["older","switch"].includes(creatorTaggedWorkshopMode)){
+       const isEnergy=!!creatorTaggedEnergyMode,isHome=!!creatorTaggedHomeMode,isWorkshop=!!creatorTaggedWorkshopMode,mode=isEnergy?creatorTaggedEnergyMode:isHome?creatorTaggedHomeMode:isWorkshop?creatorTaggedWorkshopMode:creatorTaggedFitnessMode,on=mode!=="off",paged=mode==="older"||mode==="switch";
+-      const isShark=isHome&&process.env.PENCHANT_SMOKE_SHARK_HOME_FIXTURE==="1",isKeurig=isHome&&process.env.PENCHANT_SMOKE_KEURIG_HOME_FIXTURE==="1",isLighting=isHome&&process.env.PENCHANT_SMOKE_GOVEE_LIGHTING_FIXTURE==="1";
++      const isShark=isHome&&process.env.PENCHANT_SMOKE_SHARK_HOME_FIXTURE==="1",isKeurig=isHome&&process.env.PENCHANT_SMOKE_KEURIG_HOME_FIXTURE==="1",isHue=isHome&&process.env.PENCHANT_SMOKE_HUE_LIGHTING_FIXTURE==="1",isLighting=isHue||isHome&&process.env.PENCHANT_SMOKE_GOVEE_LIGHTING_FIXTURE==="1";
+       const category=isEnergy?"food-drink":isHome?"home":isWorkshop?"automotive":"fitness",categoryLabel=isEnergy?"Food & Drink":isHome?"Home":isWorkshop?"Automotive":"Fitness",rootLabel=isEnergy?"Creator-tagged energy drinks":isHome?"Creator-tagged home items":isWorkshop?"Creator-tagged workshop tools":"Creator-tagged equipment";
+-      const selectedMaker=isEnergy?"Red Bull":isShark?"Shark":isKeurig?"Keurig":isLighting?"Govee":isHome?"Fellow":isWorkshop?"Makita":"REP Fitness",wrongBrand=isEnergy?"Monster Energy":isShark?"Dyson":isKeurig?"Fellow":isLighting?"Philips":isHome?"Vitamix":isWorkshop?"DeWalt":"Rogue Fitness",equipment=isEnergy?"Energy Drinks":isShark?"Upright Vacuums":isKeurig?"Coffee Makers":isLighting?"LED Strip Lights":isHome?"Coffee Grinders":isWorkshop?"Circular Saws":"Weight Benches";
+-      const selectedParent=isEnergy?"Red Bull Energy Drink":isShark?"Navigator Deluxe Upright Vacuum NV360":isKeurig?"K-Mini Single Serve Coffee Maker":isLighting?"RGBIC LED Strip Light 100 ft H617F":isHome?"Ode Brew Grinder Gen 2":isWorkshop?"LXT Circular Saw XSH06Z":"BlackWing Adjustable Weight Bench",olderParent=isEnergy?"Red Bull Sugarfree":isShark?"Detect Upright Vacuum LA492":isKeurig?"K-Mini Plus Single Serve Coffee Maker":isLighting?"RGBIC LED Strip Light 131.2 ft H617G":isHome?"Opus 2 Conical Burr Grinder":isWorkshop?"LXT Circular Saw Kit XSH06PT":"Nighthawk Adjustable Bench";
+-      const otherParent=isEnergy?"Monster Energy Original Green":isShark?"Navigator Self-Emptying Robot Vacuum RV2120AE":isKeurig?"Brew Conical Burr Coffee Grinder":isLighting?"Table Lamp 2 H6022":isHome?"Aiden Precision Coffee Maker":isWorkshop?"LXT Angle Grinder XAG04Z":"PR-4000 Power Rack (Pre-Selected)";
++      const selectedMaker=isEnergy?"Red Bull":isShark?"Shark":isKeurig?"Keurig":isHue?"Philips Hue":isLighting?"Govee":isHome?"Fellow":isWorkshop?"Makita":"REP Fitness",wrongBrand=isEnergy?"Monster Energy":isShark?"Dyson":isKeurig?"Fellow":isLighting?"Philips":isHome?"Vitamix":isWorkshop?"DeWalt":"Rogue Fitness",equipment=isEnergy?"Energy Drinks":isShark?"Upright Vacuums":isKeurig?"Coffee Makers":isLighting?"LED Strip Lights":isHome?"Coffee Grinders":isWorkshop?"Circular Saws":"Weight Benches";
++      const selectedParent=isEnergy?"Red Bull Energy Drink":isShark?"Navigator Deluxe Upright Vacuum NV360":isKeurig?"K-Mini Single Serve Coffee Maker":isHue?"Play Gradient Lightstrip 55 inch":isLighting?"RGBIC LED Strip Light 100 ft H617F":isHome?"Ode Brew Grinder Gen 2":isWorkshop?"LXT Circular Saw XSH06Z":"BlackWing Adjustable Weight Bench",olderParent=isEnergy?"Red Bull Sugarfree":isShark?"Detect Upright Vacuum LA492":isKeurig?"K-Mini Plus Single Serve Coffee Maker":isHue?"Play Gradient Lightstrip 65 inch":isLighting?"RGBIC LED Strip Light 131.2 ft H617G":isHome?"Opus 2 Conical Burr Grinder":isWorkshop?"LXT Circular Saw Kit XSH06PT":"Nighthawk Adjustable Bench";
++      const otherParent=isEnergy?"Monster Energy Original Green":isShark?"Navigator Self-Emptying Robot Vacuum RV2120AE":isKeurig?"Brew Conical Burr Coffee Grinder":isHue?"Signe Gradient Table Lamp":isLighting?"Table Lamp 2 H6022":isHome?"Aiden Precision Coffee Maker":isWorkshop?"LXT Angle Grinder XAG04Z":"PR-4000 Power Rack (Pre-Selected)";
+       await page.setViewportSize({width:360,height:590});
+       const photo=origin+"/creator-fitness-photo.png",withheld=origin+"/creator-fitness-withheld.png";
+       const id=n=>"93000000-0000-4000-8000-"+String(n).padStart(12,"0"),when="2026-12-21T08:00:00.123456Z";
+       const row=(n,title,more={})=>({id:id(n),title,category,brand:selectedMaker,price:null,url:null,image_url:photo,user_id:sellerId,created_at:when,catalog_product_id:null,catalog_variant_id:null,product_label:null,product_moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...more});
+       const bench=row(900,"Creator bench photo",{product_label:selectedParent}),rack=row(899,"Creator rack photo",{product_label:otherParent,...(isEnergy?{brand:"Monster Energy"}:isKeurig?{brand:"OXO"}:{})});
+       const wrongMaker=row(898,"Wrong maker photo",{brand:wrongBrand,product_label:selectedParent});
+-      const captionOnly=row(897,selectedParent),unknown=row(896,"Unrecognized model",{product_label:isEnergy?"Red Bull Energy Drink 12 fl oz":isShark?"Navigator":isKeurig?"K-Mini":isLighting?"RGBIC LED Strip Light":isHome?"Stagg EKG":"BlackWing"});
++      const captionOnly=row(897,selectedParent),unknown=row(896,"Unrecognized model",{product_label:isEnergy?"Red Bull Energy Drink 12 fl oz":isShark?"Navigator":isKeurig?"K-Mini":isHue?"Play Gradient Lightstrip":isLighting?"RGBIC LED Strip Light":isHome?"Stagg EKG":"BlackWing"});
+       const pending=row(895,"Pending creator photo",{image_url:withheld,product_label:selectedParent,product_moderation:{product_id:id(895),status:"pending",is_hidden:false,is_blurred:false}});
+       const mixed=mode==="mixed",rogueBench=row(894,"Rogue creator bench photo",{brand:"Rogue Fitness",product_label:"Rogue Manta Ray Adjustable Bench"});
+       const alternateShark=row(893,isKeurig?"Other exact coffee brewer photo":isLighting?"Other exact LED strip photo":"Other upright vacuum photo",{product_label:olderParent});
+-      const head=[bench,rack,wrongMaker,captionOnly,unknown,pending,...(mixed?[rogueBench]:[]),...(isShark||isKeurig||isLighting?[alternateShark]:[])];
++      const otherLightMaker=row(892,"Other brand LED strip photo",{brand:"Govee",product_label:"RGBIC LED Strip Light 100 ft H617F"});
++      const head=[bench,rack,wrongMaker,captionOnly,unknown,pending,...(mixed?[rogueBench]:[]),...(isShark||isKeurig||isLighting?[alternateShark]:[]),...(isHue?[otherLightMaker]:[])];
+       const older=row(800,"Older creator bench",{product_label:olderParent});
+       const olderWrong=row(799,"Older wrong maker",{brand:wrongBrand,product_label:selectedParent});
+       const olderHidden=row(798,"Hidden older creator photo",{image_url:withheld,product_label:olderParent,product_moderation:{product_id:id(798),status:"hidden",is_hidden:true,is_blurred:false}});
+@@ -6096,7 +6097,9 @@ test(discoveryPhotoRecovery
+         await page.getByRole("button",{name:"Back one creator label level",exact:true}).press("Enter");
+         await page.getByRole("button",{name:"Back one creator label level",exact:true}).press("Enter");
+       }
++      if(isHue){await choose("Govee").waitFor();await tile(otherLightMaker.title).waitFor();}
+       await choose(selectedMaker).press("Enter");await heading.filter({hasText:selectedMaker}).waitFor();assert.equal(await tile(rack.title).count(),0);
++      if(isHue)assert.equal(await tile(otherLightMaker.title).count(),0);
+       if(isShark||isKeurig||isLighting)await tile(alternateShark.title).waitFor();
+       if(mixed)assert.equal(await tile(rogueBench.title).count(),0);
+       if(paged){
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index 1d46b63a..88d749f6 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1335,3 +1335,12 @@ test("Govee exact marked creator fixtures isolate on, off, and WebKit; no hosted
+   assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);
+  }
+ });
++
++test("Hue versus Govee lighting funnel isolates review on, broad view off and real WebKit sample",()=>{
++ const parent={EXPO_PUBLIC_SUPABASE_URL:"not-for-fixture",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_HOME_BROWSE:"1",SUPABASE_ACCESS_TOKEN:"not-for-fixture"};
++ for(const [suite,mode,engine] of [["hueHomeCreatorOn","on",undefined],["hueHomeCreatorOff","off",undefined],["webkitHueHomeCreatorOn","on","1"]]){
++  const env=environmentForCheck(parent,suite);
++  assert.equal(env.PENCHANT_SMOKE_HUE_LIGHTING_FIXTURE,"1");assert.equal(env.PENCHANT_SMOKE_CREATOR_TAGGED_HOME,mode);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,engine);
++  assert.equal(env.PENCHANT_SMOKE_GOVEE_LIGHTING_FIXTURE,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);assert.equal(env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_HOME_BROWSE,undefined);assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);
++ }
++});
+diff --git a/scripts/test-reviewed-philips-hue-lighting.mjs b/scripts/test-reviewed-philips-hue-lighting.mjs
+new file mode 100644
+index 00000000..5ab789d8
+--- /dev/null
++++ b/scripts/test-reviewed-philips-hue-lighting.mjs
+@@ -0,0 +1,41 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import hue from "../catalog-data/home/philips-hue.json" with {type:"json"};
++import govee from "../catalog-data/home/govee.json" with {type:"json"};
++import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
++import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import {officialProductSource} from "../lib/officialProductSource.ts";
++import {localKnownPrintedBrand} from "../lib/localKnownPrintedBrand.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {creatorTaggedFitnessRows,creatorTaggedFitnessChoices,creatorTaggedFitnessPhotos,chooseCreatorTaggedFitnessStep} from "../lib/creatorTaggedFitnessBrowse.ts";
++const id=n=>"89a10000-0000-4000-8000-"+String(n).padStart(12,"0");
++test("six reviewed Philips Hue parent choices preserve distinct names, no finish, code, SKU, or guessed product page",()=>{
++ assert.deepEqual(brands.find(b=>b.slug==="philips-hue"),{slug:"philips-hue",name:"Philips Hue"});
++ assert.deepEqual(brands.find(b=>b.slug==="philips-norelco"),{slug:"philips-norelco",name:"Philips Norelco"});
++ const b={id:null,slug:"philips-hue",name:"Philips Hue"};
++ assert.deepEqual(localKnownPrintedBrand([{text:"PHILIPS HUE",confidence:.99}]),b);
++ for(const text of ["PHILIPS","HUE","PHILIPS HUE STYLE"]){assert.equal(localKnownPrintedBrand([{text,confidence:.99}]),null);}
++ assert.equal(localKnownPrintedBrand([{text:"PHILIPS Norelco",confidence:.99}])?.slug,"philips-norelco");
++ assert.equal(hue.products.length,6);assert.equal(new Set(hue.products.map(p=>p.slug)).size,6);
++ for(const p of hue.products){
++  assert.deepEqual(p.variants,[]);assert.equal(p.source.scope,"manufacturer-family-page");assert.equal(p.source.market,"US");assert.equal(new URL(p.source.url).origin,"https://www.philips-hue.com");
++  for(const k of ["upc","gtin","imageUrl","modelNumber","releaseYear","mpn","price"])assert.equal(p[k],undefined,k);
++  assert.deepEqual(products.find(x=>x.slug===p.slug),{brand:"philips-hue",slug:p.slug,name:p.name,model:null,category:"home"});
++  assert.equal(officialProductSource(b,{id:null,key:p.slug,name:p.name,model:null,category:"home"}),null);
++  assert.equal(localAutomaticLabelPick([{text:"PHILIPS HUE",confidence:.99},{text:p.name,confidence:.99}]),null);
++ }
++});
++test("lighting funnel separates exact Hue and Govee photos under same leaf without accepting bare Philips, wrong maker, pending or partial labels",()=>{
++ const photo=(n,brand,label,extra={})=>({id:id(n),title:"Fixture "+n,category:"home",brand,price:null,url:null,image_url:"https://fixture.invalid/photo.png",user_id:id(99),catalog_product_id:null,catalog_variant_id:null,product_label:label,moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++ const rows=[...hue.products.map((p,i)=>photo(i+1,"Philips Hue",p.name)),...govee.products.map((p,i)=>photo(i+7,"Govee",p.name)),photo(13,"Philips",hue.products[2].name),photo(14,"Philips Norelco",hue.products[2].name),photo(15,"Philips Hue",govee.products[2].name),photo(16,"Philips Hue","Play Gradient Lightstrip"),photo(17,"Philips Hue",hue.products[2].name,{moderation:{status:"pending"}})];
++ const head=new Set(rows.map(r=>r.id)),tagged=creatorTaggedFitnessRows(rows,head,new Map(),true,"home");
++ assert.equal(tagged.length,12);assert.deepEqual(creatorTaggedFitnessChoices(tagged,{}).map(x=>[x.label,x.count]),[["Floor Lamps",2],["LED Strip Lights",8],["Table Lamps",2]]);
++ let s=chooseCreatorTaggedFitnessStep(tagged,{},"led-strip-lights");
++ assert.deepEqual(creatorTaggedFitnessChoices(tagged,s).map(x=>[x.label,x.count]),[["Govee",4],["Philips Hue",4]]);
++ s=chooseCreatorTaggedFitnessStep(tagged,s,"philips-hue");
++ assert.deepEqual(creatorTaggedFitnessPhotos(tagged,s).map(x=>x.id),[id(3),id(4),id(5),id(6)]);
++ s=chooseCreatorTaggedFitnessStep(tagged,s,"philips-hue-play-gradient-lightstrip-65");
++ assert.deepEqual(creatorTaggedFitnessPhotos(tagged,s).map(x=>x.id),[id(6)]);
++ assert.deepEqual(creatorTaggedFitnessPhotos(tagged,{...s,product:"govee-h617f"}),[]);
++ assert.deepEqual(creatorTaggedFitnessRows(rows,head,new Map(),false,"home"),[]);
++});

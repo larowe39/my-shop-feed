@@ -1,0 +1,54 @@
+{
+  "baseSource": "418bb377c851f070e979c452087def3ef9a84a9b",
+  "candidateSource": "5db9a0b9a5c9668643eec87e85f09c7bbf752e60",
+  "baseOverlaySha256": "15fb0984684d7f4ed3d0e8ed2d622e795ccfcfcd9887acb55b534a4e2a2b5064",
+  "patchSha256": "af7638d9171c3835c1e0a383934fe8f5f599cf5c0901b8ba1d0b90d0c773d867",
+  "scope": "Six manufacturer-reviewed Philips Hue typed parent labels, distinct cross-brand lighting creator photo funnel. No model, SKU, barcode, automatic recognition, source offer or images inferred.",
+  "files": [
+    {
+      "path": "catalog-data/home/philips-hue.json",
+      "beforeSha256": null,
+      "afterSha256": "54771939f3e88fec91111efed33005445a86401705231400dab4e97fd8fd77b4"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "b4b01d04f402e7ee7dad5fc14b5c9da01160f37af8e39c7bd0005f9ec94b11c8",
+      "afterSha256": "0f171a543630ff5d5b3cad96eb0ef26d35b37b6ef1e788ff3822aae555180b8f"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "9cd89baedbea0caeae314c9657137f25a4c3823baeb53704795a467363705445",
+      "afterSha256": "54a2ebd0e2f7fb2ebc3a1db20bb8d740ae638fd411759ebeeb37d17d86dbbffb"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "9daa4728381e1fdbf0320d59ef158f4116570219765e8b77cc0bb4c770b36586",
+      "afterSha256": "d95b9db2067d9f8eba99c4d6ccfc4680e693e749f5ffd20cd943addf7ef62b34"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "acbda969a293d5f712ce6db266b221cfd1dc8a5562f5ef36c89444aabe424365",
+      "afterSha256": "a6cf88824c53fce5836a1ac59fe6d7a327fd293ddf11704df6ab9244bf83a260"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "ba6a436b9f7ac72f5d0480c9aee480f457701b32684f1d0eb6c559144be0bffc",
+      "afterSha256": "994aaded04239e317ceb838c48b5344719acbc77ea47fe659b42473dff3b099b"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "faaf20a28c4e55779b2773ddf70e16f4ea79175a90e3f1e0977db5b91e48ca41",
+      "afterSha256": "94282c42f0e2c5b7a46502990dc189ab36705500d901b2978fd45553252e86ac"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "7a103472687ff08a167a37669f603d48501206d2875f350dea1d2df84774c278",
+      "afterSha256": "6231c0f091a4c78e5a52dacc621ce62fc6a4b551a43fffec667d449af13b95e1"
+    },
+    {
+      "path": "scripts/test-reviewed-philips-hue-lighting.mjs",
+      "beforeSha256": null,
+      "afterSha256": "64ffbee2efae95efa467e00905e0d9e6b81ab52e31945a8144b6542e5e4d61a3"
+    }
+  ]
+}
