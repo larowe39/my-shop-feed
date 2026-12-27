@@ -22,18 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Expanded 80-image practice Discover Chromium
+          - group: Core smoke after private practice artwork expansion
             engine: chromium
             mode: app
-            suites: --suite discoveryPracticePhotoWall --suite discoveryPracticePhotoWallOff --keep-going
-          - group: Expanded practice Discover WebKit dark and keyboard
+            suites: --suite accountGateKeepsBackAndReloadSignedOut --suite signedInFeedPinnedWordmark --suite pagedDiscoverRetriesAndContinues --suite categoryPagedWallCollections --keep-going
+          - group: Core WebKit smoke after private practice artwork expansion
             engine: webkit
             mode: app
-            suites: --suite webkitDiscoveryPracticeDark --suite webkitDiscoveryPracticeKeyboard --keep-going
-          - group: Expanded practice exact bundled original artwork and policies
-            engine: native
-            mode: policy
-            suites: ''
+            suites: --suite webkitParitySharedPhotoAfterRequiredSignIn --suite webkitParityPagedDiscoverRetriesAndContinues --suite webkitParityStudioPublishEditViewerReceipts --suite webkitDiscoverTrustedDoubleTap --keep-going
+          - group: Core creator and private feedback after practice expansion
+            engine: chromium
+            mode: app
+            suites: --suite studioPublishEditViewerReceipts --suite creatorPostContextEditRetained --suite ledgerBrowseTriage --keep-going
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -5881,7 +5881,7 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund --prefix tools/local-label-ocr
           node tools/local-label-ocr/stage-assets.mjs
           node --test scripts/test-browser-pioneer-dj-marked-model.mjs
-      - name: Verify expanded private practice photo wall
+      - name: Verify core account, photo and feedback smoke after practice artwork expansion
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
