@@ -1,0 +1,33 @@
+{
+  "sourceCommit": "2f22e3585e6b05ca0d48a3516e14c78080258b00",
+  "baseSource": "2a4db0eb1c93dcc67938f4e7e1f41304ed8278ed",
+  "baseOverlaySha256": "54a4911601a6189bf51a61a4a2856bf6f18573df3aa7ebc024ae6795c20888ff",
+  "patchSha256": "26c46afcfc2a5bbf59fa2c51a217d854de0d24a2e2fdc9148c5ef685a84b1502",
+  "files": [
+    {
+      "path": "app/(tabs)/search.tsx",
+      "beforeSha256": "c7a7095d74ecbe42110269cf2a547b4522b664655289ceebe958e45b45613e59",
+      "afterSha256": "09f7b64b02bdd0e23bf52e9efa6e6fc2ac85430c5eb1b95958e566834416538c"
+    },
+    {
+      "path": "docs/credential-bound-browse-return.md",
+      "beforeSha256": null,
+      "afterSha256": "2db1ad3e8f97b30ceaf7622ff8f3bfc1d2cfef4483279a576605dc27b8c403d3"
+    },
+    {
+      "path": "hooks/use-listing-return-focus.ts",
+      "beforeSha256": "77eacd7f248f3a972c5311c521f2e39127ea64647f587132e0e47853c3dc939a",
+      "afterSha256": "53a6bf80a9530f1e47e4fd0bcb701efffd5f9d93a531776341380a1d49b7c751"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "c84757d1aec557704bc14790eaaa18ca3cbc9acd3af3be4a4047cb30ffb4af15",
+      "afterSha256": "883bb5626cf2693ff73b604f72d9f4a2d0ae644fbc83723541b8e55f696a6caf"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "0d84727cc0239ef761cb69d99cfa93122a52372715f3f15476d3378314161fa5",
+      "afterSha256": "05d5ab83fc63b254c51338378775bc780d3cc5dee1ee318be3d7da2ff921bc7c"
+    }
+  ]
+}

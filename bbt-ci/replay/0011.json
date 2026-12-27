@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 174,
+    "name": "Verify exact credential-bound browse return overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/credential-browse-return\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"2f22e3585e6b05ca0d48a3516e14c78080258b00\" and m[\"baseSource\"]==\"2a4db0eb1c93dcc67938f4e7e1f41304ed8278ed\"\nassert m[\"baseOverlaySha256\"]==\"54a4911601a6189bf51a61a4a2856bf6f18573df3aa7ebc024ae6795c20888ff\"\nassert len(m[\"files\"])==5 and sha(patch)==m[\"patchSha256\"]==\"26c46afcfc2a5bbf59fa2c51a217d854de0d24a2e2fdc9148c5ef685a84b1502\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact credential-bound browse return and synthetic fixtures.\")\nPYOVERLAY\n",
+    "scriptSha256": "8fe65d4558644ffbe4a799c68f6ef0f27d87a271d87f9b8419e5359bd9fb26f0"
+  }
+]

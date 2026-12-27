@@ -1,0 +1,159 @@
+diff --git a/app/(tabs)/search.tsx b/app/(tabs)/search.tsx
+index 91b4ee0b..459e5442 100644
+--- a/app/(tabs)/search.tsx
++++ b/app/(tabs)/search.tsx
+@@ -154,6 +154,11 @@ function SearchContent() {
+     process.env.EXPO_PUBLIC_PENCHANT_TYPED_DISCOVER_DEFAULT_PHOTOS === "1";
+   const defaultResultFilter:ResultFilter=typedDefaultPhotos?"products":"all";
+   const [resultFilter, setResultFilter] = useState<ResultFilter>(defaultResultFilter);
++  const [productOrder, setProductOrder] = useState<ListingSortOrder>("default");
++  // A windowed route return is tied to the precise live credential and
++  // browse intent, not just a user ID. Never store the token in a receipt.
++  const browseReturnScope=useMemo(()=>Symbol("discover-return"),
++    [viewerId,session?.access_token,query,resultFilter,productOrder]);
+   const allResultTypes = useRef<React.ComponentRef<typeof Pressable>>(null);
+   const searchScroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
+   // The bar still scrolls away. Reselecting the active Search tab gets it
+@@ -164,8 +169,8 @@ function SearchContent() {
+     process.env.EXPO_PUBLIC_PENCHANT_WINDOWED_DISCOVER === "1";
+   useScrollToTop(windowedDiscover ? discoverRoot : searchScroll);
+   const rootScrollOffset = useRef(0);
+-  const rootReturn = useRef<{id:string;offset:number;account:string;scope:string}|null>(null);
+-  const rootScope=useRef("");
++  const rootReturn = useRef<{id:string;offset:number;account:string;scope:symbol}|null>(null);
++  const rootScope=useRef(browseReturnScope);
+   const rootVisibleIds = useRef<ReadonlySet<string>>(new Set());
+   const rootFocused = useRef(false);
+   const browseFocusPrefix = useId();
+@@ -242,7 +247,6 @@ function SearchContent() {
+       }
+     };
+   },[windowedDiscover,viewerId,browseFocusPrefix]));
+-  const [productOrder, setProductOrder] = useState<ListingSortOrder>("default");
+   const rememberListingFocus = useListingReturnFocus(
+     JSON.stringify([viewerId, resultFilter, query, productOrder]), windowedDiscover?2200:0, searchFieldId,
+   );
+@@ -885,8 +889,9 @@ function SearchContent() {
+     ? discoveryProducts.filter(canShowPhotoInWall) : [];
+   useLayoutEffect(()=>{
+     rootVisibleIds.current=new Set(rootBrowseRows.map(row=>row.id));
+-    rootScope.current=JSON.stringify([viewerId,query,resultFilter,productOrder]);
+-  },[rootBrowseRows,viewerId,query,resultFilter,productOrder]);
++    rootScope.current=browseReturnScope;
++    if(rootReturn.current?.scope!==browseReturnScope)rootReturn.current=null;
++  },[rootBrowseRows,browseReturnScope]);
+   const typedPrelude = <>
+             <View style={styles.resultFilters}>
+               {RESULT_FILTERS.map(({ id, label }) => {
+diff --git a/docs/credential-bound-browse-return.md b/docs/credential-bound-browse-return.md
+new file mode 100644
+index 00000000..85fc99bd
+--- /dev/null
++++ b/docs/credential-bound-browse-return.md
+@@ -0,0 +1,3 @@
++# Browse-return intent belongs to an exact credential
++
++A detail view may remain open while the account obtains a new access credential. The previous Search scroll anchor and shared keyboard focus return receipt now retire on that boundary, even if the profile ID and search terms are unchanged. A fresh deliberate return still restores the correct eligible control. No token is written to a route, UI property, receipt, or report. The app browser fixture exercises the same profile with a simulated credential refresh and then verifies a new intentional return.
+diff --git a/hooks/use-listing-return-focus.ts b/hooks/use-listing-return-focus.ts
+index d1243930..ee4a6127 100644
+--- a/hooks/use-listing-return-focus.ts
++++ b/hooks/use-listing-return-focus.ts
+@@ -1,13 +1,23 @@
+ import { useFocusEffect } from "expo-router";
+-import { useCallback, useLayoutEffect, useRef } from "react";
++import { useCallback, useLayoutEffect, useMemo, useRef } from "react";
+ import { Platform } from "react-native";
++import { useAuth } from "./AuthContext";
+ 
+ type ReturnFocus = { targetId: string; source: HTMLElement; scope: string | symbol };
+ 
+ export function useListingReturnFocus(scope: string | symbol, waitForTargetMs = 0, fallbackTargetId?: string) {
+-  const currentScope = useRef(scope);
++  const { user, session } = useAuth();
++  // Exact same viewer with a refreshed credential is a new return scope.
++  // The token stays only in React dependency comparison, never in a key,
++  // pending focus receipt, DOM attribute, diagnostic or persisted state.
++  const credentialScope = useMemo(() => Symbol("listing-return"),
++    [scope, user?.id, session?.access_token]);
++  const currentScope = useRef(credentialScope);
+   const pending = useRef<ReturnFocus | null>(null);
+-  useLayoutEffect(() => { currentScope.current = scope; }, [scope]);
++  useLayoutEffect(() => {
++    currentScope.current = credentialScope;
++    if (pending.current?.scope !== credentialScope) pending.current = null;
++  }, [credentialScope]);
+ 
+   useFocusEffect(useCallback(() => {
+     const saved = pending.current;
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 80a56871..07c5e909 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1506,6 +1506,8 @@ const baseSuites = Object.freeze({
+   discoverLargeTypedWallWindowed:{PENCHANT_SMOKE_DISCOVER_MOUNT_BASELINE:"1",PENCHANT_SMOKE_WINDOWED_DISCOVER:"1",PENCHANT_SMOKE_WINDOWED_TYPED_DISCOVER:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   discoverHiddenScrollBoundary:{PENCHANT_SMOKE_DISCOVER_MOUNT_BASELINE:"1",PENCHANT_SMOKE_DISCOVER_HIDDEN_SCROLL:"1",PENCHANT_SMOKE_WINDOWED_DISCOVER:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitDiscoverHiddenScrollBoundary:{PENCHANT_SMOKE_DISCOVER_MOUNT_BASELINE:"1",PENCHANT_SMOKE_DISCOVER_HIDDEN_SCROLL:"1",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_WINDOWED_DISCOVER:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  discoverReturnCredentialFence:{PENCHANT_SMOKE_DISCOVER_MOUNT_BASELINE:"1",PENCHANT_SMOKE_DISCOVER_RETURN_CREDENTIAL_FENCE:"1",PENCHANT_SMOKE_WINDOWED_DISCOVER:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitDiscoverReturnCredentialFence:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_DISCOVER_MOUNT_BASELINE:"1",PENCHANT_SMOKE_DISCOVER_RETURN_CREDENTIAL_FENCE:"1",PENCHANT_SMOKE_WINDOWED_DISCOVER:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   discoverLargeWallWindowed:{PENCHANT_SMOKE_DISCOVER_MOUNT_BASELINE:"1",PENCHANT_SMOKE_WINDOWED_DISCOVER:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   discoverLargeWallMountBaseline:{PENCHANT_SMOKE_DISCOVER_MOUNT_BASELINE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   windowedScopedTypedDiscoverPhotos:{PENCHANT_SMOKE_WINDOWED_DISCOVER:"1",PENCHANT_SMOKE_WINDOWED_TYPED_DISCOVER:"1",PENCHANT_SMOKE_SCOPED_TYPED_PHOTOS:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 720588d4..d7b1f53f 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -4408,15 +4408,18 @@ test(discoveryPhotoRecovery
+       assert.deepEqual(failures,[]);return;
+     }
+     if(process.env.PENCHANT_SMOKE_DISCOVER_MOUNT_BASELINE==="1"){
++      const retireReturn=process.env.PENCHANT_SMOKE_DISCOVER_RETURN_CREDENTIAL_FENCE==="1";
+       const typedImpressions=[];
+       page.on("request",request=>{if(request.method()==="POST"&&new URL(request.url()).pathname==="/rest/v1/user_events"){
+         const payload=request.postDataJSON();if(payload?.event_type==="product_impression"&&payload.metadata?.source==="search")typedImpressions.push(payload.product_id);
+       }});
+       const pagedFixturePhoto=origin+"/large-wall-fixture.png";await page.route(pagedFixturePhoto,r=>r.fulfill({contentType:"image/png",body:fixtureAvatarPng}));
+       const entries=Array.from({length:241},(_,i)=>({id:"90000000-0000-4000-8000-"+String(800-i).padStart(12,"0"),title:"Large wall fixture "+i,category:"Fashion",brand:"Fixture Fabric",user_id:sellerId,created_at:"2026-12-21T08:00:00.011112Z",image_url:pagedFixturePhoto,product_moderation:null}));
+-      let reads=0;const cursors=[];
++      let reads=0;const cursors=[];let originalAuthorization="";
+       await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products"&&u.searchParams.get("order")==="created_at.desc,id.desc",r=>{
+-        const q=new URL(r.request().url()).searchParams;assert.equal(r.request().method(),"GET");cursors.push(q.get("or"));const start=reads++*120;return r.fulfill({json:entries.slice(start,start+121)});
++        const q=new URL(r.request().url()).searchParams;assert.equal(r.request().method(),"GET");cursors.push(q.get("or"));
++        if(retireReturn){originalAuthorization = r.request().headers().authorization??"";reads++;return r.fulfill({json:entries.slice(0,36)});}
++        const start=reads++*120;return r.fulfill({json:entries.slice(start,start+121)});
+       });
+       await page.setViewportSize({width:375,height:640});await page.goto(origin+"/sign-in");await page.getByPlaceholder("Email",{exact:true}).fill(testerEmail);await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);await page.getByRole("button",{name:"Sign in",exact:true}).press("Enter");await page.getByRole("tab",{name:/Search$/}).click();
+       const tile=i=>page.getByRole("button",{name:"Open Large wall fixture "+i,exact:true});const wall=page.getByTestId("paged-discover-wall");await tile(0).waitFor();
+@@ -4424,6 +4427,33 @@ test(discoveryPhotoRecovery
+       const windowed=process.env.PENCHANT_SMOKE_WINDOWED_DISCOVER==="1";
+       await page.waitForTimeout(800);
+       const firstMounted=await count();
++      if(retireReturn){
++        const row=entries[12],label="Open "+row.title,target=tile(12);
++        await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products"&&u.searchParams.get("id")==="eq."+row.id,r=>r.fulfill({json:[row]}));
++        const open=async()=>{await target.scrollIntoViewIfNeeded();await target.press("Enter");await page.waitForURL(u=>u.pathname==="/"+row.id);await page.getByRole("heading",{name:row.title,exact:true}).waitFor();};
++        const back=async()=>{await page.getByRole("button",{name:"Back from listing",exact:true}).press("Enter");await page.waitForURL(u=>u.pathname==="/search");};
++        await open();await back();await target.and(page.locator(":focus")).waitFor({timeout:3500});
++        await open();
++        await page.evaluate(({label})=>{
++          const original=HTMLElement.prototype.focus;globalThis.__retiredDiscoverFocusCalls=0;
++          HTMLElement.prototype.focus=function(options){if(this.getAttribute("aria-label")===label&&options?.preventScroll===true)globalThis.__retiredDiscoverFocusCalls++;return original.call(this,options);};
++        },{label});
++        const retiredAuthorization=originalAuthorization;assert.ok(retiredAuthorization);
++        const refreshedHead=page.waitForResponse(r=>{const req=r.request(),u=new URL(req.url());return u.pathname==="/rest/v1/products"&&u.searchParams.get("order")==="created_at.desc,id.desc"&&!!req.headers().authorization&&req.headers().authorization!==retiredAuthorization;});
++        await page.evaluate(async({origin,email,password})=>{
++          const key=Object.keys(localStorage).find(k=>/auth-token$/.test(k)),old=JSON.parse(localStorage.getItem(key));
++          const res=await fetch(origin+"/auth/v1/token?grant_type=password",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password})});
++          if(!res.ok)throw Error("Synthetic credential rotation failed");
++          const issued=await res.json();if(issued.user.id!==old.user.id||issued.access_token===old.access_token)throw Error("Expected a fresh same-viewer synthetic credential");
++          const session={...issued,expires_at:Math.floor(Date.now()/1000)+issued.expires_in};localStorage.setItem(key,JSON.stringify(session));
++          const channel=new BroadcastChannel(key);channel.postMessage({event:"TOKEN_REFRESHED",session});await new Promise(resolve=>setTimeout(resolve,30));channel.close();
++        },{origin,email:testerEmail,password:testerPassword});
++        await refreshedHead;await back();await target.waitFor();await page.waitForTimeout(2600);
++        assert.equal(await page.evaluate(()=>globalThis.__retiredDiscoverFocusCalls),0,"retired detail entry must not restore focus under a replacement credential");
++        await open();await back();await target.and(page.locator(":focus")).waitFor({timeout:3500});
++        assert.ok(await page.evaluate(()=>globalThis.__retiredDiscoverFocusCalls)>0,"fresh deliberate return still restores focus");
++        assert.equal(state.saveWrites+state.likeWrites,0);assert.deepEqual(failures,[]);return;
++      }
+       if(process.env.PENCHANT_SMOKE_DISCOVER_HIDDEN_SCROLL==="1"){
+         assert.equal(reads,1,"one visible sparse page was loaded");
+         const retained=await wall.elementHandle();assert.ok(retained);
