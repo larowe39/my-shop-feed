@@ -22,19 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Category empty-match cursor and photo wall Chromium
+          - group: Foreground Discover and category return Chromium
             engine: chromium
             mode: app
-            suites: '--suite categoryZeroMatchScroll --suite windowedCategoryLarge --keep-going'
-          - group: Category empty-match cursor and photo wall WebKit
+            suites: '--suite discoverHiddenScrollBoundary --suite windowedCategoryLarge --keep-going'
+          - group: Foreground Discover and category return WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitCategoryZeroMatchScroll --keep-going'
-          - group: Category cursor and scope policy
+            suites: '--suite webkitDiscoverHiddenScrollBoundary --suite webkitCategoryZeroMatchScroll --keep-going'
+          - group: Discover and category cursor policy
             engine: policy
             mode: policy
             suites: ''
-          - group: Category shared native cursor source
+          - group: Discover and return shared native source
             engine: policy
             mode: native
             suites: ''
@@ -7048,6 +7048,27 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified four exact category empty-match scroll and regression files.")
           PYOVERLAY
+      - name: Verify exact foreground Discover cursor and windowed return focus overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/foreground-discover-and-return")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert m["sourceCommit"]=="d38fd7cafa75a4551fad10c0c25717626da41903" and m["baseSource"]=="ead23e647a069ac57ac178210e1c9733e6d66701"
+          assert m["baseOverlaySha256"]=="664f747446c88f2bf1955541b43ed39b8125e52a165455082ece255cbb932296"
+          assert len(m["files"])==6 and sha(patch)==m["patchSha256"]=="4e768d8b0356975ad0e74806ab486858cc23aec0093db17ade1294749322aa73"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("app/","scripts/","hooks/","lib/"))
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified six exact Discover scroll, return-focus and fixture files.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -7064,20 +7085,20 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify category cursor and scope policy
+      - name: Verify Discover and category cursor scope policy
         if: matrix.mode == 'policy'
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-category-sparse-continuation.mjs scripts/test-discovery-catalog-page-flow.mjs scripts/test-discovery-catalog-page-adapter.mjs scripts/test-category-page-presentation.mjs scripts/test-root-category-continuation.mjs
+          node --test scripts/test-discover-sparse-continuation.mjs scripts/test-category-sparse-continuation.mjs scripts/test-discovery-catalog-page-flow.mjs scripts/test-discovery-catalog-page-adapter.mjs scripts/test-category-page-presentation.mjs scripts/test-root-category-continuation.mjs
           npx --no-install tsc --noEmit
-      - name: Verify shared native category source maps
+      - name: Verify shared native Discover and category source maps
         if: matrix.mode == 'native'
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --windowed-category-fixture "app/category/[category].tsx" lib/categorySparseContinuation.ts
-      - name: Verify actual scroll through older category photos
+          node scripts/check-native-pilot.mjs --windowed-category-fixture --windowed-discover-fixture "app/category/[category].tsx" "app/(tabs)/search.tsx" lib/categorySparseContinuation.ts lib/discoverSparseContinuation.ts hooks/use-listing-return-focus.ts
+      - name: Verify actual foreground scroll and deep category return
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:

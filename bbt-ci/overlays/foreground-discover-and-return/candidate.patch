@@ -1,0 +1,180 @@
+diff --git a/app/(tabs)/search.tsx b/app/(tabs)/search.tsx
+index e2ba2e18..80fdbc56 100644
+--- a/app/(tabs)/search.tsx
++++ b/app/(tabs)/search.tsx
+@@ -1,5 +1,5 @@
+ import { InlinePhotoHeaderLedger, useInlinePhotoHeaderLedger } from "../../components/InlinePhotoHeaderLedger";
+-import {discoverSparseContinuation} from "../../lib/discoverSparseContinuation";
++import {discoverScrollContinuation,discoverSparseContinuation} from "../../lib/discoverSparseContinuation";
+ import {capturePhotoOrganizer,resolvePhotoOrganizer,type PhotoOrganizerSelection} from "../../lib/photoOrganizerSelection";
+ import {usePhotoOrganizerScope} from "../../hooks/usePhotoOrganizerScope";
+ import {LEDGER_SEARCH_DIAGNOSTIC,searchDiagnosticOutcome} from "../../lib/searchDiagnosticLedger";
+@@ -517,14 +517,20 @@ function SearchContent() {
+   useEffect(()=>{
+     // The pager admits at most one request per current scope; a new
+     // credential or catalog revision exposes zero merged batches again.
+-    if(sparseContinuation==="automatic")void laterPhotos.loadMore();
++    if(rootFocused.current&&sparseContinuation==="automatic")void laterPhotos.loadMore();
+   },[sparseContinuation,laterPhotos.scope,laterPhotos.batches.length,laterPhotos.loadMore]);
+   const onExploreScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+-    if(windowedDiscover&&rootFocused.current)rootScrollOffset.current=event.nativeEvent.contentOffset.y;
+-    if (!usePagedDiscover || query || inputIsAhead || catalogPending || (wallEnabled && blockedListingsPending) || !laterPhotos.more ||
+-        laterPhotos.loading || laterPhotos.unavailable) return;
++    // The browser keeps some hidden scroll views mounted for route return.
++    // A delayed layout event must not page while a different tab is open.
++    if(!rootFocused.current)return;
++    if(windowedDiscover)rootScrollOffset.current=event.nativeEvent.contentOffset.y;
+     const {contentOffset,contentSize,layoutMeasurement} = event.nativeEvent;
+-    if (contentSize.height-contentOffset.y-layoutMeasurement.height < 400) void laterPhotos.loadMore();
++    if(discoverScrollContinuation({
++      ready:canReadDiscoveryPage&&!catalogPending&&(!wallEnabled||!blockedListingsPending),
++      focused:rootFocused.current,searching:!!query||inputIsAhead,
++      more:laterPhotos.more,loading:laterPhotos.loading,unavailable:laterPhotos.unavailable,
++      offset:contentOffset.y,contentHeight:contentSize.height,viewportHeight:layoutMeasurement.height,
++    }))void laterPhotos.loadMore();
+   };
+   const suggestedBrands = catalogBrands.slice(0, 6);
+   const sellerSuggestionsPending = Boolean(viewerId && followsStatus !== "ready");
+diff --git a/hooks/use-listing-return-focus.ts b/hooks/use-listing-return-focus.ts
+index d1243930..609a2fa5 100644
+--- a/hooks/use-listing-return-focus.ts
++++ b/hooks/use-listing-return-focus.ts
+@@ -21,10 +21,18 @@ export function useListingReturnFocus(scope: string | symbol, waitForTargetMs =
+     const restore = () => {
+       if (saved.scope !== currentScope.current) return;
+       const active = document.activeElement;
++      const target = document.getElementById(saved.targetId);
++      if (target && active === target) return;
+       if (active && active !== document.body && active !== saved.source &&
+           active.isConnected && !active.closest('[aria-hidden="true"], [inert]') &&
+-          active.getClientRects().length > 0) return;
+-      const target = document.getElementById(saved.targetId);
++          active.getClientRects().length > 0) {
++        // A retained outgoing route can still own the active Back control
++        // for a frame while the virtualized return window is being restored.
++        // Wait only in the explicitly bounded windowed cases; never steal
++        // focus from a live different control, and cancel on fresh input.
++        if (waitForTargetMs > 0 && performance.now() < deadline) frame = requestAnimationFrame(restore);
++        return;
++      }
+       if (target?.getClientRects().length && !target.closest('[aria-hidden="true"], [inert]')) {
+         // The list owns its scroll position; keyboard focus must not move it.
+         target.focus({ preventScroll: true });
+@@ -43,10 +51,12 @@ export function useListingReturnFocus(scope: string | symbol, waitForTargetMs =
+     // Do not move focus after the user starts navigating a slow return.
+     document.addEventListener("keydown", cancel, true);
+     document.addEventListener("pointerdown", cancel, true);
++    if (waitForTargetMs > 0) window.addEventListener("wheel", cancel, true);
+     return () => {
+       cancel();
+       document.removeEventListener("keydown", cancel, true);
+       document.removeEventListener("pointerdown", cancel, true);
++      if (waitForTargetMs > 0) window.removeEventListener("wheel", cancel, true);
+     };
+   }, [fallbackTargetId, waitForTargetMs]));
+ 
+diff --git a/lib/discoverSparseContinuation.ts b/lib/discoverSparseContinuation.ts
+index 62aa9d26..318e9007 100644
+--- a/lib/discoverSparseContinuation.ts
++++ b/lib/discoverSparseContinuation.ts
+@@ -11,3 +11,15 @@ export function discoverSparseContinuation(input:{
+     !Number.isSafeInteger(input.batchCount)||input.batchCount<0)return "none";
+   return input.batchCount<DISCOVER_AUTOMATIC_PAGE_BUDGET?"automatic":"manual";
+ }
++
++// Scroll events may be delivered by retained, hidden tabs or their deferred
++// layout observers. A zero-height or invalid layout cannot signal intent.
++export function discoverScrollContinuation(input:{
++  ready:boolean;focused:boolean;searching:boolean;more:boolean;loading:boolean;unavailable:boolean;
++  offset:number;contentHeight:number;viewportHeight:number;
++}):boolean{
++  if(!input.ready||!input.focused||input.searching||!input.more||input.loading||input.unavailable)return false;
++  if(![input.offset,input.contentHeight,input.viewportHeight].every(Number.isFinite)||
++    input.contentHeight<=0||input.viewportHeight<=0)return false;
++  return input.contentHeight-Math.max(0,input.offset)-input.viewportHeight<400;
++}
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 56b0f76c..a854c58f 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1394,6 +1394,8 @@ const baseSuites = Object.freeze({
+   loopbackPhotoWordScan:{PENCHANT_SMOKE_LOOPBACK_WORD_SCAN:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   loopbackPhotoWordScanOff:{PENCHANT_SMOKE_LOOPBACK_WORD_SCAN:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   discoverLargeTypedWallWindowed:{PENCHANT_SMOKE_DISCOVER_MOUNT_BASELINE:"1",PENCHANT_SMOKE_WINDOWED_DISCOVER:"1",PENCHANT_SMOKE_WINDOWED_TYPED_DISCOVER:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  discoverHiddenScrollBoundary:{PENCHANT_SMOKE_DISCOVER_MOUNT_BASELINE:"1",PENCHANT_SMOKE_DISCOVER_HIDDEN_SCROLL:"1",PENCHANT_SMOKE_WINDOWED_DISCOVER:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitDiscoverHiddenScrollBoundary:{PENCHANT_SMOKE_DISCOVER_MOUNT_BASELINE:"1",PENCHANT_SMOKE_DISCOVER_HIDDEN_SCROLL:"1",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_WINDOWED_DISCOVER:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   discoverLargeWallWindowed:{PENCHANT_SMOKE_DISCOVER_MOUNT_BASELINE:"1",PENCHANT_SMOKE_WINDOWED_DISCOVER:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   discoverLargeWallMountBaseline:{PENCHANT_SMOKE_DISCOVER_MOUNT_BASELINE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   windowedScopedTypedDiscoverPhotos:{PENCHANT_SMOKE_WINDOWED_DISCOVER:"1",PENCHANT_SMOKE_WINDOWED_TYPED_DISCOVER:"1",PENCHANT_SMOKE_SCOPED_TYPED_PHOTOS:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-discover-sparse-continuation.mjs b/scripts/test-discover-sparse-continuation.mjs
+index 4c45b389..eeb67734 100644
+--- a/scripts/test-discover-sparse-continuation.mjs
++++ b/scripts/test-discover-sparse-continuation.mjs
+@@ -1,6 +1,6 @@
+ import test from "node:test";
+ import assert from "node:assert/strict";
+-import {discoverSparseContinuation,DISCOVER_AUTOMATIC_PAGE_BUDGET} from "../lib/discoverSparseContinuation.ts";
++import {discoverScrollContinuation,discoverSparseContinuation,DISCOVER_AUTOMATIC_PAGE_BUDGET} from "../lib/discoverSparseContinuation.ts";
+ const base={ready:true,focused:true,searching:false,matches:0,batchCount:0,more:true,loading:false,unavailable:false};
+ test("empty merged pages consume the bounded automatic budget; a fresh page scope grants a new budget",()=>{
+   for(let n=0;n<DISCOVER_AUTOMATIC_PAGE_BUDGET;n++)assert.equal(discoverSparseContinuation({...base,batchCount:n}),"automatic");
+@@ -15,3 +15,13 @@ test("sparse continuation cannot trigger during search, unfocused navigation, ou
+   for(const changes of [{ready:false},{focused:false},{searching:true},{more:false},{loading:true},{unavailable:true},{batchCount:-1},{batchCount:NaN},{matches:-1},{matches:1.5}])
+     assert.equal(discoverSparseContinuation({...base,...changes}),"none");
+ });
++
++test("only foreground, measurable scroll can request the next discovery cursor",()=>{
++ const geometry={...base,offset:1700,contentHeight:2500,viewportHeight:640};
++ assert.equal(discoverScrollContinuation(geometry),true);
++ for(const change of [{focused:false},{ready:false},{searching:true},{more:false},{loading:true},{unavailable:true},{viewportHeight:0},{contentHeight:0},{viewportHeight:NaN},{offset:Infinity},{offset:0}]){
++  assert.equal(discoverScrollContinuation({...geometry,...change}),false,JSON.stringify(change));
++ }
++ assert.equal(discoverScrollContinuation({...geometry,offset:1461}),true);
++ assert.equal(discoverScrollContinuation({...geometry,offset:1460}),false);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 5a46ea20..11d0909f 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -4331,6 +4331,17 @@ test(discoveryPhotoRecovery
+       const windowed=process.env.PENCHANT_SMOKE_WINDOWED_DISCOVER==="1";
+       await page.waitForTimeout(800);
+       const firstMounted=await count();
++      if(process.env.PENCHANT_SMOKE_DISCOVER_HIDDEN_SCROLL==="1"){
++        assert.equal(reads,1,"one visible sparse page was loaded");
++        const retained=await wall.elementHandle();assert.ok(retained);
++        await page.getByRole("tab",{name:/Profile$/}).click();await page.waitForURL(u=>u.pathname==="/profile");
++        await page.getByRole("button",{name:"Sign Out",exact:true}).waitFor();
++        assert.ok(await retained.evaluate(el=>el.isConnected),"retained tab provides a real delayed browser event target");
++        for(let n=0;n<3;n++)await retained.evaluate(el=>el.dispatchEvent(new Event("scroll")));
++        await page.waitForTimeout(600);assert.equal(reads,1,"hidden scroll cannot spend a discovery cursor");
++        await page.getByRole("tab",{name:/Search$/}).click();await page.waitForURL(u=>u.pathname==="/search");
++        await tile(0).waitFor();await retained.dispose();
++      }
+       let peakMounted=firstMounted;
+       const nextPage=async(expected)=>{
+         for(let i=0;i<45&&reads<expected;i++){
+@@ -4340,6 +4351,10 @@ test(discoveryPhotoRecovery
+         assert.ok(reads>=expected,"scroll reached next cursor page");
+       };
+       await nextPage(2);await page.waitForTimeout(700);const secondMounted=await count();
++      if(process.env.PENCHANT_SMOKE_DISCOVER_HIDDEN_SCROLL==="1"){
++        assert.equal(reads,2);assert.equal(new Set(cursors).size,2);assert.equal(state.saveWrites+state.likeWrites,0);
++        assert.deepEqual(failures,[]);console.log("Retained hidden Discover scroll was ignored; the same foreground wall continued on intentional scroll.");return;
++      }
+       await nextPage(3);await page.waitForTimeout(700);const lastMounted=await count();
+       for(let i=0;i<35&&!(await tile(240).count());i++){
+         await page.mouse.wheel(0,330);await page.waitForTimeout(160);
+@@ -5365,7 +5380,11 @@ test(discoveryPhotoRecovery
+       await tile(240).scrollIntoViewIfNeeded();const before=await wall.evaluate(el=>el.scrollTop);
+       await tile(240).press("Enter");await page.getByRole("heading",{name:entries[240].title,exact:true}).waitFor();assert.equal(detailReads,1);
+       await page.getByRole("button",{name:"Back from listing",exact:true}).press("Enter");await page.waitForURL(u=>u.pathname==="/category/home");
+-      await tile(240).and(page.locator(":focus")).waitFor({timeout:4500});
++      try{await tile(240).and(page.locator(":focus")).waitFor({timeout:4500});}
++      catch(error){
++        console.log(JSON.stringify({categoryReturnFailure:await wall.evaluate(el=>({top:el.scrollTop,height:el.clientHeight,scrollHeight:el.scrollHeight,active:document.activeElement?.getAttribute("aria-label"),last:!!el.querySelector('[aria-label="Open Large category photo 240"]'),cells:el.querySelectorAll('[data-testid="discover-wall-tile"]').length})),before}));
++        throw error;
++      }
+       await page.waitForFunction(offset=>Math.abs((document.querySelector('[data-testid="windowed-category-photos"]')?.scrollTop??-100)-offset)<3,before,{timeout:3500});
+       assert.equal(new Set(impressions).size,impressions.length);assert.equal(state.saveWrites+state.likeWrites+state.shopClicks,0);
+       assert.deepEqual(failures,[]);console.log(JSON.stringify({categorySyntheticRows:241,peakMounted:peak,before,after:await wall.evaluate(el=>el.scrollTop),visibleImpressions:impressions.length,physicalDeviceTested:false}));return;
