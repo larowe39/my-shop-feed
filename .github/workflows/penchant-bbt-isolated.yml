@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Sensitive printed label and clean replacement Chromium
+          - group: Preselected Home manufacturer recognition Chromium
             engine: chromium
             mode: app
-            suites: '--suite recoveredPrintedSensitiveReview --suite recoveredPrintedPair --keep-going'
-          - group: Sensitive printed label and clean replacement WebKit
+            suites: '--suite manufacturerPreselectedHomeOn --suite manufacturerPreselectedHomeOff --keep-going'
+          - group: Preselected Home manufacturer recognition WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitParityPrintedSensitiveReview --keep-going'
-          - group: Sensitive printed label and native policy
+            suites: '--suite webkitParityPreselectedHomeOn --suite webkitParityPreselectedHomeOff --keep-going'
+          - group: Preselected Home category manufacturer and native policy
             engine: policy
             mode: policy
             suites: ''
@@ -6517,6 +6517,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified thirteen exact sensitive printed credentials and photo review files.")
           PYOVERLAY
+      - name: Verify exact preselected Home manufacturer review overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/preselected-home-manufacturer-review")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="f2ce65d61e9897255ce1726f45050ff68b86a5fbfa9cfaf595110b8d0643dbe1" and len(m["files"])==7
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="df6c40c315c8afa235cbcadcbed7952e0c46b8ade7cde0fce4f4058ceea670a0"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("app/","components/","lib/","scripts/"))
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"], f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified seven exact preselected Home manufacturer review files.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -6533,7 +6554,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify sensitive words, safe exact pair and native review
+      - name: Verify exact manufacturer category policies and native source
         if: matrix.mode == 'policy'
         timeout-minutes: 12
         run: |
@@ -6541,10 +6562,12 @@ jobs:
           node scripts/validate-catalog-data.js
           node scripts/sync-upload-catalog-starter.mjs --check
           node scripts/reviewed-catalog-baseline.mjs --check
-          node --test scripts/test-local-printed-sensitive-labels.mjs scripts/test-local-printed-text-review.mjs scripts/test-local-printed-product-review.mjs scripts/test-native-vision-label-policy.mjs scripts/test-printed-exact-catalog-review.mjs scripts/test-canonical-mode-routing.mjs
+          TESTS='scripts/test-reviewed-manufacturer-model-text.mjs scripts/test-canonical-mode-routing.mjs'
+          node --test $TESTS
+          EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=1 node --test $TESTS
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --ios-vision-catalog-fixture "app/(tabs)/upload.tsx" lib/localPrintedSensitiveText.ts lib/localPrintedTextReview.ts lib/localPrintedProductReview.ts
-      - name: Verify actual sensitive-label abstention, clean replacement and independent viewer
+          node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture --manufacturer-model-fixture "app/(tabs)/upload.tsx"
+      - name: Verify preselected Home recognition, category change retirement and manual fallback
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:

@@ -1,0 +1,160 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index b6bab1d..5ea65ff 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -57,7 +57,7 @@ import {LOCAL_YETI_PRINTED_PARENT_REVIEW} from "../../lib/reviewedYetiPrintedPar
+ import {LOCAL_MILWAUKEE_M12_PRINTED_MODEL_REVIEW} from "../../lib/reviewedMilwaukeeM12PrintedModel";
+ import {LOCAL_MICHELIN_PRINTED_PARENT_REVIEW} from "../../lib/reviewedMichelinPrintedParent";
+ import {LOCAL_FISHING_PRINTED_PARENT_REVIEW} from "../../lib/reviewedFishingPrintedParent";
+-import {LOCAL_MANUFACTURER_MODEL_REVIEW} from "../../lib/reviewedManufacturerModelText";
++import {LOCAL_MANUFACTURER_MODEL_REVIEW,supportsReviewedManufacturerCategory} from "../../lib/reviewedManufacturerModelText";
+ import {LOCAL_PERSONAL_CARE_LABEL_REVIEW} from "../../lib/reviewedPersonalCarePrintedLabel";
+ import {LEVIS_CARE_LABEL_REVIEW} from "../../lib/reviewedLevisPc9";
+ import {LOCAL_WORKSHOP_LABEL_REVIEW} from "../../lib/workshopLabelReview";
+@@ -1690,7 +1690,7 @@ function SignedInUpload() {
+                       }}/>
+                   )}
+                 {LOCAL_WEB_LABEL_PILOT && photo && !needsPublishReview && !brand.trim() && !taggedBrand && !taggedProduct && (!PHOTO_PRODUCT_LABEL_ENABLED||!manualProductLabel.trim()) &&
+-                  (!selectedCategory || selectedCategory === FOOD_DRINK_DEPARTMENT || selectedCategory === "electronics" || (LOCAL_COFFEE_PRINTED_PARENT_REVIEW||LOCAL_HYDRO_FLASK_PRINTED_PARENT_REVIEW||LOCAL_NALGENE_PRINTED_PARENT_REVIEW||LOCAL_HOME_APPLIANCE_PRINTED_PARENT_REVIEW)&&selectedCategory==="home" || LOCAL_POWERBLOCK_PRINTED_PARENT_REVIEW&&selectedCategory==="fitness" || LOCAL_PERSONAL_CARE_LABEL_REVIEW&&selectedCategory==="beauty" || LOCAL_KNOWN_BRAND_REVIEW || LOCAL_WORKSHOP_LABEL_REVIEW&&selectedCategory==="automotive" || LOCAL_FRAGRANCE_PRINTED_FORMAT_REVIEW&&selectedCategory==="beauty" || LOCAL_WATCH_PRINTED_REFERENCE_REVIEW&&selectedCategory==="watches" || (LOCAL_FISHING_PRINTED_PARENT_REVIEW||LOCAL_YETI_PRINTED_PARENT_REVIEW)&&selectedCategory==="outdoors" || (LOCAL_MICHELIN_PRINTED_PARENT_REVIEW||LOCAL_MILWAUKEE_M12_PRINTED_MODEL_REVIEW)&&selectedCategory==="automotive" || LOCAL_MANUFACTURER_MODEL_REVIEW&&(selectedCategory==="automotive"||selectedCategory==="fashion") || LEVIS_CARE_LABEL_REVIEW&&PHOTO_PRODUCT_LABEL_ENABLED&&selectedCategory==="fashion" || LOCAL_PRINTED_TEXT_REVIEW&&LOCAL_PRINTED_PRODUCT_TEXT_REVIEW&&PHOTO_PRODUCT_LABEL_ENABLED) && (
++                  (!selectedCategory || selectedCategory === FOOD_DRINK_DEPARTMENT || selectedCategory === "electronics" || (LOCAL_COFFEE_PRINTED_PARENT_REVIEW||LOCAL_HYDRO_FLASK_PRINTED_PARENT_REVIEW||LOCAL_NALGENE_PRINTED_PARENT_REVIEW||LOCAL_HOME_APPLIANCE_PRINTED_PARENT_REVIEW)&&selectedCategory==="home" || LOCAL_POWERBLOCK_PRINTED_PARENT_REVIEW&&selectedCategory==="fitness" || LOCAL_PERSONAL_CARE_LABEL_REVIEW&&selectedCategory==="beauty" || LOCAL_KNOWN_BRAND_REVIEW || LOCAL_WORKSHOP_LABEL_REVIEW&&selectedCategory==="automotive" || LOCAL_FRAGRANCE_PRINTED_FORMAT_REVIEW&&selectedCategory==="beauty" || LOCAL_WATCH_PRINTED_REFERENCE_REVIEW&&selectedCategory==="watches" || (LOCAL_FISHING_PRINTED_PARENT_REVIEW||LOCAL_YETI_PRINTED_PARENT_REVIEW)&&selectedCategory==="outdoors" || (LOCAL_MICHELIN_PRINTED_PARENT_REVIEW||LOCAL_MILWAUKEE_M12_PRINTED_MODEL_REVIEW)&&selectedCategory==="automotive" || LOCAL_MANUFACTURER_MODEL_REVIEW&&supportsReviewedManufacturerCategory(selectedCategory) || LEVIS_CARE_LABEL_REVIEW&&PHOTO_PRODUCT_LABEL_ENABLED&&selectedCategory==="fashion" || LOCAL_PRINTED_TEXT_REVIEW&&LOCAL_PRINTED_PRODUCT_TEXT_REVIEW&&PHOTO_PRODUCT_LABEL_ENABLED) && (
+                     <LocalWebLabelReview onManualBrandEntry={enterBrandManually} postPhoto={photo} disabled={submitting || pickerPending || webLabelOrder.waiting} selectedCategory={selectedCategory}
+                       autoReadSelectedPhoto={webLabelOrder.automatic} autoFillSelectedPhoto={LOCAL_WEB_LABEL_AUTO_FILL} allowSelectedPhotoRead={webLabelOrder.manual}
+                       claimAutoRead={() => {
+diff --git a/lib/reviewedManufacturerModelText.ts b/lib/reviewedManufacturerModelText.ts
+index 78e81a7..55d7ff1 100644
+--- a/lib/reviewedManufacturerModelText.ts
++++ b/lib/reviewedManufacturerModelText.ts
+@@ -4,6 +4,10 @@ import food from "./uploadFoodDrinkCatalog.json" with {type:"json"};
+ import roster from "./reviewedManufacturerModelRoster.json" with {type:"json"};
+ import type {WebLabelLine} from "./readLocalWebLabel.ts";
+ export const LOCAL_MANUFACTURER_MODEL_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW==="1";
++// The same scope governs source-reviewed model choices and the composer panel.
++export function supportsReviewedManufacturerCategory(category:unknown):category is ManufacturerModelPick["product"]["category"]{
++ return category==="automotive"||category==="fashion"||category==="electronics"||category==="home";
++}
+ const normal=(value:string)=>value.normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
+ const contains=(line:string,phrase:string)=>(" "+line+" ").includes(" "+phrase+" ");
+ // No fuzzy substitutions: only literal manufacturer-code field labels.
+@@ -64,7 +68,7 @@ const sonyAudioModelReviewKeys=new Set(["sony-wh-1000xm5","sony-wh-1000xm6","son
+ const allModels=products.filter(p=>typeof p.model==="string"&&/[0-9]/.test(p.model)).map(p=>({brand:p.brand,model:normal(p.model!),key:p.slug}));
+ const reviewed=roster.flatMap(row=>{
+  const b=brands.find(x=>x.slug===row.brand),p=products.find(x=>x.slug===row.product&&x.brand===row.brand&&x.model===row.model&&x.category===row.category);
+- if(!b||!p||!["automotive","fashion","electronics","home"].includes(row.category))return [];
++ if(!b||!p||!supportsReviewedManufacturerCategory(row.category))return [];
+  return [{brand:{id:null as null,slug:b.slug,name:b.name},product:{id:null as null,key:p.slug,name:p.name,model:row.model,category:row.category as "automotive"|"fashion"|"electronics"|"home"}}];
+ });
+ /** Exact, independently manufacturer-sourced model metadata + visible exact
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 0d06f65..8d2500c 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -27,7 +27,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(mode==="home-tagged"&&homeCreatorViewerJourney){
+   if(["libbey-source","libbey-source-off","ikea-source","ikea-source-off","riedel-source","riedel-source-off","oxo-source","oxo-source-off"].includes(officialPageMode))return officialPageMode;
+   if(["libbey-manual","libbey-manual-off","bialetti-manual","bialetti-manual-off","glencairn-manual","glencairn-manual-off"].includes(knownBrandMode))return knownBrandMode;
+-  if(["home-ninja-air-on","home-ninja-collection-on","ikea-article-on","ikea-article-off"].includes(manufacturerModelMode))return manufacturerModelMode;
++  if(["home-ninja-air-on","home-ninja-collection-on","ikea-article-on","ikea-article-off","ikea-article-home-on","ikea-article-home-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+   if(officialPageMode==="home-kitchen")return officialPageMode;
+  }
+  if(mode==="rep-fitness-tagged"&&repCreatorViewerJourney&&["rep-fitness","powerblock","powerblock-off"].includes(officialPageMode))return officialPageMode;
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index f4545f5..a4ebbbe 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -66,6 +66,8 @@ const baseSuites = Object.freeze({
+   manufacturerRalphStyleOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_MANUFACTURER_MODEL:"ralph-style-on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   manufacturerRalphStyleOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_MANUFACTURER_MODEL:"ralph-style-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   manufacturerAcneStyleOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_MANUFACTURER_MODEL:"acne-style-on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  manufacturerPreselectedHomeOn:{PENCHANT_SMOKE_MANUFACTURER_MODEL:"ikea-article-home-on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  manufacturerPreselectedHomeOff:{PENCHANT_SMOKE_MANUFACTURER_MODEL:"ikea-article-home-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   manufacturerIkeaArticleOn:{PENCHANT_SMOKE_MANUFACTURER_MODEL:"ikea-article-on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   manufacturerIkeaArticleOff:{PENCHANT_SMOKE_MANUFACTURER_MODEL:"ikea-article-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   manufacturerHomeModelOn:{PENCHANT_SMOKE_MANUFACTURER_MODEL:"home-model-on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+@@ -1861,6 +1863,8 @@ const webkitPhotoPilotParity = Object.freeze({
+   webkitParityRedBullAdjacentSplitCropRecovery:"redBullAdjacentSplitCropRecovery",
+   webkitParityRedBullAdjacentSplitVetoOn:"redBullAdjacentSplitVetoOn",
+   webkitParityRedBullAdjacentSplitVetoOff:"redBullAdjacentSplitVetoOff",
++  webkitParityPreselectedHomeOn:"manufacturerPreselectedHomeOn",
++  webkitParityPreselectedHomeOff:"manufacturerPreselectedHomeOff",
+   webkitParityPrintedSensitiveReview:"recoveredPrintedSensitiveReview",
+   webkitParityGarageOpenerChamberlainViewer:"garageOpenerChamberlainViewer",
+   webkitParityGarageOpenerGenieViewer:"garageOpenerGenieViewer",
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index 444c8fe..8a1fe84 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -88,3 +88,5 @@ test("Red Bull split conflict recovery has an exact on/off endpoint",()=>{for(co
+ test("garage opener exact creator journeys cannot complete via generic Home routing",()=>{for(const knownBrandMode of ["garage-opener-chamberlain","garage-opener-genie"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
+ 
+ test("private sensitive label review requires the exact creator endpoint",()=>assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode:"printed-sensitive-review"}),"printed-sensitive-review"));
++
++test("preselected Home manufacturer recognition on and off require exact creator endpoints",()=>{for(const manufacturerModelMode of ["ikea-article-home-on","ikea-article-home-off"])assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{manufacturerModelMode,homeCreatorViewerJourney:true}),manufacturerModelMode);});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index c84df0a..fca106a 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -806,7 +806,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(["on","frame"].includes(process.env.PENCHANT_SMOKE_PADDED_CURVED_BRAND)?{EXPO_PUBLIC_PENCHANT_LOCAL_PADDED_CURVED_LABEL_REVIEW:"1"}:{}),
+       ...(["on","cancel","conflict","account","sparse-retry","sparse-conflict","sparse-disabled","sparse-cancel","sparse-near-conflict"].includes(process.env.PENCHANT_SMOKE_QUICK_CURVED_BRAND)?{EXPO_PUBLIC_PENCHANT_LOCAL_QUICK_PRINTED_BRAND_REVIEW:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_QUICK_CURVED_BRAND==="sparse-disabled"?{EXPO_PUBLIC_PENCHANT_SPARSE_LABEL_REVIEW:"0"}:{}),
+-      ...(["on","category-on","coexist","electronics-on","electronics-sony-on","acne-style-on","ralph-style-on","bosch-model-on","bosch-source-on","bosch-fallback","mitutoyo-fallback","mitutoyo-model-on","stanley-model-on","home-model-on","shark-model-on","govee-model-on","dj-model-on","ikea-article-on","home-ninja-on","home-ninja-air-on","home-ninja-collection-on"].includes(manufacturerModelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW:"1"}:{}),
++      ...(["on","category-on","coexist","electronics-on","electronics-sony-on","acne-style-on","ralph-style-on","bosch-model-on","bosch-source-on","bosch-fallback","mitutoyo-fallback","mitutoyo-model-on","stanley-model-on","home-model-on","shark-model-on","govee-model-on","dj-model-on","ikea-article-on","ikea-article-home-on","home-ninja-on","home-ninja-air-on","home-ninja-collection-on"].includes(manufacturerModelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW:"1"}:{}),
+       ...(["on","ocr-on","split-ocr-on","split-confirm-on"].includes(levisCareLabelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_LEVIS_CARE_LABEL_REVIEW:"1"}:{}),
+       ...(["review","review-package","review-dewalt-package","review-milwaukee-package","review-knipex-part"].includes(workshopLabelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_WORKSHOP_LABEL_REVIEW:"1"}:{}),
+       ...(photoProductLabel?{EXPO_PUBLIC_PENCHANT_PHOTO_PRODUCT_LABEL:"1"}:{}),
+@@ -19090,6 +19090,36 @@ test(discoveryPhotoRecovery
+             return;
+           }
+ 
++          if(manufacturerModelMode.startsWith("ikea-article-home-")){
++            const enabled=manufacturerModelMode.endsWith("-on"),maker="IKEA",model="004.735.46",product="ALEX Drawer Unit, white, 14 1/8 x 27 1/2 in",button=name=>page.getByRole("button",{name,exact:true});
++            await button("Category: Home").press("Enter");assert.equal(await button("Category: Home").getAttribute("aria-pressed"),"true");
++            const render=async wording=>Buffer.from(await page.evaluate(wording=>{
++              const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,c.width,c.height);g.fillStyle="black";g.textAlign="center";
++              let n=120;g.font="bold "+n+"px Arial";while(g.measureText(wording).width>1590){n-=4;g.font="bold "+n+"px Arial";}g.fillText(wording,850,210);return c.toDataURL("image/png").split(",")[1];
++            },wording),"base64");
++            if(enabled){
++              await labelFile.waitFor({state:"attached"});const read=button("Read label privately"),noMatch=visibleText("No supported product label was recognized. Your photo and caption are unchanged.");
++              const scan=async words=>{await labelFile.setInputFiles({name:"fixture-home-preselected-label.png",mimeType:"image/png",buffer:await render(words)});await read.press("Enter");};
++              await scan("IKEA SERIAL NO. "+model);await noMatch.waitFor();assert.equal(await apply.count(),0);
++              await scan("IKEA ARTICLE NO. "+model);await apply.waitFor();assert.equal(await brand.inputValue(),"");
++              // Changing a manual category must retire the old proposal and
++              // keep the caption and post image, not reuse unrelated Home evidence.
++              await button("Category: Fashion").press("Enter");await apply.waitFor({state:"hidden"});
++              await scan("IKEA ARTICLE NO. "+model);await noMatch.waitFor();assert.equal(await apply.count(),0);
++              await button("Category: Home").press("Enter");await scan("IKEA ARTICLE NO. "+model);
++              await visibleText("Suggested from the label: "+product+" · Home. Exact printed IKEA article number; confirm your furniture configuration. No link is inferred.").waitFor();
++              assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);await apply.press("Enter");
++            }else{
++              await labelFile.waitFor({state:"detached"});assert.equal(await apply.count(),0);
++              await brand.fill(maker);await button("Brand suggestion: "+maker).press("Enter");
++              const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await search.fill(model);await button("Product suggestion: "+product+", "+model).press("Enter");
++            }
++            assert.equal(await brand.inputValue(),maker);await visibleText("Home · Filled from the product").waitFor();
++            assert.equal(await caption.inputValue(),postTitle);assert.equal(await page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}).inputValue(),"");
++            assert.equal(await button("Add official product page").count(),0);assert.equal(publishWrites,0);
++            await publishPhotoOnlyFromUnrecognizedLabel(fixtureAvatarPng,true,maker,product,{id:null,category:"home",creatorLeaf:"Furniture"});
++            completeCreatorEndpoint(manufacturerModelMode);return;
++          }
+           if(manufacturerModelMode.startsWith("ikea-article-")){
+             const maker="IKEA",model="004.735.46",product="ALEX Drawer Unit, white, 14 1/8 x 27 1/2 in";
+             const render=async wording=>Buffer.from(await page.evaluate(wording=>{
+diff --git a/scripts/test-reviewed-manufacturer-model-text.mjs b/scripts/test-reviewed-manufacturer-model-text.mjs
+index 912d903..14363ed 100644
+--- a/scripts/test-reviewed-manufacturer-model-text.mjs
++++ b/scripts/test-reviewed-manufacturer-model-text.mjs
+@@ -1,7 +1,7 @@
+ import {test} from "node:test";import assert from "node:assert/strict";import {readFileSync} from "node:fs";
+ import {buildReviewedManufacturerModelRoster} from "./build-reviewed-manufacturer-model-roster.mjs";
+ import {readRepositoryVisualCatalog} from "./plan-visual-reference-acquisition.mjs";
+-import {reviewedManufacturerModelText} from "../lib/reviewedManufacturerModelText.ts";
++import {reviewedManufacturerModelText,supportsReviewedManufacturerCategory} from "../lib/reviewedManufacturerModelText.ts";
+ const lines=(...text)=>text.map(value=>({text:value,confidence:.98}));
+ test("manufacturer model roster is deterministic, official metadata only, no links or variant IDs",()=>{
+  const generated=buildReviewedManufacturerModelRoster(readRepositoryVisualCatalog());
+@@ -288,3 +288,5 @@ test("real pinned-worker Home calibration admits only exact separately aligned m
+   }
+  }
+ });
++
++test("composer manufacturer review covers Home and all reviewed departments without expanding to unrelated categories",()=>{for(const category of ["home","automotive","fashion","electronics"])assert.equal(supportsReviewedManufacturerCategory(category),true);for(const category of [undefined,null,"food-drink","fitness","beauty","watches","outdoors","other","Home"])assert.equal(supportsReviewedManufacturerCategory(category),false);});
