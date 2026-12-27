@@ -1,0 +1,322 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index 4dea11c8..1927ed5e 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -1,5 +1,5 @@
+ import {REVIEWED_STARTER_CLOTHING_DETAILS,reviewedStarterClothingDetails,currentClothingDraft,clothingDetailsOfferLabel,createStarterClothingChoiceFence} from "../../lib/reviewedFashionStarterDetails";
+-import {OFFICIAL_PRODUCT_SOURCE,officialProductSource,reviewedCarharttDetroitParentSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedGamingParentSource,reviewedSourceWarningNeeded,nextAcceptedOfficialSource,createOfficialSourceChoiceFence} from "../../lib/officialProductSource";
++import {OFFICIAL_PRODUCT_SOURCE,officialProductSource,reviewedCarharttDetroitParentSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedGamingParentSource,reviewedPrinterParentSource,reviewedSourceWarningNeeded,nextAcceptedOfficialSource,createOfficialSourceChoiceFence} from "../../lib/officialProductSource";
+ import {LEDGER_UPLOAD_DIAGNOSTIC,formatStagingUploadDetails,type SafeStagingUploadDetails} from "../../lib/uploadDiagnosticLedger";
+ import { useAppearanceStyles } from "../../hooks/PenchantAppearance";
+ import {PRINTED_EXACT_CATALOG_REVIEW} from "../../lib/printedExactCatalogReview";
+@@ -1988,6 +1988,8 @@ function SignedInUpload() {
+                   <Text style={themedText(styles.captionHint)}>Official garment style page only. The maker may show a default color or size; your photo does not establish either.</Text>}
+                 {officialSource&&reviewedGamingParentSource(officialSource)&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official console parent page only. The maker may show multiple storage sizes, colors or bundles; your photo does not establish a configuration.</Text>}
++                {officialSource&&reviewedPrinterParentSource(officialSource)&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
++                  <Text style={themedText(styles.captionHint)}>Official printer parent page only. Your photo does not establish the exact revision, kit, accessories or bundle.</Text>}
+                 {officialSource&&taggedProduct?.category==="watches"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official watch reference page only. Confirm your exact model yourself; a photo does not establish authenticity, condition or value.</Text>}
+                 {officialSource&&taggedProduct?.category==="beauty"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+diff --git a/docs/reviewed-3d-printer-parents.md b/docs/reviewed-3d-printer-parents.md
+index d44bce2c..c6bdd98c 100644
+--- a/docs/reviewed-3d-printer-parents.md
++++ b/docs/reviewed-3d-printer-parents.md
+@@ -2,4 +2,4 @@
+ 
+ Eight model parents from four manufacturer US product pages checked December 27, 2026: Creality Ender-3 V3 SE and K1C; Anycubic Kobra 4 and Photon Mono M7 Pro; ELEGOO Neptune 4 Pro and Mars 5 Ultra; Original Prusa MK4S and CORE One+ (Gen 2). Exact source URLs are in each catalog manifest. Manufacturer family identity only (no bundle, specific kit or generation beyond the explicit CORE One+ Gen 2 page, SKU, barcode, price, image rights, or automatic printed recognition). The Creality US store footer and explicit product name establish US identity; Anycubic and ELEGOO US sites and Prusa US/USD destination identify their US pages. K1C parent does not distinguish the 2025 revision.
+ 
+-Local composer typing explicitly offers the known model; category is Electronics. The creator-tagged public-photo funnel has a distinct Printers & Scanners → 3D Printers leaf, maker then exact model; does not include ink, material, unrelated models or unreviewed private photo labels. All four promoted makers deliberately remain excluded from printed-label proposals until independently calibrated. No optional external source offer accompanies this step. No hosted import or deployment.
++Local composer typing explicitly offers the known model; category is Electronics. The creator-tagged public-photo funnel has a distinct Printers & Scanners → 3D Printers leaf, maker then exact model; does not include ink, material, unrelated models or unreviewed private photo labels. All four promoted makers deliberately remain excluded from printed-label proposals until independently calibrated. Seven separately approved convenience references use their exact manufacturer parent URLs, only after deliberate creator selection and explicit Add. The rolling CORE One URL is intentionally withheld because its generation can change. Nothing is inferred from a printed label, canonical ID, revision, cart configuration, or SKU. No hosted import or deployment.
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index d2e01db8..e981f121 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -168,6 +168,20 @@ const reviewedGamingParentPages:Readonly<Record<string,string>>=Object.freeze({
+ export function reviewedGamingParentSource(url:string):boolean{
+  return Object.values(reviewedGamingParentPages).includes(url);
+ }
++// Parent pages verified independently from typed catalog identity. CORE One
++// has a rolling generation URL, so the exact Gen 2 tag receives no offer.
++const reviewedPrinterParentPages:Readonly<Record<string,readonly [string,string,string]>>=Object.freeze({
++ "creality-ender-3-v3-se":["creality","Ender-3 V3 SE","https://store.creality.com/products/ender-3-v3-se-3d-printer"],
++ "creality-k1c":["creality","K1C","https://store.creality.com/products/k1c-3d-printer"],
++ "anycubic-kobra-4":["anycubic","Kobra 4","https://us.anycubic3d.com/products/kobra-4-3d-printer"],
++ "anycubic-photon-mono-m7-pro":["anycubic","Photon Mono M7 Pro","https://us.anycubic3d.com/products/photon-mono-m7-pro"],
++ "elegoo-neptune-4-pro":["elegoo","Neptune 4 Pro","https://us.elegoo.com/products/elegoo-neptune-4-pro-fdm-3d-printer"],
++ "elegoo-mars-5-ultra":["elegoo","Mars 5 Ultra","https://us.elegoo.com/products/mars-5-ultra-9k-7inch-monochrome-lcd-resin-3d-printer"],
++ "original-prusa-mk4s":["original-prusa","MK4S","https://www.prusa3d.com/en/product/original-prusa-mk4s-3d-printer/"],
++});
++export function reviewedPrinterParentSource(url:string):boolean{
++ return Object.values(reviewedPrinterParentPages).some(row=>row[2]===url);
++}
+ const reviewedOtterBoxCasePaths:Readonly<Record<string,string>>=Object.freeze({
+  "otterbox-iphone-17-commuter-series-case":"/products/iphone-17-commuter-series-case",
+  "otterbox-iphone-17-symmetry-series-case":"/products/iphone-17-symmetry-series-case",
+@@ -596,6 +610,9 @@ function verifiedUrl(row:Row):string|null{
+   if(row.brand==="oxo"){const exact=reviewedOxoSkuPaths[row.key];return exact&&row.model===exact[0]&&host==="www.oxo.com"&&url.pathname===exact[1]?row.url:null;}
+   const ref=reviewedHomeKitchenPages[row.key];return ref&&host===ref[0]&&url.pathname===ref[1]&&(!["all-clad","lodge-cast-iron","keurig","baratza","cuisinart","hario","bialetti","hydro-flask","nalgene"].includes(row.brand)||row.model===null)?row.url:null;
+  }
++ if(row.category==="electronics"&&["creality","anycubic","elegoo","original-prusa"].includes(row.brand)){
++  const exact=reviewedPrinterParentPages[row.key];return exact&&exact[0]===row.brand&&exact[1]===row.model&&exact[2]===url.href?row.url:null;
++ }
+  if(row.category==="electronics"&&["nintendo","microsoft","valve"].includes(row.brand)){
+   return (row.model===null||row.model==="")&&reviewedGamingParentPages[row.key]===url.href?row.url:null;
+  }
+@@ -624,7 +641,7 @@ function verifiedUrl(row:Row):string|null{
+ }
+ export function officialProductSource(brand:UploadBrand|null,product:UploadProduct|null){
+  if(!brand||!product||product.barcodeVariant)return null;
+- if(["red-wing","vans","timbuk2","peak-design","nomatic","tom-bihn","waterfield-designs","owala","steelcase","all-clad","lodge-cast-iron","baratza","cuisinart","hario","bialetti","hydro-flask","nalgene","keurig","shark","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","tekton","gearwrench","rep-fitness","rogue-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","minn-kota","lowrance","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op","nintendo","microsoft","valve"].includes(brand.slug)&&product.id!==null)return null;
++ if(["red-wing","vans","timbuk2","peak-design","nomatic","tom-bihn","waterfield-designs","owala","steelcase","all-clad","lodge-cast-iron","baratza","cuisinart","hario","bialetti","hydro-flask","nalgene","keurig","shark","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","tekton","gearwrench","rep-fitness","rogue-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","minn-kota","lowrance","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op","nintendo","microsoft","valve","creality","anycubic","elegoo","original-prusa"].includes(brand.slug)&&product.id!==null)return null;
+  const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  if(brand.id!==null&&!uuid.test(brand.id)||product.id!==null&&(!brand.id||!uuid.test(product.id)))return null;
+  const matching=rows.filter(row=>row.brand===brand.slug&&row.brandName===brand.name&&
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index 1d4ad29e..bf4b0cdb 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -3400,5 +3400,68 @@
+     "model": null,
+     "category": "shoes",
+     "url": "https://www.vans.com/en-us/about/icons/half-cab"
++  },
++  {
++    "brand": "creality",
++    "brandName": "Creality",
++    "key": "creality-ender-3-v3-se",
++    "name": "Ender-3 V3 SE",
++    "model": "Ender-3 V3 SE",
++    "category": "electronics",
++    "url": "https://store.creality.com/products/ender-3-v3-se-3d-printer"
++  },
++  {
++    "brand": "creality",
++    "brandName": "Creality",
++    "key": "creality-k1c",
++    "name": "K1C",
++    "model": "K1C",
++    "category": "electronics",
++    "url": "https://store.creality.com/products/k1c-3d-printer"
++  },
++  {
++    "brand": "anycubic",
++    "brandName": "Anycubic",
++    "key": "anycubic-kobra-4",
++    "name": "Kobra 4",
++    "model": "Kobra 4",
++    "category": "electronics",
++    "url": "https://us.anycubic3d.com/products/kobra-4-3d-printer"
++  },
++  {
++    "brand": "anycubic",
++    "brandName": "Anycubic",
++    "key": "anycubic-photon-mono-m7-pro",
++    "name": "Photon Mono M7 Pro",
++    "model": "Photon Mono M7 Pro",
++    "category": "electronics",
++    "url": "https://us.anycubic3d.com/products/photon-mono-m7-pro"
++  },
++  {
++    "brand": "elegoo",
++    "brandName": "ELEGOO",
++    "key": "elegoo-neptune-4-pro",
++    "name": "Neptune 4 Pro",
++    "model": "Neptune 4 Pro",
++    "category": "electronics",
++    "url": "https://us.elegoo.com/products/elegoo-neptune-4-pro-fdm-3d-printer"
++  },
++  {
++    "brand": "elegoo",
++    "brandName": "ELEGOO",
++    "key": "elegoo-mars-5-ultra",
++    "name": "Mars 5 Ultra",
++    "model": "Mars 5 Ultra",
++    "category": "electronics",
++    "url": "https://us.elegoo.com/products/mars-5-ultra-9k-7inch-monochrome-lcd-resin-3d-printer"
++  },
++  {
++    "brand": "original-prusa",
++    "brandName": "Original Prusa",
++    "key": "original-prusa-mk4s",
++    "name": "MK4S",
++    "model": "MK4S",
++    "category": "electronics",
++    "url": "https://www.prusa3d.com/en/product/original-prusa-mk4s-3d-printer/"
+   }
+ ]
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 682013d0..9a06e952 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -22,7 +22,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+  if(["llbean-manual","llbean-manual-off"].includes(knownBrandMode))return knownBrandMode;
+  if(knownBrandMode==="arai-helmet-manual"&&["on","off"].includes(weakMakerGuidanceMode))return (weakMakerLedgerMode?"weak-maker-ledger-":"weak-maker-guidance-")+weakMakerGuidanceMode;
+- if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed","gaming-nintendo-source","gaming-microsoft-source","gaming-valve-source","monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office","printer-creality","printer-anycubic","printer-elegoo","printer-prusa","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
++ if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed","gaming-nintendo-source","gaming-microsoft-source","gaming-valve-source","monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office","printer-creality","printer-anycubic","printer-elegoo","printer-prusa","printer-creality-source","printer-anycubic-source","printer-elegoo-source","printer-prusa-source","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"){
+   if(["mitutoyo-legacy","mitutoyo-legacy-off","starrett-manual","starrett-manual-off"].includes(knownBrandMode))return knownBrandMode;
+   if(["mitutoyo-model-on","mitutoyo-model-off","stanley-model-on","stanley-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 80505dc3..3a16b7f0 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -357,10 +357,14 @@ const baseSuites = Object.freeze({
+   redBullAdjacentSplitVetoOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"redbull-split-veto-on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   redBullAdjacentSplitVetoOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"redbull-split-veto-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   televisionHisenseCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-hisense"},
+-  printerCrealityCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"printer-creality"},
+-  printerAnycubicCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"printer-anycubic"},
+-  webkitPrinterElegooCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"printer-elegoo" ,PENCHANT_SMOKE_WEBKIT_APP:"1"},
+-  webkitPrinterPrusaCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"printer-prusa" ,PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  printerCrealityCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"printer-creality"},
++  printerCrealitySourceCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"printer-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"printer-creality-source"},
++  printerAnycubicCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"printer-anycubic"},
++  printerAnycubicSourceCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"printer-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"printer-anycubic-source"},
++  webkitPrinterElegooCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"printer-elegoo" ,PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  webkitPrinterElegooSourceCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"printer-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"printer-elegoo-source" ,PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  webkitPrinterPrusaCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"printer-prusa" ,PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  webkitPrinterPrusaSourceCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"printer-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"printer-prusa-source" ,PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   monitorDellCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"monitor-dell"},
+   webkitMonitorDellCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"monitor-dell",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   monitorBenqCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"monitor-benq"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index db4cd7d0..06f50e6a 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -893,7 +893,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(stagePngCopyMode==="preflight"?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_SIZE_PREFLIGHT:"1"}:{}),
+       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+-      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","printer-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(["on","conflict","oversize","status-conflict"].includes(stageStorageCaptureMode)?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+       ...((stageOptionalDiagnosticLedger||storageUnknownLedger)?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
+       ...(storageUnknownLedger?{EXPO_PUBLIC_ENABLE_LEDGER:"1"}:{}),
+@@ -18518,13 +18518,22 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,product,{id:null,category:"electronics",creatorDepartment:"Gaming",creatorLeaf:"Consoles",gamingPeers:{otherMaker,otherProduct,sameMaker},...(sourceOn?{url:expectedSource,sourceAttempt:true}:{})});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
+-        if(["printer-creality","printer-anycubic","printer-elegoo","printer-prusa"].includes(knownBrandMode)){
+-          const [maker,model,alternate,wrongMaker,wrongModel]={
++        if(["printer-creality","printer-anycubic","printer-elegoo","printer-prusa","printer-creality-source","printer-anycubic-source","printer-elegoo-source","printer-prusa-source"].includes(knownBrandMode)){
++          const sourceOn=knownBrandMode.endsWith("-source"),baseMode=knownBrandMode.replace(/-source$/,"");
++          let [maker,model,alternate,wrongMaker,wrongModel]={
+             "printer-creality":["Creality","K1C","Ender-3 V3 SE","Anycubic","Kobra 4"],
+             "printer-anycubic":["Anycubic","Photon Mono M7 Pro","Kobra 4","ELEGOO","Neptune 4 Pro"],
+             "printer-elegoo":["ELEGOO","Mars 5 Ultra","Neptune 4 Pro","Original Prusa","MK4S"],
+             "printer-prusa":["Original Prusa","CORE One+ (Gen 2)","MK4S","Creality","K1C"],
+-          }[knownBrandMode];
++          }[baseMode];
++          if(sourceOn&&baseMode==="printer-prusa")[model,alternate]=[alternate,model];
++          const sourceByMode={
++            "printer-creality":["https://store.creality.com/products/k1c-3d-printer","https://store.creality.com/products/ender-3-v3-se-3d-printer"],
++            "printer-anycubic":["https://us.anycubic3d.com/products/photon-mono-m7-pro","https://us.anycubic3d.com/products/kobra-4-3d-printer"],
++            "printer-elegoo":["https://us.elegoo.com/products/mars-5-ultra-9k-7inch-monochrome-lcd-resin-3d-printer","https://us.elegoo.com/products/elegoo-neptune-4-pro-fdm-3d-printer"],
++            "printer-prusa":["https://www.prusa3d.com/en/product/original-prusa-mk4s-3d-printer/",null],
++          };
++          const [expectedSource,alternateSource]=sourceByMode[baseMode];
+           const button=name=>page.getByRole("button",{name,exact:true}),original=await labelBytes(["FIXTURE PRINTER"]);
+           await pickPhoto(original,"fixture-unmarked-printer.png");await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
+           assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);assert.equal(publishWrites,0);
+@@ -18533,9 +18542,22 @@ test(discoveryPhotoRecovery
+           await search.fill(alternate);await button("Product suggestion: "+alternate+", "+alternate).press("Enter");await visibleText("Electronics · Filled from the product").waitFor();await button("Change selected product").press("Enter");
+           await search.fill(model);await button("Product suggestion: "+model+", "+model).press("Enter");
+           await visibleText("Electronics · Filled from the product").waitFor();await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
+-          assert.equal(await button("Add official product page").count(),0);assert.equal(await page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}).inputValue(),"");
++          const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}),add=button("Add official product page"),replace=button("Replace with current official product page");
++          assert.equal(await link.inputValue(),"");
++          if(sourceOn){
++            await visibleText("Official printer parent page only. Your photo does not establish the exact revision, kit, accessories or bundle.").waitFor();
++            const select=async name=>{await button("Change selected product").press("Enter");await search.fill(name);await button("Product suggestion: "+name+", "+name).press("Enter");await visibleText("Electronics · Filled from the product").waitFor();};
++            await add.press("Enter");assert.equal(await link.inputValue(),expectedSource);
++            await select(alternate);assert.equal(await link.inputValue(),expectedSource);
++            await visibleText("This official page may describe a different item. Review or remove it before posting.").waitFor();
++            if(alternateSource){await replace.press("Enter");assert.equal(await link.inputValue(),alternateSource);}
++            else{assert.equal(await replace.count(),0);await button("Remove source link").press("Enter");assert.equal(await link.inputValue(),"");assert.equal(await add.count(),0);}
++            await link.fill("https://example.invalid/creator-printer-source");await select(model);
++            assert.equal(await link.inputValue(),"https://example.invalid/creator-printer-source");assert.equal(await replace.count(),0);assert.equal(await add.count(),0);
++            await button("Remove source link").press("Enter");assert.equal(await link.inputValue(),"");await add.press("Enter");assert.equal(await link.inputValue(),expectedSource);
++          }else assert.equal(await add.count(),0);
+           assert.equal(await caption.inputValue(),postTitle);assert.equal(await brand.inputValue(),maker);assert.equal(publishWrites,0);
+-          await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,model,{id:null,category:"electronics",creatorDepartment:"Printers & Scanners",creatorLeaf:"3D Printers",printerPeers:{sameMaker:alternate,otherMaker:wrongMaker,otherProduct:wrongModel}});completeCreatorEndpoint(knownBrandMode);return;
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,model,{id:null,category:"electronics",creatorDepartment:"Printers & Scanners",creatorLeaf:"3D Printers",printerPeers:{sameMaker:alternate,otherMaker:wrongMaker,otherProduct:wrongModel},...(sourceOn?{url:expectedSource,sourceAttempt:true}:{})});completeCreatorEndpoint(knownBrandMode);return;
+         }
+         if(["monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office"].includes(knownBrandMode)){
+           const [maker,model,otherModel,product,otherProduct,wrongMaker,wrongModel,wrongProduct]={
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index 496a3615..efa105e6 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -1,14 +1,14 @@
+ import {test} from "node:test";
+ import assert from "node:assert/strict";
+ import {readFileSync} from "node:fs";
+-import {officialProductSource,reviewedCarharttDetroitParentSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedGamingParentSource,reviewedSourceForDifferentProduct,reviewedSourceWarningNeeded,nextAcceptedOfficialSource,OFFICIAL_PRODUCT_SOURCE,createOfficialSourceChoiceFence,officialProductSourceEnabled} from "../lib/officialProductSource.ts";
++import {officialProductSource,reviewedCarharttDetroitParentSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedGamingParentSource,reviewedPrinterParentSource,reviewedSourceForDifferentProduct,reviewedSourceWarningNeeded,nextAcceptedOfficialSource,OFFICIAL_PRODUCT_SOURCE,createOfficialSourceChoiceFence,officialProductSourceEnabled} from "../lib/officialProductSource.ts";
+ const rows=JSON.parse(readFileSync(new URL("../lib/reviewedOfficialProductPages.json",import.meta.url),"utf8"));
+ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,378);
+- assert.equal(new Set(rows.map(r=>r.url)).size,378);
++ assert.equal(rows.length,385);
++ assert.equal(new Set(rows.map(r=>r.url)).size,385);
+  for(const r of rows){
+    const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="accessories"||r.category==="shoes"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"||r.brand==="valve"||r.brand==="steelcase"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+@@ -441,3 +441,23 @@ test("seven reviewed console source pages are exact creator choices, not bundle,
+  assert.equal(reviewedSourceForDifferentProduct(get("nintendo-switch-2").url,get("nintendo-switch-oled").url),true);
+  assert.equal(reviewedSourceForDifferentProduct(get("microsoft-xbox-series-s").url,get("microsoft-xbox-series-x").url),true);
+ });
++
++
++test("seven exact printer parent convenience pages require explicit local model selection, not the rolling generation URL",()=>{
++ const names=["creality-ender-3-v3-se","creality-k1c","anycubic-kobra-4","anycubic-photon-mono-m7-pro","elegoo-neptune-4-pro","elegoo-mars-5-ultra","original-prusa-mk4s"];
++ const offers=rows.filter(r=>["creality","anycubic","elegoo","original-prusa"].includes(r.brand));assert.equal(offers.length,7);
++ assert.deepEqual(offers.map(r=>r.key),names);
++ for(const r of offers){
++   const b=brand(r),p=product(r);assert.equal(officialProductSource(b,p),r.url);assert.equal(reviewedPrinterParentSource(r.url),true);
++   assert.equal(officialProductSource(b,{...p,model:p.model+" kit"}),null);
++   assert.equal(officialProductSource(b,{...p,name:p.name+" bundle"}),null);
++   assert.equal(officialProductSource(b,{...p,barcodeVariant:{id:"fixture",name:"combo"}}),null);
++   const bid="90000000-0000-4000-8000-000000000001",pid="90000000-0000-4000-8000-000000000002";
++   assert.equal(officialProductSource({...b,id:bid},{...p,id:pid,key:pid}),null);
++   assert.equal(reviewedPrinterParentSource(r.url+"?variant=fixture"),false);
++   assert.equal(reviewedSourceForDifferentProduct(r.url,offers.find(o=>o.key!==r.key).url),true);
++ }
++ const rolling="https://www.prusa3d.com/en/product/prusa-core-one/";
++ assert.equal(reviewedPrinterParentSource(rolling),false);
++ assert.equal(officialProductSource({id:null,slug:"original-prusa",name:"Original Prusa"},{id:null,key:"original-prusa-core-one-plus-gen-2",name:"CORE One+ (Gen 2)",model:"CORE One+ (Gen 2)",category:"electronics"}),null);
++});
+diff --git a/scripts/test-reviewed-3d-printer-parents.mjs b/scripts/test-reviewed-3d-printer-parents.mjs
+index f934fd94..4efa9537 100644
+--- a/scripts/test-reviewed-3d-printer-parents.mjs
++++ b/scripts/test-reviewed-3d-printer-parents.mjs
+@@ -20,7 +20,7 @@ const docs=[creality,anycubic,elegoo,prusa],path=["printers-and-scanners","3d-pr
+ const expected=docs.flatMap(d=>d.products.map(p=>({d,p})));
+ const id=n=>"96700000-0000-4000-8000-"+String(n).padStart(12,"0");
+ const row=(n,brand,product_label,extra={})=>({id:id(n),title:"Fixture caption",category:"electronics",brand,product_label,user_id:id(999+n),price:null,url:null,image_url:"https://fixture.invalid/printer-"+n+".png",catalog_product_id:null,catalog_variant_id:null,created_at:"2026-12-27T12:00:00Z",moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
+-test("eight explicit US manufacturer parents belong to the 3D printer leaf, never a package or source offer",()=>{
++test("eight explicit US manufacturer parents belong to the 3D printer leaf, never a package or printed-label identity",()=>{
+  const leaf=taxonomy.categories.find(c=>c.slug==="electronics").subcategories.find(x=>x.slug===path[0]).subcategories.find(x=>x.slug===path[1]);assert.equal(leaf.name,"3D Printers");
+  assert.deepEqual(expected.map(x=>x.p.name),["Ender-3 V3 SE","K1C","Kobra 4","Photon Mono M7 Pro","Neptune 4 Pro","Mars 5 Ultra","MK4S","CORE One+ (Gen 2)"]);
+  const idx=indexUploadStarterProducts(starter),fromStarter=p=>({id:null,key:p.slug,name:p.name,model:p.model,category:p.category});
+@@ -28,7 +28,7 @@ test("eight explicit US manufacturer parents belong to the 3D printer leaf, neve
+    const f=d.families.find(x=>x.slug===p.family);
+    assert.deepEqual(f.subcategoryPath,path);assert.deepEqual(p.subcategoryPath,path);
+    assert.equal(p.source.type,"manufacturer");assert.equal(p.source.market,"US");assert.equal(p.source.lastVerifiedAt,"2026-12-27");assert.equal(p.source.scope,"manufacturer-family-page");assert.equal(new URL(p.source.url).protocol,"https:");
+-   assert.deepEqual(p.variants,[]);assert.equal(printed.some(x=>x.product===p.slug),false);assert.equal(official.some(x=>x.key===p.slug),false);
++   assert.deepEqual(p.variants,[]);assert.equal(printed.some(x=>x.product===p.slug),false);assert.equal(official.some(x=>x.key===p.slug),p.slug!=="original-prusa-core-one-plus-gen-2");
+    const choice=rankUploadProductSuggestions({brand:d.brand.slug,term:p.modelNumber,live:[],starter:idx,fromStarter});
+    assert.equal(choice[0]?.key,p.slug);assert.equal(choice[0]?.category,"electronics");
+    for(const other of docs.filter(x=>x!==d))assert.equal(rankUploadProductSuggestions({brand:other.brand.slug,term:p.modelNumber,live:[],starter:idx,fromStarter}).some(x=>x.key===p.slug),false);
+@@ -69,5 +69,5 @@ test("the public creator photo funnel narrows printer → brand → exact model
+  assert.deepEqual(creatorLabelRelatedPhotos(valid[1],all.concat(peer),new Set(),()=>true,null,true,false,true),[peer]);
+ });
+ test("each named creator journey must finish the exact printer endpoint",()=>{
+- for(const knownBrandMode of ["printer-creality","printer-anycubic","printer-elegoo","printer-prusa"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);
++ for(const knownBrandMode of ["printer-creality","printer-anycubic","printer-elegoo","printer-prusa","printer-creality-source","printer-anycubic-source","printer-elegoo-source","printer-prusa-source"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);
+ });

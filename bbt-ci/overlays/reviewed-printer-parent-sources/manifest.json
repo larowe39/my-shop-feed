@@ -1,0 +1,53 @@
+{
+  "sourceCommit": "05c720df9aa345cc0d6d1d926780bb4bb3a7bdbe",
+  "baseSource": "f8bd9c2dcd3a036145af1e1d4f60af911c2b1585",
+  "baseOverlaySha256": "b6d4b6c51d1f8711f20d089927f066956aaff5660223779ab99995a582cd3701",
+  "patchSha256": "ffddeeaaf4d2ab9f2ba593cf96a62ad8632488b36570f50775d24f4026618a51",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "f2dfde0e23cb36aa05bf1922447e954a40df566d35a8b7cce0bedcb4cc7c6e2d",
+      "afterSha256": "fdd324589ed872d01ec54fa7550dd4a3f1ea0301f47185079c30c7ce1e13fadf"
+    },
+    {
+      "path": "docs/reviewed-3d-printer-parents.md",
+      "beforeSha256": "e2eb525854fae43ee512f44ab1a65268cef05cb49498a885ffb78a3e869167b5",
+      "afterSha256": "cbda7d0bfa714db7323b97dc1a38df2c3d9ad180ad5aabd6a8c931c4a18b0d52"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "6e8be5097ffb1ccc1cf18caad928ee0074dc728588e5f7ec7ba196f8d5da2805",
+      "afterSha256": "a035f3fa302e45f528111328d77a0a29a4e1f2c66b4f2fe8a42b9aec7217df12"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "e655263794e6e15fc12bc294a7715b6c9f30ed6a5839353209654435947d418a",
+      "afterSha256": "c9ed681cde93d397cb2eb3a5e593d3382cdc0a545221eec13f67dd2e84dcf8bb"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "749d96e0d8d539cb4ace9ce5da0e224e25d64c18da32d6a61b5e9bb7097c15bc",
+      "afterSha256": "700e10ca4af1f5750ce4297bb8006c50ac67fc1dfdc3ef45853c6d5171d65732"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "e9f8b46600212622935dc19434efa9564ba09347d2e2529c4bce5ee807ed402c",
+      "afterSha256": "8bd7a4dec8e718e5cbacd2d2776a00d8e49c2bfb9a9ca79cb29959d2663430b5"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "4a9bf6d07fb1fef7e9056819765396eace54a57e0c1d73f403912255142553b1",
+      "afterSha256": "a8ac9403a50d201b84ef5c6b452473658471b2c442ccfce63efb60803868b8a6"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "e325af7370f93b516e1cefd858523982e594757e19e4b27e976f10a3d48ae7de",
+      "afterSha256": "a2cbe19afab9a955d57f78434e442facef2ea2ab5a5bc4489517f82053540291"
+    },
+    {
+      "path": "scripts/test-reviewed-3d-printer-parents.mjs",
+      "beforeSha256": "98f5c2d79198eb659c8d60dfc3ddfe02e2bac2f722121e28b9b5fa0ac66c72de",
+      "afterSha256": "f423be46e2035d363da56466a4a1c3849617a208ad3204a4e79230c03bfff8b1"
+    }
+  ]
+}

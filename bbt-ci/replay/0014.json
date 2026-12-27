@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 177,
+    "name": "Verify exact seven exact printer parent convenience references overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/reviewed-printer-parent-sources\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"05c720df9aa345cc0d6d1d926780bb4bb3a7bdbe\" and m[\"baseSource\"]==\"f8bd9c2dcd3a036145af1e1d4f60af911c2b1585\"\nassert m[\"baseOverlaySha256\"]==\"b6d4b6c51d1f8711f20d089927f066956aaff5660223779ab99995a582cd3701\"\nassert len(m[\"files\"])==9 and sha(patch)==m[\"patchSha256\"]==\"ffddeeaaf4d2ab9f2ba593cf96a62ad8632488b36570f50775d24f4026618a51\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact seven exact printer parent convenience references overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "c5689735df1f00f4d1ee0e97ce40e95350e4a885799f37a2bc22d5d22fc905c2"
+  }
+]

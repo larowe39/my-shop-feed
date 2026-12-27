@@ -22,18 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: 3D printer typed creator Chromium
+          - group: Printer reference choice Chromium
             engine: chromium
             mode: app
-            suites: '--suite printerCrealityCreatorViewer --suite printerAnycubicCreatorViewer --suite hobbyBrandHintsOn --keep-going'
-          - group: 3D printer typed creator Linux WebKit
+            suites: '--suite printerCrealitySourceCreatorViewer --suite printerAnycubicSourceCreatorViewer --suite printerCrealityCreatorViewer --keep-going'
+          - group: Printer reference choice Linux WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitPrinterElegooCreatorViewer --suite webkitPrinterPrusaCreatorViewer --suite webkitHobbyBrandHintsOn --keep-going'
-          - group: 3D printer parent and retained privacy policies
+            suites: '--suite webkitPrinterElegooSourceCreatorViewer --suite webkitPrinterPrusaSourceCreatorViewer --suite webkitPrinterPrusaCreatorViewer --keep-going'
+          - group: Printer source scope and retained privacy policies
             engine: none
             mode: policy
-          - group: 3D printer public funnel native maps
+          - group: Printer source native maps
             engine: none
             mode: native
     steps:
@@ -43,11 +43,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 176 exact pinned synthetic source verifications
+      - name: Replay 177 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 1a9523fae5cb542a2f7b3aefea45957a6d5caa3e3da14b2a4df98695dfae573f --count 176
+          python3 bbt-ci/replay/replay.py --sha256 308524d70eb2c8a233279bd20879261d0456473fffcae89cabb3b2c25c48e359 --count 177
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -64,7 +64,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact printer parent, name and retained privacy policies
+      - name: Verify exact printer source scope and retained privacy policies
         if: matrix.mode == 'policy'
         timeout-minutes: 12
         run: |
@@ -79,13 +79,13 @@ jobs:
           EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=1 node --test scripts/test-reviewed-manufacturer-model-text.mjs
           node --test scripts/test-reviewed-manufacturer-model-text.mjs scripts/test-reviewed-footwear-parents.mjs scripts/test-reviewed-watch-reference-expansion.mjs scripts/test-reviewed-watch-printed-reference.mjs scripts/test-owner-bound-photo-read.mjs scripts/test-owner-bound-photo-receipt.mjs scripts/test-owner-bound-search-terms.mjs scripts/test-owner-bound-category-facets.mjs scripts/test-collection-public-terms.mjs scripts/test-report-write-scope.mjs scripts/test-report-trigger-focus.mjs scripts/test-discover-sparse-continuation.mjs scripts/test-discovery-page-niche-mix.mjs scripts/test-canonical-photo-membership.mjs scripts/test-brand-photo-wall.mjs scripts/test-creator-photo-wall.mjs scripts/test-related-photo-wall.mjs scripts/test-related-listings.mjs scripts/test-feed-page-presentation.mjs scripts/test-analytics-viewer.mjs scripts/test-font-free-chrome.mjs scripts/test-creator-label-related-photos.mjs scripts/test-related-photo-wall.mjs scripts/test-official-product-source.mjs scripts/test-reviewed-accessories-bag-catalog.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-everlane-fashion.mjs scripts/test-reviewed-fashion-source-facets.mjs scripts/test-reviewed-fashion-starter-details.mjs scripts/test-reviewed-fashion-readiness.mjs scripts/test-reviewed-3d-printer-parents.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-local-known-printed-brand.mjs scripts/test-local-brand-spelling-review.mjs scripts/test-recovered-label-autofill.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-parent-readiness.mjs
           npx --no-install tsc --noEmit
-      - name: Verify paired offline printer creator funnel source maps
+      - name: Verify paired offline printer source choice maps
         if: matrix.mode == 'native'
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs lib/creatorTaggedFitnessBrowse.ts lib/localKnownPrintedBrand.ts 'app/(tabs)/upload.tsx' 'app/category/[category].tsx'
-      - name: Verify exact printer creator and returning viewer pathways
+          node scripts/check-native-pilot.mjs lib/officialProductSource.ts 'app/(tabs)/upload.tsx' 'app/[id].tsx'
+      - name: Verify optional printer references and returning viewer on/off
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
