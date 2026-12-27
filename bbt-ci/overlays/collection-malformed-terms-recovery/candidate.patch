@@ -1,0 +1,71 @@
+diff --git a/hooks/useOlderCollectionPhotos.ts b/hooks/useOlderCollectionPhotos.ts
+index 123ed6e0..2e869a32 100644
+--- a/hooks/useOlderCollectionPhotos.ts
++++ b/hooks/useOlderCollectionPhotos.ts
+@@ -68,14 +68,24 @@ export function useOlderCollectionPhotos(ids:readonly string[],enabled:boolean,v
+             const replacements=new Map<string,Product>(),withdrawn=new Set<string>();
+             for(const terms of partitionCollectionPublicTerms(eligible,caption,label)){
+               for(let attempt=0;attempt<3&&(caption||label);attempt++){
+-                const result=await read({kind:"publicTerms",targets:terms,caption,label},controller.signal);
++                let result:Awaited<ReturnType<typeof read>>;
++                try{result=await read({kind:"publicTerms",targets:terms,caption,label},controller.signal);}
++                catch{
++                  // Optional terms can fail at HTTP decoding or transport stage,
++                  // unlike the required thumbnail read. Recheck exact viewer
++                  // before retaining the independently checked photo identities.
++                  // Do not treat an unreadable response as proof of withdrawal.
++                  const fresh=await readSession().catch(()=>null);
++                  if(!active||controller.signal.aborted||fresh?.viewerId!==viewerId||fresh.token!==marker)throw new Error("Collection photo scope changed.");
++                  publicTermsIncomplete=true;break;
++                }
+                 if(result.error){
+                   if(caption&&result.error.code==="42703"&&/column (?:products\.)?caption does not exist/i.test(result.error.message)){caption=false;publicTermsIncomplete=true;continue;}
+                   if(label&&missingPhotoProductLabelColumn(result.error)){label=false;publicTermsIncomplete=true;continue;}
+                   publicTermsIncomplete=true;break;
+                 }
+                 const match=matchCollectionPublicTerms(terms,result.data,caption,label);
+-                if(!match)throw new Error("Unexpected public collection metadata.");
++                if(!match){publicTermsIncomplete=true;break;}
+                 for(const photo of match.matched)replacements.set(photo.id,photo);
+                 for(const id of match.missingIds)withdrawn.add(id);
+                 break;
+@@ -97,6 +107,8 @@ export function useOlderCollectionPhotos(ids:readonly string[],enabled:boolean,v
+             products.push(...ordered.filter(photo=>!privateIds.has(photo.id)||allowed.has(photo.id)));
+           }else products.push(...ordered);
+         }
++        const fresh=await readSession().catch(()=>null);
++        if(!active||controller.signal.aborted||fresh?.viewerId!==viewerId||fresh.token!==marker)throw new Error("Collection photo scope changed.");
+         return {products,reviewedPrivateIds,publicTermsIncomplete};
+       }finally{signal.removeEventListener("abort",cancel);}
+     },8000).then(result=>{if(active)setSettled({scope,result:{status:"ready",...result}});})
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 184b066b..05c653d8 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -13503,7 +13503,7 @@ test(discoveryPhotoRecovery
+       }));
+       const strictTerms=process.env.PENCHANT_SMOKE_STRICT_COLLECTION_TERMS==="1";
+       const malformedTerms=process.env.PENCHANT_SMOKE_MALFORMED_COLLECTION_TERMS==="1";
+-      let termsReads=0,pointReads=0,termsUnavailable=false,termsRemoved=false;
++      let termsReads=0,pointReads=0,malformedTermsReads=0,termsUnavailable=false,termsRemoved=false;
+       if(strictTerms){
+         for(const row of state.collectionAdditions)row.product_moderation.product_id=row.id;
+         state.collectionAdditions[0].product_label="Synthetic workshop organizer";
+@@ -13530,6 +13530,9 @@ test(discoveryPhotoRecovery
+                 // UTF-8 byte must not authorize optional public search terms.
+                 const marker=rows[0].title,offset=text.indexOf(marker);assert.ok(offset>=0);
+                 const malformed=Buffer.concat([Buffer.from(text.slice(0,offset+marker.length)),Buffer.from([0xc3]),Buffer.from(text.slice(offset+marker.length))]);
++                assert.throws(()=>new TextDecoder("utf-8",{fatal:true}).decode(malformed));
++                assert.ok(Array.isArray(JSON.parse(new TextDecoder().decode(malformed))));
++                malformedTermsReads++;
+                 return route.fulfill({status:200,contentType:"application/json",body:malformed});
+               }
+               return route.fulfill({status:503,json:{code:"fixture",message:"Synthetic outage"}});
+@@ -13764,6 +13767,7 @@ test(discoveryPhotoRecovery
+             await page.getByRole("button",{name:"All collections",exact:true}).press("Enter");
+             await page.getByRole("button",{name:"Open private list: Fixture Search List",exact:true}).press("Enter");
+             await visibleText("Some caption or product-name search details are unavailable. Your checked photos are still here.").waitFor();
++            if(malformedTerms)assert.ok(malformedTermsReads>0,"invalid UTF-8 HTTP 200 was exercised");
+             await storedPhoto.waitFor();await secondPhoto.waitFor();
+             await localSearch.fill("polished brass cabinet");
+             await visibleText("No matching photos in the collection checked so far").waitFor();
