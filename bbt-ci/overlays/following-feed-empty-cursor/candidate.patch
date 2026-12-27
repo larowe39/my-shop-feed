@@ -1,0 +1,78 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 8545253d..c4a4958e 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1386,6 +1386,8 @@ const baseSuites = Object.freeze({
+   feedRefreshReplacesCursor: { PENCHANT_SMOKE_FEED_REFRESH_CURSOR: "1", PENCHANT_SMOKE_PAGED_FOR_YOU_FEED: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "food-drink-pilot", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   feedEmptyCursor:{PENCHANT_SMOKE_PAGED_FOR_YOU_FEED:"1",PENCHANT_SMOKE_FEED_EMPTY_CURSOR:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitFeedEmptyCursor:{PENCHANT_SMOKE_PAGED_FOR_YOU_FEED:"1",PENCHANT_SMOKE_FEED_EMPTY_CURSOR:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  followingFeedEmptyCursor:{PENCHANT_SMOKE_PAGED_FOR_YOU_FEED:"1",PENCHANT_SMOKE_FEED_EMPTY_CURSOR:"following",PENCHANT_SMOKE_PAGED_FOLLOWING_FEED:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitFollowingFeedEmptyCursor:{PENCHANT_SMOKE_PAGED_FOR_YOU_FEED:"1",PENCHANT_SMOKE_FEED_EMPTY_CURSOR:"following",PENCHANT_SMOKE_PAGED_FOLLOWING_FEED:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   continuousFeedReviewBoundary: { PENCHANT_SMOKE_PAGED_FOR_YOU_FEED: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "food-drink-pilot",
+     PENCHANT_SMOKE_PAGED_DISCOVER: "1", PENCHANT_SMOKE_PAGED_DISCOVER_WALL: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   continuousFeedReviewBoundaryFromSearch: { PENCHANT_SMOKE_PAGED_FOR_YOU_FEED: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "food-drink-pilot",
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 695e2666..00767960 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -4137,14 +4137,16 @@ test(discoveryPhotoRecovery
+       assert.equal(state.saveWrites+state.likeWrites+state.shopClicks,0,"review changes do not mutate bookmarks");
+       assert.equal(forbiddenReads,0);assert.deepEqual(failures,[]);return;
+     }
+-    if(process.env.PENCHANT_SMOKE_FEED_EMPTY_CURSOR==="1"){
++    if(["1","following"].includes(process.env.PENCHANT_SMOKE_FEED_EMPTY_CURSOR)){
++      const followingMode=process.env.PENCHANT_SMOKE_FEED_EMPTY_CURSOR==="following";
++      if(followingMode)state.followingSeller=true;
+       const id=n=>"9d000000-0000-4000-8000-"+String(n).padStart(12,"0"),when="2026-12-21T08:00:00.011112Z";
+       const photo=origin+"/feed-empty-cursor-photo.png",hidden=origin+"/feed-empty-cursor-withheld.png";
+-      const row=(n,title,status="approved")=>({id:id(n),title,category:"tools",brand:"Fixture",user_id:sellerId,created_at:when,
++      const row=(n,title,status="approved",creator=sellerId)=>({id:id(n),title,category:"tools",brand:"Fixture",user_id:creator,created_at:when,
+         image_url:status==="approved"?photo:hidden,caption:null,product_moderation:{product_id:id(n),status,is_hidden:status==="hidden",is_blurred:false}});
+-      const head=Array.from({length:8},(_,i)=>row(900-i,"Feed visible head "+i));
++      const head=Array.from({length:8},(_,i)=>row(900-i,"Feed visible head "+i,"approved",followingMode&&i===7?id(999):sellerId));
+       const withheld=Array.from({length:120},(_,i)=>row(892-i,"Feed withheld older "+i,"hidden"));
+-      const final=row(772,"Visible photo beyond withheld page");const boundaries=[];let hiddenReads=0;
++      const final=row(772,"Visible photo beyond withheld page");const boundaries=[];let hiddenReads=0,globalReads=0;
+       await page.route(photo,r=>r.fulfill({contentType:"image/png",body:fixtureAvatarPng}));
+       await page.route(hidden,r=>{hiddenReads++;return r.fulfill({contentType:"image/png",body:fixtureAvatarPng});});
+       await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products"&&!u.searchParams.has("id"),r=>{
+@@ -4152,6 +4154,11 @@ test(discoveryPhotoRecovery
+         if(select.includes("price"))return r.fulfill({json:head.map(x=>({...x,price:null,url:null,catalog_product_id:null,catalog_variant_id:null}))});
+         assert.equal(r.request().method(),"GET");assert.equal(q.get("limit"),"121");assert.match(r.request().headers().authorization??"",/^Bearer (?!offline-test-only$).+/);
+         assert.doesNotMatch(select,/(?:^|,)price(?:,|$)|(?:^|,)url(?:,|$)/);
++        if(followingMode&&!q.has("user_id")){
++          globalReads++;assert.equal(globalReads,1,"at most one independent initial For You page");
++          return r.fulfill({json:[row(771,"Unfollowed global tail","approved",id(999))]});
++        }
++        if(followingMode)assert.equal(q.get("user_id"),"in.("+sellerId+")","Following requests only the followed maker");
+         const boundary=[head.at(-1).id,withheld.at(-1).id][boundaries.length];assert.ok(boundary,"No duplicate raw cursor");
+         assert.equal(q.get("or"),"(created_at.lt."+when+",and(created_at.eq."+when+",id.lt."+boundary+"))");
+         boundaries.push(boundary);return r.fulfill({json:boundaries.length===1?[...withheld,final]:[final]});
+@@ -4161,6 +4168,12 @@ test(discoveryPhotoRecovery
+       await page.getByRole("button",{name:"Sign in",exact:true}).press("Enter");
+       const list=page.getByTestId("feed-photo-list"),card=title=>page.getByRole("button",{name:"View details for "+title,exact:true});
+       await list.waitFor();await card(head[0].title).waitFor();
++      if(followingMode){
++        const tab=page.getByRole("tab",{name:"Following feed",exact:true});
++        await tab.press("Enter");await tab.and(page.locator('[aria-selected="true"]')).waitFor();
++        await card(head[0].title).waitFor();assert.equal(await card(head.at(-1).title).count(),0);
++      }
++      const globalBefore=globalReads;
+       const bottom=()=>list.evaluate(el=>{el.scrollTop=el.scrollHeight;});
+       await bottom();
+       for(let n=0;n<50&&!boundaries.length;n++)await page.waitForTimeout(100);
+@@ -4175,8 +4188,12 @@ test(discoveryPhotoRecovery
+       await bottom();await card(final.title).waitFor({timeout:8000});
+       await page.getByText("You’re caught up for now",{exact:true}).waitFor();assert.equal(hiddenReads,0);
+       assert.equal(await page.getByRole("button",{name:/View details for Feed withheld older /}).count(),0);
+-      assert.equal(state.saveWrites+state.likeWrites+state.shopClicks,0);assert.deepEqual(failures,[]);
+-      console.log("Feed continued past a fully withheld raw page using a second intentional scroll, without exposing any withheld image.");return;
++      if(followingMode){
++        assert.equal(globalReads,globalBefore,"Following scroll cannot spend the inactive global cursor");
++        assert.equal(await card(head.at(-1).title).count(),0);assert.equal(await card("Unfollowed global tail").count(),0);
++      }
++      assert.equal(state.saveWrites+state.likeWrites+state.shopClicks+state.followWrites,0);assert.deepEqual(failures,[]);
++      console.log((followingMode?"Following":"For You")+" Feed continued past a fully withheld raw page using a second intentional scroll, without exposing any withheld image.");return;
+     }
+     if(process.env.PENCHANT_SMOKE_PAGED_FOR_YOU_FEED==="1" || process.env.PENCHANT_SMOKE_PAGED_FOR_YOU_FEED==="off"){
+       const flag=process.env.PENCHANT_SMOKE_PAGED_FOR_YOU_FEED==="1";

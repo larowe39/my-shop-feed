@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: penchant-bbt-ci-${{ github.ref }}-feed-cursor
+  group: penchant-bbt-ci-${{ github.ref }}
   cancel-in-progress: false
 env:
   CI: "1"
@@ -22,22 +22,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Feed withheld-page cursor and recovery Chromium
+          - group: Following withheld-page cursor and recovery Chromium
             engine: chromium
             mode: app
-            suites: '--suite feedEmptyCursor --suite continuousFeedReviewBoundary --keep-going'
-          - group: Feed withheld-page cursor and recovery WebKit
+            suites: '--suite followingFeedEmptyCursor --suite reviewedFollowingOlderPhotoReviewRecovery --keep-going'
+          - group: Following withheld-page cursor and recovery WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitFeedEmptyCursor --keep-going'
-          - group: Feed cursor scope and policy
-            engine: policy
-            mode: policy
-            suites: ''
-          - group: Feed shared native source
-            engine: policy
-            mode: native
-            suites: ''
+            suites: '--suite webkitFollowingFeedEmptyCursor --keep-going'
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -7132,6 +7124,27 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified five exact Feed cursor and regression files.")
           PYOVERLAY
+      - name: Verify exact followed creator Feed cursor fixture overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/following-feed-empty-cursor")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert m["sourceCommit"]=="1ca9fbde2f55ca0e0814c7eb021a3dfcdbd01739" and m["baseSource"]=="97a8a831491d7200c183b4c26d3a8cde1755d0ed"
+          assert m["baseOverlaySha256"]=="abca130c9e7732bf96e39e7b4a78fef9f9093f14be8f32be39877f1e0bbe3762"
+          assert len(m["files"])==2 and sha(patch)==m["patchSha256"]=="e633b3086d066ba9c7774e0df29a75e5f0e7c4238fb05eb5c2a5a4e36fcb9d37"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("scripts/",))
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified two exact Following Feed scope test fixtures.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -7148,20 +7161,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify scoped Feed page continuation and policy
-        if: matrix.mode == 'policy'
-        timeout-minutes: 12
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-feed-page-continuation.mjs scripts/test-feed-page-presentation.mjs scripts/test-discovery-catalog-page-flow.mjs scripts/test-discovery-catalog-page-adapter.mjs scripts/test-discover-sparse-continuation.mjs
-          npx --no-install tsc --noEmit
-      - name: Verify shared native Feed page source maps
-        if: matrix.mode == 'native'
-        timeout-minutes: 12
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --following-continuation-fixture --photo-first-feed-card-fixture "app/(tabs)/index.tsx" lib/feedPageContinuation.ts lib/feedPagePresentation.ts
-      - name: Verify actual Feed withheld-page continuation and read recovery
+      - name: Verify actual Following Feed isolated continuation and read recovery
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
