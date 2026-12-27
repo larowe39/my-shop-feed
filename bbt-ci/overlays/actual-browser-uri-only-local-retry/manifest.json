@@ -1,0 +1,14 @@
+{
+  "baseSource": "b6ebb027cf006917bed0fe2816f7e65b4f364b2b",
+  "candidateSource": "43e6ee2c1db025e5cbd12a396704acbf2b942116",
+  "baseOverlaySha256": "d905436964f83221978b77b82b426132ced6f21b31c2fa42bf0d693a89406225",
+  "patchSha256": "c8ef721d41af067ca212649d54f6fd0e9004d8820739a34c542f10978b51342c",
+  "scope": "Test-only actual pinned browser local synthetic data/blob URI read and exact original helper byte equality; revoked/remote/aborted inputs refuse. No external or real photo.",
+  "files": [
+    {
+      "path": "scripts/test-browser-local-uri-quick-brand.mjs",
+      "beforeSha256": null,
+      "afterSha256": "68a5652f9d6007771e5c13c32b6d7e43e1d04d69e9ff9ddb0acd36b349e1b9a7"
+    }
+  ]
+}

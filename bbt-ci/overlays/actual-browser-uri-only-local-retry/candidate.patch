@@ -1,0 +1,76 @@
+diff --git a/scripts/test-browser-local-uri-quick-brand.mjs b/scripts/test-browser-local-uri-quick-brand.mjs
+new file mode 100644
+index 00000000..e18cf795
+--- /dev/null
++++ b/scripts/test-browser-local-uri-quick-brand.mjs
+@@ -0,0 +1,70 @@
++import {createServer} from "node:http";
++import {readFile} from "node:fs/promises";
++import {once} from "node:events";
++import assert from "node:assert/strict";
++import {test} from "node:test";
++import ts from "typescript";
++import {chromium,webkit} from "playwright-core";
++import {fileURLToPath} from "node:url";
++import {verifySparseLocalLabelAssets} from "./verify-sparse-local-label-assets.mjs";
++const root=new URL("../",import.meta.url);
++const modules=["localSelectedPhotoLabel.ts","readLocalWebLabel.ts","browserLabelBitmap.ts","cropLocalWebLabel.ts","localProductCropProposal.ts","webJpegDerivative.ts","jpegPrivacyReview.ts","stagingHeicUpload.ts","catalogReadDeadline.ts"];
++const assetBase=new URL("public/penchant-local-label-v1/",root);
++const transpile=text=>ts.transpileModule(text,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
++test("actual browser URI-only selected-photo reading yields the same bounded local retry source, no remote photo read", {timeout:60000},async()=>{
++ const scripts=new Map(await Promise.all(modules.map(async file=>[file,transpile(await readFile(new URL("lib/"+file,root),"utf8"))])));
++ // Execute the actual exported pure helper from the source, not a second
++ // reimplementation or test flag. The other imports remain app fixture code.
++ const src=ts.createSourceFile("quickPrintedBrandReview.ts",await readFile(new URL("lib/quickPrintedBrandReview.ts",root),"utf8"),ts.ScriptTarget.Latest,true);
++ const declaration=src.statements.find(n=>ts.isFunctionDeclaration(n)&&n.name?.text==="quickPrintedBrandSource");
++ assert.ok(declaration&&declaration.modifiers?.some(m=>m.kind===ts.SyntaxKind.ExportKeyword));
++ scripts.set("quickPrintedBrandSource.ts",transpile(declaration.getText(src)));
++ const pins=verifySparseLocalLabelAssets(fileURLToPath(assetBase));const assets=new Set(Object.keys(pins.assets));
++ let denied=0,assetGets=0;
++ const server=createServer(async(req,res)=>{
++  const u=new URL(req.url,"http://127.0.0.1");
++  // Isolated local-only fixture permits the two local URL schemes. It does
++  // not assert an actual deployed Safari preview's CSP or picker behavior.
++  res.setHeader("Content-Security-Policy","default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self' blob: data:; img-src 'self' blob: data:; object-src 'none'");
++  res.setHeader("Cache-Control","no-store");
++  if(req.method!=="GET"||u.search){denied++;res.writeHead(404).end();return;}
++  if(u.pathname==="/"||u.pathname==="/favicon.ico"){res.setHeader("Content-Type","text/html");res.end("<!doctype html><title>Local URI-only label test</title>");return;}
++  const script=scripts.get(u.pathname.slice(1));if(script){res.setHeader("Content-Type","text/javascript");res.end(script);return;}
++  const name=u.pathname.replace(/^\/penchant-local-label-v1\//,"");
++  if(!u.pathname.startsWith("/penchant-local-label-v1/")||!assets.has(name)){denied++;res.writeHead(404).end();return;}
++  try{assetGets++;res.setHeader("Content-Type",name.endsWith(".gz")?"application/octet-stream":"text/javascript");res.end(await readFile(new URL(name,assetBase)));}catch{denied++;res.writeHead(404).end();}
++ });
++ server.listen(0,"127.0.0.1");await once(server,"listening");
++ const origin="http://127.0.0.1:"+server.address().port;let browser;
++ try{
++  const engine=process.env.PENCHANT_LOCAL_LABEL_WEBKIT_PATH?"webkit":"chromium";
++  browser=engine==="webkit"?await webkit.launch({executablePath:process.env.PENCHANT_LOCAL_LABEL_WEBKIT_PATH}):await chromium.launch({executablePath:process.env.PENCHANT_CHROMIUM_PATH||undefined});
++  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
++  await context.route("**/*",r=>{
++   const url=r.request().url();
++   if(r.request().method()==="GET"&&(url.startsWith(origin+"/")||url.startsWith("blob:"+origin+"/")||/^data:image\/(jpeg|png);base64,/i.test(url)))return r.continue();
++   denied++;return r.abort();
++  });
++  const page=await context.newPage();await page.goto(origin);
++  const result=await page.evaluate(async()=>{
++   globalThis.process={env:{}};
++   const {selectedPhotoLabelBlob}=await import("/localSelectedPhotoLabel.ts"),{readLocalWebLabel}=await import("/readLocalWebLabel.ts"),{quickPrintedBrandSource}=await import("/quickPrintedBrandSource.ts");
++   const canvas=document.createElement("canvas");canvas.width=600;canvas.height=300;
++   const ctx=canvas.getContext("2d");ctx.fillStyle="white";ctx.fillRect(0,0,600,300);ctx.fillStyle="black";ctx.font="bold 44px Arial";ctx.textAlign="center";ctx.fillText("FICTIONAL GLASS",300,140);ctx.fillText("LOCAL LABEL",300,200);
++   const blob=await new Promise(r=>canvas.toBlob(r,"image/png"));const data=canvas.toDataURL("image/png"),url=URL.createObjectURL(blob);const signal=new AbortController().signal;
++   const hash=async b=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",await b.arrayBuffer()))).join(",");
++   const rows=[];
++   for(const [kind,uri,expected] of [["blob",url,blob],["data",data,await fetch(data).then(r=>r.blob())]]){
++    const prepared=await selectedPhotoLabelBlob({uri},signal);
++    const output=prepared?await readLocalWebLabel(prepared,signal,15000):null;
++    const source=output?.state==="read"?quickPrintedBrandSource(undefined,prepared):null;
++    rows.push({kind,read:output?.state,sameObject:source===prepared,exactBytes:!!source&&await hash(source)===await hash(expected),mime:source?.type});
++   }
++   URL.revokeObjectURL(url);const aborted=new AbortController();aborted.abort();
++   return {rows,revoked:await selectedPhotoLabelBlob({uri:url},signal)===null,remote:await selectedPhotoLabelBlob({uri:"https://fixture.invalid/remote-photo.png"},signal)===null,aborted:await selectedPhotoLabelBlob({uri:data},aborted.signal)===null};
++  });
++  assert.deepEqual(result.rows,[{kind:"blob",read:"read",sameObject:true,exactBytes:true,mime:"image/png"},{kind:"data",read:"read",sameObject:true,exactBytes:true,mime:"image/png"}]);
++  assert.equal(result.revoked,true);assert.equal(result.remote,true);assert.equal(result.aborted,true);assert.equal(denied,0);assert.ok(assetGets>0);
++  console.log(JSON.stringify({engine,scope:"synthetic same-origin URI-only browser reader and actual pure helper; no picked File, remote photo, or device",rows:result.rows,revokedRejected:true,remoteRejected:true,abortedRejected:true,externalOrNonGet:denied}));
++ }finally{await browser?.close();await new Promise(r=>server.close(r));}
++});

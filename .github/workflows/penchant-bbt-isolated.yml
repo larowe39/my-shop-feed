@@ -22,21 +22,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Glencairn actual printed abstention and typed fallback Chromium
+          - group: Actual local URI-only selected label and retry Chromium
             engine: chromium
-            mode: app
-            suites: --suite glencairnPrintedCreatorViewer
-          - group: Local selected-photo scope and quick sparse cancellation Chromium
-            engine: chromium
-            mode: app
-            suites: --suite quickCurvedSparseRecovery --suite quickCurvedSparseCancellation --keep-going
-          - group: WebKit local selected-photo and Glencairn creator handoff
+            mode: derivative
+            suites: ''
+          - group: Actual local URI-only selected label and retry WebKit
             engine: webkit
-            mode: app
-            suites: --suite webkitQuickCurvedSparseRecovery --suite webkitGlencairnTypedCreatorViewer --keep-going
-          - group: Bounded local URI-only retry and Glencairn policies
-            engine: native
-            mode: policy
+            mode: derivative
             suites: ''
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -5933,6 +5925,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 4-file local-uri-quick-sparse-and-glassware-manual-fallback overlay.")
           PYOVERLAY
+      - name: Verify exact actual-browser-uri-only-local-retry overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/actual-browser-uri-only-local-retry")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="d905436964f83221978b77b82b426132ced6f21b31c2fa42bf0d693a89406225" and len(m["files"])==1
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="c8ef721d41af067ca212649d54f6fd0e9004d8820739a34c542f10978b51342c"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 1-file actual-browser-uri-only-local-retry overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -5961,7 +5974,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify actual pinned local dense and sparse readers on original synthetic masks
+      - name: Verify actual local URI-only reader and exact retry bytes
         if: matrix.mode == 'derivative'
         timeout-minutes: 5
         env:
@@ -5974,7 +5987,7 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund --prefix tools/local-label-ocr
           node tools/local-label-ocr/stage-assets.mjs
           node scripts/verify-sparse-local-label-assets.mjs public/penchant-local-label-v1 --prepare-new
-          node --test scripts/test-browser-quick-sparse-mask.mjs
+          node --test scripts/test-browser-local-uri-quick-brand.mjs
       - name: Verify retained selected-photo scope and actual printed manual fallback
         if: matrix.mode == 'app'
         timeout-minutes: 12
