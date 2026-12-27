@@ -22,15 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Retained official source Chromium
+          - group: Official source provenance and source-on creator
             engine: chromium
             mode: app
-            suites: '--suite retainedOfficialSourceAfterClearedTag --keep-going'
-          - group: Retained official source WebKit
+            suites: '--suite retainedOfficialSourceAfterClearedTag --suite reviewedFeverTreeOptionalSourceOn --keep-going'
+          - group: Official source provenance and context review WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitParityRetainedOfficialSource --keep-going'
-          - group: Retained official source policy and native maps
+            suites: '--suite webkitParityRetainedOfficialSource --suite webkitParityCreatorDraftContextLocalScope --keep-going'
+          - group: Source-off posting, account isolation and price-free discovery
+            engine: chromium
+            mode: app
+            suites: '--suite reviewedFeverTreeOptionalSourceOff --suite creatorDraftAccountBoundary --suite photoDiscoveryKeepsSourceNotPrice --keep-going'
+          - group: Source provenance policy and native maps
             engine: policy
             mode: policy
             suites: ''
@@ -6642,6 +6646,27 @@ jobs:
           for f in m["files"]:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified six exact retained official source review files.")
+          PYOVERLAY
+      - name: Verify exact semantic optional-source provenance overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/semantic-official-source-review")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="1cff346ea9476391089967020716773a068e26846ee1135c122a7e03a99e2179" and len(m["files"])==4
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="38694c348b3dfed6a31ca7c69faddc20ffe078fff6f20012518ecab128cfdb2b"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("app/","lib/","scripts/"))
+            assert sha(path.read_bytes())==f["beforeSha256"], f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified four exact semantic official source review files.")
           PYOVERLAY
       - name: Install locked candidate dependencies
         run: |

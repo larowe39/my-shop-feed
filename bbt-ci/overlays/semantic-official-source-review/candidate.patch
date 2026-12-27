@@ -1,0 +1,77 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index 41ea5817..eccc792c 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -1,5 +1,5 @@
+ import {REVIEWED_STARTER_CLOTHING_DETAILS,reviewedStarterClothingDetails,currentClothingDraft,clothingDetailsOfferLabel,createStarterClothingChoiceFence} from "../../lib/reviewedFashionStarterDetails";
+-import {OFFICIAL_PRODUCT_SOURCE,officialProductSource,reviewedCarharttDetroitParentSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedSourceWarningNeeded,createOfficialSourceChoiceFence} from "../../lib/officialProductSource";
++import {OFFICIAL_PRODUCT_SOURCE,officialProductSource,reviewedCarharttDetroitParentSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedSourceWarningNeeded,nextAcceptedOfficialSource,createOfficialSourceChoiceFence} from "../../lib/officialProductSource";
+ import {LEDGER_UPLOAD_DIAGNOSTIC,formatStagingUploadDetails,type SafeStagingUploadDetails} from "../../lib/uploadDiagnosticLedger";
+ import { useAppearanceStyles } from "../../hooks/PenchantAppearance";
+ import {PRINTED_EXACT_CATALOG_REVIEW} from "../../lib/printedExactCatalogReview";
+@@ -621,7 +621,7 @@ function SignedInUpload() {
+ 
+   const updateOptionalSource = (value: string,fromOffer=false) => {
+     officialSourceFence.current.retire();
+-    setAcceptedOfficialSourceUrl(fromOffer?value:null);
++    setAcceptedOfficialSourceUrl(previous=>nextAcceptedOfficialSource(previous,value,fromOffer));
+     setUrl(value);
+     clearError("url");
+     setSubmitError((current) => current === SOURCE_LINK_VALIDATION_SUMMARY ? null : current);
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index 80a668a3..20763f20 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -570,6 +570,13 @@ export function reviewedSourceWarningNeeded({value,expected,hasTaggedProduct,acc
+  return (hasTaggedProduct||acceptedOfferUrl!==null&&value.trim()===acceptedOfferUrl)&&reviewedSourceForDifferentProduct(value,expected);
+ }
+ 
++/** Whitespace does not change a link's identity. Only a deliberate
++ * materially different manual link (or removal) retires an accepted offer. */
++export function nextAcceptedOfficialSource(previous:string|null,value:string,fromOffer:boolean):string|null{
++ const next=value.trim();
++ return fromOffer?next||null:previous!==null&&next===previous?previous:null;
++}
++
+ /** Exact current user-intent fence for accepting an offered source page.
+  * Editing the field, replacing the product, leaving the account or changing
+  * the photo retires the prior receipt. The link is still a user choice. */
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 9a72adc9..d904f563 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -18554,6 +18554,7 @@ test(discoveryPhotoRecovery
+           assert.equal(await link.inputValue(),source);assert.equal(await warning.count(),0);
+           await brand.fill("Fixture Maker");
+           await warning.waitFor();assert.equal(await link.inputValue(),source);assert.equal(await caption.inputValue(),postTitle);
++          await link.fill(" "+source+" ");await warning.waitFor();assert.equal((await link.inputValue()).trim(),source);
+           await link.fill("https://example.com/creator-owned-reference");
+           await warning.waitFor({state:"hidden"});
+           await link.fill(source);assert.equal(await link.inputValue(),source);assert.equal(await warning.count(),0);
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index 754ac48d..5387b982 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -1,7 +1,7 @@
+ import {test} from "node:test";
+ import assert from "node:assert/strict";
+ import {readFileSync} from "node:fs";
+-import {officialProductSource,reviewedCarharttDetroitParentSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedSourceForDifferentProduct,reviewedSourceWarningNeeded,OFFICIAL_PRODUCT_SOURCE,createOfficialSourceChoiceFence,officialProductSourceEnabled} from "../lib/officialProductSource.ts";
++import {officialProductSource,reviewedCarharttDetroitParentSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedSourceForDifferentProduct,reviewedSourceWarningNeeded,nextAcceptedOfficialSource,OFFICIAL_PRODUCT_SOURCE,createOfficialSourceChoiceFence,officialProductSourceEnabled} from "../lib/officialProductSource.ts";
+ const rows=JSON.parse(readFileSync(new URL("../lib/reviewedOfficialProductPages.json",import.meta.url),"utf8"));
+ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+@@ -414,3 +414,13 @@ test("explicitly offered optional source keeps review warning after clearing tag
+  assert.equal(warning("https://example.com/own",null,false,source),false);
+  assert.equal(warning("",null,false,source),false);
+ });
++
++test("whitespace-only changes do not silently dismiss earlier explicit offer provenance",()=>{
++ const source=get("shark-nv360").url,other="https://example.com/creator-reference";
++ assert.equal(nextAcceptedOfficialSource(null,source,true),source);
++ assert.equal(nextAcceptedOfficialSource(source," "+source+" ",false),source);
++ assert.equal(nextAcceptedOfficialSource(source,other,false),null);
++ assert.equal(nextAcceptedOfficialSource(null,source,false),null);
++ assert.equal(nextAcceptedOfficialSource(source,"",false),null);
++ assert.equal(nextAcceptedOfficialSource(source,other,true),other);
++});
