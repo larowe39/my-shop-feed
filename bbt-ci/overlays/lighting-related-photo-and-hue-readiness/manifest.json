@@ -1,0 +1,39 @@
+{
+  "baseSource": "5db9a0b9a5c9668643eec87e85f09c7bbf752e60",
+  "candidateSource": "76615ea468e092c710c5f937deb254da5271d46b",
+  "baseOverlaySha256": "af7638d9171c3835c1e0a383934fe8f5f599cf5c0901b8ba1d0b90d0c773d867",
+  "patchSha256": "13d443f95b4212a3d1cd24f19dfb9fae26ccef8616cff3d316548951f253b98c",
+  "scope": "Read-only exact Hue metadata readiness and related photo identity tests with synthetic public Hue/Govee photos. No app runtime change, no hosted access.",
+  "files": [
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "994aaded04239e317ceb838c48b5344719acbc77ea47fe659b42473dff3b099b",
+      "afterSha256": "4beca9e988e8a284187c84d1dfd376d9403958a6952a79c319f350e9b8f14823"
+    },
+    {
+      "path": "scripts/staging/read-hue-lighting-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "00f57a553337670994a016bfe0418d27c10e311c48ea6f78fe3fc4c7f3e3b112"
+    },
+    {
+      "path": "scripts/test-creator-label-related-photos.mjs",
+      "beforeSha256": "cd328a8cc5798a168bea9e6a76954bae92aefe6313505ed55000cd69a49d1d52",
+      "afterSha256": "75eb7fb6f1240a2511d0d3253b4cd6298296c18f2cd1ecad97ac4f447fc8792e"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "94282c42f0e2c5b7a46502990dc189ab36705500d901b2978fd45553252e86ac",
+      "afterSha256": "7aef11611ccdee166a962f3eb3a9f6e86d204c9b7ab359f7da5f83197d3b1207"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "6231c0f091a4c78e5a52dacc621ce62fc6a4b551a43fffec667d449af13b95e1",
+      "afterSha256": "7ffdb07726fb734be99be704bcc0c3235aecf4eae793c8431378b6a0e0a47012"
+    },
+    {
+      "path": "scripts/test-staging-hue-lighting-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "68321075e6a9a790b75a81af6ff91aa1a060a50f11dbd7fd64e98d6c3685dd89"
+    }
+  ]
+}

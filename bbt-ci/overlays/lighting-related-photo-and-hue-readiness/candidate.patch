@@ -1,0 +1,190 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index bca22a70..f7407499 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -576,6 +576,10 @@ const baseSuites = Object.freeze({
+   goveePrintedModelCreatorViewer:{PENCHANT_SMOKE_SHARK_SOURCE_JOURNEY:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_GOVEE_PRINTED_MODEL:"on",PENCHANT_SMOKE_MANUFACTURER_MODEL:"govee-model-on"},
+   goveePrintedModelManualFallback:{PENCHANT_SMOKE_SHARK_SOURCE_JOURNEY:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_GOVEE_PRINTED_MODEL:"off",PENCHANT_SMOKE_MANUFACTURER_MODEL:"govee-model-off"},
+   webkitGoveePrintedModelCreatorViewer:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_SHARK_SOURCE_JOURNEY:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_GOVEE_PRINTED_MODEL:"on",PENCHANT_SMOKE_MANUFACTURER_MODEL:"govee-model-on"},
++  hueExactRelatedPhotos:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"hue-related",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  hueExactRelatedPhotosOff:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"hue-related-disabled",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitHueExactRelatedPhotos:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"hue-related",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  goveeExactRelatedPhotos:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"govee-related",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   sharkExactRelatedPhotos:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"shark-related",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   sharkExactRelatedPhotosOff:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"shark-related-disabled",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitSharkExactRelatedPhotos:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"shark-related",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/staging/read-hue-lighting-readiness.sql b/scripts/staging/read-hue-lighting-readiness.sql
+new file mode 100644
+index 00000000..08b2ddf3
+--- /dev/null
++++ b/scripts/staging/read-hue-lighting-readiness.sql
+@@ -0,0 +1,50 @@
++-- Reviewed public lighting named parent metadata only. Execute against designated
++-- Staging only with separate authorization. No account, image or event data.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected(product_slug,product_name,family_slug,family_name,leaf_slug,leaf_name) as (
++ values ('philips-hue-signe-gradient-floor-lamp','Signe Gradient Floor Lamp','signe-gradient-lamps','Signe Gradient Floor Lamps','floor-lamps','Floor Lamps'),
++ ('philips-hue-signe-gradient-table-lamp','Signe Gradient Table Lamp','signe-gradient-table-lamps','Signe Gradient Table Lamps','table-lamps','Table Lamps'),
++ ('philips-hue-lightstrip-plus-v4-80','Lightstrip Plus Base V4 80 inch','lightstrip-plus','Lightstrip Plus','led-strip-lights','LED Strip Lights'),
++ ('philips-hue-gradient-lightstrip-80','Gradient Lightstrip 80 inch','gradient-lightstrip','Gradient Lightstrip','led-strip-lights','LED Strip Lights'),
++ ('philips-hue-play-gradient-lightstrip-55','Play Gradient Lightstrip 55 inch','play-gradient-lightstrip','Play Gradient Lightstrip','led-strip-lights','LED Strip Lights'),
++ ('philips-hue-play-gradient-lightstrip-65','Play Gradient Lightstrip 65 inch','play-gradient-lightstrip','Play Gradient Lightstrip','led-strip-lights','LED Strip Lights')
++), counts as (
++ select e.*,
++ (select p.id from public.catalog_products p where p.slug=e.product_slug limit 1) as parent_id,
++ (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++ (select count(*) from public.catalog_brands b where b.slug='philips-hue' and b.name='Philips Hue') as maker_count,
++ (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++  where b.slug='philips-hue' and regexp_replace(lower(p.name),'[^a-z0-9]','','g')=regexp_replace(lower(e.product_name),'[^a-z0-9]','','g')) as label_count,
++ (select count(*) from public.catalog_product_families f join public.catalog_brands b on b.id=f.brand_id where b.slug='philips-hue' and f.slug=e.family_slug) as family_count,
++ (select count(*) from public.catalog_subcategories s join public.catalog_categories c on c.id=s.category_id
++  join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++  where c.slug='home' and c.name='Home' and s.slug=e.leaf_slug and s.name=e.leaf_name and root.slug='lighting' and root.name='Lighting' and root.category_id=c.id and root.parent_subcategory_id is null) as path_count,
++ (select count(*) from public.catalog_subcategories root join public.catalog_categories c on c.id=root.category_id where c.slug='home' and root.slug='lighting' and root.parent_subcategory_id is null) as root_count
++ from expected e
++), observed as (
++ select e.product_slug,e.product_name,e.family_slug,
++ case when e.slug_count=0 then 'missing-parent'
++ when e.slug_count<>1 or e.maker_count<>1 then 'ambiguous-identity'
++ when (b.slug='philips-hue' and b.name='Philips Hue' and p.name=e.product_name and p.model_number is null and p.release_year is null) is not true then 'identity-mismatch'
++ when e.label_count<>1 then 'label-collision'
++ when e.path_count<>1 or e.root_count<>1 or e.family_count<>1 or
++ (c.slug='home' and c.name='Home' and s.slug=e.leaf_slug and s.name=e.leaf_name and root.slug='lighting' and root.name='Lighting' and root.category_id=c.id and root.parent_subcategory_id is null
++  and f.brand_id=p.brand_id and f.slug=e.family_slug and f.name=e.family_name and f.subcategory_id=s.id) is not true then 'path-family-mismatch'
++ when (p.status='active' and p.upc is null and p.gtin is null and p.mpn is null) is not true then 'parent-code-or-status'
++ when exists(select 1 from public.catalog_product_variants v where v.product_id=e.parent_id) then 'unexpected-variant'
++ else 'exact-parent' end as outcome
++ from counts e left join public.catalog_products p on p.id=e.parent_id
++ left join public.catalog_brands b on b.id=p.brand_id
++ left join public.catalog_subcategories s on s.id=p.subcategory_id
++ left join public.catalog_categories c on c.id=s.category_id
++ left join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++ left join public.catalog_product_families f on f.id=p.family_id
++)
++select jsonb_build_object('scope','reviewed public lighting named parent metadata only; no color, package, photo or device identity',
++ 'expected_parents',6,'exact_parents',count(*) filter(where outcome='exact-parent'),
++ 'ready',count(*)=6 and bool_and(outcome='exact-parent'),'apply_approved',false,'physical_device_tested',false,
++ 'parents',jsonb_agg(to_jsonb(observed) order by product_slug)) as hue_lighting_readiness
++from observed;
++rollback;
+diff --git a/scripts/test-creator-label-related-photos.mjs b/scripts/test-creator-label-related-photos.mjs
+index e8369fac..0b209c38 100644
+--- a/scripts/test-creator-label-related-photos.mjs
++++ b/scripts/test-creator-label-related-photos.mjs
+@@ -161,3 +161,16 @@ test("Shark exact public vacuum-model siblings reject robot, alternative, partia
+  const privateAnchor={...a,image_url:stage+"/storage/v1/object/public/product-images/"+id(101)+"/1797850000000-a1.png"};
+  assert.deepEqual(read(privateAnchor,null,true),[]);assert.deepEqual(read(privateAnchor,"NV360",true),[]);assert.deepEqual(read(privateAnchor,label,true),[b]);
+ });
++
++test("related lighting photos require exact Hue named size, or exact Govee marked parent, without cross-brand or private sibling leakage",()=>{
++ for(const [maker,label,anotherMaker,anotherLabel] of [["Philips Hue","Play Gradient Lightstrip 55 inch","Govee","Play Gradient Lightstrip 65 inch"],["Govee","RGBIC LED Strip Light 100 ft H617F","Philips Hue","RGBIC LED Strip Light 131.2 ft H617G"]]){
++  const a=row(1,{category:"home",brand:maker,product_label:label}),b=row(2,{category:a.category,brand:maker,product_label:label});
++  const rows=[a,b,row(3,{category:a.category,brand:maker,product_label:anotherLabel}),row(4,{category:a.category,brand:anotherMaker,product_label:label}),row(5,{category:a.category,brand:maker,product_label:label,catalog_product_id:id(71)}),row(6,{category:a.category,brand:maker,product_label:label,image_url:stage+"/storage/v1/object/public/product-images/"+id(106)+"/1797850000000-a1.png"}),row(7,{category:a.category,brand:maker,product_label:label,moderation:{product_id:id(7),status:"pending",is_hidden:false,is_blurred:false}})];
++  assert.deepEqual(creatorLabelRelatedPhotos(a,rows,new Set(),()=>true,null,true),[b]);
++  assert.deepEqual(creatorLabelRelatedPhotos(a,rows,new Set([b.id]),()=>true,null,true),[]);
++  assert.deepEqual(creatorLabelRelatedPhotos(a,rows,new Set(),()=>true,null,false),[]);
++  const privateAnchor={...a,image_url:stage+"/storage/v1/object/public/product-images/"+id(101)+"/1797850000000-a1.png"};
++  assert.deepEqual(creatorLabelRelatedPhotos(privateAnchor,rows,new Set(),()=>true,null,true),[]);
++  assert.deepEqual(creatorLabelRelatedPhotos(privateAnchor,rows,new Set(),()=>true,label,true),[b]);
++ }
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index f415a3ce..c3f8239a 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -2590,10 +2590,10 @@ test(discoveryPhotoRecovery
+       return;
+     }
+     if(creatorLabelRelatedMode){
+-      const sharkRelated=creatorLabelRelatedMode.startsWith("shark-related"),caseMode=creatorLabelRelatedMode.includes("electronics-case"),cooler=creatorLabelRelatedMode.includes("cooler"),camping=creatorLabelRelatedMode.includes("camping"),fragrance=creatorLabelRelatedMode.includes("fragrance"),watch=creatorLabelRelatedMode.includes("watch"),fishing=creatorLabelRelatedMode.includes("fishing"),electronics=creatorLabelRelatedMode.includes("electronics"),vehicle=creatorLabelRelatedMode.includes("vehicle"),parts=creatorLabelRelatedMode.includes("parts"),on=creatorLabelRelatedMode!=="off"&&creatorLabelRelatedMode!=="parts-off"&&creatorLabelRelatedMode!=="camping-off"&&creatorLabelRelatedMode!=="camping-cooler-off"&&!creatorLabelRelatedMode.endsWith("-disabled"),privateAnchor=creatorLabelRelatedMode.startsWith("private"),refreshCase=creatorLabelRelatedMode==="private-refresh",id=n=>"93400000-0000-4000-8000-"+String(n).padStart(12,"0");
++      const hueRelated=creatorLabelRelatedMode.startsWith("hue-related"),goveeRelated=creatorLabelRelatedMode.startsWith("govee-related"),lightingRelated=hueRelated||goveeRelated,sharkRelated=creatorLabelRelatedMode.startsWith("shark-related"),caseMode=creatorLabelRelatedMode.includes("electronics-case"),cooler=creatorLabelRelatedMode.includes("cooler"),camping=creatorLabelRelatedMode.includes("camping"),fragrance=creatorLabelRelatedMode.includes("fragrance"),watch=creatorLabelRelatedMode.includes("watch"),fishing=creatorLabelRelatedMode.includes("fishing"),electronics=creatorLabelRelatedMode.includes("electronics"),vehicle=creatorLabelRelatedMode.includes("vehicle"),parts=creatorLabelRelatedMode.includes("parts"),on=creatorLabelRelatedMode!=="off"&&creatorLabelRelatedMode!=="parts-off"&&creatorLabelRelatedMode!=="camping-off"&&creatorLabelRelatedMode!=="camping-cooler-off"&&!creatorLabelRelatedMode.endsWith("-disabled"),privateAnchor=creatorLabelRelatedMode.startsWith("private"),refreshCase=creatorLabelRelatedMode==="private-refresh",id=n=>"93400000-0000-4000-8000-"+String(n).padStart(12,"0");
+       let gatewayReads=0,entered,release,refreshGate=null,changed=false;const enteredPromise=new Promise(r=>entered=r),hold=new Promise(r=>release=r);
+-      const row=(n,title,extra={})=>({id:id(n),title,category:sharkRelated?"home":fragrance?"beauty":watch?"watches":camping||fishing?"outdoors":electronics?"electronics":vehicle||parts?"automotive":"food-drink",brand:sharkRelated?"Shark":fragrance?"Le Labo":watch?"Citizen":camping?"YETI":fishing?"Shimano":caseMode?"OtterBox":electronics?"Sony":vehicle?"Harley-Davidson":parts?"Michelin":"Red Bull",product_label:sharkRelated?"Navigator Deluxe Upright Vacuum NV360":fragrance?"Santal 33 Eau de Parfum":watch?"Promaster Tough BN0211-50E":cooler?"Tundra 45 Hard Cooler":camping?"Rambler 20 oz Stackable Cup":fishing?"Stradic FM":caseMode?"iPhone 17 Commuter Series Case":electronics?"WH-1000XM6":vehicle?"Street Glide":parts?"Road 6":"Red Bull Energy Drink",price:null,url:null,image_url:origin+"/creator-related-photo-"+n+".png",user_id:sellerId,created_at:"2026-12-24T00:00:00Z",catalog_product_id:null,catalog_variant_id:null,product_moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
+-      const anchor=row(1,"Fixture anchor photo",privateAnchor?{image_url:stagingPath(otherOwner),user_id:otherOwner}:{}),same=row(2,"Exact public sibling",{user_id:otherOwner}),same2=row(3,"Another exact public sibling"),wrong=row(4,"Different parent public photo",{product_label:sharkRelated?"Detect Upright Vacuum LA492":fragrance?"Bergamote 22 Eau de Parfum":watch?"Tsuyosa NJ0150-56E":cooler?"Tundra 65 Hard Cooler":camping?"Rambler 20 oz Tumbler":fishing?"Vanford FA":caseMode?"iPhone 17 Symmetry Series Case":electronics?"WH-1000XM5":vehicle?"Road Glide":parts?"Road 6 GT":"Red Bull Sugarfree"}),wrongMaker=row(5,"Wrong maker photo",{brand:sharkRelated?"Dyson":fragrance?"Jo Malone London":watch?"Rolex":camping?"STANLEY":fishing?"Daiwa":caseMode?"Apple":electronics?"JBL":vehicle?"Indian Motorcycle":parts?"Other tire maker":"Monster Energy"}),linked=row(6,"Linked public photo",{catalog_product_id:id(19)}),unknown=row(7,"Unconfirmed public label",{product_label:null});
++      const row=(n,title,extra={})=>({id:id(n),title,category:lightingRelated||sharkRelated?"home":fragrance?"beauty":watch?"watches":camping||fishing?"outdoors":electronics?"electronics":vehicle||parts?"automotive":"food-drink",brand:hueRelated?"Philips Hue":goveeRelated?"Govee":sharkRelated?"Shark":fragrance?"Le Labo":watch?"Citizen":camping?"YETI":fishing?"Shimano":caseMode?"OtterBox":electronics?"Sony":vehicle?"Harley-Davidson":parts?"Michelin":"Red Bull",product_label:hueRelated?"Play Gradient Lightstrip 55 inch":goveeRelated?"RGBIC LED Strip Light 100 ft H617F":sharkRelated?"Navigator Deluxe Upright Vacuum NV360":fragrance?"Santal 33 Eau de Parfum":watch?"Promaster Tough BN0211-50E":cooler?"Tundra 45 Hard Cooler":camping?"Rambler 20 oz Stackable Cup":fishing?"Stradic FM":caseMode?"iPhone 17 Commuter Series Case":electronics?"WH-1000XM6":vehicle?"Street Glide":parts?"Road 6":"Red Bull Energy Drink",price:null,url:null,image_url:origin+"/creator-related-photo-"+n+".png",user_id:sellerId,created_at:"2026-12-24T00:00:00Z",catalog_product_id:null,catalog_variant_id:null,product_moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++      const anchor=row(1,"Fixture anchor photo",privateAnchor?{image_url:stagingPath(otherOwner),user_id:otherOwner}:{}),same=row(2,"Exact public sibling",{user_id:otherOwner}),same2=row(3,"Another exact public sibling"),wrong=row(4,"Different parent public photo",{product_label:hueRelated?"Play Gradient Lightstrip 65 inch":goveeRelated?"RGBIC LED Strip Light 131.2 ft H617G":sharkRelated?"Detect Upright Vacuum LA492":fragrance?"Bergamote 22 Eau de Parfum":watch?"Tsuyosa NJ0150-56E":cooler?"Tundra 65 Hard Cooler":camping?"Rambler 20 oz Tumbler":fishing?"Vanford FA":caseMode?"iPhone 17 Symmetry Series Case":electronics?"WH-1000XM5":vehicle?"Road Glide":parts?"Road 6 GT":"Red Bull Sugarfree"}),wrongMaker=row(5,"Wrong maker photo",{brand:hueRelated?"Philips Norelco":goveeRelated?"Philips Hue":sharkRelated?"Dyson":fragrance?"Jo Malone London":watch?"Rolex":camping?"STANLEY":fishing?"Daiwa":caseMode?"Apple":electronics?"JBL":vehicle?"Indian Motorcycle":parts?"Other tire maker":"Monster Energy"}),linked=row(6,"Linked public photo",{catalog_product_id:id(19)}),unknown=row(7,"Unconfirmed public label",{product_label:null});
+       const sameUri=row(8,"Duplicated sibling image",{image_url:same.image_url}),privateOther=row(9,"Private sibling",{user_id:otherOwner,image_url:stagingPath(otherOwner).replace("-a1.png","-a2.png")});
+       const hidden=row(10,"Hidden sibling",{product_moderation:{product_id:id(10),status:"hidden",is_hidden:true,is_blurred:false}});
+       const identityCase=creatorLabelRelatedMode.startsWith("identity");
+@@ -2605,10 +2605,11 @@ test(discoveryPhotoRecovery
+       const coolerNegatives=cooler?[row(25,"Legacy partial cooler",{product_label:"Tundra 45"}),row(26,"Unreviewed cooler color",{product_label:"Tundra 45 Hard Cooler White"}),row(27,"Different equipment drinkware",{product_label:"Rambler 20 oz Tumbler"}),row(28,"Different department fishing",{brand:"Shimano",product_label:"Stradic FM"})]:[];
+       const caseNegatives=caseMode?[row(25,"Unconfirmed phone model",{product_label:"iPhone 17 Pro Commuter Series Case"}),row(26,"Unreviewed case color",{product_label:"iPhone 17 Commuter Series Case Black"}),row(27,"Direct phone photo",{brand:"Apple",product_label:"iPhone 17"}),row(28,"Bare case line",{product_label:"Commuter Series"})]:[];
+       const sharkNegatives=sharkRelated?[row(25,"Bare vacuum model",{product_label:"NV360"}),row(26,"Unreviewed vacuum color",{product_label:"Navigator Deluxe Upright Vacuum NV360 Black"}),row(27,"Robot vacuum sibling",{product_label:"Navigator Self-Emptying Robot Vacuum RV2120AE"}),row(28,"Conflicting maker label",{brand:"Dyson"})]:[];
++      const lightingNegatives=lightingRelated?[row(25,"Partial lighting parent",{product_label:hueRelated?"Play Gradient Lightstrip":"RGBIC LED Strip Light"}),row(26,"Unreviewed lighting finish",{product_label:hueRelated?"Play Gradient Lightstrip 55 inch White":"RGBIC LED Strip Light 100 ft H617F White"}),row(27,"Different lighting leaf",{product_label:hueRelated?"Signe Gradient Table Lamp":"Table Lamp 2 H6022"}),row(28,"Different lighting maker",{brand:hueRelated?"Govee":"Philips Hue"})]:[];
+       const additions=identityCase?[collision,collision2,mismatch,signed]:[];
+       let detailBadReads=0,checkingDetail=identityCase;
+       if(identityCase)await page.route(u=>u.origin===origin&&u.pathname==="/storage/v1/object/sign/product-images/private.png",r=>{if(checkingDetail)detailBadReads++;return r.fulfill({contentType:"image/png",body:fixtureAvatarPng});});
+-      const posts=[anchor,same,same2,wrong,wrongMaker,linked,unknown,sameUri,...(privateAnchor?[privateOther]:[]),hidden,...additions,...coolerNegatives,...caseNegatives,...sharkNegatives];
++      const posts=[anchor,same,same2,wrong,wrongMaker,linked,unknown,sameUri,...(privateAnchor?[privateOther]:[]),hidden,...additions,...coolerNegatives,...caseNegatives,...sharkNegatives,...lightingNegatives];
+       let pickerMediaGate=null;
+       await page.route(u=>u.origin===origin&&u.pathname.startsWith("/creator-related-photo-"),async r=>{
+         if(identityCase&&checkingDetail&&[collision.image_url,collision2.image_url,mismatch.image_url].includes(r.request().url()))detailBadReads++;
+@@ -2739,7 +2740,7 @@ test(discoveryPhotoRecovery
+         assert.equal(likes,1);assert.equal(state.saveWrites+state.shopClicks,0);assert.deepEqual(failures,[]);return;
+       }
+ 
+-      for(const excluded of [wrong,wrongMaker,linked,unknown,sameUri,privateOther,hidden,...coolerNegatives,...caseNegatives,...sharkNegatives])assert.equal(await tile(excluded.title,exact).count(),0,excluded.title);
++      for(const excluded of [wrong,wrongMaker,linked,unknown,sameUri,privateOther,hidden,...coolerNegatives,...caseNegatives,...sharkNegatives,...lightingNegatives])assert.equal(await tile(excluded.title,exact).count(),0,excluded.title);
+       assert.equal(await tile(same.title).count(),1);assert.ok(await exact.getByText("Names supplied by creators, not verified product matches.",{exact:true}).isVisible());
+       if(privateAnchor){
+         const before=gatewayReads;
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index 88d749f6..fe4f920c 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1344,3 +1344,12 @@ test("Hue versus Govee lighting funnel isolates review on, broad view off and re
+   assert.equal(env.PENCHANT_SMOKE_GOVEE_LIGHTING_FIXTURE,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);assert.equal(env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_HOME_BROWSE,undefined);assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);
+  }
+ });
++
++test("lighting-related photo fixtures isolate exact Hue/Govee parent and explicit off mode",()=>{
++ const parent={EXPO_PUBLIC_SUPABASE_URL:"not-for-fixture",EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_RELATED_WALL:"1",SUPABASE_ACCESS_TOKEN:"not-for-fixture"};
++ for(const [suite,mode,engine] of [["hueExactRelatedPhotos","hue-related",undefined],["hueExactRelatedPhotosOff","hue-related-disabled",undefined],["webkitHueExactRelatedPhotos","hue-related","1"],["goveeExactRelatedPhotos","govee-related",undefined]]){
++  const env=environmentForCheck(parent,suite);assert.equal(env.PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL,mode);
++  assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,engine);
++  assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);assert.equal(env.EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_RELATED_WALL,undefined);assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);
++ }
++});
+diff --git a/scripts/test-staging-hue-lighting-readiness.mjs b/scripts/test-staging-hue-lighting-readiness.mjs
+new file mode 100644
+index 00000000..1214b1b7
+--- /dev/null
++++ b/scripts/test-staging-hue-lighting-readiness.mjs
+@@ -0,0 +1,35 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++import doc from "../catalog-data/home/philips-hue.json" with {type:"json"};
++const sql=readFileSync(new URL("./staging/read-hue-lighting-readiness.sql",import.meta.url),"utf8");
++test("reviewed Philips Hue named parents require correct maker, exact family and leaf, no unreviewed model, SKU or finish",async t=>{
++ const db=new PGlite();t.after(()=>db.close());
++ assert.match(sql,/begin transaction read only;/i);assert.match(sql,/rollback;\s*$/i);
++ assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);assert.doesNotMatch(sql,/public\.(?:products|profiles|user_events|feedback_ledger|listing_photos)\b/);
++ await db.exec("create table catalog_categories(id int primary key,slug text,name text);create table catalog_subcategories(id int primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id int primary key,slug text,name text);create table catalog_product_families(id int primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id int primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id int primary key,product_id int,slug text,name text,upc text,gtin text);insert into catalog_categories values(1,'home','Home'),(2,'electronics','Electronics');insert into catalog_subcategories values(1,1,null,'lighting','Lighting'),(2,1,1,'floor-lamps','Floor Lamps'),(3,1,1,'table-lamps','Table Lamps'),(4,1,1,'led-strip-lights','LED Strip Lights'),(5,2,null,'lighting','Lighting');insert into catalog_brands values(1,'philips-hue','Philips Hue'),(2,'philips-norelco','Philips Norelco'),(3,'govee','Govee');");
++ const read=async()=>{const rows=(await db.exec(sql)).flatMap(r=>r.rows??[]);assert.equal(rows.length,1);return rows[0].hue_lighting_readiness;};
++ let r=await read();assert.deepEqual([r.expected_parents,r.exact_parents,r.ready],[6,0,false]);
++ const leafId={"floor-lamps":2,"table-lamps":3,"led-strip-lights":4};
++ for(const [i,f] of doc.families.entries())await db.query("insert into catalog_product_families values($1,1,$2,$3,$4)",[i+1,leafId[f.subcategoryPath.at(-1)],f.slug,f.name]);
++ for(const [i,p] of doc.products.entries()){
++  assert.ok(sql.includes("'"+p.slug+"'"));assert.ok(sql.includes("'"+p.name+"'"));
++  await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,status) values($1,$2,$3,1,$4,$5,'active')",[i+1,p.slug,p.name,leafId[p.subcategoryPath.at(-1)],doc.families.findIndex(f=>f.slug===p.family)+1]);
++ }
++ r=await read();assert.deepEqual([r.exact_parents,r.ready,r.apply_approved,r.physical_device_tested],[6,true,false,false]);
++ const outcome=i=>r.parents.find(x=>x.product_slug===doc.products[i-1].slug).outcome;
++ await db.exec("update catalog_products set brand_id=2 where id=1;update catalog_products set model_number='fixture-model' where id=2;update catalog_products set family_id=4 where id=3;insert into catalog_product_variants values(1,4,'fixture-color','Synthetic fixture color','000000000000',null);");
++ r=await read();assert.deepEqual([outcome(1),outcome(2),outcome(3),outcome(4)],["identity-mismatch","identity-mismatch","path-family-mismatch","unexpected-variant"]);assert.equal(r.exact_parents,2);
++ assert.doesNotMatch(JSON.stringify(r),/fixture-model|Synthetic fixture color|000000000000/);
++ await db.exec("update catalog_products set brand_id=1 where id=1;update catalog_products set model_number=null where id=2;update catalog_products set family_id=3 where id=3;delete from catalog_product_variants;");
++ await db.query("update catalog_products set name=$1 where id=5",[doc.products[5].name]);
++ r=await read();assert.deepEqual([outcome(5),outcome(6)],["identity-mismatch","label-collision"]);assert.equal(r.ready,false);
++ await db.query("update catalog_products set name=$1 where id=5",[doc.products[4].name]);
++ await db.exec("insert into catalog_subcategories values(99,1,1,'led-strip-lights','LED Strip Lights')");
++ r=await read();assert.equal(r.exact_parents,2);
++ await db.exec("delete from catalog_subcategories where id=99;update catalog_products set status='inactive' where id=2;update catalog_products set upc='fixture-code' where id=3");
++ r=await read();assert.deepEqual([outcome(2),outcome(3)],["parent-code-or-status","parent-code-or-status"]);assert.doesNotMatch(JSON.stringify(r),/fixture-code/);
++ await db.exec("update catalog_products set status='active' where id=2;update catalog_products set upc=null where id=3");
++ r=await read();assert.equal(r.ready,true);
++});

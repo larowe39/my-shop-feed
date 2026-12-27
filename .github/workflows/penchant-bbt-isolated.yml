@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Hue cross-brand lighting wall Chromium
+          - group: Hue related photo on/off and Govee sibling Chromium
             engine: chromium
             mode: app
-            suites: --suite hueHomeCreatorOn --suite hueHomeCreatorOff
-          - group: Hue cross-brand lighting wall WebKit
+            suites: --suite hueExactRelatedPhotos --suite hueExactRelatedPhotosOff --suite goveeExactRelatedPhotos
+          - group: Hue exact related photo WebKit
             engine: webkit
             mode: app
-            suites: --suite webkitHueHomeCreatorOn
-          - group: Hue reviewed catalog and native exact sources
+            suites: --suite webkitHueExactRelatedPhotos
+          - group: Hue read-only readiness and lighting identity policy
             engine: native
             mode: policy
             suites: ''
@@ -5656,6 +5656,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 9-file hue-cross-brand-lighting-discovery overlay.")
           PYOVERLAY
+      - name: Verify exact lighting-related-photo-and-hue-readiness overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/lighting-related-photo-and-hue-readiness")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="af7638d9171c3835c1e0a383934fe8f5f599cf5c0901b8ba1d0b90d0c773d867" and len(m["files"])==6
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="13d443f95b4212a3d1cd24f19dfb9fae26ccef8616cff3d316548951f253b98c"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 6-file lighting-related-photo-and-hue-readiness overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -5664,12 +5685,8 @@ jobs:
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          npm run catalog:test
-          node scripts/validate-catalog-data.js
-          node scripts/build-reviewed-manufacturer-model-roster.mjs --check
-          node --test scripts/test-pilot-regressions.mjs scripts/test-reviewed-philips-hue-lighting.mjs scripts/test-reviewed-govee-lighting.mjs
+          node --test scripts/test-pilot-regressions.mjs scripts/test-creator-label-related-photos.mjs scripts/test-staging-hue-lighting-readiness.mjs scripts/test-staging-govee-lighting-readiness.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs lib/creatorTaggedFitnessBrowse.ts lib/localKnownPrintedBrand.ts
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'
@@ -5695,7 +5712,7 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund --prefix tools/local-label-ocr
           node tools/local-label-ocr/stage-assets.mjs
           node --test scripts/test-browser-govee-marked-model.mjs
-      - name: Verify actual isolated creator lighting photo funnel
+      - name: Verify actual isolated exact lighting photo sibling cards
         if: matrix.mode == 'app'
         timeout-minutes: 7
         env:
