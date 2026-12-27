@@ -1,0 +1,203 @@
+diff --git a/components/SavedListControls.tsx b/components/SavedListControls.tsx
+index 1d7a154b..f8bdb5d0 100644
+--- a/components/SavedListControls.tsx
++++ b/components/SavedListControls.tsx
+@@ -13,6 +13,7 @@ import type { CollectionTouch } from "../lib/privateCollectionDrop";
+ import type { Product } from "../hooks/ProductsContext";
+ import { privateCollectionStorageCopy } from "../lib/privateCollectionCopy";
+ import {collectionConfirmationPolicy} from "../lib/collectionConfirmationPolicy";
++import {createCollectionPickerFocusQueue,collectionPickerFocusAllowed} from "../lib/collectionPickerFocus";
+ import {canonicalCollectionPhotoId,collectionHasPhoto} from "../lib/collectionMemberIdentity";
+ 
+ type Lists = ReturnType<typeof useSavedPhotoLists>;
+@@ -185,6 +186,38 @@ export function SavedPhotoListPicker({ product, state, onClose, allowCreateList
+   const [name, setName] = useState("");
+   const [createdName, setCreatedName] = useState<string | null>(null);
+   const panel = useRef<React.ComponentRef<typeof View>>(null);
++  // Modal onShow and the editor mount can schedule focus in different frames.
++  // A deliberate New list press retires the modal's original Done request;
++  // a subsequent key/pointer contact retires any queued editor focus.
++  const focusQueue=useMemo(()=>Platform.OS==="web"&&typeof document!=="undefined"?
++    createCollectionPickerFocusQueue<HTMLElement>({next:run=>requestAnimationFrame(run),cancel:id=>cancelAnimationFrame(id),onInteraction:retire=>{
++      document.addEventListener("keydown",retire,true);document.addEventListener("pointerdown",retire,true);
++      return()=>{document.removeEventListener("keydown",retire,true);document.removeEventListener("pointerdown",retire,true);};
++    }}):null,[]);
++  const initialFocusRetired=useRef(false);
++  const editorOrigin=useRef<Element|null>(null);
++  const returnFocus=useRef<{origin:Element|null}|null>(null);
++  useLayoutEffect(()=>()=>focusQueue?.retire(),[focusQueue,publicScope]);
++  const scheduleFocus=(read:()=>unknown,origin:Element|null,allowDone=false)=>{
++    if(!focusQueue)return;
++    focusQueue.queue({target:()=>{const node=read();return node instanceof HTMLElement?node:null;},
++      allowed:node=>{
++        const region:unknown=panel.current,active=document.activeElement,other:unknown=done.current;
++        return collectionPickerFocusAllowed<Element>({active,origin,body:document.body,target:node,
++          fallback:allowDone&&other instanceof HTMLElement?other:null,activeConnected:!!active?.isConnected,targetConnected:node.isConnected,
++          insidePicker:region instanceof HTMLElement&&region.contains(node),visible:!node.closest('[aria-hidden="true"], [inert]')});
++      },
++      focus:node=>node.focus({preventScroll:true})});
++  };
++  useLayoutEffect(()=>{
++    if(!focusQueue)return;
++    if(creating)scheduleFocus(()=>listName.current,editorOrigin.current,true);
++    else if(returnFocus.current){
++      const {origin}=returnFocus.current;returnFocus.current=null;
++      scheduleFocus(()=>createButton.current,origin);
++    }else return;
++    return()=>focusQueue.retire();
++  },[creating,focusQueue]);
+   const actions = useRef(state);
+   useLayoutEffect(() => { actions.current = state; }, [state]);
+   const mounted = useRef(false);
+@@ -231,13 +264,11 @@ export function SavedPhotoListPicker({ product, state, onClose, allowCreateList
+     nativeDrag.cancel();onClose();
+   };
+   const closeEditor = () => {
++    initialFocusRetired.current=true;
++    focusQueue?.retire();
++    if(focusQueue)returnFocus.current={origin:document.activeElement};
+     setCreating(false);
+     setName("");
+-    if (Platform.OS === "web") requestAnimationFrame(() => {
+-      const node: unknown = createButton.current;
+-      if (node instanceof HTMLElement && node.isConnected &&
+-          (document.activeElement === document.body || !document.activeElement?.isConnected)) node.focus({ preventScroll: true });
+-    });
+   };
+   const preview = reviewedPrivate?<View testID="collection-held-private-photo-preview"><ModeratedProductImage uri={product.image_url}
+       productId={product.id} sellerId={product.user_id} moderation={product.moderation} allowReveal={false}
+@@ -255,10 +286,7 @@ export function SavedPhotoListPicker({ product, state, onClose, allowCreateList
+     <Modal transparent visible onRequestClose={close} animationType="none"
+       {...(Platform.OS === "web" ? { "aria-labelledby": title } : {})}
+       onShow={() => {
+-        if (Platform.OS === "web") requestAnimationFrame(() => {
+-          const node: unknown = done.current;
+-          if (node instanceof HTMLElement && node.isConnected) node.focus({ preventScroll: true });
+-        });
++        if(focusQueue&&!initialFocusRetired.current){initialFocusRetired.current=true;scheduleFocus(()=>done.current,document.activeElement);}
+       }}>
+       <KeyboardAvoidingView style={styles.overlay} enabled={Platform.OS === "ios"} behavior="padding">
+         <View ref={panel} accessibilityViewIsModal style={styles.panel}>
+@@ -312,7 +340,13 @@ export function SavedPhotoListPicker({ product, state, onClose, allowCreateList
+                   </View>
+                 ) : (
+                   <Pressable ref={createButton} accessibilityRole="button" style={styles.action} disabled={mutationDisabled}
+-                    onPress={() => { nativeDrag.cancel(); setCreatedName(null); setCreating(true); }}>
++                    onPress={() => {
++                      if(!canStartMutation())return;
++                      nativeDrag.cancel();setCreatedName(null);
++                      initialFocusRetired.current=true;focusQueue?.retire();returnFocus.current=null;
++                      editorOrigin.current=focusQueue?document.activeElement:null;
++                      setCreating(true);
++                    }}>
+                     <Text style={themedText(styles.actionText)}>New list for this photo</Text>
+                   </Pressable>
+                 )}
+diff --git a/lib/collectionPickerFocus.ts b/lib/collectionPickerFocus.ts
+new file mode 100644
+index 00000000..0f4cff98
+--- /dev/null
++++ b/lib/collectionPickerFocus.ts
+@@ -0,0 +1,34 @@
++// A pending focus request belongs to one visible picker and one deliberate
++// navigation intent, not to the photo, account, or credential itself.
++type Request<T>={target:()=>T|null;allowed:(target:T)=>boolean;focus:(target:T)=>void};
++type Scheduler={next:(run:()=>void)=>number;cancel:(frame:number)=>void;onInteraction:(retire:()=>void)=>()=>void};
++
++export function createCollectionPickerFocusQueue<T>(scheduler:Scheduler){
++ let sequence=0,pending:{frame:number;stop:()=>void}|null=null;
++ const retire=()=>{
++  ++sequence;
++  if(pending){scheduler.cancel(pending.frame);pending.stop();pending=null;}
++ };
++ const queue=(request:Request<T>)=>{
++  retire();const ticket=sequence;
++  const stop=scheduler.onInteraction(()=>{if(ticket===sequence)retire();});
++  const frame=scheduler.next(()=>{
++   if(ticket!==sequence)return;
++   const current=pending;pending=null;current?.stop();
++   const target=request.target();
++   if(target!==null&&request.allowed(target))request.focus(target);
++  });
++  pending={frame,stop};
++ };
++ return {queue,retire};
++}
++
++export function collectionPickerFocusAllowed<T>({
++ active,origin,body,target,fallback,activeConnected,targetConnected,insidePicker,visible,
++}:{
++ active:T|null;origin:T|null;body:T|null;target:T;fallback?:T|null;
++ activeConnected:boolean;targetConnected:boolean;insidePicker:boolean;visible:boolean;
++}){
++ return targetConnected&&insidePicker&&visible&&active!==target&&
++  (active===origin||active===body||!activeConnected||(fallback!=null&&active===fallback));
++}
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 62f03753..0708f3d4 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1437,6 +1437,7 @@ const baseSuites = Object.freeze({
+   followWriteDeadline: { PENCHANT_SMOKE_FOLLOW_WRITE_DEADLINE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   savedRetry: { PENCHANT_SMOKE_SAVED_READ_RETRY: "1" },
+   savedPhotoDetailCreatePrivateList: { PENCHANT_SMOKE_SAVED_COLLECTION: "1", PENCHANT_SMOKE_SAVED_PRIVATE_LISTS: "1", PENCHANT_SMOKE_DETAIL_PRIVATE_LISTS: "1", PENCHANT_SMOKE_DETAIL_PRIVATE_LIST_CREATE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  webkitSavedPhotoDetailCreatePrivateList: { PENCHANT_SMOKE_SAVED_COLLECTION: "1", PENCHANT_SMOKE_SAVED_PRIVATE_LISTS: "1", PENCHANT_SMOKE_DETAIL_PRIVATE_LISTS: "1", PENCHANT_SMOKE_DETAIL_PRIVATE_LIST_CREATE: "1", PENCHANT_SMOKE_WEBKIT_APP:"1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   savedPhotoDetailPrivateLists: { PENCHANT_SMOKE_SAVED_COLLECTION: "1", PENCHANT_SMOKE_SAVED_PRIVATE_LISTS: "1", PENCHANT_SMOKE_DETAIL_PRIVATE_LISTS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   savedPhotoDetailCredentialRotation: { PENCHANT_SMOKE_SAVED_COLLECTION: "1", PENCHANT_SMOKE_SAVED_PRIVATE_LISTS: "1", PENCHANT_SMOKE_DETAIL_PRIVATE_LISTS: "1", PENCHANT_SMOKE_DETAIL_PRIVATE_LIST_ROTATION:"1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   webkitSavedPhotoDetailCredentialRotation: { PENCHANT_SMOKE_SAVED_COLLECTION: "1", PENCHANT_SMOKE_SAVED_PRIVATE_LISTS: "1", PENCHANT_SMOKE_DETAIL_PRIVATE_LISTS: "1", PENCHANT_SMOKE_DETAIL_PRIVATE_LIST_ROTATION:"1", PENCHANT_SMOKE_WEBKIT_APP:"1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+diff --git a/scripts/test-collection-picker-focus.mjs b/scripts/test-collection-picker-focus.mjs
+new file mode 100644
+index 00000000..7aa1415a
+--- /dev/null
++++ b/scripts/test-collection-picker-focus.mjs
+@@ -0,0 +1,34 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {createCollectionPickerFocusQueue,collectionPickerFocusAllowed} from "../lib/collectionPickerFocus.ts";
++function fixture(){
++ const frames=new Map(),cancelled=new Set(),listeners=new Set(),applied=[];
++ let id=0;
++ const q=createCollectionPickerFocusQueue({next:run=>{frames.set(++id,run);return id;},cancel:frame=>cancelled.add(frame),onInteraction:retire=>{listeners.add(retire);return()=>listeners.delete(retire);}});
++ const queue=(target,allowed=true)=>q.queue({target:()=>target,allowed:()=>allowed,focus:x=>applied.push(x)});
++ return {q,queue,frames,cancelled,listeners,applied,interact:()=>[...listeners].forEach(fn=>fn())};
++}
++test("editor intent retires the modal's queued Done focus even if the old frame later executes",()=>{
++ const f=fixture();f.queue("Done");f.queue("Editor");
++ assert.equal(f.cancelled.has(1),true);
++ f.frames.get(1)();assert.deepEqual(f.applied,[]);
++ f.frames.get(2)();assert.deepEqual(f.applied,["Editor"]);assert.equal(f.listeners.size,0);
++});
++test("later input or scope retirement prevents a queued editor or return focus",()=>{
++ const f=fixture();f.queue("Editor");f.interact();f.frames.get(1)();assert.deepEqual(f.applied,[]);
++ f.queue("New list");f.q.retire();f.frames.get(2)();assert.deepEqual(f.applied,[]);assert.equal(f.listeners.size,0);
++});
++test("a stale, withdrawn or disconnected focus target cannot receive the pending request",()=>{
++ const f=fixture();f.queue(null);f.frames.get(1)();f.queue("wrong picker",false);f.frames.get(2)();
++ assert.deepEqual(f.applied,[]);assert.equal(f.listeners.size,0);
++});
++test("only the original, body, retired element or modal fallback may surrender focus",()=>{
++ const body={},origin={},target={},done={},other={};
++ const args={origin,body,target,fallback:done,activeConnected:true,targetConnected:true,insidePicker:true,visible:true};
++ for(const active of [origin,body,done])assert.equal(collectionPickerFocusAllowed({...args,active}),true);
++ assert.equal(collectionPickerFocusAllowed({...args,active:other}),false);
++ assert.equal(collectionPickerFocusAllowed({...args,active:other,activeConnected:false}),true);
++ assert.equal(collectionPickerFocusAllowed({...args,active:target}),false);
++ for(const bad of [{targetConnected:false},{insidePicker:false},{visible:false}])
++  assert.equal(collectionPickerFocusAllowed({...args,active:body,...bad}),false);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 5a4ae8bf..5a52b796 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -29515,6 +29515,11 @@ test(discoveryPhotoRecovery
+           await dialog.getByRole("button", { name: "New list for this photo", exact: true }).press("Enter");
+           const editor = dialog.getByRole("textbox", { name: "Name for the new private list", exact: true });
+           await editor.and(page.locator(":focus")).waitFor();
++          const cancelEditor=dialog.getByRole("button",{name:"Cancel new list",exact:true});
++          await editor.press("Tab");await cancelEditor.and(page.locator(":focus")).waitFor();
++          await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
++          assert.equal(await cancelEditor.and(page.locator(":focus")).count(),1,"queued editor focus must not steal later keyboard focus");
++          await cancelEditor.press("Shift+Tab");await editor.and(page.locator(":focus")).waitFor();
+           await editor.fill("  " + localListName + "  ");
+           const create = dialog.getByRole("button", { name: "Create list and add photo", exact: true });
+           await create.press("Enter");

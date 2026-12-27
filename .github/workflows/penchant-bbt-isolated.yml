@@ -22,15 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Legacy saved detail rotation and create retry Chromium
+          - group: Private list editor keyboard focus Chromium
             engine: chromium
             mode: app
-            suites: '--suite savedPhotoDetailCredentialRotation --suite savedPhotoDetailPrivateLists --suite savedPhotoDetailCreatePrivateList --keep-going'
-          - group: Legacy saved detail rotation WebKit
+            suites: '--suite savedPhotoDetailCreatePrivateList --suite savedPhotoDetailCredentialRotation --keep-going'
+          - group: Private list editor keyboard focus WebKit
             engine: webkit
             mode: app
-            suites: '--suite webkitSavedPhotoDetailCredentialRotation --keep-going'
-          - group: Legacy local collection scope policies
+            suites: '--suite webkitSavedPhotoDetailCreatePrivateList --suite webkitSavedPhotoDetailCredentialRotation --keep-going'
+          - group: Independent photo organizer keyboard and drag retained
+            engine: chromium
+            mode: app
+            suites: '--suite keyboardPhotoOrganizerAcrossSurfaces --suite touchCollectionWithoutSave --keep-going'
+          - group: Private collection focus policies and native source
             engine: policy
             mode: policy
             suites: ''
@@ -6813,6 +6817,27 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified two test-only legacy saved detail files; no app runtime changes.")
           PYOVERLAY
+      - name: Verify exact private collection editor focus overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/private-collection-editor-focus")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert m["sourceCommit"]=="94e0af2499a8d30983ebab677545b9438c2bc150" and m["baseSource"]=="ce7bac77e1fdf59aeaa8ccea3e6ca5f8424a7623"
+          assert m["baseOverlaySha256"]=="dfe8d7c8f94155f18ee9d4e7fe13f8ec55f46e64ff67aa53c4b8034a8cce9116"
+          assert len(m["files"])==5 and sha(patch)==m["patchSha256"]=="2103ba34fec015e761fd04eaf343c4069141302f3d1cd0fcdeccb5ee5befad1a"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"].startswith(("lib/","scripts/","components/"))
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified five exact editor focus source and fixture files.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -6829,13 +6854,15 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify private local collection scope and membership policies
+      - name: Verify editor focus policy and private collection constraints
         if: matrix.mode == 'policy'
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-local-collection-scope.mjs scripts/test-collection-confirmation-policy.mjs scripts/test-saved-collection.mjs scripts/test-private-collection-copy.mjs scripts/test-collection-member-identity.mjs
-      - name: Verify legacy saved detail editor rotation and private recovery
+          node --test scripts/test-collection-picker-focus.mjs scripts/test-local-collection-scope.mjs scripts/test-collection-confirmation-policy.mjs scripts/test-saved-collection.mjs scripts/test-private-collection-copy.mjs scripts/test-collection-member-identity.mjs
+          npx --no-install tsc --noEmit
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture components/SavedListControls.tsx lib/collectionPickerFocus.ts
+      - name: Verify actual keyboard focus, storage retry and existing private organizer paths
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
