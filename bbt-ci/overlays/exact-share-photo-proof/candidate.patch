@@ -1,0 +1,276 @@
+diff --git a/app/[id].tsx b/app/[id].tsx
+index 42edae7..60e1c86 100644
+--- a/app/[id].tsx
++++ b/app/[id].tsx
+@@ -802,7 +802,7 @@ export default function ProductDetailsScreen() {
+           {TAGGED_PHOTO_COMPOSER && viewerId && eligibleHistoryPhoto && saved && !savePending && savedReadStatus === "ready" && (
+             <SavedPhotoDetailOrganizer key={JSON.stringify([viewerId, product.id])} accountId={viewerId} product={product} />
+           )}
+-          <SharePublicPost key={JSON.stringify([viewerId, product.id, product.image_url, product.moderation?.status,
++          <SharePublicPost key={JSON.stringify([viewerId, product.id, product.user_id, product.image_url, product.moderation?.product_id, product.moderation?.status,
+             product.moderation?.is_hidden, product.moderation?.is_blurred])} post={product} />
+           {mutationMessage && mutationMessage.viewerId === viewerId && mutationMessage.listingId === product.id &&
+             (!mutationMessage.unconfirmedSave || savedReadStatus !== "ready") && (!mutationMessage.unconfirmedLike||likesReadStatus!=="ready") && (
+diff --git a/components/SharePublicPost.tsx b/components/SharePublicPost.tsx
+index f00a109..14e6c5e 100644
+--- a/components/SharePublicPost.tsx
++++ b/components/SharePublicPost.tsx
+@@ -16,6 +16,7 @@ export function SharePublicPost({ post }: { post: PublicPostShareRow & { title:
+   const [state, setState] = useState<ShareState | null>(null);
+   const request = useRef<ReturnType<typeof startGuestPostShareCheck> | null>(null);
+   const sharing = useRef(false);
++  const verified = useRef(false);
+   const checkButton = useRef<React.ComponentRef<typeof Pressable>>(null);
+   const restoreCheckFocus = useRef<HTMLElement | null>(null);
+   useLayoutEffect(() => {
+@@ -28,6 +29,7 @@ export function SharePublicPost({ post }: { post: PublicPostShareRow & { title:
+     }
+   }, [state]);
+   useEffect(() => () => {
++    verified.current = false;
+     request.current?.cancel();
+     request.current = null;
+   }, []);
+@@ -41,16 +43,18 @@ export function SharePublicPost({ post }: { post: PublicPostShareRow & { title:
+     } else {
+       restoreCheckFocus.current = null;
+     }
+-    const pending = startGuestPostShareCheck(backend, publicKey, post.id);
++    verified.current = false;
++    const pending = startGuestPostShareCheck(backend, publicKey, post.id, { expectedPost: post });
+     request.current = pending;
+     setState("checking");
+     const verdict = await pending.result;
+     if (request.current !== pending) return;
+     request.current = null;
++    verified.current = verdict === "ready";
+     if (verdict !== "cancelled") setState(verdict);
+   };
+   const share = async () => {
+-    if (sharing.current || request.current) return;
++    if (sharing.current || request.current || !verified.current) return;
+     sharing.current = true;
+     try {
+       if (Platform.OS === "web") {
+diff --git a/lib/sharePublicPost.ts b/lib/sharePublicPost.ts
+index cedfad0..3346875 100644
+--- a/lib/sharePublicPost.ts
++++ b/lib/sharePublicPost.ts
+@@ -2,7 +2,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+ const IMAGE_NAME = /^[A-Za-z0-9][A-Za-z0-9_-]{0,100}\.(?:png|jpe?g|webp|heic|heif)$/i;
+ const PUBLIC_IMAGE_PREFIX = "/storage/v1/object/public/product-images/";
+ const PHOTO_MEDIA_TYPE = /^image\/(?:png|jpe?g|webp|heic|heif)(?:;|$)/i;
+-type Moderate = { status?: string | null; is_hidden?: boolean | null; is_blurred?: boolean | null };
++type Moderate = { product_id?: string | null; status?: string | null; is_hidden?: boolean | null; is_blurred?: boolean | null };
+ export type PublicPostShareRow = {
+   id: string;
+   user_id?: string | null;
+@@ -38,7 +38,8 @@ export function accountPostShareHref(config: string | undefined, id: string): st
+ function guestPhotoUrl(row: PublicPostShareRow, backend: string): string | null {
+   const { id, user_id: owner, image_url: image, moderation } = row;
+   if (!UUID.test(id) || !owner || !UUID.test(owner) || !image ||
+-    moderation?.status !== "approved" || moderation.is_hidden !== false || moderation.is_blurred !== false) return null;
++    moderation?.status !== "approved" || moderation.is_hidden !== false || moderation.is_blurred !== false ||
++    (moderation.product_id != null && moderation.product_id !== id)) return null;
+   try {
+     const source = new URL(backend);
+     if (source.protocol !== "https:" && source.protocol !== "http:") return null;
+@@ -66,12 +67,15 @@ function publicStoragePath(path: string, owner: string): boolean {
+ 
+ export async function verifyGuestPostShare(
+   backend: string, publicKey: string, id: string, fetcher: typeof fetch = fetch, signal?: AbortSignal,
++  expectedPost?: PublicPostShareRow,
+ ): Promise<boolean> {
+   if (!UUID.test(id) || !publicKey) return false;
++  const expectedPhoto = expectedPost ? guestPhotoUrl(expectedPost, backend) : null;
++  if (expectedPost && (expectedPost.id !== id || !expectedPhoto)) return false;
+   try {
+     const url = new URL("/rest/v1/products", backend);
+     url.searchParams.set("id", "eq." + id);
+-    url.searchParams.set("select", "id,user_id,image_url,product_moderation(status,is_hidden,is_blurred)");
++    url.searchParams.set("select", "id,user_id,image_url,product_moderation(product_id,status,is_hidden,is_blurred)");
+     url.searchParams.set("limit", "1");
+     const response = await fetcher(url.href, {
+       headers: { apikey: publicKey, Authorization: "Bearer " + publicKey }, credentials: "omit", redirect: "error", cache: "no-store",
+@@ -83,8 +87,13 @@ export async function verifyGuestPostShare(
+     const row = rows[0];
+     const relation = row.product_moderation;
+     if (Array.isArray(relation) && relation.length !== 1) return false;
+-    const photo = guestPhotoUrl({ ...row, moderation: Array.isArray(relation) ? relation[0] : relation }, backend);
+-    if (!photo || signal?.aborted) return false;
++    const moderation = Array.isArray(relation) ? relation[0] : relation;
++    // A public status for another record is not approval for this photo.
++    if (moderation?.product_id !== id) return false;
++    const photo = guestPhotoUrl({ ...row, moderation }, backend);
++    // The displayed photo may be stale after a creator replaces the object.
++    // Do not probe a different owner or object's URL, even if it is public.
++    if (!photo || signal?.aborted || (expectedPost && (row.user_id !== expectedPost.user_id || photo !== expectedPhoto))) return false;
+     // Verify the exact public object without reading its bytes or sending a session or API key.
+     // An eligible row can still point to a deleted, restricted, or non-image object.
+     const object = await fetcher(photo, { method: "HEAD", credentials: "omit", redirect: "error", cache: "no-store", signal });
+@@ -99,7 +108,7 @@ type GuestShareResult = "ready" | "not_public" | "timed_out" | "cancelled";
+ /** An unfinished read cannot reveal a guest link or trap the viewer in checking. */
+ export function startGuestPostShareCheck(
+   backend: string, publicKey: string, id: string,
+-  { fetcher = fetch, timeoutMs = 8000 }: { fetcher?: typeof fetch; timeoutMs?: number } = {},
++  { fetcher = fetch, timeoutMs = 8000, expectedPost }: { fetcher?: typeof fetch; timeoutMs?: number; expectedPost?: PublicPostShareRow } = {},
+ ) {
+   const controller = new AbortController();
+   let complete: (result: GuestShareResult) => void = () => {};
+@@ -115,7 +124,7 @@ export function startGuestPostShareCheck(
+     finish("timed_out");
+     controller.abort();
+   }, timeoutMs);
+-  void verifyGuestPostShare(backend, publicKey, id, fetcher, controller.signal)
++  void verifyGuestPostShare(backend, publicKey, id, fetcher, controller.signal, expectedPost)
+     .then((verified) => finish(verified ? "ready" : "not_public"));
+   return {
+     result,
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index a206455..36c44a5 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1837,11 +1837,14 @@ const baseSuites = Object.freeze({
+   feedPhotoCaption: { PENCHANT_SMOKE_FEED_PHOTO_CAPTION: "1" },
+   photoCaptionPilot: { PENCHANT_SMOKE_PHOTO_CAPTION_PILOT: "1" },
+   photoLedPilot: { PENCHANT_SMOKE_PHOTO_LED_PILOT: "1" },
++  exactAccountSharePhoto:{PENCHANT_SMOKE_ACCOUNT_SHARED_POST:"1",PENCHANT_SMOKE_SHARE_EXACT_PHOTO:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitExactAccountSharePhoto:{PENCHANT_SMOKE_ACCOUNT_SHARED_POST:"1",PENCHANT_SMOKE_SHARE_EXACT_PHOTO:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   sharePublicPost: { PENCHANT_SMOKE_SHARE_PUBLIC_POST: "1" },
+   sharePublicPostDarkPanel:{PENCHANT_SMOKE_SHARE_PUBLIC_POST:"1",PENCHANT_SMOKE_ACTION_PANEL_DARK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitSharePublicPostDarkPanel:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_SHARE_PUBLIC_POST:"1",PENCHANT_SMOKE_ACTION_PANEL_DARK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   shareAccountPostDarkPanel:{PENCHANT_SMOKE_ACCOUNT_SHARED_POST:"1",PENCHANT_SMOKE_ACTION_PANEL_DARK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   shareWithdrawnPostDarkPanel:{PENCHANT_SMOKE_ACCOUNT_SHARED_POST:"withdrawn",PENCHANT_SMOKE_ACTION_PANEL_DARK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitSharePublicPostImageProbe:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_SHARE_PUBLIC_POST:"1",PENCHANT_SMOKE_SHARE_PUBLIC_POST_IMAGE_PROBE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   sharePublicPostImageProbe: { PENCHANT_SMOKE_SHARE_PUBLIC_POST: "1", PENCHANT_SMOKE_SHARE_PUBLIC_POST_IMAGE_PROBE: "1" },
+   sharePublicPostDeadline: { PENCHANT_SMOKE_SHARE_PUBLIC_POST: "1", PENCHANT_SMOKE_SHARE_PUBLIC_POST_DEADLINE: "1" },
+   sharePublicPostDeadlineDarkPanel:{PENCHANT_SMOKE_SHARE_PUBLIC_POST:"1",PENCHANT_SMOKE_SHARE_PUBLIC_POST_DEADLINE:"1",PENCHANT_SMOKE_ACTION_PANEL_DARK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index a60aa65..331d9e4 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -144,6 +144,7 @@ const withdrawnShareLedger = accountSharedPost === "withdrawn" && process.env.PE
+ const shareAccountPostSmoke = accountSharedPost === "1" || accountSharedPost === "withdrawn";
+ const sharePublicPostSmoke = shareAccountPostSmoke || process.env.PENCHANT_SMOKE_SHARE_PUBLIC_POST === "1";
+ const olderDirectPhoto = process.env.PENCHANT_SMOKE_OLDER_DIRECT_PHOTO;
++const shareExactPhotoSmoke=sharePublicPostSmoke&&process.env.PENCHANT_SMOKE_SHARE_EXACT_PHOTO==="1";
+ const sharePublicPostImageProbe = sharePublicPostSmoke && process.env.PENCHANT_SMOKE_SHARE_PUBLIC_POST_IMAGE_PROBE === "1";
+ const sharePublicPostDeadline = sharePublicPostSmoke && process.env.PENCHANT_SMOKE_SHARE_PUBLIC_POST_DEADLINE === "1";
+ const sharePublicCaptionSmoke = sharePublicPostSmoke && process.env.PENCHANT_SMOKE_SHARE_PUBLIC_CAPTION === "1";
+@@ -10959,11 +10960,13 @@ test(discoveryPhotoRecovery
+         assert.equal(route.request().headers().cookie, undefined);
+         return route.fulfill({ status: guestImageAvailable ? 200 : 404, contentType: guestImageAvailable ? "image/png" : "application/json" });
+       });
+-      const moderation = { status: "approved", is_hidden: false, is_blurred: false };
++      const moderation = { product_id: productId, status: "approved", is_hidden: false, is_blurred: false };
+       const publicStory = "I use this lamp to keep shadows off the bench.";
+       let approvedNow = true;
+       let guestChecks = 0;
+-      let allowGuest = false;
++      let allowGuest = false,proofMismatch="";
++      let mismatchedHeads=0;
++      if(shareExactPhotoSmoke)await page.route(u=>u.origin===origin&&u.pathname.endsWith("/guest-mismatch.png"),r=>{if(r.request().method()==="HEAD")mismatchedHeads++;return r.fulfill({status:200,contentType:"image/png",body:fixtureAvatarPng});});
+       let holdRecheck;
+       let releaseGuestCheck;
+       const lateResponse = sharePublicPostDeadline ? new Promise((resolve) => { releaseGuestCheck = resolve; }) : null;
+@@ -10985,8 +10988,9 @@ test(discoveryPhotoRecovery
+           const held = holdRecheck;
+           holdRecheck = undefined;
+           if (held) await held;
+-          return route.fulfill({ status: 200, json: allowGuest ? [{ id: productId, user_id: sellerId,
+-            image_url: publicImage, product_moderation: [moderation] }] : [] });
++          return route.fulfill({ status: 200, json: allowGuest ? [{ id: productId,
++            image_url: proofMismatch==="image"?publicImage.replace("guest-pilot.png","guest-mismatch.png"):proofMismatch==="owner"?publicImage.replace(sellerId,otherOwner).replace("guest-pilot.png","guest-mismatch.png"):publicImage,
++            user_id:proofMismatch==="owner"?otherOwner:sellerId,product_moderation:[proofMismatch==="moderation"?{...moderation,product_id:otherProductId}:moderation] }] : [] });
+         }
+         const original = await fetchRoute(route);
+         const catalog = await original.json();
+@@ -11022,6 +11026,15 @@ test(discoveryPhotoRecovery
+       assert.equal(await copyPost.count(), 0);
+       if(actionPanelDark)await actionPanelContrast(page.getByRole("alert").filter({hasText:shareAccountPostSmoke?"can be shared right now":"without an account"}),"Share unavailable","dark");
+       allowGuest = true;
++      if(shareExactPhotoSmoke){
++        for(const mismatch of ["image","owner","moderation"]){
++          proofMismatch=mismatch;await postShare.click();
++          await page.getByRole("alert").filter({hasText:shareAccountPostSmoke?"can be shared right now":"without an account"}).waitFor();
++          assert.equal(await copyPost.count(),0);assert.equal(guestImageChecks,0);assert.equal(mismatchedHeads,0);
++          assert.equal(await page.evaluate(()=>window.fixtureCopiedPublicPost),undefined);
++        }
++        proofMismatch="";
++      }
+       await postShare.click();
+       if (sharePublicPostImageProbe) {
+         await page.getByRole("alert").filter({ hasText: "without an account" }).waitFor();
+@@ -11077,7 +11090,7 @@ test(discoveryPhotoRecovery
+       const copied = await page.evaluate(() => window.fixtureCopiedPublicPost);
+       if (shareAccountPostSmoke) {
+         assert.equal(copied, "https://penchant-share-test.example.invalid/sign-in?listing=" + productId);
+-        assert.equal(guestChecks, 2);
++        assert.equal(guestChecks, shareExactPhotoSmoke?5:2);
+         assert.equal(guestImageChecks, 1);
+         const invite = new URL(copied);
+         await page.goto(origin + invite.pathname + invite.search);
+@@ -11221,7 +11234,7 @@ test(discoveryPhotoRecovery
+         return;
+       }
+       assert.equal(copied, "https://penchant-share-test.example.invalid" + listingPath);
+-      assert.equal(guestChecks, sharePublicPostDeadline ? 5 : sharePublicPostImageProbe ? 3 : 2);
++      assert.equal(guestChecks, shareExactPhotoSmoke?5:sharePublicPostDeadline ? 5 : sharePublicPostImageProbe ? 3 : 2);
+       assert.equal(guestImageChecks, sharePublicPostDeadline || sharePublicPostImageProbe ? 2 : 1);
+       assert.equal(state.shopClicks, 0);
+       assert.equal(await page.getByRole("button", { name: "Share store link", exact: true }).count(), 1);
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index d7ab6e0..69d124b 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1469,3 +1469,10 @@ test("mirrorless related photo wall fixture isolates account, browser and relate
+   assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);assert.equal(env.PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL,mode);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,w);
+  }
+ });
++
++test("exact account post share proof runs only isolated account and matching browser fixtures",()=>{
++ for(const [name,w] of [["exactAccountSharePhoto",undefined],["webkitExactAccountSharePhoto","1"]]){
++  const env=environmentForCheck({SUPABASE_ACCESS_TOKEN:"fixture-forbidden",EXPO_PUBLIC_SUPABASE_URL:"not-for-tests"},name);
++  assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);assert.equal(env.PENCHANT_SMOKE_ACCOUNT_SHARED_POST,"1");assert.equal(env.PENCHANT_SMOKE_SHARE_EXACT_PHOTO,"1");assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,w);
++ }
++});
+diff --git a/scripts/test-share-public-post.mjs b/scripts/test-share-public-post.mjs
+index fd9947b..4f17dda 100644
+--- a/scripts/test-share-public-post.mjs
++++ b/scripts/test-share-public-post.mjs
+@@ -6,7 +6,7 @@ const id = "aaaaaaaa-0000-4000-8000-000000000001";
+ const owner = "aaaaaaaa-0000-4000-8000-000000000002";
+ const backend = "https://database.example.invalid";
+ const shareOrigin = "https://share.example.invalid";
+-const approved = { status: "approved", is_hidden: false, is_blurred: false };
++const approved = { product_id: id, status: "approved", is_hidden: false, is_blurred: false };
+ const publicImage = backend + "/storage/v1/object/public/product-images/" + owner + "/image.png";
+ const post = { id, user_id: owner, image_url: publicImage, moderation: approved };
+ const imageMetadata = (type = "image/png") => new Response(null, { headers: { "content-type": type } });
+@@ -157,3 +157,26 @@ test("image metadata uses the original deadline and a late HEAD cannot give the
+   release(imageMetadata());
+   assert.equal(await pending.result, "timed_out");
+ });
++
++test("share proof belongs to the currently displayed owner and exact photo, not a changed public object",async()=>{
++ const nextOwner="aaaaaaaa-0000-4000-8000-000000000003";
++ const guest={id,user_id:owner,image_url:publicImage,product_moderation:[approved]};
++ for(const row of [
++  {...guest,image_url:publicImage.replace("image.png","replacement.png")},
++  {...guest,user_id:nextOwner,image_url:publicImage.replace(owner,nextOwner)},
++  {...guest,product_moderation:[{...approved,product_id:owner}]},
++  {...guest,product_moderation:[{status:"approved",is_hidden:false,is_blurred:false}]},
++ ]){
++  let heads=0;
++  const result=await startGuestPostShareCheck(backend,"public-fixture-key",id,{expectedPost:post,fetcher:async(_url,opts)=>{
++   if(opts.method==="HEAD"){heads++;return imageMetadata();}return Response.json([row]);
++  }}).result;
++  assert.equal(result,"not_public");assert.equal(heads,0);
++ }
++ let heads=0;
++ const exact=await startGuestPostShareCheck(backend,"public-fixture-key",id,{expectedPost:{...post,image_url:owner+"/image.png"},fetcher:async(url,opts)=>{
++  if(opts.method==="HEAD"){assert.equal(url,publicImage);heads++;return imageMetadata();}return Response.json([guest]);
++ }}).result;
++ assert.equal(exact,"ready");assert.equal(heads,1);
++ assert.equal(photoCanBeShared({...post,moderation:{...approved,product_id:owner}},backend),false);
++});
