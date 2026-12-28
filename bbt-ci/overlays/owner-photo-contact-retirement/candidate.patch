@@ -1,0 +1,92 @@
+diff --git a/app/edit/[id].tsx b/app/edit/[id].tsx
+index b3a5bccd..86c97f5a 100644
+--- a/app/edit/[id].tsx
++++ b/app/edit/[id].tsx
+@@ -794,7 +794,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck, credenti
+             </Text>
+           )}
+           </>}
+-          <StagingListingPhotoReplacement product={product} hidden={credentialRechecking} disabled={credentialRechecking||saving || listingCheck !== "verified"} onBusy={setPhotoSaving} onDraft={setPhotoDraft} />
++          <StagingListingPhotoReplacement product={product} hidden={credentialRechecking} disabled={credentialRechecking||saving||!editFocused||listingCheck!=="verified"} onBusy={setPhotoSaving} onDraft={setPhotoDraft} />
+ 
+           {!credentialRechecking&&<Pressable
+             accessibilityRole="button"
+diff --git a/components/StagingListingPhotoReplacement.tsx b/components/StagingListingPhotoReplacement.tsx
+index fa8f947e..6320f448 100644
+--- a/components/StagingListingPhotoReplacement.tsx
++++ b/components/StagingListingPhotoReplacement.tsx
+@@ -1,9 +1,10 @@
+ import {photoCopy} from "../lib/photoSocialCopy";
+ import * as ImagePicker from "expo-image-picker";
+-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
++import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+ import { Image, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+ import { useAppearanceStyles } from "../hooks/PenchantAppearance";
+ import { useAuth } from "../hooks/AuthContext";
++import {useDraftContactActions} from "../hooks/useDraftContactActions";
+ import { useProducts, type Product } from "../hooks/ProductsContext";
+ import { getListingPhotoFormat } from "../lib/listingDraft";
+ import { TAGGED_PHOTO_COMPOSER } from "../lib/taggedComposerMode";
+@@ -80,6 +81,12 @@ export function StagingListingPhotoReplacement({
+   const [reopen, setReopen] = useState(false);
+   const [awaitingPhoto, setAwaitingPhoto] = useState<string>();
+   const [checkingPhoto, setCheckingPhoto] = useState(false);
++  // The visible replacement controls belong to one current, authorized
++  // photo draft and receipt. Do not treat a delayed release or compatibility
++  // click from an older credential, selection, or receipt as new consent.
++  const photoContactScope=useMemo(()=>({}),[viewerId,token,product.id,product.user_id,product.image_url,product.moderation,
++    eligible,disabled,hidden,draft,choosing,busy,reopen,awaitingPhoto,checkingPhoto]);
++  const photoContact=useDraftContactActions(photoContactScope,eligible&&!!token&&!disabled&&!hidden&&!product.moderation);
+   useLayoutEffect(() => {
+     onDraft(eligible && !product.moderation && Boolean(draft));
+   }, [draft, eligible, product.moderation, onDraft]);
+@@ -274,7 +281,8 @@ export function StagingListingPhotoReplacement({
+       <Text accessibilityRole="header" style={themedText(styles.title)}>{photoCopy.replaceTitle}</Text>
+       <Text style={themedText(styles.hint)}>The current photo stays until the replacement is saved. This does not save your text edits.</Text>
+       <Pressable ref={chooserButton} accessibilityRole="button"
+-        disabled={disabled || busy || reopen || choosing} onPress={choose} style={styles.outline}>
++        {...photoContact.bind("choose")} disabled={disabled || busy || reopen || choosing}
++        onPress={event=>{if(photoContact.claim(event,"choose"))void choose();}} style={styles.outline}>
+         <Text style={textStyle}>{draft ? "Choose a different photo" : "Choose replacement photo"}</Text>
+       </Pressable>
+       {choosing && (
+@@ -282,7 +290,8 @@ export function StagingListingPhotoReplacement({
+           <Text accessibilityLiveRegion="polite" aria-live="polite" style={themedText(styles.hint)}>
+             Finish choosing before saving a replacement, or keep your current selection.
+           </Text>
+-          <Pressable ref={keepChooserButton} accessibilityRole="button" onPress={keepCurrentChoice} style={styles.outline}>
++          <Pressable ref={keepChooserButton} accessibilityRole="button" {...photoContact.bind("keep-choice")}
++            disabled={disabled} onPress={event=>{if(photoContact.claim(event,"keep-choice"))keepCurrentChoice();}} style={styles.outline}>
+             <Text style={textStyle}>Keep current selection</Text>
+           </Pressable>
+         </View>
+@@ -297,8 +306,8 @@ export function StagingListingPhotoReplacement({
+       </>}
+       {draft && !reopen && (
+         <Pressable accessibilityRole="button" disabled={disabled || busy || choosing} style={styles.outline}
+-          onPress={() => {
+-            if (saving.current || pendingPick.current !== null) return;
++          {...photoContact.bind("clear")} onPress={event => {
++            if (!photoContact.claim(event,"clear") || saving.current || pendingPick.current !== null) return;
+             uploaded.current = null;
+             setDraft(undefined);
+             setAlert("");
+@@ -309,14 +318,16 @@ export function StagingListingPhotoReplacement({
+       )}
+       {draft && !reopen && (
+         <Pressable accessibilityRole="button" accessibilityState={{ busy, disabled: disabled || busy || choosing }}
+-          disabled={disabled || busy || choosing} onPress={save} style={styles.primary}>
++          {...photoContact.bind("save")} disabled={disabled || busy || choosing}
++          onPress={event=>{if(photoContact.claim(event,"save"))void save();}} style={styles.primary}>
+           <Text style={themedText(styles.primaryText)}>{busy ? "Saving replacement…" : "Save replacement photo"}</Text>
+         </Pressable>
+       )}
+       {awaitingPhoto && (
+         <Pressable accessibilityRole="button" accessibilityLabel="Check replacement photo"
+           accessibilityState={{ busy: checkingPhoto, disabled: disabled || checkingPhoto }}
+-          disabled={disabled || checkingPhoto} onPress={checkEarlierReplacement} style={styles.outline}>
++          {...photoContact.bind("check")} disabled={disabled || checkingPhoto}
++          onPress={event=>{if(photoContact.claim(event,"check"))void checkEarlierReplacement();}} style={styles.outline}>
+           <Text style={textStyle}>{checkingPhoto ? "Checking replacement photo…" : "Check replacement photo"}</Text>
+         </Pressable>
+       )}

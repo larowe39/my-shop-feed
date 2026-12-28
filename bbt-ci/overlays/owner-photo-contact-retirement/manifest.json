@@ -1,0 +1,18 @@
+{
+  "sourceCommit": "a380159eeaa367fea536cc8d8eaeba1e941f2e5f",
+  "baseSource": "3715043223064e90146ce9b71c50c199063257e1",
+  "baseOverlaySha256": "98c019f183088de6738bb58700e695304365e2b178c043f716fef17872a35991",
+  "patchSha256": "70e2cfb909f04c6b535cba4e602add4c7f8e20a8094be8852c2510646b050b23",
+  "files": [
+    {
+      "path": "app/edit/[id].tsx",
+      "beforeSha256": "890bfe3e7badfb10397288231485d4362109d46f5bf3640142bdfc97a9b8be5d",
+      "afterSha256": "d6ce47eb385c6b98be0c26f975007f08085adaac730e99b8bae2565b541f86c3"
+    },
+    {
+      "path": "components/StagingListingPhotoReplacement.tsx",
+      "beforeSha256": "a1017bc7ebd69d602c1b9e18f2e3ae34fa9715c0d70aeb06d17190d81fd9f279",
+      "afterSha256": "c6511732427f424cbe854dba8aca45f32ee490872804716991f8faff03a101e6"
+    }
+  ]
+}

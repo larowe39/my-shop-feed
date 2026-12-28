@@ -22,25 +22,33 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Retired photo Save Chromium
+          - group: Replacement Save and held receipt Chromium
             engine: chromium
             mode: app
-            suites: "mockReplacementRetiredSave"
-          - group: Retired photo Save WebKit
+            suites: "mockReplacementRetiredSave mockReplacementInflightCredential"
+          - group: Replacement Save and held receipt WebKit
             engine: webkit
             mode: app
-            suites: "webkitMockReplacementRetiredSave"
-          - group: Retired photo clearance and chooser Chromium
+            suites: "webkitMockReplacementRetiredSave webkitMockReplacementInflightCredential"
+          - group: Replacement clearance and chooser Chromium
             engine: chromium
             mode: app
             suites: "mockReplacementRetiredClear mockReplacementRetiredChoose"
-          - group: Retired photo clearance and chooser WebKit
+          - group: Replacement clearance and chooser WebKit
             engine: webkit
             mode: app
             suites: "webkitMockReplacementRetiredClear webkitMockReplacementRetiredChoose"
-          - group: Owner photo contact fixture policies
+          - group: Existing tagged replacement and local draft Chromium
+            engine: chromium
+            mode: app
+            suites: "mockTaggedReplacementHeldReceipt mockReplacementCredentialDraft"
+          - group: Photo and owner contact policies
             engine: none
             mode: policy
+            suites: ""
+          - group: Native exact replacement contact source
+            engine: none
+            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -49,11 +57,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 305 exact pinned synthetic source verifications
+      - name: Replay 306 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 9ded59d7845c14f50e4b8c0d5ae9e96046aede32d0f2429994d5e1ff034a636c --count 305
+          python3 bbt-ci/replay/replay.py --sha256 22c3c7fc82ef189cf7e271538868b47f50bca2ecfb0af9f102c7d9b8e4da02e1 --count 306
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
