@@ -1,0 +1,121 @@
+diff --git a/docs/reviewed-klein-multimeter-parents.md b/docs/reviewed-klein-multimeter-parents.md
+index 7d7ca45..5c8c2f8 100644
+--- a/docs/reviewed-klein-multimeter-parents.md
++++ b/docs/reviewed-klein-multimeter-parents.md
+@@ -10,3 +10,9 @@ classifies a missing parent, no indexed code, mismatched metadata, competing
+ parent/variant or a variant-specific claim. It is read-only source, not
+ a staging operation or approval for a local fallback. A local disposable
+ database rehearsal cannot establish real account authorization.
++
++A pasted receipt from a separately approved operator worksheet can be
++validated offline with `node scripts/summarize-reviewed-workshop-code-readiness.mjs`
++(standard input). The exact source projection, every expected slug,
++status tally and false deployment/device/account claims must agree.
++An incomplete or contradictory receipt is rejected, not treated as a pass.
+diff --git a/scripts/summarize-reviewed-workshop-code-readiness.mjs b/scripts/summarize-reviewed-workshop-code-readiness.mjs
+new file mode 100644
+index 0000000..1a56877
+--- /dev/null
++++ b/scripts/summarize-reviewed-workshop-code-readiness.mjs
+@@ -0,0 +1,45 @@
++// Interprets a pasted private operator receipt, never connects to a service.
++// A count report is not account authorization, functional recognition or rollout.
++import {createHash} from "node:crypto";
++import {fileURLToPath} from "node:url";
++import {workshopCodeRows} from "./build-reviewed-workshop-code-readiness.mjs";
++const schema="penchant-reviewed-workshop-code-metadata-v1";
++const boundary=["functional_match_verified","account_authorization_verified","physical_device_tested","apply_approved"];
++const outcomes=["missing-parent","ambiguous-parent","parent-metadata-mismatch","ambiguous-indexed-code","no-indexed-code","code-linked-elsewhere","variant-specific-claim","exact-direct-parent"];
++const object=v=>!!v&&typeof v==="object"&&!Array.isArray(v)&&(Object.getPrototypeOf(v)===Object.prototype||Object.getPrototypeOf(v)===null);
++const keys=(v,expected)=>object(v)&&Object.keys(v).length===expected.length&&expected.every(k=>Object.hasOwn(v,k));
++const counts=(v,max)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
++export function summarizeReviewedWorkshopCodeReadiness(input,expected=workshopCodeRows()){
++ let r=input;if(Array.isArray(r)){if(r.length!==1)throw Error("Expected one reviewed code receipt");r=r[0];}
++ if(keys(r,["reviewed_workshop_code_metadata"]))r=r.reviewed_workshop_code_metadata;
++ const projection=createHash("sha256").update(JSON.stringify(expected)).digest("hex"),limit=expected.length;
++ if(!Array.isArray(expected)||!limit||limit>1000||new Set(expected.map(x=>x.product)).size!==limit)throw Error("Invalid reviewed source projection");
++ if(!keys(r,["schema","projection_sha256","expected_count","exact_direct_parent_count","all_exact_direct_parents","outcome_counts","rows",...boundary])||
++  r.schema!==schema||r.projection_sha256!==projection||r.expected_count!==limit||!counts(r.exact_direct_parent_count,limit)||
++  typeof r.all_exact_direct_parents!=="boolean"||boundary.some(k=>r[k]!==false)||
++  !Array.isArray(r.rows)||r.rows.length!==limit||!object(r.outcome_counts))throw Error("Receipt is incomplete or belongs to a different source projection");
++ const seen=new Set(),actual=new Map(),expectedBySlug=new Map(expected.map(x=>[x.product,x])),groups=new Map(),gaps=[];
++ for(const row of r.rows){
++  if(!keys(row,["product_slug","outcome"])||typeof row.product_slug!=="string"||!expectedBySlug.has(row.product_slug)||seen.has(row.product_slug)||!outcomes.includes(row.outcome))throw Error("Invalid or duplicated expected product outcome");
++  seen.add(row.product_slug);actual.set(row.outcome,(actual.get(row.outcome)??0)+1);
++  const brand=expectedBySlug.get(row.product_slug).brand,group=groups.get(brand)??{brand,expected:0,exact:0,gaps:0};
++  group.expected++;if(row.outcome==="exact-direct-parent")group.exact++;else {group.gaps++;gaps.push({productSlug:row.product_slug,outcome:row.outcome});}
++  groups.set(brand,group);
++ }
++ if(!keys(r.outcome_counts,[...actual.keys()])||[...actual].some(([k,n])=>r.outcome_counts[k]!==n)||
++  (actual.get("exact-direct-parent")??0)!==r.exact_direct_parent_count||r.all_exact_direct_parents!==(r.exact_direct_parent_count===limit))throw Error("Contradictory receipt counts");
++ return {schema:"penchant-reviewed-workshop-code-summary-v1",reportedAllExactDirectParents:r.all_exact_direct_parents,
++  expectedCount:limit,exactDirectParentCount:r.exact_direct_parent_count,gapCount:gaps.length,
++  groups:[...groups.values()].sort((a,b)=>a.brand.localeCompare(b.brand)),gaps:gaps.sort((a,b)=>a.productSlug.localeCompare(b.productSlug)),
++  functionalMatchVerified:false,accountAuthorizationVerified:false,physicalDeviceTested:false,applyApproved:false,
++  note:"Reported metadata only; no hosted query, account permission, native scan or deployment verified."};
++}
++if(process.argv[1]&&fileURLToPath(import.meta.url)===process.argv[1]){
++ try{
++  if(process.argv.length!==2)throw Error("Paste one receipt on stdin");
++  const chunks=[];let size=0;
++  for await(const chunk of process.stdin){size+=chunk.length;if(size>128*1024)throw Error("Receipt too large");chunks.push(chunk);}
++  const input=new TextDecoder("utf-8",{fatal:true}).decode(Buffer.concat(chunks)).replace(/^\uFEFF/,"");
++  console.log(JSON.stringify(summarizeReviewedWorkshopCodeReadiness(JSON.parse(input)),null,2));
++ }catch{console.error("Reviewed workshop code metadata receipt refused. No hosted query was made and no receipt contents were printed.");process.exitCode=1;}
++}
+diff --git a/scripts/test-reviewed-workshop-code-readiness.mjs b/scripts/test-reviewed-workshop-code-readiness.mjs
+index 21df92e..7d0886b 100644
+--- a/scripts/test-reviewed-workshop-code-readiness.mjs
++++ b/scripts/test-reviewed-workshop-code-readiness.mjs
+@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
+ import {readFileSync} from "node:fs";
+ import {PGlite} from "@electric-sql/pglite";
+ import {workshopCodeRows,buildWorkshopCodeReadiness} from "./build-reviewed-workshop-code-readiness.mjs";
++import {summarizeReviewedWorkshopCodeReadiness} from "./summarize-reviewed-workshop-code-readiness.mjs";
+ const rows=workshopCodeRows(),sql=readFileSync(new URL("./staging/read-reviewed-workshop-code-readiness.sql",import.meta.url),"utf8");
+ const uid=n=>"88200000-0000-4000-8000-"+String(n).padStart(12,"0");
+ test("generated exact worksheet is public metadata only and covers all 30 reviewed workshop codes",()=>{
+@@ -30,13 +31,13 @@ test("disposable four-index probe refuses competing parents, variants, wrong mod
+   const id=uid(index+1);ids.set(r.product,id);
+   await db.query("insert into catalog_products values ($1,$2,$3,$4,$5,$6,'active',$7,$8)",[id,r.product,r.name,makers.get(r.brand),uid(101),r.model,r.forms.find(c=>c.length===12)??r.forms[0],r.forms[0]]);
+  }
+- const exact=await probe();assert.equal(exact.exact_direct_parent_count,30);assert.equal(exact.all_exact_direct_parents,true);
++ const exact=await probe();assert.equal(exact.exact_direct_parent_count,30);assert.equal(exact.all_exact_direct_parents,true);assert.equal(summarizeReviewedWorkshopCodeReadiness(exact).gapCount,0);
+  const a=rows.find(r=>r.product==="klein-tools-mm325"),b=rows.find(r=>r.product==="klein-tools-mm420"),c=rows.find(r=>r.product==="klein-tools-mm450"),d=rows.find(r=>r.product==="klein-tools-mm460s");
+  await db.query("update catalog_products set upc=null,gtin=null where id=$1",[ids.get(a.product)]);
+  await db.query("insert into catalog_product_variants values ($1,$2,$3,null)",[uid(301),ids.get(b.product),b.forms[0]]);
+  await db.query("update catalog_products set model_number='WRONG' where id=$1",[ids.get(c.product)]);
+  await db.query("insert into catalog_products values ($1,'unreviewed-fixture','Unreviewed fixture',$2,$3,'UNKNOWN','active',$4,null)",[uid(400),makers.get(d.brand),uid(101),d.forms[0]]);
+- let receipt=await probe();assert.equal(receipt.exact_direct_parent_count,26);
++ let receipt=await probe();assert.equal(receipt.exact_direct_parent_count,26);assert.equal(summarizeReviewedWorkshopCodeReadiness(receipt).gapCount,4);
+  const outcomes=new Map(receipt.rows.map(r=>[r.product_slug,r.outcome]));
+  assert.equal(outcomes.get(a.product),"no-indexed-code");assert.equal(outcomes.get(b.product),"variant-specific-claim");assert.equal(outcomes.get(c.product),"parent-metadata-mismatch");assert.equal(outcomes.get(d.product),"ambiguous-indexed-code");
+  // One indexed code on another parent must never be treated as an exact parent.
+diff --git a/scripts/test-summarize-reviewed-workshop-code-readiness.mjs b/scripts/test-summarize-reviewed-workshop-code-readiness.mjs
+new file mode 100644
+index 0000000..9231a4a
+--- /dev/null
++++ b/scripts/test-summarize-reviewed-workshop-code-readiness.mjs
+@@ -0,0 +1,22 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {createHash} from "node:crypto";
++import {workshopCodeRows} from "./build-reviewed-workshop-code-readiness.mjs";
++import {summarizeReviewedWorkshopCodeReadiness as summarize} from "./summarize-reviewed-workshop-code-readiness.mjs";
++const expected=workshopCodeRows(),projection=createHash("sha256").update(JSON.stringify(expected)).digest("hex");
++const exact={schema:"penchant-reviewed-workshop-code-metadata-v1",projection_sha256:projection,expected_count:expected.length,exact_direct_parent_count:expected.length,all_exact_direct_parents:true,outcome_counts:{"exact-direct-parent":expected.length},rows:expected.map(x=>({product_slug:x.product,outcome:"exact-direct-parent"})),functional_match_verified:false,account_authorization_verified:false,physical_device_tested:false,apply_approved:false};
++test("exact and mixed read-only receipts summarize only known public model identifiers and outcomes",()=>{
++ const r=summarize([{reviewed_workshop_code_metadata:exact}]);assert.equal(r.expectedCount,30);assert.equal(r.gapCount,0);assert.equal(r.exactDirectParentCount,30);assert.equal(r.reportedAllExactDirectParents,true);
++ const mixed=structuredClone(exact),i=mixed.rows.findIndex(x=>x.product_slug==="klein-tools-mm325");
++ mixed.rows[i].outcome="variant-specific-claim";mixed.outcome_counts={"exact-direct-parent":29,"variant-specific-claim":1};mixed.all_exact_direct_parents=false;mixed.exact_direct_parent_count=29;
++ const m=summarize(mixed);assert.deepEqual(m.gaps,[{productSlug:"klein-tools-mm325",outcome:"variant-specific-claim"}]);assert.deepEqual(m.groups.find(g=>g.brand==="klein-tools"),{brand:"klein-tools",expected:5,exact:4,gaps:1});assert.equal(m.reportedAllExactDirectParents,false);
++ assert.deepEqual([m.functionalMatchVerified,m.accountAuthorizationVerified,m.physicalDeviceTested,m.applyApproved],[false,false,false,false]);assert.doesNotMatch(JSON.stringify(m),/092644693731|projection_sha256/);
++});
++test("receipt projection, count, duplicate, unknown outcome and false authorization boundaries fail closed",()=>{
++ for(const change of [
++  r=>r.projection_sha256="0".repeat(64),r=>r.expected_count=31,r=>r.exact_direct_parent_count=29,r=>r.all_exact_direct_parents=false,r=>r.outcome_counts["exact-direct-parent"]=31,
++  r=>r.rows[0]=r.rows[1],r=>r.rows[0].product_slug="unreviewed",r=>r.rows[0].outcome="guessed",r=>r.rows.pop(),r=>r.rows[0].id="unreviewed-private-id",
++  r=>r.functional_match_verified=true,r=>r.account_authorization_verified=true,r=>r.physical_device_tested=true,r=>r.apply_approved=true,r=>r.unknown="extra",
++ ]){const x=structuredClone(exact);change(x);assert.throws(()=>summarize(x));}
++ assert.throws(()=>summarize([exact,exact]));assert.throws(()=>summarize({reviewed_workshop_code_metadata:exact,extra:true}));
++});
