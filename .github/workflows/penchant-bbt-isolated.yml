@@ -22,65 +22,53 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Hisense television marked guidance and typed source on chromium
+          - group: Bormioli Typed exact glass source on chromium
             engine: chromium
             mode: app
-            suites: "televisionHisenseGuideSourceOn"
-          - group: Hisense television marked guidance and typed source off chromium
+            suites: "bormioliRoccoTypedSourceOn"
+          - group: Bormioli Typed exact glass source off chromium
             engine: chromium
             mode: app
-            suites: "televisionHisenseGuideSourceOff"
-          - group: Hisense television marked guidance and typed source on webkit
-            engine: webkit
-            mode: app
-            suites: "webkitTelevisionHisenseGuideSourceOn"
-          - group: Hisense television marked guidance and typed source off webkit
-            engine: webkit
-            mode: app
-            suites: "webkitTelevisionHisenseGuideSourceOff"
-          - group: Sony television marked guidance and typed source on chromium
+            suites: "bormioliRoccoTypedSourceOff"
+          - group: Bormioli Printed exact glass source on chromium
             engine: chromium
             mode: app
-            suites: "televisionSonyGuideSourceOn"
-          - group: Sony television marked guidance and typed source off chromium
+            suites: "bormioliRoccoPrintedSourceOn"
+          - group: Bormioli Printed exact glass source off chromium
             engine: chromium
             mode: app
-            suites: "televisionSonyGuideSourceOff"
-          - group: Sony television marked guidance and typed source on webkit
-            engine: webkit
-            mode: app
-            suites: "webkitTelevisionSonyGuideSourceOn"
-          - group: Sony television marked guidance and typed source off webkit
-            engine: webkit
-            mode: app
-            suites: "webkitTelevisionSonyGuideSourceOff"
-          - group: Samsung television marked guidance and typed source on chromium
-            engine: chromium
-            mode: app
-            suites: "televisionSamsungGuideSourceOn"
-          - group: Samsung television marked guidance and typed source on webkit
-            engine: webkit
-            mode: app
-            suites: "webkitTelevisionSamsungGuideSourceOn"
-          - group: Lg television marked guidance and typed source on chromium
+            suites: "bormioliRoccoPrintedSourceOff"
+          - group: LG weak 65 abstention and exact 77 typed reference chromium
             engine: chromium
             mode: app
             suites: "televisionLgGuideSourceOn"
-          - group: Lg television marked guidance and typed source on webkit
+          - group: Bormioli Typed exact glass source on webkit
+            engine: webkit
+            mode: app
+            suites: "webkitBormioliRoccoTypedSourceOn"
+          - group: Bormioli Typed exact glass source off webkit
+            engine: webkit
+            mode: app
+            suites: "webkitBormioliRoccoTypedSourceOff"
+          - group: Bormioli Printed exact glass source on webkit
+            engine: webkit
+            mode: app
+            suites: "webkitBormioliRoccoPrintedSourceOn"
+          - group: Bormioli Printed exact glass source off webkit
+            engine: webkit
+            mode: app
+            suites: "webkitBormioliRoccoPrintedSourceOff"
+          - group: LG weak 65 abstention and exact 77 typed reference webkit
             engine: webkit
             mode: app
             suites: "webkitTelevisionLgGuideSourceOn"
-          - group: Television exact typed and unconfirmed marked policies
+          - group: Glass capacity and base source grouping policies
             engine: none
             mode: policy
             suites: ""
-          - group: Actual television local marked-model calibration Chromium
-            engine: chromium
-            mode: worker
-            suites: ""
-          - group: Actual television local marked-model calibration WebKit
-            engine: webkit
-            mode: worker
+          - group: Paired native optional glass source consuming paths
+            engine: none
+            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -89,11 +77,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 349 exact pinned synthetic source verifications
+      - name: Replay 350 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 4720856a52d36dc985a13290095a1bd2a31e79e278d620543675c3676d77db49 --count 349
+          python3 bbt-ci/replay/replay.py --sha256 797d96eded52875e96472d1e63724fbff252a338bea6ae1f163da947324d9691 --count 350
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -110,14 +98,12 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact typed television source and unconfirmed guidance policies
+      - name: Verify glass capacity source and base grouping audit policies
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm run catalog:test
-          node --test scripts/test-television-optional-source.mjs scripts/test-official-product-source.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs scripts/test-unconfirmed-marked-model-guidance.mjs
-          EXPO_PUBLIC_PENCHANT_LOCAL_MARKED_MODEL_GUIDANCE=1 node --test scripts/test-unconfirmed-marked-model-guidance.mjs
-          EXPO_PUBLIC_PENCHANT_LOCAL_MARKED_MODEL_GUIDANCE=0 node --test scripts/test-unconfirmed-marked-model-guidance.mjs
+          node --test scripts/test-bormioli-optional-source.mjs scripts/test-official-product-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-television-optional-source.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-unconfirmed-marked-model-guidance.mjs
           npx --no-install tsc --noEmit
       - name: Verify printed and typed creator to viewer on actual app
         if: matrix.mode == 'app'
@@ -176,4 +162,4 @@ jobs:
           EXPO_PUBLIC_PENCHANT_PHOTO_PRODUCT_LABEL: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --manufacturer-model-fixture --monitor-marked-model-fixture --official-product-source-fixture "app/(tabs)/upload.tsx" components/TaggedUploadFields.tsx lib/officialProductSource.ts lib/storeLink.ts "app/[id].tsx" lib/uploadCatalog.ts
+          node scripts/check-native-pilot.mjs --official-product-source-fixture "app/(tabs)/upload.tsx" components/TaggedUploadFields.tsx lib/officialProductSource.ts lib/storeLink.ts "app/[id].tsx" lib/uploadCatalog.ts

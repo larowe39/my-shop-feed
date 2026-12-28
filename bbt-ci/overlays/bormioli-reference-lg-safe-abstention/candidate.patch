@@ -1,0 +1,573 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index 1875285f..60556cfd 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -1,5 +1,5 @@
+ import {REVIEWED_STARTER_CLOTHING_DETAILS,reviewedStarterClothingDetails,currentClothingDraft,clothingDetailsOfferLabel,createStarterClothingChoiceFence} from "../../lib/reviewedFashionStarterDetails";
+-import {OFFICIAL_PRODUCT_SOURCE,officialProductSource,reviewedCarharttDetroitParentSource,reviewedBarbourColorParentSource,reviewedASColourStyleSource,reviewedEverlaneNamedColorSource,reviewedTelevisionModelSource,reviewedMonitorModelSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedGamingParentSource,reviewedPrinterParentSource,reviewedPianoParentSource,reviewedGuitarParentSource,reviewedMirrorlessParentSource,reviewedActionCameraParentSource,reviewedWorkshopStorageParentSource,reviewedCyclingParentSource,reviewedTentParentSource,reviewedSourceWarningNeeded,nextAcceptedOfficialSource,createOfficialSourceChoiceFence} from "../../lib/officialProductSource";
++import {OFFICIAL_PRODUCT_SOURCE,officialProductSource,reviewedCarharttDetroitParentSource,reviewedBarbourColorParentSource,reviewedASColourStyleSource,reviewedEverlaneNamedColorSource,reviewedBormioliGlassParentSource,reviewedTelevisionModelSource,reviewedMonitorModelSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedGamingParentSource,reviewedPrinterParentSource,reviewedPianoParentSource,reviewedGuitarParentSource,reviewedMirrorlessParentSource,reviewedActionCameraParentSource,reviewedWorkshopStorageParentSource,reviewedCyclingParentSource,reviewedTentParentSource,reviewedSourceWarningNeeded,nextAcceptedOfficialSource,createOfficialSourceChoiceFence} from "../../lib/officialProductSource";
+ import {LEDGER_UPLOAD_DIAGNOSTIC,formatStagingUploadDetails,type SafeStagingUploadDetails} from "../../lib/uploadDiagnosticLedger";
+ import { useAppearanceStyles } from "../../hooks/PenchantAppearance";
+ import {PRINTED_EXACT_CATALOG_REVIEW} from "../../lib/printedExactCatalogReview";
+@@ -2069,6 +2069,8 @@ function SignedInUpload() {
+                   <Text style={themedText(styles.captionHint)}>Official page for the selected garment and color. Choose the correct size and fit yourself.</Text>}
+                 {officialSource&&(reviewedLLBeanParentSource(officialSource)||reviewedREICoopParentSource(officialSource))&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official garment style page only. The maker may show a default color or size; your photo does not establish either.</Text>}
++                {officialSource&&reviewedBormioliGlassParentSource(officialSource)&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
++                  <Text style={themedText(styles.captionHint)}>Official page for the selected glass design and capacity. The maker may sell a set; your photo does not establish how many you own.</Text>}
+                 {officialSource&&reviewedMonitorModelSource(officialSource)&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official page for the selected monitor model. Confirm the model yourself; a photo does not establish device identity, condition or accessories.</Text>}
+                 {officialSource&&reviewedTelevisionModelSource(officialSource)&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+diff --git a/docs/private-bormioli-glass-reference-review.md b/docs/private-bormioli-glass-reference-review.md
+new file mode 100644
+index 00000000..6af967cf
+--- /dev/null
++++ b/docs/private-bormioli-glass-reference-review.md
+@@ -0,0 +1,4 @@
++# Private glass design and capacity source reference
++Ten existing Bormioli Rocco US maker references identify an exact catalog parent by design and capacity. Rock Bar 7.25 juice, 13.25 DOF, 16.25 cooler, 21.75 super cooler, Rock Bar Lounge 9.25 rocks, Barshine 10.3 rocks, 12.75 long drink, 13.35 DOF, 17 cooler, Sorgente 15.5 cooler. All pages were independently reviewed as named designs/capacities. Some pages present sets of four or six glasses. This is only a maker reference for the creator-selected individual glass pattern and capacity, not a claim about owned quantity, package barcode or stock. Separate default-off reference flag plus existing deliberate source flow. Printed brand reading is maker-only; manually select product and independently add or replace optional source. No in-app purchase or actual retailer traffic.
++
++Reference gap audit also distinguishes literal duplicate URLs from a conservative shared base path across query/fragment or trailing slash differences. The 149 clean unique unclassified metadata candidates before this change are a manual review queue, not an exact-page source roster or proof of a separate product. No raw URL, live data, traffic or purchase information in the report.
+diff --git a/docs/private-television-marked-calibration.md b/docs/private-television-marked-calibration.md
+index fffd91ba..9cad708f 100644
+--- a/docs/private-television-marked-calibration.md
++++ b/docs/private-television-marked-calibration.md
+@@ -2,3 +2,5 @@
+ Seven exact model entities already have independently reviewed manufacturer reference pages. Their local printed label recognition still deliberately abstains. This isolated test measures actual pinned browser worker receipts of synthetic maker and full explicit model fields: Hisense 100QD6QF, Sony K-65XR80 and K-65XR80M2, Samsung QN65S90FAFXZA and QN77S90FAFXZA, LG OLED65C5PUA and OLED77C5PUA. Regional suffix, serial marker and competing manufacturer are included as negative controls. It verifies original bytes are unchanged, blocks all outbound requests and writes, and asserts no product suggestion or auto-fill. A future separate exact manual proposal must be supported by measured two-engine literal receipts, no device-identity inference, no unreviewed SKU or regional suffix. No physical phone or actual customer data.
+ 
+ The integrated actual synthetic creator/viewer checks pair the existing generic marked-model guidance (enabled and disabled) with explicit typed exact television product selection and optional source addition. An exact marker alone remains non-identifying, serial and regional lines retire guidance, the creator types and deliberately picks the exact model, then separately chooses its manufacturer reference. This preserves photo/caption and returning viewer save/reload without asserting an actual retailer visit. The test-only candidate adds no TV recognition runtime or new device capability.
++
++Both actual app attempts selecting the LG 65-inch model observed sufficiently weak or misread OCR, so the initial exact-receipt assertion failed before any positive guidance. Independent synthetic worker calibration confirms Chromium read OLEDG65C5PUA (.75) and WebKit read OLED65C5PUA (.78). Retain that real weak receipt as an explicit abstention, then separately use LG OLED77C5PUA (both engines .93 exact) for positive generic retry guidance and manually selected reference. Do not lower threshold, repair the 65-inch code or infer identity.
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index 6e0c15c9..02eba927 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -15,6 +15,7 @@ export const TELEVISION_OFFICIAL_SOURCE_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_
+ export const AS_COLOUR_OFFICIAL_SOURCE_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_AS_COLOUR_OFFICIAL_SOURCE_REVIEW==="1";
+ export const MONITOR_OFFICIAL_SOURCE_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_MONITOR_OFFICIAL_SOURCE_REVIEW==="1";
+ export const EVERLANE_OFFICIAL_SOURCE_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_EVERLANE_OFFICIAL_SOURCE_REVIEW==="1";
++export const BORMIOLI_OFFICIAL_SOURCE_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_BORMIOLI_OFFICIAL_SOURCE_REVIEW==="1";
+ type Row=(typeof rows)[number];
+ // Independently reviewed parent-only manufacturer paths; not an inferred URL.
+ const foodPages:Readonly<Record<string,readonly [string,string]>>=Object.freeze({
+@@ -798,6 +799,19 @@ const everlaneNamedColorPages:Readonly<Record<string,string>>=Object.freeze({
+  "everlane-womens-boxy-oxford-white":"https://www.everlane.com/products/womens-boxy-oxford-white",
+ });
+ export function reviewedEverlaneNamedColorSource(url:string){return Object.values(everlaneNamedColorPages).includes(url);}
++const bormioliGlassParentPages:Readonly<Record<string,string>>=Object.freeze({
++ "bormioli-rocco-rock-bar-7-25-oz-juice-glass":"https://bormioliroccous.com/products/bormioli-rocco-rock-bar-7-25-oz-juice-stackable-drinking-glasses-set-of-6",
++ "bormioli-rocco-rock-bar-13-25-oz-dof-glass":"https://bormioliroccous.com/products/bormioli-rocco-rock-bar-13-25-oz-dof-stackable-drinking-glasses-set-of-6",
++ "bormioli-rocco-rock-bar-16-25-oz-cooler-glass":"https://bormioliroccous.com/products/bormioli-rocco-rock-bar-16-25-oz-cooler-stackable-drinking-glasses-set-of-6",
++ "bormioli-rocco-rock-bar-21-75-oz-super-cooler-glass":"https://bormioliroccous.com/products/bormioli-rocco-rock-bar-21-75-oz-super-cooler-stackable-drinking-glasses-set-of-6",
++ "bormioli-rocco-rock-bar-lounge-9-25-oz-rocks-glass":"https://bormioliroccous.com/products/bormioli-rocco-rock-bar-lounge-9-25-oz-rocks-stackable-drinking-glasses-set-of-6",
++ "bormioli-rocco-barshine-10-3-oz-rocks-glass":"https://bormioliroccous.com/products/barshine-rocks-drinking-glasses",
++ "bormioli-rocco-barshine-12-75-oz-long-drink-glass":"https://bormioliroccous.com/products/barshine-long-drink-glasses",
++ "bormioli-rocco-barshine-13-35-oz-dof-glass":"https://bormioliroccous.com/products/barshine-13-35-oz-dof-drinking-glasses-set-of-6",
++ "bormioli-rocco-barshine-17-oz-cooler-glass":"https://bormioliroccous.com/products/barshine-cooler-stackable-glasses",
++ "bormioli-rocco-sorgente-15-5-oz-cooler-glass":"https://bormioliroccous.com/products/bormioli-rocco-sorgente-15-5-oz-cooler-drinking-glasses-set-of-4",
++});
++export function reviewedBormioliGlassParentSource(url:string){return Object.values(bormioliGlassParentPages).includes(url);}
+ function verifiedUrl(row:Row):string|null{
+  const url=resolveStoreLink(row.url);
+  if(!url||url.protocol!=="https:"||url.search||url.hash||url.port||url.href!==row.url)return null;
+@@ -858,6 +872,7 @@ function verifiedUrl(row:Row):string|null{
+   const ref=reviewedFishingParentPages[row.key];return ref&&host===ref[0]&&url.pathname===ref[1]?row.url:null;
+  }
+  if(row.category==="home"){
++  if(row.brand==="bormioli-rocco")return row.model===null&&bormioliGlassParentPages[row.key]===url.href?row.url:null;
+   if(row.brand==="owala")return row.model===null&&host==="owalalife.com"&&reviewedOwalaFamilyPaths[row.key]===url.pathname?row.url:null;
+   if(row.brand==="steelcase")return row.model===null&&host==="www.steelcase.com"&&reviewedSteelcaseChairPaths[row.key]===url.pathname?row.url:null;
+   if(row.brand==="bissell"){const exact=reviewedBissellModelPaths[row.key];return exact&&row.model===exact[0]&&host==="www.bissell.com"&&url.pathname===exact[1]?row.url:null;}
+@@ -926,6 +941,7 @@ export function officialProductSource(brand:UploadBrand|null,product:UploadProdu
+  if(!brand||!product||product.barcodeVariant)return null;
+  if(brand.slug==="wiha"&&(!WIHA_OFFICIAL_SOURCE_REVIEW||brand.id!==null||product.id!==null))return null;
+  if(["dell","benq","viewsonic"].includes(brand.slug)&&(!MONITOR_OFFICIAL_SOURCE_REVIEW||brand.id!==null||product.id!==null))return null;
++ if(brand.slug==="bormioli-rocco"&&(!BORMIOLI_OFFICIAL_SOURCE_REVIEW||brand.id!==null||product.id!==null))return null;
+  if(brand.slug==="everlane"&&(!EVERLANE_OFFICIAL_SOURCE_REVIEW||brand.id!==null||product.id!==null))return null;
+  if(brand.slug==="as-colour"&&(!AS_COLOUR_OFFICIAL_SOURCE_REVIEW||brand.id!==null||product.id!==null))return null;
+  if(brand.slug==="barbour"&&(!BARBOUR_OFFICIAL_SOURCE_REVIEW||brand.id!==null||product.id!==null))return null;
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index 1d3fcb25..33dbde23 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -4939,5 +4939,95 @@
+     "model": null,
+     "category": "fashion",
+     "url": "https://www.everlane.com/products/womens-boxy-oxford-white"
++  },
++  {
++    "brand": "bormioli-rocco",
++    "brandName": "Bormioli Rocco",
++    "key": "bormioli-rocco-rock-bar-7-25-oz-juice-glass",
++    "name": "Rock Bar 7.25 oz Juice Glass",
++    "model": null,
++    "category": "home",
++    "url": "https://bormioliroccous.com/products/bormioli-rocco-rock-bar-7-25-oz-juice-stackable-drinking-glasses-set-of-6"
++  },
++  {
++    "brand": "bormioli-rocco",
++    "brandName": "Bormioli Rocco",
++    "key": "bormioli-rocco-rock-bar-13-25-oz-dof-glass",
++    "name": "Rock Bar 13.25 oz DOF Glass",
++    "model": null,
++    "category": "home",
++    "url": "https://bormioliroccous.com/products/bormioli-rocco-rock-bar-13-25-oz-dof-stackable-drinking-glasses-set-of-6"
++  },
++  {
++    "brand": "bormioli-rocco",
++    "brandName": "Bormioli Rocco",
++    "key": "bormioli-rocco-rock-bar-16-25-oz-cooler-glass",
++    "name": "Rock Bar 16.25 oz Cooler Glass",
++    "model": null,
++    "category": "home",
++    "url": "https://bormioliroccous.com/products/bormioli-rocco-rock-bar-16-25-oz-cooler-stackable-drinking-glasses-set-of-6"
++  },
++  {
++    "brand": "bormioli-rocco",
++    "brandName": "Bormioli Rocco",
++    "key": "bormioli-rocco-rock-bar-21-75-oz-super-cooler-glass",
++    "name": "Rock Bar 21.75 oz Super Cooler Glass",
++    "model": null,
++    "category": "home",
++    "url": "https://bormioliroccous.com/products/bormioli-rocco-rock-bar-21-75-oz-super-cooler-stackable-drinking-glasses-set-of-6"
++  },
++  {
++    "brand": "bormioli-rocco",
++    "brandName": "Bormioli Rocco",
++    "key": "bormioli-rocco-rock-bar-lounge-9-25-oz-rocks-glass",
++    "name": "Rock Bar Lounge 9.25 oz Rocks Glass",
++    "model": null,
++    "category": "home",
++    "url": "https://bormioliroccous.com/products/bormioli-rocco-rock-bar-lounge-9-25-oz-rocks-stackable-drinking-glasses-set-of-6"
++  },
++  {
++    "brand": "bormioli-rocco",
++    "brandName": "Bormioli Rocco",
++    "key": "bormioli-rocco-barshine-10-3-oz-rocks-glass",
++    "name": "Barshine 10.3 oz Rocks Glass",
++    "model": null,
++    "category": "home",
++    "url": "https://bormioliroccous.com/products/barshine-rocks-drinking-glasses"
++  },
++  {
++    "brand": "bormioli-rocco",
++    "brandName": "Bormioli Rocco",
++    "key": "bormioli-rocco-barshine-12-75-oz-long-drink-glass",
++    "name": "Barshine 12.75 oz Long Drink Glass",
++    "model": null,
++    "category": "home",
++    "url": "https://bormioliroccous.com/products/barshine-long-drink-glasses"
++  },
++  {
++    "brand": "bormioli-rocco",
++    "brandName": "Bormioli Rocco",
++    "key": "bormioli-rocco-barshine-13-35-oz-dof-glass",
++    "name": "Barshine 13.35 oz DOF Glass",
++    "model": null,
++    "category": "home",
++    "url": "https://bormioliroccous.com/products/barshine-13-35-oz-dof-drinking-glasses-set-of-6"
++  },
++  {
++    "brand": "bormioli-rocco",
++    "brandName": "Bormioli Rocco",
++    "key": "bormioli-rocco-barshine-17-oz-cooler-glass",
++    "name": "Barshine 17 oz Cooler Glass",
++    "model": null,
++    "category": "home",
++    "url": "https://bormioliroccous.com/products/barshine-cooler-stackable-glasses"
++  },
++  {
++    "brand": "bormioli-rocco",
++    "brandName": "Bormioli Rocco",
++    "key": "bormioli-rocco-sorgente-15-5-oz-cooler-glass",
++    "name": "Sorgente 15.5 oz Cooler Glass",
++    "model": null,
++    "category": "home",
++    "url": "https://bormioliroccous.com/products/bormioli-rocco-sorgente-15-5-oz-cooler-drinking-glasses-set-of-4"
+   }
+ ]
+diff --git a/scripts/assess-pilot-flag-plan.mjs b/scripts/assess-pilot-flag-plan.mjs
+index 9412f9f5..a1b8169c 100644
+--- a/scripts/assess-pilot-flag-plan.mjs
++++ b/scripts/assess-pilot-flag-plan.mjs
+@@ -166,6 +166,7 @@ export const featurePlan=Object.freeze({
+   monitorModelReference:{flags:[...composer,f("OFFICIAL_PRODUCT_SOURCE"),f("MONITOR_OFFICIAL_SOURCE_REVIEW")],platforms:["web","ios"],meta:["creator_product_label_metadata_ready"],check:"Manually selected exact Dell, BenQ or ViewSonic monitor model page; no inferred device identity, condition, generic monitor link or automatic replacement."},
+   everlaneColorReference:{flags:[...composer,f("OFFICIAL_PRODUCT_SOURCE"),f("EVERLANE_OFFICIAL_SOURCE_REVIEW")],platforms:["web","ios"],meta:["creator_product_label_metadata_ready"],check:"Explicit named Everlane style and color page; reviewed inseam-specific parent withheld because stable exact length page not established."},
+   monitorMarkedModel:{flags:[...composer,f("PHOTO_PRODUCT_LABEL"),f("LOCAL_MANUFACTURER_MODEL_REVIEW"),f("LOCAL_MONITOR_MARKED_MODEL_REVIEW"),f("LOCAL_MARKED_MODEL_GUIDANCE")],platforms:["web","ios"],web:label,native:vision,meta:["creator_product_label_metadata_ready"],check:"Physical exact locally read maker and explicit model field. Creator must review/accept; competing/serial/suffix fields abstain, other monitor models remain typed. No automatic fill or provider."},
++  bormioliGlassReference:{flags:[...composer,f("OFFICIAL_PRODUCT_SOURCE"),f("BORMIOLI_OFFICIAL_SOURCE_REVIEW")],platforms:["web","ios"],meta:["creator_product_label_metadata_ready","bormioli_rocco_parents_present"],check:"Exact creator-selected Bormioli glass design/capacity reference; maker may sell grouped sets, no inferred quantity or size."},
+   foodDrinkStarter:{flags:composer,check:"Opt-in Red Bull, Monster, CELSIUS maker-scoped suggestions, default off; do not link a starter product or imply an actual catalog import."},
+   storageReceiptCapture:{flags:[...composer,f("STAGING_STORAGE_RECEIPT_CAPTURE")],meta:["staging_photo_upload_metadata_ready"],check:"Exact selected Staging upload response only, preserve bounded modern documented code when SDK drops it; no raw body or unrelated request. No automatic action."},
+   ledgerTypedCatalogGap:{flags:[...composer,"EXPO_PUBLIC_ENABLE_LEDGER",f("LEDGER_RECOGNITION_DIAGNOSTIC")],meta:["private_ledger_owner_policy_verified"],check:"Signed-in Staging only: completed zero-suggestion typed brand/product check offers fixed optional private diagnostic, no raw terms, photo or caption. Incomplete/limited lookup remains retry, no automatic feedback."},
+diff --git a/scripts/assess-private-pilot-evidence.mjs b/scripts/assess-private-pilot-evidence.mjs
+index 17e24149..a64eaa76 100644
+--- a/scripts/assess-private-pilot-evidence.mjs
++++ b/scripts/assess-private-pilot-evidence.mjs
+@@ -69,6 +69,7 @@ export const reviewProfiles=Object.freeze({
+   reviewedMonitorModelSource:{features:["creatorTaggedElectronics","officialProductReference","monitorModelReference"],groups:[],suites:["monitorDellSourceOn","monitorDellSourceOff","webkitMonitorDellSourceOn","webkitMonitorDellSourceOff","monitorBenqSourceOn","monitorBenqSourceOff","webkitMonitorBenqSourceOn","webkitMonitorBenqSourceOff","monitorBenqGamingSourceOn","monitorBenqGamingSourceOff","webkitMonitorBenqGamingSourceOn","webkitMonitorBenqGamingSourceOff","monitorViewsonicSourceOn","monitorViewsonicSourceOff","webkitMonitorViewsonicSourceOn","webkitMonitorViewsonicSourceOff","monitorViewsonicOfficeSourceOn","monitorViewsonicOfficeSourceOff","webkitMonitorViewsonicOfficeSourceOn","webkitMonitorViewsonicOfficeSourceOff"],nativeSources:["app/(tabs)/upload.tsx","lib/officialProductSource.ts","lib/uploadCatalog.ts","app/[id].tsx","lib/storeLink.ts"],device:["physicalExactMonitorModelReference","physicalMonitorReferenceReplacement","physicalMonitorViewerAndOff"]},
+   reviewedEverlaneColorSource:{features:["reviewedStarterClothing","officialProductReference","everlaneColorReference"],groups:[],suites:["reviewedEverlaneColorSourceOn","reviewedEverlaneColorSourceOff","webkitEverlaneColorSourceOn","webkitEverlaneColorSourceOff"],nativeSources:["app/(tabs)/upload.tsx","lib/officialProductSource.ts","lib/uploadCatalog.ts","app/[id].tsx","lib/storeLink.ts"],device:["physicalEverlaneColorReference","physicalEverlaneInseamWithheld","physicalEverlaneReplacementViewerAndOff"]},
+   reviewedMonitorMarkedModel:{features:["creatorManufacturerModel","creatorTaggedElectronics","monitorMarkedModel","monitorModelReference"],groups:[],suites:["monitorMarkedDellU2723qeOn","monitorMarkedDellU2723qeOff","webkitMonitorMarkedDellU2723qeOn","webkitMonitorMarkedDellU2723qeOff","monitorMarkedDellU3223qeOn","webkitMonitorMarkedDellU3223qeOn","monitorMarkedBenqPd3220uOn","monitorMarkedBenqPd3220uOff","webkitMonitorMarkedBenqPd3220uOn","webkitMonitorMarkedBenqPd3220uOff","monitorMarkedBenqEx3210uOn","webkitMonitorMarkedBenqEx3210uOn","monitorMarkedViewsonicXg321ugOn","monitorMarkedViewsonicXg321ugOff","webkitMonitorMarkedViewsonicXg321ugOn","webkitMonitorMarkedViewsonicXg321ugOff","monitorMarkedViewsonicVx2776On","webkitMonitorMarkedViewsonicVx2776On"],nativeSources:["app/(tabs)/upload.tsx","lib/officialProductSource.ts","app/[id].tsx","lib/storeLink.ts"],device:["physicalMonitorPrintedManualChoice","physicalMonitorNewPhotoRetiresSuggestion","physicalMonitorMarkedOffAndViewer"],nativeDevice:["nativeVisionSwiftCompiledAndLinked","nativeVisionModuleInstalled"]},
++  reviewedBormioliGlassSource:{features:["drinkwarePrintedMakerSafariReview","officialProductReference","bormioliGlassReference"],groups:[],suites:["bormioliRoccoTypedSourceOn","bormioliRoccoTypedSourceOff","webkitBormioliRoccoTypedSourceOn","webkitBormioliRoccoTypedSourceOff","bormioliRoccoPrintedSourceOn","bormioliRoccoPrintedSourceOff","webkitBormioliRoccoPrintedSourceOn","webkitBormioliRoccoPrintedSourceOff"],nativeSources:[],device:["physicalBormioliExactGlassReference","physicalBormioliSetQuantityNotInferred","physicalBormioliSourceRetirementViewerAndOff"]},
+   authSignupResponse:{features:["accountGate"],groups:[],suites:["accountAuthFeedbackRecoversToSignIn","buyerSignupConfirmation","buyerSignupImmediateSession"],nativeSources:["app/sign-in.tsx","hooks/AuthContext.tsx","lib/authAttemptFeedback.ts","lib/supabase.ts","lib/browserAuthAttemptDeadline.ts"],device:["physicalAuthSignupConfirmation","physicalAuthSignupRetry"]},
+   coldAccountRedBullJourney:{features:["accountGate","coldStaticAccountReturn","creatorTaggedEnergy"],groups:[],suites:["coldAccountRedBullCreatorViewer"],nativeSources:[],device:["physicalColdStaticAccountReturn","physicalStalledAccountCheck","physicalCreatorTaggedEnergyBrowse"]},
+   accountCheckNotice:{features:["accountGate"],groups:[],suites:["accountCheckNoticeReload","accountCheckNoticeNatural"],nativeSources:["app/_layout.tsx","lib/accountCheckNotice.ts","hooks/AuthContext.tsx"],device:["physicalStalledAccountCheck","physicalAccountCheckAfterRestart"]},
+@@ -1094,6 +1095,9 @@ const deviceInstructions=Object.freeze({
+   physicalMonitorPrintedManualChoice:"On an independently authorized phone select a synthetic reviewed monitor label and confirm explicit manual product suggestion; photo/ caption and source unchanged until deliberate choose.",
+   physicalMonitorNewPhotoRetiresSuggestion:"Replace the picked image with serial, different maker or suffix; no stale model or automatic tag should remain.",
+   physicalMonitorMarkedOffAndViewer:"Disabled feature must use typed product route. Source remains a separate explicit choice and returning viewer sees exact label; no retailer visit or device identity claim.",
++  physicalBormioliExactGlassReference:"Privately authorized Safari: choose exact glass design and capacity, and deliberately add a source. Printed maker alone cannot infer glass parent.",
++  physicalBormioliSetQuantityNotInferred:"Maker may display sets; confirm no owned quantity or package is inferred.",
++  physicalBormioliSourceRetirementViewerAndOff:"Change to a different capacity/design, old source stays until chosen replacement; returning viewer and off mode remain independent.",
+   physicalRepFitnessStarterAndLink:"On an authorized phone select REP Fitness, narrow the eight manual parent products, confirm Fitness and no inferred variant or price, then explicitly add and change the optional source. Disabled mode and creator-entered link must stay independent.",
+   physicalRepFitnessCategoryWall:"In the authorized populated Fitness wall, select Training and equipment type, then maker and exact parent; Back restores selection and General Training, Recovery and unlinked approved photos remain distinct.",
+   physicalSnowmobileCategoryWall:"In an authorized populated Automotive wall, choose Vehicles, Snowmobiles, each maker and year-specific model; photos narrow at each step, Back restores the filter, and unlinked photos remain broad.",
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index cea8613d..4f700fea 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -35,6 +35,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+   if(["mitutoyo-model-on","mitutoyo-model-off","stanley-model-on","stanley-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+   if(["knipex-workshop","knipex-workshop-off","makita-workshop","makita-workshop-off","stanley-workshop","stanley-workshop-off"].includes(officialPageMode))return officialPageMode;
+  }
++ if(mode==="home-tagged"&&["bormioli-rocco-typed","bormioli-rocco-printed"].includes(knownBrandMode)&&["bormioli-rocco-source","bormioli-rocco-source-off"].includes(officialPageMode))return knownBrandMode+":"+officialPageMode;
+  if(mode==="home-tagged"&&homeCreatorViewerJourney){
+   if(["libbey-source","libbey-source-off","ikea-source","ikea-source-off","riedel-source","riedel-source-off","oxo-source","oxo-source-off"].includes(officialPageMode))return officialPageMode;
+   if(["libbey-manual","libbey-manual-off","bialetti-manual","bialetti-manual-off","glencairn-manual","glencairn-manual-off","anchor-hocking-typed","anchor-hocking-truelock-typed","anchor-hocking-truelock-printed","rubbermaid-brilliance-typed","rubbermaid-brilliance-printed","bormioli-rocco-typed","bormioli-rocco-printed","duralex-typed","duralex-printed","steelcase-manual","steelcase-manual-off","owala-manual-off","owala-manual"].includes(knownBrandMode))return knownBrandMode;
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 049b6c5f..e50ebd6f 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -631,6 +631,14 @@ const baseSuites = Object.freeze({
+   webkitAnchorHockingTrueLockTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"anchor-hocking-truelock-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"anchor-hocking-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   rubbermaidBrillianceTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"rubbermaid-brilliance-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"rubbermaid-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitRubbermaidBrillianceTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"rubbermaid-brilliance-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"rubbermaid-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  bormioliRoccoTypedSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bormioli-rocco-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bormioli-rocco-source",PENCHANT_SMOKE_BORMIOLI_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  bormioliRoccoTypedSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bormioli-rocco-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bormioli-rocco-source-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitBormioliRoccoTypedSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bormioli-rocco-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bormioli-rocco-source",PENCHANT_SMOKE_BORMIOLI_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  webkitBormioliRoccoTypedSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bormioli-rocco-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bormioli-rocco-source-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  bormioliRoccoPrintedSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_DRINKWARE_PRINTED_MAKER:"1",PENCHANT_SMOKE_WEAK_MAKER_GUIDANCE:"on",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bormioli-rocco-printed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bormioli-rocco-source",PENCHANT_SMOKE_BORMIOLI_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  bormioliRoccoPrintedSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_DRINKWARE_PRINTED_MAKER:"1",PENCHANT_SMOKE_WEAK_MAKER_GUIDANCE:"on",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bormioli-rocco-printed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bormioli-rocco-source-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitBormioliRoccoPrintedSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_DRINKWARE_PRINTED_MAKER:"1",PENCHANT_SMOKE_WEAK_MAKER_GUIDANCE:"on",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bormioli-rocco-printed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bormioli-rocco-source",PENCHANT_SMOKE_BORMIOLI_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  webkitBormioliRoccoPrintedSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_DRINKWARE_PRINTED_MAKER:"1",PENCHANT_SMOKE_WEAK_MAKER_GUIDANCE:"on",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bormioli-rocco-printed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bormioli-rocco-source-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   bormioliRoccoTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bormioli-rocco-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bormioli-rocco-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitBormioliRoccoTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bormioli-rocco-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bormioli-rocco-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   duralexTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"duralex-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"duralex-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/report-official-reference-coverage.mjs b/scripts/report-official-reference-coverage.mjs
+index 8cdf5ec7..a6840fa8 100644
+--- a/scripts/report-official-reference-coverage.mjs
++++ b/scripts/report-official-reference-coverage.mjs
+@@ -46,10 +46,19 @@ export function buildOfficialReferenceCoverage(docs,refs,{reviewedUrl=url=>revie
+  }
+  const reviewedHoldRows=[];
+  const scopeClasses={"exact-product-page":"exactPage","manufacturer-parent-product":"parentPage","manufacturer-family-page":"familyPage","manufacturer-order-table":"orderTable"};
+- const candidates={exactPage:0,parentPage:0,familyPage:0,orderTable:0,scopeUnspecified:0,sharedUrl:0,queryOrHash:0,uniqueCleanExactPage:0,explicitReviewHold:0};
+- const sourceUse=new Map();
+- for(const {product:p} of parents.values())if(p.source?.type==="manufacturer"&&validText(p.source.url))
++ const candidates={exactPage:0,parentPage:0,familyPage:0,orderTable:0,scopeUnspecified:0,sharedUrl:0,queryOrHash:0,uniqueCleanExactPage:0,explicitReviewHold:0,baseSharedUrl:0,unclassifiedCleanUniquePage:0};
++ const sourceUse=new Map(),baseSourceUse=new Map(),unclassifiedByBrand=new Map();
++ // Conservative base grouping: a clean URL can share the same page with
++ // another size or package in a query or fragment. Do not treat a literal
++ // URL difference as evidence of an independent product page. This does
++ // not assert redirect equivalence or fetch any page.
++ const sourceBase=value=>{
++  try{const u=new URL(value);if(u.protocol!=="https:"||u.username||u.password||u.port)return null;return u.origin+u.pathname.replace(/\/+$/,"");}catch{return null;}
++ };
++ for(const {product:p} of parents.values())if(p.source?.type==="manufacturer"&&validText(p.source.url)){
+   sourceUse.set(p.source.url,(sourceUse.get(p.source.url)??0)+1);
++  const base=sourceBase(p.source.url);if(base)baseSourceUse.set(base,(baseSourceUse.get(base)??0)+1);
++ }
+  const exactReviewQueue=[];
+  const totals=countRow();
+  for(const [k,{category,brand,product}] of parents){
+@@ -57,27 +66,33 @@ export function buildOfficialReferenceCoverage(docs,refs,{reviewedUrl=url=>revie
+   if(manufacturer&&!hasReference){
+    const scope=Object.hasOwn(scopeClasses,product.source.scope)?scopeClasses[product.source.scope]:"scopeUnspecified";
+    candidates[scope]++;
+-   const shared=(sourceUse.get(product.source.url)??0)>1;
++   const shared=(sourceUse.get(product.source.url)??0)>1,base=sourceBase(product.source.url),baseShared=!!base&&(baseSourceUse.get(base)??0)>1;
+    let clean=false,queryOrHash=false;
+    try{const url=new URL(product.source.url);queryOrHash=Boolean(url.search||url.hash);clean=url.protocol==="https:"&&!url.port&&!url.username&&!url.password&&!queryOrHash&&url.href===product.source.url;}catch{}
+    if(shared)candidates.sharedUrl++;
++   if(baseShared)candidates.baseSharedUrl++;
+    if(queryOrHash)candidates.queryOrHash++;
+    if(withheld.has(k)){candidates.explicitReviewHold++;reviewedHoldRows.push({category,brand:brand.name,parent:product.name,key:product.slug,reason:withheld.get(k)});}
+-   if(scope==="exactPage"&&clean&&!shared&&!withheld.has(k)){
++   if(scope==="scopeUnspecified"&&clean&&!baseShared&&!withheld.has(k)){
++    candidates.unclassifiedCleanUniquePage++;
++    const brandKey=category+"/"+brand.slug,prior=unclassifiedByBrand.get(brandKey)??{category,brand:brand.name,slug:brand.slug,count:0};
++    prior.count++;unclassifiedByBrand.set(brandKey,prior);
++   }
++   if(scope==="exactPage"&&clean&&!baseShared&&!withheld.has(k)){
+     candidates.uniqueCleanExactPage++;
+     exactReviewQueue.push({category,brand:brand.name,slug:brand.slug,parent:product.name,key:product.slug});
+    }
+   }
+   // Wiha, Barbour and television reviewed references require their own flags; no report asserts any
+   // app feature is enabled on the user's phone or hosted project.
+-  const gated=hasReference&&["wiha","barbour","sony","samsung","lg","hisense","as-colour","dell","benq","viewsonic","everlane"].includes(brand.slug);
++  const gated=hasReference&&["wiha","barbour","sony","samsung","lg","hisense","as-colour","dell","benq","viewsonic","everlane","bormioli-rocco"].includes(brand.slug);
+   if(!categoryTotals.has(category))categoryTotals.set(category,countRow());
+   const bk=category+"/"+brand.slug;
+   if(!brandTotals.has(bk))brandTotals.set(bk,{category,brand:brand.name,slug:brand.slug,...countRow()});
+   for(const target of [totals,categoryTotals.get(category),brandTotals.get(bk)])add(target,manufacturer,hasReference,gated);
+  }
+  if(![totals,...categoryTotals.values(),...brandTotals.values()].every(invariant)||["exactPage","parentPage","familyPage","orderTable","scopeUnspecified"].reduce((n,key)=>n+candidates[key],0)!==totals.manufacturerWithoutReviewedReference||candidates.uniqueCleanExactPage!==exactReviewQueue.length)throw Error("Reference totals do not reconcile.");
+- const report={schema:"penchant-local-official-reference-coverage-v1",scope:"reviewed local catalog metadata only",deploymentAuthorized:false,actualDeviceVerified:false,merchantTrafficVerified:false,billingVerified:false,uniqueCatalogBrands:new Set([...parents.values()].map(r=>r.brand.slug)).size,prioritizedReferenceReviewBrands:[...brandTotals.values()].filter(r=>r.manufacturerWithoutReviewedReference>0).sort((a,b)=>b.manufacturerWithoutReviewedReference-a.manufacturerWithoutReviewedReference||a.slug.localeCompare(b.slug)||a.category.localeCompare(b.category)).slice(0,15),totals,unreviewedEvidenceTriage:candidates,reviewedReferenceHolds:reviewedHoldRows.sort((a,b)=>a.key.localeCompare(b.key)),exactPageReviewQueue:exactReviewQueue.sort((a,b)=>a.category.localeCompare(b.category)||a.slug.localeCompare(b.slug)||a.key.localeCompare(b.key)),categories:[...categoryTotals].sort(([a],[b])=>a.localeCompare(b)).map(([category,counters])=>({category,...counters})),caution:"Manufacturer evidence may be family, model or package documentation; an unreviewed reference is not an approved offer. Reviewed optional references are not proof of visits or revenue."};
++ const report={schema:"penchant-local-official-reference-coverage-v1",scope:"reviewed local catalog metadata only",deploymentAuthorized:false,actualDeviceVerified:false,merchantTrafficVerified:false,billingVerified:false,uniqueCatalogBrands:new Set([...parents.values()].map(r=>r.brand.slug)).size,prioritizedReferenceReviewBrands:[...brandTotals.values()].filter(r=>r.manufacturerWithoutReviewedReference>0).sort((a,b)=>b.manufacturerWithoutReviewedReference-a.manufacturerWithoutReviewedReference||a.slug.localeCompare(b.slug)||a.category.localeCompare(b.category)).slice(0,15),totals,unreviewedEvidenceTriage:candidates,unclassifiedSourceReviewBrands:[...unclassifiedByBrand.values()].sort((a,b)=>b.count-a.count||a.category.localeCompare(b.category)||a.slug.localeCompare(b.slug)).slice(0,20),reviewedReferenceHolds:reviewedHoldRows.sort((a,b)=>a.key.localeCompare(b.key)),exactPageReviewQueue:exactReviewQueue.sort((a,b)=>a.category.localeCompare(b.category)||a.slug.localeCompare(b.slug)||a.key.localeCompare(b.key)),categories:[...categoryTotals].sort(([a],[b])=>a.localeCompare(b)).map(([category,counters])=>({category,...counters})),caution:"Manufacturer evidence may be family, model or package documentation; an unreviewed reference is not an approved offer. Unique unclassified URLs remain manual scope candidates, not exact page evidence. Reviewed optional references are not proof of visits or revenue."};
+  return report;
+ }
+ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
+diff --git a/scripts/test-assess-private-pilot-evidence.mjs b/scripts/test-assess-private-pilot-evidence.mjs
+index 11c9d7af..745ac59b 100644
+--- a/scripts/test-assess-private-pilot-evidence.mjs
++++ b/scripts/test-assess-private-pilot-evidence.mjs
+@@ -1906,3 +1906,13 @@ test("monitor locally marked field review cannot substitute ordinary manufacture
+  const exact=native(plan.next.nativeSources,{fixtures:{...ordinary.fixtures,monitorMarkedModel:true}});
+  assert.equal(assessPrivatePilotEvidence({...ios,nativeReceipt:exact}).nativeSources.manufacturerModelFixtureMatched,true);
+ });
++
++test("Bormioli glass source review requires explicit individual capacity and separate printed maker proof",()=>{
++ const options={...opts,profiles:["reviewedBormioliGlassSource"]},pending=assessPrivatePilotEvidence(options);
++ assert.equal(pending.next.browserSuites.length,8);
++ assert.ok(pending.plan.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_BORMIOLI_OFFICIAL_SOURCE_REVIEW"));
++ assert.ok(pending.next.metadata.includes("bormioli_rocco_parents_present"));
++ const local=assessPrivatePilotEvidence({...options,browserFiles:[browser(pending.next.browserSuites)]});
++ assert.equal(local.physicalDeviceIndependentlyVerified,false);assert.equal(local.deploymentAuthorized,false);
++ assert.ok(local.next.physicalDevice.includes("physicalBormioliSetQuantityNotInferred"));
++});
+diff --git a/scripts/test-bormioli-optional-source.mjs b/scripts/test-bormioli-optional-source.mjs
+new file mode 100644
+index 00000000..eb6a9aab
+--- /dev/null
++++ b/scripts/test-bormioli-optional-source.mjs
+@@ -0,0 +1,22 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {spawnSync} from "node:child_process";
++const check=String.raw`
++import assert from "node:assert/strict";
++import doc from "./catalog-data/home/bormioli-rocco.json" with {type:"json"};
++import {officialProductSource,reviewedBormioliGlassParentSource} from "./lib/officialProductSource.ts";
++const on=process.env.EXPO_PUBLIC_PENCHANT_BORMIOLI_OFFICIAL_SOURCE_REVIEW==="1",brand={id:null,slug:"bormioli-rocco",name:"Bormioli Rocco"};
++assert.equal(doc.products.length,10);
++for(const item of doc.products){
++ const p={id:null,key:item.slug,name:item.name,model:null,category:"home"};
++ assert.equal(officialProductSource(brand,p),on?item.source.url:null);
++ assert.equal(reviewedBormioliGlassParentSource(item.source.url),true);
++ for(const altered of [{...p,name:p.name+" Set of 6"},{...p,model:"6"},{...p,barcodeVariant:{id:"fixture",name:"6 glasses"}},{...p,category:"food-drink"}])assert.equal(officialProductSource(brand,altered),null);
++ const id="95500000-0000-4000-8000-000000000002";
++ assert.equal(officialProductSource({...brand,id},{...p,id,key:id}),null);
++}
++`;
++for(const flag of ["0","1"])test("ten exact glass design/capacity page references independently gated, no set inference "+flag,()=>{
++ const r=spawnSync(process.execPath,["--input-type=module","-e",check],{cwd:new URL("../",import.meta.url),encoding:"utf8",env:{...process.env,EXPO_PUBLIC_PENCHANT_BORMIOLI_OFFICIAL_SOURCE_REVIEW:flag}});
++ assert.equal(r.status,0,r.stderr||r.stdout);
++});
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index 4051b183..880853f3 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -186,3 +186,9 @@ test("television marked guidance + deliberate typed source has independent actua
+  for(const officialPageMode of ["television-guide-source-on","television-guide-source-off"])
+  assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode,officialPageMode}),knownBrandMode+":"+officialPageMode);
+ });
++
++test("Bormioli glass reference typed and printed maker routes are distinct from previous no-source cases",()=>{
++ for(const knownBrandMode of ["bormioli-rocco-typed","bormioli-rocco-printed"])
++ for(const officialPageMode of ["bormioli-rocco-source","bormioli-rocco-source-off"])
++ assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{knownBrandMode,officialPageMode}),knownBrandMode+":"+officialPageMode);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 998c7da2..eba4da86 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -772,6 +772,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(process.env.PENCHANT_SMOKE_FOOD_STORAGE_PRINTED_MAKER==="1"?{EXPO_PUBLIC_PENCHANT_LOCAL_FOOD_STORAGE_PRINTED_MAKER_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_DRINKWARE_PRINTED_MAKER==="1"?{EXPO_PUBLIC_PENCHANT_LOCAL_DRINKWARE_PRINTED_MAKER_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_DURALEX_PRINTED_MAKER==="1"?{EXPO_PUBLIC_PENCHANT_LOCAL_DURALEX_PRINTED_MAKER_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
++      ...(process.env.PENCHANT_SMOKE_BORMIOLI_OFFICIAL_SOURCE==="1"?{EXPO_PUBLIC_PENCHANT_BORMIOLI_OFFICIAL_SOURCE_REVIEW:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_WIHA_OFFICIAL_SOURCE==="1"?{EXPO_PUBLIC_PENCHANT_WIHA_OFFICIAL_SOURCE_REVIEW:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_MONITOR_MARKED_MODEL==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_MONITOR_MARKED_MODEL_REVIEW:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_MONITOR_OFFICIAL_SOURCE==="1"?{EXPO_PUBLIC_PENCHANT_MONITOR_OFFICIAL_SOURCE_REVIEW:"1"}:{}),
+@@ -922,7 +923,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(stagePngCopyMode==="preflight"?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_SIZE_PREFLIGHT:"1"}:{}),
+       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+-      ...((["on","fashion","barbour-color","barbour-color-off","as-colour-style","as-colour-style-off","everlane-color","everlane-color-off","television-source","television-source-off","television-guide-source-on","television-guide-source-off","monitor-source","monitor-source-off","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","bissell-vacuum","ordinary-source","ironmaster-source","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","anchor-hocking-no-source","rubbermaid-no-source","bormioli-rocco-no-source","duralex-no-source","wiha-no-source","wiha-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","printer-source","piano-source","guitar-source","mirrorless-source","lens-source","peripheral-source","workshop-storage-source","cycling-source","tent-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...((["on","fashion","barbour-color","barbour-color-off","as-colour-style","as-colour-style-off","everlane-color","everlane-color-off","television-source","television-source-off","television-guide-source-on","television-guide-source-off","monitor-source","monitor-source-off","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","bissell-vacuum","ordinary-source","ironmaster-source","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","anchor-hocking-no-source","rubbermaid-no-source","bormioli-rocco-no-source","bormioli-rocco-source","bormioli-rocco-source-off","duralex-no-source","wiha-no-source","wiha-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","printer-source","piano-source","guitar-source","mirrorless-source","lens-source","peripheral-source","workshop-storage-source","cycling-source","tent-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(["on","conflict","oversize","status-conflict"].includes(stageStorageCaptureMode)?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+       ...((stageOptionalDiagnosticLedger||storageUnknownLedger)?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
+       ...(storageUnknownLedger?{EXPO_PUBLIC_ENABLE_LEDGER:"1"}:{}),
+@@ -20695,7 +20696,7 @@ test(discoveryPhotoRecovery
+             "television-hisense":["Hisense","100QD6QF","65QD6QF","98QM6K","QD6 TV 100QD6QF","QD6 TV 65QD6QF"],
+             "television-tcl":["TCL","98QM6K","65QM7K","100QD6QF","QM6K TV 98QM6K","QM7K TV 65QM7K"],
+             "television-samsung":["Samsung","QN65S90FAFXZA","QN77S90FAFXZA","OLED65C5PUA","S90F OLED TV QN65S90FAFXZA","S90F OLED TV QN77S90FAFXZA"],
+-            "television-lg":["LG","OLED65C5PUA","OLED77C5PUA","QN65S90FAFXZA","C5 OLED TV OLED65C5PUA","C5 OLED TV OLED77C5PUA"],
++            "television-lg":process.env.PENCHANT_SMOKE_MARKED_MODEL_GUIDANCE?["LG","OLED77C5PUA","OLED65C5PUA","QN65S90FAFXZA","C5 OLED TV OLED77C5PUA","C5 OLED TV OLED65C5PUA"]:["LG","OLED65C5PUA","OLED77C5PUA","QN65S90FAFXZA","C5 OLED TV OLED65C5PUA","C5 OLED TV OLED77C5PUA"],
+             "television-sony":["Sony","K-65XR80M2","K-65XR80","OLED77C5PUA","BRAVIA 8 II TV K-65XR80M2","BRAVIA 8 TV K-65XR80"]
+           }[knownBrandMode];
+           const button=name=>page.getByRole("button",{name,exact:true});
+@@ -20703,7 +20704,7 @@ test(discoveryPhotoRecovery
+           const sourcePair={
+             "television-hisense":["https://www.hisense.com/us/en/tv/qd6-series/100-class-hi-qled-4k-fire-tv-100qd6qf",null],
+             "television-samsung":["https://www.samsung.com/us/tvs/oled-tv/65-class-oled-tvs90f-sku-qn65s90fafxza/","https://www.samsung.com/us/tvs/oled-tv/77-class-oled-tvs90f-sku-qn77s90fafxza/"],
+-            "television-lg":["https://www.lg.com/us/tvs/lg-oled65c5pua-oled-4k-tv","https://www.lg.com/us/tvs/lg-oled77c5pua-oled-4k-tv"],
++            "television-lg":model==="OLED77C5PUA"?["https://www.lg.com/us/tvs/lg-oled77c5pua-oled-4k-tv","https://www.lg.com/us/tvs/lg-oled65c5pua-oled-4k-tv"]:["https://www.lg.com/us/tvs/lg-oled65c5pua-oled-4k-tv","https://www.lg.com/us/tvs/lg-oled77c5pua-oled-4k-tv"],
+             "television-sony":["https://electronics.sony.com/tv-video/televisions/all-tvs/p/k65xr80m2","https://electronics.sony.com/tv-video/televisions/all-tvs/p/k65xr80"]
+           }[knownBrandMode];
+           const [expectedSource,alternateSource]=sourcePair??[null,null];
+@@ -20723,6 +20724,17 @@ test(discoveryPhotoRecovery
+             };});
+             const read=async(bytes,name)=>{const before=await page.evaluate(()=>globalThis.__markedModelGuidanceTestReceipts.length);await pickPhoto(bytes,name);await page.waitForFunction(n=>globalThis.__markedModelGuidanceTestReceipts.length>n,before);await denied.waitFor();return page.evaluate(()=>globalThis.__markedModelGuidanceTestReceipts.at(-1));};
+             const checkUnchanged=async()=>{assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),postTitle);assert.equal(await button("Use label suggestion").count(),0);assert.equal(publishWrites,0);assert.equal(await page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}).inputValue(),"");};
++            // Both independent pinned worker receipts showed the 65-inch
++            // LG code is not a strong exact read (Chromium inserted G at
++            // .75; WebKit read the complete code at .78). Keep that real
++            // abstention instead of asserting positive guidance or repairing
++            // digits; independently exercise the exact 77-inch model path.
++            if(knownBrandMode==="television-lg"){
++              const weak=await read(await raster(["LG","MODEL NO. OLED65C5PUA"]),"fixture-lg-weak-65-model.png");
++              assert.ok(weak.some(l=>l.text==="LG"&&l.confidence>=.85));
++              assert.equal(weak.some(l=>l.text==="MODEL NO. OLED65C5PUA"&&l.confidence>=.85),false,JSON.stringify(weak));
++              await guide.waitFor({state:"hidden"});await checkUnchanged();
++            }
+             original=await raster([maker.toUpperCase(),"MODEL NO. "+model]);
+             const receipt=await read(original,"fixture-visible-television-model.png");
+             assert.ok(receipt.some(l=>l.text===maker.toUpperCase()&&l.confidence>=.85));assert.ok(receipt.some(l=>l.text==="MODEL NO. "+model&&l.confidence>=.85));
+@@ -20967,6 +20979,8 @@ test(discoveryPhotoRecovery
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
+         if(["bormioli-rocco-typed","bormioli-rocco-printed"].includes(knownBrandMode)){
++          const sourceOn=officialPageMode==="bormioli-rocco-source",sourceMode=sourceOn||officialPageMode==="bormioli-rocco-source-off";
++          const firstSource="https://bormioliroccous.com/products/bormioli-rocco-rock-bar-13-25-oz-dof-stackable-drinking-glasses-set-of-6",nextSource="https://bormioliroccous.com/products/barshine-13-35-oz-dof-drinking-glasses-set-of-6";
+           const printed=knownBrandMode.endsWith("-printed"),button=name=>page.getByRole("button",{name,exact:true});
+           const wideExact=async (lines,font)=>Buffer.from(await page.evaluate(({lines,font})=>{
+             const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");
+@@ -21010,13 +21024,20 @@ test(discoveryPhotoRecovery
+           await button("Product suggestion: Rock Bar 13.25 oz DOF Glass").press("Enter");
+           await visibleText("Home · Filled from the product").waitFor();
+           const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});await link.waitFor();
+-          assert.equal(await link.inputValue(),"");assert.equal(await button("Add official product page").count(),0);
++          assert.equal(await link.inputValue(),"");
++          if(sourceOn){
++            await visibleText("Official page for the selected glass design and capacity. The maker may sell a set; your photo does not establish how many you own.").waitFor();
++            await button("Add official product page").press("Enter");assert.equal(await link.inputValue(),firstSource);
++          }else assert.equal(await button("Add official product page").count(),0);
+           await button("Change selected product").press("Enter");await search.fill("Barshine 13.35 oz");
+           await button("Product suggestion: Barshine 13.35 oz DOF Glass").press("Enter");
+-          await visibleText("Home · Filled from the product").waitFor();assert.equal(await link.inputValue(),"");
+-          assert.equal(await button("Add official product page").count(),0);assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
+-          await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Bormioli Rocco","Barshine 13.35 oz DOF Glass",{id:null,category:"home",creatorLeaf:"Drinkware"});
+-          completeCreatorEndpoint(knownBrandMode);return;
++          await visibleText("Home · Filled from the product").waitFor();
++          if(sourceOn){
++            assert.equal(await link.inputValue(),firstSource);await visibleText("This official page may describe a different item. Review or remove it before posting.").waitFor();
++            await button("Replace with current official product page").press("Enter");assert.equal(await link.inputValue(),nextSource);
++          }else{assert.equal(await link.inputValue(),"");assert.equal(await button("Add official product page").count(),0);}assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Bormioli Rocco","Barshine 13.35 oz DOF Glass",{id:null,category:"home",creatorLeaf:"Drinkware",...(sourceOn?{url:nextSource,sourceAttempt:true}:{})});
++          completeCreatorEndpoint(sourceMode?knownBrandMode+":"+officialPageMode:knownBrandMode);return;
+         }
+         if(["rubbermaid-brilliance-typed","rubbermaid-brilliance-printed"].includes(knownBrandMode)){
+           const printed=knownBrandMode.endsWith("-printed"),button=name=>page.getByRole("button",{name,exact:true});
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index 52981391..924a709b 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -1,14 +1,14 @@
+ import {test} from "node:test";
+ import assert from "node:assert/strict";
+ import {readFileSync} from "node:fs";
+-import {officialProductSource,reviewedCarharttDetroitParentSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedGamingParentSource,reviewedPrinterParentSource,reviewedPianoParentSource,reviewedGuitarParentSource,reviewedActionCameraParentSource,reviewedCyclingParentSource,reviewedTentParentSource,reviewedSourceForDifferentProduct,reviewedSourceWarningNeeded,nextAcceptedOfficialSource,OFFICIAL_PRODUCT_SOURCE,WIHA_OFFICIAL_SOURCE_REVIEW,BARBOUR_OFFICIAL_SOURCE_REVIEW,TELEVISION_OFFICIAL_SOURCE_REVIEW,AS_COLOUR_OFFICIAL_SOURCE_REVIEW,MONITOR_OFFICIAL_SOURCE_REVIEW,EVERLANE_OFFICIAL_SOURCE_REVIEW,createOfficialSourceChoiceFence,officialProductSourceEnabled} from "../lib/officialProductSource.ts";
++import {officialProductSource,reviewedCarharttDetroitParentSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedGamingParentSource,reviewedPrinterParentSource,reviewedPianoParentSource,reviewedGuitarParentSource,reviewedActionCameraParentSource,reviewedCyclingParentSource,reviewedTentParentSource,reviewedSourceForDifferentProduct,reviewedSourceWarningNeeded,nextAcceptedOfficialSource,OFFICIAL_PRODUCT_SOURCE,WIHA_OFFICIAL_SOURCE_REVIEW,BARBOUR_OFFICIAL_SOURCE_REVIEW,TELEVISION_OFFICIAL_SOURCE_REVIEW,AS_COLOUR_OFFICIAL_SOURCE_REVIEW,MONITOR_OFFICIAL_SOURCE_REVIEW,EVERLANE_OFFICIAL_SOURCE_REVIEW,BORMIOLI_OFFICIAL_SOURCE_REVIEW,createOfficialSourceChoiceFence,officialProductSourceEnabled} from "../lib/officialProductSource.ts";
+ const rows=JSON.parse(readFileSync(new URL("../lib/reviewedOfficialProductPages.json",import.meta.url),"utf8"));
+ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,549);
+- assert.equal(new Set(rows.map(r=>r.url)).size,549);
++ assert.equal(rows.length,559);
++ assert.equal(new Set(rows.map(r=>r.url)).size,559);
+  for(const r of rows){
+    const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="accessories"||r.category==="shoes"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"||r.brand==="valve"||r.brand==="steelcase"||r.brand==="coleman"||r.brand==="msr"||["dell","benq","viewsonic"].includes(r.brand)||r.brand==="hisense"||r.brand==="sigma"||r.brand==="tamron"||r.brand==="insta360"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+@@ -16,7 +16,7 @@ test("reviewed source pages map only exact manufacturer-backed starter identity"
+    assert.equal(found[0].source.type,"manufacturer");
+    assert.equal(found[0].source.market,r.brand==="wera"?"international English":"US");
+    assert.equal(found[0].source.url,r.url);
+-   assert.equal(officialProductSource(brand(r),product(r)),r.brand==="wiha"&&!WIHA_OFFICIAL_SOURCE_REVIEW||r.brand==="barbour"&&!BARBOUR_OFFICIAL_SOURCE_REVIEW||r.brand==="as-colour"&&!AS_COLOUR_OFFICIAL_SOURCE_REVIEW||r.brand==="everlane"&&!EVERLANE_OFFICIAL_SOURCE_REVIEW||["sony","samsung","lg","hisense"].includes(r.brand)&&!TELEVISION_OFFICIAL_SOURCE_REVIEW||["dell","benq","viewsonic"].includes(r.brand)&&!MONITOR_OFFICIAL_SOURCE_REVIEW?null:r.url);
++   assert.equal(officialProductSource(brand(r),product(r)),r.brand==="wiha"&&!WIHA_OFFICIAL_SOURCE_REVIEW||r.brand==="barbour"&&!BARBOUR_OFFICIAL_SOURCE_REVIEW||r.brand==="as-colour"&&!AS_COLOUR_OFFICIAL_SOURCE_REVIEW||r.brand==="everlane"&&!EVERLANE_OFFICIAL_SOURCE_REVIEW||r.brand==="bormioli-rocco"&&!BORMIOLI_OFFICIAL_SOURCE_REVIEW||["sony","samsung","lg","hisense"].includes(r.brand)&&!TELEVISION_OFFICIAL_SOURCE_REVIEW||["dell","benq","viewsonic"].includes(r.brand)&&!MONITOR_OFFICIAL_SOURCE_REVIEW?null:r.url);
+    assert.equal(new URL(r.url).protocol,"https:");
+    assert.equal(new URL(r.url).search,"");
+    assert.equal(new URL(r.url).hash,"");
+@@ -58,7 +58,7 @@ test("reviewed Fashion references preserve exact garment and never claim variant
+  assert.equal(garmentRows.length,69);
+  assert.equal(new Set(garmentRows.map(r=>r.brand)).size,11);
+  for(const r of garmentRows){
+-  assert.equal(officialProductSource(brand(r),product(r)),r.brand==="barbour"&&!BARBOUR_OFFICIAL_SOURCE_REVIEW||r.brand==="as-colour"&&!AS_COLOUR_OFFICIAL_SOURCE_REVIEW||r.brand==="everlane"&&!EVERLANE_OFFICIAL_SOURCE_REVIEW||["sony","samsung","lg","hisense"].includes(r.brand)&&!TELEVISION_OFFICIAL_SOURCE_REVIEW||["dell","benq","viewsonic"].includes(r.brand)&&!MONITOR_OFFICIAL_SOURCE_REVIEW?null:r.url);
++  assert.equal(officialProductSource(brand(r),product(r)),r.brand==="barbour"&&!BARBOUR_OFFICIAL_SOURCE_REVIEW||r.brand==="as-colour"&&!AS_COLOUR_OFFICIAL_SOURCE_REVIEW||r.brand==="everlane"&&!EVERLANE_OFFICIAL_SOURCE_REVIEW||r.brand==="bormioli-rocco"&&!BORMIOLI_OFFICIAL_SOURCE_REVIEW||["sony","samsung","lg","hisense"].includes(r.brand)&&!TELEVISION_OFFICIAL_SOURCE_REVIEW||["dell","benq","viewsonic"].includes(r.brand)&&!MONITOR_OFFICIAL_SOURCE_REVIEW?null:r.url);
+   assert.equal(officialProductSource(brand(r),{...product(r),barcodeVariant:{id:"fixture",name:"size 12"}}),null);
+  }
+  for(const k of ["patagonia-nano-puff-jacket","carhartt-b01-double-front-work-dungaree","carhartt-womens-ashland-double-front-pants-105999"])
+@@ -180,10 +180,10 @@ test("Rogue Fitness source choices require exact reviewed parent, not finish, cu
+ });
+ 
+ test("Home maker references keep specific kitchen and furniture choices separate",()=>{
+- const home=rows.filter(r=>r.category==="home");assert.equal(home.length,96);
++ const home=rows.filter(r=>r.category==="home");assert.equal(home.length,106);
+  for(const r of home){
+   const b=brand(r),p=product(r);
+-  assert.equal(officialProductSource(b,p),r.url);
++  assert.equal(officialProductSource(b,p),r.brand==="bormioli-rocco"&&!BORMIOLI_OFFICIAL_SOURCE_REVIEW?null:r.url);
+   assert.equal(officialProductSource(b,{...p,name:p.name+" bundle"}),null);
+   assert.equal(officialProductSource(b,{...p,barcodeVariant:{id:"fixture",name:"color"}}),null);
+   const id="90000000-0000-4000-8000-000000000001";
+diff --git a/scripts/test-official-reference-coverage.mjs b/scripts/test-official-reference-coverage.mjs
+index cbd1cbb7..ee47fbf1 100644
+--- a/scripts/test-official-reference-coverage.mjs
++++ b/scripts/test-official-reference-coverage.mjs
+@@ -7,11 +7,11 @@ import refs from "../lib/reviewedOfficialProductPages.json" with {type:"json"};
+ test("real local source reference report reconciles exact parent identities, gated Wiha and Barbour links and distinct evidence gaps",()=>{
+  const r=buildOfficialReferenceCoverage(readRepositoryVisualCatalog(),refs,{holds});
+  assert.equal(r.totals.catalogParents,1791);assert.equal(r.uniqueCatalogBrands,281);
+- assert.equal(r.totals.reviewedReferences,549);assert.equal(r.totals.separatelyGatedReferences,51);
++ assert.equal(r.totals.reviewedReferences,559);assert.equal(r.totals.separatelyGatedReferences,61);
+  assert.equal(r.totals.manufacturerEvidence+r.totals.noManufacturerEvidence,r.totals.catalogParents);
+  assert.equal(r.totals.reviewedReferences+r.totals.manufacturerWithoutReviewedReference,r.totals.manufacturerEvidence);
+- assert.equal(r.categories.reduce((n,x)=>n+x.reviewedReferences,0),549);
+- assert.equal(r.unreviewedEvidenceTriage.uniqueCleanExactPage,0);assert.equal(r.unreviewedEvidenceTriage.explicitReviewHold,1);assert.equal(r.reviewedReferenceHolds[0].key,"everlane-womens-utility-straight-leg-pant-black-26-5");
++ assert.equal(r.categories.reduce((n,x)=>n+x.reviewedReferences,0),559);
++ assert.equal(r.unreviewedEvidenceTriage.uniqueCleanExactPage,0);assert.equal(r.unreviewedEvidenceTriage.explicitReviewHold,1);assert.equal(r.unreviewedEvidenceTriage.baseSharedUrl,72);assert.equal(r.unreviewedEvidenceTriage.unclassifiedCleanUniquePage,139);assert.equal(r.reviewedReferenceHolds[0].key,"everlane-womens-utility-straight-leg-pant-black-26-5");
+  assert.ok(r.prioritizedReferenceReviewBrands.every(x=>x.manufacturerWithoutReviewedReference>0));
+  for(const key of ["deploymentAuthorized","actualDeviceVerified","merchantTrafficVerified","billingVerified"])assert.equal(r[key],false);
+  assert.doesNotMatch(JSON.stringify(r),/https?:\/\/|user_id|session_token|billing_amount/);
+@@ -37,7 +37,7 @@ test("unreviewed reference queue separates documented scope from link quality, n
+    product("unknown",undefined,"https://fixture.invalid/unknown"),
+  ]};
+  const result=buildOfficialReferenceCoverage([doc],[]);
+- assert.deepEqual(result.unreviewedEvidenceTriage,{exactPage:3,parentPage:1,familyPage:1,orderTable:1,scopeUnspecified:1,sharedUrl:2,queryOrHash:2,uniqueCleanExactPage:1,explicitReviewHold:0});
++ assert.deepEqual(result.unreviewedEvidenceTriage,{exactPage:3,parentPage:1,familyPage:1,orderTable:1,scopeUnspecified:1,sharedUrl:2,queryOrHash:2,uniqueCleanExactPage:1,explicitReviewHold:0,baseSharedUrl:2,unclassifiedCleanUniquePage:1});
+  assert.deepEqual(result.exactPageReviewQueue,[{category:"home",brand:"Maker",slug:"maker",parent:"clean-exact",key:"clean-exact"}]);
+  assert.doesNotMatch(JSON.stringify(result),/https?:\/\//);
+ });
+@@ -54,3 +54,21 @@ test("explicit exact-page hold removes a queue entry but never creates an approv
+  assert.throws(()=>buildOfficialReferenceCoverage([doc],[],{holds:[hold,hold]}),/Invalid reference review hold/);
+  assert.throws(()=>buildOfficialReferenceCoverage([doc],[],{holds:[{...hold,key:"unknown"}]}),/Invalid reference review hold/);
+ });
++
++test("base grouping detects clean versus variant URLs without calling them an exact reviewed offer",()=>{
++ const product=(slug,scope,url)=>({slug,name:slug,source:{type:"manufacturer",scope,url}});
++ const doc={category:"home",brand:{slug:"fixture",name:"Fixture"},products:[
++  product("clean","exact-product-page","https://fixture.invalid/shape/"),
++  product("variant","scope unspecified","https://fixture.invalid/shape?variant=2"),
++  product("alternate","manufacturer-family-page","https://fixture.invalid/shape#details"),
++  product("unknown",undefined,"https://fixture.invalid/independent"),
++ ]};
++ const r=buildOfficialReferenceCoverage([doc],[]);
++ assert.equal(r.unreviewedEvidenceTriage.sharedUrl,0);
++ assert.equal(r.unreviewedEvidenceTriage.baseSharedUrl,3);
++ assert.equal(r.unreviewedEvidenceTriage.explicitReviewHold,0);
++ assert.equal(r.unreviewedEvidenceTriage.uniqueCleanExactPage,0);
++ assert.equal(r.unreviewedEvidenceTriage.unclassifiedCleanUniquePage,1);
++ assert.deepEqual(r.unclassifiedSourceReviewBrands,[{category:"home",brand:"Fixture",slug:"fixture",count:1}]);
++ assert.equal(r.totals.reviewedReferences,0);assert.doesNotMatch(JSON.stringify(r),/https?:\/\//);
++});

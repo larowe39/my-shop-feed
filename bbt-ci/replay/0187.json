@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 350,
+    "name": "Verify ten named glass references, base source grouping and LG safe abstention",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/bormioli-reference-lg-safe-abstention\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"b8a71d226ee8e343253809498382551f683f4e76\" and m[\"baseSource\"]==\"d661f5f547d7e9cd26b65a5b17a343fb5d925de2\"\nassert m[\"baseOverlaySha256\"]==\"45e431ecc3380b84cecc432490fffe768250c0022ddfe6caaab5bb670436929f\"\nassert len(m[\"files\"])==16 and sha(patch)==m[\"patchSha256\"]==\"b000509bc0feb68f106ea7a4c2da7e8729c2249d047fa8198ebb2d9b409b51c4\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact ten named glass references, base source grouping and LG safe abstention overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "a97a798c9d7bf48247d222d2be285f6056ab0224b4e1982437b9bab73db5b884"
+  }
+]
