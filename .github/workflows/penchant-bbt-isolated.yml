@@ -22,93 +22,45 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Hisense100 marked television manual on chromium
+          - group: duralexTypedSourceOn
             engine: chromium
             mode: app
-            suites: "televisionMarkedHisense100On"
-          - group: Hisense100 marked television manual off chromium
+            suites: "duralexTypedSourceOn"
+          - group: duralexTypedSourceOff
             engine: chromium
             mode: app
-            suites: "televisionMarkedHisense100Off"
-          - group: Hisense100 marked television manual on webkit
+            suites: "duralexTypedSourceOff"
+          - group: webkitDuralexTypedSourceOn
             engine: webkit
             mode: app
-            suites: "webkitTelevisionMarkedHisense100On"
-          - group: Hisense100 marked television manual off webkit
+            suites: "webkitDuralexTypedSourceOn"
+          - group: webkitDuralexTypedSourceOff
             engine: webkit
             mode: app
-            suites: "webkitTelevisionMarkedHisense100Off"
-          - group: Sony8 marked television manual on chromium
+            suites: "webkitDuralexTypedSourceOff"
+          - group: duralexPrintedSourceOn
             engine: chromium
             mode: app
-            suites: "televisionMarkedSony8On"
-          - group: Sony8 marked television manual on webkit
-            engine: webkit
-            mode: app
-            suites: "webkitTelevisionMarkedSony8On"
-          - group: Sony8II marked television manual on chromium
+            suites: "duralexPrintedSourceOn"
+          - group: duralexPrintedSourceOff
             engine: chromium
             mode: app
-            suites: "televisionMarkedSony8IIOn"
-          - group: Sony8II marked television manual off chromium
-            engine: chromium
-            mode: app
-            suites: "televisionMarkedSony8IIOff"
-          - group: Sony8II marked television manual on webkit
+            suites: "duralexPrintedSourceOff"
+          - group: webkitDuralexPrintedSourceOn
             engine: webkit
             mode: app
-            suites: "webkitTelevisionMarkedSony8IIOn"
-          - group: Sony8II marked television manual off webkit
+            suites: "webkitDuralexPrintedSourceOn"
+          - group: webkitDuralexPrintedSourceOff
             engine: webkit
             mode: app
-            suites: "webkitTelevisionMarkedSony8IIOff"
-          - group: Samsung77 marked television manual on chromium
-            engine: chromium
-            mode: app
-            suites: "televisionMarkedSamsung77On"
-          - group: Samsung77 marked television manual off chromium
-            engine: chromium
-            mode: app
-            suites: "televisionMarkedSamsung77Off"
-          - group: Samsung77 marked television manual on webkit
-            engine: webkit
-            mode: app
-            suites: "webkitTelevisionMarkedSamsung77On"
-          - group: Samsung77 marked television manual off webkit
-            engine: webkit
-            mode: app
-            suites: "webkitTelevisionMarkedSamsung77Off"
-          - group: Lg77 marked television manual on chromium
-            engine: chromium
-            mode: app
-            suites: "televisionMarkedLg77On"
-          - group: Lg77 marked television manual off chromium
-            engine: chromium
-            mode: app
-            suites: "televisionMarkedLg77Off"
-          - group: Lg77 marked television manual on webkit
-            engine: webkit
-            mode: app
-            suites: "webkitTelevisionMarkedLg77On"
-          - group: Lg77 marked television manual off webkit
-            engine: webkit
-            mode: app
-            suites: "webkitTelevisionMarkedLg77Off"
-          - group: Exact TV manual proposal and native receipt policies
+            suites: "webkitDuralexPrintedSourceOff"
+          - group: Duralex exact source and television guidance regression policies
             engine: none
             mode: policy
             suites: ""
-          - group: Paired native exact television marked consuming paths
+          - group: Paired native optional source consuming paths
             engine: none
             mode: native
-            suites: ""
-          - group: Actual five reviewed local television fields Chromium
-            engine: chromium
-            mode: worker
-            suites: ""
-          - group: Actual five reviewed local television fields WebKit
-            engine: webkit
-            mode: worker
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -117,11 +69,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 351 exact pinned synthetic source verifications
+      - name: Replay 352 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 ac2a8988c8245f8873e1e3914646c7e3ba324c446a4b3a0c7e27fbad4cccf6c8 --count 351
+          python3 bbt-ci/replay/replay.py --sha256 b50021cd2768f0101d81c44e22d9bc4e1358b115f603820f799ffc6ef7f94ba1 --count 352
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -138,11 +90,13 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact TV manual proposal and native receipt policies
+      - name: Verify exact mug source and television guidance regression policies
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm run catalog:test
+          node --test scripts/test-duralex-optional-source.mjs scripts/test-bormioli-optional-source.mjs scripts/test-official-product-source.mjs scripts/test-official-reference-coverage.mjs
+          EXPO_PUBLIC_PENCHANT_DURALEX_OFFICIAL_SOURCE_REVIEW=1 node --test scripts/test-official-product-source.mjs
           node --test scripts/test-television-marked-model-review.mjs scripts/test-monitor-marked-model-review.mjs scripts/test-unconfirmed-marked-model-guidance.mjs scripts/test-reviewed-manufacturer-model-text.mjs scripts/test-check-native-pilot.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
           EXPO_PUBLIC_PENCHANT_LOCAL_TELEVISION_MARKED_MODEL_REVIEW=1 EXPO_PUBLIC_PENCHANT_LOCAL_MONITOR_MARKED_MODEL_REVIEW=1 EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=1 EXPO_PUBLIC_PENCHANT_LOCAL_MARKED_MODEL_GUIDANCE=1 node --test scripts/test-television-marked-model-review.mjs scripts/test-monitor-marked-model-review.mjs scripts/test-unconfirmed-marked-model-guidance.mjs
           EXPO_PUBLIC_PENCHANT_LOCAL_TELEVISION_MARKED_MODEL_REVIEW=0 EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=1 EXPO_PUBLIC_PENCHANT_LOCAL_MARKED_MODEL_GUIDANCE=1 node --test scripts/test-television-marked-model-review.mjs scripts/test-unconfirmed-marked-model-guidance.mjs
@@ -202,6 +156,7 @@ jobs:
           EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW: "1"
           EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY: "1"
           EXPO_PUBLIC_PENCHANT_PHOTO_PRODUCT_LABEL: "1"
+          EXPO_PUBLIC_PENCHANT_DURALEX_OFFICIAL_SOURCE_REVIEW: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --manufacturer-model-fixture --monitor-marked-model-fixture --television-marked-model-fixture --official-product-source-fixture "app/(tabs)/upload.tsx" components/TaggedUploadFields.tsx lib/officialProductSource.ts lib/storeLink.ts "app/[id].tsx" lib/uploadCatalog.ts
+          node scripts/check-native-pilot.mjs --official-product-source-fixture "app/(tabs)/upload.tsx" components/TaggedUploadFields.tsx lib/officialProductSource.ts lib/storeLink.ts "app/[id].tsx" lib/uploadCatalog.ts

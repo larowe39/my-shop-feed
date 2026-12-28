@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 352,
+    "name": "Verify Duralex exact mug references and weak television guidance policy",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/duralex-exact-mugs-holds\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"5b50711175b8924c2a80ea15a6ad8bd5e3bfb9f9\" and m[\"baseSource\"]==\"468778261dc825c5776c745ffcc97ea350c4eb27\"\nassert m[\"baseOverlaySha256\"]==\"ca2b1366c89871e28aa65d4c5528dedb8b4aca37cc746d8b624c9ad1dff20974\"\nassert len(m[\"files\"])==13 and sha(patch)==m[\"patchSha256\"]==\"99fbd79c9ecda3db54ac4fc98f832d6c5082806d305eb0279536ed6fb46e164b\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact Duralex exact mug references and weak television guidance policy overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "b8e1df231eb0b8eaf35a3b8b633c6db52919501a9e2c8dc8e0b1a0351fc5ed63"
+  }
+]
