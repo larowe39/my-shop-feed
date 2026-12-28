@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 374,
+    "name": "Retain exact local barcode variant rather than name-only catalog promotion",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/local-barcode-variant-parent-upgrade-fence\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"18919f2d4f917fd5dee2c67e92259e060b4732b3\" and m[\"baseSource\"]==\"6a88cb7de6cdfc34c97d153b60b3ee5027f91d8f\"\nassert m[\"baseOverlaySha256\"]==\"02851ee74516a5ef675888b6d92b759c42a79dd0c76d399f0a99d0b3d6c92f4c\"\nassert len(m[\"files\"])==9 and sha(patch)==m[\"patchSha256\"]==\"0b52b2c0e6c818cd38aa031901109a2899a8c6e0d43978841ab874358452b748\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact Retain exact local barcode variant rather than name-only catalog promotion overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "3205c3f7dc1242cba216171d964888eddfec371dd6d66429fa88d2e1059795eb"
+  }
+]
