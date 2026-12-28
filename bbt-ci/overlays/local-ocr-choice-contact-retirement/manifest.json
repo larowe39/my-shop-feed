@@ -1,0 +1,68 @@
+{
+  "sourceCommit": "0fb0402bd8b0889cd81b1010e65b3c42a641b664",
+  "baseSource": "fe2f52dc8ac8699a3373eaedee6c68bf233f5d89",
+  "baseOverlaySha256": "ddf54d566eaea440e3d07b9b1914c67d6fbae5f25b7025ce0d6b31c906d1674a",
+  "patchSha256": "b2ee6c87f6eff8ff47674a9ae9de26ac7ffc5db5c56469561bdc0375581ee2b8",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "aec901fe3123dea74a35a330a5a36c788c67b5f55c1c794bd539dc77f6b38d0c",
+      "afterSha256": "07ff95f13a87e576bf31ec50753c1d3590884ffa04a5dab608950018f8796a29"
+    },
+    {
+      "path": "components/LocalNativeLabelReview.ios.tsx",
+      "beforeSha256": "c3d3ab92214fd3133a82d2a313ebc9a140297c76a061b48495666d73fb1f43e6",
+      "afterSha256": "a02d9094fa15cb835f47e6745a06e5d03e105320822188572a26a641a55af45a"
+    },
+    {
+      "path": "components/LocalWebLabelReview.web.tsx",
+      "beforeSha256": "08965b64d6b8c0fc5770122ebea10506e09e54384f3d0948c5bf5a30601ed6a4",
+      "afterSha256": "3a1abf12b19c31b89e3f29bfa32ceee566dbf9b1a81d661c8c619723d85f3096"
+    },
+    {
+      "path": "hooks/useRecognitionChoiceContact.ts",
+      "beforeSha256": null,
+      "afterSha256": "d91ce26d244414dc45c12ad0a82288ae627f13dfdf00292c1af4ee635da5b685"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "fd3243e94c45cf859f32b828ce031840ef8cd48fe64b02cbeb5e131848ef4c5c",
+      "afterSha256": "7b884472506f51d90a7415b9fb0b0b6c0e61f8735954cc73e0e66844e54b06da"
+    },
+    {
+      "path": "scripts/check-native-pilot.mjs",
+      "beforeSha256": "bd035362a190c514283a697d109ec7a1c0654cb00858a491573a4db7c1911781",
+      "afterSha256": "14e5b900e5bec9fe9d388c2563109bcc3356614ae095d4c89a23528e540b927e"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "51b25499515baad45062076631b128826c030bf76f42e1f585c21b9a03158c9e",
+      "afterSha256": "505865397d6919a2c10361118ee49f1fd67d6e3f838f171b2ad7fbae70a25789"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "8596e883ba79563267fe99cad822d4846b08dc7f59a66f820558d7c654bc8e5b",
+      "afterSha256": "1fffe6c7164aafb2be1234f2c75be1c604d4bb19c696386c07c3cdd5de2cdf84"
+    },
+    {
+      "path": "scripts/test-check-native-pilot.mjs",
+      "beforeSha256": "b5ff1322e4574211be616576af0ae67966bc52ff4e87265df7a27f1914f948c2",
+      "afterSha256": "1c43a40934bbaad9e00c26a74a628414603fc2089cd2fee5a1cd84dc60b92c7c"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "2ec548e42aafc76867d827eab3a727c3a4580dc048c33b17f870ee18fe9668e7",
+      "afterSha256": "c275b594934b7ef8a3d82037778c2e2f7003254f28db4f09c4ca9af0b7f14c9e"
+    },
+    {
+      "path": "scripts/test-local-recognition-choice-contact.mjs",
+      "beforeSha256": null,
+      "afterSha256": "14f1db13fc48991b82bb6b129cfa9810a752e4475f808be1580d4d2bc49d6c57"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "733ebd7f005e97a6052feb2ae4f6e2c061bf13b0d8f06f6be1af1752917c01c3",
+      "afterSha256": "d1a5b4354af60ff22ab31ad218ad488485657a9e4031cadac6bd1fa6e36b99a0"
+    }
+  ]
+}

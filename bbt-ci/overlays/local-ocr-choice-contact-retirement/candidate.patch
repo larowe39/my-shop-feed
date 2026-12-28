@@ -1,0 +1,575 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index 8fb6ac0b9663a95a770ed3d74d9dc267eab73d66..92f278160ecb630308f6f41ba8a16e7918bd317c 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -668,9 +668,13 @@ function SignedInUpload() {
+     }
+   };
+ 
++  // Local label callbacks may outlive a same-owner credential refresh or
++  // a replacement photo. They must match the actual current draft, not
++  // simply the same account ID or an older rendered blank form.
++  const localRecognitionDraftCurrent=()=>barcodeReferenceStillCurrent({photo,ownerId,marker:session?.access_token},automaticBarcodePolicy.current)&&
++    currentOwnerId.current===ownerId&&uploadFocused.current&&!submitLock.current&&pendingPickerAttempt.current===null;
+   const applyKnownPrintedBrand=(nextBrand:UploadBrand)=>{
+-    if(!LOCAL_KNOWN_BRAND_REVIEW||!ownerId||!session?.access_token||nextBrand.id!==null||submitLock.current||!uploadFocused.current||pendingPickerAttempt.current!==null||
+-       currentOwnerId.current!==ownerId||brand.trim()||taggedBrand||taggedProduct||manualProductLabel.trim())return false;
++    if(!LOCAL_KNOWN_BRAND_REVIEW||!localRecognitionDraftCurrent()||nextBrand.id!==null||brand.trim()||taggedBrand||taggedProduct||manualProductLabel.trim())return false;
+     if(isNameHintSlug(nextBrand.slug)&&(!LOCAL_PRINTED_NAME_HINT_REVIEW||!isReviewedBrandNameHint(nextBrand)))return false;
+     setBrand(nextBrand.name);setTaggedBrand(nextBrand);setTaggedProduct(null);setStarterUpgrade(null);
+     setAutoBarcodeReceipt(null);setPhotoCaptionOffer(null);clearError("brand");return true;
+@@ -1753,7 +1757,7 @@ function SignedInUpload() {
+                       selectedCategory={selectedCategory} catalogCategories={VISUAL_REVIEW_CATEGORIES}
+                       onUseKnownBrand={LOCAL_KNOWN_BRAND_REVIEW?applyKnownPrintedBrand:undefined}
+                       onApplyExactCatalog={LOCAL_IOS_VISION_EXACT_CATALOG&&LOCAL_IOS_VISION_PRINTED_PAIR&&PHOTO_PRODUCT_LABEL_ENABLED?(nextBrand,nextProduct)=>{
+-                        if(submitLock.current||!uploadFocused.current||pendingPickerAttempt.current!==null||currentOwnerId.current!==ownerId||
++                        if(!localRecognitionDraftCurrent()||
+                           brand.trim()||taggedBrand||taggedProduct||manualProductLabel.trim()||!nextProduct.id||
+                           !nextProduct.category||(selectedCategory&&selectedCategory!==nextProduct.category))return false;
+                         setBrand(nextBrand.name);setTaggedBrand(nextBrand);setTaggedProduct(nextProduct);setStarterUpgrade(null);
+@@ -1761,8 +1765,7 @@ function SignedInUpload() {
+                       }:undefined}
+                       onUsePrintedDetails={LOCAL_IOS_VISION_PRINTED_PAIR&&PHOTO_PRODUCT_LABEL_ENABLED?(value)=>{
+                         const details=validatePrintedTextDetails(value);
+-                        if(!details||submitLock.current||!uploadFocused.current||pendingPickerAttempt.current!==null||
+-                          currentOwnerId.current!==ownerId||brand.trim()||taggedBrand||taggedProduct||manualProductLabel.trim())return false;
++                        if(!details||!localRecognitionDraftCurrent()||brand.trim()||taggedBrand||taggedProduct||manualProductLabel.trim())return false;
+                         setBrand(details.brand??"");setTaggedBrand(null);setTaggedProduct(null);
+                         setManualProductLabel(details.product??"");setOmitProductLabel(false);setProductLabelUnavailable(false);
+                         setStarterUpgrade(null);setAutoBarcodeReceipt(null);setPhotoCaptionOffer(null);
+@@ -1773,7 +1776,7 @@ function SignedInUpload() {
+                           currentOwnerId.current!==ownerId||submitLock.current)return false;
+                         return autoScannedPhotos.current.claim(photo);
+                       }} onApply={({brand:nextBrand,product:nextProduct},automatic)=>{
+-                        if(submitLock.current||!uploadFocused.current||pendingPickerAttempt.current!==null||currentOwnerId.current!==ownerId||
++                        if(!localRecognitionDraftCurrent()||
+                           brand.trim()||taggedBrand||taggedProduct||manualProductLabel.trim()||(selectedCategory&&selectedCategory!==nextProduct.category))return false;
+                         setBrand(nextBrand.name);setTaggedBrand(nextBrand);setTaggedProduct(nextProduct);setStarterUpgrade(null);
+                         setAutoBarcodeReceipt(automatic?{photo,brandName:nextBrand.name,productId:nextProduct.key,source:"native-label"}:null);setPhotoCaptionOffer(null);clearError("brand");clearError("category");return true;
+@@ -1791,7 +1794,7 @@ function SignedInUpload() {
+                       catalogCategories={VISUAL_REVIEW_CATEGORIES} catalogAccountMarker={session?.access_token}
+                       onUseKnownBrand={LOCAL_KNOWN_BRAND_REVIEW?applyKnownPrintedBrand:undefined}
+                       onApplyExactCatalog={PRINTED_EXACT_CATALOG_REVIEW?(nextBrand,nextProduct)=>{
+-                        if(submitLock.current||!uploadFocused.current||pendingPickerAttempt.current!==null||currentOwnerId.current!==ownerId||
++                        if(!localRecognitionDraftCurrent()||
+                           brand.trim()||taggedBrand||taggedProduct||manualProductLabel.trim()||!nextProduct.id||
+                           !nextProduct.category||(selectedCategory&&selectedCategory!==nextProduct.category))return false;
+                         setBrand(nextBrand.name);setTaggedBrand(nextBrand);setTaggedProduct(nextProduct);
+@@ -1800,23 +1803,20 @@ function SignedInUpload() {
+                       }:undefined}
+                       onUsePrintedBrandText={LOCAL_PRINTED_TEXT_REVIEW ? (text) => {
+                         const manual = validatePrintedBrandText(text);
+-                        if (!manual || submitLock.current || !uploadFocused.current || pendingPickerAttempt.current !== null ||
+-                            currentOwnerId.current !== ownerId || brand.trim() || taggedBrand || taggedProduct) return;
++                        if (!manual || !localRecognitionDraftCurrent() || brand.trim() || taggedBrand || taggedProduct) return;
+                         setBrand(manual); setTaggedBrand(null); setTaggedProduct(null); setStarterUpgrade(null);
+                         offerCatalogCaption("", null); clearError("brand");
+                       } : undefined}
+                       onUsePrintedTextDetails={LOCAL_PRINTED_TEXT_REVIEW&&LOCAL_PRINTED_PRODUCT_TEXT_REVIEW&&PHOTO_PRODUCT_LABEL_ENABLED?(value)=>{
+                         const details=validatePrintedTextDetails(value);
+-                        if(!details||submitLock.current||!uploadFocused.current||pendingPickerAttempt.current!==null||
+-                          currentOwnerId.current!==ownerId||brand.trim()||taggedBrand||taggedProduct||manualProductLabel.trim())return;
++                        if(!details||!localRecognitionDraftCurrent()||brand.trim()||taggedBrand||taggedProduct||manualProductLabel.trim())return;
+                         // Explicit transcription, not a catalog match. Preserve caption, category and URL.
+                         setBrand(details.brand??"");setTaggedBrand(null);setTaggedProduct(null);
+                         setManualProductLabel(details.product??"");setOmitProductLabel(false);setProductLabelUnavailable(false);setStarterUpgrade(null);
+                         offerCatalogCaption("",null);clearError("brand");clearError("product_label");
+                       }:undefined}
+                       onApply={({ brand: nextBrand, product: nextProduct },automatic) => {
+-                        if (submitLock.current || !uploadFocused.current || pendingPickerAttempt.current !== null ||
+-                            currentOwnerId.current !== ownerId || brand.trim() || taggedBrand || taggedProduct || (PHOTO_PRODUCT_LABEL_ENABLED&&!!manualProductLabel.trim()) ||
++                        if (!localRecognitionDraftCurrent() || brand.trim() || taggedBrand || taggedProduct || (PHOTO_PRODUCT_LABEL_ENABLED&&!!manualProductLabel.trim()) ||
+                             (selectedCategory && selectedCategory !== nextProduct.category)) return;
+                         setBrand(nextBrand.name);
+                         setTaggedBrand(nextBrand);
+diff --git a/components/LocalNativeLabelReview.ios.tsx b/components/LocalNativeLabelReview.ios.tsx
+index 1e19802c7e431ef913deee357086a950daa1e583..7b1b1e36a1dd1fa64d3a769358e843f275e217af 100644
+--- a/components/LocalNativeLabelReview.ios.tsx
++++ b/components/LocalNativeLabelReview.ios.tsx
+@@ -1,3 +1,4 @@
++import {useRecognitionChoiceContact} from "../hooks/useRecognitionChoiceContact";
+ import {unconfirmedMarkedModelHelp} from "../lib/localMarkedModelGuidance";
+ import {isReviewedBrandNameHint} from "../lib/reviewedBrandNameHints";
+ import {FOREGROUND_PRINTED_PRODUCT_REVIEW} from "../lib/foregroundPrintedProductReview";
+@@ -63,11 +64,14 @@ export function LocalNativeLabelReview({photo,accountMarker,disabled:externallyD
+  const [exactStatus,setExactStatus]=useState<"idle"|"checking"|"none"|"ambiguous"|"conflict"|"ready">("idle");
+  const [exactPick,setExactPick]=useState<{scope:ReviewScope;brand:UploadBrand;product:UploadProduct}|null>(null);
+  const diagnosticReceiptScope=useMemo(()=>({}),[photo,accountMarker,selectedCategory,status,exactStatus,regionMode,regionPreset,focused,nativeForeground]);
++ const choiceScope=useMemo(()=>({}),[photo,accountMarker,selectedCategory,disabled,focused,nativeForeground,status,exactStatus,exactPick,regionMode,regionPreset,pick,knownBrand,competingBrands,foregroundPick,choices,printedDraft,showChoices]);
++ const recognitionChoice=useRecognitionChoiceContact(choiceScope,focused&&nativeForeground&&!disabled&&!request.current&&exactStatus!=="checking"&&(status==="empty"||status==="review"));
++ const retireRecognitionChoice=recognitionChoice.retire;
+  const cancelExact=useCallback(()=>{
+-   request.current?.abort();request.current=null;
++   retireRecognitionChoice();request.current?.abort();request.current=null;
+    exactScope.current={...exactScope.current,requestRevision:exactScope.current.requestRevision+1};
+    setExactStatus("idle");setExactPick(null);
+- },[]);
++ },[retireRecognitionChoice]);
+  const clearPrinted=useCallback(()=>{cancelExact();setChoices(null);setPrintedDraft({brand:null,product:null});setShowChoices(false);},[cancelExact]);
+  const cancel=useCallback(()=>{request.current?.abort();request.current=null;setStatus("idle");setPick(null);setKnownBrand(null);setUncertainName(false);setWeakMakerGuidance(false);setMarkedModelGuidance(false);setAudioGuidance(undefined);setCoffeeGuidance(undefined);setDrinkwareGuidance(undefined);setActionCameraGuidance(undefined);setCompetingReview();setRegionMode(false);setRegionPreset("center");clearPrinted();},[clearPrinted,setCompetingReview]);
+  useFocusEffect(useCallback(()=>{active.current=true;setFocused(true);return()=>{active.current=false;setFocused(false);cancel();};},[cancel]));
+@@ -179,20 +183,20 @@ export function LocalNativeLabelReview({photo,accountMarker,disabled:externallyD
+      {status==="empty"&&competingBrands.length>1&&onUseKnownBrand&&<>
+        <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>{foregroundPick?"Several printed labels were read. Review the larger foreground product or choose a brand; nothing has been filled.":"Several supported printed brand names were read. Choose the brand of your post; no product was inferred."}</Text>
+        <Text accessibilityRole="header" style={themedText(styles.title)}>Choose the printed brand for this photo</Text>
+-       {foregroundPick&&<Pressable accessibilityRole="button" accessibilityLabel={"Use foreground product suggestion: "+foregroundPick.product.name} disabled={disabled} style={styles.button}
+-          onPress={()=>{if(active.current&&scopeCurrent()&&!disabled&&!request.current&&AppState.currentState==="active"&&currentForegroundPick.current===foregroundPick&&onApply(foregroundPick,false))cancel();}}>
++       {foregroundPick&&<Pressable {...recognitionChoice.bind("foreground")} accessibilityRole="button" accessibilityLabel={"Use foreground product suggestion: "+foregroundPick.product.name} disabled={disabled} style={styles.button}
++          onPress={event=>{if(active.current&&scopeCurrent()&&!disabled&&!request.current&&AppState.currentState==="active"&&currentForegroundPick.current===foregroundPick&&recognitionChoice.claim("foreground",event)&&onApply(foregroundPick,false))cancel();}}>
+           <Text style={themedText(styles.buttonText)}>Use foreground product: {foregroundPick.product.name}</Text>
+        </Pressable>}
+-       {competingBrands.map(choice=><Pressable key={choice.slug} accessibilityRole="button" accessibilityLabel={`Choose printed brand: ${choice.name}`}
+-         disabled={disabled||exactStatus==="checking"} style={styles.button} onPress={()=>{
+-           if(active.current&&!disabled&&!request.current&&AppState.currentState==="active"&&
+-              currentCompetingBrands.current===competingBrands&&currentCompetingBrands.current.includes(choice)&&onUseKnownBrand(choice))cancel();
++       {competingBrands.map((choice,index)=><Pressable {...recognitionChoice.bind("competing-"+index)} key={choice.slug} accessibilityRole="button" accessibilityLabel={`Choose printed brand: ${choice.name}`}
++         disabled={disabled||exactStatus==="checking"} style={styles.button} onPress={event=>{
++           if(active.current&&scopeCurrent()&&!disabled&&!request.current&&AppState.currentState==="active"&&
++              currentCompetingBrands.current===competingBrands&&currentCompetingBrands.current.includes(choice)&&recognitionChoice.claim("competing-"+index,event)&&onUseKnownBrand(choice))cancel();
+          }}><Text style={themedText(styles.buttonText)}>{choice.name}</Text></Pressable>)}
+      </>}
+      {status==="empty"&&knownBrand&&onUseKnownBrand&&<>
+        <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>{isReviewedBrandNameHint(knownBrand)?`Printed brand name only: ${knownBrand.name}. No catalog product is linked.`:`Printed brand found: ${knownBrand.name}. Choose the product yourself or leave it blank.`}</Text>
+-       <Pressable accessibilityRole="button" disabled={disabled||exactStatus==="checking"} style={styles.button} onPress={()=>{
+-         if(active.current&&scopeCurrent()&&!request.current&&!disabled&&AppState.currentState==="active"&&onUseKnownBrand(knownBrand))cancel();
++       <Pressable {...recognitionChoice.bind("known-brand")} accessibilityRole="button" disabled={disabled||exactStatus==="checking"} style={styles.button} onPress={event=>{
++         if(active.current&&scopeCurrent()&&!request.current&&!disabled&&AppState.currentState==="active"&&recognitionChoice.claim("known-brand",event)&&onUseKnownBrand(knownBrand))cancel();
+        }}><Text style={themedText(styles.buttonText)}>Use printed brand: {knownBrand.name}</Text></Pressable>
+      </>}
+      {status==="empty"&&printedEnabled&&choices&&(choices.brands.length>0||choices.products.length>0)&&<>
+@@ -202,21 +206,21 @@ export function LocalNativeLabelReview({photo,accountMarker,disabled:externallyD
+        {showChoices&&<>
+         <Text style={themedText(styles.hint)}>Choose printed brand or product words only. These are unverified text, not catalog matches. Leave out access codes and personal information.</Text>
+         {choices.brands.length>0&&<Text style={themedText(styles.title)}>Printed brand</Text>}
+-        {choices.brands.map(text=><Pressable key={"brand:"+text} accessibilityRole="button" accessibilityLabel={"Select printed brand: "+text}
++        {choices.brands.map((text,index)=><Pressable {...recognitionChoice.bind("transcribe-brand-"+index)} key={"brand:"+text} accessibilityRole="button" accessibilityLabel={"Select printed brand: "+text}
+           accessibilityState={{selected:printedDraft.brand===text}} disabled={disabled||exactStatus==="checking"||printedDraft.product?.toLocaleLowerCase("en-US")===text.toLocaleLowerCase("en-US")}
+-          onPress={()=>{cancelExact();setPrintedDraft(previous=>({...previous,brand:previous.brand===text?null:text}));}} style={styles.button}>
++          onPress={event=>{if(!scopeCurrent()||request.current||!recognitionChoice.claim("transcribe-brand-"+index,event))return;cancelExact();setPrintedDraft(previous=>({...previous,brand:previous.brand===text?null:text}));}} style={styles.button}>
+           <Text style={themedText(styles.buttonText)}>{printedDraft.brand===text?"✓ ":""}{text}</Text>
+         </Pressable>)}
+         {choices.products.length>0&&<Text style={themedText(styles.title)}>Printed product name</Text>}
+-        {choices.products.map(text=><Pressable key={"product:"+text} accessibilityRole="button" accessibilityLabel={"Select printed product: "+text}
++        {choices.products.map((text,index)=><Pressable {...recognitionChoice.bind("transcribe-product-"+index)} key={"product:"+text} accessibilityRole="button" accessibilityLabel={"Select printed product: "+text}
+           accessibilityState={{selected:printedDraft.product===text}} disabled={disabled||exactStatus==="checking"||printedDraft.brand?.toLocaleLowerCase("en-US")===text.toLocaleLowerCase("en-US")}
+-          onPress={()=>{cancelExact();setPrintedDraft(previous=>({...previous,product:previous.product===text?null:text}));}} style={styles.button}>
++          onPress={event=>{if(!scopeCurrent()||request.current||!recognitionChoice.claim("transcribe-product-"+index,event))return;cancelExact();setPrintedDraft(previous=>({...previous,product:previous.product===text?null:text}));}} style={styles.button}>
+           <Text style={themedText(styles.buttonText)}>{printedDraft.product===text?"✓ ":""}{text}</Text>
+         </Pressable>)}
+-        <Pressable accessibilityRole="button" disabled={disabled||exactStatus==="checking"||!validatePrintedTextDetails(printedDraft)} style={styles.button} onPress={()=>{
++        <Pressable {...recognitionChoice.bind("apply-printed-details")} accessibilityRole="button" disabled={disabled||exactStatus==="checking"||!validatePrintedTextDetails(printedDraft)} style={styles.button} onPress={event=>{
+           const details=validatePrintedTextDetails(printedDraft);
+-          if(!active.current||disabled||request.current||!showChoices||!details||
+-            details.brand&&!choices.brands.includes(details.brand)||details.product&&!choices.products.includes(details.product))return;
++          if(!active.current||!scopeCurrent()||disabled||request.current||!showChoices||!details||
++            details.brand&&!choices.brands.includes(details.brand)||details.product&&!choices.products.includes(details.product)||!recognitionChoice.claim("apply-printed-details",event))return;
+           if(onUsePrintedDetails?.(details))cancel();
+         }}><Text style={themedText(styles.buttonText)}>Apply printed text details</Text></Pressable>
+         <Text style={themedText(styles.hint)}>Category stays unchanged. No product link or photo is sent.</Text>
+@@ -228,8 +232,8 @@ export function LocalNativeLabelReview({photo,accountMarker,disabled:externallyD
+             <Pressable accessibilityRole="button" onPress={cancelExact} style={styles.button}><Text style={themedText(styles.buttonText)}>Cancel catalog check</Text></Pressable></>}
+           {exactStatus==="ready"&&exactPick&&<>
+             <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Exact match: {exactPick.brand.name} · {exactPick.product.name}. Review before applying.</Text>
+-            <Pressable accessibilityRole="button" disabled={disabled} onPress={()=>{
+-              if(active.current&&!request.current&&!disabled&&exactPick.scope===exactScope.current&&onApplyExactCatalog?.(exactPick.brand,exactPick.product))cancel();
++            <Pressable {...recognitionChoice.bind("exact-match")} accessibilityRole="button" disabled={disabled} onPress={event=>{
++              if(active.current&&scopeCurrent()&&!request.current&&!disabled&&exactPick.scope===exactScope.current&&recognitionChoice.claim("exact-match",event)&&onApplyExactCatalog?.(exactPick.brand,exactPick.product))cancel();
+             }} style={styles.button}><Text style={themedText(styles.buttonText)}>Use exact catalog match</Text></Pressable>
+           </>}
+           {exactStatus==="conflict"&&<Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>The match belongs to a different category. Your selected category is unchanged.</Text>}
+@@ -241,7 +245,7 @@ export function LocalNativeLabelReview({photo,accountMarker,disabled:externallyD
+      {status==="unavailable"&&<Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>The local label reader couldn't finish. Your photo and caption are unchanged.</Text>}
+      {status==="review"&&pick&&<>
+        <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Suggested label: {pick.product.name} · {LOCAL_LABEL_CATEGORY_TITLES[pick.product.category]}. {("source" in pick&&pick.source==="knipex-printed-part")?"Exact printed part number; confirm the tool. No package or link is inferred.":("source" in pick&&pick.source==="manufacturer-model")?(pick.brand.slug==="ikea"?"Exact printed IKEA article number; confirm your furniture configuration. No link is inferred.":pick.brand.slug==="wera"?"Exact printed Wera part number; confirm your complete set. No contents, package code or link is inferred.":"Exact printed manufacturer model; confirm the object. No variant or link is inferred."):("source" in pick&&pick.source==="fishing-printed-parent")?(pick.brand.slug==="minn-kota"?"Exact printed motor family; confirm the family. No generation, voltage, shaft, thrust, sonar or link is inferred.":pick.brand.slug==="lowrance"?"Exact printed fish finder family; confirm the family. No model, display, sonar, chart, transducer or link is inferred.":"Exact printed parent name; confirm the reel. No size, variant or link is inferred."):("source" in pick&&pick.source==="milwaukee-m12-printed-model")?"Exact marked tool model; confirm the individual tool. No kit, package or link is inferred.":("source" in pick&&pick.source==="tent-printed-parent")?"Exact printed tent parent; confirm capacity and generation. No color, accessories, package or link is inferred.":("source" in pick&&pick.source==="action-camera-printed-parent")?"Exact printed action camera name; confirm the camera. No kit, accessories, variant or link is inferred.":("source" in pick&&pick.source==="yeti-printed-parent")?"Exact printed drinkware name; confirm capacity and format. No color, variant, package or link is inferred.":("source" in pick&&pick.source==="michelin-printed-parent")?"Exact printed tire line; confirm it on your tire. No size, fitment, variant or link is inferred.":("source" in pick&&pick.source==="watch-printed-reference")?"Exact printed reference; confirm the watch. This does not verify authenticity or value.":("source" in pick&&pick.source==="ordinary-skincare-printed-parent")?"Exact printed skincare parent name; confirm the item. No bottle size, formula suitability or link is inferred.":("source" in pick&&pick.source==="fragrance-printed-format")?"Exact printed fragrance format; confirm the item. No bottle size, variant or link is inferred.":"No product link will be added."}</Text>
+-       <Pressable accessibilityRole="button" disabled={disabled} onPress={()=>{if(active.current&&!request.current&&!disabled&&onApply(pick))cancel();}} style={styles.button}>
++       <Pressable {...recognitionChoice.bind("product-pick")} accessibilityRole="button" disabled={disabled} onPress={event=>{if(active.current&&scopeCurrent()&&!request.current&&!disabled&&recognitionChoice.claim("product-pick",event)&&onApply(pick))cancel();}} style={styles.button}>
+          <Text style={themedText(styles.buttonText)}>Use local label suggestion</Text>
+        </Pressable>
+      </>}
+diff --git a/components/LocalWebLabelReview.web.tsx b/components/LocalWebLabelReview.web.tsx
+index 46b29c4333c2763009c640a1dd726802a9ad7c13..4e210f93748099d5576a4fc139003af35116cbfc 100644
+--- a/components/LocalWebLabelReview.web.tsx
++++ b/components/LocalWebLabelReview.web.tsx
+@@ -1,3 +1,4 @@
++import {useRecognitionChoiceContact} from "../hooks/useRecognitionChoiceContact";
+ import {showDirectCropRecovery} from "../lib/localDirectCropRecovery";
+ import {isReviewedBrandNameHint} from "../lib/reviewedBrandNameHints";
+ import {LOCAL_POSSIBLE_PRINTED_BRAND_REVIEW,localPossiblePrintedBrand} from "../lib/localPossiblePrintedBrand";
+@@ -94,11 +95,14 @@ export function LocalWebLabelReview({ postPhoto, disabled, selectedCategory, aut
+   const [exactState,setExactState]=useState<"idle"|"checking"|"no-match"|"ambiguous"|"category-conflict"|"unavailable"|"review">("idle");
+   const [exactPick,setExactPick]=useState<ExactPick|null>(null);
+   const diagnosticReceiptScope=useMemo(()=>({}),[postPhoto,catalogAccountMarker,selectedCategory,status,exactState,curvedOutcome,file,fileTurns,cropMode,help,focused]);
++  const choiceScope=useMemo(()=>({}),[postPhoto,catalogAccountMarker,selectedCategory,disabled,focused,status,exactState,exactPick,file,fileTurns,cropMode,pick,knownBrand,possibleBrand,competingBrands,foregroundPick,printedDraft,showTextChoices,textChoices,productTextChoices]);
++  const recognitionChoice=useRecognitionChoiceContact(choiceScope,focused&&!disabled&&!request.current&&exactState!=="checking"&&(status==="empty"||status==="review"));
++  const retireRecognitionChoice=recognitionChoice.retire;
+   const cancelExact=useCallback(()=>{
+-    request.current?.abort();request.current=null;
++    retireRecognitionChoice();request.current?.abort();request.current=null;
+     exactScope.current={...exactScope.current,requestRevision:exactScope.current.requestRevision+1};
+     setExactState("idle");setExactPick(null);
+-  },[]);
++  },[retireRecognitionChoice]);
+   const clear = useCallback(() => {
+     cancelExact();retireContrast();retireQuick();
+     setFile(null);setFileTurns(0);
+@@ -466,25 +470,25 @@ export function LocalWebLabelReview({ postPhoto, disabled, selectedCategory, aut
+         {showTextChoices&&<View>
+           <Text style={themedText(styles.hint)}>Choose printed brand or product words only. These are unverified details, not catalog matches. Leave out access codes and personal information.</Text>
+           {textChoices.length>0&&<Text accessibilityRole="header" style={themedText(styles.hint)}>Printed brand</Text>}
+-          {textChoices.map(text=><Pressable key={"brand:"+text} accessibilityRole="button" accessibilityLabel={`Select printed brand: ${text}`}
++          {textChoices.map((text,index)=><Pressable {...recognitionChoice.bind("transcribe-brand-"+index)} key={"brand:"+text} accessibilityRole="button" accessibilityLabel={`Select printed brand: ${text}`}
+             accessibilityState={{selected:printedDraft.brand===text,disabled:disabled||printedDraft.product?.toLocaleLowerCase("en-US")===text.toLocaleLowerCase("en-US")}}
+             disabled={disabled||exactState==="checking"||printedDraft.product?.toLocaleLowerCase("en-US")===text.toLocaleLowerCase("en-US")} style={styles.action}
+-            onPress={()=>{if(active.current&&!request.current&&!disabled){cancelExact();setPrintedDraft(previous=>({...previous,brand:previous.brand===text?null:text}));}}}>
++            onPress={event=>{if(active.current&&!request.current&&!disabled&&recognitionChoice.claim("transcribe-brand-"+index,event)){cancelExact();setPrintedDraft(previous=>({...previous,brand:previous.brand===text?null:text}));}}}>
+             <Text style={themedText(styles.actionText)}>{printedDraft.brand===text?"✓ ":""}{text}</Text>
+           </Pressable>)}
+           {productTextChoices.length>0&&<Text accessibilityRole="header" style={themedText(styles.hint)}>Printed product name</Text>}
+-          {productTextChoices.map(text=><Pressable key={"product:"+text} accessibilityRole="button" accessibilityLabel={`Select printed product: ${text}`}
++          {productTextChoices.map((text,index)=><Pressable {...recognitionChoice.bind("transcribe-product-"+index)} key={"product:"+text} accessibilityRole="button" accessibilityLabel={`Select printed product: ${text}`}
+             accessibilityState={{selected:printedDraft.product===text,disabled:disabled||printedDraft.brand?.toLocaleLowerCase("en-US")===text.toLocaleLowerCase("en-US")}}
+             disabled={disabled||exactState==="checking"||printedDraft.brand?.toLocaleLowerCase("en-US")===text.toLocaleLowerCase("en-US")} style={styles.action}
+-            onPress={()=>{if(active.current&&!request.current&&!disabled){cancelExact();setPrintedDraft(previous=>({...previous,product:previous.product===text?null:text}));}}}>
++            onPress={event=>{if(active.current&&!request.current&&!disabled&&recognitionChoice.claim("transcribe-product-"+index,event)){cancelExact();setPrintedDraft(previous=>({...previous,product:previous.product===text?null:text}));}}}>
+             <Text style={themedText(styles.actionText)}>{printedDraft.product===text?"✓ ":""}{text}</Text>
+           </Pressable>)}
+-          <Pressable accessibilityRole="button" accessibilityLabel="Apply printed text details"
++          <Pressable {...recognitionChoice.bind("apply-printed-details")} accessibilityRole="button" accessibilityLabel="Apply printed text details"
+             accessibilityState={{disabled:disabled||!validatePrintedTextDetails(printedDraft)}}
+-            disabled={disabled||exactState==="checking"||!validatePrintedTextDetails(printedDraft)} style={styles.action} onPress={()=>{
++            disabled={disabled||exactState==="checking"||!validatePrintedTextDetails(printedDraft)} style={styles.action} onPress={event=>{
+               const details=validatePrintedTextDetails(printedDraft);
+               if(!active.current||disabled||request.current||!showTextChoices||!details||status!=="empty"||
+-                details.brand&&!textChoices.includes(details.brand)||details.product&&!productTextChoices.includes(details.product))return;
++                details.brand&&!textChoices.includes(details.brand)||details.product&&!productTextChoices.includes(details.product)||!recognitionChoice.claim("apply-printed-details",event))return;
+               onUsePrintedTextDetails?.(details);clear();
+             }}><Text style={themedText(styles.actionText)}>Apply printed text details</Text></Pressable>
+           <Text style={themedText(styles.hint)}>Category stays unchanged. No product link will be added.</Text>
+@@ -499,8 +503,8 @@ export function LocalWebLabelReview({ postPhoto, disabled, selectedCategory, aut
+             </>}
+             {exactState==="review"&&exactPick&&<>
+               <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Exact catalog match: {exactPick.brand.name} · {exactPick.product.name}. Review before applying.</Text>
+-              <Pressable accessibilityRole="button" disabled={disabled} style={styles.action} onPress={()=>{
+-                if(!active.current||disabled||request.current||exactScope.current!==exactPick.scope)return;
++              <Pressable {...recognitionChoice.bind("exact-match")} accessibilityRole="button" disabled={disabled} style={styles.action} onPress={event=>{
++                if(!active.current||disabled||request.current||exactScope.current!==exactPick.scope||!recognitionChoice.claim("exact-match",event))return;
+                 if(onApplyExactCatalog?.(exactPick.brand,exactPick.product))clear();
+               }}><Text style={themedText(styles.actionText)}>Use exact catalog match</Text></Pressable>
+             </>}
+@@ -519,9 +523,9 @@ export function LocalWebLabelReview({ postPhoto, disabled, selectedCategory, aut
+           </Pressable>
+           {showTextChoices && <View>
+             <Text style={themedText(styles.hint)}>These are locally read words, not recognized brands. Choose the real brand and avoid personal information.</Text>
+-            {textChoices.map(text => <Pressable key={text} accessibilityRole="button" accessibilityLabel={`Use printed text as brand: ${text}`}
+-              disabled={disabled} style={styles.action} onPress={() => {
+-                if (!active.current || disabled || request.current || !showTextChoices || !textChoices.includes(text)) return;
++            {textChoices.map((text,index) => <Pressable {...recognitionChoice.bind("manual-brand-"+index)} key={text} accessibilityRole="button" accessibilityLabel={`Use printed text as brand: ${text}`}
++              disabled={disabled} style={styles.action} onPress={event => {
++                if (!active.current || disabled || request.current || !showTextChoices || !textChoices.includes(text)||!recognitionChoice.claim("manual-brand-"+index,event)) return;
+                 onUsePrintedBrandText?.(text); clear();
+               }}><Text style={themedText(styles.actionText)}>Use as brand: {text}</Text></Pressable>)}
+           </View>}
+@@ -531,35 +535,35 @@ export function LocalWebLabelReview({ postPhoto, disabled, selectedCategory, aut
+         <Text accessibilityRole="header" style={themedText(styles.hint)}>Choose the printed brand for this photo</Text>
+         {foregroundPick&&<View>
+           <Text style={themedText(styles.hint)}>Possible foreground product: {foregroundPick.product.name}. Confirm it rather than assuming the background label is part of your post.</Text>
+-          <Pressable accessibilityRole="button" accessibilityLabel={"Use foreground product suggestion: "+foregroundPick.product.name} disabled={disabled} style={styles.action}
+-            onPress={()=>{if(active.current&&!disabled&&!request.current&&currentForegroundPick.current===foregroundPick){onApply(foregroundPick,false);clear();}}}>
++          <Pressable {...recognitionChoice.bind("foreground")} accessibilityRole="button" accessibilityLabel={"Use foreground product suggestion: "+foregroundPick.product.name} disabled={disabled} style={styles.action}
++            onPress={event=>{if(active.current&&!disabled&&!request.current&&currentForegroundPick.current===foregroundPick&&recognitionChoice.claim("foreground",event)){onApply(foregroundPick,false);clear();}}}>
+             <Text style={themedText(styles.actionText)}>Use foreground product: {foregroundPick.product.name}</Text>
+           </Pressable>
+         </View>}
+-        {competingBrands.map(choice=><Pressable key={choice.slug} accessibilityRole="button" accessibilityLabel={`Choose printed brand: ${choice.name}`}
+-          disabled={disabled||exactState==="checking"} style={styles.action} onPress={()=>{
++        {competingBrands.map((choice,index)=><Pressable {...recognitionChoice.bind("competing-"+index)} key={choice.slug} accessibilityRole="button" accessibilityLabel={`Choose printed brand: ${choice.name}`}
++          disabled={disabled||exactState==="checking"} style={styles.action} onPress={event=>{
+             if(active.current&&!disabled&&!request.current&&currentCompetingBrands.current===competingBrands&&
+-               currentCompetingBrands.current.includes(choice)&&onUseKnownBrand(choice))clear();
++               currentCompetingBrands.current.includes(choice)&&recognitionChoice.claim("competing-"+index,event)&&onUseKnownBrand(choice))clear();
+           }}><Text style={themedText(styles.actionText)}>{choice.name}</Text></Pressable>)}
+       </View>}
+       {possibleBrand&&status==="empty"&&onUseKnownBrand&&<View testID="possible-printed-brand-review">
+         <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Possible brand: {possibleBrand.name}. The text was unclear; confirm only if it is correct. No product or category was inferred.</Text>
+-        <Pressable accessibilityRole="button" disabled={disabled} style={styles.action} onPress={()=>{
+-          if(active.current&&!disabled&&!request.current&&currentPossibleBrand.current===possibleBrand&&onUseKnownBrand(possibleBrand))clear();
++        <Pressable {...recognitionChoice.bind("possible-brand")} accessibilityRole="button" disabled={disabled} style={styles.action} onPress={event=>{
++          if(active.current&&!disabled&&!request.current&&currentPossibleBrand.current===possibleBrand&&recognitionChoice.claim("possible-brand",event)&&onUseKnownBrand(possibleBrand))clear();
+         }}><Text style={themedText(styles.actionText)}>Confirm brand: {possibleBrand.name}</Text></Pressable>
+       </View>}
+       {knownBrand&&status==="empty"&&onUseKnownBrand&&<View>
+         <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>{isReviewedBrandNameHint(knownBrand)?`Printed brand name only: ${knownBrand.name}. No catalog product is linked.`:`Printed brand found: ${knownBrand.name}. Choose the product yourself or leave it blank.`}</Text>
+-        <Pressable accessibilityRole="button" disabled={disabled||exactState==="checking"} style={styles.action} onPress={()=>{
+-          if(active.current&&!disabled&&!request.current&&onUseKnownBrand(knownBrand))clear();
++        <Pressable {...recognitionChoice.bind("known-brand")} accessibilityRole="button" disabled={disabled||exactState==="checking"} style={styles.action} onPress={event=>{
++          if(active.current&&!disabled&&!request.current&&recognitionChoice.claim("known-brand",event)&&onUseKnownBrand(knownBrand))clear();
+         }}><Text style={themedText(styles.actionText)}>Use printed brand: {knownBrand.name}</Text></Pressable>
+       </View>}
+       {pick && status === "review" ? (
+         <View>
+           {extraReview&&<Text style={themedText(styles.hint)}>A possible printed label was recovered locally. Confirm the product before using this suggestion.</Text>}
+           <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Suggested from the label: {pick.product.name} · {LOCAL_LABEL_CATEGORY_TITLES[pick.product.category]}. {("source" in pick&&pick.source==="knipex-printed-part")?"Exact printed part number; confirm the tool. No package or link is inferred.":("source" in pick&&pick.source==="manufacturer-model")?(pick.brand.slug==="ikea"?"Exact printed IKEA article number; confirm your furniture configuration. No link is inferred.":pick.brand.slug==="wera"?"Exact printed Wera part number; confirm your complete set. No contents, package code or link is inferred.":"Exact printed manufacturer model; confirm the object. No variant or link is inferred."):("source" in pick&&pick.source==="fishing-printed-parent")?(pick.brand.slug==="minn-kota"?"Exact printed motor family; confirm the family. No generation, voltage, shaft, thrust, sonar or link is inferred.":pick.brand.slug==="lowrance"?"Exact printed fish finder family; confirm the family. No model, display, sonar, chart, transducer or link is inferred.":"Exact printed parent name; confirm the reel. No size, variant or link is inferred."):("source" in pick&&pick.source==="milwaukee-m12-printed-model")?"Exact marked tool model; confirm the individual tool. No kit, package or link is inferred.":("source" in pick&&pick.source==="bang-olufsen-printed-parent")?"Exact printed audio family; confirm the product. No finish, edition, package or link is inferred.":("source" in pick&&pick.source==="klipsch-printed-parent")?"Exact printed speaker generation; confirm the product. No finish, pair, package or link is inferred.":("source" in pick&&pick.source==="bowers-printed-parent")?"Exact printed headphone family; confirm the product. No finish, limited edition, package or link is inferred.":("source" in pick&&pick.source==="powerblock-printed-parent")?"Exact printed dumbbell family; confirm the product. No installed weight, expansion stage, color or link is inferred.":("source" in pick&&pick.source==="coffee-printed-parent")?"Exact printed coffee equipment name; confirm the product. No color, package, SKU or link is inferred.":("source" in pick&&pick.source==="home-appliance-printed-parent")?"Exact printed appliance name; confirm the product. No color, configuration, SKU or link is inferred.":("source" in pick&&["hydro-flask-printed-parent","nalgene-printed-parent"].includes(pick.source))?"Exact printed drinkware name; confirm capacity and cap. No color, variant, SKU or link is inferred.":("source" in pick&&pick.source==="tent-printed-parent")?"Exact printed tent parent; confirm capacity and generation. No color, accessories, package or link is inferred.":("source" in pick&&pick.source==="action-camera-printed-parent")?"Exact printed action camera name; confirm the camera. No kit, accessories, variant or link is inferred.":("source" in pick&&pick.source==="yeti-printed-parent")?"Exact printed drinkware name; confirm capacity and format. No color, variant, package or link is inferred.":("source" in pick&&pick.source==="michelin-printed-parent")?"Exact printed tire line; confirm it on your tire. No size, fitment, variant or link is inferred.":("source" in pick&&pick.source==="watch-printed-reference")?"Exact printed reference; confirm the watch. This does not verify authenticity or value.":("source" in pick&&pick.source==="ordinary-skincare-printed-parent")?"Exact printed skincare parent name; confirm the item. No bottle size, formula suitability or link is inferred.":("source" in pick&&pick.source==="fragrance-printed-format")?"Exact printed fragrance format; confirm the item. No bottle size, variant or link is inferred.":"No product link will be added."}</Text>
+-          <Pressable accessibilityRole="button" disabled={disabled} style={styles.action} onPress={() => {
+-            if (!active.current || disabled) return;
++          <Pressable {...recognitionChoice.bind("product-pick")} accessibilityRole="button" disabled={disabled} style={styles.action} onPress={event => {
++            if (!active.current || disabled||request.current||!recognitionChoice.claim("product-pick",event)) return;
+             onApply(pick);
+             clear();
+           }}>
+diff --git a/hooks/useRecognitionChoiceContact.ts b/hooks/useRecognitionChoiceContact.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..9605f232865e358eb3f4c1c1c086ef7414adf236
+--- /dev/null
++++ b/hooks/useRecognitionChoiceContact.ts
+@@ -0,0 +1,46 @@
++import {useCallback,useId,useLayoutEffect,useRef} from "react";
++import {AppState,Platform,type GestureResponderEvent} from "react-native";
++import {createReusableDraftContact,type OptionalCatalogActivation} from "../lib/optionalCatalogChoiceContact";
++
++// A completed recognition result is an invitation to review a specific
++// current photo and receipt, not authorization to apply a later result.
++// Only opaque action keys (no extracted words, labels or account markers)
++// are used for capture. Fresh accessibility/keyboard actions stay available.
++export function useRecognitionChoiceContact(scope:object,eligible:boolean){
++ const group=useId(),contact=useRef(createReusableDraftContact()),currentScope=useRef<object|null>(null);
++ const retire=useCallback(()=>{const now=currentScope.current;if(now)contact.current.retire(now);contact.current.cancelContact();currentScope.current=null;},[]);
++ useLayoutEffect(()=>{
++  const f=contact.current;currentScope.current=eligible?scope:null;f.show(scope,eligible);
++  return()=>{f.retire(scope);if(currentScope.current===scope)currentScope.current=null;};
++ },[scope,eligible]);
++ useLayoutEffect(()=>{
++  if(!eligible)return;
++  const f=contact.current,cancel=()=>f.cancelContact();
++  if(Platform.OS!=="web"){
++   const sub=AppState.addEventListener("change",state=>{if(state!=="active")cancel();});return()=>sub.remove();
++  }
++  const keyFor=(target:EventTarget|null)=>{
++   const node=target instanceof Element?target.closest<HTMLElement>("[data-recognition-choice-group][data-recognition-choice-key]"):null;
++   return node&&node.dataset.recognitionChoiceGroup===group?node.dataset.recognitionChoiceKey||null:null;
++  };
++  const begin=(event:Event)=>{const key=keyFor(event.target);if(key&&!document.hidden&&currentScope.current===scope)f.begin(scope,key);else cancel();};
++  const hidden=()=>{if(document.hidden)cancel();};
++  const keyCancel=(event:KeyboardEvent)=>{if(event.key==="Tab"||event.key==="Escape")cancel();};
++  const beforeClick=(event:MouseEvent)=>{
++   if(event.detail===0)return;const key=keyFor(event.target);
++   if(key&&(document.hidden||currentScope.current!==scope||!f.canActivate(scope,"web-physical",key))){event.preventDefault();event.stopImmediatePropagation();}
++  };
++  document.addEventListener("pointerdown",begin,true);document.addEventListener("touchstart",begin,true);
++  document.addEventListener("pointercancel",cancel,true);document.addEventListener("touchcancel",cancel,true);
++  document.addEventListener("visibilitychange",hidden);document.addEventListener("keydown",keyCancel,true);document.addEventListener("click",beforeClick,true);
++  window.addEventListener("blur",cancel);window.addEventListener("pagehide",cancel);
++  return()=>{document.removeEventListener("pointerdown",begin,true);document.removeEventListener("touchstart",begin,true);document.removeEventListener("pointercancel",cancel,true);document.removeEventListener("touchcancel",cancel,true);document.removeEventListener("visibilitychange",hidden);document.removeEventListener("keydown",keyCancel,true);document.removeEventListener("click",beforeClick,true);window.removeEventListener("blur",cancel);window.removeEventListener("pagehide",cancel);};
++ },[scope,eligible,group]);
++ const bind=(key:string)=>Platform.OS==="web"?{dataSet:{recognitionChoiceGroup:group,recognitionChoiceKey:key}}:{onPressIn:()=>{if(currentScope.current===scope&&AppState.currentState==="active")contact.current.begin(scope,key);}};
++ const claim=(key:string,event:GestureResponderEvent)=>{
++  if(currentScope.current!==scope||!eligible||(Platform.OS==="web"?document.hidden:AppState.currentState!=="active"))return false;
++  const activation:OptionalCatalogActivation=Platform.OS!=="web"?"native":(event.nativeEvent as {detail?:number}).detail===0?"keyboard":"web-physical";
++  return contact.current.claim(scope,activation,key);
++ };
++ return {bind,claim,retire};
++}
+diff --git a/scripts/assess-private-pilot-evidence.mjs b/scripts/assess-private-pilot-evidence.mjs
+index 9be438af161a3b3ba0d088e2fe778f5be8803311..0ed5ecec92fd02467acec2d21d122741b9314400 100644
+--- a/scripts/assess-private-pilot-evidence.mjs
++++ b/scripts/assess-private-pilot-evidence.mjs
+@@ -475,8 +475,8 @@ export const reviewProfiles=Object.freeze({
+   },
+   thermosCorroboratedPrintedMakerJourney:{
+     features:["accountGate","thermosCorroboratedPrintedMaker","creatorTaggedHome"],groups:[],
+-    suites:["thermosDrinkwarePrintedCreatorViewer","thermosDrinkwarePrintedCreatorViewerOff","webkitThermosFoodStoragePrintedCreatorViewer","webkitThermosFoodStoragePrintedCreatorViewerOff"],nativeSources:[],
+-    device:["physicalThermosCorroboratedPrintedMaker","physicalThermosPrintedMakerCreatorViewer"],
++    suites:["thermosDrinkwarePrintedCreatorViewer","thermosDrinkwarePrintedCreatorViewerOff","webkitThermosFoodStoragePrintedCreatorViewer","webkitThermosFoodStoragePrintedCreatorViewerOff","thermosDrinkwarePrintedChoiceRetiredPhoto","webkitThermosFoodStoragePrintedChoiceRetiredCredential"],nativeSources:[],
++    device:["physicalThermosCorroboratedPrintedMaker","physicalThermosPrintedMakerCreatorViewer","physicalPrintedRecognitionContactRetirement"],
+   },
+   thermosFoodStorageBarcodeCreatorViewer:{
+     features:["accountGate","localReviewedHomeFoodStorageBarcode","typedBarcodeReview","officialProductReference","thermosParentReference","creatorTaggedHome"],groups:[],
+@@ -979,6 +979,7 @@ const deviceInstructions=Object.freeze({
+   localHomeDrinkwareTypedPackageSeparation:"On authorized Safari type the complete printed eight- and sixteen-glass set codes instead of scanning. Invalid check digits do not query; changing valid digits retires the old proposal. Preserve the original post photo.",
+   physicalLocalBarcodeVariantUpgradeBoundary:"After explicit local exact code review, confirm no name-only catalog upgrade or inferred source. Deliberately change to the typed parent if desired, then recheck exact code and see the local variant receipt again without source or canonical ID. Verify the intended photo/caption publish and returning viewer. Physical device evidence remains separate.",
+   physicalBarcodeChoiceContactRetirement:"On separately authorized disposable Safari and native pilot, hold a review choice, replace the typed code or separate reference photo before release, then verify delayed physical activation cannot accept the replacement. Fresh deliberate keyboard/accessibility or press-in acceptance remains available; no device proof is inferred from browser or source review.",
++  physicalPrintedRecognitionContactRetirement:"Hold a reviewed OCR maker or product choice, change the original or separate reference photo or refresh the same owner's credential, then release. The fresh result must not accept an old contact even if its visible label is the same. Fresh deliberate press or accessibility action remains available; verify device separately.",
+   physicalThermosCorroboratedPrintedMaker:"Separate authorized Safari: bare THERMOS and bare family abstain; complete adjacent strong pair permits deliberate maker choice only, never inferred capacity or product. Off remains manual.",
+   physicalThermosPrintedMakerCreatorViewer:"Choose the exact named container yourself, retain original photo and caption, then verify returning viewer in the correct Home leaf; no source link or canonical ID is inferred.",
+   physicalThermosFoodStorageCodeSeparation:"On separately authorized physical Safari disposable account, distinguish same-color 10 oz standard and snack-top jars, preserve original photo and caption, publish only the named parent, return as viewer through Home Food Storage and verify Save and reload.",
+diff --git a/scripts/check-native-pilot.mjs b/scripts/check-native-pilot.mjs
+index 7648f77b38ef9a5c39512fc30e3fcccf3d812e26..feba852f0c0be29d6729f2d0281412d1ec972ede 100644
+--- a/scripts/check-native-pilot.mjs
++++ b/scripts/check-native-pilot.mjs
+@@ -179,7 +179,7 @@ export async function checkNativePilot(paths, {
+     // opposite-platform absence proof. Reject a contradictory request
+     // before reserving scratch or running a costly two-platform export.
+     const scopedPath = /\.(?:ios|android|web)\.[cm]?[jt]sx?$/u.test(path)
+-      || ["lib/localWebLabelSuggestion.ts","lib/nativeVisionLabelPolicy.ts","components/LocalNativeLabelReview.tsx"].includes(path);
++      || ["lib/localWebLabelSuggestion.ts","lib/nativeVisionLabelPolicy.ts","components/LocalNativeLabelReview.tsx","hooks/useRecognitionChoiceContact.ts"].includes(path);
+     if (scopedPath) throw new Error(`Platform-scoped source cannot be requested as a paired native source: ${path}. Use the corresponding platform fixture and a shared positional path.`);
+     const file = await stat(resolve(root, path)).catch((error) => {
+       if (error.code === "ENOENT") return null;
+@@ -262,7 +262,7 @@ export async function checkNativePilot(paths, {
+       await verifyNativeExportSources(output,paths,root,{onlyPlatforms:["ios","android"],absent:["components/SyntheticVisualProductReview.web.tsx","components/LocalWebLabelReview.web.tsx"]});
+     }
+     if(iosVisionAdapterFixture||iosVisionCatalogFixture||creatorPhotoToolsFixture){
+-      const iphoneOnly=["lib/nativeVisionLabel.ios.ts","lib/nativeVisionLabelPolicy.ts","lib/nativeLabelRegion.ts","components/LocalNativeLabelReview.ios.tsx"];
++      const iphoneOnly=["lib/nativeVisionLabel.ios.ts","lib/nativeVisionLabelPolicy.ts","lib/nativeLabelRegion.ts","components/LocalNativeLabelReview.ios.tsx","hooks/useRecognitionChoiceContact.ts"];
+       await verifyNativeExportSources(output,iphoneOnly,root,{onlyPlatforms:["ios"]});
+       await verifyNativeExportSources(output,["components/LocalNativeLabelReview.tsx"],root,{onlyPlatforms:["android"],absent:iphoneOnly});
+       if(iosVisionCatalogFixture||creatorPhotoToolsFixture){
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 94363e3e89dac594da7941d019d209f5ef0ab269..b5764294ec4f067583f8f5cf984b788f2ed67794 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -727,6 +727,8 @@ const baseSuites = Object.freeze({
+   webkitThermosFoodJarSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"thermos-food-storage-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_THERMOS_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   thermosFoodJarSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"thermos-food-storage-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-source-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitThermosFoodJarSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"thermos-food-storage-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-source-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  thermosDrinkwarePrintedChoiceRetiredPhoto:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"thermos-drinkware-printed",PENCHANT_SMOKE_LOCAL_OCR_CONTACT_RETIRE:"photo",PENCHANT_SMOKE_THERMOS_PRINTED_MAKER:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitThermosFoodStoragePrintedChoiceRetiredCredential:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"thermos-food-storage-printed",PENCHANT_SMOKE_LOCAL_OCR_CONTACT_RETIRE:"credential",PENCHANT_SMOKE_THERMOS_PRINTED_MAKER:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   thermosDrinkwarePrintedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"thermos-drinkware-printed",PENCHANT_SMOKE_THERMOS_PRINTED_MAKER:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   thermosDrinkwarePrintedCreatorViewerOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"thermos-drinkware-printed-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitThermosFoodStoragePrintedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"thermos-food-storage-printed",PENCHANT_SMOKE_THERMOS_PRINTED_MAKER:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+@@ -1352,6 +1354,7 @@ const baseSuites = Object.freeze({
+     PENCHANT_SMOKE_TAGGED_COMPOSER: "food-drink-pilot", PENCHANT_SMOKE_LOCAL_WEB_LABEL: "1",
+     PENCHANT_SMOKE_LOCAL_WEB_LABEL_NO_MATCH_VIEWER: "1", PENCHANT_SMOKE_LOCAL_LABEL_MANUAL_ENTRY: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off",
+   },
++  studioLocalWebLabelProductChoiceRetirement:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL_ELECTRONICS:"1",PENCHANT_SMOKE_LOCAL_OCR_CONTACT_RETIRE:"product",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   studioLocalWebLabelElectronicsReview: {
+     PENCHANT_SMOKE_TAGGED_COMPOSER: "food-drink-pilot", PENCHANT_SMOKE_LOCAL_WEB_LABEL: "1",
+     PENCHANT_SMOKE_LOCAL_WEB_LABEL_ELECTRONICS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off",
+diff --git a/scripts/test-assess-private-pilot-evidence.mjs b/scripts/test-assess-private-pilot-evidence.mjs
+index 0a6a9b1318d59e6ab089e6bb53eb22ced3d33572..b4185b7692a1a028ba9dedf08e919abd26e15ef1 100644
+--- a/scripts/test-assess-private-pilot-evidence.mjs
++++ b/scripts/test-assess-private-pilot-evidence.mjs
+@@ -1961,6 +1961,6 @@ test("Thermos Food Storage is an independent web-only evidence profile",()=>{
+ 
+ test("Thermos corroborated maker app journey separately requires physical evidence",()=>{
+  const options={...opts,platform:"web",profiles:["thermosCorroboratedPrintedMakerJourney"]};const r=assessPrivatePilotEvidence(options);
+- assert.deepEqual(r.next.browserSuites,["thermosDrinkwarePrintedCreatorViewer","thermosDrinkwarePrintedCreatorViewerOff","webkitThermosFoodStoragePrintedCreatorViewer","webkitThermosFoodStoragePrintedCreatorViewerOff"]);
++ assert.deepEqual(r.next.browserSuites,["thermosDrinkwarePrintedCreatorViewer","thermosDrinkwarePrintedCreatorViewerOff","webkitThermosFoodStoragePrintedCreatorViewer","webkitThermosFoodStoragePrintedCreatorViewerOff","thermosDrinkwarePrintedChoiceRetiredPhoto","webkitThermosFoodStoragePrintedChoiceRetiredCredential"]);
+  const local=assessPrivatePilotEvidence({...options,browserFiles:[browser(r.next.browserSuites)]});assert.equal(local.state,"review-blocked");assert.equal(local.deploymentAuthorized,false);assert.ok(local.next.physicalDevice.includes("physicalThermosPrintedMakerCreatorViewer"));
+ });
+diff --git a/scripts/test-check-native-pilot.mjs b/scripts/test-check-native-pilot.mjs
+index 318df45406f9c06ed48067cc1f976b3c19ad2f46..c86dc5ee497abb48f336afc0c037557a9ec43c18 100644
+--- a/scripts/test-check-native-pilot.mjs
++++ b/scripts/test-check-native-pilot.mjs
+@@ -469,7 +469,7 @@ test("whole public-photo core fixture combination actually compiles every requir
+ 
+ test("contradictory platform-specific paired source requests fail before scratch and export", async (context) => {
+   const root = await fixtureRoot(context);
+-  const scoped = ["components/LocalNativeLabelReview.ios.tsx","components/LocalNativeLabelReview.tsx","lib/localWebLabelSuggestion.ts","lib/nativeVisionLabelPolicy.ts","components/Example.android.tsx","components/Example.web.tsx"];
++  const scoped = ["components/LocalNativeLabelReview.ios.tsx","components/LocalNativeLabelReview.tsx","lib/localWebLabelSuggestion.ts","lib/nativeVisionLabelPolicy.ts","hooks/useRecognitionChoiceContact.ts","components/Example.android.tsx","components/Example.web.tsx"];
+   for (const path of scoped) {
+     await mkdir(dirname(join(root, path)), { recursive: true });
+     await writeFile(join(root, path), source);
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 83f883f199bca1400fdaa883f88cb0cc41ee966f..020e0103f00309dade1de9375c471ff9c35279b8 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -21044,7 +21044,37 @@ test(discoveryPhotoRecovery
+               original=await wideLabel(["THERMOS",family],font);await pickPhoto(original,"fixture-thermos-paired-maker-"+font+".png");
+               const result=await Promise.race([use.waitFor({timeout:24000}).then(()=>"proposal"),visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor({timeout:24000}).then(()=>"none")]);
+               assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
+-              if(result==="proposal"){await use.press("Enter");proposed=true;break;}
++              if(result==="proposal"){
++                const mode=process.env.PENCHANT_SMOKE_LOCAL_OCR_CONTACT_RETIRE;
++                if(mode){
++                  await use.scrollIntoViewIfNeeded();const bounds=await use.boundingBox();assert.ok(bounds);
++                  await page.mouse.move(bounds.x+bounds.width/2,bounds.y+bounds.height/2);await page.mouse.down();
++                  if(mode==="credential"){
++                    await page.evaluate(async({origin,email,password})=>{
++                      const key=Object.keys(localStorage).find(k=>/auth-token$/.test(k));if(!key)throw Error("No isolated session");
++                      const old=JSON.parse(localStorage.getItem(key));
++                      const response=await fetch(origin+"/auth/v1/token?grant_type=password",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password})});
++                      if(!response.ok)throw Error("Synthetic credential refresh failed");const issued=await response.json();
++                      if(issued.user.id!==old.user.id||issued.access_token===old.access_token)throw Error("Expected fresh same-viewer synthetic credential");
++                      const next={...issued,expires_at:Math.floor(Date.now()/1000)+issued.expires_in};localStorage.setItem(key,JSON.stringify(next));
++                      const channel=new BroadcastChannel(key);channel.postMessage({event:"TOKEN_REFRESHED",session:next});
++                      await new Promise(r=>setTimeout(r,150));await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));channel.close();
++                    },{origin,email:testerEmail,password:testerPassword});
++                    await use.waitFor({state:"hidden"});
++                    await button("Read selected photo privately").press("Enter");
++                  }else{
++                    original=await wideLabel(["THERMOS",family],font===120?144:120);
++                    const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button("Change photo").press("Enter")]);
++                    await chooser.setFiles({name:"fixture-thermos-replacement-same-maker.png",mimeType:"image/png",buffer:original});
++                    await visibleText("Photo Ready").waitFor();
++                  }
++                  await use.waitFor({timeout:24000});await page.mouse.move(1,1);await page.mouse.up();
++                  assert.equal(await use.evaluate(node=>!node.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,detail:1}))),true,"retired maker contact cannot accept new receipt with identical printed maker");
++                  assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
++                  if(mode==="credential")await use.press("Enter");else await use.click();
++                }else await use.press("Enter");
++                proposed=true;break;
++              }
+               assert.equal(await use.count(),0);
+             }
+             assert.equal(proposed,true,"actual complete Thermos maker and family evidence required");assert.equal(await brand.inputValue(),"Thermos");
+@@ -23073,7 +23103,22 @@ test(discoveryPhotoRecovery
+             await page.getByRole("button", {name:"Read label privately", exact:true}).click();
+             await visibleText("Suggested from the label: Alpha 7 IV · Electronics. No product link will be added.").waitFor();
+             assert.equal(await brand.inputValue(), "", "a model match remains a proposal");
+-            await page.getByRole("button", {name:"Use label suggestion", exact:true}).click();
++            const apply=page.getByRole("button",{name:"Use label suggestion",exact:true});
++            if(process.env.PENCHANT_SMOKE_LOCAL_OCR_CONTACT_RETIRE==="product"){
++              await apply.scrollIntoViewIfNeeded();const bounds=await apply.boundingBox();assert.ok(bounds);
++              await page.mouse.move(bounds.x+bounds.width/2,bounds.y+bounds.height/2);await page.mouse.down();
++              const canon=await makeLabel(["CANON","EOS R10"]);
++              await labelFile.setInputFiles({name:"fixture-replacement-canon.png",mimeType:"image/png",buffer:canon});
++              await page.getByRole("button",{name:"Read label privately",exact:true}).press("Enter");
++              await visibleText("Suggested from the label: EOS R10 · Electronics. No product link will be added.").waitFor();
++              await page.mouse.move(1,1);await page.mouse.up();
++              assert.equal(await apply.evaluate(node=>!node.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,detail:1}))),true,"old Sony contact cannot choose replacement Canon result");
++              assert.equal(await brand.inputValue(),"");assert.equal(publishWrites,0);
++              await labelFile.setInputFiles({name:"fixture-return-sony.png",mimeType:"image/png",buffer:sony});
++              await page.getByRole("button",{name:"Read label privately",exact:true}).press("Enter");
++              await visibleText("Suggested from the label: Alpha 7 IV · Electronics. No product link will be added.").waitFor();
++              await apply.press("Enter");
++            }else await apply.click();
+             assert.equal(await brand.inputValue(), "Sony");
+             await visibleText("Electronics · Filled from the product").waitFor();
+             await visibleText("Photo Ready").waitFor();
+diff --git a/scripts/test-local-recognition-choice-contact.mjs b/scripts/test-local-recognition-choice-contact.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..dc136e9e801dfd625a55470701e3b29d40fe50c8
+--- /dev/null
++++ b/scripts/test-local-recognition-choice-contact.mjs
+@@ -0,0 +1,25 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {createReusableDraftContact} from "../lib/optionalCatalogChoiceContact.ts";
++import {barcodeReferenceStillCurrent} from "../lib/barcodeReferenceCapture.ts";
++
++test("same displayed OCR maker is a new choice after photo or credential replacement",()=>{
++ const f=createReusableDraftContact(),a={},b={},c={};
++ f.show(a,true);assert.equal(f.begin(a,"known-brand"),true);
++ f.retire(a);f.show(b,true);assert.equal(f.claim(a,"web-physical","known-brand"),false);assert.equal(f.claim(b,"web-physical","known-brand"),false);
++ f.retire(b);f.show(c,true);assert.equal(f.claim(c,"native","known-brand"),false);
++ assert.equal(f.begin(c,"known-brand"),true);assert.equal(f.claim(c,"native","known-brand"),true);
++ assert.equal(f.claim(c,"native","known-brand"),false);assert.equal(f.claim(c,"keyboard","known-brand"),true);
++});
++test("a held printed text or competing row cannot redirect to another row or receipt",()=>{
++ const f=createReusableDraftContact(),scope={},next={};f.show(scope,true);
++ assert.equal(f.begin(scope,"competing-0"),true);assert.equal(f.claim(scope,"web-physical","competing-1"),false);
++ f.retire(scope);f.show(next,true);assert.equal(f.claim(next,"web-physical","competing-0"),false);
++ assert.equal(f.begin(next,"transcribe-brand-0"),true);assert.equal(f.claim(next,"web-physical","transcribe-brand-0"),true);
++ assert.equal(f.claim(next,"web-physical","apply-printed-details"),false);assert.equal(f.claim(next,"keyboard","apply-printed-details"),true);
++});
++test("current signed-in draft guard binds exact post photo, owner and rotated credential",()=>{
++ const photo={},same={photo,ownerId:"fixture-owner",marker:"fixture-1"};assert.equal(barcodeReferenceStillCurrent(same,{...same}),true);
++ for(const change of [{photo:{}},{photo:null},{ownerId:"other"},{marker:"fixture-2"},{marker:undefined}])assert.equal(barcodeReferenceStillCurrent(same,{...same,...change}),false);
++ assert.equal(barcodeReferenceStillCurrent({...same,marker:undefined},{...same,marker:undefined}),false);
++});
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index c1f48c4185bfccc09d94e5b5fdb340628092ce17..c9f6c92d6006ae9b0e589894be2ba07541a8fc80 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1823,3 +1823,11 @@ test("corroborated Thermos printed maker creator viewer fixtures isolate both le
+   assert.equal(e.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES,"thermos-no-source");assert.equal(e.PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER,"1");
+  }
+ });
++
++test("local recognition held-choice test suites cover photo, credential and separate reference product",()=>{
++ for(const [name,mode] of [["thermosDrinkwarePrintedChoiceRetiredPhoto","photo"],["webkitThermosFoodStoragePrintedChoiceRetiredCredential","credential"],["studioLocalWebLabelProductChoiceRetirement","product"]]){
++  const e=environmentForCheck({EXPO_PUBLIC_SUPABASE_URL:"hosted",PENCHANT_SMOKE_LOCAL_OCR_CONTACT_RETIRE:"hostile"},name);
++  assert.equal(e.EXPO_PUBLIC_SUPABASE_URL,undefined);assert.equal(e.PENCHANT_SMOKE_LOCAL_OCR_CONTACT_RETIRE,mode);
++  assert.equal(e.PENCHANT_SMOKE_WEBKIT_APP,mode==="credential"?"1":undefined);
++ }
++});

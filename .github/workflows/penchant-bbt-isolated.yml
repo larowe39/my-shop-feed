@@ -22,27 +22,27 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Calibrated real local Thermos OCR Chromium
-            engine: chromium
-            mode: worker
-            suites: ""
-          - group: Calibrated real local Thermos OCR WebKit
-            engine: webkit-container
-            mode: worker
-            suites: ""
-          - group: Drinkware manually reviewed maker creator viewer and off Chromium
+          - group: Held local maker and product choices after photo replacement Chromium
             engine: chromium
             mode: app
-            suites: "thermosDrinkwarePrintedCreatorViewer thermosDrinkwarePrintedCreatorViewerOff"
-          - group: Food Storage manually reviewed maker creator viewer and off WebKit
+            suites: "thermosDrinkwarePrintedChoiceRetiredPhoto studioLocalWebLabelProductChoiceRetirement"
+          - group: Held printed maker choice after same-owner refresh WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitThermosFoodStoragePrintedCreatorViewer webkitThermosFoodStoragePrintedCreatorViewerOff"
-          - group: Calibrated exact pair, off and existing maker policies
+            suites: "webkitThermosFoodStoragePrintedChoiceRetiredCredential"
+          - group: Existing printed exact catalog and transcription flows Chromium
+            engine: chromium
+            mode: app
+            suites: "printedExactCatalogPublish printedExactCatalogMissing printedExactCatalogReplace recoveredPrintedPair"
+          - group: Existing crop original photo and automatic Red Bull creator viewer
+            engine: chromium
+            mode: app
+            suites: "studioLocalWebLabelCropKeepsOriginalPhoto coldAccountRedBullCreatorViewer"
+          - group: Recognition choice contact and device receipt policies
             engine: none
             mode: policy
             suites: ""
-          - group: Native maker adapter fixture and shared source map with new gate off
+          - group: Native exact recognition contact source map with current account
             engine: none
             mode: native
             suites: ""
@@ -54,11 +54,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 376 exact pinned synthetic source verifications
+      - name: Replay 377 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 4c801155ab1f8c148beb6ef5236b138d5c3fffede5d6594d388b632fd305ac11 --count 376
+          python3 bbt-ci/replay/replay.py --sha256 40e995d82c1a87f8a9b7660f1eb11518c9262bc5baea356b3df106f35b472d11 --count 377
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -79,8 +79,7 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-reviewed-thermos-printed-maker.mjs scripts/test-local-known-printed-brand.mjs scripts/test-recovered-label-autofill.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs
-          EXPO_PUBLIC_PENCHANT_LOCAL_THERMOS_PRINTED_MAKER_REVIEW=1 node --test scripts/test-reviewed-thermos-printed-maker.mjs
+          node --test scripts/test-local-recognition-choice-contact.mjs scripts/test-optional-catalog-choice-contact.mjs scripts/test-pilot-regressions.mjs scripts/test-barcode-review-receipt.mjs scripts/test-local-known-printed-brand.mjs scripts/test-reviewed-thermos-printed-maker.mjs scripts/test-recognition-diagnostic-ledger.mjs scripts/test-check-native-pilot.mjs scripts/test-assess-private-pilot-evidence.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
@@ -209,4 +208,4 @@ jobs:
           EXPO_PUBLIC_PENCHANT_BUCK_MASON_OFFICIAL_SOURCE_REVIEW: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture --ios-vision-catalog-fixture --weak-reviewed-maker-guidance-fixture "app/(tabs)/upload.tsx" components/TaggedUploadFields.tsx lib/localKnownPrintedBrand.ts lib/uploadCatalog.ts
+          node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture --ios-vision-catalog-fixture --weak-reviewed-maker-guidance-fixture "app/(tabs)/upload.tsx" components/TaggedUploadFields.tsx lib/localKnownPrintedBrand.ts lib/uploadCatalog.ts lib/optionalCatalogChoiceContact.ts lib/barcodeReferenceCapture.ts

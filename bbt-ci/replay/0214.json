@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 377,
+    "name": "Bound local recognition choices to exact photo credential and contact",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/local-ocr-choice-contact-retirement\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"0fb0402bd8b0889cd81b1010e65b3c42a641b664\" and m[\"baseSource\"]==\"fe2f52dc8ac8699a3373eaedee6c68bf233f5d89\"\nassert m[\"baseOverlaySha256\"]==\"ddf54d566eaea440e3d07b9b1914c67d6fbae5f25b7025ce0d6b31c906d1674a\"\nassert len(m[\"files\"])==12 and sha(patch)==m[\"patchSha256\"]==\"b2ee6c87f6eff8ff47674a9ae9de26ac7ffc5db5c56469561bdc0375581ee2b8\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact Bound local recognition choices to exact photo credential and contact overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "fadf330c92509ccfd6d68622a5aaf9f7a351450fe73168773528b2871c108ef7"
+  }
+]
