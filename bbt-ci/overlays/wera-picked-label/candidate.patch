@@ -1,0 +1,191 @@
+diff --git a/lib/reviewedManufacturerModelText.ts b/lib/reviewedManufacturerModelText.ts
+index 7c22f85..041865a 100644
+--- a/lib/reviewedManufacturerModelText.ts
++++ b/lib/reviewedManufacturerModelText.ts
+@@ -98,13 +98,21 @@ export function reviewedManufacturerModelText(lines:readonly WebLabelLine[],cate
+     // zeros and all eleven digits are literal. A loose tool, barcode,
+     // serial, partial/malformed or comparison label is not a set.
+     const readable=lines.filter(line=>line&&Number.isFinite(line.confidence)&&line.confidence>=.75);
+-    if(readable.length<1||readable.length>2||readable.some(line=>!valid(line)||line.confidence<.94||hasPrintedSensitiveMarker(line.text)))return false;
++    if(readable.length<1||readable.length>2||readable.some(line=>!valid(line)||hasPrintedSensitiveMarker(line.text)))return false;
+     const literal=(value:string)=>value.normalize("NFKC").trim().replace(/\s+/gu," ").toLowerCase();
+     const code=row.product.model;
+     if(!/^0[0-9]{10}$/.test(code)||row.product.key!=="wera-"+code)return false;
+     const fields=["part number","part no","part no."].flatMap(prefix=>[prefix+" "+code,prefix+": "+code]);
+-    return readable.length===1?fields.some(field=>literal(readable[0].text)==="wera "+field):
+-      fields.some(field=>literal(readable[0].text)==="wera"&&literal(readable[1].text)===field&&calibratedStylePair(readable[0].bounds,readable[1].bounds));
++    if(readable.length===1)return readable[0].confidence>=.94&&fields.some(field=>literal(readable[0].text)==="wera "+field);
++    // Both locked synthetic browser readers transcribed the complete WERA
++    // token at .91 and the exact PART NO. field at .95-.96. Only this
++    // exact two-line combination permits a weaker maker confidence. The
++    // Chromium .93 reading of one article remains unconfirmed guidance.
++    const a=checkedBounds(readable[0].bounds),b=checkedBounds(readable[1].bounds);
++    const calibrated=readable[0].confidence>=.91&&readable[1].confidence>=.95&&literal(readable[1].text)==="part no. "+code&&
++      !!a&&!!b&&Math.abs((a.left+a.right-b.left-b.right)/2)<=.10;
++    const qualified=readable[0].confidence>=.94&&readable[1].confidence>=.94||calibrated;
++    return qualified&&fields.some(field=>literal(readable[0].text)==="wera"&&literal(readable[1].text)===field&&calibratedStylePair(readable[0].bounds,readable[1].bounds));
+   }
+   if(row.brand.slug==="ikea"){
+     // A number is not an article unless the complete field and maker are
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 9f847ef..a61a54c 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -17,7 +17,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(mode==="accessories-tagged"&&["bag-manual-on","bag-manual-off","bag-manual-collection","bag-printed-maker"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"&&["on","off","mixed"].includes(ridingGearMode))return "riding-gear-"+ridingGearMode;
+  if(mode==="workshop-tagged"&&["gearwrench-package-source","gearwrench-package-source-off"].includes(workshopPackageSourceMode))return workshopPackageSourceMode;
+- if(mode==="workshop-tagged"&&["tekton","gearwrench","gearwrench-off","wera"].includes(socketSetMode))return socketSetMode;
++ if(mode==="workshop-tagged"&&["tekton","gearwrench","gearwrench-off","wera","wera-scan-on","wera-scan-off"].includes(socketSetMode))return socketSetMode;
+  if(clothingMode==="starter-rei"&&["rei-style","rei-style-off"].includes(officialPageMode))return officialPageMode;
+  if(["starter-barbour","starter-barbour-off","starter-llbean","starter-llbean-off","starter-rei","starter-rei-off","starter-buck","starter-buck-off","starter-fjallraven","starter-fjallraven-off","starter-arc-atom","starter-arc-atom-off","starter-as-colour","starter-as-colour-off","starter-everlane","starter-everlane-off"].includes(clothingMode))return clothingMode;
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index b7601b6..06011fc 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -748,6 +748,8 @@ const baseSuites = Object.freeze({
+   creatorKawasakiPublishViewer:{PENCHANT_SMOKE_VEHICLE_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_MOTORCYCLE_STARTER:"1",PENCHANT_SMOKE_KAWASAKI_STARTER:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   kawasakiOfficialSourceOn:{PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"kawasaki",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   kawasakiOfficialSourceOff:{PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"kawasaki-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  creatorWeraPickedPhotoScanOn:{PENCHANT_SMOKE_SOCKET_SET_CREATOR:"wera-scan-on",PENCHANT_SMOKE_SOCKET_SOURCE:"off",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_MANUFACTURER_MODEL:"wera-model-on",PENCHANT_SMOKE_MARKED_MODEL_GUIDANCE:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitCreatorWeraPickedPhotoScanOff:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_SOCKET_SET_CREATOR:"wera-scan-off",PENCHANT_SMOKE_SOCKET_SOURCE:"off",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_MANUFACTURER_MODEL:"wera-model-off",PENCHANT_SMOKE_MARKED_MODEL_GUIDANCE:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorWeraSocketSourceViewer:{PENCHANT_SMOKE_SOCKET_SET_CREATOR:"wera",PENCHANT_SMOKE_SOCKET_SOURCE:"on",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitCreatorWeraSocketSourceOff:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_SOCKET_SET_CREATOR:"wera",PENCHANT_SMOKE_SOCKET_SOURCE:"off",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorTektonSocketSourceViewer:{PENCHANT_SMOKE_SOCKET_SET_CREATOR:"tekton",PENCHANT_SMOKE_SOCKET_SOURCE:"on",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-browser-wera-part-label.mjs b/scripts/test-browser-wera-part-label.mjs
+index 0799ca7..81a906d 100644
+--- a/scripts/test-browser-wera-part-label.mjs
++++ b/scripts/test-browser-wera-part-label.mjs
+@@ -59,7 +59,7 @@ test("actual isolated local OCR reads complete Wera part-number fields as manual
+    if(pick){assert.equal(pick.product.id,null);assert.equal(pick.product.barcodeVariant,undefined);}
+    assert.equal(localAutomaticLabelPick(result.labels),null);
+   }
+-  assert.ok(confirmed>=0&&confirmed<=6);console.log(JSON.stringify({confirmedManualModels:confirmed,positiveFixtures:6,negativeFixtures:6,physicalDeviceTested:false}));
++  assert.equal(confirmed,executablePath?6:5);console.log(JSON.stringify({confirmedManualModels:confirmed,positiveFixtures:6,negativeFixtures:6,physicalDeviceTested:false}));
+   assert.deepEqual(unexpected,[]);assert.ok(requests.every(([m])=>m==="GET"));
+  }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
+ });
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index aed72f0..bb70c02 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -49,7 +49,7 @@ test("the GB parent-only glassware workflow must reach its own exact creator end
+ });
+ 
+ test("socket-set creator journeys require their own terminal marker, including lane-off",()=>{
+- for(const socketSetMode of ["tekton","gearwrench","gearwrench-off","wera"])assert.equal(requiredCreatorJourneyEndpoint("workshop-tagged",{socketSetMode}),socketSetMode);
++ for(const socketSetMode of ["tekton","gearwrench","gearwrench-off","wera","wera-scan-on","wera-scan-off"])assert.equal(requiredCreatorJourneyEndpoint("workshop-tagged",{socketSetMode}),socketSetMode);
+  assert.equal(requiredCreatorJourneyEndpoint("1",{socketSetMode:"tekton"}),null);
+  assert.equal(requiredCreatorJourneyEndpoint("workshop-tagged",{socketSetMode:"unknown"}),null);
+ });
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index bd4993c..72b19d0 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -833,7 +833,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(["on","frame"].includes(process.env.PENCHANT_SMOKE_PADDED_CURVED_BRAND)?{EXPO_PUBLIC_PENCHANT_LOCAL_PADDED_CURVED_LABEL_REVIEW:"1"}:{}),
+       ...(["on","cancel","conflict","account","sparse-retry","sparse-conflict","sparse-disabled","sparse-cancel","sparse-near-conflict"].includes(process.env.PENCHANT_SMOKE_QUICK_CURVED_BRAND)?{EXPO_PUBLIC_PENCHANT_LOCAL_QUICK_PRINTED_BRAND_REVIEW:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_QUICK_CURVED_BRAND==="sparse-disabled"?{EXPO_PUBLIC_PENCHANT_SPARSE_LABEL_REVIEW:"0"}:{}),
+-      ...(["on","category-on","coexist","electronics-on","electronics-sony-on","acne-style-on","ralph-style-on","bosch-model-on","bosch-source-on","bosch-fallback","mitutoyo-fallback","mitutoyo-model-on","stanley-model-on","home-model-on","bissell-model-on","shark-model-on","govee-model-on","dj-model-on","ikea-article-on","ikea-article-home-on","garage-opener-model-on","red-wing-style-on","printer-marked-on","piano-marked-on","home-ninja-on","home-ninja-air-on","home-ninja-collection-on"].includes(manufacturerModelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW:"1"}:{}),
++      ...(["on","category-on","coexist","electronics-on","electronics-sony-on","acne-style-on","ralph-style-on","bosch-model-on","bosch-source-on","bosch-fallback","mitutoyo-fallback","mitutoyo-model-on","stanley-model-on","wera-model-on","home-model-on","bissell-model-on","shark-model-on","govee-model-on","dj-model-on","ikea-article-on","ikea-article-home-on","garage-opener-model-on","red-wing-style-on","printer-marked-on","piano-marked-on","home-ninja-on","home-ninja-air-on","home-ninja-collection-on"].includes(manufacturerModelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW:"1"}:{}),
+       ...(["on","ocr-on","split-ocr-on","split-confirm-on"].includes(levisCareLabelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_LEVIS_CARE_LABEL_REVIEW:"1"}:{}),
+       ...(["review","review-package","review-dewalt-package","review-milwaukee-package","review-knipex-part"].includes(workshopLabelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_WORKSHOP_LABEL_REVIEW:"1"}:{}),
+       ...(photoProductLabel?{EXPO_PUBLIC_PENCHANT_PHOTO_PRODUCT_LABEL:"1"}:{}),
+@@ -15378,6 +15378,7 @@ test(discoveryPhotoRecovery
+           wera:{maker:"Wera",products:[["8100 SA 2 Zyklop Speed Ratchet Set (1/4 in, metric, 42 pc)", "05003533001"], ["8100 SB 2 Zyklop Speed Ratchet Set (3/8 in, metric, 43 pc)", "05003594001"], ["8100 SC 2 Zyklop Speed Ratchet Set (1/2 in, metric, 37 pc)", "05003645001"], ["8100 SA 6 Zyklop Speed Ratchet Set (1/4 in, metric, 28 pc)", "05004016001"], ["8100 SA All-in Zyklop Speed Ratchet Set (1/4 in, metric, 42 pc)", "05003755001"], ["8100 SA/SC 2 Zyklop Speed Ratchet Set (1/4 and 1/2 in, metric, 43 pc)", "05160785001"]]},
+           gearwrench:{maker:"GEARWRENCH",products:[["14 Piece 3/8 in Drive 6-Point Standard Metric Socket Set","80552"],["13 Piece 3/8 in Drive 6-Point Standard SAE Socket Set","80553"],["10 Piece 3/8 in Drive 6-Point Flex Metric Socket Set","80565"]]},
+         };
++        const weraScan=socketSetMode?.startsWith("wera-scan-"),weraScanOn=socketSetMode==="wera-scan-on";
+         const socketKey=socketSetMode?.startsWith("wera")?"wera":socketSetMode?.startsWith("tekton")?"tekton":"gearwrench",socketPlan=socketSetMode?socketPlans[socketKey]:null,socketOtherPlan=socketSetMode?socketPlans[socketKey==="tekton"?"gearwrench":"tekton"]:null;
+         const socketUrls={
+           "05003533001":"https://www.wera.de/en/tools/8100-sa-2-zyklop-speed-ratchet-set-1-4-drive-metric",
+@@ -15663,7 +15664,33 @@ test(discoveryPhotoRecovery
+           assert.equal(await link.inputValue(),"");assert.ok(state.syntheticLocalLabelRequests?.some(path=>path.endsWith("/eng.traineddata.gz")));
+          }else if(socketSetMode){
+           const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});
+-          for(const [plan,other] of [[socketOtherPlan,socketPlan],[socketPlan,socketOtherPlan]]){
++          if(weraScan){
++            const model=socketPlan.products[0][1],product=socketPlan.products[0][0];
++            const render=words=>page.evaluate(async lines=>{
++              const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";
++              lines.forEach((label,i)=>{let size=146;g.font="bold "+size+"px Arial";while(g.measureText(label).width>1590){size-=4;g.font="bold "+size+"px Arial";}g.fillText(label,850,210+i*150);});
++              return c.toDataURL("image/png").split(",")[1];
++            },words).then(x=>Buffer.from(x,"base64"));
++            await page.evaluate(()=>{globalThis.__weraPartReceipts=[];const OriginalWorker=globalThis.Worker;globalThis.Worker=class extends OriginalWorker{
++              constructor(url,opts){super(url,opts);if(String(url).endsWith("/recognize-worker.js"))this.addEventListener("message",ev=>{if(ev.data?.type==="complete")globalThis.__weraPartReceipts.push(ev.data.labels);});}
++            };});
++            const pick=async(bytes,name,change=false)=>{const before=await page.evaluate(()=>globalThis.__weraPartReceipts.length);const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button(change?"Change photo":"Photo Library").press("Enter")]);await chooser.setFiles({name,mimeType:"image/png",buffer:bytes});await visibleText("Photo Ready").waitFor();await page.waitForFunction(n=>globalThis.__weraPartReceipts.length>n,before);return page.evaluate(()=>globalThis.__weraPartReceipts.at(-1));};
++            const denied=visibleText("No supported product label was recognized. Your photo and caption are unchanged."),suggest=button("Use label suggestion"),guide=visibleText("A possible printed model field was found, but no product was confirmed. Crop the maker and model label, or choose the product yourself. Check the photo for serial numbers or setup codes before posting.");
++            await pick(await render(["WERA",model]),"synthetic-wera-bare-code.png");await denied.waitFor();assert.equal(await guide.count(),0);assert.equal(await suggest.count(),0);assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),captionText);
++            publicationPhoto=await render(["WERA","PART NO. "+model]);const receipt=await pick(publicationPhoto,"synthetic-wera-marked-part.png",true);assert.ok(receipt.some(l=>l.text==="WERA"));assert.ok(receipt.some(l=>l.text==="PART NO. "+model));
++            if(weraScanOn){
++              await visibleText("Suggested from the label: "+product+" · Automotive. Exact printed Wera part number; confirm your complete set. No contents, package code or link is inferred.").waitFor();
++              assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),captionText);assert.equal(publishWrites,0);await suggest.press("Enter");
++            }else{
++              await denied.waitFor();await guide.waitFor();assert.equal(await suggest.count(),0);assert.equal(await brand.inputValue(),"");
++              await brand.fill("Wera");await button("Brand suggestion: Wera").press("Enter");await search.fill(model);
++              const choice=button("Product suggestion: "+product+", "+model);await choice.waitFor();assert.equal(await choices.count(),1);await choice.press("Enter");
++            }
++            assert.equal(await brand.inputValue(),"Wera");await visibleText("Automotive · Filled from the product").waitFor();
++            await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
++            assert.equal(await caption.inputValue(),captionText);assert.equal(await link.inputValue(),"");assert.equal(publishWrites,0);
++            assert.ok(state.syntheticLocalLabelRequests?.some(path=>path.endsWith("/eng.traineddata.gz")));
++          }else for(const [plan,other] of [[socketOtherPlan,socketPlan],[socketPlan,socketOtherPlan]]){
+             await brand.fill(plan.maker.toLowerCase());await button("Brand suggestion: "+plan.maker).waitFor();
+             assert.equal(await button("Brand suggestion: "+plan.maker+" · name only").count(),0);
+             await button("Brand suggestion: "+plan.maker).press("Enter");
+@@ -15715,7 +15742,7 @@ test(discoveryPhotoRecovery
+           const maker=socketPlan?socketPlan.maker:lowranceCreator?"Lowrance":minnKotaCreator?"Minn Kota":bialettiCreator?"Bialetti":cookwareCreator?cookwareMaker:nalgeneCreator?"Nalgene":hydroCreator?"Hydro Flask":harioCreator?"Hario":coffeeEquipmentCreator?"Baratza":bowersHeadphoneCreator?"Bowers & Wilkins":klipschAudioCreator?"Klipsch":boAudioCreator?"Bang & Olufsen":jblHomeAudioCreator?(djPrintedMode?"Pioneer DJ":"JBL"):keurigCreatorJourney?"Keurig":sharkMode?(goveePrintedMode?"Govee":"Shark"):otterBoxMode?"OtterBox":yetiCreatorJourney?"YETI":fragranceCreatorJourney?"Le Labo":watchCreatorJourney?"Citizen":fishingCreatorJourney?"Daiwa":snowmobile?"Polaris":kawasaki?"Kawasaki":ducatiHonda==="ducati"?"Ducati":ducatiHonda==="honda"?"Honda":partsCreatorJourney?"Michelin":"Triumph Motorcycles",parent=socketPlan?socketPlan.products[0][0]:lowranceCreator?"Elite FS Family":minnKotaCreator?"Terrova Family":harioCreatorPlan?harioCreatorPlan.parent:coffeePrintedCreator?"Encore ESP":coffeeEquipmentCreator?"Encore":bowersHeadphoneCreator?"Px7 S3":klipschAudioCreator?"The Fives II":boAudioPlan?boAudioPlan.parent:jblHomeAudioCreator?(djPrintedMode?"DDJ-FLX4":"Cove M1"):keurigCreatorJourney?"K-Mini Single Serve Coffee Maker":sharkMode?(goveePrintedMode?"RGBIC LED Strip Light 100 ft H617F":"Navigator Deluxe Upright Vacuum NV360"):otterBoxMode?"iPhone 17 Commuter Series Case":yetiCoolerMode?"Tundra 45 Hard Cooler":yetiCreatorJourney?"Rambler 20 oz Stackable Cup":fragranceCreatorJourney?"Santal 33 Eau de Parfum":watchCreatorJourney?"Promaster Tough BN0211-50E":fishingCreatorJourney?"Fuego LT":snowmobile?"2027 INDY 200":kawasaki?"2026 Ninja 500":ducatiHonda==="ducati"?"Monster":ducatiHonda==="honda"?"Rebel 500":partsCreatorJourney?"Road 6":"Bonneville T120",otherParent=socketPlan?socketPlan.products[1][0]:lowranceCreator?"HDS PRO Family":minnKotaCreator?"Riptide Terrova Family":harioCreatorPlan?harioCreatorPlan.other:coffeePrintedCreator?"Encore":coffeeEquipmentCreator?"Encore ESP":bowersHeadphoneCreator?"Px7 S2e":klipschAudioCreator?"The Fives":boAudioPlan?boAudioPlan.other:jblHomeAudioCreator?(djPrintedMode?"DDJ-REV1":"Cove P1"):keurigCreatorJourney?"K-Mini Plus Single Serve Coffee Maker":sharkMode?(goveePrintedMode?"RGBIC LED Strip Lights with Covers 9.84 ft H61B3":"Detect Upright Vacuum LA492"):otterBoxMode?"iPhone 17 Symmetry Series Case":yetiCoolerMode?"Tundra 65 Hard Cooler":yetiCreatorJourney?"Rambler 20 oz Tumbler":fragranceCreatorJourney?"Bergamote 22 Eau de Parfum":watchCreatorJourney?"Tsuyosa NJ0150-56E":fishingCreatorJourney?"Regal LT":snowmobile?"2027 INDY XC":kawasaki?"2026 Ninja 650":ducatiHonda==="ducati"?"Multistrada V2":ducatiHonda==="honda"?"Africa Twin":partsCreatorJourney?"Road 6 GT":"Bonneville T120 Black",leaf=socketPlan?"Socket Sets":lowranceCreator?"Fish Finders":minnKotaCreator?"Trolling Motors":harioCreatorPlan?harioCreatorPlan.leaf:coffeeEquipmentCreator?"Coffee Grinders":bowersHeadphoneCreator?"Headphones":boAudioPlan?boAudioPlan.leaf:jblHomeAudioCreator?(djPrintedMode?"DJ Equipment":"Home Audio"):keurigCreatorJourney?"Coffee Makers":sharkMode?(goveePrintedMode?"LED Strip Lights":"Upright Vacuums"):otterBoxMode?"Phone Cases":yetiCoolerMode?"Coolers":yetiCreatorJourney?"Drinkware":fragranceCreatorJourney?"Fragrance":watchCreatorJourney?"Sport Watches":fishingCreatorJourney?"Spinning Reels":snowmobile?"Snowmobiles":partsCreatorJourney?"Motorcycle tires":"Motorcycles";
+           // The final starter selection is explicit after changing makers. Its
+           // photo and caption stay independent, and no retailer link is guessed.
+-          if(!jblHomeAudioCreator&&!keurigCreatorJourney&&!coffeeEquipmentCreator&&!sharkMode&&!otterBoxMode&&!yetiCoolerMode&&!yetiPrintedMode&&!michelinPrintedMode&&!fishingPrintedMode&&!watchPrintedMode&&!fragrancePrintedMode){const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").press("Enter")]);
++          if(!weraScan&&!jblHomeAudioCreator&&!keurigCreatorJourney&&!coffeeEquipmentCreator&&!sharkMode&&!otterBoxMode&&!yetiCoolerMode&&!yetiPrintedMode&&!michelinPrintedMode&&!fishingPrintedMode&&!watchPrintedMode&&!fragrancePrintedMode){const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").press("Enter")]);
+           await chooser.setFiles({name:"synthetic-vehicle.png",mimeType:"image/png",buffer:publicationPhoto});await visibleText("Photo Ready").waitFor();}
+           assert.equal(await caption.inputValue(),captionText);assert.equal(await link.inputValue(),"");assert.equal(publishWrites,0);
+           const expectedSource=socketPlan&&socketSourceMode==="on"?socketUrls[socketPlan.products[0][1]]:lowranceCreator?(lowranceCreator==="on"?"https://www.lowrance.com/products/fish-finders/elite-fs/":null):minnKotaCreator?(minnKotaCreator==="on"?"https://minnkota.johnsonoutdoors.com/us/shop/freshwater-trolling-motors/terrova":null):harioCreatorPlan?((bialettiCreator??cookwareCreator??hydroCreator??harioCreator)==="on"?harioCreatorPlan.url:null):coffeePrintedCreator==="on"?"https://www.baratza.com/en-us/product/encore-esp-coffee-grinder-zcg495":coffeeEquipmentCreator==="on"?"https://www.baratza.com/en-us/product/encore-coffee-grinder-zcg485":bowersHeadphoneCreator==="on"?"https://www.bowerswilkins.com/en-us/product/over-ear-headphones/px7-s3/301020.html":klipschAudioCreator==="on"?"https://www.klipsch.com/products/the-fives-ii-powered-speakers/":boAudioCreator==="on"?boAudioPlan.url:jblHomeAudioCreator==="on"?"https://www.jbl.com/COVE-M1.html":keurigCreatorJourney==="on"?"https://www.keurig.com/Brewers/Compact/K-Mini/p/K-Mini-Coffee-Maker":sharkSourceJourney==="on"?"https://www.sharkninja.com/shark-navigator-lift-away-deluxe-upright-vacuum/NV360.html":otterBoxSourceJourney==="on"?"https://www.otterbox.com/products/iphone-17-commuter-series-case":yetiCoolerMode&&yetiSourceJourney==="on"?"https://www.yeti.com/coolers/hard-coolers/tundra/tundra-45.html":yetiSourceJourney==="on"?"https://www.yeti.com/drinkware/tumblers/rambler-stackable-20oz.html":michelinSourceJourney==="on"?"https://www.michelinman.com/motorcycle/tires/michelin-road-6":kawasakiSourceJourney==="on"?"https://www.kawasaki.com/en-us/motorcycle/ninja/sport/ninja-500/2026-ninja-500":fragranceSourceJourney==="on"?"https://www.lelabofragrances.com/santal-33-147.html":watchSourceJourney==="on"?"https://www.citizenwatch.com/us/en/product/BN0211-50E":fishingSourceJourney==="on"?"https://daiwa.us/products/23-fuego-lt":null;
+@@ -15820,7 +15847,7 @@ test(discoveryPhotoRecovery
+           await page.goto(origin+"/sign-in");await page.getByPlaceholder("Email",{exact:true}).fill(commerceBuyerEmail);await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);await button("Sign in").press("Enter");
+           await page.getByRole("tab",{name:/Categories$/}).click();await button("Browse "+categoryName+" category").click();await button("Open Synthetic canonical comparison").waitFor();
+           const lane=button("Browse "+categoryName+": "+(socketPlan?"Creator-tagged workshop tools":(sharkMode||keurigCreatorJourney||coffeeEquipmentCreator)?"Creator-tagged home items":(otterBoxMode||jblHomeAudioCreator)?"Creator-tagged electronics":yetiCreatorJourney?"Creator-tagged camping gear":fragranceCreatorJourney?"Creator-tagged fragrances":watchCreatorJourney?"Creator-tagged watches":fishingCreatorJourney?"Creator-tagged fishing gear":partsCreatorJourney?"Creator-tagged parts":"Creator-tagged vehicles"));
+-          if(partsCreatorJourney==="off"||socketSetMode?.endsWith("-off")){
++          if(partsCreatorJourney==="off"||(!weraScan&&socketSetMode?.endsWith("-off"))){
+             assert.equal(await lane.count(),0);
+             await button("Open Synthetic canonical comparison").waitFor();
+           }else{
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index fdb8547..9ba9a56 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1518,3 +1518,10 @@ test("Wera related wall on/off fixtures are explicit and cannot inherit live con
+   assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);assert.equal(env.PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL,mode);assert.equal(env.PENCHANT_SMOKE_ACCOUNT_GATE,"1");assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,w);
+  }
+ });
++
++test("Wera selected-photo scans use local model gate and explicit returning viewer in isolated browser configurations",()=>{
++ for(const [name,mode,w] of [["creatorWeraPickedPhotoScanOn","on",undefined],["webkitCreatorWeraPickedPhotoScanOff","off","1"]]){
++  const env=environmentForCheck({SUPABASE_ACCESS_TOKEN:"fixture-forbidden",EXPO_PUBLIC_SUPABASE_URL:"not-for-tests"},name);
++  assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);assert.equal(env.PENCHANT_SMOKE_SOCKET_SET_CREATOR,"wera-scan-"+mode);assert.equal(env.PENCHANT_SMOKE_MANUFACTURER_MODEL,"wera-model-"+mode);assert.equal(env.PENCHANT_SMOKE_LOCAL_WEB_LABEL,"1");assert.equal(env.PENCHANT_SMOKE_RECOVERED_AUTO_LABEL,"1");assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,w);
++ }
++});
+diff --git a/scripts/test-reviewed-wera-ratchet-sets.mjs b/scripts/test-reviewed-wera-ratchet-sets.mjs
+index 843a6cb..e51d1b2 100644
+--- a/scripts/test-reviewed-wera-ratchet-sets.mjs
++++ b/scripts/test-reviewed-wera-ratchet-sets.mjs
+@@ -73,3 +73,16 @@ test("Wera explicitly marked complete part-number review remains manual and reje
+   for(const input of negatives){assert.equal(reviewedManufacturerModelText(input),null,JSON.stringify(input));assert.equal(localAutomaticLabelPick(input),null);}
+  }
+ });
++
++test("measured Wera OCR exception is confined to exact centered PART NO. pair, strong full number and complete maker",async()=>{
++ const {reviewedManufacturerModelText}=await import("../lib/reviewedManufacturerModelText.ts");
++ const {localAutomaticLabelPick}=await import("../lib/localWebLabelSuggestion.ts");
++ const upper={left:.3688,right:.6288,top:.1557,bottom:.3014},lower={left:.042,right:.9612,top:.3714,bottom:.5171};
++ const line=(text,confidence,bounds)=>({text,confidence,bounds});
++ for(const p of doc.products){
++  const a=line("WERA",.91,upper),b=line("PART NO. "+p.modelNumber,.95,lower);
++  assert.equal(reviewedManufacturerModelText([a,b])?.product.key,p.slug);assert.equal(localAutomaticLabelPick([a,b]),null);
++  for(const input of [[{...a,confidence:.90},b],[a,{...b,confidence:.94}],[a,{...b,text:"PART NUMBER "+p.modelNumber}],[a,{...b,text:"PART NO. "+p.modelNumber.slice(1)}],[{...a,bounds:{...upper,left:.1,right:.35}},b],[a,{...b,bounds:{...lower,top:.77,bottom:.91}}],[a,b,line("TEKTON",.76,lower)]])
++   assert.equal(reviewedManufacturerModelText(input),null,JSON.stringify(input));
++ }
++});

@@ -1,0 +1,48 @@
+{
+  "sourceCommit": "8d4c6a72d4b7eb8816a79b6756e01fb3d1114e15",
+  "baseSource": "addfb958d47a6defb0e061cb1e36231c2e126e95",
+  "baseOverlaySha256": "18705967001593bcaee0afcf285876db421a769ff632b2b74c9d1fb2b1d2926f",
+  "patchSha256": "96e9659299e28a1d5b242e863f604719404458c1e7f5fa86eca488414adaa435",
+  "files": [
+    {
+      "path": "lib/reviewedManufacturerModelText.ts",
+      "beforeSha256": "f661040d16d0373acd892755aefe67274d055bc30da1166c02fd6a77ad282fd5",
+      "afterSha256": "e220d938fedf5c0eab30d110b88f75fcc3854eb4834acbefa192f9b13bca56f4"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "0162c8005c79da3437aad24f1cf84715854164e3cbc9b20993386983b05c89eb",
+      "afterSha256": "e47dba5c865409951c1d0d0d9a0ac6e58a354b6f7d71cf63d8d9821ae65b2de5"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "b4c3e763d586b56d1e08b335392822cbd11735b02822ee5261681dd3a1fc28c3",
+      "afterSha256": "a4b44836097407394af54c14747a2538bee95333f8f7bc54c650c30882d9e701"
+    },
+    {
+      "path": "scripts/test-browser-wera-part-label.mjs",
+      "beforeSha256": "3966f97ea47d7bdf38f07fde669e27c3656f26077fdbc25ebb47bf6ad90693f9",
+      "afterSha256": "3c7ed6331044110836efa094a7a7144118268495cdb69d35da92128d580daa04"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "b321745ac032333909abc3918dfc359017aa270f9e4f0bf4a76a4fb6f048f3bf",
+      "afterSha256": "7c20024ca9a2af540e1a77b0a2b5877ec42dfea72e54a9e5f1eec069994203f9"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "32b24560618adbc903aea28dba506a5c3fd8573f9c55e0886dfcc762d7c45570",
+      "afterSha256": "ea5cd94afe64926e8dcde27ff15d62a71a61e77325a5fe1121d98ec7fea528ee"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "f78564642e42c2836199eae6b2755b89026e0f9b0d624201bf7351d3059e61f6",
+      "afterSha256": "75587dd74b3562401d8289c568eeb9ec391f9de782771ea7aa937a7fa626c24c"
+    },
+    {
+      "path": "scripts/test-reviewed-wera-ratchet-sets.mjs",
+      "beforeSha256": "17a3f41b132e8ab37b17a1542455d97eef4a7178b5e0a1b0953ed6df6df42aca",
+      "afterSha256": "093eb5128dba9a4a781d7b4734aa349ef9350133c89bf0d37e729bd559efb461"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 240,
+    "name": "Verify exact calibrated Wera selected-photo manual review overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/wera-picked-label\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"8d4c6a72d4b7eb8816a79b6756e01fb3d1114e15\" and m[\"baseSource\"]==\"addfb958d47a6defb0e061cb1e36231c2e126e95\"\nassert m[\"baseOverlaySha256\"]==\"18705967001593bcaee0afcf285876db421a769ff632b2b74c9d1fb2b1d2926f\"\nassert len(m[\"files\"])==8 and sha(patch)==m[\"patchSha256\"]==\"96e9659299e28a1d5b242e863f604719404458c1e7f5fa86eca488414adaa435\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact Calibrated Wera selected-photo manual review and viewer overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "a7320b18110b580d61f0ae7e649f23eb330bccfc5065c41a5407cf7d825310e7"
+  }
+]
