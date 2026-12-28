@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 202,
+    "name": "Verify exact literal printed camping tent parents and manual-only creator recovery overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/camping-tent-printed-parent\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"5c7a8fbe961e9d681cd0de629242e6a2b5044b7e\" and m[\"baseSource\"]==\"3035cb42caa1ec9d99fd2616fc0a2600ba8a2ca2\"\nassert m[\"baseOverlaySha256\"]==\"5b33aa421101dcdc0f650a144feb04948560cd55d2e1a8608adfd781c69f2cde\"\nassert len(m[\"files\"])==12 and sha(patch)==m[\"patchSha256\"]==\"a8a1b0503ca0814e81c10a90d0343304d1779c4fbced811e4b4e890440a40100\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact literal printed camping tent parents and manual-only creator recovery overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "1a85ce46559b6f32fa31c58737f44c9e266f4511ec40da5d44fdeb28207289ee"
+  }
+]

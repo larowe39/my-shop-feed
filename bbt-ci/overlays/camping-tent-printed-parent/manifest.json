@@ -1,0 +1,68 @@
+{
+  "sourceCommit": "5c7a8fbe961e9d681cd0de629242e6a2b5044b7e",
+  "baseSource": "3035cb42caa1ec9d99fd2616fc0a2600ba8a2ca2",
+  "baseOverlaySha256": "5b33aa421101dcdc0f650a144feb04948560cd55d2e1a8608adfd781c69f2cde",
+  "patchSha256": "a8a1b0503ca0814e81c10a90d0343304d1779c4fbced811e4b4e890440a40100",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "fc70ce70d19b7900f5adcb1d81232d628c741cbd7c66f3d6bf5e60f134d68984",
+      "afterSha256": "196fe953f3a01e96ad1431602bf7e85aa5cc4c66d50bc115e0fa303231490c3c"
+    },
+    {
+      "path": "components/LocalNativeLabelReview.ios.tsx",
+      "beforeSha256": "af3e6ca6e9bd4af30f26b3b6e262b9583a8d8a35bc54a0e76388bf552348a1be",
+      "afterSha256": "f63565c19478a403d009afb414cc0a3455449ffb1a33e2bf459baedd9d2d3cf9"
+    },
+    {
+      "path": "components/LocalWebLabelReview.web.tsx",
+      "beforeSha256": "5705341389895d7d14b43876e949da561659f37b254c93f8451f91f260c656a7",
+      "afterSha256": "bef6f76d259be9a5ec91dd052a122eae444510b97146f58cbf86519a8bd11ee9"
+    },
+    {
+      "path": "docs/reviewed-camping-tent-parents.md",
+      "beforeSha256": "75ed8e97023b0d28009995272df59bb0521dc26c78001f50d2dcffd42fb4296d",
+      "afterSha256": "22cf23784fd6bb387eadce77fd9a0f8e51e6399d978376977fde128e59e18d19"
+    },
+    {
+      "path": "lib/localWebLabelSuggestion.ts",
+      "beforeSha256": "583fbd5b62d5dd212159bbb15f0a94a6f33e4f43599bbaf4b95f3637ec4342e3",
+      "afterSha256": "72a678b82880dd8332bd065bb26805d873bacbd4c21e7379fa197e3c83151ed9"
+    },
+    {
+      "path": "lib/reviewedTentPrintedParent.ts",
+      "beforeSha256": null,
+      "afterSha256": "4faec1a5f090d098ceb367b819a2b4b867327fbddf898014fe1b0b079702066a"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "c0b0f1398c4fd06fb251e5f4f2a21dbddc967f002f582839d1929295295e8aad",
+      "afterSha256": "3f986a26ac39fca47678d0a0663caef4bc36ec0fb8d7e2cfd43aab8d4ec3e443"
+    },
+    {
+      "path": "scripts/check-native-pilot.mjs",
+      "beforeSha256": "ff6ff45358eee859e11abc068b8757a4bb8fb6f214b299c2cc43bd556e665dcc",
+      "afterSha256": "fd825b1c77137e6d6a064ad3737b83f08809fa27bf72fdd8542206ea88d61f2e"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "64933c820904ce33b6de8b6f08ff724421b09b16a01c31062e9f8c7e82d124cc",
+      "afterSha256": "f41b9add19abf8595239eb6eabf521ac6019d5ee57ebe67e87c5c3d7b83e759b"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "502f547b87574dba808b305b0d2cffaa09b2e0f616d5508c8d4c815a680bbea9",
+      "afterSha256": "16f667625709179a78f44a6350fe01b012b7f2a97c6b495cec26dd522f03f12d"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "abcfe40e5ed567e9b74070cb1ed32dc750aef1e69539d66373c72efb15212994",
+      "afterSha256": "b288d5e9eaee2e13e96fe1c54fce60b59a0111098724cc35d3e12e3156b56057"
+    },
+    {
+      "path": "scripts/test-reviewed-tent-printed-parent.mjs",
+      "beforeSha256": null,
+      "afterSha256": "bd3d069715edf221129912e242a5dae30a2bcd404fe67b946954db7b02415bc1"
+    }
+  ]
+}

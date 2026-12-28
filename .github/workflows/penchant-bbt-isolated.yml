@@ -22,20 +22,20 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Tent parent optional sources and exact readiness
+          - group: Exact local tent text policy and readiness
             engine: none
             mode: policy
-          - group: Camping native source and optional link gate
+          - group: Local iPhone tent review and Android absence
             engine: none
             mode: native
-          - group: Exact tent creator viewer Chromium link on and off
+          - group: Actual local tent label creator Chromium on and off
             engine: chromium
             mode: app
-            suites: --suite tentColemanCreatorViewer --suite tentMsrSourceCreatorViewer
-          - group: Exact tent creator viewer WebKit link on and off
+            suites: --suite tentPrintedCreatorOn --suite tentPrintedCreatorOff
+          - group: Actual local tent label creator WebKit on and off
             engine: webkit
             mode: app
-            suites: --suite webkitTentMsrCreatorViewer --suite webkitTentColemanSourceCreatorViewer
+            suites: --suite webkitTentPrintedCreatorOn --suite webkitTentPrintedCreatorOff
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -43,11 +43,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 201 exact pinned synthetic source verifications
+      - name: Replay 202 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 9d787bb035f26884f66ea37d635c96315c12cd60852e748a39eb074672418ec9 --count 201
+          python3 bbt-ci/replay/replay.py --sha256 0e094b25bcba299212141a935181bb8c91b270b4029eb25cdcefef1ac9bd97c3 --count 202
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -74,14 +74,14 @@ jobs:
           node scripts/reviewed-catalog-baseline.mjs --check
           node scripts/build-reviewed-parent-readiness.mjs --check
           node scripts/build-reviewed-manufacturer-model-roster.mjs --check
-          node --test scripts/test-official-product-source.mjs scripts/test-reviewed-camping-tent-parents.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-reviewed-cycling-parents.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-reviewed-brand-name-hints.mjs
+          node --test scripts/test-reviewed-tent-printed-parent.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-check-native-pilot.mjs scripts/test-reviewed-yeti-printed-parent.mjs scripts/test-official-product-source.mjs scripts/test-reviewed-camping-tent-parents.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-reviewed-cycling-parents.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-reviewed-brand-name-hints.mjs
           npx --no-install tsc --noEmit
       - name: Verify paired shared creator funnel source maps
         if: matrix.mode == 'native'
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --creator-tagged-camping-fixture --official-product-source-fixture 'app/category/[category].tsx' lib/creatorTaggedFitnessBrowse.ts lib/creatorLabelRelatedPhotos.ts 'app/(tabs)/upload.tsx' lib/officialProductSource.ts
+          node scripts/check-native-pilot.mjs --creator-tagged-camping-fixture --ios-vision-adapter-fixture --reviewed-tent-parent-label-fixture 'app/category/[category].tsx' lib/creatorTaggedFitnessBrowse.ts lib/creatorLabelRelatedPhotos.ts 'app/(tabs)/upload.tsx' lib/reviewedTentPrintedParent.ts
       - name: Prepare pinned local OCR worker and language assets
         if: matrix.mode == 'app'
         timeout-minutes: 6
@@ -89,7 +89,7 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source/tools/local-label-ocr"
           npm ci --ignore-scripts --no-audit --no-fund
           node stage-assets.mjs
-      - name: Verify explicit tent creator to returning viewer link on and off
+      - name: Verify actual local tent creator and returning viewer on and off
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
