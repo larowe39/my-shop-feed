@@ -22,25 +22,25 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Touch presets rotation held frame replacement Chromium
+          - group: Integrated camera model crop and original photo Chromium
             engine: chromium
             mode: app
-            suites: "studioLocalWebLabelTouchFrameControls"
-          - group: Existing exact touch crop read replacement Chromium
+            suites: "studioLocalWebLabelCropModelReview"
+          - group: Automatic cold returning Red Bull creator and viewer Chromium
             engine: chromium
             mode: app
-            suites: "studioLocalWebLabelTouchCropReplacement"
-          - group: Keyboard frame and orientation and control appearance Chromium
-            engine: chromium
-            mode: app
-            suites: "localLabelFrameHintsOn localLabelOrientationCrop localLabelCropControlsDark localLabelCropControlsLight"
-          - group: WebKit direct crop original photo viewer
+            suites: "coldAccountRedBullCreatorViewer"
+          - group: Retired printed maker decisions after credential refresh WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitDirectCropCreatorViewer"
-          - group: Exact frame contact and local crop policies
+            suites: "webkitThermosFoodStoragePrintedChoiceRetiredCredential"
+          - group: Retired maker and product decisions after photo replacement Chromium
+            engine: chromium
+            mode: app
+            suites: "thermosDrinkwarePrintedChoiceRetiredPhoto studioLocalWebLabelProductChoiceRetirement"
+          - group: Integrated paired native current upload consumption
             engine: none
-            mode: policy
+            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
