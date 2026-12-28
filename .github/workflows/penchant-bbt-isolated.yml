@@ -22,49 +22,21 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact owner review chromium batch 1
+          - group: Anchor Hocking exact typed creator to viewer Chromium
             engine: chromium
             mode: app
-            suites: "editKeepNameRetiredContact editKeepSourceRetiredContact editSaveRetiredContact editCredentialReadRetry"
-          - group: Exact owner review chromium batch 2
-            engine: chromium
-            mode: app
-            suites: "editCredentialConcurrentConflict editCredentialOwnerMissing editRetiredInflightApplied editRetiredInflightUnapplied"
-          - group: Exact owner review chromium batch 3
-            engine: chromium
-            mode: app
-            suites: "mockReplacementCredentialDraft mockReplacementInflightCredential mockReplacementRetiredSave mockReplacementRetiredClear"
-          - group: Exact owner review chromium batch 4
-            engine: chromium
-            mode: app
-            suites: "mockReplacementRetiredChoose mockReplacementPendingPicker mockReplacementCheckContact mockReplacementOwnerSwitch"
-          - group: Exact owner review chromium batch 5
-            engine: chromium
-            mode: app
-            suites: "creatorPostContextEditReview creatorPostContextAttachViewer creatorPostContextDetachViewer mockTaggedReplacementHeldReceipt"
-          - group: Exact owner review webkit batch 1
+            suites: "anchorHockingTypedCreatorViewer"
+          - group: Anchor Hocking exact typed creator to viewer WebKit
             engine: webkit
             mode: app
-            suites: "webkitEditKeepNameRetiredContact webkitEditKeepSourceRetiredContact webkitEditSaveRetiredContact webkitEditCredentialReadRetry"
-          - group: Exact owner review webkit batch 2
-            engine: webkit
-            mode: app
-            suites: "webkitEditCredentialConcurrentConflict webkitEditCredentialOwnerMissing webkitEditRetiredInflightApplied webkitEditRetiredInflightUnapplied"
-          - group: Exact owner review webkit batch 3
-            engine: webkit
-            mode: app
-            suites: "webkitMockReplacementCredentialDraft webkitMockReplacementInflightCredential webkitMockReplacementRetiredSave webkitMockReplacementRetiredClear"
-          - group: Exact owner review webkit batch 4
-            engine: webkit
-            mode: app
-            suites: "webkitMockReplacementRetiredChoose webkitMockReplacementPendingPicker webkitMockReplacementCheckContact webkitMockReplacementOwnerSwitch"
-          - group: Exact owner review webkit batch 5
-            engine: webkit
-            mode: app
-            suites: "webkitCreatorPostContextAttachViewer webkitCreatorPostContextDetachViewer"
-          - group: Exact source-bound owner Safari review policy
+            suites: "webkitAnchorHockingTypedCreatorViewer"
+          - group: Reviewed drinkware catalog and typed-only maker policies
             engine: none
             mode: policy
+            suites: ""
+          - group: Native exact reviewed Home drinkware paths
+            engine: none
+            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -73,11 +45,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 308 exact pinned synthetic source verifications
+      - name: Replay 309 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 5ae759c799f8d8bcbf529c0e78d8c8fd0a86cb35550a3976c2835d6aeba3639d --count 308
+          python3 bbt-ci/replay/replay.py --sha256 d35fa542f822b5ff84efa8c1f927b94144e6540b61a21cc604878fc232cfd631 --count 309
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -98,7 +70,8 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-staging-photo-replacement-client.mjs scripts/test-owner-bound-photo-receipt.mjs scripts/test-listing-edit-write.mjs scripts/test-owner-bound-photo-write.mjs scripts/test-owner-edit-continuity.mjs scripts/test-creator-post-context-review.mjs scripts/test-optional-catalog-choice-contact.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
+          npm run catalog:test
+          node --test scripts/test-reviewed-anchor-hocking-catalog.mjs scripts/test-reviewed-glencairn-catalog.mjs scripts/test-reviewed-riedel-catalog.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
           npx --no-install tsc --noEmit
       - name: Verify actual owner edit revalidation and returning viewer
         if: matrix.mode == 'app'
@@ -114,16 +87,7 @@ jobs:
           fi
           read -r -a suite_names <<< "$SUITES"
           args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
-          # Evidence comes from this independently verified replay, not an
-          # exact Git checkout or a physical device. Emit only bounded
-          # synthetic suite names and terminal results.
-          status=0
-          timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --keep-going --evidence "$RUNNER_TEMP/owner-review.ndjson" "${args[@]}" || status=$?
-          if [ -f "$RUNNER_TEMP/owner-review.ndjson" ]; then
-            printf '%s\n' 'PENCHANT independent replay candidate 0852da575795ac2849f8bca0883eac2037f2bb74; 308 exact verified steps'
-            cat "$RUNNER_TEMP/owner-review.ndjson"
-          fi
-          exit "$status"
+          timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs "${args[@]}"
       - name: Actual pinned local workshop maker OCR worker
         if: matrix.mode == 'worker'
         timeout-minutes: 8
@@ -157,4 +121,4 @@ jobs:
           EXPO_PUBLIC_PENCHANT_PHOTO_PRODUCT_LABEL: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture "app/edit/[id].tsx" hooks/ProductsContext.tsx components/EditPostTagPicker.tsx components/StagingListingPhotoReplacement.tsx hooks/useDraftContactActions.ts lib/ownerEditContinuity.ts lib/optionalCatalogChoiceContact.ts
+          node scripts/check-native-pilot.mjs --creator-tagged-home-fixture --tagged-composer-fixture lib/creatorTaggedFitnessBrowse.ts lib/localKnownPrintedBrand.ts lib/uploadProductSuggestionRank.ts "app/(tabs)/upload.tsx"

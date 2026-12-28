@@ -1,0 +1,467 @@
+diff --git a/catalog-data/home/anchor-hocking.json b/catalog-data/home/anchor-hocking.json
+new file mode 100644
+index 00000000..c216ad0b
+--- /dev/null
++++ b/catalog-data/home/anchor-hocking.json
+@@ -0,0 +1,175 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "home",
++  "brand": {
++    "slug": "anchor-hocking",
++    "name": "Anchor Hocking",
++    "websiteUrl": "https://www.anchorhocking.com/",
++    "description": "Glassware"
++  },
++  "families": [
++    {
++      "slug": "anchor-hocking-manchester",
++      "name": "Manchester",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ]
++    },
++    {
++      "slug": "anchor-hocking-finlandia",
++      "name": "Finlandia",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ]
++    },
++    {
++      "slug": "anchor-hocking-central-park",
++      "name": "Central Park",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ]
++    },
++    {
++      "slug": "anchor-hocking-cross-hatch",
++      "name": "Cross Hatch",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "anchor-hocking-manchester-10-oz-drinking-glass",
++      "name": "Manchester 10 oz Drinking Glass",
++      "family": "anchor-hocking-manchester",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.anchorhocking.com/everyday-drinkware/",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "anchor-hocking-manchester-16-oz-drinking-glass",
++      "name": "Manchester 16 oz Drinking Glass",
++      "family": "anchor-hocking-manchester",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.anchorhocking.com/everyday-drinkware/",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "anchor-hocking-finlandia-12-oz-drinking-glass",
++      "name": "Finlandia 12 oz Drinking Glass",
++      "family": "anchor-hocking-finlandia",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.anchorhocking.com/everyday-drinkware/",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "anchor-hocking-finlandia-18-oz-drinking-glass",
++      "name": "Finlandia 18 oz Drinking Glass",
++      "family": "anchor-hocking-finlandia",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.anchorhocking.com/everyday-drinkware/",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "anchor-hocking-central-park-12-oz-drinking-glass",
++      "name": "Central Park 12 oz Drinking Glass",
++      "family": "anchor-hocking-central-park",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.anchorhocking.com/everyday-drinkware/",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "anchor-hocking-central-park-16-oz-drinking-glass",
++      "name": "Central Park 16 oz Drinking Glass",
++      "family": "anchor-hocking-central-park",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.anchorhocking.com/everyday-drinkware/",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "anchor-hocking-cross-hatch-10-oz-drinking-glass",
++      "name": "Cross Hatch 10 oz Drinking Glass",
++      "family": "anchor-hocking-cross-hatch",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.anchorhocking.com/everyday-drinkware/",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "anchor-hocking-cross-hatch-16-5-oz-drinking-glass",
++      "name": "Cross Hatch 16.5 oz Drinking Glass",
++      "family": "anchor-hocking-cross-hatch",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.anchorhocking.com/everyday-drinkware/",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index 4d5d3e16..80d28d44 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -71,6 +71,7 @@ import ikea from "../catalog-data/home/ikea.json" with {type:"json"};
+ import libbey from "../catalog-data/home/libbey.json" with {type:"json"};
+ import riedel from "../catalog-data/home/riedel.json" with {type:"json"};
+ import glencairn from "../catalog-data/home/glencairn.json" with {type:"json"};
++import anchorHocking from "../catalog-data/home/anchor-hocking.json" with {type:"json"};
+ import steelcase from "../catalog-data/home/zz-batch-2/steelcase.json" with {type:"json"};
+ import owensCorning from "../catalog-data/home/owens-corning.json" with {type:"json"};
+ import insulfoam from "../catalog-data/home/insulfoam.json" with {type:"json"};
+@@ -649,6 +650,27 @@ for(const p of glencairn.products){
+  const facet={equipment:"drinkware",equipmentName,brand:glencairn.brand.slug,brandName:glencairn.brand.name,product:p.slug,productName:p.name};
+  homeRows.set(identity,homeRows.has(identity)?null:facet);
+ }
++// This manufacturer page names the four drinkware families and both
++// capacities. Only these explicitly reviewed parent labels participate;
++// shared collection evidence is not an exact retail offer or SKU.
++const anchorHockingReviewed=Object.freeze({
++ "anchor-hocking-manchester-10-oz-drinking-glass":"Manchester 10 oz Drinking Glass",
++ "anchor-hocking-manchester-16-oz-drinking-glass":"Manchester 16 oz Drinking Glass",
++ "anchor-hocking-finlandia-12-oz-drinking-glass":"Finlandia 12 oz Drinking Glass",
++ "anchor-hocking-finlandia-18-oz-drinking-glass":"Finlandia 18 oz Drinking Glass",
++ "anchor-hocking-central-park-12-oz-drinking-glass":"Central Park 12 oz Drinking Glass",
++ "anchor-hocking-central-park-16-oz-drinking-glass":"Central Park 16 oz Drinking Glass",
++ "anchor-hocking-cross-hatch-10-oz-drinking-glass":"Cross Hatch 10 oz Drinking Glass",
++ "anchor-hocking-cross-hatch-16-5-oz-drinking-glass":"Cross Hatch 16.5 oz Drinking Glass",
++}) as Readonly<Record<string,string>>;
++for(const p of anchorHocking.products){
++ const name=anchorHockingReviewed[p.slug],equipmentName=kitchenLeaves.get("drinkware");
++ if(!name||name!==p.name||!equipmentName||p.subcategoryPath.join("/")!=="kitchen/drinkware"||
++   p.source.type!=="manufacturer"||p.source.market!=="US"||p.source.url!=="https://www.anchorhocking.com/everyday-drinkware/"||p.variants.length!==0)continue;
++ const identity=key(anchorHocking.brand.name)+"\u0000"+key(p.name);
++ const facet={equipment:"drinkware",equipmentName,brand:anchorHocking.brand.slug,brandName:anchorHocking.brand.name,product:p.slug,productName:p.name};
++ homeRows.set(identity,homeRows.has(identity)?null:facet);
++}
+ // Cleaning appliances use maker-reviewed model labels and explicit leaf paths.
+ const cleaning=taxonomy.categories.find(c=>c.slug==="home")?.subcategories?.find(c=>c.slug==="cleaning");
+ const cleaningLeaves=new Map(cleaning?.subcategories?.map(c=>[c.slug,c.name])??[]);
+diff --git a/lib/localKnownPrintedBrand.ts b/lib/localKnownPrintedBrand.ts
+index 111e1139..3bfb2a90 100644
+--- a/lib/localKnownPrintedBrand.ts
++++ b/lib/localKnownPrintedBrand.ts
+@@ -15,7 +15,7 @@ const valid=(line:WebLabelLine)=>validText(line)&&line.confidence>=.85;
+ const unique=[...new Map([...brands,...food.brands].map(b=>[b.slug,b])).values()];
+ // A reviewed typed parent is not printed-label calibration. Keep these
+ // promoted hobby makers out of printed proposals until separate proof.
+-const typedOnlyCatalogNameSlugs=new Set(["the-ordinary","ironmaster","bissell","creality","anycubic","elegoo","original-prusa","roland","korg","fender","ibanez","trek","canyon","fluke","gladiator","akro-mils"]);
++const typedOnlyCatalogNameSlugs=new Set(["the-ordinary","ironmaster","bissell","creality","anycubic","elegoo","original-prusa","roland","korg","fender","ibanez","trek","canyon","fluke","gladiator","akro-mils","anchor-hocking"]);
+ const workshopStoragePrintedForms:Readonly<Record<string,readonly string[]>>=Object.freeze({
+  "gladiator":["gladiator garageworks","gladiator garage works"],
+  "akro-mils":["akro mils","akromils"],
+diff --git a/lib/uploadCatalogBrands.json b/lib/uploadCatalogBrands.json
+index d28ba4fc..c49663bb 100644
+--- a/lib/uploadCatalogBrands.json
++++ b/lib/uploadCatalogBrands.json
+@@ -35,6 +35,10 @@
+     "slug": "ami-paris",
+     "name": "AMI Paris"
+   },
++  {
++    "slug": "anchor-hocking",
++    "name": "Anchor Hocking"
++  },
+   {
+     "slug": "anker",
+     "name": "Anker"
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index c9b72a2e..f2d38051 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -54,6 +54,14 @@
+   {"brand":"ami-paris","slug":"ami-paris-cotton-trench-coat-uco934co0132a184","name":"Beige Cotton Trench Coat (Unisex)","model":null,"category":"fashion"},
+   {"brand":"ami-paris","slug":"ami-paris-embossed-cotton-t-shirt-uts357726001","name":"Black Cotton Embossed Ami de Coeur T-Shirt (Unisex)","model":null,"category":"fashion"},
+   {"brand":"ami-paris","slug":"ami-paris-wool-track-pants-utr929kn0192001","name":"Black Wool Track Pants (Unisex)","model":null,"category":"fashion"},
++  {"brand":"anchor-hocking","slug":"anchor-hocking-central-park-12-oz-drinking-glass","name":"Central Park 12 oz Drinking Glass","model":null,"category":"home"},
++  {"brand":"anchor-hocking","slug":"anchor-hocking-central-park-16-oz-drinking-glass","name":"Central Park 16 oz Drinking Glass","model":null,"category":"home"},
++  {"brand":"anchor-hocking","slug":"anchor-hocking-cross-hatch-10-oz-drinking-glass","name":"Cross Hatch 10 oz Drinking Glass","model":null,"category":"home"},
++  {"brand":"anchor-hocking","slug":"anchor-hocking-cross-hatch-16-5-oz-drinking-glass","name":"Cross Hatch 16.5 oz Drinking Glass","model":null,"category":"home"},
++  {"brand":"anchor-hocking","slug":"anchor-hocking-finlandia-12-oz-drinking-glass","name":"Finlandia 12 oz Drinking Glass","model":null,"category":"home"},
++  {"brand":"anchor-hocking","slug":"anchor-hocking-finlandia-18-oz-drinking-glass","name":"Finlandia 18 oz Drinking Glass","model":null,"category":"home"},
++  {"brand":"anchor-hocking","slug":"anchor-hocking-manchester-10-oz-drinking-glass","name":"Manchester 10 oz Drinking Glass","model":null,"category":"home"},
++  {"brand":"anchor-hocking","slug":"anchor-hocking-manchester-16-oz-drinking-glass","name":"Manchester 16 oz Drinking Glass","model":null,"category":"home"},
+   {"brand":"anker","slug":"anker-568-usb-c-docking-station","name":"568 USB-C Docking Station","model":null,"category":"electronics"},
+   {"brand":"anker","slug":"anker-577-thunderbolt-docking-station","name":"577 Thunderbolt Docking Station","model":null,"category":"electronics"},
+   {"brand":"anker","slug":"anker-735-charger","name":"735 Charger","model":null,"category":"electronics"},
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 05f04186..0104f6de 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -31,7 +31,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  }
+  if(mode==="home-tagged"&&homeCreatorViewerJourney){
+   if(["libbey-source","libbey-source-off","ikea-source","ikea-source-off","riedel-source","riedel-source-off","oxo-source","oxo-source-off"].includes(officialPageMode))return officialPageMode;
+-  if(["libbey-manual","libbey-manual-off","bialetti-manual","bialetti-manual-off","glencairn-manual","glencairn-manual-off","steelcase-manual","steelcase-manual-off","owala-manual-off","owala-manual"].includes(knownBrandMode))return knownBrandMode;
++  if(["libbey-manual","libbey-manual-off","bialetti-manual","bialetti-manual-off","glencairn-manual","glencairn-manual-off","anchor-hocking-typed","steelcase-manual","steelcase-manual-off","owala-manual-off","owala-manual"].includes(knownBrandMode))return knownBrandMode;
+   if(["home-ninja-air-on","home-ninja-collection-on","ikea-article-on","ikea-article-off","ikea-article-home-on","ikea-article-home-off","garage-opener-model-on","garage-opener-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+   if(["home-kitchen","bissell-vacuum"].includes(officialPageMode))return officialPageMode;
+  }
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index bfa07184..3646452d 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "443c8dfb95153ca121831822c91d44ccb54be7854e7057319d2c5cc3fee7c37e",
+-  "starterSha256": "8462e0aa537b485d84a89cc8ecbefe9f4f7106d6efc498ff2b682b451ae3272c",
++  "manifestSha256": "cfee957403d9a932673a2f0e39e2f89af869efadd080d3a2869ce9017542cd91",
++  "starterSha256": "f082598e5ce362c63a46af4054bc7c3478b4b661f5ce324ae2977e67e96b5d51",
+   "manifest": {
+-    "files": 282,
+-    "brands": 276,
+-    "products": 1737,
+-    "sourceBackedProducts": 748,
++    "files": 283,
++    "brands": 277,
++    "products": 1745,
++    "sourceBackedProducts": 756,
+     "directCodeProducts": 30,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+-    "brands": 276,
+-    "products": 1737,
++    "brands": 277,
++    "products": 1745,
+     "directCodeProducts": 30,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1608,
++    "noSupportedCodes": 1616,
+     "globallySuggestible": 30,
+     "globallySuggestibleWithVariantIndexes": 129,
+     "suggestibleWithinBrand": 129,
+@@ -101,10 +101,10 @@
+       },
+       {
+         "category": "home",
+-        "products": 185,
++        "products": 193,
+         "directCodeProducts": 0,
+         "variantOnlyProducts": 5,
+-        "noSupportedCodes": 180,
++        "noSupportedCodes": 188,
+         "globallySuggestible": 0,
+         "globallySuggestibleWithVariantIndexes": 5,
+         "suggestibleWithinBrand": 5
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 8034c324..72bca3f4 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -545,6 +545,8 @@ const baseSuites = Object.freeze({
+   webkitWatchReferenceCreatorOff:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"watch-reference-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"watch-reference-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_NEW_WATCH_CREATOR:"off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"watch-reference-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   owalaTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"owala-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"owala-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitOwalaTypedCreatorViewer:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"owala-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"owala-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  anchorHockingTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"anchor-hocking-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"anchor-hocking-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitAnchorHockingTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"anchor-hocking-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"anchor-hocking-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   glencairnTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"glencairn-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"glencairn-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   steelcaseTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"steelcase-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"steelcase-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   steelcaseOptionalSourceCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"steelcase-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"steelcase-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index 58419934..a44d3c57 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -48,6 +48,10 @@ test("the GB parent-only glassware workflow must reach its own exact creator end
+   assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{knownBrandMode:mode,officialPageMode:"glencairn-no-source",homeCreatorViewerJourney:true}),mode);
+ });
+ 
++test("manufacturer family-page drinkware typed journey must reach its exact creator and returning viewer endpoint",()=>{
++ assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{knownBrandMode:"anchor-hocking-typed",officialPageMode:"anchor-hocking-no-source",homeCreatorViewerJourney:true}),"anchor-hocking-typed");
++});
++
+ test("socket-set creator journeys require their own terminal marker, including lane-off",()=>{
+  for(const socketSetMode of ["tekton","gearwrench","gearwrench-off","wera","wera-scan-on","wera-scan-off","fluke","fluke-scan-on","fluke-scan-off"])assert.equal(requiredCreatorJourneyEndpoint("workshop-tagged",{socketSetMode}),socketSetMode);
+  assert.equal(requiredCreatorJourneyEndpoint("1",{socketSetMode:"tekton"}),null);
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 28f69e47..fede2775 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -827,7 +827,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(["on","soda-on","sports-on","edition-on","water-coffee-on","water-coffee-source-on","water-coffee-source-off"].includes(reviewedDrinkLabelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_DRINK_LABEL_REVIEW:"1"}:{}),
+       ...(reviewedDrinkLabelMode==="snack-on"?{EXPO_PUBLIC_PENCHANT_LOCAL_SNACK_LABEL_REVIEW:"1"}:{}),
+       ...(reviewedPersonalCareLabelMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_PERSONAL_CARE_LABEL_REVIEW:"1"}:{}),
+-      ...(["on","harvey","snowmobile","bosch","mitutoyo-legacy","starrett-manual","libbey-manual","ikea-manual","riedel-manual","bialetti-manual","glencairn-manual","owala-manual","bag-printed-maker","steelcase-manual","ducati-family-manual","honda-family-manual","shoei-helmet-manual","arai-helmet-manual","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","gaming-nintendo-printed","gaming-valve-printed","redbull-split-veto-on","redbull-cycling-word-on","oxo-weak-veto","llbean-manual","maker-veto-on","namehint","namehint-off"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
++      ...(["on","harvey","snowmobile","bosch","mitutoyo-legacy","starrett-manual","libbey-manual","ikea-manual","riedel-manual","bialetti-manual","glencairn-manual","anchor-hocking-typed","owala-manual","bag-printed-maker","steelcase-manual","ducati-family-manual","honda-family-manual","shoei-helmet-manual","arai-helmet-manual","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","gaming-nintendo-printed","gaming-valve-printed","redbull-split-veto-on","redbull-cycling-word-on","oxo-weak-veto","llbean-manual","maker-veto-on","namehint","namehint-off"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
+       ...(["namehint","namehint-off","llbean-manual","llbean-manual-off","maker-veto-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_BRAND_NAME_HINTS:"1"}:{}),
+       ...(["namehint","llbean-manual","maker-veto-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_PRINTED_NAME_HINT_REVIEW:"1"}:{}),
+       ...(["on","sparse"].includes(process.env.PENCHANT_SMOKE_FOREGROUND_LABEL)?{EXPO_PUBLIC_PENCHANT_FOREGROUND_PRINTED_PRODUCT_REVIEW:"1"}:{}),
+@@ -912,7 +912,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(stagePngCopyMode==="preflight"?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_SIZE_PREFLIGHT:"1"}:{}),
+       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+-      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","bissell-vacuum","ordinary-source","ironmaster-source","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","printer-source","piano-source","guitar-source","mirrorless-source","lens-source","peripheral-source","workshop-storage-source","cycling-source","tent-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","bissell-vacuum","ordinary-source","ironmaster-source","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","anchor-hocking-no-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","printer-source","piano-source","guitar-source","mirrorless-source","lens-source","peripheral-source","workshop-storage-source","cycling-source","tent-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(["on","conflict","oversize","status-conflict"].includes(stageStorageCaptureMode)?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+       ...((stageOptionalDiagnosticLedger||storageUnknownLedger)?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
+       ...(storageUnknownLedger?{EXPO_PUBLIC_ENABLE_LEDGER:"1"}:{}),
+@@ -20477,6 +20477,29 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,product,{id:null,category:"home",...(discover?{creatorLeaf:matador?"Garage Door Insulation":"Rigid Foam Insulation"}:{})});completeCreatorEndpoint(knownBrandMode);
+           console.log("Synthetic home insulation: unknown photo left untagged; manual maker and family, no inferred source; saved and independently viewed.");return;
+         }
++        if(knownBrandMode==="anchor-hocking-typed"){
++          const original=await labelBytes(["ANCHOR HOCKING","MANCHESTER","16 OZ"]),button=name=>page.getByRole("button",{name,exact:true});
++          await pickPhoto(original,"fixture-anchor-hocking-typed.png");
++          await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
++          assert.equal(await brand.inputValue(),"");assert.equal(await button("Use printed brand: Anchor Hocking").count(),0);
++          assert.equal(await button("Use label suggestion").count(),0);
++          await brand.fill("Anchor Hocking");await button("Brand suggestion: Anchor Hocking").press("Enter");
++          const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await search.waitFor();
++          await search.fill("Manchester");
++          await button("Product suggestion: Manchester 10 oz Drinking Glass").waitFor();
++          await button("Product suggestion: Manchester 16 oz Drinking Glass").waitFor();
++          assert.equal(await button("Product suggestion: Finlandia 18 oz Drinking Glass").count(),0);
++          await button("Product suggestion: Manchester 10 oz Drinking Glass").press("Enter");
++          await visibleText("Home · Filled from the product").waitFor();
++          const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});await link.waitFor();
++          assert.equal(await link.inputValue(),"");assert.equal(await button("Add official product page").count(),0);
++          await button("Change selected product").press("Enter");await search.fill("Manchester 16 oz");
++          await button("Product suggestion: Manchester 16 oz Drinking Glass").press("Enter");
++          await visibleText("Home · Filled from the product").waitFor();assert.equal(await link.inputValue(),"");
++          assert.equal(await button("Add official product page").count(),0);assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Anchor Hocking","Manchester 16 oz Drinking Glass",{id:null,category:"home",creatorLeaf:"Drinkware"});
++          completeCreatorEndpoint(knownBrandMode);return;
++        }
+         if(knownBrandMode==="glencairn-manual-off"||knownBrandMode==="glencairn-manual"){
+           const original=await labelBytes(["GLENCAIRN"]);
+           const button=name=>page.getByRole("button",{name,exact:true});
+diff --git a/scripts/test-reviewed-anchor-hocking-catalog.mjs b/scripts/test-reviewed-anchor-hocking-catalog.mjs
+new file mode 100644
+index 00000000..68ccdc29
+--- /dev/null
++++ b/scripts/test-reviewed-anchor-hocking-catalog.mjs
+@@ -0,0 +1,50 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import doc from "../catalog-data/home/anchor-hocking.json" with {type:"json"};
++import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
++import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import barcode from "../lib/uploadReviewedHomeDrinkwareBarcodeCatalog.json" with {type:"json"};
++import models from "../lib/reviewedManufacturerModelRoster.json" with {type:"json"};
++import {indexUploadStarterProducts,rankUploadProductSuggestions} from "../lib/uploadProductSuggestionRank.ts";
++import {officialProductSource} from "../lib/officialProductSource.ts";
++import {localKnownPrintedBrand} from "../lib/localKnownPrintedBrand.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {creatorTaggedFitnessRows,creatorTaggedFitnessChoices,creatorTaggedFitnessPhotos,chooseCreatorTaggedFitnessStep} from "../lib/creatorTaggedFitnessBrowse.ts";
++const maker={id:null,slug:"anchor-hocking",name:"Anchor Hocking"};
++const index=indexUploadStarterProducts(products);
++const search=(slug,term)=>rankUploadProductSuggestions({brand:slug,term,live:[],starter:index,fromStarter:r=>({id:null,key:r.slug,name:r.name,model:r.model,category:r.category})});
++const reviewed=[["Manchester",10],["Manchester",16],["Finlandia",12],["Finlandia",18],["Central Park",12],["Central Park",16],["Cross Hatch",10],["Cross Hatch",16.5]].map(([family,size])=>family+" "+size+" oz Drinking Glass");
++test("eight source-reviewed named glassware capacities are explicit local parent choices, not unique model or store offers",()=>{
++ assert.equal(doc.products.length,8);assert.equal(search("anchor-hocking","").length,8);
++ assert.equal(brands.filter(b=>b.slug==="anchor-hocking"&&b.name==="Anchor Hocking").length,1);
++ assert.deepEqual(doc.products.map(p=>p.name),reviewed);
++ for(const p of doc.products){
++  assert.deepEqual(p.subcategoryPath,["kitchen","drinkware"]);assert.deepEqual(p.variants,[]);
++  for(const key of ["modelNumber","upc","gtin","mpn","price"])assert.equal(p[key],undefined);
++  assert.deepEqual(p.source,{type:"manufacturer",url:"https://www.anchorhocking.com/everyday-drinkware/",lastVerifiedAt:"2026-12-28",market:"US"});
++  const match=search("anchor-hocking",p.name)[0];assert.equal(match.key,p.slug);assert.equal(match.id,null);assert.equal(match.category,"home");
++  assert.equal(officialProductSource(maker,match),null);
++  assert.ok(!search("libbey",p.name).some(x=>x.key===p.slug));
++ }
++ assert.ok(!barcode.some(x=>x.brand==="anchor-hocking"));assert.ok(!models.some(x=>x.brand==="anchor-hocking"));
++ const manchester=search("anchor-hocking","Manchester");assert.deepEqual(new Set(manchester.map(p=>p.name)),new Set(reviewed.slice(0,2)));
++ assert.equal(search("anchor-hocking","Cross Hatch 16.5 oz")[0].name,"Cross Hatch 16.5 oz Drinking Glass");
++});
++test("unreviewed printed maker and shared product/capacity never auto-tag",()=>{
++ const lines=(...text)=>text.map(text=>({text,confidence:.99}));
++ assert.equal(localKnownPrintedBrand(lines("ANCHOR HOCKING")),null);
++ for(const words of [["ANCHOR HOCKING"],["ANCHOR HOCKING","MANCHESTER","16 OZ"],["CROSS HATCH","16.5 OZ"]])assert.equal(localAutomaticLabelPick(lines(...words)),null);
++});
++test("approved exact creator Home drinkware funnel keeps capacity and maker distinct; no shape, partial, canonical or hidden inference",()=>{
++ const id=n=>"95100000-0000-4000-8000-"+String(n).padStart(12,"0");
++ const photo=(n,label,extra={})=>({id:id(n),title:"Synthetic glassware photo",category:"home",brand:"Anchor Hocking",user_id:id(99),url:null,price:null,created_at:"2026-12-28T12:00:00Z",image_url:"https://fixture.invalid/post.png",catalog_product_id:null,catalog_variant_id:null,product_label:label,moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++ const exact=doc.products.map((p,i)=>photo(i+1,p.name));
++ const other=photo(15,"Glencairn Glass",{brand:"Glencairn"});
++ const data=[...exact,other,photo(20,"Manchester"),photo(21,"Manchester 16 oz Drinking Glass",{brand:"Libbey"}),photo(22,exact[0].product_label,{catalog_product_id:id(89)}),photo(23,exact[0].product_label,{moderation:{product_id:id(99),status:"approved",is_hidden:false,is_blurred:false}}),photo(24,"Cross Hatch 16 oz Drinking Glass")];
++ const rows=creatorTaggedFitnessRows(data,new Set(data.map(p=>p.id)),new Map(),true,"home");
++ assert.deepEqual(rows.map(r=>r.photo.id),[...exact,other].map(p=>p.id));
++ const leaf=chooseCreatorTaggedFitnessStep(rows,{},"drinkware"),makerStep=chooseCreatorTaggedFitnessStep(rows,leaf,"anchor-hocking");
++ assert.equal(creatorTaggedFitnessChoices(rows,makerStep).length,8);
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,chooseCreatorTaggedFitnessStep(rows,makerStep,doc.products[1].slug)),[exact[1]]);
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,chooseCreatorTaggedFitnessStep(rows,leaf,"glencairn")),[other]);
++});

@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 309,
+    "name": "Verify Add eight reviewed exact drinkware parents without inferred source or OCR",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/anchor-hocking-reviewed-drinkware\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"1a6ab39f25a709b1e3b1fdcfa8f6c9eb9da51956\" and m[\"baseSource\"]==\"0852da575795ac2849f8bca0883eac2037f2bb74\"\nassert m[\"baseOverlaySha256\"]==\"6c5b21a9ca95e6ebea1615262ce317c50b0db2f19c21a84bf7a31af2b750f1e4\"\nassert len(m[\"files\"])==11 and sha(patch)==m[\"patchSha256\"]==\"8d7d3dbe38abdf804a7613d4516cd63087c6d0fe71210e2ea02781c8c915b869\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact Add eight reviewed exact drinkware parents without inferred source or OCR overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "97b201e12e67584a2753ee65fb55205fff4147329e3ca01d9fdd1047f857881a"
+  }
+]
