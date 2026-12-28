@@ -1,0 +1,257 @@
+diff --git a/components/FeedbackLedger.tsx b/components/FeedbackLedger.tsx
+index d27cce87..7e02af3d 100644
+--- a/components/FeedbackLedger.tsx
++++ b/components/FeedbackLedger.tsx
+@@ -8,7 +8,7 @@ import { useRouter, useSegments } from "expo-router";
+ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+ import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+ import { SafeAreaView } from "react-native-safe-area-context";
+-import { ledgerDraft, ledgerSendWithinDeadline, ledgerSectionLabel, ledgerSurface, ledgerPressSessionFence, LEDGER_MAX_LENGTH, type LedgerKind, type LedgerSurface } from "../lib/feedbackLedger";
++import { createLedgerDraftRequestBook, ledgerDraft, ledgerSendWithinDeadline, ledgerSectionLabel, ledgerSurface, ledgerPressSessionFence, LEDGER_MAX_LENGTH, type LedgerKind, type LedgerSurface } from "../lib/feedbackLedger";
+ import { supabase } from "../lib/supabase";
+ import { useLedgerEntry, type LedgerDiagnosticInvitation } from "../hooks/LedgerEntryContext";
+ import { useAuth } from "../hooks/AuthContext";
+@@ -52,7 +52,9 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
+   const returnTarget = useRef<"opener" | "discard" | "editor" | null>(null);
+   const lock = useRef(false);
+   const live = useRef(false);
+-  const pendingRequest = useRef<{ id: string; draftKey: string } | null>(null);
++  const requestBook = useRef<ReturnType<typeof createLedgerDraftRequestBook>|null>(null);
++  if(!requestBook.current)requestBook.current=createLedgerDraftRequestBook();
++  const requests=requestBook.current;
+   useEffect(() => {
+     live.current = true;
+     return () => { live.current = false; };
+@@ -79,7 +81,7 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
+     openerTarget.current = Platform.OS === "web" && trigger instanceof HTMLElement ? trigger : null;
+     returnTarget.current = null;
+     setReviewDiscard(false);
+-    pendingRequest.current = null;
++    requests.clear();
+     const surface=ledgerSurface(segments);
+     setOrigin(surface);
+     const confirmedStaging=isStagingPhotoUpload(process.env.EXPO_PUBLIC_SUPABASE_URL);
+@@ -113,7 +115,7 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
+   const finishClose = (restoreFocus = true) => {
+     if (lock.current) return;
+     returnTarget.current = restoreFocus ? "opener" : null;
+-    pendingRequest.current = null;
++    requests.clear();
+     setReviewDiscard(false);
+     setOrigin(null);
+     setDiagnosticPreview(null);setDiagnosticKind("upload");
+@@ -143,6 +145,12 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
+       setError(draft.error ?? "");
+       return;
+     }
++    const draftKey=JSON.stringify(draft.entry);
++    if(!requests.canRemember(draftKey)){
++      setError("Several feedback requests are awaiting confirmation. Retry an earlier draft or close this form to start again.");
++      setRetryNeeded(false);
++      return;
++    }
+     const pressSession=ledgerPressSessionFence(viewerId,session);
+     if(!pressSession){
+       setError("Couldn’t start sending your feedback. Your text is still here.");
+@@ -160,14 +168,13 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
+         const captured=pressSession.authorization;
+         if(signal.aborted||!live.current)return null;
+         if(!pressSession.matches(actual))throw Error("Feedback session changed");
+-        const draftKey = JSON.stringify(draft.entry);
+-        let requestId = pendingRequest.current?.draftKey === draftKey ? pendingRequest.current.id : null;
++        let requestId=requests.get(draftKey);
+         if (!requestId) {
+           const { data: id, error: idError } = await supabase.rpc("new_ledger_request_id")
+             .setHeader("Authorization",captured).abortSignal(signal);
+           if (signal.aborted || !live.current) return null;
+           if (idError || typeof id !== "string") throw new Error("Missing request ID");
+-          pendingRequest.current = { id, draftKey };
++          if(!requests.remember(draftKey,id))throw new Error("Missing request ID");
+           requestId = id;
+         }
+         const current=(await supabase.auth.getSession()).data.session;
+@@ -187,7 +194,7 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
+         setRetryNeeded(true);
+         return;
+       }
+-      pendingRequest.current = null;
++      requests.clear();
+       setSent(true);
+       setDiagnosticPreview(null);
+       setText("");
+@@ -259,9 +266,9 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
+                   <Text style={themedText(styles.copy)}>We include the section, not the page address. Don’t include passwords or personal details.</Text>
+                   <View style={styles.choices}>
+                     {options.map(({ value, text: label }) => (
+-                      <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: kind === value }}
++                      <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: kind === value, disabled: sending }}
+                         aria-pressed={kind === value} disabled={sending} style={[styles.choice, kind === value && styles.selected]}
+-                        onPress={() => { setKind(value); setError(""); setRetryNeeded(false); }}>
++                        onPress={() => { if(lock.current)return;setKind(value); setError(""); setRetryNeeded(false); }}>
+                         <Text style={themedText(styles.openText)}>{label}</Text>
+                       </Pressable>
+                     ))}
+@@ -281,7 +288,7 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
+                     </Pressable>
+                   </View>}
+                   <TextInput placeholderTextColor={placeholder} ref={editor} accessibilityLabel="Your feedback" placeholder="What happened?" multiline value={text}
+-                    editable={!sending} onChangeText={(value) => { setText(value); setError(""); setRetryNeeded(false); }}
++                    editable={!sending} onChangeText={(value) => { if(lock.current)return;setText(value); setError(""); setRetryNeeded(false); }}
+                     onKeyPress={Platform.OS === "web" ? (event) => {
+                       if (event.nativeEvent.key !== "Escape") return;
+                       event.preventDefault();
+@@ -289,6 +296,7 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
+                       close();
+                     } : undefined}
+                     maxLength={LEDGER_MAX_LENGTH} style={themedText(styles.input)} textAlignVertical="top" />
++                  {hadUnconfirmedSend&&!retryNeeded&&<Text accessibilityLiveRegion="polite" style={themedText(styles.copy)}>Earlier feedback may already have been received. Retrying the exact same feedback won’t add another copy. Edited feedback is a separate request.</Text>}
+                   {error ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={themedText(styles.error)}>{error}</Text> : null}
+                   <Pressable accessibilityRole="button" accessibilityState={{ disabled: sending, busy: sending }}
+                     disabled={sending} onPress={() => void submit()} style={styles.submit}>
+diff --git a/lib/feedbackLedger.ts b/lib/feedbackLedger.ts
+index 649545b2..f10ce442 100644
+--- a/lib/feedbackLedger.ts
++++ b/lib/feedbackLedger.ts
+@@ -67,6 +67,25 @@ export function ledgerDraft(surface: LedgerSurface, kind: LedgerKind | null, tex
+   return { entry: { surface, kind, body } } as const;
+ }
+ 
++// Keep exact, normalized draft IDs only in the current form's memory.
++// A lost receipt and a later edit must not silently evict an earlier ID:
++// returning to that exact draft reuses the same server idempotency key.
++export const LEDGER_DRAFT_REQUEST_LIMIT=8;
++export function createLedgerDraftRequestBook(){
++ const ids=new Map<string,string>();
++ return {
++  get:(draftKey:string)=>ids.get(draftKey)??null,
++  canRemember:(draftKey:string)=>ids.has(draftKey)||ids.size<LEDGER_DRAFT_REQUEST_LIMIT,
++  remember:(draftKey:string,id:string)=>{
++   const prior=ids.get(draftKey);
++   if(prior!==undefined)return prior===id;
++   if(!id||ids.size>=LEDGER_DRAFT_REQUEST_LIMIT||[...ids.values()].includes(id))return false;
++   ids.set(draftKey,id);return true;
++  },
++  clear:()=>ids.clear(),
++ };
++}
++
+ 
+ // The form can recover even when transport ignores abort. A deadline is
+ // deliberately not evidence that the operator did or did not get a write.
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 379d8c55..57bf71ec 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1799,6 +1799,8 @@ const baseSuites = Object.freeze({
+   ledgerGuestSearchReturn: { PENCHANT_SMOKE_LEDGER: "1", PENCHANT_SMOKE_LEDGER_GUEST_SEARCH_RETURN: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   ledgerGuestPhotoDefaultReturn: { PENCHANT_SMOKE_LEDGER: "1", PENCHANT_SMOKE_LEDGER_GUEST_SEARCH_RETURN: "1", PENCHANT_SMOKE_LEDGER_GUEST_PHOTO_DEFAULT: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   ledgerGuestProfileReturn: { PENCHANT_SMOKE_LEDGER: "1", PENCHANT_SMOKE_LEDGER_GUEST_SEARCH_RETURN: "1", PENCHANT_SMOKE_LEDGER_GUEST_PROFILE_RETURN: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  ledgerEditedRetryIdentity:{PENCHANT_SMOKE_LEDGER:"1",PENCHANT_SMOKE_LEDGER_EDITED_RETRY:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitLedgerEditedRetryIdentity:{PENCHANT_SMOKE_LEDGER:"1",PENCHANT_SMOKE_LEDGER_EDITED_RETRY:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   ledgerNetworkDeadline: { PENCHANT_SMOKE_LEDGER: "1", PENCHANT_SMOKE_LEDGER_DRAFT_CHOICE: "1", PENCHANT_SMOKE_LEDGER_NETWORK_DEADLINE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   weeklyPrivateOperatorFileBrief:{PENCHANT_SMOKE_LEDGER:"1",PENCHANT_SMOKE_WEEKLY_OPERATOR_BRIEF:"1",PENCHANT_SMOKE_WEEKLY_OPERATOR_FILE_BRIEF:"1"},
+   weeklyPrivateOperatorBrief:{PENCHANT_SMOKE_LEDGER:"1",PENCHANT_SMOKE_WEEKLY_OPERATOR_BRIEF:"1"},
+diff --git a/scripts/test-feedback-ledger.mjs b/scripts/test-feedback-ledger.mjs
+index df08820d..20c9c140 100644
+--- a/scripts/test-feedback-ledger.mjs
++++ b/scripts/test-feedback-ledger.mjs
+@@ -85,3 +85,14 @@ test("deliberate feedback press never adopts a later session's authorization",as
+  assert.equal(fence.matches(null),false);
+  assert.equal(ledgerPressSessionFence("viewer-a",null),null);
+ });
++
++
++test("bounded current-dialog draft request book preserves IDs across edits and refuses ambiguous eviction",async()=>{
++ const {createLedgerDraftRequestBook,ledgerDraft,LEDGER_DRAFT_REQUEST_LIMIT}=await import("../lib/feedbackLedger.ts");
++ const book=createLedgerDraftRequestBook(),key=(kind,body)=>JSON.stringify(ledgerDraft("search",kind,body).entry);
++ const a=key("blocked","Original feedback"),b=key("disliked","Edited feedback");assert.ok(book.remember(a,"fixture-a"));assert.ok(book.remember(b,"fixture-b"));
++ assert.equal(book.get(key("blocked"," Original feedback ")), "fixture-a");assert.equal(book.get(b),"fixture-b");assert.equal(book.remember(a,"different"),false);assert.equal(book.remember(key("suggestion","Third"),"fixture-a"),false);
++ for(let i=2;i<LEDGER_DRAFT_REQUEST_LIMIT;i++)assert.ok(book.remember(key("blocked","fixture "+i),"fixture-"+i));
++ const overflow=key("blocked","overflow");assert.equal(book.canRemember(overflow),false);assert.equal(book.remember(overflow,"overflow"),false);
++ assert.equal(book.get(a),"fixture-a");assert.equal(book.canRemember(a),true);book.clear();assert.equal(book.get(a),null);assert.equal(book.canRemember(overflow),true);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index f6501486..97c7af1d 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -11830,6 +11830,7 @@ test(discoveryPhotoRecovery
+       testContext.after(() => db.close());
+       const minted = [];
+       const temporarilyBusy = "Profile settings were hard to read at first.";
++      const editedRetryMode=process.env.PENCHANT_SMOKE_LEDGER_EDITED_RETRY==="1";
+       let failBeforeWrite = ledgerDraftChoice;
+       let releaseMint;
+       let releaseReceipt;
+@@ -11874,7 +11875,7 @@ test(discoveryPhotoRecovery
+             lateReceiptDone();
+           }
+         }
+-        return route.fulfill(requests.length === 1
++        return route.fulfill(requests.length === 1 || editedRetryMode&&requests.length===2
+           ? { status: 503, json: { message: "Fixture write committed; response lost" } }
+           : { status: 200, json: true });
+       });
+@@ -11949,6 +11950,23 @@ test(discoveryPhotoRecovery
+ 
+         assert.equal(state.likeWrites+state.saveWrites+state.shopClicks,0);assert.deepEqual(failures,[]);return;
+       }
++      if(editedRetryMode){
++        const original="Synthetic original feedback about the photo wall.",edited="Synthetic separate feedback about a category.";
++        const choose=name=>page.getByRole("button",{name,exact:true});
++        const uncertain=page.getByRole("alert").filter({hasText:"Couldn’t confirm that your feedback was sent."});
++        await choose("I got stuck").press("Enter");await feedback.fill(original);await send.press("Enter");await uncertain.waitFor();
++        assert.equal(await feedback.inputValue(),original);assert.equal(minted.length,1);
++        await feedback.fill(edited);await choose("I didn’t like something").press("Enter");
++        await visibleText("Earlier feedback may already have been received. Retrying the exact same feedback won’t add another copy. Edited feedback is a separate request.").waitFor();
++        await send.press("Enter");await uncertain.waitFor();assert.equal(minted.length,2);assert.notEqual(minted[0],minted[1]);
++        await feedback.fill(" "+original+" ");await choose("I got stuck").press("Enter");await send.press("Enter");
++        await visibleText("Feedback sent privately. Thanks for helping improve PENCHANT.").waitFor();
++        assert.deepEqual(requests,[{p_request_id:minted[0],p_surface:"search",p_kind:"blocked",p_body:original},{p_request_id:minted[1],p_surface:"search",p_kind:"disliked",p_body:edited},{p_request_id:minted[0],p_surface:"search",p_kind:"blocked",p_body:original}]);
++        const rows=await readOperatorLedger(db);assert.equal(rows.length,2);assert.deepEqual(rows.map(r=>r.body).sort(),[original,edited].sort());
++        await assert.rejects(asLedgerViewer(db,commerceCreatorId,"select count(*) from public.feedback_ledger"),{code:"42501"});
++        await assert.rejects(asLedgerViewer(db,null,"select count(*) from public.feedback_ledger"),{code:"42501"});
++        assert.equal(state.saveWrites+state.likeWrites+state.shopClicks,0);assert.deepEqual(failures,[]);return;
++      }
+       if (ledgerDraftChoice) {
+         const choice = page.getByRole("button", { name: "Keep editing", exact: true });
+         const discard = page.getByRole("button", { name: "Discard draft", exact: true });
+@@ -11979,6 +11997,14 @@ test(discoveryPhotoRecovery
+         await page.getByRole("button", { name: "I got stuck", exact: true }).press("Enter");
+         await feedback.fill(fixture);
+         await send.press("Enter");
++        if(mintDeadlineGate){
++          await page.getByRole("button",{name:"Sending…",exact:true}).waitFor();
++          assert.equal(await feedback.isEditable(),false);
++          assert.equal(await page.getByRole("button",{name:"I didn’t like something",exact:true}).isDisabled(),true);
++          await feedback.focus();await page.keyboard.type("ignored");
++          assert.equal(await feedback.inputValue(),fixture);
++          assert.equal(await page.getByRole("button",{name:"I got stuck",exact:true}).getAttribute("aria-pressed"),"true");
++        }
+         await page.getByRole("alert").filter({ hasText: "Couldn’t start sending your feedback." }).waitFor({ timeout: 11_000 });
+         if (mintDeadlineGate) {
+           assert.ok(pendingMint, "the fixture did send a mint request, but did not receive its reply yet");
+diff --git a/scripts/test-native-auth-attempt-deadline.mjs b/scripts/test-native-auth-attempt-deadline.mjs
+index fe9b2e67..8bd8f020 100644
+--- a/scripts/test-native-auth-attempt-deadline.mjs
++++ b/scripts/test-native-auth-attempt-deadline.mjs
+@@ -1,5 +1,6 @@
+ import {test} from "node:test";
+ import assert from "node:assert/strict";
++import {spawnSync} from "node:child_process";
+ import {makeNativeAuthAttemptFetch,nativeAuthAttemptDeadlineEnabled,AUTH_CONFIRMATION_TIMEOUT} from "../lib/browserAuthAttemptDeadline.ts";
+ const backend="http://127.0.0.1:54321",token=backend+"/auth/v1/token?grant_type=password",signup=backend+"/auth/v1/signup",request={method:"POST",body:"synthetic opaque fixture"};
+ const native=(url,text="{}",headers={},changes={})=>({url,status:200,statusText:"OK",headers:new Headers(headers),text:async()=>text,...changes});
+@@ -47,3 +48,13 @@ test("native export fixture enables only the native auth deadline without browse
+  assert.ok(featurePlan.nativeAuthAttemptDeadline.flags.includes("EXPO_PUBLIC_PENCHANT_NATIVE_AUTH_ATTEMPT_DEADLINE"));
+  assert.ok(!featurePlan.nativeAuthAttemptDeadline.flags.includes("EXPO_PUBLIC_PENCHANT_BROWSER_AUTH_ATTEMPT_DEADLINE"));
+ });
++
++
++test("real locked whatwg-fetch native-style buffered Response can be reconstructed without a browser stream",()=>{
++ const code=`import assert from 'node:assert/strict';import {createRequire} from 'node:module';import {makeNativeAuthAttemptFetch} from './lib/browserAuthAttemptDeadline.ts';
++ const require=createRequire(import.meta.url),native=require('whatwg-fetch');globalThis.Response=native.Response;
++ const backend='http://127.0.0.1:54321',url=backend+'/auth/v1/token?grant_type=password',body='{"fixture":"opaque ñ"}';
++ let calls=0;const send=async(_input,init)=>{calls++;assert.equal(init.redirect,'error');const raw=new native.Response(body,{status:429,statusText:'Too Many Requests',url,headers:{'content-type':'application/json','x-fixture':'safe'}});assert.equal(raw.body,undefined);assert.equal(raw.url,url);return raw;};
++ const wrapped=makeNativeAuthAttemptFetch({enabled:true,backend,send,deadlineMs:1000});const answer=await wrapped(url,{method:'POST',body:'synthetic'});assert.ok(answer instanceof native.Response);assert.equal(answer.status,429);assert.equal(answer.headers.get('x-fixture'),'safe');assert.deepEqual(await answer.json(),{fixture:'opaque ñ'});assert.equal(calls,1);`;
++ const result=spawnSync(process.execPath,["--experimental-strip-types","--input-type=module","-e",code],{encoding:"utf8",env:{PATH:process.env.PATH??""}});assert.equal(result.status,0,result.stderr);
++});

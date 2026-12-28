@@ -22,21 +22,21 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Native opt-in receipt policy and source maps
+          - group: Private Ledger policy native source and polyfill
             engine: none
             mode: policy
-          - group: Browser auth deadline unchanged Chromium
+          - group: Edited feedback exact retry and deadline Chromium
             engine: chromium
             mode: app
-            suites: --suite browserAuthAttemptDeadlineOn --suite browserAuthAttemptDeadlineOff
-          - group: Browser auth deadline unchanged WebKit
+            suites: --suite ledgerEditedRetryIdentity --suite ledgerNetworkDeadline
+          - group: Edited feedback exact retry and triage WebKit
             engine: webkit
             mode: app
-            suites: --suite webkitBrowserAuthAttemptDeadlineOn --suite webkitBrowserAuthAttemptDeadlineOff
-          - group: Account entry and return route regressions
+            suites: --suite webkitLedgerEditedRetryIdentity --suite webkitLedgerCollectionTriage
+          - group: Private Ledger account and credential isolation
             engine: chromium
             mode: app
-            suites: --suite coldStaticAccountReturnOn --suite buyerSignupImmediateSession --suite accountGateKeepsBackAndReloadSignedOut
+            suites: --suite ledgerSessionBoundary --suite ledgerCredentialRotation
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -44,11 +44,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 206 exact pinned synthetic source verifications
+      - name: Replay 207 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 51410471d21870157b63d5eae8b466bfbfb7916c0ad9e6e212223623311dddbd --count 206
+          python3 bbt-ci/replay/replay.py --sha256 2a33d82fdf42b5e6efbed11abf3c4ec9b7c7e1e5c176ae3e4b943f9d853667b2 --count 207
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -65,15 +65,15 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify native buffered auth receipt and source policy
+      - name: Verify edited Ledger draft, private SQL and polyfill policies
         if: matrix.mode == 'policy'
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-native-auth-attempt-deadline.mjs scripts/test-check-native-pilot.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-password-recovery-policy.mjs scripts/test-auth-attempt-feedback.mjs scripts/test-browser-auth-attempt-deadline.mjs scripts/test-app-account-route-coverage.mjs
+          node --test scripts/test-feedback-ledger.mjs scripts/test-feedback-ledger-db.mjs scripts/test-ledger-network-deadline.mjs scripts/test-native-auth-attempt-deadline.mjs scripts/test-check-native-pilot.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-password-recovery-policy.mjs scripts/test-auth-attempt-feedback.mjs scripts/test-browser-auth-attempt-deadline.mjs scripts/test-app-account-route-coverage.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --native-auth-attempt-deadline-fixture app/sign-in.tsx lib/supabase.ts lib/browserAuthAttemptDeadline.ts
-      - name: Verify unchanged browser auth and protected return routes
+          node scripts/check-native-pilot.mjs --photo-header-ledger-fixture components/FeedbackLedger.tsx lib/feedbackLedger.ts
+      - name: Verify edited private feedback retry and account isolation
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:

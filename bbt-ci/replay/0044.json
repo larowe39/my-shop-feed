@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 207,
+    "name": "Verify exact edited private Ledger draft idempotency and native polyfill receipt test overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/ledger-edited-draft-idempotency\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"d6157cd279e637da50f46c87a3f2a6f0e84ca0ec\" and m[\"baseSource\"]==\"d7aaab62f3b263867ace27fb9905669abe939e0f\"\nassert m[\"baseOverlaySha256\"]==\"ac874a090b288d217b534a24911416e9b913f25abd8aa499ecdae02e5cf876fd\"\nassert len(m[\"files\"])==6 and sha(patch)==m[\"patchSha256\"]==\"7927f006c2da9739e627be5c25c71c3cd30e74058a5b47a8dc90c9e581353454\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact edited private Ledger draft idempotency and native polyfill receipt test overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "ea7da9ccc05fa7b88e970100b21228eb07f81cb39aeddb4cd40a9c7657d8dd31"
+  }
+]
