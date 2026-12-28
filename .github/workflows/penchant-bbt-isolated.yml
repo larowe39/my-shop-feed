@@ -22,21 +22,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: The Ordinary generated skincare labels Chromium
+          - group: Actual skincare label creator and returning viewer Chromium
             engine: chromium
-            mode: raster
-            suites: ""
-          - group: The Ordinary generated skincare labels WebKit
+            mode: app
+            suites: --suite ordinaryPrintedCreatorViewerOn --suite ordinaryPrintedCreatorViewerOff
+          - group: Actual skincare label creator and returning viewer WebKit
             engine: webkit
-            mode: raster
-            suites: ""
-          - group: Exact skincare manual recognition ambiguity and automatic fill policies
+            mode: app
+            suites: --suite webkitOrdinaryPrintedCreatorViewerOn --suite webkitOrdinaryPrintedCreatorViewerOff
+          - group: Exact creator workflow route policies
             engine: none
             mode: policy
-            suites: ""
-          - group: Typed local printed parent exact native source boundaries
-            engine: none
-            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -45,11 +41,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 224 exact pinned synthetic source verifications
+      - name: Replay 225 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 5edc65d4c2fbe0c71fb98ff1f47d970e5fe404d4667c694e7e82aec018ec6d28 --count 224
+          python3 bbt-ci/replay/replay.py --sha256 36ef6d4ff64e0b59cd4d080e39771b085ed5c5275f8771e05e19e9f77797803f --count 225
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -66,38 +62,16 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact manual parent label policies on and off
+      - name: Verify exact creator label and workflow routes
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-reviewed-ordinary-printed-parent.mjs scripts/test-local-known-printed-brand.mjs scripts/test-reviewed-personal-care-printed-label.mjs
-          EXPO_PUBLIC_PENCHANT_LOCAL_ORDINARY_PRINTED_PARENT_REVIEW=1 node --test scripts/test-reviewed-ordinary-printed-parent.mjs scripts/test-local-known-printed-brand.mjs scripts/test-reviewed-personal-care-printed-label.mjs
-          npx --no-install tsc --noEmit
-      - name: Verify exact shared upload and iOS recognition maps
-        if: matrix.mode == 'native'
+          node --test scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
+      - name: Verify actual local label creator publication and returning viewer
+        if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
-          EXPO_PUBLIC_SUPABASE_URL: http://127.0.0.1:9199
-          EXPO_PUBLIC_SUPABASE_ANON_KEY: offline-test-only
-          EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1"
-          EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT: "1"
-          EXPO_PUBLIC_PENCHANT_LOCAL_ORDINARY_PRINTED_PARENT_REVIEW: "1"
-          EXPO_PUBLIC_PENCHANT_LOCAL_IOS_VISION_LABEL: "1"
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          npx --no-install expo export --platform ios --platform android --dump-sourcemap --output-dir "$RUNNER_TEMP/penchant-native"
-          node --input-type=module <<'VERIFY_NATIVE'
-          import {verifyNativeExportSources} from "./scripts/verify-native-export-sources.mjs";
-          const folder=process.env.RUNNER_TEMP+"/penchant-native",shared=["app/(tabs)/upload.tsx","lib/reviewedOrdinaryPrintedParent.ts"];
-          const iosOnly=["lib/localWebLabelSuggestion.ts","lib/nativeVisionLabelPolicy.ts","components/LocalNativeLabelReview.ios.tsx"];
-          await verifyNativeExportSources(folder,shared);
-          await verifyNativeExportSources(folder,iosOnly,undefined,{onlyPlatforms:["ios"]});
-          await verifyNativeExportSources(folder,shared,undefined,{onlyPlatforms:["android"],absent:iosOnly});
-          console.log("Verified two shared paired and three exact iOS recognition source maps, with Apple-path exclusion on Android.");
-          VERIFY_NATIVE
-      - name: Verify actual generated skincare parent label rasters
-        if: matrix.mode == 'raster'
-        timeout-minutes: 12
+          SUITES: ${{ matrix.suites }}
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-loopback-route-transport.mjs
@@ -106,4 +80,4 @@ jobs:
           if [ "${{ matrix.engine }}" = "webkit" ]; then
             export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
           fi
-          EXPO_PUBLIC_PENCHANT_LOCAL_ORDINARY_PRINTED_PARENT_REVIEW=1 timeout --kill-after=10s 180s node --test scripts/test-browser-ordinary-printed-parent.mjs
+          timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs $SUITES

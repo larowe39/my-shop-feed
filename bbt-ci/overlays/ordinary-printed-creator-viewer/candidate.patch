@@ -1,0 +1,140 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 2aa1d7d7..b336cc04 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -755,9 +755,13 @@ const baseSuites = Object.freeze({
+   creatorFragrancePrintedFormatOff:{PENCHANT_SMOKE_FRAGRANCE_PRINTED_FORMAT:"off",PENCHANT_SMOKE_FRAGRANCE_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorFragrancePublishViewer:{PENCHANT_SMOKE_FRAGRANCE_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   ordinaryCreatorViewerOn:{PENCHANT_SMOKE_ORDINARY_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"ordinary-source",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  ordinaryPrintedCreatorViewerOn:{PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_ORDINARY_PRINTED_MODE:"on",PENCHANT_SMOKE_ORDINARY_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"ordinary-source",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitOrdinaryCreatorViewerOn:{PENCHANT_SMOKE_ORDINARY_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"ordinary-source",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  webkitOrdinaryPrintedCreatorViewerOn:{PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_ORDINARY_PRINTED_MODE:"on",PENCHANT_SMOKE_ORDINARY_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"ordinary-source",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   ordinaryCreatorViewerOff:{PENCHANT_SMOKE_ORDINARY_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"ordinary-source-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  ordinaryPrintedCreatorViewerOff:{PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_ORDINARY_PRINTED_MODE:"off",PENCHANT_SMOKE_ORDINARY_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"ordinary-source-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitOrdinaryCreatorViewerOff:{PENCHANT_SMOKE_ORDINARY_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"ordinary-source-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  webkitOrdinaryPrintedCreatorViewerOff:{PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_ORDINARY_PRINTED_MODE:"off",PENCHANT_SMOKE_ORDINARY_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"ordinary-source-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   creatorTaggedSkincareOn:{PENCHANT_SMOKE_CREATOR_TAGGED_SKINCARE:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitCreatorTaggedSkincareOn:{PENCHANT_SMOKE_CREATOR_TAGGED_SKINCARE:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   creatorTaggedSkincareOff:{PENCHANT_SMOKE_CREATOR_TAGGED_SKINCARE:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 8f2814fd..c9872186 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -284,6 +284,7 @@ const fragrancePrintedMode=process.env.PENCHANT_SMOKE_FRAGRANCE_PRINTED_FORMAT;
+ const creatorFragranceMode=process.env.PENCHANT_SMOKE_CREATOR_TAGGED_FRAGRANCE;
+ const creatorSkincareMode=process.env.PENCHANT_SMOKE_CREATOR_TAGGED_SKINCARE;
+ const ordinaryCreatorJourney=process.env.PENCHANT_SMOKE_ORDINARY_CREATOR_TO_VIEWER==="1";
++const ordinaryPrintedMode=process.env.PENCHANT_SMOKE_ORDINARY_PRINTED_MODE;
+ const fragranceCreatorJourney=process.env.PENCHANT_SMOKE_FRAGRANCE_CREATOR_JOURNEY==="1";
+ const creatorWatchMode=process.env.PENCHANT_SMOKE_CREATOR_TAGGED_WATCH;
+ const newWatchCreatorMode=process.env.PENCHANT_SMOKE_NEW_WATCH_CREATOR;
+@@ -736,6 +737,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...((repCreatorViewerJourney||creatorTaggedFitnessMode&&creatorTaggedFitnessMode!=="off")?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FITNESS_BROWSE:"1",...(creatorTaggedFitnessMode==="older"||creatorTaggedFitnessMode==="switch"?{EXPO_PUBLIC_PENCHANT_PAGED_FOR_YOU_FEED:"1",EXPO_PUBLIC_PENCHANT_PAGED_CATEGORY_PHOTOS:"1"}:{})}:{}),
+       ...(watchPrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_WATCH_PRINTED_REFERENCE_REVIEW:"1"}:{}),
+       ...(fragrancePrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_FRAGRANCE_PRINTED_FORMAT_REVIEW:"1"}:{}),
++      ...(ordinaryPrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_ORDINARY_PRINTED_PARENT_REVIEW:"1"}:{}),
+       ...(expandedNameHints?{EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1"}:{}),
+       ...((creatorSkincareMode||ordinaryCreatorJourney)?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorSkincareMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_SKINCARE_BROWSE:"1"}:{}),...(creatorSkincareMode==="both"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FRAGRANCE_BROWSE:"1"}:{})}:{}),
+       ...(creatorFragranceMode||fragranceCreatorJourney?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorFragranceMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FRAGRANCE_BROWSE:"1"}:{}),...(creatorFragranceMode==="older"?{EXPO_PUBLIC_PENCHANT_PAGED_FOR_YOU_FEED:"1",EXPO_PUBLIC_PENCHANT_PAGED_CATEGORY_PHOTOS:"1"}:{})}:{}),
+@@ -16014,10 +16016,33 @@ test(discoveryPhotoRecovery
+         const on=officialPageMode==="ordinary-source",button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true}),text="Synthetic The Ordinary skincare photo";
+         const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}),search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});
+         const add=button("Add official product page"),replace=button("Replace with current official product page"),change=button("Change selected product"),choices=page.getByRole("button",{name:/^Product suggestion:/});
+-        const exact="Hyaluronic Acid 2% + B5 (with Ceramides)",other="Niacinamide 10% + Zinc 1% Serum",expectedUrl="https://theordinary.com/en-us/hyaluronic-acid-2-b5-serum-with-ceramides-100637.html",otherUrl="https://theordinary.com/en-us/niacinamide-10-zinc-1-serum-100436.html";
++        const hyaluronic="Hyaluronic Acid 2% + B5 (with Ceramides)",niacinamide="Niacinamide 10% + Zinc 1% Serum",hyaluronicUrl="https://theordinary.com/en-us/hyaluronic-acid-2-b5-serum-with-ceramides-100637.html",niacinamideUrl="https://theordinary.com/en-us/niacinamide-10-zinc-1-serum-100436.html",exact=ordinaryPrintedMode?niacinamide:hyaluronic,other=ordinaryPrintedMode?hyaluronic:niacinamide,expectedUrl=ordinaryPrintedMode?niacinamideUrl:hyaluronicUrl,otherUrl=ordinaryPrintedMode?hyaluronicUrl:niacinamideUrl;
++        let publicationPhoto=fixtureAvatarPng;
+         await caption.fill(text);
+-        const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").press("Enter")]);await chooser.setFiles({name:"synthetic-theordinary.png",mimeType:"image/png",buffer:fixtureAvatarPng});await visibleText("Photo Ready").waitFor();
+         await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/rpc/catalog_exact_brand_name_ids_v1",r=>r.fulfill({json:[]}));
++        if(ordinaryPrintedMode){
++          const raster=async lines=>Buffer.from(await page.evaluate(lines=>{
++            const canvas=document.createElement("canvas");canvas.width=1700;canvas.height=700;const ctx=canvas.getContext("2d");ctx.fillStyle="white";ctx.fillRect(0,0,1700,700);ctx.fillStyle="black";ctx.textAlign="center";
++            lines.forEach((label,i)=>{let size=118;ctx.font="bold "+size+"px Arial";while(ctx.measureText(label).width>1590){size-=4;ctx.font="bold "+size+"px Arial";}ctx.fillText(label,850,210+i*150);});return canvas.toDataURL("image/png").split(",")[1];
++          },lines),"base64");
++          const select=async(bytes,name,changed=false)=>{const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button(changed?"Change photo":"Photo Library").press("Enter")]);await chooser.setFiles({name,mimeType:"image/png",buffer:bytes});await visibleText("Photo Ready").waitFor();};
++          const denied=visibleText("No supported product label was recognized. Your photo and caption are unchanged."),suggest=button("Use label suggestion");
++          const hint=name=>visibleText("Suggested from the label: "+name+" · Beauty. Exact printed skincare parent name; confirm the item. No bottle size, formula suitability or link is inferred.");
++          const unchanged=async()=>{assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),text);assert.equal(await link.inputValue(),"");assert.equal(publishWrites,0);};
++          await select(await raster(["THE ORDINARY","NIACINAMIDE 10 + ZINC 1 SERUM"]),"synthetic-ordinary-partial.png");await denied.waitFor();assert.equal(await suggest.count(),0);await unchanged();
++          await select(await raster(["THE ORDINARY SQUALANE CLEANSER"]),"synthetic-ordinary-other.png",true);
++          if(ordinaryPrintedMode==="off"){await denied.waitFor();assert.equal(await suggest.count(),0);}else await hint("Squalane Cleanser").waitFor();await unchanged();
++          await select(await raster(["THE ORDINARY","GLUCOSIDE FOAMING CLEANSER","CERAVE"]),"synthetic-ordinary-conflict.png",true);await denied.waitFor();assert.equal(await suggest.count(),0);await unchanged();
++          publicationPhoto=await raster(["THE ORDINARY","NIACINAMIDE 10% + ZINC 1% SERUM"]);await select(publicationPhoto,"synthetic-ordinary-confirmed.png",true);
++          if(ordinaryPrintedMode==="off"){
++            await denied.waitFor();assert.equal(await suggest.count(),0);await unchanged();await brand.fill("The Ordinary");await button("Brand suggestion: The Ordinary").press("Enter");await search.fill("Niacinamide");await button("Product suggestion: "+niacinamide).press("Enter");
++          }else{await hint(niacinamide).waitFor();assert.equal(await hint("Squalane Cleanser").count(),0);await unchanged();await suggest.press("Enter");}
++          await visibleText(niacinamide+" · Change").waitFor();await visibleText("Beauty · Filled from the product").waitFor();await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
++          assert.equal(await link.inputValue(),"");assert.equal(await suggest.count(),0);
++          if(on){await add.press("Enter");assert.equal(await link.inputValue(),expectedUrl);}else assert.equal(await add.count(),0);
++          assert.ok(state.syntheticLocalLabelRequests?.some(path=>path.endsWith("/eng.traineddata.gz")),"Actual same-origin label worker asset exercised");
++        }else{
++        const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").press("Enter")]);await chooser.setFiles({name:"synthetic-theordinary.png",mimeType:"image/png",buffer:fixtureAvatarPng});await visibleText("Photo Ready").waitFor();
+         assert.equal(await brand.inputValue(),"");await brand.fill("The Ordinary");await button("Brand suggestion: The Ordinary").waitFor();assert.equal(await button("Brand suggestion: The Ordinary · name only").count(),0);await button("Brand suggestion: The Ordinary").press("Enter");
+         for(const label of [exact,other,"Squalane Cleanser","Glucoside Foaming Cleanser","Natural Moisturizing Factors + HA","Multi-Peptide + HA Serum"])await button("Product suggestion: "+label).waitFor();assert.equal(await choices.count(),6);
+         await search.fill("Cleanser");await button("Product suggestion: Squalane Cleanser").waitFor();await button("Product suggestion: Glucoside Foaming Cleanser").waitFor();await button("Product suggestion: "+exact).waitFor({state:"hidden"});assert.equal(await choices.count(),2);
+@@ -16027,14 +16052,15 @@ test(discoveryPhotoRecovery
+         if(on){await visibleText("Official skincare parent page only. Confirm the exact named formula; the photo does not establish concentration, bottle size, package or suitability.").waitFor();await add.press("Enter");assert.equal(await link.inputValue(),otherUrl);}else assert.equal(await add.count(),0);
+         await change.press("Enter");await choose(exact,"Ceramides");
+         if(on){assert.equal(await link.inputValue(),otherUrl);await visibleText("This official page may describe a different item. Review or remove it before posting.").waitFor();await replace.press("Enter");assert.equal(await link.inputValue(),expectedUrl);await button("Remove source link").press("Enter");await add.press("Enter");assert.equal(await link.inputValue(),expectedUrl);}else{assert.equal(await add.count(),0);assert.equal(await replace.count(),0);assert.equal(await link.inputValue(),"");}
++        }
+         assert.equal(await caption.inputValue(),text);assert.equal(await brand.inputValue(),"The Ordinary");assert.equal(publishWrites,0);
+         let uploads=0,posts=0,moderation=0,locator="",published=null;
+         await page.route(u=>u.origin===origin&&u.pathname.startsWith("/storage/v1/object/product-images/"),r=>{
+-          const req=r.request();assert.equal(req.method(),"POST");const key=new URL(req.url()).pathname.split("/object/")[1];assert.ok(key.startsWith("product-images/"+commerceCreatorId+"/"));assert.deepEqual(req.postDataBuffer(),Buffer.from(fixtureAvatarPng));uploads++;locator=origin+"/storage/v1/object/public/"+key;return r.fulfill({json:{Key:key}});
++          const req=r.request();assert.equal(req.method(),"POST");const key=new URL(req.url()).pathname.split("/object/")[1];assert.ok(key.startsWith("product-images/"+commerceCreatorId+"/"));assert.deepEqual(req.postDataBuffer(),Buffer.from(publicationPhoto));uploads++;locator=origin+"/storage/v1/object/public/"+key;return r.fulfill({json:{Key:key}});
+         });
+-        await page.route(u=>u.origin===origin&&u.pathname.startsWith("/storage/v1/object/public/product-images/"),r=>r.request().url()===locator&&r.request().method()==="GET"?r.fulfill({contentType:"image/png",body:Buffer.from(fixtureAvatarPng)}):r.fallback());
++        await page.route(u=>u.origin===origin&&u.pathname.startsWith("/storage/v1/object/public/product-images/"),r=>r.request().url()===locator&&r.request().method()==="GET"?r.fulfill({contentType:"image/png",body:Buffer.from(publicationPhoto)}):r.fallback());
+         await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products",r=>{
+-          if(r.request().method()!=="POST")return r.fallback();let v=r.request().postDataJSON();posts++;assert.equal(v.title,text);assert.equal(v.user_id,commerceCreatorId);assert.equal(v.brand,"The Ordinary");assert.equal(v.category,"beauty");assert.equal(v.product_label,"Hyaluronic Acid 2% + B5 (with Ceramides)");assert.equal(v.image_url,locator);assert.equal(v.url??null,on?expectedUrl:null);
++          if(r.request().method()!=="POST")return r.fallback();let v=r.request().postDataJSON();posts++;assert.equal(v.title,text);assert.equal(v.user_id,commerceCreatorId);assert.equal(v.brand,"The Ordinary");assert.equal(v.category,"beauty");assert.equal(v.product_label,exact);assert.equal(v.image_url,locator);assert.equal(v.url??null,on?expectedUrl:null);
+           for(const field of ["price","catalog_product_id","catalog_variant_id"])assert.equal(v[field]??null,null);
+           published={...v,id:publishedSellerListingId,price:null,catalog_product_id:null,catalog_variant_id:null,created_at:"2026-12-21T08:00:00.000000Z",product_moderation:{product_id:publishedSellerListingId,status:"approved",is_hidden:false,is_blurred:false}};
+           return r.fulfill({status:201,json:{...fixturePhotoPublishCore(r.request()),id:publishedSellerListingId,catalog_product_id:null,catalog_variant_id:null,product_label:v.product_label}});
+@@ -16048,7 +16074,7 @@ test(discoveryPhotoRecovery
+           // Only the isolated fixture marks this synthetic photo approved; no
+           // live moderation or catalog linkage is asserted.
+           const extra=(n,title,product_label,more={})=>{const id="95000000-0000-4000-8000-"+String(n).padStart(12,"0");return {...published,id,title,product_label,url:null,product_moderation:{...published.product_moderation,product_id:id},...more};};
+-          const alt=extra(1101,"Synthetic Niacinamide 10% + Zinc 1% Serum photo","Niacinamide 10% + Zinc 1% Serum"),generic=extra(1102,"Synthetic generic skincare","Hyaluronic Acid"),linked=extra(1103,"Synthetic linked skincare","Hyaluronic Acid 2% + B5 (with Ceramides)",{catalog_product_id:"95000000-0000-4000-8000-000000001104"});
++          const alt=extra(1101,"Synthetic "+other+" photo",other),generic=extra(1102,"Synthetic generic skincare","Hyaluronic Acid"),linked=extra(1103,"Synthetic linked skincare",exact,{catalog_product_id:"95000000-0000-4000-8000-000000001104"});
+           state.collectionAdditions??=[];
+           state.collectionAdditions.push(published,alt,generic,linked);
+           await page.goto(origin+"/profile");await button("Sign Out").press("Enter");await page.getByRole("heading",{name:"PENCHANT · Account required",exact:true}).waitFor();
+@@ -16058,9 +16084,9 @@ test(discoveryPhotoRecovery
+           await button("Browse Beauty: Creator-tagged skincare").press("Enter");await visibleText("Creator labels, not verified product identities.").waitFor();
+           assert.equal(await button("Open "+generic.title).count(),0);assert.equal(await button("Open "+linked.title).count(),0);
+           await button("Browse creator-tagged Beauty: Skincare").press("Enter");await button("Browse creator-tagged Beauty: The Ordinary").press("Enter");
+-          await button("Open "+alt.title).waitFor();await button("Browse creator-tagged Beauty: Hyaluronic Acid 2% + B5 (with Ceramides)").press("Enter");assert.equal(await button("Open "+alt.title).count(),0);
++          await button("Open "+alt.title).waitFor();await button("Browse creator-tagged Beauty: "+exact).press("Enter");assert.equal(await button("Open "+alt.title).count(),0);
+           const tile=button("Open "+text);await tile.waitFor();await tile.locator("img").evaluate(img=>img.decode());await tile.press("Enter");await page.waitForURL(u=>u.pathname==="/"+publishedSellerListingId);
+-          await page.getByRole("heading",{name:text,exact:true}).waitFor();await visibleText("Product named by creator: Hyaluronic Acid 2% + B5 (with Ceramides)").waitFor();if(on)await visibleText("Optional product source").waitFor();else assert.equal(await button("Open Link").count(),0);
++          await page.getByRole("heading",{name:text,exact:true}).waitFor();await visibleText("Product named by creator: "+exact).waitFor();if(on)await visibleText("Optional product source").waitFor();else assert.equal(await button("Open Link").count(),0);
+           assert.equal(await button("Edit Post").count(),0);assert.equal(await button("Show tagged product").count(),0);
+           let buyerSaved=false,buyerSaves=0,buyerAttempts=0;
+           await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/product_saves",r=>{
+@@ -16072,7 +16098,7 @@ test(discoveryPhotoRecovery
+             if(v?.event_type==="shop_click"){assert.equal(v.user_id,commerceBuyerId);assert.equal(v.product_id,publishedSellerListingId);buyerAttempts++;return r.fulfill({status:201,body:""});}return r.fallback();
+           });
+           await button("Save product").press("Enter");await button("Remove saved product").waitFor();await page.reload();await button("Remove saved product").waitFor();
+-          await visibleText("Product named by creator: Hyaluronic Acid 2% + B5 (with Ceramides)").waitFor();if(on)await visibleText("Optional product source").waitFor();else assert.equal(await button("Open Link").count(),0);if(on)await visibleText("External site: theordinary.com").waitFor();
++          await visibleText("Product named by creator: "+exact).waitFor();if(on)await visibleText("Optional product source").waitFor();else assert.equal(await button("Open Link").count(),0);if(on)await visibleText("External site: theordinary.com").waitFor();
+           assert.equal(buyerAttempts,0);assert.equal(state.shopClicks+state.commerceBuyerShopClicks,0);
+           if(on){await page.evaluate(()=>{globalThis.__theordinarySourceOpens=[];window.open=url=>{globalThis.__theordinarySourceOpens.push(String(url));return null;};});
+           const clicked=page.waitForResponse(r=>r.url()===origin+"/rest/v1/user_events"&&r.request().method()==="POST"&&r.request().postDataJSON().event_type==="shop_click");
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index 71c4aa70..f1b77a77 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1436,3 +1436,12 @@ test("The Ordinary related photo lanes remain isolated in both engines and disab
+   assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,name.startsWith("webkit")?"1":undefined);
+  }
+ });
++
++test("The Ordinary actual label creator scenarios isolate manual review, browser and source state",()=>{
++ for(const [name,mode,webkit] of [["ordinaryPrintedCreatorViewerOn","on",undefined],["ordinaryPrintedCreatorViewerOff","off",undefined],["webkitOrdinaryPrintedCreatorViewerOn","on","1"],["webkitOrdinaryPrintedCreatorViewerOff","off","1"]]){
++  const env=environmentForCheck({SUPABASE_ACCESS_TOKEN:"forbidden",EXPO_PUBLIC_SUPABASE_URL:"not-for-tests",PENCHANT_SMOKE_ORDINARY_PRINTED_MODE:"unexpected"},name);
++  assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);
++  assert.equal(env.PENCHANT_SMOKE_ORDINARY_PRINTED_MODE,mode);assert.equal(env.PENCHANT_SMOKE_LOCAL_WEB_LABEL,"1");assert.equal(env.PENCHANT_SMOKE_RECOVERED_AUTO_LABEL,"1");assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,webkit);
++  assert.equal(env.PENCHANT_SMOKE_ORDINARY_CREATOR_TO_VIEWER,"1");assert.equal(env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES,mode==="on"?"ordinary-source":"ordinary-source-off");
++ }
++});
