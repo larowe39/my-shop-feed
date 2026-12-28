@@ -1,0 +1,121 @@
+diff --git a/hooks/useDraftContactActions.ts b/hooks/useDraftContactActions.ts
+index bb58b3a4..81085f8e 100644
+--- a/hooks/useDraftContactActions.ts
++++ b/hooks/useDraftContactActions.ts
+@@ -1,12 +1,12 @@
+ import {useCallback,useId,useLayoutEffect,useRef} from "react";
+ import {AppState,Platform,type GestureResponderEvent} from "react-native";
+-import {createOptionalCatalogChoiceContact,type OptionalCatalogActivation} from "../lib/optionalCatalogChoiceContact";
++import {createReusableDraftContact,type OptionalCatalogActivation} from "../lib/optionalCatalogChoiceContact";
+ 
+ // A group of controls acts on one exact opaque current draft receipt.
+ // The web data attributes identify only the local control, never the
+ // account, credential, listing, caption, URL, or proposed product.
+ export function useDraftContactActions(scope:object,eligible:boolean){
+- const group=useId(),fence=useRef(createOptionalCatalogChoiceContact());
++ const group=useId(),fence=useRef(createReusableDraftContact());
+  const cancel=useCallback(()=>fence.current.cancelContact(),[]);
+  useLayoutEffect(()=>{
+   const f=fence.current;f.show(scope,eligible);
+diff --git a/lib/optionalCatalogChoiceContact.ts b/lib/optionalCatalogChoiceContact.ts
+index bfe9e656..8232ea06 100644
+--- a/lib/optionalCatalogChoiceContact.ts
++++ b/lib/optionalCatalogChoiceContact.ts
+@@ -45,3 +45,49 @@ export function createOptionalCatalogChoiceContact(){
+   }
+  };
+ }
++
++// An edit form has several independent controls and may reject a Save without
++// changing its receipt. Consume the specific physical press, not the whole
++// form receipt. A new intentional contact or keyboard activation can act again
++// on that same verified form; an old compatibility click cannot.
++export function createReusableDraftContact(){
++ let shown:object|null=null;
++ let held:{scope:object;key:string}|null=null;
++ let retired=false;
++ const canActivate=(scope:object,kind:OptionalCatalogActivation,key="")=>{
++  if(shown!==scope)return false;
++  if(kind==="keyboard")return true;
++  if(retired)return false;
++  const identity=held?.scope===scope&&held.key===key;
++  return kind==="web-physical"?identity:held===null||identity;
++ };
++ return {
++  show(scope:object,eligible:boolean){
++   const next=eligible?scope:null;
++   if(held!==null&&held.scope!==next)retired=true;
++   shown=next;
++  },
++  retire(scope:object){
++   if(shown!==scope)return;
++   shown=null;
++   if(held!==null)retired=true;
++  },
++  begin(scope:object,key=""){
++   if(shown!==scope)return false;
++   held={scope,key};retired=false;return true;
++  },
++  cancelContact(){
++   if(held!==null)retired=true;
++   held=null;
++  },
++  canActivate,
++  claim(scope:object,kind:OptionalCatalogActivation,key=""){
++   if(!canActivate(scope,kind,key))return false;
++   // Keyboard or accessibility activation also invalidates a concurrent
++   // captured press. Only a fresh pointer/press-in can re-arm that contact.
++   if(held!==null||kind==="web-physical")retired=true;
++   held=null;
++   return true;
++  }
++ };
++}
+diff --git a/scripts/test-optional-catalog-choice-contact.mjs b/scripts/test-optional-catalog-choice-contact.mjs
+index c4b4020d..3ba4ca94 100644
+--- a/scripts/test-optional-catalog-choice-contact.mjs
++++ b/scripts/test-optional-catalog-choice-contact.mjs
+@@ -1,6 +1,6 @@
+ import {test} from "node:test";
+ import assert from "node:assert/strict";
+-import {createOptionalCatalogChoiceContact} from "../lib/optionalCatalogChoiceContact.ts";
++import {createOptionalCatalogChoiceContact,createReusableDraftContact} from "../lib/optionalCatalogChoiceContact.ts";
+ test("same visible caption under rotated account receipt never adopts delayed physical or compatibility release",()=>{
+  const f=createOptionalCatalogChoiceContact(),a={},b={};
+  f.show(a,true);assert.equal(f.begin(a),true);assert.equal(f.canActivate(a,"web-physical"),true);
+@@ -93,3 +93,35 @@ test("six source contact fixtures have explicit source flag and isolated modes f
+  }
+  const off=environmentForCheck({},"webkitManualSourceRemoveRetiredContactOff");assert.equal(off.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES,"off");assert.equal(off.PENCHANT_SMOKE_SOURCE_CHOICE_CONTACT,"remove");assert.equal(off.PENCHANT_SMOKE_WEBKIT_APP,"1");
+ });
++
++test("failed Save does not consume the entire current edit form; separate deliberate confirmations remain available",()=>{
++ const scope={},f=createReusableDraftContact();
++ f.show(scope,true);
++ assert.equal(f.claim(scope,"keyboard","save"),true);
++ assert.equal(f.claim(scope,"keyboard","keep-name"),true);
++ assert.equal(f.claim(scope,"keyboard","keep-source"),true);
++ assert.equal(f.claim(scope,"web-physical","save"),false);
++ assert.equal(f.begin(scope,"save"),true);
++ assert.equal(f.claim(scope,"web-physical","save"),true);
++ assert.equal(f.claim(scope,"web-physical","save"),false);
++ assert.equal(f.begin(scope,"save"),true);
++ assert.equal(f.claim(scope,"web-physical","save"),true);
++});
++test("reusable draft contact preserves the retired credential and exact control key boundaries",()=>{
++ const a={},b={},f=createReusableDraftContact();
++ f.show(a,true);f.begin(a,"keep-source");
++ f.retire(a);f.show(b,false);f.show(b,true);
++ assert.equal(f.claim(a,"keyboard","keep-source"),false);
++ assert.equal(f.claim(b,"web-physical","keep-source"),false);
++ assert.equal(f.claim(b,"native","keep-source"),false);
++ assert.equal(f.claim(b,"keyboard","save"),true);
++ assert.equal(f.canActivate(b,"web-physical","keep-source"),false);
++ assert.equal(f.begin(b,"keep-name"),true);
++ assert.equal(f.claim(b,"web-physical","keep-source"),false);
++ assert.equal(f.claim(b,"web-physical","keep-name"),true);
++ assert.equal(f.claim(b,"web-physical","keep-name"),false);
++ f.begin(b,"save");f.cancelContact();
++ assert.equal(f.claim(b,"native","save"),false);
++ f.begin(b,"save");assert.equal(f.claim(b,"native","save"),true);
++ f.show(a,false);assert.equal(f.claim(a,"keyboard","save"),false);
++});

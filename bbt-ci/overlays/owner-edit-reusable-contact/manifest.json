@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "92499ba6259f9b5adb589c5e5385f198b0cd5a86",
+  "baseSource": "c585aa2a3bd5b81121e98129331ba9f765647d5b",
+  "baseOverlaySha256": "8134c40b60236493893c345a1c6b86df2099d0578052288d76ef2088759f11fa",
+  "patchSha256": "c7922a8ee6cafcada098f5f654fbce6fa5a0d19691e3fbd731e56cccbc379ec2",
+  "files": [
+    {
+      "path": "hooks/useDraftContactActions.ts",
+      "beforeSha256": "b2c21a6e770464da2bdc2776ab41aed3980e102fdddd4ce7c1f71060cf96eaf5",
+      "afterSha256": "e1f939a3475604f2e941ccd493c50d8e0f30c205a42c1a9d687a7ba65e5914ea"
+    },
+    {
+      "path": "lib/optionalCatalogChoiceContact.ts",
+      "beforeSha256": "444831edf4d28fe8420742dabd9506628c227ae5a274934b12286a52a2c10318",
+      "afterSha256": "6d0b1ed39535646b30653783324d6d64506915b6c54f559008d3cbe5c839d85c"
+    },
+    {
+      "path": "scripts/test-optional-catalog-choice-contact.mjs",
+      "beforeSha256": "1e7363b5eb53954a2771d53eab02868fe1e7d8b23f171cf72655d284e2f896e0",
+      "afterSha256": "a616231b65061fdea7027b5c47b0d56e5fca3857f94500d8e78b459a3eaf8102"
+    }
+  ]
+}

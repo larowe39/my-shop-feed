@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 299,
+    "name": "Verify Allow separate intentional edit actions on unchanged verified form",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/owner-edit-reusable-contact\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"92499ba6259f9b5adb589c5e5385f198b0cd5a86\" and m[\"baseSource\"]==\"c585aa2a3bd5b81121e98129331ba9f765647d5b\"\nassert m[\"baseOverlaySha256\"]==\"8134c40b60236493893c345a1c6b86df2099d0578052288d76ef2088759f11fa\"\nassert len(m[\"files\"])==3 and sha(patch)==m[\"patchSha256\"]==\"c7922a8ee6cafcada098f5f654fbce6fa5a0d19691e3fbd731e56cccbc379ec2\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact Allow separate intentional edit actions on unchanged verified form overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "0a37fad3c704a79954107f73ec7de79bfc9a1b3a1f1722544c74387089d3e70e"
+  }
+]
