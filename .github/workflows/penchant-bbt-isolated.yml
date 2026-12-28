@@ -16,27 +16,19 @@ env:
 jobs:
   overlay-check:
     name: Discovery and appearance - ${{ matrix.group }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: Klein exact UPC and source-on creator viewer Chromium
-            engine: chromium
-            mode: app
-            suites: "kleinMeterPackageSourceCreatorViewerOn"
-          - group: Klein exact UPC source-off creator viewer WebKit
+          - group: Complete static visual composer publish WebKit retry pinned OS
             engine: webkit
             mode: app
-            suites: "webkitKleinMeterPackageSourceCreatorViewerOff"
-          - group: Klein exact manufacturer model and code policies
+            suites: "webkitStaticPagedVisualReferencePublish"
+          - group: Exact four-index public workshop metadata audit
             engine: none
             mode: policy
-            suites: ""
-          - group: Exact paired native source and catalog maps
-            engine: none
-            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -45,23 +37,23 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 250 exact pinned synthetic source verifications
+      - name: Replay 251 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 a1fbbce5b7c8c867abda1bed9cf2d894a45419d4994a84f789389af221d6191c --count 250
+          python3 bbt-ci/replay/replay.py --sha256 e1b3930d578b01a3d018413967434acd81947dd2bd1fff4b26fba7969c3cbffd --count 251
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --ignore-scripts --no-audit --no-fund
       - name: Install pinned Playwright WebKit
-        timeout-minutes: 6
+        timeout-minutes: 8
         if: matrix.engine == 'webkit'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps webkit
       - name: Install pinned Playwright Chromium
-        timeout-minutes: 6
+        timeout-minutes: 8
         if: matrix.engine == 'chromium'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -70,15 +62,10 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-reviewed-klein-multimeter-parents.mjs scripts/test-reviewed-local-workshop-barcode.mjs scripts/test-reviewed-knipex-barcode.mjs scripts/test-reviewed-gearwrench-barcode.mjs scripts/test-official-product-source.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-fluke-multimeter-parents.mjs
-          node scripts/validate-catalog-data.js
-          node scripts/sync-upload-catalog-starter.mjs --check
-          node scripts/sync-reviewed-workshop-barcode-starter.mjs --check
-          node scripts/sync-creator-tagged-workshop-roster.mjs --check
-          node scripts/reviewed-catalog-baseline.mjs --check
-          node scripts/build-reviewed-parent-readiness.mjs --check
+          node --test scripts/test-reviewed-workshop-code-readiness.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-reviewed-local-code-fence.mjs scripts/test-reviewed-local-workshop-barcode.mjs scripts/test-indexed-variant-barcode.mjs
+          node scripts/build-reviewed-workshop-code-readiness.mjs --check
           npx --no-install tsc --noEmit
-      - name: Verify actual scanned UPC explicit review and separate buyer
+      - name: Retry complete selected-photo composer and separate buyer on pinned OS
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
@@ -90,19 +77,3 @@ jobs:
           fi
           timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --suite "$SUITES"
 
-      - name: Verify paired native exact source and product pages
-        if: matrix.mode == 'native'
-        timeout-minutes: 12
-        env:
-          EXPO_PUBLIC_SUPABASE_URL: http://127.0.0.1:9199
-          EXPO_PUBLIC_SUPABASE_ANON_KEY: offline-test-only
-          EXPO_PUBLIC_POST_SHARE_ORIGIN: https://penchant-share-test.example.invalid
-          EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1"
-          EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT: "1"
-          EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE: "1"
-          EXPO_PUBLIC_PENCHANT_PHOTO_PRODUCT_LABEL: "1"
-          EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_WORKSHOP_BROWSE: "1"
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          npx --no-install expo export --platform ios --platform android --dump-sourcemap --output-dir "$RUNNER_TEMP/penchant-native"
-          node --input-type=module -e 'import {verifyNativeExportSources as verify} from "./scripts/verify-native-export-sources.mjs"; await verify(process.argv[1],["app/(tabs)/upload.tsx","lib/officialProductSource.ts","lib/creatorTaggedFitnessBrowse.ts"],process.cwd(),{onlyPlatforms:["ios","android"]}); console.log("Three paired native source maps verified; local UPC lookup is web only.");' "$RUNNER_TEMP/penchant-native"

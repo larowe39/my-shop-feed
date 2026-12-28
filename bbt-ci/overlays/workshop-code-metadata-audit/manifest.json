@@ -1,0 +1,28 @@
+{
+  "sourceCommit": "b981fc29c882f2782e57899567a5d9a2eb8422b3",
+  "baseSource": "1993781bde4320a26eb64239efd4f67cb6546805",
+  "baseOverlaySha256": "5e56c7f6eac4c70694ccd72c82e6e31830b61fc86bec8d66fbf937d2450b678a",
+  "patchSha256": "f6ff987bae0e900ff163adb6995e59bed6d2a0dcea909890610cbc547bc1e1c7",
+  "files": [
+    {
+      "path": "docs/reviewed-klein-multimeter-parents.md",
+      "beforeSha256": "6fdbeafc5b55223a0768f3856aa7f899c02684040764e8e32ea65218641373d8",
+      "afterSha256": "bfcb15050485210ee99cffcd388912d97bdc08a35c1bc05b186d4e78425e0964"
+    },
+    {
+      "path": "scripts/build-reviewed-workshop-code-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "69280833d5c3252a6d46e7352f52a83a1416240d3fa02095c094415a8d521cb0"
+    },
+    {
+      "path": "scripts/staging/read-reviewed-workshop-code-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "17ebf90fa89d6a5a1ad3cdd42e0598563e96e95cfdcd7a068fdd0b3621e40672"
+    },
+    {
+      "path": "scripts/test-reviewed-workshop-code-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "dcdbf6b70ac4264ca285fda701b2a7416660d346fa420eca59b85b595af414eb"
+    }
+  ]
+}

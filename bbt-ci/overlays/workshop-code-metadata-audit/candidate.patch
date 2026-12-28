@@ -1,0 +1,254 @@
+diff --git a/docs/reviewed-klein-multimeter-parents.md b/docs/reviewed-klein-multimeter-parents.md
+index 5a18887..7d7ca45 100644
+--- a/docs/reviewed-klein-multimeter-parents.md
++++ b/docs/reviewed-klein-multimeter-parents.md
+@@ -2,3 +2,11 @@
+ Current manufacturer category, reviewed 2026-12-28: https://www.kleintools.com/catalog/test-measurement/multimeters
+ Five individual model pages explicitly list the corresponding UPC: MM325 092644693731; MM420 092644693748; MM450 092644693755; MM720 092644693762; MM460S 092644694899. Exact URLs are retained per product. Catalog descriptions are limited to model and broad instrument type. No image, copied product description, spec certification, meter calibration, kit contents, current pricing, retailer availability or variant inferred.
+ The exact code starter still requires all four live-index reads to complete without a match and explicit manual confirmation before metadata selection. A catalog outage, ambiguous barcode result or multiple printed codes must abstain; no linked product or automatic source from local lookup. Official source is separate and optional. Existing hand-tool names remain unchanged.
++
++The collective reviewed Workshop metadata worksheet checks all 30 exact
++local parent codes against the same four direct/variant UPC/GTIN lookup
++lanes, reports only expected public product slug and outcome, and separately
++classifies a missing parent, no indexed code, mismatched metadata, competing
++parent/variant or a variant-specific claim. It is read-only source, not
++a staging operation or approval for a local fallback. A local disposable
++database rehearsal cannot establish real account authorization.
+diff --git a/scripts/build-reviewed-workshop-code-readiness.mjs b/scripts/build-reviewed-workshop-code-readiness.mjs
+new file mode 100644
+index 0000000..a0e18b0
+--- /dev/null
++++ b/scripts/build-reviewed-workshop-code-readiness.mjs
+@@ -0,0 +1,88 @@
++// A bounded public catalog metadata worksheet, not a live check or import.
++// Exact reviewed code forms follow the app's same four index lookup lanes.
++import {readFileSync,writeFileSync} from "node:fs";
++import {fileURLToPath} from "node:url";
++import {createHash} from "node:crypto";
++import {catalogTradeItemForms} from "../lib/catalogTradeItemCode.ts";
++import {generateReviewedWorkshopBarcodeStarter} from "./sync-reviewed-workshop-barcode-starter.mjs";
++const read=file=>JSON.parse(readFileSync(new URL("../"+file,import.meta.url),"utf8"));
++const target=new URL("./staging/read-reviewed-workshop-code-readiness.sql",import.meta.url);
++const quote=v=>"'"+v.replaceAll("'","''")+"'::text";
++export function workshopCodeRows(){
++ const generated=generateReviewedWorkshopBarcodeStarter(),stored=read("lib/uploadReviewedWorkshopBarcodeCatalog.json");
++ if(JSON.stringify(generated)!==JSON.stringify(stored)||generated.length>1000)throw Error("Reviewed workshop code starter differs");
++ return generated.map(r=>{
++  const d=read("catalog-data/automotive/"+r.brand+".json"),p=d.products.find(x=>x.slug===r.product&&x.modelNumber===r.model);
++  if(!p||(p.status??"active")!=="active"||p.variants?.length||!p.upc||!catalogTradeItemForms(p.upc).includes(r.code)||d.category!=="automotive")throw Error("Unreviewed exact code parent");
++  return {product:r.product,brand:r.brand,brandName:d.brand.name,name:p.name,model:r.model,forms:catalogTradeItemForms(r.code)};
++ });
++}
++export function buildWorkshopCodeReadiness(rows){
++ if(!rows.length||rows.length>1000)throw Error("Unsupported reviewed code count");
++ const digest=createHash("sha256").update(JSON.stringify(rows)).digest("hex");
++ const values=rows.map(r=>" ("+[quote(r.product),quote(r.brand),quote(r.brandName),quote(r.name),quote(r.model),"array["+r.forms.map(quote).join(",")+"]::text[]"].join(",")+")").join(",\n");
++ return `-- Generated bounded exact reviewed workshop code metadata, projection SHA-256: ${digest}
++-- Separately authorized designated Staging SQL editor only; never executes here.
++-- Only checked-in public model slugs and outcome labels returned, never IDs/codes.
++begin transaction read only;
++set local statement_timeout='8s';
++set local search_path=pg_catalog,public;
++with expected(product_slug,brand_slug,brand_name,product_name,model_number,forms) as (
++ values
++${values}
++), resolved as (
++ select e.*,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug) as matches,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++     join public.catalog_subcategories s on s.id=p.subcategory_id
++     join public.catalog_categories c on c.id=s.category_id
++     where p.slug=e.product_slug and p.name=e.product_name and p.model_number=e.model_number and p.status='active'
++       and b.slug=e.brand_slug and b.name=e.brand_name and c.slug='automotive') as exact_parents,
++  (select count(distinct b.id) from public.catalog_brands b where b.slug=e.brand_slug) as makers
++ from expected e
++), indexed as (
++ select e.product_slug,'parent-upc'::text as lane,p.id as parent_id,null::uuid as variant_id
++ from expected e join public.catalog_products p on p.upc=any(e.forms)
++ union all
++ select e.product_slug,'parent-gtin',p.id,null::uuid
++ from expected e join public.catalog_products p on p.gtin=any(e.forms)
++ union all
++ select e.product_slug,'variant-upc',v.product_id,v.id
++ from expected e join public.catalog_product_variants v on v.upc=any(e.forms)
++ union all
++ select e.product_slug,'variant-gtin',v.product_id,v.id
++ from expected e join public.catalog_product_variants v on v.gtin=any(e.forms)
++), audit as (
++ select e.product_slug,case
++  when e.matches=0 then 'missing-parent'
++  when e.matches<>1 or e.makers>1 then 'ambiguous-parent'
++  when e.exact_parents<>1 then 'parent-metadata-mismatch'
++  when exists(select 1 from indexed i where i.product_slug=e.product_slug group by lane having count(*)>=4)
++   or (select count(distinct i.parent_id) from indexed i where i.product_slug=e.product_slug)>1
++   or (select count(distinct i.variant_id) from indexed i where i.product_slug=e.product_slug)>1 then 'ambiguous-indexed-code'
++  when not exists(select 1 from indexed i where i.product_slug=e.product_slug) then 'no-indexed-code'
++  when exists(select 1 from indexed i left join public.catalog_products p on p.id=i.parent_id
++     where i.product_slug=e.product_slug and (p.slug is null or p.slug<>e.product_slug)) then 'code-linked-elsewhere'
++  when exists(select 1 from indexed i where i.product_slug=e.product_slug and i.variant_id is not null) then 'variant-specific-claim'
++  else 'exact-direct-parent'
++ end as outcome from resolved e
++), totals as (select outcome,count(*) as n from audit group by outcome)
++select jsonb_build_object('schema','penchant-reviewed-workshop-code-metadata-v1',
++ 'projection_sha256','${digest}','expected_count',count(*),
++ 'exact_direct_parent_count',count(*) filter(where outcome='exact-direct-parent'),
++ 'all_exact_direct_parents',count(*)=${rows.length} and bool_and(outcome='exact-direct-parent'),
++ 'outcome_counts',(select jsonb_object_agg(outcome,n) from totals),
++ 'rows',jsonb_agg(to_jsonb(audit) order by product_slug),
++ 'functional_match_verified',false,'account_authorization_verified',false,
++ 'physical_device_tested',false,'apply_approved',false) as reviewed_workshop_code_metadata
++from audit;
++rollback;
++`;
++}
++if(process.argv[1]&&fileURLToPath(import.meta.url)===process.argv[1]){
++ const mode=process.argv[2];if(process.argv.length!==3||!["--write","--check"].includes(mode))throw Error("Use --write or --check");
++ const rows=workshopCodeRows(),sql=buildWorkshopCodeReadiness(rows);
++ if(mode==="--write")writeFileSync(target,sql);
++ else if(readFileSync(target,"utf8")!==sql)throw Error("Reviewed workshop code worksheet changed");
++ console.log("Reviewed workshop code metadata: "+rows.length+" explicit parent code identities; read-only source, local only.");
++}
+diff --git a/scripts/staging/read-reviewed-workshop-code-readiness.sql b/scripts/staging/read-reviewed-workshop-code-readiness.sql
+new file mode 100644
+index 0000000..9d63c47
+--- /dev/null
++++ b/scripts/staging/read-reviewed-workshop-code-readiness.sql
+@@ -0,0 +1,85 @@
++-- Generated bounded exact reviewed workshop code metadata, projection SHA-256: 9c2d74075211386b3fb3d1185dd9ea96c3dfe8a5f6e5e015a4234828da50eee1
++-- Separately authorized designated Staging SQL editor only; never executes here.
++-- Only checked-in public model slugs and outcome labels returned, never IDs/codes.
++begin transaction read only;
++set local statement_timeout='8s';
++set local search_path=pg_catalog,public;
++with expected(product_slug,brand_slug,brand_name,product_name,model_number,forms) as (
++ values
++ ('milwaukee-2880-20'::text,'milwaukee'::text,'Milwaukee'::text,'M18 FUEL Braking Grinder 2880-20'::text,'2880-20'::text,array['00045242566280'::text,'045242566280'::text,'0045242566280'::text]::text[]),
++ ('milwaukee-2880-22'::text,'milwaukee'::text,'Milwaukee'::text,'M18 FUEL Braking Grinder Kit 2880-22'::text,'2880-22'::text,array['00045242566402'::text,'045242566402'::text,'0045242566402'::text]::text[]),
++ ('milwaukee-2904-20'::text,'milwaukee'::text,'Milwaukee'::text,'M18 FUEL Hammer Drill/Driver 2904-20'::text,'2904-20'::text,array['00045242637720'::text,'045242637720'::text,'0045242637720'::text]::text[]),
++ ('milwaukee-3697-22'::text,'milwaukee'::text,'Milwaukee'::text,'M18 FUEL 2-Tool Combo Kit 3697-22'::text,'3697-22'::text,array['00045242637744'::text,'045242637744'::text,'0045242637744'::text]::text[]),
++ ('milwaukee-2953-20'::text,'milwaukee'::text,'Milwaukee'::text,'M18 FUEL Impact Driver 2953-20'::text,'2953-20'::text,array['00045242637867'::text,'045242637867'::text,'0045242637867'::text]::text[]),
++ ('milwaukee-2833-20'::text,'milwaukee'::text,'Milwaukee'::text,'M18 FUEL Circular Saw 2833-20'::text,'2833-20'::text,array['00045242852208'::text,'045242852208'::text,'0045242852208'::text]::text[]),
++ ('makita-xag04z'::text,'makita'::text,'Makita'::text,'LXT Angle Grinder XAG04Z'::text,'XAG04Z'::text,array['00088381684613'::text,'088381684613'::text,'0088381684613'::text]::text[]),
++ ('makita-xph14z'::text,'makita'::text,'Makita'::text,'LXT Hammer Driver-Drill XPH14Z'::text,'XPH14Z'::text,array['00088381729307'::text,'088381729307'::text,'0088381729307'::text]::text[]),
++ ('makita-xph14t'::text,'makita'::text,'Makita'::text,'LXT Hammer Driver-Drill Kit XPH14T'::text,'XPH14T'::text,array['00088381729314'::text,'088381729314'::text,'0088381729314'::text]::text[]),
++ ('makita-xag04t'::text,'makita'::text,'Makita'::text,'LXT Angle Grinder Kit XAG04T'::text,'XAG04T'::text,array['00088381848220'::text,'088381848220'::text,'0088381848220'::text]::text[]),
++ ('makita-xsh06z'::text,'makita'::text,'Makita'::text,'LXT Circular Saw XSH06Z'::text,'XSH06Z'::text,array['00088381869119'::text,'088381869119'::text,'0088381869119'::text]::text[]),
++ ('makita-xsh06pt'::text,'makita'::text,'Makita'::text,'LXT Circular Saw Kit XSH06PT'::text,'XSH06PT'::text,array['00088381869133'::text,'088381869133'::text,'0088381869133'::text]::text[]),
++ ('klein-tools-mm325'::text,'klein-tools'::text,'Klein Tools'::text,'MM325 Manual-Ranging Digital Multimeter'::text,'MM325'::text,array['00092644693731'::text,'092644693731'::text,'0092644693731'::text]::text[]),
++ ('klein-tools-mm420'::text,'klein-tools'::text,'Klein Tools'::text,'MM420 Auto-Ranging Digital Multimeter'::text,'MM420'::text,array['00092644693748'::text,'092644693748'::text,'0092644693748'::text]::text[]),
++ ('klein-tools-mm450'::text,'klein-tools'::text,'Klein Tools'::text,'MM450 Slim True-RMS Digital Multimeter'::text,'MM450'::text,array['00092644693755'::text,'092644693755'::text,'0092644693755'::text]::text[]),
++ ('klein-tools-mm720'::text,'klein-tools'::text,'Klein Tools'::text,'MM720 True-RMS Low-Impedance Digital Multimeter'::text,'MM720'::text,array['00092644693762'::text,'092644693762'::text,'0092644693762'::text]::text[]),
++ ('klein-tools-mm460s'::text,'klein-tools'::text,'Klein Tools'::text,'MM460S Smart Auto-Ranging Digital Multimeter'::text,'MM460S'::text,array['00092644694899'::text,'092644694899'::text,'0092644694899'::text]::text[]),
++ ('gearwrench-80552'::text,'gearwrench'::text,'GEARWRENCH'::text,'14 Piece 3/8 in Drive 6-Point Standard Metric Socket Set'::text,'80552'::text,array['00099575805523'::text,'099575805523'::text,'0099575805523'::text]::text[]),
++ ('gearwrench-80553'::text,'gearwrench'::text,'GEARWRENCH'::text,'13 Piece 3/8 in Drive 6-Point Standard SAE Socket Set'::text,'80553'::text,array['00099575805530'::text,'099575805530'::text,'0099575805530'::text]::text[]),
++ ('gearwrench-80565'::text,'gearwrench'::text,'GEARWRENCH'::text,'10 Piece 3/8 in Drive 6-Point Flex Metric Socket Set'::text,'80565'::text,array['00099575805653'::text,'099575805653'::text,'0099575805653'::text]::text[]),
++ ('makita-xdt20z'::text,'makita'::text,'Makita'::text,'LXT Impact Driver XDT20Z'::text,'XDT20Z'::text,array['00197050001313'::text,'197050001313'::text,'0197050001313'::text]::text[]),
++ ('makita-xdt20t'::text,'makita'::text,'Makita'::text,'LXT Impact Driver Kit XDT20T'::text,'XDT20T'::text,array['00197050001399'::text,'197050001399'::text,'0197050001399'::text]::text[]),
++ ('makita-xt297t'::text,'makita'::text,'Makita'::text,'LXT Drill and Impact Driver Combo Kit XT297T'::text,'XT297T'::text,array['00197050006929'::text,'197050006929'::text,'0197050006929'::text]::text[]),
++ ('knipex-86-03-250'::text,'knipex'::text,'Knipex'::text,'Chrome Pliers Wrench 86 03 250'::text,'86 03 250'::text,array['00843221003036'::text,'843221003036'::text,'0843221003036'::text]::text[]),
++ ('knipex-87-01-250'::text,'knipex'::text,'Knipex'::text,'Cobra Water Pump Pliers 87 01 250'::text,'87 01 250'::text,array['00843221003128'::text,'843221003128'::text,'0843221003128'::text]::text[]),
++ ('knipex-74-01-250'::text,'knipex'::text,'Knipex'::text,'High Leverage Diagonal Cutters 74 01 250'::text,'74 01 250'::text,array['00843221005023'::text,'843221005023'::text,'0843221005023'::text]::text[]),
++ ('knipex-86-01-250'::text,'knipex'::text,'Knipex'::text,'Pliers Wrench 86 01 250'::text,'86 01 250'::text,array['00843221023423'::text,'843221023423'::text,'0843221023423'::text]::text[]),
++ ('dewalt-dcs565b'::text,'dewalt'::text,'DeWalt'::text,'20V MAX XR Circular Saw DCS565B'::text,'DCS565B'::text,array['00885911671590'::text,'885911671590'::text,'0885911671590'::text]::text[]),
++ ('dewalt-dcs565p1'::text,'dewalt'::text,'DeWalt'::text,'20V MAX XR Circular Saw Kit DCS565P1'::text,'DCS565P1'::text,array['00885911671606'::text,'885911671606'::text,'0885911671606'::text]::text[]),
++ ('dewalt-dcg416b'::text,'dewalt'::text,'DeWalt'::text,'20V MAX Angle Grinder DCG416B'::text,'DCG416B'::text,array['00885911682404'::text,'885911682404'::text,'0885911682404'::text]::text[])
++), resolved as (
++ select e.*,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug) as matches,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++     join public.catalog_subcategories s on s.id=p.subcategory_id
++     join public.catalog_categories c on c.id=s.category_id
++     where p.slug=e.product_slug and p.name=e.product_name and p.model_number=e.model_number and p.status='active'
++       and b.slug=e.brand_slug and b.name=e.brand_name and c.slug='automotive') as exact_parents,
++  (select count(distinct b.id) from public.catalog_brands b where b.slug=e.brand_slug) as makers
++ from expected e
++), indexed as (
++ select e.product_slug,'parent-upc'::text as lane,p.id as parent_id,null::uuid as variant_id
++ from expected e join public.catalog_products p on p.upc=any(e.forms)
++ union all
++ select e.product_slug,'parent-gtin',p.id,null::uuid
++ from expected e join public.catalog_products p on p.gtin=any(e.forms)
++ union all
++ select e.product_slug,'variant-upc',v.product_id,v.id
++ from expected e join public.catalog_product_variants v on v.upc=any(e.forms)
++ union all
++ select e.product_slug,'variant-gtin',v.product_id,v.id
++ from expected e join public.catalog_product_variants v on v.gtin=any(e.forms)
++), audit as (
++ select e.product_slug,case
++  when e.matches=0 then 'missing-parent'
++  when e.matches<>1 or e.makers>1 then 'ambiguous-parent'
++  when e.exact_parents<>1 then 'parent-metadata-mismatch'
++  when exists(select 1 from indexed i where i.product_slug=e.product_slug group by lane having count(*)>=4)
++   or (select count(distinct i.parent_id) from indexed i where i.product_slug=e.product_slug)>1
++   or (select count(distinct i.variant_id) from indexed i where i.product_slug=e.product_slug)>1 then 'ambiguous-indexed-code'
++  when not exists(select 1 from indexed i where i.product_slug=e.product_slug) then 'no-indexed-code'
++  when exists(select 1 from indexed i left join public.catalog_products p on p.id=i.parent_id
++     where i.product_slug=e.product_slug and (p.slug is null or p.slug<>e.product_slug)) then 'code-linked-elsewhere'
++  when exists(select 1 from indexed i where i.product_slug=e.product_slug and i.variant_id is not null) then 'variant-specific-claim'
++  else 'exact-direct-parent'
++ end as outcome from resolved e
++), totals as (select outcome,count(*) as n from audit group by outcome)
++select jsonb_build_object('schema','penchant-reviewed-workshop-code-metadata-v1',
++ 'projection_sha256','9c2d74075211386b3fb3d1185dd9ea96c3dfe8a5f6e5e015a4234828da50eee1','expected_count',count(*),
++ 'exact_direct_parent_count',count(*) filter(where outcome='exact-direct-parent'),
++ 'all_exact_direct_parents',count(*)=30 and bool_and(outcome='exact-direct-parent'),
++ 'outcome_counts',(select jsonb_object_agg(outcome,n) from totals),
++ 'rows',jsonb_agg(to_jsonb(audit) order by product_slug),
++ 'functional_match_verified',false,'account_authorization_verified',false,
++ 'physical_device_tested',false,'apply_approved',false) as reviewed_workshop_code_metadata
++from audit;
++rollback;
+diff --git a/scripts/test-reviewed-workshop-code-readiness.mjs b/scripts/test-reviewed-workshop-code-readiness.mjs
+new file mode 100644
+index 0000000..21df92e
+--- /dev/null
++++ b/scripts/test-reviewed-workshop-code-readiness.mjs
+@@ -0,0 +1,47 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++import {workshopCodeRows,buildWorkshopCodeReadiness} from "./build-reviewed-workshop-code-readiness.mjs";
++const rows=workshopCodeRows(),sql=readFileSync(new URL("./staging/read-reviewed-workshop-code-readiness.sql",import.meta.url),"utf8");
++const uid=n=>"88200000-0000-4000-8000-"+String(n).padStart(12,"0");
++test("generated exact worksheet is public metadata only and covers all 30 reviewed workshop codes",()=>{
++ assert.equal(rows.length,30);assert.equal(sql,buildWorkshopCodeReadiness(rows));
++ assert.match(sql,/begin transaction read only;/);assert.match(sql,/rollback;$/m);
++ for(const lane of ["parent-upc","parent-gtin","variant-upc","variant-gtin"])assert.ok(sql.includes(lane));
++ assert.equal(rows.filter(r=>r.brand==="klein-tools").length,5);
++ for(const p of rows){assert.ok(p.forms.every(c=>/^\d{8,14}$/.test(c)));assert.equal(new Set(p.forms).size,p.forms.length);}
++});
++test("disposable four-index probe refuses competing parents, variants, wrong model and missing exact code",async t=>{
++ const db=new PGlite();t.after(()=>db.close());
++ await db.exec(`create table catalog_brands(id uuid primary key,slug text,name text);
++ create table catalog_categories(id uuid primary key,slug text);
++ create table catalog_subcategories(id uuid primary key,category_id uuid);
++ create table catalog_products(id uuid primary key,slug text,name text,brand_id uuid,subcategory_id uuid,model_number text,status text,upc text,gtin text);
++ create table catalog_product_variants(id uuid primary key,product_id uuid,upc text,gtin text);
++ create index on catalog_products(upc);create index on catalog_products(gtin);create index on catalog_product_variants(upc);create index on catalog_product_variants(gtin);`);
++ const probe=async()=>{const result=(await db.exec(sql)).flatMap(s=>s.rows??[]);assert.equal(result.length,1);return result[0].reviewed_workshop_code_metadata;};
++ const baseline=await probe();assert.equal(baseline.expected_count,30);assert.equal(baseline.exact_direct_parent_count,0);assert.equal(baseline.outcome_counts["missing-parent"],30);
++ await db.query("insert into catalog_categories values ($1,'automotive')",[uid(100)]);
++ await db.query("insert into catalog_subcategories values ($1,$2)",[uid(101),uid(100)]);
++ const makers=new Map(),ids=new Map();
++ for(const [index,r] of rows.entries()){
++  if(!makers.has(r.brand)){const maker=uid(200+makers.size);makers.set(r.brand,maker);await db.query("insert into catalog_brands values ($1,$2,$3)",[maker,r.brand,r.brandName]);}
++  const id=uid(index+1);ids.set(r.product,id);
++  await db.query("insert into catalog_products values ($1,$2,$3,$4,$5,$6,'active',$7,$8)",[id,r.product,r.name,makers.get(r.brand),uid(101),r.model,r.forms.find(c=>c.length===12)??r.forms[0],r.forms[0]]);
++ }
++ const exact=await probe();assert.equal(exact.exact_direct_parent_count,30);assert.equal(exact.all_exact_direct_parents,true);
++ const a=rows.find(r=>r.product==="klein-tools-mm325"),b=rows.find(r=>r.product==="klein-tools-mm420"),c=rows.find(r=>r.product==="klein-tools-mm450"),d=rows.find(r=>r.product==="klein-tools-mm460s");
++ await db.query("update catalog_products set upc=null,gtin=null where id=$1",[ids.get(a.product)]);
++ await db.query("insert into catalog_product_variants values ($1,$2,$3,null)",[uid(301),ids.get(b.product),b.forms[0]]);
++ await db.query("update catalog_products set model_number='WRONG' where id=$1",[ids.get(c.product)]);
++ await db.query("insert into catalog_products values ($1,'unreviewed-fixture','Unreviewed fixture',$2,$3,'UNKNOWN','active',$4,null)",[uid(400),makers.get(d.brand),uid(101),d.forms[0]]);
++ let receipt=await probe();assert.equal(receipt.exact_direct_parent_count,26);
++ const outcomes=new Map(receipt.rows.map(r=>[r.product_slug,r.outcome]));
++ assert.equal(outcomes.get(a.product),"no-indexed-code");assert.equal(outcomes.get(b.product),"variant-specific-claim");assert.equal(outcomes.get(c.product),"parent-metadata-mismatch");assert.equal(outcomes.get(d.product),"ambiguous-indexed-code");
++ // One indexed code on another parent must never be treated as an exact parent.
++ await db.query("update catalog_products set upc=$1 where id=$2",[a.forms[0],uid(400)]);
++ receipt=await probe();assert.equal(receipt.rows.find(r=>r.product_slug===a.product).outcome,"code-linked-elsewhere");
++ for(const field of ["functional_match_verified","account_authorization_verified","physical_device_tested","apply_approved"])assert.equal(receipt[field],false);
++ assert.ok(receipt.rows.every(r=>Object.keys(r).sort().join(",")==="outcome,product_slug"));assert.doesNotMatch(JSON.stringify(receipt),/88200000|Unreviewed fixture|092644693731/);
++});
