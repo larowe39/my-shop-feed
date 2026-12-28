@@ -22,14 +22,34 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Complete static visual composer publish WebKit retry pinned OS
+          - group: Cumulative photo upload edit viewer receipts
+            engine: chromium
+            mode: app
+            suites: "studioPublishEditViewerReceipts"
+          - group: Cumulative signed-in feed centered category
+            engine: chromium
+            mode: app
+            suites: "signedInFeedToCenteredCategory"
+          - group: Cumulative three-column Discover search
+            engine: chromium
+            mode: app
+            suites: "typedPhotoSearchUsesThreeColumnWall"
+          - group: Cumulative Discover held collection drop
+            engine: chromium
+            mode: app
+            suites: "touchDiscoverCollectionDrop"
+          - group: Cumulative account-gated shared photo
+            engine: chromium
+            mode: app
+            suites: "sharedPhotoAfterRequiredSignIn"
+          - group: Cumulative dark category funnel WebKit
             engine: webkit
             mode: app
-            suites: "webkitStaticPagedVisualReferencePublish"
-          - group: Exact four-index public workshop metadata audit
-            engine: none
-            mode: policy
-            suites: ""
+            suites: "webkitCanonicalCategoryDark"
+          - group: Cumulative private feedback browse WebKit
+            engine: webkit
+            mode: app
+            suites: "webkitLedgerBrowseTriage"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -58,14 +78,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact share and native source policies
-        if: matrix.mode == 'policy'
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-reviewed-workshop-code-readiness.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-reviewed-local-code-fence.mjs scripts/test-reviewed-local-workshop-barcode.mjs scripts/test-indexed-variant-barcode.mjs
-          node scripts/build-reviewed-workshop-code-readiness.mjs --check
-          npx --no-install tsc --noEmit
-      - name: Retry complete selected-photo composer and separate buyer on pinned OS
+      - name: Verify cumulative isolated photo-first app journey on pinned OS
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
