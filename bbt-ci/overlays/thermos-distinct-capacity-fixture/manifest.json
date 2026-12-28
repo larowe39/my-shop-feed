@@ -1,0 +1,18 @@
+{
+  "sourceCommit": "5ea47bc8c9bbc4c3e55bd36f06c311ce2d2b3352",
+  "baseSource": "24bd294d96b8dff44a18498a6578d728cd8d469b",
+  "baseOverlaySha256": "d64d6a434511cd9705ab62ce9c66314967e490a0ff4fc59d761beb205767215f",
+  "patchSha256": "550193c1c143fdb2f55d8be78a623fa1292b20ccb754ee9096b040938ea70427",
+  "files": [
+    {
+      "path": "scripts/fixtures/web-local-reviewed-home-drinkware-barcode.mjs",
+      "beforeSha256": "9b7fc6cc5b50e553e0324e393765d6c439d9e7e95624d6ceb3a1548ea503b3d4",
+      "afterSha256": "125db63556bc10fa76d602b236f7b507e393901ff0acb260aa85653b941a1588"
+    },
+    {
+      "path": "scripts/test-reviewed-thermos-color-barcode.mjs",
+      "beforeSha256": "73aac23f856481ba529f21e7952507ab24cc9066d1653f067664aca3eda879b2",
+      "afterSha256": "d0fead536bd223f0a94ee9a465360918594b72641c727f3cb934dcc11c25b47e"
+    }
+  ]
+}

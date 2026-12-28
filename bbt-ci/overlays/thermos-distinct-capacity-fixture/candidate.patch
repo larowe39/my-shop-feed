@@ -1,0 +1,48 @@
+diff --git a/scripts/fixtures/web-local-reviewed-home-drinkware-barcode.mjs b/scripts/fixtures/web-local-reviewed-home-drinkware-barcode.mjs
+index d94a6bb816ef37d9cbf5895e6c7ff30a13dfa565..214533a9e7006d53d23ffce768bcd330d17a65c5 100644
+--- a/scripts/fixtures/web-local-reviewed-home-drinkware-barcode.mjs
++++ b/scripts/fixtures/web-local-reviewed-home-drinkware-barcode.mjs
+@@ -1,14 +1,19 @@
+ import {fixturePhotoPublishCore} from "./fixture-photo-publish-core.mjs";
+ import assert from "node:assert/strict";import {readFile} from "node:fs/promises";import {Buffer} from "node:buffer";
+ import {strip,synthetic} from "./retail-barcode-jpeg.mjs";import {catalogTradeItemForms} from "../../lib/catalogTradeItemCode.ts";
+-export async function exerciseLocalReviewedHomeDrinkwareBarcode({page,origin,testerEmail,testerPassword,mode,creatorId,publishedId,avatar,state,buyerEmail,buyerId}){
+- const thermos=process.env.PENCHANT_SMOKE_THERMOS_COLOR_BARCODE==="1",brandBound=thermos&&process.env.PENCHANT_SMOKE_BRAND_BOUND_BARCODE==="1",bottle=thermos&&process.env.PENCHANT_SMOKE_THERMOS_BOTTLE_CODE==="1";
+- const m=JSON.parse(await readFile(new URL("../../catalog-data/home/"+(thermos?"thermos":"libbey")+".json",import.meta.url),"utf8"));
++export function selectHomeDrinkwareFixtureCodes(m,{thermos=false,bottle=false}={}){
+  const item=m.products.find(p=>p.slug===(thermos?(bottle?"thermos-funtainer-12-oz-water-bottle":"thermos-stainless-king-16-oz-mug"):"libbey-ascent-black-ribbon-8"));
+  const stackable=thermos?(bottle?m.products.find(p=>p.slug==="thermos-funtainer-16-oz-locking-lid-water-bottle"):item):m.products.find(p=>p.slug==="libbey-ascent-black-ribbon-16");
+  const pump=thermos?item.variants.find(v=>v.name===(bottle?"Matte Black":"Matte Green")):item.variants[0];
+- const refill=thermos?item.variants.find(v=>v.name===(bottle?"Matte Black":"Matte Teal")):stackable.variants[0];
++ const refill=thermos?stackable.variants.find(v=>v.name===(bottle?"Matte Black":"Matte Teal")):stackable.variants[0];
+  assert.ok(pump&&refill&&pump.upc!==refill.upc);
++ if(bottle)assert.notEqual(item.slug,stackable.slug);
++ return {item,stackable,pump,refill};
++}
++export async function exerciseLocalReviewedHomeDrinkwareBarcode({page,origin,testerEmail,testerPassword,mode,creatorId,publishedId,avatar,state,buyerEmail,buyerId}){
++ const thermos=process.env.PENCHANT_SMOKE_THERMOS_COLOR_BARCODE==="1",brandBound=thermos&&process.env.PENCHANT_SMOKE_BRAND_BOUND_BARCODE==="1",bottle=thermos&&process.env.PENCHANT_SMOKE_THERMOS_BOTTLE_CODE==="1";
++ const m=JSON.parse(await readFile(new URL("../../catalog-data/home/"+(thermos?"thermos":"libbey")+".json",import.meta.url),"utf8"));
++ const {item,stackable,pump,refill}=selectHomeDrinkwareFixtureCodes(m,{thermos,bottle});
+  const id=n=>"9e000000-0000-4000-8000-"+String(n).padStart(12,"0"),brand={id:id(1),slug:m.brand.slug,name:m.brand.name};
+  const parent={id:id(2),brand_id:brand.id,name:item.name,model_number:null,upc:null,gtin:null,catalog_brands:brand,catalog_subcategories:{catalog_categories:{slug:"home",name:"Home"}}};
+  const variant=v=>({id:id(v===pump?3:4),product_id:parent.id,name:v.name,upc:v.upc,gtin:null,catalog_products:parent});
+diff --git a/scripts/test-reviewed-thermos-color-barcode.mjs b/scripts/test-reviewed-thermos-color-barcode.mjs
+index 508953fbd902013463758442323fd67745c7d65d..e60dffc6b7e8d6074e036fd19661c8cb43bb6f93 100644
+--- a/scripts/test-reviewed-thermos-color-barcode.mjs
++++ b/scripts/test-reviewed-thermos-color-barcode.mjs
+@@ -59,3 +59,15 @@ test("same color on different FUNtainer capacities or lid families does not coll
+   assert.equal(reviewedHomeDrinkwareBarcodeFallback({...ready,code:raw.slice(0,-2)}),null,"never strip a suffix to invent an exact code");
+  }
+ });
++
++// Exercise the exact fixture selection invoked by both browser engines, not a duplicate selector.
++test("browser fixture selects the distinct capacity parents and exact matte black codes",async()=>{
++ const {selectHomeDrinkwareFixtureCodes}=await import("./fixtures/web-local-reviewed-home-drinkware-barcode.mjs");
++ const {item,stackable,pump,refill}=selectHomeDrinkwareFixtureCodes(doc,{thermos:true,bottle:true});
++ assert.equal(item.slug,"thermos-funtainer-12-oz-water-bottle");assert.equal(stackable.slug,"thermos-funtainer-16-oz-locking-lid-water-bottle");
++ assert.equal(pump.upc,"041205751458");assert.equal(refill.upc,"041205749660");
++ assert.equal(pump.name,"Matte Black");assert.equal(refill.name,"Matte Black");
++ const mug=selectHomeDrinkwareFixtureCodes(doc,{thermos:true});assert.equal(mug.item.slug,mug.stackable.slug); assert.notEqual(mug.pump.upc,mug.refill.upc);
++ const bad=structuredClone(doc);const badParent=bad.products.find(p=>p.slug===stackable.slug);badParent.variants.find(v=>v.name===refill.name).upc=pump.upc;
++ assert.throws(()=>selectHomeDrinkwareFixtureCodes(bad,{thermos:true,bottle:true}));
++});
