@@ -22,17 +22,21 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Owner caption echo and backup Chromium
+          - group: Caption validation creator to returning viewer Chromium
             engine: chromium
             mode: app
-            suites: --suite studioKeepsBackupWithMismatchedReceiptCaption --suite studioKeepsBackupWithMissingReceiptCaption --suite studioClearsRecoveredCaptionBackup --suite studioPublishEditViewerReceipts
-          - group: Owner caption echo and backup WebKit
+            suites: --suite studioPrimaryCaptionValidationViewerLoop --suite taggedCaptionEdit
+          - group: Caption validation creator to returning viewer WebKit
             engine: webkit
             mode: app
-            suites: --suite webkitStudioKeepsBackupWithMismatchedReceiptCaption --suite webkitStudioKeepsBackupWithMissingReceiptCaption --suite webkitStudioClearsMatchingRecoveredCaptionAfterEdit
-          - group: Owner caption proof and typecheck
+            suites: --suite webkitStudioPrimaryCaptionValidationViewerLoop
+          - group: Primary caption policy and typecheck
             engine: none
             mode: policy
+            suites: ""
+          - group: Exact native composer source maps
+            engine: none
+            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -41,11 +45,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 210 exact pinned synthetic source verifications
+      - name: Replay 211 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 eb70178d106fd334f3ed3a79b945446dada8551c589118303113f0f391998f42 --count 210
+          python3 bbt-ci/replay/replay.py --sha256 391a2f8f73e91f45d1beabdbd48fe37dd04cc76b2459f0cfd8fda3ebd44f5975 --count 211
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -62,13 +66,25 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify private local caption and owner receipt policies
+      - name: Verify photo-led caption validation and legacy parity
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-device-caption-draft.mjs scripts/test-caption-backup-interaction.mjs scripts/test-device-publish-review.mjs scripts/test-owner-bound-photo-receipt.mjs scripts/test-photo-publish-receipt.mjs
+          node --test scripts/test-listing-draft.mjs scripts/test-photo-catalog-caption.mjs scripts/test-device-caption-draft.mjs
           npx --no-install tsc --noEmit
-      - name: Verify owner caption echo and private backup recovery
+      - name: Verify exact paired native composer source maps
+        if: matrix.mode == 'native'
+        timeout-minutes: 12
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: http://127.0.0.1:9199
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: offline-test-only
+          EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1"
+          EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT: "1"
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          npx --no-install expo export --platform ios --platform android --dump-sourcemap --output-dir "$RUNNER_TEMP/penchant-native"
+          node scripts/verify-native-export-sources.mjs "$RUNNER_TEMP/penchant-native" 'app/(tabs)/upload.tsx' lib/listingDraft.ts lib/ownerBoundPhotoReceipt.ts
+      - name: Verify primary caption validation and returning viewer
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:

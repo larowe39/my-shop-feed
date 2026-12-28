@@ -1,0 +1,33 @@
+{
+  "sourceCommit": "6b0bbaf1e83cfb01d17914bde744e606b52536c1",
+  "baseSource": "b96d7b77268992fa2836b23ee3b7c6e616bbc87a",
+  "baseOverlaySha256": "2098bf3f4d99d6678fc8b8558f7a7b62c6009290f01583baeb19209dff840799",
+  "patchSha256": "f7ca64312be98e165c4e509cf4461bc341602aebe0d46be10f488fad52cf6d06",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "f96515f874c8e0040e42a0cbbede158fcb8a6e79779a40c05436846a48a48a1b",
+      "afterSha256": "3a11df4380529638d4dec84cb62add983bd787a6eb4ad266fb47ccee1e9e06b0"
+    },
+    {
+      "path": "lib/listingDraft.ts",
+      "beforeSha256": "4ccb44efb57b0891c67fdaf755c89db3efb71371f8d9e7397d36b5ad9bbcab88",
+      "afterSha256": "2e2971c83920ec92524f69ed23e71aaeaa132af1e7adb74690d9954ce9ee30d5"
+    },
+    {
+      "path": "scripts/fixtures/iphone-beta-tagged-upload.mjs",
+      "beforeSha256": "1285856fcec1315eb660f433ac15f6f73f4a794969fc9578a1625d0b96ea6a43",
+      "afterSha256": "939f09b70ae0e44bcab470ef6e7c94da70ccce348deac17443d3210d217de6eb"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "166a3eabdfd974858d35d704ca657787ed0ded4ba148aea6b010874b49cbe993",
+      "afterSha256": "4a40a09cd14bba68493b35e25284a1057b9bdd8e11f0181ab9530211e0fdeac4"
+    },
+    {
+      "path": "scripts/test-listing-draft.mjs",
+      "beforeSha256": "a94205d8c6bd011fbb3bae49ce8f27e76956e3902a8d4d1d75583d51b0517710",
+      "afterSha256": "7f181e4f61f0eeaf4e021f7c397a43132b1f1802d242eb6b2bf7abb33f23f401"
+    }
+  ]
+}

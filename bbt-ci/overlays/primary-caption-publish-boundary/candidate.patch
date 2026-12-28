@@ -1,0 +1,144 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index 72163d31..01be859f 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -948,10 +948,7 @@ function SignedInUpload() {
+       // In the tagged composer the single displayed caption uses the existing
+       // primary post-text column. Do not duplicate it in the optional story.
+       ...(PHOTO_POST_CAPTION_ENABLED && !TAGGED_PHOTO_COMPOSER ? { caption } : {}),
+-    });
+-    if (TAGGED_PHOTO_COMPOSER && errors.title) {
+-      errors.title = title.trim() ? "Use at least 2 characters for your caption." : "Add a caption for your photo.";
+-    }
++    }, {photoCaptionPrimary:TAGGED_PHOTO_COMPOSER});
+     const productLabel=PHOTO_PRODUCT_LABEL_ENABLED?selectedPhotoProductLabel(manualProductLabel,taggedProduct,omitProductLabel):{value:null};
+     if(productLabel.error)errors.product_label=productLabel.error;
+     if(PHOTO_PRODUCT_LABEL_ENABLED&&productLabelUnavailable&&productLabel.value){
+diff --git a/lib/listingDraft.ts b/lib/listingDraft.ts
+index e8783ced..e6765053 100644
+--- a/lib/listingDraft.ts
++++ b/lib/listingDraft.ts
+@@ -56,6 +56,14 @@ function normalizeListingFields(draft: Fields) {
+   };
+ }
+ 
++// Photo-led Studio and Edit use the same caption boundary; the legacy
++// title field is not silently subjected to a different migration policy.
++function primaryPhotoCaptionError(caption:string):string|undefined {
++  if (!caption) return "Add a caption for your photo.";
++  if (caption.length < 2) return "Use at least 2 characters for your caption.";
++  if (caption.length > PHOTO_POST_CAPTION_MAX_LENGTH) return "Use 280 characters or fewer for your caption.";
++}
++
+ export function prepareListingFields(draft: Fields) {
+   const checked = normalizeListingFields(draft);
+   return Object.keys(checked.errors).length ? { errors: checked.errors, listing: null } : checked;
+@@ -77,10 +85,8 @@ export function prepareListingEdit(original: Fields, edited: Fields, {
+   const errors = Object.fromEntries(changed.flatMap((field) =>
+     after.errors[field] ? [[field, after.errors[field]]] : []));
+   if (photoCaptionPrimary && changed.includes("title")) {
+-    const caption = after.listing.title;
+-    if (!caption) errors.title = "Add a caption for your photo.";
+-    else if (caption.length < 2) errors.title = "Use at least 2 characters for your caption.";
+-    else if (caption.length > PHOTO_POST_CAPTION_MAX_LENGTH) errors.title = "Use 280 characters or fewer for your caption.";
++    const error = primaryPhotoCaptionError(after.listing.title);
++    if (error) errors.title = error;
+   }
+   if (Object.keys(errors).length) return { errors, patch: null };
+ 
+@@ -96,16 +102,20 @@ export function prepareListingEdit(original: Fields, edited: Fields, {
+   return { errors, patch };
+ }
+ 
+-export function prepareListingDraft(draft: Draft) {
+-  const checked = prepareListingFields({
++export function prepareListingDraft(draft: Draft,{photoCaptionPrimary=false}={}) {
++  const checked = normalizeListingFields({
+     title: draft.title, brand: draft.brand, price: draft.price, url: draft.url,
+     ...(draft.caption?.trim() ? { caption: draft.caption } : {}),
+     category: draft.selectedCategory === "other" ? draft.customCategory : draft.selectedCategory,
+   });
++  if (photoCaptionPrimary) {
++    const error=primaryPhotoCaptionError(checked.listing.title);
++    if(error) checked.errors.title=error;
++  }
+   if (!draft.hasPhoto) {
+     return { errors: { image: "Choose or take a photo first.", ...checked.errors }, listing: null };
+   }
+-  return checked;
++  return Object.keys(checked.errors).length ? {errors:checked.errors,listing:null} : checked;
+ }
+ 
+ type Photo = { uri: string; fileName?: string | null; mimeType?: string | null };
+diff --git a/scripts/fixtures/iphone-beta-tagged-upload.mjs b/scripts/fixtures/iphone-beta-tagged-upload.mjs
+index c21042c7..c95be1ca 100644
+--- a/scripts/fixtures/iphone-beta-tagged-upload.mjs
++++ b/scripts/fixtures/iphone-beta-tagged-upload.mjs
+@@ -1941,6 +1941,30 @@ export async function exerciseTaggedComposer({ page, origin, fixtureOrigin, mode
+     assert.equal(await button("Read product barcode from photo").count(), 0, "default pilot has no photo scanner");
+     assert.equal(await button("Look up a product by barcode").count(), 0, "default pilot has no photo suggestions");
+   }
++  if(process.env.PENCHANT_SMOKE_STUDIO_CAPTION_VALIDATION==="1"){
++    assert.equal(photoOnly,true);
++    const publish=button("Publish to Feed");
++    for(const [value,message] of [[" ","Add a caption for your photo."],["x","Use at least 2 characters for your caption."],["z".repeat(281),"Use 280 characters or fewer for your caption."]]){
++      // Exercise the model guard even if a local/browser editor bypasses
++      // the visible maxLength. No live network or actual photo is used.
++      if(value.length>280)await caption.evaluate(element=>element.removeAttribute("maxlength"));
++      await caption.fill(value);
++      assert.equal(await caption.inputValue(),value);
++      await publish.press("Enter");
++      const error=page.getByText(message,{exact:true});
++      await error.waitFor();
++      await caption.and(page.locator(":focus")).waitFor();
++      assert.equal(await caption.getAttribute("aria-invalid"),"true");
++      assert.equal(await caption.inputValue(),value);
++      assert.deepEqual([uploads,postBodies.length],[0,0]);
++      await postedPhotoNotice.waitFor();
++    }
++    await caption.fill(postText);
++    assert.equal(await caption.getAttribute("aria-invalid"),"false");
++    assert.equal(await page.getByText("Use 280 characters or fewer for your caption.",{exact:true}).count(),0);
++    assert.equal(await brand.inputValue(),"");
++    assert.deepEqual([uploads,postBodies.length],[0,0]);
++  }
+   if ((linkedRecovery && !touchSource) || attachLater || cappedOptionalSource) await page.getByRole("textbox", { name: "Where to find it (optional link)", exact: true }).fill(intendedSource);
+   if (sourceRecovery || touchSource) {
+     const link = page.getByRole("textbox", { name: "Where to find it (optional link)", exact: true });
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 21877399..93b32d5f 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1440,6 +1440,8 @@ const baseSuites = Object.freeze({
+   studioRemoveInvalidSourceLink: { PENCHANT_SMOKE_TAGGED_COMPOSER: "unlisted-photo-only-viewer", PENCHANT_SMOKE_STUDIO_SOURCE_RECOVERY: "remove", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   studioCorrectInvalidSourceLink: { PENCHANT_SMOKE_TAGGED_COMPOSER: "unlisted-photo-only-viewer", PENCHANT_SMOKE_STUDIO_SOURCE_RECOVERY: "correct", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   unlistedPhotoOnlyViewerLoop: { PENCHANT_SMOKE_TAGGED_COMPOSER: "unlisted-photo-only-viewer", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  studioPrimaryCaptionValidationViewerLoop: { PENCHANT_SMOKE_TAGGED_COMPOSER: "unlisted-photo-only-viewer", PENCHANT_SMOKE_STUDIO_CAPTION_VALIDATION: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  webkitStudioPrimaryCaptionValidationViewerLoop: { PENCHANT_SMOKE_TAGGED_COMPOSER: "unlisted-photo-only-viewer", PENCHANT_SMOKE_STUDIO_CAPTION_VALIDATION: "1", PENCHANT_SMOKE_WEBKIT_APP: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   studioEditKeepCurrentSource: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-label-retry-source", PENCHANT_SMOKE_STUDIO_EDIT_SOURCE: "keep", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   studioEditRemoveCurrentSource: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-label-retry-source", PENCHANT_SMOKE_STUDIO_EDIT_SOURCE: "remove", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   partialProductSearchKeepsPhotos: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-label-retry-source", PENCHANT_SMOKE_STUDIO_SEARCH_CATALOG_PARTIAL: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+diff --git a/scripts/test-listing-draft.mjs b/scripts/test-listing-draft.mjs
+index a6479c44..ae2ab9ef 100644
+--- a/scripts/test-listing-draft.mjs
++++ b/scripts/test-listing-draft.mjs
+@@ -185,3 +185,19 @@ test("only a known optional catalog constraint identifies a tag that can be remo
+   assert.equal(listingInsertLostCatalogTag({ code: "23503", message: "An unexpected reference failed" }), false);
+   assert.equal(listingInsertLostCatalogTag(null), false);
+ });
++
++test("photo-led publish applies the same exact primary caption boundary as Edit before any photo transfer",()=>{
++ const mode={photoCaptionPrimary:true},original={title:"Original caption",brand:"",category:"home",price:"",url:""};
++ for(const [title,error] of [[" ","Add a caption for your photo."],["x","Use at least 2 characters for your caption."],["x".repeat(281),"Use 280 characters or fewer for your caption."],["😀".repeat(141),"Use 280 characters or fewer for your caption."]]){
++  assert.deepEqual(prepareListingDraft({...draft,title,price:"",url:""},mode),{errors:{title:error},listing:null});
++  assert.deepEqual(prepareListingEdit(original,{...original,title},mode),{errors:{title:error},patch:null});
++ }
++ for(const title of ["x".repeat(280),"😀".repeat(140),"  Two  "]){
++  assert.equal(prepareListingDraft({...draft,title},mode).listing.title,title.trim());
++  assert.equal(prepareListingEdit(original,{...original,title},mode).patch.title,title.trim());
++ }
++ assert.equal(prepareListingDraft({...draft,title:"x".repeat(281)}).listing.title.length,281,"legacy title remains compatible");
++ const incomplete=prepareListingDraft({...draft,title:"x".repeat(281),hasPhoto:false,customCategory:""},mode);
++ assert.deepEqual(Object.keys(incomplete.errors),["image","category","title"]);
++ assert.equal(incomplete.listing,null);
++});
