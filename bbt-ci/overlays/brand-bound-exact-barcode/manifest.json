@@ -1,0 +1,73 @@
+{
+  "sourceCommit": "583f194f2030447271b5786083f9b4338244ef40",
+  "baseSource": "bf0febbb827d09fc519f575d7704e5d0a8c2afe7",
+  "baseOverlaySha256": "9bef08222098db01ae9920b481dad62ccb9431966e8be7374e8f7939b5ee5e30",
+  "patchSha256": "f33c7c01f331710739e46d02a699a6af256ae47c030a8aae796efe3af922a7c5",
+  "files": [
+    {
+      "path": "components/TaggedUploadFields.tsx",
+      "beforeSha256": "65b8ec68e40e7d0e9ca15e80ef4e2b80b38f2df8d8d6e7775871a97d7ea4d4fa",
+      "afterSha256": "bee0e997ccb3f87133001f9003f30f8e1f5e46b8f55b57d128dd6b3218e533c0"
+    },
+    {
+      "path": "docs/manual-code-without-decodable-photo.md",
+      "beforeSha256": "0861fa3f188f17220ec9e044d6fdaf7ce262947ee65ab872d415fbc00c16090a",
+      "afterSha256": "fb7a7487c7058bce6ab294039ad3969fc738fe78cde07f0791b0d21b73599555"
+    },
+    {
+      "path": "lib/brandBoundBarcodeReview.ts",
+      "beforeSha256": null,
+      "afterSha256": "fd0021e8739d2817fe303e2aa0deebaf32130e444afc776ffe757dacd07dc23e"
+    },
+    {
+      "path": "lib/photoSuggestionAnnouncement.ts",
+      "beforeSha256": "8be04e38ba1abb56f95931caed3709025c58af7eb155b4fc0c51583fc70aa305",
+      "afterSha256": "831351e2394aca0833675e5b06d523c4ff014d1f7197d5f1d8796abf5d48ac7b"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "bc25bcd3b5d491f0e496c1541ac0f7763b101a5c07b97cc074dd1623987724ad",
+      "afterSha256": "8ec8b5108e422a349903970039abee981d0b01b39187808743e29606cfbad6ce"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "4f6663a3bf26ee3c592b9913e9587e41c78fcc9ef41081438e9c4ca63763c4a2",
+      "afterSha256": "35cdaa4b66ee5fc9bd818831ad7b70455d1b0286e958a53a5a25226a8da977b5"
+    },
+    {
+      "path": "scripts/fixtures/web-local-reviewed-home-drinkware-barcode.mjs",
+      "beforeSha256": "868ef89ec415281e9823e9e48387301f524b5dd40d0a7f5fadee3b72eedbf981",
+      "afterSha256": "8296e34ea31aa57cf92f3e5e8605b8d88f238b055040b61ddec1a193d8452370"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "b56f8579720ccd34c1460ac529e208a73ea7e6d2890a3abe5f47e7ae946c6a40",
+      "afterSha256": "bcb372c64430a731b822896ba1408e9d52ab492635978d600b1b16ce836ca644"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "f3edc687a23c26220f10dd55bd741bb417aede79afad1de043ab289128441834",
+      "afterSha256": "e6105170eb48be876b06e611bedc6eca9cecf501f57d406adff578f2a35f63e6"
+    },
+    {
+      "path": "scripts/test-brand-bound-barcode-review.mjs",
+      "beforeSha256": null,
+      "afterSha256": "ac0e60e63c4dcbe7de3d0625835534b8b35e5b3b4029d79940d75c61fdfb8f03"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "dd767eb3cedfa0a76f5ea71f15abae2fc0191676b71eb76df8609d2e507c37fd",
+      "afterSha256": "338b3ef53fa68e8c4853e3147f9aba43ab4054887bc0f8b487ff03d0a6346599"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "7514081e9cc52127f619ccb2318e04299be601869268fac21b1deb3060a5419c",
+      "afterSha256": "3b5d7c40263838659ae36edd183590eb6050acfe0e6f0b49bda622418337d726"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "03133c59e39c81a6d59e9ebe8e18a7e5d79690aa94aa2028f41c4e9637e53627",
+      "afterSha256": "883d7a93283571ac9113cd378c4e834a81228b5e6982a5c55783ec629d363519"
+    }
+  ]
+}

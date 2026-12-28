@@ -1,0 +1,516 @@
+diff --git a/components/TaggedUploadFields.tsx b/components/TaggedUploadFields.tsx
+index 2cc967413db88b3c983fab91b23814a29d13a299..14fbb72a56cc99c1da128670aef7c81159c969a8 100644
+--- a/components/TaggedUploadFields.tsx
++++ b/components/TaggedUploadFields.tsx
+@@ -15,6 +15,8 @@ import { useAuth } from "../hooks/AuthContext";
+ import { useLedgerEntry } from "../hooks/LedgerEntryContext";
+ import { BARCODE_SIZE_GUIDANCE, BARCODE_UNAVAILABLE_GUIDANCE, BARCODE_UNSUPPORTED_GUIDANCE, photoSuggestionAnnouncement } from "../lib/photoSuggestionAnnouncement";
+ import { reviewStarterCatalogRows } from "../lib/starterCatalogReview";
++import {barcodeReviewMatchesSelectedBrand} from "../lib/brandBoundBarcodeReview";
++import {INDEXED_VARIANT_BARCODE} from "../lib/indexedVariantBarcode";
+ import {createBarcodeReviewReceiptFence} from "../lib/barcodeReviewReceipt";
+ import {createOptionalCatalogChoiceContact,type OptionalCatalogActivation} from "../lib/optionalCatalogChoiceContact";
+ import {explicitTypedTradeItemCode,typedBarcodeReviewEnabled,typedBarcodeEntryAvailable} from "../lib/typedBarcodeReview";
+@@ -173,7 +175,7 @@ export function TaggedUploadFields({
+     readerPilot:canChooseBarcodeLabelPhoto(),hasPost:!!postBarcodePhoto,accountCurrent:barcodeAccountCurrent,focused,foreground:nativeForeground,
+   });
+   const [barcodeState, setBarcodeState] = useState<{ scope: typeof barcodeScope;origin?:"typed" } & (
+-    { outcome: "pending" | "unreadable" | "ambiguous" | "too-large" | "unsupported" | "unavailable" } | { outcome: "decoded"; code: string } |
++    { outcome: "pending" | "unreadable" | "ambiguous" | "too-large" | "unsupported" | "unavailable" | "brand-mismatch" } | { outcome: "decoded"; code: string } |
+     { outcome: "index-read" } | { outcome: "index-result"; result: PhotoCatalogPick }
+   )>();
+   const currentBarcode = barcodeState?.scope === barcodeScope ? barcodeState : undefined;
+@@ -189,6 +191,7 @@ export function TaggedUploadFields({
+   },[barcodeScope,currentBarcode,indexedPhotoPick,barcodeAccountCurrent,focused,disabled,nativeForeground]);
+   const barcodePending = currentBarcode?.outcome === "pending" || currentBarcode?.outcome === "index-read";
+   const barcodeDecoded = currentBarcode?.outcome === "decoded";
++  const exactReviewActive=!!selectedBrand&&INDEXED_VARIANT_BARCODE&&(barcodePending||currentBarcode?.outcome==="index-result"||currentBarcode?.outcome==="brand-mismatch");
+   const productSearch = currentBarcode?.outcome === "decoded" ? currentBarcode.code : manualProductSearch;
+   const activeBarcode = useRef<AbortController | null>(null);
+   const autoAttemptedPhotos=useRef(photoRecognitionClaims<PickedBarcodePhoto>());
+@@ -270,7 +273,7 @@ export function TaggedUploadFields({
+     selectedBrand ? findUploadProducts(selectedBrand, productSearch, signal, barcodeDecoded, onAvailable)
+       : Promise.resolve({ rows: [], complete: true }),
+     [barcodeDecoded, productSearch, selectedBrand]);
+-  const productRead = useOptions(barcodeAccountCurrent && focused && !disabled && selectedBrand && !nameOnlyBrand && !selectedProduct
++  const productRead = useOptions(barcodeAccountCurrent && focused && !disabled && selectedBrand && !nameOnlyBrand && !selectedProduct && !exactReviewActive
+     ? JSON.stringify([selectedBrand.id, selectedBrand.slug, productSearch, barcodeDecoded]) : "", searchProducts, catalogAccountScope);
+   const productChoices = useMemo(() => selectedBrand && productRead.state !== "idle"
+     ? barcodeDecoded ? productRead.rows : combineUploadProducts(selectedBrand, productSearch, productRead.rows)
+@@ -480,11 +483,14 @@ export function TaggedUploadFields({
+     setBarcodeState({ scope: barcodeScope, outcome: "pending" });
+     const result = await readPickedPhotoBarcode(barcodePhoto, attempt);
+     if (activeBarcode.current !== attempt) return;
+-    if (result && typeof result === "object" && !selectedBrand) {
++    if (result && typeof result === "object" && (!selectedBrand||INDEXED_VARIANT_BARCODE)) {
+       setBarcodeState({ scope: barcodeScope, outcome: "index-read" });
+       const pick = await findIndexedPhotoProduct(result.code, attempt.signal, Platform.OS).catch(() => ({ state: "unavailable" } as const));
+       if (activeBarcode.current !== attempt) return;
+       activeBarcode.current = null;
++      if((pick.state==="match"||pick.state==="local-review")&&!barcodeReviewMatchesSelectedBrand(selectedBrand,pick.brand)){
++        setBarcodeState({scope:barcodeScope,outcome:"brand-mismatch"});return;
++      }
+       if(automatic&&pick.state==="match"&&onAutomaticBarcodeMatch?.(barcodePhoto,pick.brand,pick.product)){
+         setBarcodeState(undefined);return;
+       }
+@@ -504,7 +510,7 @@ export function TaggedUploadFields({
+ 
+   const lookForTypedCode=async()=>{
+     const code=explicitTypedTradeItemCode(typedCode);
+-    if(!typedCodeEnabled||!code||activeBarcode.current||selectedBrand||brandTerm||selectedProduct||disabled||
++    if(!typedCodeEnabled||!code||activeBarcode.current||(selectedBrand&&!INDEXED_VARIANT_BARCODE)||(!selectedBrand&&brandTerm)||nameOnlyBrand||selectedProduct||disabled||
+       (Platform.OS==="ios"&&!nativeAutoRecognitionForeground(AppState.currentState))||
+       (Platform.OS==="web"&&document.hidden))return;
+     const attempt=new AbortController();
+@@ -513,6 +519,9 @@ export function TaggedUploadFields({
+     const pick=await findIndexedPhotoProduct(code,attempt.signal,Platform.OS).catch(()=>({state:"unavailable"} as const));
+     if(activeBarcode.current!==attempt||attempt.signal.aborted)return;
+     activeBarcode.current=null;
++    if((pick.state==="match"||pick.state==="local-review")&&!barcodeReviewMatchesSelectedBrand(selectedBrand,pick.brand)){
++      setBarcodeState({scope:barcodeScope,origin:"typed",outcome:"brand-mismatch"});return;
++    }
+     setBarcodeState({scope:barcodeScope,origin:"typed",outcome:"index-result",result:pick});
+   };
+   useEffect(()=>{
+@@ -532,6 +541,55 @@ export function TaggedUploadFields({
+     void lookForBarcode(true);
+   },[postBarcodePhoto,barcodePhoto,allowAutomaticBarcode,focused,disabled,brandTerm,selectedBrand,selectedProduct,automaticScope,nativeForeground,barcodeAccountCurrent]);
+ 
++  const renderTypedBarcodeEntry=()=>(
++    <>
++              <Text style={themedText(styles.label)}>{scanCodeAvailable?"Or enter the printed barcode number":"Enter the printed barcode number"}</Text>
++              <TextInput accessibilityLabel="Printed barcode number" value={typedCode} editable={!disabled}
++                keyboardType="number-pad" maxLength={40} autoCorrect={false} placeholder="UPC or EAN digits"
++                placeholderTextColor={color("#666")} style={themedText(styles.input)}
++                onChangeText={value=>{cancelBarcode();setTypedCodeDraft({scope:barcodeScope,value});}}/>
++              <Pressable accessibilityRole="button" accessibilityLabel="Check entered barcode number"
++                accessibilityState={{disabled:disabled||barcodePending||!explicitTypedTradeItemCode(typedCode)}}
++                disabled={disabled||barcodePending||!explicitTypedTradeItemCode(typedCode)}
++                onPress={()=>void lookForTypedCode()} style={styles.option}>
++                <Text style={themedText(styles.optionText)}>Check entered barcode number</Text>
++              </Pressable>
++              <Text style={themedText(styles.hint)}>{typedCode&&!explicitTypedTradeItemCode(typedCode)?
++                "Enter the complete UPC, EAN or GTIN including its check digit.": "Checks only the number you enter, then asks you to review a match."}</Text>
++            </>
++  );
++  const renderBarcodeFeedback=()=>(
++    currentBarcode?.origin==="typed"?<RecognitionFeedbackAction typedBarcode receiptScope={currentBarcode} details={typedBarcodeDiagnostic} isCurrent={reportCurrentTypedBarcode} disabled={disabled||barcodePending}/>:<RecognitionFeedbackAction barcode receiptScope={currentBarcode} details={barcodeDiagnostic} isCurrent={reportCurrentBarcode} disabled={disabled||barcodePending} />
++  );
++  const renderExactBarcodeReview=()=>(
++    indexedPhotoPick && ((indexedPhotoPick.state === "match" || indexedPhotoPick.state === "local-review") ? (
++            <>
++              <Text accessibilityLiveRegion="polite" aria-live="polite" style={themedText(styles.hint)}>
++                {indexedPhotoPick.state === "local-review" ? (indexedPhotoPick.brand.slug==="thermos"?"Reviewed local color code found. Check it before adding the parent product; no catalog or source link will be added.":"Reviewed local package found. No catalog link will be added. Review it before adding it.") : "One catalog match found. Review it before adding it."}
++              </Text>
++              <Pressable accessibilityRole="button" accessibilityLabel={`Use suggested product: ${indexedPhotoPick.brand.name}, ${indexedPhotoPick.product.name}${indexedPhotoPick.state === "local-review"?" · "+indexedPhotoPick.packageName:indexedPhotoPick.product.barcodeVariant?" · "+indexedPhotoPick.product.barcodeVariant.name:""}`}
++                disabled={disabled} style={styles.option} onPress={(event) => {
++                  if (!canUseOptional()||!barcodeReviewMatchesSelectedBrand(selectedBrand,indexedPhotoPick.brand)||
++                    !barcodeReviewFence.current.claim(barcodeScope,currentBarcode))return;
++                  cancelBarcode();
++                  setTypedCodeDraft(undefined);
++                  setManualProductSearch("");
++                  if (ownsWebFocus(event)) focusAfterChoice.current = "change-product";
++                  if(selectedBrand&&indexedPhotoPick.state==="local-review")onProduct(indexedPhotoPick.product,true);
++                  else onMatchedCatalogPick(indexedPhotoPick.brand, indexedPhotoPick.product);
++                }}>
++                <Text style={themedText(styles.optionText)}>{indexedPhotoPick.brand.name} · {indexedPhotoPick.product.name}{indexedPhotoPick.state === "local-review"?" · "+indexedPhotoPick.packageName:indexedPhotoPick.product.barcodeVariant?" · "+indexedPhotoPick.product.barcodeVariant.name:""} · Use suggestion</Text>
++              </Pressable>
++            </>
++          ) : (
++            <Text accessibilityLiveRegion="polite" aria-live="polite" style={themedText(styles.hint)}>
++              {indexedPhotoPick.state === "ambiguous" ? (selectedBrand?"More than one product matches this barcode. No exact choice can be made.":"More than one product matches. Choose a brand to narrow the search.")
++                : indexedPhotoPick.state === "unavailable" ? "The product catalog couldn’t be checked. Retry or enter the brand yourself."
++                  : (selectedBrand?"No exact product match came back for this barcode. Search by name or leave the product blank.":"No exact product match came back. Choose a brand to check more product codes, or skip product details.")}
++            </Text>
++          ))
++  );
++
+   return (
+     <View style={styles.group}>
+       <Text accessibilityRole="header" style={themedText(styles.heading)}>Product details</Text>
+@@ -582,23 +640,7 @@ export function TaggedUploadFields({
+           </Pressable>
+           <Text style={themedText(styles.hint)}>Reads a visible barcode on your device, not the brand logo. This check doesn’t upload the photo.</Text>
+           </>}
+-          {typedCodeEnabled&&(
+-            <>
+-              <Text style={themedText(styles.label)}>{scanCodeAvailable?"Or enter the printed barcode number":"Enter the printed barcode number"}</Text>
+-              <TextInput accessibilityLabel="Printed barcode number" value={typedCode} editable={!disabled}
+-                keyboardType="number-pad" maxLength={40} autoCorrect={false} placeholder="UPC or EAN digits"
+-                placeholderTextColor={color("#666")} style={themedText(styles.input)}
+-                onChangeText={value=>{cancelBarcode();setTypedCodeDraft({scope:barcodeScope,value});}}/>
+-              <Pressable accessibilityRole="button" accessibilityLabel="Check entered barcode number"
+-                accessibilityState={{disabled:disabled||barcodePending||!explicitTypedTradeItemCode(typedCode)}}
+-                disabled={disabled||barcodePending||!explicitTypedTradeItemCode(typedCode)}
+-                onPress={()=>void lookForTypedCode()} style={styles.option}>
+-                <Text style={themedText(styles.optionText)}>Check entered barcode number</Text>
+-              </Pressable>
+-              <Text style={themedText(styles.hint)}>{typedCode&&!explicitTypedTradeItemCode(typedCode)?
+-                "Enter the complete UPC, EAN or GTIN including its check digit.": "Checks only the number you enter, then asks you to review a match."}</Text>
+-            </>
+-          )}
++          {typedCodeEnabled&&renderTypedBarcodeEntry()}
+           {currentBarcode?.outcome === "unavailable" && <Text accessibilityLiveRegion="polite" aria-live="polite" style={themedText(styles.hint)}>{BARCODE_UNAVAILABLE_GUIDANCE}</Text>}
+           {currentBarcode?.outcome === "unsupported" && <Text accessibilityLiveRegion="polite" aria-live="polite" style={themedText(styles.hint)}>{BARCODE_UNSUPPORTED_GUIDANCE}</Text>}
+           {currentBarcode?.outcome === "too-large" &&
+@@ -618,32 +660,8 @@ export function TaggedUploadFields({
+             <Text accessibilityLiveRegion="polite" aria-live="polite" style={themedText(styles.hint)}>
+               More than one product barcode was found. Try a photo with one barcode or enter the brand yourself.
+             </Text>}
+-          {currentBarcode?.origin==="typed"?<RecognitionFeedbackAction typedBarcode receiptScope={currentBarcode} details={typedBarcodeDiagnostic} isCurrent={reportCurrentTypedBarcode} disabled={disabled||barcodePending}/>:<RecognitionFeedbackAction barcode receiptScope={currentBarcode} details={barcodeDiagnostic} isCurrent={reportCurrentBarcode} disabled={disabled||barcodePending} />}
+-          {indexedPhotoPick && ((indexedPhotoPick.state === "match" || indexedPhotoPick.state === "local-review") ? (
+-            <>
+-              <Text accessibilityLiveRegion="polite" aria-live="polite" style={themedText(styles.hint)}>
+-                {indexedPhotoPick.state === "local-review" ? (indexedPhotoPick.brand.slug==="thermos"?"Reviewed local color code found. Check it before adding the parent product; no catalog or source link will be added.":"Reviewed local package found. No catalog link will be added. Review it before adding it.") : "One catalog match found. Review it before adding it."}
+-              </Text>
+-              <Pressable accessibilityRole="button" accessibilityLabel={`Use suggested product: ${indexedPhotoPick.brand.name}, ${indexedPhotoPick.product.name}${indexedPhotoPick.state === "local-review"?" · "+indexedPhotoPick.packageName:indexedPhotoPick.product.barcodeVariant?" · "+indexedPhotoPick.product.barcodeVariant.name:""}`}
+-                disabled={disabled} style={styles.option} onPress={(event) => {
+-                  if (disabled||!focused||!barcodeAccountCurrent||(Platform.OS==="ios"&&!nativeAutoRecognitionForeground(AppState.currentState))||
+-                    !barcodeReviewFence.current.claim(barcodeScope,currentBarcode))return;
+-                  cancelBarcode();
+-                  setTypedCodeDraft(undefined);
+-                  setManualProductSearch("");
+-                  if (ownsWebFocus(event)) focusAfterChoice.current = "change-product";
+-                  onMatchedCatalogPick(indexedPhotoPick.brand, indexedPhotoPick.product);
+-                }}>
+-                <Text style={themedText(styles.optionText)}>{indexedPhotoPick.brand.name} · {indexedPhotoPick.product.name}{indexedPhotoPick.state === "local-review"?" · "+indexedPhotoPick.packageName:indexedPhotoPick.product.barcodeVariant?" · "+indexedPhotoPick.product.barcodeVariant.name:""} · Use suggestion</Text>
+-              </Pressable>
+-            </>
+-          ) : (
+-            <Text accessibilityLiveRegion="polite" aria-live="polite" style={themedText(styles.hint)}>
+-              {indexedPhotoPick.state === "ambiguous" ? "More than one product matches. Choose a brand to narrow the search."
+-                : indexedPhotoPick.state === "unavailable" ? "The product catalog couldn’t be checked. Retry or enter the brand yourself."
+-                  : "No exact product match came back. Choose a brand to check more product codes, or skip product details."}
+-            </Text>
+-          ))}
++          {renderBarcodeFeedback()}
++          {renderExactBarcodeReview()}
+         </>
+       )}
+       {!selectedBrand && !brandKeys.closed && brandChoices.length > 0 && (
+@@ -789,6 +807,7 @@ export function TaggedUploadFields({
+                 placeholder="Search by name, model, or barcode" placeholderTextColor={color("#666")} maxLength={80}
+                 style={themedText(styles.input)} onKeyPress={productKeys.onKeyPress} onChangeText={(value) => {
+                   cancelBarcode();
++                  setTypedCodeDraft(undefined);
+                   productKeys.reset();
+                   setManualProductSearch(value);
+                 }} />
+@@ -823,7 +842,6 @@ export function TaggedUploadFields({
+                             : `Barcode read, but no match came back for ${selectedBrand.name}. Search by name or leave the product blank.`}
+                     </Text>
+                   )}
+-                  <RecognitionFeedbackAction barcode receiptScope={currentBarcode} details={barcodeDiagnostic} isCurrent={reportCurrentBarcode} disabled={disabled||barcodePending} />
+                   {barcodeDecoded && (productRead.state === "error" || (productRead.state === "ready" && !productChoices.length)) && (
+                     <Pressable accessibilityRole="button" accessibilityLabel="Browse products without barcode" style={styles.option}
+                       onPress={() => {
+@@ -837,6 +855,18 @@ export function TaggedUploadFields({
+                   )}
+                 </>
+               )}
++              {typedCodeEnabled&&INDEXED_VARIANT_BARCODE&&!nameOnlyBrand&&renderTypedBarcodeEntry()}
++              {currentBarcode?.outcome==="brand-mismatch"&&<Text accessibilityLiveRegion="polite" aria-live="polite" style={themedText(styles.hint)}>
++                This barcode matches a different maker. Your selected brand is unchanged. Search by name or try a different barcode.
++              </Text>}
++              {renderBarcodeFeedback()}
++              {renderExactBarcodeReview()}
++              {exactReviewActive&&!barcodePending&&(
++                <Pressable accessibilityRole="button" accessibilityLabel="Browse products without barcode" style={styles.option}
++                  onPress={()=>{cancelBarcode();setTypedCodeDraft(undefined);productKeys.reset();setManualProductSearch("");productInput.current?.focus();}}>
++                  <Text style={themedText(styles.optionText)}>Browse products without barcode</Text>
++                </Pressable>
++              )}
+               {productRead.state === "loading" && !barcodeDecoded && (
+                 <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>
+                   {productRead.rows.length ? "Showing available products while checking the rest of the catalog…"
+diff --git a/docs/manual-code-without-decodable-photo.md b/docs/manual-code-without-decodable-photo.md
+index 97bde3e3e18cfd6dc6865a4607b2eb8db0e58ad3..d3670e341ad147da8ab6e25485e24a9a1bbc3a6c 100644
+--- a/docs/manual-code-without-decodable-photo.md
++++ b/docs/manual-code-without-decodable-photo.md
+@@ -23,3 +23,32 @@ and the original post bytes/caption on explicit publication. With manual
+ entry off, the scan-only recovery still works. This is offline evidence;
+ the documented zero-dimension native case is a policy/source test, not
+ observed iPhone execution.
++
++## Exact barcode review after explicitly choosing a maker
++
++Previously, selecting a maker first sent a subsequent camera-decoded
++number into the ordinary maker-scoped product search. That path could
++not make the globally reviewed unlinked local color/package proposal.
++It also hid the separate exact typed number control, even if the
++independently reviewed typed-code feature was enabled. In particular,
++an exact Thermos color code after choosing Thermos was not offered as
++the reviewed unlinked parent on a complete global catalog miss.
++
++When the existing independently reviewed four-index variant feature is
++enabled, a selected-maker scan now runs the same bounded global exact
++code lookup, and the separately gated typed-code control remains
++available. Before displaying either a canonical or reviewed local
++suggestion, require the exact selected maker slug/name and nonconflicting
++canonical IDs; a different maker or inconsistent ID does not replace the
++chosen brand or furnish a local alternative. A local accepted choice
++retains the selected maker and an unlinked parent, with no variant link
++or inferred source offer. The old two-index maker-specific scan path
++remains intact when the four-index option is disabled.
++
++The review is account, selected maker, photo, focus/foreground and
++receipt-scoped. Choosing another maker, changing search/number, or
++deliberately returning to browsing clears the old review. The new
++actual scan and typed synthetic journeys exercise local wrong-maker
++and contradictory canonical wrong-maker results, outage and ambiguity,
++same-parent color replacement, explicit acceptance, original post bytes,
++and returning viewer; no real retailer traffic or hosted data.
+diff --git a/lib/brandBoundBarcodeReview.ts b/lib/brandBoundBarcodeReview.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..2213bacaac40353c16753d47ffac9dcc3d79e548
+--- /dev/null
++++ b/lib/brandBoundBarcodeReview.ts
+@@ -0,0 +1,10 @@
++import type {UploadBrand} from "./uploadCatalog";
++/** A global exact barcode match may confirm the selected maker or conflict.
++ * It cannot change that choice, merge same-slug wrong names, or override two
++ * conflicting live IDs. A reviewed local unlinked brand can only confirm an
++ * exact selected name/slug; it cannot establish or replace a canonical ID. */
++export function barcodeReviewMatchesSelectedBrand(selected:UploadBrand|null,observed:UploadBrand):boolean{
++ if(!selected)return true;
++ return selected.slug===observed.slug&&selected.name===observed.name&&
++  (selected.id===null||observed.id===null||selected.id===observed.id);
++}
+diff --git a/lib/photoSuggestionAnnouncement.ts b/lib/photoSuggestionAnnouncement.ts
+index ce4d4e1a77a4bf448b347c32f1169f5fbfccafc3..b016a8c57aab81ea13ab5c19a5018fc9616216d5 100644
+--- a/lib/photoSuggestionAnnouncement.ts
++++ b/lib/photoSuggestionAnnouncement.ts
+@@ -1,4 +1,4 @@
+-type PhotoScanPhase = "pending" | "unreadable" | "too-large" | "unsupported" | "unavailable" | "ambiguous" | "decoded" | "index-read" | "index-result";
++type PhotoScanPhase = "pending" | "unreadable" | "too-large" | "unsupported" | "unavailable" | "ambiguous" | "decoded" | "index-read" | "index-result" | "brand-mismatch";
+ type CatalogOutcome = "local-review" | "match" | "missing" | "ambiguous" | "unavailable" | "partial";
+ 
+ const statements = {
+@@ -24,6 +24,7 @@ export function photoSuggestionAnnouncement({
+   foreground: boolean;
+ }): string | null {
+   if (!current || !foreground) return null;
++  if (phase === "brand-mismatch") return "This barcode matches a different maker. Your selected brand is unchanged.";
+   if (phase === "unavailable") return BARCODE_UNAVAILABLE_GUIDANCE;
+   if (phase === "unsupported") return BARCODE_UNSUPPORTED_GUIDANCE;
+   if (phase === "too-large") return BARCODE_SIZE_GUIDANCE;
+diff --git a/scripts/assess-private-pilot-evidence.mjs b/scripts/assess-private-pilot-evidence.mjs
+index a31d59e93f9ac7c705d103bd5bb6c1edfceb70b0..30912a2d4970fcd58c917bb4010fab896cac156a 100644
+--- a/scripts/assess-private-pilot-evidence.mjs
++++ b/scripts/assess-private-pilot-evidence.mjs
+@@ -475,7 +475,7 @@ export const reviewProfiles=Object.freeze({
+   },
+   thermosColorBarcodeCreatorViewer:{
+     features:["accountGate","localReviewedHomeDrinkwareBarcode","typedBarcodeReview","officialProductReference","thermosParentReference","creatorTaggedHome"],groups:[],
+-    suites:["thermosColorCodePhotoCreatorViewer","webkitThermosColorCodeTypedCreatorViewer","realWebThermosColorCodeOff","webkitThermosColorCodeOff"],nativeSources:[],
++    suites:["thermosColorCodePhotoCreatorViewer","webkitThermosColorCodeTypedCreatorViewer","realWebThermosColorCodeOff","webkitThermosColorCodeOff","thermosBrandBoundCodePhotoCreatorViewer","webkitThermosBrandBoundCodeTypedCreatorViewer"],nativeSources:[],
+     device:["physicalThermosExactColorBarcode","physicalThermosColorSourceWithheld","localHomeDrinkwareBarcodeCompleteMissOnly","localHomeDrinkwareBarcodeUnlinkedPublishAndOff"],
+   },
+   homeDrinkwarePackageSourceJourney:{
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index e88f1657ed6d607654092fb9ee8d876abdb01de7..fd2ee5b8d9fb50d88ed093b9dec3765212f90bc2 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -42,7 +42,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(mode==="home-tagged"&&["thermos-drinkware-typed","thermos-food-storage-typed"].includes(knownBrandMode)&&["thermos-source","thermos-source-off"].includes(officialPageMode))return knownBrandMode+":"+officialPageMode;
+  if(mode==="home-tagged"&&["duralex-typed","duralex-printed"].includes(knownBrandMode)&&["duralex-source","duralex-source-off"].includes(officialPageMode))return knownBrandMode+":"+officialPageMode;
+  if(mode==="home-tagged"&&homeCreatorViewerJourney){
+-  if(["thermos-code-source","libbey-source","libbey-source-off","ikea-source","ikea-source-off","riedel-source","riedel-source-off","oxo-source","oxo-source-off"].includes(officialPageMode))return officialPageMode;
++  if(["thermos-code-source","thermos-brand-bound-code-source","libbey-source","libbey-source-off","ikea-source","ikea-source-off","riedel-source","riedel-source-off","oxo-source","oxo-source-off"].includes(officialPageMode))return officialPageMode;
+   if(["libbey-manual","libbey-manual-off","bialetti-manual","bialetti-manual-off","glencairn-manual","glencairn-manual-off","anchor-hocking-typed","anchor-hocking-truelock-typed","anchor-hocking-truelock-printed","rubbermaid-brilliance-typed","rubbermaid-brilliance-printed","bormioli-rocco-typed","bormioli-rocco-printed","thermos-drinkware-typed","thermos-food-storage-typed","duralex-typed","duralex-printed","steelcase-manual","steelcase-manual-off","owala-manual-off","owala-manual"].includes(knownBrandMode))return knownBrandMode;
+   if(["home-ninja-air-on","home-ninja-collection-on","ikea-article-on","ikea-article-off","ikea-article-home-on","ikea-article-home-off","garage-opener-model-on","garage-opener-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+   if(["home-kitchen","bissell-vacuum"].includes(officialPageMode))return officialPageMode;
+diff --git a/scripts/fixtures/web-local-reviewed-home-drinkware-barcode.mjs b/scripts/fixtures/web-local-reviewed-home-drinkware-barcode.mjs
+index 3ec2154e94a8943cb7b614f947cffd647b60deda..4488fce0447b2db4efb1dd5bb7777800cbadea61 100644
+--- a/scripts/fixtures/web-local-reviewed-home-drinkware-barcode.mjs
++++ b/scripts/fixtures/web-local-reviewed-home-drinkware-barcode.mjs
+@@ -2,7 +2,7 @@ import {fixturePhotoPublishCore} from "./fixture-photo-publish-core.mjs";
+ import assert from "node:assert/strict";import {readFile} from "node:fs/promises";import {Buffer} from "node:buffer";
+ import {strip,synthetic} from "./retail-barcode-jpeg.mjs";import {catalogTradeItemForms} from "../../lib/catalogTradeItemCode.ts";
+ export async function exerciseLocalReviewedHomeDrinkwareBarcode({page,origin,testerEmail,testerPassword,mode,creatorId,publishedId,avatar,state,buyerEmail,buyerId}){
+- const thermos=process.env.PENCHANT_SMOKE_THERMOS_COLOR_BARCODE==="1";
++ const thermos=process.env.PENCHANT_SMOKE_THERMOS_COLOR_BARCODE==="1",brandBound=thermos&&process.env.PENCHANT_SMOKE_BRAND_BOUND_BARCODE==="1";
+  const m=JSON.parse(await readFile(new URL("../../catalog-data/home/"+(thermos?"thermos":"libbey")+".json",import.meta.url),"utf8"));
+  const item=m.products.find(p=>p.slug===(thermos?"thermos-stainless-king-16-oz-mug":"libbey-ascent-black-ribbon-8"));
+  const stackable=thermos?item:m.products.find(p=>p.slug==="libbey-ascent-black-ribbon-16");
+@@ -15,7 +15,7 @@ export async function exerciseLocalReviewedHomeDrinkwareBarcode({page,origin,tes
+  const sourceJourney=process.env.PENCHANT_SMOKE_HOME_PACKAGE_SOURCE_JOURNEY==="1",sourceOn=sourceJourney&&!thermos&&process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES==="libbey-source";
+  const expectedUrl=sourceOn?stackable.source.url:null;
+  const forms=v=>"in.("+catalogTradeItemForms("0"+v.upc).join(",")+")";
+- let direct=0,variants=0,storage=0,posts=0,moderation=0,phase="outage",current=pump,locator="",published=null;
++ let direct=0,variants=0,storage=0,posts=0,moderation=0,phase="outage",current=pump,locator="",published=null,extraReads=0;
+  const qIndex=r=>{const q=new URL(r.request().url()).searchParams,i=q.has("gtin")?"gtin":q.has("upc")?"upc":null;
+   if(i){assert.equal(q.get(i),forms(current));assert.equal(q.get("limit"),"4");assert.equal(r.request().method(),"GET");assert.equal(r.request().postData(),null);}return i;};
+  await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/catalog_products",r=>{
+@@ -25,6 +25,10 @@ export async function exerciseLocalReviewedHomeDrinkwareBarcode({page,origin,tes
+   const i=qIndex(r);if(!i)return r.fulfill({json:[]});variants++;
+   if(phase==="outage"&&i==="gtin")return r.fulfill({status:503,json:{message:"Synthetic index unavailable"}});
+   if(i==="upc"&&phase==="valid")return r.fulfill({json:[variant(current)]});
++  if(i==="upc"&&phase==="wrong-brand"){
++   const other={id:id(8),slug:"fixture-other-maker",name:"Fixture Other Maker"};
++   return r.fulfill({json:[{...variant(current),catalog_products:{...parent,brand_id:other.id,catalog_brands:other}}]});
++  }
+   if(i==="upc"&&phase==="ambiguous")return r.fulfill({json:[variant(current),{...variant(current),id:id(7),name:"Conflicting fixture package"}]});
+   return r.fulfill({json:[]});
+  });
+@@ -50,6 +54,10 @@ export async function exerciseLocalReviewedHomeDrinkwareBarcode({page,origin,tes
+  const caption=page.getByRole("textbox",{name:"Caption",exact:true}),brandInput=page.getByRole("textbox",{name:"Brand",exact:true});await caption.fill(captionText);
+  const pick=async(name,bytes,mime,label)=>{const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button(label).press("Enter")]);await chooser.setFiles({name,mimeType:mime,buffer:Buffer.from(bytes)});await text("Photo Ready").waitFor();};
+  await pick("original.png",avatar,"image/png","Photo Library");
++ if(brandBound){
++  await brandInput.fill("Libbey");await button("Brand suggestion: Libbey").press("Enter");
++  await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).waitFor();
++ }
+  const typedMode=process.env.PENCHANT_SMOKE_TYPED_BARCODE==="on";
+  const typed=page.getByRole("textbox",{name:"Printed barcode number",exact:true}),check=button("Check entered barcode number");
+  if(typedMode){
+@@ -57,23 +65,44 @@ export async function exerciseLocalReviewedHomeDrinkwareBarcode({page,origin,tes
+   assert.deepEqual([direct,variants,storage,posts,moderation],[0,0,0,0,0]);
+   await typed.fill("0"+pump.upc);assert.equal(await check.isEnabled(),true);assert.deepEqual([direct,variants],[0,0]);
+  }else await pick("eight-glass-set-code.jpg",synthetic(strip("0"+pump.upc)),"image/jpeg","Choose a separate barcode photo");
+- const scan=typedMode?check:button("Look up a product by barcode"),use=v=>button("Use suggested product: "+brand.name+", "+(v===pump?item.name:stackable.name)+" · "+v.name);
++ const scan=typedMode?check:button(brandBound?"Read product barcode from photo":"Look up a product by barcode"),use=v=>button("Use suggested product: "+brand.name+", "+(v===pump?item.name:stackable.name)+" · "+v.name);
+  const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}),add=button("Add official product page");
+- const noWrites=async()=>{assert.deepEqual([storage,posts,moderation],[0,0,0]);assert.equal(await caption.inputValue(),captionText);assert.equal(await brandInput.inputValue(),"");if(sourceJourney){assert.equal(await link.inputValue(),"");assert.equal(await add.count(),0);}};
++ if(brandBound){
++  const mismatch="This barcode matches a different maker. Your selected brand is unchanged. Search by name or try a different barcode.";
++  // A local reviewed Thermos code may not overwrite the explicitly selected Libbey maker.
++  phase="missing";await scan.press("Enter");await text(mismatch).waitFor();
++  assert.equal(await brandInput.inputValue(),"Libbey");assert.equal(await use(pump).count(),0);
++  assert.deepEqual([direct,variants,storage,posts,moderation],[2,2,0,0,0]);
++  await brandInput.fill("Thermos");await button("Brand suggestion: Thermos").press("Enter");
++  await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).waitFor();
++  assert.equal(await text(mismatch).count(),0);
++  if(typedMode){await typed.waitFor();assert.equal(await typed.inputValue(),"");await typed.fill("0"+pump.upc);}
++  // A contradictory canonical global match also wins over any local code;
++  // it must not silently change the selected maker or fall back.
++  phase="wrong-brand";await scan.press("Enter");await text(mismatch).waitFor();
++  assert.equal(await brandInput.inputValue(),"Thermos");assert.equal(await use(pump).count(),0);
++  assert.deepEqual([direct,variants,storage,posts,moderation],[4,4,0,0,0]);
++  extraReads=4;phase="outage";
++  await button("Browse products without barcode").press("Enter");
++  assert.equal(await brandInput.inputValue(),"Thermos");assert.equal(await text(mismatch).count(),0);
++  assert.equal(await use(pump).count(),0);assert.deepEqual([storage,posts,moderation],[0,0,0]);
++  if(typedMode){assert.equal(await typed.inputValue(),"");await typed.fill("0"+pump.upc);}
++ }
++ const noWrites=async()=>{assert.deepEqual([storage,posts,moderation],[0,0,0]);assert.equal(await caption.inputValue(),captionText);assert.equal(await brandInput.inputValue(),brandBound?"Thermos":"");if(sourceJourney){assert.equal(await link.inputValue(),"");assert.equal(await add.count(),0);}};
+  await scan.press("Enter");await text("The product catalog couldn’t be checked. Retry or enter the brand yourself.").waitFor();assert.equal(await use(pump).count(),0);await noWrites();
+- phase="ambiguous";await scan.press("Enter");await text("More than one product matches. Choose a brand to narrow the search.").waitFor();assert.equal(await use(pump).count(),0);
++ phase="ambiguous";await scan.press("Enter");await text(brandBound?"More than one product matches this barcode. No exact choice can be made.":"More than one product matches. Choose a brand to narrow the search.").waitFor();assert.equal(await use(pump).count(),0);
+  phase="valid";await scan.press("Enter");await text("One catalog match found. Review it before adding it.").waitFor();await use(pump).waitFor();await noWrites();
+  phase="missing";await scan.press("Enter");
+  if(mode==="variant-home-drinkware-off"){
+-  await text("No exact product match came back. Choose a brand to check more product codes, or skip product details.").waitFor();assert.equal(await use(pump).count(),0);await noWrites();assert.deepEqual([direct,variants],[8,8]);return;
++  await text("No exact product match came back. Choose a brand to check more product codes, or skip product details.").waitFor();assert.equal(await use(pump).count(),0);await noWrites();assert.deepEqual([direct,variants],[8+extraReads,8+extraReads]);return;
+  }
+  await use(pump).waitFor();await text(thermos?"Reviewed local color code found. Check it before adding the parent product; no catalog or source link will be added.":"Reviewed local package found. No catalog link will be added. Review it before adding it.").waitFor();await noWrites();
+  current=refill;
+  if(typedMode){
+-  await typed.fill("0"+refill.upc);assert.equal(await use(pump).count(),0);assert.deepEqual([direct,variants],[8,8]);
++  await typed.fill("0"+refill.upc);assert.equal(await use(pump).count(),0);assert.deepEqual([direct,variants],[8+extraReads,8+extraReads]);
+  }else await pick("mixed-sixteen-glass-set-code.jpg",synthetic(strip("0"+refill.upc)),"image/jpeg","Change barcode photo");
+  await scan.press("Enter");await use(refill).waitFor();
+- assert.equal(await use(pump).count(),0);await noWrites();assert.deepEqual([direct,variants],[10,10]);
++ assert.equal(await use(pump).count(),0);await noWrites();assert.deepEqual([direct,variants],[10+extraReads,10+extraReads]);
+  await use(refill).press("Enter");await text("Home · Filled from the product").waitFor();await text(stackable.name+(thermos?" · "+refill.name+" (barcode)":"")+" · Change").waitFor();
+  await text("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();assert.equal(await caption.inputValue(),captionText);assert.equal(await brandInput.inputValue(),brand.name);assert.equal(await page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}).inputValue(),"");assert.deepEqual([storage,posts,moderation],[0,0,0]);
+  if(sourceJourney){
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 39aa7528730080792016435af86f4454337489e5..960937d2c28b19944340586af798b51b8fdcf022 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -148,6 +148,8 @@ const baseSuites = Object.freeze({
+   realWebLocalReviewedElectronicsBarcodeOff:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-electronics-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebLocalReviewedPersonalCareBarcode:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-personal-care",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebLocalReviewedPersonalCareBarcodeOff:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-personal-care-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  thermosBrandBoundCodePhotoCreatorViewer:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-home-drinkware",PENCHANT_SMOKE_THERMOS_COLOR_BARCODE:"1",PENCHANT_SMOKE_BRAND_BOUND_BARCODE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_PACKAGE_SOURCE_JOURNEY:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-brand-bound-code-source",PENCHANT_SMOKE_THERMOS_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitThermosBrandBoundCodeTypedCreatorViewer:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TYPED_BARCODE:"on",PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-home-drinkware",PENCHANT_SMOKE_THERMOS_COLOR_BARCODE:"1",PENCHANT_SMOKE_BRAND_BOUND_BARCODE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_PACKAGE_SOURCE_JOURNEY:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-brand-bound-code-source",PENCHANT_SMOKE_THERMOS_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   thermosColorCodePhotoCreatorViewer:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-home-drinkware",PENCHANT_SMOKE_THERMOS_COLOR_BARCODE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_PACKAGE_SOURCE_JOURNEY:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-code-source",PENCHANT_SMOKE_THERMOS_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitThermosColorCodeTypedCreatorViewer:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-home-drinkware",PENCHANT_SMOKE_THERMOS_COLOR_BARCODE:"1",PENCHANT_SMOKE_TYPED_BARCODE:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_PACKAGE_SOURCE_JOURNEY:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-code-source",PENCHANT_SMOKE_THERMOS_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebThermosColorCodeOff:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-home-drinkware-off",PENCHANT_SMOKE_THERMOS_COLOR_BARCODE:"1",PENCHANT_SMOKE_TYPED_BARCODE:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-assess-private-pilot-evidence.mjs b/scripts/test-assess-private-pilot-evidence.mjs
+index 65c10fe92f24d7b1af6758e537fee79dbdb10bfc..6321c670092f828fa335bbb4c32db0ade0a0d054 100644
+--- a/scripts/test-assess-private-pilot-evidence.mjs
++++ b/scripts/test-assess-private-pilot-evidence.mjs
+@@ -1942,9 +1942,9 @@ test("Thermos optional references require all eight exact source journeys plus s
+  const only=assessPrivatePilotEvidence({...options,browserFiles:[browser(suites)]});assert.equal(only.browserGate.passed,true);assert.equal(only.state,"review-blocked");assert.equal(only.deploymentAuthorized,false);
+ });
+ 
+-test("Thermos exact color-code private review has four browser cases and separate metadata/device evidence",()=>{
++test("Thermos exact color-code private review has six browser cases and separate metadata/device evidence",()=>{
+  const options={...opts,platform:"web",profiles:["thermosColorBarcodeCreatorViewer"]};const r=assessPrivatePilotEvidence(options);
+- const names=["thermosColorCodePhotoCreatorViewer","webkitThermosColorCodeTypedCreatorViewer","realWebThermosColorCodeOff","webkitThermosColorCodeOff"];
++ const names=["thermosColorCodePhotoCreatorViewer","webkitThermosColorCodeTypedCreatorViewer","realWebThermosColorCodeOff","webkitThermosColorCodeOff","thermosBrandBoundCodePhotoCreatorViewer","webkitThermosBrandBoundCodeTypedCreatorViewer"];
+  assert.deepEqual(new Set(r.next.browserSuites),new Set(names));
+  for(const meta of ["retail_barcode_catalog_index_verified","retail_barcode_variant_indexes_verified","thermos_parents_present","creator_product_label_metadata_ready"])assert.ok(r.next.metadata.includes(meta),meta);
+  for(const flag of ["LOCAL_REVIEWED_HOME_DRINKWARE_BARCODE","THERMOS_OFFICIAL_SOURCE_REVIEW","LOCAL_TYPED_BARCODE_REVIEW","INDEXED_VARIANT_BARCODE"])assert.ok(r.plan.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_"+flag),flag);
+diff --git a/scripts/test-brand-bound-barcode-review.mjs b/scripts/test-brand-bound-barcode-review.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..ce4427ef5b8885e0f89cd74399a09a973bdb0838
+--- /dev/null
++++ b/scripts/test-brand-bound-barcode-review.mjs
+@@ -0,0 +1,20 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {barcodeReviewMatchesSelectedBrand} from "../lib/brandBoundBarcodeReview.ts";
++import {photoSuggestionAnnouncement} from "../lib/photoSuggestionAnnouncement.ts";
++const local={id:null,slug:"thermos",name:"Thermos"},a={...local,id:"a"},b={...local,id:"b"};
++test("global barcode review confirms an exact selected maker without switching accounts or makers",()=>{
++ assert.equal(barcodeReviewMatchesSelectedBrand(null,a),true);
++ assert.equal(barcodeReviewMatchesSelectedBrand(local,a),true);
++ assert.equal(barcodeReviewMatchesSelectedBrand(a,local),true);
++ assert.equal(barcodeReviewMatchesSelectedBrand(a,a),true);
++ assert.equal(barcodeReviewMatchesSelectedBrand(local,local),true);
++ assert.equal(barcodeReviewMatchesSelectedBrand(a,b),false);
++ for(const wrong of [{...local,slug:"libbey"},{...local,name:"THERMOS"},{...local,name:"Other maker"},{...a,slug:"libbey"}])assert.equal(barcodeReviewMatchesSelectedBrand(a,wrong),false);
++});
++test("brand conflict produces distinct nonidentifying accessible guidance and never a match",()=>{
++ const visible={phase:"brand-mismatch",current:true,foreground:true};
++ assert.equal(photoSuggestionAnnouncement(visible),"This barcode matches a different maker. Your selected brand is unchanged.");
++ assert.equal(photoSuggestionAnnouncement({...visible,current:false}),null);
++ assert.equal(photoSuggestionAnnouncement({...visible,foreground:false}),null);
++});
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index 0ae75a84385d5cf13b178b1b2ec3c2ee4da87c4f..64796f44ffb29c8701d98c8a7decb0ca9b4e73ed 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -221,3 +221,7 @@ test("Thermos optional source modes require distinct exact terminal receipts",()
+ test("Thermos color-code creator journey requires a distinct returning viewer terminal",()=>{
+  assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{officialPageMode:"thermos-code-source",homeCreatorViewerJourney:true}),"thermos-code-source");
+ });
++
++test("brand-bound exact code review has its own returning viewer terminal",()=>{
++ assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{officialPageMode:"thermos-brand-bound-code-source",homeCreatorViewerJourney:true}),"thermos-brand-bound-code-source");
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 54d167bbc3d4562d24deb1aad5c228e6d7843c9c..049250fce175d290ba9bb8fb394f7d6bb8604796 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -928,7 +928,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(stagePngCopyMode==="preflight"?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_SIZE_PREFLIGHT:"1"}:{}),
+       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+-      ...((["on","fashion","barbour-color","barbour-color-off","as-colour-style","as-colour-style-off","buck-mason-style","buck-mason-style-off","everlane-color","everlane-color-off","television-source","television-source-off","television-guide-source-on","television-guide-source-off","monitor-source","monitor-source-off","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","bissell-vacuum","ordinary-source","ironmaster-source","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","anchor-hocking-no-source","rubbermaid-no-source","bormioli-rocco-no-source","bormioli-rocco-source","bormioli-rocco-source-off","duralex-no-source","thermos-no-source","thermos-source","thermos-source-off","thermos-code-source","duralex-source","duralex-source-off","wiha-no-source","wiha-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","printer-source","piano-source","guitar-source","mirrorless-source","lens-source","peripheral-source","workshop-storage-source","cycling-source","tent-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...((["on","fashion","barbour-color","barbour-color-off","as-colour-style","as-colour-style-off","buck-mason-style","buck-mason-style-off","everlane-color","everlane-color-off","television-source","television-source-off","television-guide-source-on","television-guide-source-off","monitor-source","monitor-source-off","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","bissell-vacuum","ordinary-source","ironmaster-source","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","anchor-hocking-no-source","rubbermaid-no-source","bormioli-rocco-no-source","bormioli-rocco-source","bormioli-rocco-source-off","duralex-no-source","thermos-no-source","thermos-source","thermos-source-off","thermos-code-source","thermos-brand-bound-code-source","duralex-source","duralex-source-off","wiha-no-source","wiha-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","printer-source","piano-source","guitar-source","mirrorless-source","lens-source","peripheral-source","workshop-storage-source","cycling-source","tent-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(["on","conflict","oversize","status-conflict"].includes(stageStorageCaptureMode)?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+       ...((stageOptionalDiagnosticLedger||storageUnknownLedger)?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
+       ...(storageUnknownLedger?{EXPO_PUBLIC_ENABLE_LEDGER:"1"}:{}),
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index 2712f7cc30a4dfed8bdd91ef3bc52a49cbb8caf5..7e66db07ec2914651d9b166eec1a9c844e8bbaf6 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1770,3 +1770,14 @@ test("Thermos color-code journeys check scan and typed, enabled and disabled, wi
+   assert.equal(e.PENCHANT_SMOKE_THERMOS_OFFICIAL_SOURCE,name.endsWith("Off")?undefined:"1");
+  }
+ });
++
++test("brand-bound global exact code tests explicitly cover scanner and typed without replacing a chosen maker",()=>{
++ for(const name of ["thermosBrandBoundCodePhotoCreatorViewer","webkitThermosBrandBoundCodeTypedCreatorViewer"]){
++  const e=environmentForCheck({EXPO_PUBLIC_SUPABASE_URL:"hosted",PENCHANT_SMOKE_BRAND_BOUND_BARCODE:"hostile"},name);
++  assert.equal(e.EXPO_PUBLIC_SUPABASE_URL,undefined);assert.equal(e.PENCHANT_SMOKE_BRAND_BOUND_BARCODE,"1");
++  assert.equal(e.PENCHANT_SMOKE_THERMOS_COLOR_BARCODE,"1");assert.equal(e.PENCHANT_SMOKE_WEB_RETAIL_BARCODE,"variant-home-drinkware");
++  assert.equal(e.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES,"thermos-brand-bound-code-source");
++  assert.equal(e.PENCHANT_SMOKE_TYPED_BARCODE,name.startsWith("webkit")?"on":undefined);
++  assert.equal(e.PENCHANT_SMOKE_WEBKIT_APP,name.startsWith("webkit")?"1":undefined);
++ }
++});

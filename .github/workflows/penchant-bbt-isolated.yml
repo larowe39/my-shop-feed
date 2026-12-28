@@ -22,34 +22,39 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Thermos color code local scan and disabled creator viewer Chromium
+          - group: Explicit maker bound barcode scan Chromium
             engine: chromium
             mode: app
-            suites: "thermosColorCodePhotoCreatorViewer realWebThermosColorCodeOff"
-          - group: Thermos typed color code and disabled creator viewer WebKit
+            suites: "thermosBrandBoundCodePhotoCreatorViewer"
+          - group: Explicit maker bound printed code WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitThermosColorCodeTypedCreatorViewer webkitThermosColorCodeOff"
-          - group: Reviewed Thermos code identities and 230-code aggregate parity
+            suites: "webkitThermosBrandBoundCodeTypedCreatorViewer"
+          - group: Legacy two-index picked photo and viewer loop
+            engine: chromium
+            mode: app
+            suites: "pickedPhotoViewerLoop recoveredBarcodePhotoViewerLoop"
+          - group: Maker scope, typed and scanned receipt policies
             engine: none
             mode: policy
             suites: ""
-          - group: Paired native Thermos typed parent and local review source boundaries
+          - group: Paired native selected maker and exact code review boundaries
             engine: none
             mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        timeout-minutes: 5
         with:
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 368 exact pinned synthetic source verifications
+      - name: Replay 369 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 ed41c081205e5a9f64d4d3fa080c436629dfb4cb584c9636e60fd8eca850b008 --count 368
+          python3 bbt-ci/replay/replay.py --sha256 bd09417a2d44636e68111020871dbb1d981e5661d472aa01e0f4139d4cd99fcd --count 369
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -66,12 +71,11 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify Thermos color variants, 230 exact code parity and metadata
+      - name: Verify exact maker scope, typed code and receipt policy
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-reviewed-local-home-drinkware-barcode.mjs scripts/test-reviewed-thermos-catalog.mjs scripts/test-reviewed-thermos-color-barcode.mjs scripts/test-thermos-optional-source.mjs scripts/test-official-product-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-full-code-readiness.mjs scripts/test-staging-thermos-kitchen-readiness.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-reviewed-code-full-catalog-parity.mjs
-          EXPO_PUBLIC_PENCHANT_THERMOS_OFFICIAL_SOURCE_REVIEW=1 node --test scripts/test-reviewed-thermos-color-barcode.mjs
+          node --test scripts/test-brand-bound-barcode-review.mjs scripts/test-photo-suggestion-announcement.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-recognition-diagnostic-ledger.mjs scripts/test-barcode-review-receipt.mjs scripts/test-reviewed-thermos-color-barcode.mjs scripts/test-typed-barcode-review.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
@@ -173,4 +177,4 @@ jobs:
           EXPO_PUBLIC_PENCHANT_BUCK_MASON_OFFICIAL_SOURCE_REVIEW: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --retail-barcode-fixture --reviewed-native-nonfood-fixture --typed-barcode-review-fixture "app/(tabs)/upload.tsx" components/TaggedUploadFields.tsx lib/creatorTaggedFitnessBrowse.ts lib/officialProductSource.ts lib/uploadCatalog.ts lib/reviewedThermosVariantIdentity.ts lib/reviewedLocalHomeDrinkwareBarcode.ts
+          node scripts/check-native-pilot.mjs --retail-barcode-fixture --reviewed-native-nonfood-fixture --typed-barcode-review-fixture "app/(tabs)/upload.tsx" components/TaggedUploadFields.tsx lib/brandBoundBarcodeReview.ts lib/photoSuggestionAnnouncement.ts lib/uploadCatalog.ts lib/typedBarcodeReview.ts lib/barcodeReviewReceipt.ts
