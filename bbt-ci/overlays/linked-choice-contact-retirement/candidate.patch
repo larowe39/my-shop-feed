@@ -1,0 +1,293 @@
+diff --git a/components/TaggedUploadFields.tsx b/components/TaggedUploadFields.tsx
+index cceff464..1c53bb84 100644
+--- a/components/TaggedUploadFields.tsx
++++ b/components/TaggedUploadFields.tsx
+@@ -362,10 +362,24 @@ export function TaggedUploadFields({
+   const nameChoiceRef=useRef<React.ComponentRef<typeof Pressable>>(null);
+   const captionContact=useRef(createOptionalCatalogChoiceContact());
+   const nameContact=useRef(createOptionalCatalogChoiceContact());
++  const brandContact=useRef(createOptionalCatalogChoiceContact());
++  const productContact=useRef(createOptionalCatalogChoiceContact());
++  const catalogChoiceGroup=React.useId();
++  const brandActionKey=(item:UploadBrand)=>JSON.stringify([item.id,item.slug]);
++  const productActionKey=(item:UploadProduct)=>item.key;
++  const dataForChoice=(kind:"brand"|"product",key:string)=>Platform.OS==="web"?{dataSet:{catalogChoiceGroup,catalogChoiceKind:kind,catalogChoiceKey:key}}:{};
+   const captionChoiceScope=useMemo(()=>({}),[catalogAccountScope,focused,disabled,nativeForeground,
+     brandTerm,selectedBrand,selectedProduct,captionForTag,starterCaptionPick,manualProductName,barcodePhoto,postBarcodePhoto]);
+   const nameChoiceScope=useMemo(()=>({}),[catalogActionScope,nativeForeground,captionForTag,manualProductName,
+     nameHandoff,barcodePhoto,postBarcodePhoto,barcodePending,currentBarcode]);
++  const brandChoiceScope=useMemo(()=>({}),[catalogActionScope,nativeForeground,possibleBrandSpelling,brandChoices,
++    barcodePhoto,postBarcodePhoto,manualProductName]);
++  const productChoiceScope=useMemo(()=>({}),[catalogActionScope,nativeForeground,possibleProductSpelling,productChoices,
++    barcodePhoto,postBarcodePhoto,manualProductName,currentBarcode]);
++  const brandChoiceEligible=barcodeAccountCurrent&&focused&&!disabled&&nativeForeground&&!selectedBrand&&
++    (brandChoices.length>0||!!possibleBrandSpelling);
++  const productChoiceEligible=barcodeAccountCurrent&&focused&&!disabled&&nativeForeground&&!!selectedBrand&&!selectedProduct&&
++    (productChoices.length>0||!!possibleProductSpelling);
+   const captionChoiceEligible=barcodeAccountCurrent&&focused&&!disabled&&nativeForeground&&!!starterCaptionPick;
+   const nameChoiceEligible=barcodeAccountCurrent&&focused&&!disabled&&nativeForeground&&!!nameHandoff;
+   useLayoutEffect(()=>{
+@@ -376,12 +390,26 @@ export function TaggedUploadFields({
+     const f=nameContact.current;f.show(nameChoiceScope,nameChoiceEligible);
+     return()=>f.retire(nameChoiceScope);
+   },[nameChoiceScope,nameChoiceEligible]);
++  useLayoutEffect(()=>{
++    const f=brandContact.current;f.show(brandChoiceScope,brandChoiceEligible);
++    return()=>f.retire(brandChoiceScope);
++  },[brandChoiceScope,brandChoiceEligible]);
++  useLayoutEffect(()=>{
++    const f=productContact.current;f.show(productChoiceScope,productChoiceEligible);
++    return()=>f.retire(productChoiceScope);
++  },[productChoiceScope,productChoiceEligible]);
+   useLayoutEffect(()=>{
+     if(Platform.OS!=="web")return;
+     const action=(target:EventTarget|null)=>{
+       const owns=(node:unknown)=>node instanceof HTMLElement&&target instanceof Node&&node.contains(target);
+-      return owns(captionChoiceRef.current)?{f:captionContact.current,scope:captionChoiceScope}:
+-        owns(nameChoiceRef.current)?{f:nameContact.current,scope:nameChoiceScope}:null;
++      if(owns(captionChoiceRef.current))return {f:captionContact.current,scope:captionChoiceScope,key:""};
++      if(owns(nameChoiceRef.current))return {f:nameContact.current,scope:nameChoiceScope,key:""};
++      const node=target instanceof Element?target.closest<HTMLElement>("[data-catalog-choice-group][data-catalog-choice-kind][data-catalog-choice-key]"):null;
++      if(!node||node.dataset.catalogChoiceGroup!==catalogChoiceGroup||!node.dataset.catalogChoiceKey)return null;
++      const key=node.dataset.catalogChoiceKey;
++      if(node.dataset.catalogChoiceKind==="brand")return {f:brandContact.current,scope:brandChoiceScope,key};
++      if(node.dataset.catalogChoiceKind==="product")return {f:productContact.current,scope:productChoiceScope,key};
++      return null;
+     };
+     // Capture real contacts rather than RN Web onPressIn, which can also
+     // run on a delayed compatibility click following a refresh.
+@@ -389,16 +417,17 @@ export function TaggedUploadFields({
+       if(document.hidden)return;
+       const picked=action(event.target);
+       if(!picked){cancel();return;}
+-      if(picked.f===captionContact.current)nameContact.current.cancelContact();else captionContact.current.cancelContact();
+-      picked.f.begin(picked.scope);
++      for(const f of contacts())if(f!==picked.f)f.cancelContact();
++      picked.f.begin(picked.scope,picked.key);
+     };
+-    const cancel=()=>{captionContact.current.cancelContact();nameContact.current.cancelContact();};
++    const contacts=()=>[captionContact.current,nameContact.current,brandContact.current,productContact.current];
++    const cancel=()=>{for(const f of contacts())f.cancelContact();};
+     const keyCancel=(event:KeyboardEvent)=>{if(event.key==="Tab"||event.key==="Escape")cancel();};
+     const hidden=()=>{if(document.hidden)cancel();};
+     const beforeClick=(event:MouseEvent)=>{
+       if(event.detail===0)return;
+       const picked=action(event.target);
+-      if(picked&&(document.hidden||!picked.f.canActivate(picked.scope,"web-physical"))){
++      if(picked&&(document.hidden||!picked.f.canActivate(picked.scope,"web-physical",picked.key))){
+         event.preventDefault();event.stopImmediatePropagation();
+       }
+     };
+@@ -412,12 +441,13 @@ export function TaggedUploadFields({
+       document.removeEventListener("visibilitychange",hidden);document.removeEventListener("click",beforeClick,true);document.removeEventListener("keydown",keyCancel,true);
+       window.removeEventListener("blur",cancel);window.removeEventListener("pagehide",cancel);
+     };
+-  },[captionChoiceScope,nameChoiceScope]);
++  },[captionChoiceScope,nameChoiceScope,brandChoiceScope,productChoiceScope,catalogChoiceGroup]);
+   const optionalActivation=(event:GestureResponderEvent):OptionalCatalogActivation=>Platform.OS!=="web"?"native":
+     (event.nativeEvent as {detail?:number}).detail===0?"keyboard":"web-physical";
+   const canUseOptional=()=>catalogActionCurrent()&&(Platform.OS==="web"?!document.hidden:AppState.currentState==="active");
+-  const chooseBrand = (item: UploadBrand, moveFocus: boolean) => {
+-    if (!catalogActionCurrent()||(item.id!==null&&brandRead.state!=="ready"&&brandRead.state!=="partial")) return false;
++  const chooseBrand = (item: UploadBrand, moveFocus: boolean, activation:OptionalCatalogActivation) => {
++    if (!canUseOptional()||(item.id!==null&&brandRead.state!=="ready"&&brandRead.state!=="partial")||
++      !brandContact.current.claim(brandChoiceScope,activation,brandActionKey(item))) return false;
+     cancelBarcode();
+     if (moveFocus&&!isNameHintSlug(item.slug)) focusAfterChoice.current = "product-input";
+     setManualProductSearch("");
+@@ -425,8 +455,9 @@ export function TaggedUploadFields({
+     onBrand(item);
+     return true;
+   };
+-  const chooseProduct = (item: UploadProduct, moveFocus: boolean) => {
+-    if (!catalogActionCurrent()||(item.id!==null&&productRead.state!=="ready"&&productRead.state!=="partial")) return false;
++  const chooseProduct = (item: UploadProduct, moveFocus: boolean, activation:OptionalCatalogActivation) => {
++    if (!canUseOptional()||(item.id!==null&&productRead.state!=="ready"&&productRead.state!=="partial")||
++      !productContact.current.claim(productChoiceScope,activation,productActionKey(item))) return false;
+     cancelBarcode();
+     if (moveFocus) focusAfterChoice.current = "change-product";
+     onProduct(item, barcodeDecoded);
+@@ -435,9 +466,9 @@ export function TaggedUploadFields({
+   const brandKeyScope=brandRead.scope;
+   const productKeyScope=productRead.scope;
+   const brandKeys = useSuggestionKeys(brandKeyScope, barcodeAccountCurrent && !selectedBrand && !disabled ? brandChoices : [],
+-    (entry) => JSON.stringify([entry.slug, entry.id]), (entry) => chooseBrand(entry, true));
++    (entry) => JSON.stringify([entry.slug, entry.id]), (entry) => chooseBrand(entry, true,"keyboard"));
+   const productKeys = useSuggestionKeys(productKeyScope,
+-    barcodeAccountCurrent && !selectedProduct && !disabled ? productChoices : [], (entry) => entry.key, (entry) => chooseProduct(entry, true));
++    barcodeAccountCurrent && !selectedProduct && !disabled ? productChoices : [], (entry) => entry.key, (entry) => chooseProduct(entry, true,"keyboard"));
+   const lookForBarcode = async (automatic=false) => {
+     if (activeBarcode.current || !barcodeAccountCurrent || !barcodePhoto || (!selectedBrand && brandTerm) || selectedProduct || nameOnlyBrand || disabled || !focused) return;
+     if (Platform.OS === "ios" && !nativeAutoRecognitionForeground(AppState.currentState)) return;
+@@ -615,7 +646,9 @@ export function TaggedUploadFields({
+           {brandChoices.map((entry, index) => (
+             <Pressable key={entry.id ?? entry.slug} accessibilityRole="button" accessibilityLabel={`Brand suggestion: ${brandChoiceLabel(entry)}`}
+               style={[styles.option, brandKeys.active === index && styles.activeOption, entry.id!==null&&brandRead.state==="loading"&&styles.pendingOption]} disabled={disabled||entry.id!==null&&brandRead.state==="loading"}
+-              onPress={(event) => chooseBrand(entry, ownsWebFocus(event))}>
++              {...dataForChoice("brand",brandActionKey(entry))}
++              onPressIn={Platform.OS==="web"?undefined:()=>{brandContact.current.begin(brandChoiceScope,brandActionKey(entry));}}
++              onPress={(event) => chooseBrand(entry, ownsWebFocus(event),optionalActivation(event))}>
+               <Text style={themedText(styles.optionText)}>{brandChoiceLabel(entry)}</Text>
+             </Pressable>
+           ))}
+@@ -644,7 +677,9 @@ export function TaggedUploadFields({
+           <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Possible spelling from local brands. Confirm the brand yourself; this does not identify the product.</Text>
+           <Pressable accessibilityRole="button" accessibilityLabel={`Use possible brand spelling: ${possibleBrandSpelling.name}`}
+             accessibilityHint="Uses only this unlinked local brand name, not an identified product."
+-            style={styles.option} disabled={disabled} onPress={event=>chooseBrand(possibleBrandSpelling,ownsWebFocus(event))}>
++            {...dataForChoice("brand",brandActionKey(possibleBrandSpelling))}
++            onPressIn={Platform.OS==="web"?undefined:()=>{brandContact.current.begin(brandChoiceScope,brandActionKey(possibleBrandSpelling));}}
++            style={styles.option} disabled={disabled} onPress={event=>chooseBrand(possibleBrandSpelling,ownsWebFocus(event),optionalActivation(event))}>
+             <Text style={themedText(styles.optionText)}>Did you mean {possibleBrandSpelling.name}?</Text>
+           </Pressable>
+         </>
+@@ -813,7 +848,9 @@ export function TaggedUploadFields({
+                   <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Possible spelling from local products for {selectedBrand.name}. Confirm the exact item; this is not a verified catalog link.</Text>
+                   <Pressable accessibilityRole="button" accessibilityLabel={`Use possible product spelling: ${possibleProductSpelling.name}`}
+                     accessibilityHint="Selects this unlinked local parent and its reviewed category, not a variant or product link."
+-                    disabled={disabled} style={styles.option} onPress={event=>chooseProduct(possibleProductSpelling,ownsWebFocus(event))}>
++                    {...dataForChoice("product",productActionKey(possibleProductSpelling))}
++                    onPressIn={Platform.OS==="web"?undefined:()=>{productContact.current.begin(productChoiceScope,productActionKey(possibleProductSpelling));}}
++                    disabled={disabled} style={styles.option} onPress={event=>chooseProduct(possibleProductSpelling,ownsWebFocus(event),optionalActivation(event))}>
+                     <Text style={themedText(styles.optionText)}>Did you mean {possibleProductSpelling.name}?</Text>
+                   </Pressable>
+                 </>
+@@ -854,7 +891,9 @@ export function TaggedUploadFields({
+                   <Pressable key={entry.key} accessibilityRole="button"
+                     accessibilityLabel={`Product suggestion: ${entry.name}${entry.model ? `, ${entry.model}` : ""}`}
+                     style={[styles.option, productKeys.active === index && styles.activeOption,entry.id!==null&&productRead.state==="loading"&&styles.pendingOption]}
+-                    disabled={disabled||entry.id!==null&&productRead.state==="loading"} onPress={(event) => chooseProduct(entry, ownsWebFocus(event))}>
++                    {...dataForChoice("product",productActionKey(entry))}
++                    onPressIn={Platform.OS==="web"?undefined:()=>{productContact.current.begin(productChoiceScope,productActionKey(entry));}}
++                    disabled={disabled||entry.id!==null&&productRead.state==="loading"} onPress={(event) => chooseProduct(entry, ownsWebFocus(event),optionalActivation(event))}>
+                     <Text style={themedText(styles.optionText)}>{entry.name}{entry.model ? ` · ${entry.model}` : ""}</Text>
+                     {starterProductIdentityConcern(entry,selectedBrand)&&<Text style={themedText(styles.hint)}>{starterProductIdentityConcern(entry,selectedBrand)?.label}</Text>}
+                   </Pressable>
+diff --git a/lib/optionalCatalogChoiceContact.ts b/lib/optionalCatalogChoiceContact.ts
+index 013205cc..bfe9e656 100644
+--- a/lib/optionalCatalogChoiceContact.ts
++++ b/lib/optionalCatalogChoiceContact.ts
+@@ -1,4 +1,4 @@
+-// Optional text suggestions are invitations to act on a current composer
++// Optional text and linked catalog suggestions are invitations to act on a current composer
+ // draft, not standing permission to change a later draft. Track the exact
+ // opaque receipt AND the physical contact. A delayed compatibility click
+ // must not acquire the identity of a newly rendered, identical suggestion.
+@@ -6,21 +6,22 @@ export type OptionalCatalogActivation = "web-physical" | "keyboard" | "native";
+ 
+ export function createOptionalCatalogChoiceContact(){
+  let shown:object|null=null;
+- let held:object|null=null;
++ let held:{scope:object;key:string}|null=null;
+  let retired=false;
+  const consumed=new WeakSet<object>();
+- const canActivate=(scope:object,kind:OptionalCatalogActivation)=>{
++ const canActivate=(scope:object,kind:OptionalCatalogActivation,key="")=>{
+   if(shown!==scope||consumed.has(scope))return false;
+   if(kind==="keyboard")return true;
+   if(retired)return false;
+   // Pointer capture is available on the web. Native screen reader actions
+   // may have no preceding press-in, so accept only an unretired receipt.
+-  return kind==="web-physical"?held===scope:held===null||held===scope;
++  const identity=held?.scope===scope&&held.key===key;
++  return kind==="web-physical"?identity:held===null||identity;
+  };
+  return {
+   show(scope:object,eligible:boolean){
+    const next=eligible&&!consumed.has(scope)?scope:null;
+-   if(held!==null&&held!==next)retired=true;
++   if(held!==null&&held.scope!==next)retired=true;
+    shown=next;
+   },
+   retire(scope:object){
+@@ -28,17 +29,17 @@ export function createOptionalCatalogChoiceContact(){
+    shown=null;
+    if(held!==null)retired=true;
+   },
+-  begin(scope:object){
++  begin(scope:object,key=""){
+    if(shown!==scope||consumed.has(scope))return false;
+-   held=scope;retired=false;return true;
++   held={scope,key};retired=false;return true;
+   },
+   cancelContact(){
+    if(held!==null)retired=true;
+    held=null;
+   },
+   canActivate,
+-  claim(scope:object,kind:OptionalCatalogActivation){
+-   if(!canActivate(scope,kind))return false;
++  claim(scope:object,kind:OptionalCatalogActivation,key=""){
++   if(!canActivate(scope,kind,key))return false;
+    consumed.add(scope);shown=null;held=null;retired=false;
+    return true;
+   }
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 356a75c9..f734aef3 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -17456,16 +17456,18 @@ test(discoveryPhotoRecovery
+         await chooser.setFiles({name:"synthetic-optional-choice.png",mimeType:"image/png",buffer:fixtureAvatarPng});await visibleText("Photo Ready").waitFor();
+         const fixtureMaker={id:"7c650000-0000-4000-8000-000000000001",slug:"fixture-optional-maker",name:"Fixture Optional Maker"};
+         const fixtureProduct={id:"7c650000-0000-4000-8000-000000000002",brand_id:fixtureMaker.id,name:"Fixture Receiver",model_number:null,catalog_subcategories:{catalog_categories:{slug:"electronics",name:"Electronics"}}};
++        const alternateMaker={id:"7c650000-0000-4000-8000-000000000003",slug:"fixture-optional-maker-alt",name:"Fixture Optional Maker Alternate"};
++        const alternateProduct={...fixtureProduct,id:"7c650000-0000-4000-8000-000000000004",name:"Fixture Receiver Alternate"};
+         const generations=[];
+         await page.route(u=>u.origin===origin&&u.pathname.startsWith("/rest/v1/catalog_"),r=>{
+           const u=new URL(r.request().url()),q=u.searchParams,token=r.request().headers().authorization??"";
+           if(u.pathname==="/rest/v1/catalog_brands"&&q.get("name")==="ilike.%Fixture Optional Maker%"){
+             if(mode==="brand")generations.push(Number(token.match(/-reauth-(\d+)$/)?.[1]??1));
+-            return r.fulfill({json:[fixtureMaker]});
++            return r.fulfill({json:mode==="brand"?[fixtureMaker,alternateMaker]:[fixtureMaker]});
+           }
+           if(u.pathname==="/rest/v1/catalog_products"&&q.get("brand_id")==="eq."+fixtureMaker.id){
+             if(q.has("name"))generations.push(Number(token.match(/-reauth-(\d+)$/)?.[1]??1));
+-            if(mode==="linked-product"&&q.get("name")==="ilike.%Fixture Receiver%")return r.fulfill({json:[fixtureProduct]});
++            if(mode==="linked-product"&&q.get("name")==="ilike.%Fixture Receiver%")return r.fulfill({json:[fixtureProduct,alternateProduct]});
+           }
+           return r.fulfill({json:[]});
+         });
+@@ -17513,6 +17515,17 @@ test(discoveryPhotoRecovery
+         // A previously held physical contact can emit a delayed compatibility click on the still-visible option.
+         const cancelled=await choice.evaluate(node=>!node.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,detail:1})));
+         await verifyBlank();assert.equal(cancelled,true,"retired compatibility click must be canceled");
++        if(mode==="brand"||mode==="linked-product"){
++          const alternate=button(mode==="brand"?"Brand suggestion: "+alternateMaker.name:"Product suggestion: "+alternateProduct.name);
++          await alternate.waitFor();await choice.scrollIntoViewIfNeeded();
++          const current=await choice.boundingBox();assert.ok(current);
++          await page.mouse.move(current.x+current.width/2,current.y+current.height/2);await page.mouse.down();
++          // A compatibility click on a different row in the same current
++          // list cannot consume the initial contact for the exact first row.
++          const wrongRow=await alternate.evaluate(node=>!node.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,detail:1})));
++          assert.equal(wrongRow,true,"contact cannot redirect to a different catalog identity");
++          await page.mouse.move(1,1);await page.mouse.up();await verifyBlank();
++        }
+         await choice.press("Enter");
+         if(mode==="caption"){assert.equal(await brand.inputValue(),"Red Bull");await visibleText("Food & Drink · Filled from the product").waitFor();}
+         else if(mode==="product"){assert.equal(await label.inputValue(),"Ceramic Workshop Mug");assert.equal(await button("Change selected product").count(),0);}
+diff --git a/scripts/test-optional-catalog-choice-contact.mjs b/scripts/test-optional-catalog-choice-contact.mjs
+index 357f09a4..08c2d1a5 100644
+--- a/scripts/test-optional-catalog-choice-contact.mjs
++++ b/scripts/test-optional-catalog-choice-contact.mjs
+@@ -52,3 +52,21 @@ test("four real browser stale-contact scenarios use the correct mode and isolate
+   const env=environmentForCheck({},suite);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,"1");assert.equal(env.PENCHANT_SMOKE_OPTIONAL_CHOICE_CONTACT,undefined);
+  }
+ });
++
++
++test("catalog row contact is bound to the presented identity, never its ordinal or neighboring row",()=>{
++ const f=createOptionalCatalogChoiceContact(),scope={},rotated={};
++ f.show(scope,true);f.begin(scope,"maker-a");
++ assert.equal(f.claim(scope,"web-physical","maker-b"),false);
++ f.retire(scope);f.show(rotated,true);
++ assert.equal(f.claim(rotated,"web-physical","maker-a"),false);
++ assert.equal(f.claim(rotated,"web-physical","maker-b"),false);
++ assert.equal(f.begin(rotated,"maker-b"),true);
++ assert.equal(f.claim(rotated,"web-physical","maker-a"),false);
++ assert.equal(f.claim(rotated,"web-physical","maker-b"),true);
++});
++test("keyboard selects a fresh current exact row independently of a retired held contact",()=>{
++ const f=createOptionalCatalogChoiceContact(),a={},b={};
++ f.show(a,true);f.begin(a,"product-a");f.retire(a);f.show(b,true);
++ assert.equal(f.claim(a,"keyboard","product-a"),false);assert.equal(f.claim(b,"keyboard","product-b"),true);
++});
