@@ -1,0 +1,156 @@
+diff --git a/docs/upload-catalog-suggestion-scale.md b/docs/upload-catalog-suggestion-scale.md
+index 69ae4d0..368a5b6 100644
+--- a/docs/upload-catalog-suggestion-scale.md
++++ b/docs/upload-catalog-suggestion-scale.md
+@@ -72,3 +72,11 @@ result cannot cause a product lookup for a different manufacturer.
+ Local starter names remain available for an unlinked post, and a deliberate
+ retry may use a now-consistent canonical result. No price or outbound link
+ is fabricated and no real brand has been changed.
++
++Exact alias receipts no longer depend on either ranking preference. The
++legacy picker also asks for the returned entity type, normalized alias, and
++ID, rejects contradictory or duplicate alias receipts before hydration,
++and checks hydrated identities against the requested IDs and selected maker.
++The local starters and ordinary progressive ranking remain unchanged;
++a failed alias lookup cannot certify a complete negative search. This
++candidate is confined to isolated synthetic checks, not a hosted change.
+diff --git a/lib/uploadCatalog.ts b/lib/uploadCatalog.ts
+index feb0aa4..23d69b8 100644
+--- a/lib/uploadCatalog.ts
++++ b/lib/uploadCatalog.ts
+@@ -208,7 +208,7 @@ export async function findUploadBrands(
+       }
+       return result;
+     }),
+-    boundedCatalogRead(signal, (abort) => supabase.from("catalog_aliases").select(EXACT_BRAND_SUGGESTION_RANK?VERIFIED_ALIAS_COLUMNS:"entity_id").eq("entity_type", "brand")
++    boundedCatalogRead(signal, (abort) => supabase.from("catalog_aliases").select(VERIFIED_ALIAS_COLUMNS).eq("entity_type", "brand")
+       .eq("normalized_alias", normalizedTerm).limit(8).abortSignal(abort), 1_000),
+     slugPrefix ? boundedCatalogRead(signal, (abort) => supabase.from("catalog_brands").select("id, slug, name")
+       .like("slug", slugPrefix + "%").order("slug").limit(8).abortSignal(abort), 1_100) : Promise.resolve(null),
+@@ -249,17 +249,18 @@ export async function findUploadBrands(
+     const brand=readBrand(row);if(brand?.slug===compactSlug)brands.push(brand);
+   }
+   if(exact)brands.push(...exact.rows);
+-  const aliasIds = !aliases || aliases.error ? [] : [...new Set((aliases.data ?? []).flatMap((row:unknown) =>
+-    row&&typeof row==="object"&&"entity_id" in row&&typeof row.entity_id === "string" && uuid.test(row.entity_id) ? [row.entity_id] : []))];
++  // Exact alias identity is independent of display ranking. A returned ID
++  // without the requested type and normalized alias cannot authorize hydration.
++  const aliasCheck=verifyCatalogAliasReceipt(aliases&&!aliases.error?aliases.data:null,"brand",normalizedTerm,8);
++  complete&&=aliasCheck.coherent;
++  const aliasIds=aliasCheck.ids;
+   if (aliasIds.length && !signal.aborted) {
+     const resolved = await boundedCatalogRead(signal, (abort) => supabase.from("catalog_brands").select("id, slug, name")
+       .in("id", aliasIds).limit(8).abortSignal(abort), 800);
+     if (signal.aborted) return { rows: [], complete: false };
+-    complete &&= catalogRowsAvailable(resolved);
+-    if (resolved && !resolved.error) for (const row of resolved.data ?? []) {
+-      const brand = readBrand(row);
+-      if (brand && aliasIds.includes(brand.id ?? "")) brands.push(brand);
+-    }
++    const page=verifyUploadBrandPage(resolved&&!resolved.error?resolved.data:null,{kind:"ids",ids:aliasIds},8);
++    complete&&=page.coherent;
++    brands.push(...page.rows.filter((row):row is UploadBrand=>row.id!==null));
+   }
+   // Usable positive suggestions may still be selected. Empty results from
+   // one index cannot certify that a brand is absent from the others.
+@@ -469,15 +470,18 @@ export async function findUploadProducts(
+     return result;
+   }) : Promise.resolve(null);
+   const aliases = !exactBarcodeOnly && pattern && exactAlias ? (async () => {
+-    const aliasRows = await boundedCatalogRead(signal, (abort) => supabase.from("catalog_aliases").select("entity_id")
++    const aliasRows = await boundedCatalogRead(signal, (abort) => supabase.from("catalog_aliases").select(VERIFIED_ALIAS_COLUMNS)
+       .eq("entity_type", "product").eq("normalized_alias", exactAlias).limit(8).abortSignal(abort));
+     recordPage(aliasRows, 8);
+-    const ids = [...new Set(aliasRows?.error ? [] : (aliasRows?.data ?? [])
+-      .map(({ entity_id }) => entity_id)
+-      .filter((id): id is string => typeof id === "string" && uuid.test(id)))];
++    const aliasCheck=verifyCatalogAliasReceipt(aliasRows&&!aliasRows.error?aliasRows.data:null,"product",exactAlias,8);
++    const ids=aliasCheck.ids;
+     const result = ids.length ? await boundedCatalogRead(signal, (abort) => query(abort).in("id", ids)) : null;
+     recordPage(result, 20);
+-    return { result, complete: catalogRowsAvailable(aliasRows) && (!ids.length || catalogRowsAvailable(result)) };
++    const page=ids.length?verifyUploadProductPage(result&&!result.error?result.data:null,activeBrand,{kind:"ids",ids},20,row=>{
++      const item=readProduct(row);return item?.id?{...item,id:item.id}:null;
++    }):null;
++    const checked=result&&page?{...result,data:(Array.isArray(result.data)?result.data:[]).filter(row=>page.rows.some(item=>item.id===row.id))}:null;
++    return {result:checked,complete:aliasCheck.coherent&&(!ids.length||page?.coherent===true)};
+   })() : Promise.resolve(null);
+   // A slug read is optional: older/partial catalogs still use names,
+   // models and aliases. The request is always restricted to the chosen brand.
+diff --git a/scripts/fixtures/iphone-beta-tagged-upload.mjs b/scripts/fixtures/iphone-beta-tagged-upload.mjs
+index 46795fe..d74c78f 100644
+--- a/scripts/fixtures/iphone-beta-tagged-upload.mjs
++++ b/scripts/fixtures/iphone-beta-tagged-upload.mjs
+@@ -431,7 +431,7 @@ export async function exerciseTaggedComposer({ page, origin, fixtureOrigin, mode
+     const alias = lookup && query.get("entity_type") === "eq.product" && query.get("normalized_alias") === "eq.bench audio";
+     return route.fulfill({ status: fallback ? 503 : 200,
+       json: fallback ? { message: "Fixture aliases unavailable" }
+-        : alias ? [{ entity_id: audioProduct.id }, { entity_id: motoProduct.id }] : [] });
++        : alias ? [{ entity_id: audioProduct.id, entity_type:"product", normalized_alias:"bench audio" }] : [] });
+   });
+   if (photoBrand) await page.route(at("/rest/v1/catalog_product_variants"), () => {
+     assert.fail("barcode matching without a brand must use only indexed product fields");
+@@ -633,6 +633,7 @@ export async function exerciseTaggedComposer({ page, origin, fixtureOrigin, mode
+       }
+       if (query.has("id")) {
+         assert.match(query.get("id") ?? "", new RegExp(audioProduct.id));
++        return route.fulfill({ status:200,json:[lookupProduct] });
+       }
+       return route.fulfill({ status: 200, json: [lookupProduct, motoProduct] });
+     }
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index bb30d04..cf02424 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -16864,7 +16864,7 @@ test(discoveryPhotoRecovery
+         assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;
+       }
+       if(process.env.PENCHANT_SMOKE_CATALOG_ALIAS_FENCE){
+-        const on=process.env.PENCHANT_SMOKE_CATALOG_ALIAS_FENCE==="on";
++        // Alias identity verification must apply in both ranking modes.
+         const id=n=>"7ca00000-0000-4000-8000-"+String(n).padStart(12,"0");
+         const maker={id:id(1),slug:"fixture-maker",name:"Fixture Maker"};
+         const wrong={id:id(2),slug:"foreign-maker",name:"Foreign Maker"};
+@@ -16872,21 +16872,21 @@ test(discoveryPhotoRecovery
+           catalog_subcategories:{catalog_categories:{slug:"electronics",name:"Electronics"}},...more});
+         const desired=product(3,"Fixture receiver"),unrelated=product(4,"Unrelated receiver");
+         const alias=(kind,term,target)=>({entity_id:target,entity_type:kind,normalized_alias:term});
+-        let brandPhase=on?"wrong":"good",productPhase=on?"wrong":"good";
++        let brandPhase="wrong",productPhase="wrong";
+         const brandReads=[],productReads=[],aliasReads=[];
+         await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/rpc/catalog_exact_brand_name_ids_v1",r=>r.fulfill({json:[]}));
+         await page.route(u=>u.origin===origin&&u.pathname.startsWith("/rest/v1/catalog_"),r=>{
+           const u=new URL(r.request().url()),q=u.searchParams;
+           if(u.pathname==="/rest/v1/catalog_aliases"){
+             const kind=q.get("entity_type"),term=q.get("normalized_alias");
+-            assert.equal(q.get("select"),on?"entity_id,entity_type,normalized_alias":"entity_id");
++            assert.equal(q.get("select"),"entity_id,entity_type,normalized_alias");
+             aliasReads.push([kind,term]);
+             const result=kind==="eq.brand"&&term==="eq.zephyr"?
+               [brandPhase==="wrong"?alias("brand","unrelated",wrong.id):alias("brand","zephyr",maker.id)]:
+               kind==="eq.product"&&term==="eq.nimbus"?
+               [productPhase==="wrong"?alias("brand","nimbus",unrelated.id):alias("product","nimbus",desired.id)]:
+               kind==="eq.product"&&term==="eq.echo"?[alias("product","echo",desired.id),alias("product","echo",unrelated.id)]:[];
+-            return r.fulfill({json:on?result:result.map(({entity_id})=>({entity_id}))});
++            return r.fulfill({json:result});
+           }
+           if(u.pathname==="/rest/v1/catalog_brands"&&q.get("id")){
+             const scope=q.get("id");brandReads.push(scope);
+@@ -16904,7 +16904,7 @@ test(discoveryPhotoRecovery
+         const chooseBrand=name=>page.getByRole("button",{name:"Brand suggestion: "+name,exact:true});
+         const chooseProduct=name=>page.getByRole("button",{name:"Product suggestion: "+name,exact:true});
+         await brand.fill("Zephyr");
+-        if(on){
++        {
+           const retry=page.getByRole("button",{name:"Retry brand suggestions",exact:true});
+           await retry.waitFor();assert.equal(await chooseBrand(wrong.name).count(),0);assert.deepEqual(brandReads,[]);
+           brandPhase="good";await retry.press("Enter");
+@@ -16912,7 +16912,7 @@ test(discoveryPhotoRecovery
+         await chooseBrand(maker.name).waitFor();await chooseBrand(maker.name).press("Enter");
+         const finder=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});
+         await finder.fill("Nimbus");
+-        if(on){
++        {
+           const retry=page.getByRole("button",{name:"Retry product suggestions",exact:true});
+           await retry.waitFor();assert.equal(await chooseProduct(unrelated.name).count(),0);assert.deepEqual(productReads,[]);
+           productPhase="good";await retry.press("Enter");
