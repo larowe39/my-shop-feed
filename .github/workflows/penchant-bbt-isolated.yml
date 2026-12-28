@@ -22,20 +22,20 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Camping tents catalog and read-only readiness
+          - group: Tent parent optional sources and exact readiness
             engine: none
             mode: policy
-          - group: Camping tent selector shared native source
+          - group: Camping native source and optional link gate
             engine: none
             mode: native
-          - group: Camping tents exact creator funnel Chromium on off and fishing coexistence
+          - group: Exact tent creator viewer Chromium link on and off
             engine: chromium
             mode: app
-            suites: --suite creatorCampingTentsOn --suite creatorCampingTentsOff --suite creatorCampingFishingCombined
-          - group: Camping tent exact creator funnel WebKit
+            suites: --suite tentColemanCreatorViewer --suite tentMsrSourceCreatorViewer
+          - group: Exact tent creator viewer WebKit link on and off
             engine: webkit
             mode: app
-            suites: --suite webkitCreatorCampingTentsOn
+            suites: --suite webkitTentMsrCreatorViewer --suite webkitTentColemanSourceCreatorViewer
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -43,11 +43,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 200 exact pinned synthetic source verifications
+      - name: Replay 201 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 0d9e1935b0f8582cca8b871658640f8ddc1751070f18b6c3bcfff17a6c4e847a --count 200
+          python3 bbt-ci/replay/replay.py --sha256 9d787bb035f26884f66ea37d635c96315c12cd60852e748a39eb074672418ec9 --count 201
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -74,15 +74,15 @@ jobs:
           node scripts/reviewed-catalog-baseline.mjs --check
           node scripts/build-reviewed-parent-readiness.mjs --check
           node scripts/build-reviewed-manufacturer-model-roster.mjs --check
-          node --test scripts/test-reviewed-camping-tent-parents.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-reviewed-cycling-parents.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-reviewed-brand-name-hints.mjs
+          node --test scripts/test-official-product-source.mjs scripts/test-reviewed-camping-tent-parents.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-reviewed-cycling-parents.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-reviewed-brand-name-hints.mjs
           npx --no-install tsc --noEmit
       - name: Verify paired shared creator funnel source maps
         if: matrix.mode == 'native'
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --creator-tagged-cycling-fixture 'app/category/[category].tsx' lib/creatorTaggedFitnessBrowse.ts lib/creatorLabelRelatedPhotos.ts
-      - name: Verify exact camping photo funnel on and off
+          node scripts/check-native-pilot.mjs --creator-tagged-camping-fixture --official-product-source-fixture 'app/category/[category].tsx' lib/creatorTaggedFitnessBrowse.ts lib/creatorLabelRelatedPhotos.ts 'app/(tabs)/upload.tsx' lib/officialProductSource.ts
+      - name: Verify explicit tent creator to returning viewer link on and off
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
