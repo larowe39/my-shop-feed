@@ -22,19 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Newair exact ice maker typed creator-viewer Chromium
+          - group: Newair explicit ice maker source on and off Chromium
             engine: chromium
             mode: app
-            suites: "newairIceMakerTypedCreatorViewer"
-          - group: Whynter exact ice maker typed creator-viewer WebKit
+            suites: "newairIceMakerTypedCreatorViewerSourceOn newairIceMakerTypedCreatorViewerSourceOff"
+          - group: Whynter explicit ice maker source on and off WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitWhynterIceMakerTypedCreatorViewer"
-          - group: Exact ice maker and core read-only metadata policies
+            suites: "webkitWhynterIceMakerTypedCreatorViewer webkitWhynterIceMakerTypedCreatorViewerSourceOn webkitWhynterIceMakerTypedCreatorViewerSourceOff"
+          - group: Independent maker cohort source gate policies
             engine: none
             mode: policy
             suites: ""
-          - group: Paired native Home creator sources
+          - group: Paired native source consumption
             engine: none
             mode: native
             suites: ""
@@ -46,11 +46,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 393 exact pinned synthetic source verifications
+      - name: Replay 394 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 c8066580a4155dde035318c74800a75540028ea7c9b6331fc0368b954e3bddd0 --count 393
+          python3 bbt-ci/replay/replay.py --sha256 ff9e2f84e154a8f8da1c2fbe98529b6c0c5ab401d77c36aff3eb0bf2a2ec2df4 --count 394
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -71,7 +71,10 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-reviewed-ice-maker-catalog.mjs scripts/test-staging-ice-maker-catalog-readiness.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-reviewed-beverage-refrigerator-catalog.mjs scripts/test-reviewed-local-beverage-refrigerator-barcode.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-photo-led-core-review.mjs scripts/test-reviewed-beverage-printed-model.mjs
+          node --test scripts/test-official-product-source.mjs scripts/test-reviewed-home-kitchen-catalog.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-reviewed-ice-maker-catalog.mjs scripts/test-reviewed-beverage-refrigerator-catalog.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
+          EXPO_PUBLIC_PENCHANT_ICE_MAKER_OFFICIAL_SOURCE_REVIEW=1 node --test scripts/test-official-product-source.mjs scripts/test-reviewed-home-kitchen-catalog.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-reviewed-ice-maker-catalog.mjs scripts/test-reviewed-beverage-refrigerator-catalog.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
+          EXPO_PUBLIC_PENCHANT_BEVERAGE_REFRIGERATOR_OFFICIAL_SOURCE_REVIEW=1 node --test scripts/test-official-product-source.mjs scripts/test-reviewed-home-kitchen-catalog.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-reviewed-ice-maker-catalog.mjs scripts/test-reviewed-beverage-refrigerator-catalog.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
+          EXPO_PUBLIC_PENCHANT_BEVERAGE_REFRIGERATOR_OFFICIAL_SOURCE_REVIEW=1 EXPO_PUBLIC_PENCHANT_ICE_MAKER_OFFICIAL_SOURCE_REVIEW=1 node --test scripts/test-official-product-source.mjs scripts/test-reviewed-ice-maker-catalog.mjs scripts/test-reviewed-beverage-refrigerator-catalog.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
@@ -206,4 +209,4 @@ jobs:
           EXPO_PUBLIC_PENCHANT_BUCK_MASON_OFFICIAL_SOURCE_REVIEW: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --creator-tagged-home-fixture "app/(tabs)/upload.tsx" lib/creatorTaggedFitnessBrowse.ts lib/uploadCatalog.ts components/TaggedUploadFields.tsx
+          node scripts/check-native-pilot.mjs --official-product-source-fixture "app/(tabs)/upload.tsx" lib/officialProductSource.ts lib/uploadCatalog.ts components/TaggedUploadFields.tsx
