@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 330,
+    "name": "Verify shared normalized collection name policy and isolated organizer return",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/collection-name-boundary\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"b25eb4527f0f6c4c932da83c98b7ed98044f038b\" and m[\"baseSource\"]==\"69d1e635636f70b34417de280b55090b25b41370\"\nassert m[\"baseOverlaySha256\"]==\"920de34a03e67ebd33434056b84fef00b65773c8c4c26c4807e95c5f6007f02f\"\nassert len(m[\"files\"])==7 and sha(patch)==m[\"patchSha256\"]==\"58847d1727b50d076419f64b5d8e7ece39f9c40e636dc74a4a8a00564a781136\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact shared normalized collection name policy and isolated organizer return overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "0d1253fddb189025b4c5d4c7c0e07e3e56a1b86fe3d78ab579f053dde8e8d292"
+  }
+]

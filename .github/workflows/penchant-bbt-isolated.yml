@@ -22,23 +22,23 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Organizer close without confirmation and same-app Profile receipt
+          - group: Collection normalized name boundary profile and organizer Chromium
+            engine: chromium
+            mode: app
+            suites: "cloudCollectionNameValidation"
+          - group: Collection normalized name boundary profile and organizer WebKit
+            engine: webkit
+            mode: app
+            suites: "webkitCloudCollectionNameValidation"
+          - group: Organizer same-app receipt return with isolated decorative fixture
             engine: chromium
             mode: app
             suites: "cloudPrivateCollectionPendingDismissRemount"
-          - group: Bormioli Rocco typed glass creator and returning viewer Chromium
-            engine: chromium
-            mode: app
-            suites: "bormioliRoccoTypedCreatorViewer"
-          - group: Bormioli Rocco typed glass creator and returning viewer WebKit
-            engine: webkit
-            mode: app
-            suites: "webkitBormioliRoccoTypedCreatorViewer"
-          - group: Maker family and individual capacity catalog and read-only readiness
+          - group: Shared normalized collection-name policy and local/cloud boundaries
             engine: none
             mode: policy
             suites: ""
-          - group: Paired native Bormioli Rocco typed catalog source paths
+          - group: Paired native Bormioli typed catalog consuming source paths
             engine: none
             mode: native
             suites: ""
@@ -49,11 +49,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 329 exact pinned synthetic source verifications
+      - name: Replay 330 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 8e63617d087f7e6ccd1c6397e6292b9609a4cf5ea8d0a5375eda077af35da2b7 --count 329
+          python3 bbt-ci/replay/replay.py --sha256 6463293580aee369a4eb0c0d8205882168b445bcac686cce6c1efeb5115cfa2c --count 330
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -70,12 +70,12 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify reviewed glassware catalog and read-only readiness
+      - name: Verify collection name and exact receipt policy
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm run catalog:test
-          EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW=1 node --test scripts/test-reviewed-bormioli-rocco-catalog.mjs scripts/test-staging-bormioli-rocco-drinkware-readiness.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-anchor-hocking-catalog.mjs
+          node --test scripts/test-private-collection-name.mjs scripts/test-private-cloud-collection-client.mjs scripts/test-private-collection-receipt-lane.mjs scripts/test-saved-photo-list-store.mjs scripts/test-collection-confirmation-policy.mjs scripts/test-private-cloud-collection-db.mjs scripts/test-pilot-regressions.mjs
           npx --no-install tsc --noEmit
       - name: Verify held collection receipt recovery and full sign-out retirement
         if: matrix.mode == 'app'
@@ -125,4 +125,4 @@ jobs:
           EXPO_PUBLIC_PENCHANT_PHOTO_PRODUCT_LABEL: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture lib/creatorTaggedFitnessBrowse.ts lib/localKnownPrintedBrand.ts lib/uploadCatalogBrands.json lib/uploadCatalogProducts.json
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture lib/creatorTaggedFitnessBrowse.ts lib/localKnownPrintedBrand.ts lib/uploadCatalog.ts lib/uploadProductSuggestionRank.ts

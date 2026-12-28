@@ -1,0 +1,263 @@
+diff --git a/components/SavedListControls.tsx b/components/SavedListControls.tsx
+index 732a0cc7..949e4c5c 100644
+--- a/components/SavedListControls.tsx
++++ b/components/SavedListControls.tsx
+@@ -17,6 +17,7 @@ import { privateCollectionStorageCopy } from "../lib/privateCollectionCopy";
+ import {collectionConfirmationPolicy} from "../lib/collectionConfirmationPolicy";
+ import {createCollectionPickerFocusQueue,collectionPickerFocusAllowed} from "../lib/collectionPickerFocus";
+ import {canonicalCollectionPhotoId,collectionHasPhoto} from "../lib/collectionMemberIdentity";
++import {normalizePrivateCollectionName,privateCollectionNameIssue,privateCollectionNameMessage} from "../lib/privateCollectionName";
+ 
+ type Lists = ReturnType<typeof useSavedPhotoLists>;
+ 
+@@ -25,6 +26,7 @@ export function SavedListControls({ state, onChoose, standalone = false, indepen
+ }) {
+   const { styles, color, textStyle, themedText, placeholder } = useAppearanceStyles(baseStyles);
+   const [name, setName] = useState("");
++  const nameIssue=privateCollectionNameIssue(name),nameMessage=privateCollectionNameMessage(nameIssue);
+   const [editor, setEditor] = useState<{ listId: number | null } | null>(null);
+   const [confirming, setConfirming] = useState<number | null>(null);
+   const active = state.activeList;
+@@ -98,9 +100,11 @@ export function SavedListControls({ state, onChoose, standalone = false, indepen
+             <View style={styles.section}>
+               <TextInput accessibilityLabel="Private list name" value={name} onChangeText={setName} editable={!mutationDisabled}
+                 maxLength={72} placeholder="For example, Workshop ideas" placeholderTextColor={color("#666")} style={themedText(styles.name)} />
++              <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>{nameMessage??"Up to 36 characters."}</Text>
+               <View style={styles.choices}>
+-                <Pressable accessibilityRole="button" disabled={!name.trim() || mutationDisabled} style={styles.action}
++                <Pressable accessibilityRole="button" disabled={nameIssue!==null || mutationDisabled} style={styles.action}
+                   onPress={async () => {
++                    if(privateCollectionNameIssue(name)!==null)return;
+                     const draft = editor.listId === null ? { kind: "create" as const, name }
+                       : { kind: "rename" as const, listId: editor.listId, name };
+                     if (await run("mutate",current=>current.change(draft))&&mounted.current) resetEditor();
+@@ -189,6 +193,7 @@ export function SavedPhotoListPicker({ product, state, onClose, allowCreateList
+   const listName = useRef<React.ComponentRef<typeof TextInput>>(null);
+   const [creating, setCreating] = useState(false);
+   const [name, setName] = useState("");
++  const nameIssue=privateCollectionNameIssue(name),nameMessage=privateCollectionNameMessage(nameIssue);
+   const [createdName, setCreatedName] = useState<string | null>(null);
+   const panel = useRef<React.ComponentRef<typeof View>>(null);
+   // Modal onShow and the editor mount can schedule focus in different frames.
+@@ -364,11 +369,12 @@ export function SavedPhotoListPicker({ product, state, onClose, allowCreateList
+                     <TextInput ref={listName} autoFocus accessibilityLabel="Name for the new private list"
+                       value={name} onChangeText={setName} maxLength={72} editable={!mutationDisabled} style={themedText(styles.name)}
+                       placeholder="For example, Workshop ideas" placeholderTextColor={color("#666")} />
++                    <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>{nameMessage??"Up to 36 characters."}</Text>
+                     <View style={styles.choices}>
+-                      <Pressable accessibilityRole="button" disabled={!name.trim() || mutationDisabled} style={styles.action}
++                      <Pressable accessibilityRole="button" disabled={nameIssue!==null || mutationDisabled} style={styles.action}
+                         onPress={async () => {
+-                          if(!canStartMutation())return;
+-                          const trimmed = name.normalize("NFKC").trim().replace(/\s+/g, " ");
++                          if(!canStartMutation()||privateCollectionNameIssue(name)!==null)return;
++                          const trimmed = normalizePrivateCollectionName(name);
+                           if (await changeFromPicker({ kind: "create-and-add", name, photoId: canonicalCollectionPhotoId(product.id) })&&canMutateCurrent()) {
+                             setCreatedName(trimmed);
+                             if(nameFilterEnabled)setNameQueryState({scope:nameScope,value:""});
+diff --git a/lib/privateCloudCollectionSnapshot.ts b/lib/privateCloudCollectionSnapshot.ts
+index 245e93a2..9f638ada 100644
+--- a/lib/privateCloudCollectionSnapshot.ts
++++ b/lib/privateCloudCollectionSnapshot.ts
+@@ -1,5 +1,6 @@
+ // Source-only account-synced private list protocol. No automatic local import,
+ // device access, deployment or fallback write. Doc contents are names and IDs.
++import {normalizePrivateCollectionName as canonicalName,validPrivateCollectionName as validName} from "./privateCollectionName.ts";
+ export type CloudList={id:number;name:string;photoIds:string[]};
+ export type CloudCollectionDocument={nextId:number;lists:CloudList[]};
+ export type CloudCollectionSnapshot={revision:string;document:CloudCollectionDocument};
+@@ -13,8 +14,6 @@ const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
+ const revision=/^(0|[1-9][0-9]{0,18})$/;
+ const MAX_REVISION=9223372036854775807n,MAX_LISTS=12,MAX_LIST_PHOTOS=100,MAX_TOTAL_PHOTOS=300,MAX_BYTES=32768,MAX_ID=2147483647;
+ const keys=(value:unknown,k:string[])=>!!value&&typeof value==="object"&&!Array.isArray(value)&&Object.keys(value).sort().join(",")===[...k].sort().join(",");
+-const canonicalName=(name:string)=>name.normalize("NFKC").trim().replace(/\s+/g," ");
+-const validName=(name:string)=>!!name&&Array.from(name).length<=36&&!/[\p{Cc}\p{Cf}]/u.test(name)&&!["all saved","all saved photos"].includes(name.toLowerCase());
+ const validRevision=(value:unknown):value is string=>typeof value==="string"&&revision.test(value)&&BigInt(value)<=MAX_REVISION;
+ const validPhoto=(value:unknown):value is string=>typeof value==="string"&&uuid.test(value);
+ const plain=(v:unknown)=>!!v&&typeof v==="object"&&!Array.isArray(v);
+diff --git a/lib/privateCollectionName.ts b/lib/privateCollectionName.ts
+new file mode 100644
+index 00000000..d852a278
+--- /dev/null
++++ b/lib/privateCollectionName.ts
+@@ -0,0 +1,23 @@
++// Both local and optional cloud collections share the same normalized
++// code-point bound. Do not enforce a UTF-16 truncation that splits emoji or
++// silently changes the user's name; explain rejection before any mutation.
++export const PRIVATE_COLLECTION_NAME_LIMIT=36;
++export type CollectionNameIssue="empty"|"too-long"|"reserved"|"unsupported";
++const reserved=new Set(["all saved","all saved photos"]);
++export const normalizePrivateCollectionName=(name:string)=>name.normalize("NFKC").trim().replace(/\s+/g," ");
++export function privateCollectionNameIssue(raw:unknown):CollectionNameIssue|null{
++ if(typeof raw!=="string")return "unsupported";
++ const name=normalizePrivateCollectionName(raw);
++ if(!name)return "empty";
++ if(Array.from(name).length>PRIVATE_COLLECTION_NAME_LIMIT)return "too-long";
++ if(reserved.has(name.toLowerCase()))return "reserved";
++ if(/[\p{Cc}\p{Cf}]/u.test(name))return "unsupported";
++ return null;
++}
++export const validPrivateCollectionName=(value:unknown)=>privateCollectionNameIssue(value)===null;
++export function privateCollectionNameMessage(issue:CollectionNameIssue|null):string|null{
++ if(issue==="too-long")return "Use 36 characters or fewer.";
++ if(issue==="reserved")return "Choose a different name; this one is reserved.";
++ if(issue==="unsupported")return "Remove unsupported characters from the collection name.";
++ return null;
++}
+diff --git a/lib/savedPhotoListStore.ts b/lib/savedPhotoListStore.ts
+index 372bd220..432445c5 100644
+--- a/lib/savedPhotoListStore.ts
++++ b/lib/savedPhotoListStore.ts
+@@ -1,4 +1,5 @@
+ import {canonicalCollectionPhotoId as canonicalPhotoId} from "./collectionMemberIdentity.ts";
++import {normalizePrivateCollectionName as currentName,validPrivateCollectionName as validName} from "./privateCollectionName.ts";
+ export type SavedPhotoList = { id: number; name: string; photoIds: string[] };
+ type Document = { nextId: number; lists: SavedPhotoList[] };
+ type Storage = {
+@@ -16,13 +17,9 @@ const photoKey = /^[a-z0-9-]{1,64}$/i;
+ // Real listing UUIDs are case-insensitive. Legacy synthetic/device IDs are
+ // opaque and keep their exact spelling. Collapse aliases only in the visible
+ // local projection; a read never rewrites or imports stored membership.
+-const reserved = new Set(["all saved", "all saved photos"]);
+ const maxLists = 6;
+ const maxBytes = 1750;
+-const currentName = (name: string) => name.normalize("NFKC").trim().replace(/\s+/g, " ");
+ const nameKey = (name: string) => name.toLowerCase();
+-const validName = (name: string) => !!name && Array.from(name).length <= 36 && !reserved.has(nameKey(name)) &&
+-  !/[\p{Cc}\p{Cf}]/u.test(name);
+ const bytes = (value: string) => Array.from(value).reduce((n, char) => {
+   const code = char.codePointAt(0)!;
+   return n + (code < 0x80 ? 1 : code < 0x800 ? 2 : code < 0x10000 ? 3 : 4);
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 3f79b779..adc7e0a1 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1340,6 +1340,8 @@ const baseSuites = Object.freeze({
+   touchCollectionAccountBoundary: { PENCHANT_SMOKE_FEED_COLLECTION_HOLD: "1", PENCHANT_SMOKE_FEED_COLLECTION_OWNER_SWITCH: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   touchCollectionLocalReadRetirement:{PENCHANT_SMOKE_FEED_COLLECTION_HOLD:"1",PENCHANT_SMOKE_FEED_COLLECTION_OWNER_SWITCH:"1",PENCHANT_SMOKE_COLLECTION_LOCAL_READ_SCOPE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   touchCategoryToProfileCollection: { PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD: "1", PENCHANT_SMOKE_PROFILE_COLLECTIONS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  cloudCollectionNameValidation:{PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_COLLECTION_NAME_VALIDATION:"1",PENCHANT_SMOKE_FEED_COLLECTION_HOLD:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitCloudCollectionNameValidation:{PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_COLLECTION_NAME_VALIDATION:"1",PENCHANT_SMOKE_FEED_COLLECTION_HOLD:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   cloudPrivateCollectionsDrag:{PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   cloudPrivateCollectionsImportConflict:{PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_CLOUD_COLLECTION_IMPORT_CONFLICT:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   cloudCollectionHeldAppliedRenewal:{PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_CLOUD_COLLECTION_RENEWED_RECEIPT:"applied",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index a7bd7d56..0afcac67 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -2087,7 +2087,7 @@ test(discoveryPhotoRecovery
+         return route.fulfill({status:200,contentType:"image/png",body:png});
+       }
+       // Screenshot tiles are synthetic here. No requests leave the test host.
+-      if ((process.env.PENCHANT_SMOKE_CUMULATIVE_ROOT_CLASSICAL === "1" || process.env.PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING || process.env.PENCHANT_SMOKE_RECOVERED_FASHION || appearanceSmoke || phoneTabSymbols || categoryCoverFallback || (centeredCategorySelection && appAccountGateSmoke && feedWordmarkScroll) || workshopFirstCategoryPhoto || stageReturningPhotoHistory || departmentReturnSmoke || followingDiscoverySmoke || searchBrowseSmoke || searchFollowSmoke || guestOnboardingReturnSmoke || taggedGallerySetupSmoke || signupConfirmationSmoke || sellerFirstListing || browseRecoverySmoke || browseBackSmoke || taggedComposer === "food-drink-pilot" || taggedComposer === "food-drink-pilot-off") && url.origin === "https://images.unsplash.com" &&
++      if ((process.env.PENCHANT_SMOKE_COLLECTION_PENDING_CLOSE === "dismiss-remount" || process.env.PENCHANT_SMOKE_CUMULATIVE_ROOT_CLASSICAL === "1" || process.env.PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING || process.env.PENCHANT_SMOKE_RECOVERED_FASHION || appearanceSmoke || phoneTabSymbols || categoryCoverFallback || (centeredCategorySelection && appAccountGateSmoke && feedWordmarkScroll) || workshopFirstCategoryPhoto || stageReturningPhotoHistory || departmentReturnSmoke || followingDiscoverySmoke || searchBrowseSmoke || searchFollowSmoke || guestOnboardingReturnSmoke || taggedGallerySetupSmoke || signupConfirmationSmoke || sellerFirstListing || browseRecoverySmoke || browseBackSmoke || taggedComposer === "food-drink-pilot" || taggedComposer === "food-drink-pilot-off") && url.origin === "https://images.unsplash.com" &&
+           route.request().resourceType() === "image") {
+         if (categoryCoverFallback && url.pathname === "/photo-1548036328-c9fa89d128fa") {
+           // A decorative failure must not turn into missing posts or a broken route.
+@@ -2108,7 +2108,8 @@ test(discoveryPhotoRecovery
+     if(privatePhotoContrast||actionPanelDark)await page.emulateMedia({colorScheme:"dark"});
+     const collectionReceiptWebKit=appWebKit&&["applied","unapplied","signout","switch","remount-applied","remount-unapplied"].includes(process.env.PENCHANT_SMOKE_CLOUD_COLLECTION_RENEWED_RECEIPT);
+     const rotationWebKit=appWebKit&&process.env.PENCHANT_SMOKE_ORGANIZER_SCOPE_ROTATION==="1";
+-    const traceFixtureModules=rotationWebKit||collectionReceiptWebKit;
++    const collectionNameValidation=process.env.PENCHANT_SMOKE_COLLECTION_NAME_VALIDATION==="1";
++    const traceFixtureModules=rotationWebKit||collectionReceiptWebKit||appWebKit&&collectionNameValidation;
+     const rotationTrace={failed:[],badResponses:[],pageErrors:[]};
+     let rotationPhase="created page";
+     const rotationModuleStarts=new WeakMap();
+@@ -14742,6 +14743,49 @@ test(discoveryPhotoRecovery
+       } else {
+         await signInFromProfile();
+       }
++      if(collectionNameValidation){
++        assert.ok(cloudCollectionFixture);
++        const button=name=>page.getByRole("button",{name,exact:true});
++        const text=name=>page.getByRole("textbox",{name,exact:true});
++        if(appWebKit)await page.waitForLoadState("networkidle");
++        await page.getByRole("tab",{name:/Profile$/}).tap();await page.waitForURL(origin+"/profile");
++        if(appWebKit)await page.waitForLoadState("networkidle");
++        await page.getByRole("tab",{name:"Collections",exact:true}).tap();
++        await button("New private list").tap();
++        const profileName=text("Private list name"),create=button("Create list");
++        const checkName=async(input,submit,value,expected)=>{
++          await input.fill(value);await visibleText(expected).waitFor();assert.equal(await submit.isDisabled(),true);
++          await submit.press("Enter");
++        };
++        await checkName(profileName,create,"Fixture collection receipt after renewal","Use 36 characters or fewer.");
++        await checkName(profileName,create,"All Saved","Choose a different name; this one is reserved.");
++        assert.equal(cloudCollectionFixture.requests.filter(r=>r.writing).length,0);
++        const boundary="x".repeat(36);await profileName.fill(boundary);assert.equal(await create.isEnabled(),true);await create.tap();
++        await button("Open private list: "+boundary).waitFor();
++        let current=await cloudCollectionFixture.readFor(commerceCreatorId);assert.equal(current.revision,"1");assert.equal(current.document.lists[0].name,boundary);
++        await button("Open private list: "+boundary).tap();await button("Rename this list").tap();
++        const rename=button("Save list name");await checkName(profileName,rename,"y".repeat(37),"Use 36 characters or fewer.");
++        assert.equal(cloudCollectionFixture.requests.filter(r=>r.writing).length,1);
++        await profileName.fill("Renamed fixture list");await rename.tap();await button("Open private list: Renamed fixture list").waitFor();
++        current=await cloudCollectionFixture.readFor(commerceCreatorId);assert.equal(current.revision,"2");
++        await page.getByRole("tab",{name:/Feed$/}).tap();await page.waitForURL(origin+"/");
++        if(appWebKit)await page.waitForLoadState("networkidle");
++        await page.getByRole("button",{name:"View details for "+fixtureTitle,exact:true}).press("Shift+F10");
++        const dialog=page.getByRole("dialog");
++        await dialog.getByText("Organize photo",{exact:true}).waitFor();
++        await dialog.getByRole("button",{name:"New list for this photo",exact:true}).tap();
++        const input=dialog.getByRole("textbox",{name:"Name for the new private list",exact:true}),submit=dialog.getByRole("button",{name:"Create list and add photo",exact:true});
++        await checkName(input,submit,"z".repeat(37),"Use 36 characters or fewer.");
++        await checkName(input,submit,"All Saved Photos","Choose a different name; this one is reserved.");
++        assert.equal(cloudCollectionFixture.requests.filter(r=>r.writing).length,2);
++        await input.fill("Photo collection");assert.equal(await submit.isEnabled(),true);await submit.tap();
++        await dialog.getByRole("button",{name:"Remove from list: Photo collection",exact:true}).waitFor();
++        current=await cloudCollectionFixture.readFor(commerceCreatorId);
++        assert.equal(current.revision,"3");assert.deepEqual(current.document.lists,[{id:1,name:"Renamed fixture list",photoIds:[]},{id:2,name:"Photo collection",photoIds:[productId]}]);
++        assert.equal(cloudCollectionFixture.requests.filter(r=>r.writing).length,3);assert.equal(state.saveWrites+state.likeWrites,0);
++        if(appWebKit){await page.waitForLoadState("networkidle");assert.deepEqual(rotationTrace.failed,[]);assert.deepEqual(rotationTrace.badResponses,[]);assert.deepEqual(rotationTrace.pageErrors,[]);}
++        assert.deepEqual(failures,[]);return;
++      }
+       if(["applied","unapplied","signout","switch","remount-applied","remount-unapplied"].includes(process.env.PENCHANT_SMOKE_CLOUD_COLLECTION_RENEWED_RECEIPT)){
+         assert.ok(cloudCollectionFixture);
+         const receiptMode=process.env.PENCHANT_SMOKE_CLOUD_COLLECTION_RENEWED_RECEIPT,remount=receiptMode.startsWith("remount-"),applied=["applied","switch","remount-applied"].includes(receiptMode);
+diff --git a/scripts/test-private-collection-name.mjs b/scripts/test-private-collection-name.mjs
+new file mode 100644
+index 00000000..0af50a7c
+--- /dev/null
++++ b/scripts/test-private-collection-name.mjs
+@@ -0,0 +1,41 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import {normalizePrivateCollectionName,privateCollectionNameIssue,privateCollectionNameMessage,PRIVATE_COLLECTION_NAME_LIMIT} from "../lib/privateCollectionName.ts";
++import {createSavedPhotoListStore} from "../lib/savedPhotoListStore.ts";
++import {applyCloudCollectionAction,readCloudCollectionDocument} from "../lib/privateCloudCollectionSnapshot.ts";
++test("collection name editor shares normalized Unicode bounds and reserved names",()=>{
++ assert.equal(PRIVATE_COLLECTION_NAME_LIMIT,36);
++ assert.equal(privateCollectionNameIssue("x".repeat(36)),null);
++ assert.equal(privateCollectionNameIssue("x".repeat(37)),"too-long");
++ assert.equal(privateCollectionNameIssue("🍎".repeat(36)),null);
++ assert.equal(privateCollectionNameIssue("🍎".repeat(37)),"too-long");
++ assert.equal(privateCollectionNameIssue("ﬃ".repeat(12)),null);
++ assert.equal(privateCollectionNameIssue("ﬃ".repeat(13)),"too-long");
++ assert.equal(normalizePrivateCollectionName("  A   B  "),"A B");
++ assert.equal(privateCollectionNameIssue("   "),"empty");
++ assert.equal(privateCollectionNameIssue(" ＡＬＬ   ＳＡＶＥＤ "),"reserved");
++ assert.equal(privateCollectionNameIssue("all saved photos"),"reserved");
++ assert.equal(privateCollectionNameIssue("a\u200bb"),"unsupported");
++ assert.equal(privateCollectionNameIssue("a\u0000b"),"unsupported");
++ assert.equal(privateCollectionNameMessage("too-long"),"Use 36 characters or fewer.");
++ assert.equal(privateCollectionNameMessage("empty"),null);
++});
++test("local and cloud reject the same invalid names without a local write or mutation document",async()=>{
++ const values=new Map();let writes=0;
++ const local=createSavedPhotoListStore({read:async k=>values.get(k)??null,write:async(k,v)=>{writes++;values.set(k,v);},remove:async k=>{values.delete(k);}});
++ const base={nextId:1,lists:[]};
++ for(const name of ["Fixture collection receipt after renewal","x".repeat(37),"all saved","a\u200bb","   ","ﬃ".repeat(13)]){
++  assert.deepEqual(await local.change("synthetic-user",{kind:"create",name}),{ok:false,reason:"invalid"});
++  assert.deepEqual(applyCloudCollectionAction(base,{kind:"create",name}),{ok:false,reason:"invalid"});
++ }
++ assert.equal(writes,0);
++ const name="  Ｆｉｘｔｕｒｅ   Collection  ";
++ const localResult=await local.change("synthetic-user",{kind:"create",name});
++ const cloudResult=applyCloudCollectionAction(base,{kind:"create",name});
++ assert.equal(localResult.ok,true);assert.equal(cloudResult.ok,true);assert.equal(writes,1);
++ assert.deepEqual(localResult.lists,cloudResult.document.lists);
++ assert.equal(readCloudCollectionDocument(cloudResult.document).lists[0].name,"Fixture Collection");
++ assert.deepEqual(await local.change("synthetic-user",{kind:"rename",listId:1,name:"x".repeat(37)}),{ok:false,reason:"invalid"});
++ assert.deepEqual(applyCloudCollectionAction(cloudResult.document,{kind:"rename",listId:1,name:"x".repeat(37)}),{ok:false,reason:"invalid"});
++ assert.equal(writes,1);
++});
