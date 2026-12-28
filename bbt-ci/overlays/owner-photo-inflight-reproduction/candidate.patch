@@ -1,0 +1,75 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 081c895b..6931d85f 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -2253,6 +2253,8 @@ const baseSuites = Object.freeze({
+   webkitPrivatePhotoDecodeRetry:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_PRIVATE_PHOTO_DECODE_RETRY:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   mockReplacementCredentialDraft:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT:"1",PENCHANT_SMOKE_TAGGED_REPLACEMENT:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_REPLACEMENT_CREDENTIAL_DRAFT:"1"},
+   webkitMockReplacementCredentialDraft:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT:"1",PENCHANT_SMOKE_TAGGED_REPLACEMENT:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_REPLACEMENT_CREDENTIAL_DRAFT:"1"},
++  mockReplacementInflightCredential:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT:"1",PENCHANT_SMOKE_TAGGED_REPLACEMENT:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_REPLACEMENT_CREDENTIAL_DRAFT:"1",PENCHANT_SMOKE_REPLACEMENT_INFLIGHT_CREDENTIAL:"1",PENCHANT_SMOKE_STAGING_REPLACEMENT_HELD_RECEIPT:"1"},
++  webkitMockReplacementInflightCredential:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT:"1",PENCHANT_SMOKE_TAGGED_REPLACEMENT:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_REPLACEMENT_CREDENTIAL_DRAFT:"1",PENCHANT_SMOKE_REPLACEMENT_INFLIGHT_CREDENTIAL:"1",PENCHANT_SMOKE_STAGING_REPLACEMENT_HELD_RECEIPT:"1",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   mockReplacementStorageReceipt:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT:"1",PENCHANT_SMOKE_STAGING_REPLACEMENT_STORAGE_RECEIPT:"1",PENCHANT_SMOKE_TAGGED_REPLACEMENT:"1"},
+   webkitMockReplacementStorageReceipt:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT:"1",PENCHANT_SMOKE_STAGING_REPLACEMENT_STORAGE_RECEIPT:"1",PENCHANT_SMOKE_TAGGED_REPLACEMENT:"1"},
+   mockPrivatePhoto: { PENCHANT_SMOKE_STAGING_LISTING_PHOTOS: "1", PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT: "1" },
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 5a005aa9..998c989f 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -1655,7 +1655,7 @@ test(discoveryPhotoRecovery
+         assert.equal(url.searchParams.get("id"), "eq." + productId);
+         assert.equal(url.searchParams.get("user_id"), "eq." + owner);
+         assert.equal(url.searchParams.get("limit"), "2");
+-        assert.match(request.headers.authorization ?? "", /^Bearer .*local-fixture-not-a-signature$/);
++        assert.match(request.headers.authorization ?? "",process.env.PENCHANT_SMOKE_REPLACEMENT_INFLIGHT_CREDENTIAL==="1"?/^Bearer .*local-fixture-not-a-signature-reauth-2$/:/^Bearer .*local-fixture-not-a-signature$/);
+         replacementReadbacks++;
+         response.writeHead(200, { "Content-Type": "application/json" });
+         response.end(JSON.stringify([{ id: productId, user_id: owner,
+@@ -5998,6 +5998,18 @@ test(discoveryPhotoRecovery
+         });
+         await frame.waitFor();await frame.locator("img").waitFor({state:"attached"});
+         const initial=await previewBytes();assert.deepEqual(initial,Array.from(replacementJpeg));
++        const inflight=process.env.PENCHANT_SMOKE_REPLACEMENT_INFLIGHT_CREDENTIAL==="1";
++        if(inflight){
++          const savePhoto=page.getByRole("button",{name:"Save replacement photo",exact:true});
++          await savePhoto.press("Enter");
++          await visibleText("Couldn’t upload the replacement. The old photo is still in place. Try again.").waitFor();
++          assert.deepEqual(replacementCounts,{uploads:1,requests:0,commits:0});
++          await savePhoto.press("Enter");
++          for(let i=0;i<100&&replacementCounts.commits<1;i++)await new Promise(r=>setTimeout(r,25));
++          assert.deepEqual(replacementCounts,{uploads:2,requests:1,commits:1});
++          assert.notEqual(photoFixture.ownerUrl,oldPhoto);
++          assert.equal(replacementResponseReleased,false);
++        }
+         await page.route(url=>url.origin===origin&&url.pathname==="/rest/v1/products",async route=>{
+           if(hold&&route.request().method()==="GET"&&/-reauth-2$/.test(route.request().headers().authorization??"")){
+             renewedReads++;await gate;
+@@ -6019,10 +6031,27 @@ test(discoveryPhotoRecovery
+           assert.ok(renewedReads>0);
+           assert.equal(await titleField.count(),0);assert.equal(await frame.count(),0);
+           assert.equal(await page.getByRole("button",{name:"Save replacement photo",exact:true}).count(),0);
+-          assert.deepEqual(replacementCounts,{uploads:0,requests:0,commits:0});
+-        }finally{hold=false;release();}
++          if(inflight){
++            const responseSeen=page.waitForResponse(r=>new URL(r.url()).pathname===replacementRpc&&r.request().method()==="POST");
++            releaseReplacementResponse();await (await responseSeen).finished();
++            await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
++            assert.equal(await frame.count(),0);assert.equal(await titleField.count(),0);
++            assert.deepEqual(replacementCounts,{uploads:2,requests:1,commits:1});
++          }else assert.deepEqual(replacementCounts,{uploads:0,requests:0,commits:0});
++        }finally{hold=false;release();if(inflight)releaseReplacementResponse();}
+         await titleField.waitFor();await frame.waitFor();
+         assert.equal(await titleField.inputValue(),title);assert.deepEqual(await previewBytes(),initial);
++        if(inflight){
++          const check=page.getByRole("button",{name:"Check replacement photo",exact:true});
++          await check.waitFor();assert.equal(await page.getByRole("button",{name:"Save replacement photo",exact:true}).count(),0);
++          assert.deepEqual(replacementCounts,{uploads:2,requests:1,commits:1});
++          await check.press("Enter");await visibleText("The latest photo doesn’t confirm this replacement. Nothing was submitted again.").waitFor();
++          assert.equal(await frame.count(),1);await check.press("Enter");await visibleText("Found the replacement photo. Nothing was saved again.").waitFor();
++          assert.equal(await frame.count(),0);assert.equal(await titleField.inputValue(),title);assert.equal(replacementReadbacks,2);
++          assert.deepEqual(replacementCounts,{uploads:2,requests:1,commits:1});assert.deepEqual(failures,[]);
++          console.log("Owner photo replacement: retired dispatched receipt requires current owner readback; never resubmitted.");
++          return;
++        }
+         assert.deepEqual(replacementCounts,{uploads:0,requests:0,commits:0});
+         await page.getByRole("button",{name:"Clear replacement selection",exact:true}).press("Enter");
+         await visibleText("Replacement selection cleared. The current photo is unchanged.").waitFor();

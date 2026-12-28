@@ -22,29 +22,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Owner retired in-flight applied and deliberate edit Chromium
+          - group: Retired replacement receipt Chromium
             engine: chromium
             mode: app
-            suites: "editRetiredInflightApplied creatorPostContextEditReview"
-          - group: Owner retired in-flight applied and deliberate edit WebKit
+            suites: "mockReplacementInflightCredential"
+          - group: Retired replacement receipt WebKit
             engine: webkit
             mode: app
-            suites: "webkitEditRetiredInflightApplied webkitCreatorPostContextAttachViewer"
-          - group: Owner retired in-flight unapplied and explicit retry Chromium
-            engine: chromium
-            mode: app
-            suites: "editRetiredInflightUnapplied editCredentialReadRetry"
-          - group: Owner retired in-flight unapplied and explicit retry WebKit
-            engine: webkit
-            mode: app
-            suites: "webkitEditRetiredInflightUnapplied webkitEditCredentialReadRetry"
-          - group: Owner in-flight receipt and policy safeguards
+            suites: "webkitMockReplacementInflightCredential"
+          - group: Photo replacement and owner receipt policies
             engine: none
             mode: policy
-            suites: ""
-          - group: Native owner text receipt source boundaries
-            engine: none
-            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -53,11 +41,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 302 exact pinned synthetic source verifications
+      - name: Replay 303 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 ce5d58bdbc2cd5e57249c179084916ec2db9d5ab06fcd98181d114b5cb3370fe --count 302
+          python3 bbt-ci/replay/replay.py --sha256 02285c1b503cf40a0f6e29fdb6549eea80a6f9914bee935a0a4905ac6096f5c5 --count 303
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
