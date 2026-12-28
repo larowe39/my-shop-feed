@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 331,
+    "name": "Verify device-local collection name feature-off and exact promotion gate",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/collection-name-feature-off\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"686eb676425003b29bda6619b6561125c826c796\" and m[\"baseSource\"]==\"b25eb4527f0f6c4c932da83c98b7ed98044f038b\"\nassert m[\"baseOverlaySha256\"]==\"58847d1727b50d076419f64b5d8e7ece39f9c40e636dc74a4a8a00564a781136\"\nassert len(m[\"files\"])==5 and sha(patch)==m[\"patchSha256\"]==\"b0bcb4b1c9058a18cf22a559cccba8fe19e16dd6f615b38ea892e33fed327455\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact device-local collection name feature-off and exact promotion gate overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "b150b3fce94b07f6c1cee992d3b3b4c7b1c57f4761e31caf3ee6d2439e00dfda"
+  }
+]

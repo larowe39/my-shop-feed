@@ -1,0 +1,159 @@
+diff --git a/scripts/assess-pilot-flag-plan.mjs b/scripts/assess-pilot-flag-plan.mjs
+index 6bbf10a0..21d5b821 100644
+--- a/scripts/assess-pilot-flag-plan.mjs
++++ b/scripts/assess-pilot-flag-plan.mjs
+@@ -230,7 +230,7 @@ export const featurePlan=Object.freeze({
+     check:"Independently reviewed, digest-pinned approved Staging bytes only, signed-in disposable accounts, both block directions, session revoke and withdrawal; no raw Storage URL, no public bucket, no guest access."},
+   cloudPrivateCollections:{flags:[...gallery,...discover,...categories,f("PRIVATE_CLOUD_COLLECTIONS"),f("FEED_COLLECTION_HOLD"),f("DISCOVER_COLLECTION_HOLD"),f("CATEGORY_PHOTO_GESTURES"),f("CATEGORY_COLLECTION_HOLD")],
+     web:[f("DISCOVER_COLLECTION_WEB_DRAG"),f("FEED_COLLECTION_WEB_DRAG")],native:[f("NATIVE_GRID_DOUBLE_TAP_LIKE")],
+-    meta:["private_collection_metadata_ready"],check:"Account-private collection sync, explicit device import only, lost receipt and conflict recovery, exact same-viewer renewal or collection surface remount retains uncertainty until a deliberate check or exact retry; sign-out/account switch retires the old receipt; no cross-account reads or Save/Like changes. Live authorization and device verification required."},
++    meta:["private_collection_metadata_ready"],check:"Account-private collection sync, explicit device import only, lost receipt and conflict recovery, exact same-viewer renewal or collection surface remount retains uncertainty until a deliberate check or exact retry; sign-out/account switch retires the old receipt; local/optional-cloud name validation precedes writes, no cross-account reads or Save/Like changes. Live authorization and device verification required."},
+   ownerGallery:{flags:gallery,check:"Posts, Collections, Saved separate; private direct read, edit older row and account switch."},
+   // A whole public-photo gesture candidate needs the separate native second-contact
+   // drag switch and the detail, tagged gallery and history surface switches.
+diff --git a/scripts/assess-private-pilot-evidence.mjs b/scripts/assess-private-pilot-evidence.mjs
+index e732deab..30d1576b 100644
+--- a/scripts/assess-private-pilot-evidence.mjs
++++ b/scripts/assess-private-pilot-evidence.mjs
+@@ -352,9 +352,9 @@ export const reviewProfiles=Object.freeze({
+     device:["reviewedViewerPhotoBothDisposableAccounts","reviewedViewerPhotoWithdrawnAndBlocked","reviewedViewerPhotoSessionRevocation","reviewedViewerPhotoByteReplacement","reviewedViewerPhotoNoRawStorage"],
+   },
+   cloudPrivateCollections:{
+-    features:["cloudPrivateCollections"],groups:[],suites:["cloudPrivateCollectionsCrossDevice","cloudPrivateCollectionsImportConflict","cloudPrivateCollectionsDrag","gatedCategorySelectionPreservesPrivateCollection","cloudCollectionHeldAppliedRenewal","webkitCloudCollectionHeldAppliedRenewal","cloudCollectionHeldUnappliedRenewal","webkitCloudCollectionHeldUnappliedRenewal","cloudCollectionHeldSignOut","webkitCloudCollectionHeldSignOut","cloudCollectionHeldAccountSwitch","webkitCloudCollectionHeldAccountSwitch","cloudCollectionHeldAppliedRemount","webkitCloudCollectionHeldAppliedRemount","cloudCollectionHeldUnappliedRemount","webkitCloudCollectionHeldUnappliedRemount","cloudPrivateCollectionPendingCheck","cloudPrivateCollectionPendingDismissRemount"],
+-    nativeSources:["app/(tabs)/profile.tsx","app/category/[category].tsx","components/ProfileCollections.tsx","components/SavedListControls.tsx","hooks/use-cloud-saved-photo-lists.ts","hooks/use-saved-photo-lists.ts","lib/privateCloudCollectionSnapshot.ts","lib/privateCloudCollectionTransport.ts","lib/privateCloudCollectionsApp.ts","hooks/AuthContext.tsx","lib/authSessionContinuity.ts","lib/privateCollectionReceiptLane.ts","components/FeedSavedPhotoOrganizer.tsx","components/SavedCollection.tsx","components/SavedPhotoDetailOrganizer.tsx"],
+-    device:["privateCollectionOwnerOnlyLiveAuthorization","privateCollectionCrossDeviceLive","privateCollectionImportAndConflictLive","privateCollectionDeleteCascadeLive","privateCollectionOffKeepsLocal","physicalCollectionRenewedReceiptAndSignOut","physicalCollectionSurfaceRemountReceipt"],
++    features:["cloudPrivateCollections"],groups:[],suites:["cloudPrivateCollectionsCrossDevice","cloudPrivateCollectionsImportConflict","cloudPrivateCollectionsDrag","gatedCategorySelectionPreservesPrivateCollection","cloudCollectionHeldAppliedRenewal","webkitCloudCollectionHeldAppliedRenewal","cloudCollectionHeldUnappliedRenewal","webkitCloudCollectionHeldUnappliedRenewal","cloudCollectionHeldSignOut","webkitCloudCollectionHeldSignOut","cloudCollectionHeldAccountSwitch","webkitCloudCollectionHeldAccountSwitch","cloudCollectionHeldAppliedRemount","webkitCloudCollectionHeldAppliedRemount","cloudCollectionHeldUnappliedRemount","webkitCloudCollectionHeldUnappliedRemount","cloudPrivateCollectionPendingCheck","cloudPrivateCollectionPendingDismissRemount","cloudCollectionNameValidation","webkitCloudCollectionNameValidation","localCollectionNameValidation","webkitLocalCollectionNameValidation"],
++    nativeSources:["app/(tabs)/profile.tsx","app/category/[category].tsx","components/ProfileCollections.tsx","components/SavedListControls.tsx","hooks/use-cloud-saved-photo-lists.ts","hooks/use-saved-photo-lists.ts","lib/privateCloudCollectionSnapshot.ts","lib/privateCloudCollectionTransport.ts","lib/privateCloudCollectionsApp.ts","hooks/AuthContext.tsx","lib/authSessionContinuity.ts","lib/privateCollectionReceiptLane.ts","components/FeedSavedPhotoOrganizer.tsx","components/SavedCollection.tsx","components/SavedPhotoDetailOrganizer.tsx","lib/privateCollectionName.ts","lib/savedPhotoListStore.ts"],
++    device:["privateCollectionOwnerOnlyLiveAuthorization","privateCollectionCrossDeviceLive","privateCollectionImportAndConflictLive","privateCollectionDeleteCascadeLive","privateCollectionOffKeepsLocal","physicalCollectionRenewedReceiptAndSignOut","physicalCollectionSurfaceRemountReceipt","physicalCollectionNameValidation"],
+   },
+   reviewedFoodOfficialSources:{features:["officialProductReference","localReviewedFoodBarcode"],groups:[],suites:["officialFoodSourceChoices","officialFoodSourceDisabled","officialRedBullEditionSourcePublish","reviewedPackageOfficialSourceBuyerJourney"],nativeSources:[],device:["physicalFoodSourceChoiceOnly","physicalFoodSourceChangeAndOff","physicalFoodSourcePublishedByCreator"]},
+   officialBoschProductReference:{features:["accountGate","officialProductReference","creatorManufacturerModel"],groups:[],suites:["officialBoschSourceChoices","officialBoschSourceDisabled","manufacturerBoschSourcePublish"],nativeSources:["app/(tabs)/upload.tsx","lib/officialProductSource.ts","components/TaggedUploadFields.tsx","lib/reviewedManufacturerModelText.ts","lib/uploadCatalog.ts"],device:["physicalBoschExactModelReview","physicalBoschProductPageChoiceAndChange","physicalBoschSourcePublishedByCreator"],nativeDevice:["nativeVisionSwiftCompiledAndLinked","nativeVisionModuleInstalled"]},
+@@ -1071,6 +1071,7 @@ const deviceInstructions=Object.freeze({
+   physicalFoodStorageSafariLocalRecognition:"Observe local label processing only in the exact physical Safari candidate; never equate synthetic worker readings or desktop browser checks with the actual phone result.",
+   physicalCollectionRenewedReceiptAndSignOut:"In a separately authorized disposable collection pilot, verify a held write is reconciled only after a fresh current-account check or deliberate exact retry; full sign-out and account switch retire the old receipt and editor. Do not fabricate a lost write against live data.",
+   physicalCollectionSurfaceRemountReceipt:"In a separately authorized disposable pilot, verify navigating between collection surfaces never silently confirms or discards a pending mutation, and that another collection action is blocked until a deliberate check or exact retry. Do not fabricate a lost write against live data.",
++  physicalCollectionNameValidation:"In an authorized disposable pilot, verify Profile and photo organizer explain overlong or reserved names before saving; valid names normalize identically with cloud sync off or separately on. Confirm no extra mutation, Save or Like.",
+   signedInPrivateLedgerSubmission:"Use a disposable signed-in tester to submit a permitted nonsensitive feedback fixture.",
+   otherAccountCannotReadLedger:"Use a different authorized account to verify it cannot read another tester's feedback.",
+   authorizedOperatorLedgerReview:"Confirm only the separately authorized operator can review the disposable Ledger submission.",
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index adc7e0a1..8d389d61 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1340,6 +1340,8 @@ const baseSuites = Object.freeze({
+   touchCollectionAccountBoundary: { PENCHANT_SMOKE_FEED_COLLECTION_HOLD: "1", PENCHANT_SMOKE_FEED_COLLECTION_OWNER_SWITCH: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   touchCollectionLocalReadRetirement:{PENCHANT_SMOKE_FEED_COLLECTION_HOLD:"1",PENCHANT_SMOKE_FEED_COLLECTION_OWNER_SWITCH:"1",PENCHANT_SMOKE_COLLECTION_LOCAL_READ_SCOPE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   touchCategoryToProfileCollection: { PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD: "1", PENCHANT_SMOKE_PROFILE_COLLECTIONS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  localCollectionNameValidation:{PENCHANT_SMOKE_INDEPENDENT_COLLECTIONS:"1",PENCHANT_SMOKE_COLLECTION_NAME_VALIDATION:"local",PENCHANT_SMOKE_FEED_COLLECTION_HOLD:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitLocalCollectionNameValidation:{PENCHANT_SMOKE_INDEPENDENT_COLLECTIONS:"1",PENCHANT_SMOKE_COLLECTION_NAME_VALIDATION:"local",PENCHANT_SMOKE_FEED_COLLECTION_HOLD:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   cloudCollectionNameValidation:{PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_COLLECTION_NAME_VALIDATION:"1",PENCHANT_SMOKE_FEED_COLLECTION_HOLD:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitCloudCollectionNameValidation:{PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_COLLECTION_NAME_VALIDATION:"1",PENCHANT_SMOKE_FEED_COLLECTION_HOLD:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   cloudPrivateCollectionsDrag:{PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-assess-private-pilot-evidence.mjs b/scripts/test-assess-private-pilot-evidence.mjs
+index 7f6dbd27..6eeeec63 100644
+--- a/scripts/test-assess-private-pilot-evidence.mjs
++++ b/scripts/test-assess-private-pilot-evidence.mjs
+@@ -326,9 +326,12 @@ test("cloud collections require exact fixture flag, local browser proofs, metada
+  assert.ok(pending.next.physicalDevice.includes("privateCollectionDeleteCascadeLive"));
+  assert.ok(pending.next.browserSuites.includes("cloudPrivateCollectionsCrossDevice"));
+  assert.ok(pending.next.browserSuites.includes("cloudPrivateCollectionsImportConflict"));
+- for(const name of ["cloudCollectionHeldAppliedRenewal","webkitCloudCollectionHeldAppliedRenewal","cloudCollectionHeldUnappliedRenewal","webkitCloudCollectionHeldUnappliedRenewal","cloudCollectionHeldSignOut","webkitCloudCollectionHeldSignOut","cloudCollectionHeldAccountSwitch","webkitCloudCollectionHeldAccountSwitch","cloudCollectionHeldAppliedRemount","webkitCloudCollectionHeldAppliedRemount","cloudCollectionHeldUnappliedRemount","webkitCloudCollectionHeldUnappliedRemount","cloudPrivateCollectionPendingCheck","cloudPrivateCollectionPendingDismissRemount"])assert.ok(pending.next.browserSuites.includes(name),name);
++ for(const name of ["cloudCollectionHeldAppliedRenewal","webkitCloudCollectionHeldAppliedRenewal","cloudCollectionHeldUnappliedRenewal","webkitCloudCollectionHeldUnappliedRenewal","cloudCollectionHeldSignOut","webkitCloudCollectionHeldSignOut","cloudCollectionHeldAccountSwitch","webkitCloudCollectionHeldAccountSwitch","cloudCollectionHeldAppliedRemount","webkitCloudCollectionHeldAppliedRemount","cloudCollectionHeldUnappliedRemount","webkitCloudCollectionHeldUnappliedRemount","cloudPrivateCollectionPendingCheck","cloudPrivateCollectionPendingDismissRemount","cloudCollectionNameValidation","webkitCloudCollectionNameValidation","localCollectionNameValidation","webkitLocalCollectionNameValidation"])assert.ok(pending.next.browserSuites.includes(name),name);
+  assert.ok(pending.next.nativeSources.includes("lib/authSessionContinuity.ts"));
+  assert.ok(pending.next.nativeSources.includes("lib/privateCollectionReceiptLane.ts"));
++ assert.ok(pending.next.nativeSources.includes("lib/privateCollectionName.ts"));
++ assert.ok(pending.next.nativeSources.includes("lib/savedPhotoListStore.ts"));
++ assert.ok(pending.next.physicalDevice.includes("physicalCollectionNameValidation"));
+  assert.ok(pending.next.nativeSources.includes("components/FeedSavedPhotoOrganizer.tsx"));
+  assert.ok(pending.next.physicalDevice.includes("physicalCollectionSurfaceRemountReceipt"));
+  assert.ok(pending.next.physicalDevice.includes("physicalCollectionRenewedReceiptAndSignOut"));
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 0afcac67..ed5497b1 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -2108,7 +2108,7 @@ test(discoveryPhotoRecovery
+     if(privatePhotoContrast||actionPanelDark)await page.emulateMedia({colorScheme:"dark"});
+     const collectionReceiptWebKit=appWebKit&&["applied","unapplied","signout","switch","remount-applied","remount-unapplied"].includes(process.env.PENCHANT_SMOKE_CLOUD_COLLECTION_RENEWED_RECEIPT);
+     const rotationWebKit=appWebKit&&process.env.PENCHANT_SMOKE_ORGANIZER_SCOPE_ROTATION==="1";
+-    const collectionNameValidation=process.env.PENCHANT_SMOKE_COLLECTION_NAME_VALIDATION==="1";
++    const collectionNameValidation=["1","local"].includes(process.env.PENCHANT_SMOKE_COLLECTION_NAME_VALIDATION);
+     const traceFixtureModules=rotationWebKit||collectionReceiptWebKit||appWebKit&&collectionNameValidation;
+     const rotationTrace={failed:[],badResponses:[],pageErrors:[]};
+     let rotationPhase="created page";
+@@ -14744,7 +14744,26 @@ test(discoveryPhotoRecovery
+         await signInFromProfile();
+       }
+       if(collectionNameValidation){
+-        assert.ok(cloudCollectionFixture);
++        const localNameValidation=process.env.PENCHANT_SMOKE_COLLECTION_NAME_VALIDATION==="local";
++        assert.equal(!!cloudCollectionFixture,!localNameValidation);
++        const storageKey="penchant.saved-photo-lists.v1."+commerceCreatorId;
++        const otherStorageKey="penchant.saved-photo-lists.v1."+commerceBuyerId;
++        let forbiddenCloudCalls=0;
++        if(localNameValidation){
++          // This is an isolated account-scoped device fixture only. Refuse
++          // any cloud collection RPC and count only the exact local list key.
++          await page.route(u=>u.origin===origin&&/\/rest\/v1\/rpc\/(?:read|write)_private_photo_collections_v1$/.test(u.pathname),route=>{forbiddenCloudCalls++;return route.abort();});
++          await page.evaluate(key=>{
++            if(sessionStorage.getItem(key)!==null)throw Error("Expected a new synthetic tab-local collection document");
++            const original=Storage.prototype.setItem;window.fixtureCollectionNameWrites=0;
++            Storage.prototype.setItem=function(k,v){if(this===sessionStorage&&k===key)window.fixtureCollectionNameWrites++;return original.call(this,k,v);};
++          },storageKey);
++        }
++        const readCurrent=()=>localNameValidation?page.evaluate(key=>{
++          const raw=sessionStorage.getItem(key);
++          return {revision:String(window.fixtureCollectionNameWrites),document:raw?JSON.parse(raw):{nextId:1,lists:[]}};
++        },storageKey):cloudCollectionFixture.readFor(commerceCreatorId);
++        const writes=()=>localNameValidation?page.evaluate(()=>window.fixtureCollectionNameWrites):Promise.resolve(cloudCollectionFixture.requests.filter(r=>r.writing).length);
+         const button=name=>page.getByRole("button",{name,exact:true});
+         const text=name=>page.getByRole("textbox",{name,exact:true});
+         if(appWebKit)await page.waitForLoadState("networkidle");
+@@ -14759,15 +14778,15 @@ test(discoveryPhotoRecovery
+         };
+         await checkName(profileName,create,"Fixture collection receipt after renewal","Use 36 characters or fewer.");
+         await checkName(profileName,create,"All Saved","Choose a different name; this one is reserved.");
+-        assert.equal(cloudCollectionFixture.requests.filter(r=>r.writing).length,0);
++        assert.equal(await writes(),0);
+         const boundary="x".repeat(36);await profileName.fill(boundary);assert.equal(await create.isEnabled(),true);await create.tap();
+         await button("Open private list: "+boundary).waitFor();
+-        let current=await cloudCollectionFixture.readFor(commerceCreatorId);assert.equal(current.revision,"1");assert.equal(current.document.lists[0].name,boundary);
++        let current=await readCurrent();assert.equal(current.revision,"1");assert.equal(current.document.lists[0].name,boundary);
+         await button("Open private list: "+boundary).tap();await button("Rename this list").tap();
+         const rename=button("Save list name");await checkName(profileName,rename,"y".repeat(37),"Use 36 characters or fewer.");
+-        assert.equal(cloudCollectionFixture.requests.filter(r=>r.writing).length,1);
++        assert.equal(await writes(),1);
+         await profileName.fill("Renamed fixture list");await rename.tap();await button("Open private list: Renamed fixture list").waitFor();
+-        current=await cloudCollectionFixture.readFor(commerceCreatorId);assert.equal(current.revision,"2");
++        current=await readCurrent();assert.equal(current.revision,"2");
+         await page.getByRole("tab",{name:/Feed$/}).tap();await page.waitForURL(origin+"/");
+         if(appWebKit)await page.waitForLoadState("networkidle");
+         await page.getByRole("button",{name:"View details for "+fixtureTitle,exact:true}).press("Shift+F10");
+@@ -14777,12 +14796,25 @@ test(discoveryPhotoRecovery
+         const input=dialog.getByRole("textbox",{name:"Name for the new private list",exact:true}),submit=dialog.getByRole("button",{name:"Create list and add photo",exact:true});
+         await checkName(input,submit,"z".repeat(37),"Use 36 characters or fewer.");
+         await checkName(input,submit,"All Saved Photos","Choose a different name; this one is reserved.");
+-        assert.equal(cloudCollectionFixture.requests.filter(r=>r.writing).length,2);
++        assert.equal(await writes(),2);
+         await input.fill("Photo collection");assert.equal(await submit.isEnabled(),true);await submit.tap();
+         await dialog.getByRole("button",{name:"Remove from list: Photo collection",exact:true}).waitFor();
+-        current=await cloudCollectionFixture.readFor(commerceCreatorId);
++        current=await readCurrent();
+         assert.equal(current.revision,"3");assert.deepEqual(current.document.lists,[{id:1,name:"Renamed fixture list",photoIds:[]},{id:2,name:"Photo collection",photoIds:[productId]}]);
+-        assert.equal(cloudCollectionFixture.requests.filter(r=>r.writing).length,3);assert.equal(state.saveWrites+state.likeWrites,0);
++        assert.equal(await writes(),3);assert.equal(state.saveWrites+state.likeWrites,0);
++        if(localNameValidation){
++          assert.equal(forbiddenCloudCalls,0);
++          assert.equal(await page.evaluate(key=>sessionStorage.getItem(key),otherStorageKey),null);
++          assert.equal(await page.getByRole("button",{name:"Check collection change",exact:true}).count(),0);
++          await dialog.getByRole("button",{name:"Done organizing",exact:true}).tap();await dialog.waitFor({state:"hidden"});
++          await page.getByRole("tab",{name:/Profile$/}).tap();await page.waitForURL(origin+"/profile");
++          if(appWebKit)await page.waitForLoadState("networkidle");
++          await page.getByRole("tab",{name:"Collections",exact:true}).tap();
++          await button("Open private list: Photo collection").tap();
++          await button("Open "+fixtureTitle).waitFor();
++          assert.equal(await writes(),3,"returning local reader never rewrites stored list");
++          assert.equal(forbiddenCloudCalls,0);
++        }
+         if(appWebKit){await page.waitForLoadState("networkidle");assert.deepEqual(rotationTrace.failed,[]);assert.deepEqual(rotationTrace.badResponses,[]);assert.deepEqual(rotationTrace.pageErrors,[]);}
+         assert.deepEqual(failures,[]);return;
+       }
