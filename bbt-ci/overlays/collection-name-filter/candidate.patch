@@ -1,0 +1,484 @@
+diff --git a/components/CollectionNameFilter.tsx b/components/CollectionNameFilter.tsx
+new file mode 100644
+index 0000000..68d730c
+--- /dev/null
++++ b/components/CollectionNameFilter.tsx
+@@ -0,0 +1,26 @@
++import React,{useRef} from "react";
++import {Platform,Pressable,StyleSheet,Text,TextInput,View} from "react-native";
++import {useAppearanceStyles} from "../hooks/PenchantAppearance";
++import {PenchantNavIcon} from "./PenchantNavIcon";
++export function CollectionNameFilter({value,onChange,editable=true,empty}:{value:string;onChange:(value:string)=>void;editable?:boolean;empty:boolean}){
++ const {styles,color,themedText}=useAppearanceStyles(baseStyles);
++ const input=useRef<React.ComponentRef<typeof TextInput>>(null);
++ return <View style={styles.section}>
++   <View style={styles.field}>
++     <PenchantNavIcon name="search-outline" size={16} color={color("#666")} accessible={false}/>
++     <TextInput ref={input} value={value} onChangeText={onChange} editable={editable}
++       accessibilityLabel="Search collections by name" placeholder="Search collections…" placeholderTextColor={color("#777")}
++       autoCapitalize="none" autoCorrect={false} maxLength={72} returnKeyType="search" style={themedText(styles.input)}/>
++     {!!value&&<Pressable accessibilityRole="button" accessibilityLabel="Clear collection name search" disabled={!editable}
++       onPress={()=>{if(Platform.OS==="web")input.current?.focus();onChange("");}} style={styles.clear}>
++       <PenchantNavIcon name="close-circle" size={16} color={color("#666")} accessible={false}/>
++     </Pressable>}
++   </View>
++   {empty&&<Text accessibilityLiveRegion="polite" style={themedText(styles.note)}>No collections match this name. Clear search to see all collections.</Text>}
++ </View>;
++}
++const baseStyles=StyleSheet.create({
++ section:{gap:6},field:{flexDirection:"row",alignItems:"center",gap:8,borderWidth:1,borderColor:"#D6E2D8",borderRadius:9,backgroundColor:"#f5f5f5",paddingLeft:10,paddingRight:4,minHeight:44},
++ input:{flex:1,minWidth:0,minHeight:44,paddingVertical:0,color:"#111",fontSize:14},clear:{minHeight:44,minWidth:44,alignItems:"center",justifyContent:"center"},
++ note:{color:"#46584D",lineHeight:20,fontSize:13},
++});
+diff --git a/components/CollectionWebDrag.tsx b/components/CollectionWebDrag.tsx
+index bbc7526..8b8d8b8 100644
+--- a/components/CollectionWebDrag.tsx
++++ b/components/CollectionWebDrag.tsx
+@@ -23,6 +23,7 @@ export function useCollectionWebDrag(
+ ) {
+   const [display, setDisplay] = useState<{ current: CollectionTouch; overId: number | null } | null>(null);
+   const drop = useRef(onDrop);
++  const cancelCurrent=useRef<()=>void>(()=>{});
+   const scopeRef=useRef(scope),priorStart=useRef<{start:object;scope:object|undefined;retired?:boolean}|null>(null);
+   useLayoutEffect(() => { drop.current = onDrop;scopeRef.current=scope; }, [onDrop,scope]);
+   useEffect(() => {
+@@ -32,6 +33,7 @@ export function useCollectionWebDrag(
+     let drag = beginCollectionDrag(start);
+     let rawContact:number|null=null;
+     const clear = () => { drag = null; setDisplay(null); };
++    cancelCurrent.current=clear;
+     const element = () => {
+       const view: unknown = panelRef.current;
+       return view instanceof HTMLElement ? view : null;
+@@ -74,6 +76,7 @@ export function useCollectionWebDrag(
+     document.addEventListener("keydown", keyDown, true);
+     window.addEventListener("blur", clear);
+     return () => {
++      if(cancelCurrent.current===clear)cancelCurrent.current=()=>{};
+       document.removeEventListener("touchmove", move, true);
+       document.removeEventListener("touchend", release, true);
+       document.removeEventListener("touchstart", interrupt, true);
+@@ -83,7 +86,7 @@ export function useCollectionWebDrag(
+       window.removeEventListener("blur", clear);
+     };
+   }, [panelRef, start,scope]);
+-  return display;
++  return {display,cancel:()=>cancelCurrent.current()};
+ }
+ 
+ export function CollectedPhotoDragGhost({ point, source }: { point: CollectionTouch; source: import("react-native").ImageSourcePropType }) {
+diff --git a/components/ProfileCollections.tsx b/components/ProfileCollections.tsx
+index 359061a..eaa8bba 100644
+--- a/components/ProfileCollections.tsx
++++ b/components/ProfileCollections.tsx
+@@ -1,3 +1,5 @@
++import {CollectionNameFilter} from "./CollectionNameFilter";
++import {collectionNameFilterEnabled,filterNamedCollections,MIN_COLLECTION_NAME_FILTER_LISTS,currentNamedCollectionTarget} from "../lib/collectionNameFilter";
+ import {CategorySearchBar} from "./CategorySearchBar";
+ import {prepareCollectionPhotoSearch} from "../lib/collectionPhotoSearch";
+ import {normalizeSearchQuery} from "../lib/searchRanking";
+@@ -43,6 +45,27 @@ export function ProfileCollections({ accountId, products, photosReady, photosFai
+   const visualOverview=collectionOverviewEnabled({flag:process.env.EXPO_PUBLIC_PENCHANT_COLLECTION_OVERVIEW,
+     accountRequired:process.env.EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT,backend:process.env.EXPO_PUBLIC_SUPABASE_URL,key:process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,independent});
+   const overviewReady=visualOverview&&!lists.activeList&&lists.phase==="ready"&&photosReady&&focused&&foreground&&!!marker;
++  const nameFilterEnabled=visualOverview&&!!marker&&collectionNameFilterEnabled({flag:process.env.EXPO_PUBLIC_PENCHANT_COLLECTION_NAME_FILTER,
++    accountRequired:process.env.EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT,backend:process.env.EXPO_PUBLIC_SUPABASE_URL,key:process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,independent});
++  const nameScope=useMemo(()=>({}),[accountId,marker,nameFilterEnabled]);
++  const [nameQueryState,setNameQueryState]=useState<{scope:object;value:string}>({scope:nameScope,value:""});
++  const nameQuery=nameFilterEnabled&&nameQueryState.scope===nameScope?nameQueryState.value:"";
++  const nameActionScope=useMemo(()=>({}),[nameScope,nameQueryState,focused,foreground,lists.phase,lists.activeList?.id,lists.pending]);
++  const nameInputScope=useMemo(()=>({}),[nameScope,focused,foreground,lists.phase,lists.activeList?.id]);
++  const currentNameAction=useRef<object|null>(null),currentNameInput=useRef<object|null>(null);
++  useLayoutEffect(()=>{currentNameInput.current=nameInputScope;return()=>{if(currentNameInput.current===nameInputScope)currentNameInput.current=null;};},[nameInputScope]);
++  useLayoutEffect(()=>{currentNameAction.current=nameActionScope;return()=>{if(currentNameAction.current===nameActionScope)currentNameAction.current=null;};},[nameActionScope]);
++  useLayoutEffect(()=>{setNameQueryState(current=>current.scope===nameScope?current:{scope:nameScope,value:""});},[nameScope]);
++  const changeNameQuery=(value:string)=>{
++    if(!nameFilterEnabled||!focused||!foreground||lists.phase!=="ready"||lists.activeList||currentNameInput.current!==nameInputScope)return;
++    currentNameAction.current=null;setNameQueryState({scope:nameScope,value});
++  };
++  const chooseOverviewCollection=(id:number)=>{
++    if(!nameFilterEnabled){lists.setSelected(id);return;}
++    if(!focused||!foreground||lists.activeList||!currentNamedCollectionTarget(lists.lists,nameQuery,id,nameActionScope,currentNameAction.current))return;
++    lists.setSelected(id);
++  };
++
+   const coverVisibility={withheld,canShowSeller};
+   const checkCovers=overviewReady&&(signedInOlder||strictCollectionPointRead);
+   const coverTargets=checkCovers?collectionCoverTargets(lists.lists,strictCollectionPointRead?[]:products,coverVisibility):[];
+@@ -50,6 +73,7 @@ export function ProfileCollections({ accountId, products, photosReady, photosFai
+   const coverScope=useMemo(()=>({}),[accountId,marker,focused,foreground,overviewReady]);
+   const coverEpoch=useGestureEpoch(coverScope);
+   const coverRows=collectionOverviewRows(lists.lists,overviewReady&&!strictCollectionPointRead?products:[],overviewReady&&coverOlder.status==="ready"?coverOlder.products:[],coverVisibility);
++  const namedCoverRows=nameFilterEnabled?filterNamedCollections(coverRows,nameQuery):coverRows;
+   useFocusEffect(useCallback(() => {
+     setFocused(true);
+     void load.current();
+@@ -122,7 +146,8 @@ export function ProfileCollections({ accountId, products, photosReady, photosFai
+       <SavedListControls state={lists} onChoose={lists.setSelected} standalone independent={independent} visualOverview={visualOverview} />
+       {lists.phase === "ready" && !lists.activeList && (
+         visualOverview&&lists.lists.length?<>
+-          <CollectionOverview cards={coverRows} onChoose={lists.setSelected} epoch={coverEpoch}
++          {nameFilterEnabled&&(lists.lists.length>=MIN_COLLECTION_NAME_FILTER_LISTS||!!nameQuery)&&<CollectionNameFilter value={nameQuery} onChange={changeNameQuery} empty={namedCoverRows.length===0&&!!nameQuery}/>}
++          <CollectionOverview cards={namedCoverRows} onChoose={chooseOverviewCollection} epoch={coverEpoch}
+             checking={(!photosReady&&!photosFailed)||coverOlder.status==="loading"}/>
+           {photosFailed?<RetryCollectionPhotos label="Retry collection covers" onPress={onRetryPhotos}/>:
+             coverOlder.status==="error"?<RetryCollectionPhotos label="Retry collection covers" onPress={()=>void coverOlder.retry()}/>:null}
+diff --git a/components/SavedListControls.tsx b/components/SavedListControls.tsx
+index abce4ca..7b3c958 100644
+--- a/components/SavedListControls.tsx
++++ b/components/SavedListControls.tsx
+@@ -1,3 +1,5 @@
++import {CollectionNameFilter} from "./CollectionNameFilter";
++import {collectionNameFilterEnabled,filterNamedCollections,MIN_COLLECTION_NAME_FILTER_LISTS,currentNamedCollectionTarget} from "../lib/collectionNameFilter";
+ import {useGestureEpoch} from "../hooks/use-gesture-epoch";
+ import {useAuth} from "../hooks/AuthContext";
+ import {publicCollectionReceiptEnabled,collectionPreviewAllowsActions} from "../lib/publicCollectionReceipt";
+@@ -170,6 +172,9 @@ export function SavedPhotoListPicker({ product, state, onClose, allowCreateList
+   const publicScope=useMemo(()=>({}),[user?.id,session?.access_token,product.id,product.user_id,product.image_url,previewUri,product.moderation?.status,product.moderation?.is_hidden,product.moderation?.is_blurred,publicRequired]);
+   const publicEpoch=useGestureEpoch(publicScope);
+   const publicActorReady=!!user?.id&&!!session?.access_token&&session?.user?.id===user.id;
++  const nameFilterOptIn=collectionNameFilterEnabled({flag:process.env.EXPO_PUBLIC_PENCHANT_COLLECTION_NAME_FILTER,
++    accountRequired:process.env.EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT,backend:process.env.EXPO_PUBLIC_SUPABASE_URL,key:process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,independent})&&!practicePreview;
++  const nameFilterEnabled=nameFilterOptIn&&publicActorReady;
+   const [decodedScope,setDecodedScope]=useState<object|null>(null);
+   const currentPublicScope=useRef<object|null>(null);
+   useLayoutEffect(()=>{currentPublicScope.current=publicScope;return()=>{if(currentPublicScope.current===publicScope)currentPublicScope.current=null;};},[publicScope]);
+@@ -238,7 +243,8 @@ export function SavedPhotoListPicker({ product, state, onClose, allowCreateList
+   useLayoutEffect(() => { actions.current = state; }, [state]);
+   const mounted = useRef(false);
+   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+-  const canMutateCurrent=()=>mounted.current&&mediaReadyRef.current&&(!publicRequired||currentPublicScope.current===publicScope);
++  const canMutateCurrent=()=>mounted.current&&mediaReadyRef.current&&(!publicRequired||currentPublicScope.current===publicScope)&&
++    (!nameFilterOptIn||publicActorReady&&currentPublicScope.current===publicScope);
+   // A cloud mutation has a bounded confirmation window. Closing during it
+   // would retire its captured receipt and let a second surface read stale data.
+   // Keep the picker available for an explicit read-only check or exact retry.
+@@ -256,28 +262,47 @@ export function SavedPhotoListPicker({ product, state, onClose, allowCreateList
+   const changeFromPicker=(action:Parameters<Lists["change"]>[0])=>canStartMutation()?runCloudWork(()=>actions.current.change(action)):Promise.resolve(false);
+   const policy=collectionConfirmationPolicy({cloud:state.cloud,pending:state.pending,unconfirmed:state.hasUnconfirmed,inFlight:cloudWorking,mediaReady});
+   const cloudBusy=policy.cloudBusy,unknownCloud=policy.unknown,mutationDisabled=!policy.mutate;
++
++  const nameScope=useMemo(()=>({}),[publicScope,nameFilterEnabled]);
++  const [nameQueryState,setNameQueryState]=useState<{scope:object;value:string}>({scope:nameScope,value:""});
++  const nameQuery=nameFilterEnabled&&nameQueryState.scope===nameScope?nameQueryState.value:"";
++  const visibleLists=nameFilterEnabled?filterNamedCollections(state.lists,nameQuery):state.lists;
++  const nameActionScope=useMemo(()=>({}),[nameScope,nameQueryState,creating,state.phase,privateReady]);
++  const nameInputScope=useMemo(()=>({}),[nameScope,creating,state.phase,privateReady,cloudBusy,unknownCloud]);
++  const currentNameAction=useRef<object|null>(null),currentNameInput=useRef<object|null>(null);
++  useLayoutEffect(()=>{currentNameAction.current=nameActionScope;return()=>{if(currentNameAction.current===nameActionScope)currentNameAction.current=null;};},[nameActionScope]);
++  useLayoutEffect(()=>{currentNameInput.current=nameInputScope;return()=>{if(currentNameInput.current===nameInputScope)currentNameInput.current=null;};},[nameInputScope]);
++  useLayoutEffect(()=>{setNameQueryState(current=>current.scope===nameScope?current:{scope:nameScope,value:""});},[nameScope]);
++  const nameTarget=(id:number)=>nameFilterOptIn?(nameFilterEnabled?currentNamedCollectionTarget(actions.current.lists,nameQuery,id,nameActionScope,currentNameAction.current):null):actions.current.lists.find(list=>list.id===id)??null;
++
+   const drop = (id:number) => {
+     const current = actions.current;
+-    const list = current.lists.find((choice) => choice.id === id);
++    const list = nameTarget(id);
+     if (!canStartMutation() || !list || current.phase !== "ready" || collectionHasPhoto(list.photoIds,product.id)) return;
+     void changeFromPicker({ kind: "membership", listId: id, photoId: canonicalCollectionPhotoId(product.id), included: true }).then((ok) => {
+       if (ok && canMutateCurrent()) setCreatedName(list.name);
+     });
+   };
+-  const drag = useCollectionWebDrag(dragStart,panel,drop,publicRequired?publicScope:undefined);
++  const dragScope=useMemo(()=>({}),[publicScope,nameActionScope]);
++  const webDrag = useCollectionWebDrag(dragStart,panel,drop,nameFilterOptIn?dragScope:publicRequired?publicScope:undefined);
++  const drag=webDrag.display;
+   const nativeFeature=Platform.OS!=="web"&&process.env.EXPO_PUBLIC_PENCHANT_NATIVE_COLLECTION_DRAG==="1"&&independent;
+-  const nativeEnabled=nativeFeature&&mediaReady&&
++  const nativeEnabled=nativeFeature&&mediaReady&&(!nameFilterOptIn||publicActorReady)&&
+     (reviewedPrivate?!!privateSource:publicRequired?mediaReady:showPreview&&publicDecoded===publicPreviewKey&&!!publicPreviewKey)&&state.phase==="ready"&&!mutationDisabled&&!creating;
+-  const nativeScope=useMemo(()=>({}),[product.id,product.image_url,reviewedPrivate,privateSource,publicPreviewKey,publicRequired?publicScope:null]);
++  const nativeScope=useMemo(()=>({}),[product.id,product.image_url,reviewedPrivate,privateSource,publicPreviewKey,publicRequired?publicScope:null,nameFilterOptIn?nameActionScope:null]);
+   const nativeDrag=useCollectionNativeDrag({enabled:nativeEnabled,scope:nativeScope,
+-    eligibleIds:state.lists.filter(list=>!collectionHasPhoto(list.photoIds,product.id)).map(list=>list.id),onDrop:drop});
++    eligibleIds:visibleLists.filter(list=>!collectionHasPhoto(list.photoIds,product.id)).map(list=>list.id),onDrop:drop});
++  const changeNameQuery=(value:string)=>{
++    if(!nameFilterEnabled||creating||state.phase!=="ready"||!privateReady||cloudBusy||unknownCloud||currentNameInput.current!==nameInputScope)return;
++    currentNameAction.current=null;nativeDrag.cancel();webDrag.cancel();setNameQueryState({scope:nameScope,value});
++  };
+   const close=()=>{
+     if(!currentPolicy().close)return;
+-    nativeDrag.cancel();onClose();
++    nativeDrag.cancel();webDrag.cancel();onClose();
+   };
+   const closeWithoutConfirmation=()=>{
+     if(!currentPolicy().closeWithoutConfirmation)return;
+-    nativeDrag.cancel();onClose();
++    nativeDrag.cancel();webDrag.cancel();onClose();
+   };
+   const closeEditor = () => {
+     initialFocusRetired.current=true;
+@@ -344,6 +369,7 @@ export function SavedPhotoListPicker({ product, state, onClose, allowCreateList
+                           const trimmed = name.normalize("NFKC").trim().replace(/\s+/g, " ");
+                           if (await changeFromPicker({ kind: "create-and-add", name, photoId: canonicalCollectionPhotoId(product.id) })&&canMutateCurrent()) {
+                             setCreatedName(trimmed);
++                            if(nameFilterEnabled)setNameQueryState({scope:nameScope,value:""});
+                             closeEditor();
+                           }
+                         }}>
+@@ -358,7 +384,7 @@ export function SavedPhotoListPicker({ product, state, onClose, allowCreateList
+                   <Pressable ref={createButton} accessibilityRole="button" style={styles.action} disabled={mutationDisabled}
+                     onPress={() => {
+                       if(!canStartMutation())return;
+-                      nativeDrag.cancel();setCreatedName(null);
++                      nativeDrag.cancel();webDrag.cancel();setCreatedName(null);
+                       initialFocusRetired.current=true;focusQueue?.retire();returnFocus.current=null;
+                       editorOrigin.current=focusQueue?document.activeElement:null;
+                       setCreating(true);
+@@ -368,7 +394,9 @@ export function SavedPhotoListPicker({ product, state, onClose, allowCreateList
+                 )}
+               </View>
+             )}
+-            {privateReady && state.phase === "ready" && state.lists.map((list) => {
++            {nameFilterEnabled&&privateReady&&state.phase==="ready"&&!creating&&(state.lists.length>=MIN_COLLECTION_NAME_FILTER_LISTS||!!nameQuery)&&
++              <CollectionNameFilter value={nameQuery} onChange={changeNameQuery} editable={!cloudBusy&&!unknownCloud} empty={!visibleLists.length&&!!nameQuery}/>}
++            {privateReady && state.phase === "ready" && visibleLists.map((list) => {
+               const included = collectionHasPhoto(list.photoIds,product.id);
+               return (
+                 <Pressable ref={nativeFeature?node=>nativeDrag.target(list.id,node):undefined} key={list.id} accessibilityRole="button" disabled={mutationDisabled}
+@@ -376,7 +404,11 @@ export function SavedPhotoListPicker({ product, state, onClose, allowCreateList
+                   accessibilityLabel={`${included ? "Remove from" : "Add to"} list: ${list.name}`}
+                   accessibilityState={{ selected: included, disabled: mutationDisabled }}
+                   style={[styles.pill, (included || drag?.overId === list.id) && styles.selected]}
+-                  onPress={() => {nativeDrag.cancel();void changeFromPicker({ kind: "membership", listId: list.id, photoId: canonicalCollectionPhotoId(product.id), included: !included });}}>
++                  onPress={() => {
++                    const current=nameTarget(list.id);
++                    if(!current||(nameFilterEnabled&&collectionHasPhoto(current.photoIds,product.id)!==included))return;
++                    nativeDrag.cancel();webDrag.cancel();void changeFromPicker({ kind: "membership", listId: list.id, photoId: canonicalCollectionPhotoId(product.id), included: !included });
++                  }}>
+                   <Text style={themedText(styles.actionText)}>{list.name}{included ? " · Added" : ""}</Text>
+                 </Pressable>
+               );
+diff --git a/docs/private-collection-name-filter.md b/docs/private-collection-name-filter.md
+new file mode 100644
+index 0000000..2caaf59
+--- /dev/null
++++ b/docs/private-collection-name-filter.md
+@@ -0,0 +1,25 @@
++# Private collection name search, overview and held-photo picker
++
++A creator with four or more collections can filter them by name in the
++visual Profile overview and the focused-photo organizer. Case and Latin
++accents fold for search, meaningful punctuation and emoji are kept,
++matching collection cards stay in their original order. The search is
++purely local to the already-read account document, never sent, logged or
++stored. It does not change or requery collection membership, save, like
++or photo visibility; only explicit destination selection can change a
++collection. No private names are indexed in global Search.
++
++When the picker filters the destination list, any previous drag is
++retired before the targets reflow: it cannot drop onto a different list
++at the same screen coordinate. The fresh destination must still be
++visible in the current filter and account/photo/input scope. A creator
++can lift their finger and tap a filtered destination; a new picker opens
++with an empty search. Returning from a collection to its overview
++preserves its current account-bound filter; replacing the account or
++credential resets it. Existing cloud confirmation and decoded-media
++checks remain authoritative. New collection creation and explicit
++removal are still available. Feature off retains existing UI.
++
++Candidate only, scoped to explicit independent collection and
++account-required staging/offline fixture flags. No hosted, device or
++deployment authorization.
+diff --git a/lib/collectionNameFilter.ts b/lib/collectionNameFilter.ts
+new file mode 100644
+index 0000000..fe6a760
+--- /dev/null
++++ b/lib/collectionNameFilter.ts
+@@ -0,0 +1,22 @@
++import {olderPublicPhotoLabelPilotEnabled} from "./olderPublicPhotoLabelHydration.ts";
++
++// Names stay on the current account's already-loaded collection document.
++// A filter is display-only: it neither reads more metadata nor reorders or
++// modifies membership. Preserve meaningful symbols (including emoji).
++export const MIN_COLLECTION_NAME_FILTER_LISTS=4;
++export function collectionNameFilterEnabled(o:{flag?:string;accountRequired?:string;backend?:string;key?:string;independent:boolean}){
++ return o.independent&&olderPublicPhotoLabelPilotEnabled({enabled:o.flag,accountRequired:o.accountRequired,backend:o.backend,key:o.key});
++}
++const fold=(value:string)=>value.normalize("NFKD").replace(/(\p{Script=Latin})\p{M}+/gu,"$1").normalize("NFC").toLowerCase().replace(/\s+/gu," ").trim();
++export function normalizedCollectionNameQuery(value:string){return fold(Array.from(value).slice(0,72).join(""));}
++export function filterNamedCollections<T extends {id:number;name:string}>(lists:readonly T[],query:string):readonly T[]{
++ const wanted=normalizedCollectionNameQuery(query).split(" ").filter(Boolean);
++ if(!wanted.length)return lists;
++ return lists.filter(list=>{const name=fold(list.name);return wanted.every(word=>name.includes(word));});
++}
++// Collection-name filtering never selects an ID by position. A visible
++// destination must still belong to the latest explicit query and scope.
++export function currentNamedCollectionTarget<T extends {id:number;name:string}>(lists:readonly T[],query:string,id:number,scope:object,current:object|null){
++ if(current!==scope)return null;
++ return filterNamedCollections(lists,query).find(list=>list.id===id)??null;
++}
+diff --git a/scripts/fixtures/collection-overview-browser.mjs b/scripts/fixtures/collection-overview-browser.mjs
+index 69e493a..a29b746 100644
+--- a/scripts/fixtures/collection-overview-browser.mjs
++++ b/scripts/fixtures/collection-overview-browser.mjs
+@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
+ import {testerEmail,testerPassword,commerceCreatorId,commerceBuyerEmail,commerceBuyerId,sellerId,fixtureAvatarPng} from "./iphone-beta-backend.mjs";
+ 
+ export async function exerciseCollectionOverview({page,origin,mode,state}){
++ const nameFilterOn=mode==="name-filter"||mode==="name-filter-webkit",nameFilterCase=nameFilterOn||mode==="name-filter-off";
+  const id=n=>(mode==="canonical"?"9370ab00":"93700000")+"-0000-4000-8000-"+String(n).padStart(12,"0"),blockedOwner=id(90);
+  const row=(n,title,extra={})=>({id:id(n),title,category:"electronics",brand:"Fixture",price:null,url:null,user_id:sellerId,
+   image_url:origin+"/fixture-collection-overview-"+n+".png",created_at:"2026-12-24T08:00:00Z",catalog_product_id:null,catalog_variant_id:null,
+@@ -41,7 +42,7 @@ export async function exerciseCollectionOverview({page,origin,mode,state}){
+   {id:2,name:"Older inspiration",photoIds:[pending.id,mode==="canonical"?older.id.toUpperCase():older.id]},
+   {id:3,name:"Private only",photoIds:[privateRow.id]},
+   {id:4,name:"Broken cover",photoIds:[broken.id]},
+-  {id:5,name:"Empty ideas",photoIds:[]},
++  {id:5,name:nameFilterCase?"Café ideas":"Empty ideas",photoIds:[]},
+   {id:6,name:"Blocked photos",photoIds:[blocked.id]},
+  ];
+  const storage="penchant.saved-photo-lists.v1."+commerceCreatorId;
+@@ -66,10 +67,77 @@ export async function exerciseCollectionOverview({page,origin,mode,state}){
+  for(const n of [3,4,5,6])await card(n).getByTestId("collection-overview-placeholder-"+n).waitFor();
+  assert.equal(imageReads.includes("/fixture-collection-overview-2.png"),false);
+  assert.equal(imageReads.includes("/fixture-collection-overview-3.png"),false);assert.equal(privateRequests,0);
++ if(nameFilterCase){
++  const input=page.getByRole("textbox",{name:"Search collections by name",exact:true}),baseline=reads.length;
++  if(nameFilterOn){
++   await input.waitFor();await input.fill("cafe");
++   await card(5).waitFor();await card(1).waitFor({state:"hidden"});assert.equal(await page.getByTestId("collection-overview-grid").getByRole("button").count(),1);
++   await input.fill("ideas");await card(1).waitFor();await card(5).waitFor();await card(2).waitFor({state:"hidden"});
++   await input.fill("no matching collection");await text("No collections match this name. Clear search to see all collections.").waitFor();
++   assert.equal(await page.getByTestId("collection-overview-grid").getByRole("button").count(),0);
++   await b("Clear collection name search").press("Enter");await card(2).waitFor();assert.equal(await input.inputValue(),"");
++   assert.equal(reads.length,baseline,"private title filtering must not issue a new collection-member read");
++   assert.deepEqual(await page.evaluate(k=>JSON.parse(sessionStorage.getItem(k)).lists,storage),lists);
++  }else assert.equal(await input.count(),0);
++ }
++
++ if(nameFilterOn){await page.getByRole("textbox",{name:"Search collections by name",exact:true}).fill("older");await card(2).waitFor();await card(1).waitFor({state:"hidden"});}
+  await b("Open private list: Older inspiration").press("Enter");await text("Showing list: Older inspiration").waitFor();await b("Open Older approved cover").waitFor();
+  await b("All collections").press("Enter");await card(2).waitFor();
+- await page.goto(origin+"/profile");await b("Sign Out").press("Enter");await page.getByRole("heading",{name:"PENCHANT · Account required",exact:true}).waitFor();
+- await signin(commerceBuyerEmail);await collections();assert.equal(await card(1).count(),0);assert.equal(await b("Open private list: Workshop ideas").count(),0);
++ if(nameFilterOn){assert.equal(await page.getByRole("textbox",{name:"Search collections by name",exact:true}).inputValue(),"older");assert.equal(await card(1).count(),0);await b("Clear collection name search").press("Enter");await card(1).waitFor();}
++ if(nameFilterCase){
++  await page.goto(origin+"/"+current.id);
++  const surface=page.getByTestId("detail-photo-gesture-surface"),dialog=page.getByRole("dialog");
++  await surface.waitFor();await surface.press("Shift+F10");
++  await dialog.getByText("Organize photo",{exact:true}).waitFor();
++  const pickerSearch=dialog.getByRole("textbox",{name:"Search collections by name",exact:true});
++  const addOlder=dialog.getByRole("button",{name:"Add to list: Older inspiration",exact:true});
++  const removeOlder=dialog.getByRole("button",{name:"Remove from list: Older inspiration",exact:true});
++  const removeWorkshop=dialog.getByRole("button",{name:"Remove from list: Workshop ideas",exact:true});
++  if(nameFilterOn){
++   await pickerSearch.fill("older");await addOlder.waitFor();await removeWorkshop.waitFor({state:"hidden"});
++   assert.equal(await dialog.getByRole("button",{name:/^(Add to|Remove from) list:/}).count(),1);
++   assert.deepEqual(await page.evaluate(k=>JSON.parse(sessionStorage.getItem(k)).lists,storage),lists);
++  }else assert.equal(await pickerSearch.count(),0);
++  await addOlder.click();await removeOlder.waitFor();
++  const added=structuredClone(lists);added[1].photoIds.push(current.id);
++  assert.deepEqual(await page.evaluate(k=>JSON.parse(sessionStorage.getItem(k)).lists,storage),added);
++  await dialog.getByRole("button",{name:"Done organizing",exact:true}).press("Enter");await dialog.waitFor({state:"hidden"});
++  await surface.press("Shift+F10");await removeOlder.waitFor();
++  if(nameFilterOn){assert.equal(await pickerSearch.inputValue(),"");await pickerSearch.fill("cafe");await dialog.getByRole("button",{name:"Add to list: Café ideas",exact:true}).waitFor();assert.equal(await removeOlder.count(),0);await pickerSearch.fill("nothing here");await dialog.getByText("No collections match this name. Clear search to see all collections.",{exact:true}).waitFor();await dialog.getByRole("button",{name:"Clear collection name search",exact:true}).press("Enter");await removeOlder.waitFor();}
++  await removeOlder.click();await addOlder.waitFor();
++  await dialog.getByRole("button",{name:"Done organizing",exact:true}).press("Enter");await dialog.waitFor({state:"hidden"});
++  assert.deepEqual(await page.evaluate(k=>JSON.parse(sessionStorage.getItem(k)).lists,storage),lists);
++  if(mode==="name-filter"){
++   const cdp=await page.context().newCDPSession(page),point=async loc=>{await loc.scrollIntoViewIfNeeded();const box=await loc.boundingBox();assert.ok(box);return {x:Math.round(box.x+box.width/2),y:Math.round(box.y+box.height/2),id:9};};
++   await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[await point(surface)]});await dialog.getByText("Organize photo",{exact:true}).waitFor();
++   const addCafe=dialog.getByRole("button",{name:"Add to list: Café ideas",exact:true});await addCafe.waitFor();
++   await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[await point(addCafe)]});await dialog.getByTestId("collection-drag-ghost").waitFor();
++   // A different deliberate input reflows destinations. The old touch
++   // must not add to the old location or the newly visible destination.
++   await pickerSearch.fill("blocked");await dialog.getByRole("button",{name:"Add to list: Blocked photos",exact:true}).waitFor();
++   await dialog.getByTestId("collection-drag-ghost").waitFor({state:"hidden"});
++   await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
++   assert.equal(await dialog.getByRole("button",{name:"Remove from list: Blocked photos",exact:true}).count(),0);
++   assert.deepEqual(await page.evaluate(k=>JSON.parse(sessionStorage.getItem(k)).lists,storage),lists);
++   await dialog.getByRole("button",{name:"Done organizing",exact:true}).press("Enter");await dialog.waitFor({state:"hidden"});
++  }
++ }
++
++ await page.goto(origin+"/profile");
++ if(nameFilterOn){await collections();const oldQuery=page.getByRole("textbox",{name:"Search collections by name",exact:true});await oldQuery.fill("cafe");await card(5).waitFor();await card(1).waitFor({state:"hidden"});}
++ await b("Sign Out").press("Enter");await page.getByRole("heading",{name:"PENCHANT · Account required",exact:true}).waitFor();
++ if(nameFilterCase){
++  await page.getByPlaceholder("Email",{exact:true}).fill(commerceBuyerEmail);await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);await b("Sign in").press("Enter");await page.getByRole("tab",{name:/Feed$/}).waitFor();
++ }else await signin(commerceBuyerEmail);
++ if(nameFilterCase){
++  const buyerStorage="penchant.saved-photo-lists.v1."+commerceBuyerId;
++  const buyerLists=[{id:10,name:"Buyer trees",photoIds:[]},{id:11,name:"Buyer bikes",photoIds:[]},{id:12,name:"Buyer shoes",photoIds:[]},{id:13,name:"Buyer desk",photoIds:[]}];
++  await page.evaluate(({buyerStorage,buyerLists})=>sessionStorage.setItem(buyerStorage,JSON.stringify({nextId:14,lists:buyerLists})),{buyerStorage,buyerLists});
++ }
++ await collections();assert.equal(await card(1).count(),0);assert.equal(await b("Open private list: Workshop ideas").count(),0);
++ if(nameFilterOn){await card(10).waitFor();assert.equal(await page.getByRole("textbox",{name:"Search collections by name",exact:true}).inputValue(),"");assert.equal(await page.getByTestId("collection-overview-grid").getByRole("button").count(),4);}
++
+  assert.equal(state.shopClicks+state.commerceBuyerShopClicks+state.saveWrites+state.likeWrites,0);
+  assert.equal(privateRequests,0);assert.ok(reads.every(x=>x.actor===commerceCreatorId));
+  const local=await page.evaluate(k=>JSON.parse(sessionStorage.getItem(k)),storage);assert.deepEqual(local.lists,lists);
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index f921b46..bff8ea4 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -580,6 +580,9 @@ const baseSuites = Object.freeze({
+   publicCollectionDecodeRecovery:{PENCHANT_SMOKE_PUBLIC_COLLECTION_DECODE:"recovery",PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"electronics-gestures",PENCHANT_SMOKE_INDEPENDENT_COLLECTIONS:"1",PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   collectionOverviewGestureJourney:{PENCHANT_SMOKE_PUBLIC_COLLECTION_DECODE:"album",PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"electronics-gestures",PENCHANT_SMOKE_INDEPENDENT_COLLECTIONS:"1",PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   collectionOverviewOn:{PENCHANT_SMOKE_COLLECTION_OVERVIEW:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  collectionNameFilterOn:{PENCHANT_SMOKE_COLLECTION_OVERVIEW:"name-filter",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitCollectionNameFilterOn:{PENCHANT_SMOKE_COLLECTION_OVERVIEW:"name-filter-webkit",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  collectionNameFilterOff:{PENCHANT_SMOKE_COLLECTION_OVERVIEW:"name-filter-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   collectionCanonicalUuidOverview:{PENCHANT_SMOKE_COLLECTION_OVERVIEW:"canonical",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   collectionOverviewOff:{PENCHANT_SMOKE_COLLECTION_OVERVIEW:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   publicCollectionDecodeRetire:{PENCHANT_SMOKE_PUBLIC_COLLECTION_DECODE:"retire",PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"electronics-gestures",PENCHANT_SMOKE_INDEPENDENT_COLLECTIONS:"1",PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-collection-name-filter.mjs b/scripts/test-collection-name-filter.mjs
+new file mode 100644
+index 0000000..d47837c
+--- /dev/null
++++ b/scripts/test-collection-name-filter.mjs
+@@ -0,0 +1,25 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {collectionNameFilterEnabled,filterNamedCollections,normalizedCollectionNameQuery,currentNamedCollectionTarget,MIN_COLLECTION_NAME_FILTER_LISTS} from "../lib/collectionNameFilter.ts";
++const lists=[{id:1,name:"Café Racer 🏍️",photoIds:["a"]},{id:2,name:"Workshop ideas",photoIds:["b"]},{id:3,name:"Café lounge",photoIds:["c"]},{id:4,name:"Music + Movies",photoIds:[]},{id:5,name:"Motorcycle Workshop",photoIds:["d"]}];
++const opts={flag:"1",accountRequired:"1",backend:"http://127.0.0.1:4567",key:"offline-test-only",independent:true};
++test("name filter is an independently opt-in current account candidate only",()=>{
++ assert.equal(collectionNameFilterEnabled(opts),true);assert.equal(MIN_COLLECTION_NAME_FILTER_LISTS,4);
++ for(const patch of [{flag:"0"},{accountRequired:"0"},{backend:"https://example.invalid"},{key:"x"},{independent:false}])assert.equal(collectionNameFilterEnabled({...opts,...patch}),false);
++});
++test("private collection title matching folds Latin accents, keeps symbols, exact object identity and list order",()=>{
++ const before=structuredClone(lists),ids=query=>filterNamedCollections(lists,query).map(x=>x.id);
++ assert.deepEqual(ids(" CAFÉ "),[1,3]);assert.deepEqual(ids("racer cafe"),[1]);assert.deepEqual(ids("🏍️"),[1]);assert.deepEqual(ids("+"),[4]);assert.deepEqual(ids("workshop"),[2,5]);assert.deepEqual(ids("workshop motorcycle"),[5]);assert.deepEqual(ids("not found"),[]);
++ assert.equal(filterNamedCollections(lists,"   "),lists);assert.equal(filterNamedCollections(lists,"cafe racer")[0],lists[0]);
++ assert.equal(normalizedCollectionNameQuery("x".repeat(200)).length,72);assert.deepEqual(lists,before);
++});
++test("a delayed destination cannot select a hidden list or act under a retired input scope",()=>{
++ const original={},current={};
++ assert.equal(currentNamedCollectionTarget(lists,"cafe",1,current,current),lists[0]);
++ assert.equal(currentNamedCollectionTarget(lists,"workshop",1,current,current),null);
++ assert.equal(currentNamedCollectionTarget(lists,"cafe",1,original,current),null);
++ assert.equal(currentNamedCollectionTarget(lists,"cafe",1,current,null),null);
++ const renamed=lists.map(l=>l.id===1?{...l,name:"Other"}:l);
++ assert.equal(currentNamedCollectionTarget(renamed,"cafe",1,current,current),null);
++ assert.equal(currentNamedCollectionTarget(lists.filter(l=>l.id!==1),"",1,current,current),null);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index d406d60..552f6a4 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -928,7 +928,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(["on","gestures","return","server","cold"].includes(reviewedBrandWallMode)?{EXPO_PUBLIC_PENCHANT_REVIEWED_BRAND_PHOTO_WALL:"1"}:{}),
+       ...(reviewedBrandWallMode==="gestures"?{EXPO_PUBLIC_PENCHANT_BRAND_WALL_GESTURES:"1"}:{}),
+       ...(reviewedBrandWallMode==="server"?{EXPO_PUBLIC_PENCHANT_BRAND_WALL_SERVER_PAGES:"1"}:{}),
+-      ...(collectionOverviewMode?{EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_OWNER_PROFILE_POST_TABS:"1",EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_PAGED_FOR_YOU_FEED:"1",...(collectionOverviewMode!=="off"?{EXPO_PUBLIC_PENCHANT_COLLECTION_OVERVIEW:"1"}:{})}:{}),
++      ...(collectionOverviewMode?{EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_OWNER_PROFILE_POST_TABS:"1",EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_PAGED_FOR_YOU_FEED:"1",...(collectionOverviewMode!=="off"?{EXPO_PUBLIC_PENCHANT_COLLECTION_OVERVIEW:"1"}:{}),...(collectionOverviewMode.startsWith("name-filter")?{EXPO_PUBLIC_PENCHANT_DETAIL_PHOTO_GESTURES:"1",EXPO_PUBLIC_PENCHANT_PUBLIC_COLLECTION_RECEIPT:"1",...(collectionOverviewMode!=="name-filter-off"?{EXPO_PUBLIC_PENCHANT_COLLECTION_NAME_FILTER:"1"}:{})}:{})}:{}),
+       ...(publicCollectionDecodeMode&&publicCollectionDecodeMode!=="off"?{EXPO_PUBLIC_PENCHANT_PUBLIC_COLLECTION_RECEIPT:"1",...(publicCollectionDecodeMode==="album"?{EXPO_PUBLIC_PENCHANT_COLLECTION_OVERVIEW:"1"}:{})}:{}),
+       ...(["electronics-gestures","electronics-gesture-switch"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_RELATED_WALL_GESTURES:"1",EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_DISCOVER_COLLECTION_WEB_DRAG:"1",EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_OWNER_PROFILE_POST_TABS:"1"}:{}),
+       ...(creatorLabelRelatedMode==="fragrance"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FRAGRANCE_BROWSE:"1"}:{}),
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index c51c341..3bfea55 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1664,3 +1664,10 @@ test("smart eyewear creator routes isolate source offer and browser with no infe
+   assert.equal(env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES,source);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,w);assert.equal(env.PENCHANT_SMOKE_LOCAL_WEB_LABEL,"1");assert.equal(env.PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY,"1");
+  }
+ });
++
++test("private collection name search uses independent same-account overview and picker on/off browser cases",()=>{
++ for(const [suite,mode,webkit] of [["collectionNameFilterOn","name-filter",undefined],["webkitCollectionNameFilterOn","name-filter-webkit","1"],["collectionNameFilterOff","name-filter-off",undefined]]){
++  const env=environmentForCheck({SUPABASE_ACCESS_TOKEN:"not-for-tests",EXPO_PUBLIC_SUPABASE_URL:"not-for-tests"},suite);
++  assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);assert.equal(env.PENCHANT_SMOKE_COLLECTION_OVERVIEW,mode);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,webkit);assert.equal(env.PENCHANT_SMOKE_ACCOUNT_GATE,"1");
++ }
++});
