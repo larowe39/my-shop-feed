@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 311,
+    "name": "Verify Anchor Hocking TrueLock food storage",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/anchor-hocking-truelock\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"da9ef39d8afe1637b8836de6914e7fe3bf8087e7\" and m[\"baseSource\"]==\"390f52be6e0cdf1aac3879aa5de656ab7dd4a425\"\nassert m[\"baseOverlaySha256\"]==\"8c64b986c2e5a53d318b1fa8eb996083774a03b2c560b3ef755566c22e0b96b1\"\nassert len(m[\"files\"])==11 and sha(patch)==m[\"patchSha256\"]==\"fe493cbfcad8742d88e8eb2cbd5d468d86ac5610a2e2256259d9776d10866ee0\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact Anchor Hocking TrueLock food storage overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "c39dca69f8c4c7c8f34bb3c14296417018738ab26150fcb0efb5b9b17e10dec4"
+  }
+]

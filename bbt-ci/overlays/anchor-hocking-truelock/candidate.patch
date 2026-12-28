@@ -1,0 +1,384 @@
+diff --git a/catalog-data/home/anchor-hocking.json b/catalog-data/home/anchor-hocking.json
+index c216ad0b..171dfa0a 100644
+--- a/catalog-data/home/anchor-hocking.json
++++ b/catalog-data/home/anchor-hocking.json
+@@ -40,6 +40,14 @@
+         "kitchen",
+         "drinkware"
+       ]
++    },
++    {
++      "slug": "anchor-hocking-truelock",
++      "name": "TrueLock",
++      "subcategoryPath": [
++        "kitchen",
++        "food-storage"
++      ]
+     }
+   ],
+   "products": [
+@@ -170,6 +178,102 @@
+         "market": "US"
+       },
+       "variants": []
++    },
++    {
++      "slug": "anchor-hocking-truelock-2-cup-rectangle",
++      "name": "TrueLock 2 Cup Rectangle Storage Container",
++      "family": "anchor-hocking-truelock",
++      "subcategoryPath": [
++        "kitchen",
++        "food-storage"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.anchorhocking.com/truelock/",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "anchor-hocking-truelock-3-75-cup-rectangle",
++      "name": "TrueLock 3.75 Cup Rectangle Storage Container",
++      "family": "anchor-hocking-truelock",
++      "subcategoryPath": [
++        "kitchen",
++        "food-storage"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.anchorhocking.com/truelock/",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "anchor-hocking-truelock-6-cup-rectangle",
++      "name": "TrueLock 6 Cup Rectangle Storage Container",
++      "family": "anchor-hocking-truelock",
++      "subcategoryPath": [
++        "kitchen",
++        "food-storage"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.anchorhocking.com/truelock/",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "anchor-hocking-truelock-2-cup-round",
++      "name": "TrueLock 2 Cup Round Storage Container",
++      "family": "anchor-hocking-truelock",
++      "subcategoryPath": [
++        "kitchen",
++        "food-storage"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.anchorhocking.com/truelock/",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "anchor-hocking-truelock-4-cup-round",
++      "name": "TrueLock 4 Cup Round Storage Container",
++      "family": "anchor-hocking-truelock",
++      "subcategoryPath": [
++        "kitchen",
++        "food-storage"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.anchorhocking.com/truelock/",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "anchor-hocking-truelock-7-cup-round",
++      "name": "TrueLock 7 Cup Round Storage Container",
++      "family": "anchor-hocking-truelock",
++      "subcategoryPath": [
++        "kitchen",
++        "food-storage"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.anchorhocking.com/truelock/",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
+     }
+   ]
+ }
+diff --git a/catalog-data/taxonomy.json b/catalog-data/taxonomy.json
+index caac08c4..ec1b01cf 100644
+--- a/catalog-data/taxonomy.json
++++ b/catalog-data/taxonomy.json
+@@ -216,7 +216,8 @@
+             { "slug": "ice-cream-makers", "name": "Ice Cream Makers", "sortOrder": 50 },
+             { "slug": "air-fryers", "name": "Air Fryers", "sortOrder": 60 },
+             { "slug": "drinkware", "name": "Drinkware", "sortOrder": 70 },
+-            { "slug": "cookware", "name": "Cookware", "sortOrder": 80 }
++            { "slug": "cookware", "name": "Cookware", "sortOrder": 80 },
++            { "slug": "food-storage", "name": "Food Storage", "sortOrder": 90 }
+           ]
+         },
+         {
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index 80d28d44..86fee3f4 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -671,6 +671,24 @@ for(const p of anchorHocking.products){
+  const facet={equipment:"drinkware",equipmentName,brand:anchorHocking.brand.slug,brandName:anchorHocking.brand.name,product:p.slug,productName:p.name};
+  homeRows.set(identity,homeRows.has(identity)?null:facet);
+ }
++// Explicit manufacturer-reviewed TrueLock shape/capacity parent labels.
++// Not an inferred package, variant, SKU, or an exact official source offer.
++const anchorHockingTrueLockReviewed=Object.freeze({
++ "anchor-hocking-truelock-2-cup-rectangle":"TrueLock 2 Cup Rectangle Storage Container",
++ "anchor-hocking-truelock-3-75-cup-rectangle":"TrueLock 3.75 Cup Rectangle Storage Container",
++ "anchor-hocking-truelock-6-cup-rectangle":"TrueLock 6 Cup Rectangle Storage Container",
++ "anchor-hocking-truelock-2-cup-round":"TrueLock 2 Cup Round Storage Container",
++ "anchor-hocking-truelock-4-cup-round":"TrueLock 4 Cup Round Storage Container",
++ "anchor-hocking-truelock-7-cup-round":"TrueLock 7 Cup Round Storage Container",
++}) as Readonly<Record<string,string>>;
++for(const p of anchorHocking.products){
++ const name=anchorHockingTrueLockReviewed[p.slug],equipmentName=kitchenLeaves.get("food-storage");
++ if(!name||name!==p.name||!equipmentName||p.family!=="anchor-hocking-truelock"||p.subcategoryPath.join("/")!=="kitchen/food-storage"||
++   p.source.type!=="manufacturer"||p.source.market!=="US"||p.source.url!=="https://www.anchorhocking.com/truelock/"||p.variants.length!==0)continue;
++ const identity=key(anchorHocking.brand.name)+"\u0000"+key(p.name);
++ const facet={equipment:"food-storage",equipmentName,brand:anchorHocking.brand.slug,brandName:anchorHocking.brand.name,product:p.slug,productName:p.name};
++ homeRows.set(identity,homeRows.has(identity)?null:facet);
++}
+ // Cleaning appliances use maker-reviewed model labels and explicit leaf paths.
+ const cleaning=taxonomy.categories.find(c=>c.slug==="home")?.subcategories?.find(c=>c.slug==="cleaning");
+ const cleaningLeaves=new Map(cleaning?.subcategories?.map(c=>[c.slug,c.name])??[]);
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index f2d38051..83d410c2 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -62,6 +62,12 @@
+   {"brand":"anchor-hocking","slug":"anchor-hocking-finlandia-18-oz-drinking-glass","name":"Finlandia 18 oz Drinking Glass","model":null,"category":"home"},
+   {"brand":"anchor-hocking","slug":"anchor-hocking-manchester-10-oz-drinking-glass","name":"Manchester 10 oz Drinking Glass","model":null,"category":"home"},
+   {"brand":"anchor-hocking","slug":"anchor-hocking-manchester-16-oz-drinking-glass","name":"Manchester 16 oz Drinking Glass","model":null,"category":"home"},
++  {"brand":"anchor-hocking","slug":"anchor-hocking-truelock-2-cup-rectangle","name":"TrueLock 2 Cup Rectangle Storage Container","model":null,"category":"home"},
++  {"brand":"anchor-hocking","slug":"anchor-hocking-truelock-2-cup-round","name":"TrueLock 2 Cup Round Storage Container","model":null,"category":"home"},
++  {"brand":"anchor-hocking","slug":"anchor-hocking-truelock-3-75-cup-rectangle","name":"TrueLock 3.75 Cup Rectangle Storage Container","model":null,"category":"home"},
++  {"brand":"anchor-hocking","slug":"anchor-hocking-truelock-4-cup-round","name":"TrueLock 4 Cup Round Storage Container","model":null,"category":"home"},
++  {"brand":"anchor-hocking","slug":"anchor-hocking-truelock-6-cup-rectangle","name":"TrueLock 6 Cup Rectangle Storage Container","model":null,"category":"home"},
++  {"brand":"anchor-hocking","slug":"anchor-hocking-truelock-7-cup-round","name":"TrueLock 7 Cup Round Storage Container","model":null,"category":"home"},
+   {"brand":"anker","slug":"anker-568-usb-c-docking-station","name":"568 USB-C Docking Station","model":null,"category":"electronics"},
+   {"brand":"anker","slug":"anker-577-thunderbolt-docking-station","name":"577 Thunderbolt Docking Station","model":null,"category":"electronics"},
+   {"brand":"anker","slug":"anker-735-charger","name":"735 Charger","model":null,"category":"electronics"},
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 0104f6de..9de9b6bf 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -31,7 +31,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  }
+  if(mode==="home-tagged"&&homeCreatorViewerJourney){
+   if(["libbey-source","libbey-source-off","ikea-source","ikea-source-off","riedel-source","riedel-source-off","oxo-source","oxo-source-off"].includes(officialPageMode))return officialPageMode;
+-  if(["libbey-manual","libbey-manual-off","bialetti-manual","bialetti-manual-off","glencairn-manual","glencairn-manual-off","anchor-hocking-typed","steelcase-manual","steelcase-manual-off","owala-manual-off","owala-manual"].includes(knownBrandMode))return knownBrandMode;
++  if(["libbey-manual","libbey-manual-off","bialetti-manual","bialetti-manual-off","glencairn-manual","glencairn-manual-off","anchor-hocking-typed","anchor-hocking-truelock-typed","steelcase-manual","steelcase-manual-off","owala-manual-off","owala-manual"].includes(knownBrandMode))return knownBrandMode;
+   if(["home-ninja-air-on","home-ninja-collection-on","ikea-article-on","ikea-article-off","ikea-article-home-on","ikea-article-home-off","garage-opener-model-on","garage-opener-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+   if(["home-kitchen","bissell-vacuum"].includes(officialPageMode))return officialPageMode;
+  }
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index 3646452d..d46dd071 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "cfee957403d9a932673a2f0e39e2f89af869efadd080d3a2869ce9017542cd91",
+-  "starterSha256": "f082598e5ce362c63a46af4054bc7c3478b4b661f5ce324ae2977e67e96b5d51",
++  "manifestSha256": "d8dbbaa1767aba3fe286b1ef46d95e3f549edd5ff10e251eac027ac2386c0ef8",
++  "starterSha256": "578bf4d78a178276cdb21fe270f3d295449f5b82de66935bb812da6cf56c25c6",
+   "manifest": {
+     "files": 283,
+     "brands": 277,
+-    "products": 1745,
+-    "sourceBackedProducts": 756,
++    "products": 1751,
++    "sourceBackedProducts": 762,
+     "directCodeProducts": 30,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+     "brands": 277,
+-    "products": 1745,
++    "products": 1751,
+     "directCodeProducts": 30,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1616,
++    "noSupportedCodes": 1622,
+     "globallySuggestible": 30,
+     "globallySuggestibleWithVariantIndexes": 129,
+     "suggestibleWithinBrand": 129,
+@@ -101,10 +101,10 @@
+       },
+       {
+         "category": "home",
+-        "products": 193,
++        "products": 199,
+         "directCodeProducts": 0,
+         "variantOnlyProducts": 5,
+-        "noSupportedCodes": 188,
++        "noSupportedCodes": 194,
+         "globallySuggestible": 0,
+         "globallySuggestibleWithVariantIndexes": 5,
+         "suggestibleWithinBrand": 5
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 72bca3f4..4e7e7c3d 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -547,6 +547,8 @@ const baseSuites = Object.freeze({
+   webkitOwalaTypedCreatorViewer:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"owala-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"owala-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   anchorHockingTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"anchor-hocking-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"anchor-hocking-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitAnchorHockingTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"anchor-hocking-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"anchor-hocking-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  anchorHockingTrueLockTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"anchor-hocking-truelock-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"anchor-hocking-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitAnchorHockingTrueLockTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"anchor-hocking-truelock-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"anchor-hocking-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   glencairnTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"glencairn-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"glencairn-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   steelcaseTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"steelcase-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"steelcase-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   steelcaseOptionalSourceCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"steelcase-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"steelcase-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index a44d3c57..492cc607 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -49,7 +49,7 @@ test("the GB parent-only glassware workflow must reach its own exact creator end
+ });
+ 
+ test("manufacturer family-page drinkware typed journey must reach its exact creator and returning viewer endpoint",()=>{
+- assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{knownBrandMode:"anchor-hocking-typed",officialPageMode:"anchor-hocking-no-source",homeCreatorViewerJourney:true}),"anchor-hocking-typed");
++ for(const knownBrandMode of ["anchor-hocking-typed","anchor-hocking-truelock-typed"])assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{knownBrandMode,officialPageMode:"anchor-hocking-no-source",homeCreatorViewerJourney:true}),knownBrandMode);
+ });
+ 
+ test("socket-set creator journeys require their own terminal marker, including lane-off",()=>{
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index fede2775..a9583a6e 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -827,7 +827,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(["on","soda-on","sports-on","edition-on","water-coffee-on","water-coffee-source-on","water-coffee-source-off"].includes(reviewedDrinkLabelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_DRINK_LABEL_REVIEW:"1"}:{}),
+       ...(reviewedDrinkLabelMode==="snack-on"?{EXPO_PUBLIC_PENCHANT_LOCAL_SNACK_LABEL_REVIEW:"1"}:{}),
+       ...(reviewedPersonalCareLabelMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_PERSONAL_CARE_LABEL_REVIEW:"1"}:{}),
+-      ...(["on","harvey","snowmobile","bosch","mitutoyo-legacy","starrett-manual","libbey-manual","ikea-manual","riedel-manual","bialetti-manual","glencairn-manual","anchor-hocking-typed","owala-manual","bag-printed-maker","steelcase-manual","ducati-family-manual","honda-family-manual","shoei-helmet-manual","arai-helmet-manual","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","gaming-nintendo-printed","gaming-valve-printed","redbull-split-veto-on","redbull-cycling-word-on","oxo-weak-veto","llbean-manual","maker-veto-on","namehint","namehint-off"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
++      ...(["on","harvey","snowmobile","bosch","mitutoyo-legacy","starrett-manual","libbey-manual","ikea-manual","riedel-manual","bialetti-manual","glencairn-manual","anchor-hocking-typed","anchor-hocking-truelock-typed","owala-manual","bag-printed-maker","steelcase-manual","ducati-family-manual","honda-family-manual","shoei-helmet-manual","arai-helmet-manual","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","gaming-nintendo-printed","gaming-valve-printed","redbull-split-veto-on","redbull-cycling-word-on","oxo-weak-veto","llbean-manual","maker-veto-on","namehint","namehint-off"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
+       ...(["namehint","namehint-off","llbean-manual","llbean-manual-off","maker-veto-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_BRAND_NAME_HINTS:"1"}:{}),
+       ...(["namehint","llbean-manual","maker-veto-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_PRINTED_NAME_HINT_REVIEW:"1"}:{}),
+       ...(["on","sparse"].includes(process.env.PENCHANT_SMOKE_FOREGROUND_LABEL)?{EXPO_PUBLIC_PENCHANT_FOREGROUND_PRINTED_PRODUCT_REVIEW:"1"}:{}),
+@@ -20500,6 +20500,29 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Anchor Hocking","Manchester 16 oz Drinking Glass",{id:null,category:"home",creatorLeaf:"Drinkware"});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
++        if(knownBrandMode==="anchor-hocking-truelock-typed"){
++          const original=await labelBytes(["ANCHOR HOCKING","TRUELOCK","3.75 CUP"]),button=name=>page.getByRole("button",{name,exact:true});
++          await pickPhoto(original,"fixture-anchor-hocking-truelock-typed.png");
++          await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
++          assert.equal(await brand.inputValue(),"");assert.equal(await button("Use printed brand: Anchor Hocking").count(),0);
++          assert.equal(await button("Use label suggestion").count(),0);
++          await brand.fill("Anchor Hocking");await button("Brand suggestion: Anchor Hocking").press("Enter");
++          const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await search.waitFor();
++          await search.fill("TrueLock");
++          await button("Product suggestion: TrueLock 2 Cup Rectangle Storage Container").waitFor();
++          await button("Product suggestion: TrueLock 3.75 Cup Rectangle Storage Container").waitFor();
++          assert.equal(await button("Product suggestion: Finlandia 18 oz Drinking Glass").count(),0);
++          await button("Product suggestion: TrueLock 2 Cup Rectangle Storage Container").press("Enter");
++          await visibleText("Home · Filled from the product").waitFor();
++          const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});await link.waitFor();
++          assert.equal(await link.inputValue(),"");assert.equal(await button("Add official product page").count(),0);
++          await button("Change selected product").press("Enter");await search.fill("TrueLock 3.75 Cup Rectangle");
++          await button("Product suggestion: TrueLock 3.75 Cup Rectangle Storage Container").press("Enter");
++          await visibleText("Home · Filled from the product").waitFor();assert.equal(await link.inputValue(),"");
++          assert.equal(await button("Add official product page").count(),0);assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Anchor Hocking","TrueLock 3.75 Cup Rectangle Storage Container",{id:null,category:"home",creatorLeaf:"Food Storage"});
++          completeCreatorEndpoint(knownBrandMode);return;
++        }
+         if(knownBrandMode==="glencairn-manual-off"||knownBrandMode==="glencairn-manual"){
+           const original=await labelBytes(["GLENCAIRN"]);
+           const button=name=>page.getByRole("button",{name,exact:true});
+diff --git a/scripts/test-reviewed-anchor-hocking-catalog.mjs b/scripts/test-reviewed-anchor-hocking-catalog.mjs
+index 68ccdc29..1910bd55 100644
+--- a/scripts/test-reviewed-anchor-hocking-catalog.mjs
++++ b/scripts/test-reviewed-anchor-hocking-catalog.mjs
+@@ -13,12 +13,14 @@ import {creatorTaggedFitnessRows,creatorTaggedFitnessChoices,creatorTaggedFitnes
+ const maker={id:null,slug:"anchor-hocking",name:"Anchor Hocking"};
+ const index=indexUploadStarterProducts(products);
+ const search=(slug,term)=>rankUploadProductSuggestions({brand:slug,term,live:[],starter:index,fromStarter:r=>({id:null,key:r.slug,name:r.name,model:r.model,category:r.category})});
++const drinkware=doc.products.filter(p=>p.subcategoryPath.join("/")=="kitchen/drinkware");
++const storage=doc.products.filter(p=>p.subcategoryPath.join("/")=="kitchen/food-storage");
+ const reviewed=[["Manchester",10],["Manchester",16],["Finlandia",12],["Finlandia",18],["Central Park",12],["Central Park",16],["Cross Hatch",10],["Cross Hatch",16.5]].map(([family,size])=>family+" "+size+" oz Drinking Glass");
+ test("eight source-reviewed named glassware capacities are explicit local parent choices, not unique model or store offers",()=>{
+- assert.equal(doc.products.length,8);assert.equal(search("anchor-hocking","").length,8);
++ assert.equal(drinkware.length,8);assert.equal(search("anchor-hocking","").length,14);
+  assert.equal(brands.filter(b=>b.slug==="anchor-hocking"&&b.name==="Anchor Hocking").length,1);
+- assert.deepEqual(doc.products.map(p=>p.name),reviewed);
+- for(const p of doc.products){
++ assert.deepEqual(drinkware.map(p=>p.name),reviewed);
++ for(const p of drinkware){
+   assert.deepEqual(p.subcategoryPath,["kitchen","drinkware"]);assert.deepEqual(p.variants,[]);
+   for(const key of ["modelNumber","upc","gtin","mpn","price"])assert.equal(p[key],undefined);
+   assert.deepEqual(p.source,{type:"manufacturer",url:"https://www.anchorhocking.com/everyday-drinkware/",lastVerifiedAt:"2026-12-28",market:"US"});
+@@ -38,7 +40,7 @@ test("unreviewed printed maker and shared product/capacity never auto-tag",()=>{
+ test("approved exact creator Home drinkware funnel keeps capacity and maker distinct; no shape, partial, canonical or hidden inference",()=>{
+  const id=n=>"95100000-0000-4000-8000-"+String(n).padStart(12,"0");
+  const photo=(n,label,extra={})=>({id:id(n),title:"Synthetic glassware photo",category:"home",brand:"Anchor Hocking",user_id:id(99),url:null,price:null,created_at:"2026-12-28T12:00:00Z",image_url:"https://fixture.invalid/post.png",catalog_product_id:null,catalog_variant_id:null,product_label:label,moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
+- const exact=doc.products.map((p,i)=>photo(i+1,p.name));
++ const exact=drinkware.map((p,i)=>photo(i+1,p.name));
+  const other=photo(15,"Glencairn Glass",{brand:"Glencairn"});
+  const data=[...exact,other,photo(20,"Manchester"),photo(21,"Manchester 16 oz Drinking Glass",{brand:"Libbey"}),photo(22,exact[0].product_label,{catalog_product_id:id(89)}),photo(23,exact[0].product_label,{moderation:{product_id:id(99),status:"approved",is_hidden:false,is_blurred:false}}),photo(24,"Cross Hatch 16 oz Drinking Glass")];
+  const rows=creatorTaggedFitnessRows(data,new Set(data.map(p=>p.id)),new Map(),true,"home");
+@@ -48,3 +50,26 @@ test("approved exact creator Home drinkware funnel keeps capacity and maker dist
+  assert.deepEqual(creatorTaggedFitnessPhotos(rows,chooseCreatorTaggedFitnessStep(rows,makerStep,doc.products[1].slug)),[exact[1]]);
+  assert.deepEqual(creatorTaggedFitnessPhotos(rows,chooseCreatorTaggedFitnessStep(rows,leaf,"glencairn")),[other]);
+ });
++
++test("six TrueLock shapes and capacities are exact typed parents with disjoint Food Storage browsing",()=>{
++ const expected=["2 Cup Rectangle","3.75 Cup Rectangle","6 Cup Rectangle","2 Cup Round","4 Cup Round","7 Cup Round"].map(x=>"TrueLock "+x+" Storage Container");
++ assert.deepEqual(storage.map(p=>p.name),expected);
++ for(const p of storage){
++  assert.deepEqual(p.variants,[]); assert.equal(p.family,"anchor-hocking-truelock");
++  assert.equal(p.source.url,"https://www.anchorhocking.com/truelock/");
++  const match=search("anchor-hocking",p.name)[0];assert.equal(match.key,p.slug);assert.equal(match.id,null);assert.equal(match.category,"home");assert.equal(officialProductSource(maker,match),null);
++  assert.ok(!search("libbey",p.name).some(x=>x.key===p.slug));
++ }
++ assert.equal(search("anchor-hocking","TrueLock 3.75 Cup Rectangle")[0].name,expected[1]);
++ const id=n=>"95200000-0000-4000-8000-"+String(n).padStart(12,"0");
++ const photo=(n,label,extra={})=>({id:id(n),title:"Synthetic storage photo",category:"home",brand:"Anchor Hocking",user_id:id(99),url:null,price:null,created_at:"2026-12-28T12:00:00Z",image_url:"https://fixture.invalid/post.png",catalog_product_id:null,catalog_variant_id:null,product_label:label,moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++ const exact=storage.map((p,i)=>photo(i+1,p.name)),glass=photo(7,drinkware[0].name);
++ const data=[...exact,glass,photo(8,"TrueLock"),photo(9,"TrueLock 2 Cup Storage Container"),photo(10,expected[0],{brand:"Libbey"}),photo(11,expected[1],{catalog_product_id:id(89)})];
++ const rows=creatorTaggedFitnessRows(data,new Set(data.map(p=>p.id)),new Map(),true,"home");
++ assert.deepEqual(rows.map(r=>r.photo.id),[...exact,glass].map(p=>p.id));
++ const leaf=chooseCreatorTaggedFitnessStep(rows,{},"food-storage"),step=chooseCreatorTaggedFitnessStep(rows,leaf,"anchor-hocking");
++ assert.equal(creatorTaggedFitnessChoices(rows,step).length,6);
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,chooseCreatorTaggedFitnessStep(rows,step,storage[1].slug)),[exact[1]]);
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,chooseCreatorTaggedFitnessStep(rows,{},"drinkware")),[glass]);
++ assert.equal(localAutomaticLabelPick(["ANCHOR HOCKING","TRUELOCK","3.75 CUP"].map(text=>({text,confidence:.99}))),null);
++});
+diff --git a/scripts/test-staging-anchor-hocking-drinkware-readiness.mjs b/scripts/test-staging-anchor-hocking-drinkware-readiness.mjs
+index ee6cdb0a..232237f0 100644
+--- a/scripts/test-staging-anchor-hocking-drinkware-readiness.mjs
++++ b/scripts/test-staging-anchor-hocking-drinkware-readiness.mjs
+@@ -10,8 +10,8 @@ test("read-only named drinkware capacity readiness separates exact identities, d
+  await db.exec("create table catalog_categories(id serial primary key,slug text,name text);create table catalog_subcategories(id serial primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id serial primary key,slug text,name text);create table catalog_product_families(id serial primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id serial primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id serial primary key,product_id int,slug text);insert into catalog_categories values(1,'home','Home');insert into catalog_subcategories values(1,1,null,'kitchen','Kitchen'),(2,1,1,'drinkware','Drinkware'),(3,1,null,'furniture','Furniture');insert into catalog_brands values(1,'anchor-hocking','Anchor Hocking'),(2,'fixture','Fixture');");
+  const read=async()=>{const out=(await db.exec(sql)).flatMap(r=>r.rows??[]);assert.equal(out.length,1);return out[0].anchor_hocking_drinkware_readiness;};
+  let r=await read();assert.deepEqual([r.expected_count,r.exact_count],[8,0]);assert.ok(r.rows.every(x=>x.outcome==="missing-parent"));
+- for(const [i,f] of doc.families.entries())await db.query("insert into catalog_product_families(id,brand_id,subcategory_id,slug,name) values($1,1,2,$2,$3)",[i+1,f.slug,f.name]);
+- for(const [i,p] of doc.products.entries()){
++ for(const [i,f] of doc.families.filter(f=>f.subcategoryPath.join("/")=="kitchen/drinkware").entries())await db.query("insert into catalog_product_families(id,brand_id,subcategory_id,slug,name) values($1,1,2,$2,$3)",[i+1,f.slug,f.name]);
++ for(const [i,p] of doc.products.filter(p=>p.subcategoryPath.join("/")=="kitchen/drinkware").entries()){
+   const f=doc.families.findIndex(x=>x.slug===p.family)+1;assert.ok(f);
+   await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,status) values($1,$2,$3,1,2,$4,'active')",[i+1,p.slug,p.name,f]);
+  }
