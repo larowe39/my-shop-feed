@@ -1,0 +1,163 @@
+{
+  "sourceCommit": "bf0febbb827d09fc519f575d7704e5d0a8c2afe7",
+  "baseSource": "af11f5fb9ce194c2c2646b368f69cc4ce8659b2f",
+  "baseOverlaySha256": "b79f25fa051ef6fce95a9e0a3b82d666c9f5ad30d619c0fcb356801f01881929",
+  "patchSha256": "9bef08222098db01ae9920b481dad62ccb9431966e8be7374e8f7939b5ee5e30",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "04ab2777ca0e698ca6f49b284ae97530f3785f539c859c14e2f9c83027292f8c",
+      "afterSha256": "aec901fe3123dea74a35a330a5a36c788c67b5f55c1c794bd539dc77f6b38d0c"
+    },
+    {
+      "path": "catalog-data/home/thermos.json",
+      "beforeSha256": "1b274e96c89de6fa973408b273d69d07946800adbed94dd330c5165a56228aa3",
+      "afterSha256": "9ff4c39eb0f5c50ae6e54f77ff2e348251912ee7a5e20be462c41903edf0cfd6"
+    },
+    {
+      "path": "components/TaggedUploadFields.tsx",
+      "beforeSha256": "c293d9e3d54ddd306c98fa518e40f59e6d95cd5421897776ecd44a1d2d99295d",
+      "afterSha256": "65b8ec68e40e7d0e9ca15e80ef4e2b80b38f2df8d8d6e7775871a97d7ea4d4fa"
+    },
+    {
+      "path": "docs/catalog-thermos-typed-parent-review.md",
+      "beforeSha256": "5c421d4b098ffa80044a3f8dc027642029112dbeddee4d752172d2506acb667b",
+      "afterSha256": "1fba8cd9bb5c074b9c38e9287d87e56a15fdb16febff2287f6160d362c2dfdc7"
+    },
+    {
+      "path": "docs/reviewed-code-full-catalog-parity.md",
+      "beforeSha256": "523ea95caace281b3ffddda27f3e682be1d91013bac28e02d4102478885fdf74",
+      "afterSha256": "ea8996b1ee1c9151ee18bee091911e19be5b942a96b5fffb50fc71351c84c71a"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "3d25fc8bf451b218e09f7d2084df744cfcdadac5c4f5bb3c3f1e2adfaaf9065c",
+      "afterSha256": "99ce348e6a2263f7d4b2594c0ce853d8a0eb55213338bae63b7677d9747a4edc"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "9c7386ee9513efc2444fea9439f661474112391b2fece82d2ee1ed30abb7c636",
+      "afterSha256": "234f4ebb362623b2bea9d92dedd00075297301799b54617cbd6423cb199b7528"
+    },
+    {
+      "path": "lib/reviewedLocalHomeDrinkwareBarcode.ts",
+      "beforeSha256": "af37c939e0d7f20eb84f0a0aa1e11f2eac5d79a00252b8f75d363f19bc1b581f",
+      "afterSha256": "783beb7239e7c338a0ae4a0b89d4fad41893a55a72ae1ff4cb975549a50a400d"
+    },
+    {
+      "path": "lib/reviewedThermosColorVariants.json",
+      "beforeSha256": null,
+      "afterSha256": "d0e21022317ad10c3fc7968022caa86e1f96b6a38899aa35534909194fc81752"
+    },
+    {
+      "path": "lib/reviewedThermosVariantIdentity.ts",
+      "beforeSha256": null,
+      "afterSha256": "e97c3377c4f3b3d6dc4761e4006025e3ba1ad0fcaa1d2b4aa0a38b74a6cb8c70"
+    },
+    {
+      "path": "lib/uploadCatalog.ts",
+      "beforeSha256": "bfb0ce9d62b8d92b36a378f4b4b4c779d2d19f877f995c591056d991128e93cd",
+      "afterSha256": "b43310f8db51fd7f3b444cc9ee25d078530631d29411a5410162cf662d3f0e0c"
+    },
+    {
+      "path": "lib/uploadReviewedHomeDrinkwareBarcodeCatalog.json",
+      "beforeSha256": "3116812da4b6bdea5afcae697b8b08dd942e12582a507c302769f6b70e2360b7",
+      "afterSha256": "53819cf43166fd8e2f73ba4783cf824d4d83f311c55cbf927d9e9d357466805d"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "274e01088f4e65bb4633a754ece8022dcf7ab5c49ea8a4de791a925e132be23e",
+      "afterSha256": "f067324b0e8f3889b0f51a5bd9b4c413d65b83eebadce5e8cef5c959838270b6"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "f007f94a49d887d07b297b43c6bc1ca17cc595fbe5b4f972322a1ea907315582",
+      "afterSha256": "bc25bcd3b5d491f0e496c1541ac0f7763b101a5c07b97cc074dd1623987724ad"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "4af98a97205ae0dc18bc040c5b8b4296ab1fd4b16e67d61ccbf2d7e9d5534b07",
+      "afterSha256": "4f6663a3bf26ee3c592b9913e9587e41c78fcc9ef41081438e9c4ca63763c4a2"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "e96111ad93c94ea2bf28ed9e29c4f8cee4964f6a40467ca034fca1a646587206",
+      "afterSha256": "29f52e93422b2891d5992763abceb3e00873e009b62832e81a484dda9bc41a1f"
+    },
+    {
+      "path": "scripts/fixtures/web-local-reviewed-home-drinkware-barcode.mjs",
+      "beforeSha256": "f1febb3bce17d1d2bbdc705a57d13af6d8350aaeab3e306cf15369560db71843",
+      "afterSha256": "868ef89ec415281e9823e9e48387301f524b5dd40d0a7f5fadee3b72eedbf981"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "75c28c11cee35becd03318f44011a819c75cdd5905ebd558662b7833f64ffdd5",
+      "afterSha256": "b56f8579720ccd34c1460ac529e208a73ea7e6d2890a3abe5f47e7ae946c6a40"
+    },
+    {
+      "path": "scripts/staging/read-reviewed-full-code-readiness.sql",
+      "beforeSha256": "04682547162162cb04ac60827a397cd034c2adca9aa56eb6ed33119282c78375",
+      "afterSha256": "0e90eb067dab025e9526a06901b268babb845a04c271e7fec96abab6e284f63e"
+    },
+    {
+      "path": "scripts/staging/read-thermos-kitchen-readiness.sql",
+      "beforeSha256": "8bc5c6d674d4c59e174d4fc3db3dd1c8ccd648d3a10ec58aa88a35935e09459a",
+      "afterSha256": "503f0871b4b34c2f480dd91cbfdfc2cf5805e4e8c95399ef875eedb916cbb20a"
+    },
+    {
+      "path": "scripts/sync-reviewed-home-drinkware-barcode-starter.mjs",
+      "beforeSha256": "95c78adf5374f313d87fc40b4e6624a3415e0585d3afa8565f4108fca14fcc50",
+      "afterSha256": "ccac864be97fc5893755741cc983c8de8d158d3cde061a30ee3aa12ae71b0a88"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "ab22d59f92877e2f86acbf339bea74c99d3aa4cec223ac3c21e80185ea27dcfe",
+      "afterSha256": "f3edc687a23c26220f10dd55bd741bb417aede79afad1de043ab289128441834"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "309ecade2acfa1315d723630efb843986d515f2e643de69291e5adb09ee65513",
+      "afterSha256": "dd767eb3cedfa0a76f5ea71f15abae2fc0191676b71eb76df8609d2e507c37fd"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "2997ade767e9b088bf64bb3ab2345d43f30771def0de4e0fa8c6c60a9b329b90",
+      "afterSha256": "7514081e9cc52127f619ccb2318e04299be601869268fac21b1deb3060a5419c"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "a0d678feb0d6644b5ea13c73ab68739a4bfc7db4a6c80aa5a8aec44928fb1e5c",
+      "afterSha256": "03133c59e39c81a6d59e9ebe8e18a7e5d79690aa94aa2028f41c4e9637e53627"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "a51d8bf8bd9beffb40b3d920d80dffb9b6099ab18f65a1a3c0d547b1f555657d",
+      "afterSha256": "2c3a0881772bbd2001a8b63058755190d55230b9ae5b0a278d71ec176e29a6ca"
+    },
+    {
+      "path": "scripts/test-reviewed-full-code-readiness.mjs",
+      "beforeSha256": "938387705cdb1c154e36890a148808fcdf45f85e7291c7fbce7d96efb06150b6",
+      "afterSha256": "4ab8a33a81b3ea218d0d658912d1cdffe6df3ebbf2755a02dc4235ecb5d1eeef"
+    },
+    {
+      "path": "scripts/test-reviewed-local-home-drinkware-barcode.mjs",
+      "beforeSha256": "bf90fd81c27807054f73530f004ec5b7a1aff38c8ca805ad3d41ef9d5841cb73",
+      "afterSha256": "85197b69e5d5e5a02f9bfeafc00c43ed9dbe5d57d9bebda69e56e2ebaddeae89"
+    },
+    {
+      "path": "scripts/test-reviewed-thermos-catalog.mjs",
+      "beforeSha256": "a3d716fdd2fb6f96cbb5505bfb84844724b5f955cc22b901645cb89ac659c598",
+      "afterSha256": "247096945cddf76192eabe2d0494ad4e9a3108e7b92bdab3c8ec28b8bfb3bfbe"
+    },
+    {
+      "path": "scripts/test-reviewed-thermos-color-barcode.mjs",
+      "beforeSha256": null,
+      "afterSha256": "0dbd98180c606607c82d6d1be306b691535c3d8458d61ab23dc27839c715b74f"
+    },
+    {
+      "path": "scripts/test-staging-thermos-kitchen-readiness.mjs",
+      "beforeSha256": "6ae3a0e5724911c0fa2e5bd165a4bd272c80f9b45af1258c5be264b1ba6ddd53",
+      "afterSha256": "3a735e19e99b3901cc73f704175dba633e47f8327b5f9e301324e8a8051b2d48"
+    }
+  ]
+}

@@ -1,0 +1,1292 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index efbd72023ed7bf3f4b2bc3ac2be7a223e8091ff9..8fb6ac0b9663a95a770ed3d74d9dc267eab73d66 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -415,7 +415,7 @@ function SignedInUpload() {
+   const [categoryEntryFocused,setCategoryEntryFocused]=useState(false);
+   const reviewPhoto=preparedCopy&&preparedCopy.copy===photo?preparedCopy.original:photo;
+   const reviewName=PHOTO_PRODUCT_LABEL_ENABLED&&!taggedProduct&&!omitProductLabel?manualProductLabel:"";
+-  const reviewContext={brand,brandKey:creatorDraftBrandKey(taggedBrand),category:taggedProduct?.category||(selectedCategory==="other"?customCategory:selectedCategory),product:taggedProduct?.name??reviewName,catalogKey:taggedProduct?JSON.stringify([taggedProduct.key,taggedProduct.barcodeVariant?.id??null]):"",photo:reviewPhoto};
++  const reviewContext={brand,brandKey:creatorDraftBrandKey(taggedBrand),category:taggedProduct?.category||(selectedCategory==="other"?customCategory:selectedCategory),product:taggedProduct?.name??reviewName,catalogKey:taggedProduct?JSON.stringify([taggedProduct.key,taggedProduct.barcodeVariant?.id??null,taggedProduct.localBarcodeVariant?.name??null]):"",photo:reviewPhoto};
+   const draftContextReview=reviewCreatorDraft(draftReviewBasis,reviewContext,reviewName,url,CREATOR_DRAFT_CONTEXT_REVIEW,
+     {brand:brandEntryFocused&&!taggedBrand,category:categoryEntryFocused&&selectedCategory==="other"&&!taggedProduct?.category,product:nameEntryFocused&&!taggedProduct});
+   const draftContextAction=useRef({review:draftContextReview,ownerId,marker:session?.access_token});
+diff --git a/catalog-data/home/thermos.json b/catalog-data/home/thermos.json
+index 3d21931cad739a60c00102e330534310289930c8..a2ea06316b610578ff9e5de186561acd5c9066f8 100644
+--- a/catalog-data/home/thermos.json
++++ b/catalog-data/home/thermos.json
+@@ -58,7 +58,136 @@
+         "lastVerifiedAt": "2026-12-28",
+         "market": "US"
+       },
+-      "variants": []
++      "variants": [
++        {
++          "slug": "thermos-stainless-king-16-oz-mug-matte-green",
++          "name": "Matte Green",
++          "upc": "041205779698",
++          "attributes": {
++            "color": "Matte Green",
++            "manufacturer_sku": "SK1000GN4",
++            "code_source": {
++              "type": "manufacturer_variant_record",
++              "market": "US",
++              "url": "https://thermos.com/products/stainless-king-mug-16oz",
++              "manufacturer_variant_id": "47101087318172",
++              "lastVerifiedAt": "2026-12-28"
++            }
++          }
++        },
++        {
++          "slug": "thermos-stainless-king-16-oz-mug-matte-pink",
++          "name": "Matte Pink",
++          "upc": "041205779704",
++          "attributes": {
++            "color": "Matte Pink",
++            "manufacturer_sku": "SK1000PK4",
++            "code_source": {
++              "type": "manufacturer_variant_record",
++              "market": "US",
++              "url": "https://thermos.com/products/stainless-king-mug-16oz",
++              "manufacturer_variant_id": "47101088923804",
++              "lastVerifiedAt": "2026-12-28"
++            }
++          }
++        },
++        {
++          "slug": "thermos-stainless-king-16-oz-mug-matte-light-blue",
++          "name": "Matte Light Blue",
++          "upc": "041205779711",
++          "attributes": {
++            "color": "Matte Light Blue",
++            "manufacturer_sku": "SK1000LB4",
++            "code_source": {
++              "type": "manufacturer_variant_record",
++              "market": "US",
++              "url": "https://thermos.com/products/stainless-king-mug-16oz",
++              "manufacturer_variant_id": "47101094002844",
++              "lastVerifiedAt": "2026-12-28"
++            }
++          }
++        },
++        {
++          "slug": "thermos-stainless-king-16-oz-mug-matte-teal",
++          "name": "Matte Teal",
++          "upc": "041205779728",
++          "attributes": {
++            "color": "Matte Teal",
++            "manufacturer_sku": "SK1000TL4",
++            "code_source": {
++              "type": "manufacturer_variant_record",
++              "market": "US",
++              "url": "https://thermos.com/products/stainless-king-mug-16oz",
++              "manufacturer_variant_id": "47101099770012",
++              "lastVerifiedAt": "2026-12-28"
++            }
++          }
++        },
++        {
++          "slug": "thermos-stainless-king-16-oz-mug-midnight-blue",
++          "name": "Midnight Blue",
++          "upc": "041205747499",
++          "attributes": {
++            "color": "Midnight Blue",
++            "manufacturer_sku": "SK1000MDB4",
++            "code_source": {
++              "type": "manufacturer_variant_record",
++              "market": "US",
++              "url": "https://thermos.com/products/stainless-king-mug-16oz",
++              "manufacturer_variant_id": "40160978632860",
++              "lastVerifiedAt": "2026-12-28"
++            }
++          }
++        },
++        {
++          "slug": "thermos-stainless-king-16-oz-mug-rustic-red",
++          "name": "Rustic Red",
++          "upc": "041205746782",
++          "attributes": {
++            "color": "Rustic Red",
++            "manufacturer_sku": "SK1000MR4",
++            "code_source": {
++              "type": "manufacturer_variant_record",
++              "market": "US",
++              "url": "https://thermos.com/products/stainless-king-mug-16oz",
++              "manufacturer_variant_id": "40160978665628",
++              "lastVerifiedAt": "2026-12-28"
++            }
++          }
++        },
++        {
++          "slug": "thermos-stainless-king-16-oz-mug-army-green",
++          "name": "Army Green",
++          "upc": "041205725909",
++          "attributes": {
++            "color": "Army Green",
++            "manufacturer_sku": "SK1000AG4",
++            "code_source": {
++              "type": "manufacturer_variant_record",
++              "market": "US",
++              "url": "https://thermos.com/products/stainless-king-mug-16oz",
++              "manufacturer_variant_id": "40160978698396",
++              "lastVerifiedAt": "2026-12-28"
++            }
++          }
++        },
++        {
++          "slug": "thermos-stainless-king-16-oz-mug-matte-stainless-steel",
++          "name": "Matte Stainless Steel",
++          "upc": "041205701149",
++          "attributes": {
++            "color": "Matte Stainless Steel",
++            "manufacturer_sku": "SK1000MSTRI4",
++            "code_source": {
++              "type": "manufacturer_variant_record",
++              "market": "US",
++              "url": "https://thermos.com/products/stainless-king-mug-16oz",
++              "manufacturer_variant_id": "40160978731164",
++              "lastVerifiedAt": "2026-12-28"
++            }
++          }
++        }
++      ]
+     },
+     {
+       "slug": "thermos-stainless-king-16-oz-beverage-bottle",
+@@ -92,7 +221,40 @@
+         "lastVerifiedAt": "2026-12-28",
+         "market": "US"
+       },
+-      "variants": []
++      "variants": [
++        {
++          "slug": "thermos-stainless-king-24-oz-drink-bottle-midnight-blue",
++          "name": "Midnight Blue",
++          "upc": "041205747543",
++          "attributes": {
++            "color": "Midnight Blue",
++            "manufacturer_sku": "SK4000MDB4",
++            "code_source": {
++              "type": "manufacturer_variant_record",
++              "market": "US",
++              "url": "https://thermos.com/products/stainless-king-drink-bottle-24oz",
++              "manufacturer_variant_id": "40160993083548",
++              "lastVerifiedAt": "2026-12-28"
++            }
++          }
++        },
++        {
++          "slug": "thermos-stainless-king-24-oz-drink-bottle-matte-stainless-steel",
++          "name": "Matte Stainless Steel",
++          "upc": "041205701217",
++          "attributes": {
++            "color": "Matte Stainless Steel",
++            "manufacturer_sku": "SK4000MSTRI4",
++            "code_source": {
++              "type": "manufacturer_variant_record",
++              "market": "US",
++              "url": "https://thermos.com/products/stainless-king-drink-bottle-24oz",
++              "manufacturer_variant_id": "40160993181852",
++              "lastVerifiedAt": "2026-12-28"
++            }
++          }
++        }
++      ]
+     },
+     {
+       "slug": "thermos-stainless-king-40-oz-beverage-bottle",
+@@ -109,7 +271,56 @@
+         "lastVerifiedAt": "2026-12-28",
+         "market": "US"
+       },
+-      "variants": []
++      "variants": [
++        {
++          "slug": "thermos-stainless-king-40-oz-beverage-bottle-midnight-blue",
++          "name": "Midnight Blue",
++          "upc": "041205747550",
++          "attributes": {
++            "color": "Midnight Blue",
++            "manufacturer_sku": "SK2010MDB4",
++            "code_source": {
++              "type": "manufacturer_variant_record",
++              "market": "US",
++              "url": "https://thermos.com/products/stainless-king-beverage-bottle-40oz",
++              "manufacturer_variant_id": "40160996688028",
++              "lastVerifiedAt": "2026-12-28"
++            }
++          }
++        },
++        {
++          "slug": "thermos-stainless-king-40-oz-beverage-bottle-rustic-red",
++          "name": "Rustic Red",
++          "upc": "041205746850",
++          "attributes": {
++            "color": "Rustic Red",
++            "manufacturer_sku": "SK2010MR4",
++            "code_source": {
++              "type": "manufacturer_variant_record",
++              "market": "US",
++              "url": "https://thermos.com/products/stainless-king-beverage-bottle-40oz",
++              "manufacturer_variant_id": "40160996720796",
++              "lastVerifiedAt": "2026-12-28"
++            }
++          }
++        },
++        {
++          "slug": "thermos-stainless-king-40-oz-beverage-bottle-matte-stainless-steel",
++          "name": "Matte Stainless Steel",
++          "upc": "041205701170",
++          "attributes": {
++            "color": "Matte Stainless Steel",
++            "manufacturer_sku": "SK2010MSTRI4",
++            "code_source": {
++              "type": "manufacturer_variant_record",
++              "market": "US",
++              "url": "https://thermos.com/products/stainless-king-beverage-bottle-40oz",
++              "manufacturer_variant_id": "40160996753564",
++              "lastVerifiedAt": "2026-12-28"
++            }
++          }
++        }
++      ]
+     },
+     {
+       "slug": "thermos-funtainer-12-oz-water-bottle",
+diff --git a/components/TaggedUploadFields.tsx b/components/TaggedUploadFields.tsx
+index a38fcd11c9cfcc6cfc5d0f3f02c4cf1069781c19..2cc967413db88b3c983fab91b23814a29d13a299 100644
+--- a/components/TaggedUploadFields.tsx
++++ b/components/TaggedUploadFields.tsx
+@@ -622,7 +622,7 @@ export function TaggedUploadFields({
+           {indexedPhotoPick && ((indexedPhotoPick.state === "match" || indexedPhotoPick.state === "local-review") ? (
+             <>
+               <Text accessibilityLiveRegion="polite" aria-live="polite" style={themedText(styles.hint)}>
+-                {indexedPhotoPick.state === "local-review" ? "Reviewed local package found. No catalog link will be added. Review it before adding it." : "One catalog match found. Review it before adding it."}
++                {indexedPhotoPick.state === "local-review" ? (indexedPhotoPick.brand.slug==="thermos"?"Reviewed local color code found. Check it before adding the parent product; no catalog or source link will be added.":"Reviewed local package found. No catalog link will be added. Review it before adding it.") : "One catalog match found. Review it before adding it."}
+               </Text>
+               <Pressable accessibilityRole="button" accessibilityLabel={`Use suggested product: ${indexedPhotoPick.brand.name}, ${indexedPhotoPick.product.name}${indexedPhotoPick.state === "local-review"?" · "+indexedPhotoPick.packageName:indexedPhotoPick.product.barcodeVariant?" · "+indexedPhotoPick.product.barcodeVariant.name:""}`}
+                 disabled={disabled} style={styles.option} onPress={(event) => {
+@@ -712,7 +712,7 @@ export function TaggedUploadFields({
+                   setManualProductSearch("");
+                   onProduct(null);
+                 }}>
+-                <Text style={themedText(styles.optionText)}>{selectedProduct.name}{selectedProduct.barcodeVariant?" · "+selectedProduct.barcodeVariant.name:""} · Change</Text>
++                <Text style={themedText(styles.optionText)}>{selectedProduct.name}{selectedProduct.barcodeVariant?" · "+selectedProduct.barcodeVariant.name:selectedProduct.localBarcodeVariant?" · "+selectedProduct.localBarcodeVariant.name+" (barcode)":""} · Change</Text>
+               </Pressable>
+               {!!selectedProduct.model&&!selectedProduct.name.toLocaleLowerCase("en-US").includes(selectedProduct.model.toLocaleLowerCase("en-US"))&&(
+                 <Text style={themedText(styles.hint)}>{selectedIdentityConcern?.kind==="unverified-code"?"Unverified starter code: ":"Selected model: "}{selectedProduct.model}</Text>
+diff --git a/docs/catalog-thermos-typed-parent-review.md b/docs/catalog-thermos-typed-parent-review.md
+index ebdac7ca5b22cd44755b5f74c39c767be95ca547..e2bc8ea948e303e59e88c781ba92fa50d694da2b 100644
+--- a/docs/catalog-thermos-typed-parent-review.md
++++ b/docs/catalog-thermos-typed-parent-review.md
+@@ -43,3 +43,33 @@ covered by synthetic creator/returning viewer routes. The private review
+ requires all eight source on/off browser journeys, exact metadata receipts
+ and physical observations before it can be considered ready for authorized
+ review. No deployment, real retailer traffic or billing is authorized.
++
++## Exact manufacturer color-code review candidate
++
++Checked the public manufacturer structured variant records for the 16 oz
++Stainless King mug, 24 oz Stainless King drink bottle, and 40 oz Stainless
++King beverage bottle. Thirteen explicitly paired color, SKU, original
++12-digit UPC, and manufacturer variant ID records passed checksum and
++global normalized code collision checks. The exact roster lives in
++`lib/reviewedThermosColorVariants.json`; the parent manifest records variant
++source evidence. Hold the 24 oz Rustic Red manufacturer field
++`041205746836-A`: its suffix is not a valid numeric code and is not removed
++or guessed. No other colors are implied and no original image is copied.
++
++The web Home drinkware local reader's separate default-off scope offers a
++matching color only after all four canonical indexes completely miss.
++A distinct canonical match wins, ambiguous/incomplete/failed reads abstain.
++This candidate does not enable the Home cohort on native iPhone. Explicit
++acceptance keeps the reviewed color visible as a barcode-selected hint in
++the composer, saves the creator's parent label (not a canonical or
++invented variant ID), and withholds the optional source offer for that
++variant-bound choice. A user can deliberately select the typed parent
++again or manually enter a link; no variant-specific shopping link is
++inferred. The post caption and original photo remain unchanged.
++
++The revised exact parent worksheet checks the nine parents and thirteen
++specific variant identities, with no package or parent UPC inferred. The
++aggregate worksheet now covers 230 exact reviewed codes across 139
++code-bearing parents in the 282-maker / 1,800-parent checked-in source.
++All checks are disposable or isolated; the exact four-browser private
++review and metadata and device gates cannot authorize a hosted rollout.
+diff --git a/docs/reviewed-code-full-catalog-parity.md b/docs/reviewed-code-full-catalog-parity.md
+index a712d429360ea2ea098e4e8e8c6e1a70c7a2c89e..737a4b3bcd3215dd0d57c38067da22e38ea3551a 100644
+--- a/docs/reviewed-code-full-catalog-parity.md
++++ b/docs/reviewed-code-full-catalog-parity.md
+@@ -2,12 +2,12 @@
+ 
+ This rehearsal is about **exact identifiers**, not general picture matching.
+ The creator's original photo and caption are independent. In the current
+-checked-in catalog there are 281 makers and 1,791 product parents. Only 136
++checked-in catalog there are 282 makers and 1,800 product parents. Only 139
+ parents have a unique supported direct or variant code in the reviewed
+ catalog. The separately opt-in Food & Drink cohort now has at least one
+ reviewed package code for each of its 81 parents (138 codes, not every
+ possible size or package). Across the six explicitly reviewed local cohorts
+-there are 217 exact codes. The totals overlap; they are not scan-accuracy
++there are 230 exact codes. The totals overlap; they are not scan-accuracy
+ percentages, coverage of all products in commerce, or a claim of iPhone
+ recognition.
+ 
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index 5c5f38d0b942ac2d3bcb0b4fe4cfc072fbb07f88..63cc59318ab2fa76c5419aa498ce6a45c7fc0816 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -75,6 +75,7 @@ import anchorHocking from "../catalog-data/home/anchor-hocking.json" with {type:
+ import bormioliRocco from "../catalog-data/home/bormioli-rocco.json" with {type:"json"};
+ import duralex from "../catalog-data/home/duralex.json" with {type:"json"};
+ import thermos from "../catalog-data/home/thermos.json" with {type:"json"};
++import {exactThermosVariantSource} from "./reviewedThermosVariantIdentity.ts";
+ import rubbermaid from "../catalog-data/home/rubbermaid.json" with {type:"json"};
+ import steelcase from "../catalog-data/home/zz-batch-2/steelcase.json" with {type:"json"};
+ import owensCorning from "../catalog-data/home/owens-corning.json" with {type:"json"};
+@@ -738,7 +739,7 @@ const thermosReviewed:Readonly<Record<string,readonly [string,string,string,stri
+ for(const p of thermos.products){
+  const review=thermosReviewed[p.slug],leaf=review?.[2],equipmentName=leaf?kitchenLeaves.get(leaf):undefined;
+  if(!review||review[0]!==p.name||review[1]!==p.family||review[3]!==p.source.url||!equipmentName||
+-    p.subcategoryPath.join("/")!=="kitchen/"+leaf||p.source.type!=="manufacturer"||p.source.market!=="US"||p.variants.length!==0)continue;
++    p.subcategoryPath.join("/")!=="kitchen/"+leaf||p.source.type!=="manufacturer"||p.source.market!=="US"||!exactThermosVariantSource(p.slug,p.source.url,p.variants))continue;
+  const identity=key(thermos.brand.name)+"\u0000"+key(p.name);
+  const facet={equipment:leaf,equipmentName,brand:thermos.brand.slug,brandName:thermos.brand.name,product:p.slug,productName:p.name};
+  homeRows.set(identity,homeRows.has(identity)?null:facet);
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index 7d400434f48cbf3a7688fdac9bfffd236e77a2e4..d912118cd7ec70a0fef3e34f85834dd70c014ba9 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -973,7 +973,7 @@ function verifiedUrl(row:Row):string|null{
+  return null;
+ }
+ export function officialProductSource(brand:UploadBrand|null,product:UploadProduct|null){
+- if(!brand||!product||product.barcodeVariant)return null;
++ if(!brand||!product||product.barcodeVariant||product.localBarcodeVariant)return null;
+  if(brand.slug==="wiha"&&(!WIHA_OFFICIAL_SOURCE_REVIEW||brand.id!==null||product.id!==null))return null;
+  if(["dell","benq","viewsonic"].includes(brand.slug)&&(!MONITOR_OFFICIAL_SOURCE_REVIEW||brand.id!==null||product.id!==null))return null;
+  if(brand.slug==="thermos"&&(!THERMOS_OFFICIAL_SOURCE_REVIEW||brand.id!==null||product.id!==null))return null;
+diff --git a/lib/reviewedLocalHomeDrinkwareBarcode.ts b/lib/reviewedLocalHomeDrinkwareBarcode.ts
+index 07e6e7b01b7f7929e4847a8f0dbf9ee3943aa12d..2e7fd8418c846c27ce88d4b4c543414aafce5772 100644
+--- a/lib/reviewedLocalHomeDrinkwareBarcode.ts
++++ b/lib/reviewedLocalHomeDrinkwareBarcode.ts
+@@ -1,4 +1,4 @@
+-// Home set package review only after all four canonical index reads are complete
++// Home set package or color-variant review only after all four canonical index reads are complete
+ // and missing. No catalog ID, URL, price, image, or inferred health claim.
+ import rows from "./uploadReviewedHomeDrinkwareBarcodeCatalog.json" with {type:"json"};
+ import brands from "./uploadCatalogBrands.json" with {type:"json"};
+@@ -12,12 +12,12 @@ export function localReviewedHomeDrinkwareBarcodeEnabled(flag?:string,variantFla
+ }
+ export const LOCAL_REVIEWED_HOME_DRINKWARE_BARCODE=localReviewedHomeDrinkwareBarcodeEnabled(process.env.EXPO_PUBLIC_PENCHANT_LOCAL_REVIEWED_HOME_DRINKWARE_BARCODE,
+  process.env.EXPO_PUBLIC_PENCHANT_INDEXED_VARIANT_BARCODE,process.env.EXPO_PUBLIC_SUPABASE_URL,process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY);
+-export type LocalReviewedHomeDrinkwareBarcodePick={state:"local-review";brand:{id:null;slug:string;name:string};product:{id:null;key:string;name:string;model:null;category:"home"};packageName:string};
++export type LocalReviewedHomeDrinkwareBarcodePick={state:"local-review";brand:{id:null;slug:string;name:string};product:{id:null;key:string;name:string;model:null;category:"home";localBarcodeVariant?:{name:string}};packageName:string};
+ export function reviewedHomeDrinkwareBarcodeFallback({code,enabled,allFourRead,liveState,aborted=false,index=rows}:{
+  code:string;enabled:boolean;allFourRead:boolean;liveState:string;aborted?:boolean;index?:readonly Row[]
+ }):LocalReviewedHomeDrinkwareBarcodePick|null{
+  const row=exactRow({code,enabled,allFourRead,liveState,aborted,index});if(!row)return null;
+  const b=brands.filter(x=>x.slug===row.brand),p=products.filter(x=>x.slug===row.product&&x.brand===row.brand&&x.category==="home");
+  if(b.length!==1||p.length!==1||typeof row.packageName!=="string"||!row.packageName.trim()||row.packageName.length>160||/[\u0000-\u001f\u007f]/.test(row.packageName))return null;
+- return {state:"local-review",brand:{id:null,slug:b[0].slug,name:b[0].name},product:{id:null,key:p[0].slug,name:p[0].name,model:null,category:"home"},packageName:row.packageName};
++ return {state:"local-review",brand:{id:null,slug:b[0].slug,name:b[0].name},product:{id:null,key:p[0].slug,name:p[0].name,model:null,category:"home",...(row.brand==="thermos"?{localBarcodeVariant:{name:row.packageName}}:{})},packageName:row.packageName};
+ }
+diff --git a/lib/reviewedThermosColorVariants.json b/lib/reviewedThermosColorVariants.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..201768a066ab71e1f3f5a29eb064a0f8bc51d453
+--- /dev/null
++++ b/lib/reviewedThermosColorVariants.json
+@@ -0,0 +1,119 @@
++[
++  {
++    "parent": "thermos-stainless-king-16-oz-mug",
++    "variant": "thermos-stainless-king-16-oz-mug-matte-stainless-steel",
++    "color": "Matte Stainless Steel",
++    "sku": "SK1000MSTRI4",
++    "upc": "041205701149",
++    "sourceUrl": "https://thermos.com/products/stainless-king-mug-16oz",
++    "manufacturerVariantId": "40160978731164"
++  },
++  {
++    "parent": "thermos-stainless-king-40-oz-beverage-bottle",
++    "variant": "thermos-stainless-king-40-oz-beverage-bottle-matte-stainless-steel",
++    "color": "Matte Stainless Steel",
++    "sku": "SK2010MSTRI4",
++    "upc": "041205701170",
++    "sourceUrl": "https://thermos.com/products/stainless-king-beverage-bottle-40oz",
++    "manufacturerVariantId": "40160996753564"
++  },
++  {
++    "parent": "thermos-stainless-king-24-oz-drink-bottle",
++    "variant": "thermos-stainless-king-24-oz-drink-bottle-matte-stainless-steel",
++    "color": "Matte Stainless Steel",
++    "sku": "SK4000MSTRI4",
++    "upc": "041205701217",
++    "sourceUrl": "https://thermos.com/products/stainless-king-drink-bottle-24oz",
++    "manufacturerVariantId": "40160993181852"
++  },
++  {
++    "parent": "thermos-stainless-king-16-oz-mug",
++    "variant": "thermos-stainless-king-16-oz-mug-army-green",
++    "color": "Army Green",
++    "sku": "SK1000AG4",
++    "upc": "041205725909",
++    "sourceUrl": "https://thermos.com/products/stainless-king-mug-16oz",
++    "manufacturerVariantId": "40160978698396"
++  },
++  {
++    "parent": "thermos-stainless-king-16-oz-mug",
++    "variant": "thermos-stainless-king-16-oz-mug-rustic-red",
++    "color": "Rustic Red",
++    "sku": "SK1000MR4",
++    "upc": "041205746782",
++    "sourceUrl": "https://thermos.com/products/stainless-king-mug-16oz",
++    "manufacturerVariantId": "40160978665628"
++  },
++  {
++    "parent": "thermos-stainless-king-40-oz-beverage-bottle",
++    "variant": "thermos-stainless-king-40-oz-beverage-bottle-rustic-red",
++    "color": "Rustic Red",
++    "sku": "SK2010MR4",
++    "upc": "041205746850",
++    "sourceUrl": "https://thermos.com/products/stainless-king-beverage-bottle-40oz",
++    "manufacturerVariantId": "40160996720796"
++  },
++  {
++    "parent": "thermos-stainless-king-16-oz-mug",
++    "variant": "thermos-stainless-king-16-oz-mug-midnight-blue",
++    "color": "Midnight Blue",
++    "sku": "SK1000MDB4",
++    "upc": "041205747499",
++    "sourceUrl": "https://thermos.com/products/stainless-king-mug-16oz",
++    "manufacturerVariantId": "40160978632860"
++  },
++  {
++    "parent": "thermos-stainless-king-24-oz-drink-bottle",
++    "variant": "thermos-stainless-king-24-oz-drink-bottle-midnight-blue",
++    "color": "Midnight Blue",
++    "sku": "SK4000MDB4",
++    "upc": "041205747543",
++    "sourceUrl": "https://thermos.com/products/stainless-king-drink-bottle-24oz",
++    "manufacturerVariantId": "40160993083548"
++  },
++  {
++    "parent": "thermos-stainless-king-40-oz-beverage-bottle",
++    "variant": "thermos-stainless-king-40-oz-beverage-bottle-midnight-blue",
++    "color": "Midnight Blue",
++    "sku": "SK2010MDB4",
++    "upc": "041205747550",
++    "sourceUrl": "https://thermos.com/products/stainless-king-beverage-bottle-40oz",
++    "manufacturerVariantId": "40160996688028"
++  },
++  {
++    "parent": "thermos-stainless-king-16-oz-mug",
++    "variant": "thermos-stainless-king-16-oz-mug-matte-green",
++    "color": "Matte Green",
++    "sku": "SK1000GN4",
++    "upc": "041205779698",
++    "sourceUrl": "https://thermos.com/products/stainless-king-mug-16oz",
++    "manufacturerVariantId": "47101087318172"
++  },
++  {
++    "parent": "thermos-stainless-king-16-oz-mug",
++    "variant": "thermos-stainless-king-16-oz-mug-matte-pink",
++    "color": "Matte Pink",
++    "sku": "SK1000PK4",
++    "upc": "041205779704",
++    "sourceUrl": "https://thermos.com/products/stainless-king-mug-16oz",
++    "manufacturerVariantId": "47101088923804"
++  },
++  {
++    "parent": "thermos-stainless-king-16-oz-mug",
++    "variant": "thermos-stainless-king-16-oz-mug-matte-light-blue",
++    "color": "Matte Light Blue",
++    "sku": "SK1000LB4",
++    "upc": "041205779711",
++    "sourceUrl": "https://thermos.com/products/stainless-king-mug-16oz",
++    "manufacturerVariantId": "47101094002844"
++  },
++  {
++    "parent": "thermos-stainless-king-16-oz-mug",
++    "variant": "thermos-stainless-king-16-oz-mug-matte-teal",
++    "color": "Matte Teal",
++    "sku": "SK1000TL4",
++    "upc": "041205779728",
++    "sourceUrl": "https://thermos.com/products/stainless-king-mug-16oz",
++    "manufacturerVariantId": "47101099770012"
++  }
++]
+diff --git a/lib/reviewedThermosVariantIdentity.ts b/lib/reviewedThermosVariantIdentity.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..db522de29e7502dc4a6aea67f55ab0700b15cb0a
+--- /dev/null
++++ b/lib/reviewedThermosVariantIdentity.ts
+@@ -0,0 +1,27 @@
++import reviewed from "./reviewedThermosColorVariants.json" with {type:"json"};
++import {catalogTradeItemForms} from "./catalogTradeItemCode.ts";
++
++type ReviewedThermosVariant = (typeof reviewed)[number];
++const record=(v:unknown):Record<string,unknown>|null=>v!==null&&typeof v==="object"&&!Array.isArray(v)?v as Record<string,unknown>:null;
++export function reviewedThermosVariantsForParent(parent:string):readonly ReviewedThermosVariant[]{
++ return reviewed.filter(row=>row.parent===parent);
++}
++/** Validates the source metadata, not the depicted object or its color.
++ * An unknown variant or conflicting source must not broaden the typed parent
++ * classifier or locally reviewed code candidate. */
++export function exactThermosVariantSource(parent:string,sourceUrl:string,variants:readonly unknown[]):boolean{
++ const rows=reviewedThermosVariantsForParent(parent);
++ if(variants.length!==rows.length)return false;
++ const seen=new Set<string>();
++ for(const raw of variants){
++  const v=record(raw),a=record(v?.attributes),e=record(a?.code_source);
++  const row=rows.find(r=>r.variant===v?.slug);
++  if(!v||!a||!e||!row||seen.has(row.variant)||row.sourceUrl!==sourceUrl||
++    v.name!==row.color||v.upc!==row.upc||v.gtin!=null||a.color!==row.color||a.manufacturer_sku!==row.sku||
++    e.type!=="manufacturer_variant_record"||e.market!=="US"||e.url!==row.sourceUrl||
++    e.manufacturer_variant_id!==row.manufacturerVariantId||e.lastVerifiedAt!=="2026-12-28"||
++    !catalogTradeItemForms(row.upc).length)return false;
++  seen.add(row.variant);
++ }
++ return seen.size===rows.length;
++}
+diff --git a/lib/uploadCatalog.ts b/lib/uploadCatalog.ts
+index 7eed8503372ef57a26179f5d863b8c4e6336d5f5..c2f07a29490f1922b73c416f6078ab52c0fa512f 100644
+--- a/lib/uploadCatalog.ts
++++ b/lib/uploadCatalog.ts
+@@ -25,7 +25,7 @@ const starterProducts = FOOD_DRINK_DISCOVERY_PILOT
+ 
+ export { TAGGED_PHOTO_COMPOSER } from "./taggedComposerMode";
+ export type UploadBrand = { id: string | null; slug: string; name: string };
+-export type UploadProduct = { id: string | null; key: string; name: string; model: string | null; category: string | null; barcodeVariant?: {id:string;name:string} };
++export type UploadProduct = { id: string | null; key: string; name: string; model: string | null; category: string | null; barcodeVariant?: {id:string;name:string}; localBarcodeVariant?: {name:string} };
+ export type UploadCatalogOptions<T> = { rows: T[]; complete: boolean; limited?:boolean };
+ 
+ const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
+diff --git a/lib/uploadReviewedHomeDrinkwareBarcodeCatalog.json b/lib/uploadReviewedHomeDrinkwareBarcodeCatalog.json
+index fb7bae423a8111a97ff6fe4283bbf0c2c6ea6286..c600d32e5d1a0151e3cc7f30012038035f033925 100644
+--- a/lib/uploadReviewedHomeDrinkwareBarcodeCatalog.json
++++ b/lib/uploadReviewedHomeDrinkwareBarcodeCatalog.json
+@@ -17,6 +17,84 @@
+     "product": "libbey-gibraltar-duratuff-12",
+     "packageName": "12 glass set · 16 oz each"
+   },
++  {
++    "code": "00041205701149",
++    "brand": "thermos",
++    "product": "thermos-stainless-king-16-oz-mug",
++    "packageName": "Matte Stainless Steel"
++  },
++  {
++    "code": "00041205701170",
++    "brand": "thermos",
++    "product": "thermos-stainless-king-40-oz-beverage-bottle",
++    "packageName": "Matte Stainless Steel"
++  },
++  {
++    "code": "00041205701217",
++    "brand": "thermos",
++    "product": "thermos-stainless-king-24-oz-drink-bottle",
++    "packageName": "Matte Stainless Steel"
++  },
++  {
++    "code": "00041205725909",
++    "brand": "thermos",
++    "product": "thermos-stainless-king-16-oz-mug",
++    "packageName": "Army Green"
++  },
++  {
++    "code": "00041205746782",
++    "brand": "thermos",
++    "product": "thermos-stainless-king-16-oz-mug",
++    "packageName": "Rustic Red"
++  },
++  {
++    "code": "00041205746850",
++    "brand": "thermos",
++    "product": "thermos-stainless-king-40-oz-beverage-bottle",
++    "packageName": "Rustic Red"
++  },
++  {
++    "code": "00041205747499",
++    "brand": "thermos",
++    "product": "thermos-stainless-king-16-oz-mug",
++    "packageName": "Midnight Blue"
++  },
++  {
++    "code": "00041205747543",
++    "brand": "thermos",
++    "product": "thermos-stainless-king-24-oz-drink-bottle",
++    "packageName": "Midnight Blue"
++  },
++  {
++    "code": "00041205747550",
++    "brand": "thermos",
++    "product": "thermos-stainless-king-40-oz-beverage-bottle",
++    "packageName": "Midnight Blue"
++  },
++  {
++    "code": "00041205779698",
++    "brand": "thermos",
++    "product": "thermos-stainless-king-16-oz-mug",
++    "packageName": "Matte Green"
++  },
++  {
++    "code": "00041205779704",
++    "brand": "thermos",
++    "product": "thermos-stainless-king-16-oz-mug",
++    "packageName": "Matte Pink"
++  },
++  {
++    "code": "00041205779711",
++    "brand": "thermos",
++    "product": "thermos-stainless-king-16-oz-mug",
++    "packageName": "Matte Light Blue"
++  },
++  {
++    "code": "00041205779728",
++    "brand": "thermos",
++    "product": "thermos-stainless-king-16-oz-mug",
++    "packageName": "Matte Teal"
++  },
+   {
+     "code": "00078917250207",
+     "brand": "libbey",
+diff --git a/scripts/assess-pilot-flag-plan.mjs b/scripts/assess-pilot-flag-plan.mjs
+index 8fb5dd7e24480d8780e4fbd9e6de32fa64742667..9fb64c6726ca0fd2d77820edc3a0ada96567006d 100644
+--- a/scripts/assess-pilot-flag-plan.mjs
++++ b/scripts/assess-pilot-flag-plan.mjs
+@@ -276,7 +276,7 @@ export const featurePlan=Object.freeze({
+   localReviewedWorkshopBarcode:{flags:[...account,f("TAGGED_COMPOSER"),f("LOCAL_WEB_RETAIL_BARCODE"),f("INDEXED_VARIANT_BARCODE"),f("LOCAL_REVIEWED_WORKSHOP_BARCODE")],platforms:["web"],meta:["retail_barcode_catalog_index_verified","retail_barcode_variant_indexes_verified"],check:"Physical Safari: exact known workshop kit/bare-tool code, all four indexes complete and missing; explicit unlinked starter review only; canonical match wins and ambiguity/outage/off never fall back."},
+   localReviewedElectronicsBarcode:{flags:[...account,f("TAGGED_COMPOSER"),f("LOCAL_WEB_RETAIL_BARCODE"),f("INDEXED_VARIANT_BARCODE"),f("LOCAL_REVIEWED_ELECTRONICS_BARCODE")],platforms:["web"],meta:["retail_barcode_catalog_index_verified","retail_barcode_variant_indexes_verified"],check:"Physical Safari: confirm known electronics color package only after all four indexes miss; canonical exact variant wins, ambiguity/outage/disabled never fall back; local proposal is unlinked."},
+   localReviewedPersonalCareBarcode:{flags:[...account,f("TAGGED_COMPOSER"),f("LOCAL_WEB_RETAIL_BARCODE"),f("INDEXED_VARIANT_BARCODE"),f("LOCAL_REVIEWED_PERSONAL_CARE_BARCODE")],platforms:["web"],meta:["retail_barcode_catalog_index_verified","retail_barcode_variant_indexes_verified"],check:"Physical Safari: confirm known skincare package only after all four indexes miss; canonical exact variant wins, ambiguity/outage/disabled never fall back; local proposal is unlinked."},
+-  localReviewedHomeDrinkwareBarcode:{flags:[...account,f("TAGGED_COMPOSER"),f("LOCAL_WEB_RETAIL_BARCODE"),f("INDEXED_VARIANT_BARCODE"),f("LOCAL_REVIEWED_HOME_DRINKWARE_BARCODE")],platforms:["web"],meta:["retail_barcode_catalog_index_verified","retail_barcode_variant_indexes_verified"],check:"Physical Safari: confirm known Home drinkware set package only after all four indexes miss; canonical exact variant wins, ambiguity/outage/disabled never fall back; local proposal is unlinked."},
++  localReviewedHomeDrinkwareBarcode:{flags:[...account,f("TAGGED_COMPOSER"),f("LOCAL_WEB_RETAIL_BARCODE"),f("INDEXED_VARIANT_BARCODE"),f("LOCAL_REVIEWED_HOME_DRINKWARE_BARCODE")],platforms:["web"],meta:["retail_barcode_catalog_index_verified","retail_barcode_variant_indexes_verified"],check:"Physical Safari: confirm known Home drinkware set or exact color variant only after all four indexes miss; canonical exact variant wins, ambiguity/outage/disabled never fall back; local proposal is unlinked."},
+   localReviewedOutdoorDrinkwareBarcode:{flags:[...account,f("TAGGED_COMPOSER"),f("LOCAL_WEB_RETAIL_BARCODE"),f("INDEXED_VARIANT_BARCODE"),f("LOCAL_REVIEWED_OUTDOOR_DRINKWARE_BARCODE")],platforms:["web"],meta:["retail_barcode_catalog_index_verified","retail_barcode_variant_indexes_verified"],check:"Physical Safari: confirm known outdoor drinkware package only after all four indexes miss; canonical exact variant wins, ambiguity/outage/disabled never fall back; local proposal is unlinked."},
+   localReviewedIphoneFoodBarcode:{flags:[...composer,f("LOCAL_RETAIL_BARCODE"),f("INDEXED_VARIANT_BARCODE"),f("LOCAL_IOS_REVIEWED_FOOD_BARCODE")],platforms:["ios"],meta:["retail_barcode_catalog_index_verified","retail_barcode_variant_indexes_verified"],check:"Physical iPhone, designated Staging only: scan permitted food package; all four exact indexes must miss before explicit local unlinked review. Existing canonical match wins; no automatic acceptance or photo transmission. Disabled, wrong backend, ambiguity, and other cohorts must abstain."},
+   typedBarcodeLedger:{flags:[...composer,f("INDEXED_VARIANT_BARCODE"),f("LOCAL_TYPED_BARCODE_REVIEW"),"EXPO_PUBLIC_ENABLE_LEDGER",f("LEDGER_RECOGNITION_DIAGNOSTIC")],platforms:["web","ios"],web:[f("LOCAL_WEB_RETAIL_BARCODE")],native:[f("LOCAL_RETAIL_BARCODE")],meta:["retail_barcode_catalog_index_verified","retail_barcode_variant_indexes_verified","private_ledger_owner_policy_verified"],check:"Signed-in Safari exact typed code lookup fails terminally; optional fixed status in blank Ledger, explicit include/remove and send, no typed digits, photo or caption. Operator aggregate distinguishes typed lookup from camera failure. Off and invalid code unchanged."},
+diff --git a/scripts/assess-private-pilot-evidence.mjs b/scripts/assess-private-pilot-evidence.mjs
+index 537de6ff6fede8a156c2aad4be2288ea25e68407..a31d59e93f9ac7c705d103bd5bb6c1edfceb70b0 100644
+--- a/scripts/assess-private-pilot-evidence.mjs
++++ b/scripts/assess-private-pilot-evidence.mjs
+@@ -473,6 +473,11 @@ export const reviewProfiles=Object.freeze({
+     device:["physicalLLBeanExactMaker","physicalLLBeanClothingFunnel","physicalLLBeanOptionalStyleSource","physicalLLBeanViewerSourceAttempt"],
+     nativeDevice:["nativeVisionSwiftCompiledAndLinked","nativeVisionModuleInstalled"],
+   },
++  thermosColorBarcodeCreatorViewer:{
++    features:["accountGate","localReviewedHomeDrinkwareBarcode","typedBarcodeReview","officialProductReference","thermosParentReference","creatorTaggedHome"],groups:[],
++    suites:["thermosColorCodePhotoCreatorViewer","webkitThermosColorCodeTypedCreatorViewer","realWebThermosColorCodeOff","webkitThermosColorCodeOff"],nativeSources:[],
++    device:["physicalThermosExactColorBarcode","physicalThermosColorSourceWithheld","localHomeDrinkwareBarcodeCompleteMissOnly","localHomeDrinkwareBarcodeUnlinkedPublishAndOff"],
++  },
+   homeDrinkwarePackageSourceJourney:{
+     features:["accountGate","localReviewedHomeDrinkwareBarcode","officialProductReference","creatorTaggedHome"],groups:[],suites:["libbeyPackageSourceCreatorViewerOn","libbeyPackageSourceCreatorViewerOff"],nativeSources:[],
+     device:["localHomeDrinkwareBarcodePackageSeparation","localHomeDrinkwareBarcodeCompleteMissOnly","localHomeDrinkwarePackageSourceChoice","localHomeDrinkwarePackageViewerAttempt"],
+@@ -962,6 +967,8 @@ const deviceInstructions=Object.freeze({
+   localHomeDrinkwarePackageSourceChoice:"After manually accepting a complete exact reviewed retail package from an approved Safari code check, the optional manufacturer set URL must remain blank until deliberately added. Verify source-off independently; do not infer set from loose glass.",
+   localHomeDrinkwarePackageViewerAttempt:"On authorized disposable accounts, publish the original photo, caption and confirmed package name without canonical ID, then a different viewer browses Home Drinkware, saves and reloads. Only an explicit source button activation may produce the signed-in click attempt; do not claim a confirmed retailer visit.",
+   localHomeDrinkwareTypedPackageSeparation:"On authorized Safari type the complete printed eight- and sixteen-glass set codes instead of scanning. Invalid check digits do not query; changing valid digits retires the old proposal. Preserve the original post photo.",
++  physicalThermosExactColorBarcode:"Separate disposable Safari review: distinguish two exact reviewed Thermos color codes from the same parent; weak printed label or image does not establish the color.",
++  physicalThermosColorSourceWithheld:"Explicit color code acceptance retains unlinked parent label only and does not offer a variant-specific source even when the parent source flag is on; original photo/caption and returning viewer unaffected.",
+   localHomeDrinkwareBarcodePackageSeparation:"On authorized Safari, deliberately scan the two separate Ascent retail set packages (8 and 16 glasses). Confirm exact UPC and set size stay distinct; never infer the set from one loose glass.",
+   localHomeDrinkwareBarcodeCompleteMissOnly:"Verify all four exact indexes settle missing before local set review. Canonical exact variant wins; ambiguity, outage, unknown code or disabled feature never fall back.",
+   localHomeDrinkwareBarcodeUnlinkedPublishAndOff:"Use one exact manually reviewed set and publish the intended original photo/caption without invented catalog or variant ID, source URL, or package identity from appearance. Check off behavior independently.",
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 23dc892d5b520c261c9272fb7ead690f6705b6a9..e88f1657ed6d607654092fb9ee8d876abdb01de7 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -42,7 +42,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(mode==="home-tagged"&&["thermos-drinkware-typed","thermos-food-storage-typed"].includes(knownBrandMode)&&["thermos-source","thermos-source-off"].includes(officialPageMode))return knownBrandMode+":"+officialPageMode;
+  if(mode==="home-tagged"&&["duralex-typed","duralex-printed"].includes(knownBrandMode)&&["duralex-source","duralex-source-off"].includes(officialPageMode))return knownBrandMode+":"+officialPageMode;
+  if(mode==="home-tagged"&&homeCreatorViewerJourney){
+-  if(["libbey-source","libbey-source-off","ikea-source","ikea-source-off","riedel-source","riedel-source-off","oxo-source","oxo-source-off"].includes(officialPageMode))return officialPageMode;
++  if(["thermos-code-source","libbey-source","libbey-source-off","ikea-source","ikea-source-off","riedel-source","riedel-source-off","oxo-source","oxo-source-off"].includes(officialPageMode))return officialPageMode;
+   if(["libbey-manual","libbey-manual-off","bialetti-manual","bialetti-manual-off","glencairn-manual","glencairn-manual-off","anchor-hocking-typed","anchor-hocking-truelock-typed","anchor-hocking-truelock-printed","rubbermaid-brilliance-typed","rubbermaid-brilliance-printed","bormioli-rocco-typed","bormioli-rocco-printed","thermos-drinkware-typed","thermos-food-storage-typed","duralex-typed","duralex-printed","steelcase-manual","steelcase-manual-off","owala-manual-off","owala-manual"].includes(knownBrandMode))return knownBrandMode;
+   if(["home-ninja-air-on","home-ninja-collection-on","ikea-article-on","ikea-article-off","ikea-article-home-on","ikea-article-home-off","garage-opener-model-on","garage-opener-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+   if(["home-kitchen","bissell-vacuum"].includes(officialPageMode))return officialPageMode;
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index 61b04d17085d32e315f30808c008118d601b9638..351f892cd1a593c394f41c647395d8797cc06df3 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,7 +1,7 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "22daa82c29a49cbda7f9d8e3368e7d63c6fd1744f55e89e5fca32d463f24d427",
++  "manifestSha256": "f09fc9076a1d6c6998dcc1c82bdfd6ecb08d138780754cc924e68e4c1a3a1795",
+   "starterSha256": "ce4235779b661ac9c19d80c339382b00f2d14749d66a14b49daf36167a424793",
+   "manifest": {
+     "files": 288,
+@@ -9,18 +9,18 @@
+     "products": 1800,
+     "sourceBackedProducts": 811,
+     "directCodeProducts": 30,
+-    "variantCodeProducts": 106,
+-    "reviewedVariantCodeRows": 187
++    "variantCodeProducts": 109,
++    "reviewedVariantCodeRows": 200
+   },
+   "barcodeCoverage": {
+     "brands": 282,
+     "products": 1800,
+     "directCodeProducts": 30,
+-    "variantOnlyProducts": 106,
+-    "noSupportedCodes": 1664,
++    "variantOnlyProducts": 109,
++    "noSupportedCodes": 1661,
+     "globallySuggestible": 30,
+-    "globallySuggestibleWithVariantIndexes": 136,
+-    "suggestibleWithinBrand": 136,
++    "globallySuggestibleWithVariantIndexes": 139,
++    "suggestibleWithinBrand": 139,
+     "invalidOrNonCanonicalFields": 0,
+     "unsupportedLabelFields": 0,
+     "directCodesWithMultipleProducts": 0,
+@@ -103,11 +103,11 @@
+         "category": "home",
+         "products": 240,
+         "directCodeProducts": 0,
+-        "variantOnlyProducts": 5,
+-        "noSupportedCodes": 235,
++        "variantOnlyProducts": 8,
++        "noSupportedCodes": 232,
+         "globallySuggestible": 0,
+-        "globallySuggestibleWithVariantIndexes": 5,
+-        "suggestibleWithinBrand": 5
++        "globallySuggestibleWithVariantIndexes": 8,
++        "suggestibleWithinBrand": 8
+       },
+       {
+         "category": "outdoors",
+@@ -142,9 +142,9 @@
+     ]
+   },
+   "localReviewed": {
+-    "codes": 217,
+-    "brands": 30,
+-    "parents": 136,
++    "codes": 230,
++    "brands": 31,
++    "parents": 139,
+     "byCohort": [
+       {
+         "cohort": "Food",
+@@ -189,10 +189,10 @@
+       {
+         "cohort": "HomeDrinkware",
+         "category": "home",
+-        "codes": 5,
+-        "brands": 1,
+-        "parents": 5,
+-        "sha256": "b17d3e5b5f57295861d6f7cc738511ec1fbf814366558241b34239d0b8d90f8e"
++        "codes": 18,
++        "brands": 2,
++        "parents": 8,
++        "sha256": "9ec5d74af8a0df1010cf179ecf3fc6febfa4a0248ee63dcd8c1cf4cac4ca3801"
+       }
+     ]
+   },
+diff --git a/scripts/fixtures/web-local-reviewed-home-drinkware-barcode.mjs b/scripts/fixtures/web-local-reviewed-home-drinkware-barcode.mjs
+index 5e28c3534db34f4f7c83bd8fc5432eba0a2d8bf5..3ec2154e94a8943cb7b614f947cffd647b60deda 100644
+--- a/scripts/fixtures/web-local-reviewed-home-drinkware-barcode.mjs
++++ b/scripts/fixtures/web-local-reviewed-home-drinkware-barcode.mjs
+@@ -2,11 +2,17 @@ import {fixturePhotoPublishCore} from "./fixture-photo-publish-core.mjs";
+ import assert from "node:assert/strict";import {readFile} from "node:fs/promises";import {Buffer} from "node:buffer";
+ import {strip,synthetic} from "./retail-barcode-jpeg.mjs";import {catalogTradeItemForms} from "../../lib/catalogTradeItemCode.ts";
+ export async function exerciseLocalReviewedHomeDrinkwareBarcode({page,origin,testerEmail,testerPassword,mode,creatorId,publishedId,avatar,state,buyerEmail,buyerId}){
+- const m=JSON.parse(await readFile(new URL("../../catalog-data/home/libbey.json",import.meta.url),"utf8")),item=m.products.find(p=>p.slug==="libbey-ascent-black-ribbon-8"),stackable=m.products.find(p=>p.slug==="libbey-ascent-black-ribbon-16"),pump=item.variants[0],refill=stackable.variants[0];
++ const thermos=process.env.PENCHANT_SMOKE_THERMOS_COLOR_BARCODE==="1";
++ const m=JSON.parse(await readFile(new URL("../../catalog-data/home/"+(thermos?"thermos":"libbey")+".json",import.meta.url),"utf8"));
++ const item=m.products.find(p=>p.slug===(thermos?"thermos-stainless-king-16-oz-mug":"libbey-ascent-black-ribbon-8"));
++ const stackable=thermos?item:m.products.find(p=>p.slug==="libbey-ascent-black-ribbon-16");
++ const pump=thermos?item.variants.find(v=>v.name==="Matte Green"):item.variants[0];
++ const refill=thermos?item.variants.find(v=>v.name==="Matte Teal"):stackable.variants[0];
++ assert.ok(pump&&refill&&pump.upc!==refill.upc);
+  const id=n=>"9e000000-0000-4000-8000-"+String(n).padStart(12,"0"),brand={id:id(1),slug:m.brand.slug,name:m.brand.name};
+  const parent={id:id(2),brand_id:brand.id,name:item.name,model_number:null,upc:null,gtin:null,catalog_brands:brand,catalog_subcategories:{catalog_categories:{slug:"home",name:"Home"}}};
+  const variant=v=>({id:id(v===pump?3:4),product_id:parent.id,name:v.name,upc:v.upc,gtin:null,catalog_products:parent});
+- const sourceJourney=process.env.PENCHANT_SMOKE_HOME_PACKAGE_SOURCE_JOURNEY==="1",sourceOn=sourceJourney&&process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES==="libbey-source";
++ const sourceJourney=process.env.PENCHANT_SMOKE_HOME_PACKAGE_SOURCE_JOURNEY==="1",sourceOn=sourceJourney&&!thermos&&process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES==="libbey-source";
+  const expectedUrl=sourceOn?stackable.source.url:null;
+  const forms=v=>"in.("+catalogTradeItemForms("0"+v.upc).join(",")+")";
+  let direct=0,variants=0,storage=0,posts=0,moderation=0,phase="outage",current=pump,locator="",published=null;
+@@ -26,7 +32,7 @@ export async function exerciseLocalReviewedHomeDrinkwareBarcode({page,origin,tes
+   assert.equal(r.request().method(),"POST");assert.ok(r.request().url().includes(creatorId));assert.deepEqual(r.request().postDataBuffer(),Buffer.from(avatar));storage++;
+   const key=new URL(r.request().url()).pathname.split("/object/")[1];locator=origin+"/storage/v1/object/public/"+key;return r.fulfill({json:{Key:key}});
+  });
+- const captionText="My fixture glassware photo";
++ const captionText=thermos?"My fixture insulated mug photo":"My fixture glassware photo";
+  await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products",r=>{
+   if(r.request().method()!=="POST")return r.fallback();
+   posts++;const row=r.request().postDataJSON();assert.equal(row.title,captionText);assert.equal(row.brand,brand.name);assert.equal(row.category,"home");assert.equal(row.image_url,locator);assert.equal(row.product_label,stackable.name);
+@@ -47,11 +53,11 @@ export async function exerciseLocalReviewedHomeDrinkwareBarcode({page,origin,tes
+  const typedMode=process.env.PENCHANT_SMOKE_TYPED_BARCODE==="on";
+  const typed=page.getByRole("textbox",{name:"Printed barcode number",exact:true}),check=button("Check entered barcode number");
+  if(typedMode){
+-  await typed.waitFor();await typed.fill("078917250208");assert.equal(await check.isDisabled(),true);
++  await typed.waitFor();await typed.fill(thermos?"041205779699":"078917250208");assert.equal(await check.isDisabled(),true);
+   assert.deepEqual([direct,variants,storage,posts,moderation],[0,0,0,0,0]);
+   await typed.fill("0"+pump.upc);assert.equal(await check.isEnabled(),true);assert.deepEqual([direct,variants],[0,0]);
+  }else await pick("eight-glass-set-code.jpg",synthetic(strip("0"+pump.upc)),"image/jpeg","Choose a separate barcode photo");
+- const scan=typedMode?check:button("Look up a product by barcode"),use=v=>button("Use suggested product: Libbey, "+(v===pump?item.name:stackable.name)+" · "+v.name);
++ const scan=typedMode?check:button("Look up a product by barcode"),use=v=>button("Use suggested product: "+brand.name+", "+(v===pump?item.name:stackable.name)+" · "+v.name);
+  const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}),add=button("Add official product page");
+  const noWrites=async()=>{assert.deepEqual([storage,posts,moderation],[0,0,0]);assert.equal(await caption.inputValue(),captionText);assert.equal(await brandInput.inputValue(),"");if(sourceJourney){assert.equal(await link.inputValue(),"");assert.equal(await add.count(),0);}};
+  await scan.press("Enter");await text("The product catalog couldn’t be checked. Retry or enter the brand yourself.").waitFor();assert.equal(await use(pump).count(),0);await noWrites();
+@@ -61,15 +67,15 @@ export async function exerciseLocalReviewedHomeDrinkwareBarcode({page,origin,tes
+  if(mode==="variant-home-drinkware-off"){
+   await text("No exact product match came back. Choose a brand to check more product codes, or skip product details.").waitFor();assert.equal(await use(pump).count(),0);await noWrites();assert.deepEqual([direct,variants],[8,8]);return;
+  }
+- await use(pump).waitFor();await text("Reviewed local package found. No catalog link will be added. Review it before adding it.").waitFor();await noWrites();
++ await use(pump).waitFor();await text(thermos?"Reviewed local color code found. Check it before adding the parent product; no catalog or source link will be added.":"Reviewed local package found. No catalog link will be added. Review it before adding it.").waitFor();await noWrites();
+  current=refill;
+  if(typedMode){
+   await typed.fill("0"+refill.upc);assert.equal(await use(pump).count(),0);assert.deepEqual([direct,variants],[8,8]);
+  }else await pick("mixed-sixteen-glass-set-code.jpg",synthetic(strip("0"+refill.upc)),"image/jpeg","Change barcode photo");
+  await scan.press("Enter");await use(refill).waitFor();
+  assert.equal(await use(pump).count(),0);await noWrites();assert.deepEqual([direct,variants],[10,10]);
+- await use(refill).press("Enter");await text("Home · Filled from the product").waitFor();await text(stackable.name+" · Change").waitFor();
+- await text("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();assert.equal(await caption.inputValue(),captionText);assert.equal(await brandInput.inputValue(),"Libbey");assert.equal(await page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}).inputValue(),"");assert.deepEqual([storage,posts,moderation],[0,0,0]);
++ await use(refill).press("Enter");await text("Home · Filled from the product").waitFor();await text(stackable.name+(thermos?" · "+refill.name+" (barcode)":"")+" · Change").waitFor();
++ await text("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();assert.equal(await caption.inputValue(),captionText);assert.equal(await brandInput.inputValue(),brand.name);assert.equal(await page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}).inputValue(),"");assert.deepEqual([storage,posts,moderation],[0,0,0]);
+  if(sourceJourney){
+   assert.equal(await link.inputValue(),"");
+   if(sourceOn){await add.press("Enter");assert.equal(await link.inputValue(),expectedUrl);}else assert.equal(await add.count(),0);
+@@ -83,7 +89,7 @@ export async function exerciseLocalReviewedHomeDrinkwareBarcode({page,origin,tes
+   await page.goto(origin+"/sign-in");await page.getByPlaceholder("Email",{exact:true}).fill(buyerEmail);await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);await button("Sign in").press("Enter");
+   await page.getByRole("tab",{name:/Categories$/}).click();await button("Browse Home category").click();
+   await button("Browse Home: Creator-tagged home items").press("Enter");await text("Creator labels, not verified product identities.").waitFor();
+-  for(const name of ["Drinkware","Libbey",stackable.name])await button("Browse creator-tagged Home: "+name).press("Enter");
++  for(const name of ["Drinkware",brand.name,stackable.name])await button("Browse creator-tagged Home: "+name).press("Enter");
+   const tile=button("Open "+captionText);await tile.waitFor();await tile.locator("img").evaluate(i=>i.decode());await tile.press("Enter");
+   await page.getByRole("heading",{name:captionText,exact:true}).waitFor();
+   await text("Product named by creator: "+stackable.name).waitFor();
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 7357434da2b517baa22da6e685fa73ebfa106d85..39aa7528730080792016435af86f4454337489e5 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -148,6 +148,10 @@ const baseSuites = Object.freeze({
+   realWebLocalReviewedElectronicsBarcodeOff:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-electronics-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebLocalReviewedPersonalCareBarcode:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-personal-care",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebLocalReviewedPersonalCareBarcodeOff:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-personal-care-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  thermosColorCodePhotoCreatorViewer:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-home-drinkware",PENCHANT_SMOKE_THERMOS_COLOR_BARCODE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_PACKAGE_SOURCE_JOURNEY:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-code-source",PENCHANT_SMOKE_THERMOS_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitThermosColorCodeTypedCreatorViewer:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-home-drinkware",PENCHANT_SMOKE_THERMOS_COLOR_BARCODE:"1",PENCHANT_SMOKE_TYPED_BARCODE:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_PACKAGE_SOURCE_JOURNEY:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-code-source",PENCHANT_SMOKE_THERMOS_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  realWebThermosColorCodeOff:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-home-drinkware-off",PENCHANT_SMOKE_THERMOS_COLOR_BARCODE:"1",PENCHANT_SMOKE_TYPED_BARCODE:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitThermosColorCodeOff:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-home-drinkware-off",PENCHANT_SMOKE_THERMOS_COLOR_BARCODE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebLocalReviewedHomeDrinkwareTypedBarcode:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-home-drinkware",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_TYPED_BARCODE:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebLocalReviewedHomeDrinkwareTypedBarcodeOff:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-home-drinkware-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_TYPED_BARCODE:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   libbeyPackageSourceCreatorViewerOn:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-home-drinkware",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_PACKAGE_SOURCE_JOURNEY:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"libbey-source",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/staging/read-reviewed-full-code-readiness.sql b/scripts/staging/read-reviewed-full-code-readiness.sql
+index cd04235a34c834e44caa7aa59ebc65a9cd5f5db4..8eef51db3ee07d46464297ea0c6bf9bc866169e9 100644
+--- a/scripts/staging/read-reviewed-full-code-readiness.sql
++++ b/scripts/staging/read-reviewed-full-code-readiness.sql
+@@ -1,4 +1,4 @@
+--- Exact reviewed public catalog code projection SHA-256: a207ea82636f9afbf08e471fc28fd5707441adf8482f6690159e6c8dc4a3e5ff
++-- Exact reviewed public catalog code projection SHA-256: 3fb0f4bd9a17b7e4db51994aff9c8b8b1c47c0576abda6dc4a7b5bbb79abfe98
+ -- Read-only designated Staging SQL editor only after separate approval.
+ -- Returns aggregate counts by fixed cohort and outcome; no raw code, ID,
+ -- account, photo, listing, user records or private feedback are returned.
+@@ -222,8 +222,21 @@ with expected(n,cohort,brand_slug,brand_name,product_slug,product_name,model_num
+  (213::integer,'HomeDrinkware'::text,'libbey'::text,'Libbey'::text,'libbey-classic-can-4'::text,'Classic Can Tumbler Glasses, 16 oz, Set of 4'::text,null::text,'home'::text,'active'::text,'libbey-classic-can-4-maker-package'::text,'4 glass set · 16 oz each'::text,array['00031009667352'::text,'031009667352'::text,'0031009667352'::text]::text[]),
+  (214::integer,'HomeDrinkware'::text,'libbey'::text,'Libbey'::text,'libbey-reno-patterned-8'::text,'Reno Patterned Tumbler Glasses, 16 oz, Set of 8'::text,null::text,'home'::text,'active'::text,'libbey-reno-patterned-8-maker-package'::text,'8 glass set · 16 oz each'::text,array['00031009683864'::text,'031009683864'::text,'0031009683864'::text]::text[]),
+  (215::integer,'HomeDrinkware'::text,'libbey'::text,'Libbey'::text,'libbey-gibraltar-duratuff-12'::text,'Gibraltar DuraTuff Cooler Glasses, 16 oz, Set of 12'::text,null::text,'home'::text,'active'::text,'libbey-gibraltar-duratuff-12-maker-package'::text,'12 glass set · 16 oz each'::text,array['00031009747771'::text,'031009747771'::text,'0031009747771'::text]::text[]),
+- (216::integer,'HomeDrinkware'::text,'libbey'::text,'Libbey'::text,'libbey-ascent-black-ribbon-8'::text,'Ascent Black Ribbon Cooler Glasses, 16 oz, Set of 8'::text,null::text,'home'::text,'active'::text,'libbey-ascent-black-ribbon-8-maker-package'::text,'8 cooler glass set · 16 oz each'::text,array['00078917250207'::text,'078917250207'::text,'0078917250207'::text]::text[]),
+- (217::integer,'HomeDrinkware'::text,'libbey'::text,'Libbey'::text,'libbey-ascent-black-ribbon-16'::text,'Ascent Black Ribbon 16-Piece Tumbler and Rocks Glass Set'::text,null::text,'home'::text,'active'::text,'libbey-ascent-black-ribbon-16-maker-package'::text,'16 glass set · 8 coolers and 8 rocks glasses'::text,array['00078917250221'::text,'078917250221'::text,'0078917250221'::text]::text[])
++ (216::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-stainless-king-16-oz-mug'::text,'Stainless King 16 oz Mug'::text,null::text,'home'::text,'active'::text,'thermos-stainless-king-16-oz-mug-matte-stainless-steel'::text,'Matte Stainless Steel'::text,array['00041205701149'::text,'041205701149'::text,'0041205701149'::text]::text[]),
++ (217::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-stainless-king-40-oz-beverage-bottle'::text,'Stainless King 40 oz Beverage Bottle'::text,null::text,'home'::text,'active'::text,'thermos-stainless-king-40-oz-beverage-bottle-matte-stainless-steel'::text,'Matte Stainless Steel'::text,array['00041205701170'::text,'041205701170'::text,'0041205701170'::text]::text[]),
++ (218::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-stainless-king-24-oz-drink-bottle'::text,'Stainless King 24 oz Drink Bottle'::text,null::text,'home'::text,'active'::text,'thermos-stainless-king-24-oz-drink-bottle-matte-stainless-steel'::text,'Matte Stainless Steel'::text,array['00041205701217'::text,'041205701217'::text,'0041205701217'::text]::text[]),
++ (219::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-stainless-king-16-oz-mug'::text,'Stainless King 16 oz Mug'::text,null::text,'home'::text,'active'::text,'thermos-stainless-king-16-oz-mug-army-green'::text,'Army Green'::text,array['00041205725909'::text,'041205725909'::text,'0041205725909'::text]::text[]),
++ (220::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-stainless-king-16-oz-mug'::text,'Stainless King 16 oz Mug'::text,null::text,'home'::text,'active'::text,'thermos-stainless-king-16-oz-mug-rustic-red'::text,'Rustic Red'::text,array['00041205746782'::text,'041205746782'::text,'0041205746782'::text]::text[]),
++ (221::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-stainless-king-40-oz-beverage-bottle'::text,'Stainless King 40 oz Beverage Bottle'::text,null::text,'home'::text,'active'::text,'thermos-stainless-king-40-oz-beverage-bottle-rustic-red'::text,'Rustic Red'::text,array['00041205746850'::text,'041205746850'::text,'0041205746850'::text]::text[]),
++ (222::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-stainless-king-16-oz-mug'::text,'Stainless King 16 oz Mug'::text,null::text,'home'::text,'active'::text,'thermos-stainless-king-16-oz-mug-midnight-blue'::text,'Midnight Blue'::text,array['00041205747499'::text,'041205747499'::text,'0041205747499'::text]::text[]),
++ (223::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-stainless-king-24-oz-drink-bottle'::text,'Stainless King 24 oz Drink Bottle'::text,null::text,'home'::text,'active'::text,'thermos-stainless-king-24-oz-drink-bottle-midnight-blue'::text,'Midnight Blue'::text,array['00041205747543'::text,'041205747543'::text,'0041205747543'::text]::text[]),
++ (224::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-stainless-king-40-oz-beverage-bottle'::text,'Stainless King 40 oz Beverage Bottle'::text,null::text,'home'::text,'active'::text,'thermos-stainless-king-40-oz-beverage-bottle-midnight-blue'::text,'Midnight Blue'::text,array['00041205747550'::text,'041205747550'::text,'0041205747550'::text]::text[]),
++ (225::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-stainless-king-16-oz-mug'::text,'Stainless King 16 oz Mug'::text,null::text,'home'::text,'active'::text,'thermos-stainless-king-16-oz-mug-matte-green'::text,'Matte Green'::text,array['00041205779698'::text,'041205779698'::text,'0041205779698'::text]::text[]),
++ (226::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-stainless-king-16-oz-mug'::text,'Stainless King 16 oz Mug'::text,null::text,'home'::text,'active'::text,'thermos-stainless-king-16-oz-mug-matte-pink'::text,'Matte Pink'::text,array['00041205779704'::text,'041205779704'::text,'0041205779704'::text]::text[]),
++ (227::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-stainless-king-16-oz-mug'::text,'Stainless King 16 oz Mug'::text,null::text,'home'::text,'active'::text,'thermos-stainless-king-16-oz-mug-matte-light-blue'::text,'Matte Light Blue'::text,array['00041205779711'::text,'041205779711'::text,'0041205779711'::text]::text[]),
++ (228::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-stainless-king-16-oz-mug'::text,'Stainless King 16 oz Mug'::text,null::text,'home'::text,'active'::text,'thermos-stainless-king-16-oz-mug-matte-teal'::text,'Matte Teal'::text,array['00041205779728'::text,'041205779728'::text,'0041205779728'::text]::text[]),
++ (229::integer,'HomeDrinkware'::text,'libbey'::text,'Libbey'::text,'libbey-ascent-black-ribbon-8'::text,'Ascent Black Ribbon Cooler Glasses, 16 oz, Set of 8'::text,null::text,'home'::text,'active'::text,'libbey-ascent-black-ribbon-8-maker-package'::text,'8 cooler glass set · 16 oz each'::text,array['00078917250207'::text,'078917250207'::text,'0078917250207'::text]::text[]),
++ (230::integer,'HomeDrinkware'::text,'libbey'::text,'Libbey'::text,'libbey-ascent-black-ribbon-16'::text,'Ascent Black Ribbon 16-Piece Tumbler and Rocks Glass Set'::text,null::text,'home'::text,'active'::text,'libbey-ascent-black-ribbon-16-maker-package'::text,'16 glass set · 8 coolers and 8 rocks glasses'::text,array['00078917250221'::text,'078917250221'::text,'0078917250221'::text]::text[])
+ ), resolved as (
+  select e.*,
+   (select count(*) from public.catalog_products p where p.slug=e.product_slug) as parent_count,
+@@ -264,9 +277,9 @@ with expected(n,cohort,brand_slug,brand_name,product_slug,product_name,model_num
+  select cohort,sum(n) expected_count,sum(n) filter(where outcome in ('exact-direct-parent','exact-variant')) exact_count,
+   jsonb_object_agg(outcome,n) outcome_counts from grouped group by cohort
+ )
+-select jsonb_build_object('schema','penchant-reviewed-full-code-metadata-v1','projection_sha256','a207ea82636f9afbf08e471fc28fd5707441adf8482f6690159e6c8dc4a3e5ff',
++select jsonb_build_object('schema','penchant-reviewed-full-code-metadata-v1','projection_sha256','3fb0f4bd9a17b7e4db51994aff9c8b8b1c47c0576abda6dc4a7b5bbb79abfe98',
+  'expected_count',count(*),'exact_count',count(*) filter(where outcome in ('exact-direct-parent','exact-variant')),
+- 'all_exact',count(*)=217 and bool_and(outcome in ('exact-direct-parent','exact-variant')),
++ 'all_exact',count(*)=230 and bool_and(outcome in ('exact-direct-parent','exact-variant')),
+  'cohorts',(select jsonb_agg(jsonb_build_object('cohort',cohort,'expected_count',expected_count,'exact_count',coalesce(exact_count,0),'outcome_counts',outcome_counts) order by cohort) from by_cohort),
+  'project_verified',false,'functional_match_verified',false,'account_authorization_verified',false,
+  'physical_device_tested',false,'apply_approved',false) as reviewed_full_code_metadata from audit;
+diff --git a/scripts/staging/read-thermos-kitchen-readiness.sql b/scripts/staging/read-thermos-kitchen-readiness.sql
+index c4446978fad4d5146ed5c685d28c09d96c352e4a..26e0bdd040ee57215fac3fec8402ff335bb8b106 100644
+--- a/scripts/staging/read-thermos-kitchen-readiness.sql
++++ b/scripts/staging/read-thermos-kitchen-readiness.sql
+@@ -13,6 +13,21 @@ with expected(product_slug,product_name,family_slug,family_name,leaf_slug,leaf_n
+  ('thermos-stainless-king-24-oz-food-jar','Stainless King 24 oz Food Jar','thermos-stainless-king-food-jars','Stainless King Food Jars','food-storage','Food Storage'),
+  ('thermos-funtainer-10-oz-food-jar','FUNtainer 10 oz Food Jar','thermos-funtainer-food-jars','FUNtainer Food Jars','food-storage','Food Storage'),
+  ('thermos-funtainer-10-oz-food-jar-snack-top','FUNtainer 10 oz Food Jar with Snack Top','thermos-funtainer-food-jars','FUNtainer Food Jars','food-storage','Food Storage')
++), expected_variants(product_slug,variant_slug,variant_name,upc) as (
++ values
++ ('thermos-stainless-king-16-oz-mug','thermos-stainless-king-16-oz-mug-matte-stainless-steel','Matte Stainless Steel','041205701149'),
++ ('thermos-stainless-king-40-oz-beverage-bottle','thermos-stainless-king-40-oz-beverage-bottle-matte-stainless-steel','Matte Stainless Steel','041205701170'),
++ ('thermos-stainless-king-24-oz-drink-bottle','thermos-stainless-king-24-oz-drink-bottle-matte-stainless-steel','Matte Stainless Steel','041205701217'),
++ ('thermos-stainless-king-16-oz-mug','thermos-stainless-king-16-oz-mug-army-green','Army Green','041205725909'),
++ ('thermos-stainless-king-16-oz-mug','thermos-stainless-king-16-oz-mug-rustic-red','Rustic Red','041205746782'),
++ ('thermos-stainless-king-40-oz-beverage-bottle','thermos-stainless-king-40-oz-beverage-bottle-rustic-red','Rustic Red','041205746850'),
++ ('thermos-stainless-king-16-oz-mug','thermos-stainless-king-16-oz-mug-midnight-blue','Midnight Blue','041205747499'),
++ ('thermos-stainless-king-24-oz-drink-bottle','thermos-stainless-king-24-oz-drink-bottle-midnight-blue','Midnight Blue','041205747543'),
++ ('thermos-stainless-king-40-oz-beverage-bottle','thermos-stainless-king-40-oz-beverage-bottle-midnight-blue','Midnight Blue','041205747550'),
++ ('thermos-stainless-king-16-oz-mug','thermos-stainless-king-16-oz-mug-matte-green','Matte Green','041205779698'),
++ ('thermos-stainless-king-16-oz-mug','thermos-stainless-king-16-oz-mug-matte-pink','Matte Pink','041205779704'),
++ ('thermos-stainless-king-16-oz-mug','thermos-stainless-king-16-oz-mug-matte-light-blue','Matte Light Blue','041205779711'),
++ ('thermos-stainless-king-16-oz-mug','thermos-stainless-king-16-oz-mug-matte-teal','Matte Teal','041205779728')
+ ), lanes as (
+  select s.id,s.slug,s.name from public.catalog_subcategories s
+  join public.catalog_subcategories r on r.id=s.parent_subcategory_id
+@@ -36,8 +51,13 @@ with expected(product_slug,product_name,family_slug,family_name,leaf_slug,leaf_n
+    join public.catalog_product_families f on f.id=p.family_id where p.slug=e.product_slug and s.slug=e.leaf_slug and s.name=e.leaf_name
+    and f.brand_id=p.brand_id and f.slug=e.family_slug and f.name=e.family_name and f.subcategory_id=s.id) as exact_path_family,
+  (select count(*) from public.catalog_products p where p.slug=e.product_slug and p.status='active'
+-   and p.model_number is null and p.release_year is null and p.upc is null and p.gtin is null and p.mpn is null
+-   and not exists(select 1 from public.catalog_product_variants v where v.product_id=p.id)) as exact_parent
++   and p.model_number is null and p.release_year is null and p.upc is null and p.gtin is null and p.mpn is null) as exact_parent,
++ (select count(*) from expected_variants v where v.product_slug=e.product_slug) as expected_variant_count,
++ (select count(*) from public.catalog_product_variants v join public.catalog_products p on p.id=v.product_id
++   where p.slug=e.product_slug) as actual_variant_count,
++ (select count(*) from expected_variants ev where ev.product_slug=e.product_slug and
++   (select count(*) from public.catalog_product_variants v join public.catalog_products p on p.id=v.product_id
++    where p.slug=ev.product_slug and v.slug=ev.variant_slug and v.name=ev.variant_name and v.upc=ev.upc and v.gtin is null)=1) as exact_variant_count
+  from expected e
+ ), outcomes as (
+  select product_slug,leaf_slug,
+@@ -46,6 +66,7 @@ with expected(product_slug,product_name,family_slug,family_name,leaf_slug,leaf_n
+       when exact_identity<>1 or normalized_name_count<>1 then 'identity-mismatch'
+       when lane_count<>1 or family_count<>1 or exact_path_family<>1 then 'path-family-mismatch'
+       when exact_parent<>1 then 'unexpected-package-or-status'
++      when expected_variant_count<>actual_variant_count or expected_variant_count<>exact_variant_count then 'variant-metadata-mismatch'
+       else 'exact-reviewed-parent' end as outcome
+  from inspection
+ )
+diff --git a/scripts/sync-reviewed-home-drinkware-barcode-starter.mjs b/scripts/sync-reviewed-home-drinkware-barcode-starter.mjs
+index 518bffd27e27796c83451cf8fcfa918263df101c..6f5e68858d30b4cc0b8c7a1eaaab6bf0999754bf 100644
+--- a/scripts/sync-reviewed-home-drinkware-barcode-starter.mjs
++++ b/scripts/sync-reviewed-home-drinkware-barcode-starter.mjs
+@@ -3,7 +3,10 @@
+ import {readFileSync,writeFileSync} from "node:fs";
+ import {pathToFileURL} from "node:url";
+ import {catalogTradeItemForms} from "../lib/catalogTradeItemCode.ts";
++import {exactThermosVariantSource,reviewedThermosVariantsForParent} from "../lib/reviewedThermosVariantIdentity.ts";
++import thermosReview from "../lib/reviewedThermosColorVariants.json" with {type:"json"};
+ const source=new URL("../catalog-data/home/libbey.json",import.meta.url);
++const thermosSource=new URL("../catalog-data/home/thermos.json",import.meta.url);
+ const target=new URL("../lib/uploadReviewedHomeDrinkwareBarcodeCatalog.json",import.meta.url);
+ const review=Object.freeze({
+  "libbey-classic-can-4":["031009667352","667352",4],
+@@ -26,6 +29,21 @@ export function generateReviewedHomeDrinkwareBarcodeStarter(){
+   if(!code||seen.has(code))throw Error("Duplicate or invalid UPC");
+   seen.add(code);rows.push({code,brand:"libbey",product:p.slug,packageName:v.name});
+  }
++ const thermos=JSON.parse(readFileSync(thermosSource,"utf8"));
++ if(thermos.kind!=="catalog"||thermos.category!=="home"||thermos.brand.slug!=="thermos"||thermos.products.length!==9||thermosReview.length!==13)throw Error("Unexpected Thermos source");
++ const thermosParents=new Set(),thermosSeen=new Set();
++ for(const p of thermos.products){
++  if(thermosParents.has(p.slug)||p.upc||p.gtin||p.modelNumber||p.source?.type!=="manufacturer"||p.source.market!=="US"||
++   p.source.scope!=="exact-product-page"||!exactThermosVariantSource(p.slug,p.source.url,p.variants))throw Error("Unreviewed Thermos variant");
++  thermosParents.add(p.slug);
++  for(const r of reviewedThermosVariantsForParent(p.slug)){
++   if(p.subcategoryPath.join("/")!=="kitchen/drinkware"||!/^https:\/\/thermos\.com\/products\/[a-z0-9-]+$/.test(r.sourceUrl))throw Error("Wrong Thermos source scope");
++   const code=catalogTradeItemForms(r.upc).find(x=>x.length===14);
++   if(!code||seen.has(code)||thermosSeen.has(r.variant))throw Error("Duplicate or invalid color variant UPC");
++   seen.add(code);thermosSeen.add(r.variant);rows.push({code,brand:"thermos",product:p.slug,packageName:r.color});
++  }
++ }
++ if(thermosSeen.size!==thermosReview.length)throw Error("Missing reviewed Thermos variant");
+  return rows.sort((a,b)=>a.code.localeCompare(b.code));
+ }
+ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
+@@ -33,6 +51,6 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
+   const mode=process.argv[2];if(process.argv.length!==3||!["--write","--check"].includes(mode))throw Error("Choose --write or --check");
+   const rows=generateReviewedHomeDrinkwareBarcodeStarter(),text=JSON.stringify(rows,null,2)+"\n";
+   if(mode==="--write")writeFileSync(target,text);else if(readFileSync(target,"utf8")!==text)throw Error("Generated starter stale");
+-  console.log("Reviewed exact Home drinkware set packages: "+rows.length);
++  console.log("Reviewed exact Home drinkware set or color variants: "+rows.length);
+  }catch{console.error("Reviewed Home drinkware package starter refused.");process.exitCode=1;}
+ }
+diff --git a/scripts/test-assess-private-pilot-evidence.mjs b/scripts/test-assess-private-pilot-evidence.mjs
+index 0028d7d547642af6c3c34ada77d8e64e270fdf10..65c10fe92f24d7b1af6758e537fee79dbdb10bfc 100644
+--- a/scripts/test-assess-private-pilot-evidence.mjs
++++ b/scripts/test-assess-private-pilot-evidence.mjs
+@@ -1941,3 +1941,14 @@ test("Thermos optional references require all eight exact source journeys plus s
+  assert.ok(r.next.physicalDevice.includes("physicalThermosExactParentCapacity"));assert.ok(r.next.physicalDevice.includes("physicalThermosSourceRetirement"));
+  const only=assessPrivatePilotEvidence({...options,browserFiles:[browser(suites)]});assert.equal(only.browserGate.passed,true);assert.equal(only.state,"review-blocked");assert.equal(only.deploymentAuthorized,false);
+ });
++
++test("Thermos exact color-code private review has four browser cases and separate metadata/device evidence",()=>{
++ const options={...opts,platform:"web",profiles:["thermosColorBarcodeCreatorViewer"]};const r=assessPrivatePilotEvidence(options);
++ const names=["thermosColorCodePhotoCreatorViewer","webkitThermosColorCodeTypedCreatorViewer","realWebThermosColorCodeOff","webkitThermosColorCodeOff"];
++ assert.deepEqual(new Set(r.next.browserSuites),new Set(names));
++ for(const meta of ["retail_barcode_catalog_index_verified","retail_barcode_variant_indexes_verified","thermos_parents_present","creator_product_label_metadata_ready"])assert.ok(r.next.metadata.includes(meta),meta);
++ for(const flag of ["LOCAL_REVIEWED_HOME_DRINKWARE_BARCODE","THERMOS_OFFICIAL_SOURCE_REVIEW","LOCAL_TYPED_BARCODE_REVIEW","INDEXED_VARIANT_BARCODE"])assert.ok(r.plan.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_"+flag),flag);
++ assert.ok(r.next.physicalDevice.includes("physicalThermosExactColorBarcode"));assert.ok(r.next.physicalDevice.includes("physicalThermosColorSourceWithheld"));
++ const only=assessPrivatePilotEvidence({...options,browserFiles:[browser(names)]});assert.equal(only.browserGate.passed,true);assert.equal(only.state,"review-blocked");assert.equal(only.deploymentAuthorized,false);
++ assert.equal(assessPrivatePilotEvidence({...options,platform:"ios"}).state,"platform-incompatible");
++});
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index cb3bb50bc1e93b986b59f8b122e4d56d5e6f1444..0ae75a84385d5cf13b178b1b2ec3c2ee4da87c4f 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -217,3 +217,7 @@ test("Thermos optional source modes require distinct exact terminal receipts",()
+   for(const officialPageMode of ["thermos-source","thermos-source-off"])
+    assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{knownBrandMode,officialPageMode,homeCreatorViewerJourney:true}),knownBrandMode+":"+officialPageMode);
+ });
++
++test("Thermos color-code creator journey requires a distinct returning viewer terminal",()=>{
++ assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{officialPageMode:"thermos-code-source",homeCreatorViewerJourney:true}),"thermos-code-source");
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 5c72494a654d1c35b24877279ff15eecae432132..54d167bbc3d4562d24deb1aad5c228e6d7843c9c 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -928,7 +928,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(stagePngCopyMode==="preflight"?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_SIZE_PREFLIGHT:"1"}:{}),
+       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+-      ...((["on","fashion","barbour-color","barbour-color-off","as-colour-style","as-colour-style-off","buck-mason-style","buck-mason-style-off","everlane-color","everlane-color-off","television-source","television-source-off","television-guide-source-on","television-guide-source-off","monitor-source","monitor-source-off","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","bissell-vacuum","ordinary-source","ironmaster-source","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","anchor-hocking-no-source","rubbermaid-no-source","bormioli-rocco-no-source","bormioli-rocco-source","bormioli-rocco-source-off","duralex-no-source","thermos-no-source","thermos-source","thermos-source-off","duralex-source","duralex-source-off","wiha-no-source","wiha-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","printer-source","piano-source","guitar-source","mirrorless-source","lens-source","peripheral-source","workshop-storage-source","cycling-source","tent-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...((["on","fashion","barbour-color","barbour-color-off","as-colour-style","as-colour-style-off","buck-mason-style","buck-mason-style-off","everlane-color","everlane-color-off","television-source","television-source-off","television-guide-source-on","television-guide-source-off","monitor-source","monitor-source-off","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","bissell-vacuum","ordinary-source","ironmaster-source","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","anchor-hocking-no-source","rubbermaid-no-source","bormioli-rocco-no-source","bormioli-rocco-source","bormioli-rocco-source-off","duralex-no-source","thermos-no-source","thermos-source","thermos-source-off","thermos-code-source","duralex-source","duralex-source-off","wiha-no-source","wiha-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","printer-source","piano-source","guitar-source","mirrorless-source","lens-source","peripheral-source","workshop-storage-source","cycling-source","tent-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(["on","conflict","oversize","status-conflict"].includes(stageStorageCaptureMode)?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+       ...((stageOptionalDiagnosticLedger||storageUnknownLedger)?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
+       ...(storageUnknownLedger?{EXPO_PUBLIC_ENABLE_LEDGER:"1"}:{}),
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index 31cebf65a9a02a7e64724340c631a576a38572d4..2712f7cc30a4dfed8bdd91ef3bc52a49cbb8caf5 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1759,3 +1759,14 @@ test("short intermediate angular barcode discovery and competition use actual is
+   assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,name.startsWith("webkit")?"1":undefined);
+  }
+ });
++
++test("Thermos color-code journeys check scan and typed, enabled and disabled, without implicit source or hosted services",()=>{
++ for(const name of ["thermosColorCodePhotoCreatorViewer","webkitThermosColorCodeTypedCreatorViewer","realWebThermosColorCodeOff","webkitThermosColorCodeOff"]){
++  const e=environmentForCheck({EXPO_PUBLIC_SUPABASE_URL:"hosted",PENCHANT_SMOKE_THERMOS_COLOR_BARCODE:"hostile"},name);
++  assert.equal(e.EXPO_PUBLIC_SUPABASE_URL,undefined);assert.equal(e.PENCHANT_SMOKE_THERMOS_COLOR_BARCODE,"1");
++  assert.equal(e.PENCHANT_SMOKE_WEBKIT_APP,name.startsWith("webkit")?"1":undefined);
++  assert.equal(e.PENCHANT_SMOKE_WEB_RETAIL_BARCODE,name.endsWith("Off")?"variant-home-drinkware-off":"variant-home-drinkware");
++  assert.equal(e.PENCHANT_SMOKE_HOME_PACKAGE_SOURCE_JOURNEY,name.endsWith("Off")?undefined:"1");
++  assert.equal(e.PENCHANT_SMOKE_THERMOS_OFFICIAL_SOURCE,name.endsWith("Off")?undefined:"1");
++ }
++});
+diff --git a/scripts/test-report-local-recognition-scope.mjs b/scripts/test-report-local-recognition-scope.mjs
+index 79db3ca4e49603b728024e1ce9d386e89600c83e..53ec03606492af70ab8305175932bfeda867291b 100644
+--- a/scripts/test-report-local-recognition-scope.mjs
++++ b/scripts/test-report-local-recognition-scope.mjs
+@@ -4,7 +4,7 @@ import {localRecognitionScope,repositoryLocalRecognitionScope} from "./report-lo
+ 
+ test("catalog coverage distinguishes ordinary and food opt-in, name hints and independent exact model/code/reference evidence",()=>{
+  const r=repositoryLocalRecognitionScope(),t=r.totals;
+- assert.deepEqual(t,{checkedInBrands:282,checkedInParents:1800,ordinaryTypedBrands:263,ordinaryTypedParents:1719,optInFoodDrinkBrands:19,optInFoodDrinkParents:81,reviewedNameHintRows:145,nameHintsMatchingExistingBrandName:43,additionalNameOnlyHints:102,reviewedManufacturerModelRoster:135,markedDisplayManualPolicy:11,monitorPolicyParents:6,televisionPolicyParents:5,distinctModelRosterOrMarkedDisplayParents:146,directCodeParents:30,variantOnlyCodeParents:106,noSupportedCodeParents:1664,uniqueDirectCodeParentCandidates:30,uniqueCodeParentCandidatesWithVariants:136,optionalReferenceRows:579});
++ assert.deepEqual(t,{checkedInBrands:282,checkedInParents:1800,ordinaryTypedBrands:263,ordinaryTypedParents:1719,optInFoodDrinkBrands:19,optInFoodDrinkParents:81,reviewedNameHintRows:145,nameHintsMatchingExistingBrandName:43,additionalNameOnlyHints:102,reviewedManufacturerModelRoster:135,markedDisplayManualPolicy:11,monitorPolicyParents:6,televisionPolicyParents:5,distinctModelRosterOrMarkedDisplayParents:146,directCodeParents:30,variantOnlyCodeParents:109,noSupportedCodeParents:1661,uniqueDirectCodeParentCandidates:30,uniqueCodeParentCandidatesWithVariants:139,optionalReferenceRows:579});
+  const food=r.byCategory.find(c=>c.category==="food-drink");
+  assert.equal(food.ordinaryTypedParents,0);assert.equal(food.optInFoodDrinkParents,81);
+  for(const f of ["checkedInParents","ordinaryTypedParents","optInFoodDrinkParents","reviewedManufacturerModelRoster","markedDisplayManualPolicy","directCodeParents","variantOnlyCodeParents","noSupportedCodeParents","optionalReferenceRows"])assert.equal(r.byCategory.reduce((n,c)=>n+c[f],0),t[f],f);
+diff --git a/scripts/test-reviewed-full-code-readiness.mjs b/scripts/test-reviewed-full-code-readiness.mjs
+index 3ae9b659ee8e486d67012b42d62dbc68c775cda4..d9450040d1bce8a1f886f5b08015bee7217bf33c 100644
+--- a/scripts/test-reviewed-full-code-readiness.mjs
++++ b/scripts/test-reviewed-full-code-readiness.mjs
+@@ -7,14 +7,14 @@ import {summarizeReviewedFullCodeReadiness} from "./summarize-reviewed-full-code
+ const rows=fullReviewedCodeRows(),sql=readFileSync(new URL("./staging/read-reviewed-full-code-readiness.sql",import.meta.url),"utf8");
+ const id=n=>"88810000-0000-4000-8000-"+String(n).padStart(12,"0");
+ test("exact generated worksheet is aggregate-only, read-only and matches every reviewed code",()=>{
+- assert.equal(rows.length,217);assert.equal(sql,buildFullReviewedCodeReadiness(rows));
++ assert.equal(rows.length,230);assert.equal(sql,buildFullReviewedCodeReadiness(rows));
+  assert.match(sql,/begin transaction read only;/);assert.match(sql,/rollback;\s*$/);
+  assert.equal((sql.match(/order by id limit 4/g)??[]).length,4);
+  assert.equal(rows.filter(r=>r.cohort==="Food").length,138);
+  assert.equal(rows.filter(r=>r.variant===null).length,30);
+  assert.doesNotMatch(sql,/\b(?:insert into|update public|delete from|service_role|auth\.users|feedback_ledger|storage\.objects)\b/i);
+ });
+-test("disposable aggregate probe distinguishes all 217 exact code units from wrong metadata, missing and conflicting claims",async t=>{
++test("disposable aggregate probe distinguishes all 230 exact code units from wrong metadata, missing and conflicting claims",async t=>{
+  const db=new PGlite();t.after(()=>db.close());
+  await db.exec(`create table public.catalog_brands(id uuid primary key,slug text,name text);
+  create table public.catalog_categories(id uuid primary key,slug text);
+@@ -24,9 +24,9 @@ test("disposable aggregate probe distinguishes all 217 exact code units from wro
+  create index on public.catalog_products(upc);create index on public.catalog_products(gtin);
+  create index on public.catalog_product_variants(upc);create index on public.catalog_product_variants(gtin);`);
+  const probe=async()=>{const result=(await db.exec(sql)).flatMap(r=>r.rows??[]);assert.equal(result.length,1);return result[0].reviewed_full_code_metadata;};
+- let receipt=await probe();assert.equal(receipt.expected_count,217);assert.equal(receipt.exact_count,0);
++ let receipt=await probe();assert.equal(receipt.expected_count,230);assert.equal(receipt.exact_count,0);
+  assert.ok(receipt.cohorts.every(c=>c.outcome_counts["missing-parent"]===c.expected_count));
+- assert.equal(summarizeReviewedFullCodeReadiness([{"reviewed_full_code_metadata":receipt}]).gap,217);
++ assert.equal(summarizeReviewedFullCodeReadiness([{"reviewed_full_code_metadata":receipt}]).gap,230);
+  const cats=new Map(),brands=new Map(),parents=new Map(),variants=new Map();
+  for(const [i,r] of rows.entries()){
+   if(!cats.has(r.category)){const n=cats.size,cat=id(10+n),sub=id(30+n);cats.set(r.category,sub);await db.query("insert into catalog_categories values($1,$2)",[cat,r.category]);await db.query("insert into catalog_subcategories values($1,$2)",[sub,cat]);}
+@@ -34,9 +34,9 @@ test("disposable aggregate probe distinguishes all 217 exact code units from wro
+   if(!parents.has(r.product)){const p=id(200+parents.size);parents.set(r.product,p);await db.query("insert into catalog_products values($1,$2,$3,$4,$5,$6,$7,$8,$9)",[p,r.product,r.name,brands.get(r.brand),cats.get(r.category),r.model,r.status,r.variant===null?r.forms.find(f=>f.length===12)??null:null,r.variant===null?r.forms[0]:null]);}
+   if(r.variant!==null){const v=id(600+i);variants.set(r.product+"/"+r.variant,v);await db.query("insert into catalog_product_variants values($1,$2,$3,$4,$5,$6)",[v,parents.get(r.product),r.variant,r.variantName,r.forms.find(f=>f.length===12)??null,r.forms[0]]);}
+  }
+- receipt=await probe();assert.equal(receipt.exact_count,217);assert.equal(receipt.all_exact,true);
++ receipt=await probe();assert.equal(receipt.exact_count,230);assert.equal(receipt.all_exact,true);
+  assert.equal(summarizeReviewedFullCodeReadiness(receipt).gap,0);
+- for(const corrupt of [{...receipt,projection_sha256:"0".repeat(64)},{...receipt,physical_device_tested:true},{...receipt,exact_count:216},{...receipt,cohorts:[receipt.cohorts[0],...receipt.cohorts.slice(0,-1)]},{...receipt,cohorts:receipt.cohorts.map((c,i)=>i===0?{...c,outcome_counts:{...c.outcome_counts,privateCode:"bad"}}:c)}])
++ for(const corrupt of [{...receipt,projection_sha256:"0".repeat(64)},{...receipt,physical_device_tested:true},{...receipt,exact_count:229},{...receipt,cohorts:[receipt.cohorts[0],...receipt.cohorts.slice(0,-1)]},{...receipt,cohorts:receipt.cohorts.map((c,i)=>i===0?{...c,outcome_counts:{...c.outcome_counts,privateCode:"bad"}}:c)}])
+   assert.throws(()=>summarizeReviewedFullCodeReadiness(corrupt));
+  const work=rows.find(r=>r.cohort==="Workshop"),food=rows.filter(r=>r.cohort==="Food"&&r.variant!==null);
+  const [a,b,c,d,e]=[...new Map(food.map(r=>[r.product,r])).values()].slice(0,5);
+@@ -51,7 +51,7 @@ test("disposable aggregate probe distinguishes all 217 exact code units from wro
+  await db.query("update catalog_product_variants set upc=null,gtin=null where id=$1",[variants.get(e.product+"/"+e.variant)]);
+  await db.query("insert into catalog_product_variants values($1,$2,'other-unit','Other unit',$3,null)",[id(998),parents.get(e.product),e.forms[0]]);
+  receipt=await probe();const summary=summarizeReviewedFullCodeReadiness(receipt);
+- assert.equal(summary.exact,211);assert.equal(summary.gap,6);
++ assert.equal(summary.exact,224);assert.equal(summary.gap,6);
+  const result=Object.fromEntries(summary.cohorts.map(c=>[c.cohort,c.outcomes]));
+  assert.equal(result.Workshop["no-indexed-code"],1);
+  for(const outcome of ["no-indexed-code","variant-metadata-mismatch","ambiguous-indexed-code","unexpected-direct-claim","different-variant-claim"])assert.equal(result.Food[outcome],1,outcome);
+diff --git a/scripts/test-reviewed-local-home-drinkware-barcode.mjs b/scripts/test-reviewed-local-home-drinkware-barcode.mjs
+index 76a0639a7ecadf1dd3130e02279d2b4b0036190d..d5e74d0b98d4f63ffb4aba3eca08b2e3e0fcb455 100644
+--- a/scripts/test-reviewed-local-home-drinkware-barcode.mjs
++++ b/scripts/test-reviewed-local-home-drinkware-barcode.mjs
+@@ -14,7 +14,7 @@ const claim={foodEnabled:true,workshopEnabled:true,electronicsEnabled:true,perso
+ const code8="078917250207",code16="078917250221";
+ test("five manufacturer set UPCs are exact original package references, never loose glass identity",async()=>{
+  assert.deepEqual(rows,generateReviewedHomeDrinkwareBarcodeStarter());
+- assert.equal(rows.length,5);
++ assert.equal(rows.filter(row=>row.brand==="libbey").length,5);assert.equal(rows.length,18);
+  for(const p of doc.products){
+   const v=p.variants[0];
+   assert.equal(p.upc,undefined);assert.equal(p.gtin,undefined);assert.equal(p.modelNumber,undefined);
+diff --git a/scripts/test-reviewed-thermos-catalog.mjs b/scripts/test-reviewed-thermos-catalog.mjs
+index fe6cd170bbdb91002cb39302f116d3169ad4daa5..7add748c9c8a22fa7953b87de2108f3be3abf5b2 100644
+--- a/scripts/test-reviewed-thermos-catalog.mjs
++++ b/scripts/test-reviewed-thermos-catalog.mjs
+@@ -4,6 +4,8 @@ import doc from "../catalog-data/home/thermos.json" with {type:"json"};
+ import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
+ import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
+ import barcode from "../lib/uploadReviewedHomeDrinkwareBarcodeCatalog.json" with {type:"json"};
++import thermosColors from "../lib/reviewedThermosColorVariants.json" with {type:"json"};
++import {exactThermosVariantSource} from "../lib/reviewedThermosVariantIdentity.ts";
+ import models from "../lib/reviewedManufacturerModelRoster.json" with {type:"json"};
+ import {indexUploadStarterProducts,rankUploadProductSuggestions} from "../lib/uploadProductSuggestionRank.ts";
+ import {officialProductSource} from "../lib/officialProductSource.ts";
+@@ -13,20 +15,20 @@ import {creatorTaggedFitnessRows,creatorTaggedFitnessChoices,creatorTaggedFitnes
+ const maker={id:null,slug:"thermos",name:"Thermos"},index=indexUploadStarterProducts(products);
+ const search=(slug,term)=>rankUploadProductSuggestions({brand:slug,term,live:[],starter:index,fromStarter:r=>({id:null,key:r.slug,name:r.name,model:r.model,category:r.category})});
+ const expected=["Stainless King 16 oz Mug","Stainless King 16 oz Beverage Bottle","Stainless King 24 oz Drink Bottle","Stainless King 40 oz Beverage Bottle","FUNtainer 12 oz Water Bottle","FUNtainer 16 oz Water Bottle with Locking Lid","Stainless King 24 oz Food Jar","FUNtainer 10 oz Food Jar","FUNtainer 10 oz Food Jar with Snack Top"];
+-test("nine separate Thermos insulated drinking and food container parent choices; no inferred color, SKU, UPC or offer",()=>{
++test("nine separate Thermos insulated drinking and food container parent choices; no inferred color, parent SKU, UPC or offer",()=>{
+  assert.deepEqual(doc.products.map(p=>p.name),expected);
+  assert.equal(brands.filter(b=>b.slug===maker.slug&&b.name===maker.name).length,1);
+  assert.equal(products.filter(p=>p.brand===maker.slug).length,9);
+  assert.equal(new Set(doc.products.map(p=>p.source.url)).size,9);
+  for(const [i,p] of doc.products.entries()){
+   assert.deepEqual(p.subcategoryPath,["kitchen",i<6?"drinkware":"food-storage"]);
+-  assert.deepEqual(p.variants,[]);
++  assert.equal(exactThermosVariantSource(p.slug,p.source.url,p.variants),true);
+   assert.equal(p.source.type,"manufacturer");assert.equal(p.source.market,"US");assert.equal(p.source.scope,"exact-product-page");assert.equal(new URL(p.source.url).origin,"https://thermos.com");
+   for(const field of ["price","modelNumber","upc","gtin","mpn"])assert.equal(p[field],undefined,field);
+   const match=search(maker.slug,p.name)[0];assert.equal(match.key,p.slug);assert.equal(match.id,null);assert.equal(match.category,"home");assert.equal(match.model,null);
+   assert.equal(officialProductSource(maker,match),null);assert.ok(!search("stanley",p.name).some(x=>x.key===p.slug));
+  }
+- assert.ok(!models.some(x=>x.brand===maker.slug));assert.ok(!barcode.some(x=>x.brand===maker.slug));
++ assert.ok(!models.some(x=>x.brand===maker.slug));assert.equal(barcode.filter(x=>x.brand===maker.slug).length,13);assert.equal(thermosColors.length,13);
+  assert.deepEqual(new Set(search(maker.slug,"Stainless King 16 oz").map(x=>x.name).slice(0,2)),new Set(expected.slice(0,2)));
+  assert.equal(search(maker.slug,"FUNtainer 10 oz Food Jar with Snack Top")[0].name,expected[8]);
+ });
+@@ -50,3 +52,12 @@ test("creator discovery separates beverage and food jar lanes, exact products an
+   for(const i of range)assert.deepEqual(creatorTaggedFitnessPhotos(rows,chooseCreatorTaggedFitnessStep(rows,step,doc.products[i].slug)),[exact[i]]);
+  }
+ });
++
++
++test("typed parent requires the exact reviewed variant metadata without inferring a color",()=>{
++ const p=doc.products[0],v=p.variants[0];
++ assert.equal(exactThermosVariantSource(p.slug,p.source.url,p.variants),true);
++ for(const variants of [[],[...p.variants,v],p.variants.map(x=>x===v?{...x,upc:"000000000000"}:x),p.variants.map(x=>x===v?{...x,name:"Color not reviewed"}:x),p.variants.map(x=>x===v?{...x,attributes:{...x.attributes,code_source:{...x.attributes.code_source,manufacturer_variant_id:"bad"}}}:x)])
++  assert.equal(exactThermosVariantSource(p.slug,p.source.url,variants),false);
++ assert.equal(exactThermosVariantSource(p.slug,"https://example.invalid",p.variants),false);
++});
+diff --git a/scripts/test-reviewed-thermos-color-barcode.mjs b/scripts/test-reviewed-thermos-color-barcode.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..92accd0d6ed34385c5105fc4f120dbe328e356ce
+--- /dev/null
++++ b/scripts/test-reviewed-thermos-color-barcode.mjs
+@@ -0,0 +1,43 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import doc from "../catalog-data/home/thermos.json" with {type:"json"};
++import roster from "../lib/reviewedThermosColorVariants.json" with {type:"json"};
++import rows from "../lib/uploadReviewedHomeDrinkwareBarcodeCatalog.json" with {type:"json"};
++import {reviewedHomeDrinkwareBarcodeFallback} from "../lib/reviewedLocalHomeDrinkwareBarcode.ts";
++import {reviewedLocalBarcodeFallbackForPlatform} from "../lib/reviewedLocalBarcodeFallback.ts";
++import {officialProductSource} from "../lib/officialProductSource.ts";
++import {generateReviewedHomeDrinkwareBarcodeStarter} from "./sync-reviewed-home-drinkware-barcode-starter.mjs";
++import {catalogTradeItemForms} from "../lib/catalogTradeItemCode.ts";
++import {scanPreparedRetailJpeg} from "../lib/localRetailBarcodeJpeg.ts";
++import {strip,synthetic,twoLabels} from "./fixtures/retail-barcode-jpeg.mjs";
++const ready={enabled:true,allFourRead:true,liveState:"missing"};
++test("13 exact manufacturer color codes are variant-only and remain unlinked parent choices",()=>{
++ assert.deepEqual(rows,generateReviewedHomeDrinkwareBarcodeStarter());
++ assert.equal(roster.length,13);assert.equal(rows.filter(r=>r.brand==="thermos").length,13);
++ for(const r of roster){
++  const p=doc.products.find(p=>p.slug===r.parent),v=p.variants.find(v=>v.slug===r.variant);
++  assert.equal(p.upc,undefined);assert.equal(p.gtin,undefined);assert.equal(p.modelNumber,undefined);
++  assert.equal(v.upc,r.upc);assert.equal(v.name,r.color);assert.equal(v.attributes.manufacturer_sku,r.sku);
++  assert.equal(v.attributes.code_source.manufacturer_variant_id,r.manufacturerVariantId);
++  assert.equal(v.attributes.code_source.url,p.source.url);
++  const pick=reviewedHomeDrinkwareBarcodeFallback({...ready,code:r.upc});
++  assert.deepEqual(pick,{state:"local-review",brand:{id:null,slug:"thermos",name:"Thermos"},product:{id:null,key:p.slug,name:p.name,model:null,category:"home",localBarcodeVariant:{name:r.color}},packageName:r.color});
++  assert.equal(officialProductSource(pick.brand,pick.product),null);
++  for(const code of catalogTradeItemForms(r.upc))assert.deepEqual(reviewedHomeDrinkwareBarcodeFallback({...ready,code}),pick);
++  for(const change of [{enabled:false},{allFourRead:false},{aborted:true},{liveState:"match"},{liveState:"unavailable"},{liveState:"ambiguous"},{liveState:"partial"}])
++   assert.equal(reviewedHomeDrinkwareBarcodeFallback({...ready,code:r.upc,...change}),null);
++  for(const platform of ["ios","android"])assert.equal(reviewedLocalBarcodeFallbackForPlatform(platform,{...ready,code:r.upc,homeDrinkwareEnabled:true},{flag:"1",nonFoodFlag:"1",scanner:"1",variant:"1",food:"1",account:"1",composer:"1",backend:"https://vmyxehlsuxkgfebbbzmv.supabase.co"}),null);
++ }
++ assert.equal(reviewedHomeDrinkwareBarcodeFallback({...ready,code:"041205746836-A"}),null);
++ assert.equal(reviewedHomeDrinkwareBarcodeFallback({...ready,code:"041205746836"}),null,"do not strip the manufacturer's unsupported suffix");
++});
++test("distinct colors of one parent remain separate raster evidence and local review",async()=>{
++ const a=roster.find(r=>r.color==="Matte Green"),b=roster.find(r=>r.color==="Matte Teal");assert.equal(a.parent,b.parent);
++ for(const r of [a,b])assert.deepEqual(await scanPreparedRetailJpeg(synthetic(strip("0"+r.upc))),{printedCodes:["0"+r.upc]});
++ assert.deepEqual(new Set((await scanPreparedRetailJpeg(twoLabels("0"+a.upc,"0"+b.upc,"side"))).printedCodes),new Set(["0"+a.upc,"0"+b.upc]));
++ const x=reviewedHomeDrinkwareBarcodeFallback({...ready,code:a.upc}),y=reviewedHomeDrinkwareBarcodeFallback({...ready,code:b.upc});
++ assert.equal(x.product.key,y.product.key);assert.notEqual(x.packageName,y.packageName);
++ const row=rows.find(r=>r.code==="00"+a.upc);
++ for(const change of [{packageName:"wrong color"},{product:"thermos-stainless-king-24-oz-drink-bottle"},{brand:"libbey"}])assert.equal(reviewedHomeDrinkwareBarcodeFallback({...ready,code:a.upc,index:[{...row,...change}]}),null);
++ assert.equal(reviewedHomeDrinkwareBarcodeFallback({...ready,code:a.upc,index:[row,row]}),null);
++});
+diff --git a/scripts/test-staging-thermos-kitchen-readiness.mjs b/scripts/test-staging-thermos-kitchen-readiness.mjs
+index 51d7916a8a981bb1ae4895c351cf417abab061eb..03f4a02934caf5b36fb589e8614a2bdfc172d18a 100644
+--- a/scripts/test-staging-thermos-kitchen-readiness.mjs
++++ b/scripts/test-staging-thermos-kitchen-readiness.mjs
+@@ -7,20 +7,25 @@ test("Thermos parent readiness validates both kitchen lanes, family, exact ident
+  const db=new PGlite();t.after(()=>db.close());
+  const sql=readFileSync(new URL("./staging/read-thermos-kitchen-readiness.sql",import.meta.url),"utf8");
+  assert.match(sql,/begin transaction read only;/i);assert.match(sql,/rollback;\s*$/i);assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);
+- await db.exec("create table catalog_categories(id serial primary key,slug text,name text);create table catalog_subcategories(id serial primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id serial primary key,slug text,name text);create table catalog_product_families(id serial primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id serial primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id serial primary key,product_id int,slug text);insert into catalog_categories values(1,'home','Home');insert into catalog_subcategories values(1,1,null,'kitchen','Kitchen'),(2,1,1,'drinkware','Drinkware'),(3,1,1,'food-storage','Food Storage');insert into catalog_brands values(1,'thermos','Thermos'),(2,'stanley','Stanley');");
++ await db.exec("create table catalog_categories(id serial primary key,slug text,name text);create table catalog_subcategories(id serial primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id serial primary key,slug text,name text);create table catalog_product_families(id serial primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id serial primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id serial primary key,product_id int,slug text,name text,upc text,gtin text);insert into catalog_categories values(1,'home','Home');insert into catalog_subcategories values(1,1,null,'kitchen','Kitchen'),(2,1,1,'drinkware','Drinkware'),(3,1,1,'food-storage','Food Storage');insert into catalog_brands values(1,'thermos','Thermos'),(2,'stanley','Stanley');");
+  const read=async()=>{const out=(await db.exec(sql)).flatMap(r=>r.rows??[]);assert.equal(out.length,1);return out[0].thermos_readiness;};
+  let r=await read();assert.deepEqual([r.expected_count,r.exact_count],[9,0]);
+  const leafId=p=>p.subcategoryPath[1]==="drinkware"?2:3;
+  for(const [i,f] of doc.families.entries())await db.query("insert into catalog_product_families(id,brand_id,subcategory_id,slug,name) values($1,1,$2,$3,$4)",[i+1,leafId(f),f.slug,f.name]);
+  for(const [i,p] of doc.products.entries())await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,status) values($1,$2,$3,1,$4,$5,'active')",[i+1,p.slug,p.name,leafId(p),doc.families.findIndex(f=>f.slug===p.family)+1]);
++ let variantId=10;
++ for(const [i,p] of doc.products.entries())for(const v of p.variants)await db.query("insert into catalog_product_variants(id,product_id,slug,name,upc) values($1,$2,$3,$4,$5)",[variantId++,i+1,v.slug,v.name,v.upc]);
+  r=await read();assert.equal(r.exact_count,9);assert.equal(r.thermos_parents_present,true);assert.equal(r.apply_approved,false);
+  assert.ok(r.rows.every(x=>Object.keys(x).sort().join(",")==="leaf_slug,outcome,product_slug"));
++ await db.exec("update catalog_product_variants set upc='000000000000' where id=10");
++ r=await read();assert.equal(r.exact_count,8);assert.equal(r.rows.find(row=>row.product_slug===doc.products[0].slug).outcome,"variant-metadata-mismatch");
++ await db.query("update catalog_product_variants set upc=$1 where id=10",[doc.products[0].variants[0].upc]);
+  await db.exec("insert into catalog_subcategories values(4,1,1,'food-storage','Food Storage')");r=await read();assert.equal(r.exact_count,6);
+  await db.exec("delete from catalog_subcategories where id=4;insert into catalog_product_families values(99,1,2,'thermos-stainless-king-drinkware','Stainless King Drinkware')");
+  r=await read();assert.equal(r.exact_count,5);
+- await db.exec("delete from catalog_product_families where id=99;update catalog_products set subcategory_id=3 where id=1;update catalog_products set brand_id=2 where id=2;update catalog_products set model_number='unverified-sku' where id=3;delete from catalog_products where id=4;insert into catalog_product_variants values(1,5,'fixture-color');update catalog_products set status='inactive' where id=7;");
++ await db.exec("delete from catalog_product_families where id=99;update catalog_products set subcategory_id=3 where id=1;update catalog_products set brand_id=2 where id=2;update catalog_products set model_number='unverified-sku' where id=3;delete from catalog_products where id=4;insert into catalog_product_variants values(1,5,'fixture-color','Fixture','041205779698',null);update catalog_products set status='inactive' where id=7;");
+  await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,status) values(99,'fixture-other-name',$1,1,3,4,'active')",[doc.products[7].name.toUpperCase().replaceAll(" ","  ")]);
+  r=await read();assert.equal(r.thermos_parents_present,false);assert.equal(r.exact_count,2);
+  const outcome=i=>r.rows.find(row=>row.product_slug===doc.products[i].slug)?.outcome;
+- assert.deepEqual([0,1,2,3,4,5,6,7,8].map(outcome),["path-family-mismatch","identity-mismatch","unexpected-package-or-status","missing-parent","unexpected-package-or-status","exact-reviewed-parent","unexpected-package-or-status","ambiguous-identity","exact-reviewed-parent"]);
++ assert.deepEqual([0,1,2,3,4,5,6,7,8].map(outcome),["path-family-mismatch","identity-mismatch","unexpected-package-or-status","missing-parent","variant-metadata-mismatch","exact-reviewed-parent","unexpected-package-or-status","ambiguous-identity","exact-reviewed-parent"]);
+ });
