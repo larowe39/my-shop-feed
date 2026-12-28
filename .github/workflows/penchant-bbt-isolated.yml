@@ -28,14 +28,14 @@ jobs:
           - group: Camping tent selector shared native source
             engine: none
             mode: native
-          - group: Camping tents exact creator funnel Chromium on and off
+          - group: Camping tents exact creator funnel Chromium on off and fishing coexistence
             engine: chromium
             mode: app
-            suites: --suite creatorCampingTentsOn --suite creatorCampingTentsOff
-          - group: Camping tents and fishing coexistence WebKit
+            suites: --suite creatorCampingTentsOn --suite creatorCampingTentsOff --suite creatorCampingFishingCombined
+          - group: Camping tent exact creator funnel WebKit
             engine: webkit
             mode: app
-            suites: --suite webkitCreatorCampingTentsOn --suite creatorCampingFishingCombined
+            suites: --suite webkitCreatorCampingTentsOn
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
