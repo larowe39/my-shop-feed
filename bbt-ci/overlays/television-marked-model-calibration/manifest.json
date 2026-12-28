@@ -1,0 +1,38 @@
+{
+  "sourceCommit": "d661f5f547d7e9cd26b65a5b17a343fb5d925de2",
+  "baseSource": "44bb62bc49f8e1fb1d97e9f17ee24c00ed534b46",
+  "baseOverlaySha256": "28280eb65430135c714f971c229a69449ee22f1e1f21a4106bd7a56ed176db23",
+  "patchSha256": "45e431ecc3380b84cecc432490fffe768250c0022ddfe6caaab5bb670436929f",
+  "files": [
+    {
+      "path": "docs/private-television-marked-calibration.md",
+      "beforeSha256": null,
+      "afterSha256": "40de4939d1d95da2d6ed53aeb7315ba412c260c0476159eea881b36edcd01d1b"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "405a661cac5ef3cbcac8bb757c22dedb08e0b4cb91edbd9382e78b2723751390",
+      "afterSha256": "5ec31924f8d4cd30d006a0d9150f834a8edb85a9cac14f89aa54eb60fd477014"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "35bb97fa3aa4481f2b837747c3a5609c687708400a1c234aaae739d669729a24",
+      "afterSha256": "7022b5638d8cc65838dd2b7e76e8d435048c50124237863a2ba95a089f5edb8c"
+    },
+    {
+      "path": "scripts/test-browser-television-marked-calibration.mjs",
+      "beforeSha256": null,
+      "afterSha256": "8169ac11eb49f369422c0f9da88b1f4f40d4778cfb6bd7cfdcd5f0a617603bbc"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "8f221491d23ecd2eb94844ec0be389f4b782eccf6acda3d1fd3a67cbe1a5749d",
+      "afterSha256": "45e137f36800fc7cea0e5e9cac4ff6358860dc5001ae41f052eb8806245edc0b"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "46d1dbf2d15564f0e2e1ab28e38521584cbe09ab23e0c4d5024dd5cb312e15c3",
+      "afterSha256": "0b41e6ebe2513ab99667bf937bb14b609f93ebcabb085b12e04d6753f1045bc8"
+    }
+  ]
+}

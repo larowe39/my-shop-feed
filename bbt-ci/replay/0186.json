@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 349,
+    "name": "Verify exact television marked model calibration and typed optional source guidance",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/television-marked-model-calibration\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"d661f5f547d7e9cd26b65a5b17a343fb5d925de2\" and m[\"baseSource\"]==\"44bb62bc49f8e1fb1d97e9f17ee24c00ed534b46\"\nassert m[\"baseOverlaySha256\"]==\"28280eb65430135c714f971c229a69449ee22f1e1f21a4106bd7a56ed176db23\"\nassert len(m[\"files\"])==6 and sha(patch)==m[\"patchSha256\"]==\"45e431ecc3380b84cecc432490fffe768250c0022ddfe6caaab5bb670436929f\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact exact television marked model calibration and typed optional source guidance overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "dd0dd7aee45f59bd550838a221ec7720b850211efbbc285e7379a81df2ab94a2"
+  }
+]

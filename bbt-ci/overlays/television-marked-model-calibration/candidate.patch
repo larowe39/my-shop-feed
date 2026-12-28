@@ -1,0 +1,146 @@
+diff --git a/docs/private-television-marked-calibration.md b/docs/private-television-marked-calibration.md
+new file mode 100644
+index 00000000..fffd91ba
+--- /dev/null
++++ b/docs/private-television-marked-calibration.md
+@@ -0,0 +1,4 @@
++# Private local television marked-model calibration
++Seven exact model entities already have independently reviewed manufacturer reference pages. Their local printed label recognition still deliberately abstains. This isolated test measures actual pinned browser worker receipts of synthetic maker and full explicit model fields: Hisense 100QD6QF, Sony K-65XR80 and K-65XR80M2, Samsung QN65S90FAFXZA and QN77S90FAFXZA, LG OLED65C5PUA and OLED77C5PUA. Regional suffix, serial marker and competing manufacturer are included as negative controls. It verifies original bytes are unchanged, blocks all outbound requests and writes, and asserts no product suggestion or auto-fill. A future separate exact manual proposal must be supported by measured two-engine literal receipts, no device-identity inference, no unreviewed SKU or regional suffix. No physical phone or actual customer data.
++
++The integrated actual synthetic creator/viewer checks pair the existing generic marked-model guidance (enabled and disabled) with explicit typed exact television product selection and optional source addition. An exact marker alone remains non-identifying, serial and regional lines retire guidance, the creator types and deliberately picks the exact model, then separately chooses its manufacturer reference. This preserves photo/caption and returning viewer save/reload without asserting an actual retailer visit. The test-only candidate adds no TV recognition runtime or new device capability.
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index e20178fa..cea8613d 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -28,7 +28,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(knownBrandMode==="arai-helmet-manual"&&["on","off"].includes(weakMakerGuidanceMode))return (weakMakerLedgerMode?"weak-maker-ledger-":"weak-maker-guidance-")+weakMakerGuidanceMode;
+  if(/^monitor-marked-(?:dell-u2723qe|dell-u3223qe|benq-pd3220u|benq-ex3210u|viewsonic-xg321ug|viewsonic-vx2776)-(?:on|off)$/.test(knownBrandMode))return knownBrandMode;
+  if(["monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office"].includes(knownBrandMode)&&["monitor-source","monitor-source-off"].includes(officialPageMode))return knownBrandMode+":"+officialPageMode;
+- if(["television-hisense","television-tcl","television-samsung","television-lg","television-sony"].includes(knownBrandMode)&&["television-source","television-source-off"].includes(officialPageMode))return knownBrandMode+":"+officialPageMode;
++ if(["television-hisense","television-tcl","television-samsung","television-lg","television-sony"].includes(knownBrandMode)&&["television-source","television-source-off","television-guide-source-on","television-guide-source-off"].includes(officialPageMode))return knownBrandMode+":"+officialPageMode;
+  if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed","gaming-nintendo-source","gaming-microsoft-source","gaming-valve-source","monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office","tent-printed-on","tent-printed-off","tent-coleman","tent-msr","tent-coleman-source","tent-msr-source","lens-tamron-source","lens-sigma-off","meta-wearable-audio","meta-wearable-gen3","action-camera-gopro-max2","action-camera-insta360-x5","action-camera-gopro-max2-source","action-camera-insta360-x5-source","action-camera-printed-gopro-on","action-camera-printed-gopro-off","action-camera-printed-insta360-on","action-camera-printed-insta360-off","workshop-storage-gladiator","workshop-storage-akro-mils","workshop-storage-gladiator-source","workshop-storage-akro-mils-source","peripheral-keychron-marked-on","peripheral-keychron-marked-off","peripheral-razer-marked-on","peripheral-razer-marked-off","peripheral-keychron-source","peripheral-razer-off","peripheral-logitech-source","peripheral-logitech-off","peripheral-logitech-prefix-legacy-off","cycling-trek","cycling-canyon","cycling-canyon-source","guitar-fender","guitar-ibanez","guitar-fender-source","guitar-ibanez-source","piano-roland","piano-korg","piano-roland-source","piano-korg-source","piano-roland-30x-marked-on","piano-roland-30x-marked-off","piano-roland-90x-marked-on","piano-roland-90x-marked-off","printer-creality","printer-anycubic","printer-elegoo","printer-prusa","printer-creality-source","printer-anycubic-source","printer-elegoo-source","printer-prusa-source","printer-creality-marked-on","printer-creality-marked-off","printer-anycubic-marked-on","printer-anycubic-marked-off","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-cycling-word-on","redbull-cycling-word-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"){
+   if(["mitutoyo-legacy","mitutoyo-legacy-off","wiha-typed","wiha-source","starrett-manual","starrett-manual-off"].includes(knownBrandMode))return knownBrandMode;
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 136f100a..049b6c5f 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -549,6 +549,18 @@ const baseSuites = Object.freeze({
+   webkitTelevisionSonyCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-sony",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   webkitTelevisionHisenseModelGuidanceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-hisense",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_MARKED_MODEL_GUIDANCE:"off"},
+   webkitTelevisionHisenseModelGuidanceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-hisense",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_MARKED_MODEL_GUIDANCE:"on"},
++  televisionHisenseGuideSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"television-guide-source-on",PENCHANT_SMOKE_MARKED_MODEL_GUIDANCE:"on",PENCHANT_SMOKE_TELEVISION_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-hisense"},
++  televisionHisenseGuideSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"television-guide-source-off",PENCHANT_SMOKE_MARKED_MODEL_GUIDANCE:"off",PENCHANT_SMOKE_TELEVISION_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-hisense"},
++  webkitTelevisionHisenseGuideSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"television-guide-source-on",PENCHANT_SMOKE_MARKED_MODEL_GUIDANCE:"on",PENCHANT_SMOKE_TELEVISION_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-hisense",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  webkitTelevisionHisenseGuideSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"television-guide-source-off",PENCHANT_SMOKE_MARKED_MODEL_GUIDANCE:"off",PENCHANT_SMOKE_TELEVISION_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-hisense",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  televisionSonyGuideSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"television-guide-source-on",PENCHANT_SMOKE_MARKED_MODEL_GUIDANCE:"on",PENCHANT_SMOKE_TELEVISION_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-sony"},
++  televisionSonyGuideSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"television-guide-source-off",PENCHANT_SMOKE_MARKED_MODEL_GUIDANCE:"off",PENCHANT_SMOKE_TELEVISION_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-sony"},
++  webkitTelevisionSonyGuideSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"television-guide-source-on",PENCHANT_SMOKE_MARKED_MODEL_GUIDANCE:"on",PENCHANT_SMOKE_TELEVISION_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-sony",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  webkitTelevisionSonyGuideSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"television-guide-source-off",PENCHANT_SMOKE_MARKED_MODEL_GUIDANCE:"off",PENCHANT_SMOKE_TELEVISION_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-sony",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  televisionSamsungGuideSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"television-guide-source-on",PENCHANT_SMOKE_MARKED_MODEL_GUIDANCE:"on",PENCHANT_SMOKE_TELEVISION_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-samsung"},
++  webkitTelevisionSamsungGuideSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"television-guide-source-on",PENCHANT_SMOKE_MARKED_MODEL_GUIDANCE:"on",PENCHANT_SMOKE_TELEVISION_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-samsung",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  televisionLgGuideSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"television-guide-source-on",PENCHANT_SMOKE_MARKED_MODEL_GUIDANCE:"on",PENCHANT_SMOKE_TELEVISION_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-lg"},
++  webkitTelevisionLgGuideSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"television-guide-source-on",PENCHANT_SMOKE_MARKED_MODEL_GUIDANCE:"on",PENCHANT_SMOKE_TELEVISION_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-lg",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   televisionHisenseSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"television-source",PENCHANT_SMOKE_TELEVISION_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-hisense"},
+   televisionHisenseSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"television-source-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-hisense"},
+   webkitTelevisionHisenseSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"television-source",PENCHANT_SMOKE_TELEVISION_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-hisense",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+diff --git a/scripts/test-browser-television-marked-calibration.mjs b/scripts/test-browser-television-marked-calibration.mjs
+new file mode 100644
+index 00000000..389c97bc
+--- /dev/null
++++ b/scripts/test-browser-television-marked-calibration.mjs
+@@ -0,0 +1,58 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {createServer} from "node:http";
++import {once} from "node:events";
++import {readFileSync} from "node:fs";
++import {chromium,webkit} from "playwright-core";
++import ts from "typescript";
++import {reviewedManufacturerModelText} from "../lib/reviewedManufacturerModelText.ts";
++import {localAutomaticLabelPick,localWebLabelSuggestion} from "../lib/localWebLabelSuggestion.ts";
++import {assertLocalLabelFixtureAssets} from "./fixtures/local-label-asset-preflight.mjs";
++import {fileURLToPath} from "node:url";
++const root=new URL("../",import.meta.url),assets=new URL("public/penchant-local-label-v1/",root);
++const allowed=new Set(["recognize-worker.js","tesseract.min.js","worker.min.js","tesseract-core-lstm.wasm.js","tesseract-core-simd-lstm.wasm.js","eng.traineddata.gz"]);
++const literal=s=>s.normalize("NFKC").trim().replace(/\s+/gu," ").toUpperCase();
++test("actual local OCR calibrates exact synthetic television maker and model fields without proposing identity",{timeout:120000},async()=>{
++ assertLocalLabelFixtureAssets(fileURLToPath(root));
++ const adapter=ts.transpileModule(readFileSync(new URL("lib/readLocalWebLabel.ts",root),"utf8"),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
++ const requests=[],unexpected=[];
++ const server=createServer((req,res)=>{
++  const u=new URL(req.url,"http://127.0.0.1"),path=u.pathname;requests.push([req.method,path]);
++  res.setHeader("Content-Security-Policy","default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self' blob:; img-src 'self' blob:; object-src 'none'; base-uri 'none'");
++  if(req.method!=="GET"||u.search){unexpected.push("unexpected-method-or-query");return res.writeHead(404).end();}
++  if(path==="/"||path==="/favicon.ico"){res.setHeader("Content-Type","text/html");return res.end("<!doctype html><title>Synthetic television calibration</title>");}
++  if(path==="/adapter.js"){res.setHeader("Content-Type","text/javascript");return res.end(adapter);}
++  const name=path.replace(/^\/penchant-local-label-v1\//,"");
++  if(!path.startsWith("/penchant-local-label-v1/")||!allowed.has(name)){unexpected.push("unexpected-path");return res.writeHead(404).end();}
++  res.setHeader("Content-Type",name.endsWith(".gz")?"application/octet-stream":"text/javascript");res.end(readFileSync(new URL(name,assets)));
++ });
++ server.listen(0,"127.0.0.1");await once(server,"listening");const origin="http://127.0.0.1:"+server.address().port;let browser;
++ try{
++  const executablePath=process.env.PENCHANT_LOCAL_LABEL_WEBKIT_PATH;
++  browser=executablePath?await webkit.launch({executablePath,headless:true}):await chromium.launch({executablePath:process.env.PENCHANT_CHROMIUM_PATH||undefined,args:["--no-sandbox","--disable-background-networking","--host-resolver-rules=MAP * ~NOTFOUND,EXCLUDE 127.0.0.1"]});
++  const ctx=await browser.newContext();await ctx.route("**/*",r=>r.request().url().startsWith(origin+"/")&&r.request().method()==="GET"?r.continue():(unexpected.push("external-or-non-get"),r.abort()));
++  const page=await ctx.newPage();await page.goto(origin);
++  const cases=[["HISENSE","MODEL NO. 100QD6QF"],["SONY","MODEL NO. K-65XR80"],["SONY","MODEL NO. K-65XR80M2"],["SAMSUNG","MODEL NO. QN65S90FAFXZA"],["SAMSUNG","MODEL NO. QN77S90FAFXZA"],["LG","MODEL NO. OLED65C5PUA"],["LG","MODEL NO. OLED77C5PUA"],["SONY","MODEL NO. K-65XR80M2-EU"],["HISENSE","SERIAL NO. 100QD6QF"],["SAMSUNG","MODEL NO. QN65S90FAFXZA","LG"]];
++  let verbatim=0;
++  for(const lines of cases){
++   const result=await page.evaluate(async lines=>{
++    const {readLocalWebLabel}=await import("/adapter.js");
++    const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";
++    lines.forEach((label,i)=>{let size=120;g.font="bold "+size+"px Arial";while(g.measureText(label).width>1590){size-=4;g.font="bold "+size+"px Arial";}g.fillText(label,850,210+i*150);});
++    const photo=await new Promise(resolve=>c.toBlob(resolve,"image/png"));const before=new Uint8Array(await photo.arrayBuffer());
++    const read=await readLocalWebLabel(photo,new AbortController().signal);
++    const after=new Uint8Array(await photo.arrayBuffer());return {read,unchanged:before.length===after.length&&before.every((v,i)=>v===after[i])};
++   },lines);
++   assert.equal(result.read.state,"read");assert.equal(result.unchanged,true);
++   const received=result.read.labels.map(l=>literal(l.text));
++   const exact=received.length===lines.length&&lines.every((x,i)=>literal(x)===received[i]);
++   if(exact&&cases.indexOf(lines)<7)verbatim++;
++   assert.equal(reviewedManufacturerModelText(result.read.labels,"electronics"),null);
++   assert.equal(localWebLabelSuggestion(result.read.labels,"electronics"),null);
++   assert.equal(localAutomaticLabelPick(result.read.labels,"electronics"),null);
++   console.log(JSON.stringify({synthetic:lines,receipts:result.read.labels,verbatim:exact,proposal:null,automatic:null}));
++  }
++  assert.ok(verbatim>=1,"calibration must contain at least one exact literal positive receipt");
++  assert.deepEqual(unexpected,[]);assert.ok(requests.some(([,p])=>p.endsWith("eng.traineddata.gz")));assert.ok(requests.every(([method])=>method==="GET"));
++ }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
++});
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index 3a9c1bf6..4051b183 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -180,3 +180,9 @@ test("distinct calibrated monitor marker actual app endpoint cannot fall through
+  for(const knownBrandMode of ["monitor-marked-dell-u2723qe-on","monitor-marked-dell-u3223qe-on","monitor-marked-benq-pd3220u-off","monitor-marked-viewsonic-xg321ug-on","monitor-marked-viewsonic-vx2776-on"])
+  assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);
+ });
++
++test("television marked guidance + deliberate typed source has independent actual case routing",()=>{
++ for(const knownBrandMode of ["television-hisense","television-sony","television-samsung","television-lg"])
++ for(const officialPageMode of ["television-guide-source-on","television-guide-source-off"])
++ assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode,officialPageMode}),knownBrandMode+":"+officialPageMode);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 8cb84167..998c7da2 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -922,7 +922,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(stagePngCopyMode==="preflight"?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_SIZE_PREFLIGHT:"1"}:{}),
+       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+-      ...((["on","fashion","barbour-color","barbour-color-off","as-colour-style","as-colour-style-off","everlane-color","everlane-color-off","television-source","television-source-off","monitor-source","monitor-source-off","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","bissell-vacuum","ordinary-source","ironmaster-source","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","anchor-hocking-no-source","rubbermaid-no-source","bormioli-rocco-no-source","duralex-no-source","wiha-no-source","wiha-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","printer-source","piano-source","guitar-source","mirrorless-source","lens-source","peripheral-source","workshop-storage-source","cycling-source","tent-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...((["on","fashion","barbour-color","barbour-color-off","as-colour-style","as-colour-style-off","everlane-color","everlane-color-off","television-source","television-source-off","television-guide-source-on","television-guide-source-off","monitor-source","monitor-source-off","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","bissell-vacuum","ordinary-source","ironmaster-source","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","anchor-hocking-no-source","rubbermaid-no-source","bormioli-rocco-no-source","duralex-no-source","wiha-no-source","wiha-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","printer-source","piano-source","guitar-source","mirrorless-source","lens-source","peripheral-source","workshop-storage-source","cycling-source","tent-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(["on","conflict","oversize","status-conflict"].includes(stageStorageCaptureMode)?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+       ...((stageOptionalDiagnosticLedger||storageUnknownLedger)?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
+       ...(storageUnknownLedger?{EXPO_PUBLIC_ENABLE_LEDGER:"1"}:{}),
+@@ -20699,7 +20699,7 @@ test(discoveryPhotoRecovery
+             "television-sony":["Sony","K-65XR80M2","K-65XR80","OLED77C5PUA","BRAVIA 8 II TV K-65XR80M2","BRAVIA 8 TV K-65XR80"]
+           }[knownBrandMode];
+           const button=name=>page.getByRole("button",{name,exact:true});
+-          const sourceOn=officialPageMode==="television-source",sourceMode=sourceOn||officialPageMode==="television-source-off";
++          const sourceOn=["television-source","television-guide-source-on","television-guide-source-off"].includes(officialPageMode),sourceMode=sourceOn||officialPageMode==="television-source-off";
+           const sourcePair={
+             "television-hisense":["https://www.hisense.com/us/en/tv/qd6-series/100-class-hi-qled-4k-fire-tv-100qd6qf",null],
+             "television-samsung":["https://www.samsung.com/us/tvs/oled-tv/65-class-oled-tvs90f-sku-qn65s90fafxza/","https://www.samsung.com/us/tvs/oled-tv/77-class-oled-tvs90f-sku-qn77s90fafxza/"],

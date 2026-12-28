@@ -22,91 +22,63 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: DellU2723qe marked monitor manual on chromium
+          - group: Hisense television marked guidance and typed source on chromium
             engine: chromium
             mode: app
-            suites: "monitorMarkedDellU2723qeOn"
-          - group: DellU2723qe marked monitor manual off chromium
+            suites: "televisionHisenseGuideSourceOn"
+          - group: Hisense television marked guidance and typed source off chromium
             engine: chromium
             mode: app
-            suites: "monitorMarkedDellU2723qeOff"
-          - group: DellU2723qe marked monitor manual on webkit
+            suites: "televisionHisenseGuideSourceOff"
+          - group: Hisense television marked guidance and typed source on webkit
             engine: webkit
             mode: app
-            suites: "webkitMonitorMarkedDellU2723qeOn"
-          - group: DellU2723qe marked monitor manual off webkit
+            suites: "webkitTelevisionHisenseGuideSourceOn"
+          - group: Hisense television marked guidance and typed source off webkit
             engine: webkit
             mode: app
-            suites: "webkitMonitorMarkedDellU2723qeOff"
-          - group: DellU3223qe marked monitor manual on chromium
+            suites: "webkitTelevisionHisenseGuideSourceOff"
+          - group: Sony television marked guidance and typed source on chromium
             engine: chromium
             mode: app
-            suites: "monitorMarkedDellU3223qeOn"
-          - group: DellU3223qe marked monitor manual on webkit
-            engine: webkit
-            mode: app
-            suites: "webkitMonitorMarkedDellU3223qeOn"
-          - group: BenqPd3220u marked monitor manual on chromium
+            suites: "televisionSonyGuideSourceOn"
+          - group: Sony television marked guidance and typed source off chromium
             engine: chromium
             mode: app
-            suites: "monitorMarkedBenqPd3220uOn"
-          - group: BenqPd3220u marked monitor manual off chromium
+            suites: "televisionSonyGuideSourceOff"
+          - group: Sony television marked guidance and typed source on webkit
+            engine: webkit
+            mode: app
+            suites: "webkitTelevisionSonyGuideSourceOn"
+          - group: Sony television marked guidance and typed source off webkit
+            engine: webkit
+            mode: app
+            suites: "webkitTelevisionSonyGuideSourceOff"
+          - group: Samsung television marked guidance and typed source on chromium
             engine: chromium
             mode: app
-            suites: "monitorMarkedBenqPd3220uOff"
-          - group: BenqPd3220u marked monitor manual on webkit
+            suites: "televisionSamsungGuideSourceOn"
+          - group: Samsung television marked guidance and typed source on webkit
             engine: webkit
             mode: app
-            suites: "webkitMonitorMarkedBenqPd3220uOn"
-          - group: BenqPd3220u marked monitor manual off webkit
-            engine: webkit
-            mode: app
-            suites: "webkitMonitorMarkedBenqPd3220uOff"
-          - group: BenqEx3210u marked monitor manual on chromium
+            suites: "webkitTelevisionSamsungGuideSourceOn"
+          - group: Lg television marked guidance and typed source on chromium
             engine: chromium
             mode: app
-            suites: "monitorMarkedBenqEx3210uOn"
-          - group: BenqEx3210u marked monitor manual on webkit
+            suites: "televisionLgGuideSourceOn"
+          - group: Lg television marked guidance and typed source on webkit
             engine: webkit
             mode: app
-            suites: "webkitMonitorMarkedBenqEx3210uOn"
-          - group: ViewsonicXg321ug marked monitor manual on chromium
-            engine: chromium
-            mode: app
-            suites: "monitorMarkedViewsonicXg321ugOn"
-          - group: ViewsonicXg321ug marked monitor manual off chromium
-            engine: chromium
-            mode: app
-            suites: "monitorMarkedViewsonicXg321ugOff"
-          - group: ViewsonicXg321ug marked monitor manual on webkit
-            engine: webkit
-            mode: app
-            suites: "webkitMonitorMarkedViewsonicXg321ugOn"
-          - group: ViewsonicXg321ug marked monitor manual off webkit
-            engine: webkit
-            mode: app
-            suites: "webkitMonitorMarkedViewsonicXg321ugOff"
-          - group: ViewsonicVx2776 marked monitor manual on chromium
-            engine: chromium
-            mode: app
-            suites: "monitorMarkedViewsonicVx2776On"
-          - group: ViewsonicVx2776 marked monitor manual on webkit
-            engine: webkit
-            mode: app
-            suites: "webkitMonitorMarkedViewsonicVx2776On"
-          - group: Calibrated monitor manual proposal and native receipt policies
+            suites: "webkitTelevisionLgGuideSourceOn"
+          - group: Television exact typed and unconfirmed marked policies
             engine: none
             mode: policy
             suites: ""
-          - group: Paired native monitor marked consuming paths
-            engine: none
-            mode: native
-            suites: ""
-          - group: Actual six reviewed local monitor model fields Chromium
+          - group: Actual television local marked-model calibration Chromium
             engine: chromium
             mode: worker
             suites: ""
-          - group: Actual six reviewed local monitor model fields WebKit
+          - group: Actual television local marked-model calibration WebKit
             engine: webkit
             mode: worker
             suites: ""
@@ -117,11 +89,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 348 exact pinned synthetic source verifications
+      - name: Replay 349 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 ce5fe872396c1e3ee7d76310050e5d472024ff56a96525b95b5fb5953e47fed6 --count 348
+          python3 bbt-ci/replay/replay.py --sha256 4720856a52d36dc985a13290095a1bd2a31e79e278d620543675c3676d77db49 --count 349
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -138,15 +110,14 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify calibrated monitor manual proposal and native receipt policies
+      - name: Verify exact typed television source and unconfirmed guidance policies
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm run catalog:test
-          node --test scripts/test-official-product-source.mjs scripts/test-wiha-optional-source.mjs scripts/test-barbour-optional-source.mjs scripts/test-television-optional-source.mjs scripts/test-as-colour-optional-source.mjs scripts/test-monitor-optional-source.mjs scripts/test-everlane-optional-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
-          node --test scripts/test-monitor-marked-model-review.mjs scripts/test-reviewed-manufacturer-model-text.mjs scripts/test-unconfirmed-marked-model-guidance.mjs scripts/test-check-native-pilot.mjs
-          EXPO_PUBLIC_PENCHANT_LOCAL_MONITOR_MARKED_MODEL_REVIEW=1 EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=1 EXPO_PUBLIC_PENCHANT_LOCAL_MARKED_MODEL_GUIDANCE=1 node --test scripts/test-monitor-marked-model-review.mjs scripts/test-unconfirmed-marked-model-guidance.mjs
-          EXPO_PUBLIC_PENCHANT_LOCAL_MONITOR_MARKED_MODEL_REVIEW=0 EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=1 EXPO_PUBLIC_PENCHANT_LOCAL_MARKED_MODEL_GUIDANCE=1 node --test scripts/test-monitor-marked-model-review.mjs scripts/test-unconfirmed-marked-model-guidance.mjs
+          node --test scripts/test-television-optional-source.mjs scripts/test-official-product-source.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs scripts/test-unconfirmed-marked-model-guidance.mjs
+          EXPO_PUBLIC_PENCHANT_LOCAL_MARKED_MODEL_GUIDANCE=1 node --test scripts/test-unconfirmed-marked-model-guidance.mjs
+          EXPO_PUBLIC_PENCHANT_LOCAL_MARKED_MODEL_GUIDANCE=0 node --test scripts/test-unconfirmed-marked-model-guidance.mjs
           npx --no-install tsc --noEmit
       - name: Verify printed and typed creator to viewer on actual app
         if: matrix.mode == 'app'
@@ -163,7 +134,7 @@ jobs:
           read -r -a suite_names <<< "$SUITES"
           args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
           timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs "${args[@]}"
-      - name: Actual pinned monitor model local OCR manual proposal
+      - name: Actual pinned television model local OCR calibration
         if: matrix.mode == 'worker'
         timeout-minutes: 8
         run: |
@@ -173,7 +144,7 @@ jobs:
           if [ "${{ matrix.engine }}" = "webkit" ]; then
             export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
           fi
-          EXPO_PUBLIC_PENCHANT_LOCAL_MONITOR_MARKED_MODEL_REVIEW=1 EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=1 node --test scripts/test-browser-monitor-marked-review.mjs
+          node --test scripts/test-browser-television-marked-calibration.mjs
       - name: Verify actual pinned browser Unicode compatibility
         if: matrix.mode == 'unicode'
         timeout-minutes: 5
