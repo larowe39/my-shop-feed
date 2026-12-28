@@ -1,0 +1,74 @@
+diff --git a/scripts/fixtures/creator-post-context-edit.mjs b/scripts/fixtures/creator-post-context-edit.mjs
+index ccd75e19..de0907d1 100644
+--- a/scripts/fixtures/creator-post-context-edit.mjs
++++ b/scripts/fixtures/creator-post-context-edit.mjs
+@@ -85,6 +85,52 @@ export async function exerciseCreatorPostContextEdit({page,origin,photoBytes,mod
+  const brand=page.getByPlaceholder("Brand (optional)",{exact:true}),label=page.getByPlaceholder("Product name (optional)",{exact:true}),source=page.getByPlaceholder("Where to find it (optional link)",{exact:true}),caption=page.getByPlaceholder("Caption",{exact:true});
+  const review=page.getByTestId("creator-post-context-review"),keepName=b("Keep existing product name"),keepLink=b("Keep existing source link"),removeLink=b("Remove retained source link"),save=b("Save changes");
+  const waitDetail=async()=>{await page.waitForURL(detail);await page.getByRole("heading",{name:current.title,exact:true}).waitFor();};
++ if(mode.startsWith("contact-")){
++  assert.ok(["contact-keep-name","contact-keep-source","contact-save"].includes(mode));
++  let choice;
++  const revised="Owner deliberate revised caption";
++  if(mode==="contact-save"){await caption.fill(revised);expectedPatch={title:revised};choice=save;}
++  else{await brand.fill("JBL");await keepName.waitFor();await keepLink.waitFor();choice=mode==="contact-keep-name"?keepName:keepLink;}
++  await choice.waitFor();await choice.scrollIntoViewIfNeeded();
++  const bounds=await choice.boundingBox();assert.ok(bounds);await page.mouse.move(bounds.x+bounds.width/2,bounds.y+bounds.height/2);await page.mouse.down();
++  await page.evaluate(async({origin,email,password})=>{
++   const key=Object.keys(localStorage).find(k=>/auth-token$/.test(k));if(!key)throw Error("No isolated editor session");
++   const old=JSON.parse(localStorage.getItem(key)),resp=await fetch(origin+"/auth/v1/token?grant_type=password",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password})});
++   if(!resp.ok)throw Error("Synthetic editor credential refresh failed");const issued=await resp.json();
++   if(issued.user.id!==old.user.id||issued.access_token===old.access_token)throw Error("Expected fresh same-owner synthetic credential");
++   const next={...issued,expires_at:Math.floor(Date.now()/1000)+issued.expires_in};localStorage.setItem(key,JSON.stringify(next));
++   const channel=new BroadcastChannel(key);channel.postMessage({event:"TOKEN_REFRESHED",session:next});
++   await new Promise(r=>setTimeout(r,150));await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));channel.close();
++  },{origin,email:testerEmail,password:testerPassword});
++  await choice.waitFor();await page.mouse.up();await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
++  const unchanged=async()=>{
++   assert.equal(patches.length,0,"retired edit contact must not send a save");
++   if(mode==="contact-save")assert.equal(await caption.inputValue(),revised,"same-owner credential refresh keeps unsaved edit");
++   else{
++    assert.equal(await choice.count(),1,"retired retained-detail contact must not confirm the current review");
++    assert.equal(await brand.inputValue(),"JBL");assert.equal(await label.inputValue(),"WH-1000XM6");assert.equal(await source.inputValue(),originalSource);
++   }
++  };
++  await unchanged();
++  const cancelled=await choice.evaluate(node=>!node.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,detail:1})));
++  await unchanged();assert.equal(cancelled,true,"retired owner edit compatibility click must be canceled");
++  await choice.press("Enter");
++  if(mode==="contact-keep-name"){
++   assert.equal(await keepName.count(),0);await removeLink.press("Enter");
++   expectedPatch={brand:"JBL",url:null};await save.press("Enter");
++  }else if(mode==="contact-keep-source"){
++   assert.equal(await keepLink.count(),0);await b("Clear product name").press("Enter");
++   expectedPatch={brand:"JBL",product_label:null};await save.press("Enter");
++  }
++  await waitDetail();assert.equal(writes.length,1);assert.equal(patches.length,1);assert.equal(current.image_url,image);
++  if(mode==="contact-save"){assert.equal(current.title,revised);assert.equal(current.url,originalSource);}
++  else if(mode==="contact-keep-name"){assert.equal(current.product_label,"WH-1000XM6");assert.equal(current.url,null);}
++  else{assert.equal(current.product_label,null);assert.equal(current.url,originalSource);}
++  assert.equal(state.shopClicks+state.commerceBuyerShopClicks,0);
++  console.log("Owner edit: retired physical and compatibility contact rejected; fresh intentional action saved exact draft",mode);
++  return;
++ }
++
+  if(attach){
+   const add=b("Add product tag"),discard=b("Discard proposed product tag");
+   const choose=async()=>{
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 2e2f9c1d..684b444d 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -2066,6 +2066,12 @@ const baseSuites = Object.freeze({
+   postEditWrongEchoApplied:{PENCHANT_SMOKE_POST_EDIT_LOST_RECEIPT:"wrong-echo-applied",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   postEditWriteDeadline: { PENCHANT_SMOKE_POST_EDIT_LOST_RECEIPT: "held", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   postEditWriteGateway: { PENCHANT_SMOKE_POST_EDIT_LOST_RECEIPT: "gateway", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  editKeepNameRetiredContact:{PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"contact-keep-name",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitEditKeepNameRetiredContact:{PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"contact-keep-name",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  editKeepSourceRetiredContact:{PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"contact-keep-source",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitEditKeepSourceRetiredContact:{PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"contact-keep-source",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  editSaveRetiredContact:{PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"contact-save",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitEditSaveRetiredContact:{PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"contact-save",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   creatorPostContextEditReview:{PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorDraftContextBrand:{PENCHANT_SMOKE_CREATOR_DRAFT_CONTEXT:"brand",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorDraftContextLocalScope:{PENCHANT_SMOKE_CREATOR_DRAFT_CONTEXT:"local-scope",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
