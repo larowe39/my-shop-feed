@@ -22,21 +22,21 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Recovery credential policy and TypeScript
+          - group: Native opt-in receipt policy and source maps
             engine: none
             mode: policy
-          - group: Held recovery email and password Chromium
+          - group: Browser auth deadline unchanged Chromium
             engine: chromium
             mode: app
-            suites: --suite webPasswordRecoverySuccess --suite webPasswordRecoveryUnconfirmed
-          - group: Held recovery email and password WebKit
+            suites: --suite browserAuthAttemptDeadlineOn --suite browserAuthAttemptDeadlineOff
+          - group: Browser auth deadline unchanged WebKit
             engine: webkit
             mode: app
-            suites: --suite webkitWebPasswordRecoverySuccess --suite webkitWebPasswordRecoveryUnconfirmed
-          - group: Isolated recovery ordinary account and disabled boundary
+            suites: --suite webkitBrowserAuthAttemptDeadlineOn --suite webkitBrowserAuthAttemptDeadlineOff
+          - group: Account entry and return route regressions
             engine: chromium
             mode: app
-            suites: --suite webPasswordRecoveryOrdinaryAccount --suite webPasswordRecoveryOff --suite webPasswordRecoveryInvalid
+            suites: --suite coldStaticAccountReturnOn --suite buyerSignupImmediateSession --suite accountGateKeepsBackAndReloadSignedOut
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -44,11 +44,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 205 exact pinned synthetic source verifications
+      - name: Replay 206 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 eb18bbce5066da691519732e2b64f31e343bb8ffd5ef8d727e94d380d46fa8a3 --count 205
+          python3 bbt-ci/replay/replay.py --sha256 51410471d21870157b63d5eae8b466bfbfb7916c0ad9e6e212223623311dddbd --count 206
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -65,14 +65,15 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify bounded recovery and auth policies
+      - name: Verify native buffered auth receipt and source policy
         if: matrix.mode == 'policy'
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-password-recovery-policy.mjs scripts/test-auth-attempt-feedback.mjs scripts/test-browser-auth-attempt-deadline.mjs scripts/test-app-account-route-coverage.mjs
+          node --test scripts/test-native-auth-attempt-deadline.mjs scripts/test-check-native-pilot.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-password-recovery-policy.mjs scripts/test-auth-attempt-feedback.mjs scripts/test-browser-auth-attempt-deadline.mjs scripts/test-app-account-route-coverage.mjs
           npx --no-install tsc --noEmit
-      - name: Verify exact held recovery credentials and account isolation
+          node scripts/check-native-pilot.mjs --native-auth-attempt-deadline-fixture app/sign-in.tsx lib/supabase.ts lib/browserAuthAttemptDeadline.ts
+      - name: Verify unchanged browser auth and protected return routes
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:

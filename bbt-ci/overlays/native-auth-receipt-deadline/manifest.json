@@ -1,0 +1,38 @@
+{
+  "sourceCommit": "d7aaab62f3b263867ace27fb9905669abe939e0f",
+  "baseSource": "e3ac46413b1c8231133009db7264d814c4e19615",
+  "baseOverlaySha256": "194dd00b476a77644980cdaf7180c275c5c4ac356ce3b3b8cfd26b67bd65aa99",
+  "patchSha256": "ac874a090b288d217b534a24911416e9b913f25abd8aa499ecdae02e5cf876fd",
+  "files": [
+    {
+      "path": "docs/native-auth-attempt-deadline.md",
+      "beforeSha256": null,
+      "afterSha256": "1d56fdb35da5ecbf5c462c6461a86f481b0c5bd449c27b7f6f1514a6a24a4556"
+    },
+    {
+      "path": "lib/browserAuthAttemptDeadline.ts",
+      "beforeSha256": "515a4b9258e65c55f6aa4b3d7bb5718133491c42e75a21da4a851e27133dd807",
+      "afterSha256": "99cbdb4e13708e926c387c0e5954e538db728e44b3e9ba7f5d53832877d50154"
+    },
+    {
+      "path": "lib/supabase.ts",
+      "beforeSha256": "f261e93711f6e6495ec622bedf1c818eb4ae57454c83ab50c12fbcfbb795aaef",
+      "afterSha256": "24f57cd91779ed68863ea1a4d54873b2c642c98d87bd1f0823f04de0119f7e61"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "3f986a26ac39fca47678d0a0663caef4bc36ec0fb8d7e2cfd43aab8d4ec3e443",
+      "afterSha256": "77a14a948dc506cc55ef5247b828c17003290adb6ea3d299420b9a7f9025a44e"
+    },
+    {
+      "path": "scripts/check-native-pilot.mjs",
+      "beforeSha256": "fd825b1c77137e6d6a064ad3737b83f08809fa27bf72fdd8542206ea88d61f2e",
+      "afterSha256": "fc91f2c3badf484e0a057aaedb2e6f7f1d991927feb6351a03cc43b4859fccd8"
+    },
+    {
+      "path": "scripts/test-native-auth-attempt-deadline.mjs",
+      "beforeSha256": null,
+      "afterSha256": "0f5769af7a2065d01a7be5c2dbc3871577c2126e8ab6961ac1abd049aafb52bc"
+    }
+  ]
+}
