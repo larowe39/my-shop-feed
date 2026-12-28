@@ -22,15 +22,23 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Core photo only and publish receipt Chromium
+          - group: Caption delayed contact Chromium
             engine: chromium
             mode: app
-            suites: "studioUnreadableBarcodePhotoOnlyViewer studioPublishEditViewerReceipts photoDiscoveryKeepsSourceNotPrice"
-          - group: Core photo only and publish receipt WebKit
+            suites: "optionalCaptionChoiceRetiredContact"
+          - group: Caption delayed contact WebKit
             engine: webkit
             mode: app
-            suites: "webkitParityStudioUnreadableBarcodePhotoOnlyViewer webkitParityStudioPublishEditViewerReceipts webkitParityPhotoDiscoveryKeepsSourceNotPrice"
-          - group: Core photo flag isolation policies
+            suites: "webkitOptionalCaptionChoiceRetiredContact"
+          - group: Manual name delayed contact Chromium
+            engine: chromium
+            mode: app
+            suites: "optionalProductNameChoiceRetiredContact"
+          - group: Manual name delayed contact WebKit
+            engine: webkit
+            mode: app
+            suites: "webkitOptionalProductNameChoiceRetiredContact"
+          - group: Independent fixture routing policies
             engine: none
             mode: policy
             suites: ""
@@ -41,11 +49,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 289 exact pinned synthetic source verifications
+      - name: Replay 290 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 d247a0c499ce18cc19b6dff99fe9140d9e91620ba57c7cb1624ef9ef9996f9ee --count 289
+          python3 bbt-ci/replay/replay.py --sha256 139e245e1caba25a1cf77e07e4c78eba3f22c350b05795eb099dffe8dfc434a1 --count 290
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -62,13 +70,13 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify core photo and workshop flag isolation policies
+      - name: Verify optional choice contact baseline policy
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-reviewed-workshop-storage-parents.mjs scripts/test-local-known-printed-brand.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
+          node --test scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
           npx --no-install tsc --noEmit
-      - name: Verify actual photo-led core creator and viewer paths
+      - name: Verify actual optional choice contact baseline
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
