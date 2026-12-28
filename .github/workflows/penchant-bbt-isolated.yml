@@ -22,39 +22,23 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: duralexTypedSourceOn
+          - group: reviewedBuckMasonStyleSourceOn
             engine: chromium
             mode: app
-            suites: "duralexTypedSourceOn"
-          - group: duralexTypedSourceOff
+            suites: "reviewedBuckMasonStyleSourceOn"
+          - group: reviewedBuckMasonStyleSourceOff
             engine: chromium
             mode: app
-            suites: "duralexTypedSourceOff"
-          - group: webkitDuralexTypedSourceOn
+            suites: "reviewedBuckMasonStyleSourceOff"
+          - group: webkitBuckMasonStyleSourceOn
             engine: webkit
             mode: app
-            suites: "webkitDuralexTypedSourceOn"
-          - group: webkitDuralexTypedSourceOff
+            suites: "webkitBuckMasonStyleSourceOn"
+          - group: webkitBuckMasonStyleSourceOff
             engine: webkit
             mode: app
-            suites: "webkitDuralexTypedSourceOff"
-          - group: duralexPrintedSourceOn
-            engine: chromium
-            mode: app
-            suites: "duralexPrintedSourceOn"
-          - group: duralexPrintedSourceOff
-            engine: chromium
-            mode: app
-            suites: "duralexPrintedSourceOff"
-          - group: webkitDuralexPrintedSourceOn
-            engine: webkit
-            mode: app
-            suites: "webkitDuralexPrintedSourceOn"
-          - group: webkitDuralexPrintedSourceOff
-            engine: webkit
-            mode: app
-            suites: "webkitDuralexPrintedSourceOff"
-          - group: Duralex exact source and television guidance regression policies
+            suites: "webkitBuckMasonStyleSourceOff"
+          - group: Exact Buck Mason style reference and scope policies
             engine: none
             mode: policy
             suites: ""
@@ -69,11 +53,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 353 exact pinned synthetic source verifications
+      - name: Replay 354 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 7830391c2ff61c491f1f9182519a92334f4a082b00ec607b6e03a7871425152f --count 353
+          python3 bbt-ci/replay/replay.py --sha256 b8c8267751a91b8213650a962736e1704f1dc5b225c1a550adf7bb069295b7c1 --count 354
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -90,13 +74,13 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact mug source and television guidance regression policies
+      - name: Verify exact Buck Mason style reference and scope policies
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm run catalog:test
-          node --test scripts/test-duralex-optional-source.mjs scripts/test-bormioli-optional-source.mjs scripts/test-official-product-source.mjs scripts/test-official-reference-coverage.mjs
-          EXPO_PUBLIC_PENCHANT_DURALEX_OFFICIAL_SOURCE_REVIEW=1 node --test scripts/test-official-product-source.mjs
+          node --test scripts/test-buck-mason-optional-source.mjs scripts/test-duralex-optional-source.mjs scripts/test-bormioli-optional-source.mjs scripts/test-official-product-source.mjs scripts/test-official-reference-coverage.mjs
+          EXPO_PUBLIC_PENCHANT_DURALEX_OFFICIAL_SOURCE_REVIEW=1 EXPO_PUBLIC_PENCHANT_BUCK_MASON_OFFICIAL_SOURCE_REVIEW=1 node --test scripts/test-official-product-source.mjs
           node --test scripts/test-television-marked-model-review.mjs scripts/test-monitor-marked-model-review.mjs scripts/test-unconfirmed-marked-model-guidance.mjs scripts/test-reviewed-manufacturer-model-text.mjs scripts/test-check-native-pilot.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
           EXPO_PUBLIC_PENCHANT_LOCAL_TELEVISION_MARKED_MODEL_REVIEW=1 EXPO_PUBLIC_PENCHANT_LOCAL_MONITOR_MARKED_MODEL_REVIEW=1 EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=1 EXPO_PUBLIC_PENCHANT_LOCAL_MARKED_MODEL_GUIDANCE=1 node --test scripts/test-television-marked-model-review.mjs scripts/test-monitor-marked-model-review.mjs scripts/test-unconfirmed-marked-model-guidance.mjs
           EXPO_PUBLIC_PENCHANT_LOCAL_TELEVISION_MARKED_MODEL_REVIEW=0 EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=1 EXPO_PUBLIC_PENCHANT_LOCAL_MARKED_MODEL_GUIDANCE=1 node --test scripts/test-television-marked-model-review.mjs scripts/test-unconfirmed-marked-model-guidance.mjs
@@ -157,6 +141,7 @@ jobs:
           EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY: "1"
           EXPO_PUBLIC_PENCHANT_PHOTO_PRODUCT_LABEL: "1"
           EXPO_PUBLIC_PENCHANT_DURALEX_OFFICIAL_SOURCE_REVIEW: "1"
+          EXPO_PUBLIC_PENCHANT_BUCK_MASON_OFFICIAL_SOURCE_REVIEW: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/check-native-pilot.mjs --official-product-source-fixture "app/(tabs)/upload.tsx" components/TaggedUploadFields.tsx lib/officialProductSource.ts lib/storeLink.ts "app/[id].tsx" lib/uploadCatalog.ts

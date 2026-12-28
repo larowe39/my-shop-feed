@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 354,
+    "name": "Verify Six exact Buck Mason garment style references",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/buck-mason-style-reference\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"d30454cdb257c0c56350b41f9e962d46fee199ec\" and m[\"baseSource\"]==\"faac82e6a9465a284bb3d9b4a99e128ce7d0a50e\"\nassert m[\"baseOverlaySha256\"]==\"4748add4527dbda2eca29a57c365abcf58b0f7cc5996994fd2e4e00a19601b71\"\nassert len(m[\"files\"])==13 and sha(patch)==m[\"patchSha256\"]==\"963bbe1e59ee346ad4e345bfb668d199df428fa76616d3e2e1f290b91d611757\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact Six exact Buck Mason garment style references overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "649f4cb494efd213678b5509b3d921f0fb43062eb8846f47925255069b49f1d2"
+  }
+]
