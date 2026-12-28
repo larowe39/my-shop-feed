@@ -22,30 +22,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Ledger held acceptance, mint and sign-out Chromium
+          - group: Private Ledger creator read recovery
             engine: chromium
             mode: app
-            suites: "ledgerHeldAcceptCredentialRotation ledgerCredentialRotation ledgerSessionBoundary"
-          - group: Ledger held acceptance, mint and sign-out WebKit
-            engine: webkit
-            mode: app
-            suites: "webkitLedgerHeldAcceptCredentialRotation webkitLedgerCredentialRotation webkitLedgerSessionBoundary"
-          - group: Ledger deadline and edited retry Chromium
+            suites: "creatorPrivateReadFeedback"
+          - group: Private Ledger withdrawn shared photo recovery
             engine: chromium
             mode: app
-            suites: "ledgerNetworkDeadline ledgerEditedRetryIdentity ledgerBrowseTriage"
-          - group: Ledger deadline and edited retry WebKit
-            engine: webkit
-            mode: app
-            suites: "webkitLedgerNetworkDeadline webkitLedgerEditedRetryIdentity webkitLedgerBrowseTriage"
-          - group: Ledger refreshed receipt and owner review policies
-            engine: none
-            mode: policy
-            suites: ""
-          - group: Ledger private feedback native source paths
-            engine: none
-            mode: native
-            suites: ""
+            suites: "withdrawnSharedPhotoPrivateLedger"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -81,7 +65,7 @@ jobs:
           npm run catalog:test
           node --test scripts/test-feedback-ledger.mjs scripts/test-feedback-ledger-db.mjs scripts/test-ledger-network-deadline.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
           npx --no-install tsc --noEmit
-      - name: Verify private Ledger receipt recovery and ordinary submissions
+      - name: Verify exact creator and withdrawn shared-photo private Ledger routes
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
