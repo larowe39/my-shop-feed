@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 295,
+    "name": "Verify retire optional source contacts and preserve deliberate outbound link",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/source-choice-contact-retirement\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"2d508fe2a98e4c59dd94847f8d261888df1ca891\" and m[\"baseSource\"]==\"bc1a2ae35c7f74635d5c14e2c1d03a9bc087d7c1\"\nassert m[\"baseOverlaySha256\"]==\"e11f83c5ef357173590bcec8781c2e0b77f2c280957d1a4f25d35d5c7467cd5a\"\nassert len(m[\"files\"])==4 and sha(patch)==m[\"patchSha256\"]==\"13c964e4dbf2a2951bb4e6553ab810d3bb365d600e0375f963d780f8c8eccb00\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact retire optional source contacts and preserve deliberate outbound link overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "7d6ce87e9d60fb359ab3b3f92e21bc9bd143a44e76ec6cb9d158eb3777d628ca"
+  }
+]

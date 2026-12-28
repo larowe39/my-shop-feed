@@ -1,0 +1,234 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index 53d41770..ad55fe9c 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -73,6 +73,7 @@ import { TaggedUploadFields } from "../../components/TaggedUploadFields";
+ import { PostDraftPreview } from "../../components/PostDraftPreview";
+ import { DeviceCaptionBackup } from "../../components/DeviceCaptionBackup";
+ import {createCaptionBackupInteractionFence} from "../../lib/captionBackupInteraction";
++import {createOptionalCatalogChoiceContact,type OptionalCatalogActivation} from "../../lib/optionalCatalogChoiceContact";
+ import { captionBackupFixture, nativeCaptionDraft } from "../../lib/nativeCaptionDraft";
+ import { nativePublishReview, publishReviewFixture } from "../../lib/nativePublishReview";
+ import { nextPublishReviewAnnouncement, RESTORED_PUBLISH_NOTICE, UNLOCK_PUBLISH_NOTICE } from "../../lib/publishReviewAnnouncement";
+@@ -343,6 +344,9 @@ function SignedInUpload() {
+   const officialSourceScope=useMemo(()=>({ownerId,marker:session?.access_token,photo,taggedBrand,taggedProduct,url,officialSource,differentOfficialSource,needsPublishReview,officialSourceFocusEpoch}),
+     [ownerId,session?.access_token,photo,taggedBrand,taggedProduct,url,officialSource,differentOfficialSource,needsPublishReview,officialSourceFocusEpoch]);
+   const officialSourceFence=useRef(createOfficialSourceChoiceFence());
++  const sourceContactFence=useRef(createOptionalCatalogChoiceContact());
++  const sourceOfferControl=useRef<React.ComponentRef<typeof TouchableOpacity>>(null);
++  const sourceRemoveControl=useRef<React.ComponentRef<typeof TouchableOpacity>>(null);
+   useLayoutEffect(()=>{
+     const fence=officialSourceFence.current;
+     fence.show(officialSourceScope,!!ownerId&&!!session?.access_token&&!!officialSource&&(!url.trim()||differentOfficialSource)&&!needsPublishReview);
+@@ -355,6 +359,47 @@ function SignedInUpload() {
+   const hasOptionalDetails = Boolean(brand.trim() || price.trim() || url.trim() || PHOTO_PRODUCT_LABEL_ENABLED&&manualProductLabel.trim());
+ 
+   const [submitting, setSubmitting] = useState(false);
++  const sourceContactScope=useMemo(()=>({}),[officialSourceScope,submitting,pickerPending,title,manualProductLabel,needsPublishReview]);
++  const sourceContactEligible=TAGGED_PHOTO_COMPOSER&&!!ownerId&&!!session?.access_token&&!submitting&&!pickerPending&&!needsPublishReview&&
++    (!!url.trim()||!!officialSource);
++  useLayoutEffect(()=>{
++    const fence=sourceContactFence.current;fence.show(sourceContactScope,sourceContactEligible);
++    return()=>fence.retire(sourceContactScope);
++  },[sourceContactScope,sourceContactEligible]);
++  useLayoutEffect(()=>{
++    if(Platform.OS!=="web"){
++      const subscription=AppState.addEventListener("change",state=>{if(state!=="active")sourceContactFence.current.cancelContact();});
++      return()=>subscription.remove();
++    }
++    const key=(target:EventTarget|null)=>{
++      const owns=(node:unknown)=>node instanceof HTMLElement&&target instanceof Node&&node.contains(target);
++      return owns(sourceOfferControl.current)?differentOfficialSource?"replace":"add":owns(sourceRemoveControl.current)?"remove":null;
++    };
++    const cancel=()=>sourceContactFence.current.cancelContact();
++    const begin=(event:Event)=>{
++      const action=key(event.target);
++      if(!action||document.hidden){cancel();return;}
++      sourceContactFence.current.begin(sourceContactScope,action);
++    };
++    const beforeClick=(event:MouseEvent)=>{
++      const action=key(event.target);
++      if(action&&event.detail!==0&&(document.hidden||!sourceContactFence.current.canActivate(sourceContactScope,"web-physical",action))){
++        event.preventDefault();event.stopImmediatePropagation();
++      }
++    };
++    const hidden=()=>{if(document.hidden)cancel();};
++    const keyCancel=(event:KeyboardEvent)=>{if(event.key==="Tab"||event.key==="Escape")cancel();};
++    document.addEventListener("pointerdown",begin,true);document.addEventListener("touchstart",begin,true);
++    document.addEventListener("pointercancel",cancel,true);document.addEventListener("touchcancel",cancel,true);
++    document.addEventListener("visibilitychange",hidden);document.addEventListener("click",beforeClick,true);document.addEventListener("keydown",keyCancel,true);
++    window.addEventListener("blur",cancel);window.addEventListener("pagehide",cancel);
++    return()=>{
++      document.removeEventListener("pointerdown",begin,true);document.removeEventListener("touchstart",begin,true);
++      document.removeEventListener("pointercancel",cancel,true);document.removeEventListener("touchcancel",cancel,true);
++      document.removeEventListener("visibilitychange",hidden);document.removeEventListener("click",beforeClick,true);document.removeEventListener("keydown",keyCancel,true);
++      window.removeEventListener("blur",cancel);window.removeEventListener("pagehide",cancel);
++    };
++  },[sourceContactScope,differentOfficialSource]);
+   const [submitStatus, setSubmitStatus] = useState<string | null>(null);
+   const [submitError, setSubmitError] = useState<string | null>(null);
+   const ledgerEntry = useLedgerEntry();
+@@ -482,7 +527,7 @@ function SignedInUpload() {
+   useFocusEffect(useCallback(() => {
+     uploadFocused.current = true;
+     if(CAPTION_BACKUP_STORE)setCaptionBackupFocusEpoch(epoch=>epoch+1);
+-    if(OFFICIAL_PRODUCT_SOURCE)setOfficialSourceFocusEpoch(epoch=>epoch+1);
++    if(TAGGED_PHOTO_COMPOSER)setOfficialSourceFocusEpoch(epoch=>epoch+1);
+     if(REVIEWED_STARTER_CLOTHING_DETAILS)setClothingOfferFocusEpoch(epoch=>epoch+1);
+     if (pickerLeftWithRoute.current) {
+       pickerLeftWithRoute.current = false;
+@@ -492,7 +537,7 @@ function SignedInUpload() {
+     return () => {
+       uploadFocused.current = false;
+       captionBackupFence.current.retire();
+-      officialSourceFence.current.retire();clothingOfferFence.current.retire();
++      officialSourceFence.current.retire();sourceContactFence.current.cancelContact();clothingOfferFence.current.retire();
+       setConfirmPublishRetry(false);
+       copyAbort.current?.abort();
+       restorePreviewFocus.current = false;
+@@ -637,8 +682,16 @@ function SignedInUpload() {
+     manualBrandInput.current.focus();return true;
+   };
+ 
++  const sourceActivation=(event:GestureResponderEvent):OptionalCatalogActivation=>Platform.OS!=="web"?"native":
++    (event.nativeEvent as {detail?:number}).detail===0?"keyboard":"web-physical";
++  const claimSourceContact=(event:GestureResponderEvent,action:"add"|"replace"|"remove")=>{
++    if(!ownerId||!session?.access_token||session.user.id!==ownerId||currentOwnerId.current!==ownerId||
++      !uploadFocused.current||submitLock.current||pendingPickerAttempt.current!==null||needsPublishReview||!sourceContactEligible||
++      (Platform.OS==="web"?document.hidden:AppState.currentState!=="active"))return false;
++    return sourceContactFence.current.claim(sourceContactScope,sourceActivation(event),action);
++  };
+   const updateOptionalSource = (value: string,fromOffer=false) => {
+-    officialSourceFence.current.retire();
++    officialSourceFence.current.retire();sourceContactFence.current.retire(sourceContactScope);
+     setAcceptedOfficialSourceUrl(previous=>nextAcceptedOfficialSource(previous,value,fromOffer));
+     setUrl(value);
+     clearError("url");
+@@ -2087,23 +2140,24 @@ function SignedInUpload() {
+                 {officialSource&&taggedBrand?.slug==="oxo"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official page for this exact maker product number. Check the configuration before adding it; a similar-looking appliance is not a match.</Text>}
+                 {officialSource&&(!url.trim()||differentOfficialSource)&&!needsPublishReview&&(
+-                  <TouchableOpacity accessibilityRole="button" style={styles.reviewButton}
++                  <TouchableOpacity ref={sourceOfferControl} accessibilityRole="button" style={styles.reviewButton}
+                     disabled={submitting||pickerPending} accessibilityState={{disabled:submitting||pickerPending}}
+                     accessibilityHint="Fills only the optional source link. Does not open the page or publish."
+-                    onPress={()=>{
+-                      if(!ownerId||!session?.access_token||currentOwnerId.current!==ownerId||!uploadFocused.current||
+-                        submitLock.current||pendingPickerAttempt.current!==null||needsPublishReview||!officialSourceFence.current.claim(officialSourceScope))return;
++                    onPressIn={Platform.OS==="web"?undefined:()=>{sourceContactFence.current.begin(sourceContactScope,differentOfficialSource?"replace":"add");}}
++                    onPress={event=>{
++                      if(!claimSourceContact(event,differentOfficialSource?"replace":"add")||!officialSourceFence.current.claim(officialSourceScope))return;
+                       updateOptionalSource(officialSource,true);
+                     }}>
+                     <Text style={themedText(styles.reviewLink)}>{differentOfficialSource?"Replace with current official product page":"Add official product page"}</Text>
+                   </TouchableOpacity>
+                 )}
+                 {!!url.trim() && (
+-                  <TouchableOpacity accessibilityRole="button" style={styles.reviewButton}
+-                    disabled={submitting} accessibilityState={{ disabled: submitting }}
++                  <TouchableOpacity ref={sourceRemoveControl} accessibilityRole="button" style={styles.reviewButton}
++                    disabled={submitting||pickerPending||needsPublishReview} accessibilityState={{ disabled: submitting||pickerPending||needsPublishReview }}
+                     accessibilityHint="Keeps your photo, caption, and product details. Does not publish."
++                    onPressIn={Platform.OS==="web"?undefined:()=>{sourceContactFence.current.begin(sourceContactScope,"remove");}}
+                     onPress={(event) => {
+-                      if (submitLock.current) return;
++                      if (!claimSourceContact(event,"remove")) return;
+                       const target = event.target;
+                       if (Platform.OS === "web" && target instanceof HTMLElement &&
+                           target.closest('[role="button"]') === document.activeElement) {
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 565107c5..2e2f9c1d 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -208,6 +208,7 @@ const baseSuites = Object.freeze({
+   officialSourceReplaceRetiredContact:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"on",PENCHANT_SMOKE_SOURCE_CHOICE_CONTACT:"replace"},
+   webkitOfficialSourceReplaceRetiredContact:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"on",PENCHANT_SMOKE_SOURCE_CHOICE_CONTACT:"replace",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   manualSourceRemoveRetiredContact:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"on",PENCHANT_SMOKE_SOURCE_CHOICE_CONTACT:"remove"},
++  webkitManualSourceRemoveRetiredContactOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"off",PENCHANT_SMOKE_SOURCE_CHOICE_CONTACT:"remove",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   webkitManualSourceRemoveRetiredContact:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"on",PENCHANT_SMOKE_SOURCE_CHOICE_CONTACT:"remove",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   optionalCaptionChoiceRetiredContact:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_OPTIONAL_CHOICE_CONTACT:"caption"},
+   webkitOptionalCaptionChoiceRetiredContact:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_OPTIONAL_CHOICE_CONTACT:"caption",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+@@ -2305,6 +2306,8 @@ const webkitPhotoPilotParity = Object.freeze({
+   webkitParityPhotoHeaderLedgerSearchOn: "photoHeaderLedgerSearchOn",
+   webkitParityPhotoHeaderLedgerSearchOff: "photoHeaderLedgerSearchOff",
+   webkitParityPagedDiscoverRetriesAndContinues: "pagedDiscoverRetriesAndContinues",
++  webkitParityOfficialProductSourceExplicitPublish: "officialProductSourceExplicitPublish",
++  webkitParityOfficialProductSourceDisabled: "officialProductSourceDisabled",
+   webkitParityManualProductNameHandoff: "manualProductNameHandoff",
+   webkitParityStudioJoinedBrandCaptionSuggestion: "studioJoinedBrandCaptionSuggestion",
+   webkitParityStudioUnreadableBarcodePhotoOnlyViewer: "studioUnreadableBarcodePhotoOnlyViewer",
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index f6924ef9..0d971b8c 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -17459,6 +17459,7 @@ test(discoveryPhotoRecovery
+         await visibleText("Food & Drink · Filled from the product").waitFor();
+         assert.equal(await source.inputValue(),"");
+         const add=button("Add official product page"),replace=button("Replace with current official product page"),remove=button("Remove source link");
++        if(officialPageMode==="off"){assert.equal(mode,"remove");assert.equal(await add.count()+await replace.count(),0);}
+         let choice=add,retained="",accepted=redBull;
+         if(mode==="replace"){
+           await add.press("Enter");assert.equal(await source.inputValue(),redBull);
+@@ -17493,8 +17494,30 @@ test(discoveryPhotoRecovery
+           await button("Change selected product").press("Enter");await button("Product suggestion: Red Bull Energy Drink").press("Enter");
+           await replace.click();assert.equal(await source.inputValue(),redBull);
+         }
++        // A second stale contact is retired by a deliberate change to the
++        // draft link itself, not just by a credential refresh.
++        if(mode==="add"){
++          await remove.press("Enter");await add.waitFor();await add.scrollIntoViewIfNeeded();
++          const r=await add.boundingBox();assert.ok(r);await page.mouse.move(r.x+r.width/2,r.y+r.height/2);await page.mouse.down();
++          await source.fill(manual);await remove.waitFor();assert.equal(await add.count(),0);await page.mouse.up();
++          assert.equal(await source.inputValue(),manual);
++          assert.equal(await remove.evaluate(node=>!node.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,detail:1}))),true);
++          assert.equal(await source.inputValue(),manual);await remove.press("Enter");assert.equal(await source.inputValue(),"");
++        }else if(mode==="remove"){
++          await source.fill(manual);await remove.waitFor();await remove.scrollIntoViewIfNeeded();
++          const r=await remove.boundingBox();assert.ok(r);await page.mouse.move(r.x+r.width/2,r.y+r.height/2);await page.mouse.down();
++          const newManual=manual+"?revision=2";await source.fill(newManual);await page.mouse.up();assert.equal(await source.inputValue(),newManual);
++          assert.equal(await remove.evaluate(node=>!node.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,detail:1}))),true);
++          assert.equal(await source.inputValue(),newManual);await remove.click();assert.equal(await source.inputValue(),"");
++        }else{
++          await button("Change selected product").press("Enter");await button("Product suggestion: Red Bull Zero").press("Enter");await replace.waitFor();
++          await replace.scrollIntoViewIfNeeded();const r=await replace.boundingBox();assert.ok(r);await page.mouse.move(r.x+r.width/2,r.y+r.height/2);await page.mouse.down();
++          await source.fill(manual);await replace.waitFor({state:"hidden"});await page.mouse.up();assert.equal(await source.inputValue(),manual);
++          assert.equal(await remove.evaluate(node=>!node.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,detail:1}))),true);
++          assert.equal(await source.inputValue(),manual);await remove.press("Enter");assert.equal(await source.inputValue(),"");
++        }
+         assert.equal(await caption.inputValue(),text);assert.equal(publishWrites,0);assert.equal(state.shopClicks+state.commerceBuyerShopClicks,0);
+-        assert.deepEqual(failures,[]);console.log("Source choice: retired contact rejected; fresh deliberate "+mode+" permitted");return;
++        assert.deepEqual(failures,[]);console.log("Source choice: retired credential and edit contacts rejected; fresh deliberate "+mode+" permitted");return;
+       }
+       if(process.env.PENCHANT_SMOKE_OPTIONAL_CHOICE_CONTACT){
+         const mode=process.env.PENCHANT_SMOKE_OPTIONAL_CHOICE_CONTACT,button=name=>page.getByRole("button",{name,exact:true});
+diff --git a/scripts/test-optional-catalog-choice-contact.mjs b/scripts/test-optional-catalog-choice-contact.mjs
+index 08c2d1a5..c4b4020d 100644
+--- a/scripts/test-optional-catalog-choice-contact.mjs
++++ b/scripts/test-optional-catalog-choice-contact.mjs
+@@ -70,3 +70,26 @@ test("keyboard selects a fresh current exact row independently of a retired held
+  f.show(a,true);f.begin(a,"product-a");f.retire(a);f.show(b,true);
+  assert.equal(f.claim(a,"keyboard","product-a"),false);assert.equal(f.claim(b,"keyboard","product-b"),true);
+ });
++
++
++test("source add replace and remove controls share current draft but never share contact authority",()=>{
++ const f=createOptionalCatalogChoiceContact(),blank={},added={},changed={},manual={};
++ f.show(blank,true);f.begin(blank,"add");
++ assert.equal(f.claim(blank,"web-physical","remove"),false);
++ assert.equal(f.claim(blank,"web-physical","add"),true);
++ f.show(added,true);f.begin(added,"remove");f.retire(added);f.show(changed,true);
++ assert.equal(f.claim(changed,"web-physical","replace"),false);
++ assert.equal(f.claim(changed,"web-physical","remove"),false);
++ f.begin(changed,"replace");f.retire(changed);f.show(manual,true);
++ assert.equal(f.claim(manual,"web-physical","remove"),false);
++ assert.equal(f.claim(manual,"keyboard","remove"),true);
++});
++test("six source contact fixtures have explicit source flag and isolated modes for both engines",async()=>{
++ const {environmentForCheck}=await import("./pilot-regressions.mjs");
++ for(const [suite,mode,w] of [["officialSourceAddRetiredContact","add",false],["webkitOfficialSourceAddRetiredContact","add",true],["officialSourceReplaceRetiredContact","replace",false],["webkitOfficialSourceReplaceRetiredContact","replace",true],["manualSourceRemoveRetiredContact","remove",false],["webkitManualSourceRemoveRetiredContact","remove",true]]){
++  const env=environmentForCheck({SUPABASE_ACCESS_TOKEN:"fixture-denied"},suite);
++  assert.equal(env.PENCHANT_SMOKE_SOURCE_CHOICE_CONTACT,mode);assert.equal(env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES,"on");
++  assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,w?"1":undefined);assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);
++ }
++ const off=environmentForCheck({},"webkitManualSourceRemoveRetiredContactOff");assert.equal(off.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES,"off");assert.equal(off.PENCHANT_SMOKE_SOURCE_CHOICE_CONTACT,"remove");assert.equal(off.PENCHANT_SMOKE_WEBKIT_APP,"1");
++});
