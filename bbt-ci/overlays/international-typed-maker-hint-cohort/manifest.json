@@ -1,0 +1,63 @@
+{
+  "sourceCommit": "e9831ccc9a920d920d69fe0f5b630a4bd845322d",
+  "baseSource": "784d763d27c2daab440672e715a9bf1017126f2f",
+  "baseOverlaySha256": "001fa6dffc3544a101267d436abb131d5a281d3352342143a9fb280e138a62d9",
+  "patchSha256": "e1fd50a4da16691b545540a7ad0f01e5f79ec882505969912cac7223b3028307",
+  "files": [
+    {
+      "path": "docs/reviewed-brand-name-hints.json",
+      "beforeSha256": "799f688296fb039187e6b5d570ad7a60a4b55e45541fc4fbe00aadd747829ce2",
+      "afterSha256": "3559d8b56415583118e024f1c6ac7d4b9f04184f6092c1c2523d322df0e831f0"
+    },
+    {
+      "path": "docs/reviewed-brand-name-hints.md",
+      "beforeSha256": "c7dd79ae079ceac48319ca246838c01cd616bff4c429eb4921bca44d52ccc884",
+      "afterSha256": "8dad4143b6e2dea99307da6224ca2737c25c2e884bab15a2d1c3502680a8bbca"
+    },
+    {
+      "path": "lib/localKnownPrintedBrand.ts",
+      "beforeSha256": "31b663fd604ed940ae35b72bc8ccda45aeaacbacc12c9e088dcac06683139384",
+      "afterSha256": "28c691de285e713273eb2ed8b2003535fb57d2fbe3bd34d979719e0482fcae8c"
+    },
+    {
+      "path": "lib/reviewedBrandNameHints.json",
+      "beforeSha256": "78d99121e58cce497d1412369b2ef74012b04a980c8f5fdede18beb910343bed",
+      "afterSha256": "0c4897ff1fd0c1c53cfb6d6a46635b88848c19b3771ee25998464f8963319d6d"
+    },
+    {
+      "path": "lib/reviewedBrandNameHints.ts",
+      "beforeSha256": "66cf045b3816ee32352439a4ba95429bc722fe2bcfa931e7eeaa7343997984ca",
+      "afterSha256": "cbd0f4c8ea1175502ec7661a7b6bd402d7972338413316f41ed76dea247bf318"
+    },
+    {
+      "path": "lib/uploadBrandSuggestionRank.ts",
+      "beforeSha256": "93bcada05c634005145ca8c7e43c71daea98c0fac98a347b8bebd4bc816dbd86",
+      "afterSha256": "20210d71e728a8825060c8d9d3a66406e96f2c27258002fb2fe4e6fc24e2b414"
+    },
+    {
+      "path": "scripts/catalog-brand-hint-candidate.mjs",
+      "beforeSha256": "52fd8f17744c2c0658eeb209d58dc70c73c46dadc40938aa860f6ea449c0559f",
+      "afterSha256": "282ad265c68c42eda353279e4ce908a90b52052d91ab9a3c0c74ed9b89a77c8b"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "8c5d46049236ee500be8c3fd7cad6e1caa466ed611ea5dffc949bbe57df566d1",
+      "afterSha256": "24f9037db49629025f6517488ef06745b868a729147291844812c4ff1eab0f63"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "e4f6c4b206765a3eff8ea2028de7fd6df81f15801ec5ae3c362428bde027322a",
+      "afterSha256": "981d1dd2c6a956419957b37bc0382bdf870b5c182c0e5f6d5addbccf8178c0cd"
+    },
+    {
+      "path": "scripts/test-reviewed-brand-name-hints.mjs",
+      "beforeSha256": "9951c20242df305158db7381cb37b1260d5bf493fcf32efabef960bb2cd5178b",
+      "afterSha256": "4f47bd836f6dc12ab8306e29e9d4d434a1822478f50a032492ee3f62b1c1a152"
+    },
+    {
+      "path": "scripts/test-upload-brand-suggestion-rank.mjs",
+      "beforeSha256": "177daa022152d28f8cbf1379a4802946f155db1bf36872b3c0a9a797f27e511d",
+      "afterSha256": "a04944d645092b2aae215fd126f501d1333d498600d722c032ce448f0259813a"
+    }
+  ]
+}

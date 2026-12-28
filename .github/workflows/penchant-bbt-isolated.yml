@@ -22,35 +22,21 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Full creator local-label Red Bull recovery Chromium
+          - group: International typed maker hint creator viewer Chromium
             engine: chromium
             mode: app
-            ocr: "1"
-            suites: --suite coldAccountRedBullCreatorViewer --suite redBullAdjacentSplitCropRecovery --suite studioLocalWebLabelNoMatchPhotoOnlyViewer
-          - group: Full creator local-label Red Bull recovery WebKit
+            suites: --suite internationalBrandHintsOn --suite internationalBrandHintsOff
+          - group: International typed maker hint creator viewer WebKit
             engine: webkit
             mode: app
-            ocr: "1"
-            suites: --suite webkitRedBullCreatorViewer --suite webkitParityRedBullAdjacentSplitCropRecovery --suite webkitParityStudioUnreadableBarcodePhotoOnlyViewer
-          - group: Photo first Feed discovery and category controls Chromium
-            engine: chromium
-            mode: app
-            ocr: "0"
-            suites: --suite signedInFeedPinnedWordmarkReturnToTop --suite typedPhotoSearchUsesThreeColumnWall --suite canonicalCategoryBrowseDark --suite touchDiscoverCollectionDrop
-          - group: Private discovery and optional source Chromium
-            engine: chromium
-            mode: app
-            ocr: "0"
-            suites: --suite photoDiscoveryKeepsSourceNotPrice --suite sourceFeedbackDraftClosesOnSignOut --suite ledgerEditedRetryCap
-          - group: Photo first discovery and optional source WebKit
-            engine: webkit
-            mode: app
-            ocr: "0"
-            suites: --suite webkitParitySignedInFeedPinnedWordmark --suite webkitParityPagedDiscoverRetriesAndContinues --suite webkitParityCanonicalCategoryBrowseDark --suite webkitParityPhotoDiscoveryKeepsSourceNotPrice
-          - group: Local recognition and photo discovery policies
+            suites: --suite webkitInternationalBrandHintsOn --suite webkitInternationalBrandHintsOff
+          - group: Name-only, exact identity and printed veto policies
             engine: none
             mode: policy
-            ocr: "0"
+            suites: ""
+          - group: Exact native typed-maker source maps
+            engine: none
+            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -59,11 +45,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 213 exact pinned synthetic source verifications
+      - name: Replay 214 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 16ea8b3d63980c54b0b240e38932e0c47b05b84d285471bc7a28cd2d2194a03f --count 213
+          python3 bbt-ci/replay/replay.py --sha256 9e916765fb6c15963fb76eef0811cc94bae28953ccc53f0ed3467598babc70e4 --count 214
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -80,19 +66,25 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact local recognition and discovery policies
+      - name: Verify exact typed maker source, identity and printed veto policies
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-local-photo-recognition.mjs scripts/test-ordered-web-photo-recognition.mjs scripts/test-photo-label-catalog-evidence.mjs scripts/test-canonical-category-funnel.mjs scripts/test-reviewed-collection-gesture.mjs scripts/test-photo-catalog-caption.mjs
+          node --test scripts/test-reviewed-brand-name-hints.mjs scripts/test-upload-brand-suggestion-rank.mjs scripts/test-catalog-brand-hint-candidate.mjs scripts/test-local-photo-recognition.mjs scripts/test-local-brand-spelling-review.mjs scripts/test-local-known-printed-brand.mjs scripts/test-local-possible-printed-brand.mjs scripts/test-quick-printed-brand-review.mjs
           npx --no-install tsc --noEmit
-      - name: Prepare locked same-origin local label assets
-        if: matrix.ocr == '1'
+      - name: Verify exact paired native typed maker source maps
+        if: matrix.mode == 'native'
+        timeout-minutes: 12
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: http://127.0.0.1:9199
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: offline-test-only
+          EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1"
+          EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT: "1"
         run: |
-          cd "$RUNNER_TEMP/penchant-source/tools/local-label-ocr"
-          npm ci --ignore-scripts --no-audit --no-fund
-          node stage-assets.mjs
-      - name: Verify integrated photo-first creator and viewer journeys
+          cd "$RUNNER_TEMP/penchant-source"
+          npx --no-install expo export --platform ios --platform android --dump-sourcemap --output-dir "$RUNNER_TEMP/penchant-native"
+          node scripts/verify-native-export-sources.mjs "$RUNNER_TEMP/penchant-native" lib/reviewedBrandNameHints.ts lib/localKnownPrintedBrand.ts lib/uploadBrandSuggestionRank.ts
+      - name: Verify international typed-maker choices and returning viewer
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
