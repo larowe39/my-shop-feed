@@ -1,0 +1,93 @@
+{
+  "sourceCommit": "468778261dc825c5776c745ffcc97ea350c4eb27",
+  "baseSource": "b8a71d226ee8e343253809498382551f683f4e76",
+  "baseOverlaySha256": "b000509bc0feb68f106ea7a4c2da7e8729c2249d047fa8198ebb2d9b409b51c4",
+  "patchSha256": "ca2b1366c89871e28aa65d4c5528dedb8b4aca37cc746d8b624c9ad1dff20974",
+  "files": [
+    {
+      "path": "docs/private-television-marked-model-review.md",
+      "beforeSha256": null,
+      "afterSha256": "a9a49fd5e734c36c2b715dcfe4acc4d7ba1dd18e24d2f848921d19dfcb0deb5c"
+    },
+    {
+      "path": "lib/exactMarkedDisplayPair.ts",
+      "beforeSha256": null,
+      "afterSha256": "9f311d8b6d871d1bfd7c9742017b66e42c0ea1d6f10508ae1eda12c3094562cf"
+    },
+    {
+      "path": "lib/localWebLabelSuggestion.ts",
+      "beforeSha256": "e8700c5e2b1609baa61e167cb0f02de6771e384cb82285209881c96c9df68025",
+      "afterSha256": "245cc60ef8cb1811d8c4ad64d7695ce067938ed5c94a5b0718159c3731f90c3a"
+    },
+    {
+      "path": "lib/reviewedMonitorMarkedModel.ts",
+      "beforeSha256": "5d0235515ef42609f9f5705c72a8fe810cd89e45f461974111301b1647711071",
+      "afterSha256": "6838984e5bc949d93fa1eb5ce5873fb887116629711f1a5b775adeb86688f049"
+    },
+    {
+      "path": "lib/reviewedTelevisionMarkedModel.ts",
+      "beforeSha256": null,
+      "afterSha256": "bc8e81a40e3d8900ebbf4a3a2e71178a139b92c4674d5ad0ff7fde4f6c0b4365"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "ad540ffcc0645c89c8317d40bf433d4d32733f28591cae11aa8112e1e8d06942",
+      "afterSha256": "53c0738fd29d591d983397cbdb2eadac225e8998052ba9d1f0910ef7bc484665"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "893d19d782101dabae7aade8e288890818a8c649c7cf01e12ebd0161423145ad",
+      "afterSha256": "8360eba2733f58bd1ec5016d6ae1273fa6159ddbb059b507e990f32d61c55f98"
+    },
+    {
+      "path": "scripts/check-native-pilot.mjs",
+      "beforeSha256": "e1fd66931aa464cdc2a843d4ee6f4982a5cf08fb0f1b06b64f1fd46c8df4d400",
+      "afterSha256": "bd035362a190c514283a697d109ec7a1c0654cb00858a491573a4db7c1911781"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "4f9d58a281f897453073addbdd2e5a71c13abe8d021bbca0dc71d008dce0026a",
+      "afterSha256": "d8ff78cda9f36a585a01b81342722dbd141f1ab40d96db04007721fab1276526"
+    },
+    {
+      "path": "scripts/native-pilot-receipt.mjs",
+      "beforeSha256": "98eabf009be27734e74f5fe0b2d0b71975ef773957afdb1f2834c13fa1d50824",
+      "afterSha256": "86b4778b57e9d552b3f7874e99068c2fec64dc019521fa57a9601d2cf7f71055"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "5ea72cbb692b4a7b4709dd0a1f1670cd23102573c3cc6311bbf956a377bff9e9",
+      "afterSha256": "bf3bcbecec6aa74427add8cba725c8adc8840af5dff53aa30e48aca0599fd5f8"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "44968636de6f632019581ab647896aa28660ec6fbdc252900e6a08f2154f73f3",
+      "afterSha256": "68ff85452f8caa695b2a91de6c266ca3ef85af9bcd3b6a8d5b324ec916e31c41"
+    },
+    {
+      "path": "scripts/test-browser-television-marked-review.mjs",
+      "beforeSha256": null,
+      "afterSha256": "f03839bcaff392d47a4860ae3f0ef121103427123be084664654c097757654a5"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "3d9c58d180e1beee2faf68805c8763f71043bcad2c54f898487f0037b368a0f8",
+      "afterSha256": "0a6948ebf9f490bcb99e58c472ab328f5596d8b1d90989f5d2d7a48601df131f"
+    },
+    {
+      "path": "scripts/test-check-native-pilot.mjs",
+      "beforeSha256": "587bfb8868a77c1e88056c0e0e19d32f5549408809d17ba93a83e6574a4a80d2",
+      "afterSha256": "b5ff1322e4574211be616576af0ae67966bc52ff4e87265df7a27f1914f948c2"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "f649b4dbd2bd8eef4eace6f9a260580e54580d4e4a2c422062ef52fac2a88115",
+      "afterSha256": "753d98133643be1a036a846399dfd63776b4b17ec2441177f144206063370349"
+    },
+    {
+      "path": "scripts/test-television-marked-model-review.mjs",
+      "beforeSha256": null,
+      "afterSha256": "51d969edaa38e3118deb2077ef3d05b760c5f4d23e31b1ef9fb7e45fda186032"
+    }
+  ]
+}
