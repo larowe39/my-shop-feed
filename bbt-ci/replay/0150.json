@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 313,
+    "name": "Verify Ledger held acceptance credential renewal reproduction",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/ledger-held-accept-repro\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"8c7730091b4a13945e8092f38d93617c5dde9a0e\" and m[\"baseSource\"]==\"bb679f7f339a1ba71edf81243f32b92ed5a3c2ef\"\nassert m[\"baseOverlaySha256\"]==\"0ed537e3e56980a3ff951ae1cb6f7e2e0ff0239b01815042fbdaf74934a9e732\"\nassert len(m[\"files\"])==2 and sha(patch)==m[\"patchSha256\"]==\"69440268177d4c729fe83d3ba3aa240bd959a1f7f8609a0f2e31e3b7a4e9e3a1\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact Ledger held acceptance credential renewal reproduction overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "7c39fa78f49bcd3ab162c7872ae72972945f1775f7c15d2e062360cf12a7c8c6"
+  }
+]

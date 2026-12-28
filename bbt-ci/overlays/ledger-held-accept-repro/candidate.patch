@@ -1,0 +1,56 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 4e7e7c3d..1339a404 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1967,6 +1967,8 @@ const baseSuites = Object.freeze({
+   studioRecoveryPrivateFeedback: { PENCHANT_SMOKE_STUDIO_PRIVATE_FEEDBACK: "1",
+     PENCHANT_SMOKE_STUDIO_FEEDBACK_AFTER_UPLOAD_REJECTION: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   ledgerCredentialRotation: { PENCHANT_SMOKE_LEDGER:"1",PENCHANT_SMOKE_LEDGER_SESSION_BOUNDARY:"1",PENCHANT_SMOKE_LEDGER_CREDENTIAL_ROTATION:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
++  ledgerHeldAcceptCredentialRotation: { PENCHANT_SMOKE_LEDGER:"1",PENCHANT_SMOKE_LEDGER_SESSION_BOUNDARY:"1",PENCHANT_SMOKE_LEDGER_CREDENTIAL_ROTATION:"accept",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
++  webkitLedgerHeldAcceptCredentialRotation: { PENCHANT_SMOKE_LEDGER:"1",PENCHANT_SMOKE_LEDGER_SESSION_BOUNDARY:"1",PENCHANT_SMOKE_LEDGER_CREDENTIAL_ROTATION:"accept",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1" },
+   ledgerSessionBoundary: { PENCHANT_SMOKE_LEDGER: "1", PENCHANT_SMOKE_LEDGER_SESSION_BOUNDARY: "1" },
+   ledgerGuestSearchReturn: { PENCHANT_SMOKE_LEDGER: "1", PENCHANT_SMOKE_LEDGER_GUEST_SEARCH_RETURN: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   ledgerGuestPhotoDefaultReturn: { PENCHANT_SMOKE_LEDGER: "1", PENCHANT_SMOKE_LEDGER_GUEST_SEARCH_RETURN: "1", PENCHANT_SMOKE_LEDGER_GUEST_PHOTO_DEFAULT: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index a9583a6e..79540888 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -12143,7 +12143,8 @@ test(discoveryPhotoRecovery
+       const priorReceipt = page.getByText("Feedback sent privately. Thanks for helping improve PENCHANT.", { exact: true });
+       const formText = "I could not choose a photo in my previous session.";
+       const receiptId = "f0f0f0f0-0000-4000-8000-000000000071";
+-      if(process.env.PENCHANT_SMOKE_LEDGER_CREDENTIAL_ROTATION==="1"){
++      if(["1","accept"].includes(process.env.PENCHANT_SMOKE_LEDGER_CREDENTIAL_ROTATION)){
++        const heldAccept=process.env.PENCHANT_SMOKE_LEDGER_CREDENTIAL_ROTATION==="accept";
+         const original=await page.evaluate(()=>{
+           const key=Object.keys(localStorage).find(k=>/auth-token$/.test(k));
+           return JSON.parse(localStorage.getItem(key)).access_token;
+@@ -12155,10 +12156,11 @@ test(discoveryPhotoRecovery
+         await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/rpc/new_ledger_request_id",async r=>{
+           mints++;assert.equal(r.request().headers().authorization,"Bearer "+original);
+           assert.deepEqual(r.request().postDataJSON(),{});
+-          started();await held;return r.fulfill({json:receiptId}).catch(()=>{});
++          if(!heldAccept){started();await held;}return r.fulfill({json:receiptId}).catch(()=>{});
+         });
+-        await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/rpc/accept_ledger_feedback",r=>{
++        await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/rpc/accept_ledger_feedback",async r=>{
+           accepts.push({header:r.request().headers().authorization,body:r.request().postDataJSON()});
++          if(heldAccept&&accepts.length===1){started();await held;}
+           return r.fulfill({json:true});
+         });
+         try{
+@@ -12184,10 +12186,12 @@ test(discoveryPhotoRecovery
+           const retry=page.getByRole("button",{name:"Retry sending privately",exact:true});
+           await retry.waitFor();
+           assert.equal(await feedback.inputValue(),formText);
+-          assert.equal(accepts.length,0,"retired session never sends the draft");
++          assert.equal(accepts.length,heldAccept?1:0,"no automatic retry or send under new credentials");
++          assert.equal(await priorReceipt.count(),0,"retired acceptance reply cannot clear or confirm the new session draft");
+           await retry.press("Enter");await priorReceipt.waitFor();
+           assert.equal(mints,1,"same draft retries its idempotent anonymous request ID");
+-          assert.deepEqual(accepts,[{header:"Bearer "+rotated,body:{p_request_id:receiptId,p_surface:"post",p_kind:"blocked",p_body:formText}}]);
++          const body={p_request_id:receiptId,p_surface:"post",p_kind:"blocked",p_body:formText};
++          assert.deepEqual(accepts,[...(heldAccept?[{header:"Bearer "+original,body}]:[]),{header:"Bearer "+rotated,body}]);
+           assert.equal(state.saveWrites,0);assert.equal(state.shopClicks,0);assert.deepEqual(failures,[]);
+         }finally{release();}
+         return;

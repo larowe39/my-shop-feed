@@ -22,22 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Core sign-in, pinned Feed and niche continuation Chromium
+          - group: Held Ledger acceptance after credential renewal Chromium
             engine: chromium
             mode: app
-            suites: "sharedPhotoAfterRequiredSignIn signedInFeedPinnedWordmark continuedFeedNicheMix"
-          - group: Core sign-in, pinned Feed and niche continuation WebKit
+            suites: "ledgerHeldAcceptCredentialRotation"
+          - group: Held Ledger acceptance after credential renewal WebKit
             engine: webkit
             mode: app
-            suites: "webkitParitySharedPhotoAfterRequiredSignIn webkitParitySignedInFeedPinnedWordmark webkitParityContinuedFeedNicheMix"
-          - group: Core category funnel dark, Discover retry, source and draft Chromium
-            engine: chromium
-            mode: app
-            suites: "canonicalCategoryBrowseDark pagedDiscoverRetriesAndContinues externalSourceSession creatorDraftContextLocalScope"
-          - group: Core category funnel dark, Discover retry, source and draft WebKit
-            engine: webkit
-            mode: app
-            suites: "webkitParityCanonicalCategoryBrowseDark webkitParityPagedDiscoverRetriesAndContinues webkitParityExternalSourceSession webkitParityCreatorDraftContextLocalScope"
+            suites: "webkitLedgerHeldAcceptCredentialRotation"
+          - group: Ledger current draft and idempotent policy
+            engine: none
+            mode: policy
+            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -45,11 +41,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 312 exact pinned synthetic source verifications
+      - name: Replay 313 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 3c1d9efbe6209802823144920b9c87249aa36ba69b9cac8f51a68712dc25907a --count 312
+          python3 bbt-ci/replay/replay.py --sha256 210a15a933ea0b8094eeebcef80373a4a02bfeec1fcfbb6bbeeab7db570d0711 --count 313
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -66,14 +62,14 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact shape and capacity catalog policies
+      - name: Verify Ledger draft and idempotent policies
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm run catalog:test
-          node --test scripts/test-reviewed-anchor-hocking-catalog.mjs scripts/test-staging-anchor-hocking-drinkware-readiness.mjs scripts/test-staging-anchor-hocking-truelock-readiness.mjs scripts/test-official-product-source.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
+          node --test scripts/test-feedback-ledger.mjs scripts/test-feedback-ledger-db.mjs scripts/test-ledger-network-deadline.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
           npx --no-install tsc --noEmit
-      - name: Verify current app sign-in, feed, discovery, category and draft
+      - name: Reproduce retired Ledger acceptance receipt
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
