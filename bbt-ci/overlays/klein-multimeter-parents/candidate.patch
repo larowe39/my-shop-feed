@@ -1,0 +1,789 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index 9e53a5d..4ae359b 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -2069,7 +2069,7 @@ function SignedInUpload() {
+                   <Text style={themedText(styles.captionHint)}>Official page for this exact furniture configuration. Check the finish, size and article number against your item before adding it.</Text>}
+                 {officialSource&&taggedBrand?.slug==="riedel"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official two-glass set page. Check the article number; identifying a loose glass from a photo does not establish its set.</Text>}
+-                {officialSource&&taggedBrand?.slug==="fluke"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
++                {officialSource&&(taggedBrand?.slug==="fluke"||taggedBrand?.slug==="klein-tools")&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official page for this exact multimeter model. Confirm the model yourself; a photo does not establish calibration, accessories or package.</Text>}
+                 {officialSource&&["tekton","gearwrench","wera"].includes(taggedBrand?.slug??"")&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official page for this exact maker set number. Confirm your complete set; a single socket or photo does not establish the set contents.</Text>}
+diff --git a/catalog-data/automotive/klein-tools.json b/catalog-data/automotive/klein-tools.json
+index 3fadea0..6f4a296 100644
+--- a/catalog-data/automotive/klein-tools.json
++++ b/catalog-data/automotive/klein-tools.json
+@@ -15,6 +15,14 @@
+       "subcategoryPath": [
+         "tools"
+       ]
++    },
++    {
++      "slug": "digital-multimeters",
++      "name": "Digital Multimeters",
++      "subcategoryPath": [
++        "tools",
++        "multimeters"
++      ]
+     }
+   ],
+   "products": [
+@@ -47,6 +55,106 @@
+         "Klein 11055"
+       ],
+       "variants": []
++    },
++    {
++      "slug": "klein-tools-mm325",
++      "name": "MM325 Manual-Ranging Digital Multimeter",
++      "family": "digital-multimeters",
++      "subcategoryPath": [
++        "tools",
++        "multimeters"
++      ],
++      "modelNumber": "MM325",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.kleintools.com/catalog/multimeters/digital-multimeter-manual-ranging-600v-0",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-parent-product"
++      },
++      "variants": [],
++      "upc": "092644693731"
++    },
++    {
++      "slug": "klein-tools-mm420",
++      "name": "MM420 Auto-Ranging Digital Multimeter",
++      "family": "digital-multimeters",
++      "subcategoryPath": [
++        "tools",
++        "multimeters"
++      ],
++      "modelNumber": "MM420",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.kleintools.com/catalog/multimeters/digital-multimeter-auto-ranging-600v-0",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-parent-product"
++      },
++      "variants": [],
++      "upc": "092644693748"
++    },
++    {
++      "slug": "klein-tools-mm450",
++      "name": "MM450 Slim True-RMS Digital Multimeter",
++      "family": "digital-multimeters",
++      "subcategoryPath": [
++        "tools",
++        "multimeters"
++      ],
++      "modelNumber": "MM450",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.kleintools.com/catalog/multimeters/slim-digital-multimeter-trms-auto-ranging-600v-temp",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-parent-product"
++      },
++      "variants": [],
++      "upc": "092644693755"
++    },
++    {
++      "slug": "klein-tools-mm720",
++      "name": "MM720 True-RMS Low-Impedance Digital Multimeter",
++      "family": "digital-multimeters",
++      "subcategoryPath": [
++        "tools",
++        "multimeters"
++      ],
++      "modelNumber": "MM720",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.kleintools.com/catalog/multimeters/digital-multimeter-trms-auto-ranging-1000v-temp-low-impedance",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-parent-product"
++      },
++      "variants": [],
++      "upc": "092644693762"
++    },
++    {
++      "slug": "klein-tools-mm460s",
++      "name": "MM460S Smart Auto-Ranging Digital Multimeter",
++      "family": "digital-multimeters",
++      "subcategoryPath": [
++        "tools",
++        "multimeters"
++      ],
++      "modelNumber": "MM460S",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.kleintools.com/catalog/multimeters/smart-digital-multimeter-600v-acdc-auto-ranging",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-parent-product"
++      },
++      "variants": [],
++      "upc": "092644694899"
+     }
+   ]
+ }
+diff --git a/docs/reviewed-klein-multimeter-parents.md b/docs/reviewed-klein-multimeter-parents.md
+new file mode 100644
+index 0000000..5a18887
+--- /dev/null
++++ b/docs/reviewed-klein-multimeter-parents.md
+@@ -0,0 +1,4 @@
++# Klein Tools exact multimeter parent and UPC review
++Current manufacturer category, reviewed 2026-12-28: https://www.kleintools.com/catalog/test-measurement/multimeters
++Five individual model pages explicitly list the corresponding UPC: MM325 092644693731; MM420 092644693748; MM450 092644693755; MM720 092644693762; MM460S 092644694899. Exact URLs are retained per product. Catalog descriptions are limited to model and broad instrument type. No image, copied product description, spec certification, meter calibration, kit contents, current pricing, retailer availability or variant inferred.
++The exact code starter still requires all four live-index reads to complete without a match and explicit manual confirmation before metadata selection. A catalog outage, ambiguous barcode result or multiple printed codes must abstain; no linked product or automatic source from local lookup. Official source is separate and optional. Existing hand-tool names remain unchanged.
+diff --git a/lib/creatorTaggedWorkshopRoster.json b/lib/creatorTaggedWorkshopRoster.json
+index 67f3a02..a04a329 100644
+--- a/lib/creatorTaggedWorkshopRoster.json
++++ b/lib/creatorTaggedWorkshopRoster.json
+@@ -215,6 +215,46 @@
+     "product": "harvey-tool-957431-c6",
+     "productName": "Hardened-Steel Corner Radius Finisher 957431-C6"
+   },
++  {
++    "equipment": "multimeters",
++    "equipmentName": "Multimeters",
++    "brand": "klein-tools",
++    "brandName": "Klein Tools",
++    "product": "klein-tools-mm325",
++    "productName": "MM325 Manual-Ranging Digital Multimeter"
++  },
++  {
++    "equipment": "multimeters",
++    "equipmentName": "Multimeters",
++    "brand": "klein-tools",
++    "brandName": "Klein Tools",
++    "product": "klein-tools-mm420",
++    "productName": "MM420 Auto-Ranging Digital Multimeter"
++  },
++  {
++    "equipment": "multimeters",
++    "equipmentName": "Multimeters",
++    "brand": "klein-tools",
++    "brandName": "Klein Tools",
++    "product": "klein-tools-mm450",
++    "productName": "MM450 Slim True-RMS Digital Multimeter"
++  },
++  {
++    "equipment": "multimeters",
++    "equipmentName": "Multimeters",
++    "brand": "klein-tools",
++    "brandName": "Klein Tools",
++    "product": "klein-tools-mm460s",
++    "productName": "MM460S Smart Auto-Ranging Digital Multimeter"
++  },
++  {
++    "equipment": "multimeters",
++    "equipmentName": "Multimeters",
++    "brand": "klein-tools",
++    "brandName": "Klein Tools",
++    "product": "klein-tools-mm720",
++    "productName": "MM720 True-RMS Low-Impedance Digital Multimeter"
++  },
+   {
+     "equipment": "pliers",
+     "equipmentName": "Pliers",
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index 0163010..a2efbc5 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -566,6 +566,13 @@ const reviewedFlukeMeterPages:Readonly<Record<string,readonly [string,string]>>=
+   "fluke-87v-max":["87V MAX","https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/87v-max"],
+   "fluke-289":["289","https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/fluke-289"],
+ });
++const reviewedKleinMeterPages:Readonly<Record<string,readonly [string,string]>>=Object.freeze({
++  "klein-tools-mm325":["MM325","https://www.kleintools.com/catalog/multimeters/digital-multimeter-manual-ranging-600v-0"],
++  "klein-tools-mm420":["MM420","https://www.kleintools.com/catalog/multimeters/digital-multimeter-auto-ranging-600v-0"],
++  "klein-tools-mm450":["MM450","https://www.kleintools.com/catalog/multimeters/slim-digital-multimeter-trms-auto-ranging-600v-temp"],
++  "klein-tools-mm720":["MM720","https://www.kleintools.com/catalog/multimeters/digital-multimeter-trms-auto-ranging-1000v-temp-low-impedance"],
++  "klein-tools-mm460s":["MM460S","https://www.kleintools.com/catalog/multimeters/smart-digital-multimeter-600v-acdc-auto-ranging"],
++});
+ const reviewedSocketSetPaths:Readonly<Record<string,readonly [string,string,string]>>=Object.freeze({
+   "tekton-shd91106":["SHD91106","www.tekton.com","/3-8-inch-drive-deep-6-point-socket-set-shd91106"],
+   "tekton-shd91114":["SHD91114","www.tekton.com","/3-8-inch-drive-deep-6-point-socket-set-shd91114"],
+@@ -745,6 +752,7 @@ function verifiedUrl(row:Row):string|null{
+    if(row.brand==="nikon"&&host==="www.nikonusa.com"&&key==="d850"&&path==="/p/d850/1585/overview")return row.url;
+    return null;
+  }
++ if(row.brand==="klein-tools"&&row.category==="automotive"){const exact=reviewedKleinMeterPages[row.key];return exact&&row.model===exact[0]&&url.href===exact[1]?row.url:null;}
+  if(row.brand==="fluke"&&row.category==="automotive"){const exact=reviewedFlukeMeterPages[row.key];return exact&&row.model===exact[0]&&url.href===exact[1]?row.url:null;}
+  if((row.brand==="tekton"||row.brand==="gearwrench"||row.brand==="wera")&&row.category==="automotive"){const exact=reviewedSocketSetPaths[row.key];return exact&&row.model===exact[0]&&host===exact[1]&&url.pathname===exact[2]?row.url:null;}
+  if(row.brand==="stanley-tools"&&row.category==="automotive"){const exact=reviewedStanleyToolPaths[row.key];return exact&&row.model===exact[0]&&host==="www.stanleytools.com"&&url.pathname===exact[1]?row.url:null;}
+@@ -760,7 +768,7 @@ function verifiedUrl(row:Row):string|null{
+ export function officialProductSource(brand:UploadBrand|null,product:UploadProduct|null){
+  if(!brand||!product||product.barcodeVariant)return null;
+  if(brand.slug==="fujifilm"&&product.id!==null)return null;
+- if(["red-wing","vans","timbuk2","peak-design","nomatic","tom-bihn","waterfield-designs","owala","steelcase","all-clad","lodge-cast-iron","baratza","cuisinart","hario","bialetti","hydro-flask","nalgene","keurig","shark","bissell","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","tekton","gearwrench","wera","fluke","rep-fitness","rogue-fitness","powerblock","ironmaster","bowers-wilkins","klipsch","bang-olufsen","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","minn-kota","lowrance","citizen","tissot","the-ordinary","jo-malone","le-labo","ll-bean","rei-co-op","nintendo","microsoft","valve","creality","anycubic","elegoo","original-prusa","roland","korg","fender","ibanez","canyon","trek","coleman","msr"].includes(brand.slug)&&product.id!==null)return null;
++ if(["red-wing","vans","timbuk2","peak-design","nomatic","tom-bihn","waterfield-designs","owala","steelcase","all-clad","lodge-cast-iron","baratza","cuisinart","hario","bialetti","hydro-flask","nalgene","keurig","shark","bissell","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","tekton","gearwrench","wera","fluke","klein-tools","rep-fitness","rogue-fitness","powerblock","ironmaster","bowers-wilkins","klipsch","bang-olufsen","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","minn-kota","lowrance","citizen","tissot","the-ordinary","jo-malone","le-labo","ll-bean","rei-co-op","nintendo","microsoft","valve","creality","anycubic","elegoo","original-prusa","roland","korg","fender","ibanez","canyon","trek","coleman","msr"].includes(brand.slug)&&product.id!==null)return null;
+  const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  if(brand.id!==null&&!uuid.test(brand.id)||product.id!==null&&(!brand.id||!uuid.test(product.id)))return null;
+  const matching=rows.filter(row=>row.brand===brand.slug&&row.brandName===brand.name&&
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index 466d760..f84d770 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -4021,5 +4021,50 @@
+     "model": "289",
+     "category": "automotive",
+     "url": "https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/fluke-289"
++  },
++  {
++    "brand": "klein-tools",
++    "brandName": "Klein Tools",
++    "key": "klein-tools-mm325",
++    "name": "MM325 Manual-Ranging Digital Multimeter",
++    "model": "MM325",
++    "category": "automotive",
++    "url": "https://www.kleintools.com/catalog/multimeters/digital-multimeter-manual-ranging-600v-0"
++  },
++  {
++    "brand": "klein-tools",
++    "brandName": "Klein Tools",
++    "key": "klein-tools-mm420",
++    "name": "MM420 Auto-Ranging Digital Multimeter",
++    "model": "MM420",
++    "category": "automotive",
++    "url": "https://www.kleintools.com/catalog/multimeters/digital-multimeter-auto-ranging-600v-0"
++  },
++  {
++    "brand": "klein-tools",
++    "brandName": "Klein Tools",
++    "key": "klein-tools-mm450",
++    "name": "MM450 Slim True-RMS Digital Multimeter",
++    "model": "MM450",
++    "category": "automotive",
++    "url": "https://www.kleintools.com/catalog/multimeters/slim-digital-multimeter-trms-auto-ranging-600v-temp"
++  },
++  {
++    "brand": "klein-tools",
++    "brandName": "Klein Tools",
++    "key": "klein-tools-mm720",
++    "name": "MM720 True-RMS Low-Impedance Digital Multimeter",
++    "model": "MM720",
++    "category": "automotive",
++    "url": "https://www.kleintools.com/catalog/multimeters/digital-multimeter-trms-auto-ranging-1000v-temp-low-impedance"
++  },
++  {
++    "brand": "klein-tools",
++    "brandName": "Klein Tools",
++    "key": "klein-tools-mm460s",
++    "name": "MM460S Smart Auto-Ranging Digital Multimeter",
++    "model": "MM460S",
++    "category": "automotive",
++    "url": "https://www.kleintools.com/catalog/multimeters/smart-digital-multimeter-600v-acdc-auto-ranging"
+   }
+ ]
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index 992f8c7..6a2c7ca 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -782,6 +782,11 @@
+   {"brand":"kitchenaid","slug":"kitchenaid-professional-600","name":"Professional 600 Stand Mixer","model":"Professional 600","category":"home"},
+   {"brand":"klein-tools","slug":"klein-tools-11055","name":"11055","model":"11055","category":"automotive"},
+   {"brand":"klein-tools","slug":"klein-tools-32500","name":"32500","model":"32500","category":"automotive"},
++  {"brand":"klein-tools","slug":"klein-tools-mm325","name":"MM325 Manual-Ranging Digital Multimeter","model":"MM325","category":"automotive"},
++  {"brand":"klein-tools","slug":"klein-tools-mm420","name":"MM420 Auto-Ranging Digital Multimeter","model":"MM420","category":"automotive"},
++  {"brand":"klein-tools","slug":"klein-tools-mm450","name":"MM450 Slim True-RMS Digital Multimeter","model":"MM450","category":"automotive"},
++  {"brand":"klein-tools","slug":"klein-tools-mm460s","name":"MM460S Smart Auto-Ranging Digital Multimeter","model":"MM460S","category":"automotive"},
++  {"brand":"klein-tools","slug":"klein-tools-mm720","name":"MM720 True-RMS Low-Impedance Digital Multimeter","model":"MM720","category":"automotive"},
+   {"brand":"klipsch","slug":"klipsch-rp-500m","name":"RP-500M","model":null,"category":"electronics"},
+   {"brand":"klipsch","slug":"klipsch-rp-500m-ii","name":"RP-500M II","model":null,"category":"electronics"},
+   {"brand":"klipsch","slug":"klipsch-rp-5103m","name":"RP-5103M","model":null,"category":"electronics"},
+diff --git a/lib/uploadReviewedWorkshopBarcodeCatalog.json b/lib/uploadReviewedWorkshopBarcodeCatalog.json
+index ae40376..5790e92 100644
+--- a/lib/uploadReviewedWorkshopBarcodeCatalog.json
++++ b/lib/uploadReviewedWorkshopBarcodeCatalog.json
+@@ -71,6 +71,36 @@
+     "product": "makita-xsh06pt",
+     "model": "XSH06PT"
+   },
++  {
++    "code": "00092644693731",
++    "brand": "klein-tools",
++    "product": "klein-tools-mm325",
++    "model": "MM325"
++  },
++  {
++    "code": "00092644693748",
++    "brand": "klein-tools",
++    "product": "klein-tools-mm420",
++    "model": "MM420"
++  },
++  {
++    "code": "00092644693755",
++    "brand": "klein-tools",
++    "product": "klein-tools-mm450",
++    "model": "MM450"
++  },
++  {
++    "code": "00092644693762",
++    "brand": "klein-tools",
++    "product": "klein-tools-mm720",
++    "model": "MM720"
++  },
++  {
++    "code": "00092644694899",
++    "brand": "klein-tools",
++    "product": "klein-tools-mm460s",
++    "model": "MM460S"
++  },
+   {
+     "code": "00099575805523",
+     "brand": "gearwrench",
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 74e1156..7c46bda 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -16,7 +16,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(mode==="shoes-tagged"&&["shoe-manual-on","shoe-manual-off","shoe-manual-collection"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="accessories-tagged"&&["bag-manual-on","bag-manual-off","bag-manual-collection","bag-printed-maker"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"&&["on","off","mixed"].includes(ridingGearMode))return "riding-gear-"+ridingGearMode;
+- if(mode==="workshop-tagged"&&["gearwrench-package-source","gearwrench-package-source-off"].includes(workshopPackageSourceMode))return workshopPackageSourceMode;
++ if(mode==="workshop-tagged"&&["gearwrench-package-source","gearwrench-package-source-off","klein-package-source","klein-package-source-off"].includes(workshopPackageSourceMode))return workshopPackageSourceMode;
+  if(mode==="workshop-tagged"&&["tekton","gearwrench","gearwrench-off","wera","wera-scan-on","wera-scan-off","fluke","fluke-scan-on","fluke-scan-off"].includes(socketSetMode))return socketSetMode;
+  if(clothingMode==="starter-rei"&&["rei-style","rei-style-off"].includes(officialPageMode))return officialPageMode;
+  if(["starter-barbour","starter-barbour-off","starter-llbean","starter-llbean-off","starter-rei","starter-rei-off","starter-buck","starter-buck-off","starter-fjallraven","starter-fjallraven-off","starter-arc-atom","starter-arc-atom-off","starter-as-colour","starter-as-colour-off","starter-everlane","starter-everlane-off"].includes(clothingMode))return clothingMode;
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index d5d48a9..bed6a1b 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,26 +1,26 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "e47db9c3343e77b6853fd02bcda9d11e408a7957708ffb5212139a101f8ac755",
+-  "starterSha256": "97d1752d746074f7ca8535434ed9f3fad469ca62d63c0455e59fcafc02908906",
++  "manifestSha256": "f1b125cafdf03dc8fa7021e0cbb8a08b1dea0764c23798e8bcfab8c389ca9195",
++  "starterSha256": "930ce1ec78b320d40669bec0702dd87e9e881ac3fb8f42a7c6be9b84387e81d8",
+   "manifest": {
+     "files": 280,
+     "brands": 274,
+-    "products": 1706,
+-    "sourceBackedProducts": 694,
+-    "directCodeProducts": 25,
++    "products": 1711,
++    "sourceBackedProducts": 699,
++    "directCodeProducts": 30,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+     "brands": 274,
+-    "products": 1706,
+-    "directCodeProducts": 25,
++    "products": 1711,
++    "directCodeProducts": 30,
+     "variantOnlyProducts": 99,
+     "noSupportedCodes": 1582,
+-    "globallySuggestible": 25,
+-    "globallySuggestibleWithVariantIndexes": 124,
+-    "suggestibleWithinBrand": 124,
++    "globallySuggestible": 30,
++    "globallySuggestibleWithVariantIndexes": 129,
++    "suggestibleWithinBrand": 129,
+     "invalidOrNonCanonicalFields": 0,
+     "unsupportedLabelFields": 0,
+     "directCodesWithMultipleProducts": 0,
+@@ -41,13 +41,13 @@
+       },
+       {
+         "category": "automotive",
+-        "products": 234,
+-        "directCodeProducts": 25,
++        "products": 239,
++        "directCodeProducts": 30,
+         "variantOnlyProducts": 0,
+         "noSupportedCodes": 209,
+-        "globallySuggestible": 25,
+-        "globallySuggestibleWithVariantIndexes": 25,
+-        "suggestibleWithinBrand": 25
++        "globallySuggestible": 30,
++        "globallySuggestibleWithVariantIndexes": 30,
++        "suggestibleWithinBrand": 30
+       },
+       {
+         "category": "beauty",
+@@ -142,9 +142,9 @@
+     ]
+   },
+   "localReviewed": {
+-    "codes": 205,
+-    "brands": 29,
+-    "parents": 124,
++    "codes": 210,
++    "brands": 30,
++    "parents": 129,
+     "byCohort": [
+       {
+         "cohort": "Food",
+@@ -157,10 +157,10 @@
+       {
+         "cohort": "Workshop",
+         "category": "automotive",
+-        "codes": 25,
+-        "brands": 5,
+-        "parents": 25,
+-        "sha256": "5515bc467bcd18e6843a728337fcc4d0b1f207018b6807e21612d33206fadbc3"
++        "codes": 30,
++        "brands": 6,
++        "parents": 30,
++        "sha256": "15bb5f9245e36c8a5e098cbc252fb1a2a4fcd90e568bc0b892f6ffb44c71a083"
+       },
+       {
+         "cohort": "Electronics",
+diff --git a/scripts/fixtures/web-local-reviewed-workshop-barcode.mjs b/scripts/fixtures/web-local-reviewed-workshop-barcode.mjs
+index 4283376..136fe51 100644
+--- a/scripts/fixtures/web-local-reviewed-workshop-barcode.mjs
++++ b/scripts/fixtures/web-local-reviewed-workshop-barcode.mjs
+@@ -2,11 +2,11 @@ import {fixturePhotoPublishCore} from "./fixture-photo-publish-core.mjs";
+ import assert from "node:assert/strict";import {readFile} from "node:fs/promises";import {Buffer} from "node:buffer";
+ import {strip,synthetic} from "./retail-barcode-jpeg.mjs";import {catalogTradeItemForms} from "../../lib/catalogTradeItemCode.ts";
+ export async function exerciseLocalReviewedWorkshopBarcode({page,origin,testerEmail,testerPassword,mode,creatorId,publishedId,avatar,state,buyerEmail,buyerId}){
+- const knipex=process.env.PENCHANT_SMOKE_KNIPEX_BARCODE==="1",gearwrench=process.env.PENCHANT_SMOKE_GEARWRENCH_BARCODE==="1";
+- const m=JSON.parse(await readFile(new URL("../../catalog-data/automotive/"+(gearwrench?"gearwrench":knipex?"knipex":"dewalt")+".json",import.meta.url),"utf8")),bare=m.products.find(p=>p.modelNumber===(gearwrench?"80552":knipex?"86 01 250":"DCS565B")),kit=m.products.find(p=>p.modelNumber===(gearwrench?"80553":knipex?"86 03 250":"DCS565P1"));
++ const knipex=process.env.PENCHANT_SMOKE_KNIPEX_BARCODE==="1",gearwrench=process.env.PENCHANT_SMOKE_GEARWRENCH_BARCODE==="1",klein=process.env.PENCHANT_SMOKE_KLEIN_METER_BARCODE==="1";
++ const m=JSON.parse(await readFile(new URL("../../catalog-data/automotive/"+(klein?"klein-tools":gearwrench?"gearwrench":knipex?"knipex":"dewalt")+".json",import.meta.url),"utf8")),bare=m.products.find(p=>p.modelNumber===(klein?"MM325":gearwrench?"80552":knipex?"86 01 250":"DCS565B")),kit=m.products.find(p=>p.modelNumber===(klein?"MM460S":gearwrench?"80553":knipex?"86 03 250":"DCS565P1"));
+  const journeyMode=process.env.PENCHANT_SMOKE_WORKSHOP_PACKAGE_SOURCE_JOURNEY;
+- const sourceJourney=journeyMode!==undefined;if(sourceJourney){assert.ok(gearwrench&&mode==="variant-workshop"&&["gearwrench-package-source","gearwrench-package-source-off"].includes(journeyMode));}
+- const sourceOn=journeyMode==="gearwrench-package-source",expectedUrl=sourceOn?kit.source.url:null;
++ const sourceJourney=journeyMode!==undefined;if(sourceJourney){assert.ok((gearwrench||klein)&&mode==="variant-workshop"&&(klein?["klein-package-source","klein-package-source-off"]:["gearwrench-package-source","gearwrench-package-source-off"]).includes(journeyMode));}
++ const sourceOn=["gearwrench-package-source","klein-package-source"].includes(journeyMode),expectedUrl=sourceOn?kit.source.url:null;
+  const id=n=>"9f000000-0000-4000-8000-"+String(n).padStart(12,"0"),brand={id:id(1),slug:m.brand.slug,name:m.brand.name};
+  const parent={id:id(2),brand_id:brand.id,name:bare.name,model_number:bare.modelNumber,upc:bare.upc,gtin:null,catalog_brands:brand,catalog_subcategories:{catalog_categories:{slug:"automotive",name:"Automotive"}}};
+  const forms=p=>"in.("+catalogTradeItemForms("0"+p.upc).join(",")+")";
+@@ -40,9 +40,9 @@ export async function exerciseLocalReviewedWorkshopBarcode({page,origin,testerEm
+   if(r.request().method()!=="POST")return r.fallback();
+   posts++;const row=r.request().postDataJSON();assert.equal(row.title,captionText);assert.equal(row.brand,brand.name);
+   assert.equal(row.category,"automotive");assert.equal(row.image_url,locator);assert.equal(row.catalog_product_id??null,null);
+-  assert.equal(row.catalog_variant_id??null,null);assert.equal(row.url??null,expectedUrl);if(gearwrench)assert.equal(row.product_label,kit.name);
++  assert.equal(row.catalog_variant_id??null,null);assert.equal(row.url??null,expectedUrl);if(gearwrench||klein)assert.equal(row.product_label,kit.name);
+   if(sourceJourney){assert.equal(row.user_id,creatorId);assert.equal(row.price??null,null);published={...row,id:publishedId,catalog_product_id:null,catalog_variant_id:null,price:null,created_at:"2026-12-21T08:00:00Z",product_moderation:{product_id:publishedId,status:"approved",is_hidden:false,is_blurred:false}};}
+-  return r.fulfill({status:201,json:{...fixturePhotoPublishCore(r.request()),id:publishedId,catalog_product_id:null,catalog_variant_id:null,...(gearwrench?{product_label:row.product_label}:{})}});
++  return r.fulfill({status:201,json:{...fixturePhotoPublishCore(r.request()),id:publishedId,catalog_product_id:null,catalog_variant_id:null,...((gearwrench||klein)?{product_label:row.product_label}:{})}});
+  });
+  if(sourceJourney)await page.route(u=>u.origin===origin&&u.pathname.startsWith("/storage/v1/object/public/product-images/"),r=>r.request().url()===locator&&r.request().method()==="GET"?r.fulfill({contentType:"image/png",body:Buffer.from(avatar)}):r.fallback());
+  await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/product_moderation",r=>{if(r.request().method()!=="POST")return r.fallback();moderation++;return r.fulfill({status:201,body:""});});
+@@ -70,8 +70,13 @@ export async function exerciseLocalReviewedWorkshopBarcode({page,origin,testerEm
+   current=third;await pick("synthetic-flex-set-code.jpg",synthetic(strip("0"+third.upc)),"image/jpeg","Change barcode photo");await scan.press("Enter");await use(third).waitFor();
+   assert.equal(await use(bare).count(),0);await noWrites();
+  }
++ if(klein)for(const model of ["MM420","MM450","MM720"]){
++  const next=m.products.find(p=>p.modelNumber===model);assert.ok(next);
++  current=next;await pick("synthetic-"+model+"-code.jpg",synthetic(strip("0"+next.upc)),"image/jpeg","Change barcode photo");await scan.press("Enter");await use(next).waitFor();
++  assert.equal(await use(bare).count(),0);await noWrites();
++ }
+  current=kit;await pick("kit-code.jpg",synthetic(strip("0"+kit.upc)),"image/jpeg","Change barcode photo");await scan.press("Enter");await use(kit).waitFor();
+- assert.equal(await use(bare).count(),0);await noWrites();assert.deepEqual([direct,variant],gearwrench?[12,12]:[10,10]);
++ assert.equal(await use(bare).count(),0);await noWrites();assert.deepEqual([direct,variant],klein?[16,16]:gearwrench?[12,12]:[10,10]);
+  await use(kit).press("Enter");await text("Automotive · Filled from the product").waitFor();await text(kit.name+" · Change").waitFor();
+  await text("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
+  assert.equal(await caption.inputValue(),captionText);assert.equal(await brandInput.inputValue(),brand.name);assert.deepEqual([storage,posts,moderation],[0,0,0]);
+@@ -80,7 +85,7 @@ export async function exerciseLocalReviewedWorkshopBarcode({page,origin,testerEm
+   // review. The photograph and caption remain the published content.
+   assert.equal(await link.inputValue(),"");
+   if(sourceOn){
+-   await text("Official page for this exact maker set number. Confirm your complete set; a single socket or photo does not establish the set contents.").waitFor();
++   await text(klein?"Official page for this exact multimeter model. Confirm the model yourself; a photo does not establish calibration, accessories or package.":"Official page for this exact maker set number. Confirm your complete set; a single socket or photo does not establish the set contents.").waitFor();
+    await add.press("Enter");assert.equal(await link.inputValue(),expectedUrl);
+   }else{assert.equal(await add.count(),0);assert.equal(await button("Replace with current official product page").count(),0);}
+   assert.deepEqual([storage,posts,moderation],[0,0,0]);
+@@ -89,23 +94,23 @@ export async function exerciseLocalReviewedWorkshopBarcode({page,origin,testerEm
+  await button("Publish to Feed").press("Enter");await text("Post saved.").waitFor();await receipt;assert.deepEqual([storage,posts,moderation],[1,1,1]);
+  if(sourceJourney){
+   assert.ok(state&&published&&buyerId&&buyerEmail);
+-  const alternate=id(20),canonical=id(21);
++  const alternate=id(20),canonical=id(21),alternateTitle=klein?"Synthetic different multimeter":"Synthetic different socket set",canonicalTitle=klein?"Synthetic canonical multimeter comparison":"Synthetic canonical socket comparison";
+   state.collectionAdditions=[published,
+-   {...published,id:alternate,title:"Synthetic different socket set",product_label:bare.name,url:null,product_moderation:{...published.product_moderation,product_id:alternate}},
+-   {...published,id:canonical,title:"Synthetic canonical socket comparison",catalog_product_id:id(22),url:null,product_moderation:{...published.product_moderation,product_id:canonical}}];
++   {...published,id:alternate,title:alternateTitle,product_label:bare.name,url:null,product_moderation:{...published.product_moderation,product_id:alternate}},
++   {...published,id:canonical,title:canonicalTitle,catalog_product_id:id(22),url:null,product_moderation:{...published.product_moderation,product_id:canonical}}];
+   await page.goto(origin+"/profile");await button("Sign Out").press("Enter");
+   await page.getByRole("heading",{name:"PENCHANT · Account required",exact:true}).waitFor();
+   await page.goto(origin+"/sign-in");await page.getByPlaceholder("Email",{exact:true}).fill(buyerEmail);await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);await button("Sign in").press("Enter");
+   // Independent account may not inherit the creator's composition or source.
+   await page.getByRole("tab",{name:/Upload$/}).click();await caption.waitFor();assert.equal(await caption.inputValue(),"");assert.equal(await brandInput.inputValue(),"");assert.equal(await link.inputValue(),"");assert.equal(await add.count(),0);assert.equal(await text("Photo Ready").count(),0);
+   await page.getByRole("tab",{name:/Categories$/}).click();await button("Browse Automotive category").click();
+-  await button("Open Synthetic canonical socket comparison").waitFor();
++  await button("Open "+canonicalTitle).waitFor();
+   await button("Browse Automotive: Creator-tagged workshop tools").press("Enter");
+-  assert.equal(await button("Open Synthetic canonical socket comparison").count(),0);
+-  for(const name of ["Socket Sets",brand.name])await button("Browse creator-tagged Automotive: "+name).press("Enter");
+-  await button("Open Synthetic different socket set").waitFor();
++  assert.equal(await button("Open "+canonicalTitle).count(),0);
++  for(const name of [klein?"Multimeters":"Socket Sets",brand.name])await button("Browse creator-tagged Automotive: "+name).press("Enter");
++  await button("Open "+alternateTitle).waitFor();
+   await button("Browse creator-tagged Automotive: "+kit.name).press("Enter");
+-  assert.equal(await button("Open Synthetic different socket set").count(),0);
++  assert.equal(await button("Open "+alternateTitle).count(),0);
+   const tile=button("Open "+captionText);await tile.waitFor();await tile.locator("img").evaluate(i=>i.decode());await tile.press("Enter");
+   await page.waitForURL(u=>u.pathname==="/"+publishedId);await page.getByRole("heading",{name:captionText,exact:true}).waitFor();
+   await text("Product named by creator: "+kit.name).waitFor();
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 760e304..0d98714 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -129,6 +129,8 @@ const baseSuites = Object.freeze({
+   realWebReviewedGearwrenchBarcode:{PENCHANT_SMOKE_GEARWRENCH_BARCODE:"1",PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-workshop",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   gearwrenchPackageSourceCreatorViewerOn:{PENCHANT_SMOKE_GEARWRENCH_BARCODE:"1",PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-workshop",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_WORKSHOP_PACKAGE_SOURCE_JOURNEY:"gearwrench-package-source",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_SOCKET_SOURCE:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   gearwrenchPackageSourceCreatorViewerOff:{PENCHANT_SMOKE_GEARWRENCH_BARCODE:"1",PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-workshop",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_WORKSHOP_PACKAGE_SOURCE_JOURNEY:"gearwrench-package-source-off",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_SOCKET_SOURCE:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  kleinMeterPackageSourceCreatorViewerOn:{PENCHANT_SMOKE_KLEIN_METER_BARCODE:"1",PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-workshop",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_WORKSHOP_PACKAGE_SOURCE_JOURNEY:"klein-package-source",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_SOCKET_SOURCE:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitKleinMeterPackageSourceCreatorViewerOff:{PENCHANT_SMOKE_KLEIN_METER_BARCODE:"1",PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-workshop",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_WORKSHOP_PACKAGE_SOURCE_JOURNEY:"klein-package-source-off",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_SOCKET_SOURCE:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   realWebReviewedGearwrenchBarcodeOff:{PENCHANT_SMOKE_GEARWRENCH_BARCODE:"1",PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-workshop-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebReviewedKnipexBarcode:{PENCHANT_SMOKE_KNIPEX_BARCODE:"1",PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-workshop",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebReviewedKnipexBarcodeOff:{PENCHANT_SMOKE_KNIPEX_BARCODE:"1",PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-workshop-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/staging/read-all-reviewed-parent-metadata.sql b/scripts/staging/read-all-reviewed-parent-metadata.sql
+index 32353d2..f3241f4 100644
+--- a/scripts/staging/read-all-reviewed-parent-metadata.sql
++++ b/scripts/staging/read-all-reviewed-parent-metadata.sql
+@@ -1,5 +1,5 @@
+ -- Generated from exact checked-in manufacturer-backed parent metadata.
+--- Reviewed parent projection SHA-256: 3170aa729c7721290c2281d8793bdac0d2d177fb8a7f0e0bbd98f90fc62ab606
++-- Reviewed parent projection SHA-256: d6fa801f4cd67a11913856456c611e781e74df3aa3df6e4f95bcc33b630dd993
+ -- Designated Staging SQL editor only after separate explicit approval.
+ -- One bounded, read-only receipt across all reviewed parents, not a rollout.
+ -- No photo, account, feedback, variant, barcode, source URL or retailer traffic checks.
+@@ -327,6 +327,11 @@ with recursive expected(product_slug,product_name,brand_slug,brand_name,category
+  ('keurig-k-mini'::text,'K-Mini Single Serve Coffee Maker'::text,'keurig'::text,'Keurig'::text,'home'::text,'Home'::text,array['kitchen'::text,'coffee-makers'::text]::text[],array['Kitchen'::text,'Coffee Makers'::text]::text[],'single-serve-coffee-makers'::text,'Single Serve Coffee Makers'::text,array['kitchen'::text,'coffee-makers'::text]::text[],array['Kitchen'::text,'Coffee Makers'::text]::text[],null::text,'active'::text),
+  ('keurig-k-mini-mate'::text,'K-Mini Mate Coffee Maker'::text,'keurig'::text,'Keurig'::text,'home'::text,'Home'::text,array['kitchen'::text,'coffee-makers'::text]::text[],array['Kitchen'::text,'Coffee Makers'::text]::text[],'single-serve-coffee-makers'::text,'Single Serve Coffee Makers'::text,array['kitchen'::text,'coffee-makers'::text]::text[],array['Kitchen'::text,'Coffee Makers'::text]::text[],null::text,'active'::text),
+  ('keurig-k-mini-plus'::text,'K-Mini Plus Single Serve Coffee Maker'::text,'keurig'::text,'Keurig'::text,'home'::text,'Home'::text,array['kitchen'::text,'coffee-makers'::text]::text[],array['Kitchen'::text,'Coffee Makers'::text]::text[],'single-serve-coffee-makers'::text,'Single Serve Coffee Makers'::text,array['kitchen'::text,'coffee-makers'::text]::text[],array['Kitchen'::text,'Coffee Makers'::text]::text[],null::text,'active'::text),
++ ('klein-tools-mm325'::text,'MM325 Manual-Ranging Digital Multimeter'::text,'klein-tools'::text,'Klein Tools'::text,'automotive'::text,'Automotive'::text,array['tools'::text,'multimeters'::text]::text[],array['Tools'::text,'Multimeters'::text]::text[],'digital-multimeters'::text,'Digital Multimeters'::text,array['tools'::text,'multimeters'::text]::text[],array['Tools'::text,'Multimeters'::text]::text[],'MM325'::text,'active'::text),
++ ('klein-tools-mm420'::text,'MM420 Auto-Ranging Digital Multimeter'::text,'klein-tools'::text,'Klein Tools'::text,'automotive'::text,'Automotive'::text,array['tools'::text,'multimeters'::text]::text[],array['Tools'::text,'Multimeters'::text]::text[],'digital-multimeters'::text,'Digital Multimeters'::text,array['tools'::text,'multimeters'::text]::text[],array['Tools'::text,'Multimeters'::text]::text[],'MM420'::text,'active'::text),
++ ('klein-tools-mm450'::text,'MM450 Slim True-RMS Digital Multimeter'::text,'klein-tools'::text,'Klein Tools'::text,'automotive'::text,'Automotive'::text,array['tools'::text,'multimeters'::text]::text[],array['Tools'::text,'Multimeters'::text]::text[],'digital-multimeters'::text,'Digital Multimeters'::text,array['tools'::text,'multimeters'::text]::text[],array['Tools'::text,'Multimeters'::text]::text[],'MM450'::text,'active'::text),
++ ('klein-tools-mm460s'::text,'MM460S Smart Auto-Ranging Digital Multimeter'::text,'klein-tools'::text,'Klein Tools'::text,'automotive'::text,'Automotive'::text,array['tools'::text,'multimeters'::text]::text[],array['Tools'::text,'Multimeters'::text]::text[],'digital-multimeters'::text,'Digital Multimeters'::text,array['tools'::text,'multimeters'::text]::text[],array['Tools'::text,'Multimeters'::text]::text[],'MM460S'::text,'active'::text),
++ ('klein-tools-mm720'::text,'MM720 True-RMS Low-Impedance Digital Multimeter'::text,'klein-tools'::text,'Klein Tools'::text,'automotive'::text,'Automotive'::text,array['tools'::text,'multimeters'::text]::text[],array['Tools'::text,'Multimeters'::text]::text[],'digital-multimeters'::text,'Digital Multimeters'::text,array['tools'::text,'multimeters'::text]::text[],array['Tools'::text,'Multimeters'::text]::text[],'MM720'::text,'active'::text),
+  ('klipsch-rp-500m'::text,'RP-500M'::text,'klipsch'::text,'Klipsch'::text,'electronics'::text,'Electronics'::text,array['audio'::text,'home-audio'::text]::text[],array['Audio'::text,'Home Audio'::text]::text[],'reference-premiere-bookshelf'::text,'Reference Premiere Bookshelf'::text,array['audio'::text,'home-audio'::text]::text[],array['Audio'::text,'Home Audio'::text]::text[],null::text,'active'::text),
+  ('klipsch-rp-500m-ii'::text,'RP-500M II'::text,'klipsch'::text,'Klipsch'::text,'electronics'::text,'Electronics'::text,array['audio'::text,'home-audio'::text]::text[],array['Audio'::text,'Home Audio'::text]::text[],'reference-premiere-bookshelf'::text,'Reference Premiere Bookshelf'::text,array['audio'::text,'home-audio'::text]::text[],array['Audio'::text,'Home Audio'::text]::text[],null::text,'active'::text),
+  ('klipsch-rp-5103m'::text,'RP-5103M'::text,'klipsch'::text,'Klipsch'::text,'electronics'::text,'Electronics'::text,array['audio'::text,'home-audio'::text]::text[],array['Audio'::text,'Home Audio'::text]::text[],'reference-premiere-bookshelf'::text,'Reference Premiere Bookshelf'::text,array['audio'::text,'home-audio'::text]::text[],array['Audio'::text,'Home Audio'::text]::text[],null::text,'active'::text),
+@@ -739,9 +744,9 @@ with recursive expected(product_slug,product_name,brand_slug,brand_name,category
+  select outcome,count(*) as count from outcomes group by outcome
+ )
+ select jsonb_build_object('scope','manufacturer-reviewed parent metadata only; source, code, variant, photo and device proof separate',
+- 'expected_parent_projection_sha256','3170aa729c7721290c2281d8793bdac0d2d177fb8a7f0e0bbd98f90fc62ab606',
++ 'expected_parent_projection_sha256','d6fa801f4cd67a11913856456c611e781e74df3aa3df6e4f95bcc33b630dd993',
+  'expected_count',count(*),'exact_count',count(*) filter(where outcome='exact-reviewed-parent'),
+- 'all_expected_parent_metadata_present',count(*)=694 and bool_and(outcome='exact-reviewed-parent'),
++ 'all_expected_parent_metadata_present',count(*)=699 and bool_and(outcome='exact-reviewed-parent'),
+  'outcome_counts',(select jsonb_object_agg(outcome,count) from tally),
+  'apply_approved',false,'physical_device_tested',false,'source_url_checked',false,'variant_or_code_checked',false,
+  'rows',jsonb_agg(to_jsonb(outcomes) order by product_slug)) as all_reviewed_parent_metadata
+diff --git a/scripts/sync-creator-tagged-workshop-roster.mjs b/scripts/sync-creator-tagged-workshop-roster.mjs
+index 0c8d58f..0a67106 100644
+--- a/scripts/sync-creator-tagged-workshop-roster.mjs
++++ b/scripts/sync-creator-tagged-workshop-roster.mjs
+@@ -15,9 +15,10 @@ export function buildCreatorTaggedWorkshopRoster(){
+  if(manualSocketSets.length!==6)throw Error("Expected six distinct manufacturer-reviewed socket sets.");
+  const manualWera=read("catalog-data/automotive/wera.json").products.filter(p=>p.source?.type==="manufacturer"&&p.source.market==="international English"&&p.source.scope==="manufacturer-parent-product"&&p.family==="zyklop-ratchet-sets"&&p.modelNumber).map(p=>({brand:"wera",product:p.slug,model:p.modelNumber}));
+  const manualFluke=read("catalog-data/automotive/fluke.json").products.filter(p=>p.source?.type==="manufacturer"&&p.source.market==="US"&&p.source.scope==="manufacturer-parent-product"&&p.family==="digital-multimeters"&&p.modelNumber).map(p=>({brand:"fluke",product:p.slug,model:p.modelNumber}));
+- if(manualWera.length!==6||manualFluke.length!==8)throw Error("Expected exact Wera set and Fluke multimeter parents.");
++ const manualKlein=read("catalog-data/automotive/klein-tools.json").products.filter(p=>p.source?.type==="manufacturer"&&p.source.market==="US"&&p.source.scope==="manufacturer-parent-product"&&p.family==="digital-multimeters"&&p.modelNumber).map(p=>({brand:"klein-tools",product:p.slug,model:p.modelNumber}));
++ if(manualWera.length!==6||manualFluke.length!==8||manualKlein.length!==5)throw Error("Expected exact Wera sets and Fluke/Klein multimeter parents.");
+  const seen=new Set(),result=[];
+- for(const row of [...workshop,...additional,...manualKnipex,...manualMitutoyo,...manualStarrett,...manualStanley,...manualM12,...manualSocketSets,...manualWera,...manualFluke]){
++ for(const row of [...workshop,...additional,...manualKnipex,...manualMitutoyo,...manualStarrett,...manualStanley,...manualM12,...manualSocketSets,...manualWera,...manualFluke,...manualKlein]){
+   const doc=read("catalog-data/automotive/"+row.brand+".json"),p=doc.products.find(p=>p.slug===row.product&&p.modelNumber===row.model);
+   const key=row.brand+"/"+row.product;
+   if(seen.has(key)||!p||p.source?.type!=="manufacturer"||p.subcategoryPath.length!==2||p.subcategoryPath[0]!=="tools"||!names.has(p.subcategoryPath[1]))throw Error("Invalid reviewed workshop tag roster.");
+diff --git a/scripts/sync-reviewed-workshop-barcode-starter.mjs b/scripts/sync-reviewed-workshop-barcode-starter.mjs
+index c355ee9..e637209 100644
+--- a/scripts/sync-reviewed-workshop-barcode-starter.mjs
++++ b/scripts/sync-reviewed-workshop-barcode-starter.mjs
+@@ -4,11 +4,18 @@ import {readFileSync,writeFileSync} from "node:fs";
+ import {pathToFileURL} from "node:url";
+ import {catalogTradeItemForms} from "../lib/catalogTradeItemCode.ts";
+ import {generateReviewedFoodBarcodeStarter} from "./sync-reviewed-food-barcode-starter.mjs";
+-const makers=["dewalt","gearwrench","knipex","makita","milwaukee"];
++const makers=["dewalt","gearwrench","klein-tools","knipex","makita","milwaukee"];
+ // US manufacturer product pages explicitly list UPC beside the exact part
+ // number. These are parent-tool identifiers, not guessed pack or redesign.
+ const knipexUpc=Object.freeze({"86 01 250":"843221023423","86 03 250":"843221003036","87 01 250":"843221003128","74 01 250":"843221005023"});
+ const gearwrenchUpc=Object.freeze({"80552":"099575805523","80553":"099575805530","80565":"099575805653"});
++const kleinMeterUpc=Object.freeze({
++  "MM325":["092644693731","https://www.kleintools.com/catalog/multimeters/digital-multimeter-manual-ranging-600v-0"],
++  "MM420":["092644693748","https://www.kleintools.com/catalog/multimeters/digital-multimeter-auto-ranging-600v-0"],
++  "MM450":["092644693755","https://www.kleintools.com/catalog/multimeters/slim-digital-multimeter-trms-auto-ranging-600v-temp"],
++  "MM720":["092644693762","https://www.kleintools.com/catalog/multimeters/digital-multimeter-trms-auto-ranging-1000v-temp-low-impedance"],
++  "MM460S":["092644694899","https://www.kleintools.com/catalog/multimeters/smart-digital-multimeter-600v-acdc-auto-ranging"],
++});
+ const target=new URL("../lib/uploadReviewedWorkshopBarcodeCatalog.json",import.meta.url);
+ export function generateReviewedWorkshopBarcodeStarter(){
+  const rows=[],seen=new Set(generateReviewedFoodBarcodeStarter().map(r=>r.code));
+@@ -23,6 +30,9 @@ export function generateReviewedWorkshopBarcodeStarter(){
+    if(maker==="gearwrench"){
+     const url=new URL(p.source.url);
+     if(url.origin!=="https://www.gearwrench.com"||url.search||url.hash||!url.pathname.startsWith("/all-tools/ratchets-sockets/chrome-sockets/"+p.modelNumber+"-")||gearwrenchUpc[p.modelNumber]!==p.upc||p.subcategoryPath?.join("/")!=="tools/socket-sets"||evidence)throw Error("Invalid GEARWRENCH manufacturer UPC evidence");
++   }else if(maker==="klein-tools"){
++    const evidenceRow=kleinMeterUpc[p.modelNumber];
++    if(!evidenceRow||evidenceRow[0]!==p.upc||evidenceRow[1]!==p.source.url||p.source.scope!=="manufacturer-parent-product"||p.slug!=="klein-tools-"+p.modelNumber.toLowerCase()||p.family!=="digital-multimeters"||p.subcategoryPath?.join("/")!=="tools/multimeters"||evidence)throw Error("Invalid Klein Tools manufacturer UPC evidence");
+    }else if(maker==="knipex"){
+     const url=new URL(p.source.url);
+     if(url.origin!=="https://www.knipex-tools.com"||url.search||url.hash||!url.pathname.endsWith("/"+p.modelNumber.replaceAll(" ",""))||knipexUpc[p.modelNumber]!==p.upc||evidence)throw Error("Invalid Knipex manufacturer UPC evidence");
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index 0908335..fc960c2 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -55,7 +55,7 @@ test("socket-set creator journeys require their own terminal marker, including l
+ });
+ 
+ test("the barcode-to-source workshop journeys require their own full endpoint",()=>{
+- for(const workshopPackageSourceMode of ["gearwrench-package-source","gearwrench-package-source-off"]){
++ for(const workshopPackageSourceMode of ["gearwrench-package-source","gearwrench-package-source-off","klein-package-source","klein-package-source-off"]){
+   assert.equal(requiredCreatorJourneyEndpoint("workshop-tagged",{workshopPackageSourceMode}),workshopPackageSourceMode);
+   assert.equal(requiredCreatorJourneyEndpoint(null,{workshopPackageSourceMode}),null);
+  }
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index e56a6ee..1a126b0 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -332,7 +332,7 @@ const categoryCollectionHold = process.env.PENCHANT_SMOKE_CATEGORY_COLLECTION_HO
+ const discoverCollectionHold = discoverWebDoubleTap || profileCollections || process.env.PENCHANT_SMOKE_DISCOVER_COLLECTION_HOLD === "1";
+ const feedCollectionHold = categoryCollectionHold || discoverCollectionHold || process.env.PENCHANT_SMOKE_FEED_COLLECTION_HOLD === "1";
+ const feedCollectionOwnerSwitch = feedCollectionHold && process.env.PENCHANT_SMOKE_FEED_COLLECTION_OWNER_SWITCH === "1";
+-const photoProductLabel=(taggedComposer==="food-drink-pilot"||taggedComposer==="web-retail-barcode"&&process.env.PENCHANT_SMOKE_GEARWRENCH_BARCODE==="1")&&process.env.PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL==="1";
++const photoProductLabel=(taggedComposer==="food-drink-pilot"||taggedComposer==="web-retail-barcode"&&(process.env.PENCHANT_SMOKE_GEARWRENCH_BARCODE==="1"||process.env.PENCHANT_SMOKE_KLEIN_METER_BARCODE==="1"))&&process.env.PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL==="1";
+ const localWebLabelReview = taggedComposer === "food-drink-pilot" &&
+   process.env.PENCHANT_SMOKE_LOCAL_WEB_LABEL === "1";
+ const recoveredAutoLabel = localWebLabelReview && process.env.PENCHANT_SMOKE_RECOVERED_AUTO_LABEL === "1";
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index 9e2bd77..9dd05d2 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -7,8 +7,8 @@ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,447);
+- assert.equal(new Set(rows.map(r=>r.url)).size,447);
++ assert.equal(rows.length,452);
++ assert.equal(new Set(rows.map(r=>r.url)).size,452);
+  for(const r of rows){
+    const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="accessories"||r.category==="shoes"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"||r.brand==="valve"||r.brand==="steelcase"||r.brand==="coleman"||r.brand==="msr"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index 53f7daf..074ac26 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1588,3 +1588,13 @@ test("complete static visual cohort browser routes cannot inherit hosted credent
+   assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,w);assert.equal(env.EXPO_OFFLINE,"1");
+  }
+ });
++
++test("Klein exact package source review has explicit source-on/off and distinct buyer route",()=>{
++ for(const [name,mode,source,webkit] of [["kleinMeterPackageSourceCreatorViewerOn","klein-package-source","on",undefined],["webkitKleinMeterPackageSourceCreatorViewerOff","klein-package-source-off","off","1"]]){
++  const env=environmentForCheck({SUPABASE_ACCESS_TOKEN:"not-for-tests",EXPO_PUBLIC_SUPABASE_URL:"not-for-tests"},name);
++  assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);
++  assert.equal(env.PENCHANT_SMOKE_KLEIN_METER_BARCODE,"1");assert.equal(env.PENCHANT_SMOKE_SOCKET_SOURCE,source);
++  assert.equal(env.PENCHANT_SMOKE_WORKSHOP_PACKAGE_SOURCE_JOURNEY,mode);assert.equal(env.PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER,"1");
++  assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,webkit);assert.equal(env.PENCHANT_SMOKE_ACCOUNT_GATE,"1");
++ }
++});
+diff --git a/scripts/test-reviewed-klein-multimeter-parents.mjs b/scripts/test-reviewed-klein-multimeter-parents.mjs
+new file mode 100644
+index 0000000..315c3db
+--- /dev/null
++++ b/scripts/test-reviewed-klein-multimeter-parents.mjs
+@@ -0,0 +1,58 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import doc from "../catalog-data/automotive/klein-tools.json" with {type:"json"};
++import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import rows from "../lib/uploadReviewedWorkshopBarcodeCatalog.json" with {type:"json"};
++import {catalogTradeItemForms} from "../lib/catalogTradeItemCode.ts";
++import {reviewedWorkshopBarcodeFallback} from "../lib/reviewedLocalWorkshopBarcode.ts";
++import {reviewedLocalBarcodeFallback} from "../lib/reviewedLocalBarcodeFallback.ts";
++import {localPhotoReviewEvidence} from "../lib/localPhotoReviewEvidence.ts";
++import {scanPreparedRetailJpeg} from "../lib/localRetailBarcodeJpeg.ts";
++import {strip,synthetic,twoLabels} from "./fixtures/retail-barcode-jpeg.mjs";
++import {rankUploadProductSuggestions,indexUploadStarterProducts} from "../lib/uploadProductSuggestionRank.ts";
++import {creatorTaggedFitnessRows,chooseCreatorTaggedFitnessStep,creatorTaggedFitnessPhotos} from "../lib/creatorTaggedFitnessBrowse.ts";
++import {officialProductSource} from "../lib/officialProductSource.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++const meters=doc.products.filter(p=>p.family==="digital-multimeters"),expected={MM325:"092644693731",MM420:"092644693748",MM450:"092644693755",MM720:"092644693762",MM460S:"092644694899"};
++const brand={id:null,slug:"klein-tools",name:"Klein Tools"},ready={enabled:true,allFourRead:true,liveState:"missing"};
++const starter=indexUploadStarterProducts(products),fromStarter=row=>({id:null,key:row.slug,name:row.name,model:row.model,category:row.category});
++test("only five exact manufacturer UPCs and reviewed multimeter parents extend existing Klein Tools",()=>{
++ assert.deepEqual(meters.map(p=>p.modelNumber),Object.keys(expected));
++ assert.equal(doc.products.filter(p=>p.family==="hand-tools").length,2);
++ for(const p of meters){
++  const exact={id:null,key:p.slug,name:p.name,model:p.modelNumber,category:"automotive"};
++  assert.equal(p.upc,expected[p.modelNumber]);assert.deepEqual(p.subcategoryPath,["tools","multimeters"]);assert.deepEqual(p.variants,[]);
++  const canonical=catalogTradeItemForms(p.upc).find(c=>c.length===14);assert.ok(canonical);
++  const row=rows.find(r=>r.product===p.slug);assert.deepEqual(row,{code:canonical,brand:"klein-tools",product:p.slug,model:p.modelNumber});
++  const match=reviewedWorkshopBarcodeFallback({...ready,code:p.upc});
++  assert.deepEqual(match,{state:"local-review",brand,product:exact,packageName:"Model "+p.modelNumber});
++  for(const change of [{enabled:false},{allFourRead:false},{aborted:true},{liveState:"partial"},{liveState:"unavailable"},{liveState:"ambiguous"},{liveState:"match"},{index:[row,row]},{index:[{...row,brand:"fluke"}]},{index:[{...row,product:meters.find(q=>q!==p).slug}]}])assert.equal(reviewedWorkshopBarcodeFallback({...ready,code:p.upc,...change}),null);
++  assert.equal(reviewedLocalBarcodeFallback({allFourRead:true,liveState:"missing",code:p.upc,foodEnabled:true,workshopEnabled:false}),null);
++  assert.deepEqual(reviewedLocalBarcodeFallback({allFourRead:true,liveState:"missing",code:p.upc,foodEnabled:true,workshopEnabled:true}),match);
++  assert.equal(rankUploadProductSuggestions({brand:"klein-tools",term:p.modelNumber,live:[],starter,fromStarter})[0].key,p.slug);
++  assert.equal(officialProductSource(brand,exact),p.source.url);
++  for(const bad of [{...exact,name:p.name+" Kit"},{...exact,model:p.modelNumber+"X"},{...exact,category:"home"},{...exact,id:"fixture-canonical-id"},{...exact,barcodeVariant:{id:"fixture-variant",name:"unknown"}}])assert.equal(officialProductSource(brand,bad),null);
++  assert.equal(localAutomaticLabelPick([{text:"KLEIN TOOLS",confidence:.99},{text:p.modelNumber,confidence:.99}]),null);
++ }
++ assert.equal(reviewedWorkshopBarcodeFallback({...ready,code:"092644693730"}),null);
++});
++test("actual synthetic raster UPCs in both orientations yield exact parents; mixed codes abstain",async()=>{
++ const makers=[{key:"klein-tools",name:"Klein Tools"}],catalog=meters.map(p=>({key:p.slug,brandKey:"klein-tools",name:p.name,category:"automotive",models:[p.modelNumber],tradeItemCodes:[p.upc]}));
++ for(const p of meters)for(const turned of [false,true]){
++  const {printedCodes}=await scanPreparedRetailJpeg(synthetic(strip("0"+p.upc),turned));assert.deepEqual(printedCodes,["0"+p.upc]);
++  assert.equal(localPhotoReviewEvidence([],printedCodes,makers,catalog).product?.key,p.slug);
++ }
++ const {printedCodes}=await scanPreparedRetailJpeg(twoLabels("0"+meters[0].upc,"0"+meters[1].upc,"side"));
++ assert.equal(new Set(printedCodes).size,2);assert.equal(localPhotoReviewEvidence([],printedCodes,makers,catalog).product,undefined);
++ assert.equal(localPhotoReviewEvidence([{text:"FLUKE",confidence:.99,bounds:{left:.3,right:.7,top:.15,bottom:.25}},{text:"DIGITAL MULTIMETER",confidence:.99,bounds:{left:.1,right:.9,top:.3,bottom:.4}}],["0"+meters[0].upc],makers,catalog).product,undefined);
++});
++test("reviewed creator-tagged Klein and Fluke multimeters stay distinct",()=>{
++ const id=n=>"99710000-0000-4000-8000-"+String(n).padStart(12,"0");
++ const photo=(n,label,extra={})=>({id:id(n),title:"Synthetic meter",brand:"Klein Tools",category:"automotive",user_id:id(90),image_url:"https://fixture.invalid/photo.jpg",price:null,url:null,catalog_product_id:null,catalog_variant_id:null,product_label:label,moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++ const good=meters.map((p,i)=>photo(i+1,p.name));
++ const fluke=photo(20,"115 Field Technicians Digital Multimeter",{brand:"Fluke"});
++ const invalid=[photo(40,"Multimeter"),photo(41,meters[0].name+" kit"),photo(42,meters[0].name,{brand:"Fluke"}),photo(43,meters[0].name,{catalog_product_id:id(81)})];
++ const all=[...good,fluke,...invalid],rows=creatorTaggedFitnessRows(all,new Set(all.map(p=>p.id)),new Map(),true,"automotive");assert.equal(rows.length,6);
++ let step=chooseCreatorTaggedFitnessStep(rows,{},"multimeters");step=chooseCreatorTaggedFitnessStep(rows,step,"klein-tools");step=chooseCreatorTaggedFitnessStep(rows,step,"klein-tools-mm460s");
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,step),[good[4]]);
++});
+diff --git a/scripts/test-reviewed-local-workshop-barcode.mjs b/scripts/test-reviewed-local-workshop-barcode.mjs
+index 3ebac4f..c745162 100644
+--- a/scripts/test-reviewed-local-workshop-barcode.mjs
++++ b/scripts/test-reviewed-local-workshop-barcode.mjs
+@@ -6,8 +6,8 @@ import {reviewedLocalBarcodeFallback,selectReviewedLocalBarcode} from "../lib/re
+ import {assessPilotFlagPlan} from "./assess-pilot-flag-plan.mjs";
+ const rows=JSON.parse(readFileSync(new URL("../lib/uploadReviewedWorkshopBarcodeCatalog.json",import.meta.url),"utf8"));
+ const ready={enabled:true,allFourRead:true,liveState:"missing"};
+-test("twenty-five exact workshop identifiers produce only the corresponding unlinked starter model",()=>{
+- assert.deepEqual(rows,generateReviewedWorkshopBarcodeStarter());assert.equal(rows.length,25);
++test("thirty exact workshop identifiers produce only the corresponding unlinked starter model",()=>{
++ assert.deepEqual(rows,generateReviewedWorkshopBarcodeStarter());assert.equal(rows.length,30);
+  for(const row of rows){
+   const match=reviewedWorkshopBarcodeFallback({...ready,code:row.code});
+   assert.equal(match.state,"local-review");assert.equal(match.brand.id,null);assert.equal(match.product.id,null);
+diff --git a/scripts/test-reviewed-parent-readiness.mjs b/scripts/test-reviewed-parent-readiness.mjs
+index c76ccc1..c003380 100644
+--- a/scripts/test-reviewed-parent-readiness.mjs
++++ b/scripts/test-reviewed-parent-readiness.mjs
+@@ -67,6 +67,11 @@ test("one disposable read-only receipt reports all expected parents, exact path/
+  const meterDrift=await read();assert.equal(meterDrift.exact_count,count-1);
+  assert.equal(meterDrift.rows.find(x=>x.product_slug==="fluke-87v-max").outcome,"model-or-status-mismatch");
+  await db.query("update catalog_products set model_number='87V MAX' where slug='fluke-87v-max'");
++ await db.query("update catalog_products set model_number='MM450' where slug='klein-tools-mm460s'");
++ const kleinDrift=await read();assert.equal(kleinDrift.exact_count,count-1);
++ assert.equal(kleinDrift.rows.find(x=>x.product_slug==="klein-tools-mm460s").outcome,"model-or-status-mismatch");
++ await db.query("update catalog_products set model_number='MM460S' where slug='klein-tools-mm460s'");
++
+  for(const field of ["apply_approved","physical_device_tested","source_url_checked","variant_or_code_checked"])assert.equal(r[field],false);
+  assert.ok(r.rows.every(x=>Object.keys(x).sort().join(",")==="outcome,product_slug"));
+  const emptyModel=rows.findIndex(e=>e.productSlug==="nintendo-switch-2")+1;await db.query("update catalog_products set model_number='' where id=$1",[emptyModel]);

@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 250,
+    "name": "Verify five exact Klein multimeter parents and codes overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/klein-multimeter-parents\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"1993781bde4320a26eb64239efd4f67cb6546805\" and m[\"baseSource\"]==\"f2046bfd589e74d64a4e3b2a7bf898d2e521b883\"\nassert m[\"baseOverlaySha256\"]==\"2fd0c00633633a8b50732389bb0ac9ead319537fe1a9e66a09116dd157d5ae52\"\nassert len(m[\"files\"])==22 and sha(patch)==m[\"patchSha256\"]==\"5e56c7f6eac4c70694ccd72c82e6e31830b61fc86bec8d66fbf937d2450b678a\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact five exact Klein multimeter parents and manufacturer UPCs overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "54e4eaccb695f6e5cbf371365d442b22a147792df926c9855a8837197d64967c"
+  }
+]

@@ -1,0 +1,118 @@
+{
+  "sourceCommit": "1993781bde4320a26eb64239efd4f67cb6546805",
+  "baseSource": "f2046bfd589e74d64a4e3b2a7bf898d2e521b883",
+  "baseOverlaySha256": "2fd0c00633633a8b50732389bb0ac9ead319537fe1a9e66a09116dd157d5ae52",
+  "patchSha256": "5e56c7f6eac4c70694ccd72c82e6e31830b61fc86bec8d66fbf937d2450b678a",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "9b59846a1457834f1ff96ea689a87ce3271246d13346081f7daef96ebc666da3",
+      "afterSha256": "925f4be198dc05eb6a8a9ee9130b2055895c9ce435761f2551a7af5dc3e6cae9"
+    },
+    {
+      "path": "catalog-data/automotive/klein-tools.json",
+      "beforeSha256": "205a203777c22e62371fbb89414e6ece874eafb6483d10f21e00a4560b5f5631",
+      "afterSha256": "423d299e6791dc17832c06f380d6069e897281713b11a65019db1b553bb37178"
+    },
+    {
+      "path": "docs/reviewed-klein-multimeter-parents.md",
+      "beforeSha256": null,
+      "afterSha256": "6fdbeafc5b55223a0768f3856aa7f899c02684040764e8e32ea65218641373d8"
+    },
+    {
+      "path": "lib/creatorTaggedWorkshopRoster.json",
+      "beforeSha256": "296d046edd677133f6ac6775e08b1a5563f15a7ef23a553cdb4b5f112c9fb9f1",
+      "afterSha256": "b7bfe0ea22fd085c7b78941bd98342c475f86f377d1d0c2ef74c7ff119875900"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "3040bc0825a78fbe260b2587783c7cfd381fdd34f7d5be83625d21a4751b0463",
+      "afterSha256": "1f2f256e67c113966311d334b9a9accac40403eab7b25fc4f7f5856ec342e2b0"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "4c3dfc2d1ef72ac83bcdcd73bc371a8a82c15decabf6e3d25c6904a71d0f60fe",
+      "afterSha256": "95c81158e8d801a6c5ef8379c77f8c628122df2846f8fc47fad1b81a27c5beda"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "0fc2773c37681e1fe392f0b68cecf7ec2abf67f90d47eef44abc27e21c12d90e",
+      "afterSha256": "899f9d70806bcac63fdd326a7d2e5bace2f0f46c3eb0cce118365bd6b797b0f0"
+    },
+    {
+      "path": "lib/uploadReviewedWorkshopBarcodeCatalog.json",
+      "beforeSha256": "61656cc569149d7afcb2da12d7a41b7039785c954210affe4c4c8a87c25dbd6d",
+      "afterSha256": "543d4f147789658fbf79eec3a1070c9fec6347dfe049f3a734ef439d6ee7b8a3"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "4ea5c4654ecb6d259ed1bf0c070d702263ea1f0ccd89d80b6bf45c547f338335",
+      "afterSha256": "142de4bb05a7a58a601e0833d80459876481c2415054bef6e9c5d5f7a152bf87"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "1eff9c4319eeaa0fc89510f0c75b1e06bef10ef2fdad1c1c9e8201c0c1ffed3a",
+      "afterSha256": "4e4d5bbe5cd7ea7da353358532125e3af9f97fbfb6787ae4e82f1e6eb32ebe0e"
+    },
+    {
+      "path": "scripts/fixtures/web-local-reviewed-workshop-barcode.mjs",
+      "beforeSha256": "0e5c74b7a7e421ff4f5b18dd17cb4e011befcb5c12772c4e43641c6203fee0ae",
+      "afterSha256": "6e74223a096fb65c937d37851de798543290c4b20edd05c8955c87ff5e8b7a48"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "6008913465f3a51c8300f96541807b689ab695fb3270c498192c0912890857b9",
+      "afterSha256": "d23a9be7223438aaf159a041f2c7e376888d06f6bc6b90ca18a5e9ad0dd0b1c6"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "c56d9633b72e7924e2dc11fac497b056636904ff0be321a86e8181128281270f",
+      "afterSha256": "c426292ccd55ed226add9b94e132dc0a566fb098d1585750ee517647275bd048"
+    },
+    {
+      "path": "scripts/sync-creator-tagged-workshop-roster.mjs",
+      "beforeSha256": "0c8c7712e0cbf27f26724b8d627e89d51223904b04117da6f3f0b9648eaaa275",
+      "afterSha256": "cac4b3f4ca380488090fe741dc58d3ab1684aed916fc2dfcfe6db2f5cd81b4e6"
+    },
+    {
+      "path": "scripts/sync-reviewed-workshop-barcode-starter.mjs",
+      "beforeSha256": "37802910bd3c2de6fccda9cbfd0b0ef379a77f14684c6a1728c89a84f0c2bc4f",
+      "afterSha256": "0c196a7adaff80a3b9e71f433fda6dee71e0b23726d7e36538883333fc0c2ff8"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "611b31b3ce46177689f8f12188e591fa04234d4fe8c3390b94665ea3994a4b5f",
+      "afterSha256": "71e32c706266e734f6aa88451cde307665aab4d74daba17b920cb8a550c832a2"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "5f97bc982f698ac406f3df5b1210d669db52c0e32c43ef937ee24f159ea56421",
+      "afterSha256": "aecb6a7eccb086400d11bbee620c1e024a444a7230bea4d2c04761d8989cd4d9"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "7d97f18673372f2556325827e89fed61ca5d347a540d285768ce9525c46b9c21",
+      "afterSha256": "aabdcb87364f2cdaf63a4b26aaf3f2ef619181a9b680e1b0055932c51a3ae576"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "bc586d10c2278914802c1301227c5643d38449614bd5a48e0468fd123290c3a9",
+      "afterSha256": "46e3e5e8c61aebb1409610802faa90101fe9c274738cc691897589f2321268fc"
+    },
+    {
+      "path": "scripts/test-reviewed-klein-multimeter-parents.mjs",
+      "beforeSha256": null,
+      "afterSha256": "607ea72acc09bec42e2048ddfb9d68a97a5c0ea7c7570cc87928c5fa0f250f77"
+    },
+    {
+      "path": "scripts/test-reviewed-local-workshop-barcode.mjs",
+      "beforeSha256": "6d9451afcaef8e4be2d53374fee05f7ba92c69502d79586992151791c8cda42c",
+      "afterSha256": "84c5c89065e0824a42dc198ec2927993567b3446642c3e3043ed2b0a992d84e4"
+    },
+    {
+      "path": "scripts/test-reviewed-parent-readiness.mjs",
+      "beforeSha256": "51a9fafc1236b628770c4e01a484f6d1f5a1470c60fdc4d8313eb687cebd41f8",
+      "afterSha256": "ad880ecd8baaa5ee2bdd62d43cf9c29e2576f3f34e663a690f38876cc0ecf514"
+    }
+  ]
+}
