@@ -1,0 +1,292 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index aadbe55b..53d41770 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -1796,7 +1796,10 @@ function SignedInUpload() {
+                   captionForTag={title} offerStarterCatalogReview disabled={submitting}
+                   manualProductName={PHOTO_PRODUCT_LABEL_ENABLED?manualProductLabel:undefined}
+                   onUseManualProductName={PHOTO_PRODUCT_LABEL_ENABLED?((name)=>{
+-                    if(submitLock.current||!uploadFocused.current||taggedProduct||manualProductLabel.trim())return;
++                    const current=automaticBarcodePolicy.current;
++                    if(!ownerId||!session?.access_token||currentOwnerId.current!==ownerId||current.ownerId!==ownerId||
++                      current.marker!==session.access_token||current.photo!==photo||submitLock.current||!uploadFocused.current||
++                      pendingPickerAttempt.current!==null||needsPublishReview||taggedProduct||manualProductLabel.trim())return;
+                     setManualProductLabel(name);setOmitProductLabel(false);setProductLabelUnavailable(false);clearError("product_label");
+                   }):undefined}
+                   onBrandInputFocus={CREATOR_DRAFT_CONTEXT_REVIEW?setBrandEntryFocused:undefined}
+diff --git a/components/TaggedUploadFields.tsx b/components/TaggedUploadFields.tsx
+index c3236f4a..cceff464 100644
+--- a/components/TaggedUploadFields.tsx
++++ b/components/TaggedUploadFields.tsx
+@@ -16,6 +16,7 @@ import { useLedgerEntry } from "../hooks/LedgerEntryContext";
+ import { BARCODE_SIZE_GUIDANCE, BARCODE_UNAVAILABLE_GUIDANCE, BARCODE_UNSUPPORTED_GUIDANCE, photoSuggestionAnnouncement } from "../lib/photoSuggestionAnnouncement";
+ import { reviewStarterCatalogRows } from "../lib/starterCatalogReview";
+ import {createBarcodeReviewReceiptFence} from "../lib/barcodeReviewReceipt";
++import {createOptionalCatalogChoiceContact,type OptionalCatalogActivation} from "../lib/optionalCatalogChoiceContact";
+ import {explicitTypedTradeItemCode,typedBarcodeReviewEnabled} from "../lib/typedBarcodeReview";
+ import {photoRecognitionClaims} from "../lib/photoRecognitionClaims";
+ import {barcodeLabelSettlement,barcodeSettlementForScope,nativeAutoRecognitionForeground,nativeBarcodeForegroundStore,type ScopedBarcodeSettlement,type AutomaticBarcodeSettlement} from "../lib/orderedWebPhotoRecognition";
+@@ -247,8 +248,8 @@ export function TaggedUploadFields({
+     }
+   }, [disabled, focused, selectedBrand, selectedProduct]);
+   const brandTerm = brand.trim();
+-  const starterCaptionPick = useMemo(() => !brandTerm && !selectedBrand && !selectedProduct && captionForTag
+-    ? starterCatalogPickFromCaption(captionForTag) : null, [brandTerm, captionForTag, selectedBrand, selectedProduct]);
++  const starterCaptionPick = useMemo(() => !brandTerm && !selectedBrand && !selectedProduct && !manualProductName?.trim() && captionForTag
++    ? starterCatalogPickFromCaption(captionForTag) : null, [brandTerm, captionForTag, selectedBrand, selectedProduct, manualProductName]);
+   const searchBrands = useCallback((signal: AbortSignal, onAvailable: (rows: readonly UploadBrand[]) => void) =>
+     findUploadBrands(brandTerm, signal, onAvailable), [brandTerm]);
+   const brandRead = useOptions(barcodeAccountCurrent && focused && !disabled && !selectedBrand && canSearchUploadBrand(brandTerm) ? brandTerm : "", searchBrands, catalogAccountScope);
+@@ -354,6 +355,67 @@ export function TaggedUploadFields({
+     return()=>{if(currentCatalogAction.current===catalogActionScope)currentCatalogAction.current=null;};
+   },[catalogActionScope]);
+   const catalogActionCurrent=()=>barcodeAccountCurrent&&focused&&!disabled&&currentCatalogAction.current===catalogActionScope;
++  // Retire optional text actions independently of the ordinary catalog
++  // list. Their exact draft, photo, credential and settled search must
++  // remain current from the initial contact through the final activation.
++  const captionChoiceRef=useRef<React.ComponentRef<typeof Pressable>>(null);
++  const nameChoiceRef=useRef<React.ComponentRef<typeof Pressable>>(null);
++  const captionContact=useRef(createOptionalCatalogChoiceContact());
++  const nameContact=useRef(createOptionalCatalogChoiceContact());
++  const captionChoiceScope=useMemo(()=>({}),[catalogAccountScope,focused,disabled,nativeForeground,
++    brandTerm,selectedBrand,selectedProduct,captionForTag,starterCaptionPick,manualProductName,barcodePhoto,postBarcodePhoto]);
++  const nameChoiceScope=useMemo(()=>({}),[catalogActionScope,nativeForeground,captionForTag,manualProductName,
++    nameHandoff,barcodePhoto,postBarcodePhoto,barcodePending,currentBarcode]);
++  const captionChoiceEligible=barcodeAccountCurrent&&focused&&!disabled&&nativeForeground&&!!starterCaptionPick;
++  const nameChoiceEligible=barcodeAccountCurrent&&focused&&!disabled&&nativeForeground&&!!nameHandoff;
++  useLayoutEffect(()=>{
++    const f=captionContact.current;f.show(captionChoiceScope,captionChoiceEligible);
++    return()=>f.retire(captionChoiceScope);
++  },[captionChoiceScope,captionChoiceEligible]);
++  useLayoutEffect(()=>{
++    const f=nameContact.current;f.show(nameChoiceScope,nameChoiceEligible);
++    return()=>f.retire(nameChoiceScope);
++  },[nameChoiceScope,nameChoiceEligible]);
++  useLayoutEffect(()=>{
++    if(Platform.OS!=="web")return;
++    const action=(target:EventTarget|null)=>{
++      const owns=(node:unknown)=>node instanceof HTMLElement&&target instanceof Node&&node.contains(target);
++      return owns(captionChoiceRef.current)?{f:captionContact.current,scope:captionChoiceScope}:
++        owns(nameChoiceRef.current)?{f:nameContact.current,scope:nameChoiceScope}:null;
++    };
++    // Capture real contacts rather than RN Web onPressIn, which can also
++    // run on a delayed compatibility click following a refresh.
++    const begin=(event:Event)=>{
++      if(document.hidden)return;
++      const picked=action(event.target);
++      if(!picked){cancel();return;}
++      if(picked.f===captionContact.current)nameContact.current.cancelContact();else captionContact.current.cancelContact();
++      picked.f.begin(picked.scope);
++    };
++    const cancel=()=>{captionContact.current.cancelContact();nameContact.current.cancelContact();};
++    const keyCancel=(event:KeyboardEvent)=>{if(event.key==="Tab"||event.key==="Escape")cancel();};
++    const hidden=()=>{if(document.hidden)cancel();};
++    const beforeClick=(event:MouseEvent)=>{
++      if(event.detail===0)return;
++      const picked=action(event.target);
++      if(picked&&(document.hidden||!picked.f.canActivate(picked.scope,"web-physical"))){
++        event.preventDefault();event.stopImmediatePropagation();
++      }
++    };
++    document.addEventListener("pointerdown",begin,true);document.addEventListener("touchstart",begin,true);
++    document.addEventListener("pointercancel",cancel,true);document.addEventListener("touchcancel",cancel,true);
++    document.addEventListener("visibilitychange",hidden);document.addEventListener("click",beforeClick,true);document.addEventListener("keydown",keyCancel,true);
++    window.addEventListener("blur",cancel);window.addEventListener("pagehide",cancel);
++    return()=>{
++      document.removeEventListener("pointerdown",begin,true);document.removeEventListener("touchstart",begin,true);
++      document.removeEventListener("pointercancel",cancel,true);document.removeEventListener("touchcancel",cancel,true);
++      document.removeEventListener("visibilitychange",hidden);document.removeEventListener("click",beforeClick,true);document.removeEventListener("keydown",keyCancel,true);
++      window.removeEventListener("blur",cancel);window.removeEventListener("pagehide",cancel);
++    };
++  },[captionChoiceScope,nameChoiceScope]);
++  const optionalActivation=(event:GestureResponderEvent):OptionalCatalogActivation=>Platform.OS!=="web"?"native":
++    (event.nativeEvent as {detail?:number}).detail===0?"keyboard":"web-physical";
++  const canUseOptional=()=>catalogActionCurrent()&&(Platform.OS==="web"?!document.hidden:AppState.currentState==="active");
+   const chooseBrand = (item: UploadBrand, moveFocus: boolean) => {
+     if (!catalogActionCurrent()||(item.id!==null&&brandRead.state!=="ready"&&brandRead.state!=="partial")) return false;
+     cancelBarcode();
+@@ -456,12 +518,13 @@ export function TaggedUploadFields({
+           onBrandText(value);
+         }} />
+       {!!chosenBrandHint&&<Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Selected brand: {chosenBrandHint}</Text>}
+-      {!disabled && starterCaptionPick && (
++      {captionChoiceEligible && starterCaptionPick && (
+         <>
+-          <Pressable accessibilityRole="button"
++          <Pressable ref={captionChoiceRef} accessibilityRole="button"
+             accessibilityLabel={`Use caption suggestion: ${starterCaptionPick.brand.name}, ${starterCaptionPick.product.name}`}
++            onPressIn={Platform.OS==="web"?undefined:()=>{captionContact.current.begin(captionChoiceScope);}}
+             style={styles.option} onPress={(event) => {
+-              if (disabled) return;
++              if (!canUseOptional()||!captionContact.current.claim(captionChoiceScope,optionalActivation(event))) return;
+               cancelBarcode();
+               brandKeys.reset();
+               productKeys.reset();
+@@ -756,11 +819,12 @@ export function TaggedUploadFields({
+                 </>
+               )}
+               {choiceIdentityConcerns.map(concern=><Text key={concern.kind} accessibilityLiveRegion="polite" style={themedText(styles.hint)}>{concern.message}</Text>)}
+-              {!!nameHandoff && !disabled && (
+-                <Pressable accessibilityRole="button" accessibilityLabel="Use typed product name without catalog link"
++              {nameChoiceEligible && nameHandoff && (
++                <Pressable ref={nameChoiceRef} accessibilityRole="button" accessibilityLabel="Use typed product name without catalog link"
+                   accessibilityHint="Copies your typed search to the optional unverified product name. Does not publish."
+-                  style={styles.option} onPress={()=>{
+-                    if(!disabled&&nameHandoff&&onUseManualProductName)onUseManualProductName(nameHandoff);
++                  onPressIn={Platform.OS==="web"?undefined:()=>{nameContact.current.begin(nameChoiceScope);}}
++                  style={styles.option} onPress={(event)=>{
++                    if(canUseOptional()&&nameHandoff&&onUseManualProductName&&nameContact.current.claim(nameChoiceScope,optionalActivation(event)))onUseManualProductName(nameHandoff);
+                   }}>
+                   <Text style={themedText(styles.optionText)}>Use typed name (unverified)</Text>
+                 </Pressable>
+diff --git a/lib/optionalCatalogChoiceContact.ts b/lib/optionalCatalogChoiceContact.ts
+new file mode 100644
+index 00000000..013205cc
+--- /dev/null
++++ b/lib/optionalCatalogChoiceContact.ts
+@@ -0,0 +1,46 @@
++// Optional text suggestions are invitations to act on a current composer
++// draft, not standing permission to change a later draft. Track the exact
++// opaque receipt AND the physical contact. A delayed compatibility click
++// must not acquire the identity of a newly rendered, identical suggestion.
++export type OptionalCatalogActivation = "web-physical" | "keyboard" | "native";
++
++export function createOptionalCatalogChoiceContact(){
++ let shown:object|null=null;
++ let held:object|null=null;
++ let retired=false;
++ const consumed=new WeakSet<object>();
++ const canActivate=(scope:object,kind:OptionalCatalogActivation)=>{
++  if(shown!==scope||consumed.has(scope))return false;
++  if(kind==="keyboard")return true;
++  if(retired)return false;
++  // Pointer capture is available on the web. Native screen reader actions
++  // may have no preceding press-in, so accept only an unretired receipt.
++  return kind==="web-physical"?held===scope:held===null||held===scope;
++ };
++ return {
++  show(scope:object,eligible:boolean){
++   const next=eligible&&!consumed.has(scope)?scope:null;
++   if(held!==null&&held!==next)retired=true;
++   shown=next;
++  },
++  retire(scope:object){
++   if(shown!==scope)return;
++   shown=null;
++   if(held!==null)retired=true;
++  },
++  begin(scope:object){
++   if(shown!==scope||consumed.has(scope))return false;
++   held=scope;retired=false;return true;
++  },
++  cancelContact(){
++   if(held!==null)retired=true;
++   held=null;
++  },
++  canActivate,
++  claim(scope:object,kind:OptionalCatalogActivation){
++   if(!canActivate(scope,kind))return false;
++   consumed.add(scope);shown=null;held=null;retired=false;
++   return true;
++  }
++ };
++}
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index e8d76d13..9e9efc7d 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -2295,6 +2295,8 @@ const webkitPhotoPilotParity = Object.freeze({
+   webkitParityPhotoHeaderLedgerSearchOn: "photoHeaderLedgerSearchOn",
+   webkitParityPhotoHeaderLedgerSearchOff: "photoHeaderLedgerSearchOff",
+   webkitParityPagedDiscoverRetriesAndContinues: "pagedDiscoverRetriesAndContinues",
++  webkitParityManualProductNameHandoff: "manualProductNameHandoff",
++  webkitParityStudioJoinedBrandCaptionSuggestion: "studioJoinedBrandCaptionSuggestion",
+   webkitParityStudioUnreadableBarcodePhotoOnlyViewer: "studioUnreadableBarcodePhotoOnlyViewer",
+   webkitParityStudioPublishEditViewerReceipts: "studioPublishEditViewerReceipts",
+   webkitParityPhotoDiscoveryKeepsSourceNotPrice: "photoDiscoveryKeepsSourceNotPrice",
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 4b3b8c6e..52558dae 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -17505,8 +17505,20 @@ test(discoveryPhotoRecovery
+         await choice.press("Enter");
+         if(mode==="caption"){assert.equal(await brand.inputValue(),"Red Bull");await visibleText("Food & Drink · Filled from the product").waitFor();}
+         else{assert.equal(await label.inputValue(),"Ceramic Workshop Mug");assert.equal(await button("Change selected product").count(),0);}
++        // Re-enter the same text with a fresh deliberate physical contact.
++        // An already-entered optional name must not be replaced by a caption hint.
++        if(mode==="caption"){
++          await brand.fill("");await choice.waitFor();
++          await label.fill("My deliberate manual name");await choice.waitFor({state:"hidden"});
++          assert.equal(await label.inputValue(),"My deliberate manual name");
++          await label.fill("");await choice.waitFor();await choice.click();
++          assert.equal(await brand.inputValue(),"Red Bull");
++        }else{
++          await label.fill("");await choice.waitFor();await choice.click();
++          assert.equal(await label.inputValue(),"Ceramic Workshop Mug");
++        }
+         assert.equal(await caption.inputValue(),text);assert.equal(publishWrites,0);assert.deepEqual(failures,[]);
+-        console.log("Optional choice: retired physical and compatibility contact rejected; fresh keyboard acceptance preserved",mode);
++        console.log("Optional choice: retired physical and compatibility contact rejected; fresh keyboard and physical acceptance preserved",mode);
+         return;
+       }
+       if(process.env.PENCHANT_SMOKE_UPLOAD_CATALOG_SESSION_ROTATION){
+diff --git a/scripts/test-optional-catalog-choice-contact.mjs b/scripts/test-optional-catalog-choice-contact.mjs
+new file mode 100644
+index 00000000..357f09a4
+--- /dev/null
++++ b/scripts/test-optional-catalog-choice-contact.mjs
+@@ -0,0 +1,54 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {createOptionalCatalogChoiceContact} from "../lib/optionalCatalogChoiceContact.ts";
++test("same visible caption under rotated account receipt never adopts delayed physical or compatibility release",()=>{
++ const f=createOptionalCatalogChoiceContact(),a={},b={};
++ f.show(a,true);assert.equal(f.begin(a),true);assert.equal(f.canActivate(a,"web-physical"),true);
++ f.retire(a);f.show(b,true);
++ assert.equal(f.claim(a,"web-physical"),false);assert.equal(f.claim(b,"web-physical"),false);
++ assert.equal(f.canActivate(b,"web-physical"),false);assert.equal(f.claim(b,"web-physical"),false);
++ assert.equal(f.claim(b,"keyboard"),true);assert.equal(f.claim(b,"keyboard"),false);
++});
++test("photo, caption, manual name and lookup A to B to A never revive a contact or consumed receipt",()=>{
++ const f=createOptionalCatalogChoiceContact(),a={},b={},a2={};
++ f.show(a,true);f.begin(a);f.show(b,false);f.show(a2,true);
++ assert.equal(f.claim(a,"keyboard"),false);assert.equal(f.claim(a2,"native"),false);
++ assert.equal(f.begin(a2),true);assert.equal(f.claim(a2,"native"),true);
++ f.show(a2,true);assert.equal(f.claim(a2,"keyboard"),false);
++});
++test("fresh pointer and keyboard work, untrusted late physical activation without a current contact cannot",()=>{
++ const f=createOptionalCatalogChoiceContact(),a={},b={},c={};
++ f.show(a,true);assert.equal(f.claim(a,"web-physical"),false);
++ assert.equal(f.begin(a),true);assert.equal(f.claim(a,"web-physical"),true);
++ f.show(b,true);assert.equal(f.begin(b),true);f.cancelContact();
++ assert.equal(f.claim(b,"native"),false);assert.equal(f.claim(b,"web-physical"),false);
++ assert.equal(f.begin(b),true);assert.equal(f.claim(b,"web-physical"),true);
++ f.show(c,true);assert.equal(f.claim(c,"native"),true);
++});
++test("inactive route retires held contact until renewed, not merely a post-render compatibility click",()=>{
++ const f=createOptionalCatalogChoiceContact(),a={},b={};
++ f.show(a,true);f.begin(a);f.retire(a);f.show(b,true);
++ assert.equal(f.canActivate(b,"web-physical"),false);assert.equal(f.begin(a),false);
++ assert.equal(f.claim(b,"native"),false);assert.equal(f.begin(b),true);
++ assert.equal(f.claim(b,"native"),true);
++});
++test("caption and unverified name contacts are independent",()=>{
++ const caption=createOptionalCatalogChoiceContact(),name=createOptionalCatalogChoiceContact(),a={},b={},c={};
++ caption.show(a,true);caption.begin(a);name.show(b,true);name.begin(b);
++ caption.retire(a);caption.show(c,true);
++ assert.equal(caption.claim(c,"web-physical"),false);
++ assert.equal(name.claim(b,"web-physical"),true);assert.equal(caption.claim(c,"keyboard"),true);
++});
++
++
++test("four real browser stale-contact scenarios use the correct mode and isolated account gate",async()=>{
++ const {environmentForCheck}=await import("./pilot-regressions.mjs");
++ for(const [suite,mode,webkit] of [["optionalCaptionChoiceRetiredContact","caption",false],["webkitOptionalCaptionChoiceRetiredContact","caption",true],["optionalProductNameChoiceRetiredContact","product",false],["webkitOptionalProductNameChoiceRetiredContact","product",true]]){
++  const env=environmentForCheck({SUPABASE_ACCESS_TOKEN:"fixture-denied",EXPO_PUBLIC_PENCHANT_LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW:"1"},suite);
++  assert.equal(env.PENCHANT_SMOKE_OPTIONAL_CHOICE_CONTACT,mode);assert.equal(env.PENCHANT_SMOKE_ACCOUNT_GATE,"1");assert.equal(env.PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL,"1");assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,webkit?"1":undefined);
++  assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_PENCHANT_LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW,undefined);
++ }
++ for(const suite of ["webkitParityManualProductNameHandoff","webkitParityStudioJoinedBrandCaptionSuggestion"]){
++  const env=environmentForCheck({},suite);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,"1");assert.equal(env.PENCHANT_SMOKE_OPTIONAL_CHOICE_CONTACT,undefined);
++ }
++});
