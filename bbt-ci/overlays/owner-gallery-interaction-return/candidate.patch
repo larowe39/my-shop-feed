@@ -1,0 +1,198 @@
+diff --git a/components/OwnerPostsPanel.tsx b/components/OwnerPostsPanel.tsx
+index 2e16b49..a3da115 100644
+--- a/components/OwnerPostsPanel.tsx
++++ b/components/OwnerPostsPanel.tsx
+@@ -1,6 +1,7 @@
+ import {useAppearanceStyles} from "../hooks/PenchantAppearance";
+-import { useCallback, useMemo, useRef, useState, useLayoutEffect } from "react";
++import { useCallback, useEffect, useMemo, useRef, useState, useLayoutEffect } from "react";
+ import { useFocusEffect } from "expo-router";
++import {isAppForeground,subscribeAppForeground} from "../hooks/foregroundVisibility";
+ import { Pressable, StyleSheet, Text, View } from "react-native";
+ import { useProducts, type Product } from "../hooks/ProductsContext";
+ import { useSellerBlocks } from "../hooks/SellerBlocksContext";
+@@ -37,7 +38,9 @@ export function OwnerPostsPanel({accountId,marker,onOpen,onCreate}:{
+   const {likesReadStatus,likedIds,isLikePending,setProductLiked,savedReadStatus,savedIds,isSavePending,confirmedOwnerRemovedIds}=useProducts();
+   const displayedPosts=useMemo(()=>visibleOwnerPosts(state.posts,confirmedOwnerRemovedIds),[state.posts,confirmedOwnerRemovedIds]);
+   const {status:blocksStatus,canShowSeller}=useSellerBlocks();
+-  const [organizing,setOrganizing]=useState<{scope:symbol;id:string;touch?:CollectionTouch}|null>(null);
++  const [organizing,setOrganizing]=useState<{scope:symbol;id:string;uri:string|null;touch?:CollectionTouch}|null>(null);
++  const [foreground,setForeground]=useState(isAppForeground);
++  useEffect(()=>subscribeAppForeground(active=>{setForeground(active);if(!active)setOrganizing(null);}),[]);
+   const [attempt,setAttempt]=useState(0);
+   const focus=useRef<AbortController|null>(null);
+   const request=useRef<object|null>(null);
+@@ -96,36 +99,58 @@ export function OwnerPostsPanel({accountId,marker,onOpen,onCreate}:{
+   };
+   // Only reviewed public photos get reaction/collection gestures. Pending,
+   // covered and held own posts remain accessible through owner detail/edit.
+-  const canGesture=(item:Product)=>state.phase==="ready"&&item.user_id===accountId&&!confirmedOwnerRemovedIds.has(item.id)&&
+-    item.moderation?.status==="approved"&&!item.moderation.is_hidden&&!item.moderation.is_blurred&&
+-    blocksStatus==="ready"&&canShowSeller(item.user_id)&&!!relatedPhotoPreview(item);
++  const canGesture=(item:Product)=>{
++    if(state.phase!=="ready"||!focus.current||focus.current.signal.aborted||!foreground||
++      item.user_id!==accountId||confirmedOwnerRemovedIds.has(item.id)||blocksStatus!=="ready"||!canShowSeller(item.user_id))return false;
++    const current=displayedPosts.find(row=>row.id===item.id&&row.user_id===item.user_id&&row.image_url===item.image_url);
++    return !!current&&current.moderation?.product_id===current.id&&current.moderation.status==="approved"&&
++      current.moderation.is_hidden===false&&current.moderation.is_blurred===false&&!!relatedPhotoPreview(current);
++  };
+   const canOrganize=(item:Product)=>canGesture(item)&&(INDEPENDENT_PRIVATE_COLLECTIONS||
+     (savedReadStatus==="ready"&&savedIds.includes(item.id)&&!isSavePending(item.id)));
+   const canLike=(item:Product)=>canGesture(item)&&likesReadStatus==="ready";
+-  const organizingPhoto=organizing?.scope===scope?displayedPosts.find(item=>item.id===organizing.id&&canOrganize(item)):undefined;
++  // A delayed gesture uses the current committed gallery and exact image
++  // identity, not a stale closure from before the refresh or credential change.
++  const liveActions=useRef<{scope:symbol;canOrganize:typeof canOrganize;canLike:typeof canLike;likedIds:typeof likedIds;isLikePending:typeof isLikePending;setProductLiked:typeof setProductLiked}|null>(null);
++  useLayoutEffect(()=>{
++    const current={scope,canOrganize,canLike,likedIds,isLikePending,setProductLiked};liveActions.current=current;
++    return()=>{if(liveActions.current===current)liveActions.current=null;};
++  });
++  const organizingPhoto=organizing?.scope===scope?displayedPosts.find(item=>item.id===organizing.id&&(item.image_url??null)===organizing.uri&&canOrganize(item)):undefined;
+   useLayoutEffect(()=>{if(organizing&&!organizingPhoto)setOrganizing(null);},[organizing,organizingPhoto]);
+   useFocusEffect(useCallback(()=>()=>setOrganizing(null),[]));
+-  const rememberOpenFocus=useListingReturnFocus(accountId,0,"owner-profile-photos");
++  const returnReadyRef=useRef(false);
++  useLayoutEffect(()=>{
++    returnReadyRef.current=foreground&&state.phase!=="loading";
++    return()=>{returnReadyRef.current=false;};
++  },[foreground,state.phase]);
++  const returnReady=useCallback(()=>returnReadyRef.current&&!!focus.current&&!focus.current.signal.aborted&&!request.current,[]);
++  const rememberOpenFocus=useListingReturnFocus(accountId,RETURN_DEADLINE+1000,"owner-profile-refresh",returnReady);
+   return <View style={styles.section}>
+     <Text nativeID="owner-profile-photos" accessibilityRole="header" style={themedText(styles.title)}>Your posts</Text>
+     <Text style={themedText(styles.copy)}>Photos you shared, including posts still being reviewed.</Text>
+     {state.phase==="loading"?<Text accessibilityLiveRegion="polite" style={themedText(styles.copy)}>Checking your posts…</Text>:
+       state.phase==="error"?<>
+         <Text accessibilityRole="alert" style={themedText(styles.copy)}>Couldn’t check your posts. Try again.</Text>
+-        <Pressable accessibilityRole="button" style={styles.button} onPress={retryNewest}>
++        <Pressable nativeID="owner-profile-refresh" accessibilityRole="button" style={styles.button} onPress={retryNewest}>
+           <Text style={themedText(styles.action)}>Retry your posts</Text>
+         </Pressable>
+       </>:<>
+-        <Pressable accessibilityRole="button" accessibilityState={{disabled:state.older==="loading"}} disabled={state.older==="loading"} onPress={retryNewest} style={styles.button}>
++        <Pressable nativeID="owner-profile-refresh" accessibilityRole="button" accessibilityState={{disabled:state.older==="loading"}} disabled={state.older==="loading"} onPress={retryNewest} style={styles.button}>
+           <Text style={themedText(styles.action)}>Refresh your posts</Text>
+         </Pressable>
+         <ProductGrid products={displayedPosts} photoFirst photoWall onPressProduct={onOpen}
+           focusIdPrefix="owner-profile-photos" onOpenFocus={rememberOpenFocus} photoOrganizerActions
+-          canHoldPhoto={canOrganize} onHoldPhoto={(item,touch)=>{if(canOrganize(item))setOrganizing({scope,id:item.id,touch:INDEPENDENT_PRIVATE_COLLECTIONS?touch:undefined});}}
++          canHoldPhoto={canOrganize} onHoldPhoto={(item,touch)=>{
++            const current=liveActions.current;
++            if(current?.scope===scope&&isAppForeground()&&current.canOrganize(item))
++              setOrganizing({scope,id:item.id,uri:item.image_url??null,touch:INDEPENDENT_PRIVATE_COLLECTIONS?touch:undefined});
++          }}
+           canDoubleTapPhoto={canLike} onDoubleTapPhoto={async item=>{
+-            if(!canLike(item)||isLikePending(item.id))return false;
+-            if(likedIds.includes(item.id))return true;
+-            return await setProductLiked(item.id)==="updated";
++            const current=liveActions.current;
++            if(current?.scope!==scope||!isAppForeground()||!current.canLike(item)||current.isLikePending(item.id))return false;
++            if(current.likedIds.includes(item.id))return true;
++            return await current.setProductLiked(item.id)==="updated";
+           }}
+           emptyTitle="No posts yet" emptyDescription="Share a photo and caption to start your gallery."
+           emptyActionLabel="Create a post" onEmptyAction={onCreate}/>
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 20ff545..19b38b7 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1037,6 +1037,8 @@ const baseSuites = Object.freeze({
+   ownerPostRemovalDenied:{PENCHANT_SMOKE_OWNER_POST_REMOVAL:"denied",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   recoveredOwnerGalleryLabel: { PENCHANT_SMOKE_RECOVERED_OWNER:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1" },
+   recoveredOwnerGalleryRotation: { PENCHANT_SMOKE_RECOVERED_OWNER:"1",PENCHANT_SMOKE_OWNER_GALLERY_ROTATION:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1" },
++  recoveredOwnerGalleryInteraction: { PENCHANT_SMOKE_RECOVERED_OWNER:"1",PENCHANT_SMOKE_OWNER_GALLERY_INTERACTION:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
++  webkitRecoveredOwnerGalleryInteraction: { PENCHANT_SMOKE_RECOVERED_OWNER:"1",PENCHANT_SMOKE_OWNER_GALLERY_INTERACTION:"1",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+   recoveredOwnerGalleryOff: { PENCHANT_SMOKE_RECOVERED_OWNER:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1" },
+   recoveredLargePngLabelPublish:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_LARGE_PNG_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   retainedOfficialSourceAfterClearedTag:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"retained-source-after-cleared-tag",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 067a567..5595616 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -7933,7 +7933,7 @@ test(discoveryPhotoRecovery
+       const stamp="2026-12-19T00:00:00.000001Z",oldStamp="2026-12-19T00:00:00.000000Z";
+       const original="Oldest pending creator post",updated="Oldest creator caption revised";
+       let caption=original,firstReads=0,olderReads=0,buyerReads=0,editWrites=0,detailReads=0,wrongOwnerReads=0,foreignPublicReads=0;
+-      let hold=false,startedHold,releaseHold,rotation=null;
++      let hold=false,startedHold,releaseHold,rotation=null,returnHold=null;
+       const held=new Promise(resolve=>{startedHold=resolve;});const release=new Promise(resolve=>{releaseHold=resolve;});
+       testContext.after(()=>releaseHold());
+       const make=(id,title,account,time=stamp,status="approved")=>({id,title,user_id:account,created_at:time,
+@@ -7952,6 +7952,9 @@ test(discoveryPhotoRecovery
+         assert.equal(account,commerceCreatorId);
+         if(!q.has("or")){
+           firstReads++;
++          if(returnHold&&!returnHold.entered){
++            returnHold.entered=true;returnHold.start();await returnHold.release;
++          }
+           if(rotation){
+             const bearer=req.headers().authorization;
+             if(bearer===rotation.before&&!rotation.held){
+@@ -8045,9 +8048,49 @@ test(discoveryPhotoRecovery
+       if(labels){const name=page.getByRole("textbox",{name:"Product name (optional)",exact:true});await name.waitFor();assert.equal(await name.inputValue(),initialLabel);await name.fill(updatedLabel);}
+       await btn("Save changes").press("Enter");await page.getByRole("heading",{name:updated,exact:true}).waitFor();assert.equal(editWrites,1);
+       if(labels)await visibleText("Product named by creator: "+updatedLabel).waitFor();
+-      await btn("Back from listing").press("Enter");await page.waitForURL(origin+"/profile");
++      const interactionReview=process.env.PENCHANT_SMOKE_OWNER_GALLERY_INTERACTION==="1";
++      let releaseReturn;
++      if(interactionReview){
++        let start;const entered=new Promise(resolve=>start=resolve),release=new Promise(resolve=>releaseReturn=resolve);
++        returnHold={entered:false,start,release};testContext.after(()=>releaseReturn());
++        await btn("Back from listing").press("Enter");await page.waitForURL(origin+"/profile");await entered;
++        await visibleText("Checking your posts…").waitFor();assert.equal(await open(updated).count(),0);
++        // A delayed authorized return must not focus a stale gallery or its
++        // fallback while the original exact photo remains recoverable.
++        assert.equal(await btn("Refresh your posts").and(page.locator(":focus")).count(),0);
++        releaseReturn();returnHold=null;
++      }else {await btn("Back from listing").press("Enter");await page.waitForURL(origin+"/profile");}
+       await open(updated).waitFor();assert.equal(await open(original).count(),0);
++      if(interactionReview)await open(updated).and(page.locator(":focus")).waitFor();
+       await visibleText("You’ve reached your oldest posts.").waitFor();assert.ok(firstReads>=2&&olderReads>=4);
++      if(interactionReview){
++        const first=open("Creator photo 120"),dialog=page.getByRole("dialog");
++        await first.scrollIntoViewIfNeeded();await first.press("Shift+F10");await dialog.waitFor();
++        // Simulate app backgrounding without leaving the actual isolated app.
++        // The old focused photo/drag must retire, no local membership write.
++        await page.evaluate(()=>{Object.defineProperty(document,"visibilityState",{configurable:true,value:"hidden"});document.dispatchEvent(new Event("visibilitychange"));});
++        await dialog.waitFor({state:"hidden"});
++        await page.evaluate(()=>{delete document.visibilityState;document.dispatchEvent(new Event("visibilitychange"));});
++        await first.and(page.locator('[aria-keyshortcuts="Shift+F10"]')).waitFor();
++        await first.press("Shift+F10");await dialog.waitFor();
++        // Same viewer, new credential; independently captured new owner
++        // metadata must settle before a new deliberate hold is enabled.
++        const nextRead=page.waitForResponse(response=>{
++          const u=new URL(response.url());return u.origin===origin&&u.pathname==="/rest/v1/products"&&u.searchParams.get("limit")==="61"&&!u.searchParams.has("or")&&response.ok();
++        });
++        await page.evaluate(async({origin,email,password})=>{
++          const key=Object.keys(localStorage).find(k=>/auth-token$/.test(k));const old=JSON.parse(localStorage.getItem(key));
++          const response=await fetch(origin+"/auth/v1/token?grant_type=password",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password})});
++          if(!response.ok)throw Error("Synthetic credential rotation failed");const issued=await response.json();
++          if(issued.user.id!==old.user.id||issued.access_token===old.access_token)throw Error("Expected fresh same-viewer session");
++          const session={...issued,expires_at:Math.floor(Date.now()/1000)+issued.expires_in};localStorage.setItem(key,JSON.stringify(session));
++          const channel=new BroadcastChannel(key);channel.postMessage({event:"TOKEN_REFRESHED",session});
++          await new Promise(resolve=>setTimeout(resolve,80));channel.close();
++        },{origin,email:testerEmail,password:testerPassword});
++        await nextRead;await dialog.waitFor({state:"hidden"});
++        await first.and(page.locator('[aria-keyshortcuts="Shift+F10"]')).waitFor();
++        assert.equal(state.saveWrites+state.likeWrites,0);
++      }
+       // Existing collections remain separate; long-hold opens the real private organizer.
+       const first= open("Creator photo 120");await first.scrollIntoViewIfNeeded();await first.press("Shift+F10");
+       await page.getByRole("dialog").waitFor();
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index 6d2f2a4..149e14f 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1693,3 +1693,12 @@ test("filtered collection detail return exercises strict checked-photo reads on
+   assert.equal(e.PENCHANT_SMOKE_WEBKIT_APP,name.startsWith("webkit")?"1":undefined);
+  }
+ });
++
++
++test("owner gallery interaction return checks isolate both browser engines",()=>{
++ for(const name of ["recoveredOwnerGalleryInteraction","webkitRecoveredOwnerGalleryInteraction"]){
++  const e=environmentForCheck({},name);assert.equal(e.PENCHANT_SMOKE_RECOVERED_OWNER,"1");
++  assert.equal(e.PENCHANT_SMOKE_OWNER_GALLERY_INTERACTION,"1");assert.equal(e.PENCHANT_SMOKE_ACCOUNT_DELETION,"off");
++  assert.equal(e.PENCHANT_SMOKE_WEBKIT_APP,name.startsWith("webkit")?"1":undefined);
++ }
++});
