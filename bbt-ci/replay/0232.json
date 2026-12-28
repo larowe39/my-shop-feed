@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 395,
+    "name": "Three exact Whynter ice maker UPCs and independent direct code gate",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/ice-maker-direct-model-code\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"77282efc945bfc3eba5943f2eade1a57505ba1783cd3a428c2db1a3544d8035e\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"a9a34f92de267c3b49acea0165f98f2e8f9cfac3\" and m[\"baseSource\"]==\"73eddbc7021828dd46606c9044753c3ce9f1a6c7\"\nassert m[\"baseOverlaySha256\"]==\"7232a7e7ba2f0299f48c1629ecf0a3302b8ad4140b3cbe702ab038efc93dcf07\"\nassert len(m[\"files\"])==28 and sha(patch)==m[\"patchSha256\"]==\"1bc7ed7faba00b21be7b39bcc66269948ad530786b82c91f9ebaa3705d6b9922\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Three exact Whynter ice maker UPCs and independent direct code gate.\")\nPYOVERLAY\n",
+    "scriptSha256": "61a6397ccb490758218c4e5804de9263e2a0d0a05a3090984d4bbd44b887680f"
+  }
+]

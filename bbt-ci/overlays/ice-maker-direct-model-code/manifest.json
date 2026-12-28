@@ -1,0 +1,148 @@
+{
+  "sourceCommit": "a9a34f92de267c3b49acea0165f98f2e8f9cfac3",
+  "baseSource": "73eddbc7021828dd46606c9044753c3ce9f1a6c7",
+  "baseOverlaySha256": "7232a7e7ba2f0299f48c1629ecf0a3302b8ad4140b3cbe702ab038efc93dcf07",
+  "patchSha256": "1bc7ed7faba00b21be7b39bcc66269948ad530786b82c91f9ebaa3705d6b9922",
+  "files": [
+    {
+      "path": "catalog-data/home/whynter-ice-makers.json",
+      "beforeSha256": "8d666f086186aecdd32fa900e761c524ab930427a4bb99c845fc7786ed34819e",
+      "afterSha256": "9cfc8aeec14f84f386ca78f897bc107a1a5a43fdf04f53e76b965a456e6c91f8"
+    },
+    {
+      "path": "docs/reviewed-ice-maker-models.md",
+      "beforeSha256": "fff54a238023efd26ff15b7054a00df6d97dbf4d49a6ef57b532c2a256beed24",
+      "afterSha256": "a4614cce9fa5dbfbc48c3ef913b7e6befe3be1e540881ab6e57fca8024d9bea3"
+    },
+    {
+      "path": "lib/reviewedLocalBarcodeFallback.ts",
+      "beforeSha256": "7a6fb7baeeb46f0f193e747d983dcd80aee1b086a3999a39bd1a27f30f3ba689",
+      "afterSha256": "7c5e801e6a05f94b5d7249c6a6806f4566771446d65b997580e8c3d2a61d12af"
+    },
+    {
+      "path": "lib/reviewedLocalIceMakerBarcode.ts",
+      "beforeSha256": null,
+      "afterSha256": "3f18e20d721256eecff3cd3f8803d72434c1f4f9e0a52239c7a564c7121512e8"
+    },
+    {
+      "path": "lib/uploadReviewedIceMakerBarcodeCatalog.json",
+      "beforeSha256": null,
+      "afterSha256": "291431e1b5b0c16ad8c2031e02c280ca4a1ae4159ab9ceb597ca2dcab8aa670e"
+    },
+    {
+      "path": "scripts/README-photo-led-core-review.md",
+      "beforeSha256": "e1632e773dafaeb0c29223fbb68be02e251dd49b1f84a980328f5a306562d85e",
+      "afterSha256": "f25f57095f71108eefcd4f2ecbdccff773b7a9e242a03492b60df7268ecdce7d"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "37e2fe0b2bdf021f8f61f39d8b39a743482425d927fdd4f4706044f2f4a62798",
+      "afterSha256": "e55bcd133f603b1b75f014f0297057db7fa88dc1ce0c2070eacf8e31b3ef25e0"
+    },
+    {
+      "path": "scripts/build-reviewed-full-code-readiness.mjs",
+      "beforeSha256": "595d76a8981c165eced9c9f465c5dd966f26471e34fc7e28ca5caa53bbc8bb47",
+      "afterSha256": "52c77de17950d66b52f43fe76511bb2ee167af8aee335d2a3c736d8aff2179ac"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "a6ea0a6b981f42529473a97a3cbe78731968812728b954ff9e9de0f1319f4fe7",
+      "afterSha256": "79dcdcf26c63953ae069adca69491565c50033cf1cf880625bf2370c975b4f5e"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "c0d440cf29955076178edff8ebb2bb6d10f53b78fc79e2db71eb9d8f0b44d6e9",
+      "afterSha256": "d80cfc161d571dc41824530105f9693f7e10caa4c942aec942382c609a1bc525"
+    },
+    {
+      "path": "scripts/fixtures/web-local-reviewed-ice-maker-barcode.mjs",
+      "beforeSha256": null,
+      "afterSha256": "c97ae7fa90668f26e5b019ca6c68fa7aaf8ca92f4e5a35342dc31b3fd52cba40"
+    },
+    {
+      "path": "scripts/photo-led-core-review.mjs",
+      "beforeSha256": "770823c16d18373699f6dc15747fe44bf78fa9f8c745b1825a3b25a1aa62d141",
+      "afterSha256": "eda9bfb0a77191cac936474e81cac6fe41ca9beb25f1c915ad614a5fe2d98f99"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "56a520ef50c3ad381046efea14a2add1f9208878d2e60a8f170d33e92870cdb8",
+      "afterSha256": "0c11bd993d91246d0d564f7f0e5e82e2bbcb1cc5770e66496aa6c3a38ce1375f"
+    },
+    {
+      "path": "scripts/reviewed-catalog-baseline.mjs",
+      "beforeSha256": "d1852d51358255c538a2dbdc5bb7e551b03b89a982c45d5017c8ddd89795982e",
+      "afterSha256": "48e60aa245a37ef0107be6cd704a10b670b7a333b648f1c31a0c4b73fba0a89d"
+    },
+    {
+      "path": "scripts/staging/read-ice-maker-catalog-readiness.sql",
+      "beforeSha256": "fa7819f459fb90465344f4bfd38fa233e104b84d178641c26725b2e1c7d51c1b",
+      "afterSha256": "153573cffe5876356296e1fee97250edfd5c7b583b715565003652d15b5f2117"
+    },
+    {
+      "path": "scripts/staging/read-photo-led-core-catalog.sql",
+      "beforeSha256": "7c67dd762b046a001034851c74ef5e290725d7c703f24bac1c49fea1974974a4",
+      "afterSha256": "a4b975985a1124bc493f84f2114df37369e0c31add0354c4c6236f6df617561f"
+    },
+    {
+      "path": "scripts/staging/read-reviewed-full-code-readiness.sql",
+      "beforeSha256": "869a2e8b2992f1ea884dc5b606101e144c41ccd3284b8069212d5f2ed50969d2",
+      "afterSha256": "c9c5c453dbfa47fc2c8ca84ff90e0c90f25b67fe919849983c3f74a4b4db7dd2"
+    },
+    {
+      "path": "scripts/sync-reviewed-ice-maker-barcode-starter.mjs",
+      "beforeSha256": null,
+      "afterSha256": "4c41379fd9b1629642479368d8f9407599110b305eea63c114ba653865ee56e5"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "ef4f9d78cdcb1079010c376c9ccd139812df51a3136358a9e131b9bb7970a1ce",
+      "afterSha256": "b12bd9eabcfab47435689af6adbe4a234ef64adb5f7e3447c7dd05c23722a194"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "e7eff25d06215a26ac58cdd2b44d1441159d42ca9dc60a47219f4ebcb927a24c",
+      "afterSha256": "ae0921bc89111a16d34903dca55d5a246d90f4b7b8e32d1dcbb62c537d89bab4"
+    },
+    {
+      "path": "scripts/test-photo-led-core-review.mjs",
+      "beforeSha256": "7af8098f54e0ffe9bf48f2baef2725b93f0a58ed35394ec43b3ecdecbdfba575",
+      "afterSha256": "4cb189f8990a93f573408ccbdee0928663e13a5f628f6721a43d3812d516f063"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "0b6a84c1f0abdc8f70ad910952295644fd7d1d7665cff74d19d44586b6893af9",
+      "afterSha256": "2e44e8d48b3af52afd60c99a3ef4cb90aaef53b711ebc99196145fd58025764d"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "126c8a9f2b6040240b5ed53cf317463f56707b2fb0aa3279affc289c438699d9",
+      "afterSha256": "7e302fb368cb0b241266065378368d323c23fd253b90c2c6b3ed9d01f6c4cbbf"
+    },
+    {
+      "path": "scripts/test-reviewed-code-full-catalog-parity.mjs",
+      "beforeSha256": "73b64ca411ab993c4f6f1aa9d65cb9636a48ed043532380ec3f7a50f37e17917",
+      "afterSha256": "ca1288882ee9603e2ed3d5fc05d0701afef366e49b23c96067db41eac0c2fff4"
+    },
+    {
+      "path": "scripts/test-reviewed-full-code-readiness.mjs",
+      "beforeSha256": "4d66782b6426ebb8eadf1d68704d04b3c9b8ec7985d3bcf655d291f07ae22a08",
+      "afterSha256": "f6f6aabcbda22c2a807f7a58a2d0d86ab0ef5b43ec607aceb6b50e785b016880"
+    },
+    {
+      "path": "scripts/test-reviewed-ice-maker-catalog.mjs",
+      "beforeSha256": "671d325e904c1740886a6c26eeb6e68040c295775a291e9a4dfffcd0b3bf6aac",
+      "afterSha256": "600454af88a544b5c0b14bdc00e1c66050d18bbf9a898de0cbf69a7016ddf432"
+    },
+    {
+      "path": "scripts/test-reviewed-local-code-fence.mjs",
+      "beforeSha256": "c8f2e7437530bd0648433aa016862689d297c1f00f1653510bd270c89022cefd",
+      "afterSha256": "7ccd405e3edb1f5b2ab475f1a0abb1216dc1f83c1274797d9538ea14efc9e231"
+    },
+    {
+      "path": "scripts/test-reviewed-local-ice-maker-barcode.mjs",
+      "beforeSha256": null,
+      "afterSha256": "4363f5789f0377c556d1eca9973a5ebbd77dac88cb505de3607b44825a95946f"
+    }
+  ]
+}
