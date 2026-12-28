@@ -22,31 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Collection operator review owner gallery Chromium
+          - group: Reviewed GoPro exact creator photo Chromium
             engine: chromium
             mode: app
-            suites: "recoveredOwnerGalleryInteraction recoveredOwnerGalleryRotation recoveredOwnerGalleryOff"
-          - group: Collection operator review owner gallery WebKit
+            suites: "goProMax2CreatorViewerNoSource"
+          - group: Reviewed Insta360 exact creator photo WebKit
             engine: webkit
             mode: app
-            suites: "webkitRecoveredOwnerGalleryInteraction"
-          - group: Collection operator review name and filtered return Chromium
-            engine: chromium
-            mode: app
-            suites: "collectionNameFilterOn collectionNameFilterOff privateCollectionFilteredDetailReturnFocus"
-          - group: Collection operator review name and filtered return WebKit
-            engine: webkit
-            mode: app
-            suites: "webkitCollectionNameFilterOn webkitPrivateCollectionFilteredDetailReturnFocus"
-          - group: Collection operator review older return and withdrawal Chromium
-            engine: chromium
-            mode: app
-            suites: "privateCollectionOlderPhotoReturnAcrossAccounts privateCollectionOlderPhotoWithdrawalOnReturn"
-          - group: Collection navigation operator evidence policies
+            suites: "webkitInsta360X5CreatorViewerNoSource"
+          - group: Reviewed action camera and parent readiness policies
             engine: none
             mode: policy
             suites: ""
-          - group: Paired native review navigation sources
+          - group: Paired native action camera sources
             engine: none
             mode: native
             suites: ""
@@ -57,11 +45,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 272 exact pinned synthetic source verifications
+      - name: Replay 273 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 7bcb8cc0e097a7b5a9147de00f03d43b2c137be2dbd953739796a5d1242bc78e --count 272
+          python3 bbt-ci/replay/replay.py --sha256 25535c0412890a9cbafe15ce0049f10e5a38b9320a0381b1ae04b147b7d04463 --count 273
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -78,13 +66,17 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify collection navigation operator evidence policies
+      - name: Verify reviewed action camera and parent readiness policies
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-assess-pilot-flag-plan.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-owner-profile-posts.mjs scripts/test-collection-picker-focus.mjs scripts/test-collection-photo-search.mjs scripts/test-collection-name-filter.mjs scripts/test-photo-grid-tap.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
+          node scripts/validate-catalog-data.js
+          node scripts/sync-upload-catalog-starter.mjs --check
+          node scripts/reviewed-catalog-baseline.mjs --check
+          node scripts/build-reviewed-parent-readiness.mjs --check
+          node --test scripts/test-reviewed-action-camera-parents.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs scripts/test-reviewed-lens-parents.mjs scripts/test-reviewed-meta-smart-eyewear.mjs
           npx --no-install tsc --noEmit
-      - name: Verify actual collection and owner navigation review flows
+      - name: Verify actual GoPro and Insta360 creator viewer paths
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
@@ -110,7 +102,7 @@ jobs:
             export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
           fi
           node --test scripts/test-browser-peripheral-marked-model.mjs
-      - name: Verify exact paired native review navigation sources
+      - name: Verify exact paired native action camera sources
         if: matrix.mode == 'native'
         timeout-minutes: 12
         env:
@@ -128,4 +120,4 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install expo export --platform ios --platform android --dump-sourcemap --output-dir "$RUNNER_TEMP/penchant-native"
-          node --input-type=module -e 'import {verifyNativeExportSources as verify} from "./scripts/verify-native-export-sources.mjs"; await verify(process.argv[1],["app/(tabs)/profile.tsx","components/ProfileCollections.tsx","components/CollectionOverview.tsx","components/CollectionNameFilter.tsx","components/CategorySearchBar.tsx","components/SavedListControls.tsx","components/OwnerPostsPanel.tsx","components/ProductGrid.tsx","components/CollectionNativeDrag.tsx","hooks/use-listing-return-focus.ts","hooks/useOlderCollectionPhotos.ts","hooks/use-public-wall-gestures.ts","lib/collectionNameFilter.ts","lib/collectionPhotoSearch.ts","lib/collectionPublicTerms.ts","lib/nativeCollectionDrag.ts"],process.cwd(),{onlyPlatforms:["ios","android"]}); console.log("Sixteen exact paired native review navigation sources verified.");' "$RUNNER_TEMP/penchant-native"
+          node --input-type=module -e 'import {verifyNativeExportSources as verify} from "./scripts/verify-native-export-sources.mjs"; await verify(process.argv[1],["lib/creatorTaggedFitnessBrowse.ts","lib/uploadCatalog.ts"],process.cwd(),{onlyPlatforms:["ios","android"]}); console.log("Two exact paired native action camera sources verified.");' "$RUNNER_TEMP/penchant-native"

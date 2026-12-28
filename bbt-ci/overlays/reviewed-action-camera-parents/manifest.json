@@ -1,0 +1,68 @@
+{
+  "sourceCommit": "52eea48241dec7dabc9c00b01aa484f5a18ea49f",
+  "baseSource": "b6c43e4e58925a16cddbc9363d7120c5bd8fe37f",
+  "baseOverlaySha256": "3e0d8a1d14261216b7aee80cf372c58f3779a5eed33e1ab427f7c6f8a605bb18",
+  "patchSha256": "8f8f60c8da5d927ae262a92740f5e8907e26af308349b53244307a13e3c228a5",
+  "files": [
+    {
+      "path": "catalog-data/electronics/gopro.json",
+      "beforeSha256": "5adc5bbec3c173a20f7f91b3de78e453a9c39db2fda19261875b79d096607192",
+      "afterSha256": "d3f79ab112447de658425b6b5bf353bb56472ca1a156f04cc21803883c6327d8"
+    },
+    {
+      "path": "catalog-data/electronics/zz-batch-2/insta360.json",
+      "beforeSha256": "ba79aee0e42f12eb9498c3b838e079c36de80f1ad704c9189682f34fa2934a1c",
+      "afterSha256": "a11a8e2a0665a2b09220aa1174dc07f5f02fdff6b1676fda5c1b0ffce06c59d9"
+    },
+    {
+      "path": "docs/reviewed-action-camera-parents.md",
+      "beforeSha256": null,
+      "afterSha256": "5b4282f4a76891cfe4b2a0010f99651d96df3c593ee5b9a713590f851a0f8978"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "aa1e7469b069550e79a5ac8a45f387e1726a2c921db7ec17c6198e4a3da507a7",
+      "afterSha256": "6b2ede81f6e494d0180970f31fe88dcd1c2ef13ae1cc75c54d9b1312f4c7252a"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "54a34183c81f5a8040b53e23d68d821171bf292082ef9bbc4dbae41f3e1c554a",
+      "afterSha256": "3711bbf1c61431a5554074a027126d7e51b1662481681d919abc39820ffdd5ee"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "d036a09a0237c800bd61507e61bcabe0c70443dccf0f0d2f750a709a4b7f983a",
+      "afterSha256": "725943cc6ed1a67fd2a16f95ad690865c3affd1fc67e21d4efa0b2c5bc8aa836"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "af49fb7ee4809282b70ec0ad751dfd6e72ae30e7149cf3f3c6c24c506d05cf0a",
+      "afterSha256": "bbf8e8dd72e6a58ff8c5130678d9422cd3fc3efa0020e00048ee85b066b4581f"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "ff3edafe6598550b55296c24095c24e6196ef0f930394b4bc1f5816dca5f2dba",
+      "afterSha256": "80aa236cd8e3773c46f5313f2875a145e3e1887306d33dd2ea2961cc1dc9c9a1"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "8064ae225965c0766ad71c5f8485508ffe2cded234bbc7a6abe2cdb77a02aaa2",
+      "afterSha256": "6b3512fe175bfd4d6cb943c5d90b4fada09ae97233128de02310ee2c380f7982"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "a23b852c1c005b8f4c9847ee486813dcc8c8aeabcbb77ed7c3bac810bd8ca6f7",
+      "afterSha256": "e51cd7f7cfb5675ae9495b53477042bf214b2f1237aa4594995be0dd37a2a705"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "eadc5df743293b1e1a0a18f9709e9a2adbe319fef5c2a746fa540a6094e1ce55",
+      "afterSha256": "99ab0f4ec584ac5500f1e83c1da841c63ffb2fbe5742b57106e705f484c9d1a9"
+    },
+    {
+      "path": "scripts/test-reviewed-action-camera-parents.mjs",
+      "beforeSha256": null,
+      "afterSha256": "af7fbbfec248800c3b93f587a98e2f25e7a7941d13c0ed7ecd558641b622665a"
+    }
+  ]
+}
