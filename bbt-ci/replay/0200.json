@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 363,
+    "name": "Verify bounded angular retail-barcode ambiguity sweep",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/angled-barcode-sweep\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"576b8a7192f6224a627ce33f193b440b4ca896b4\" and m[\"baseSource\"]==\"87f20a919db26c9fdd0838668358251fa7291574\"\nassert m[\"baseOverlaySha256\"]==\"727f35ddfb6bf74be02fcda8df4b7a0e53b50093c326fd01f60b0c8f0803fbfb\"\nassert len(m[\"files\"])==7 and sha(patch)==m[\"patchSha256\"]==\"645fdbc4d227b63b7362346b63ac676e726af917a244cdbbe17399a860b29361\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact bounded angular retail-barcode ambiguity sweep overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "0c24637f457f685ebc951048668f508ee782917fbf95c975c682143833b2c293"
+  }
+]

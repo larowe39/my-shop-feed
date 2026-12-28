@@ -1,0 +1,296 @@
+diff --git a/docs/local-barcode-angular-sweep.md b/docs/local-barcode-angular-sweep.md
+new file mode 100644
+index 00000000..805f6808
+--- /dev/null
++++ b/docs/local-barcode-angular-sweep.md
+@@ -0,0 +1,27 @@
++# Bounded local angular barcode sweep
++
++A short barcode rotated within a photo can be invisible to ordinary
++horizontal and quarter-turn rows. A second rotated code could therefore be
++missed beside a readable upright symbol. Synthetic JPEGs reproduced both
++failures before this change.
++
++The same existing local UPC-A/EAN-13 decoder now samples ten additional
++fixed orientations, directly from clipped measured luminance lines.
++Two separate lines in the same orientation are required to confirm a
++new angular proposal; a competing unconfirmed candidate or exhausted
++budget fails closed. No padding, synthetic quiet zone, general visual
++model, provider request, image upload for lookup, or guessed product
++identity is introduced. The existing deadline remains bounded, including
++the ambiguity passes; barcode review still requires the exact catalog
++lookup and deliberate acceptance. It is not arbitrary-object recognition.
++
++Generated pixels exercise short tilted labels, both directions, ambiguous
++upright-plus-tilted labels, repeated identity, clipped input, invalid
++checksum and existing unrotated, upright and near-edge cases. Actual
++browser fixtures exercise no-code and mixed-code no-read outcomes,
++catalog outage/retry, one exact tag, caption preservation and uploading
++only the original posted photo rather than a separate barcode reference.
++
++These tests do not measure real-world recognition accuracy or iPhone
++performance. The exact native adapter/source-map check is not physical
++device verification. No Staging/production flag or deployment changes.
+diff --git a/lib/localRetailBarcodeJpeg.ts b/lib/localRetailBarcodeJpeg.ts
+index 21cffe07..6a9ce463 100644
+--- a/lib/localRetailBarcodeJpeg.ts
++++ b/lib/localRetailBarcodeJpeg.ts
+@@ -56,41 +56,85 @@ export async function scanPreparedRetailJpeg(
+       error instanceof zxing.NotFoundException || error instanceof zxing.ChecksumException || error instanceof zxing.FormatException;
+     const addCode = (code:string) => { if (catalogTradeItemForms(code).length) codes.add(code); };
+     const unconfirmed=new Set<string>();
++    // The row reader sees only sampled original luminance. Require two
++    // separate scan lines for an angular proposal, and reuse the same
++    // alternate-code/suffix rules as an ordinary sweep.
++    const reader=new zxing.EAN13Reader();
++    const scanRow=(row:InstanceType<typeof zxing.BitArray>, columns:number, y:number,
++      propose:(code:string,position:number)=>void) => {
++      for(let turn=0;turn<2;turn++){
++        if(stop())return;
++        if(turn===1)row.reverse();
++        try{
++          const result=reader.decodeRow(y,row);
++          propose(result.getText(),y);
++          if(stop())return;
++          const point=result.getResultPoints()?.[1]?.getX();
++          if(typeof point!=="number"||!Number.isFinite(point))continue;
++          const lastBar=row.getNextSet(Math.max(0,Math.floor(point)));
++          const start=row.getNextUnset(lastBar);
++          if(start<0 || start>=columns || columns-start<95)continue;
++          const tail=new zxing.BitArray(columns-start);
++          for(let bit=0;bit<columns-start;bit++)if(row.get(start+bit))tail.set(bit);
++          try{propose(reader.decodeRow(y,tail).getText(),y);}catch(error){if(!expectedMiss(error))throw error;}
++        }catch(error){if(!expectedMiss(error))throw error;}
++      }
++    };
++    const rowEvidence=()=>{
++      const evidence=new Map<string,number>();
++      return (code:string,position:number)=>{
++        if(!catalogTradeItemForms(code).length||codes.has(code))return;
++        const earlier=evidence.get(code);
++        if(earlier!==undefined&&earlier!==position){codes.add(code);unconfirmed.delete(code);}
++        else {evidence.set(code,position);unconfirmed.add(code);}
++      };
++    };
+     const sweep = (image:InstanceType<typeof zxing.RGBLuminanceSource>, columns:number, rows:number) => {
+       if(columns < 95 || rows < 1) return;
+       const bitmap=new zxing.BinaryBitmap(new zxing.HybridBinarizer(image));
+-      const reader=new zxing.EAN13Reader();
+       let row=new zxing.BitArray(columns);
+-      const evidence=new Map<string,number>();
+-      const propose=(code:string,y:number)=>{
+-        if(!catalogTradeItemForms(code).length || codes.has(code))return;
+-        const earlier=evidence.get(code);
+-        if(earlier!==undefined&&earlier!==y){codes.add(code);unconfirmed.delete(code);}
+-        else {evidence.set(code,y);unconfirmed.add(code);}
+-      };
++      const propose=rowEvidence();
+       for(const y of barcodeSweepRows(rows)){
+         if(stop())return;
+         try { row=bitmap.getBlackRow(y,row); } catch(error) { if(expectedMiss(error))continue;throw error; }
+-        for(let turn=0;turn<2;turn++){
++        scanRow(row,columns,y,propose);
++      }
++    };
++    // A tilted, short label can be missed by both horizontal and vertical
++    // rows, including beside a readable upright label. Sample bounded
++    // clipped diagonal lines directly from the original luminance plane;
++    // never synthesize a quiet zone outside the photo, rescale an image,
++    // or treat a single diagonal decode as a confirmed code. All passes
++    // share the original deadline and cancellation.
++    const angularSweep=(degrees:number)=>{
++      const radians=degrees*Math.PI/180,dx=Math.cos(radians),dy=Math.sin(radians);
++      const nx=-dy,ny=dx,cx=(width-1)/2,cy=(height-1)/2;
++      const extent=Math.abs(nx)*cx+Math.abs(ny)*cy;
++      const span=extent*2;
++      const n=Math.min(MAX_SWEEP_ROWS,Math.max(8,Math.ceil(span/12)));
++      const propose=rowEvidence();
++      for(let i=0;i<n;i++){
++        const midpoint=-extent+(i+.5)*span/n;
++        for(const offset of [midpoint-1,midpoint+1]){
+           if(stop())return;
+-          if(turn===1)row.reverse();
+-          try{
+-            const result=reader.decodeRow(y,row);
+-            propose(result.getText(),y);
+-            if(stop())return;
+-            // If two upright symbols share one row, reversing alone won't
+-            // find the second. Scan a suffix starting at the actual white
+-            // run after the decoded guard, with its existing quiet zone.
+-            // Never fill, pad, crop into, or synthesize measured bars.
+-            const point=result.getResultPoints()?.[1]?.getX();
+-            if(typeof point!=="number"||!Number.isFinite(point))continue;
+-            const lastBar=row.getNextSet(Math.max(0,Math.floor(point)));
+-            const start=row.getNextUnset(lastBar);
+-            if(start<0 || start>=columns || columns-start<95)continue;
+-            const tail=new zxing.BitArray(columns-start);
+-            for(let bit=0;bit<columns-start;bit++)if(row.get(start+bit))tail.set(bit);
+-            try{propose(reader.decodeRow(y,tail).getText(),y);}catch(error){if(!expectedMiss(error))throw error;}
+-          }catch(error){if(!expectedMiss(error))throw error;}
++          const ox=cx+nx*offset,oy=cy+ny*offset;
++          const tx=[-ox/dx,(width-1-ox)/dx].sort((a,b)=>a-b);
++          const ty=[-oy/dy,(height-1-oy)/dy].sort((a,b)=>a-b);
++          const start=Math.ceil(Math.max(tx[0],ty[0])),end=Math.floor(Math.min(tx[1],ty[1]));
++          const count=end-start+1;
++          if(count<95||count>Math.ceil(Math.hypot(width,height)))continue;
++          const line=new Uint8ClampedArray(count);
++          let complete=true;
++          for(let k=0;k<count;k++){
++            const t=start+k,x=Math.round(ox+dx*t),y=Math.round(oy+dy*t);
++            if(x<0||x>=width||y<0||y>=height){complete=false;break;}
++            line[k]=luminance[y*width+x];
++          }
++          if(!complete)continue;
++          try {
++            const bitmap=new zxing.BinaryBitmap(new zxing.HybridBinarizer(new zxing.RGBLuminanceSource(line,count,1)));
++            scanRow(bitmap.getBlackRow(0,new zxing.BitArray(count)),count,2*i+(offset>midpoint?1:0),propose);
++          } catch(error){if(!expectedMiss(error))throw error;}
+         }
+       }
+     };
+@@ -130,6 +174,7 @@ export async function scanPreparedRetailJpeg(
+       }
+       collect(quarterTurn, height, width);
+     }
++    for(const degrees of [15,-15,30,-30,45,-45,60,-60,75,-75]){if(stop())break;angularSweep(degrees);}
+     stop();
+     // One added scan row alone is not enough to propose an exact product.
+     // If it suggested an unresolved alternate, don't silently return one code.
+diff --git a/scripts/fixtures/retail-barcode-jpeg.mjs b/scripts/fixtures/retail-barcode-jpeg.mjs
+index c6e65f15..31ed908f 100644
+--- a/scripts/fixtures/retail-barcode-jpeg.mjs
++++ b/scripts/fixtures/retail-barcode-jpeg.mjs
+@@ -70,3 +70,19 @@ export function placedLabels(labels, width=1000,height=1000,turn=false) {
+   }
+   return new Uint8Array(jpeg.encode({width:height,height:width,data:rotated},95).data);
+ }
++
++// Generated barcode rasters at arbitrary angles, on a blank synthetic field.
++// Only original painted pixels are sampled by the reader; deliberately
++// clipped specimens can exercise missing bars/quiet-zone handling.
++export function placedAngledLabels(labels,width=800,height=800){
++ const data=Buffer.alloc(width*height*4,255);
++ for(const {code,cx,cy,module=3,h=50,angle=0} of labels){
++  const bits=strip(code),w=bits.length*module,radians=angle*Math.PI/180,c=Math.cos(radians),s=Math.sin(radians);
++  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
++   const dx=x-cx,dy=y-cy,u=c*dx+s*dy+w/2,v=-s*dx+c*dy+h/2;
++   if(u<0||u>=w||v<0||v>=h||bits[Math.floor(u/module)]!=="1")continue;
++   const i=(y*width+x)*4;data.fill(0,i,i+3);
++  }
++ }
++ return new Uint8Array(jpeg.encode({width,height,data},95).data);
++}
+diff --git a/scripts/fixtures/web-real-retail-barcode.mjs b/scripts/fixtures/web-real-retail-barcode.mjs
+index 5b094f2b..4e062120 100644
+--- a/scripts/fixtures/web-real-retail-barcode.mjs
++++ b/scripts/fixtures/web-real-retail-barcode.mjs
+@@ -2,7 +2,7 @@ import {fixturePhotoPublishCore} from "./fixture-photo-publish-core.mjs";
+ import assert from "node:assert/strict";
+ import {readFile} from "node:fs/promises";
+ import {Buffer} from "node:buffer";
+-import {strip,synthetic,twoLabels} from "./retail-barcode-jpeg.mjs";
++import {strip,synthetic,twoLabels,placedAngledLabels} from "./retail-barcode-jpeg.mjs";
+ import {catalogTradeItemForms} from "../../lib/catalogTradeItemCode.ts";
+ 
+ export async function exerciseRealWebBarcode({page,origin,testerEmail,testerPassword,mode,creatorId,publishedId,avatar}){
+@@ -61,8 +61,9 @@ export async function exerciseRealWebBarcode({page,origin,testerEmail,testerPass
+   await text("Photo Ready").waitFor();
+  };
+  const noCode=synthetic("0".repeat(119));
+- const valid=synthetic(strip("0"+model.upc),true);
+- const multiple=twoLabels("0"+model.upc,"0"+kit.upc,"side");
++ const angular=process.env.PENCHANT_SMOKE_ANGLED_BARCODE==="1";
++ const valid=angular?placedAngledLabels([{code:"0"+model.upc,cx:400,cy:400,angle:-30}]):synthetic(strip("0"+model.upc),true);
++ const multiple=angular?placedAngledLabels([{code:"0"+model.upc,cx:400,cy:160,angle:0},{code:"0"+kit.upc,cx:400,cy:530,angle:30}]):twoLabels("0"+model.upc,"0"+kit.upc,"side");
+  await pick("label.jpg",noCode,"image/jpeg");
+  assert.deepEqual([reads,storage,posts],[0,0,0]);
+  if(mode==="off"){assert.equal(await scan.count(),0);assert.equal(await button("Choose a separate barcode photo").count(),0);return;}
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 023f1579..18122847 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -202,6 +202,8 @@ const baseSuites = Object.freeze({
+   realWebLocalReviewedFoodBarcodeOff:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-local-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebVariantBarcodePublish:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebVariantBarcodeOff:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  realWebAngledBarcodePhotoPublish:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"on",PENCHANT_SMOKE_ANGLED_BARCODE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitAngledBarcodePhotoPublish:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"on",PENCHANT_SMOKE_ANGLED_BARCODE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebBarcodePhotoPublish:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebBarcodeFallback:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"fallback",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebBarcodeOff:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-local-retail-barcode-jpeg.mjs b/scripts/test-local-retail-barcode-jpeg.mjs
+index 841a21c6..401e8624 100644
+--- a/scripts/test-local-retail-barcode-jpeg.mjs
++++ b/scripts/test-local-retail-barcode-jpeg.mjs
+@@ -1,6 +1,6 @@
+ import assert from "node:assert/strict";
+ import { test } from "node:test";
+-import { strip, synthetic, twoLabels, placedLabels } from "./fixtures/retail-barcode-jpeg.mjs";
++import { strip, synthetic, twoLabels, placedLabels, placedAngledLabels } from "./fixtures/retail-barcode-jpeg.mjs";
+ import { reviewRecognizedDevicePhoto } from "../lib/localPhotoRecognition.ts";
+ import { scanPreparedRetailJpeg, barcodeSweepRows } from "../lib/localRetailBarcodeJpeg.ts";
+ 
+@@ -100,3 +100,43 @@ test("an exhausted scan budget fails closed instead of returning early single-co
+   assert.deepEqual(await scanPreparedRetailJpeg(jpg),{printedCodes:[],failure:"unavailable"});
+  }finally{mock.mock.restore();}
+ });
++
++test("bounded angular samples recover short tilted UPC/EAN labels beside measured blank margins",async()=>{
++ for(const angle of [15,-15,22,-28,35,45,-60,75]){
++  const jpg=placedAngledLabels([{code:ean,cx:400,cy:400,angle}]);
++  assert.deepEqual(await scanPreparedRetailJpeg(jpg),{printedCodes:[ean]},"angle "+angle);
++ }
++});
++test("an upright code may not hide a separate tilted retail code; repeated identity is not ambiguity",async()=>{
++ const upright={code:ean,cx:400,cy:160,angle:0},diagonal={code:"0012345678905",cx:400,cy:530,angle:30};
++ for(const angle of [15,-30,45,60]){
++  const r=await scanPreparedRetailJpeg(placedAngledLabels([upright,{...diagonal,angle}]));
++  assert.deepEqual(new Set(r.printedCodes),new Set([ean,diagonal.code]),"mixed angle "+angle);
++ }
++ assert.deepEqual(await scanPreparedRetailJpeg(placedAngledLabels([upright,{...diagonal,code:ean}])),{printedCodes:[ean]});
++});
++test("angular samples never fill missing bars or accept an invalid checksum",async()=>{
++ const label={code:ean,cx:400,cy:400,angle:30};
++ for(const input of [placedAngledLabels([{...label,cx:30,cy:60}]),placedAngledLabels([{...label,code:ean.slice(0,-1)+"0"}]),placedAngledLabels([])]){
++  const out=await scanPreparedRetailJpeg(input);assert.deepEqual(out.printedCodes,[]);
++ }
++ const upright={code:ean,cx:400,cy:150,angle:0},bad={...label,cy:540,code:"0012345678900"};
++ assert.deepEqual(await scanPreparedRetailJpeg(placedAngledLabels([upright,bad])),{printedCodes:[ean]});
++});
++
++test("a deadline during remaining ambiguity sweeps cannot return an early upright match",async t=>{
++ const jpg=synthetic(strip(ean));let calls=0;
++ const mock=t.mock.method(Date,"now",()=>++calls<500?1000:4000);
++ try{
++  assert.deepEqual(await scanPreparedRetailJpeg(jpg),{printedCodes:[],failure:"unavailable"});
++  assert.ok(calls>=500);
++ }finally{mock.mock.restore();}
++});
++test("a cancelled angular pass cannot return a stale code",async t=>{
++ const jpg=synthetic(strip(ean)),controller=new AbortController();let calls=0;
++ const mock=t.mock.method(Date,"now",()=>{if(++calls===500)controller.abort();return 1000;});
++ try{
++  assert.deepEqual(await scanPreparedRetailJpeg(jpg,controller.signal),{printedCodes:[]});
++  assert.ok(controller.signal.aborted);
++ }finally{mock.mock.restore();}
++});
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index 149e14f8..854d24de 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1702,3 +1702,15 @@ test("owner gallery interaction return checks isolate both browser engines",()=>
+   assert.equal(e.PENCHANT_SMOKE_WEBKIT_APP,name.startsWith("webkit")?"1":undefined);
+  }
+ });
++
++test("angled barcode photo journeys use the bounded local reader in both actual web engines",()=>{
++ for(const name of ["realWebAngledBarcodePhotoPublish","webkitAngledBarcodePhotoPublish"]){
++  const env=environmentForCheck({PENCHANT_SMOKE_ANGLED_BARCODE:"hostile",EXPO_PUBLIC_SUPABASE_URL:"hosted"},name);
++  assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);
++  assert.equal(env.PENCHANT_SMOKE_ANGLED_BARCODE,"1");
++  assert.equal(env.PENCHANT_SMOKE_WEB_RETAIL_BARCODE,"on");
++  assert.equal(env.PENCHANT_SMOKE_ACCOUNT_GATE,"1");
++  assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,name.startsWith("webkit")?"1":undefined);
++ }
++ assert.equal(environmentForCheck({PENCHANT_SMOKE_ANGLED_BARCODE:"1"},"realWebBarcodePhotoPublish").PENCHANT_SMOKE_ANGLED_BARCODE,undefined);
++});

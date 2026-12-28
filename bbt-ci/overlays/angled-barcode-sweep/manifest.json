@@ -1,0 +1,43 @@
+{
+  "sourceCommit": "576b8a7192f6224a627ce33f193b440b4ca896b4",
+  "baseSource": "87f20a919db26c9fdd0838668358251fa7291574",
+  "baseOverlaySha256": "727f35ddfb6bf74be02fcda8df4b7a0e53b50093c326fd01f60b0c8f0803fbfb",
+  "patchSha256": "645fdbc4d227b63b7362346b63ac676e726af917a244cdbbe17399a860b29361",
+  "files": [
+    {
+      "path": "docs/local-barcode-angular-sweep.md",
+      "beforeSha256": null,
+      "afterSha256": "9c74176698a38ae5eff992f0746746489dab4f66ab49479742c1fd02b6cd715f"
+    },
+    {
+      "path": "lib/localRetailBarcodeJpeg.ts",
+      "beforeSha256": "689b8ac83e4030bf20957c344b72f1d7ea3dd0cb9214de818044901f76c7ef7f",
+      "afterSha256": "c9f28aee4552b343e39af65176668417c13f40ee590fd065bda7e060b1862301"
+    },
+    {
+      "path": "scripts/fixtures/retail-barcode-jpeg.mjs",
+      "beforeSha256": "7d728bb651adea992cf05a1fa79b7374dfc90bb0808182477f6b1e075beb7eb3",
+      "afterSha256": "65db765d1b07322f3e2ab20206321c43dc184fe24e7975390000123a1e7bfc3e"
+    },
+    {
+      "path": "scripts/fixtures/web-real-retail-barcode.mjs",
+      "beforeSha256": "846dba54fbb277ec6260beedc9025c9de87e8fd0d8c238cb794188b704ba9f7d",
+      "afterSha256": "00aef0fd332e1dbc487a041148763e362f109c46e9a5d95dacbacf86ceacd902"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "c905ca6758be6d36daec382ecd91ff078f632473e571933628aa69081f40b4c1",
+      "afterSha256": "91f3bbc47656df74c8335b5c0f92b4c98f6eab721c60809691a3fbd2c9648570"
+    },
+    {
+      "path": "scripts/test-local-retail-barcode-jpeg.mjs",
+      "beforeSha256": "e3494eb5f8d8d3a9fcfaadcc9d380b39ad77702ee296b386421e4916595ab56d",
+      "afterSha256": "3ccc1cd47cb64dc48d6aaa4966d526fb18575994907bce52b3ac433b55c190a4"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "1be201b895418aa0342cff9cfe4fffe4767a8cb160ec5d9d5812d6f7ef73b808",
+      "afterSha256": "2fc3c9f21adc1a30cdd4bb4a7927fc20d935dcad9a6a8a24076b27ea26c633f9"
+    }
+  ]
+}
