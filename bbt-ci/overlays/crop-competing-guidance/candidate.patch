@@ -1,0 +1,41 @@
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 020e0103f00309dade1de9375c471ff9c35279b8..ea06ff557267257ef99412516b3c97d0b5236db3 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -22430,7 +22430,14 @@ test(discoveryPhotoRecovery
+           await crop.getByRole("button", { name: "Read this label crop privately", exact: true }).click();
+           await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
+           assert.equal(await apply.count(), 0, "the full synthetic photo shows two competing brands");
+-          await visibleText("Text was detected, but no reviewed product matched confidently. Review extracted words or type the details.").waitFor();
++          // The stronger reviewed-maker veto now explains this exact competing
++          // pair, rather than the generic unreviewed-text outcome. Both prior
++          // and current exact checkout report this copy before any crop change.
++          await visibleText("Printed names were uncertain or competing. Enter product details yourself.").waitFor();
++          assert.equal(await brand.inputValue(), "", "no competing maker has been applied");
++          assert.equal(await caption.inputValue(), postTitle, "the original caption is unchanged");
++          assert.equal(publishWrites, 0, "the full-photo read cannot publish");
++          await visibleText("Photo Ready").waitFor();
+           await dimension("width").fill("60");
+           await crop.getByRole("button", { name: "Read this label crop privately", exact: true }).click();
+           if (localWebLabelElectronics) await visibleText("Suggested from the label: EOS R10 · Electronics. No product link will be added.").waitFor();
+diff --git a/scripts/test-local-web-label-input.mjs b/scripts/test-local-web-label-input.mjs
+index e4229a11c91911b3c7d1c52bd723f7ca78247347..2a446dab7e3b43c58cadb77636c7a247a1a1fcc4 100644
+--- a/scripts/test-local-web-label-input.mjs
++++ b/scripts/test-local-web-label-input.mjs
+@@ -96,6 +96,16 @@ test("competing reviewed printed maker diagnosis is bounded and non-identifying"
+  const help=localLabelNoMatchHelp["competing-maker"];assert.match(help,/uncertain or competing/);assert.doesNotMatch(help,/RED BULL|LL BEAN|confidence/i);
+  assert.equal(localLabelNoMatchReason([{text:"REDBULL",confidence:.98},{text:"ZERO",confidence:.98}]),"unreviewed-match");
+ });
++test("the exact full-photo crop fixture pairs give competing guidance without an automatic or manual product",async()=>{
++ const {localLabelNoMatchReason,localLabelNoMatchHelp,localWebLabelSuggestion,localAutomaticLabelPick}=await import("../lib/localWebLabelSuggestion.ts");
++ for(const words of [["RED BULL","ENERGY DRINK","NIKE"],["CANON","EOS R10","SONY"]]){
++  const evidence=words.map(text=>({text,confidence:.98}));
++  assert.equal(localLabelNoMatchReason(evidence),"competing-maker");
++  assert.equal(localLabelNoMatchHelp[localLabelNoMatchReason(evidence)],"Printed names were uncertain or competing. Enter product details yourself.");
++  assert.equal(localWebLabelSuggestion(evidence),null);
++  assert.equal(localAutomaticLabelPick(evidence),null);
++ }
++});
+ test("malformed coordinator receipts cannot erase competing label evidence or become automatic picks",async()=>{
+  const previous={Worker:globalThis.Worker,location:globalThis.location};let reply,terminated=0;
+  globalThis.location=new URL("http://127.0.0.1:1234");

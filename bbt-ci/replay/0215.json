@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 378,
+    "name": "Crop competing maker guidance",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/crop-competing-guidance\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"166a0d9789a73bd2c727d82c68a54e5f93cb9bb5\" and m[\"baseSource\"]==\"0fb0402bd8b0889cd81b1010e65b3c42a641b664\"\nassert m[\"baseOverlaySha256\"]==\"b2ee6c87f6eff8ff47674a9ae9de26ac7ffc5db5c56469561bdc0375581ee2b8\"\nassert len(m[\"files\"])==2 and sha(patch)==m[\"patchSha256\"]==\"2054a5364290ff054c343d5b88f155aff9040dad83fddc4e21ebdba283fa377d\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact Crop competing maker guidance overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "fe38a906553d12b3f202da0eb72feef8f72c8b43edd65ac9efa18658974b0e88"
+  }
+]

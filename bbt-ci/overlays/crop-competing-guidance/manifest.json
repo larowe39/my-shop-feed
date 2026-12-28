@@ -1,0 +1,18 @@
+{
+  "sourceCommit": "166a0d9789a73bd2c727d82c68a54e5f93cb9bb5",
+  "baseSource": "0fb0402bd8b0889cd81b1010e65b3c42a641b664",
+  "baseOverlaySha256": "b2ee6c87f6eff8ff47674a9ae9de26ac7ffc5db5c56469561bdc0375581ee2b8",
+  "patchSha256": "2054a5364290ff054c343d5b88f155aff9040dad83fddc4e21ebdba283fa377d",
+  "files": [
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "c275b594934b7ef8a3d82037778c2e2f7003254f28db4f09c4ca9af0b7f14c9e",
+      "afterSha256": "f62086cf80ee4592da0471ca653efd7e7e25326a1f68d005127fdf3c513af84b"
+    },
+    {
+      "path": "scripts/test-local-web-label-input.mjs",
+      "beforeSha256": "60e44b80f745600f74579872c5cc4a65951bdabbdab8be31cee71e958742f108",
+      "afterSha256": "4c8ace5a47afacaccf6f312dd6314937b280740c111e04c4dc86e86649f47f7d"
+    }
+  ]
+}
