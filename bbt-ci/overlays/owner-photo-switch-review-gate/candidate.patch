@@ -1,0 +1,176 @@
+diff --git a/scripts/assess-pilot-flag-plan.mjs b/scripts/assess-pilot-flag-plan.mjs
+index 8707536c..65cdb60e 100644
+--- a/scripts/assess-pilot-flag-plan.mjs
++++ b/scripts/assess-pilot-flag-plan.mjs
+@@ -273,6 +273,9 @@ export const featurePlan=Object.freeze({
+   localReviewedFoodBarcode:{flags:[...composer,f("LOCAL_WEB_RETAIL_BARCODE"),f("INDEXED_VARIANT_BARCODE"),f("LOCAL_REVIEWED_FOOD_BARCODE")],platforms:["web"],meta:["retail_barcode_catalog_index_verified","retail_barcode_variant_indexes_verified"],check:"Physical Safari: all four exact indexes return no match for a known local package; explicit unlinked starter review only. A live match wins; outage, ambiguity, invalid or unknown codes never offer a local suggestion. Off unchanged."},
+   indexedVariantBarcode:{flags:[...composer,f("INDEXED_VARIANT_BARCODE")],meta:["retail_barcode_catalog_index_verified","retail_barcode_variant_indexes_verified"],check:"Exact code lookup checks both product and variant indexes; conflicting parents or pack sizes are not a match. Verify the selected variant receipt, with no retailer link inferred."},
+   reviewedSnackLabels:{flags:[...label,f("LOCAL_SNACK_LABEL_REVIEW")],platforms:["web"],check:"Physical Safari: exact visible snack maker and distinctive label proposed for explicit review only; more than one product, incomplete flavor, conflicting variant and low confidence abstain. No inferred package size, canonical ID or URL."},
++  ownerEditSafariRecoveryReview:{flags:[...categories,f("CANONICAL_CATEGORY_FUNNEL"),f("PHOTO_PRODUCT_LABEL"),f("CREATOR_LABEL_EDIT_REVIEW"),f("CREATOR_TAGGED_ELECTRONICS_BROWSE"),f("PHOTO_FIRST_RELATED_WALL"),f("CREATOR_LABEL_RELATED_WALL"),f("EXACT_BRAND_SUGGESTION_RANK"),f("PRODUCT_SUGGESTION_RANK"),"EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS","EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT"],platforms:["web"],
++    meta:["creator_product_label_metadata_ready","canonical_tag_edit_shape_ready","staging_photo_upload_metadata_ready","staging_replacement_owner_policy_verified"],
++    check:"Review-only plan for a separately authorized exact disposable physical Safari owner pilot. Confirm same-owner renewed access hides the previous private form and restores the intended draft only after verification; missing or different owner retires it. An earlier dispatched text or photo write requires deliberate current owner readback, never automatic replay; uncertain or unapplied outcomes stay explicit. Held Save, clear, picker, name/link/tag and readback contacts cannot become a new authorization. Fresh keyboard or touch works, original caption and photo remain separate, and a returning viewer has no owner controls. No new flag, hosted write access, device or deployment is authorized by completing this plan."},
+   creatorDraftContactSafariReview:{flags:[...composer,f("PHOTO_PRODUCT_LABEL"),f("EXACT_BRAND_SUGGESTION_RANK"),f("PRODUCT_SUGGESTION_RANK"),f("OFFICIAL_PRODUCT_SOURCE")],platforms:["web"],
+     meta:["creator_product_label_metadata_ready"],
+     check:"Separately authorized physical Safari creator rehearsal: hold a caption, manual name, linked maker, linked product, add/replace/remove source; refresh credential or edit the draft before release. Retired contact and late compatibility click do not change the draft or select another row; fresh keyboard and tap work. Original photo/caption and deliberate manual source stay unchanged until explicit acceptance. Verify distinct returning viewer and optional source on/off; no real retailer-confirmed visit, billing, automatic fill, or deployment."},
+diff --git a/scripts/assess-private-pilot-evidence.mjs b/scripts/assess-private-pilot-evidence.mjs
+index 37d074f1..0efec253 100644
+--- a/scripts/assess-private-pilot-evidence.mjs
++++ b/scripts/assess-private-pilot-evidence.mjs
+@@ -120,6 +120,11 @@ export const reviewProfiles=Object.freeze({
+   ninjaHomeCreatorJourney:{features:["creatorTaggedHome","creatorManufacturerModel","creatorHomeCollection"],groups:[],suites:["manufacturerNinjaAirFryerCreatorJourney","manufacturerNinjaFrozenTreatCollectionJourney"],
+     nativeSources:["app/(tabs)/upload.tsx","components/TaggedUploadFields.tsx","lib/reviewedManufacturerModelText.ts","lib/uploadCatalog.ts","app/category/[category].tsx","lib/creatorTaggedFitnessBrowse.ts","hooks/useDiscoveryCatalogPages.ts","lib/olderPublicPhotoLabelHydration.ts","lib/photoProductLabel.ts","app/[id].tsx","components/ProductGrid.tsx","components/FeedSavedPhotoOrganizer.tsx","components/ProfileCollections.tsx","lib/privateCollectionDrop.ts"],device:["physicalNinjaLocalModelConfirmation","physicalNinjaCreatorCategoryViewer","physicalCreatorHomeCollectionHoldDragAndLike","physicalCreatorHomeCollectionAccountIsolation"],nativeDevice:["nativeVisionSwiftCompiledAndLinked","nativeVisionModuleInstalled"]},
+   collectionOverview:{features:["collectionOverview"],groups:[],suites:["collectionOverviewOn","collectionOverviewOff","collectionOverviewGestureJourney"],nativeSources:["components/ProfileCollections.tsx","components/CollectionOverview.tsx","components/SavedListControls.tsx","hooks/useOlderCollectionPhotos.ts","lib/collectionOverview.ts","lib/ownerBoundPhotoRead.ts","lib/feedPagePresentation.ts","app/(tabs)/profile.tsx"],device:["physicalCollectionOverviewCovers","physicalCollectionOverviewOlderAndAccount","physicalCollectionOverviewOff"]},
++  ownerEditSafariRecoveryReview:{features:["ownerEditSafariRecoveryReview"],groups:[],
++    suites:["editKeepNameRetiredContact","webkitEditKeepNameRetiredContact","editKeepSourceRetiredContact","webkitEditKeepSourceRetiredContact","editSaveRetiredContact","webkitEditSaveRetiredContact","editCredentialReadRetry","webkitEditCredentialReadRetry","editCredentialConcurrentConflict","webkitEditCredentialConcurrentConflict","editCredentialOwnerMissing","webkitEditCredentialOwnerMissing","editRetiredInflightApplied","webkitEditRetiredInflightApplied","editRetiredInflightUnapplied","webkitEditRetiredInflightUnapplied","mockReplacementCredentialDraft","webkitMockReplacementCredentialDraft","mockReplacementInflightCredential","webkitMockReplacementInflightCredential","mockReplacementRetiredSave","webkitMockReplacementRetiredSave","mockReplacementRetiredClear","webkitMockReplacementRetiredClear","mockReplacementRetiredChoose","webkitMockReplacementRetiredChoose","mockReplacementPendingPicker","webkitMockReplacementPendingPicker","mockReplacementCheckContact","webkitMockReplacementCheckContact","mockReplacementOwnerSwitch","webkitMockReplacementOwnerSwitch","creatorPostContextEditReview","creatorPostContextAttachViewer","webkitCreatorPostContextAttachViewer","creatorPostContextDetachViewer","webkitCreatorPostContextDetachViewer","mockTaggedReplacementHeldReceipt"],
++    nativeSources:[],
++    device:["physicalOwnerEditCurrentReceipt","physicalOwnerEditConflictAndRetry","physicalOwnerEditMissingOrOtherOwner","physicalOwnerEditRetiredTextContact","physicalOwnerEditInflightTextReceipt","physicalOwnerReplacementLocalDraft","physicalOwnerReplacementRetiredContact","physicalOwnerReplacementInflightReadback","physicalOwnerReplacementChooserAndAccount","physicalOwnerEditViewerAndOptionalDetails"],
++    webDevice:["physicalOwnerEditSafariTouchAndKeyboard"]},
+   creatorDraftContactSafariReview:{features:["creatorDraftContactSafariReview"],groups:[],
+     suites:["optionalCaptionChoiceRetiredContact","webkitOptionalCaptionChoiceRetiredContact","optionalProductNameChoiceRetiredContact","webkitOptionalProductNameChoiceRetiredContact","linkedBrandChoiceRetiredContact","webkitLinkedBrandChoiceRetiredContact","linkedProductChoiceRetiredContact","webkitLinkedProductChoiceRetiredContact","officialSourceAddRetiredContact","webkitOfficialSourceAddRetiredContact","officialSourceReplaceRetiredContact","webkitOfficialSourceReplaceRetiredContact","manualSourceRemoveRetiredContact","webkitManualSourceRemoveRetiredContact","webkitManualSourceRemoveRetiredContactOff","officialProductSourceExplicitPublish","webkitParityOfficialProductSourceExplicitPublish","manualProductNameHandoff","webkitParityManualProductNameHandoff"],
+     nativeSources:[],
+@@ -625,6 +630,18 @@ export const reviewProfiles=Object.freeze({
+   },
+ });
+ const deviceInstructions=Object.freeze({
++  physicalOwnerEditCurrentReceipt:"In the separately authorized disposable Safari owner build, capture unsaved caption and optional details, deliberately renew the same sign-in, and verify the previous private form is withheld until the new owner read is established; only then restore the exact unsaved draft.",
++  physicalOwnerEditConflictAndRetry:"Review controlled disposable conflicting edits and an unavailable read without injecting faults into a live service. The form must require fresh authorized access and deliberate conflict resolution. Record unknown if the case cannot be safely observed.",
++  physicalOwnerEditMissingOrOtherOwner:"With separately authorized disposable sessions only, when the owner listing is unavailable or a different account signs in, confirm prior private caption, preview and write controls are absent. Returning account starts a clean draft.",
++  physicalOwnerEditRetiredTextContact:"Hold a deliberate editable name, retained source, tag confirmation or Save, renew the owner credential before release, and verify the old contact has no effect. Make a fresh deliberate choice; name, link and caption remain independent.",
++  physicalOwnerEditInflightTextReceipt:"In a separately approved controlled disposable rehearsal, verify an earlier text save with an uncertain result requires a current readback. An already applied edit is confirmed without repeating it; an unapplied edit remains a draft for deliberate retry. Do not simulate a hosted outage or call this passed without direct evidence.",
++  physicalOwnerReplacementLocalDraft:"Choose a non-sensitive synthetic replacement photo and change a caption. During renewed owner access hide both; after exact verified access retain the same local bytes and caption. Verify a deliberate clear affects only the local replacement and sends no write.",
++  physicalOwnerReplacementRetiredContact:"On physical Safari, begin Save, Clear, Choose different photo or Check replacement photo; retire the contact by renewed access. A delayed release cannot dispatch or clear. Fresh deliberate touch works only on the current authorized draft.",
++  physicalOwnerReplacementInflightReadback:"Use a separately approved disposable controlled verification of a held earlier replacement outcome. While current access is pending no private draft is exposed. An uncertain receipt requires deliberate current owner readback, preserves the text draft, and never automatically resubmits a replacement; leave unknown if unavailable safely.",
++  physicalOwnerReplacementChooserAndAccount:"Let an earlier chooser return after a renewed same-owner sign-in. Its old result must not change the selected photo; deliberate fresh selection works. Switch between separately authorized disposable owners and verify the old photo, text, receipt and contact never appear.",
++  physicalOwnerEditViewerAndOptionalDetails:"Use another separately authorized disposable viewer to check the same approved photo after explicit owner edit/tag attach or detach. Confirm original image/text where unchanged, optional source review, no unrelated tag or owner controls, and no inferred purchase or billable retailer event.",
++  physicalOwnerEditSafariTouchAndKeyboard:"In actual iPhone Safari, observe physical touch cancellation/late release and, only if available, an external keyboard's explicit fresh action. Desktop Linux WebKit or JS source maps are not physical device proof.",
++
+   physicalQuickSparseWholePhotoAndPrivateRetry:"On a separately authorized exact Safari build, choose a non-sensitive curved printed label. If the initial local read abstains, tap the color action once. Observe one bounded recovery or honest failure; no external photo or OCR transmission, automatic brand/product selection, or repeated read.",
+   physicalQuickSparseBrandOnlyAndPublish:"If a possible manufacturer is offered, review and confirm it deliberately. Product remains separate and optional, no canonical variant/category/source is inferred. Manually choose a supported product only if known, verify original photo and caption, and use the separate authorized disposable viewer to reopen the test post.",
+   physicalQuickSparseCompetingAndRetirement:"Use a non-sensitive synthetic crop with a competing printed maker, then an unknown label. Neither may become an unreviewed product. Replace the photo or sign out during a read; no stale maker or cross-account write may return.",
+@@ -1078,6 +1095,7 @@ const metadataInstructions=Object.freeze({
+   reviewed_fashion_facets_present:"Verify the fashion facets actually exist and match reviewed product identities.",
+   creator_clothing_metadata_ready:"Verify the read-only creator-clothing capability check and column/retirement boundaries.",
+   photo_post_caption_metadata_ready:"Run only the separately authorized exact Staging staging-private-photo-story-readiness.sql. Verify optional text bound, column grants and RLS metadata; actual recipient-visible row and gateway permissions require separate tests.",
++  staging_replacement_owner_policy_verified:"Only after separate approval, review the exact designated Staging owner-only replacement RPC authorization and compare-and-set, private bucket and expected authenticated owner path. Verify any authorized disposable receiver readback, never change policies or deploy to satisfy this metadata gate. No real account or photo, wider viewer permission, or production change.",
+   creator_product_label_metadata_ready:"Verify the read-only product-label capability check and safe unverified label retirement.",
+   local_sparse_label_static_assets_verified:"For the separately authorized exact private candidate, check the pinned static OCR coordinator and distinct same-origin sparse worker using verify-sparse-local-label-assets.mjs. Confirm all assets match, no external provider and no production change; local asset verification alone is not physical Safari evidence.",
+   canonical_tag_edit_shape_ready:"In separately authorized Staging only, use read-canonical-tag-edit-shape.sql. Check exact nullable product/variant references, guarded context column types, authenticated select/update privileges and products RLS. Missing or mismatched means not ready. This metadata is not owner authorization or functional write proof.",
+diff --git a/scripts/fixtures/iphone-beta-backend.mjs b/scripts/fixtures/iphone-beta-backend.mjs
+index b430dc5c..4915bed6 100644
+--- a/scripts/fixtures/iphone-beta-backend.mjs
++++ b/scripts/fixtures/iphone-beta-backend.mjs
+@@ -246,7 +246,7 @@ export function makeBetaBackend({ privatePhoto, historyPhotos = false, searchBro
+           });
+           return true;
+         }
+-        if(privatePhoto?.privateCreatorTagMode==="switch"&&body.email===returnOtherCreatorEmail){
++        if((privatePhoto?.privateCreatorTagMode==="switch"||privatePhoto?.replacementOwnerSwitch===true)&&body.email===returnOtherCreatorEmail){
+           assert.equal(body.password,testerPassword);
+           state.privateCreatorOwnerSignIns=(state.privateCreatorOwnerSignIns??0)+1;
+           const token=[accessToken.split(".")[0],Buffer.from(JSON.stringify({sub:privatePhoto.otherOwner,role:"authenticated",exp:4102444800})).toString("base64url"),"local-fixture-not-a-signature-owner"].join(".");
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 99223e74..8034c324 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -2263,6 +2263,8 @@ const baseSuites = Object.freeze({
+   webkitMockReplacementPendingPicker:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT:"1",PENCHANT_SMOKE_TAGGED_REPLACEMENT:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_REPLACEMENT_CREDENTIAL_DRAFT:"1",PENCHANT_SMOKE_REPLACEMENT_PENDING_PICKER:"1",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   mockReplacementCheckContact:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT:"1",PENCHANT_SMOKE_TAGGED_REPLACEMENT:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_REPLACEMENT_CREDENTIAL_DRAFT:"1",PENCHANT_SMOKE_REPLACEMENT_CHECK_CONTACT:"1",PENCHANT_SMOKE_REPLACEMENT_INFLIGHT_CREDENTIAL:"1",PENCHANT_SMOKE_STAGING_REPLACEMENT_HELD_RECEIPT:"1"},
+   webkitMockReplacementCheckContact:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT:"1",PENCHANT_SMOKE_TAGGED_REPLACEMENT:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_REPLACEMENT_CREDENTIAL_DRAFT:"1",PENCHANT_SMOKE_REPLACEMENT_CHECK_CONTACT:"1",PENCHANT_SMOKE_REPLACEMENT_INFLIGHT_CREDENTIAL:"1",PENCHANT_SMOKE_STAGING_REPLACEMENT_HELD_RECEIPT:"1",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  mockReplacementOwnerSwitch:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT:"1",PENCHANT_SMOKE_TAGGED_REPLACEMENT:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_REPLACEMENT_CREDENTIAL_DRAFT:"1",PENCHANT_SMOKE_REPLACEMENT_OWNER_SWITCH:"1"},
++  webkitMockReplacementOwnerSwitch:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT:"1",PENCHANT_SMOKE_TAGGED_REPLACEMENT:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_REPLACEMENT_CREDENTIAL_DRAFT:"1",PENCHANT_SMOKE_REPLACEMENT_OWNER_SWITCH:"1",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   mockReplacementInflightCredential:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT:"1",PENCHANT_SMOKE_TAGGED_REPLACEMENT:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_REPLACEMENT_CREDENTIAL_DRAFT:"1",PENCHANT_SMOKE_REPLACEMENT_INFLIGHT_CREDENTIAL:"1",PENCHANT_SMOKE_STAGING_REPLACEMENT_HELD_RECEIPT:"1"},
+   webkitMockReplacementInflightCredential:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT:"1",PENCHANT_SMOKE_TAGGED_REPLACEMENT:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_REPLACEMENT_CREDENTIAL_DRAFT:"1",PENCHANT_SMOKE_REPLACEMENT_INFLIGHT_CREDENTIAL:"1",PENCHANT_SMOKE_STAGING_REPLACEMENT_HELD_RECEIPT:"1",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   mockReplacementStorageReceipt:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT:"1",PENCHANT_SMOKE_STAGING_REPLACEMENT_STORAGE_RECEIPT:"1",PENCHANT_SMOKE_TAGGED_REPLACEMENT:"1"},
+diff --git a/scripts/test-assess-private-pilot-evidence.mjs b/scripts/test-assess-private-pilot-evidence.mjs
+index c08c42f7..6558632a 100644
+--- a/scripts/test-assess-private-pilot-evidence.mjs
++++ b/scripts/test-assess-private-pilot-evidence.mjs
+@@ -1731,3 +1731,23 @@ test("creator contact Safari review needs all exact text, catalog and outbound l
+  assert.equal(missing.browserGate.passed,false);assert.equal(missing.deploymentAuthorized,false);
+  for(const platform of ["ios","android"]){const r=assessPrivatePilotEvidence({...options,platform});assert.equal(r.state,"platform-incompatible");assert.equal(r.deploymentAuthorized,false);}
+ });
++
++test("owner edit Safari recovery review requires all exact browser cases plus independently attested private owner and physical checks",()=>{
++ const options={...opts,platform:"web",profiles:["ownerEditSafariRecoveryReview"]};
++ const web=assessPrivatePilotEvidence(options);
++ assert.equal(web.state,"review-blocked");assert.equal(web.deploymentAuthorized,false);assert.equal(web.physicalDeviceIndependentlyVerified,false);
++ assert.equal(web.next.browserSuites.length,38);
++ assert.deepEqual(web.next.metadata,["canonical_tag_edit_shape_ready","creator_product_label_metadata_ready","staging_photo_upload_metadata_ready","staging_replacement_owner_policy_verified"]);
++ for(const name of ["webkitEditRetiredInflightApplied","webkitMockReplacementRetiredChoose","webkitMockReplacementPendingPicker","webkitMockReplacementCheckContact","webkitMockReplacementOwnerSwitch","mockTaggedReplacementHeldReceipt"])assert.ok(web.next.browserSuites.includes(name));
++ for(const name of ["EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS","EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT","EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT","EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_EDIT_REVIEW"])assert.ok(web.plan.proposedFlagNames.includes(name));
++ for(const name of ["EXPO_PUBLIC_PENCHANT_REVIEWED_VIEWER_PHOTOS","EXPO_PUBLIC_PENCHANT_PRIVATE_CLOUD_COLLECTIONS","EXPO_PUBLIC_PENCHANT_LOCAL_WEB_LABEL_AUTO_FILL","EXPO_PUBLIC_PENCHANT_OWNER_POST_REMOVAL"])assert.ok(!web.plan.proposedFlagNames.includes(name));
++ for(const name of ["physicalOwnerEditCurrentReceipt","physicalOwnerEditMissingOrOtherOwner","physicalOwnerReplacementInflightReadback","physicalOwnerEditSafariTouchAndKeyboard"])assert.ok(web.next.physicalDevice.includes(name));
++ assert.equal(web.next.physicalDevice.length,13);
++ assert.ok(Object.values(web.blankAttestationTemplates.device.checks).every(v=>v===null));
++ assert.ok(Object.values(web.blankAttestationTemplates.metadata.checks).every(v=>v===null));
++ const local=assessPrivatePilotEvidence({...options,browserFiles:[browser(web.next.browserSuites)]});
++ assert.equal(local.browserGate.passed,true);assert.equal(local.state,"review-blocked");assert.equal(local.deploymentAuthorized,false);
++ const missing=assessPrivatePilotEvidence({...options,browserFiles:[browser(web.next.browserSuites.filter(x=>x!=="webkitMockReplacementOwnerSwitch"))]});
++ assert.equal(missing.browserGate.passed,false);assert.equal(missing.deploymentAuthorized,false);
++ for(const platform of ["ios","android"]){const r=assessPrivatePilotEvidence({...options,platform});assert.equal(r.state,"platform-incompatible");assert.equal(r.deploymentAuthorized,false);}
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 7a6527db..28f69e47 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -1513,7 +1513,7 @@ test(discoveryPhotoRecovery
+ 
+   const photoFixture = { owner, otherOwner, ownerUrl: photoReplacementSmoke ? oldPhoto : stagingPath(owner), otherUrl: stagingPath(otherOwner), reviewedViewerStatus:reviewedViewerPhotoMode?"approved":null,reviewedViewerLabel:process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_PRODUCT_LABEL==="1"?"Fixture reviewed creator product":null,reviewedViewerStory:process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1"?"Fixture story for the reviewed private photo only.":null,followTarget:reviewedFollowingPrivatePhotoMode||reviewedCreatorWallMode?otherOwner:undefined,reviewedBrandWall:reviewedBrandWallMode,reviewedRelatedWall:!!reviewedRelatedWallMode,
+     reviewedTaggedGallery:reviewedTaggedGalleryMode?{tag:reviewedTaggedCatalogId,wrongTag:reviewedTaggedWrongTag,siblingId:reviewedOlderId,siblingTitle:reviewedOlderTitle,deniedId:scopedPrivateDeniedId,wrongId:reviewedTaggedWrongId,siblingUrl:stagingPath(otherOwner).replace("-a1.png","-a2.png")}:undefined,
+-    privateCreatorTagMode,reviewedThumbnailExtra:thumbnailOverlap?thumbnailExtraIds:undefined,reviewedGesture:!!reviewedGestureMode,reviewedGestureProductId:reviewedGestureOlder?reviewedOlderId:otherProductId };
++    privateCreatorTagMode,replacementOwnerSwitch:process.env.PENCHANT_SMOKE_REPLACEMENT_OWNER_SWITCH==="1",reviewedThumbnailExtra:thumbnailOverlap?thumbnailExtraIds:undefined,reviewedGesture:!!reviewedGestureMode,reviewedGestureProductId:reviewedGestureOlder?reviewedOlderId:otherProductId };
+   const categoryLedgerDb = stageCategoryPhotoLedger ? await openFeedbackLedgerFixture() : null;
+   const categoryLedgerWrites = [];
+   let categoryLedgerMints = 0;
+@@ -5998,6 +5998,51 @@ test(discoveryPhotoRecovery
+         });
+         await frame.waitFor();await frame.locator("img").waitFor({state:"attached"});
+         const initial=await previewBytes();assert.deepEqual(initial,Array.from(replacementJpeg));
++        if(process.env.PENCHANT_SMOKE_REPLACEMENT_OWNER_SWITCH==="1"){
++          // A different owner must not inherit a selected private photo,
++          // unsaved caption, held Save contact or upload authorization.
++          const savePhoto=page.getByRole("button",{name:"Save replacement photo",exact:true});
++          await savePhoto.scrollIntoViewIfNeeded();const bounds=await savePhoto.boundingBox();assert.ok(bounds);
++          await page.mouse.move(bounds.x+bounds.width/2,bounds.y+bounds.height/2);await page.mouse.down();
++          let otherReads=0,releaseOther;
++          const otherGate=new Promise(r=>{releaseOther=r;});let blockOther=true;
++          await page.route(url=>url.origin===origin&&url.pathname==="/rest/v1/products",async route=>{
++            if(blockOther&&route.request().method()==="GET"&&(route.request().headers().authorization??"").endsWith("-signature-owner")){
++              otherReads++;await otherGate;
++            }
++            return route.fallback();
++          });
++          const switchOwner=(email,expectedOwner)=>page.evaluate(async({origin,email,password,expectedOwner})=>{
++            const key=Object.keys(localStorage).find(k=>/auth-token$/.test(k));
++            if(!key)throw Error("Missing synthetic owner session");
++            const previous=JSON.parse(localStorage.getItem(key)),r=await fetch(origin+"/auth/v1/token?grant_type=password",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password})});
++            if(!r.ok)throw Error("Synthetic alternate owner sign-in failed");const issued=await r.json();
++            if(issued.user.id!==expectedOwner||issued.user.id===previous.user.id)throw Error("Expected exact different owner");
++            const session={...issued,expires_at:Math.floor(Date.now()/1000)+issued.expires_in};localStorage.setItem(key,JSON.stringify(session));
++            const channel=new BroadcastChannel(key);channel.postMessage({event:"SIGNED_IN",session});
++            await new Promise(r=>setTimeout(r,150));await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));channel.close();
++          },{origin,email,password:testerPassword,expectedOwner});
++          try{
++            await switchOwner(returnOtherCreatorEmail,otherOwner);
++            for(let i=0;i<200&&otherReads<1;i++)await new Promise(r=>setTimeout(r,15));
++            assert.ok(otherReads>0,"exact alternate owner read observed before releasing access gate");
++            await titleField.waitFor({state:"hidden"});assert.equal(await frame.count(),0);
++            assert.equal(await savePhoto.count(),0);assert.deepEqual(replacementCounts,{uploads:0,requests:0,commits:0});
++          }finally{blockOther=false;releaseOther();}
++          await page.getByRole("heading",{name:"Not allowed",exact:true}).waitFor();
++          assert.equal(await frame.count(),0);assert.equal(await titleField.count(),0);assert.equal(await savePhoto.count(),0);
++          await page.mouse.up();assert.deepEqual(replacementCounts,{uploads:0,requests:0,commits:0});
++          await switchOwner(testerEmail,owner);
++          await titleField.waitFor();
++          assert.equal(await titleField.inputValue(),fixtureTitle,"returning to original owner requires a clean draft");
++          assert.equal(await frame.count(),0);assert.equal(await savePhoto.count(),0);
++          const [fresh]=await Promise.all([page.waitForEvent("filechooser"),page.getByRole("button",{name:"Choose replacement photo",exact:true}).click()]);
++          await fresh.setFiles({name:"new-owner-current.jpg",mimeType:"image/jpeg",buffer:alternateReplacementJpeg});
++          await frame.waitFor();await page.waitForFunction(()=>[...document.querySelectorAll('[data-testid="selected-replacement-photo-frame"] img')].some(img=>img.complete&&img.naturalWidth===28&&img.naturalHeight===20));
++          assert.deepEqual(await previewBytes(),Array.from(alternateReplacementJpeg));
++          assert.deepEqual(replacementCounts,{uploads:0,requests:0,commits:0});assert.equal(photoFixture.ownerUrl,oldPhoto);assert.deepEqual(failures,[]);
++          console.log("Owner replacement: alternate owner hides prior draft and returning owner starts clean without writes");return;
++        }
+         const inflight=process.env.PENCHANT_SMOKE_REPLACEMENT_INFLIGHT_CREDENTIAL==="1";
+         const retiredContact=process.env.PENCHANT_SMOKE_REPLACEMENT_RETIRED_CONTACT;
+         const pendingPickerMode=process.env.PENCHANT_SMOKE_REPLACEMENT_PENDING_PICKER==="1";

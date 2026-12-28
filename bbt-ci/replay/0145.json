@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 308,
+    "name": "Verify Verify exact owner-switch private replacement continuity and source-bound Safari review",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/owner-photo-switch-review-gate\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"0852da575795ac2849f8bca0883eac2037f2bb74\" and m[\"baseSource\"]==\"68f8c84cf4bf0199592cd119c58be250f048bd2c\"\nassert m[\"baseOverlaySha256\"]==\"56eef66a33814e9c80ff79faf2d2f2f064a277feefad8285f60cd539c9d098d1\"\nassert len(m[\"files\"])==6 and sha(patch)==m[\"patchSha256\"]==\"6c5b21a9ca95e6ebea1615262ce317c50b0db2f19c21a84bf7a31af2b750f1e4\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact Verify exact owner-switch private replacement continuity and source-bound Safari review overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "da241fbb22506dbc3290e2d040f287851c63c8070f4a1b7cc21c05b5c6558f16"
+  }
+]

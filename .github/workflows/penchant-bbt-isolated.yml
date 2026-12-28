@@ -22,23 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Owner late chooser and new local selection Chromium
+          - group: Owner-switch private replacement and ordinary recovery Chromium
             engine: chromium
             mode: app
-            suites: "mockReplacementPendingPicker mockReplacementRetiredChoose"
-          - group: Owner late chooser and new local selection WebKit
+            suites: "mockReplacementOwnerSwitch mockReplacementCredentialDraft"
+          - group: Owner-switch private replacement and ordinary recovery WebKit
             engine: webkit
             mode: app
-            suites: "webkitMockReplacementPendingPicker webkitMockReplacementRetiredChoose"
-          - group: Retired replacement readback contact Chromium
-            engine: chromium
-            mode: app
-            suites: "mockReplacementCheckContact"
-          - group: Retired replacement readback contact WebKit
-            engine: webkit
-            mode: app
-            suites: "webkitMockReplacementCheckContact"
-          - group: Owner picker and receipt routing policies
+            suites: "webkitMockReplacementOwnerSwitch webkitMockReplacementCredentialDraft"
+          - group: Exact owner Safari release review gates and policy
             engine: none
             mode: policy
             suites: ""
@@ -49,11 +41,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 307 exact pinned synthetic source verifications
+      - name: Replay 308 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 e0af8ffcc8621eb95da94b4a78b39a604937b37406365d26a4fec84221d46dd7 --count 307
+          python3 bbt-ci/replay/replay.py --sha256 5ae759c799f8d8bcbf529c0e78d8c8fd0a86cb35550a3976c2835d6aeba3639d --count 308
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -74,7 +66,7 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-staging-photo-replacement-client.mjs scripts/test-owner-bound-photo-receipt.mjs scripts/test-listing-edit-write.mjs scripts/test-owner-bound-photo-write.mjs scripts/test-owner-edit-continuity.mjs scripts/test-creator-post-context-review.mjs scripts/test-optional-catalog-choice-contact.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
+          node --test scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-staging-photo-replacement-client.mjs scripts/test-owner-bound-photo-receipt.mjs scripts/test-listing-edit-write.mjs scripts/test-owner-bound-photo-write.mjs scripts/test-owner-edit-continuity.mjs scripts/test-creator-post-context-review.mjs scripts/test-optional-catalog-choice-contact.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
           npx --no-install tsc --noEmit
       - name: Verify actual owner edit revalidation and returning viewer
         if: matrix.mode == 'app'
