@@ -1,0 +1,145 @@
+diff --git a/lib/localKnownPrintedBrand.ts b/lib/localKnownPrintedBrand.ts
+index 63ddc392..2a14346c 100644
+--- a/lib/localKnownPrintedBrand.ts
++++ b/lib/localKnownPrintedBrand.ts
+@@ -6,6 +6,7 @@ import {observedExplicitCyclingMakerSlugs,isOrdinaryCyclingMakerWord} from "./ty
+ import type {WebLabelLine} from "./readLocalWebLabel";
+ // Independently reviewed full manufacturer names; never the bare common word Gladiator or a numeric bin code.
+ export const LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW==="1";
++export const LOCAL_FOOD_STORAGE_PRINTED_MAKER_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_FOOD_STORAGE_PRINTED_MAKER_REVIEW==="1";
+ export const LOCAL_KNOWN_BRAND_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW==="1";
+ export type LocalKnownPrintedBrand={id:null;slug:string;name:string};
+ const clean=(value:string)=>value.normalize("NFKD").replace(/\p{M}/gu,"").toLocaleLowerCase("en-US").replace(/[^\p{L}\p{N}]+/gu," ").trim();
+@@ -20,7 +21,18 @@ const workshopStoragePrintedForms:Readonly<Record<string,readonly string[]>>=Obj
+  "gladiator":["gladiator garageworks","gladiator garage works"],
+  "akro-mils":["akro mils","akromils"],
+ });
+-const choices=unique.filter(brand=>!typedOnlyCatalogNameSlugs.has(brand.slug)||(LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW&&Object.hasOwn(workshopStoragePrintedForms,brand.slug))).map(brand=>({brand,forms:LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW&&Object.hasOwn(workshopStoragePrintedForms,brand.slug)?workshopStoragePrintedForms[brand.slug]:[clean(brand.name),...(brand.slug==="red-bull"?["redbull"]:brand.slug==="ski-doo"?["skidoo"]:brand.slug==="ll-bean"?["ll bean","llbean"]:[])].filter(v=>v.replace(/ /g,"").length>=3)}));
++// Separately gated exact full manufacturer labels: no Brilliance/TrueLock
++// family, material, dimensions, model, capacity or package is inferred.
++const foodStoragePrintedForms:Readonly<Record<string,readonly string[]>>=Object.freeze({
++ "rubbermaid":["rubbermaid"],
++ "anchor-hocking":["anchor hocking"],
++});
++const printedFormsFor=(slug:string)=>{
++ if(LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW&&Object.hasOwn(workshopStoragePrintedForms,slug))return workshopStoragePrintedForms[slug];
++ if(LOCAL_FOOD_STORAGE_PRINTED_MAKER_REVIEW&&Object.hasOwn(foodStoragePrintedForms,slug))return foodStoragePrintedForms[slug];
++ return null;
++};
++const choices=unique.filter(brand=>!typedOnlyCatalogNameSlugs.has(brand.slug)||printedFormsFor(brand.slug)!==null).map(brand=>({brand,forms:printedFormsFor(brand.slug)??[clean(brand.name),...(brand.slug==="red-bull"?["redbull"]:brand.slug==="ski-doo"?["skidoo"]:brand.slug==="ll-bean"?["ll bean","llbean"]:[])].filter(v=>v.replace(/ /g,"").length>=3)}));
+ const contains=(line:string,phrase:string)=>(" "+line+" ").includes(" "+phrase+" ");
+ // Stanley drinkware and STANLEY Tools are separate catalog scopes. A bare
+ // printed name cannot identify which maker; only a complete explicit
+diff --git a/scripts/test-browser-food-storage-printed-maker.mjs b/scripts/test-browser-food-storage-printed-maker.mjs
+new file mode 100644
+index 00000000..638371e1
+--- /dev/null
++++ b/scripts/test-browser-food-storage-printed-maker.mjs
+@@ -0,0 +1,74 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {createServer} from "node:http";
++import {once} from "node:events";
++import {readFileSync} from "node:fs";
++import {chromium,webkit} from "playwright-core";
++import ts from "typescript";
++import {reviewedManufacturerModelText} from "../lib/reviewedManufacturerModelText.ts";
++import {localKnownPrintedBrand,localCompetingPrintedBrands,observedCompleteReviewedMakerSlugs,hasWeakReviewedPrintedMaker} from "../lib/localKnownPrintedBrand.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {assertLocalLabelFixtureAssets} from "./fixtures/local-label-asset-preflight.mjs";
++import {fileURLToPath} from "node:url";
++const root=new URL("../",import.meta.url),assets=new URL("public/penchant-local-label-v1/",root);
++const allowed=new Set(["recognize-worker.js","tesseract.min.js","worker.min.js","tesseract-core-lstm.wasm.js","tesseract-core-simd-lstm.wasm.js","eng.traineddata.gz"]);
++test("actual isolated local OCR tests complete Food Storage makers only",{timeout:90000},async()=>{
++ assertLocalLabelFixtureAssets(fileURLToPath(root));
++ const adapter=ts.transpileModule(readFileSync(new URL("lib/readLocalWebLabel.ts",root),"utf8"),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
++ const unexpected=[],requests=[];
++ const server=createServer((req,res)=>{
++  const u=new URL(req.url,"http://127.0.0.1"),path=u.pathname;requests.push([req.method,path]);
++  res.setHeader("Content-Security-Policy","default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'");
++  if(req.method!=="GET"||u.search){unexpected.push("unexpected-method-or-query");return res.writeHead(404).end();}
++  if(path==="/"||path==="/favicon.ico"){res.setHeader("Content-Type","text/html");return res.end("<!doctype html><title>Fictional local maker fixture</title>");}
++  if(path==="/adapter.js"){res.setHeader("Content-Type","text/javascript");return res.end(adapter);}
++  const name=path.replace(/^\/penchant-local-label-v1\//,"");if(!path.startsWith("/penchant-local-label-v1/")||!allowed.has(name)){unexpected.push("unexpected-path");return res.writeHead(404).end();}
++  res.setHeader("Content-Type",name.endsWith(".gz")?"application/octet-stream":"text/javascript");res.end(readFileSync(new URL(name,assets)));
++ });
++ server.listen(0,"127.0.0.1");await once(server,"listening");const origin="http://127.0.0.1:"+server.address().port;let browser;
++ try{
++  const executablePath=process.env.PENCHANT_LOCAL_LABEL_WEBKIT_PATH;
++  browser=executablePath?await webkit.launch({executablePath,headless:true}):await chromium.launch({executablePath:process.env.PENCHANT_CHROMIUM_PATH||undefined,args:["--no-sandbox","--disable-background-networking","--host-resolver-rules=MAP * ~NOTFOUND,EXCLUDE 127.0.0.1"]});
++  const ctx=await browser.newContext();await ctx.route("**/*",r=>r.request().url().startsWith(origin+"/")&&r.request().method()==="GET"?r.continue():(unexpected.push("external-or-non-get"),r.abort()));
++  const page=await ctx.newPage();await page.goto(origin);
++  assert.ok(!requests.some(([,p])=>p.startsWith("/penchant-local-label-v1/")));
++  const confirmed=new Set();let positive=0,negative=0;const weak=new Set();
++  assert.equal(process.env.EXPO_PUBLIC_PENCHANT_LOCAL_FOOD_STORAGE_PRINTED_MAKER_REVIEW,"1");
++  for(const entry of [
++   {lines:["RUBBERMAID"],font:145,key:"rubbermaid",name:"Rubbermaid"},
++   {lines:["RUBBERMAID","BRILLIANCE","3.2 CUP"],font:120,key:"rubbermaid",name:"Rubbermaid"},
++   {lines:["Rubbermaid"],font:148,family:"DejaVu Sans",weight:"normal",key:"rubbermaid",name:"Rubbermaid"},
++   {lines:["ANCHOR HOCKING"],font:145,key:"anchor-hocking",name:"Anchor Hocking"},
++   {lines:["ANCHOR HOCKING","TRUELOCK","3.75 CUP"],font:120,key:"anchor-hocking",name:"Anchor Hocking"},
++   {lines:["Anchor Hocking"],font:148,family:"DejaVu Sans",weight:"normal",key:"anchor-hocking",name:"Anchor Hocking"},
++   {lines:["BRILLIANCE","3.2 CUP"],font:145,key:null},
++   {lines:["TRUELOCK","3.75 CUP"],font:145,key:null},
++   {lines:["RUBBER"],font:145,key:null},
++   {lines:["ANCHOR"],font:145,key:null},
++   {lines:["RUBBERMAID","ANCHOR HOCKING"],font:140,key:null,competing:true},
++  ]){
++   const result=await page.evaluate(async ({lines,font,family="Arial",weight="bold"})=>{
++    const {readLocalWebLabel}=await import("/adapter.js");
++    const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";
++    lines.forEach((label,i)=>{let size=font;g.font=weight+" "+size+"px "+family;while(g.measureText(label).width>1590){size-=4;g.font=weight+" "+size+"px "+family;}g.fillText(label,850,210+i*150);});
++    const photo=await new Promise(resolve=>c.toBlob(resolve,"image/png"));return readLocalWebLabel(photo,new AbortController().signal);
++   },entry);
++   assert.equal(result.state,"read");const pick=localKnownPrintedBrand(result.labels);const guidance=hasWeakReviewedPrintedMaker(result.labels,true);
++   console.log(JSON.stringify({synthetic:entry.lines,lines:result.labels,matched:pick?.slug??null,weakGuidance:guidance}));
++   if(entry.key===null){negative++;assert.equal(pick,null,JSON.stringify(result.labels));assert.equal(guidance,false);}
++   else {positive++;if(pick){assert.deepEqual(pick,{id:null,slug:entry.key,name:entry.name});confirmed.add(pick.slug);}else if(guidance){assert.deepEqual(observedCompleteReviewedMakerSlugs(result.labels),[entry.key]);weak.add(entry.key);}}
++   
++   if(entry.competing){
++    const names=observedCompleteReviewedMakerSlugs(result.labels);
++    assert.ok(names.includes("rubbermaid")&&names.includes("anchor-hocking"),"both distinctive complete names actually observed");
++    const choices=localCompetingPrintedBrands(result.labels);if(choices.length)assert.deepEqual(new Set(choices.map(x=>x.slug)),new Set(["rubbermaid","anchor-hocking"]));
++   }
++   assert.equal(reviewedManufacturerModelText(result.labels),null);
++   assert.equal(localAutomaticLabelPick(result.labels),null);
++  }
++  assert.ok(confirmed.has("rubbermaid"),"measured exact Rubbermaid proposal");
++  assert.ok(confirmed.has("anchor-hocking"),"measured exact Anchor Hocking proposal");
++  console.log(JSON.stringify({confirmedManualMakers:[...confirmed],weakGuidanceMakers:[...weak],positiveFixtures:positive,negativeFixtures:negative,physicalDeviceTested:false}));
++  assert.deepEqual(unexpected,[]);assert.ok(requests.every(([m])=>m==="GET"));
++ }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
++});
+diff --git a/scripts/test-food-storage-printed-maker-policy.mjs b/scripts/test-food-storage-printed-maker-policy.mjs
+new file mode 100644
+index 00000000..579ec7ec
+--- /dev/null
++++ b/scripts/test-food-storage-printed-maker-policy.mjs
+@@ -0,0 +1,27 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {spawnSync} from "node:child_process";
++const check=String.raw`
++import assert from "node:assert/strict";
++import {localKnownPrintedBrand,localCompetingPrintedBrands,hasWeakReviewedPrintedMaker,observedCompleteReviewedMakerSlugs} from "./lib/localKnownPrintedBrand.ts";
++import {localAutomaticLabelPick} from "./lib/localWebLabelSuggestion.ts";
++const on=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_FOOD_STORAGE_PRINTED_MAKER_REVIEW==="1";
++const lines=(...words)=>words.map(text=>({text,confidence:.97}));
++for(const [label,slug,name] of [["RUBBERMAID","rubbermaid","Rubbermaid"],["ANCHOR HOCKING","anchor-hocking","Anchor Hocking"]]){
++ const fixture=lines(label,"3.2 CUP");assert.deepEqual(localKnownPrintedBrand(fixture),on?{id:null,slug,name}:null);
++ assert.equal(localAutomaticLabelPick(fixture),null);
++ assert.equal(localKnownPrintedBrand([{text:label,confidence:.93}]),null);
++ assert.equal(hasWeakReviewedPrintedMaker([{text:label,confidence:.93}],true),on);
++ assert.equal(localKnownPrintedBrand([{text:"fake "+label,confidence:.99}]),null);
++ assert.equal(localKnownPrintedBrand([{text:label,confidence:.99},{text:"RED BULL",confidence:.80}]),null);
++}
++for(const phrase of ["BRILLIANCE","TRUELOCK","ANCHOR","RUBBER","3.2 CUP","2118308","1990616"])assert.equal(localKnownPrintedBrand(lines(phrase)),null);
++const both=lines("RUBBERMAID","ANCHOR HOCKING");
++assert.equal(localKnownPrintedBrand(both),null);assert.equal(localAutomaticLabelPick(both),null);
++assert.deepEqual(new Set(localCompetingPrintedBrands(both).map(r=>r.slug)),new Set(on?["rubbermaid","anchor-hocking"]:[]));
++assert.deepEqual(new Set(observedCompleteReviewedMakerSlugs(both)),new Set(on?["rubbermaid","anchor-hocking"]:[]));
++`;
++for(const flag of ["0","1"])test("Food Storage complete maker policy flag "+flag,()=>{
++ const r=spawnSync(process.execPath,["--input-type=module","-e",check],{cwd:new URL("../",import.meta.url),encoding:"utf8",env:{...process.env,EXPO_PUBLIC_PENCHANT_LOCAL_FOOD_STORAGE_PRINTED_MAKER_REVIEW:flag}});
++ assert.equal(r.status,0,r.stderr);
++});

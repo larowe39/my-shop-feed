@@ -22,21 +22,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Rubbermaid exact material and capacity creator viewer Chromium
+          - group: Actual local synthetic Food Storage OCR Chromium
             engine: chromium
-            mode: app
-            suites: "rubbermaidBrillianceTypedCreatorViewer"
-          - group: Rubbermaid exact material and capacity creator viewer WebKit
+            mode: worker
+            suites: ""
+          - group: Actual local synthetic Food Storage OCR WebKit
             engine: webkit
-            mode: app
-            suites: "webkitRubbermaidBrillianceTypedCreatorViewer"
-          - group: Reviewed Food Storage maker and parent policies
+            mode: worker
+            suites: ""
+          - group: Exact maker-only, typed fallback and ambiguity policies
             engine: none
             mode: policy
-            suites: ""
-          - group: Native exact reviewed Food Storage source paths
-            engine: none
-            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -45,11 +41,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 316 exact pinned synthetic source verifications
+      - name: Replay 317 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 8e59cbe036733515c4f34572fb974e91b36452394a3b5168c8d7798ef0c29313 --count 316
+          python3 bbt-ci/replay/replay.py --sha256 83a062f7dbb481ee66020554151d574177acb31912b7ae2f55e686de75fd0043 --count 317
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -71,7 +67,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm run catalog:test
-          node --test scripts/test-reviewed-rubbermaid-catalog.mjs scripts/test-reviewed-anchor-hocking-catalog.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs scripts/test-official-product-source.mjs
+          node --test scripts/test-food-storage-printed-maker-policy.mjs scripts/test-reviewed-rubbermaid-catalog.mjs scripts/test-reviewed-anchor-hocking-catalog.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs
           npx --no-install tsc --noEmit
       - name: Verify Rubbermaid exact typed creator and returning viewer
         if: matrix.mode == 'app'
@@ -88,7 +84,7 @@ jobs:
           read -r -a suite_names <<< "$SUITES"
           args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
           timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs "${args[@]}"
-      - name: Actual pinned local workshop maker OCR worker
+      - name: Actual pinned local Food Storage maker-only OCR worker
         if: matrix.mode == 'worker'
         timeout-minutes: 8
         run: |
@@ -98,7 +94,7 @@ jobs:
           if [ "${{ matrix.engine }}" = "webkit" ]; then
             export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
           fi
-          EXPO_PUBLIC_PENCHANT_LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW=1 node --test scripts/test-browser-workshop-storage-printed-maker.mjs
+          EXPO_PUBLIC_PENCHANT_LOCAL_FOOD_STORAGE_PRINTED_MAKER_REVIEW=1 node --test scripts/test-browser-food-storage-printed-maker.mjs
       - name: Verify paired native owner edit contact boundaries
         if: matrix.mode == 'native'
         timeout-minutes: 12

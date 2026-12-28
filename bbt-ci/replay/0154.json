@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 317,
+    "name": "Verify Opt-in complete Food Storage printed maker review with pinned local OCR worker",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/food-storage-printed-maker-review\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"81101b11f492722f9560d3eab0ca7f8cb73cfda9\" and m[\"baseSource\"]==\"60ce09e2a836a85740258ac3a917f84013a467d9\"\nassert m[\"baseOverlaySha256\"]==\"b203ffa9ea2dda7fdeaa760e3857e8ad227cb66588370d36dd1613f45f94a830\"\nassert len(m[\"files\"])==3 and sha(patch)==m[\"patchSha256\"]==\"26a7c93cf191b4e729fb0ac60bbf72783f5a2b2e1e0cfb468cb49178622b3098\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact Opt-in complete Food Storage printed maker review with pinned local OCR worker overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "58b98d28fa1ccdfe1a82482c4379b9ee95abc00d50622e121dec4bd50d9edb79"
+  }
+]

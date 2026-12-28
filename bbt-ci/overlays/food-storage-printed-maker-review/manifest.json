@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "81101b11f492722f9560d3eab0ca7f8cb73cfda9",
+  "baseSource": "60ce09e2a836a85740258ac3a917f84013a467d9",
+  "baseOverlaySha256": "b203ffa9ea2dda7fdeaa760e3857e8ad227cb66588370d36dd1613f45f94a830",
+  "patchSha256": "26a7c93cf191b4e729fb0ac60bbf72783f5a2b2e1e0cfb468cb49178622b3098",
+  "files": [
+    {
+      "path": "lib/localKnownPrintedBrand.ts",
+      "beforeSha256": "da3185b41476c82d0c1ed078fcbd5c8c701037eb2a52d45a65bee453243cea70",
+      "afterSha256": "2d2e9a7e425f6b4fb9541bbadd2b6d3a9159bac5f2e727f9344bdb24d79f283e"
+    },
+    {
+      "path": "scripts/test-browser-food-storage-printed-maker.mjs",
+      "beforeSha256": null,
+      "afterSha256": "92c7357de0013715708b948b73c3dda129e597f8bd3f859abb5e409c07293caa"
+    },
+    {
+      "path": "scripts/test-food-storage-printed-maker-policy.mjs",
+      "beforeSha256": null,
+      "afterSha256": "d824d8cdb47488ac8754c2270bee70530c00e64cb1875e17cfccb39e9ec250d5"
+    }
+  ]
+}
