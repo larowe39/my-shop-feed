@@ -1,0 +1,33 @@
+{
+  "sourceCommit": "67e2aaa1a8ec5dcf9d8309d877bfb12b4984a8aa",
+  "baseSource": "f2fd185ada6dd96b2530c2fb78819c784a4f4fb4",
+  "baseOverlaySha256": "0e40e60b7798f205395e04d150a1b92a2ea06b52b6c1db80a08b5975f6fd55bf",
+  "patchSha256": "71a13ab83d7ea0b4b3df0fcc6ee1c845335ee94d0639e05b116e1f01fc64d93b",
+  "files": [
+    {
+      "path": "docs/reviewed-brand-name-hints.json",
+      "beforeSha256": "3559d8b56415583118e024f1c6ac7d4b9f04184f6092c1c2523d322df0e831f0",
+      "afterSha256": "2bce35f9c96138f7738626ca099d60d63c3ac83c5c045c0bf3aa2951dddc2a20"
+    },
+    {
+      "path": "lib/localKnownPrintedBrand.ts",
+      "beforeSha256": "686d10c7120f077fd54721cd291fa2633bf6a7b999b05f73b1e83ed484fccfbf",
+      "afterSha256": "f0955b397cb9317ad8a388e3a95fda561ea06e5d441a34dc2f30bb7b12d6e10b"
+    },
+    {
+      "path": "lib/reviewedBrandNameHints.json",
+      "beforeSha256": "0c4897ff1fd0c1c53cfb6d6a46635b88848c19b3771ee25998464f8963319d6d",
+      "afterSha256": "1e6f9e6ac17eed9cca7055aac95476d6ca4782933c5f9ac2c3aee7051e133d95"
+    },
+    {
+      "path": "scripts/test-local-known-printed-brand.mjs",
+      "beforeSha256": "6177d4ca9a03d5d4cdc90e717e2b756f01c2034ff6b4a854fb05a8f6e21cd8f8",
+      "afterSha256": "586eff0771ddb5e288f8d07d24bd7b650490b8a0381f4b8be0df79361b7c0738"
+    },
+    {
+      "path": "scripts/test-reviewed-brand-name-hints.mjs",
+      "beforeSha256": "e498af1df86e04e194753b91db9b1d03f89c4d53fc4ffda7b5194ec31f9e8b08",
+      "afterSha256": "d1f7d012e4c032d1156295c095889976fd811521922e688b825eedf80a76fb0d"
+    }
+  ]
+}

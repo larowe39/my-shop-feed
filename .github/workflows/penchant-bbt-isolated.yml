@@ -22,38 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Corroborated Duralex OCR maker Chromium
-            engine: chromium
-            mode: worker
-            suites: ""
-          - group: Corroborated Duralex OCR maker WebKit
-            engine: webkit
-            mode: worker
-            suites: ""
-          - group: Duralex calibrated maker creator-to-viewer Chromium
-            engine: chromium
-            mode: app
-            suites: "duralexPrintedCreatorViewer"
-          - group: Duralex calibrated maker creator-to-viewer WebKit
-            engine: webkit
-            mode: app
-            suites: "webkitDuralexPrintedCreatorViewer"
-          - group: Wiha typed exact pliers creator-to-viewer Chromium
-            engine: chromium
-            mode: app
-            suites: "wihaTypedCreatorViewer"
-          - group: Wiha typed exact pliers creator-to-viewer WebKit
-            engine: webkit
-            mode: app
-            suites: "webkitWihaTypedCreatorViewer"
-          - group: Duralex corroboration and Wiha exact article metadata policies
+          - group: Eight additional typed name hints and recognition boundaries
             engine: none
             mode: policy
             suites: ""
-          - group: Paired native workshop typed consuming source paths
-            engine: none
-            mode: native
-            suites: ""
+          - group: Expanded name hints creator and viewer Chromium
+            engine: chromium
+            mode: app
+            suites: "expandedBrandNameHintsViewer"
+          - group: Expanded name hints feature off Chromium
+            engine: chromium
+            mode: app
+            suites: "expandedBrandNameHintsOff"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -61,11 +41,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 339 exact pinned synthetic source verifications
+      - name: Replay 340 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 307562c093042b42367363c11bc4e8c2a5b56b370261882666a27c21c00c5978 --count 339
+          python3 bbt-ci/replay/replay.py --sha256 bebeda043e259aa2abdbe3734dc399a892bffaace1da519b07cde142c0f647f4 --count 340
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -87,7 +67,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm run catalog:test
-          node --test scripts/test-duralex-printed-maker-policy.mjs scripts/test-drinkware-printed-maker-policy.mjs scripts/test-reviewed-wiha-catalog.mjs scripts/test-staging-wiha-pliers-readiness.mjs scripts/test-reviewed-duralex-drinkware-catalog.mjs scripts/test-staging-duralex-drinkware-readiness.mjs scripts/test-canonical-mode-routing.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs
+          node --test scripts/test-reviewed-brand-name-hints.mjs scripts/test-local-known-printed-brand.mjs scripts/test-catalog-brand-hint-candidate.mjs scripts/test-reviewed-wiha-catalog.mjs scripts/test-duralex-printed-maker-policy.mjs
           npx --no-install tsc --noEmit
       - name: Verify printed and typed creator to viewer on actual app
         if: matrix.mode == 'app'
