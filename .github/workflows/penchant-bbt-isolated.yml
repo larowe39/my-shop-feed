@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Recovered post caption and local backup Chromium
+          - group: Owner caption echo and backup Chromium
             engine: chromium
             mode: app
-            suites: --suite studioRetainsEditedRecoveredCaptionBackup --suite studioClearsMatchingRecoveredCaptionAfterEdit --suite studioClearsRecoveredCaptionBackup --suite studioRetainsDifferentCaptionBackup
-          - group: Recovered post caption and local backup WebKit
+            suites: --suite studioKeepsBackupWithMismatchedReceiptCaption --suite studioKeepsBackupWithMissingReceiptCaption --suite studioClearsRecoveredCaptionBackup --suite studioPublishEditViewerReceipts
+          - group: Owner caption echo and backup WebKit
             engine: webkit
             mode: app
-            suites: --suite webkitStudioRetainsEditedRecoveredCaptionBackup --suite webkitStudioClearsMatchingRecoveredCaptionAfterEdit
-          - group: Recovered photo caption policy and typecheck
+            suites: --suite webkitStudioKeepsBackupWithMismatchedReceiptCaption --suite webkitStudioKeepsBackupWithMissingReceiptCaption --suite webkitStudioClearsMatchingRecoveredCaptionAfterEdit
+          - group: Owner caption proof and typecheck
             engine: none
             mode: policy
             suites: ""
@@ -41,11 +41,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 209 exact pinned synthetic source verifications
+      - name: Replay 210 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 aec167ffa4e7eb5557d5801667c3c87c8f7da2177194b8085b502943e8088772 --count 209
+          python3 bbt-ci/replay/replay.py --sha256 eb70178d106fd334f3ed3a79b945446dada8551c589118303113f0f391998f42 --count 210
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -68,7 +68,7 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-device-caption-draft.mjs scripts/test-caption-backup-interaction.mjs scripts/test-device-publish-review.mjs scripts/test-owner-bound-photo-receipt.mjs scripts/test-photo-publish-receipt.mjs
           npx --no-install tsc --noEmit
-      - name: Verify recovered original caption and backup identity
+      - name: Verify owner caption echo and private backup recovery
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
