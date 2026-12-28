@@ -1,0 +1,172 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 89c17498..43d7c839 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -787,11 +787,15 @@ const baseSuites = Object.freeze({
+   goveeExactRelatedPhotos:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"govee-related",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   sharkExactRelatedPhotos:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"shark-related",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   bissellExactRelatedPhotos:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"bissell-related",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  ironmasterExactRelatedPhotos:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"ironmaster-related",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   sharkExactRelatedPhotosOff:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"shark-related-disabled",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   bissellExactRelatedPhotosOff:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"bissell-related-disabled",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  ironmasterExactRelatedPhotosOff:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"ironmaster-related-disabled",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitSharkExactRelatedPhotos:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"shark-related",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitBissellExactRelatedPhotos:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"bissell-related",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitIronmasterExactRelatedPhotos:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"ironmaster-related",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitBissellExactRelatedPhotosOff:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"bissell-related-disabled",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitIronmasterExactRelatedPhotosOff:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"ironmaster-related-disabled",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   bagExactRelatedPhotos:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"bags-related",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   shoeExactRelatedPhotos:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"shoes-related",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   bagExactRelatedPhotosNoCategory:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"bags-related-no-category",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/staging/read-ironmaster-fitness-readiness.sql b/scripts/staging/read-ironmaster-fitness-readiness.sql
+new file mode 100644
+index 00000000..34128958
+--- /dev/null
++++ b/scripts/staging/read-ironmaster-fitness-readiness.sql
+@@ -0,0 +1,50 @@
++-- Reviewed public fitness equipment parent metadata only. Execute against designated
++-- Staging only with separate authorization. No account, image or event data.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected(product_slug,product_name,family_slug,family_name,leaf_slug,leaf_name) as (
++ values ('ironmaster-super-bench','Super Bench Adjustable Utility Bench','weight-benches','Weight Benches','weight-benches','Weight Benches'),
++ ('ironmaster-super-bench-pro-v2','Super Bench PRO V2','weight-benches','Weight Benches','weight-benches','Weight Benches'),
++ ('ironmaster-quick-lock-dumbbells-45','Quick-Lock Adjustable Dumbbell System 45 lb Set','free-weights','Free Weights','free-weights','Free Weights'),
++ ('ironmaster-quick-lock-dumbbells-75','Quick-Lock Adjustable Dumbbell System 75 lb Set','free-weights','Free Weights','free-weights','Free Weights'),
++ ('ironmaster-quick-lock-kettlebell-handle-12-5','Quick-Lock Adjustable Kettlebell Handle 12.5 lb','free-weights','Free Weights','free-weights','Free Weights'),
++ ('ironmaster-quick-lock-kettlebell-handle-22-5','Quick-Lock Adjustable Kettlebell Handle 22.5 lb','free-weights','Free Weights','free-weights','Free Weights')
++), counts as (
++ select e.*,
++ (select p.id from public.catalog_products p where p.slug=e.product_slug limit 1) as parent_id,
++ (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++ (select count(*) from public.catalog_brands b where lower(trim(b.slug))='ironmaster' or lower(trim(b.name))='ironmaster') as maker_count,
++ (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++  where b.slug='ironmaster' and regexp_replace(lower(p.name),'[^a-z0-9]','','g')=regexp_replace(lower(e.product_name),'[^a-z0-9]','','g')) as label_count,
++ (select count(*) from public.catalog_product_families f join public.catalog_brands b on b.id=f.brand_id where b.slug='ironmaster' and f.slug=e.family_slug) as family_count,
++ (select count(*) from public.catalog_subcategories s join public.catalog_categories c on c.id=s.category_id
++  join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++  where c.slug='fitness' and c.name='Fitness' and s.slug=e.leaf_slug and s.name=e.leaf_name and root.slug='training' and root.name='Training' and root.category_id=c.id and root.parent_subcategory_id is null) as path_count,
++ (select count(*) from public.catalog_subcategories root join public.catalog_categories c on c.id=root.category_id where c.slug='fitness' and root.slug='training' and root.parent_subcategory_id is null) as root_count
++ from expected e
++), observed as (
++ select e.product_slug,e.product_name,e.family_slug,
++ case when e.slug_count=0 then 'missing-parent'
++ when e.slug_count<>1 or e.maker_count<>1 then 'ambiguous-identity'
++ when (b.slug='ironmaster' and b.name='Ironmaster' and p.name=e.product_name and p.model_number is null and p.release_year is null) is not true then 'identity-mismatch'
++ when e.label_count<>1 then 'label-collision'
++ when e.path_count<>1 or e.root_count<>1 or e.family_count<>1 or
++ (c.slug='fitness' and c.name='Fitness' and s.slug=e.leaf_slug and s.name=e.leaf_name and root.slug='training' and root.name='Training' and root.category_id=c.id and root.parent_subcategory_id is null
++  and f.brand_id=p.brand_id and f.slug=e.family_slug and f.name=e.family_name and f.subcategory_id=s.id) is not true then 'path-family-mismatch'
++ when (p.status='active' and p.upc is null and p.gtin is null and p.mpn is null) is not true then 'parent-code-or-status'
++ when exists(select 1 from public.catalog_product_variants v where v.product_id=e.parent_id) then 'unexpected-variant'
++ else 'exact-parent' end as outcome
++ from counts e left join public.catalog_products p on p.id=e.parent_id
++ left join public.catalog_brands b on b.id=p.brand_id
++ left join public.catalog_subcategories s on s.id=p.subcategory_id
++ left join public.catalog_categories c on c.id=s.category_id
++ left join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++ left join public.catalog_product_families f on f.id=p.family_id
++)
++select jsonb_build_object('scope','reviewed public fitness equipment parent metadata only; no finish, inferred package, installed weight, photo or device identity',
++ 'expected_parents',6,'exact_parents',count(*) filter(where outcome='exact-parent'),
++ 'ready',count(*)=6 and bool_and(outcome='exact-parent'),'apply_approved',false,'physical_device_tested',false,
++ 'parents',jsonb_agg(to_jsonb(observed) order by product_slug)) as ironmaster_fitness_readiness
++from observed;
++rollback;
+diff --git a/scripts/test-creator-label-related-photos.mjs b/scripts/test-creator-label-related-photos.mjs
+index af85b61d..e88a4cda 100644
+--- a/scripts/test-creator-label-related-photos.mjs
++++ b/scripts/test-creator-label-related-photos.mjs
+@@ -247,3 +247,13 @@ test("BISSELL exact creator sibling group excludes alternative models, partial l
+  const privateAnchor={...a,image_url:stage+"/storage/v1/object/public/product-images/"+id(101)+"/1797850000000-a1.png"};
+  assert.deepEqual(read(privateAnchor,null,true),[]);assert.deepEqual(read(privateAnchor,"3437F",true),[]);assert.deepEqual(read(privateAnchor,label,true),[b]);
+ });
++
++test("Ironmaster exact manually named weight-set siblings never infer alternate set, bundled stand or handle weight",()=>{
++ const label="Quick-Lock Adjustable Dumbbell System 75 lb Set",a=row(1,{category:"fitness",brand:"Ironmaster",product_label:label}),b=row(2,{category:a.category,brand:a.brand,product_label:label});
++ const make=(n,extra)=>row(n,{category:a.category,brand:a.brand,product_label:label,...extra});
++ const bad=[make(3,{product_label:"Quick-Lock Adjustable Dumbbell System 45 lb Set"}),make(4,{product_label:"Quick-Lock Adjustable Dumbbell System"}),make(5,{product_label:label+" with stand"}),make(6,{product_label:"Quick-Lock Adjustable Kettlebell Handle 22.5 lb"}),make(7,{brand:"PowerBlock"}),make(8,{catalog_product_id:id(99)}),make(9,{catalog_variant_id:id(98)}),make(10,{moderation:{product_id:id(10),status:"approved",is_hidden:true,is_blurred:false}}),make(11,{image_url:stage+"/storage/v1/object/public/product-images/"+id(111)+"/1797850000000-a1.png"})];
++ const data=[a,b,...bad],read=(anchor,decoded,enabled,withheld=new Set())=>creatorLabelRelatedPhotos(anchor,data,withheld,()=>true,decoded,enabled);
++ assert.deepEqual(read(a,null,false),[]);assert.deepEqual(read(a,null,true),[b]);assert.deepEqual(read(a,null,true,new Set([b.id])),[]);
++ const privateAnchor={...a,image_url:stage+"/storage/v1/object/public/product-images/"+id(101)+"/1797850000000-a1.png"};
++ assert.deepEqual(read(privateAnchor,null,true),[]);assert.deepEqual(read(privateAnchor,"Quick-Lock",true),[]);assert.deepEqual(read(privateAnchor,label,true),[b]);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 0befeeca..7b96be43 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -2669,10 +2669,10 @@ test(discoveryPhotoRecovery
+       return;
+     }
+     if(creatorLabelRelatedMode){
+-      const shoesRelated=creatorLabelRelatedMode.startsWith("shoes-related"),bagsRelated=creatorLabelRelatedMode.startsWith("bags-related"),hueRelated=creatorLabelRelatedMode.startsWith("hue-related"),goveeRelated=creatorLabelRelatedMode.startsWith("govee-related"),lightingRelated=hueRelated||goveeRelated,sharkRelated=creatorLabelRelatedMode.startsWith("shark-related"),bissellRelated=creatorLabelRelatedMode.startsWith("bissell-related"),caseMode=creatorLabelRelatedMode.includes("electronics-case"),cooler=creatorLabelRelatedMode.includes("cooler"),camping=creatorLabelRelatedMode.includes("camping"),fragrance=creatorLabelRelatedMode.includes("fragrance"),watch=creatorLabelRelatedMode.includes("watch"),fishing=creatorLabelRelatedMode.includes("fishing"),electronics=creatorLabelRelatedMode.includes("electronics"),vehicle=creatorLabelRelatedMode.includes("vehicle"),parts=creatorLabelRelatedMode.includes("parts"),on=creatorLabelRelatedMode!=="off"&&creatorLabelRelatedMode!=="parts-off"&&creatorLabelRelatedMode!=="camping-off"&&creatorLabelRelatedMode!=="camping-cooler-off"&&creatorLabelRelatedMode!=="bags-related-no-category"&&creatorLabelRelatedMode!=="shoes-related-no-category"&&!creatorLabelRelatedMode.endsWith("-disabled"),privateAnchor=creatorLabelRelatedMode.startsWith("private"),refreshCase=creatorLabelRelatedMode==="private-refresh",id=n=>"93400000-0000-4000-8000-"+String(n).padStart(12,"0");
++      const shoesRelated=creatorLabelRelatedMode.startsWith("shoes-related"),bagsRelated=creatorLabelRelatedMode.startsWith("bags-related"),hueRelated=creatorLabelRelatedMode.startsWith("hue-related"),goveeRelated=creatorLabelRelatedMode.startsWith("govee-related"),lightingRelated=hueRelated||goveeRelated,sharkRelated=creatorLabelRelatedMode.startsWith("shark-related"),bissellRelated=creatorLabelRelatedMode.startsWith("bissell-related"),ironmasterRelated=creatorLabelRelatedMode.startsWith("ironmaster-related"),caseMode=creatorLabelRelatedMode.includes("electronics-case"),cooler=creatorLabelRelatedMode.includes("cooler"),camping=creatorLabelRelatedMode.includes("camping"),fragrance=creatorLabelRelatedMode.includes("fragrance"),watch=creatorLabelRelatedMode.includes("watch"),fishing=creatorLabelRelatedMode.includes("fishing"),electronics=creatorLabelRelatedMode.includes("electronics"),vehicle=creatorLabelRelatedMode.includes("vehicle"),parts=creatorLabelRelatedMode.includes("parts"),on=creatorLabelRelatedMode!=="off"&&creatorLabelRelatedMode!=="parts-off"&&creatorLabelRelatedMode!=="camping-off"&&creatorLabelRelatedMode!=="camping-cooler-off"&&creatorLabelRelatedMode!=="bags-related-no-category"&&creatorLabelRelatedMode!=="shoes-related-no-category"&&!creatorLabelRelatedMode.endsWith("-disabled"),privateAnchor=creatorLabelRelatedMode.startsWith("private"),refreshCase=creatorLabelRelatedMode==="private-refresh",id=n=>"93400000-0000-4000-8000-"+String(n).padStart(12,"0");
+       let gatewayReads=0,entered,release,refreshGate=null,changed=false;const enteredPromise=new Promise(r=>entered=r),hold=new Promise(r=>release=r);
+-      const row=(n,title,extra={})=>({id:id(n),title,category:shoesRelated?"shoes":bagsRelated?"accessories":lightingRelated||sharkRelated||bissellRelated?"home":fragrance?"beauty":watch?"watches":camping||fishing?"outdoors":electronics?"electronics":vehicle||parts?"automotive":"food-drink",brand:shoesRelated?"Red Wing":bagsRelated?"Peak Design":hueRelated?"Philips Hue":goveeRelated?"Govee":sharkRelated?"Shark":bissellRelated?"BISSELL":fragrance?"Le Labo":watch?"Citizen":camping?"YETI":fishing?"Shimano":caseMode?"OtterBox":electronics?"Sony":vehicle?"Harley-Davidson":parts?"Michelin":"Red Bull",product_label:shoesRelated?"Iron Ranger 8111":bagsRelated?"Travel Backpack":hueRelated?"Play Gradient Lightstrip 55 inch":goveeRelated?"RGBIC LED Strip Light 100 ft H617F":sharkRelated?"Navigator Deluxe Upright Vacuum NV360":bissellRelated?"CleanView Compact Turbo Upright Vacuum 3437F":fragrance?"Santal 33 Eau de Parfum":watch?"Promaster Tough BN0211-50E":cooler?"Tundra 45 Hard Cooler":camping?"Rambler 20 oz Stackable Cup":fishing?"Stradic FM":caseMode?"iPhone 17 Commuter Series Case":electronics?"WH-1000XM6":vehicle?"Street Glide":parts?"Road 6":"Red Bull Energy Drink",price:null,url:null,image_url:origin+"/creator-related-photo-"+n+".png",user_id:sellerId,created_at:"2026-12-24T00:00:00Z",catalog_product_id:null,catalog_variant_id:null,product_moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
+-      const anchor=row(1,"Fixture anchor photo",privateAnchor?{image_url:stagingPath(otherOwner),user_id:otherOwner}:{}),same=row(2,"Exact public sibling",{user_id:otherOwner}),same2=row(3,"Another exact public sibling"),wrong=row(4,"Different parent public photo",{product_label:shoesRelated?"Iron Ranger 8085":bagsRelated?"Everyday Backpack":hueRelated?"Play Gradient Lightstrip 65 inch":goveeRelated?"RGBIC LED Strip Light 131.2 ft H617G":sharkRelated?"Detect Upright Vacuum LA492":bissellRelated?"CleanView Compact Upright Vacuum 3508":fragrance?"Bergamote 22 Eau de Parfum":watch?"Tsuyosa NJ0150-56E":cooler?"Tundra 65 Hard Cooler":camping?"Rambler 20 oz Tumbler":fishing?"Vanford FA":caseMode?"iPhone 17 Symmetry Series Case":electronics?"WH-1000XM5":vehicle?"Road Glide":parts?"Road 6 GT":"Red Bull Sugarfree"}),wrongMaker=row(5,"Wrong maker photo",{brand:shoesRelated?"Vans":bagsRelated?"Timbuk2":hueRelated?"Philips Norelco":goveeRelated?"Philips Hue":sharkRelated?"Dyson":bissellRelated?"Shark":fragrance?"Jo Malone London":watch?"Rolex":camping?"STANLEY":fishing?"Daiwa":caseMode?"Apple":electronics?"JBL":vehicle?"Indian Motorcycle":parts?"Other tire maker":"Monster Energy"}),linked=row(6,"Linked public photo",{catalog_product_id:id(19)}),unknown=row(7,"Unconfirmed public label",{product_label:null});
++      const row=(n,title,extra={})=>({id:id(n),title,category:shoesRelated?"shoes":bagsRelated?"accessories":lightingRelated||sharkRelated||bissellRelated?"home":ironmasterRelated?"fitness":fragrance?"beauty":watch?"watches":camping||fishing?"outdoors":electronics?"electronics":vehicle||parts?"automotive":"food-drink",brand:shoesRelated?"Red Wing":bagsRelated?"Peak Design":hueRelated?"Philips Hue":goveeRelated?"Govee":sharkRelated?"Shark":bissellRelated?"BISSELL":ironmasterRelated?"Ironmaster":fragrance?"Le Labo":watch?"Citizen":camping?"YETI":fishing?"Shimano":caseMode?"OtterBox":electronics?"Sony":vehicle?"Harley-Davidson":parts?"Michelin":"Red Bull",product_label:shoesRelated?"Iron Ranger 8111":bagsRelated?"Travel Backpack":hueRelated?"Play Gradient Lightstrip 55 inch":goveeRelated?"RGBIC LED Strip Light 100 ft H617F":sharkRelated?"Navigator Deluxe Upright Vacuum NV360":bissellRelated?"CleanView Compact Turbo Upright Vacuum 3437F":ironmasterRelated?"Quick-Lock Adjustable Dumbbell System 75 lb Set":fragrance?"Santal 33 Eau de Parfum":watch?"Promaster Tough BN0211-50E":cooler?"Tundra 45 Hard Cooler":camping?"Rambler 20 oz Stackable Cup":fishing?"Stradic FM":caseMode?"iPhone 17 Commuter Series Case":electronics?"WH-1000XM6":vehicle?"Street Glide":parts?"Road 6":"Red Bull Energy Drink",price:null,url:null,image_url:origin+"/creator-related-photo-"+n+".png",user_id:sellerId,created_at:"2026-12-24T00:00:00Z",catalog_product_id:null,catalog_variant_id:null,product_moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++      const anchor=row(1,"Fixture anchor photo",privateAnchor?{image_url:stagingPath(otherOwner),user_id:otherOwner}:{}),same=row(2,"Exact public sibling",{user_id:otherOwner}),same2=row(3,"Another exact public sibling"),wrong=row(4,"Different parent public photo",{product_label:shoesRelated?"Iron Ranger 8085":bagsRelated?"Everyday Backpack":hueRelated?"Play Gradient Lightstrip 65 inch":goveeRelated?"RGBIC LED Strip Light 131.2 ft H617G":sharkRelated?"Detect Upright Vacuum LA492":bissellRelated?"CleanView Compact Upright Vacuum 3508":ironmasterRelated?"Quick-Lock Adjustable Dumbbell System 45 lb Set":fragrance?"Bergamote 22 Eau de Parfum":watch?"Tsuyosa NJ0150-56E":cooler?"Tundra 65 Hard Cooler":camping?"Rambler 20 oz Tumbler":fishing?"Vanford FA":caseMode?"iPhone 17 Symmetry Series Case":electronics?"WH-1000XM5":vehicle?"Road Glide":parts?"Road 6 GT":"Red Bull Sugarfree"}),wrongMaker=row(5,"Wrong maker photo",{brand:shoesRelated?"Vans":bagsRelated?"Timbuk2":hueRelated?"Philips Norelco":goveeRelated?"Philips Hue":sharkRelated?"Dyson":bissellRelated?"Shark":ironmasterRelated?"PowerBlock":fragrance?"Jo Malone London":watch?"Rolex":camping?"STANLEY":fishing?"Daiwa":caseMode?"Apple":electronics?"JBL":vehicle?"Indian Motorcycle":parts?"Other tire maker":"Monster Energy"}),linked=row(6,"Linked public photo",{catalog_product_id:id(19)}),unknown=row(7,"Unconfirmed public label",{product_label:null});
+       const sameUri=row(8,"Duplicated sibling image",{image_url:same.image_url}),privateOther=row(9,"Private sibling",{user_id:otherOwner,image_url:stagingPath(otherOwner).replace("-a1.png","-a2.png")});
+       const hidden=row(10,"Hidden sibling",{product_moderation:{product_id:id(10),status:"hidden",is_hidden:true,is_blurred:false}});
+       const identityCase=creatorLabelRelatedMode.startsWith("identity");
+@@ -2683,7 +2683,7 @@ test(discoveryPhotoRecovery
+       const signed=row(24,"Signed sibling must not be loaded",{image_url:origin+"/storage/v1/object/sign/product-images/private.png?token=synthetic-fixture"});
+       const coolerNegatives=cooler?[row(25,"Legacy partial cooler",{product_label:"Tundra 45"}),row(26,"Unreviewed cooler color",{product_label:"Tundra 45 Hard Cooler White"}),row(27,"Different equipment drinkware",{product_label:"Rambler 20 oz Tumbler"}),row(28,"Different department fishing",{brand:"Shimano",product_label:"Stradic FM"})]:[];
+       const caseNegatives=caseMode?[row(25,"Unconfirmed phone model",{product_label:"iPhone 17 Pro Commuter Series Case"}),row(26,"Unreviewed case color",{product_label:"iPhone 17 Commuter Series Case Black"}),row(27,"Direct phone photo",{brand:"Apple",product_label:"iPhone 17"}),row(28,"Bare case line",{product_label:"Commuter Series"})]:[];
+-      const sharkNegatives=bissellRelated?[row(25,"Bare vacuum model",{product_label:"3437F"}),row(26,"Unreviewed vacuum color",{product_label:"CleanView Compact Turbo Upright Vacuum 3437F Black"}),row(27,"Wrong vacuum parent",{product_label:"CleanView Rewind Upright Vacuum Cleaner 3534"}),row(28,"Conflicting maker label",{brand:"Shark"})]:sharkRelated?[row(25,"Bare vacuum model",{product_label:"NV360"}),row(26,"Unreviewed vacuum color",{product_label:"Navigator Deluxe Upright Vacuum NV360 Black"}),row(27,"Robot vacuum sibling",{product_label:"Navigator Self-Emptying Robot Vacuum RV2120AE"}),row(28,"Conflicting maker label",{brand:"Dyson"})]:[];
++      const sharkNegatives=ironmasterRelated?[row(25,"Generic adjustable weights",{product_label:"Quick-Lock Adjustable Dumbbell System"}),row(26,"Unreviewed attached stand",{product_label:"Quick-Lock Adjustable Dumbbell System 75 lb Set with stand"}),row(27,"Other free weight parent",{product_label:"Quick-Lock Adjustable Kettlebell Handle 22.5 lb"}),row(28,"Conflicting maker label",{brand:"PowerBlock"})]:bissellRelated?[row(25,"Bare vacuum model",{product_label:"3437F"}),row(26,"Unreviewed vacuum color",{product_label:"CleanView Compact Turbo Upright Vacuum 3437F Black"}),row(27,"Wrong vacuum parent",{product_label:"CleanView Rewind Upright Vacuum Cleaner 3534"}),row(28,"Conflicting maker label",{brand:"Shark"})]:sharkRelated?[row(25,"Bare vacuum model",{product_label:"NV360"}),row(26,"Unreviewed vacuum color",{product_label:"Navigator Deluxe Upright Vacuum NV360 Black"}),row(27,"Robot vacuum sibling",{product_label:"Navigator Self-Emptying Robot Vacuum RV2120AE"}),row(28,"Conflicting maker label",{brand:"Dyson"})]:[];
+       const lightingNegatives=lightingRelated?[row(25,"Partial lighting parent",{product_label:hueRelated?"Play Gradient Lightstrip":"RGBIC LED Strip Light"}),row(26,"Unreviewed lighting finish",{product_label:hueRelated?"Play Gradient Lightstrip 55 inch White":"RGBIC LED Strip Light 100 ft H617F White"}),row(27,"Different lighting leaf",{product_label:hueRelated?"Signe Gradient Table Lamp":"Table Lamp 2 H6022"}),row(28,"Different lighting maker",{brand:hueRelated?"Govee":"Philips Hue"})]:[];
+       const shoeNegatives=shoesRelated?[row(29,"Unreviewed shoe size",{product_label:"Iron Ranger 8111 10D"}),row(30,"Unreviewed shoe width",{product_label:"Iron Ranger 8111 Wide"}),row(31,"Reviewed other footwear leaf",{brand:"Vans",product_label:"Old Skool"}),privateOther]:[];
+       // These are approved public synthetic photos, including labels that
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index b181fb9d..07b0d4c1 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1400,3 +1400,11 @@ test("Ironmaster creator and returning viewer on/off lanes preserve their isolat
+   assert.equal(env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES,sourceMode);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,webkit);
+  }
+ });
++
++test("Ironmaster related creator labels cannot inherit hosted credentials or the wrong browser mode",()=>{
++ for(const [suite,mode,webkit] of [["ironmasterExactRelatedPhotos","ironmaster-related",undefined],["ironmasterExactRelatedPhotosOff","ironmaster-related-disabled",undefined],["webkitIronmasterExactRelatedPhotos","ironmaster-related","1"],["webkitIronmasterExactRelatedPhotosOff","ironmaster-related-disabled","1"]]){
++  const env=environmentForCheck({EXPO_PUBLIC_SUPABASE_URL:"not-for-test",SUPABASE_ACCESS_TOKEN:"not-for-test",PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"unexpected"},suite);
++  assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);
++  assert.equal(env.PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL,mode);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,webkit);assert.equal(env.PENCHANT_SMOKE_ACCOUNT_GATE,"1");
++ }
++});
+diff --git a/scripts/test-staging-ironmaster-fitness-readiness.mjs b/scripts/test-staging-ironmaster-fitness-readiness.mjs
+new file mode 100644
+index 00000000..6d2140e1
+--- /dev/null
++++ b/scripts/test-staging-ironmaster-fitness-readiness.mjs
+@@ -0,0 +1,29 @@
++import {test} from "node:test";import assert from "node:assert/strict";import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++import doc from "../catalog-data/fitness/ironmaster.json" with {type:"json"};
++const sql=readFileSync(new URL("./staging/read-ironmaster-fitness-readiness.sql",import.meta.url),"utf8");
++test("Ironmaster metadata-only readiness confirms exact maker, free weight/bench parent, no guessed codes nor packages",async t=>{
++ const db=new PGlite();t.after(()=>db.close());
++ assert.match(sql,/begin transaction read only;/i);assert.match(sql,/rollback;\s*$/i);
++ assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);assert.doesNotMatch(sql,/public\.(?:products|profiles|user_events|feedback_ledger|listing_photos)\b/);
++ await db.exec("create table catalog_categories(id int primary key,slug text,name text);create table catalog_subcategories(id int primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id int primary key,slug text,name text);create table catalog_product_families(id int primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id int primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id int primary key,product_id int,slug text,name text,upc text,gtin text);insert into catalog_categories values(1,'fitness','Fitness'),(2,'home','Home');insert into catalog_subcategories values(1,1,null,'training','Training'),(2,1,1,'weight-benches','Weight Benches'),(3,1,1,'free-weights','Free Weights'),(4,2,null,'training','Training');insert into catalog_brands values(1,'ironmaster','Ironmaster'),(2,'powerblock','PowerBlock');");
++ const read=async()=>{const rows=(await db.exec(sql)).flatMap(r=>r.rows??[]);assert.equal(rows.length,1);return rows[0].ironmaster_fitness_readiness;};
++ let r=await read();assert.equal(r.expected_parents,6);assert.equal(r.exact_parents,0);assert.equal(r.ready,false);
++ for(const [i,f] of doc.families.entries())await db.query("insert into catalog_product_families values($1,1,$2,$3,$4)",[i+1,f.slug==="weight-benches"?2:3,f.slug,f.name]);
++ for(const [i,p] of doc.products.entries()){
++   for(const v of [p.slug,p.name])assert.ok(sql.includes("'"+v+"'"));
++   await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,status) values($1,$2,$3,1,$4,$5,'active')",[i+1,p.slug,p.name,p.family==="weight-benches"?2:3,doc.families.findIndex(f=>f.slug===p.family)+1]);
++ }
++ r=await read();assert.deepEqual([r.expected_parents,r.exact_parents,r.ready,r.apply_approved,r.physical_device_tested],[6,6,true,false,false]);
++ const outcome=i=>r.parents.find(x=>x.product_slug===doc.products[i].slug).outcome;
++ await db.exec("update catalog_products set model_number='fixture-guessed' where id=1;update catalog_products set subcategory_id=3 where id=2;insert into catalog_product_variants values(1,3,'fixture-kit','Unreviewed stand bundle','000000000000',null);update catalog_products set status='inactive' where id=4;update catalog_products set mpn='fixture-code' where id=5;update catalog_products set brand_id=2 where id=6");
++ r=await read();assert.deepEqual([0,1,2,3,4,5].map(outcome),["identity-mismatch","path-family-mismatch","unexpected-variant","parent-code-or-status","parent-code-or-status","identity-mismatch"]);assert.equal(r.ready,false);
++ assert.doesNotMatch(JSON.stringify(r),/fixture-guessed|Unreviewed stand bundle|000000000000|fixture-code/);
++ await db.exec("update catalog_products set model_number=null where id=1;update catalog_products set subcategory_id=2 where id=2;delete from catalog_product_variants;update catalog_products set status='active' where id=4;update catalog_products set mpn=null where id=5;update catalog_products set brand_id=1 where id=6");
++ r=await read();assert.equal(r.ready,true);
++ await db.exec("insert into catalog_brands values(7,'wrong-ironmaster','IRONMASTER')");r=await read();assert.equal(r.exact_parents,0);assert.ok(r.parents.every(p=>p.outcome==="ambiguous-identity"));
++ await db.exec("delete from catalog_brands where id=7;insert into catalog_subcategories values(99,1,1,'free-weights','Free Weights')");r=await read();assert.equal(r.exact_parents,2);assert.equal(r.ready,false);
++ await db.exec("delete from catalog_subcategories where id=99");await db.query("insert into catalog_products(id,slug,name,brand_id,status) values(77,'fixture-duplicate',$1,1,'active')",[doc.products[3].name.toUpperCase()]);
++ r=await read();assert.equal(outcome(3),"label-collision");assert.equal(r.exact_parents,5);assert.doesNotMatch(JSON.stringify(r),/fixture-duplicate/);
++ await db.exec("delete from catalog_products where id=77;update catalog_product_families set name='Wrong family' where id=2");r=await read();assert.equal(r.exact_parents,2);assert.equal(r.ready,false);
++});

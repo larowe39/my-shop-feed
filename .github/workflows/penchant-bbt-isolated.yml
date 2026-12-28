@@ -22,19 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Ironmaster exact paired native source maps
-            engine: none
-            mode: native
-            suites: ""
-          - group: Ironmaster creator returning viewer Chromium
+          - group: Ironmaster exact related photos Chromium
             engine: chromium
             mode: app
-            suites: --suite ironmasterCreatorViewerOn --suite ironmasterCreatorViewerOff
-          - group: Ironmaster creator returning viewer WebKit
+            suites: --suite ironmasterExactRelatedPhotos --suite ironmasterExactRelatedPhotosOff
+          - group: Ironmaster exact related photos WebKit
             engine: webkit
             mode: app
-            suites: --suite webkitIronmasterCreatorViewerOn --suite webkitIronmasterCreatorViewerOff
-          - group: Ironmaster exact parent, browse, source and identity policies
+            suites: --suite webkitIronmasterExactRelatedPhotos --suite webkitIronmasterExactRelatedPhotosOff
+          - group: Ironmaster disposable metadata and related photo policies
             engine: none
             mode: policy
             suites: ""
@@ -45,11 +41,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 219 exact pinned synthetic source verifications
+      - name: Replay 220 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 185c4818b5fe6fc766fc20d88c46b2a19430304b06ab9c7e89a3fd2686462e3b --count 219
+          python3 bbt-ci/replay/replay.py --sha256 7ff5b541ae8814900e135922c0daa4e0d9313ad3080e28381e3ebeda1c77a7aa --count 220
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -66,25 +62,13 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact reviewed fitness parents and creator identity policies
+      - name: Verify disposable metadata and exact related label policies
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-official-product-source.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-local-known-printed-brand.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-upload-brand-suggestion-rank.mjs
+          node --test scripts/test-staging-ironmaster-fitness-readiness.mjs scripts/test-creator-label-related-photos.mjs scripts/test-pilot-regressions.mjs
           npx --no-install tsc --noEmit
-      - name: Verify exact paired Ironmaster source maps
-        if: matrix.mode == 'native'
-        timeout-minutes: 12
-        env:
-          EXPO_PUBLIC_SUPABASE_URL: http://127.0.0.1:9199
-          EXPO_PUBLIC_SUPABASE_ANON_KEY: offline-test-only
-          EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1"
-          EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT: "1"
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          npx --no-install expo export --platform ios --platform android --dump-sourcemap --output-dir "$RUNNER_TEMP/penchant-native"
-          node scripts/verify-native-export-sources.mjs "$RUNNER_TEMP/penchant-native" lib/creatorTaggedFitnessBrowse.ts lib/officialProductSource.ts 'app/(tabs)/upload.tsx'
-      - name: Verify exact Ironmaster creator and returning viewer
+      - name: Verify exact related photo wall and disabled lane
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:

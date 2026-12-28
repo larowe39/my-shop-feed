@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 220,
+    "name": "Verify exact Ironmaster related photos and six-parent read-only readiness overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/ironmaster-readonly-related\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"f80298423be1f14c27ee6390e15fa47c0d7ae284\" and m[\"baseSource\"]==\"a4936ae2a08c39d07f413c8f9ffb323971fabbac\"\nassert m[\"baseOverlaySha256\"]==\"41d0d0eb3020a64b0959ff6f2e0c55eef9ee89047c93e434167d6692fe86504f\"\nassert len(m[\"files\"])==6 and sha(patch)==m[\"patchSha256\"]==\"7c7424a16ce76fa794b1b6a766a897c2eb9baa2e14024d8be4d1859af4b812f3\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact Ironmaster exact related photos and six-parent read-only readiness overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "abd21d51d6ce684de2dbcd0edf9d372b01b997ed132da06e0c9ed9a6c9e528f9"
+  }
+]
