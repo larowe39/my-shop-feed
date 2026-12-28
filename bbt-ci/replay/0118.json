@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 281,
+    "name": "Verify manual workshop storage creator to returning viewer",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/workshop-storage-creator-viewer\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"df5a66235133a2b2b25f5abac9403a09895e76a4\" and m[\"baseSource\"]==\"929b5be70904379421d153766a36a771e5dd7cc0\"\nassert m[\"baseOverlaySha256\"]==\"1b9eb717c5eb3c6d4661b4e637be6ecf4d302362fd0ebb08f41eea9faa470d60\"\nassert len(m[\"files\"])==4 and sha(patch)==m[\"patchSha256\"]==\"141dc5e873fecde2d630deb25ff920b65086240868d3e5a88bc3469c079cf544\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact manual workshop storage creator to returning viewer overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "cab8a2cc1d8fce8705fa6f4efc480d1540997640e90db4db50df5874d6737c8f"
+  }
+]

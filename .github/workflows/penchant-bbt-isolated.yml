@@ -22,21 +22,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Workshop parent roster and catalog metadata checks
-            engine: none
-            mode: policy
-            suites: ""
-          - group: Workshop storage photo wall Chromium
+          - group: Manual named workbench creator Chromium
             engine: chromium
             mode: app
-            suites: "workshopStoragePhotoWall"
-          - group: Workshop storage disabled photo wall WebKit
+            suites: "gladiatorWorkbenchCreatorViewer"
+          - group: Manual same-number bin creator WebKit
             engine: webkit
             mode: app
-            suites: "webkitWorkshopStoragePhotoWallOff"
-          - group: Paired workshop creator native scope
+            suites: "webkitAkroMilsBinCreatorViewer"
+          - group: Workshop name and creator endpoint policies
             engine: none
-            mode: native
+            mode: policy
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -45,11 +41,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 280 exact pinned synthetic source verifications
+      - name: Replay 281 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 d3776b0015d7bf9acaad2a1e38e67b534f0a45ecb24b8281a236e18e5f133f44 --count 280
+          python3 bbt-ci/replay/replay.py --sha256 be6f2d14cb00b68f341a6320222ccc064c4e3643fe74e8a472cf777efb7b6e07 --count 281
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -70,7 +66,7 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-reviewed-workshop-storage-parents.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-pilot-regressions.mjs
+          node --test scripts/test-reviewed-workshop-storage-parents.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-catalog-baseline.mjs
           npx --no-install tsc --noEmit
       - name: Verify actual printed action camera creator paths
         if: matrix.mode == 'app'
