@@ -1,0 +1,58 @@
+{
+  "sourceCommit": "96ed8eb94d2db65e90ca10c96e2ef5eaf78ff2cc",
+  "baseSource": "ad42da966d9ec2525d5f7f648ae9646397e29fc8",
+  "baseOverlaySha256": "213f377fca1eca6f8d0b1f697bf6dc6c68b3741f5cfe33162a023a1211f1b7dc",
+  "patchSha256": "145a2e206920c5c6bf1e62dfdb1bd7ba77d7a3a7ca61948d10afc46fc864e651",
+  "files": [
+    {
+      "path": "scripts/photo-led-core-review.mjs",
+      "beforeSha256": "957c49d8fd1b184195d70d012e349ade034d9badf529ce4edb481d777a14a13c",
+      "afterSha256": "ddc567dc82d43c509f6a64363db838c9cc455b082b0d50e3ab90935a237df9b2"
+    },
+    {
+      "path": "scripts/prepare-staging-metadata-review.mjs",
+      "beforeSha256": "3613ce279581a5fa4adec13a53c84c8dd54dba125d5cdaf941eaf56b02c28b65",
+      "afterSha256": "5975d2f12241c76b6dc3ed1078c9fd761bf790ba36cf781f06e26909621dc168"
+    },
+    {
+      "path": "scripts/staging/read-photo-led-core-schema.sql",
+      "beforeSha256": "3b597f5b26cb4e1658a68fa9efe02ba6d4abe1caabb44780f0ebb2f634681f43",
+      "afterSha256": "51733e1bb2fa5f8a7d2d841dcc113a8641f5dc9555152f0580c69f9ac09427dd"
+    },
+    {
+      "path": "scripts/staging/read-private-collection-capabilities.sql",
+      "beforeSha256": "5c480a1fa06ecacee7cc41d8584111f5037a353816b23968f427a99ca66dca7d",
+      "afterSha256": "25b3169478e9a4d173b181e55d60a2d77cf3d119b4750218c3717d30bc15dcd8"
+    },
+    {
+      "path": "scripts/summarize-staging-metadata-review.mjs",
+      "beforeSha256": "be155ee3ac3a9826aa85f3b995e2b2a2561d2f28c6eae5beb37d0102aefbcccb",
+      "afterSha256": "8fe76db63f70b043e046c1fb3de62f079fc33805d62ec1434573ac3e7446f822"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "5c6f9b8bb83ae59da94bc0499f67f04c06ada714886554f1a4adcce2a6e7d677",
+      "afterSha256": "54e195454bd29fb987e7ee05864eecff931102ba8f49a0769ce67e0d92c98e72"
+    },
+    {
+      "path": "scripts/test-private-cloud-collection-db.mjs",
+      "beforeSha256": "2adf92701d7c88a4a17b067ee437beeaac12c65867acf35473e1bc94cdbd3f4c",
+      "afterSha256": "3739636810b4e3111e8bf235ee484d5c686a08d40111e32c9152de2a0b037fa4"
+    },
+    {
+      "path": "scripts/test-private-cloud-collection-readiness.mjs",
+      "beforeSha256": "8bb768f2f9b2317151c0965e5dd88896bf841f3b8dd87549c972e09165c152a2",
+      "afterSha256": "884599fb984a0d55d17080b5718cf8c58ac83f7c95c7d9fb12b8bd83a7f8c776"
+    },
+    {
+      "path": "scripts/test-staging-metadata-review.mjs",
+      "beforeSha256": "972ee896f748d790c0b7ed16b5d03cba130d12df66be19054b2837913d301010",
+      "afterSha256": "8907511bbb8d3c3ed583ac91bd0d3fc56a2dec1d0584d83398acaa9c9fd333ce"
+    },
+    {
+      "path": "supabase/candidates/private_photo_collection_snapshot_v1.sql",
+      "beforeSha256": "d70f8a16c12222ba1c4dd6fec4f49f5f3ed8a49ef5ebfa104caace8b206934a2",
+      "afterSha256": "66b715609bb4c3578043e9b7e61a3e3393d233c23069947be075a7dfbde02730"
+    }
+  ]
+}

@@ -1,0 +1,226 @@
+diff --git a/scripts/photo-led-core-review.mjs b/scripts/photo-led-core-review.mjs
+index aee2754d..418f23c1 100644
+--- a/scripts/photo-led-core-review.mjs
++++ b/scripts/photo-led-core-review.mjs
+@@ -13,7 +13,7 @@ const schemaProbes=Object.freeze([
+  ["uploadBarcodeSchema","scripts/staging/read-photo-upload-barcode-schema.sql","14c828e443c782acbe4828c911bdfd21922e0a94b4f2b01c8e8e4b948d644533"],
+  ["session","scripts/staging/read-photo-session-proof-readiness.sql","39c84102cb8d2910faeb63f90894e72fe512600ea0877890f84191a2dc72fb11"],
+  ["bucket","scripts/staging-photo-upload-readiness.sql","87f926be3fb8c8cdbd0e1ec27b6c55f28c4e7f8508ab4bc6b3bc02a0bcd545fb"],
+- ["collections","scripts/staging/read-private-collection-capabilities.sql","5c480a1fa06ecacee7cc41d8584111f5037a353816b23968f427a99ca66dca7d"],
++ ["collections","scripts/staging/read-private-collection-capabilities.sql","25b3169478e9a4d173b181e55d60a2d77cf3d119b4750218c3717d30bc15dcd8"],
+  ["ownerRemoval","scripts/staging/read-owner-post-removal-shape.sql","d3606921206bcb00499b1ad48bde9458dea9f2bf90e74ad49163f57bfcd0075d"],
+ ].map(Object.freeze));
+ const catalogProbes=Object.freeze([
+@@ -126,7 +126,7 @@ const group=(title,status,issues=[])=>({title,status,issues});
+ const booleans=(value,keys)=>exact(value,keys)&&keys.every(k=>bool(value[k]));
+ const counts=(value,keys)=>exact(value,keys)&&keys.every(k=>count(value[k]));
+ // Optional candidate metadata is not a functional or rollout approval.
+-const collectionChecks=["collection_table_present","rpc_signatures_present","rls_enabled_no_direct_policies","no_app_role_direct_table_access","authenticated_rpc_only","pinned_function_security_and_path","account_deletion_cascade","unique_owner_row","expected_document_columns"];
++const collectionChecks=["collection_table_present","rpc_signatures_present","rls_enabled_no_direct_policies","no_app_role_direct_table_access","authenticated_rpc_only","pinned_function_security_and_path","reviewed_name_validator_source_matches","account_deletion_cascade","unique_owner_row","expected_document_columns"];
+ const removalChecks=["private_relation_shape","exact_function_shape","private_bucket","session_prerequisite"];
+ function optionalSchemaGroups(p){
+  const collection=p.collections?.private_collection_capabilities,removal=p.ownerRemoval;
+diff --git a/scripts/prepare-staging-metadata-review.mjs b/scripts/prepare-staging-metadata-review.mjs
+index 5f89442d..10d8c91a 100644
+--- a/scripts/prepare-staging-metadata-review.mjs
++++ b/scripts/prepare-staging-metadata-review.mjs
+@@ -8,7 +8,7 @@ const probes=Object.freeze([
+  ["community","read-community-pilot-capabilities","dfcc8f5875c569b309585bc6f47a0636fde37bca225485157b70f84f259a9d61"],
+  ["optionalCandidate","read-optional-candidate-capabilities","0065ee09293ac37c739f2b8a8f6d31e7e97f9a814894a143c749277496234059"],
+  ["tasteFoundation","taste-readiness-preflight","deb9ef70151060f7994e340d0f4736c0099f9865230c7406377eebef6bb1a707"],
+- ["privateCollections","read-private-collection-capabilities","5c480a1fa06ecacee7cc41d8584111f5037a353816b23968f427a99ca66dca7d"],
++ ["privateCollections","read-private-collection-capabilities","25b3169478e9a4d173b181e55d60a2d77cf3d119b4750218c3717d30bc15dcd8"],
+  ["reviewedViewerPhotos","read-reviewed-viewer-photo-capabilities","dd99159be93eac53ff367b4d192eba766fcf7d6626c74938c29aeef6ea086321"],
+  ["reviewedViewerPhotoBatch","read-reviewed-viewer-photo-batch-capabilities","0345fd53d10d883fec8d3d0827421e79b40daae74b9be3df16e270decff9c843"],
+  ["scopedPhotoSearch","read-scoped-photo-search-index-capabilities","69677a88b807fd1dfd39c385c76386479377570c9e5bf4dddfd06393d7563c89"],
+diff --git a/scripts/staging/read-photo-led-core-schema.sql b/scripts/staging/read-photo-led-core-schema.sql
+index e7753364..95f64b47 100644
+--- a/scripts/staging/read-photo-led-core-schema.sql
++++ b/scripts/staging/read-photo-led-core-schema.sql
+@@ -253,6 +253,8 @@ with objects as (
+    and coalesce((select prosecdef and provolatile='v' and proconfig @> array['search_path=pg_catalog, public'] from pg_proc where oid=writer),false)
+    and coalesce((select not prosecdef and provolatile='i' and proconfig @> array['search_path=pg_catalog, public'] from pg_proc where oid=validator),false)
+    as pinned_function_security_and_path,
++  coalesce((select encode(sha256(convert_to(replace(prosrc,chr(13)||chr(10),chr(10)),'UTF8')),'hex') =
++   'f38cab8b1361867b6176c29f32c942fbda37c8350a90dbfd7a55adff77b19df9' from pg_proc where oid=validator),false) as reviewed_name_validator_source_matches,
+   exists(select 1 from pg_constraint c
+    join pg_attribute a on a.attrelid=c.conrelid and a.attnum=c.conkey[1]
+    join pg_attribute b on b.attrelid=c.confrelid and b.attnum=c.confkey[1]
+diff --git a/scripts/staging/read-private-collection-capabilities.sql b/scripts/staging/read-private-collection-capabilities.sql
+index c29730e6..543c16d0 100644
+--- a/scripts/staging/read-private-collection-capabilities.sql
++++ b/scripts/staging/read-private-collection-capabilities.sql
+@@ -31,6 +31,9 @@ with objects as (
+    and coalesce((select prosecdef and provolatile='v' and proconfig @> array['search_path=pg_catalog, public'] from pg_proc where oid=writer),false)
+    and coalesce((select not prosecdef and provolatile='i' and proconfig @> array['search_path=pg_catalog, public'] from pg_proc where oid=validator),false)
+    as pinned_function_security_and_path,
++  -- Exact reviewed validator body; CRLF is normalized for Windows review.
++  coalesce((select encode(sha256(convert_to(replace(prosrc,chr(13)||chr(10),chr(10)),'UTF8')),'hex') =
++   'f38cab8b1361867b6176c29f32c942fbda37c8350a90dbfd7a55adff77b19df9' from pg_proc where oid=validator),false) as reviewed_name_validator_source_matches,
+   exists(select 1 from pg_constraint c
+    join pg_attribute a on a.attrelid=c.conrelid and a.attnum=c.conkey[1]
+    join pg_attribute b on b.attrelid=c.confrelid and b.attnum=c.confkey[1]
+diff --git a/scripts/summarize-staging-metadata-review.mjs b/scripts/summarize-staging-metadata-review.mjs
+index aa621fa2..2e53d2c6 100644
+--- a/scripts/summarize-staging-metadata-review.mjs
++++ b/scripts/summarize-staging-metadata-review.mjs
+@@ -142,6 +142,11 @@ export function summarizeStagingMetadataReview(input){
+   if(data&&["privateCollections","reviewedViewerPhotos","reviewedViewerPhotoBatch"].includes(path[0])&&data.metadata_ready===true){
+    if(!object(data.checks)||!Object.keys(data.checks).length)unknown.push("aggregate_component_checks");
+    else if(Object.values(data.checks).some(v=>v!==true))mismatches.push("aggregate_component_checks");
++   if(path[0]==="privateCollections"&&object(data.checks)){
++    const sourceMatch=data.checks.reviewed_name_validator_source_matches;
++    if(sourceMatch!==true&&sourceMatch!==false)unknown.push("reviewed_name_validator_source_matches");
++    else if(sourceMatch!==true)mismatches.push("reviewed_name_validator_source_matches");
++   }
+   }
+   return {title,status:mismatches.length?"reported-mismatch":unknown.length?"incomplete":"reported-checks-match",mismatches,unknown};
+  });
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index cf1b6da0..b479af8f 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -20782,19 +20782,27 @@ test(discoveryPhotoRecovery
+         }
+         if(["bormioli-rocco-typed","bormioli-rocco-printed"].includes(knownBrandMode)){
+           const printed=knownBrandMode.endsWith("-printed"),button=name=>page.getByRole("button",{name,exact:true});
+-          const wideExact=async name=>Buffer.from(await page.evaluate(name=>{
++          const wideExact=async (lines,font)=>Buffer.from(await page.evaluate(({lines,font})=>{
+             const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");
+-            g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";let size=145;g.font="bold "+size+"px Arial";
+-            while(g.measureText(name).width>1590){size-=4;g.font="bold "+size+"px Arial";}g.fillText(name,850,210);
++            g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";
++            lines.forEach((name,i)=>{let size=font;g.font="bold "+size+"px Arial";
++              while(g.measureText(name).width>1590){size-=4;g.font="bold "+size+"px Arial";}g.fillText(name,850,210+i*150);});
+             return c.toDataURL("image/png").split(",")[1];
+-          },name),"base64");
++          },{lines,font}),"base64");
+           if(printed){
+             const partial=await labelBytes(["BARSHINE","13.35 OZ"]);await pickPhoto(partial,"fixture-bormioli-family-only.png");
+             await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
+             assert.equal(await brand.inputValue(),"");assert.equal(await button("Use printed brand: Bormioli Rocco").count(),0);
+             assert.equal(await button("Use label suggestion").count(),0);
++            // Independent real OCR measured the exact single-line name at .93
++            // in BOTH engines: preserve abstention and only confirm the .94
++            // three-line fixture instead of lowering the name threshold.
++            await pickPhoto(await wideExact(["BORMIOLI ROCCO"],145),"fixture-bormioli-weak-maker.png");
++            await visibleText("A printed brand name was not clear enough to confirm. Crop closer around the name or enter the brand yourself.").waitFor();
++            assert.equal(await brand.inputValue(),"");assert.equal(await button("Use printed brand: Bormioli Rocco").count(),0);
++            assert.equal(await button("Use label suggestion").count(),0);assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
+           }
+-          const original=printed?await wideExact("BORMIOLI ROCCO"):await labelBytes(["BORMIOLI ROCCO","BARSHINE","13.35 OZ"]);
++          const original=await wideExact(["BORMIOLI ROCCO","BARSHINE","13.35 OZ"],120);
+           await pickPhoto(original,"fixture-bormioli-rocco-maker.png");
+           if(printed){
+             const use=button("Use printed brand: Bormioli Rocco");await use.waitFor({timeout:24000});
+diff --git a/scripts/test-private-cloud-collection-db.mjs b/scripts/test-private-cloud-collection-db.mjs
+index f68f7642..2ea1fa6b 100644
+--- a/scripts/test-private-cloud-collection-db.mjs
++++ b/scripts/test-private-cloud-collection-db.mjs
+@@ -79,3 +79,43 @@ test("two isolated device clients sync one private account without stale lost wr
+   assert.equal((await a.read(sessionA,signal())).snapshot.document.lists[0].name,"Garage");
+  }finally{await db.close();}
+ });
++
++test("server rejects noncanonical collection names that the shared client cannot read",async()=>{
++ const {readCloudCollectionDocument,applyCloudCollectionAction}=await import("../lib/privateCloudCollectionSnapshot.ts");
++ const db=new PGlite();try{
++  await db.exec(`create role anon;create role authenticated;create role service_role;create schema auth;create table auth.users(id uuid primary key);
++    create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
++    grant usage on schema auth to authenticated;grant execute on function auth.uid() to authenticated;
++    insert into auth.users values ('${id(1)}');`);
++  await db.exec(sql);await db.exec("set role authenticated");
++  await db.query("select set_config('request.jwt.claim.sub',$1,false)",[id(1)]);
++  const write=async(rev,m,doc)=>(await db.query("select public.write_private_photo_collections_v1($1,$2,$3::jsonb) result",[rev,id(m),JSON.stringify(doc)])).rows[0].result;
++  const read=async()=>(await db.query("select public.read_private_photo_collections_v1() result")).rows[0].result;
++  // Every current Unicode Cc/Cf range is represented by both endpoints;
++  // NUL itself cannot be represented in PostgreSQL JSONB.
++  const ranges=[[1,31],[127,159],[173,173],[1536,1541],[1564,1564],[1757,1757],[1807,1807],[2192,2193],[2274,2274],[6158,6158],[8203,8207],[8234,8238],[8288,8292],[8294,8303],[65279,65279],[65529,65531],[69821,69821],[69837,69837],[78896,78911],[113824,113827],[119155,119162],[917505,917505],[917536,917631]];
++  const points=[...new Set(ranges.flat())];
++  for(const cp of points){
++   const name="A"+String.fromCodePoint(cp)+"B",doc=document(name);
++   assert.equal(readCloudCollectionDocument(doc),null,"client rejects "+cp);
++   assert.equal((await write("0",400+cp%100000,doc)).status,"invalid","server rejects "+cp);
++  }
++  for(const name of [" A","A ","A  B","A\u00a0B","A\u1680B","A\u2028B","Ａ","All saved","🍎".repeat(37)]){
++   assert.equal(readCloudCollectionDocument(document(name)),null);
++   assert.equal((await write("0",499,document(name))).status,"invalid",JSON.stringify(name));
++  }
++  assert.deepEqual(await read(),{status:"ready",revision:"0",document:{nextId:1,lists:[]}});
++  const base={nextId:1,lists:[]};
++  const validAction=applyCloudCollectionAction(base,{kind:"create",name:"Café"});
++  assert.equal(validAction.ok,true);assert.ok(readCloudCollectionDocument(validAction.document));
++  assert.equal((await write("0",500,validAction.document)).status,"applied");
++  assert.deepEqual((await read()).document,validAction.document);
++  await db.exec("reset role");
++  for(const name of ["日本語","🍎".repeat(36),"Garage studio","A\u0301","A\u1680B"]){
++   const action=applyCloudCollectionAction(base,{kind:"create",name});
++   assert.equal(action.ok,true);
++   assert.equal((await db.query("select public.valid_private_photo_collection_document_v1($1::jsonb) valid",[JSON.stringify(action.document)])).rows[0].valid,true,name);
++  }
++  assert.equal((await db.query("select count(*)::int n from public.private_photo_collection_snapshots")).rows[0].n,1);
++ }finally{await db.close();}
++});
+diff --git a/scripts/test-private-cloud-collection-readiness.mjs b/scripts/test-private-cloud-collection-readiness.mjs
+index f7b83617..51b69639 100644
+--- a/scripts/test-private-cloud-collection-readiness.mjs
++++ b/scripts/test-private-cloud-collection-readiness.mjs
+@@ -21,6 +21,11 @@ test("metadata readiness denies missing or drifted cloud collection security, ne
+   await drift("alter table public.private_photo_collection_snapshots disable row level security","rls_enabled_no_direct_policies","alter table public.private_photo_collection_snapshots enable row level security");
+   await drift("alter function public.write_private_photo_collections_v1(text,uuid,jsonb) set search_path to public","pinned_function_security_and_path","alter function public.write_private_photo_collections_v1(text,uuid,jsonb) set search_path to pg_catalog, public");
+   await drift("alter table public.private_photo_collection_snapshots add column surprise text","expected_document_columns","alter table public.private_photo_collection_snapshots drop column surprise");
++  const validator=candidate.match(/create function public\.valid_private_photo_collection_document_v1\(doc jsonb\)[\s\S]*?\$\$;/)[0].replace("create function","create or replace function");
++  await drift("create or replace function public.valid_private_photo_collection_document_v1(doc jsonb) returns boolean language plpgsql immutable set search_path = pg_catalog, public as $$begin return true;end;$$;","reviewed_name_validator_source_matches",validator);
++  // Windows line endings should not change the exact reviewed body receipt.
++  await db.exec(validator.replaceAll("\n","\r\n"));
++  assert.equal((await report()).metadata_ready,true);
+   assert.equal((await db.query("select count(*)::int n from public.private_photo_collection_snapshots")).rows[0].n,0);
+  }finally{await db.close();}
+ });
+diff --git a/scripts/test-staging-metadata-review.mjs b/scripts/test-staging-metadata-review.mjs
+index 0a7983b4..0b3de85b 100644
+--- a/scripts/test-staging-metadata-review.mjs
++++ b/scripts/test-staging-metadata-review.mjs
+@@ -87,6 +87,14 @@ test("one metadata-only receipt agrees with each separate reviewed query on disp
+   assert.equal(summarizeStagingMetadataReview(contradictory).groups.find(x=>x.title==="Private collections").status,"reported-mismatch");
+   delete contradictory.probes.privateCollections.private_collection_capabilities.checks;
+   assert.equal(summarizeStagingMetadataReview(contradictory).groups.find(x=>x.title==="Private collections").status,"incomplete");
++  const staleCollection=structuredClone(current),staleData=staleCollection.probes.privateCollections.private_collection_capabilities;
++  staleData.metadata_ready=true;staleData.checks=Object.fromEntries(Object.keys(staleData.checks).map(k=>[k,true]));
++  delete staleData.checks.reviewed_name_validator_source_matches;
++  assert.equal(summarizeStagingMetadataReview(staleCollection).groups.find(x=>x.title==="Private collections").status,"incomplete");
++  staleData.checks.reviewed_name_validator_source_matches=false;
++  assert.equal(summarizeStagingMetadataReview(staleCollection).groups.find(x=>x.title==="Private collections").status,"reported-mismatch");
++  staleData.checks.reviewed_name_validator_source_matches=true;
++  assert.equal(summarizeStagingMetadataReview(staleCollection).groups.find(x=>x.title==="Private collections").status,"reported-checks-match");
+   const embedded=structuredClone(current);embedded.probes.community.community_schema.ledgerRls="private-sentinel";
+   assert.doesNotMatch(JSON.stringify(summarizeStagingMetadataReview(embedded)),/private-sentinel/);
+   // No application RPC is invoked, no rows written or returned.
+diff --git a/supabase/candidates/private_photo_collection_snapshot_v1.sql b/supabase/candidates/private_photo_collection_snapshot_v1.sql
+index aeddb7a8..c8daddfd 100644
+--- a/supabase/candidates/private_photo_collection_snapshot_v1.sql
++++ b/supabase/candidates/private_photo_collection_snapshot_v1.sql
+@@ -48,8 +48,21 @@ begin
+     folded := lower(name_value);
+     if list_id = any(ids) or folded = any(names) or
+        folded in ('all saved','all saved photos') or char_length(name_value) not between 1 and 36 or
+-       name_value <> btrim(regexp_replace(normalize(name_value,NFKC),'[[:space:]]+',' ','g')) or
+-       name_value ~ '[[:cntrl:]]' or name_value ~ U&'[\200B-\200F\202A-\202E\2060-\206F\FEFF]' or
++       name_value <> normalize(name_value,NFKC) or name_value <> btrim(name_value) or
++       strpos(name_value,'  ') > 0 or
++       -- Canonical client names have only single ASCII spaces and exclude
++       -- Unicode Cc/Cf. PostgreSQL POSIX classes depend on the locale and
++       -- do not recognize all format characters (e.g. soft hyphen).
++       exists(select 1 from generate_series(1,char_length(name_value)) s(i)
++         cross join lateral (select ascii(substr(name_value,s.i,1)) as cp) c
++         where cp between 1 and 31 or cp between 127 and 159
++           or cp in (160,173,1564,1757,1807,2274,5760,6158,8232,8233,8239,8287,12288,65279,69821,69837,917505)
++           or cp between 1536 and 1541 or cp between 2192 and 2193
++           or cp between 8192 and 8207 or cp between 8234 and 8238
++           or cp between 8288 and 8292 or cp between 8294 and 8303
++           or cp between 65529 and 65531 or cp between 78896 and 78911
++           or cp between 113824 and 113827 or cp between 119155 and 119162
++           or cp between 917536 and 917631) or
+        jsonb_array_length(row_value->'photoIds') > 100 then return false; end if;
+     ids := array_append(ids,list_id); names := array_append(names,folded);
+     photo_ids := array[]::text[];

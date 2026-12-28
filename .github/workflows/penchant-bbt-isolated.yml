@@ -22,23 +22,23 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact Drinkware maker-only OCR worker Chromium
-            engine: chromium
-            mode: worker
-            suites: ""
-          - group: Exact Drinkware maker-only OCR worker WebKit
-            engine: webkit
-            mode: worker
-            suites: ""
-          - group: Drinkware printed and typed creator to returning viewer Chromium
+          - group: Drinkware printed exact and weak recognition Chromium
             engine: chromium
             mode: app
-            suites: "bormioliRoccoPrintedCreatorViewer bormioliRoccoTypedCreatorViewer"
-          - group: Drinkware printed and typed creator to returning viewer WebKit
+            suites: "bormioliRoccoPrintedCreatorViewer"
+          - group: Drinkware printed exact and weak recognition WebKit
             engine: webkit
             mode: app
-            suites: "webkitBormioliRoccoPrintedCreatorViewer webkitBormioliRoccoTypedCreatorViewer"
-          - group: Exact Drinkware maker and review profile policy
+            suites: "webkitBormioliRoccoPrintedCreatorViewer"
+          - group: Drinkware typed only flag off Chromium
+            engine: chromium
+            mode: app
+            suites: "bormioliRoccoTypedCreatorViewer"
+          - group: Drinkware typed only flag off WebKit
+            engine: webkit
+            mode: app
+            suites: "webkitBormioliRoccoTypedCreatorViewer"
+          - group: Disposable private collection validator and exact metadata source binding
             engine: none
             mode: policy
             suites: ""
@@ -49,11 +49,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 332 exact pinned synthetic source verifications
+      - name: Replay 333 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 3984a05f0cf0b1f6969cd7af4e5f472590cfc7b943defc5dbf9653cc97e7de06 --count 332
+          python3 bbt-ci/replay/replay.py --sha256 b80142fd0a1775ed0027226c9a151cc377bc9518f1a075d25fcce797d610a00d --count 333
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -70,12 +70,12 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact Drinkware maker and review policy
+      - name: Verify disposable collection validator and separate metadata binding
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm run catalog:test
-          node --test scripts/test-drinkware-printed-maker-policy.mjs scripts/test-food-storage-printed-maker-policy.mjs scripts/test-reviewed-bormioli-rocco-catalog.mjs scripts/test-canonical-mode-routing.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs
+          node --test scripts/test-private-cloud-collection-db.mjs scripts/test-private-cloud-collection-readiness.mjs scripts/test-private-collection-name.mjs scripts/test-photo-led-core-review.mjs scripts/test-staging-metadata-review.mjs scripts/test-private-collection-receipt-lane.mjs scripts/test-private-cloud-collection-client.mjs scripts/test-drinkware-printed-maker-policy.mjs scripts/test-canonical-mode-routing.mjs scripts/test-assess-private-pilot-evidence.mjs
           npx --no-install tsc --noEmit
       - name: Verify printed and typed creator to viewer on actual app
         if: matrix.mode == 'app'
