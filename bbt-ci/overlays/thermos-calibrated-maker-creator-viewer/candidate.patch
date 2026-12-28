@@ -1,0 +1,243 @@
+diff --git a/docs/catalog-thermos-typed-parent-review.md b/docs/catalog-thermos-typed-parent-review.md
+index 0d7cb9f90d472a0ecfaba414aabb3bc06038ef8f..8cf7148a19af50a39b0aaa0220f1d989b2f1dbe1 100644
+--- a/docs/catalog-thermos-typed-parent-review.md
++++ b/docs/catalog-thermos-typed-parent-review.md
+@@ -106,3 +106,5 @@ Sources: https://thermos.com/products/stainless-king-food-jar-24oz ; https://the
+ ### Printed-label maker-only review candidate (2026-12-28)
+ 
+ Ordinary use of “thermos” does not establish the Thermos brand. Only independent exact adjacent, geometrically aligned and strong `THERMOS` plus `STAINLESS KING` or `FUNTAINER` lines can offer a manual maker-only proposal, under a separate default-off flag. The product family text does not establish capacity, lid, color, exact catalog identity, barcode or source. Corroborated competing evidence can prevent automatic product selection; bare generic text does not gain new complete-maker authority, and the existing conservative product-label veto is unchanged. Synthetic OCR fixtures exercise both family names and negative cases with the pinned local worker; no manufacturer imagery or user photo is copied, and no external request or paid model is used. This proposal still requires a separately verified app-level creator/viewer journey and physical-device review before any rollout.
++
++The independent Chromium and Linux WebKit synthetic calibration transcribed THERMOS at .95–.96 and FUNTAINER at .90–.91, safely abstaining at the uncalibrated .94 family threshold; Stainless King transcribed at .95–.96. The corrected candidate permits only the literal two-line centered FUNTAINER pair with maker confidence ≥ .95, family ≥ .90, and the same bounded geometry. Extra lines, weaker maker, misspelling, generic or other family never use this recovery; the original strong threshold remains for all other pairs. Maker remains manually confirmed, not a product. Both actual browser engines and full creator journey still require verification.
+diff --git a/lib/localKnownPrintedBrand.ts b/lib/localKnownPrintedBrand.ts
+index ade4a5122a72859ca80fbf535043b23bb73a1c51..f690bfc3c6bdad40aeebbdff5cb5a09153e69eed 100644
+--- a/lib/localKnownPrintedBrand.ts
++++ b/lib/localKnownPrintedBrand.ts
+@@ -197,6 +197,18 @@ function corroboratedThermosMaker(lines:readonly WebLabelLine[],minimum=.94):boo
+  }
+  return false;
+ }
++// Two independent pinned OCR engines read the complete synthetic THERMOS
++// line at .95-.96 and FUNTAINER at .90-.91, with aligned centered bounds.
++// This literal two-line recovery is manual maker-only. The general strong
++// threshold and every other maker (including Stainless King) stay unchanged.
++function calibratedThermosFuntainer(lines:readonly WebLabelLine[]):boolean{
++ if(lines.length!==2||!corroboratedThermosMaker(lines,.85))return false;
++ const [maker,family]=lines;
++ if(maker.confidence<.95||family.confidence<.90||!/^FUNTAINER$/i.test(family.text))return false;
++ const x=maker.bounds!,y=family.bounds!;
++ return Math.abs((x.left+x.right-y.left-y.right)/2)<=.08;
++}
++const reviewedThermosMaker=(lines:readonly WebLabelLine[])=>corroboratedThermosMaker(lines)||calibratedThermosFuntainer(lines);
+ const thermosChoice=unique.find(brand=>brand.slug==="thermos"&&brand.name==="Thermos");
+ const flukeChoice=unique.find(brand=>brand.slug==="fluke"&&brand.name==="Fluke");
+ /** Only reviewed local brand names, never an ID or a product inference.
+@@ -208,7 +220,7 @@ export function localKnownPrintedBrand(lines:readonly WebLabelLine[]):LocalKnown
+  const bialettiCorroborated=corroboratedBialettiMaker(lines),duralexCorroborated=LOCAL_DURALEX_PRINTED_MAKER_REVIEW&&corroboratedDuralexMaker(lines);
+  const exact=choices.filter(({brand,forms})=>observed.some(line=>forms.includes(line.text)&&(line.confidence>=.94||(brand.slug==="ski-doo"&&line.calibratedSkiDoo)||(brand.slug==="bialetti"&&bialettiCorroborated)||(brand.slug==="duralex"&&duralexCorroborated))));
+  if(flukeChoice&&reviewedFlukeMaker(lines))exact.push({brand:flukeChoice,forms:["fluke"]});
+- if(LOCAL_THERMOS_PRINTED_MAKER_REVIEW&&thermosChoice&&corroboratedThermosMaker(lines))exact.push({brand:thermosChoice,forms:["thermos"]});
++ if(LOCAL_THERMOS_PRINTED_MAKER_REVIEW&&thermosChoice&&reviewedThermosMaker(lines))exact.push({brand:thermosChoice,forms:["thermos"]});
+  if(exact.length!==1)return null;
+  const current=exact[0];
+  if(current.brand.slug==="valve"&&!corroboratedValveMaker(lines))return null;
+@@ -267,7 +279,7 @@ export function localCompetingPrintedBrands(lines:readonly WebLabelLine[]):reado
+   found.set(brand.slug,{id:null,slug:brand.slug,name:brand.name});
+  }
+  if(flukeChoice&&reviewedFlukeMaker(lines))found.set("fluke",{id:null,slug:flukeChoice.slug,name:flukeChoice.name});
+- if(LOCAL_THERMOS_PRINTED_MAKER_REVIEW&&thermosChoice&&corroboratedThermosMaker(lines))found.set("thermos",{id:null,slug:thermosChoice.slug,name:thermosChoice.name});
++ if(LOCAL_THERMOS_PRINTED_MAKER_REVIEW&&thermosChoice&&reviewedThermosMaker(lines))found.set("thermos",{id:null,slug:thermosChoice.slug,name:thermosChoice.name});
+  if(found.size<2||found.size>4)return [];
+  return [...found.values()];
+ }
+diff --git a/scripts/assess-private-pilot-evidence.mjs b/scripts/assess-private-pilot-evidence.mjs
+index 8f3260f8898f445712477b108e23eb843b125b26..9be438af161a3b3ba0d088e2fe778f5be8803311 100644
+--- a/scripts/assess-private-pilot-evidence.mjs
++++ b/scripts/assess-private-pilot-evidence.mjs
+@@ -473,6 +473,11 @@ export const reviewProfiles=Object.freeze({
+     device:["physicalLLBeanExactMaker","physicalLLBeanClothingFunnel","physicalLLBeanOptionalStyleSource","physicalLLBeanViewerSourceAttempt"],
+     nativeDevice:["nativeVisionSwiftCompiledAndLinked","nativeVisionModuleInstalled"],
+   },
++  thermosCorroboratedPrintedMakerJourney:{
++    features:["accountGate","thermosCorroboratedPrintedMaker","creatorTaggedHome"],groups:[],
++    suites:["thermosDrinkwarePrintedCreatorViewer","thermosDrinkwarePrintedCreatorViewerOff","webkitThermosFoodStoragePrintedCreatorViewer","webkitThermosFoodStoragePrintedCreatorViewerOff"],nativeSources:[],
++    device:["physicalThermosCorroboratedPrintedMaker","physicalThermosPrintedMakerCreatorViewer"],
++  },
+   thermosFoodStorageBarcodeCreatorViewer:{
+     features:["accountGate","localReviewedHomeFoodStorageBarcode","typedBarcodeReview","officialProductReference","thermosParentReference","creatorTaggedHome"],groups:[],
+     suites:["thermosFoodStorageCodePhotoCreatorViewer","webkitThermosFoodStorageCodeTypedCreatorViewer","realWebThermosFoodStorageCodeOff","webkitThermosFoodStorageCodeOff","thermosFoodStorageCodeContactPhotoCreatorViewer","thermosFoodStorageVariantUpgradeBoundaryPhoto"],nativeSources:[],
+@@ -974,6 +979,8 @@ const deviceInstructions=Object.freeze({
+   localHomeDrinkwareTypedPackageSeparation:"On authorized Safari type the complete printed eight- and sixteen-glass set codes instead of scanning. Invalid check digits do not query; changing valid digits retires the old proposal. Preserve the original post photo.",
+   physicalLocalBarcodeVariantUpgradeBoundary:"After explicit local exact code review, confirm no name-only catalog upgrade or inferred source. Deliberately change to the typed parent if desired, then recheck exact code and see the local variant receipt again without source or canonical ID. Verify the intended photo/caption publish and returning viewer. Physical device evidence remains separate.",
+   physicalBarcodeChoiceContactRetirement:"On separately authorized disposable Safari and native pilot, hold a review choice, replace the typed code or separate reference photo before release, then verify delayed physical activation cannot accept the replacement. Fresh deliberate keyboard/accessibility or press-in acceptance remains available; no device proof is inferred from browser or source review.",
++  physicalThermosCorroboratedPrintedMaker:"Separate authorized Safari: bare THERMOS and bare family abstain; complete adjacent strong pair permits deliberate maker choice only, never inferred capacity or product. Off remains manual.",
++  physicalThermosPrintedMakerCreatorViewer:"Choose the exact named container yourself, retain original photo and caption, then verify returning viewer in the correct Home leaf; no source link or canonical ID is inferred.",
+   physicalThermosFoodStorageCodeSeparation:"On separately authorized physical Safari disposable account, distinguish same-color 10 oz standard and snack-top jars, preserve original photo and caption, publish only the named parent, return as viewer through Home Food Storage and verify Save and reload.",
+   physicalThermosFoodStorageOff:"Food Storage off with Drinkware enabled must not offer a jar from an exact code; canonical lookup remains independently available. No link, price, or canonical ID inferred from local review.",
+   physicalThermosExactColorBarcode:"Separate disposable Safari review: distinguish two exact reviewed Thermos color codes from the same parent; weak printed label or image does not establish the color.",
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 76b09edbde2359876afaee62beddba90bdaa6572..b9fd2ca0c147ff96d26fa909bf864958fa498ae1 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -39,11 +39,11 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+   if(["knipex-workshop","knipex-workshop-off","makita-workshop","makita-workshop-off","stanley-workshop","stanley-workshop-off"].includes(officialPageMode))return officialPageMode;
+  }
+  if(mode==="home-tagged"&&["bormioli-rocco-typed","bormioli-rocco-printed"].includes(knownBrandMode)&&["bormioli-rocco-source","bormioli-rocco-source-off"].includes(officialPageMode))return knownBrandMode+":"+officialPageMode;
+- if(mode==="home-tagged"&&["thermos-drinkware-typed","thermos-food-storage-typed"].includes(knownBrandMode)&&["thermos-source","thermos-source-off"].includes(officialPageMode))return knownBrandMode+":"+officialPageMode;
++ if(mode==="home-tagged"&&["thermos-drinkware-typed","thermos-food-storage-typed","thermos-drinkware-printed","thermos-food-storage-printed","thermos-drinkware-printed-off","thermos-food-storage-printed-off"].includes(knownBrandMode)&&["thermos-source","thermos-source-off"].includes(officialPageMode))return knownBrandMode+":"+officialPageMode;
+  if(mode==="home-tagged"&&["duralex-typed","duralex-printed"].includes(knownBrandMode)&&["duralex-source","duralex-source-off"].includes(officialPageMode))return knownBrandMode+":"+officialPageMode;
+  if(mode==="home-tagged"&&homeCreatorViewerJourney){
+   if(["thermos-code-source","thermos-brand-bound-code-source","thermos-bottle-code-source","thermos-food-storage-code-source","libbey-source","libbey-source-off","ikea-source","ikea-source-off","riedel-source","riedel-source-off","oxo-source","oxo-source-off"].includes(officialPageMode))return officialPageMode;
+-  if(["libbey-manual","libbey-manual-off","bialetti-manual","bialetti-manual-off","glencairn-manual","glencairn-manual-off","anchor-hocking-typed","anchor-hocking-truelock-typed","anchor-hocking-truelock-printed","rubbermaid-brilliance-typed","rubbermaid-brilliance-printed","bormioli-rocco-typed","bormioli-rocco-printed","thermos-drinkware-typed","thermos-food-storage-typed","duralex-typed","duralex-printed","steelcase-manual","steelcase-manual-off","owala-manual-off","owala-manual"].includes(knownBrandMode))return knownBrandMode;
++  if(["libbey-manual","libbey-manual-off","bialetti-manual","bialetti-manual-off","glencairn-manual","glencairn-manual-off","anchor-hocking-typed","anchor-hocking-truelock-typed","anchor-hocking-truelock-printed","rubbermaid-brilliance-typed","rubbermaid-brilliance-printed","bormioli-rocco-typed","bormioli-rocco-printed","thermos-drinkware-typed","thermos-food-storage-typed","thermos-drinkware-printed","thermos-food-storage-printed","thermos-drinkware-printed-off","thermos-food-storage-printed-off","duralex-typed","duralex-printed","steelcase-manual","steelcase-manual-off","owala-manual-off","owala-manual"].includes(knownBrandMode))return knownBrandMode;
+   if(["home-ninja-air-on","home-ninja-collection-on","ikea-article-on","ikea-article-off","ikea-article-home-on","ikea-article-home-off","garage-opener-model-on","garage-opener-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+   if(["home-kitchen","bissell-vacuum"].includes(officialPageMode))return officialPageMode;
+  }
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index ae7cc5640e9a0f463c8ba1d728bf7df08ac3f8f0..94363e3e89dac594da7941d019d209f5ef0ab269 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -727,6 +727,10 @@ const baseSuites = Object.freeze({
+   webkitThermosFoodJarSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"thermos-food-storage-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_THERMOS_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   thermosFoodJarSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"thermos-food-storage-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-source-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitThermosFoodJarSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"thermos-food-storage-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-source-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  thermosDrinkwarePrintedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"thermos-drinkware-printed",PENCHANT_SMOKE_THERMOS_PRINTED_MAKER:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  thermosDrinkwarePrintedCreatorViewerOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"thermos-drinkware-printed-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitThermosFoodStoragePrintedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"thermos-food-storage-printed",PENCHANT_SMOKE_THERMOS_PRINTED_MAKER:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  webkitThermosFoodStoragePrintedCreatorViewerOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"thermos-food-storage-printed-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   thermosDrinkwareTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"thermos-drinkware-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitThermosDrinkwareTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"thermos-drinkware-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   thermosFoodJarTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"thermos-food-storage-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-assess-private-pilot-evidence.mjs b/scripts/test-assess-private-pilot-evidence.mjs
+index b3c9ea4c46fcc2bc7ca0cb2c9c1cc288d1a33a71..0a6a9b1318d59e6ab089e6bb53eb22ced3d33572 100644
+--- a/scripts/test-assess-private-pilot-evidence.mjs
++++ b/scripts/test-assess-private-pilot-evidence.mjs
+@@ -1958,3 +1958,9 @@ test("Thermos Food Storage is an independent web-only evidence profile",()=>{
+  const pending=assessPrivatePilotEvidence(options);assert.deepEqual(pending.next.browserSuites,["thermosFoodStorageCodePhotoCreatorViewer","webkitThermosFoodStorageCodeTypedCreatorViewer","realWebThermosFoodStorageCodeOff","webkitThermosFoodStorageCodeOff","thermosFoodStorageCodeContactPhotoCreatorViewer","thermosFoodStorageVariantUpgradeBoundaryPhoto"]);
+  const local=assessPrivatePilotEvidence({...options,browserFiles:[browser(pending.next.browserSuites)]});assert.equal(local.state,"review-blocked");assert.equal(local.deploymentAuthorized,false);assert.ok(local.next.physicalDevice.includes("physicalThermosFoodStorageOff"));
+ });
++
++test("Thermos corroborated maker app journey separately requires physical evidence",()=>{
++ const options={...opts,platform:"web",profiles:["thermosCorroboratedPrintedMakerJourney"]};const r=assessPrivatePilotEvidence(options);
++ assert.deepEqual(r.next.browserSuites,["thermosDrinkwarePrintedCreatorViewer","thermosDrinkwarePrintedCreatorViewerOff","webkitThermosFoodStoragePrintedCreatorViewer","webkitThermosFoodStoragePrintedCreatorViewerOff"]);
++ const local=assessPrivatePilotEvidence({...options,browserFiles:[browser(r.next.browserSuites)]});assert.equal(local.state,"review-blocked");assert.equal(local.deploymentAuthorized,false);assert.ok(local.next.physicalDevice.includes("physicalThermosPrintedMakerCreatorViewer"));
++});
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index 4925ac6466330d0b7ff77cddf3b21539703a42a5..84937053236fd916af7d95b852842dbf2dbe4eac 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -208,12 +208,12 @@ test("Buck Mason distinct source on/off terminal endpoints",()=>{for(const offic
+ test("marked model private diagnostic journeys have independent terminal identities",()=>{for(const mode of ["on","guidance-off","diagnostic-off","contact"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode:"television-hisense",markedModelLedgerMode:mode}),"marked-model-ledger-"+mode);});
+ 
+ test("Thermos separate exact drinkware and food jar journeys cannot complete generic Home routing",()=>{
+- for(const knownBrandMode of ["thermos-drinkware-typed","thermos-food-storage-typed"])
++ for(const knownBrandMode of ["thermos-drinkware-typed","thermos-food-storage-typed","thermos-drinkware-printed","thermos-food-storage-printed","thermos-drinkware-printed-off","thermos-food-storage-printed-off"])
+   assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{knownBrandMode,officialPageMode:"thermos-no-source",homeCreatorViewerJourney:true}),knownBrandMode);
+ });
+ 
+ test("Thermos optional source modes require distinct exact terminal receipts",()=>{
+- for(const knownBrandMode of ["thermos-drinkware-typed","thermos-food-storage-typed"])
++ for(const knownBrandMode of ["thermos-drinkware-typed","thermos-food-storage-typed","thermos-drinkware-printed","thermos-food-storage-printed","thermos-drinkware-printed-off","thermos-food-storage-printed-off"])
+   for(const officialPageMode of ["thermos-source","thermos-source-off"])
+    assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{knownBrandMode,officialPageMode,homeCreatorViewerJourney:true}),knownBrandMode+":"+officialPageMode);
+ });
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 18182c2602f282a748380220a4016484973e0e55..83f883f199bca1400fdaa883f88cb0cc41ee966f 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -772,6 +772,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(process.env.PENCHANT_SMOKE_WORKSHOP_STORAGE_PRINTED_MAKER==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_WEAK_REVIEWED_MAKER_GUIDANCE:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_FOOD_STORAGE_PRINTED_MAKER==="1"?{EXPO_PUBLIC_PENCHANT_LOCAL_FOOD_STORAGE_PRINTED_MAKER_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_DRINKWARE_PRINTED_MAKER==="1"?{EXPO_PUBLIC_PENCHANT_LOCAL_DRINKWARE_PRINTED_MAKER_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
++      ...(process.env.PENCHANT_SMOKE_THERMOS_PRINTED_MAKER==="1"?{EXPO_PUBLIC_PENCHANT_LOCAL_THERMOS_PRINTED_MAKER_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_DURALEX_PRINTED_MAKER==="1"?{EXPO_PUBLIC_PENCHANT_LOCAL_DURALEX_PRINTED_MAKER_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_THERMOS_OFFICIAL_SOURCE==="1"?{EXPO_PUBLIC_PENCHANT_THERMOS_OFFICIAL_SOURCE_REVIEW:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_DURALEX_OFFICIAL_SOURCE==="1"?{EXPO_PUBLIC_PENCHANT_DURALEX_OFFICIAL_SOURCE_REVIEW:"1"}:{}),
+@@ -843,7 +844,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(["on","soda-on","sports-on","edition-on","water-coffee-on","water-coffee-source-on","water-coffee-source-off"].includes(reviewedDrinkLabelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_DRINK_LABEL_REVIEW:"1"}:{}),
+       ...(reviewedDrinkLabelMode==="snack-on"?{EXPO_PUBLIC_PENCHANT_LOCAL_SNACK_LABEL_REVIEW:"1"}:{}),
+       ...(reviewedPersonalCareLabelMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_PERSONAL_CARE_LABEL_REVIEW:"1"}:{}),
+-      ...(["on","harvey","snowmobile","bosch","mitutoyo-legacy","wiha-typed","wiha-source","thermos-drinkware-typed","thermos-food-storage-typed","starrett-manual","libbey-manual","ikea-manual","riedel-manual","bialetti-manual","glencairn-manual","anchor-hocking-typed","anchor-hocking-truelock-typed","anchor-hocking-truelock-printed","rubbermaid-brilliance-typed","rubbermaid-brilliance-printed","bormioli-rocco-typed","bormioli-rocco-printed","duralex-typed","duralex-printed","owala-manual","bag-printed-maker","steelcase-manual","ducati-family-manual","honda-family-manual","shoei-helmet-manual","arai-helmet-manual","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","gaming-nintendo-printed","gaming-valve-printed","redbull-split-veto-on","redbull-cycling-word-on","oxo-weak-veto","llbean-manual","maker-veto-on","namehint","namehint-off"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
++      ...(["on","harvey","snowmobile","bosch","mitutoyo-legacy","wiha-typed","wiha-source","thermos-drinkware-typed","thermos-food-storage-typed","thermos-drinkware-printed","thermos-food-storage-printed","thermos-drinkware-printed-off","thermos-food-storage-printed-off","starrett-manual","libbey-manual","ikea-manual","riedel-manual","bialetti-manual","glencairn-manual","anchor-hocking-typed","anchor-hocking-truelock-typed","anchor-hocking-truelock-printed","rubbermaid-brilliance-typed","rubbermaid-brilliance-printed","bormioli-rocco-typed","bormioli-rocco-printed","duralex-typed","duralex-printed","owala-manual","bag-printed-maker","steelcase-manual","ducati-family-manual","honda-family-manual","shoei-helmet-manual","arai-helmet-manual","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","gaming-nintendo-printed","gaming-valve-printed","redbull-split-veto-on","redbull-cycling-word-on","oxo-weak-veto","llbean-manual","maker-veto-on","namehint","namehint-off"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
+       ...(["namehint","namehint-off","llbean-manual","llbean-manual-off","maker-veto-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_BRAND_NAME_HINTS:"1"}:{}),
+       ...(["namehint","llbean-manual","maker-veto-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_PRINTED_NAME_HINT_REVIEW:"1"}:{}),
+       ...(["on","sparse"].includes(process.env.PENCHANT_SMOKE_FOREGROUND_LABEL)?{EXPO_PUBLIC_PENCHANT_FOREGROUND_PRINTED_PRODUCT_REVIEW:"1"}:{}),
+@@ -21021,17 +21022,39 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Anchor Hocking","TrueLock 3.75 Cup Rectangle Storage Container",{id:null,category:"home",creatorLeaf:"Food Storage"});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
+-        if(["thermos-drinkware-typed","thermos-food-storage-typed"].includes(knownBrandMode)){
+-          const food=knownBrandMode==="thermos-food-storage-typed",button=name=>page.getByRole("button",{name,exact:true});
++        if(["thermos-drinkware-typed","thermos-food-storage-typed","thermos-drinkware-printed","thermos-food-storage-printed","thermos-drinkware-printed-off","thermos-food-storage-printed-off"].includes(knownBrandMode)){
++          const food=knownBrandMode.startsWith("thermos-food-storage"),printed=knownBrandMode.endsWith("-printed"),printedOff=knownBrandMode.endsWith("-printed-off"),button=name=>page.getByRole("button",{name,exact:true});
+           const sourceOn=officialPageMode==="thermos-source",sourceMode=sourceOn||officialPageMode==="thermos-source-off";
+           const firstSource=food?"https://thermos.com/products/funtainer-r-stainless-steel-food-jar-10oz":"https://thermos.com/products/stainless-king-mug-16oz";
+           const nextSource=food?"https://thermos.com/products/10oz-funtainer-r-food-jar-with-snack-top":"https://thermos.com/products/stainless-king-beverage-bottle-16oz";
+-          const original=await labelBytes(food?["THERMOS","FUNTAINER","10 OZ"]:["THERMOS","STAINLESS KING","16 OZ"]);
+-          await pickPhoto(original,"fixture-thermos-typed.png");
+-          await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
+-          assert.equal(await brand.inputValue(),"");assert.equal(await button("Use printed brand: Thermos").count(),0);
+-          assert.equal(await button("Use label suggestion").count(),0);assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
+-          await brand.fill("Thermos");await button("Brand suggestion: Thermos").press("Enter");
++          const wideLabel=async(lines,font)=>Buffer.from(await page.evaluate(({lines,font})=>{
++            const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";
++            lines.forEach((name,i)=>{let size=font;g.font="bold "+size+"px Arial";while(g.measureText(name).width>1590){size-=4;g.font="bold "+size+"px Arial";}g.fillText(name,850,lines.length===1?335:210+i*150);});return c.toDataURL("image/png").split(",")[1];
++          },{lines,font}),"base64");
++          const family=food?"FUNTAINER":"STAINLESS KING",use=button("Use printed brand: Thermos");
++          let original=await labelBytes(food?["THERMOS","FUNTAINER","10 OZ"]:["THERMOS","STAINLESS KING","16 OZ"]);
++          if(printed){
++            for(const bare of [["THERMOS"],[family]]){
++              await pickPhoto(await wideLabel(bare,144),"fixture-thermos-generic-only.png");
++              await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
++              assert.equal(await brand.inputValue(),"");assert.equal(await use.count(),0);assert.equal(await button("Use label suggestion").count(),0);
++            }
++            let proposed=false;
++            for(const font of [120,144]){
++              original=await wideLabel(["THERMOS",family],font);await pickPhoto(original,"fixture-thermos-paired-maker-"+font+".png");
++              const result=await Promise.race([use.waitFor({timeout:24000}).then(()=>"proposal"),visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor({timeout:24000}).then(()=>"none")]);
++              assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
++              if(result==="proposal"){await use.press("Enter");proposed=true;break;}
++              assert.equal(await use.count(),0);
++            }
++            assert.equal(proposed,true,"actual complete Thermos maker and family evidence required");assert.equal(await brand.inputValue(),"Thermos");
++          }else{
++            if(printedOff)original=await wideLabel(["THERMOS",family],120);
++            await pickPhoto(original,"fixture-thermos-typed.png");
++            await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
++            assert.equal(await brand.inputValue(),"");assert.equal(await use.count(),0);assert.equal(await button("Use label suggestion").count(),0);assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
++            await brand.fill("Thermos");await button("Brand suggestion: Thermos").press("Enter");
++          }
+           const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await search.waitFor();
+           const first=food?"FUNtainer 10 oz Food Jar":"Stainless King 16 oz Mug";
+           const next=food?"FUNtainer 10 oz Food Jar with Snack Top":"Stainless King 16 oz Beverage Bottle";
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index b1c70a1d657d7b459b8b4ab3f2bf5893eaf3f67e..c1f48c4185bfccc09d94e5b5fdb340628092ce17 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1814,3 +1814,12 @@ test("variant upgrade recovery uses deliberate parent change and exact barcode p
+   assert.equal(e.PENCHANT_SMOKE_WEB_RETAIL_BARCODE,name.startsWith("webkit")?"variant-home-drinkware":"variant-home-food-storage");assert.equal(e.PENCHANT_SMOKE_TYPED_BARCODE,name.startsWith("webkit")?"on":undefined);
+  }
+ });
++
++test("corroborated Thermos printed maker creator viewer fixtures isolate both leaves and off modes",()=>{
++ for(const name of ["thermosDrinkwarePrintedCreatorViewer","thermosDrinkwarePrintedCreatorViewerOff","webkitThermosFoodStoragePrintedCreatorViewer","webkitThermosFoodStoragePrintedCreatorViewerOff"]){
++  const e=environmentForCheck({EXPO_PUBLIC_SUPABASE_URL:"hosted",PENCHANT_SMOKE_THERMOS_PRINTED_MAKER:"hostile"},name);assert.equal(e.EXPO_PUBLIC_SUPABASE_URL,undefined);
++  assert.equal(e.PENCHANT_SMOKE_THERMOS_PRINTED_MAKER,name.endsWith("Off")?undefined:"1");
++  assert.equal(e.PENCHANT_SMOKE_KNOWN_PRINTED_BRAND,(name.startsWith("webkit")?"thermos-food-storage":"thermos-drinkware")+"-printed"+(name.endsWith("Off")?"-off":""));
++  assert.equal(e.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES,"thermos-no-source");assert.equal(e.PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER,"1");
++ }
++});
+diff --git a/scripts/test-reviewed-thermos-printed-maker.mjs b/scripts/test-reviewed-thermos-printed-maker.mjs
+index 692a5f596f223cfa98a3f0909c96e6345011b4ff..54454dacdf93013c1903ec2a042482360b77c629 100644
+--- a/scripts/test-reviewed-thermos-printed-maker.mjs
++++ b/scripts/test-reviewed-thermos-printed-maker.mjs
+@@ -37,3 +37,10 @@ test("maker-only review has its own Safari flag and is not equivalent to barcode
+  assert.ok(plan.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_LOCAL_THERMOS_PRINTED_MAKER_REVIEW"));assert.ok(!plan.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_LOCAL_REVIEWED_HOME_FOOD_STORAGE_BARCODE"));
+  assert.equal(assessPilotFlagPlan({...options,platform:"ios"}).status,"platform-incompatible");
+ });
++
++test("pinned two-engine FUNTAINER calibration accepts only literal centered complete pair",()=>{
++ const strong={...maker,confidence:.95},weak={...family("FUNTAINER"),confidence:.90};
++ assert.deepEqual(localKnownPrintedBrand([strong,weak]),LOCAL_THERMOS_PRINTED_MAKER_REVIEW?{id:null,slug:"thermos",name:"Thermos"}:null);
++ assert.equal(localAutomaticLabelPick([strong,weak]),null);
++ for(const input of [[{...strong,confidence:.94},weak],[strong,{...weak,confidence:.89}],[strong,{...weak,text:"FUNTAIN3R"}],[strong,{...weak,text:"STAINLESS KING"}],[strong,{...weak,text:"FUNTAINER 10 OZ"}],[strong,{...weak,bounds:{left:.40,right:.96,top:.34,bottom:.46}}],[strong,weak,{text:"10 OZ",confidence:.99}],[strong,weak,{text:"LIBBEY",confidence:.98}]])assert.equal(localKnownPrintedBrand(input),null,JSON.stringify(input));
++});

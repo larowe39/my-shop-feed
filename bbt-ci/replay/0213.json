@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 376,
+    "name": "Calibrated literal FUNTAINER maker-only and creator viewer flow",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/thermos-calibrated-maker-creator-viewer\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"fe2f52dc8ac8699a3373eaedee6c68bf233f5d89\" and m[\"baseSource\"]==\"18c3c23603360400ceffeeae496cd30cc2201a7a\"\nassert m[\"baseOverlaySha256\"]==\"814d4262756dc5b10065bc363beab5b66c92b7929984f6785662f6092a5d2bd7\"\nassert len(m[\"files\"])==10 and sha(patch)==m[\"patchSha256\"]==\"ddf54d566eaea440e3d07b9b1914c67d6fbae5f25b7025ce0d6b31c906d1674a\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact Calibrated literal FUNTAINER maker-only and creator viewer flow overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "1a3397029df26dce11ca58a298d81f4d439db6190da88817275f0bd0109a85a9"
+  }
+]
