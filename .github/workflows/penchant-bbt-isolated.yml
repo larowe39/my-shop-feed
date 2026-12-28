@@ -22,19 +22,23 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Legacy exact same-name brand model selections Chromium
+          - group: Legacy typed barcode exact receipt Chromium
             engine: chromium
             mode: app
-            suites: "legacySameNameIdentityChoices"
-          - group: Ranked exact same-name brand model selections WebKit
-            engine: webkit
+            suites: "taggedComposerBarcodeLookup"
+          - group: Legacy photo barcode exact receipt Chromium
+            engine: chromium
             mode: app
-            suites: "webkitRankedSameNameIdentityChoices"
-          - group: Both picker identity and ordering policies
+            suites: "pickedPhotoBarcodeSuggestion"
+          - group: Ranked selected-maker barcode coherence Chromium
+            engine: chromium
+            mode: app
+            suites: "makerBarcodeReplyFence"
+          - group: Exact selected-maker barcode response policies
             engine: none
             mode: policy
             suites: ""
-          - group: Exact paired native upload selection source maps
+          - group: Exact paired native catalog barcode source map
             engine: none
             mode: native
             suites: ""
@@ -45,11 +49,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 253 exact pinned synthetic source verifications
+      - name: Replay 254 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 637e3bd06d9e2ba430df3c7594958389b326afcb4a2f6fb2da296a75c99ea47f --count 253
+          python3 bbt-ci/replay/replay.py --sha256 6ffc8ebf2eb2ec4ec4f005898e2b73108afea883ea2c9beca8fa569b07e2d263 --count 254
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -66,13 +70,13 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify both picker identity and ordering policies
+      - name: Verify exact selected-maker barcode response policies
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-pilot-regressions.mjs scripts/test-upload-brand-suggestion-rank.mjs scripts/test-upload-product-suggestion-rank.mjs scripts/test-upload-product-response-coherence.mjs
+          node --test scripts/test-upload-product-response-coherence.mjs scripts/test-indexed-variant-barcode.mjs scripts/test-upload-product-suggestion-rank.mjs scripts/test-pilot-regressions.mjs
           npx --no-install tsc --noEmit
-      - name: Verify actual same-name maker and model selection
+      - name: Verify actual typed and photo barcode identity
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
@@ -83,7 +87,7 @@ jobs:
             export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
           fi
           timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --suite "$SUITES"
-      - name: Verify exact paired native upload selection source maps
+      - name: Verify exact paired native catalog barcode source map
         if: matrix.mode == 'native'
         timeout-minutes: 12
         env:
@@ -93,8 +97,8 @@ jobs:
           EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1"
           EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT: "1"
           EXPO_PUBLIC_PENCHANT_EXACT_BRAND_SUGGESTION_RANK: "1"
-          EXPO_PUBLIC_PENCHANT_PRODUCT_SUGGESTION_RANK: "1"
+          EXPO_PUBLIC_PENCHANT_PRODUCT_SUGGESTION_RANK: "0"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install expo export --platform ios --platform android --dump-sourcemap --output-dir "$RUNNER_TEMP/penchant-native"
-          node --input-type=module -e 'import {verifyNativeExportSources as verify} from "./scripts/verify-native-export-sources.mjs"; await verify(process.argv[1],["components/TaggedUploadFields.tsx","lib/uploadBrandSuggestionRank.ts","lib/uploadProductSuggestionRank.ts","lib/uploadCatalog.ts"],process.cwd(),{onlyPlatforms:["ios","android"]});console.log("Four exact paired native upload selection sources verified.");' "$RUNNER_TEMP/penchant-native"
+          node --input-type=module -e 'import {verifyNativeExportSources as verify} from "./scripts/verify-native-export-sources.mjs"; await verify(process.argv[1],["lib/uploadCatalog.ts","lib/uploadProductResponseCoherence.ts"],process.cwd(),{onlyPlatforms:["ios","android"]});console.log("Two exact paired native catalog barcode sources verified.");' "$RUNNER_TEMP/penchant-native"

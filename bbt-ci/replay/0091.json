@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 254,
+    "name": "Verify exact selected-maker barcode receipts in both modes overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/exact-maker-barcode-both-modes\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"db398fc22af73bb913009e15407a3c4174453275\" and m[\"baseSource\"]==\"67f200ba0e0bfa3cfe9b71bedf84079e9f2a7be6\"\nassert m[\"baseOverlaySha256\"]==\"f0e3c08c728ee7670cae97b826532f1063e226d4ed9b31c299f8692a286eea2b\"\nassert len(m[\"files\"])==2 and sha(patch)==m[\"patchSha256\"]==\"dd03853657f67c74ca27c4c4b30207478932acc70a9283b6bfc80d4eb96222e1\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact exact selected-maker barcode receipts regardless of picker rank overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "f819bf92c3d7a8582815f2fc205e1fa3d7c4809b0a751a62e622a73ce67a5a94"
+  }
+]

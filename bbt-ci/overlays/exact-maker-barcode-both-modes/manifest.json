@@ -1,0 +1,18 @@
+{
+  "sourceCommit": "db398fc22af73bb913009e15407a3c4174453275",
+  "baseSource": "67f200ba0e0bfa3cfe9b71bedf84079e9f2a7be6",
+  "baseOverlaySha256": "f0e3c08c728ee7670cae97b826532f1063e226d4ed9b31c299f8692a286eea2b",
+  "patchSha256": "dd03853657f67c74ca27c4c4b30207478932acc70a9283b6bfc80d4eb96222e1",
+  "files": [
+    {
+      "path": "lib/uploadCatalog.ts",
+      "beforeSha256": "1e0fcc8cd6be769ca4902ab8ec240d2309f58cec20ba66201c7c5e84ee7985a0",
+      "afterSha256": "bbf5c20a38cc52369d1bd8042bdb619873c219b2f20c861d70002addec90fbc6"
+    },
+    {
+      "path": "scripts/fixtures/iphone-beta-tagged-upload.mjs",
+      "beforeSha256": "939f09b70ae0e44bcab470ef6e7c94da70ccce348deac17443d3210d217de6eb",
+      "afterSha256": "71591311c5b0705b4f24b68560b120f1b744cf108dcbf703bee1f03825918426"
+    }
+  ]
+}

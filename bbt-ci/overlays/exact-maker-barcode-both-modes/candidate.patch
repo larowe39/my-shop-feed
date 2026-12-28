@@ -1,0 +1,106 @@
+diff --git a/lib/uploadCatalog.ts b/lib/uploadCatalog.ts
+index 160286e..feb0aa4 100644
+--- a/lib/uploadCatalog.ts
++++ b/lib/uploadCatalog.ts
+@@ -392,7 +392,10 @@ export async function findUploadProducts(
+   // the bounded pages to settle so conflicting identities cannot be offered
+   // briefly while the other index is still checking. Local starters remain
+   // available to the composer throughout the read.
+-  if(PRODUCT_SUGGESTION_RANK){
++  // Exact code identity is a safety boundary, not an optional ranking
++  // feature. Both manually typed valid GTINs and photo-derived codes use
++  // the verified four-lane receipts even in the legacy picker.
++  if(PRODUCT_SUGGESTION_RANK||exactBarcodeOnly||tradeCodes.length>0){
+     if(exactBarcodeOnly&&!tradeCodes.length)throw Error("Catalog barcode search is unavailable.");
+     type LinkedProduct=UploadProduct&{id:string};
+     const decode=(row:Record<string,unknown>):LinkedProduct|null=>{
+diff --git a/scripts/fixtures/iphone-beta-tagged-upload.mjs b/scripts/fixtures/iphone-beta-tagged-upload.mjs
+index c95be1c..46795fe 100644
+--- a/scripts/fixtures/iphone-beta-tagged-upload.mjs
++++ b/scripts/fixtures/iphone-beta-tagged-upload.mjs
+@@ -447,18 +447,15 @@ export async function exerciseTaggedComposer({ page, origin, fixtureOrigin, mode
+       return route.fulfill({ status: 503, json: { message: "Fixture variant catalog unavailable" } });
+     }
+     if (barcodeCatalog === "empty") return route.fulfill({ status: 200, json: [] });
+-    if(productRank){
++    {
+       const field=query.has("gtin")?"gtin":"upc";
+       const good={id:makeId("8291"),product_id:variantCodeProduct.id,[field]:"012345678905",
+         catalog_products:{id:variantCodeProduct.id,brand_id:audio.id}};
+       const wrong={id:makeId("8292"),product_id:audioProduct.id,[field]:"000000000000",
+         catalog_products:{id:audioProduct.id,brand_id:audio.id}};
+-      return route.fulfill({status:200,json:barcodeCatalog==="matches-partial"?[good,wrong]:[good]});
++      return route.fulfill({status:200,json:barcodeCatalog==="wrong-only"?[wrong]:barcodeCatalog==="matches-partial"?[good,wrong]:[good]});
+     }
+-    return route.fulfill({ status: 200, json: [
+-      { product_id: variantCodeProduct.id, catalog_products: { brand_id: audio.id } },
+-      { product_id: motoProduct.id, catalog_products: { brand_id: moto.id } },
+-    ] });
++
+   });
+   await page.route(at("/rest/v1/catalog_products"), async (route) => {
+     optionalCatalogReads++;
+@@ -601,20 +598,21 @@ export async function exerciseTaggedComposer({ page, origin, fixtureOrigin, mode
+       if (barcodeCatalog === "held") await rescanHeld;
+       assert.match(query.get("gtin") ?? query.get("upc") ?? "", /00012345678905/);
+       barcodeReads.push("product");
+-      if (barcodeCatalog !== "matches" && barcodeCatalog !== "matches-partial") return route.fulfill({ status: 200, json: [] });
+-      if(productRank){
++      if (!["matches","matches-partial","wrong-only"].includes(barcodeCatalog)) return route.fulfill({ status: 200, json: [] });
++      {
+         const field=query.has("gtin")?"gtin":"upc";
+         const good={...codeProduct,[field]:"012345678905"};
+         const wrong={...audioProduct,[field]:"000000000000"};
+-        return route.fulfill({status:200,json:barcodeCatalog==="matches-partial"?[good,wrong]:[good]});
++        return route.fulfill({status:200,json:barcodeCatalog==="wrong-only"?[wrong]:barcodeCatalog==="matches-partial"?[good,wrong]:[good]});
+       }
+-      return route.fulfill({ status: 200, json: [codeProduct, motoProduct] });
+     }
+     if (barcodeLookup && query.get("id")?.includes(variantCodeProduct.id)) {
+       assert.equal(query.get("id"), "in.(" + variantCodeProduct.id + ")");
+       barcodeReads.push("brand-scoped resolution");
+-      return route.fulfill({ status: 200, json: productRank ? [variantCodeProduct] : [variantCodeProduct, motoProduct] });
++      return route.fulfill({ status: 200, json: [variantCodeProduct] });
+     }
++    if(barcodeLookup&&[query.get("name"),query.get("model_number")].some(value=>value&&value.replace(/[^0-9]/g,"").length>=8))
++      return route.fulfill({status:200,json:[]});
+     if (lookup) {
+       if (query.has("name")) {
+         if (progressive && query.get("name").includes("DX-42")) {
+@@ -1562,6 +1560,12 @@ export async function exerciseTaggedComposer({ page, origin, fixtureOrigin, mode
+       assert.equal(await filter.inputValue(), "012345678905");
+       assert.equal(await caption.inputValue(), postText);
+       assert.equal(uploads, 0);
++      barcodeCatalog = "wrong-only";
++      await button("Retry product suggestions").press("Enter");
++      await page.clock.runFor(850);
++      await page.getByText("Barcode read, but the catalog couldn’t be checked. You can retry or search by name.", { exact: true }).waitFor();
++      assert.equal(await button("Product suggestion: " + audioProduct.name).count(),0,"wrong code is never a usable product");
++      assert.equal(await button("Change selected product").count(),0);
+       barcodeCatalog = "empty";
+       await button("Retry product suggestions").press("Enter");
+       await page.clock.runFor(850);
+@@ -1582,7 +1586,7 @@ export async function exerciseTaggedComposer({ page, origin, fixtureOrigin, mode
+       await button("Product suggestion: " + codeProduct.name).waitFor();
+       assert.equal(await button("Change selected product").count(), 0);
+       assert.equal(await button("Product suggestion: " + motoProduct.name).count(), 0);
+-      if(productRank)assert.equal(await button("Product suggestion: " + audioProduct.name).count(),0,"wrong returned code cannot become a scan result");
++      assert.equal(await button("Product suggestion: " + audioProduct.name).count(),0,"wrong returned code cannot become a scan result in either picker mode");
+       assert.equal(await filter.inputValue(), "012345678905");
+       barcodeCatalog = "matches";
+       await button("Retry product suggestions").press("Enter");
+@@ -1629,7 +1633,13 @@ export async function exerciseTaggedComposer({ page, origin, fixtureOrigin, mode
+         barcodeCatalog = "matches";
+         releaseRescan();
+       }
+-    } else await filter.fill("0 12345-67890 5");
++    } else {
++      barcodeCatalog="wrong-only";await filter.fill("0 12345-67890 5");
++      await button("Retry product suggestions").waitFor();
++      assert.equal(await button("Product suggestion: "+audioProduct.name).count(),0);
++      assert.equal(await button("Change selected product").count(),0);
++      barcodeCatalog="matches";await button("Retry product suggestions").press("Enter");
++    }
+     await button("Product suggestion: " + codeProduct.name).waitFor();
+     const derivative = button("Product suggestion: " + variantCodeProduct.name);
+     await derivative.waitFor();
