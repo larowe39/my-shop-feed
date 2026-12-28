@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 355,
+    "name": "Verify Explicit private unconfirmed marked model feedback",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/marked-model-ledger-diagnostic\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"176dbd86c3244417b325551c30c18f0730a16f83\" and m[\"baseSource\"]==\"d30454cdb257c0c56350b41f9e962d46fee199ec\"\nassert m[\"baseOverlaySha256\"]==\"963bbe1e59ee346ad4e345bfb668d199df428fa76616d3e2e1f290b91d611757\"\nassert len(m[\"files\"])==13 and sha(patch)==m[\"patchSha256\"]==\"660f89d0fb3e1b20811737ef474eb7facf86cf29fd0e98898bffa374fcebeb36\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact Explicit private unconfirmed marked model feedback overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "57e1ff253d033f72799c64b05b54d037663db5b3e15e6906d026d7f21206c645"
+  }
+]

@@ -22,27 +22,39 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: reviewedBuckMasonStyleSourceOn
+          - group: markedModelLedgerOn
             engine: chromium
             mode: app
-            suites: "reviewedBuckMasonStyleSourceOn"
-          - group: reviewedBuckMasonStyleSourceOff
+            suites: "markedModelLedgerOn"
+          - group: markedModelLedgerGuidanceOff
             engine: chromium
             mode: app
-            suites: "reviewedBuckMasonStyleSourceOff"
-          - group: webkitBuckMasonStyleSourceOn
+            suites: "markedModelLedgerGuidanceOff"
+          - group: markedModelLedgerDiagnosticOff
+            engine: chromium
+            mode: app
+            suites: "markedModelLedgerDiagnosticOff"
+          - group: webkitMarkedModelLedgerOn
+            engine: webkit
+            mode: app
+            suites: "webkitMarkedModelLedgerOn"
+          - group: webkitMarkedModelLedgerGuidanceOff
+            engine: webkit
+            mode: app
+            suites: "webkitMarkedModelLedgerGuidanceOff"
+          - group: webkitMarkedModelLedgerDiagnosticOff
+            engine: webkit
+            mode: app
+            suites: "webkitMarkedModelLedgerDiagnosticOff"
+          - group: Buck Mason source-on WebKit install recovery
             engine: webkit
             mode: app
             suites: "webkitBuckMasonStyleSourceOn"
-          - group: webkitBuckMasonStyleSourceOff
-            engine: webkit
-            mode: app
-            suites: "webkitBuckMasonStyleSourceOff"
-          - group: Exact Buck Mason style reference and scope policies
+          - group: Private marked model Ledger and outcome privacy policies
             engine: none
             mode: policy
             suites: ""
-          - group: Paired native optional source consuming paths
+          - group: Paired native recognition Ledger source scope
             engine: none
             mode: native
             suites: ""
@@ -53,11 +65,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 354 exact pinned synthetic source verifications
+      - name: Replay 355 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 b8c8267751a91b8213650a962736e1704f1dc5b225c1a550adf7bb069295b7c1 --count 354
+          python3 bbt-ci/replay/replay.py --sha256 249499b056ec30551d76ee572f863227dbe340325c188ad02bd951247cac9c22 --count 355
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -74,16 +86,13 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact Buck Mason style reference and scope policies
+      - name: Verify private marked model Ledger and outcome privacy policies
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm run catalog:test
-          node --test scripts/test-buck-mason-optional-source.mjs scripts/test-duralex-optional-source.mjs scripts/test-bormioli-optional-source.mjs scripts/test-official-product-source.mjs scripts/test-official-reference-coverage.mjs
-          EXPO_PUBLIC_PENCHANT_DURALEX_OFFICIAL_SOURCE_REVIEW=1 EXPO_PUBLIC_PENCHANT_BUCK_MASON_OFFICIAL_SOURCE_REVIEW=1 node --test scripts/test-official-product-source.mjs
-          node --test scripts/test-television-marked-model-review.mjs scripts/test-monitor-marked-model-review.mjs scripts/test-unconfirmed-marked-model-guidance.mjs scripts/test-reviewed-manufacturer-model-text.mjs scripts/test-check-native-pilot.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
-          EXPO_PUBLIC_PENCHANT_LOCAL_TELEVISION_MARKED_MODEL_REVIEW=1 EXPO_PUBLIC_PENCHANT_LOCAL_MONITOR_MARKED_MODEL_REVIEW=1 EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=1 EXPO_PUBLIC_PENCHANT_LOCAL_MARKED_MODEL_GUIDANCE=1 node --test scripts/test-television-marked-model-review.mjs scripts/test-monitor-marked-model-review.mjs scripts/test-unconfirmed-marked-model-guidance.mjs
-          EXPO_PUBLIC_PENCHANT_LOCAL_TELEVISION_MARKED_MODEL_REVIEW=0 EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=1 EXPO_PUBLIC_PENCHANT_LOCAL_MARKED_MODEL_GUIDANCE=1 node --test scripts/test-television-marked-model-review.mjs scripts/test-unconfirmed-marked-model-guidance.mjs
+          node --test scripts/test-recognition-diagnostic-ledger.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-recognition-ledger-metadata-review.mjs scripts/test-unconfirmed-marked-model-guidance.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs scripts/test-native-pilot-receipt.mjs
+          EXPO_PUBLIC_PENCHANT_LOCAL_MARKED_MODEL_GUIDANCE=1 EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=1 node --test scripts/test-unconfirmed-marked-model-guidance.mjs scripts/test-recognition-diagnostic-ledger.mjs
           npx --no-install tsc --noEmit
       - name: Verify printed and typed creator to viewer on actual app
         if: matrix.mode == 'app'
@@ -144,4 +153,4 @@ jobs:
           EXPO_PUBLIC_PENCHANT_BUCK_MASON_OFFICIAL_SOURCE_REVIEW: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --official-product-source-fixture "app/(tabs)/upload.tsx" components/TaggedUploadFields.tsx lib/officialProductSource.ts lib/storeLink.ts "app/[id].tsx" lib/uploadCatalog.ts
+          node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture --retail-barcode-fixture --recognition-ledger-fixture --manufacturer-model-fixture "app/(tabs)/upload.tsx" components/RecognitionFeedbackAction.tsx components/FeedbackLedger.tsx hooks/LedgerEntryContext.tsx lib/recognitionDiagnosticLedger.ts

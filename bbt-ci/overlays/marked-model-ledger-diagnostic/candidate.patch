@@ -1,0 +1,413 @@
+diff --git a/components/LocalNativeLabelReview.ios.tsx b/components/LocalNativeLabelReview.ios.tsx
+index 5a3f77a9..2714da32 100644
+--- a/components/LocalNativeLabelReview.ios.tsx
++++ b/components/LocalNativeLabelReview.ios.tsx
+@@ -125,7 +125,7 @@ export function LocalNativeLabelReview({photo,accountMarker,disabled:externallyD
+    <Text style={themedText(styles.title)}>Read a printed product label</Text>
+    <Text style={themedText(styles.hint)}>{ready?"Reads supported printed labels on this iPhone. It does not read every logo or send your image anywhere.":"The native reader requires a custom PENCHANT development build. You can still enter product details."}</Text>
+    {waitingForBarcode&&<Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Checking the barcode first. You can review the printed label afterward if needed.</Text>}
+-   <RecognitionFeedbackAction details={labelRecognitionDiagnostic("iphone-label",status,exactStatus,competingBrands.length>1,ready,!!knownBrand,uncertainName,false,false,audioGuidance,coffeeGuidance,drinkwareGuidance,actionCameraGuidance)}
++   <RecognitionFeedbackAction details={labelRecognitionDiagnostic("iphone-label",status,exactStatus,competingBrands.length>1,ready,!!knownBrand,uncertainName,false,false,audioGuidance,coffeeGuidance,drinkwareGuidance,actionCameraGuidance,markedModelGuidance)}
+       disabled={disabled||status==="reading"||exactStatus==="checking"} isCurrent={()=>scopeCurrent()&&active.current&&!request.current&&AppState.currentState==="active"} />
+    {status==="empty"&&audioGuidance&&<Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>{audioGuidance==="native-audio-generation-confirmation-needed"?"This audio family may have more than one generation. Check the full model name or focus on the label before choosing a product.":"The printed audio label was not clear enough to confirm. Focus closer or type the details."}</Text>}
+    {status==="empty"&&coffeeGuidance&&<Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>The printed coffee equipment label was not clear enough to confirm. Focus closer on the complete name or enter the details.</Text>}
+diff --git a/components/LocalWebLabelReview.web.tsx b/components/LocalWebLabelReview.web.tsx
+index da0f1464..6e009518 100644
+--- a/components/LocalWebLabelReview.web.tsx
++++ b/components/LocalWebLabelReview.web.tsx
+@@ -65,6 +65,7 @@ export function LocalWebLabelReview({ postPhoto, disabled, selectedCategory, aut
+   const [uncertainName,setUncertainName]=useState(false);
+   const [weakReviewedName,setWeakReviewedName]=useState(false);
+   const [needsGenerationConfirmation,setNeedsGenerationConfirmation]=useState(false);
++  const [markedModelGuidance,setMarkedModelGuidance]=useState(false);
+   const [competingBrands,setCompetingBrands]=useState<readonly LocalKnownPrintedBrand[]>([]);
+   const currentCompetingBrands=useRef<readonly LocalKnownPrintedBrand[]>([]);
+   const [foregroundPick,setForegroundPick]=useState<LocalWebLabelPick|null>(null);
+@@ -101,7 +102,7 @@ export function LocalWebLabelReview({ postPhoto, disabled, selectedCategory, aut
+     cancelExact();retireContrast();retireQuick();
+     setFile(null);setFileTurns(0);
+     setCropMode(false);setShowRecovery(false);
+-    setPick(null);setKnownBrand(null);setUncertainName(false);setWeakReviewedName(false);setNeedsGenerationConfirmation(false);setPossibleBrand(null);setCurvedOutcome("idle");setCompetingReview();
++    setPick(null);setKnownBrand(null);setUncertainName(false);setWeakReviewedName(false);setNeedsGenerationConfirmation(false);setMarkedModelGuidance(false);setPossibleBrand(null);setCurvedOutcome("idle");setCompetingReview();
+     setExtraReview(false);
+     setTextChoices([]); setShowTextChoices(false); setProductTextChoices([]); setPrintedDraft({brand:null,product:null});
+     setStatus("idle");setHelp(null);
+@@ -141,7 +142,7 @@ export function LocalWebLabelReview({ postPhoto, disabled, selectedCategory, aut
+ 
+   const invalidateCrop = () => {
+     cancelExact();retireContrast();retireQuick();
+-    setPick(null);setKnownBrand(null);setUncertainName(false);setWeakReviewedName(false);setNeedsGenerationConfirmation(false);setPossibleBrand(null);setCurvedOutcome("idle");setCompetingReview();
++    setPick(null);setKnownBrand(null);setUncertainName(false);setWeakReviewedName(false);setNeedsGenerationConfirmation(false);setMarkedModelGuidance(false);setPossibleBrand(null);setCurvedOutcome("idle");setCompetingReview();
+     setExtraReview(false);
+     setTextChoices([]); setShowTextChoices(false); setProductTextChoices([]); setPrintedDraft({brand:null,product:null});
+     setStatus("idle");setHelp(null);
+@@ -152,7 +153,7 @@ export function LocalWebLabelReview({ postPhoto, disabled, selectedCategory, aut
+     const controller = new AbortController();
+     const started=Date.now();
+     request.current = controller;
+-    setPick(null);setKnownBrand(null);setUncertainName(false);setWeakReviewedName(false);setNeedsGenerationConfirmation(false);setPossibleBrand(null);setCurvedOutcome("idle");setCompetingReview();
++    setPick(null);setKnownBrand(null);setUncertainName(false);setWeakReviewedName(false);setNeedsGenerationConfirmation(false);setMarkedModelGuidance(false);setPossibleBrand(null);setCurvedOutcome("idle");setCompetingReview();
+     setExtraReview(false);
+     setTextChoices([]); setShowTextChoices(false); setProductTextChoices([]); setPrintedDraft({brand:null,product:null});
+     setStatus("reading");setHelp(null);
+@@ -237,7 +238,7 @@ export function LocalWebLabelReview({ postPhoto, disabled, selectedCategory, aut
+       setStatus(next ? "review" : "empty");
+       if(!next){
+         const reason=localLabelNoMatchReason(result.labels,selectedCategory);
+-        setUncertainName(reason==="competing-maker");setWeakReviewedName(reason==="weak-reviewed-label");setNeedsGenerationConfirmation(reason==="generation-confirmation-needed");setHelp(localLabelNoMatchHelp[reason]);
++        setUncertainName(reason==="competing-maker");setWeakReviewedName(reason==="weak-reviewed-label");setNeedsGenerationConfirmation(reason==="generation-confirmation-needed");setMarkedModelGuidance(reason==="unconfirmed-marked-model");setHelp(localLabelNoMatchHelp[reason]);
+         if(LOCAL_EXPLICIT_COLOR_CONTRAST_RETRY&&canOfferExplicitColorContrast(result.labels,selectedCategory)){
+           retryContrast.current={blob,labels:result.labels};setRetryContrastReady(true);
+         }
+@@ -439,7 +440,7 @@ export function LocalWebLabelReview({ postPhoto, disabled, selectedCategory, aut
+         </View>
+       </View>}
+ 
+-      <RecognitionFeedbackAction details={curvedLabelRecognitionDiagnostic(curvedOutcome)??labelRecognitionDiagnostic("browser-label",status,exactState,competingBrands.length>1,true,!!knownBrand,uncertainName,weakReviewedName,needsGenerationConfirmation)}
++      <RecognitionFeedbackAction details={curvedLabelRecognitionDiagnostic(curvedOutcome)??labelRecognitionDiagnostic("browser-label",status,exactState,competingBrands.length>1,true,!!knownBrand,uncertainName,weakReviewedName,needsGenerationConfirmation,undefined,undefined,undefined,undefined,markedModelGuidance)}
+         disabled={disabled||status==="reading"||exactState==="checking"} isCurrent={()=>active.current&&!request.current&&!document.hidden} />
+ 
+       {recoveryVisible&&LOCAL_EXPLICIT_COLOR_CONTRAST_RETRY&&retryContrastReady&&status==="empty"&&
+diff --git a/lib/feedbackTopics.mjs b/lib/feedbackTopics.mjs
+index 6b9f1cf0..bf1f2ee4 100644
+--- a/lib/feedbackTopics.mjs
++++ b/lib/feedbackTopics.mjs
+@@ -115,6 +115,7 @@ export function ledgerTopicMentions(body, { surface } = {}) {
+   if (surface === "post") {
+     const recognitionReports=recognitionDiagnosticMentions(body,surface);
+     if(recognitionReports.length)mentions.push("post-recognition-diagnostic");
++    if(recognitionReports.some(({outcome})=>outcome==="unconfirmed-marked-model"))mentions.push("post-marked-model-unconfirmed");
+     if(recognitionReports.some(({reader,outcome})=>reader==="browser-care-label"&&outcome==="marker-confirmation-needed"))
+       mentions.push("post-care-label-marker-confirmation");
+     if(recognitionReports.some(({outcome})=>["printed-brand-confirmation-needed","printed-name-uncertain"].includes(outcome)))mentions.push("post-printed-name-review");
+diff --git a/lib/recognitionDiagnosticLedger.ts b/lib/recognitionDiagnosticLedger.ts
+index 3cf22486..93f09599 100644
+--- a/lib/recognitionDiagnosticLedger.ts
++++ b/lib/recognitionDiagnosticLedger.ts
+@@ -6,12 +6,13 @@ export type NativeAudioGuidance="native-audio-generation-confirmation-needed"|"n
+ export type NativeCoffeeGuidance="native-coffee-weak-label";
+ export type NativeDrinkwareGuidance="native-drinkware-weak-label";
+ export type NativeActionCameraGuidance="native-action-camera-weak-label";
+-export type RecognitionOutcome=NativeAudioGuidance|NativeCoffeeGuidance|NativeDrinkwareGuidance|NativeActionCameraGuidance|"generation-confirmation-needed"|"weak-reviewed-label"|"no-reviewed-label"|"unavailable"|"unsupported"|"ambiguous"|"no-unique-catalog-match"|"category-conflict"|"no-readable-barcode"|"catalog-incomplete"|"independent-evidence-missing"|"independent-evidence-conflict"|"marker-confirmation-needed"|"brand-confirmation-needed"|"printed-brand-confirmation-needed"|"printed-name-uncertain"|"no-catalog-suggestion";
++export type RecognitionOutcome=NativeAudioGuidance|NativeCoffeeGuidance|NativeDrinkwareGuidance|NativeActionCameraGuidance|"unconfirmed-marked-model"|"generation-confirmation-needed"|"weak-reviewed-label"|"no-reviewed-label"|"unavailable"|"unsupported"|"ambiguous"|"no-unique-catalog-match"|"category-conflict"|"no-readable-barcode"|"catalog-incomplete"|"independent-evidence-missing"|"independent-evidence-conflict"|"marker-confirmation-needed"|"brand-confirmation-needed"|"printed-brand-confirmation-needed"|"printed-name-uncertain"|"no-catalog-suggestion";
+ export type RecognitionDiagnosticInvitation={kind:"recognition";viewerId:string;details:{reader:RecognitionReader;outcome:RecognitionOutcome}};
+ const readers:Readonly<Record<RecognitionReader,string>>=Object.freeze({"browser-label":"Browser label reader","iphone-label":"iPhone label reader","printed-catalog":"Selected-word catalog check","browser-barcode":"Browser barcode reader","iphone-barcode":"iPhone barcode reader","typed-barcode":"Entered barcode lookup","browser-classical":"Browser visual reference review","browser-care-label":"Browser inside-label reader","browser-curved-label":"Browser curved-label reader","typed-brand-catalog":"Typed brand suggestions","typed-product-catalog":"Typed product suggestions"});
+ const outcomes:Readonly<Record<RecognitionOutcome,string>>=Object.freeze({
+  "no-catalog-suggestion":"No suggestions offered after completed check",
+  "no-reviewed-label":"No reviewed label offered",
++ "unconfirmed-marked-model":"Possible printed model field; no product confirmed",
+  "native-audio-generation-confirmation-needed":"Audio generation requires confirmation",
+  "native-audio-weak-label":"Reviewed audio label not clear enough to confirm",
+  "native-coffee-weak-label":"Reviewed coffee equipment label not clear enough to confirm",
+@@ -39,8 +40,8 @@ export function formatRecognitionDiagnostic(value:unknown):string|null{
+   reader==="printed-catalog"?["unavailable","ambiguous","no-unique-catalog-match","category-conflict"]:
+   reader==="typed-barcode"?["ambiguous","unavailable","no-unique-catalog-match","catalog-incomplete"]:
+   reader==="browser-barcode"||reader==="iphone-barcode"?["no-readable-barcode","unsupported","ambiguous","unavailable","no-unique-catalog-match","catalog-incomplete"]:
+-  reader==="browser-label"?["no-reviewed-label","unavailable","unsupported","ambiguous","printed-brand-confirmation-needed","printed-name-uncertain","weak-reviewed-label","generation-confirmation-needed"]:
+-  reader==="iphone-label"?["no-reviewed-label","unavailable","unsupported","ambiguous","printed-brand-confirmation-needed","printed-name-uncertain","native-audio-generation-confirmation-needed","native-audio-weak-label","native-coffee-weak-label","native-drinkware-weak-label","native-action-camera-weak-label"]:[];
++  reader==="browser-label"?["unconfirmed-marked-model","no-reviewed-label","unavailable","unsupported","ambiguous","printed-brand-confirmation-needed","printed-name-uncertain","weak-reviewed-label","generation-confirmation-needed"]:
++  reader==="iphone-label"?["unconfirmed-marked-model","no-reviewed-label","unavailable","unsupported","ambiguous","printed-brand-confirmation-needed","printed-name-uncertain","native-audio-generation-confirmation-needed","native-audio-weak-label","native-coffee-weak-label","native-drinkware-weak-label","native-action-camera-weak-label"]:[];
+  if(!allowed.includes(outcome))return null;
+  return `Product recognition · ${readers[reader]} · ${outcomes[outcome]}`;
+ }
+@@ -52,7 +53,7 @@ export function ledgerRecognitionDiagnosticPreview(value:unknown,{viewerId,surfa
+  return formatRecognitionDiagnostic(value.details);
+ }
+ // Map observed terminal UI states rather than asserting a root cause.
+-export function labelRecognitionDiagnostic(reader:"browser-label"|"iphone-label",status:string,exactStatus:string,competing=false,ready=true,knownBrand=false,uncertainName=false,weakReviewedName=false,needsGenerationConfirmation=false,nativeAudioGuidance?:NativeAudioGuidance,nativeCoffeeGuidance?:NativeCoffeeGuidance,nativeDrinkwareGuidance?:NativeDrinkwareGuidance,nativeActionCameraGuidance?:NativeActionCameraGuidance):RecognitionDiagnosticInvitation["details"]|null{
++export function labelRecognitionDiagnostic(reader:"browser-label"|"iphone-label",status:string,exactStatus:string,competing=false,ready=true,knownBrand=false,uncertainName=false,weakReviewedName=false,needsGenerationConfirmation=false,nativeAudioGuidance?:NativeAudioGuidance,nativeCoffeeGuidance?:NativeCoffeeGuidance,nativeDrinkwareGuidance?:NativeDrinkwareGuidance,nativeActionCameraGuidance?:NativeActionCameraGuidance,markedModelGuidance=false):RecognitionDiagnosticInvitation["details"]|null{
+  if(status==="reading"||exactStatus==="checking"||status==="review"||exactStatus==="review"||exactStatus==="ready")return null;
+  if(exactStatus==="ambiguous")return {reader:"printed-catalog",outcome:"ambiguous"};
+  if(exactStatus==="category-conflict"||exactStatus==="conflict")return {reader:"printed-catalog",outcome:"category-conflict"};
+@@ -60,7 +61,7 @@ export function labelRecognitionDiagnostic(reader:"browser-label"|"iphone-label"
+  if(exactStatus==="unavailable")return {reader:"printed-catalog",outcome:"unavailable"};
+  if(!ready||status==="unavailable")return {reader,outcome:"unavailable"};
+  if(status==="unsupported")return {reader,outcome:"unsupported"};
+- if(status==="empty")return {reader,outcome:uncertainName?"printed-name-uncertain":competing?"ambiguous":knownBrand?"printed-brand-confirmation-needed":reader==="iphone-label"&&(nativeAudioGuidance==="native-audio-generation-confirmation-needed"||nativeAudioGuidance==="native-audio-weak-label")?nativeAudioGuidance:reader==="iphone-label"&&nativeCoffeeGuidance==="native-coffee-weak-label"?nativeCoffeeGuidance:reader==="iphone-label"&&nativeDrinkwareGuidance==="native-drinkware-weak-label"?nativeDrinkwareGuidance:reader==="iphone-label"&&nativeActionCameraGuidance==="native-action-camera-weak-label"?nativeActionCameraGuidance:reader==="browser-label"&&needsGenerationConfirmation?"generation-confirmation-needed":reader==="browser-label"&&weakReviewedName?"weak-reviewed-label":"no-reviewed-label"};
++ if(status==="empty")return {reader,outcome:uncertainName?"printed-name-uncertain":competing?"ambiguous":knownBrand?"printed-brand-confirmation-needed":reader==="iphone-label"&&(nativeAudioGuidance==="native-audio-generation-confirmation-needed"||nativeAudioGuidance==="native-audio-weak-label")?nativeAudioGuidance:reader==="iphone-label"&&nativeCoffeeGuidance==="native-coffee-weak-label"?nativeCoffeeGuidance:reader==="iphone-label"&&nativeDrinkwareGuidance==="native-drinkware-weak-label"?nativeDrinkwareGuidance:reader==="iphone-label"&&nativeActionCameraGuidance==="native-action-camera-weak-label"?nativeActionCameraGuidance:reader==="browser-label"&&needsGenerationConfirmation?"generation-confirmation-needed":reader==="browser-label"&&weakReviewedName?"weak-reviewed-label":markedModelGuidance===true?"unconfirmed-marked-model":"no-reviewed-label"};
+  return null;
+ }
+ 
+diff --git a/scripts/assess-pilot-flag-plan.mjs b/scripts/assess-pilot-flag-plan.mjs
+index 31a5875a..8d6125d5 100644
+--- a/scripts/assess-pilot-flag-plan.mjs
++++ b/scripts/assess-pilot-flag-plan.mjs
+@@ -173,6 +173,7 @@ export const featurePlan=Object.freeze({
+   foodDrinkStarter:{flags:composer,check:"Opt-in Red Bull, Monster, CELSIUS maker-scoped suggestions, default off; do not link a starter product or imply an actual catalog import."},
+   storageReceiptCapture:{flags:[...composer,f("STAGING_STORAGE_RECEIPT_CAPTURE")],meta:["staging_photo_upload_metadata_ready"],check:"Exact selected Staging upload response only, preserve bounded modern documented code when SDK drops it; no raw body or unrelated request. No automatic action."},
+   ledgerTypedCatalogGap:{flags:[...composer,"EXPO_PUBLIC_ENABLE_LEDGER",f("LEDGER_RECOGNITION_DIAGNOSTIC")],meta:["private_ledger_owner_policy_verified"],check:"Signed-in Staging only: completed zero-suggestion typed brand/product check offers fixed optional private diagnostic, no raw terms, photo or caption. Incomplete/limited lookup remains retry, no automatic feedback."},
++  markedModelLedgerDiagnostic:{flags:[...composer,"EXPO_PUBLIC_ENABLE_LEDGER",f("LEDGER_RECOGNITION_DIAGNOSTIC"),f("LOCAL_MARKED_MODEL_GUIDANCE")],platforms:["web","ios"],web:label,native:vision,meta:["private_ledger_owner_policy_verified","creator_product_label_metadata_ready"],check:"Physical signed-in unconfirmed possible printed model field can optionally contribute fixed reader status only; explicit include/remove and Send, new photo/account clears, separate flag-off, never raw label, code, confidence, or automatic telemetry."},
+   ledgerRecognitionDiagnostic:{flags:[...composer,"EXPO_PUBLIC_ENABLE_LEDGER",f("LEDGER_RECOGNITION_DIAGNOSTIC")],platforms:["web","ios"],
+     web:[f("LOCAL_WEB_LABEL"),f("LOCAL_WEB_RETAIL_BARCODE")],native:[f("LOCAL_IOS_VISION_LABEL"),f("LOCAL_RETAIL_BARCODE")],meta:["private_ledger_owner_policy_verified"],
+     check:"Physical signed-in unknown-label or unreadable-barcode outcome: optional fixed reader/status preview in blank private feedback; explicit include/remove and separate send. No photo, extracted word, account details, new telemetry or provider. Verify current account and feature off."},
+diff --git a/scripts/assess-private-pilot-evidence.mjs b/scripts/assess-private-pilot-evidence.mjs
+index 84484562..2cd5956c 100644
+--- a/scripts/assess-private-pilot-evidence.mjs
++++ b/scripts/assess-private-pilot-evidence.mjs
+@@ -536,6 +536,7 @@ export const reviewProfiles=Object.freeze({
+     nativeSources:["lib/supabase.ts","lib/storeListingPhoto.ts","lib/photoStorageReceiptCapture.ts","lib/photoStorageReceiptCode.ts","lib/photoUploadTransport.ts"],
+     device:["modernStructuredStorageCodeObserved","genericStorageFailureStillUnclassified","privateScopedReceiptRetainedDraft"],
+   },
++  markedModelLedgerDiagnostic:{features:["markedModelLedgerDiagnostic"],groups:[],suites:["markedModelLedgerOn","markedModelLedgerGuidanceOff","markedModelLedgerDiagnosticOff","webkitMarkedModelLedgerOn","webkitMarkedModelLedgerGuidanceOff","webkitMarkedModelLedgerDiagnosticOff"],nativeSources:["app/(tabs)/upload.tsx","components/RecognitionFeedbackAction.tsx","components/FeedbackLedger.tsx","hooks/LedgerEntryContext.tsx","lib/recognitionDiagnosticLedger.ts"],device:["physicalMarkedModelLedgerOutcome","physicalMarkedModelLedgerPrivacyAndOff"],nativeDevice:["nativeVisionSwiftCompiledAndLinked","nativeVisionModuleInstalled"]},
+   ledgerRecognitionDiagnostic:{
+     features:["ledgerRecognitionDiagnostic"],groups:[],suites:["studioLocalRecognitionDiagnosticLedgerOn","studioLocalRecognitionDiagnosticLedgerOff","studioBarcodeRecognitionDiagnosticLedger","stagingUploadDiagnosticOptionalLedger","ledgerSessionBoundary"],
+     nativeSources:["app/(tabs)/upload.tsx","components/RecognitionFeedbackAction.tsx","components/TaggedUploadFields.tsx","components/FeedbackLedger.tsx","hooks/LedgerEntryContext.tsx","lib/recognitionDiagnosticLedger.ts","lib/uploadDiagnosticLedger.ts"],
+@@ -810,6 +811,8 @@ const deviceInstructions=Object.freeze({
+   catalogAliasMalformedReplyRecovery:"Independently verify an unavailable, contradictory or wrong-scope alias response gives an honest retry rather than a false match or complete absence; independently valid direct matches stay visible.",
+   catalogAliasSelectedMakerAndOff:"Verify a different selected maker cannot inherit the same alias's product; explicit pick fills only optional product fields, keeps caption and image, and does not publish or create a source link. Verify an authorized flag-off comparison.",
+ 
++  physicalMarkedModelLedgerOutcome:"On an explicitly authorized disposable local reader, possible unconfirmed marked field yields fixed optional report, never the actual maker, model, raw words or score.",
++  physicalMarkedModelLedgerPrivacyAndOff:"Verify include/remove/discard/send, changed photo or account retirement, guidance-off and diagnostic-off, original photo and caption unchanged; no automatic telemetry.",
+   recognitionLedgerLocalOutcome:"On the exact private Staging browser or custom iPhone build, use a disposable fixture with an unrecognized or unavailable local label. The optional recognition report shows the fixed reader/outcome in a still-blank feedback form; no raw words or image are attached.",
+   recognitionLedgerExplicitPrivacy:"Confirm an explicit Include action, removable editable diagnostic text and a separate Send action. Before Send, no Ledger request is made. Verify ordinary blank shortcut, current signed-in account, posting surface, and privacy from another disposable viewer.",
+   recognitionLedgerNativeModuleAndOff:"Verify actual iPhone Vision and native barcode readers in the private build; exercise unreadable input, no exact match, unavailable, and feature-off behavior. Local paired source exports do not establish image recognition or authorization.",
+@@ -1429,7 +1432,7 @@ export function assessPrivatePilotEvidence({
+   const reviewedCommunityFixtureMatched=!reviewedCommunityFixtureRequired||nativeReceipt?.fixtures?.reviewedCommunity===true;
+   const monitorMarkedModelFixtureRequired=platform==="ios"&&profiles.includes("reviewedMonitorMarkedModel");
+   const televisionMarkedModelFixtureRequired=platform==="ios"&&profiles.includes("reviewedTelevisionMarkedModel");
+-  const manufacturerModelFixtureRequired=platform==="ios"&&(monitorMarkedModelFixtureRequired||televisionMarkedModelFixtureRequired||profiles.includes("reviewedStarrettManual")||profiles.includes("reviewedMitutoyoLegacy")||profiles.includes("reviewedMitutoyoPrecision")||profiles.includes("manufacturerModelReview")||profiles.includes("manufacturerAcneStyle")||profiles.includes("manufacturerRalphStyle")||profiles.includes("manufacturerBoschModel")||profiles.includes("manufacturerHomeModel")||profiles.includes("ninjaHomeCreatorJourney")||profiles.includes("officialBoschProductReference")||profiles.includes("boschPrintedMakerRecovery")||profiles.includes("lightingModelCreatorReview")||profiles.includes("pioneerDjModelCreatorReview"));
++  const manufacturerModelFixtureRequired=platform==="ios"&&(monitorMarkedModelFixtureRequired||televisionMarkedModelFixtureRequired||profiles.includes("markedModelLedgerDiagnostic")||profiles.includes("reviewedStarrettManual")||profiles.includes("reviewedMitutoyoLegacy")||profiles.includes("reviewedMitutoyoPrecision")||profiles.includes("manufacturerModelReview")||profiles.includes("manufacturerAcneStyle")||profiles.includes("manufacturerRalphStyle")||profiles.includes("manufacturerBoschModel")||profiles.includes("manufacturerHomeModel")||profiles.includes("ninjaHomeCreatorJourney")||profiles.includes("officialBoschProductReference")||profiles.includes("boschPrintedMakerRecovery")||profiles.includes("lightingModelCreatorReview")||profiles.includes("pioneerDjModelCreatorReview"));
+   const manufacturerModelFixtureMatched=!manufacturerModelFixtureRequired||nativeReceipt?.fixtures?.manufacturerModel===true&&(!monitorMarkedModelFixtureRequired||nativeReceipt?.fixtures?.monitorMarkedModel===true)&&(!televisionMarkedModelFixtureRequired||nativeReceipt?.fixtures?.televisionMarkedModel===true);
+   const foregroundPrintedFixtureRequired=platform==="ios"&&profiles.includes("foregroundPrintedProductReview");
+   const foregroundPrintedFixtureMatched=!foregroundPrintedFixtureRequired||nativeReceipt?.fixtures?.foregroundPrintedProduct===true;
+@@ -1495,7 +1498,7 @@ export function assessPrivatePilotEvidence({
+   const searchLedgerFixtureMatched=!searchLedgerFixtureRequired||nativeReceipt?.fixtures?.searchLedger===true;
+   const scopedTypedDiscoverFixtureRequired=platform!=="web"&&profiles.some(p=>p==="scopedTypedDiscover"||p==="windowedTypedDiscover");
+   const scopedTypedDiscoverFixtureMatched=!scopedTypedDiscoverFixtureRequired||nativeReceipt?.fixtures?.scopedTypedDiscover===true;
+-  const recognitionLedgerFixtureRequired=platform==="ios"&&(profiles.includes("ledgerRecognitionDiagnostic")||profiles.includes("printedNameHintLedger")||profiles.includes("safeRecognitionCreatorLedgerJourney"));
++  const recognitionLedgerFixtureRequired=platform==="ios"&&(profiles.includes("markedModelLedgerDiagnostic")||profiles.includes("ledgerRecognitionDiagnostic")||profiles.includes("printedNameHintLedger")||profiles.includes("safeRecognitionCreatorLedgerJourney"));
+   const recognitionLedgerFixtureMatched=!recognitionLedgerFixtureRequired||nativeReceipt?.fixtures?.ledgerRecognition===true;
+   const relatedWallFixtureRequired=platform!=="web"&&profiles.includes("photoFirstRelatedWall");
+   const relatedWallFixtureMatched=!relatedWallFixtureRequired||nativeReceipt?.fixtures?.photoFirstRelatedWall===true;
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 0c0bc431..753f58cd 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -9,7 +9,7 @@ export function canonicalCategoryScenario(mode){
+ }
+ 
+ 
+-export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufacturerModelMode="",knownBrandMode="",repCreatorViewerJourney=false,homeCreatorViewerJourney=false,clothingMode="",socketSetMode="",workshopPackageSourceMode="",ridingGearMode="",weakMakerGuidanceMode="",weakMakerLedgerMode=false}={}){
++export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufacturerModelMode="",knownBrandMode="",repCreatorViewerJourney=false,homeCreatorViewerJourney=false,clothingMode="",socketSetMode="",workshopPackageSourceMode="",ridingGearMode="",weakMakerGuidanceMode="",weakMakerLedgerMode=false,markedModelLedgerMode=""}={}){
+  if(!mode&&["bissell-vacuum-off","ordinary-source","ordinary-source-off"].includes(officialPageMode))return officialPageMode;
+  if(mode==="watch-reference-tagged"&&["watch-reference-manual-on","watch-reference-manual-off","watch-reference-source-on","watch-reference-source-off"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="shoes-tagged"&&["red-wing-style-on","red-wing-style-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+@@ -26,6 +26,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(["starter-barbour","starter-barbour-off","starter-llbean","starter-llbean-off","starter-rei","starter-rei-off","starter-buck","starter-buck-off","starter-fjallraven","starter-fjallraven-off","starter-arc-atom","starter-arc-atom-off","starter-as-colour","starter-as-colour-off","starter-everlane","starter-everlane-off"].includes(clothingMode))return clothingMode;
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+  if(["llbean-manual","llbean-manual-off"].includes(knownBrandMode))return knownBrandMode;
++ if(knownBrandMode==="television-hisense"&&["on","guidance-off","diagnostic-off"].includes(markedModelLedgerMode))return "marked-model-ledger-"+markedModelLedgerMode;
+  if(knownBrandMode==="arai-helmet-manual"&&["on","off"].includes(weakMakerGuidanceMode))return (weakMakerLedgerMode?"weak-maker-ledger-":"weak-maker-guidance-")+weakMakerGuidanceMode;
+  if(/^television-marked-(?:hisense-100qd6qf|sony-k65xr80|sony-k65xr80m2|samsung-qn77|lg-oled77)-(?:on|off)$/.test(knownBrandMode))return knownBrandMode;
+  if(/^monitor-marked-(?:dell-u2723qe|dell-u3223qe|benq-pd3220u|benq-ex3210u|viewsonic-xg321ug|viewsonic-vx2776)-(?:on|off)$/.test(knownBrandMode))return knownBrandMode;
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 51c7e537..f426bbcd 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -564,6 +564,12 @@ const baseSuites = Object.freeze({
+   televisionSamsungCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-samsung"},
+   televisionLgCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-lg"},
+   televisionSonyCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-sony"},
++  markedModelLedgerOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-hisense",PENCHANT_SMOKE_MARKED_MODEL_GUIDANCE:"on",PENCHANT_SMOKE_LOCAL_WEB_LABEL_NO_MATCH_VIEWER:"1",PENCHANT_SMOKE_LEDGER_RECOGNITION_DIAGNOSTIC:"on",PENCHANT_SMOKE_MARKED_MODEL_LEDGER:"on"},
++  markedModelLedgerGuidanceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-hisense",PENCHANT_SMOKE_MARKED_MODEL_GUIDANCE:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL_NO_MATCH_VIEWER:"1",PENCHANT_SMOKE_LEDGER_RECOGNITION_DIAGNOSTIC:"on",PENCHANT_SMOKE_MARKED_MODEL_LEDGER:"guidance-off"},
++  markedModelLedgerDiagnosticOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-hisense",PENCHANT_SMOKE_MARKED_MODEL_GUIDANCE:"on",PENCHANT_SMOKE_LOCAL_WEB_LABEL_NO_MATCH_VIEWER:"1",PENCHANT_SMOKE_LEDGER_RECOGNITION_DIAGNOSTIC:"off",PENCHANT_SMOKE_MARKED_MODEL_LEDGER:"diagnostic-off"},
++  webkitMarkedModelLedgerOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-hisense",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_MARKED_MODEL_GUIDANCE:"on",PENCHANT_SMOKE_LOCAL_WEB_LABEL_NO_MATCH_VIEWER:"1",PENCHANT_SMOKE_LEDGER_RECOGNITION_DIAGNOSTIC:"on",PENCHANT_SMOKE_MARKED_MODEL_LEDGER:"on"},
++  webkitMarkedModelLedgerGuidanceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-hisense",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_MARKED_MODEL_GUIDANCE:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL_NO_MATCH_VIEWER:"1",PENCHANT_SMOKE_LEDGER_RECOGNITION_DIAGNOSTIC:"on",PENCHANT_SMOKE_MARKED_MODEL_LEDGER:"guidance-off"},
++  webkitMarkedModelLedgerDiagnosticOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-hisense",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_MARKED_MODEL_GUIDANCE:"on",PENCHANT_SMOKE_LOCAL_WEB_LABEL_NO_MATCH_VIEWER:"1",PENCHANT_SMOKE_LEDGER_RECOGNITION_DIAGNOSTIC:"off",PENCHANT_SMOKE_MARKED_MODEL_LEDGER:"diagnostic-off"},
+   televisionHisenseModelGuidanceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-hisense",PENCHANT_SMOKE_MARKED_MODEL_GUIDANCE:"on"},
+   webkitTelevisionHisenseCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-hisense",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   webkitTelevisionSamsungCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-samsung",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+diff --git a/scripts/summarize-feedback-ledger.mjs b/scripts/summarize-feedback-ledger.mjs
+index 69137820..a8a1ca7e 100644
+--- a/scripts/summarize-feedback-ledger.mjs
++++ b/scripts/summarize-feedback-ledger.mjs
+@@ -237,6 +237,7 @@ const TOPIC_LABELS = Object.freeze({
+   "post-recognition-diagnostic": "Optional recognition diagnostic reported",
+   "post-care-label-marker-confirmation": "Inside-label code needs marker confirmation",
+   "post-curved-label-review": "Curved-label brand review",
++  "post-marked-model-unconfirmed": "Printed model field not confirmed",
+   "post-printed-name-review": "Printed brand confirmation or uncertain names",
+   "post-typed-barcode-lookup": "Entered barcode lookup",
+   "search-diagnostic-catalog-unavailable":"Photo catalog could not be checked",
+@@ -307,6 +308,7 @@ const STUDIO_FIRST_CHECKS = Object.freeze({
+   "search:search-diagnostic-no-checked-matches":"Rehearse photo visibility, broader search and older continuation; this report does not establish a globally missing product.",
+   "post:post-recognition-diagnostic": "Review the reported fixed reader/outcome below with a disposable photo. Check manual entry and local label preparation before attributing it to a provider or claiming a scan failure.",
+   "post:post-typed-barcode-lookup":"Use a disposable complete, checksum-valid retail code; confirm no lookup until Check, all four exact index results, and a manual review after complete miss only. Invalid, ambiguous or interrupted reads must preserve the original draft. This is not a camera or OCR failure.",
++  "post:post-marked-model-unconfirmed": "Use disposable local maker/model labels; check strong reviewed manual proposal versus unclear, serial and regional fields. No automatic identity, no raw text and no need to lower confidence. Keep typed selection and original photo available.",
+   "post:post-printed-name-review": "Rehearse a disposable complete printed brand and a photo with competing labels. Verify the explicit name-only confirmation, no invented product, manual fallback, and unchanged caption and original photo. Separate recognition coverage from a failed scan.",
+   "post:post-curved-label-review": "Use a disposable curved package photo; frame the printed brand, choose the ink color, verify that a possible brand requires explicit confirmation and does not infer a product. Keep manual entry, original photo and caption available when it abstains.",
+   "post:post-care-label-marker-confirmation": "Use a permitted disposable care-label photo with a clear code and unclear marker. Confirm that the person must verify the marker before the optional product suggestion; manual entry, original photo and caption must remain available.",
+@@ -401,7 +403,7 @@ export function markdownLedgerBrief(report) {
+   const editorHasSpecificCheck = priorities.some(({ surface, topic }) =>
+     surface === "account" && ["account-profile-editor-stalled", "account-profile-save-unconfirmed"].includes(topic));
+   const studioHasSpecificCheck = priorities.some(({ surface, topic }) => Boolean(STUDIO_FIRST_CHECKS[surface + ":" + topic]));
+-  const careLabelHasSpecificCheck=priorities.some(({surface,topic})=>surface==="post"&&["post-care-label-marker-confirmation","post-curved-label-review","post-typed-barcode-lookup","post-printed-name-review"].includes(topic));
++  const careLabelHasSpecificCheck=priorities.some(({surface,topic})=>surface==="post"&&["post-care-label-marker-confirmation","post-curved-label-review","post-typed-barcode-lookup","post-printed-name-review","post-marked-model-unconfirmed"].includes(topic));
+   const count = (row, key) => compared ? row[key + "s"].current : row[key === "blocker" ? "blocked" : "disliked"];
+   const hasScopedCheck = (row) => Number(Boolean(SECTION_NEXT_CHECKS[row.surface + ":" + row.topic]));
+   const scopedPriorities = [...priorities].sort((a, b) => count(b, "blocker") - count(a, "blocker") ||
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index c2a9a05e..0b162c3b 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -204,3 +204,5 @@ test("distinct television marker actual app endpoints cannot fall through to typ
+ });
+ 
+ test("Buck Mason distinct source on/off terminal endpoints",()=>{for(const officialPageMode of ["buck-mason-style","buck-mason-style-off"])assert.equal(requiredCreatorJourneyEndpoint(null,{clothingMode:"starter-buck",officialPageMode}),officialPageMode);});
++
++test("marked model private diagnostic journeys have independent terminal identities",()=>{for(const mode of ["on","guidance-off","diagnostic-off"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode:"television-hisense",markedModelLedgerMode:mode}),"marked-model-ledger-"+mode);});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 919bf9e5..dafc7642 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -313,6 +313,7 @@ const workshopPackageSourceMode=process.env.PENCHANT_SMOKE_WORKSHOP_PACKAGE_SOUR
+ const ridingGearMode=process.env.PENCHANT_SMOKE_RIDING_GEAR_CREATOR;
+ const weakMakerGuidanceMode=process.env.PENCHANT_SMOKE_WEAK_MAKER_GUIDANCE;
+ const weakMakerLedgerMode=process.env.PENCHANT_SMOKE_WEAK_MAKER_LEDGER==="1";
++const markedModelLedgerMode=process.env.PENCHANT_SMOKE_MARKED_MODEL_LEDGER??"";
+ const homeCreatorViewerJourney=process.env.PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER==="1";
+ const homeCreatorCollectionJourney=process.env.PENCHANT_SMOKE_HOME_CREATOR_COLLECTION_JOURNEY==="1";
+ const bagCreatorCollectionJourney=process.env.PENCHANT_SMOKE_BAG_CREATOR_COLLECTION_JOURNEY==="1";
+@@ -1461,7 +1462,7 @@ test(discoveryPhotoRecovery
+   : "real web app: sign in, browse, save, reload, open a store, report, block or unblock a seller, follow or unfollow, publish and edit with retry, and verify the deletion gate", {
+   timeout: FIXTURE_WEB_CASE_LIMIT_MS,
+ }, async (testContext) => {
+-  const requiredEndpoint=requiredCreatorJourneyEndpoint(canonicalCategoryMode,{officialPageMode,manufacturerModelMode,knownBrandMode,repCreatorViewerJourney,homeCreatorViewerJourney,clothingMode:process.env.PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING,socketSetMode,workshopPackageSourceMode,ridingGearMode,weakMakerGuidanceMode,weakMakerLedgerMode});
++  const requiredEndpoint=requiredCreatorJourneyEndpoint(canonicalCategoryMode,{officialPageMode,manufacturerModelMode,knownBrandMode,repCreatorViewerJourney,homeCreatorViewerJourney,clothingMode:process.env.PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING,socketSetMode,workshopPackageSourceMode,ridingGearMode,weakMakerGuidanceMode,weakMakerLedgerMode,markedModelLedgerMode});
+   let completedEndpoint=null;
+   const completeCreatorEndpoint=name=>{if(requiredEndpoint){assert.equal(name,requiredEndpoint);assert.equal(completedEndpoint,null);completedEndpoint=name;}};
+   if(requiredEndpoint)testContext.after(()=>assert.equal(completedEndpoint,requiredEndpoint,"the named creator workflow must reach its own terminal checks"));
+@@ -20734,6 +20735,48 @@ test(discoveryPhotoRecovery
+             };});
+             const read=async(bytes,name)=>{const before=await page.evaluate(()=>globalThis.__markedModelGuidanceTestReceipts.length);await pickPhoto(bytes,name);await page.waitForFunction(n=>globalThis.__markedModelGuidanceTestReceipts.length>n,before);await denied.waitFor();return page.evaluate(()=>globalThis.__markedModelGuidanceTestReceipts.at(-1));};
+             const checkUnchanged=async()=>{assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),postTitle);assert.equal(await button("Use label suggestion").count(),0);assert.equal(publishWrites,0);assert.equal(await page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}).inputValue(),"");};
++            const markedLine="Product recognition · Browser label reader · Possible printed model field; no product confirmed";
++            const genericLine="Product recognition · Browser label reader · No reviewed label offered";
++            const expectedLedgerLine=guideMode==="on"?markedLine:genericLine;
++            const diagnosticEnabled=recognitionDiagnosticMode==="on";
++            let modelLedgerDb=null,mints=0,sends=0,receiptId,photoWrites=0;
++            const ledgerHeading=page.getByRole("heading",{name:"PENCHANT Ledger",exact:true}),feedback=page.getByRole("textbox",{name:"Your feedback",exact:true}),include=button("Include recognition diagnostic"),report=button("Report recognition problem privately");
++            const ordinaryLedger=async()=>{await button("Ledger").press("Enter");await ledgerHeading.waitFor();assert.equal(await feedback.inputValue(),"");assert.equal(await include.count(),0);await button("Close").press("Enter");await ledgerHeading.waitFor({state:"hidden"});};
++            const diagnosticPreview=async(expected,exerciseDiscard=false)=>{
++              if(!diagnosticEnabled){assert.equal(await report.count(),0);await ordinaryLedger();return;}
++              await report.press("Enter");await ledgerHeading.waitFor();await visibleText(expected).waitFor();assert.equal(await feedback.inputValue(),"");
++              assert.equal(await visibleText(expected===markedLine?genericLine:markedLine).count(),0);
++              if(exerciseDiscard){
++                await include.press("Enter");assert.equal(await feedback.inputValue(),expected);
++                assert.doesNotMatch(await feedback.inputValue(),/HISENSE|100QD6QF|SERIAL|confidence|base64/i);
++                await button("Remove recognition diagnostic").press("Enter");assert.equal(await feedback.inputValue(),"");
++                await include.press("Enter");await button("Close").press("Enter");await visibleText("Discard this feedback draft?").waitFor();
++                if(appWebKit)await button("Discard draft").tap();else await button("Discard draft").press("Enter");
++              }else await button("Close").press("Enter");
++              await ledgerHeading.waitFor({state:"hidden"});assert.deepEqual([mints,sends],[0,0]);assert.equal((await readOperatorLedger(modelLedgerDb)).length,0);
++            };
++            if(markedModelLedgerMode){
++              assert.equal(knownBrandMode,"television-hisense");
++              assert.ok(["on","guidance-off","diagnostic-off"].includes(markedModelLedgerMode));
++              assert.equal(guideMode,markedModelLedgerMode==="guidance-off"?"off":"on");
++              assert.equal(diagnosticEnabled,markedModelLedgerMode!=="diagnostic-off");
++              modelLedgerDb=await openFeedbackLedgerFixture();testContext.after(()=>modelLedgerDb.close());
++              await page.route(u=>u.origin===backendOrigin&&(u.pathname.startsWith("/storage/v1/object/")||u.pathname==="/rest/v1/products"),route=>{
++                if(!["POST","PUT","PATCH","DELETE"].includes(route.request().method()))return route.fallback();photoWrites++;return route.abort();
++              });
++              await page.route(u=>u.origin===backendOrigin&&u.pathname==="/rest/v1/rpc/new_ledger_request_id",async route=>{
++                if(route.request().method()!=="POST")return route.fallback();mints++;
++                const {rows}=await asLedgerViewer(modelLedgerDb,commerceCreatorId,"select public.new_ledger_request_id() as id");receiptId=rows[0].id;
++                return route.fulfill({json:receiptId,headers:{"Access-Control-Allow-Origin":origin}});
++              });
++              await page.route(u=>u.origin===backendOrigin&&u.pathname==="/rest/v1/rpc/accept_ledger_feedback",async route=>{
++                if(route.request().method()!=="POST")return route.fallback();sends++;
++                assert.deepEqual(route.request().postDataJSON(),{p_request_id:receiptId,p_surface:"post",p_kind:"blocked",p_body:expectedLedgerLine});
++                const {rows}=await asLedgerViewer(modelLedgerDb,commerceCreatorId,"select public.accept_ledger_feedback($1,$2,$3,$4) as accepted",[receiptId,"post","blocked",expectedLedgerLine]);
++                return route.fulfill({json:rows[0].accepted,headers:{"Access-Control-Allow-Origin":origin}});
++              });
++            }
++
+             // Both independent pinned worker receipts showed the 65-inch
+             // LG code is not a strong exact read (Chromium inserted G at
+             // .75; WebKit read the complete code at .78). Keep that real
+@@ -20750,13 +20793,35 @@ test(discoveryPhotoRecovery
+             assert.ok(receipt.some(l=>l.text===maker.toUpperCase()&&l.confidence>=.85));assert.ok(receipt.some(l=>l.text==="MODEL NO. "+model&&l.confidence>=.85));
+             if(guideMode==="on")await guide.waitFor();else assert.equal(await guide.count(),0);
+             await checkUnchanged();
++            if(markedModelLedgerMode){await ordinaryLedger();await diagnosticPreview(expectedLedgerLine,true);await checkUnchanged();}
+             const serial=await read(await raster([maker.toUpperCase(),"SERIAL NO. "+model]),"fixture-serial-only.png");
+             assert.ok(serial.some(l=>l.text.includes("SERIAL NO.")));await guide.waitFor({state:"hidden"});await checkUnchanged();
++            if(markedModelLedgerMode){await diagnosticPreview(genericLine,false);await checkUnchanged();}
+             await read(await raster([maker.toUpperCase(),"MODEL NO. "+model+"-EU"]),"fixture-region-suffix.png");
+             await guide.waitFor({state:"hidden"});await checkUnchanged();
+             await read(original,"fixture-visible-television-model-restored.png");
+             if(guideMode==="on")await guide.waitFor();else assert.equal(await guide.count(),0);
+             await checkUnchanged();
++            if(markedModelLedgerMode){
++              if(diagnosticEnabled){
++                await report.press("Enter");await ledgerHeading.waitFor();await visibleText(expectedLedgerLine).waitFor();assert.equal(await feedback.inputValue(),"");
++                await include.press("Enter");await button("I got stuck").press("Enter");
++                assert.deepEqual([mints,sends],[0,0]);assert.equal((await readOperatorLedger(modelLedgerDb)).length,0);
++                await button("Send privately").press("Enter");await visibleText("Feedback sent privately. Thanks for helping improve PENCHANT.").waitFor();
++                assert.deepEqual([mints,sends],[1,1]);const rows=await readOperatorLedger(modelLedgerDb);assert.equal(rows.length,1);assert.equal(rows[0].body,expectedLedgerLine);
++                await assert.rejects(asLedgerViewer(modelLedgerDb,commerceCreatorId,"select * from public.feedback_ledger"),{code:"42501"});
++                await assert.rejects(asLedgerViewer(modelLedgerDb,commerceBuyerId,"select * from public.feedback_ledger"),{code:"42501"});
++                await button("Close").press("Enter");await ledgerHeading.waitFor({state:"hidden"});await checkUnchanged();
++              }else {await diagnosticPreview(expectedLedgerLine);assert.deepEqual([mints,sends],[0,0]);}
++              await page.goto(origin+"/profile");await button("Sign Out").press("Enter");await page.getByRole("heading",{name:"PENCHANT · Account required",exact:true}).waitFor();
++              await page.goto(origin+"/sign-in");await page.getByPlaceholder("Email",{exact:true}).fill(commerceBuyerEmail);await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);await button("Sign in").press("Enter");
++              await page.getByRole("tab",{name:/Upload$/}).click();await page.getByPlaceholder("e.g. The lamp over my workbench",{exact:true}).waitFor();
++              assert.equal(await caption.inputValue(),"");assert.equal(await brand.inputValue(),"");assert.equal(await report.count(),0);assert.equal(await guide.count(),0);assert.equal(await visibleText("Photo Ready").count(),0);
++              await ordinaryLedger();assert.deepEqual([mints,sends,photoWrites,publishWrites],diagnosticEnabled?[1,1,0,0]:[0,0,0,0]);assert.equal((await readOperatorLedger(modelLedgerDb)).length,diagnosticEnabled?1:0);
++              assert.deepEqual(failures,[]);completeCreatorEndpoint("marked-model-ledger-"+markedModelLedgerMode);
++              console.log("Synthetic marked model Ledger: fixed explicit diagnostic, replacement retirement, account isolation and no photo writes.");return;
++            }
++
+           }else{
+             await pickPhoto(original,"fixture-unmarked-television.png");await denied.waitFor();
+           }
+diff --git a/scripts/test-recognition-diagnostic-ledger.mjs b/scripts/test-recognition-diagnostic-ledger.mjs
+index cd158b31..30caebec 100644
+--- a/scripts/test-recognition-diagnostic-ledger.mjs
++++ b/scripts/test-recognition-diagnostic-ledger.mjs
+@@ -215,3 +215,26 @@ test("weak camera name guidance permits only fixed explicit iPhone feedback; no
+  assert.deepEqual(recognitionDiagnosticMentions(line+"\n"+line+"\nGOPRO MAX2 .91","post"),[d]);
+  assert.deepEqual(recognitionDiagnosticMentions(line,"feed"),[]);
+ });
++
++test("unconfirmed marked model guidance produces only an explicit fixed status on either local reader",()=>{
++ for(const [reader,readerName] of [["browser-label","Browser label reader"],["iphone-label","iPhone label reader"]]){
++  const diag=(status="empty",exact="idle",competing=false,ready=true,known=false,uncertain=false,marked=true)=>labelRecognitionDiagnostic(reader,status,exact,competing,ready,known,uncertain,false,false,undefined,undefined,undefined,undefined,marked);
++  const result=diag(),outcome="unconfirmed-marked-model",line="Product recognition · "+readerName+" · Possible printed model field; no product confirmed";
++  assert.deepEqual(result,{reader,outcome});assert.equal(formatRecognitionDiagnostic(result),line);
++  const invite={kind:"recognition",viewerId:"fixture",details:result};
++  assert.equal(ledgerRecognitionDiagnosticPreview(invite,context),line);
++  for(const override of [{enabled:false},{confirmedStaging:false},{viewerId:"other"},{surface:"search"}])assert.equal(ledgerRecognitionDiagnosticPreview(invite,{...context,...override}),null);
++  assert.equal(formatRecognitionDiagnostic({...result,model:"PRIVATE MODEL",confidence:.89}),null);
++  assert.equal(formatRecognitionDiagnostic({...result,reader:"printed-catalog"}),null);
++  for(const status of ["idle","reading","review"])assert.equal(diag(status),null);
++  assert.deepEqual(diag("empty","idle",true),{reader,outcome:"ambiguous"});
++  assert.deepEqual(diag("empty","idle",false,true,true),{reader,outcome:"printed-brand-confirmation-needed"});
++  assert.deepEqual(diag("empty","idle",false,true,false,true),{reader,outcome:"printed-name-uncertain"});
++  assert.deepEqual(diag("empty","idle",false,false),{reader,outcome:"unavailable"});
++  assert.deepEqual(diag("empty","none"),{reader:"printed-catalog",outcome:"no-unique-catalog-match"});
++  assert.deepEqual(diag("empty","idle",false,true,false,false,false),{reader,outcome:"no-reviewed-label"});
++  assert.deepEqual(recognitionDiagnosticMentions(line+"\n"+line+"\nPRIVATE MODEL .89","post"),[result]);
++  assert.deepEqual(recognitionDiagnosticMentions(line,"feed"),[]);
++  assert.deepEqual(recognitionDiagnosticMentions(line+" extra","post"),[]);
++ }
++});
+diff --git a/scripts/test-summarize-feedback-ledger.mjs b/scripts/test-summarize-feedback-ledger.mjs
+index aa302f0c..f6417f26 100644
+--- a/scripts/test-summarize-feedback-ledger.mjs
++++ b/scripts/test-summarize-feedback-ledger.mjs
+@@ -974,3 +974,13 @@ test("private operator first checks distinguish retained official source review
+   assert.doesNotMatch(rendered.stdout,/private-source-review|fixture-private|example\.invalid/);
+  }
+ });
++
++test("unconfirmed model field reports are aggregate fixed mentions, not successful recognition or device evidence",()=>{
++ const browser="Product recognition · Browser label reader · Possible printed model field; no product confirmed";
++ const native="Product recognition · iPhone label reader · Possible printed model field; no product confirmed";
++ const rows=[{...entry(9211,"blocked",2,"post"),body:browser+"\n"+browser+"\nPRIVATE MODEL .89"}, {...entry(9212,"disliked",2,"post"),body:native}, {...entry(9213,"blocked",2,"search"),body:browser}, {...entry(9214,"suggestion",2,"post"),body:browser+" extra"}];
++ const report=summarizeLedger(rows,{from:"2026-10-02T00:00:00Z",until:"2026-10-03T00:00:00Z",expected:4});
++ assert.deepEqual(report.recognitionDiagnosticReports.map(r=>[r.reader,r.outcome,r.count,r.blocked,r.disliked]).sort(),[["browser-label","unconfirmed-marked-model",1,1,0],["iphone-label","unconfirmed-marked-model",1,0,1]]);
++ assert.equal(report.topicMentions.find(r=>r.topic==="post-marked-model-unconfirmed")?.count,2);
++ assert.doesNotMatch(JSON.stringify(report),/PRIVATE MODEL|\.89/);
++});
