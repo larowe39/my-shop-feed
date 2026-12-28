@@ -1,0 +1,298 @@
+diff --git a/lib/localKnownPrintedBrand.ts b/lib/localKnownPrintedBrand.ts
+index 895309e6..70f7d871 100644
+--- a/lib/localKnownPrintedBrand.ts
++++ b/lib/localKnownPrintedBrand.ts
+@@ -8,6 +8,7 @@ import type {WebLabelLine} from "./readLocalWebLabel";
+ export const LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW==="1";
+ export const LOCAL_FOOD_STORAGE_PRINTED_MAKER_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_FOOD_STORAGE_PRINTED_MAKER_REVIEW==="1";
+ export const LOCAL_DRINKWARE_PRINTED_MAKER_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_DRINKWARE_PRINTED_MAKER_REVIEW==="1";
++export const LOCAL_DURALEX_PRINTED_MAKER_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_DURALEX_PRINTED_MAKER_REVIEW==="1";
+ export const LOCAL_KNOWN_BRAND_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW==="1";
+ export type LocalKnownPrintedBrand={id:null;slug:string;name:string};
+ const clean=(value:string)=>value.normalize("NFKD").replace(/\p{M}/gu,"").toLocaleLowerCase("en-US").replace(/[^\p{L}\p{N}]+/gu," ").trim();
+@@ -37,6 +38,8 @@ const printedFormsFor=(slug:string)=>{
+  if(LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW&&Object.hasOwn(workshopStoragePrintedForms,slug))return workshopStoragePrintedForms[slug];
+  if(LOCAL_FOOD_STORAGE_PRINTED_MAKER_REVIEW&&Object.hasOwn(foodStoragePrintedForms,slug))return foodStoragePrintedForms[slug];
+  if(LOCAL_DRINKWARE_PRINTED_MAKER_REVIEW&&Object.hasOwn(drinkwarePrintedForms,slug))return drinkwarePrintedForms[slug];
++ // Keep Duralex activation independent of the previously reviewed Bormioli flag.
++ if(LOCAL_DURALEX_PRINTED_MAKER_REVIEW&&slug==="duralex")return ["duralex"];
+  return null;
+ };
+ const choices=unique.filter(brand=>!typedOnlyCatalogNameSlugs.has(brand.slug)||printedFormsFor(brand.slug)!==null).map(brand=>({brand,forms:printedFormsFor(brand.slug)??[clean(brand.name),...(brand.slug==="red-bull"?["redbull"]:brand.slug==="ski-doo"?["skidoo"]:brand.slug==="ll-bean"?["ll bean","llbean"]:[])].filter(v=>v.replace(/ /g,"").length>=3)}));
+diff --git a/scripts/assess-pilot-flag-plan.mjs b/scripts/assess-pilot-flag-plan.mjs
+index a4efc143..461683aa 100644
+--- a/scripts/assess-pilot-flag-plan.mjs
++++ b/scripts/assess-pilot-flag-plan.mjs
+@@ -291,6 +291,9 @@ export const featurePlan=Object.freeze({
+   actionCameraCreatorReview:{flags:[...categoryContinuation,f("PHOTO_PRODUCT_LABEL"),f("CREATOR_TAGGED_ELECTRONICS_BROWSE"),f("LOCAL_ACTION_CAMERA_PRINTED_PARENT_REVIEW"),f("OFFICIAL_PRODUCT_SOURCE"),"EXPO_PUBLIC_ENABLE_LEDGER",f("LEDGER_RECOGNITION_DIAGNOSTIC")],platforms:["web","ios"],
+     web:[f("LOCAL_WEB_LABEL"),f("LOCAL_WEB_LABEL_AUTO_PHOTO"),f("LOCAL_WEAK_REVIEWED_LABEL_DIAGNOSTIC")],native:[f("LOCAL_IOS_VISION_LABEL"),f("LOCAL_IOS_VISION_AUTO_PHOTO"),f("LOCAL_IOS_ACTION_CAMERA_LABEL_GUIDANCE")],meta:["creator_product_label_metadata_ready","private_ledger_owner_policy_verified"],
+     check:"Separately authorized disposable build: read complete action camera maker and name only; weak, kit, conflict, stale and partial labels do not fill details. Focus closer or type; exact proposal manually confirmed, original photo/caption retained, optional manufacturer link only by deliberate choice, returning viewer finds exact public creator label. Private fixed diagnostic is opt-in and never records raw OCR, camera identity or confidence. No auto acceptance, no hosted change."},
++  duralexPrintedSafariReview:{flags:[...categoryContinuation,f("PHOTO_PRODUCT_LABEL"),f("CREATOR_TAGGED_HOME_BROWSE"),f("LOCAL_KNOWN_BRAND_REVIEW"),f("LOCAL_DURALEX_PRINTED_MAKER_REVIEW"),f("LOCAL_WEAK_REVIEWED_MAKER_GUIDANCE"),f("PRODUCT_SUGGESTION_RANK"),f("OFFICIAL_PRODUCT_SOURCE")],platforms:["web"],
++    web:[f("LOCAL_WEB_LABEL"),f("LOCAL_WEB_LABEL_AUTO_PHOTO")],meta:["creator_product_label_metadata_ready","duralex_parents_present"],
++    check:"Separately approved physical Safari Duralex review: strong complete printed maker may be manually confirmed; weak, partial, family-only or competing text abstains; no automatic product/color/capacity, package, code or source link. Choose exact named glass, preserve original photo and caption, returning viewer exact Home Drinkware, and typed-only feature-off path."},
+   duralexTypedSafariReview:{flags:[...categoryContinuation,f("PHOTO_PRODUCT_LABEL"),f("CREATOR_TAGGED_HOME_BROWSE"),f("LOCAL_KNOWN_BRAND_REVIEW"),f("PRODUCT_SUGGESTION_RANK"),f("OFFICIAL_PRODUCT_SOURCE")],platforms:["web"],
+     web:[f("LOCAL_WEB_LABEL"),f("LOCAL_WEB_LABEL_AUTO_PHOTO")],meta:["creator_product_label_metadata_ready","duralex_parents_present"],
+     check:"Separately approved physical Safari typed Duralex pilot: printed maker and family are intentionally not proposed; manually choose the exact individual color, capacity and mug/tumbler, keep the original photo and caption, no inferred set, code, model or retailer link, and find the exact post as a returning viewer in Home Drinkware."},
+diff --git a/scripts/assess-private-pilot-evidence.mjs b/scripts/assess-private-pilot-evidence.mjs
+index 483571c3..ca95e7c0 100644
+--- a/scripts/assess-private-pilot-evidence.mjs
++++ b/scripts/assess-private-pilot-evidence.mjs
+@@ -141,6 +141,9 @@ export const reviewProfiles=Object.freeze({
+   drinkwarePrintedMakerSafariReview:{features:["drinkwarePrintedMakerSafariReview"],groups:[],
+     suites:["bormioliRoccoPrintedCreatorViewer","webkitBormioliRoccoPrintedCreatorViewer","bormioliRoccoTypedCreatorViewer","webkitBormioliRoccoTypedCreatorViewer"],
+     nativeSources:[],device:["physicalDrinkwareMakerManual","physicalDrinkwareFamilyOnlyAndCompeting","physicalDrinkwareExactCapacity","physicalDrinkwareOriginalPhotoAndCaption","physicalDrinkwareViewerAndOff"],webDevice:["physicalDrinkwareSafariLocalRecognition"]},
++  duralexPrintedSafariReview:{features:["duralexPrintedSafariReview"],groups:[],
++    suites:["duralexPrintedCreatorViewer","webkitDuralexPrintedCreatorViewer","duralexTypedCreatorViewer","webkitDuralexTypedCreatorViewer"],nativeSources:[],
++    device:["physicalDuralexMakerManualOnly","physicalDuralexMakerWeakFamilyCompeting","physicalDuralexTypedNoMakerProposal","physicalDuralexCapacityColorShape","physicalDuralexOriginalAndViewer"],webDevice:["physicalDuralexSafariLocalRecognition"]},
+   duralexTypedSafariReview:{features:["duralexTypedSafariReview"],groups:[],
+     suites:["duralexTypedCreatorViewer","webkitDuralexTypedCreatorViewer"],nativeSources:[],
+     device:["physicalDuralexTypedNoMakerProposal","physicalDuralexCapacityColorShape","physicalDuralexOriginalAndViewer"]},
+@@ -1075,6 +1078,9 @@ const deviceInstructions=Object.freeze({
+   physicalFoodStorageOriginalPhotoAndCaption:"Confirm the original photo and creator caption remain unchanged, and optional details stay manually controlled.",
+   physicalFoodStorageViewerAndOff:"With a separately authorized disposable viewer, find the exact published parent in Home Food Storage. Feature-off retains typed maker/product entry without a printed proposal.",
+   physicalFoodStorageSafariLocalRecognition:"Observe local label processing only in the exact physical Safari candidate; never equate synthetic worker readings or desktop browser checks with the actual phone result.",
++  physicalDuralexMakerManualOnly:"Approved disposable Safari: a complete strong Duralex printed name may be proposed only for deliberate maker confirmation.",
++  physicalDuralexMakerWeakFamilyCompeting:"Weak, partial, family-only or competing text abstains without auto-populating maker, product or source.",
++  physicalDuralexSafariLocalRecognition:"Check the real authorized iPhone Safari local label path and actual creator photo; synthetic raster workers and desktop browsers are not device proof.",
+   physicalDuralexTypedNoMakerProposal:"In an approved disposable Safari review, a Duralex label must stay manual; no inferred maker, product or source.",
+   physicalDuralexCapacityColorShape:"Explicitly distinguish individual nearby capacities, color and mug versus tumbler; no retail package or product code is inferred.",
+   physicalDuralexOriginalAndViewer:"Original creator photo and caption remain exact after deliberate product selection; returning viewer reaches the named parent in Home Drinkware.",
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 5c3d7142..3ca75b4d 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -31,7 +31,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  }
+  if(mode==="home-tagged"&&homeCreatorViewerJourney){
+   if(["libbey-source","libbey-source-off","ikea-source","ikea-source-off","riedel-source","riedel-source-off","oxo-source","oxo-source-off"].includes(officialPageMode))return officialPageMode;
+-  if(["libbey-manual","libbey-manual-off","bialetti-manual","bialetti-manual-off","glencairn-manual","glencairn-manual-off","anchor-hocking-typed","anchor-hocking-truelock-typed","anchor-hocking-truelock-printed","rubbermaid-brilliance-typed","rubbermaid-brilliance-printed","bormioli-rocco-typed","bormioli-rocco-printed","duralex-typed","steelcase-manual","steelcase-manual-off","owala-manual-off","owala-manual"].includes(knownBrandMode))return knownBrandMode;
++  if(["libbey-manual","libbey-manual-off","bialetti-manual","bialetti-manual-off","glencairn-manual","glencairn-manual-off","anchor-hocking-typed","anchor-hocking-truelock-typed","anchor-hocking-truelock-printed","rubbermaid-brilliance-typed","rubbermaid-brilliance-printed","bormioli-rocco-typed","bormioli-rocco-printed","duralex-typed","duralex-printed","steelcase-manual","steelcase-manual-off","owala-manual-off","owala-manual"].includes(knownBrandMode))return knownBrandMode;
+   if(["home-ninja-air-on","home-ninja-collection-on","ikea-article-on","ikea-article-off","ikea-article-home-on","ikea-article-home-off","garage-opener-model-on","garage-opener-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+   if(["home-kitchen","bissell-vacuum"].includes(officialPageMode))return officialPageMode;
+  }
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 4d2d9386..dca71474 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -555,6 +555,8 @@ const baseSuites = Object.freeze({
+   webkitBormioliRoccoTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bormioli-rocco-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bormioli-rocco-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   duralexTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"duralex-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"duralex-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitDuralexTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"duralex-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"duralex-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  duralexPrintedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_DURALEX_PRINTED_MAKER:"1",PENCHANT_SMOKE_WEAK_MAKER_GUIDANCE:"on",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"duralex-printed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"duralex-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitDuralexPrintedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_DURALEX_PRINTED_MAKER:"1",PENCHANT_SMOKE_WEAK_MAKER_GUIDANCE:"on",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"duralex-printed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"duralex-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   bormioliRoccoPrintedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_DRINKWARE_PRINTED_MAKER:"1",PENCHANT_SMOKE_WEAK_MAKER_GUIDANCE:"on",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bormioli-rocco-printed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bormioli-rocco-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitBormioliRoccoPrintedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_DRINKWARE_PRINTED_MAKER:"1",PENCHANT_SMOKE_WEAK_MAKER_GUIDANCE:"on",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bormioli-rocco-printed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bormioli-rocco-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   anchorHockingTrueLockPrintedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_FOOD_STORAGE_PRINTED_MAKER:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"anchor-hocking-truelock-printed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"anchor-hocking-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-assess-private-pilot-evidence.mjs b/scripts/test-assess-private-pilot-evidence.mjs
+index c84c75b5..4dff7d0e 100644
+--- a/scripts/test-assess-private-pilot-evidence.mjs
++++ b/scripts/test-assess-private-pilot-evidence.mjs
+@@ -1801,3 +1801,14 @@ test("Duralex typed-only Safari gate separates exact parent metadata from the tw
+  for(const gate of ["physicalDuralexTypedNoMakerProposal","physicalDuralexCapacityColorShape","physicalDuralexOriginalAndViewer"])assert.ok(r.next.physicalDevice.includes(gate));
+  const only=assessPrivatePilotEvidence({...options,browserFiles:[browser(r.next.browserSuites)]});assert.equal(only.browserGate.passed,true);assert.equal(only.state,"review-blocked");assert.equal(only.deploymentAuthorized,false);
+ });
++
++test("Duralex printed-maker review is separately gated from Bormioli and requires typed-off plus on browser evidence",()=>{
++ const options={...opts,platform:"web",profiles:["duralexPrintedSafariReview"]};
++ const r=assessPrivatePilotEvidence(options);
++ assert.deepEqual(r.next.browserSuites.sort(),["duralexPrintedCreatorViewer","duralexTypedCreatorViewer","webkitDuralexPrintedCreatorViewer","webkitDuralexTypedCreatorViewer"]);
++ assert.deepEqual(new Set(r.next.metadata),new Set(["creator_product_label_metadata_ready","duralex_parents_present"]));
++ for(const f of ["LOCAL_DURALEX_PRINTED_MAKER_REVIEW","LOCAL_WEAK_REVIEWED_MAKER_GUIDANCE","LOCAL_KNOWN_BRAND_REVIEW","LOCAL_WEB_LABEL_AUTO_PHOTO"])assert.ok(r.plan.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_"+f));
++ for(const f of ["LOCAL_DRINKWARE_PRINTED_MAKER_REVIEW","LOCAL_WEB_LABEL_AUTO_FILL","LOCAL_IOS_VISION_LABEL","REVIEWED_VIEWER_PHOTOS"])assert.ok(!r.plan.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_"+f));
++ for(const gate of ["physicalDuralexMakerManualOnly","physicalDuralexMakerWeakFamilyCompeting","physicalDuralexSafariLocalRecognition"])assert.ok(r.next.physicalDevice.includes(gate));
++ const only=assessPrivatePilotEvidence({...options,browserFiles:[browser(r.next.browserSuites)]});assert.equal(only.browserGate.passed,true);assert.equal(only.state,"review-blocked");assert.equal(only.deploymentAuthorized,false);
++});
+diff --git a/scripts/test-browser-duralex-printed-maker.mjs b/scripts/test-browser-duralex-printed-maker.mjs
+new file mode 100644
+index 00000000..29bb6c3a
+--- /dev/null
++++ b/scripts/test-browser-duralex-printed-maker.mjs
+@@ -0,0 +1,71 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {createServer} from "node:http";
++import {once} from "node:events";
++import {readFileSync} from "node:fs";
++import {chromium,webkit} from "playwright-core";
++import ts from "typescript";
++import {reviewedManufacturerModelText} from "../lib/reviewedManufacturerModelText.ts";
++import {localKnownPrintedBrand,localCompetingPrintedBrands,observedCompleteReviewedMakerSlugs,hasWeakReviewedPrintedMaker} from "../lib/localKnownPrintedBrand.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {assertLocalLabelFixtureAssets} from "./fixtures/local-label-asset-preflight.mjs";
++import {fileURLToPath} from "node:url";
++const root=new URL("../",import.meta.url),assets=new URL("public/penchant-local-label-v1/",root);
++const allowed=new Set(["recognize-worker.js","tesseract.min.js","worker.min.js","tesseract-core-lstm.wasm.js","tesseract-core-simd-lstm.wasm.js","eng.traineddata.gz"]);
++test("actual isolated local OCR tests exact Duralex name only",{timeout:90000},async()=>{
++ assertLocalLabelFixtureAssets(fileURLToPath(root));
++ const adapter=ts.transpileModule(readFileSync(new URL("lib/readLocalWebLabel.ts",root),"utf8"),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
++ const unexpected=[],requests=[];
++ const server=createServer((req,res)=>{
++  const u=new URL(req.url,"http://127.0.0.1"),path=u.pathname;requests.push([req.method,path]);
++  res.setHeader("Content-Security-Policy","default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'");
++  if(req.method!=="GET"||u.search){unexpected.push("unexpected-method-or-query");return res.writeHead(404).end();}
++  if(path==="/"||path==="/favicon.ico"){res.setHeader("Content-Type","text/html");return res.end("<!doctype html><title>Fictional local maker fixture</title>");}
++  if(path==="/adapter.js"){res.setHeader("Content-Type","text/javascript");return res.end(adapter);}
++  const name=path.replace(/^\/penchant-local-label-v1\//,"");if(!path.startsWith("/penchant-local-label-v1/")||!allowed.has(name)){unexpected.push("unexpected-path");return res.writeHead(404).end();}
++  res.setHeader("Content-Type",name.endsWith(".gz")?"application/octet-stream":"text/javascript");res.end(readFileSync(new URL(name,assets)));
++ });
++ server.listen(0,"127.0.0.1");await once(server,"listening");const origin="http://127.0.0.1:"+server.address().port;let browser;
++ try{
++  const executablePath=process.env.PENCHANT_LOCAL_LABEL_WEBKIT_PATH;
++  browser=executablePath?await webkit.launch({executablePath,headless:true}):await chromium.launch({executablePath:process.env.PENCHANT_CHROMIUM_PATH||undefined,args:["--no-sandbox","--disable-background-networking","--host-resolver-rules=MAP * ~NOTFOUND,EXCLUDE 127.0.0.1"]});
++  const ctx=await browser.newContext();await ctx.route("**/*",r=>r.request().url().startsWith(origin+"/")&&r.request().method()==="GET"?r.continue():(unexpected.push("external-or-non-get"),r.abort()));
++  const page=await ctx.newPage();await page.goto(origin);
++  assert.ok(!requests.some(([,p])=>p.startsWith("/penchant-local-label-v1/")));
++  const confirmed=new Set();let positive=0,negative=0;const weak=new Set();
++  assert.equal(process.env.EXPO_PUBLIC_PENCHANT_LOCAL_DURALEX_PRINTED_MAKER_REVIEW,"1");
++  for(const entry of [
++   {lines:["DURALEX"],font:145,key:"duralex",name:"Duralex"},
++   {lines:["DURALEX","LE PICARDIE","16.875 OZ"],font:120,key:"duralex",name:"Duralex"},
++   {lines:["Duralex"],font:148,family:"DejaVu Sans",weight:"normal",key:"duralex",name:"Duralex"},
++   {lines:["DURALEX","LE GIGOGNE","7.375 OZ"],font:120,key:"duralex",name:"Duralex"},
++   {lines:["LE PICARDIE","16.875 OZ"],font:145,key:null},
++   {lines:["LE GIGOGNE","7.375 OZ"],font:145,key:null},
++   {lines:["DURA"],font:145,key:null},
++   {lines:["PRISME","22 CL"],font:145,key:null},
++   {lines:["DURALEX","LIBBEY"],font:140,key:null,competing:true},
++  ]){
++   const result=await page.evaluate(async ({lines,font,family="Arial",weight="bold"})=>{
++    const {readLocalWebLabel}=await import("/adapter.js");
++    const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";
++    lines.forEach((label,i)=>{let size=font;g.font=weight+" "+size+"px "+family;while(g.measureText(label).width>1590){size-=4;g.font=weight+" "+size+"px "+family;}g.fillText(label,850,210+i*150);});
++    const photo=await new Promise(resolve=>c.toBlob(resolve,"image/png"));return readLocalWebLabel(photo,new AbortController().signal);
++   },entry);
++   assert.equal(result.state,"read");const pick=localKnownPrintedBrand(result.labels);const guidance=hasWeakReviewedPrintedMaker(result.labels,true);
++   console.log(JSON.stringify({synthetic:entry.lines,lines:result.labels,matched:pick?.slug??null,weakGuidance:guidance}));
++   if(entry.key===null){negative++;assert.equal(pick,null,JSON.stringify(result.labels));assert.equal(guidance,false);}
++   else {positive++;if(pick){assert.deepEqual(pick,{id:null,slug:entry.key,name:entry.name});confirmed.add(pick.slug);}else if(guidance){assert.deepEqual(observedCompleteReviewedMakerSlugs(result.labels),[entry.key]);weak.add(entry.key);}}
++   
++   if(entry.competing){
++    const names=observedCompleteReviewedMakerSlugs(result.labels);
++    assert.ok(names.includes("duralex")&&names.includes("libbey"),"both distinctive complete names actually observed");
++    const choices=localCompetingPrintedBrands(result.labels);if(choices.length)assert.deepEqual(new Set(choices.map(x=>x.slug)),new Set(["duralex","libbey"]));
++   }
++   assert.equal(reviewedManufacturerModelText(result.labels),null);
++   assert.equal(localAutomaticLabelPick(result.labels),null);
++  }
++  assert.ok(confirmed.has("duralex"),"measured exact Duralex proposal");
++  console.log(JSON.stringify({confirmedManualMakers:[...confirmed],weakGuidanceMakers:[...weak],positiveFixtures:positive,negativeFixtures:negative,physicalDeviceTested:false}));
++  assert.deepEqual(unexpected,[]);assert.ok(requests.every(([m])=>m==="GET"));
++ }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
++});
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index 3262a8f5..4087a9af 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -146,5 +146,5 @@ test("Bormioli typed and printed single-glass journeys require exact creator and
+ });
+ 
+ test("Duralex typed creator journey requires the exact viewer endpoint",()=>{
+- assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{knownBrandMode:"duralex-typed",officialPageMode:"duralex-no-source",homeCreatorViewerJourney:true}),"duralex-typed");
++ for(const knownBrandMode of ["duralex-typed","duralex-printed"])assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{knownBrandMode,officialPageMode:"duralex-no-source",homeCreatorViewerJourney:true}),knownBrandMode);
+ });
+diff --git a/scripts/test-duralex-printed-maker-policy.mjs b/scripts/test-duralex-printed-maker-policy.mjs
+new file mode 100644
+index 00000000..05fc5fd7
+--- /dev/null
++++ b/scripts/test-duralex-printed-maker-policy.mjs
+@@ -0,0 +1,30 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {spawnSync} from "node:child_process";
++const check=String.raw`
++import assert from "node:assert/strict";
++import {localKnownPrintedBrand,localCompetingPrintedBrands,hasWeakReviewedPrintedMaker,observedCompleteReviewedMakerSlugs} from "./lib/localKnownPrintedBrand.ts";
++import {localAutomaticLabelPick} from "./lib/localWebLabelSuggestion.ts";
++import {reviewedManufacturerModelText} from "./lib/reviewedManufacturerModelText.ts";
++const on=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_DURALEX_PRINTED_MAKER_REVIEW==="1",bormioli=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_DRINKWARE_PRINTED_MAKER_REVIEW==="1";
++const lines=(...words)=>words.map(text=>({text,confidence:.97}));
++const complete=lines("DURALEX","LE PICARDIE","16.875 OZ"),brand={id:null,slug:"duralex",name:"Duralex"};
++assert.deepEqual(localKnownPrintedBrand(complete),on?brand:null);
++assert.deepEqual(localKnownPrintedBrand(lines("BORMIOLI ROCCO")),bormioli?{id:null,slug:"bormioli-rocco",name:"Bormioli Rocco"}:null);
++assert.equal(localAutomaticLabelPick(complete),null);assert.equal(reviewedManufacturerModelText(complete),null);
++assert.equal(localKnownPrintedBrand([{text:"DURALEX",confidence:.93}]),null);
++assert.equal(hasWeakReviewedPrintedMaker([{text:"DURALEX",confidence:.93}],true),on);
++assert.deepEqual(observedCompleteReviewedMakerSlugs(complete),on?["duralex"]:[]);
++for(const phrase of ["DURA","DURALE","DURAL","LE PICARDIE","LE GIGOGNE","UNIE","PROVENCE","PRISME","AMALFI","16.875 OZ","DURALEX FRANCE","DURALEX GLASS"])assert.equal(localKnownPrintedBrand(lines(phrase)),null,phrase);
++for(const phrase of ["DURA","LE PICARDIE","LE GIGOGNE"])assert.equal(hasWeakReviewedPrintedMaker([{text:phrase,confidence:.93}],true),false,phrase);
++assert.equal(localKnownPrintedBrand(lines("DURA","LEX")),null);
++assert.equal(localKnownPrintedBrand([{text:"DURALEX",confidence:.98},{text:"LIBBEY",confidence:.80}]),null);
++const both=lines("DURALEX","LIBBEY");
++assert.deepEqual(localKnownPrintedBrand(both),on?null:{id:null,slug:"libbey",name:"Libbey"});
++assert.equal(localAutomaticLabelPick(both),null);
++assert.deepEqual(new Set(localCompetingPrintedBrands(both).map(r=>r.slug)),new Set(on?["duralex","libbey"]:[]));
++`;
++for(const [flag,bormioli] of [["0","0"],["0","1"],["1","0"],["1","1"]])test("Duralex exact maker policy flags "+flag+"/"+bormioli,()=>{
++ const r=spawnSync(process.execPath,["--input-type=module","-e",check],{cwd:new URL("../",import.meta.url),encoding:"utf8",env:{...process.env,EXPO_PUBLIC_PENCHANT_LOCAL_DURALEX_PRINTED_MAKER_REVIEW:flag,EXPO_PUBLIC_PENCHANT_LOCAL_DRINKWARE_PRINTED_MAKER_REVIEW:bormioli,EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}});
++ assert.equal(r.status,0,r.stderr||r.stdout);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 6da781b5..98687b99 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -771,6 +771,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(process.env.PENCHANT_SMOKE_WORKSHOP_STORAGE_PRINTED_MAKER==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_WEAK_REVIEWED_MAKER_GUIDANCE:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_FOOD_STORAGE_PRINTED_MAKER==="1"?{EXPO_PUBLIC_PENCHANT_LOCAL_FOOD_STORAGE_PRINTED_MAKER_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_DRINKWARE_PRINTED_MAKER==="1"?{EXPO_PUBLIC_PENCHANT_LOCAL_DRINKWARE_PRINTED_MAKER_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
++      ...(process.env.PENCHANT_SMOKE_DURALEX_PRINTED_MAKER==="1"?{EXPO_PUBLIC_PENCHANT_LOCAL_DURALEX_PRINTED_MAKER_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
+       ...(["workshop-storage-gladiator","workshop-storage-akro-mils","workshop-storage-gladiator-source","workshop-storage-akro-mils-source"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_WORKSHOP_BROWSE:"1"}:{}),
+       ...(["action-camera-printed-gopro-on","action-camera-printed-insta360-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_ACTION_CAMERA_PRINTED_PARENT_REVIEW:"1"}:{}),
+       ...(knownBrandMode==="tent-printed-on"?{EXPO_PUBLIC_PENCHANT_LOCAL_TENT_PRINTED_PARENT_REVIEW:"1"}:{}),
+@@ -829,7 +830,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(["on","soda-on","sports-on","edition-on","water-coffee-on","water-coffee-source-on","water-coffee-source-off"].includes(reviewedDrinkLabelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_DRINK_LABEL_REVIEW:"1"}:{}),
+       ...(reviewedDrinkLabelMode==="snack-on"?{EXPO_PUBLIC_PENCHANT_LOCAL_SNACK_LABEL_REVIEW:"1"}:{}),
+       ...(reviewedPersonalCareLabelMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_PERSONAL_CARE_LABEL_REVIEW:"1"}:{}),
+-      ...(["on","harvey","snowmobile","bosch","mitutoyo-legacy","starrett-manual","libbey-manual","ikea-manual","riedel-manual","bialetti-manual","glencairn-manual","anchor-hocking-typed","anchor-hocking-truelock-typed","anchor-hocking-truelock-printed","rubbermaid-brilliance-typed","rubbermaid-brilliance-printed","bormioli-rocco-typed","bormioli-rocco-printed","duralex-typed","owala-manual","bag-printed-maker","steelcase-manual","ducati-family-manual","honda-family-manual","shoei-helmet-manual","arai-helmet-manual","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","gaming-nintendo-printed","gaming-valve-printed","redbull-split-veto-on","redbull-cycling-word-on","oxo-weak-veto","llbean-manual","maker-veto-on","namehint","namehint-off"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
++      ...(["on","harvey","snowmobile","bosch","mitutoyo-legacy","starrett-manual","libbey-manual","ikea-manual","riedel-manual","bialetti-manual","glencairn-manual","anchor-hocking-typed","anchor-hocking-truelock-typed","anchor-hocking-truelock-printed","rubbermaid-brilliance-typed","rubbermaid-brilliance-printed","bormioli-rocco-typed","bormioli-rocco-printed","duralex-typed","duralex-printed","owala-manual","bag-printed-maker","steelcase-manual","ducati-family-manual","honda-family-manual","shoei-helmet-manual","arai-helmet-manual","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","gaming-nintendo-printed","gaming-valve-printed","redbull-split-veto-on","redbull-cycling-word-on","oxo-weak-veto","llbean-manual","maker-veto-on","namehint","namehint-off"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
+       ...(["namehint","namehint-off","llbean-manual","llbean-manual-off","maker-veto-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_BRAND_NAME_HINTS:"1"}:{}),
+       ...(["namehint","llbean-manual","maker-veto-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_PRINTED_NAME_HINT_REVIEW:"1"}:{}),
+       ...(["on","sparse"].includes(process.env.PENCHANT_SMOKE_FOREGROUND_LABEL)?{EXPO_PUBLIC_PENCHANT_FOREGROUND_PRINTED_PRODUCT_REVIEW:"1"}:{}),
+@@ -20786,14 +20787,40 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Anchor Hocking","TrueLock 3.75 Cup Rectangle Storage Container",{id:null,category:"home",creatorLeaf:"Food Storage"});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
+-        if(knownBrandMode==="duralex-typed"){
+-          const button=name=>page.getByRole("button",{name,exact:true});
+-          const original=await labelBytes(["DURALEX","LE PICARDIE","16.875 OZ"]);
+-          await pickPhoto(original,"fixture-duralex-typed-only.png");
+-          await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
+-          assert.equal(await brand.inputValue(),"");assert.equal(await button("Use printed brand: Duralex").count(),0);
+-          assert.equal(await button("Use label suggestion").count(),0);assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
+-          await brand.fill("Duralex");await button("Brand suggestion: Duralex").press("Enter");
++        if(["duralex-typed","duralex-printed"].includes(knownBrandMode)){
++          const printed=knownBrandMode==="duralex-printed",button=name=>page.getByRole("button",{name,exact:true});
++          const wideLabel=async (lines,font)=>Buffer.from(await page.evaluate(({lines,font})=>{
++            const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");
++            g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";
++            lines.forEach((name,i)=>{let size=font;g.font="bold "+size+"px Arial";
++              while(g.measureText(name).width>1590){size-=4;g.font="bold "+size+"px Arial";}g.fillText(name,850,210+i*150);});
++            return c.toDataURL("image/png").split(",")[1];
++          },{lines,font}),"base64");
++          let original=await labelBytes(["DURALEX","LE PICARDIE","16.875 OZ"]);
++          if(printed){
++            await pickPhoto(await wideLabel(["LE PICARDIE","16.875 OZ"],145),"fixture-duralex-family-only.png");
++            await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
++            assert.equal(await brand.inputValue(),"");assert.equal(await button("Use printed brand: Duralex").count(),0);assert.equal(await button("Use label suggestion").count(),0);
++            // Bounded two exact independent views. A weak local read may
++            // abstain; at least one actual exact maker proposal must appear.
++            let proposed=false;
++            for(const [lines,font] of [[["DURALEX","LE PICARDIE","16.875 OZ"],120],[["DURALEX"],145]]){
++              original=await wideLabel(lines,font);await pickPhoto(original,"fixture-duralex-exact-maker-"+font+".png");
++              const use=button("Use printed brand: Duralex");
++              const result=await Promise.race([use.waitFor({timeout:24000}).then(()=>"proposal"),visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor({timeout:24000}).then(()=>"none")]);
++              assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
++              if(result==="proposal"){await use.press("Enter");proposed=true;break;}
++              assert.equal(await use.count(),0);
++            }
++            assert.equal(proposed,true,"an actual strong full Duralex engine read must propose the maker");assert.equal(await brand.inputValue(),"Duralex");
++            console.log("Actual isolated Duralex maker proposal manually accepted");
++          }else{
++            await pickPhoto(original,"fixture-duralex-typed-only.png");
++            await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
++            assert.equal(await brand.inputValue(),"");assert.equal(await button("Use printed brand: Duralex").count(),0);
++            assert.equal(await button("Use label suggestion").count(),0);assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
++            await brand.fill("Duralex");await button("Brand suggestion: Duralex").press("Enter");
++          }
+           const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await search.waitFor();
+           await search.fill("Picardie");
+           const mug="Le Picardie 16.125 oz Clear Glass Mug with Handle",tumbler="Le Picardie 16.875 oz Clear Glass Tumbler";

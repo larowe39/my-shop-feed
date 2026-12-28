@@ -22,21 +22,25 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Duralex typed Home Drinkware creator and viewer Chromium
+          - group: Isolated local Duralex OCR maker-only Chromium
+            engine: chromium
+            mode: worker
+            suites: ""
+          - group: Isolated local Duralex OCR maker-only WebKit
+            engine: webkit
+            mode: worker
+            suites: ""
+          - group: Duralex printed maker creator-to-viewer Chromium
             engine: chromium
             mode: app
-            suites: "duralexTypedCreatorViewer"
-          - group: Duralex typed Home Drinkware creator and viewer WebKit
+            suites: "duralexPrintedCreatorViewer"
+          - group: Duralex printed maker creator-to-viewer WebKit
             engine: webkit
             mode: app
-            suites: "webkitDuralexTypedCreatorViewer"
-          - group: Twelve Duralex parent identity and exact readiness policy
+            suites: "webkitDuralexPrintedCreatorViewer"
+          - group: Exact Duralex independent feature and review policy
             engine: none
             mode: policy
-            suites: ""
-          - group: Paired native Duralex typed consuming source paths
-            engine: none
-            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -45,11 +49,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 337 exact pinned synthetic source verifications
+      - name: Replay 338 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 998f65e8d43ee8ddf41b600e3abd6d7dd49212f46bbfa107a98039183c3ca971 --count 337
+          python3 bbt-ci/replay/replay.py --sha256 c9202fef553070f761267780596bacacd1782417d2404faf266d3861a0b4b96d --count 338
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -66,12 +70,12 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify named Duralex parent and source-only metadata policy
+      - name: Verify exact Duralex maker-only review policy
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm run catalog:test
-          node --test scripts/test-reviewed-duralex-drinkware-catalog.mjs scripts/test-staging-duralex-drinkware-readiness.mjs scripts/test-canonical-mode-routing.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs
+          node --test scripts/test-duralex-printed-maker-policy.mjs scripts/test-drinkware-printed-maker-policy.mjs scripts/test-reviewed-duralex-drinkware-catalog.mjs scripts/test-staging-duralex-drinkware-readiness.mjs scripts/test-canonical-mode-routing.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs
           npx --no-install tsc --noEmit
       - name: Verify printed and typed creator to viewer on actual app
         if: matrix.mode == 'app'
@@ -88,7 +92,7 @@ jobs:
           read -r -a suite_names <<< "$SUITES"
           args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
           timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs "${args[@]}"
-      - name: Actual pinned local Drinkware maker-only OCR worker
+      - name: Actual pinned local Duralex maker-only OCR worker
         if: matrix.mode == 'worker'
         timeout-minutes: 8
         run: |
@@ -98,7 +102,7 @@ jobs:
           if [ "${{ matrix.engine }}" = "webkit" ]; then
             export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
           fi
-          EXPO_PUBLIC_PENCHANT_LOCAL_DRINKWARE_PRINTED_MAKER_REVIEW=1 node --test scripts/test-browser-drinkware-printed-maker.mjs
+          EXPO_PUBLIC_PENCHANT_LOCAL_DURALEX_PRINTED_MAKER_REVIEW=1 node --test scripts/test-browser-duralex-printed-maker.mjs
       - name: Verify actual pinned browser Unicode compatibility
         if: matrix.mode == 'unicode'
         timeout-minutes: 5

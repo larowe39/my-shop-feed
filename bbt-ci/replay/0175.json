@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 338,
+    "name": "Verify exact Duralex local maker-only review",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/duralex-printed-maker-review\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"ad71a7bc2622de9cec202902617b60ef34e17847\" and m[\"baseSource\"]==\"75233b27e1c0f27477ceac3ee75d256a4e0ec6db\"\nassert m[\"baseOverlaySha256\"]==\"0102ad1092998b99fa3f88551b466f6d24e8cfd4635061f4b4e97cb3894c78a2\"\nassert len(m[\"files\"])==10 and sha(patch)==m[\"patchSha256\"]==\"b8ade87a9e4774d7d17f09eaa80cc485a6dbfe86463c98c2a77fdcb085c8ed42\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact exact Duralex local maker-only review overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "1eac2bbbe13d06832bdf93abcb25055caab8b84b5821e7589c58373927265e85"
+  }
+]
