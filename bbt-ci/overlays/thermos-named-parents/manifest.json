@@ -1,0 +1,98 @@
+{
+  "sourceCommit": "f34e1737e8f22da1e7e43db0414fc3c92efad8b1",
+  "baseSource": "43aa0ae3ac7c92633fbd2b0b0e68094bd06bec65",
+  "baseOverlaySha256": "6446591158de84286914753ee9b39dc109658c3678d4589e26234c37c4149b31",
+  "patchSha256": "7350dc35e0516c4c3dd1c06b34782aed9cc2b0977f65fcc71a3a586538b19c89",
+  "files": [
+    {
+      "path": "catalog-data/home/thermos.json",
+      "beforeSha256": null,
+      "afterSha256": "1b274e96c89de6fa973408b273d69d07946800adbed94dd330c5165a56228aa3"
+    },
+    {
+      "path": "docs/catalog-thermos-typed-parent-review.md",
+      "beforeSha256": null,
+      "afterSha256": "35e46c96465d8976b7c13643368ba2d19842e4251ad2aff8c97c0f289d1972ec"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "48bb83049cb5fd6e07229f96bf7040cac52fc98bb83008e1ba0c6040b9349291",
+      "afterSha256": "3d25fc8bf451b218e09f7d2084df744cfcdadac5c4f5bb3c3f1e2adfaaf9065c"
+    },
+    {
+      "path": "lib/localKnownPrintedBrand.ts",
+      "beforeSha256": "f0955b397cb9317ad8a388e3a95fda561ea06e5d441a34dc2f30bb7b12d6e10b",
+      "afterSha256": "5a38fcf81621e9a8686bbe12760f12f671fc6ebdad9ed94a7f1d8a30deaa1c8d"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "512bff5a882f87ba3a5c1e4dd8686e7fa2c666ab2b9ebfc1296e42ddfc49a38f",
+      "afterSha256": "511b8a8d919bcc8d01e6d9646fec88017ea68a358f8e8d7e1461a1903258691a"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "cfd1e0c8aef8e35cce7cc80931d97bece3769ffab27c23fa64fc4dc8816452be",
+      "afterSha256": "9e1096ae33e2ad05b9e7d80a86681ff184b4c08b06bb9967d8bc6aae400631b3"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "17a13ed1a6edc94dc41fb0745aae094d2c32baaffba629e20471ea33b761e015",
+      "afterSha256": "da9e5dbb97ba8e4e6053b96a2c0456aebda16c0c571584cd0e33391fb911bb10"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "903e84e1fbd99625ec07c5b18df7f000be9e8bf5948ad78c2f45421303c3a77c",
+      "afterSha256": "e96111ad93c94ea2bf28ed9e29c4f8cee4964f6a40467ca034fca1a646587206"
+    },
+    {
+      "path": "scripts/fixtures/web-real-retail-barcode.mjs",
+      "beforeSha256": "0e639e33ead6f6ba8e801ea66b25a7ec2677aa2a6617e553352cc9301730d0ca",
+      "afterSha256": "06a35ebf0090514eb8807b212b82e7b66c0e028521abc1f30091139115a03fc1"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "dbce6659b2a35e87347fc84b15544294692ff335985fb115e60739a74241abd0",
+      "afterSha256": "05d3ea62dfbe50ae566713c7717ccf70c22e2f2ba4801b1e73cd45517b771af6"
+    },
+    {
+      "path": "scripts/staging/read-thermos-kitchen-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "8bc5c6d674d4c59e174d4fc3db3dd1c8ccd648d3a10ec58aa88a35935e09459a"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "1ee9472bbeb345f0703115b8de94f7bbcd212378ad12120614403f49c562e838",
+      "afterSha256": "5e32ff43a103874d67665602ec780c45b28cae914fbd5c229655d1eb7f59f05d"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "e6e3e971ffb9c706795cf28599cd108e46baed4a4db866e0d6990f32bbcd19ef",
+      "afterSha256": "7a9b293748e2da4ecba790fd41fd3413bf25fea7141b6350f3542f2aa23866b7"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "1064e1bc027be20ca1eaded805a923d936007a2f44556975f3c707ab20c0ee23",
+      "afterSha256": "ea406a5b9ee1baba1fd697284935c1d908c103eb84913c49ad019cb80a5878a7"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "741d955b7a568faf467fe22e29caef9d2fb192b1f46fcd710b391a778ca4bc7e",
+      "afterSha256": "f71e708ae136442f07f1858f071de0f476e2ccfa5665bb9f4795f113c60aa075"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "7b3b37c6ec65c195820ba7216651fd61df644a7b62768b4a6dbb55d2077886d3",
+      "afterSha256": "4181bfe1a460886b0b8fbfd60d91222dfd734e28089e799e5b9b6be703ed39a7"
+    },
+    {
+      "path": "scripts/test-reviewed-thermos-catalog.mjs",
+      "beforeSha256": null,
+      "afterSha256": "a3d716fdd2fb6f96cbb5505bfb84844724b5f955cc22b901645cb89ac659c598"
+    },
+    {
+      "path": "scripts/test-staging-thermos-kitchen-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "6ae3a0e5724911c0fa2e5bd165a4bd272c80f9b45af1258c5be264b1ba6ddd53"
+    }
+  ]
+}
