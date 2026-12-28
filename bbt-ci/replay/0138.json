@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 301,
+    "name": "Verify Reproduce retired in-flight owner text write receipt",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/owner-edit-inflight-reproduction\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"40dc89a358d7415c637859b319b3052c2caf2934\" and m[\"baseSource\"]==\"f821ee8d29089118ed6329dd8a865f6ad94da218\"\nassert m[\"baseOverlaySha256\"]==\"d298d570c3881bb4114d239f0c18e538d66a0c689f9d47e6313cc2095cce1a4a\"\nassert len(m[\"files\"])==2 and sha(patch)==m[\"patchSha256\"]==\"ebe8f7627b62504f1c22acbda311acfe89792f740ec517d08b0f17bf055ff6f3\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact Reproduce retired in-flight owner text write receipt overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "68d721c63fb28f9e34e9308365f4b5db483f62ea6236bc7e2ce5add350889137"
+  }
+]

@@ -22,23 +22,23 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Owner access error and missing Chromium
+          - group: Owner retired in-flight applied Chromium
             engine: chromium
             mode: app
-            suites: "editCredentialReadRetry editCredentialOwnerMissing"
-          - group: Owner access error and missing WebKit
+            suites: "editRetiredInflightApplied"
+          - group: Owner retired in-flight applied WebKit
             engine: webkit
             mode: app
-            suites: "webkitEditCredentialReadRetry webkitEditCredentialOwnerMissing"
-          - group: Owner conflict and replacement Chromium
+            suites: "webkitEditRetiredInflightApplied"
+          - group: Owner retired in-flight unapplied Chromium
             engine: chromium
             mode: app
-            suites: "editCredentialConcurrentConflict mockReplacementCredentialDraft"
-          - group: Owner conflict and replacement WebKit
+            suites: "editRetiredInflightUnapplied"
+          - group: Owner retired in-flight unapplied WebKit
             engine: webkit
             mode: app
-            suites: "webkitEditCredentialConcurrentConflict webkitMockReplacementCredentialDraft"
-          - group: Owner access recovery fixture policies
+            suites: "webkitEditRetiredInflightUnapplied"
+          - group: Owner in-flight fixture routing
             engine: none
             mode: policy
             suites: ""
@@ -49,11 +49,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 300 exact pinned synthetic source verifications
+      - name: Replay 301 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 fb1ed51cd40dd8a6387cbd869139685d210d0d9ade95ff25e9449daf7658a555 --count 300
+          python3 bbt-ci/replay/replay.py --sha256 160308fd2782a61884d8f6a4e6ae55c0607a406aeb992a1d0e0f623831613248 --count 301
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"

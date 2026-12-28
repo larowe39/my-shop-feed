@@ -1,0 +1,18 @@
+{
+  "sourceCommit": "40dc89a358d7415c637859b319b3052c2caf2934",
+  "baseSource": "f821ee8d29089118ed6329dd8a865f6ad94da218",
+  "baseOverlaySha256": "d298d570c3881bb4114d239f0c18e538d66a0c689f9d47e6313cc2095cce1a4a",
+  "patchSha256": "ebe8f7627b62504f1c22acbda311acfe89792f740ec517d08b0f17bf055ff6f3",
+  "files": [
+    {
+      "path": "scripts/fixtures/creator-post-context-edit.mjs",
+      "beforeSha256": "9a061ddab590ad2c4496d376b22afff60f93488f120e9551520cee2a675ee84f",
+      "afterSha256": "81033cfeaa0e7ec4f731ef4652de9ec4a80e0a6a2679f69df30ff5449d544c70"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "18b2f6a95eac8ae1ff47552bb468f7c7f47ac9b48aa9ce93dbab3876433f019e",
+      "afterSha256": "3fccdcda63f85231844a70df31c1949a1ad50b9fd8e9991705ef59ef884d6a49"
+    }
+  ]
+}

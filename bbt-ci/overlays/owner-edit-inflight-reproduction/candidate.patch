@@ -1,0 +1,91 @@
+diff --git a/scripts/fixtures/creator-post-context-edit.mjs b/scripts/fixtures/creator-post-context-edit.mjs
+index d1f9c63b..07fa520f 100644
+--- a/scripts/fixtures/creator-post-context-edit.mjs
++++ b/scripts/fixtures/creator-post-context-edit.mjs
+@@ -18,6 +18,10 @@ export async function exerciseCreatorPostContextEdit({page,origin,photoBytes,mod
+   user_id:sibling.user_id,product_moderation:{...current.product_moderation,product_id:oldId}};
+  const patches=[],writes=[];
+  let expectedPatch,competing=false;
++ const inFlight=mode==="contact-inflight-applied"||mode==="contact-inflight-unapplied";
++ let releaseWrite,writeSeen;
++ const oldWriteGate=new Promise(r=>{releaseWrite=r;});
++ const oldWriteStarted=new Promise(r=>{writeSeen=r;});
+  let holdCredentialRead=false,revalidationReads=0,releaseCredentialRead,renewedReadFailed=false,renewedMissing=false;
+  const credentialReadGate=new Promise(resolve=>{releaseCredentialRead=resolve;});
+  await page.route(u=>u.origin===origin&&u.pathname.startsWith("/creator-context-"),r=>r.fulfill({contentType:"image/png",body:photoBytes}));
+@@ -55,6 +59,13 @@ export async function exerciseCreatorPostContextEdit({page,origin,photoBytes,mod
+    for(const key of ["brand","category","product_label","url"])assert.equal(query.get(key),null,key);
+   }
+   if(!on){assert.equal(query.get("url"),null);assert.equal(query.get("product_label"),linked?"is.null":attach?"eq."+current.product_label:null);}
++  if(inFlight&&patches.length===1){
++   assert.ok(!/-reauth-/.test(auth),"first write must use the original authorization");
++   if(mode==="contact-inflight-applied"){current={...current,...patch};writes.push(patch);}
++   writeSeen();await oldWriteGate;
++   return mode==="contact-inflight-applied"?r.fulfill({status:200,json:current}):r.fulfill({status:503,json:{message:"Synthetic save outcome unavailable"}});
++  }
++  if(inFlight)assert.match(auth,/-reauth-2$/,"only a deliberate retry may use renewed authorization");
+   if(race&&!competing&&Object.hasOwn(patch,"product_label")){
+    // Another editor changed the retained URL after the creator reviewed it.
+    // A compare-only predicate makes this attempt a no-op.
+@@ -92,6 +103,46 @@ export async function exerciseCreatorPostContextEdit({page,origin,photoBytes,mod
+  const brand=page.getByPlaceholder("Brand (optional)",{exact:true}),label=page.getByPlaceholder("Product name (optional)",{exact:true}),source=page.getByPlaceholder("Where to find it (optional link)",{exact:true}),caption=page.getByPlaceholder("Caption",{exact:true});
+  const review=page.getByTestId("creator-post-context-review"),keepName=b("Keep existing product name"),keepLink=b("Keep existing source link"),removeLink=b("Remove retained source link"),save=b("Save changes");
+  const waitDetail=async()=>{await page.waitForURL(detail);await page.getByRole("heading",{name:current.title,exact:true}).waitFor();};
++ if(inFlight){
++  const revised="Owner caption sent before credential refresh",applied=mode==="contact-inflight-applied";
++  await caption.fill(revised);expectedPatch={title:revised};
++  await save.press("Enter");await oldWriteStarted;
++  assert.equal(patches.length,1);
++  holdCredentialRead=true;
++  try{
++   await page.evaluate(async({origin,email,password})=>{
++    const key=Object.keys(localStorage).find(k=>/auth-token$/.test(k));if(!key)throw Error("No current synthetic editor");
++    const old=JSON.parse(localStorage.getItem(key)),response=await fetch(origin+"/auth/v1/token?grant_type=password",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password})});
++    if(!response.ok)throw Error("Renewed editor sign-in failed");const issued=await response.json();
++    if(old.user.id!==issued.user.id||old.access_token===issued.access_token)throw Error("Expected renewed same-owner credential");
++    const next={...issued,expires_at:Math.floor(Date.now()/1000)+issued.expires_in};localStorage.setItem(key,JSON.stringify(next));
++    const channel=new BroadcastChannel(key);channel.postMessage({event:"TOKEN_REFRESHED",session:next});
++    await new Promise(r=>setTimeout(r,150));await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));channel.close();
++   },{origin,email:testerEmail,password:testerPassword});
++   await page.getByRole("heading",{name:"Checking post access",exact:true}).waitFor();assert.ok(revalidationReads>=1);
++   assert.equal(await caption.count(),0);assert.equal(await save.count(),0);
++   const reply=page.waitForResponse(r=>r.request().method()==="PATCH"&&new URL(r.url()).pathname==="/rest/v1/products");
++   releaseWrite();const result=await reply;await result.finished();
++   await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
++   assert.equal(new URL(page.url()).pathname,"/edit/"+id,"retired credential response must not automatically leave the editor");
++   assert.equal(await caption.count(),0,"old write receipt cannot unlock current private edit");
++   assert.equal(await save.count(),0);assert.equal(patches.length,1);
++  }finally{releaseWrite();holdCredentialRead=false;releaseCredentialRead();}
++  await caption.waitFor();
++  await visible("We couldn’t confirm the post save. Your edits are still here.").waitFor();
++  assert.equal(await caption.inputValue(),revised);assert.equal(patches.length,1);
++  if(applied){
++   await visible("The latest post matches your edits. No need to submit again.").waitFor();await b("Done reviewing").press("Enter");await waitDetail();
++   assert.equal(writes.length,1);assert.equal(patches.length,1);
++  }else{
++   await b("Keep my edits").press("Enter");await save.press("Enter");await waitDetail();
++   assert.equal(writes.length,1);assert.equal(patches.length,2);
++  }
++  assert.equal(current.title,revised);assert.equal(current.image_url,image);assert.equal(current.url,originalSource);
++  assert.equal(state.shopClicks+state.commerceBuyerShopClicks,0);
++  console.log("Owner edit: retired in-flight write requires current scoped readback; no automatic replay",mode);
++  return;
++ }
+  if(mode.startsWith("contact-")){
+   assert.ok(["contact-keep-name","contact-keep-source","contact-save","contact-revalidation-error","contact-revalidation-conflict","contact-revalidation-missing"].includes(mode));
+   const saveDraft=mode==="contact-save"||mode.startsWith("contact-revalidation-");
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index eb9f110b..081c895b 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -2078,6 +2078,10 @@ const baseSuites = Object.freeze({
+   webkitEditCredentialConcurrentConflict:{PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"contact-revalidation-conflict",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   editCredentialOwnerMissing:{PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"contact-revalidation-missing",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitEditCredentialOwnerMissing:{PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"contact-revalidation-missing",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  editRetiredInflightApplied:{PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"contact-inflight-applied",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitEditRetiredInflightApplied:{PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"contact-inflight-applied",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  editRetiredInflightUnapplied:{PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"contact-inflight-unapplied",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitEditRetiredInflightUnapplied:{PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"contact-inflight-unapplied",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   creatorPostContextEditReview:{PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorDraftContextBrand:{PENCHANT_SMOKE_CREATOR_DRAFT_CONTEXT:"brand",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorDraftContextLocalScope:{PENCHANT_SMOKE_CREATOR_DRAFT_CONTEXT:"local-scope",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
