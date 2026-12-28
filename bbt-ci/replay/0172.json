@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 335,
+    "name": "Verify private collection browser Unicode runtime compatibility",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/collection-browser-unicode-compatibility\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"c7104d58adeedfe2a4cf802745d9230293e573f2\" and m[\"baseSource\"]==\"063fa8fdd8f2f78207929cfdce0da21b7a822b1e\"\nassert m[\"baseOverlaySha256\"]==\"431886838546075b8a456b8971b8531c54ce5182f5dfa4aed6bb4b1fa4197b05\"\nassert len(m[\"files\"])==1 and sha(patch)==m[\"patchSha256\"]==\"c779166f684db79f5feedc7d3bcaa9c9d6dd978d3c56a59ae84aac7b658b0872\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact private collection browser Unicode runtime compatibility overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "837e736da53a772a0499394b8b1e993f4628caa76fe0088c78fdc25504c6b27f"
+  }
+]

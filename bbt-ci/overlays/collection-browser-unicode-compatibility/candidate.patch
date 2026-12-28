@@ -1,0 +1,34 @@
+diff --git a/scripts/test-browser-private-collection-unicode.mjs b/scripts/test-browser-private-collection-unicode.mjs
+new file mode 100644
+index 00000000..b2ae0acd
+--- /dev/null
++++ b/scripts/test-browser-private-collection-unicode.mjs
+@@ -0,0 +1,28 @@
++// Offline engine conformance check for the exact Unicode collection name
++// duplicate policy. No app, backend, login, source photo or user data.
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {chromium,webkit} from "playwright-core";
++import {normalizePrivateCollectionName,validPrivateCollectionName} from "../lib/privateCollectionName.ts";
++const cases=[];
++for(let cp=1;cp<=0x10ffff;cp++){
++ if(cp>=0xd800&&cp<=0xdfff)continue;
++ const c=String.fromCodePoint(cp),lower=c.toLowerCase();
++ if(c!==lower&&normalizePrivateCollectionName(c)===c&&validPrivateCollectionName(c))cases.push(c);
++}
++cases.push("ΟΣ","ος","οσ","İ","i\u0307","i","ẞ","ß","Σ","σ","ς","Α.Σ","Α.Σ.Β","AΣ","ΣA","AΣ'","AΣ'B","ÁΣ","AΣ\u0301B","Ａ","A\u1680B","🍎".repeat(36));
++test("pinned browser runtime matches the reviewed canonical name Unicode mapping", {timeout:90000},async()=>{
++ const executablePath=process.env.PENCHANT_LOCAL_LABEL_WEBKIT_PATH;
++ const browser=executablePath?await webkit.launch({executablePath,headless:true}):await chromium.launch({executablePath:process.env.PENCHANT_CHROMIUM_PATH||undefined,args:["--no-sandbox","--disable-background-networking","--host-resolver-rules=MAP * ~NOTFOUND,EXCLUDE 127.0.0.1"]});
++ try{
++  const context=await browser.newContext();const unexpected=[];
++  await context.route("**/*",route=>{unexpected.push(route.request().method());return route.abort();});
++  const page=await context.newPage();
++  const observed=await page.evaluate(values=>values.map(value=>{const name=value.normalize("NFKC").trim().replace(/\s+/g," ");return {name,folded:name.toLowerCase(),chars:Array.from(name).length,unsupported:/[\p{Cc}\p{Cf}]/u.test(name)};}),cases);
++  const expected=cases.map(value=>{const name=normalizePrivateCollectionName(value);return {name,folded:name.toLowerCase(),chars:Array.from(name).length,unsupported:/[\p{Cc}\p{Cf}]/u.test(name)};});
++  const mismatches=observed.flatMap((row,i)=>JSON.stringify(row)===JSON.stringify(expected[i])?[]:[{codepoints:[...cases[i]].map(c=>c.codePointAt(0).toString(16)),observed:row.folded,expected:expected[i].folded}]);
++  console.log(JSON.stringify({syntheticCases:cases.length,unicodeVersionNode:process.versions.unicode,mismatchCount:mismatches.length,firstMismatches:mismatches.slice(0,20),actualDeviceVerified:false}));
++  assert.deepEqual(unexpected,[]);
++  assert.equal(mismatches.length,0,"browser Unicode runtime differs from exact reviewed Node/SQL mapping; do not claim parity");
++ }finally{await browser.close();}
++});

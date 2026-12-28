@@ -1,0 +1,13 @@
+{
+  "sourceCommit": "c7104d58adeedfe2a4cf802745d9230293e573f2",
+  "baseSource": "063fa8fdd8f2f78207929cfdce0da21b7a822b1e",
+  "baseOverlaySha256": "431886838546075b8a456b8971b8531c54ce5182f5dfa4aed6bb4b1fa4197b05",
+  "patchSha256": "c779166f684db79f5feedc7d3bcaa9c9d6dd978d3c56a59ae84aac7b658b0872",
+  "files": [
+    {
+      "path": "scripts/test-browser-private-collection-unicode.mjs",
+      "beforeSha256": null,
+      "afterSha256": "0a9905e0b73801757a47d9422e28ef9cbb31ba48e47dbe58c35e203fd23a54ca"
+    }
+  ]
+}
