@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 215,
+    "name": "Verify exact reviewed BISSELL six vacuum parent and explicit optional source overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/bissell-exact-upright-vacuum-parent\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"53ef67103143595b4b7b11c552d47963df6e7a26\" and m[\"baseSource\"]==\"e9831ccc9a920d920d69fe0f5b630a4bd845322d\"\nassert m[\"baseOverlaySha256\"]==\"d8fc7ee334501a634b77a6b8f4feba398cd56e0003b4b960488157e2678c5ae3\"\nassert len(m[\"files\"])==16 and sha(patch)==m[\"patchSha256\"]==\"adb246a9033c20c8f8dc29bd78c343b41541c6dfd14d833cd8ccae8d774577dc\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact reviewed BISSELL exact six vacuum parent and explicit optional source overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "d15e8463f65e1cf94c0be2dd1e4ec9e9683486970c740b79f80ec613ec0d86a2"
+  }
+]

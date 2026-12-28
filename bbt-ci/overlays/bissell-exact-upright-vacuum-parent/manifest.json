@@ -1,0 +1,88 @@
+{
+  "sourceCommit": "53ef67103143595b4b7b11c552d47963df6e7a26",
+  "baseSource": "e9831ccc9a920d920d69fe0f5b630a4bd845322d",
+  "baseOverlaySha256": "d8fc7ee334501a634b77a6b8f4feba398cd56e0003b4b960488157e2678c5ae3",
+  "patchSha256": "adb246a9033c20c8f8dc29bd78c343b41541c6dfd14d833cd8ccae8d774577dc",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "40fb3c024dbe1c53384b95db96474b2cac97e9688572d834d9442147d086567a",
+      "afterSha256": "219ed11074efb272c972b50b5dd56fff345a4cda35454b2eaddf23bbd0ee789c"
+    },
+    {
+      "path": "catalog-data/home/bissell.json",
+      "beforeSha256": null,
+      "afterSha256": "8759b86b0e7c62079ad165b2b2653835ce14a4cd283b1f6261d971853aecd7bb"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "c66f0e465f4eef4b601120f9e1293d23dcdc482befe4bfe9f658456bc288ea05",
+      "afterSha256": "edd6ef7773f5917f280ab443bfa69de542f9e277e259829238b666b955ffac4f"
+    },
+    {
+      "path": "lib/localKnownPrintedBrand.ts",
+      "beforeSha256": "28c691de285e713273eb2ed8b2003535fb57d2fbe3bd34d979719e0482fcae8c",
+      "afterSha256": "e87dc7ec7de88c3470a897ecd5c3e4a76ce7e6d199bd07f398001ed85253b2cb"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "c03b03788ebd3ae1e803a51b07ca398b4aa1d4c79e11af0284ab63f4df64fca9",
+      "afterSha256": "3d1a86b8afabd18eecfdddcd21d446e1bb86bb3ba6afb4a78d0cda1097b18b1a"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "16a11df3db356e3fed6d312b8660229465b036708dddca08827619aa17dc97fc",
+      "afterSha256": "c65becca5291c8db027fee98219dcf95a3cb270864ff8f52fab7ebd1a5e0e454"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "9c2f121dc1baf29997b2d2b12264eff9777ba87f24d4f792592c446f0f89a93d",
+      "afterSha256": "499e48d3b582af21e99237163373c1fecd6cff5f88475b5c689bbe382c89c57a"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "92b854f8cf1b5b51172ed762b66f446b6d99dc5a1cee19ed26e5b044e7b1d23f",
+      "afterSha256": "71d56899dc8ff2e4c36217f41cf525c349666fe2d4dcf4a543d444be6c92c324"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "f41b9add19abf8595239eb6eabf521ac6019d5ee57ebe67e87c5c3d7b83e759b",
+      "afterSha256": "8c7a15f84fb27c0a39503477979fde218dc8ddde05a84181ae17fc951e1efc79"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "b331a08a8447e5860e287b3e5d1bd1f63b444e20c57a8e2bc29db0bfd6fbee24",
+      "afterSha256": "b94fdc3479563656b38aa101d6d220103437b9719567e1698662005bd518af2b"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "24f9037db49629025f6517488ef06745b868a729147291844812c4ff1eab0f63",
+      "afterSha256": "dd8604be8846c3f571b3ca64d6f6e814f9561e193690a77113d6e0e3096049bd"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "0b6b40007da25869657e013c3413a2cf9633bb11903c3209069d126901b445cc",
+      "afterSha256": "3862b57514a6f5515a6b82dc55535f00703e8fca73e46809576a52d0ea8b9e02"
+    },
+    {
+      "path": "scripts/test-creator-tagged-fitness-browse.mjs",
+      "beforeSha256": "ba17104bf3dc63e344c84b62c2645e73641384d50c580235bc5476f19464f4ba",
+      "afterSha256": "1a69b857fc7266ce271812328270fda87f12bb61619ff4a37c298f7bbfb92343"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "981d1dd2c6a956419957b37bc0382bdf870b5c182c0e5f6d5addbccf8178c0cd",
+      "afterSha256": "2609bd52ab63decb1d6f3f01c90607e7c6d7670e6e43e61106d635799357d763"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "aa22f0061ac77e631d9eea37cbbdbb41f7525c2bc900d3c42ce1ba83415c8ca5",
+      "afterSha256": "094c86f1a16683dc8d2ddb182b388c005461177a1eb784ac0e9de0749c15aa72"
+    },
+    {
+      "path": "scripts/test-reviewed-brand-name-hints.mjs",
+      "beforeSha256": "4f47bd836f6dc12ab8306e29e9d4d434a1822478f50a032492ee3f62b1c1a152",
+      "afterSha256": "0f5da9a95241f70f10a706bcab67b37b099aa2cb8bc53c2eeeaa5a376a43053a"
+    }
+  ]
+}

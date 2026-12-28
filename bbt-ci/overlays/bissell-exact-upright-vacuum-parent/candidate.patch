@@ -1,0 +1,608 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index 7ef43fe3..af82a7af 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -2048,7 +2048,7 @@ function SignedInUpload() {
+                   <Text style={themedText(styles.captionHint)}>Official headphone family page only. Your photo does not establish finish, limited edition or package.</Text>}
+                 {officialSource&&taggedBrand?.slug==="powerblock"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official adjustable dumbbell family page only. Your photo does not establish installed weight, expansion stage, handle or color.</Text>}
+-                {officialSource&&taggedBrand?.slug==="shark"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
++                {officialSource&&["shark","bissell"].includes(taggedBrand?.slug??"")&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official page for this exact vacuum model. Check the maker model number yourself; a photo does not establish the color, package or configuration.</Text>}
+                 {officialSource&&taggedProduct?.category==="shoes"&&["red-wing","vans"].includes(taggedBrand?.slug??"")&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official footwear style page only. Confirm the size, width and color yourself; a photo does not establish the variant.</Text>}
+diff --git a/catalog-data/home/bissell.json b/catalog-data/home/bissell.json
+new file mode 100644
+index 00000000..c322ba5b
+--- /dev/null
++++ b/catalog-data/home/bissell.json
+@@ -0,0 +1,147 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "home",
++  "brand": {
++    "slug": "bissell",
++    "name": "BISSELL",
++    "websiteUrl": "https://www.bissell.com/",
++    "description": "Household cleaning appliances"
++  },
++  "families": [
++    {
++      "slug": "cleanview",
++      "name": "CleanView Upright Vacuums",
++      "subcategoryPath": [
++        "cleaning",
++        "upright-vacuums"
++      ]
++    },
++    {
++      "slug": "powerforce",
++      "name": "PowerForce Upright Vacuums",
++      "subcategoryPath": [
++        "cleaning",
++        "upright-vacuums"
++      ]
++    },
++    {
++      "slug": "multiclean",
++      "name": "MultiClean Lift-Off Vacuums",
++      "subcategoryPath": [
++        "cleaning",
++        "upright-vacuums"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "bissell-3508",
++      "name": "CleanView Compact Upright Vacuum 3508",
++      "family": "cleanview",
++      "subcategoryPath": [
++        "cleaning",
++        "upright-vacuums"
++      ],
++      "modelNumber": "3508",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.bissell.com/en-us/product/cleanview-compact-upright-vacuum-3508.html",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "bissell-3437f",
++      "name": "CleanView Compact Turbo Upright Vacuum 3437F",
++      "family": "cleanview",
++      "subcategoryPath": [
++        "cleaning",
++        "upright-vacuums"
++      ],
++      "modelNumber": "3437F",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.bissell.com/en-us/product/cleanview-compact-turbo-upright-vacuum-3437F.html",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "bissell-3313",
++      "name": "PowerForce Helix Upright Vacuum 3313",
++      "family": "powerforce",
++      "subcategoryPath": [
++        "cleaning",
++        "upright-vacuums"
++      ],
++      "modelNumber": "3313",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.bissell.com/en-us/product/powerforce-helix-upright-vacuum-3313.html",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "bissell-2998",
++      "name": "MultiClean Allergen Lift-Off Pet Vacuum Cleaner 2998",
++      "family": "multiclean",
++      "subcategoryPath": [
++        "cleaning",
++        "upright-vacuums"
++      ],
++      "modelNumber": "2998",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.bissell.com/en-us/product/multiclean-allergen-liftoff-pet-vacuum-2998.html",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "bissell-3534",
++      "name": "CleanView Rewind Upright Vacuum Cleaner 3534",
++      "family": "cleanview",
++      "subcategoryPath": [
++        "cleaning",
++        "upright-vacuums"
++      ],
++      "modelNumber": "3534",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.bissell.com/en-us/product/cleanview-rewind-upright-vacuum-cleaner-3534.html",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "bissell-3836",
++      "name": "CleanView Swivel Pet Vacuum Cleaner 3836",
++      "family": "cleanview",
++      "subcategoryPath": [
++        "cleaning",
++        "upright-vacuums"
++      ],
++      "modelNumber": "3836",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.bissell.com/en-us/product/cleanview-swivel-pet-vacuum-cleaner-3836.html",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index 20427a16..c5e761eb 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -79,6 +79,7 @@ import owala from "../catalog-data/home/owala.json" with {type:"json"};
+ import allClad from "../catalog-data/home/all-clad.json" with {type:"json"};
+ import lodgeCastIron from "../catalog-data/home/lodge-cast-iron.json" with {type:"json"};
+ import shark from "../catalog-data/home/shark.json" with {type:"json"};
++import bissell from "../catalog-data/home/bissell.json" with {type:"json"};
+ import govee from "../catalog-data/home/govee.json" with {type:"json"};
+ import hue from "../catalog-data/home/philips-hue.json" with {type:"json"};
+ import ninja from "../catalog-data/home/zz-batch-2/ninja.json" with {type:"json"};
+@@ -523,11 +524,11 @@ for(const p of glencairn.products){
+ // Cleaning appliances use maker-reviewed model labels and explicit leaf paths.
+ const cleaning=taxonomy.categories.find(c=>c.slug==="home")?.subcategories?.find(c=>c.slug==="cleaning");
+ const cleaningLeaves=new Map(cleaning?.subcategories?.map(c=>[c.slug,c.name])??[]);
+-for(const p of shark.products){
++for(const doc of [shark,bissell])for(const p of doc.products){
+  const type=p.subcategoryPath[1],equipmentName=cleaningLeaves.get(type);
+  if(!equipmentName||p.subcategoryPath.length!==2||p.subcategoryPath[0]!=="cleaning"||p.source.type!=="manufacturer"||p.source.market!=="US")continue;
+- const identity=key(shark.brand.name)+"\u0000"+key(p.name);
+- const facet={equipment:type,equipmentName,brand:shark.brand.slug,brandName:shark.brand.name,product:p.slug,productName:p.name};
++ const identity=key(doc.brand.name)+"\u0000"+key(p.name);
++ const facet={equipment:type,equipmentName,brand:doc.brand.slug,brandName:doc.brand.name,product:p.slug,productName:p.name};
+  homeRows.set(identity,homeRows.has(identity)?null:facet);
+ }
+ // Home lighting labels are explicit maker/model names, not package or
+diff --git a/lib/localKnownPrintedBrand.ts b/lib/localKnownPrintedBrand.ts
+index 164323ce..6eda3fbb 100644
+--- a/lib/localKnownPrintedBrand.ts
++++ b/lib/localKnownPrintedBrand.ts
+@@ -13,7 +13,7 @@ const valid=(line:WebLabelLine)=>validText(line)&&line.confidence>=.85;
+ const unique=[...new Map([...brands,...food.brands].map(b=>[b.slug,b])).values()];
+ // A reviewed typed parent is not printed-label calibration. Keep these
+ // promoted hobby makers out of printed proposals until separate proof.
+-const typedOnlyCatalogNameSlugs=new Set(["creality","anycubic","elegoo","original-prusa","roland","korg","fender","ibanez","trek","canyon"]);
++const typedOnlyCatalogNameSlugs=new Set(["bissell","creality","anycubic","elegoo","original-prusa","roland","korg","fender","ibanez","trek","canyon"]);
+ const choices=unique.filter(brand=>!typedOnlyCatalogNameSlugs.has(brand.slug)).map(brand=>({brand,forms:[clean(brand.name),...(brand.slug==="red-bull"?["redbull"]:brand.slug==="ski-doo"?["skidoo"]:brand.slug==="ll-bean"?["ll bean","llbean"]:[])].filter(v=>v.replace(/ /g,"").length>=3)}));
+ const contains=(line:string,phrase:string)=>(" "+line+" ").includes(" "+phrase+" ");
+ // Stanley drinkware and STANLEY Tools are separate catalog scopes. A bare
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index a604f1f8..a33cb247 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -552,6 +552,14 @@ const reviewedKnipexPaths:Readonly<Record<string,string>>=Object.freeze({
+   "knipex-87-01-250":"/products/pipe-wrenches-and-water-pump-pliers/knipex-cobra-water-pump-pliers/cobra-water-pump-pliers-1000v-insulated/8701250",
+   "knipex-74-01-250":"/products/diagonal-cutters/high-leverage-diagonal-cutters/high-leverage-diagonal-cutters/7401250",
+ });
++const reviewedBissellModelPaths:Readonly<Record<string,readonly [string,string]>>=Object.freeze({
++  "bissell-3508":["3508","/en-us/product/cleanview-compact-upright-vacuum-3508.html"],
++  "bissell-3437f":["3437F","/en-us/product/cleanview-compact-turbo-upright-vacuum-3437F.html"],
++  "bissell-3313":["3313","/en-us/product/powerforce-helix-upright-vacuum-3313.html"],
++  "bissell-2998":["2998","/en-us/product/multiclean-allergen-liftoff-pet-vacuum-2998.html"],
++  "bissell-3534":["3534","/en-us/product/cleanview-rewind-upright-vacuum-cleaner-3534.html"],
++  "bissell-3836":["3836","/en-us/product/cleanview-swivel-pet-vacuum-cleaner-3836.html"],
++});
+ const reviewedSharkModelPaths:Readonly<Record<string,readonly [string,string]>>=Object.freeze({
+   "shark-nv360":["NV360","/shark-navigator-lift-away-deluxe-upright-vacuum/NV360.html"],
+   "shark-la492":["LA492","/shark-detect-lift-away-adv-corded-upright-vacuum/LA492.html"],
+@@ -659,6 +667,7 @@ function verifiedUrl(row:Row):string|null{
+  if(row.category==="home"){
+   if(row.brand==="owala")return row.model===null&&host==="owalalife.com"&&reviewedOwalaFamilyPaths[row.key]===url.pathname?row.url:null;
+   if(row.brand==="steelcase")return row.model===null&&host==="www.steelcase.com"&&reviewedSteelcaseChairPaths[row.key]===url.pathname?row.url:null;
++  if(row.brand==="bissell"){const exact=reviewedBissellModelPaths[row.key];return exact&&row.model===exact[0]&&host==="www.bissell.com"&&url.pathname===exact[1]?row.url:null;}
+   if(row.brand==="shark"){const exact=reviewedSharkModelPaths[row.key];return exact&&row.model===exact[0]&&host==="www.sharkninja.com"&&url.pathname===exact[1]?row.url:null;}
+   if(row.brand==="ikea"){const exact=reviewedIkeaArticlePaths[row.key];return exact&&row.model===exact[0]&&host==="www.ikea.com"&&url.pathname===exact[1]?row.url:null;}
+   if(row.brand==="riedel"){const exact=reviewedRiedelArticlePaths[row.key];return exact&&row.model===exact[0]&&host==="www.riedel.com"&&url.pathname===exact[1]?row.url:null;}
+@@ -702,7 +711,7 @@ function verifiedUrl(row:Row):string|null{
+ }
+ export function officialProductSource(brand:UploadBrand|null,product:UploadProduct|null){
+  if(!brand||!product||product.barcodeVariant)return null;
+- if(["red-wing","vans","timbuk2","peak-design","nomatic","tom-bihn","waterfield-designs","owala","steelcase","all-clad","lodge-cast-iron","baratza","cuisinart","hario","bialetti","hydro-flask","nalgene","keurig","shark","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","tekton","gearwrench","rep-fitness","rogue-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","minn-kota","lowrance","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op","nintendo","microsoft","valve","creality","anycubic","elegoo","original-prusa","roland","korg","fender","ibanez","canyon","trek","coleman","msr"].includes(brand.slug)&&product.id!==null)return null;
++ if(["red-wing","vans","timbuk2","peak-design","nomatic","tom-bihn","waterfield-designs","owala","steelcase","all-clad","lodge-cast-iron","baratza","cuisinart","hario","bialetti","hydro-flask","nalgene","keurig","shark","bissell","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","tekton","gearwrench","rep-fitness","rogue-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","minn-kota","lowrance","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op","nintendo","microsoft","valve","creality","anycubic","elegoo","original-prusa","roland","korg","fender","ibanez","canyon","trek","coleman","msr"].includes(brand.slug)&&product.id!==null)return null;
+  const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  if(brand.id!==null&&!uuid.test(brand.id)||product.id!==null&&(!brand.id||!uuid.test(product.id)))return null;
+  const matching=rows.filter(row=>row.brand===brand.slug&&row.brandName===brand.name&&
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index 77fc1a75..d09e0ea0 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -3706,5 +3706,59 @@
+     "model": null,
+     "category": "outdoors",
+     "url": "https://cascadedesigns.com/products/hubba-hubba-bikepack-2-person-tent"
++  },
++  {
++    "brand": "bissell",
++    "brandName": "BISSELL",
++    "key": "bissell-3508",
++    "name": "CleanView Compact Upright Vacuum 3508",
++    "model": "3508",
++    "category": "home",
++    "url": "https://www.bissell.com/en-us/product/cleanview-compact-upright-vacuum-3508.html"
++  },
++  {
++    "brand": "bissell",
++    "brandName": "BISSELL",
++    "key": "bissell-3437f",
++    "name": "CleanView Compact Turbo Upright Vacuum 3437F",
++    "model": "3437F",
++    "category": "home",
++    "url": "https://www.bissell.com/en-us/product/cleanview-compact-turbo-upright-vacuum-3437F.html"
++  },
++  {
++    "brand": "bissell",
++    "brandName": "BISSELL",
++    "key": "bissell-3313",
++    "name": "PowerForce Helix Upright Vacuum 3313",
++    "model": "3313",
++    "category": "home",
++    "url": "https://www.bissell.com/en-us/product/powerforce-helix-upright-vacuum-3313.html"
++  },
++  {
++    "brand": "bissell",
++    "brandName": "BISSELL",
++    "key": "bissell-2998",
++    "name": "MultiClean Allergen Lift-Off Pet Vacuum Cleaner 2998",
++    "model": "2998",
++    "category": "home",
++    "url": "https://www.bissell.com/en-us/product/multiclean-allergen-liftoff-pet-vacuum-2998.html"
++  },
++  {
++    "brand": "bissell",
++    "brandName": "BISSELL",
++    "key": "bissell-3534",
++    "name": "CleanView Rewind Upright Vacuum Cleaner 3534",
++    "model": "3534",
++    "category": "home",
++    "url": "https://www.bissell.com/en-us/product/cleanview-rewind-upright-vacuum-cleaner-3534.html"
++  },
++  {
++    "brand": "bissell",
++    "brandName": "BISSELL",
++    "key": "bissell-3836",
++    "name": "CleanView Swivel Pet Vacuum Cleaner 3836",
++    "model": "3836",
++    "category": "home",
++    "url": "https://www.bissell.com/en-us/product/cleanview-swivel-pet-vacuum-cleaner-3836.html"
+   }
+ ]
+diff --git a/lib/uploadCatalogBrands.json b/lib/uploadCatalogBrands.json
+index c8a5c87f..b46e71c2 100644
+--- a/lib/uploadCatalogBrands.json
++++ b/lib/uploadCatalogBrands.json
+@@ -111,6 +111,10 @@
+     "slug": "birkenstock",
+     "name": "Birkenstock"
+   },
++  {
++    "slug": "bissell",
++    "name": "BISSELL"
++  },
+   {
+     "slug": "black-diamond",
+     "name": "Black Diamond"
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index e9528a0c..debe446c 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -260,6 +260,12 @@
+   {"brand":"bialetti","slug":"bialetti-venus","name":"Venus","model":null,"category":"home"},
+   {"brand":"birkenstock","slug":"birkenstock-arizona-soft-footbed","name":"Arizona Soft Footbed","model":null,"category":"shoes"},
+   {"brand":"birkenstock","slug":"birkenstock-boston-soft-footbed","name":"Boston Soft Footbed","model":null,"category":"shoes"},
++  {"brand":"bissell","slug":"bissell-2998","name":"MultiClean Allergen Lift-Off Pet Vacuum Cleaner 2998","model":"2998","category":"home"},
++  {"brand":"bissell","slug":"bissell-3313","name":"PowerForce Helix Upright Vacuum 3313","model":"3313","category":"home"},
++  {"brand":"bissell","slug":"bissell-3437f","name":"CleanView Compact Turbo Upright Vacuum 3437F","model":"3437F","category":"home"},
++  {"brand":"bissell","slug":"bissell-3508","name":"CleanView Compact Upright Vacuum 3508","model":"3508","category":"home"},
++  {"brand":"bissell","slug":"bissell-3534","name":"CleanView Rewind Upright Vacuum Cleaner 3534","model":"3534","category":"home"},
++  {"brand":"bissell","slug":"bissell-3836","name":"CleanView Swivel Pet Vacuum Cleaner 3836","model":"3836","category":"home"},
+   {"brand":"black-diamond","slug":"black-diamond-beta-light-tent","name":"Beta Light Tent","model":null,"category":"outdoors"},
+   {"brand":"black-diamond","slug":"black-diamond-distance-carbon-z","name":"Distance Carbon Z Poles","model":null,"category":"outdoors"},
+   {"brand":"black-diamond","slug":"black-diamond-mega-light-tent","name":"Mega Light Tent","model":null,"category":"outdoors"},
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 3a408480..bf6c79b6 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -10,6 +10,7 @@ export function canonicalCategoryScenario(mode){
+ 
+ 
+ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufacturerModelMode="",knownBrandMode="",repCreatorViewerJourney=false,homeCreatorViewerJourney=false,clothingMode="",socketSetMode="",workshopPackageSourceMode="",ridingGearMode="",weakMakerGuidanceMode="",weakMakerLedgerMode=false}={}){
++ if(!mode&&officialPageMode==="bissell-vacuum-off")return officialPageMode;
+  if(mode==="watch-reference-tagged"&&["watch-reference-manual-on","watch-reference-manual-off","watch-reference-source-on","watch-reference-source-off"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="shoes-tagged"&&["red-wing-style-on","red-wing-style-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+  if(mode==="shoes-tagged"&&["shoe-manual-on","shoe-manual-off","shoe-manual-collection"].includes(knownBrandMode))return knownBrandMode;
+@@ -32,7 +33,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+   if(["libbey-source","libbey-source-off","ikea-source","ikea-source-off","riedel-source","riedel-source-off","oxo-source","oxo-source-off"].includes(officialPageMode))return officialPageMode;
+   if(["libbey-manual","libbey-manual-off","bialetti-manual","bialetti-manual-off","glencairn-manual","glencairn-manual-off","steelcase-manual","steelcase-manual-off","owala-manual-off","owala-manual"].includes(knownBrandMode))return knownBrandMode;
+   if(["home-ninja-air-on","home-ninja-collection-on","ikea-article-on","ikea-article-off","ikea-article-home-on","ikea-article-home-off","garage-opener-model-on","garage-opener-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+-  if(officialPageMode==="home-kitchen")return officialPageMode;
++  if(["home-kitchen","bissell-vacuum"].includes(officialPageMode))return officialPageMode;
+  }
+  if(mode==="rep-fitness-tagged"&&repCreatorViewerJourney&&["rep-fitness","powerblock","powerblock-off"].includes(officialPageMode))return officialPageMode;
+  return null;
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index d2ea3a30..ceda3821 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "7179d8aee546b7a38f3d39c44cfa510dc3d6139d5b89fd921498efa878a61904",
+-  "starterSha256": "56170a681792b688e36a1121d5f237b1df02a20270042e7916f19f18c316bbb4",
++  "manifestSha256": "ba17826cd54e65e336b82df5e3013463a7004bbc6c8bf0c15e704566638eba65",
++  "starterSha256": "0e12d769fc4cf2bc2f84730536f99ed66fead14e755f17da39785f496c64e8c4",
+   "manifest": {
+-    "files": 275,
+-    "brands": 269,
+-    "products": 1674,
+-    "sourceBackedProducts": 656,
++    "files": 276,
++    "brands": 270,
++    "products": 1680,
++    "sourceBackedProducts": 662,
+     "directCodeProducts": 25,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+-    "brands": 269,
+-    "products": 1674,
++    "brands": 270,
++    "products": 1680,
+     "directCodeProducts": 25,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1550,
++    "noSupportedCodes": 1556,
+     "globallySuggestible": 25,
+     "globallySuggestibleWithVariantIndexes": 124,
+     "suggestibleWithinBrand": 124,
+@@ -101,10 +101,10 @@
+       },
+       {
+         "category": "home",
+-        "products": 179,
++        "products": 185,
+         "directCodeProducts": 0,
+         "variantOnlyProducts": 5,
+-        "noSupportedCodes": 174,
++        "noSupportedCodes": 180,
+         "globallySuggestible": 0,
+         "globallySuggestibleWithVariantIndexes": 5,
+         "suggestibleWithinBrand": 5
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 44c2eec9..7b148d04 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -841,6 +841,10 @@ const baseSuites = Object.freeze({
+   creatorTaggedWorkshopOff:{PENCHANT_SMOKE_CREATOR_TAGGED_WORKSHOP:"off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorTaggedFitnessMultiMaker:{PENCHANT_SMOKE_CREATOR_TAGGED_FITNESS:"mixed",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"rep-fitness-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedHomeKitchenCreatorViewerJourney:{PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"home-kitchen",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  reviewedBissellCreatorViewerJourney:{PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bissell-vacuum",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitReviewedBissellCreatorViewerJourney:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bissell-vacuum",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  reviewedBissellSourceOff:{PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bissell-vacuum-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitReviewedBissellSourceOff:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bissell-vacuum-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedHomeKitchenSourcePublish:{PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"home-kitchen",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedHomeKitchenSourceOff:{PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"home-kitchen-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedHomeKitchenCanonicalPhotoFunnel:{PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-kitchen",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index f98313a0..732ba7b5 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -105,3 +105,9 @@ test("reviewed console creator journeys require the exact maker endpoint",()=>{f
+ test("office monitor creator journeys require the exact maker endpoint",()=>{for(const knownBrandMode of ["monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
+ 
+ test("Steelcase typed or printed family requires the actual Home creator-viewer endpoint",()=>{for(const mode of ["steelcase-manual","steelcase-manual-off"])assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{knownBrandMode:mode,officialPageMode:"steelcase-no-source",homeCreatorViewerJourney:true}),mode);});
++
++test("BISSELL source on and off must reach their exact publish endpoints",()=>{
++ assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{officialPageMode:"bissell-vacuum",homeCreatorViewerJourney:true}),"bissell-vacuum");
++ assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{officialPageMode:"bissell-vacuum"}),null);
++ assert.equal(requiredCreatorJourneyEndpoint(null,{officialPageMode:"bissell-vacuum-off"}),"bissell-vacuum-off");
++});
+diff --git a/scripts/test-creator-tagged-fitness-browse.mjs b/scripts/test-creator-tagged-fitness-browse.mjs
+index 7257bd3b..2a45e028 100644
+--- a/scripts/test-creator-tagged-fitness-browse.mjs
++++ b/scripts/test-creator-tagged-fitness-browse.mjs
+@@ -541,3 +541,19 @@ test("seven reviewed console parents publish a public Gaming / Consoles / maker
+  assert.deepEqual(creatorTaggedFitnessRows([older],new Set(),new Map([[older.id,"Steam Deck OLED"]]),true,"electronics").map(x=>x.facet.product),["valve-steam-deck-oled"]);
+  assert.deepEqual(creatorTaggedFitnessRows([older],new Set(),new Map(),true,"electronics"),[]);
+ });
++
++test("BISSELL exact creator-written upright labels share the leaf with Shark but never borrow maker or model identity",()=>{
++ const labels=["CleanView Compact Upright Vacuum 3508","CleanView Compact Turbo Upright Vacuum 3437F","PowerForce Helix Upright Vacuum 3313","MultiClean Allergen Lift-Off Pet Vacuum Cleaner 2998","CleanView Rewind Upright Vacuum Cleaner 3534","CleanView Swivel Pet Vacuum Cleaner 3836"];
++ const photos=labels.map((label,i)=>photo(i+1,{category:"home",brand:"BISSELL",product_label:label}));
++ const shark=photo(7,{category:"home",brand:"Shark",product_label:"Navigator Deluxe Upright Vacuum NV360"});
++ const wrongMaker=photo(8,{category:"home",brand:"Shark",product_label:labels[0]});
++ const bad=["3508","CleanView",labels[0]+" Blue",null].map((label,i)=>photo(i+9,{category:"home",brand:"BISSELL",product_label:label,title:labels[0]}));
++ const data=[...photos,shark,wrongMaker,...bad,photo(14,{category:"home",brand:"BISSELL",product_label:labels[0],catalog_product_id:id(999)})];
++ const rows=creatorTaggedFitnessRows(data,new Set(data.map(r=>r.id)),new Map(),true,"home");
++ assert.deepEqual(rows.map(r=>r.photo.id),[...photos,shark].map(r=>r.id));
++ const type=chooseCreatorTaggedFitnessStep(rows,{},"upright-vacuums"),maker=chooseCreatorTaggedFitnessStep(rows,type,"bissell");
++ assert.equal(creatorTaggedFitnessChoices(rows,maker).length,6);
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,chooseCreatorTaggedFitnessStep(rows,maker,"bissell-3508")),[photos[0]]);
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,chooseCreatorTaggedFitnessStep(rows,type,"shark")),[shark]);
++ assert.deepEqual(creatorTaggedFitnessRows(data,new Set(data.map(r=>r.id)),new Map(),false,"home"),[]);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 26f7cd41..b3dfe7f5 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -900,7 +900,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(stagePngCopyMode==="preflight"?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_SIZE_PREFLIGHT:"1"}:{}),
+       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+-      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","printer-source","piano-source","guitar-source","cycling-source","tent-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","bissell-vacuum","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","printer-source","piano-source","guitar-source","cycling-source","tent-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(["on","conflict","oversize","status-conflict"].includes(stageStorageCaptureMode)?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+       ...((stageOptionalDiagnosticLedger||storageUnknownLedger)?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
+       ...(storageUnknownLedger?{EXPO_PUBLIC_ENABLE_LEDGER:"1"}:{}),
+@@ -15970,6 +15970,78 @@ test(discoveryPhotoRecovery
+         await add.press("Enter");assert.equal(await link.inputValue(),"https://www.redbull.com/us-en/energydrink/products/red-bull-red-edition");
+         assert.equal(await caption.inputValue(),captionText);assert.equal(publishWrites,0);assert.equal(state.shopClicks,0);assert.deepEqual(failures,[]);return;
+       }
++      if(officialPageMode==="bissell-vacuum"||officialPageMode==="bissell-vacuum-off"){
++        const on=officialPageMode==="bissell-vacuum",button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true}),text="Synthetic BISSELL upright vacuum photo";
++        const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}),search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});
++        const add=button("Add official product page"),replace=button("Replace with current official product page"),change=button("Change selected product"),choices=page.getByRole("button",{name:/^Product suggestion:/});
++        const exact="CleanView Compact Upright Vacuum 3508",other="CleanView Compact Turbo Upright Vacuum 3437F",expectedUrl="https://www.bissell.com/en-us/product/cleanview-compact-upright-vacuum-3508.html",otherUrl="https://www.bissell.com/en-us/product/cleanview-compact-turbo-upright-vacuum-3437F.html";
++        await caption.fill(text);
++        const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").press("Enter")]);await chooser.setFiles({name:"synthetic-bissell.png",mimeType:"image/png",buffer:fixtureAvatarPng});await visibleText("Photo Ready").waitFor();
++        await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/rpc/catalog_exact_brand_name_ids_v1",r=>r.fulfill({json:[]}));
++        assert.equal(await brand.inputValue(),"");await brand.fill("bissell");await button("Brand suggestion: BISSELL").waitFor();assert.equal(await button("Brand suggestion: BISSELL · name only").count(),0);await button("Brand suggestion: BISSELL").press("Enter");
++        for(const label of [exact+", 3508",other+", 3437F","PowerForce Helix Upright Vacuum 3313, 3313","MultiClean Allergen Lift-Off Pet Vacuum Cleaner 2998, 2998","CleanView Rewind Upright Vacuum Cleaner 3534, 3534","CleanView Swivel Pet Vacuum Cleaner 3836, 3836"])await button("Product suggestion: "+label).waitFor();
++        assert.equal(await choices.count(),6);
++        await search.fill("CleanView");await button("Product suggestion: "+exact+", 3508").waitFor();await button("Product suggestion: "+other+", 3437F").waitFor();await button("Product suggestion: PowerForce Helix Upright Vacuum 3313, 3313").waitFor({state:"hidden"});assert.equal(await choices.count(),4);
++        await search.fill("3437FX");await visibleText("No matching products for BISSELL. You can still post.").waitFor();assert.equal(await choices.count(),0);
++        const choose=async(label,code)=>{await search.fill(code);await button("Product suggestion: "+label+", "+code).press("Enter");await visibleText("Home · Filled from the product").waitFor();};
++        await choose(other,"3437F");assert.equal(await link.inputValue(),"");await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
++        if(on){await visibleText("Official page for this exact vacuum model. Check the maker model number yourself; a photo does not establish the color, package or configuration.").waitFor();await add.press("Enter");assert.equal(await link.inputValue(),otherUrl);}else assert.equal(await add.count(),0);
++        await change.press("Enter");await choose(exact,"3508");
++        if(on){assert.equal(await link.inputValue(),otherUrl);await visibleText("This official page may describe a different item. Review or remove it before posting.").waitFor();await replace.press("Enter");assert.equal(await link.inputValue(),expectedUrl);await button("Remove source link").press("Enter");await add.press("Enter");assert.equal(await link.inputValue(),expectedUrl);}else{assert.equal(await add.count(),0);assert.equal(await replace.count(),0);assert.equal(await link.inputValue(),"");}
++        assert.equal(await caption.inputValue(),text);assert.equal(await brand.inputValue(),"BISSELL");assert.equal(publishWrites,0);
++        let uploads=0,posts=0,moderation=0,locator="",published=null;
++        await page.route(u=>u.origin===origin&&u.pathname.startsWith("/storage/v1/object/product-images/"),r=>{
++          const req=r.request();assert.equal(req.method(),"POST");const key=new URL(req.url()).pathname.split("/object/")[1];assert.ok(key.startsWith("product-images/"+commerceCreatorId+"/"));assert.deepEqual(req.postDataBuffer(),Buffer.from(fixtureAvatarPng));uploads++;locator=origin+"/storage/v1/object/public/"+key;return r.fulfill({json:{Key:key}});
++        });
++        await page.route(u=>u.origin===origin&&u.pathname.startsWith("/storage/v1/object/public/product-images/"),r=>r.request().url()===locator&&r.request().method()==="GET"?r.fulfill({contentType:"image/png",body:Buffer.from(fixtureAvatarPng)}):r.fallback());
++        await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products",r=>{
++          if(r.request().method()!=="POST")return r.fallback();let v=r.request().postDataJSON();posts++;assert.equal(v.title,text);assert.equal(v.user_id,commerceCreatorId);assert.equal(v.brand,"BISSELL");assert.equal(v.category,"home");assert.equal(v.product_label,"CleanView Compact Upright Vacuum 3508");assert.equal(v.image_url,locator);assert.equal(v.url??null,on?expectedUrl:null);
++          for(const field of ["price","catalog_product_id","catalog_variant_id"])assert.equal(v[field]??null,null);
++          published={...v,id:publishedSellerListingId,price:null,catalog_product_id:null,catalog_variant_id:null,created_at:"2026-12-21T08:00:00.000000Z",product_moderation:{product_id:publishedSellerListingId,status:"approved",is_hidden:false,is_blurred:false}};
++          return r.fulfill({status:201,json:{...fixturePhotoPublishCore(r.request()),id:publishedSellerListingId,catalog_product_id:null,catalog_variant_id:null,product_label:v.product_label}});
++        });
++        await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/product_moderation",r=>{if(r.request().method()!=="POST")return r.fallback();moderation++;return r.fulfill({status:201,body:""});});
++        await page.route(u=>u.origin===origin&&u.pathname==="/functions/v1/moderate-product-image",r=>r.fulfill({status:503,json:{message:"Synthetic review timeout"}}));
++        assert.deepEqual([uploads,posts,moderation,publishWrites],[0,0,0,0]);const marked=page.waitForResponse(r=>new URL(r.url()).pathname==="/rest/v1/product_moderation"&&r.request().method()==="POST"&&r.status()===201);
++        await button("Publish to Feed").press("Enter");await visibleText("Post saved.").waitFor();await marked;assert.deepEqual([uploads,posts,moderation,publishWrites],[1,1,1,0]);assert.equal(state.shopClicks,0);
++        if(homeCreatorViewerJourney){
++          assert.ok(on&&published);
++          // Only the isolated fixture marks this synthetic photo approved; no
++          // live moderation or catalog linkage is asserted.
++          const extra=(n,title,product_label,more={})=>{const id="95000000-0000-4000-8000-"+String(n).padStart(12,"0");return {...published,id,title,product_label,url:null,product_moderation:{...published.product_moderation,product_id:id},...more};};
++          const alt=extra(1101,"Synthetic CleanView Compact Turbo Upright Vacuum 3437F photo","CleanView Compact Turbo Upright Vacuum 3437F"),generic=extra(1102,"Synthetic generic vacuum","CleanView"),linked=extra(1103,"Synthetic linked vacuum","CleanView Compact Upright Vacuum 3508",{catalog_product_id:"95000000-0000-4000-8000-000000001104"});
++          state.collectionAdditions??=[];
++          state.collectionAdditions.push(published,alt,generic,linked);
++          await page.goto(origin+"/profile");await button("Sign Out").press("Enter");await page.getByRole("heading",{name:"PENCHANT · Account required",exact:true}).waitFor();
++          await page.goto(origin+"/sign-in");await page.getByPlaceholder("Email",{exact:true}).fill(commerceBuyerEmail);await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);await button("Sign in").press("Enter");
++          await page.getByRole("tab",{name:/Categories$/}).click();await button("Browse Home category").click();
++          await button("Open "+generic.title).waitFor();await button("Open "+linked.title).waitFor();
++          await button("Browse Home: Creator-tagged home items").press("Enter");await visibleText("Creator labels, not verified product identities.").waitFor();
++          assert.equal(await button("Open "+generic.title).count(),0);assert.equal(await button("Open "+linked.title).count(),0);
++          await button("Browse creator-tagged Home: Upright Vacuums").press("Enter");await button("Browse creator-tagged Home: BISSELL").press("Enter");
++          await button("Open "+alt.title).waitFor();await button("Browse creator-tagged Home: CleanView Compact Upright Vacuum 3508").press("Enter");assert.equal(await button("Open "+alt.title).count(),0);
++          const tile=button("Open "+text);await tile.waitFor();await tile.locator("img").evaluate(img=>img.decode());await tile.press("Enter");await page.waitForURL(u=>u.pathname==="/"+publishedSellerListingId);
++          await page.getByRole("heading",{name:text,exact:true}).waitFor();await visibleText("Product named by creator: CleanView Compact Upright Vacuum 3508").waitFor();await visibleText("Optional product source").waitFor();
++          assert.equal(await button("Edit Post").count(),0);assert.equal(await button("Show tagged product").count(),0);
++          let buyerSaved=false,buyerSaves=0,buyerAttempts=0;
++          await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/product_saves",r=>{
++            const req=r.request();if(req.method()==="GET"){assert.equal(new URL(req.url()).searchParams.get("user_id"),"eq."+commerceBuyerId);return r.fulfill({json:buyerSaved?[{product_id:publishedSellerListingId}]:[]});}
++            if(req.method()==="POST"){const v=req.postDataJSON();assert.equal(v.product_id,publishedSellerListingId);assert.equal(v.user_id,commerceBuyerId);buyerSaved=true;buyerSaves++;return r.fulfill({status:201,json:[]});}return r.fallback();
++          });
++          await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/user_events",r=>{
++            const req=r.request(),v=req.method()==="POST"?req.postDataJSON():null;
++            if(v?.event_type==="shop_click"){assert.equal(v.user_id,commerceBuyerId);assert.equal(v.product_id,publishedSellerListingId);buyerAttempts++;return r.fulfill({status:201,body:""});}return r.fallback();
++          });
++          await button("Save product").press("Enter");await button("Remove saved product").waitFor();await page.reload();await button("Remove saved product").waitFor();
++          await visibleText("Product named by creator: CleanView Compact Upright Vacuum 3508").waitFor();await visibleText("Optional product source").waitFor();await visibleText("External site: www.bissell.com").waitFor();
++          assert.equal(buyerAttempts,0);assert.equal(state.shopClicks+state.commerceBuyerShopClicks,0);
++          await page.evaluate(()=>{globalThis.__bissellSourceOpens=[];window.open=url=>{globalThis.__bissellSourceOpens.push(String(url));return null;};});
++          const clicked=page.waitForResponse(r=>r.url()===origin+"/rest/v1/user_events"&&r.request().method()==="POST"&&r.request().postDataJSON().event_type==="shop_click");
++          await button("Open Link").press("Enter");await clicked;assert.deepEqual(await page.evaluate(()=>globalThis.__bissellSourceOpens),[expectedUrl]);
++          assert.equal(buyerAttempts,1);assert.equal(buyerSaves,1);assert.equal(state.commerceBuyerSignIns,1);assert.deepEqual([uploads,posts,moderation,publishWrites],[1,1,1,0]);
++        }
++        assert.deepEqual(failures,[]);completeCreatorEndpoint(officialPageMode);return;
++      }
+       if(officialPageMode==="home-kitchen"||officialPageMode==="home-kitchen-off"){
+         const on=officialPageMode==="home-kitchen",button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true}),text="Synthetic kitchen appliance photo";
+         const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}),search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index 469b2e5f..be454d37 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -7,8 +7,8 @@ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,412);
+- assert.equal(new Set(rows.map(r=>r.url)).size,412);
++ assert.equal(rows.length,418);
++ assert.equal(new Set(rows.map(r=>r.url)).size,418);
+  for(const r of rows){
+    const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="accessories"||r.category==="shoes"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"||r.brand==="valve"||r.brand==="steelcase"||r.brand==="coleman"||r.brand==="msr"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+@@ -180,7 +180,7 @@ test("Rogue Fitness source choices require exact reviewed parent, not finish, cu
+ });
+ 
+ test("Home maker references keep specific kitchen and furniture choices separate",()=>{
+- const home=rows.filter(r=>r.category==="home");assert.equal(home.length,90);
++ const home=rows.filter(r=>r.category==="home");assert.equal(home.length,96);
+  for(const r of home){
+   const b=brand(r),p=product(r);
+   assert.equal(officialProductSource(b,p),r.url);
+@@ -519,3 +519,16 @@ test("eight tent pages require exact explicit parent selection, never inferred p
+  }
+  assert.equal(get("msr-hubba-hubba-2"),undefined);
+ });
++
++test("six exact BISSELL model pages require manually confirmed parent, never a guessed variant or canonical identity",()=>{
++ const cohort=rows.filter(r=>r.brand==="bissell");
++ assert.deepEqual(cohort.map(r=>r.model),["3508","3437F","3313","2998","3534","3836"]);
++ for(const r of cohort){
++  const b=brand(r),p=product(r),other=cohort.find(x=>x!==r);
++  assert.equal(officialProductSource(b,p),r.url);
++  assert.equal(reviewedSourceForDifferentProduct(r.url,other.url),true);
++  for(const changed of [{...p,key:other.key},{...p,model:p.model+"X"},{...p,name:p.name+" Blue"},{...p,category:"electronics"},{...p,barcodeVariant:{id:"fixture",name:"Pet bundle"}}])assert.equal(officialProductSource(b,changed),null);
++  assert.equal(officialProductSource({...b,name:"Shark"},p),null);
++  assert.equal(officialProductSource({...b,id:"90000000-0000-4000-8000-000000000001"},{...p,id:"90000000-0000-4000-8000-000000000002",key:"90000000-0000-4000-8000-000000000002"}),null);
++ }
++});
+diff --git a/scripts/test-reviewed-brand-name-hints.mjs b/scripts/test-reviewed-brand-name-hints.mjs
+index a2242cb4..925e0680 100644
+--- a/scripts/test-reviewed-brand-name-hints.mjs
++++ b/scripts/test-reviewed-brand-name-hints.mjs
+@@ -12,7 +12,7 @@ test("137 manufacturer names have source evidence but no runtime URL, product or
+  assert.deepEqual(roster,sources.map(r=>({slug:"name-hint-"+r.slug,name:r.name})));
+  const catalogRows=[...brands,...food.brands].map(r=>({...r,id:null}));
+  const occupied=new Set(catalogRows.map(r=>key(r.name)));
+- const promoted=new Set(["Harley-Davidson","Indian Motorcycle","Triumph Motorcycles","Arctic Cat","Ski-Doo","Polaris","Dickies","Ralph Lauren","L.L.Bean","REI Co-op","Buck Mason","Kawasaki","OtterBox","PowerBlock","Bowers & Wilkins","Klipsch","Bang & Olufsen","Hario","Hydro Flask","Nalgene","All-Clad","Lodge Cast Iron","Bialetti","Minn Kota","Ducati","Honda","TEKTON","GEARWRENCH","Owala","Everlane","Creality","Anycubic","ELEGOO","Original Prusa","Roland","KORG","Ibanez","Trek","Canyon"]);
++ const promoted=new Set(["BISSELL","Harley-Davidson","Indian Motorcycle","Triumph Motorcycles","Arctic Cat","Ski-Doo","Polaris","Dickies","Ralph Lauren","L.L.Bean","REI Co-op","Buck Mason","Kawasaki","OtterBox","PowerBlock","Bowers & Wilkins","Klipsch","Bang & Olufsen","Hario","Hydro Flask","Nalgene","All-Clad","Lodge Cast Iron","Bialetti","Minn Kota","Ducati","Honda","TEKTON","GEARWRENCH","Owala","Everlane","Creality","Anycubic","ELEGOO","Original Prusa","Roland","KORG","Ibanez","Trek","Canyon"]);
+  assert.equal(new Set(roster.map(r=>key(r.name))).size,137);
+  for(const row of roster){
+   assert.equal(occupied.has(key(row.name)),promoted.has(row.name));
