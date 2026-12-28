@@ -1,0 +1,88 @@
+{
+  "sourceCommit": "95c9907e51d59e76a3166200267de724f944bae2",
+  "baseSource": "21161ef833a984a21995da8f2bda1cbe6d301152",
+  "baseOverlaySha256": "b6d75d60183b82dc1981c85dbd2899fd25b5cdb512cd8e0a8e134078da20445f",
+  "patchSha256": "a8cd9aa3b4817d957a39ade462dd90c2ff163a79b291642b2ee51ce45ec3b78c",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "994b3736afa55b7a3415d18c8c19caebcf5020bc4b7abbbb6f741c3c4851dff2",
+      "afterSha256": "e966e4f9ff4dc45eff630926492cd3828b74131fec6a7d2803e30030b7ab1dc9"
+    },
+    {
+      "path": "docs/reviewed-beverage-refrigerator-models.md",
+      "beforeSha256": "f3d22ee6b96dead11334e0ea83e4cd457c2be109045127c735e28fb4bfd04331",
+      "afterSha256": "4ef1fb29bb8999cddd93c299403f61e425b57d186a2bfad408cfc34fbcc0af63"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "3b203dcd779a08ab43d0a345daace4bb9a0ceeb541562dda854adf1afb9af935",
+      "afterSha256": "06889c81ce2b5972563d3f50f01a2afda9c0ea1d91dcccb536387f85ea5b5d4a"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "97388e26eb036aafd67e83f807b54359827e352e454666e5c85497340bf47275",
+      "afterSha256": "b2bb32b56b48c03e6686372a307cecd4e429db8ef9074972a05d66ad2c277d08"
+    },
+    {
+      "path": "lib/reviewedOfficialReferenceHolds.json",
+      "beforeSha256": "be805e4ca9c0b452f4fed7b214f219e21dbb4981ca2684ea74dc0bb1c4328fd5",
+      "afterSha256": "c4f9915461b79001d57e8416d040781333522c2b8ce22c41dbdfdb70b5bea7a8"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "acb113ad081c49a174990432feaaaf9c0752705276a1a53a2bd488686b43fab7",
+      "afterSha256": "d883cd76fac3cb12200f56fadc7c787766f71f55bc283097675421a13d65177c"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "3dbbd487b30b9ed6849b7d41317b0c746426c133239e9b5c32a0663b2473367b",
+      "afterSha256": "cc11fd62c332ec67cae510210fa4c8f0936d503ec2aa94b385941e214a9259fa"
+    },
+    {
+      "path": "scripts/report-official-reference-coverage.mjs",
+      "beforeSha256": "337b5b25c517d80df14c157bd688251ad0a41ecf508871edf8774ea0312d9be5",
+      "afterSha256": "1d1df466c44267aa373465e23af4dea93bf2cfee184d47bdc777223fd47f40ac"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "ee65ac1c748184e21b739761f25d2ab079afef82d6813fbea67e0763fb28f025",
+      "afterSha256": "e5062bc28d4adf204eb4bcc2213bd72fe49015990fddb6df8d26e1f3f4a038c7"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "968a0e0e8e89cd1d9ce188dbfbd4c83978b7bce0ed2c460928d40f9c7609b50e",
+      "afterSha256": "da34e1cb3256ede3894db2f3dde19d1e4e5257217df7c250d67e36b39896adc9"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "fe13311a814a89870007c9b503d6e7bccfb53d5872d9ab0875665488e2c1aad0",
+      "afterSha256": "9f320dd4716682e22bc80293911d50cdedbce1dc60613287d1d1efd0ccdbbbbf"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "daa3ac9e6d5a6e0ff7df0785d38e87e220409cbc689a163504aa9d868c524abb",
+      "afterSha256": "7df336faac0cdfe7d7d7004b6fa754320e2e4c01f984f2b741a548f8d9667c4b"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "18d05a4855d6e17c5cef16a57e25237c0b71d7e2cc9d1d2890362f8cc7c437f3",
+      "afterSha256": "a8ad8e326bcc59e74dc05bac61a212bf3dbf36f6a7c84b5bfe727a2d73d131cb"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "f7b22135eea08b1637bdc7ae0a21e32f845832674d26066060f72f2fe68f506e",
+      "afterSha256": "8a39d5b567b8fe797f961b576280d99781898419bddbf6c17e99845b3f098e7e"
+    },
+    {
+      "path": "scripts/test-reviewed-beverage-refrigerator-catalog.mjs",
+      "beforeSha256": "c807ca086c0d95402dd2f2e563e4faa5282e8203e9462dc4379a9ce1c0c4790a",
+      "afterSha256": "b6d4da9a4cec676b9087077d3919fc41bc66d6f4bf65c48feedc38f3bee38553"
+    },
+    {
+      "path": "scripts/test-reviewed-home-kitchen-catalog.mjs",
+      "beforeSha256": "d7720fe65f9ae1a1703d2ddf9d4b13e636bcbcfce4f1488ae9fa5c863c923088",
+      "afterSha256": "bd26d0f59c639996fd68cac2e911335e5e6b1586e3009385ef61dc56d62554a9"
+    }
+  ]
+}
