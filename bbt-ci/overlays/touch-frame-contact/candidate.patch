@@ -1,0 +1,250 @@
+diff --git a/components/WebLocalLabelCrop.tsx b/components/WebLocalLabelCrop.tsx
+index 0e1ef0e8cd9118c671175fa8a3b481e8dc78fed4..33aa288ed8afeb772898a82e84abbf3167a59b7a 100644
+--- a/components/WebLocalLabelCrop.tsx
++++ b/components/WebLocalLabelCrop.tsx
+@@ -4,6 +4,7 @@ import {useAppearance} from "../hooks/PenchantAppearance";
+ import {darkPalette} from "../lib/penchantAppearance";
+ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+ import {createWebCropButtonContact} from "../lib/webCropButtonContact";
++import {createWebCropFrameContact} from "../lib/webCropFrameContact";
+ import { canPreviewLabelCrop, cropLocalWebLabel, suggestLocalProductCrop, DEFAULT_WEB_LABEL_CROP, normalizeWebLabelCrop, LOCAL_WEB_LABEL_ORIENTATION_REVIEW, LOCAL_PADDED_CURVED_LABEL_REVIEW, rotateLabelQuarterTurns, type LabelQuarterTurns, type WebLabelCrop } from "../lib/cropLocalWebLabel";
+ 
+ import {suggestLocalPrintedInkFrame} from "../lib/localPrintedInkFrame";
+@@ -35,18 +36,18 @@ export function WebLocalLabelCrop({ photo, purpose="label", disabled, onInvalida
+   const adjusted=useRef(false);
+   const [suggested,setSuggested]=useState(false);
+   const [inkFraming,setInkFraming]=useState<"idle"|"finding"|"found"|"none">("idle");
+-  const from = useRef<{ x: number; y: number } | null>(null);
++  const frameContact=useRef(createWebCropFrameContact());
+   const readContact=useRef(createWebCropButtonContact());
+   const readScope=useMemo(()=>({}),[photo,area,turns,purpose,tightLine]);
+   const canRead=!disabled&&stage==="ready";
+   useLayoutEffect(()=>{
+-    const contact=readContact.current;contact.show(readScope,canRead);
+-    return()=>contact.retire(readScope);
++    const contact=readContact.current,frame=frameContact.current;contact.show(readScope,canRead);frame.show(readScope,canRead);
++    return()=>{contact.retire(readScope);frame.retire(readScope);};
+   },[readScope,canRead]);
+   useEffect(()=>{
+     // A second contact, page transition or lost focus retires the first.
+     // Do not prevent scrolling or consume events outside these controls.
+-    const contact=readContact.current,cancel=()=>contact.cancel();
++    const contact=readContact.current,frame=frameContact.current,cancel=()=>{contact.cancel();frame.cancel();};
+     const hidden=()=>{if(document.hidden)cancel();};
+     document.addEventListener("pointerdown",cancel,true);
+     document.addEventListener("pointercancel",cancel,true);
+@@ -54,7 +55,7 @@ export function WebLocalLabelCrop({ photo, purpose="label", disabled, onInvalida
+     window.addEventListener("blur",cancel);window.addEventListener("pagehide",cancel);
+     return()=>{document.removeEventListener("pointerdown",cancel,true);document.removeEventListener("pointercancel",cancel,true);document.removeEventListener("visibilitychange",hidden);window.removeEventListener("blur",cancel);window.removeEventListener("pagehide",cancel);cancel();};
+   },[]);
+-  const bindReadButton=(key:string,activate:()=>void)=>{
++  const bindCropControl=(key:string,activate:()=>void)=>{
+     const contact=readContact.current;
+     const p=(event:React.PointerEvent<HTMLButtonElement>)=>({id:event.pointerId,kind:event.pointerType,primary:event.isPrimary,button:event.button,point:{x:event.clientX,y:event.clientY}});
+     return {
+@@ -164,21 +165,15 @@ export function WebLocalLabelCrop({ photo, purpose="label", disabled, onInvalida
+       {preview && (
+         <div style={{ position: "relative", maxWidth: 480, touchAction: "none" }}
+           onPointerDown={(event) => {
+-            if (disabled || stage !== "ready" || !event.isPrimary || event.button !== 0) return;
++            if (!canRead || document.hidden || !frameContact.current.begin(readScope,event.pointerId,event.isPrimary,event.button,point(event))) return;
+             if(framingEnabled)adjusted.current=true;
+-            from.current = point(event);
+             try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* percentage controls still work */ }
+           }}
+-          onPointerCancel={() => { from.current = null; }}
++          onPointerCancel={() => frameContact.current.cancel()}
++          onLostPointerCapture={()=>frameContact.current.cancel()}
+           onPointerUp={(event) => {
+-            const start = from.current;
+-            from.current = null;
+-            if (!start) return;
+-            const end = point(event);
+-            const width = Math.abs(end.x - start.x), height = Math.abs(end.y - start.y);
+-            if (width >= 12 && height >= minHeight) update({
+-              left: Math.min(start.x, end.x), top: Math.min(start.y, end.y), width, height,
+-            });
++            const next=frameContact.current.release(readScope,event.pointerId,point(event),minHeight);
++            if(next&&canRead&&!document.hidden)update(next);
+           }}>
+           <img alt={product?"Your post photo with the selected product crop":"Your post photo with the selected label crop"} src={preview} draggable={false} onError={()=>setStage("unavailable")}
+             style={{ display: "block", width: "100%", height: "auto", pointerEvents: "none" }} />
+@@ -194,7 +189,7 @@ export function WebLocalLabelCrop({ photo, purpose="label", disabled, onInvalida
+       {framingEnabled&&stage==="ready"&&<fieldset style={{margin:"8px 0",padding:8,border:"1px solid "+(dark?darkPalette.border:"#bec9b9")}} disabled={disabled}>
+         <legend>Quick framing (never scans automatically)</legend>
+         {labelFramePresets.map(preset=><button key={preset.id} type="button" style={controlStyle}
+-          onClick={()=>update(preset.area)} aria-label={preset.name}>{preset.name}</button>)}
++          {...bindCropControl("preset-"+preset.id,()=>update(preset.area))} aria-label={preset.name}>{preset.name}</button>)}
+       </fieldset>}
+       {stage === "opening" && <p role="status">Opening a local preview…</p>}
+       {inkFraming==="finding"&&<p role="status">Finding a local colored line…</p>}
+@@ -217,14 +212,14 @@ export function WebLocalLabelCrop({ photo, purpose="label", disabled, onInvalida
+       {orientationEnabled&&(stage==="ready"||stage==="cropping")&&<div style={{margin:"8px 0"}}>
+         <p role="status" style={{margin:"4px 0"}}>Label scan orientation: {turns*90}°{turns===0?" (original)":""}. The post photo stays unchanged.</p>
+         <button type="button" disabled={disabled||stage!=="ready"} aria-label="Rotate cropped label clockwise 90 degrees"
+-          onClick={()=>{if(action.current||disabled||stage!=="ready")return;onInvalidate();setInkFraming("idle");setTurns(t=>rotateLabelQuarterTurns(t,1));}}
++          {...bindCropControl("rotate-right",()=>{if(action.current||disabled||stage!=="ready")return;onInvalidate();setInkFraming("idle");setTurns(t=>rotateLabelQuarterTurns(t,1));})}
+           style={controlStyle}>Rotate right</button>
+         <button type="button" disabled={disabled||stage!=="ready"} aria-label="Rotate cropped label counterclockwise 90 degrees"
+-          onClick={()=>{if(action.current||disabled||stage!=="ready")return;onInvalidate();setInkFraming("idle");setTurns(t=>rotateLabelQuarterTurns(t,-1));}}
++          {...bindCropControl("rotate-left",()=>{if(action.current||disabled||stage!=="ready")return;onInvalidate();setInkFraming("idle");setTurns(t=>rotateLabelQuarterTurns(t,-1));})}
+           style={controlStyle}>Rotate left</button>
+       </div>}
+       <button type="button" disabled={disabled || stage !== "ready"}
+-        {...bindReadButton("read",()=>void readCrop())} style={{...controlStyle,touchAction:"manipulation"}}>
++        {...bindCropControl("read",()=>void readCrop())} style={{...controlStyle,touchAction:"manipulation"}}>
+         {stage === "cropping" ? "Preparing your crop…" : product?"Match this product crop privately":"Read this label crop privately"}
+       </button>
+       {!product&&onReadInk&&stage==="ready"&&<fieldset style={{margin:"8px 0",padding:8,border:"1px solid "+(dark?darkPalette.border:"#bec9b9")}} disabled={disabled}>
+@@ -232,13 +227,13 @@ export function WebLocalLabelCrop({ photo, purpose="label", disabled, onInvalida
+         {tightLine&&turns===0&&<div style={{marginBottom:8}}>
+           <p style={{margin:"4px 0",fontSize:14}}>Find a colored line to suggest its frame, without reading the photo yet.</p>
+           {(["red","green","blue"] as const).map(ink=><button key={"frame-"+ink} type="button" style={controlStyle}
+-            aria-label={"Find "+ink+" ink line"} onClick={()=>void findInkFrame(ink)}>Find {ink} line</button>)}
++            aria-label={"Find "+ink+" ink line"} {...bindCropControl("frame-ink-"+ink,()=>void findInkFrame(ink))}>Find {ink} line</button>)}
+         </div>}
+         {tightLine&&inkFraming==="found"&&<p role="status">Suggested colored line. Check the frame before reading.</p>}
+         {tightLine&&inkFraming==="none"&&<p role="status">No clear colored line found. Frame the printed name manually.</p>}
+         <p style={{margin:"4px 0 8px",fontSize:14}}>{tightLine?"Frame one printed name tightly, including its entire visible line, then choose the ink color. A brand may be suggested for confirmation, never a product.":"Frame the printed name, then choose the ink color. This may suggest a brand for you to confirm, not a product."}</p>
+         {(["red","green","blue"] as const).map(ink=><button key={ink} type="button" style={controlStyle}
+-          aria-label={"Check curved label with "+ink+" ink"} {...bindReadButton("read-ink-"+ink,()=>void readCrop(ink))}>Check {ink} ink</button>)}
++          aria-label={"Check curved label with "+ink+" ink"} {...bindCropControl("read-ink-"+ink,()=>void readCrop(ink))}>Check {ink} ink</button>)}
+       </fieldset>}
+     </section>
+   );
+diff --git a/lib/webCropFrameContact.ts b/lib/webCropFrameContact.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..085a3865db410bd487f2213a0f4e54f584cf896f
+--- /dev/null
++++ b/lib/webCropFrameContact.ts
+@@ -0,0 +1,28 @@
++type Point={x:number;y:number};
++type Frame={left:number;top:number;width:number;height:number};
++const valid=(p:Point)=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.x<=100&&p.y>=0&&p.y<=100;
++// A frame drag only belongs to the exact visible photo and current area.
++// Replacing a photo, changing its orientation, a second contact or any
++// cancellation retires the old physical gesture before it can change a newer crop.
++export function createWebCropFrameContact(){
++ let current:object|null=null,held:{scope:object;id:number;start:Point}|null=null;
++ const cancel=()=>{held=null;};
++ return {
++  show(scope:object,eligible:boolean){const next=eligible?scope:null;if(next!==current)cancel();current=next;},
++  retire(scope:object){if(current===scope){current=null;cancel();}},
++  cancel,
++  begin(scope:object,id:number,primary:boolean,button:number,start:Point){
++   cancel();
++   if(current!==scope||!primary||button!==0||!Number.isInteger(id)||!valid(start))return false;
++   held={scope,id,start};return true;
++  },
++  release(scope:object,id:number,end:Point,minHeight:number):Frame|null{
++   const start=held?.scope===scope&&held.id===id&&current===scope?held.start:null;
++   cancel();
++   if(!start||!valid(end)||![8,12].includes(minHeight))return null;
++   const width=Math.abs(end.x-start.x),height=Math.abs(end.y-start.y);
++   if(width<12||height<minHeight)return null;
++   return {left:Math.min(start.x,end.x),top:Math.min(start.y,end.y),width,height};
++  }
++ };
++}
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 1bff0b471e5182e44e078a8b0fffd5738143dae8..444d53a9ef4cba4c30803b25e00927dc4d1c7dcd 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1331,6 +1331,7 @@ const baseSuites = Object.freeze({
+   compactLocalLabelRecoveryOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_COMPACT_LOCAL_LABEL_RECOVERY:"off",PENCHANT_SMOKE_LOCAL_LABEL_FRAME_HINTS:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   localLabelCropControlsDark:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL_CROP:"1",PENCHANT_SMOKE_LOCAL_LABEL_FRAME_HINTS:"on",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_LABEL_CROP_CONTROL_THEME:"dark",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   localLabelCropControlsLight:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL_CROP:"1",PENCHANT_SMOKE_LOCAL_LABEL_FRAME_HINTS:"on",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_LABEL_CROP_CONTROL_THEME:"light",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  studioLocalWebLabelTouchFrameControls:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL_CROP:"1",PENCHANT_SMOKE_LOCAL_LABEL_FRAME_HINTS:"on",PENCHANT_SMOKE_LABEL_ORIENTATION:"crop",PENCHANT_SMOKE_TOUCH_FRAME_CONTROLS:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   localLabelFrameHintsOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL_CROP:"1",PENCHANT_SMOKE_LOCAL_LABEL_FRAME_HINTS:"on",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   localLabelFrameHintsOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL_CROP:"1",PENCHANT_SMOKE_LOCAL_LABEL_FRAME_HINTS:"off",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   localLabelOrientationCrop:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL_CROP:"1",PENCHANT_SMOKE_LABEL_ORIENTATION:"crop",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index f994dacd678cfbc35a89aebff00ea352c161d693..957628809733d6d313b90c1f1aa50d80cad5d30b 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -22359,6 +22359,38 @@ test(discoveryPhotoRecovery
+             await suggested.waitFor();
+             const initial=await values();assert.ok(initial[0]>=17&&initial[0]<=23&&initial[1]>=12&&initial[1]<=18&&initial[2]>=56&&initial[2]<=64&&initial[3]>=66&&initial[3]<=74,JSON.stringify(initial));
+             assert.equal(state.syntheticLocalLabelRequests?.length??0,0);
++            if(process.env.PENCHANT_SMOKE_TOUCH_FRAME_CONTROLS==="1"){
++              const cdp=await context.newCDPSession(page);
++              const right=crop.getByRole("button",{name:"Rotate cropped label clockwise 90 degrees",exact:true});
++              const left=crop.getByRole("button",{name:"Rotate cropped label counterclockwise 90 degrees",exact:true});
++              await wide.tap();assert.deepEqual(await values(),[15,34,70,32]);assert.equal(await suggested.count(),0);
++              await full.tap();assert.deepEqual(await values(),[0,0,100,100]);
++              await right.tap();await crop.getByText(/Label scan orientation: 90°/).waitFor();
++              await left.tap();await crop.getByText(/Label scan orientation: 0°/).waitFor();
++              assert.equal(state.syntheticLocalLabelRequests?.length??0,0);
++              const image=crop.getByRole("img",{name:"Your post photo with the selected label crop",exact:true});
++              await image.scrollIntoViewIfNeeded();
++              const box=await image.boundingBox();assert.ok(box&&box.width>100&&box.height>45);
++              const point=(fx,fy)=>({x:Math.round(box.x+box.width*fx),y:Math.round(box.y+box.height*fy),id:7});
++              await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[point(.04,.12)]});
++              await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[point(.45,.70)]});
++              // Replace the photo by keyboard while the old physical frame
++              // contact is still held. It must not update the new photo frame.
++              const busy=Buffer.from(await page.evaluate(()=>{
++                const c=document.createElement("canvas");c.width=1080;c.height=720;const g=c.getContext("2d");
++                for(let y=0;y<720;y+=24)for(let x=0;x<1080;x+=24){g.fillStyle=((x/24+y/24)%2)?"#18396a":"#d4b643";g.fillRect(x,y,24,24);}
++                return c.toDataURL("image/jpeg",.92).split(",")[1];
++              }),"base64");
++              const [next]=await Promise.all([page.waitForEvent("filechooser"),page.getByRole("button",{name:"Change photo",exact:true}).press("Enter")]);
++              await next.setFiles({name:"fixture-touch-frame-replaced.jpg",mimeType:"image/jpeg",buffer:busy});await crop.waitFor({state:"hidden"});
++              await page.getByRole("button",{name:"Crop a label from this photo",exact:true}).press("Enter");await wide.waitFor();
++              const fresh=await values();
++              await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
++              assert.deepEqual(await values(),fresh,"old physical drag cannot change replacement frame");
++              await wide.tap();assert.deepEqual(await values(),[15,34,70,32]);assert.equal(await suggested.count(),0);
++              assert.equal(state.syntheticLocalLabelRequests?.length??0,0);assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),postTitle);
++              assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;
++            }
+             await wide.press("Enter");assert.deepEqual(await values(),[15,34,70,32]);assert.equal(await suggested.count(),0);
+             await full.press("Enter");assert.deepEqual(await values(),[0,0,100,100]);assert.equal(await suggested.count(),0);
+             await crop.getByRole("button",{name:"Centered tall label",exact:true}).press("Enter");
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index 30e33e5e3b76717cba3f962450849709236e4849..18c987c27e2982ae548e634c6e480e08d8f03860 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1844,3 +1844,10 @@ test("typed heater creator/viewer suites isolate each leaf without recognition o
+   assert.equal(e.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES,"garage-seal-no-source");
+  }
+ });
++
++test("touch frame controls fixture explicitly requires local framing and orientation, never auto-read or hosted access",()=>{
++ const e=environmentForCheck({EXPO_PUBLIC_SUPABASE_URL:"hosted",PENCHANT_SMOKE_TOUCH_FRAME_CONTROLS:"hostile"},"studioLocalWebLabelTouchFrameControls");
++ assert.equal(e.EXPO_PUBLIC_SUPABASE_URL,undefined);assert.equal(e.PENCHANT_SMOKE_TOUCH_FRAME_CONTROLS,"1");
++ assert.equal(e.PENCHANT_SMOKE_LOCAL_LABEL_FRAME_HINTS,"on");assert.equal(e.PENCHANT_SMOKE_LABEL_ORIENTATION,"crop");
++ assert.equal(e.PENCHANT_SMOKE_LOCAL_WEB_LABEL_CROP,"1");assert.equal(e.PENCHANT_SMOKE_RECOVERED_AUTO_LABEL,undefined);
++});
+diff --git a/scripts/test-web-crop-frame-contact.mjs b/scripts/test-web-crop-frame-contact.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..e0c36dc6c90fffabd08c5d67bfdc2fcc269d352c
+--- /dev/null
++++ b/scripts/test-web-crop-frame-contact.mjs
+@@ -0,0 +1,26 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {createWebCropFrameContact} from "../lib/webCropFrameContact.ts";
++const a={x:12,y:16},b={x:70,y:80};
++test("a current single primary drag produces only a bounded region and never an upload/read",()=>{
++ const f=createWebCropFrameContact(),scope={};f.show(scope,true);
++ assert.equal(f.begin(scope,1,true,0,a),true);
++ assert.deepEqual(f.release(scope,1,b,12),{left:12,top:16,width:58,height:64});
++ assert.equal(f.release(scope,1,b,12),null);
++ f.begin(scope,2,true,0,b);assert.deepEqual(f.release(scope,2,a,12),{left:12,top:16,width:58,height:64});
++ f.begin(scope,2,true,0,a);assert.equal(f.release(scope,2,{x:70,y:25},12),null);
++ f.begin(scope,2,true,0,a);assert.deepEqual(f.release(scope,2,{x:70,y:25},8),{left:12,top:16,width:58,height:9});
++});
++test("drag scope is exact and cancellation, wrong pointer, lost eligibility or replacement cannot change a different region",()=>{
++ const f=createWebCropFrameContact(),one={},two={};f.show(one,true);
++ for(const attempt of [
++  ()=>{f.cancel();return f.release(one,1,b,12);},
++  ()=>f.release(one,2,b,12),
++  ()=>{f.retire(one);return f.release(one,1,b,12);},
++  ()=>{f.show(two,true);return f.release(two,1,b,12);},
++  ()=>{f.show(one,false);return f.release(one,1,b,12);},
++  ()=>{f.begin(one,2,false,0,a);return f.release(one,1,b,12);},
++  ()=>f.release(one,1,{x:NaN,y:70},12),
++ ]){f.show(one,true);assert.equal(f.begin(one,1,true,0,a),true);assert.equal(attempt(),null);}
++ f.show(two,true);assert.ok(f.begin(two,3,true,0,a));assert.ok(f.release(two,3,b,12));
++});

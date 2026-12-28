@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 382,
+    "name": "Exact crop frame touch controls and replacement",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/touch-frame-contact\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"03f1575dc479b3c1b7d711733fe2cb15f8bf4d90\" and m[\"baseSource\"]==\"f120bb13c3aaa27f3da7abd3989289945909c80a\"\nassert m[\"baseOverlaySha256\"]==\"bb0d4328b22feeac4c90a2cc2cd149f2da2bc686c30f9b364cac67e8aedd31e9\"\nassert len(m[\"files\"])==6 and sha(patch)==m[\"patchSha256\"]==\"7c3bbe6608829e755ae08d2af819700202443e8b6b125860e14d5e5e54d21058\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact Exact crop frame touch controls and replacement overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "f17d56e580a36aeae9dfb72d74bcec984c7c3f7414637d90f82e404f63cc0d69"
+  }
+]

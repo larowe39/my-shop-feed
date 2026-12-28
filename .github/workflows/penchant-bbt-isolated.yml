@@ -22,23 +22,23 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact touch crop activation cancellation replacement and compatibility click Chromium
+          - group: Touch presets rotation held frame replacement Chromium
+            engine: chromium
+            mode: app
+            suites: "studioLocalWebLabelTouchFrameControls"
+          - group: Existing exact touch crop read replacement Chromium
             engine: chromium
             mode: app
             suites: "studioLocalWebLabelTouchCropReplacement"
-          - group: Mouse full crop and keyboard orientation Chromium
+          - group: Keyboard frame and orientation and control appearance Chromium
             engine: chromium
             mode: app
-            suites: "studioLocalWebLabelCropKeepsOriginalPhoto localLabelOrientationCrop"
-          - group: Direct crop creator viewer WebKit
+            suites: "localLabelFrameHintsOn localLabelOrientationCrop localLabelCropControlsDark localLabelCropControlsLight"
+          - group: WebKit direct crop original photo viewer
             engine: webkit-container
             mode: app
             suites: "webkitDirectCropCreatorViewer"
-          - group: Explicit label timeout and retirement bounded Chromium
-            engine: chromium
-            mode: app
-            suites: "studioLocalWebLabelTimeoutAndManualRecovery studioLocalWebLabelRetiresOnEdit"
-          - group: Touch contact and safe recognition policies
+          - group: Exact frame contact and local crop policies
             engine: none
             mode: policy
             suites: ""
@@ -50,11 +50,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 381 exact pinned synthetic source verifications
+      - name: Replay 382 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 a888cff831cadca7c46d67409aab206cc9f25f7357126ed3cf42f0ed80063e9e --count 381
+          python3 bbt-ci/replay/replay.py --sha256 d0ae805663f672b32c09f5bd2e0f198cd0426f92f6d1421b883949704087a08c --count 382
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -75,7 +75,7 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-web-crop-button-contact.mjs scripts/test-bounded-fixture-signal.mjs scripts/test-local-web-label-crop.mjs scripts/test-pilot-regressions.mjs scripts/test-local-recognition-choice-contact.mjs scripts/test-assess-private-pilot-evidence.mjs
+          node --test scripts/test-web-crop-frame-contact.mjs scripts/test-web-crop-button-contact.mjs scripts/test-bounded-fixture-signal.mjs scripts/test-local-web-label-crop.mjs scripts/test-pilot-regressions.mjs scripts/test-local-recognition-choice-contact.mjs scripts/test-assess-private-pilot-evidence.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
