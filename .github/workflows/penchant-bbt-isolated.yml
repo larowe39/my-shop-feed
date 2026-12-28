@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Oversized discovery continuation and prior withheld lookahead Chromium
+          - group: Oversized older name recovery and Fashion funnel Chromium
             engine: chromium
             mode: app
-            suites: --suite pagedDiscoverOversizedContinuation --suite pagedDiscoverWithheldLookahead
-          - group: Invalid UTF-8 discovery continuation and prior duplicate WebKit
+            suites: --suite olderProductLabelOversizedRecovery --suite sourceReviewedDickiesFashionFunnel
+          - group: Invalid UTF-8 older name recovery and canonical Home WebKit
             engine: webkit
             mode: app
-            suites: --suite webkitPagedDiscoverInvalidUtf8Continuation --suite webkitPagedDiscoverWithheldDuplicate
-          - group: Bounded discovery continuation and linked search policies
+            suites: --suite webkitOlderProductLabelInvalidUtf8Recovery --suite webkitKeurigHomeCreatorOn
+          - group: Bounded older product labels and exact category facet policies
             engine: none
             mode: policy
             suites: ""
@@ -45,11 +45,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 233 exact pinned synthetic source verifications
+      - name: Replay 234 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 d51b97cb758c92df479291b66d58cb915f5a34351f69857a865ddc9e6d7b5b2d --count 233
+          python3 bbt-ci/replay/replay.py --sha256 0e43b49d87602e7fdcf3a766d6e5318e42ed56ede4ab5e3680980eb1b9909ff5 --count 234
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -70,11 +70,11 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-discovery-catalog-page-adapter.mjs scripts/test-discovery-catalog-page-flow.mjs scripts/test-discovery-catalog-page-query.mjs scripts/test-discovery-catalog-cursor.mjs scripts/test-owner-bound-search-terms.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
+          node --test scripts/test-owner-bound-category-facets.mjs scripts/test-older-public-photo-label-hydration.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
           node scripts/validate-catalog-data.js
           node scripts/reviewed-catalog-baseline.mjs --check
           npx --no-install tsc --noEmit
-      - name: Verify actual discovery wall continuation and cursor retry
+      - name: Verify actual older name recovery and category funnel
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
@@ -98,4 +98,4 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install expo export --platform ios --platform android --dump-sourcemap --output-dir "$RUNNER_TEMP/penchant-native"
-          node scripts/verify-native-export-sources.mjs "$RUNNER_TEMP/penchant-native" lib/discoveryCatalogPageAdapter.ts lib/ownerBoundSearchTerms.ts lib/boundedPhotoJsonResponse.ts
+          node scripts/verify-native-export-sources.mjs "$RUNNER_TEMP/penchant-native" lib/olderPublicPhotoLabelHydration.ts lib/ownerBoundCategoryFacets.ts lib/boundedPhotoJsonResponse.ts

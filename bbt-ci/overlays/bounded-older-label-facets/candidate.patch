@@ -1,0 +1,151 @@
+diff --git a/lib/olderPublicPhotoLabelHydration.ts b/lib/olderPublicPhotoLabelHydration.ts
+index f76f8ad..d65537e 100644
+--- a/lib/olderPublicPhotoLabelHydration.ts
++++ b/lib/olderPublicPhotoLabelHydration.ts
+@@ -1,3 +1,4 @@
++import {boundedPhotoJsonResponse,PHOTO_METADATA_MAX_BYTES} from "./boundedPhotoJsonResponse.ts";
+ // Source-only, bounded optional label hydration for a page the current
+ // signed-in viewer has already been allowed to see. Does not widen search,
+ // contact a server, change cursor order, or read a private photo label.
+@@ -127,8 +128,8 @@ export async function readOlderPublicPhotoLabels(options:{
+   const response=await (options.request??fetch)(url,{method:"GET",credentials:"omit",redirect:"error",cache:"no-store",signal,
+     headers:{apikey:options.publicKey,authorization:"Bearer "+sessionMarker,accept:"application/json"}});
+   if(!await current())return {state:"stale"};
+-  if(!response.ok)return {state:"unavailable"};
+-  const raw:unknown=await response.json();
++  if(!response.ok){void response.body?.cancel?.().catch(()=>{});return {state:"unavailable"};}
++  const raw:unknown=await boundedPhotoJsonResponse(response,PHOTO_METADATA_MAX_BYTES,signal,url.href);
+   if(!await current())return {state:"stale"};
+   const rows=currentRows();
+   if(!Array.isArray(rows)||rows.length>24||rows.some(row=>!object(row)||!catalogMarker(row))||new Set(rows.map(row=>catalogMarker(row)!.id)).size!==rows.length)return {state:"unavailable"};
+diff --git a/lib/ownerBoundCategoryFacets.ts b/lib/ownerBoundCategoryFacets.ts
+index 95e44d1..65f34ae 100644
+--- a/lib/ownerBoundCategoryFacets.ts
++++ b/lib/ownerBoundCategoryFacets.ts
+@@ -34,7 +34,7 @@ export function makeOwnerBoundFacetReader({endpoint,publicKey,viewerId,token,rea
+    const response=await request(url,{method:"GET",credentials:"omit",redirect:"error",signal,
+      headers:{apikey:publicKey,authorization:"Bearer "+token,accept:"application/json"}});
+    if(!response.ok)void response.body?.cancel?.().catch(()=>{});
+-   const data:unknown=response.ok?await boundedPhotoJsonResponse(response,DISCOVERY_METADATA_MAX_BYTES,signal):null;
++   const data:unknown=response.ok?await boundedPhotoJsonResponse(response,DISCOVERY_METADATA_MAX_BYTES,signal,url.href):null;
+    await check(signal);
+    return Array.isArray(data)&&data.length<=keys.length?data:null;
+   }catch(error){
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index a5dd236..25f1d65 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -19,6 +19,8 @@ const baseSuites = Object.freeze({
+   indexedPublicLabelSession:{PENCHANT_SMOKE_PUBLIC_LABEL_INDEX:"session",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   olderProductLabelSearch:{PENCHANT_SMOKE_OLDER_PRODUCT_LABELS:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitOlderProductLabelSearch:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_OLDER_PRODUCT_LABELS:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  olderProductLabelOversizedRecovery:{PENCHANT_SMOKE_OLDER_PRODUCT_LABELS:"oversized",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitOlderProductLabelInvalidUtf8Recovery:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_OLDER_PRODUCT_LABELS:"invalid-utf8",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   olderProductLabelSchemaRecovery:{PENCHANT_SMOKE_OLDER_PRODUCT_LABELS:"retry",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   olderProductLabelAccountRetirement:{PENCHANT_SMOKE_OLDER_PRODUCT_LABELS:"session",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   olderProductLabelSearchOff:{PENCHANT_SMOKE_OLDER_PRODUCT_LABELS:"off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 8b86b18..0e7947d 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -838,7 +838,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(["review","review-package","review-dewalt-package","review-milwaukee-package","review-knipex-part"].includes(workshopLabelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_WORKSHOP_LABEL_REVIEW:"1"}:{}),
+       ...(photoProductLabel?{EXPO_PUBLIC_PENCHANT_PHOTO_PRODUCT_LABEL:"1"}:{}),
+       ...((socketSetMode||["on","expanded-on"].includes(process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS)||(process.env.PENCHANT_SMOKE_MOTORCYCLE_STARTER==="1"||process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER==="1"||(process.env.PENCHANT_SMOKE_DICKIES_STARTER==="1"||process.env.PENCHANT_SMOKE_REP_STARTER==="1")))?{EXPO_PUBLIC_PENCHANT_LOCAL_BRAND_NAME_HINTS:"1"}:{}),
+-      ...(["on","retry","session"].includes(process.env.PENCHANT_SMOKE_OLDER_PRODUCT_LABELS)?{EXPO_PUBLIC_PENCHANT_OLDER_PUBLIC_PHOTO_LABELS:"1"}:{}),
++      ...(["on","retry","session","oversized","invalid-utf8"].includes(process.env.PENCHANT_SMOKE_OLDER_PRODUCT_LABELS)?{EXPO_PUBLIC_PENCHANT_OLDER_PUBLIC_PHOTO_LABELS:"1"}:{}),
+       ...(printedPairReview?{EXPO_PUBLIC_PENCHANT_LOCAL_PRINTED_PRODUCT_TEXT_REVIEW:"1"}:{}),
+       ...(printedExactMode?{EXPO_PUBLIC_PENCHANT_PRINTED_EXACT_CATALOG_REVIEW:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_DISCOVERY_PRACTICE==="on"?{EXPO_PUBLIC_PENCHANT_DISCOVERY_PRACTICE:"1"}:{}),
+@@ -4899,7 +4899,7 @@ test(discoveryPhotoRecovery
+       await page.getByRole("button",{name:"Clear search",exact:true}).press("Enter");await tile(same.title).waitFor();assert.equal(await tile(match.title).count(),0);assert.equal(state.saveWrites+state.likeWrites+state.shopClicks,0);assert.deepEqual(failures,[]);return;
+     }
+     if(process.env.PENCHANT_SMOKE_OLDER_PRODUCT_LABELS){
+-      const mode=process.env.PENCHANT_SMOKE_OLDER_PRODUCT_LABELS,on=mode!=="off",size=on?24:120;
++      const mode=process.env.PENCHANT_SMOKE_OLDER_PRODUCT_LABELS,on=mode!=="off",size=on?24:120,retryMode=["retry","oversized","invalid-utf8"].includes(mode);
+       const image=origin+"/older-label-fixture.png";
+       await page.route(image,r=>r.fulfill({contentType:"image/png",body:fixtureAvatarPng}));
+       const key=n=>"90000000-0000-4000-8000-"+String(n).padStart(12,"0");
+@@ -4935,6 +4935,11 @@ test(discoveryPhotoRecovery
+         secondReads++;assert.deepEqual(ids,[match.id,canonical.id]);
+         if(mode==="session"){entered();await hold;}
+         if(mode==="retry"&&secondReads===1)return r.fulfill({status:400,json:{code:"42703",message:"column products.product_label does not exist"}});
++        if(mode==="oversized"&&secondReads===1)return r.fulfill({json:[{...named,extra:"x".repeat(300*1024)}]});
++        if(mode==="invalid-utf8"&&secondReads===1){
++          const [a,b]=JSON.stringify([{...named,extra:"INVALID_UTF8"}]).split("INVALID_UTF8");
++          return r.fulfill({contentType:"application/json",body:Buffer.concat([Buffer.from(a),Buffer.from([0xc3,0x28]),Buffer.from(b)])});
++        }
+         return r.fulfill({json:[named,{...canonical,product_label:"Jade spindle model",catalog_product_id:key(99),catalog_variant_id:null}]}).catch(()=>{});
+       });
+       await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products"&&u.searchParams.get("id")==="eq."+match.id,r=>{
+@@ -4965,7 +4970,7 @@ test(discoveryPhotoRecovery
+           assert.deepEqual(failures,[]);return;
+         }finally{release();}
+       }
+-      if(mode==="retry"){
++      if(retryMode){
+         const retry=page.getByRole("button",{name:"Retry older product names",exact:true});
+         await retry.waitFor();assert.equal(await tile(match.title).count(),0);
+         await visibleText("No matches in the results checked so far.").waitFor();
+@@ -4976,7 +4981,7 @@ test(discoveryPhotoRecovery
+       if(on){
+         await tile(match.title).waitFor();assert.equal(await tile(canonical.title).count(),0);
+         assert.equal(await tile(hidden.title).count(),0);assert.equal(await tile(privatePhoto.title).count(),0);
+-        assert.equal(secondReads,mode==="retry"?2:1);assert.equal(pages,2);
++        assert.equal(secondReads,retryMode?2:1);assert.equal(pages,2);
+         await tile(match.title).press("Enter");await page.waitForURL(u=>u.pathname==="/"+match.id&&u.searchParams.get("fromDiscover")==="1");
+         await page.getByRole("heading",{name:match.title,exact:true}).waitFor();
+         await visibleText("Product named by creator: Jade spindle model").waitFor();assert.ok(detailReads>0);
+diff --git a/scripts/test-older-public-photo-label-hydration.mjs b/scripts/test-older-public-photo-label-hydration.mjs
+index ab51a31..0df44e6 100644
+--- a/scripts/test-older-public-photo-label-hydration.mjs
++++ b/scripts/test-older-public-photo-label-hydration.mjs
+@@ -100,3 +100,17 @@ test("only exact bound hydration proves absent canonical identity on a narrow pa
+  }
+  assert.deepEqual(olderPublicSearchLabelFields(row,new Map()),{product_label:null});
+ });
++
++test("wrong-destination and oversized older label responses cannot add a search term",async()=>{
++ const rows=[photo(1)],options={endpoint:"http://127.0.0.1:8080",publicKey:"fixture",viewerId:id(9),sessionMarker:"fixture-token",signal:new AbortController().signal,
++  initialRows:rows,currentRows:()=>rows,isCurrentlyVisible:eligible,readSession:async()=>({viewerId:id(9),token:"fixture-token"})};
++ for(const mode of ["url","oversized"]){
++  const result=await read({...options,request:async(url)=>{
++   const response=Response.json([mode==="oversized"?{...label(1),extra:"x".repeat(300*1024)}:label(1)]);
++   if(mode==="url")Object.defineProperty(response,"url",{value:url.href+"&wrong=1"});
++   return response;
++  }});
++  assert.deepEqual(result,{state:"unavailable"});
++ }
++ const result=await read({...options,request:async()=>Response.json([label(1)])});assert.equal(result.state,"ready");assert.equal(result.labels.get(id(1)),"Fixture workbench mug");
++});
+diff --git a/scripts/test-owner-bound-category-facets.mjs b/scripts/test-owner-bound-category-facets.mjs
+index 8a3ec0e..9346f10 100644
+--- a/scripts/test-owner-bound-category-facets.mjs
++++ b/scripts/test-owner-bound-category-facets.mjs
+@@ -89,3 +89,11 @@ test("oversized nested parent metadata cannot invent a child facet, keeps only i
+  assert.equal(result.incomplete,true);assert.deepEqual([...result.facets.keys()],[rows[1].id]);
+  assert.equal(canceled,true);assert.ok(chunks<20);
+ });
++
++test("wrong destination parent receipt preserves direct categories but cannot invent a nested facet",async()=>{
++ const result=await readOwnerBoundCanonicalFacets(ids,{...base,readSession:async()=>original,request:async(url)=>{
++  if(url.pathname.endsWith("catalog_products"))return Response.json(rows);
++  const response=Response.json([root]);Object.defineProperty(response,"url",{value:url.href+"&different=1"});return response;
++ }},sig());
++ assert.equal(result.incomplete,true);assert.deepEqual([...result.facets.keys()],[rows[1].id]);
++});
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index 864ca15..67b4823 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1497,3 +1497,10 @@ test("oversized and invalid UTF-8 discovery continuation scenarios cannot use a
+   assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);assert.equal(env.PENCHANT_SMOKE_ACCOUNT_GATE,"1");assert.equal(env.PENCHANT_SMOKE_PAGED_DISCOVER,"1");assert.equal(env.PENCHANT_SMOKE_PAGED_DISCOVER_WALL,"1");assert.equal(env.PENCHANT_SMOKE_PAGED_DISCOVER_BOUNDED,mode);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,w);
+  }
+ });
++
++test("bounded older-label recovery fixtures keep account gate and no live backend",()=>{
++ for(const [name,mode,w] of [["olderProductLabelOversizedRecovery","oversized",undefined],["webkitOlderProductLabelInvalidUtf8Recovery","invalid-utf8","1"]]){
++  const env=environmentForCheck({SUPABASE_ACCESS_TOKEN:"fixture-forbidden",EXPO_PUBLIC_SUPABASE_URL:"not-for-tests"},name);
++  assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);assert.equal(env.PENCHANT_SMOKE_ACCOUNT_GATE,"1");assert.equal(env.PENCHANT_SMOKE_OLDER_PRODUCT_LABELS,mode);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,w);
++ }
++});

@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 234,
+    "name": "Verify exact bounded older product label and category facet receipts overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/bounded-older-label-facets\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"b8811648283fc3f240867d70953cc912f38ce675\" and m[\"baseSource\"]==\"aaf22fa86d747e00e24309371be45896caf15862\"\nassert m[\"baseOverlaySha256\"]==\"fefefe40271bcf6fdfa43e03a658f0355fda9d19c4292a6b831b93b80d9d860f\"\nassert len(m[\"files\"])==7 and sha(patch)==m[\"patchSha256\"]==\"791c70e9df30f7bd3133644d81a75d82d12357db9a31a94e166110ad9998d998\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact Bounded older product names and category facets overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "ea46bf3eac478c8fe025d9dd45651eeb68a657b691630449397a11b545f1d23c"
+  }
+]
