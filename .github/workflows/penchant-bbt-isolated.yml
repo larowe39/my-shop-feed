@@ -82,6 +82,13 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/check-native-pilot.mjs --creator-tagged-camping-fixture --official-product-source-fixture 'app/category/[category].tsx' lib/creatorTaggedFitnessBrowse.ts lib/creatorLabelRelatedPhotos.ts 'app/(tabs)/upload.tsx' lib/officialProductSource.ts
+      - name: Prepare pinned local OCR worker and language assets
+        if: matrix.mode == 'app'
+        timeout-minutes: 6
+        run: |
+          cd "$RUNNER_TEMP/penchant-source/tools/local-label-ocr"
+          npm ci --ignore-scripts --no-audit --no-fund
+          node stage-assets.mjs
       - name: Verify explicit tent creator to returning viewer link on and off
         if: matrix.mode == 'app'
         timeout-minutes: 12
