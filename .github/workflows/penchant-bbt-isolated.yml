@@ -22,25 +22,29 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Owner retired in-flight applied Chromium
+          - group: Owner retired in-flight applied and deliberate edit Chromium
             engine: chromium
             mode: app
-            suites: "editRetiredInflightApplied"
-          - group: Owner retired in-flight applied WebKit
+            suites: "editRetiredInflightApplied creatorPostContextEditReview"
+          - group: Owner retired in-flight applied and deliberate edit WebKit
             engine: webkit
             mode: app
-            suites: "webkitEditRetiredInflightApplied"
-          - group: Owner retired in-flight unapplied Chromium
+            suites: "webkitEditRetiredInflightApplied webkitCreatorPostContextAttachViewer"
+          - group: Owner retired in-flight unapplied and explicit retry Chromium
             engine: chromium
             mode: app
-            suites: "editRetiredInflightUnapplied"
-          - group: Owner retired in-flight unapplied WebKit
+            suites: "editRetiredInflightUnapplied editCredentialReadRetry"
+          - group: Owner retired in-flight unapplied and explicit retry WebKit
             engine: webkit
             mode: app
-            suites: "webkitEditRetiredInflightUnapplied"
-          - group: Owner in-flight fixture routing
+            suites: "webkitEditRetiredInflightUnapplied webkitEditCredentialReadRetry"
+          - group: Owner in-flight receipt and policy safeguards
             engine: none
             mode: policy
+            suites: ""
+          - group: Native owner text receipt source boundaries
+            engine: none
+            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -49,11 +53,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 301 exact pinned synthetic source verifications
+      - name: Replay 302 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 160308fd2782a61884d8f6a4e6ae55c0607a406aeb992a1d0e0f623831613248 --count 301
+          python3 bbt-ci/replay/replay.py --sha256 ce5d58bdbc2cd5e57249c179084916ec2db9d5ab06fcd98181d114b5cb3370fe --count 302
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -74,7 +78,7 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-owner-edit-continuity.mjs scripts/test-creator-post-context-review.mjs scripts/test-optional-catalog-choice-contact.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
+          node --test scripts/test-listing-edit-write.mjs scripts/test-owner-bound-photo-write.mjs scripts/test-owner-edit-continuity.mjs scripts/test-creator-post-context-review.mjs scripts/test-optional-catalog-choice-contact.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
           npx --no-install tsc --noEmit
       - name: Verify actual owner edit revalidation and returning viewer
         if: matrix.mode == 'app'
@@ -124,4 +128,4 @@ jobs:
           EXPO_PUBLIC_PENCHANT_PHOTO_PRODUCT_LABEL: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture "app/edit/[id].tsx" components/EditPostTagPicker.tsx components/StagingListingPhotoReplacement.tsx hooks/useDraftContactActions.ts lib/ownerEditContinuity.ts lib/optionalCatalogChoiceContact.ts
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture "app/edit/[id].tsx" hooks/ProductsContext.tsx components/EditPostTagPicker.tsx components/StagingListingPhotoReplacement.tsx hooks/useDraftContactActions.ts lib/ownerEditContinuity.ts lib/optionalCatalogChoiceContact.ts

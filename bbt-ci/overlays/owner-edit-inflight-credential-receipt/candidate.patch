@@ -1,0 +1,100 @@
+diff --git a/app/edit/[id].tsx b/app/edit/[id].tsx
+index 999279a5..346155c8 100644
+--- a/app/edit/[id].tsx
++++ b/app/edit/[id].tsx
+@@ -79,6 +79,10 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck, credenti
+   const labelUnavailableDraft=PHOTO_PRODUCT_LABEL_ENABLED&&!labelColumnAvailable&&edits.product_label!==undefined;
+   const [confirmedContext,setConfirmedContext]=useState<{label?:string;source?:string}>({});
+   const {session:editSession}=useAuth();
++  const credentialScope=useMemo(()=>({}),[editSession?.user.id,editSession?.access_token]);
++  const liveEditCredential=useRef(credentialScope);
++  const liveEditRefresh=useRef(onRefresh);
++  useLayoutEffect(()=>{liveEditCredential.current=credentialScope;liveEditRefresh.current=onRefresh;},[credentialScope,onRefresh]);
+   useLayoutEffect(()=>{setConfirmedContext({});},[editSession?.access_token]);
+   const current: EditValues = {
+     title: product.title ?? "",
+@@ -234,6 +238,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck, credenti
+       return;
+     }
+ 
++    const writeCredential=credentialScope;
+     savingRef.current = true;
+     setSlowWrite(false);
+     setAwaitingWrite(true);
+@@ -255,12 +260,15 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck, credenti
+       };
+       const contextReceipt=creatorContextExpectedReceipt(expected,patch,contextReview.guardContext);
+       const result = await updateProduct(product.id, patch, expected,contextReview.guardContext);
++      const retired=writeCredential!==liveEditCredential.current;
+       if (mounted.current) setAwaitingWrite(false);
+-      if (result !== "saved") {
++      if (result !== "saved"||retired) {
+         if (mounted.current) {
+           if (Object.keys(checked.patch).some((key) => optionalFields.has(key))) setDetailsExpanded(true);
+-          setSaveReview({ snapshot: current, outcome: result,contextReceipt });
+-          await onRefresh();
++          setSaveReview({ snapshot: current, outcome: retired?"unconfirmed":result==="saved"?"unconfirmed":result,contextReceipt });
++          // Refresh with the current authorized callback, not the captured
++          // closure from the old token. Never retry the actual write.
++          await liveEditRefresh.current();
+         }
+         return;
+       }
+@@ -278,7 +286,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck, credenti
+         setSaving(false);
+       }
+     }
+-    if (mounted.current) finishTextChanges();
++    if (mounted.current&&writeCredential===liveEditCredential.current) finishTextChanges();
+   };
+ 
+   const requestRefresh = async () => {
+diff --git a/hooks/ProductsContext.tsx b/hooks/ProductsContext.tsx
+index 37b3a686..0675bf59 100644
+--- a/hooks/ProductsContext.tsx
++++ b/hooks/ProductsContext.tsx
+@@ -979,6 +979,11 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
+     }
+     const actorSession = viewerSessionRef.current;
+     const sameActor = () => viewerRef.current === owner && viewerSessionRef.current === actorSession;
++    // A same-viewer token refresh keeps the local editor draft, but retires
++    // the old credential's authority to publish a receipt into the catalog.
++    const writeScope=affinityScope;
++    const sameCredential=()=>sameActor()&&latestAffinityScope.current===writeScope;
++    if(!sameCredential())throw new Error("Listing edit session changed");
+ 
+     const fields = (["title", "brand", "category", "price", "url", "caption", "product_label", "catalog_product_id", "catalog_variant_id","creator_fashion_audience","creator_fashion_garment"] as const)
+       .filter((field) => input[field] !== undefined);
+@@ -987,7 +992,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
+     const contextFields=creatorContextCompareFields(expected,patch,guardCreatorContext);
+     const compareFields=new Set([...fields,...contextFields]);
+     let dispatched=false;
+-    const writeClient=createOwnerBoundPhotoWriteClient(owner,token,{edit:id},sameActor,kind=>{if(kind==="edit")dispatched=true;});
++    const writeClient=createOwnerBoundPhotoWriteClient(owner,token,{edit:id},sameCredential,kind=>{if(kind==="edit")dispatched=true;});
+     let update = writeClient.from("products").update(patch).eq("id", id).eq("user_id", owner);
+     // Compare edited fields, and optionally the reviewed context without
+     // writing it back. Unrelated fields (e.g. caption) stay independent.
+@@ -1012,10 +1017,14 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
+     }
+     const confirmed = await confirmListingEditWrite((signal) => update.abortSignal(signal).select().maybeSingle(), id, owner).catch((error: unknown) => {
+       if (!sameActor()) throw new Error("Listing edit session changed");
++      // An already dispatched write may have happened, even if this older
++      // credential's response cannot establish the current authorized row.
++      if(dispatched&&!sameCredential())return {outcome:"unconfirmed"} as const;
+       throw error;
+     });
+     if (!sameActor()) throw new Error("Listing edit session changed");
+     if(!dispatched)throw new Error("Listing edit was not sent");
++    if(!sameCredential())return "unconfirmed";
+     if (confirmed.outcome !== "saved") return confirmed.outcome;
+     const row = confirmed.row as Product;
+     const contextReceipt=Object.fromEntries(contextFields.map(field=>[field,expected[field]]));
+@@ -1024,7 +1033,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
+         (row.catalog_product_id !== patch.catalog_product_id || row.catalog_variant_id !== null)) return "unconfirmed";
+ 
+     setProducts((prev) =>
+-      !sameActor() ? prev : prev.map((product) =>
++      !sameCredential() ? prev : prev.map((product) =>
+         product.id === id ? ({
+           ...product,
+           ...row,

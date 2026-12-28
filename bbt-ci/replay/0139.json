@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 302,
+    "name": "Verify Fence retired owner text receipt and explicitly reconcile under current authorization",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/owner-edit-inflight-credential-receipt\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"e90d4cbbbbc7fa3e5af7dd1bd8c914b9e22c13a5\" and m[\"baseSource\"]==\"40dc89a358d7415c637859b319b3052c2caf2934\"\nassert m[\"baseOverlaySha256\"]==\"ebe8f7627b62504f1c22acbda311acfe89792f740ec517d08b0f17bf055ff6f3\"\nassert len(m[\"files\"])==2 and sha(patch)==m[\"patchSha256\"]==\"3990a0c6394bbdcbf65c6cd4dbeb83340231e5ce496d824aa9114b9aa79d8965\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact Fence retired owner text receipt and explicitly reconcile under current authorization overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "538c3f75dd6a94a1c77a0a50e0828f18e7dc26d59f3c1a2ee38b351a73beba15"
+  }
+]
