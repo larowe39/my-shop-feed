@@ -1,0 +1,63 @@
+{
+  "sourceCommit": "bad9a8394c11d4ad47e0a020c295230a22f707e0",
+  "baseSource": "5b5356b7749b80478ec0382d546a19496061e3a6",
+  "baseOverlaySha256": "c44317185b2dfb7e35db0823255f4e5edb5334afbba56161e859fbd745d22459",
+  "patchSha256": "3b604bcdea2432a1e1f515db37502a0033a48a9dd2d5692a5dc85a8e51180e53",
+  "files": [
+    {
+      "path": "docs/reviewed-ice-maker-models.md",
+      "beforeSha256": "410c6682c3cf7e5a98f0ccedb15bf0373fff0a2abc10df5f5444f78ecdb68066",
+      "afterSha256": "77da832655eaf3fed174cf62a472d4be10c8eb5be96c01916cbb256882ecce6a"
+    },
+    {
+      "path": "lib/localMarkedModelGuidance.ts",
+      "beforeSha256": "85de5ef9467a4e51779f0900b259953df0ff27b6f90dd79d2c383c071602ca83",
+      "afterSha256": "c19c52acfcd1db79c91c8f691b2e912b93dad0810f32a0e48af41e67f0bfd60b"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "a7fa21976fea115990553869977c289a0c89e32a95afd5957d7b67acdc1f4070",
+      "afterSha256": "d20f04262d8ee514c265beca730a81182b2b1fc7e0b03cf931e65dffe19adfea"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "6e804fdbf322f0c1947ae034c4434f3fa662715d8405f1db331a607d96b30afd",
+      "afterSha256": "6789748ed688b4bc2aee057994f2b8782a4e6478a5d1175843c18133c38e8bc3"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "2357079e67e14bd0ab6f46f4e2c5af1d214a0b7fb862694e57bfbfe478e8c897",
+      "afterSha256": "f0752016d62381e90a04e2fdf3bc447a6f54d1b70548aba4e4c590689d2866c4"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "ea2aa1a62fb9b56fcf3bf38388aa7e854e49027fb18876cf5d90b79757eee734",
+      "afterSha256": "8a645126b0fe7107c007b8e676af4a6dea8656218df4f3c953c4474fb07c2440"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "ad7c0d68778b4b5937ee8df7721b2ab21a3920f9148634c19e5dd60d53619c99",
+      "afterSha256": "ee326d0fff13b96ff9a0ca2f127debedc3032bc7f09dc62e1cdb2fcfd4ba0325"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "27966c8c67fd199e3cbc1fc66712c3dd033d30a1ad9e1ee66900e3eb63471fae",
+      "afterSha256": "4ca244b8a85987836f46afaa948a193410d34e509f533f745316dba0e1b858f3"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "063d63b4d7ce01bfed96c5274a6954bba96d0322162d3ff45cc65f314da9f1da",
+      "afterSha256": "c4f9de5ce6ce291d602e198e9dff97f46639b34e6a3f00154170329bfe2a7483"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "fef09ddd55e97d7c4de35db17bdb406b399896a3250967bcd7b6fa210e015a1c",
+      "afterSha256": "eaaccc6c6fb5e5250e3d897139b75b4d6c783c733286786a24f14d59b4be8cec"
+    },
+    {
+      "path": "scripts/test-unconfirmed-marked-model-guidance.mjs",
+      "beforeSha256": "1f36a54f500e2c1583fd7c71c98d92f994573e2d95d541a790253d3b4ebc22e6",
+      "afterSha256": "6ff464468532da180ddb81f4ff82d28e836bd19fc946d6af21544c93345d0878"
+    }
+  ]
+}
