@@ -1,0 +1,53 @@
+{
+  "sourceCommit": "67f200ba0e0bfa3cfe9b71bedf84079e9f2a7be6",
+  "baseSource": "cdb4921d0c194b2cd591f3a73baf22c0e5856b20",
+  "baseOverlaySha256": "df2db59a1f3b76fb61eadf572b82e43dc436a6312b7f5bd8e4821b7b85370ffc",
+  "patchSha256": "f0e3c08c728ee7670cae97b826532f1063e226d4ed9b31c299f8692a286eea2b",
+  "files": [
+    {
+      "path": "components/TaggedUploadFields.tsx",
+      "beforeSha256": "c6f9573f092624cb231c9abdce5ef69d709127c1c3fc4c6d0c056d9c2d8680a8",
+      "afterSha256": "be5aae2a8938243044f153b2bb6a9c491a4805d3ac2fdc5c3de87c67d6e3992c"
+    },
+    {
+      "path": "lib/uploadBrandSuggestionRank.ts",
+      "beforeSha256": "20210d71e728a8825060c8d9d3a66406e96f2c27258002fb2fe4e6fc24e2b414",
+      "afterSha256": "3d896f8d584f8ce1212f427c7426229ee62e837a2f5d15c1c663bdf081b64e22"
+    },
+    {
+      "path": "lib/uploadCatalog.ts",
+      "beforeSha256": "f05338b7cf0d255b336d79e25fa959bc7e96669f4783c23d575dda9b8ae60acd",
+      "afterSha256": "1e0fcc8cd6be769ca4902ab8ec240d2309f58cec20ba66201c7c5e84ee7985a0"
+    },
+    {
+      "path": "lib/uploadProductSuggestionRank.ts",
+      "beforeSha256": "eb6602551aee99750717ae8c4b642c35b9806819c52e8a09dc07d35c34cbaf63",
+      "afterSha256": "513bcf456adc0f4b20004691282030762fa10eab5a85441acecccd646a26e9fa"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "d23a9be7223438aaf159a041f2c7e376888d06f6bc6b90ca18a5e9ad0dd0b1c6",
+      "afterSha256": "9435a7eb044278ffd65c8e0b72033cd2d47a0181cb337849482d57b73d828aa1"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "aecb6a7eccb086400d11bbee620c1e024a444a7230bea4d2c04761d8989cd4d9",
+      "afterSha256": "bf5440ce7acf823ce2f2b6126e273c22d4796c0f726a7163df92cd4d79444621"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "46e3e5e8c61aebb1409610802faa90101fe9c274738cc691897589f2321268fc",
+      "afterSha256": "8a4e50eb3b8851f7c353976fddec0d8b1dc2b4e4a4814f95bfe66b0fc91ed452"
+    },
+    {
+      "path": "scripts/test-upload-brand-suggestion-rank.mjs",
+      "beforeSha256": "a04944d645092b2aae215fd126f501d1333d498600d722c032ce448f0259813a",
+      "afterSha256": "c1f23673b7afef54d8be90a862390024824a27be7db00a2f163a6fa69c943a14"
+    },
+    {
+      "path": "scripts/test-upload-product-suggestion-rank.mjs",
+      "beforeSha256": "4753ab90843a5097744c66f50d68e76937515474fb296bb13e5693ee35707f0e",
+      "afterSha256": "60d73802a714bb3db62de7ccbdc021f2091004e4ec9659bb51e854f3c954fced"
+    }
+  ]
+}

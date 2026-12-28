@@ -1,0 +1,310 @@
+diff --git a/components/TaggedUploadFields.tsx b/components/TaggedUploadFields.tsx
+index 79fb604..001a075 100644
+--- a/components/TaggedUploadFields.tsx
++++ b/components/TaggedUploadFields.tsx
+@@ -260,7 +260,7 @@ export function TaggedUploadFields({
+       ordinaryChoices:brandChoices.length,remoteRows:brandRead.rows.length},FOOD_DRINK_DISCOVERY_PILOT):null,
+     [barcodeAccountCurrent,focused,disabled,selectedBrand,brandTerm,brandRead.state,brandRead.limited,brandRead.rows.length,brandChoices.length]);
+   const nameOnlyBrand=!!selectedBrand&&isNameHintSlug(selectedBrand.slug);
+-  const brandChoiceLabel=(entry:UploadBrand)=>isReviewedBrandNameHint(entry)?entry.name+" · name only":EXACT_BRAND_SUGGESTION_RANK?brandIdentityChoiceLabel(entry,brandChoices):entry.name;
++  const brandChoiceLabel=(entry:UploadBrand)=>isReviewedBrandNameHint(entry)?entry.name+" · name only":brandIdentityChoiceLabel(entry,brandChoices);
+   const [chosenBrandLabel,setChosenBrandLabel]=useState<{id:string|null;slug:string;label:string}|null>(null);
+   const chosenBrandHint=selectedBrand&&chosenBrandLabel?.id===selectedBrand.id&&chosenBrandLabel.slug===selectedBrand.slug&&chosenBrandLabel.label!==selectedBrand.name?chosenBrandLabel.label:null;
+   const searchProducts = useCallback((signal: AbortSignal, onAvailable: (rows: readonly UploadProduct[]) => void) =>
+@@ -349,7 +349,7 @@ export function TaggedUploadFields({
+     cancelBarcode();
+     if (moveFocus&&!isNameHintSlug(item.slug)) focusAfterChoice.current = "product-input";
+     setManualProductSearch("");
+-    if(EXACT_BRAND_SUGGESTION_RANK)setChosenBrandLabel({id:item.id,slug:item.slug,label:brandChoiceLabel(item)});
++    setChosenBrandLabel({id:item.id,slug:item.slug,label:brandChoiceLabel(item)});
+     onBrand(item);
+   };
+   const chooseProduct = (item: UploadProduct, moveFocus: boolean) => {
+@@ -598,6 +598,9 @@ export function TaggedUploadFields({
+                 }}>
+                 <Text style={themedText(styles.optionText)}>{selectedProduct.name}{selectedProduct.barcodeVariant?" · "+selectedProduct.barcodeVariant.name:""} · Change</Text>
+               </Pressable>
++              {!!selectedProduct.model&&!selectedProduct.name.toLocaleLowerCase("en-US").includes(selectedProduct.model.toLocaleLowerCase("en-US"))&&(
++                <Text style={themedText(styles.hint)}>Selected model: {selectedProduct.model}</Text>
++              )}
+               {!selectedProduct.id && (
+                 <Text style={themedText(styles.hint)}>This starter suggestion fills the category but doesn’t link a catalog product.</Text>
+               )}
+@@ -760,6 +763,7 @@ export function TaggedUploadFields({
+               )}
+               {productKeys.active >= 0 && <Text accessibilityLiveRegion="polite" aria-live="polite" style={themedText(styles.srOnly)}>
+                 {`Product suggestion ${productKeys.active + 1} of ${productChoices.length}: ${productChoices[productKeys.active].name}`}
++                {productChoices.some((entry,index)=>index!==productKeys.active&&entry.name===productChoices[productKeys.active].name)&&productChoices[productKeys.active].model?(", "+productChoices[productKeys.active].model):""}
+               </Text>}
+               {!productKeys.closed && <View style={styles.options} accessibilityLabel={`Products from ${selectedBrand.name}`}>
+                 {productChoices.map((entry, index) => (
+diff --git a/lib/uploadBrandSuggestionRank.ts b/lib/uploadBrandSuggestionRank.ts
+index e835cfd..2d4f744 100644
+--- a/lib/uploadBrandSuggestionRank.ts
++++ b/lib/uploadBrandSuggestionRank.ts
+@@ -48,7 +48,7 @@ export function rankUploadBrandSuggestions<T extends { name: string }>(term: str
+     // Canonical alias matches from the bounded backend read stay available.
+     return 5;
+   };
+-  return [...candidates].sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name)).slice(0, 12);
++  return candidates.map(row=>({row,rank:rank(row.name)})).sort((a,b)=>a.rank-b.rank||a.row.name.localeCompare(b.row.name)).slice(0,12).map(entry=>entry.row);
+ }
+ 
+ // A normalized name is a *search key*, not an identity. Canonical brand
+@@ -90,6 +90,18 @@ export function mergeUploadBrandIdentities<T extends BrandIdentityRow>(live:read
+   return rows;
+ }
+ 
++// Keep legacy search order, but identity safety is not a ranking feature.
++// Two separately observed catalog IDs or distinct starter slugs never collapse
++// just because their display names normalize to the same search key.
++export function rankLegacyUploadBrandSuggestions<T extends BrandIdentityRow>(term:string,live:readonly T[],starter:readonly T[],normalize:(value:string)=>string):T[]{
++  const query=normalize(term);if(!query)return [];
++  const joined=query.replace(/ /g,"");
++  const candidates=starter.filter(row=>{const key=normalize(row.name);return key.includes(query)||key.replace(/ /g,"").includes(joined);});
++  const rank=(name:string)=>{const key=normalize(name);return key===query?0:key.startsWith(query)?1:key.includes(query)?2:3;};
++  return mergeUploadBrandIdentities(live,candidates).map(row=>({row,rank:rank(row.name)}))
++    .sort((a,b)=>a.rank-b.rank||a.row.name.localeCompare(b.row.name)).slice(0,12).map(value=>value.row);
++}
++
+ export function brandIdentityChoiceLabel<T extends BrandIdentityRow>(row:T,choices:readonly T[]){
+   const sameName=foldedBrandWords(row.name);
+   const ambiguous=choices.some(other=>(other.id!==row.id||other.slug!==row.slug)&&foldedBrandWords(other.name)===sameName);
+diff --git a/lib/uploadCatalog.ts b/lib/uploadCatalog.ts
+index 26c1405..160286e 100644
+--- a/lib/uploadCatalog.ts
++++ b/lib/uploadCatalog.ts
+@@ -6,7 +6,7 @@ import {reviewedLocalBarcodeFallbackForPlatform,type LocalReviewedBarcodePick} f
+ import {INDEXED_VARIANT_BARCODE,reconcileIndexedBarcodeCandidates,reconcileIndexedParentBarcodeCandidates,type IndexedBarcodeCandidate} from "./indexedVariantBarcode";
+ import {createVisualExactCatalog} from "./visualExactCatalogAdapter";
+ import { EXACT_BRAND_INDEX_LOOKUP,EXACT_SHORT_BRAND_INDEX_LOOKUP,exactBrandIndexTerm,parseExactBrandIds,verifiedExactBrandRows,EXACT_BRAND_ID_LIMIT } from "./exactBrandNameLookup";
+-import { EXACT_BRAND_SUGGESTION_RANK,exactTypedBrandName,foldedBrandWords,matchesFoldedStarterBrand,mergeUploadBrandIdentities,rankUploadBrandSuggestions,typedCompactBrandSlug,shortExactBrandName,shortExactBrandRows,shortBrandPrefixSearch,verifyUploadBrandPage,mergeUploadBrandPages,type UploadBrandPage,brandLiteralLookupTerm,verifiedStarterBrandId } from "./uploadBrandSuggestionRank";
++import { EXACT_BRAND_SUGGESTION_RANK,exactTypedBrandName,foldedBrandWords,matchesFoldedStarterBrand,mergeUploadBrandIdentities,rankUploadBrandSuggestions,typedCompactBrandSlug,shortExactBrandName,shortExactBrandRows,shortBrandPrefixSearch,verifyUploadBrandPage,mergeUploadBrandPages,type UploadBrandPage,brandLiteralLookupTerm,verifiedStarterBrandId,rankLegacyUploadBrandSuggestions } from "./uploadBrandSuggestionRank";
+ import { findStarterCaptionTag, indexStarterCaptionTags } from "./captionStarterTag";
+ import { resolveListingDepartment } from "../constants/categories";
+ import { catalogTradeItemForms } from "./catalogTradeItemCode";
+@@ -29,12 +29,12 @@ export type UploadProduct = { id: string | null; key: string; name: string; mode
+ export type UploadCatalogOptions<T> = { rows: T[]; complete: boolean; limited?:boolean };
+ 
+ const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
+-const maxOptions = 12;
+ const safeProductName=(value:unknown):value is string=>typeof value==="string"&&!!value.trim()&&value.length<=240&&!/[\p{C}]/u.test(value);
+ const safeProductModel=(value:unknown):boolean=>value==null||typeof value==="string"&&value.length<=240&&!/[\p{C}]/u.test(value);
+ const productModel=(value:unknown):string|null=>typeof value==="string"&&value.trim()?value:null;
+ const starterCaptionIndex = indexStarterCaptionTags(seeds, starterProducts);
+ const rankedStarterProducts=indexUploadStarterProducts(starterProducts);
++const unlinkedStarterBrands=seeds.map(row=>({...row,id:null}));
+ 
+ export function starterCatalogPickFromCaption(caption: string): { brand: UploadBrand; product: UploadProduct } | null {
+   const match = findStarterCaptionTag(caption, starterCaptionIndex);
+@@ -75,33 +75,16 @@ function combineCatalogUploadBrands(term: string, live: readonly UploadBrand[] =
+   }
+   if (EXACT_BRAND_SUGGESTION_RANK) return rankUploadBrandSuggestions(term,mergeUploadBrandIdentities(live,
+     seeds.filter(row=>matchesFoldedStarterBrand(row.name,term)).map(row=>({...row,id:null}))));
+-  const search = normalizeCatalogText(term);
+-  if (!search) return [];
+-  const unique = new Map<string, UploadBrand>();
+-  for (const row of live) {
+-    const key = normalizeCatalogText(row.name);
+-    if (key && !unique.has(key)) unique.set(key, row);
+-  }
+-  for (const row of seeds) {
+-    const key = normalizeCatalogText(row.name);
+-    if ((key.includes(search) || compactToken(row.name).includes(compactToken(term))) && !unique.has(key)) {
+-      unique.set(key, { ...row, id: null });
+-    }
+-  }
+-  const rank = (label: string) => {
+-    const key = normalizeCatalogText(label);
+-    return key === search ? 0 : key.startsWith(search) ? 1 : key.includes(search) ? 2 : 3;
+-  };
+-  return [...unique.values()].sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name)).slice(0, maxOptions);
++  return rankLegacyUploadBrandSuggestions(term,live,unlinkedStarterBrands,normalizeCatalogText);
+ }
+ 
+ export function combineUploadBrands(term: string,live:readonly UploadBrand[]=[]):UploadBrand[]{
+- return mergeReviewedBrandNameHints(term,combineCatalogUploadBrands(term,live),[...live,...seeds.map(row=>({...row,id:null}))]);
++ return mergeReviewedBrandNameHints(term,combineCatalogUploadBrands(term,live),[...live,...unlinkedStarterBrands]);
+ }
+ export function combineUploadProducts(brand: UploadBrand, term: string, live: readonly UploadProduct[]) {
+   if(isNameHintSlug(brand.slug))return [];
+   if(PRODUCT_SUGGESTION_RANK)return rankUploadProductSuggestions({brand:brand.slug,term,live,starter:rankedStarterProducts,fromStarter:item=>({id:null,key:item.slug,name:item.name,model:item.model,category:resolveListingDepartment(item.category)?.id??null})});
+-  return mergeLegacyUploadProductSuggestions({brand:brand.slug,term,live,starter:starterProducts,fromStarter:item=>({id:null,key:item.slug,name:item.name,model:item.model,category:resolveListingDepartment(item.category)?.id??null})});
++  return mergeLegacyUploadProductSuggestions({brand:brand.slug,term,live,starter:(rankedStarterProducts.get(brand.slug)??[]).map(entry=>entry.row),fromStarter:item=>({id:null,key:item.slug,name:item.name,model:item.model,category:resolveListingDepartment(item.category)?.id??null})});
+ }
+ 
+ // Keep a missing or unresponsive catalog index from blocking the others.
+diff --git a/lib/uploadProductSuggestionRank.ts b/lib/uploadProductSuggestionRank.ts
+index 4e78d72..4e2da7f 100644
+--- a/lib/uploadProductSuggestionRank.ts
++++ b/lib/uploadProductSuggestionRank.ts
+@@ -77,14 +77,19 @@ export function rankUploadProductSuggestions<T extends Starter,P extends Product
+ export function mergeLegacyUploadProductSuggestions<T extends Starter,P extends Product>({brand,term,live,starter,fromStarter}:{brand:string;term:string;live:readonly P[];starter:readonly T[];fromStarter:(row:T)=>P}):P[]{
+  const explicit=norm(term).includes("+"),searchNorm=explicit?norm:normalizeCatalogText;
+  const search=searchNorm(term),compactProduct=(value:string|null|undefined)=>compact(searchNorm(value));
+- const results=[...live],known=new Set(results.map(({name})=>norm(name)));
++ const results=[...live],seenKeys=new Set(live.map(row=>row.key)),liveNames=new Map<string,Set<string>>(),localNames=new Set<string>();
++ for(const row of live){
++  const name=norm(row.name),models=liveNames.get(name)??new Set<string>();models.add(norm(row.model));liveNames.set(name,models);
++ }
+  for(const item of starter){
+-  const name=norm(item.name);
++  if(item.brand!==brand||seenKeys.has(item.slug))continue;
++  const name=norm(item.name),model=norm(item.model),identity=name+"\0"+model;
+   const matches=!search||searchNorm(item.name).includes(search)||searchNorm(item.model).includes(search)||compactProduct(item.name).includes(compactProduct(term))||compactProduct(item.model).includes(compactProduct(term));
+-  if(item.brand!==brand||!matches||known.has(name))continue;
++  const models=liveNames.get(name);
++  if(!name||!matches||localNames.has(identity)||models&&(models.has(model)||!model||models.has("")))continue;
+   const product=fromStarter(item);
+   if(product.id!==null)throw Error("Starter suggestion cannot claim a live identity");
+-  known.add(name);results.push(product);
++  localNames.add(identity);seenKeys.add(item.slug);results.push(product);
+  }
+  return results.slice(0,20);
+ }
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 0d98714..0fe68e0 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -217,6 +217,8 @@ const baseSuites = Object.freeze({
+   productReplyCoherence:{PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   starterBrandIdentityFence:{PENCHANT_SMOKE_STARTER_BRAND_IDENTITY_FENCE:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   brandSuggestionCoherence:{PENCHANT_SMOKE_BRAND_SUGGESTION_COHERENCE:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  legacySameNameIdentityChoices:{PENCHANT_SMOKE_LEGACY_IDENTITY_CHOICES:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitRankedSameNameIdentityChoices:{PENCHANT_SMOKE_LEGACY_IDENTITY_CHOICES:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   brandCrossIndexConflict:{PENCHANT_SMOKE_BRAND_CROSS_INDEX_CONFLICT:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   crossNicheTypedHintViewer:{PENCHANT_SMOKE_BRAND_NAME_HINTS:"expanded-on",PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   crossNicheTypedHintOff:{PENCHANT_SMOKE_BRAND_NAME_HINTS:"expanded-off",PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 1a126b0..972e228 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -15132,7 +15132,7 @@ test(discoveryPhotoRecovery
+         }
+         return route.fallback();
+       });
+-      if(weakMakerLedgerMode||socketSetMode||process.env.PENCHANT_SMOKE_DIRECT_CROP_CREATOR==="1"||bowersPrintedMode||klipschPrintedMode||boPrintedMode||powerBlockPrintedMode||hydroPrintedMode||nalgenePrintedMode||homeAppliancePrintedMode||coffeePrintedMode||coffeeEquipmentTypedSource||keurigTypedSource||jblHomeAudioSource||jblHomeAudioCreator||keurigCreatorJourney||coffeeEquipmentCreator||sharkMode||otterBoxMode||yetiCreatorJourney||process.env.PENCHANT_SMOKE_MALFORMED_LOCAL_RECEIPT==="1"||workshopLabelMode.startsWith("review-knipex")||workshopLabelMode.startsWith("off-knipex")||(knownBrandMode.startsWith("namehint")||knownBrandMode.startsWith("mitutoyo-legacy")||knownBrandMode.startsWith("starrett-manual")||knownBrandMode.startsWith("libbey-manual")||knownBrandMode.startsWith("ikea-manual")||knownBrandMode.startsWith("bialetti-manual")||knownBrandMode.startsWith("llbean-manual")||knownBrandMode.startsWith("maker-veto"))||fragranceCreatorJourney||watchCreatorJourney||fishingCreatorJourney||electronicsCreatorJourney||energyCreatorJourney||officialPageMode||manufacturerModelMode.startsWith("stanley-model-")||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode.startsWith("home-model-")||manufacturerModelMode.startsWith("ikea-article-")||(manufacturerModelMode==="home-ninja-on"||manufacturerModelMode==="home-ninja-air-on"||manufacturerModelMode==="home-ninja-collection-on")||process.env.PENCHANT_SMOKE_MOTORCYCLE_STARTER||process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER||process.env.PENCHANT_SMOKE_DICKIES_STARTER||process.env.PENCHANT_SMOKE_REP_STARTER||process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS||process.env.PENCHANT_SMOKE_SHORT_EXACT_BRAND||process.env.PENCHANT_SMOKE_SHORT_BRAND_PREFIX||process.env.PENCHANT_SMOKE_BRAND_SUGGESTION_COHERENCE||process.env.PENCHANT_SMOKE_BRAND_CROSS_INDEX_CONFLICT||process.env.PENCHANT_SMOKE_STARTER_BRAND_IDENTITY_FENCE||process.env.PENCHANT_SMOKE_LOCAL_PRODUCT_SPELLING||process.env.PENCHANT_SMOKE_LOCAL_BRAND_SPELLING||process.env.PENCHANT_SMOKE_UPLOAD_CATALOG_SESSION_ROTATION||process.env.PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE||process.env.PENCHANT_SMOKE_MAKER_BARCODE_FENCE||process.env.PENCHANT_SMOKE_CATALOG_ALIAS_FENCE||process.env.PENCHANT_SMOKE_REVIEWED_STARTER_PRIVATE==="1"||process.env.PENCHANT_SMOKE_SNACK_TYPED_CATALOG||process.env.PENCHANT_SMOKE_FEVER_TREE_TYPED_CATALOG){
++      if(weakMakerLedgerMode||socketSetMode||process.env.PENCHANT_SMOKE_DIRECT_CROP_CREATOR==="1"||bowersPrintedMode||klipschPrintedMode||boPrintedMode||powerBlockPrintedMode||hydroPrintedMode||nalgenePrintedMode||homeAppliancePrintedMode||coffeePrintedMode||coffeeEquipmentTypedSource||keurigTypedSource||jblHomeAudioSource||jblHomeAudioCreator||keurigCreatorJourney||coffeeEquipmentCreator||sharkMode||otterBoxMode||yetiCreatorJourney||process.env.PENCHANT_SMOKE_MALFORMED_LOCAL_RECEIPT==="1"||workshopLabelMode.startsWith("review-knipex")||workshopLabelMode.startsWith("off-knipex")||(knownBrandMode.startsWith("namehint")||knownBrandMode.startsWith("mitutoyo-legacy")||knownBrandMode.startsWith("starrett-manual")||knownBrandMode.startsWith("libbey-manual")||knownBrandMode.startsWith("ikea-manual")||knownBrandMode.startsWith("bialetti-manual")||knownBrandMode.startsWith("llbean-manual")||knownBrandMode.startsWith("maker-veto"))||fragranceCreatorJourney||watchCreatorJourney||fishingCreatorJourney||electronicsCreatorJourney||energyCreatorJourney||officialPageMode||manufacturerModelMode.startsWith("stanley-model-")||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode.startsWith("home-model-")||manufacturerModelMode.startsWith("ikea-article-")||(manufacturerModelMode==="home-ninja-on"||manufacturerModelMode==="home-ninja-air-on"||manufacturerModelMode==="home-ninja-collection-on")||process.env.PENCHANT_SMOKE_MOTORCYCLE_STARTER||process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER||process.env.PENCHANT_SMOKE_DICKIES_STARTER||process.env.PENCHANT_SMOKE_REP_STARTER||process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS||process.env.PENCHANT_SMOKE_SHORT_EXACT_BRAND||process.env.PENCHANT_SMOKE_SHORT_BRAND_PREFIX||process.env.PENCHANT_SMOKE_BRAND_SUGGESTION_COHERENCE||process.env.PENCHANT_SMOKE_BRAND_CROSS_INDEX_CONFLICT||process.env.PENCHANT_SMOKE_LEGACY_IDENTITY_CHOICES||process.env.PENCHANT_SMOKE_STARTER_BRAND_IDENTITY_FENCE||process.env.PENCHANT_SMOKE_LOCAL_PRODUCT_SPELLING||process.env.PENCHANT_SMOKE_LOCAL_BRAND_SPELLING||process.env.PENCHANT_SMOKE_UPLOAD_CATALOG_SESSION_ROTATION||process.env.PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE||process.env.PENCHANT_SMOKE_MAKER_BARCODE_FENCE||process.env.PENCHANT_SMOKE_CATALOG_ALIAS_FENCE||process.env.PENCHANT_SMOKE_REVIEWED_STARTER_PRIVATE==="1"||process.env.PENCHANT_SMOKE_SNACK_TYPED_CATALOG||process.env.PENCHANT_SMOKE_FEVER_TREE_TYPED_CATALOG){
+         await page.goto(origin+(energyColdUpload?"/upload":process.env.PENCHANT_SMOKE_REVIEWED_STARTER_SNACK==="1"?"/":"/sign-in"));
+         if(energyColdUpload){
+           await page.waitForURL(u=>u.pathname==="/sign-in"&&u.searchParams.get("upload")==="1");
+@@ -17504,6 +17504,61 @@ test(discoveryPhotoRecovery
+         await visibleText("Food & Drink · Filled from the product").waitFor();
+         assert.equal(await brand.inputValue(),"Gatorade");assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;
+       }
++      if(process.env.PENCHANT_SMOKE_LEGACY_IDENTITY_CHOICES){
++        // Distinct same-name canonical makers are separate identities. A
++        // selected starter with an identical display name but different
++        // known model remains available and unlinked, in either picker.
++        const id=n=>"7c220000-0000-4000-8000-"+String(n).padStart(12,"0");
++        const first={id:id(1),slug:"sony",name:"Sony"},second={id:id(2),slug:"sony-fixture-other",name:"Sony"};
++        const row=(n,owner,name,model)=>({id:id(n),brand_id:owner.id,name,model_number:model,catalog_subcategories:{catalog_categories:{slug:"electronics",name:"Electronics"}}});
++        const alternate=row(10,first,"Alpha 6700","FIXTURE-ALT-6700"),other=row(11,second,"Fixture isolated product","OTHER-1");
++        const reads=[];
++        await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/rpc/catalog_exact_brand_name_ids_v1",r=>r.fulfill({json:[]}));
++        await page.route(u=>u.origin===origin&&u.pathname.startsWith("/rest/v1/catalog_"),r=>{
++          const url=new URL(r.request().url()),q=url.searchParams;
++          if(url.pathname==="/rest/v1/catalog_brands"){
++            if(q.get("slug")==="eq.sony")return r.fulfill({json:[first]});
++            if(q.get("name")?.toLowerCase().includes("sony")||q.get("slug")?.startsWith("like.sony"))return r.fulfill({json:[first,second]});
++          }
++          if(url.pathname==="/rest/v1/catalog_products"&&q.has("brand_id")){
++            const owner=q.get("brand_id");reads.push(owner);assert.ok([first,second].some(m=>owner==="eq."+m.id));
++            const hit=owner==="eq."+first.id?alternate:other;
++            const name=q.get("name"),model=q.get("model_number");
++            const matches=(value,filter)=>!filter||value.toLowerCase().includes(filter.replace(/^ilike\.%?|%$/g,"").toLowerCase());
++            return r.fulfill({json:!q.has("id")&&!q.has("slug")&&matches(hit.name,name)&&matches(hit.model_number,model)?[hit]:[]});
++          }
++          return r.fulfill({json:[]});
++        });
++        const button=name=>page.getByRole("button",{name,exact:true});
++        const caption=page.getByRole("textbox",{name:"Caption",exact:true});
++        await caption.fill("Synthetic distinct-model draft");
++        await brand.fill("Sony");
++        const a=button("Brand suggestion: Sony · catalog sony"),b=button("Brand suggestion: Sony · catalog sony-fixture-other");
++        await a.waitFor();await b.waitFor();assert.equal(await button("Brand suggestion: Sony").count(),0);
++        await b.press("Enter");
++        await visibleText("Selected brand: Sony · catalog sony-fixture-other").waitFor();
++        await button("Product suggestion: Fixture isolated product, OTHER-1").waitFor();
++        assert.equal(await button("Product suggestion: Alpha 6700, ILCE-6700").count(),0);
++        assert.ok(reads.length&&reads.every(x=>x==="eq."+second.id));
++        await button("Product suggestion: Fixture isolated product, OTHER-1").press("Enter");
++        await visibleText("Selected model: OTHER-1").waitFor();
++        await brand.fill("Son");await brand.fill("Sony");await a.waitFor();await b.waitFor();
++        const offset=reads.length;await a.press("Enter");await visibleText("Selected brand: Sony · catalog sony").waitFor();
++        const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});
++        await search.fill("Alpha 6700");
++        const local=button("Product suggestion: Alpha 6700, ILCE-6700"),linked=button("Product suggestion: Alpha 6700, FIXTURE-ALT-6700");
++        await local.waitFor();await linked.waitFor();assert.equal(await button("Product suggestion: Fixture isolated product, OTHER-1").count(),0);
++        await local.press("Enter");await visibleText("Selected model: ILCE-6700").waitFor();
++        await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
++        await visibleText("Electronics · Filled from the product").waitFor();
++        await button("Change selected product").press("Enter");await search.fill("Alpha 6700");await linked.waitFor();await local.waitFor();
++        await linked.press("Enter");await visibleText("Selected model: FIXTURE-ALT-6700").waitFor();
++        assert.equal(await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").count(),0);
++        assert.ok(reads.slice(offset).length&&reads.slice(offset).every(x=>x==="eq."+first.id));
++        assert.equal(await caption.inputValue(),"Synthetic distinct-model draft");
++        assert.equal(await page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}).inputValue(),"");
++        assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;
++      }
+       if(process.env.PENCHANT_SMOKE_BRAND_CROSS_INDEX_CONFLICT){
+         const id=n=>"7c200000-0000-4000-8000-"+String(n).padStart(12,"0"),good={id:id(1),slug:"zyq-maker",name:"Zyq Maker"},safe={id:id(2),slug:"zyq-other",name:"Zyq Other"};
+         let releaseSlug,slugStart,mode="conflict";const slugHeld=new Promise(r=>releaseSlug=r),slugSeen=new Promise(r=>slugStart=r);testContext.after(()=>releaseSlug());
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index 074ac26..dccfce0 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1598,3 +1598,12 @@ test("Klein exact package source review has explicit source-on/off and distinct
+   assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,webkit);assert.equal(env.PENCHANT_SMOKE_ACCOUNT_GATE,"1");
+  }
+ });
++
++test("same-name identity fixture exercises distinct legacy and ranked actual picker modes",()=>{
++ for(const [name,rank,webkit] of [["legacySameNameIdentityChoices",undefined,undefined],["webkitRankedSameNameIdentityChoices","1","1"]]){
++  const env=environmentForCheck({SUPABASE_ACCESS_TOKEN:"not-for-tests",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"inherited"},name);
++  assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.PENCHANT_SMOKE_LEGACY_IDENTITY_CHOICES,"1");
++  assert.equal(env.PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK,rank);assert.equal(env.PENCHANT_SMOKE_RECOVERED_EXACT_BRAND,rank);
++  assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,webkit);assert.equal(env.PENCHANT_SMOKE_ACCOUNT_GATE,"1");
++ }
++});
+diff --git a/scripts/test-upload-brand-suggestion-rank.mjs b/scripts/test-upload-brand-suggestion-rank.mjs
+index bb24e19..16c8270 100644
+--- a/scripts/test-upload-brand-suggestion-rank.mjs
++++ b/scripts/test-upload-brand-suggestion-rank.mjs
+@@ -160,3 +160,15 @@ test("reviewed RØDE spelling finds the existing Rode starter without equating c
+  assert.equal(verifiedStarterBrandId(starter,[{...canonical,slug:"rode"}]),null);
+  assert.deepEqual(rankUploadBrandSuggestions("RØDE",mergeUploadBrandIdentities([canonical],[starter])),[canonical,starter]);
+ });
++
++test("legacy brand order preserves separate same-name catalogue identities and starter slugs",async()=>{
++ const {rankLegacyUploadBrandSuggestions,brandIdentityChoiceLabel}=await import("../lib/uploadBrandSuggestionRank.ts");
++ const {normalizeCatalogText}=await import("../lib/catalogMatching.ts");
++ const a={id:"one",slug:"fixture-one",name:"Twin Fixture"},b={id:"two",slug:"fixture-two",name:"Twin Fixture"};
++ const tied={id:null,slug:"fixture-local",name:"Twin Fixture"},same={id:null,slug:a.slug,name:a.name},wrong={id:null,slug:"unrelated",name:"Different Maker"};
++ const rows=rankLegacyUploadBrandSuggestions("Twin", [a,b,{...b}], [tied,same,wrong],normalizeCatalogText);
++ assert.deepEqual(rows,[a,b,tied]);
++ assert.equal(brandIdentityChoiceLabel(a,rows),"Twin Fixture · catalog fixture-one");
++ assert.equal(brandIdentityChoiceLabel(tied,rows),"Twin Fixture · starter fixture-local");
++ assert.deepEqual(rankLegacyUploadBrandSuggestions("Twin",[a,{...a,slug:"fixture-conflict"},b],[same,tied],normalizeCatalogText),[b,tied]);
++});
+diff --git a/scripts/test-upload-product-suggestion-rank.mjs b/scripts/test-upload-product-suggestion-rank.mjs
+index f2fec32..9943029 100644
+--- a/scripts/test-upload-product-suggestion-rank.mjs
++++ b/scripts/test-upload-product-suggestion-rank.mjs
+@@ -85,3 +85,16 @@ test("omitting plus inside a known marketed name remains discoverable in both pi
+  assert.deepEqual(mergeLegacyUploadProductSuggestions({...args,term:"X Edition",starter:synthetic}).map(x=>x.key),["plus","base"]);
+  assert.deepEqual(mergeLegacyUploadProductSuggestions({...args,term:"X+ Edition",starter:synthetic}).map(x=>x.key),["plus"]);
+ });
++
++test("legacy product order retains different exact models under one display name without linking a starter",()=>{
++ const rows=[{brand:"fictional",slug:"first",name:"Receiver",model:"RX-100",category:"electronics"},
++ {brand:"fictional",slug:"second",name:"Receiver",model:"RX-200",category:"electronics"},
++ {brand:"fictional",slug:"duplicate",name:"Receiver",model:"RX-100",category:"electronics"},
++ {brand:"different",slug:"foreign",name:"Receiver",model:"RX-100",category:"electronics"}];
++ const pick=available=>mergeLegacyUploadProductSuggestions({brand:"fictional",term:"Receiver",live:available,starter:rows,fromStarter});
++ assert.deepEqual(pick([]).map(r=>r.key),["first","second"]);
++ assert.deepEqual(pick([live("live-two","Receiver","RX-200")]).map(r=>r.key),["live-two","first"]);
++ assert.equal(pick([live("live-two","Receiver","RX-200")])[1].id,null);
++ assert.deepEqual(pick([live("unknown","Receiver")]).map(r=>r.key),["unknown"]);
++ assert.deepEqual(pick([live("first","Different live identity","RX-500")]).map(r=>r.key),["first","second","duplicate"]);
++});

@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 253,
+    "name": "Verify both upload picker modes exact maker and model identity overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/upload-both-picker-identity\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"67f200ba0e0bfa3cfe9b71bedf84079e9f2a7be6\" and m[\"baseSource\"]==\"cdb4921d0c194b2cd591f3a73baf22c0e5856b20\"\nassert m[\"baseOverlaySha256\"]==\"df2db59a1f3b76fb61eadf572b82e43dc436a6312b7f5bd8e4821b7b85370ffc\"\nassert len(m[\"files\"])==9 and sha(patch)==m[\"patchSha256\"]==\"f0e3c08c728ee7670cae97b826532f1063e226d4ed9b31c299f8692a286eea2b\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact distinct maker and model identities in both upload picker modes overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "7ec9e0fbbadec3f9dfb0b5d8ecfbc92bcb611bf6dbeac2e8e31160a892ab234e"
+  }
+]
