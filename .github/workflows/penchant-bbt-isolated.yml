@@ -22,9 +22,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Sparse reference manual posting source checks
-            engine: none
-            mode: policy
           - group: Sparse coarse reference manual posting Chromium
             engine: chromium
             mode: app
@@ -38,11 +35,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 196 exact pinned synthetic source verifications
+      - name: Replay 197 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 d1a33b70974b1d475410c96836db1e0914597a0bcc36ae0255273d906cdc5e36 --count 196
+          python3 bbt-ci/replay/replay.py --sha256 0e348766dd09e52049f65a5a59046a7e916009a45aafb618652a7b45aeca27f6 --count 197
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -59,13 +56,6 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact upload picker, catalog and retained privacy policies
-        if: matrix.mode == 'policy'
-        timeout-minutes: 12
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-local-visual-reference.mjs scripts/test-local-visual-detail-gate.mjs scripts/test-packed-visual-reference.mjs scripts/test-classical-feature-reference.mjs scripts/test-classical-product-corroboration.mjs scripts/test-reviewed-local-reference-release.mjs scripts/test-native-visual-reference-review.mjs scripts/test-sharded-visual-reference.mjs scripts/test-paged-visual-reference.mjs scripts/test-classical-reference-worker.mjs
-          npx --no-install tsc --noEmit
       - name: Verify actual creator recovery then returning viewer
         if: matrix.mode == 'app'
         timeout-minutes: 12

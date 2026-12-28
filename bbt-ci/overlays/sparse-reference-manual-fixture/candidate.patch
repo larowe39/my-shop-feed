@@ -1,0 +1,62 @@
+diff --git a/scripts/fixtures/iphone-beta-tagged-upload.mjs b/scripts/fixtures/iphone-beta-tagged-upload.mjs
+index 506fe328..c21042c7 100644
+--- a/scripts/fixtures/iphone-beta-tagged-upload.mjs
++++ b/scripts/fixtures/iphone-beta-tagged-upload.mjs
+@@ -214,6 +214,7 @@ export async function exerciseTaggedComposer({ page, origin, fixtureOrigin, mode
+   const photoBrand = mode === "photo-barcode-brand" || photoLabel || codeDiscovery || photoScanBoundary;
+   const automaticBarcode=process.env.PENCHANT_SMOKE_AUTOMATIC_BARCODE;
+   const visualReview=process.env.PENCHANT_SMOKE_VISUAL_REVIEW;
++  const sparseVisualManual=["local-sparse","local-detail-sparse"].includes(visualReview);let sparseOriginal=null;
+   const classicalCrop=visualReview?.startsWith("local-classical-corroborated-crop-");const visualCrop=visualReview?.startsWith("local-page-static-crop-");const suggestedVisualCrop=["local-page-static-crop-suggested-match","local-page-static-crop-offline-match"].includes(visualReview);let visualCropOriginal=null;let classicalOriginal=null;
+   let visualBrandQueries=0,visualProductQueries=0,visualBrandStarted,releaseVisualBrand;
+   let webTransportCalls=0;const webTransport=visualReview?.startsWith("local-web-transport-");
+@@ -637,6 +638,15 @@ export async function exerciseTaggedComposer({ page, origin, fixtureOrigin, mode
+       }
+       return route.fulfill({ status: 200, json: [lookupProduct, motoProduct] });
+     }
++    // In the malformed-reference rehearsal the expected manually selected
++    // product is the independently mocked codeProduct, not the default
++    // audioProduct used in unrelated creator fixtures.
++    if(sparseVisualManual){
++      const term=query.get("name");
++      if(query.has("model_number"))return route.fulfill({json:[]});
++      if(term&&!term.toLowerCase().includes(codeProduct.name.toLowerCase()))return route.fulfill({json:[]});
++      return route.fulfill({json:[codeProduct,motoProduct]});
++    }
+     // The extra response row cannot override the selected brand.
+     return route.fulfill({ status: 200, json: manualCategory
+       ? [manualNameMatch, unclassifiedProduct, motoProduct] : [audioProduct, motoProduct] });
+@@ -646,6 +656,7 @@ export async function exerciseTaggedComposer({ page, origin, fixtureOrigin, mode
+     assert.equal(route.request().method(), "POST");
+     if(visualCrop){assert.equal(route.request().headers()["content-type"],"image/png");assert.deepEqual(route.request().postDataBuffer(),visualCropOriginal,"publish must keep the original scene, never its recognition crop");}
+     if(classicalOriginal){assert.equal(route.request().headers()["content-type"],"image/png");assert.deepEqual(route.request().postDataBuffer(),classicalOriginal,"classical review must retain unchanged original picked bytes");}
++    if(sparseVisualManual){assert.ok(sparseOriginal);assert.equal(route.request().headers()["content-type"],"image/png");assert.deepEqual(route.request().postDataBuffer(),sparseOriginal,"manual recovery must publish the unchanged original photo");}
+     if (photoLabel || storageRejectsFirst || sourceRecovery) {
+       const replaced = labelRetry && uploads === 2;
+       assert.equal(route.request().headers()["content-type"], replaced || makeWebJpegCopy ? "image/jpeg" : "image/png");
+@@ -662,7 +673,7 @@ export async function exerciseTaggedComposer({ page, origin, fixtureOrigin, mode
+     return route.fulfill({ status: 200, json: fixturePhotoStorageReceipt(route.request()) });
+   });
+   if (discovery && !recoveredViewer) await page.route(at("/fixture-tagged-catalog-photo.png"), (route) =>
+-    route.fulfill({ status: 200, contentType: "image/png", body: fixtureAvatarPng }));
++    route.fulfill({ status: 200, contentType: "image/png", body: sparseOriginal??fixtureAvatarPng }));
+   if (recoveredViewer) await page.route((url) => url.origin === origin &&
+     url.pathname.startsWith("/storage/v1/object/public/product-images/"), (route) => {
+       if (route.request().url() !== savedPost?.image_url || !uploadedReplacement) return route.fallback();
+@@ -1153,6 +1164,7 @@ export async function exerciseTaggedComposer({ page, origin, fixtureOrigin, mode
+       fixtureBytes=require("pngjs").PNG.sync.write({width,height,data});visualCropOriginal=fixtureBytes;
+     }
+     if(visualReview.startsWith("local-classical-"))classicalOriginal=fixtureBytes;
++    if(sparseVisualManual)sparseOriginal=fixtureBytes;
+     await picker.setFiles({name:"fixture-no-code.png",mimeType:"image/png",buffer:fixtureBytes});
+     await page.getByText("Photo Ready",{exact:true}).waitFor();
+     const run=button(localMode?"Run local visual reference review":"Run synthetic visual review");
+@@ -1275,7 +1287,7 @@ export async function exerciseTaggedComposer({ page, origin, fixtureOrigin, mode
+       assert.equal(await button("Use verified visual product").count(),0);
+       assert.deepEqual([visualBrandQueries,visualProductQueries,uploads,postBodies.length],[1,1,0,0]);return;
+     }
+-    if(["local-sparse","local-detail-sparse"].includes(visualReview)){
++    if(sparseVisualManual){
+       await page.getByText("Visual review could not finish. Your photo and caption are unchanged.",{exact:true}).waitFor();
+       assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),postText);assert.equal(await button("Use verified visual product").count(),0);
+       assert.deepEqual([visualBrandQueries,visualProductQueries,uploads,postBodies.length],[0,0,0,0]);

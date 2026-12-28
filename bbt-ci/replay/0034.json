@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 197,
+    "name": "Verify exact sparse reference manual catalog and original photo fixture overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/sparse-reference-manual-fixture\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"14cd07ec63f3a9c0787a060b2edfc0c5ecee9346\" and m[\"baseSource\"]==\"f6b79dc16f6beecb8b02a7ad15c52913b02be133\"\nassert m[\"baseOverlaySha256\"]==\"08986641a9cf2fd1283c74dae7d779371d16e6aea5df413b20d1ce9e00cf8ceb\"\nassert len(m[\"files\"])==1 and sha(patch)==m[\"patchSha256\"]==\"c16846eca0e65cba76db36f343fcb1ae88b9613c4ef453197b2951f3bc995751\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact sparse reference manual catalog and original photo fixture overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "60c472f63008b71f7c11ad4b9bbdb6750c772469158c8c5e038e1717e26f9cce"
+  }
+]
