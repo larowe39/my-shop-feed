@@ -1,0 +1,38 @@
+{
+  "sourceCommit": "5df46011b19388b5a566bf83ffa99ab7e804b8a4",
+  "baseSource": "33030870d978ede21a85fc179e7d2bb1055cbf01",
+  "baseOverlaySha256": "7b601f1cba088b3ec3fb4a6382dc6381eec18a4b3fd6b8383a5a72ef819849dc",
+  "patchSha256": "d74c7a5cfb420245d918f86279ec53ac22a88b2f27d2e68167aa75b9fe6cbb9e",
+  "files": [
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "13598af3a5d19f2447454024f0f90af14e13455a7837b06f5d0a3ed96c3f9720",
+      "afterSha256": "352e2e951c9162e6fadecd141b75d80aba510c12b2d33a9983bde4012bdd2cbb"
+    },
+    {
+      "path": "scripts/staging/read-the-ordinary-skincare-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "4c4b8479136d62cba0de3a8361cea11aea78ebf1875111ef1e3f2deb0b14a99a"
+    },
+    {
+      "path": "scripts/test-creator-label-related-photos.mjs",
+      "beforeSha256": "a7d531aed41a80897eecfa914f805b83fa2ada974bae2fbe785d51ce7eda7d27",
+      "afterSha256": "129e3fcf49f99211a8d0e12390f8625bdc45c6c8d12f2ddfe6b204e03e541987"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "4d2ff0d9f646c54ffbe6787132aeab498bb5455f2363c3e505a9afc0a05d078a",
+      "afterSha256": "49dd8dd3ca89cf2cb7680e1887f269af61afa70e278ba04f98fe9afb80b844da"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "a2755fc39ff769c2808115ba298cae5a19f63a9bac7c226073a6792c08f3bd99",
+      "afterSha256": "d0f18b5d287c6239a4e2556e53062a54f97a77977356f2a5085024be4410c0e8"
+    },
+    {
+      "path": "scripts/test-staging-the-ordinary-skincare-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "00cc6d2d53eedc99e9fb4ab2cb40fa91b232d25acaada3fb7707168bf0e61bb0"
+    }
+  ]
+}
