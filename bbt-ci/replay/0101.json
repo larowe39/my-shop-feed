@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 264,
+    "name": "Verify selected maker prefix manual product search",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/selected-maker-prefix\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"1395f544f96d7573cebbf12c3b5d6d85c062ddef\" and m[\"baseSource\"]==\"59d20f59c10aa66729e3221d485fdc0bc5867793\"\nassert m[\"baseOverlaySha256\"]==\"d4d77415ca8c19305c0bfdc683b590b12b6ad4ebed2843735164b8b36248f9c7\"\nassert len(m[\"files\"])==9 and sha(patch)==m[\"patchSha256\"]==\"522f55d593a529e42c0d9ea634a3cba8278488b24cd052f8f3b7917164066ea8\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact selected maker prefix manual product search overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "5cd1974de38e05dfd3f728c90917f23395f6943612351fb1cbe12ac36417a0d7"
+  }
+]

@@ -1,0 +1,53 @@
+{
+  "sourceCommit": "1395f544f96d7573cebbf12c3b5d6d85c062ddef",
+  "baseSource": "59d20f59c10aa66729e3221d485fdc0bc5867793",
+  "baseOverlaySha256": "d4d77415ca8c19305c0bfdc683b590b12b6ad4ebed2843735164b8b36248f9c7",
+  "patchSha256": "522f55d593a529e42c0d9ea634a3cba8278488b24cd052f8f3b7917164066ea8",
+  "files": [
+    {
+      "path": "docs/selected-maker-product-prefix.md",
+      "beforeSha256": null,
+      "afterSha256": "76b4fa75d37a2e73f0c0bb20d4be625cb5d5d34e34a7adcb9f84362180f77226"
+    },
+    {
+      "path": "lib/uploadCatalog.ts",
+      "beforeSha256": "5b367b8dd0d156ffb4de15fd0c9e5a0908789fcd9c8e8c216a6d88f7574e1b1a",
+      "afterSha256": "bfb0ce9d62b8d92b36a378f4b4b4c779d2d19f877f995c591056d991128e93cd"
+    },
+    {
+      "path": "lib/uploadProductSuggestionRank.ts",
+      "beforeSha256": "513bcf456adc0f4b20004691282030762fa10eab5a85441acecccd646a26e9fa",
+      "afterSha256": "3fdb00e10a9c7ee5e753f2879bc8a556e0296ca5cb042994382bbdd1c2f6ab1b"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "c2025e96b97d1d5190368bca916614264fc637ecda69023658ca537ff64f3114",
+      "afterSha256": "6f5a2ce5db6a4c1e6366471e4dc043cd75a0d969ecbc6834f88772b335d6e541"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "cd2180943e235c9c84dbeae2bf6f03729dd44962a94f6dc815e4f245c90b9439",
+      "afterSha256": "23d010dd9fd451cc14f9d3a0fe106ce05b791eed4140dc146bafdce6cd8014e5"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "6912c760fe7acd7407ae1670ecea3fe57aea1c2d518784c07680feff030b449c",
+      "afterSha256": "01100bc10981da82454f3b30e337617aff5d751cfffe9e55a1c6fd2d9b4a6b3d"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "2d03442cece4ced915482d8757f0c3fdc34eb1622ee8bb297707e16bc14f38f1",
+      "afterSha256": "ab7b3c1e521b457aa8850bc24d299ef4c1970ea46e2e08df4a9dfaa232f57384"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "769112dde8eec8bbb17439f4bef7639ffbdf54d3070345429c88d06b1911c484",
+      "afterSha256": "6dceb01a336c49d9e914efe17934e06ab7be80d050f6bc5c3b250ec511ad981f"
+    },
+    {
+      "path": "scripts/test-upload-product-suggestion-rank.mjs",
+      "beforeSha256": "60d73802a714bb3db62de7ccbdc021f2091004e4ec9659bb51e854f3c954fced",
+      "afterSha256": "81b56ebd2e6ee6048e13eada7cecda24324e1b7ae00b89d1839f0aeee13baaff"
+    }
+  ]
+}

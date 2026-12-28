@@ -1,0 +1,261 @@
+diff --git a/docs/selected-maker-product-prefix.md b/docs/selected-maker-product-prefix.md
+new file mode 100644
+index 0000000..19b3e05
+--- /dev/null
++++ b/docs/selected-maker-product-prefix.md
+@@ -0,0 +1,19 @@
++# Manual product search with the selected maker's name
++
++If a creator chooses Logitech then types the full label Logitech G915
++TKL into Product, the checked-in local roster can now find the same
++manual parent choice even when the live literal/alias indexes do not.
++Only an exact complete selected local maker-name prefix followed by
++at least three alphanumeric characters is considered. Both picker modes
++retain maker scope; a typed different maker or partial fused prefix
++does not get a fallback. Explicit plus signs remain distinct.
++Ranked results retain literal matches first; the legacy picker retains
++live and literal starter order and only appends fallback matches.
++
++No alias is created, no product is selected automatically, no existing
++catalog ID, category, variant, barcode or source link is inferred from
++the prefix. The selected manual local parent remains unlinked. Existing
++live result identity/receipt checks, lookup terms, provider requests,
++and canonical or barcode identities are unchanged. The optional source
++page still needs explicit creator review. This is independent from
++photo scanning/OCR and is not a physical device or hosted proof.
+diff --git a/lib/uploadCatalog.ts b/lib/uploadCatalog.ts
+index 1252b92..7eed850 100644
+--- a/lib/uploadCatalog.ts
++++ b/lib/uploadCatalog.ts
+@@ -34,6 +34,7 @@ const safeProductModel=(value:unknown):boolean=>value==null||typeof value==="str
+ const productModel=(value:unknown):string|null=>typeof value==="string"&&value.trim()?value:null;
+ const starterCaptionIndex = indexStarterCaptionTags(seeds, starterProducts);
+ const rankedStarterProducts=indexUploadStarterProducts(starterProducts);
++const starterBrandNames=new Map(seeds.map(row=>[row.slug,row.name]));
+ const unlinkedStarterBrands=seeds.map(row=>({...row,id:null}));
+ 
+ export function starterCatalogPickFromCaption(caption: string): { brand: UploadBrand; product: UploadProduct } | null {
+@@ -83,8 +84,8 @@ export function combineUploadBrands(term: string,live:readonly UploadBrand[]=[])
+ }
+ export function combineUploadProducts(brand: UploadBrand, term: string, live: readonly UploadProduct[]) {
+   if(isNameHintSlug(brand.slug))return [];
+-  if(PRODUCT_SUGGESTION_RANK)return rankUploadProductSuggestions({brand:brand.slug,term,live,starter:rankedStarterProducts,fromStarter:item=>({id:null,key:item.slug,name:item.name,model:item.model,category:resolveListingDepartment(item.category)?.id??null})});
+-  return mergeLegacyUploadProductSuggestions({brand:brand.slug,term,live,starter:(rankedStarterProducts.get(brand.slug)??[]).map(entry=>entry.row),fromStarter:item=>({id:null,key:item.slug,name:item.name,model:item.model,category:resolveListingDepartment(item.category)?.id??null})});
++  if(PRODUCT_SUGGESTION_RANK)return rankUploadProductSuggestions({brand:brand.slug,brandName:starterBrandNames.get(brand.slug),term,live,starter:rankedStarterProducts,fromStarter:item=>({id:null,key:item.slug,name:item.name,model:item.model,category:resolveListingDepartment(item.category)?.id??null})});
++  return mergeLegacyUploadProductSuggestions({brand:brand.slug,brandName:starterBrandNames.get(brand.slug),term,live,starter:(rankedStarterProducts.get(brand.slug)??[]).map(entry=>entry.row),fromStarter:item=>({id:null,key:item.slug,name:item.name,model:item.model,category:resolveListingDepartment(item.category)?.id??null})});
+ }
+ 
+ // Keep a missing or unresponsive catalog index from blocking the others.
+diff --git a/lib/uploadProductSuggestionRank.ts b/lib/uploadProductSuggestionRank.ts
+index 4e2da7f..ade1af4 100644
+--- a/lib/uploadProductSuggestionRank.ts
++++ b/lib/uploadProductSuggestionRank.ts
+@@ -14,6 +14,16 @@ const compact=(v:string)=>v.replace(/ /g,"");
+ // separate so accented, unaccented, and different model choices cannot be
+ // merged merely because a creator typed a shared spelling.
+ const displayNorm=(v:string|null|undefined)=>norm(v?.normalize("NFKD").replace(/\p{M}/gu,""));
++// Product boxes already have a selected maker. People still type the full
++// label (e.g. "Logitech G915 TKL"). Offer a manual display fallback only
++// when an exact, complete maker prefix is followed by a meaningful suffix.
++// Never change lookup terms, identity normalization or receipt validation.
++function creatorProductSuffix(term:string,maker:string){
++ if(!maker||maker.length<2||!term.startsWith(maker+" "))return "";
++ const suffix=term.slice(maker.length+1).trim();
++ return suffix.replace(/[^\p{L}\p{N}]/gu,"").length>=3?suffix:"";
++}
++
+ function fields(v:Pick<Product,"name"|"model">){
+  const identityName=norm(v.name),identityModel=norm(v.model),name=displayNorm(v.name),model=displayNorm(v.model);
+  const looseName=normalizeCatalogText(name),looseModel=normalizeCatalogText(model);
+@@ -42,21 +52,27 @@ function rank(term:string,q:string,value:ReturnType<typeof fields>){
+  const loose=rankLiteral(term,q,{name:value.looseName,model:value.looseModel,nameCompact:compact(value.looseName),modelCompact:compact(value.looseModel)});
+  return loose===4?4:Math.max(1,loose);
+ }
+-export function rankUploadProductSuggestions<T extends Starter,P extends Product>({brand,term,live,starter,fromStarter,limit=20}:{
+- brand:string;term:string;live:readonly P[];starter:ReturnType<typeof indexUploadStarterProducts<T>>;fromStarter:(row:T)=>P;limit?:number
++export function rankUploadProductSuggestions<T extends Starter,P extends Product>({brand,brandName,term,live,starter,fromStarter,limit=20}:{
++ brand:string;brandName?:string;term:string;live:readonly P[];starter:ReturnType<typeof indexUploadStarterProducts<T>>;fromStarter:(row:T)=>P;limit?:number
+ }):P[]{
+- const q=displayNorm(term.slice(0,80)),joined=compact(q);
++ const q=displayNorm(term.slice(0,80)),joined=compact(q),suffix=creatorProductSuffix(q,displayNorm(brandName));
++ const score=(value:ReturnType<typeof fields>)=>{
++  const direct=rank(q,joined,value);if(direct<4||!suffix)return direct;
++  // A full literal name/model match is always ahead of a stripped match;
++  // broad suffix matches never outrank existing literal partial matches.
++  const after=rank(suffix,compact(suffix),value);return after===4?4:3.1+after/10;
++ };
+  if(!brand||!Number.isInteger(limit)||limit<1||limit>50)return [];
+  const seenKeys=new Set<string>(),liveNames=new Map<string,Set<string>>(),entries:{row:P;rank:number;local:boolean;order:number}[]=[];
+  for(const row of live){
+   if(!row.key||seenKeys.has(row.key))continue;const value=fields(row);if(!value.identityName)continue;
+   seenKeys.add(row.key);const models=liveNames.get(value.identityName)??new Set<string>();models.add(value.identityModel);liveNames.set(value.identityName,models);
+-  entries.push({row,rank:rank(q,joined,value),local:false,order:entries.length});
++  entries.push({row,rank:score(value),local:false,order:entries.length});
+  }
+  const localNames=new Set<string>();
+  for(const candidate of starter.get(brand)??[]){
+-  const {row,identityName:name,identityModel:model}=candidate,score=rank(q,joined,candidate);
+-  if(!name||score===4||seenKeys.has(row.slug))continue;
++  const {row,identityName:name,identityModel:model}=candidate,matchRank=score(candidate);
++  if(!name||matchRank===4||seenKeys.has(row.slug))continue;
+   // Preserve different known model numbers sharing one display name. A
+   // missing model cannot safely distinguish a duplicate display identity,
+   // so prefer the already verified live option in that case.
+@@ -66,7 +82,7 @@ export function rankUploadProductSuggestions<T extends Starter,P extends Product
+   const product=fromStarter(row);
+   if(product.id!==null)throw Error("Starter suggestion cannot claim a live identity");
+   seenKeys.add(row.slug);localNames.add(identity);
+-  entries.push({row:product,rank:score,local:true,order:entries.length});
++  entries.push({row:product,rank:matchRank,local:true,order:entries.length});
+  }
+  return entries.sort((a,b)=>a.rank-b.rank||Number(a.local)-Number(b.local)||a.order-b.order).slice(0,limit).map(e=>e.row);
+ }
+@@ -74,19 +90,22 @@ export function rankUploadProductSuggestions<T extends Starter,P extends Product
+ // The unranked picker retains its old live-first ordering and 20-row limit.
+ // Both picker modes distinguish explicit marketed plus signs; other matching
+ // behavior stays unchanged, including aliases returned by the live index.
+-export function mergeLegacyUploadProductSuggestions<T extends Starter,P extends Product>({brand,term,live,starter,fromStarter}:{brand:string;term:string;live:readonly P[];starter:readonly T[];fromStarter:(row:T)=>P}):P[]{
++export function mergeLegacyUploadProductSuggestions<T extends Starter,P extends Product>({brand,brandName,term,live,starter,fromStarter}:{brand:string;brandName?:string;term:string;live:readonly P[];starter:readonly T[];fromStarter:(row:T)=>P}):P[]{
+  const explicit=norm(term).includes("+"),searchNorm=explicit?norm:normalizeCatalogText;
+- const search=searchNorm(term),compactProduct=(value:string|null|undefined)=>compact(searchNorm(value));
++ const search=searchNorm(term),suffix=creatorProductSuffix(search,searchNorm(brandName)),compactProduct=(value:string|null|undefined)=>compact(searchNorm(value));
++ const matches=(item:T,value:string)=>!value||searchNorm(item.name).includes(value)||searchNorm(item.model).includes(value)||compactProduct(item.name).includes(compact(value))||compactProduct(item.model).includes(compact(value));
+  const results=[...live],seenKeys=new Set(live.map(row=>row.key)),liveNames=new Map<string,Set<string>>(),localNames=new Set<string>();
+  for(const row of live){
+   const name=norm(row.name),models=liveNames.get(name)??new Set<string>();models.add(norm(row.model));liveNames.set(name,models);
+  }
+- for(const item of starter){
++ // Preserve the old live-first and literal starter order. A maker-
++ // prefixed fallback may append other manual choices, never jump ahead.
++ const matchingStarter=suffix?[...starter.filter(item=>matches(item,search)),...starter.filter(item=>!matches(item,search)&&matches(item,suffix))]:starter;
++ for(const item of matchingStarter){
+   if(item.brand!==brand||seenKeys.has(item.slug))continue;
+   const name=norm(item.name),model=norm(item.model),identity=name+"\0"+model;
+-  const matches=!search||searchNorm(item.name).includes(search)||searchNorm(item.model).includes(search)||compactProduct(item.name).includes(compactProduct(term))||compactProduct(item.model).includes(compactProduct(term));
+   const models=liveNames.get(name);
+-  if(!name||!matches||localNames.has(identity)||models&&(models.has(model)||!model||models.has("")))continue;
++  if(!name||!suffix&&!matches(item,search)||localNames.has(identity)||models&&(models.has(model)||!model||models.has("")))continue;
+   const product=fromStarter(item);
+   if(product.id!==null)throw Error("Starter suggestion cannot claim a live identity");
+   localNames.add(identity);seenKeys.add(item.slug);results.push(product);
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 0302782..a3d1a22 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -23,7 +23,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+  if(["llbean-manual","llbean-manual-off"].includes(knownBrandMode))return knownBrandMode;
+  if(knownBrandMode==="arai-helmet-manual"&&["on","off"].includes(weakMakerGuidanceMode))return (weakMakerLedgerMode?"weak-maker-ledger-":"weak-maker-guidance-")+weakMakerGuidanceMode;
+- if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed","gaming-nintendo-source","gaming-microsoft-source","gaming-valve-source","monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office","tent-printed-on","tent-printed-off","tent-coleman","tent-msr","tent-coleman-source","tent-msr-source","lens-tamron-source","lens-sigma-off","peripheral-keychron-marked-on","peripheral-keychron-marked-off","peripheral-razer-marked-on","peripheral-razer-marked-off","peripheral-keychron-source","peripheral-razer-off","peripheral-logitech-source","peripheral-logitech-off","cycling-trek","cycling-canyon","cycling-canyon-source","guitar-fender","guitar-ibanez","guitar-fender-source","guitar-ibanez-source","piano-roland","piano-korg","piano-roland-source","piano-korg-source","piano-roland-30x-marked-on","piano-roland-30x-marked-off","piano-roland-90x-marked-on","piano-roland-90x-marked-off","printer-creality","printer-anycubic","printer-elegoo","printer-prusa","printer-creality-source","printer-anycubic-source","printer-elegoo-source","printer-prusa-source","printer-creality-marked-on","printer-creality-marked-off","printer-anycubic-marked-on","printer-anycubic-marked-off","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-cycling-word-on","redbull-cycling-word-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
++ if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed","gaming-nintendo-source","gaming-microsoft-source","gaming-valve-source","monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office","tent-printed-on","tent-printed-off","tent-coleman","tent-msr","tent-coleman-source","tent-msr-source","lens-tamron-source","lens-sigma-off","peripheral-keychron-marked-on","peripheral-keychron-marked-off","peripheral-razer-marked-on","peripheral-razer-marked-off","peripheral-keychron-source","peripheral-razer-off","peripheral-logitech-source","peripheral-logitech-off","peripheral-logitech-prefix-legacy-off","cycling-trek","cycling-canyon","cycling-canyon-source","guitar-fender","guitar-ibanez","guitar-fender-source","guitar-ibanez-source","piano-roland","piano-korg","piano-roland-source","piano-korg-source","piano-roland-30x-marked-on","piano-roland-30x-marked-off","piano-roland-90x-marked-on","piano-roland-90x-marked-off","printer-creality","printer-anycubic","printer-elegoo","printer-prusa","printer-creality-source","printer-anycubic-source","printer-elegoo-source","printer-prusa-source","printer-creality-marked-on","printer-creality-marked-off","printer-anycubic-marked-on","printer-anycubic-marked-off","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-cycling-word-on","redbull-cycling-word-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"){
+   if(["mitutoyo-legacy","mitutoyo-legacy-off","starrett-manual","starrett-manual-off"].includes(knownBrandMode))return knownBrandMode;
+   if(["mitutoyo-model-on","mitutoyo-model-off","stanley-model-on","stanley-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index f0b950d..42115e0 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -404,6 +404,7 @@ const baseSuites = Object.freeze({
+   webkitRazerPeripheralCreatorViewerSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"peripheral-razer-off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   logitechPeripheralCreatorViewerSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"peripheral-logitech-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"peripheral-source"},
+   webkitLogitechPeripheralCreatorViewerSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"peripheral-logitech-off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  webkitLogitechPeripheralCreatorViewerPrefixLegacyOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"peripheral-logitech-prefix-legacy-off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   tamronLensCreatorViewerSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"lens-tamron-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"lens-source"},
+   webkitSigmaLensCreatorViewerSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"lens-sigma-off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   mirrorlessFujiCreatorViewerOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"mirrorless-fuji-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"mirrorless-source"},
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index 93e0882..dead915 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -125,6 +125,6 @@ test("The Ordinary creator source on/off must reach its exact skincare endpoint"
+ 
+ test("maker lens scenarios require exact creator-to-viewer endpoints",()=>{for(const knownBrandMode of ["lens-tamron-source","lens-sigma-off"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
+ 
+-test("peripheral scenarios require exact creator-to-viewer endpoints",()=>{for(const knownBrandMode of ["peripheral-keychron-source","peripheral-razer-off","peripheral-logitech-source","peripheral-logitech-off"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
++test("peripheral scenarios require exact creator-to-viewer endpoints",()=>{for(const knownBrandMode of ["peripheral-keychron-source","peripheral-razer-off","peripheral-logitech-source","peripheral-logitech-off","peripheral-logitech-prefix-legacy-off"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
+ 
+ test("marked peripheral OCR fixtures require exact on/off creator endpoints",()=>{for(const knownBrandMode of ["peripheral-keychron-marked-on","peripheral-keychron-marked-off","peripheral-razer-marked-on","peripheral-razer-marked-off"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index c10bd5d..3bccbca 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -19396,7 +19396,7 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,model,{id:null,category:"electronics",creatorDepartment:keyboard?"Computers":"Gaming",creatorLeaf:keyboard?"Keyboards":"Mice"});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
+-        if(["peripheral-keychron-source","peripheral-razer-off","peripheral-logitech-source","peripheral-logitech-off"].includes(knownBrandMode)){
++        if(["peripheral-keychron-source","peripheral-razer-off","peripheral-logitech-source","peripheral-logitech-off","peripheral-logitech-prefix-legacy-off"].includes(knownBrandMode)){
+           const sourceOn=knownBrandMode.endsWith("-source"),isLogitech=knownBrandMode.startsWith("peripheral-logitech"),maker=isLogitech?"Logitech":sourceOn?"Keychron":"Razer",model=isLogitech?(sourceOn?"G915 TKL":"G502 X Plus"):sourceOn?"Q1 Pro":"DeathAdder V3 Pro",alternate=isLogitech?(sourceOn?"G915 X LIGHTSPEED TKL":"PRO X SUPERLIGHT 2 DEX"):sourceOn?"Q1 Max":"DeathAdder V3",wrongModel=isLogitech?"Q1 Pro":sourceOn?"DeathAdder V3":"Q1 Pro";
+           const expectedSource=isLogitech?"https://www.logitechg.com/en-us/shop/p/g915-tkl-wireless":"https://www.keychron.com/products/keychron-q1-pro-qmk-via-wireless-custom-mechanical-keyboard",alternateSource=isLogitech?"https://www.logitechg.com/en-us/shop/p/g915-x-tkl-wireless":"https://www.keychron.com/products/keychron-q1-max-qmk-via-wireless-custom-mechanical-keyboard";
+           const button=name=>page.getByRole("button",{name,exact:true}),denied=visibleText("No supported product label was recognized. Your photo and caption are unchanged.");
+@@ -19405,7 +19405,8 @@ test(discoveryPhotoRecovery
+           await brand.fill(maker);await button("Brand suggestion: "+maker).press("Enter");
+           const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});
+           await search.fill(wrongModel);await visibleText("No matching products for "+maker+". You can still post.").waitFor();
+-          const choose=async name=>{const code=isLogitech||sourceOn||name===model?name:null;await search.fill(code??name);await button("Product suggestion: "+name+(code?", "+code:"")).press("Enter");await visibleText("Electronics · Filled from the product").waitFor();};
++          if(isLogitech){await search.fill("Keychron "+model);await visibleText("No matching products for "+maker+". You can still post.").waitFor();}
++          const choose=async name=>{const code=isLogitech||sourceOn||name===model?name:null;await search.fill(isLogitech?maker+" "+(code??name):code??name);await button("Product suggestion: "+name+(code?", "+code:"")).press("Enter");await visibleText("Electronics · Filled from the product").waitFor();};
+           await choose(alternate);await button("Change selected product").press("Enter");await choose(model);
+           await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
+           const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}),add=button("Add official product page"),replace=button("Replace with current official product page");
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index f99e850..104b246 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1647,3 +1647,12 @@ test("marked peripheral review actual fixtures independently gate local manual r
+   assert.equal(env.PENCHANT_SMOKE_KNOWN_PRINTED_BRAND,mode);assert.equal(env.PENCHANT_SMOKE_MANUFACTURER_MODEL,"peripheral-marked-"+on);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,w);assert.equal(env.PENCHANT_SMOKE_LOCAL_WEB_LABEL,"1");assert.equal(env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES,undefined);
+  }
+ });
++
++test("selected-maker prefix browser route verifies the independent unranked WebKit picker",()=>{
++ const env=environmentForCheck({SUPABASE_ACCESS_TOKEN:"fixture-forbidden",EXPO_PUBLIC_SUPABASE_URL:"not-for-tests"},"webkitLogitechPeripheralCreatorViewerPrefixLegacyOff");
++ assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);
++ assert.equal(env.PENCHANT_SMOKE_KNOWN_PRINTED_BRAND,"peripheral-logitech-prefix-legacy-off");
++ assert.equal(env.PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK,undefined);
++ assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,"1");assert.equal(env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES,undefined);
++ assert.equal(env.PENCHANT_SMOKE_LOCAL_WEB_LABEL,"1");assert.equal(env.PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY,"1");
++});
+diff --git a/scripts/test-upload-product-suggestion-rank.mjs b/scripts/test-upload-product-suggestion-rank.mjs
+index 9943029..568f892 100644
+--- a/scripts/test-upload-product-suggestion-rank.mjs
++++ b/scripts/test-upload-product-suggestion-rank.mjs
+@@ -98,3 +98,39 @@ test("legacy product order retains different exact models under one display name
+  assert.deepEqual(pick([live("unknown","Receiver")]).map(r=>r.key),["unknown"]);
+  assert.deepEqual(pick([live("first","Different live identity","RX-500")]).map(r=>r.key),["first","second","duplicate"]);
+ });
++
++test("exact selected maker prefix provides unlinked manual suggestions without changing verified live identity",()=>{
++ const picks=(term,available=[])=>rankUploadProductSuggestions({brand:"logitech",brandName:"Logitech",term,live:available,starter:indexed,fromStarter});
++ const legacy=(term,available=[])=>mergeLegacyUploadProductSuggestions({brand:"logitech",brandName:"Logitech",term,live:available,starter,fromStarter});
++ for(const pick of [picks,legacy]){
++  const result=pick("Logitech G915 TKL");
++  assert.ok(result.some(r=>r.key==="logitech-g915-tkl"&&r.id===null));
++  assert.ok(result.every(r=>r.id===null));
++  assert.ok(!result.some(r=>r.key==="logitech-g915"));
++  assert.deepEqual(pick("Razer G915 TKL"),[]);
++  assert.deepEqual(pick("LogitechG915 TKL"),[]);
++  assert.deepEqual(pick("Logitech G"),[]);
++  const canonical={id:"fixture-canonical",key:"fixture-canonical",name:"G915 TKL",model:"G915 TKL",category:"electronics"};
++  const same=pick("Logitech G915 TKL",[canonical]);
++  assert.equal(same[0],canonical);assert.ok(!same.some(r=>r.key==="logitech-g915-tkl"));
++ }
++ assert.equal(picks("Logitech G915 TKL")[0].key,"logitech-g915-tkl");
++ assert.ok(!picks("Logitech G915 TKL").some(r=>r.key==="logitech-g915-x-lightspeed-tkl"));
++ assert.deepEqual(rankUploadProductSuggestions({brand:"logitech",term:"Logitech G915 TKL",live:[],starter:indexed,fromStarter}),[]);
++});
++test("maker prefix respects explicit plus, word boundary, alternate manufacturer and literal display order",()=>{
++ const synthetic=[{brand:"fixture",slug:"base",name:"B2",model:"B2",category:"electronics"},{brand:"fixture",slug:"plus",name:"B2+",model:"B2+",category:"electronics"},{brand:"fixture",slug:"alpha",name:"Maker Group B2+",model:null,category:"electronics"},{brand:"other",slug:"foreign",name:"B2+",model:"B2+",category:"electronics"}];
++ const index=indexUploadStarterProducts(synthetic),args={brand:"fixture",brandName:"Maker Group",live:[],fromStarter};
++ const ranked=term=>rankUploadProductSuggestions({...args,term,starter:index});
++ const legacy=term=>mergeLegacyUploadProductSuggestions({...args,term,starter:synthetic});
++ for(const pick of [ranked,legacy]){
++  assert.deepEqual(pick("Maker Group B2+").map(r=>r.key),["alpha"]); // fewer than three alphanumeric suffix characters
++  assert.deepEqual(pick("Maker Groups B2+"),[]);
++  assert.deepEqual(pick("Other B2+"),[]);
++ }
++ const more=[{brand:"fixture",slug:"base",name:"AB-12",model:"AB-12",category:"electronics"},{brand:"fixture",slug:"plus",name:"AB-12+",model:"AB-12+",category:"electronics"},{brand:"fixture",slug:"literal",name:"Maker Group AB-12+",model:null,category:"electronics"},{brand:"other",slug:"foreign",name:"AB-12+",model:"AB-12+",category:"electronics"}];
++ for(const picks of [rankUploadProductSuggestions({...args,term:"Maker Group AB-12＋",starter:indexUploadStarterProducts(more)}),mergeLegacyUploadProductSuggestions({...args,term:"Maker Group AB-12＋",starter:more})]){
++  assert.deepEqual(picks.map(r=>r.key),["literal","plus"]);
++  assert.ok(picks.every(r=>r.id===null));
++ }
++});
