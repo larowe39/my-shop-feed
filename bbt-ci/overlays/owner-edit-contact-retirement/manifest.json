@@ -1,0 +1,43 @@
+{
+  "sourceCommit": "c585aa2a3bd5b81121e98129331ba9f765647d5b",
+  "baseSource": "a811c1268552c5679bb6b2c197a22b56f72eac5f",
+  "baseOverlaySha256": "b49a664385ea6927b5f492d1f2fd922f95973561701e0cbd3fa9262fa1709dde",
+  "patchSha256": "8134c40b60236493893c345a1c6b86df2099d0578052288d76ef2088759f11fa",
+  "files": [
+    {
+      "path": "app/edit/[id].tsx",
+      "beforeSha256": "2cfb0312aae12785e7d51c795054c58d281dab504277bdfe7793743c20920ad3",
+      "afterSha256": "94fbdb08748f497bde871ec78150af179895844af772fb264aa2670b93d959ce"
+    },
+    {
+      "path": "components/EditPostTagPicker.tsx",
+      "beforeSha256": "daac6d005c9563d7a7b4f6b4c0f3ca5986d3bd6144d37478f6c3eb53a724a4a0",
+      "afterSha256": "59123a0487600ae27450d356d10c6a377353d06bdcd1bccd18bb8727461d5ae2"
+    },
+    {
+      "path": "components/StagingListingPhotoReplacement.tsx",
+      "beforeSha256": "fbacb20235ca9f31ad588c9ceeb31fac0c26dcb7d167b918b3f53ba6a8d40bf4",
+      "afterSha256": "893518d301a36536edaafdd25785e79e885b7f7180ceaa38b6387a17b1d175eb"
+    },
+    {
+      "path": "hooks/useDraftContactActions.ts",
+      "beforeSha256": null,
+      "afterSha256": "b2c21a6e770464da2bdc2776ab41aed3980e102fdddd4ce7c1f71060cf96eaf5"
+    },
+    {
+      "path": "lib/ownerEditContinuity.ts",
+      "beforeSha256": null,
+      "afterSha256": "a947fb962daf837246c770f2b2ba250c6e9e252a2661e6d9c8d39b1dbaed28b9"
+    },
+    {
+      "path": "scripts/fixtures/creator-post-context-edit.mjs",
+      "beforeSha256": "6951ea2ed354e114094fecac6c72b006a827da9523a24e7688bb93c066e8131b",
+      "afterSha256": "4f923c633e895810f7a2696bd8f0067be0e9d0fd29c1a39f5dd7b9f31fb24ca7"
+    },
+    {
+      "path": "scripts/test-owner-edit-continuity.mjs",
+      "beforeSha256": null,
+      "afterSha256": "1fc100aff530cbabf6fbef757489bc054997dc78f6df8fa7b8e872dbdba63283"
+    }
+  ]
+}

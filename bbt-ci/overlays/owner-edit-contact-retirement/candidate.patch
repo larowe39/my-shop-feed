@@ -1,0 +1,591 @@
+diff --git a/app/edit/[id].tsx b/app/edit/[id].tsx
+index 4ad25836..999279a5 100644
+--- a/app/edit/[id].tsx
++++ b/app/edit/[id].tsx
+@@ -8,7 +8,7 @@ import {CREATOR_FASHION_DETAILS,canDescribeCreatorFashion,prepareCreatorFashionE
+ import { PHOTO_POST_CAPTION_ENABLED, PHOTO_POST_CAPTION_MAX_LENGTH, PHOTO_POST_CAPTION_VISIBILITY } from "../../lib/photoPostCaption";
+ import { SafeAreaView } from "react-native-safe-area-context";
+ import { useFocusEffect, useLocalSearchParams, useNavigation, usePreventRemove, useRouter } from "expo-router";
+-import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
++import React, { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+ import {
+   ActivityIndicator,
+   type GestureResponderEvent,
+@@ -26,9 +26,11 @@ import {
+ } from "react-native";
+ import { StagingListingPhotoReplacement } from "../../components/StagingListingPhotoReplacement";
+ import { useAuth } from "../../hooks/AuthContext";
++import {useDraftContactActions} from "../../hooks/useDraftContactActions";
++import {ownerEditContinuity,ownerEditRevalidationConflicts,type OwnerEditReceipt} from "../../lib/ownerEditContinuity";
+ import { useListingFieldErrors } from "../../hooks/useListingFieldErrors";
+ import { useProducts, type Product } from "../../hooks/ProductsContext";
+-import { listingInsertLostCatalogTag, ownsListing, prepareListingEdit, UNASSIGNED_PHOTO_CATEGORY } from "../../lib/listingDraft";
++import { listingInsertLostCatalogTag, prepareListingEdit, UNASSIGNED_PHOTO_CATEGORY } from "../../lib/listingDraft";
+ import { publicSourceHostRejected } from "../../lib/storeLink";
+ import { TAGGED_PHOTO_COMPOSER } from "../../lib/uploadCatalog";
+ import { draftExitDecision } from "../../lib/draftExit";
+@@ -61,11 +63,12 @@ const SOURCE_LINK_HINT = "Leave this blank if there’s no useful link to the sa
+ 
+ type ListingCheck = "verified" | "loading" | "error";
+ 
+-function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
++function EditOwnedListing({ product, onFinish, onRefresh, listingCheck, credentialRechecking }: {
+   product: Product;
+   onFinish: () => void;
+   onRefresh: () => Promise<void>;
+   listingCheck: ListingCheck;
++  credentialRechecking: boolean;
+ }) {
+   const { styles, color, textStyle, themedText, placeholder } = useAppearanceStyles(baseStyles);
+   const { updateProduct } = useProducts();
+@@ -168,6 +171,20 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
+     mounted.current = true;
+     return () => { mounted.current = false; };
+   }, []);
++  const credentialComparisonBasis=useRef<EditValues|null>(null);
++  useLayoutEffect(()=>{
++    if(credentialRechecking){
++      if(!credentialComparisonBasis.current)credentialComparisonBasis.current=current;
++      return;
++    }
++    const before=credentialComparisonBasis.current;
++    if(!before)return;
++    credentialComparisonBasis.current=null;
++    if(saveReview||savingRef.current)return;
++    if(ownerEditRevalidationConflicts(before,current,edits).length){
++      setConfirmedContext({});setSaveReview({snapshot:before,outcome:"changed",contextReceipt:null});
++    }
++  },[credentialRechecking,product,edits,saveReview]);
+ 
+   useEffect(() => {
+     if (!awaitingWrite) return;
+@@ -176,7 +193,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
+   }, [awaitingWrite]);
+ 
+   const handleSave = async () => {
+-    if (savingRef.current || refreshingRef.current || photoSaving || pickingTag || conflictSnapshot || listingCheck !== "verified") return;
++    if (credentialRechecking || savingRef.current || refreshingRef.current || photoSaving || pickingTag || conflictSnapshot || listingCheck !== "verified") return;
+     const checked = checkedDraft ?? { errors: {}, patch: {} };
+     setErrors(checked.errors);
+     setSaveError(null);
+@@ -391,6 +408,32 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
+ 
+   const optionalDraftBusy = saving || photoSaving || !!conflictSnapshot || listingCheck !== "verified";
+   const tagPickingBusy = optionalDraftBusy || !!attachmentKey;
++  const editFocusedRef=useRef(false);
++  const [editFocused,setEditFocused]=useState(false);
++  const [editFocusEpoch,setEditFocusEpoch]=useState(0);
++  // Both the visible row and its previous review may change while a
++  // physical contact is held. Never treat the latest render as consent.
++  const editContactScope=useMemo(()=>({}),[product,editSession?.access_token,editSession?.user.id,edits,confirmedContext,
++    tagChoice,removeTagFrom,pickingTag,detailsExpanded,clearedDetails,saveReview,listingCheck,saving,photoSaving,
++    photoDraft,confirmLeave,editFocused,editFocusEpoch,contextReview.labelScope,contextReview.sourceScope,credentialRechecking]);
++  const editContactEligible=!credentialRechecking&&editFocused&&!!editSession?.access_token&&editSession.user.id===product.user_id&&
++    listingCheck==="verified"&&!saving&&!photoSaving&&!confirmLeave;
++  const editContact=useDraftContactActions(editContactScope,editContactEligible);
++  const cancelEditContact=editContact.cancel;
++  useFocusEffect(useCallback(()=>{
++    editFocusedRef.current=true;setEditFocused(true);setEditFocusEpoch(v=>v+1);
++    return()=>{editFocusedRef.current=false;cancelEditContact();setEditFocused(false);};
++  },[cancelEditContact]));
++  const claimEdit=(event:GestureResponderEvent,key:string)=>mounted.current&&editFocusedRef.current&&
++    !savingRef.current&&!refreshingRef.current&&editContact.claim(event,key);
++  useLayoutEffect(()=>{
++    if(!credentialRechecking)return;
++    // Leave a confirmed tag in the user's draft; an unfinished transient
++    // catalog picker has no current receipt and must be deliberately reopened.
++    setPickingTag(false);setConfirmedContext({});setConfirmLeave(false);pendingWebExit.current=null;
++    cancelEditContact();
++  },[credentialRechecking,cancelEditContact]);
++
+   const changeOptionalDraft = () => {
+     if (optionalDraftBusy || savingRef.current || refreshingRef.current) return;
+     if (!clearedDetails && !hasOptionalDetails) return;
+@@ -480,16 +523,18 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
+         <>
+           {!!draft.url.trim() && (
+             <Pressable accessibilityRole="button" style={styles.refreshAction}
++              {...editContact.bind("remove-source")}
+               accessibilityState={{ disabled: optionalDraftBusy }} disabled={optionalDraftBusy}
+               accessibilityHint="Changes only the link in this draft, not the live post."
+-              onPress={(event) => changeSourceDraft(false, event)}>
++              onPress={(event) => {if(claimEdit(event,"remove-source"))changeSourceDraft(false, event);}}>
+               <Text style={themedText(styles.refreshText)}>Remove source link</Text>
+             </Pressable>
+           )}
+           {!!current.url.trim() && draft.url !== current.url && (
+             <Pressable accessibilityRole="button" style={styles.refreshAction}
++              {...editContact.bind("restore-source")}
+               accessibilityState={{ disabled: optionalDraftBusy }} disabled={optionalDraftBusy}
+-              onPress={(event) => changeSourceDraft(true, event)}>
++              onPress={(event) => {if(claimEdit(event,"restore-source"))changeSourceDraft(true, event);}}>
+               <Text style={themedText(styles.refreshText)}>Keep current link</Text>
+             </Pressable>
+           )}
+@@ -536,6 +581,14 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
+         style={{ flex: 1 }}
+       >
+         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
++          {credentialRechecking?<View style={styles.field}>
++            <Text accessibilityRole="header" style={themedText(styles.title)}>Checking post access</Text>
++            <Text accessibilityLiveRegion="polite" style={themedText(styles.note)}>Your draft is kept while we verify your current sign-in.</Text>
++            {listingCheck==="error"&&<>
++              <Text accessibilityRole="alert" style={themedText(styles.error)}>Couldn’t check access to this post.</Text>
++              <Pressable accessibilityRole="button" style={styles.refreshAction} onPress={()=>void requestRefresh()}><Text style={themedText(styles.refreshText)}>Retry post refresh</Text></Pressable>
++            </>}
++          </View>:<>
+           <Text accessibilityRole="header" style={themedText(styles.title)}>Edit post</Text>
+           {listingCheck === "error" && (
+             <Text accessibilityRole="alert" style={themedText(styles.error)}>Couldn’t refresh this post. Your unsaved changes are still here.</Text>
+@@ -553,22 +606,26 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
+             {contextReview.labelRequired&&<>
+               <Text style={themedText(styles.note)}>The maker or category changed. Does the previous product name still describe your photo?</Text>
+               <Pressable accessibilityRole="button" disabled={optionalDraftBusy} style={styles.refreshAction}
+-                onPress={()=>{if(optionalDraftBusy||savingRef.current||refreshingRef.current)return;setConfirmedContext(previous=>({...previous,label:contextReview.labelScope??undefined}));setSaveError(null);}}>
++                {...editContact.bind("keep-context-name")}
++                onPress={event=>{if(optionalDraftBusy||!claimEdit(event,"keep-context-name"))return;setConfirmedContext(previous=>({...previous,label:contextReview.labelScope??undefined}));setSaveError(null);}}>
+                 <Text style={themedText(styles.refreshText)}>Keep existing product name</Text>
+               </Pressable>
+               <Pressable accessibilityRole="button" disabled={optionalDraftBusy} style={styles.refreshAction}
+-                onPress={()=>{if(optionalDraftBusy||savingRef.current||refreshingRef.current)return;setEdits(previous=>({...previous,product_label:""}));setConfirmedContext({});setErrors(previous=>({...previous,product_label:""}));setSaveError(null);}}>
++                {...editContact.bind("clear-context-name")}
++                onPress={event=>{if(optionalDraftBusy||!claimEdit(event,"clear-context-name"))return;setEdits(previous=>({...previous,product_label:""}));setConfirmedContext({});setErrors(previous=>({...previous,product_label:""}));setSaveError(null);}}>
+                 <Text style={themedText(styles.refreshText)}>Clear product name</Text>
+               </Pressable>
+             </>}
+             {contextReview.sourceRequired&&<>
+               <Text style={themedText(styles.note)}>The previous optional source link is still in this draft. Keep it only if it still describes this object.</Text>
+               <Pressable accessibilityRole="button" disabled={optionalDraftBusy} style={styles.refreshAction}
+-                onPress={()=>{if(optionalDraftBusy||savingRef.current||refreshingRef.current)return;setConfirmedContext(previous=>({...previous,source:contextReview.sourceScope??undefined}));setSaveError(null);}}>
++                {...editContact.bind("keep-context-source")}
++                onPress={event=>{if(optionalDraftBusy||!claimEdit(event,"keep-context-source"))return;setConfirmedContext(previous=>({...previous,source:contextReview.sourceScope??undefined}));setSaveError(null);}}>
+                 <Text style={themedText(styles.refreshText)}>Keep existing source link</Text>
+               </Pressable>
+               <Pressable accessibilityRole="button" disabled={optionalDraftBusy} style={styles.refreshAction}
+-                onPress={event=>changeSourceDraft(false,event)}>
++                {...editContact.bind("remove-context-source")}
++                onPress={event=>{if(claimEdit(event,"remove-context-source"))changeSourceDraft(false,event);}}>
+                 <Text style={themedText(styles.refreshText)}>Remove retained source link</Text>
+               </Pressable>
+             </>}
+@@ -577,7 +634,8 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
+ 
+           {labelUnavailableDraft&&<View style={styles.field}>
+             <Text accessibilityRole="alert" style={themedText(styles.error)}>This build can’t save your product name. Your edit is still here.</Text>
+-            <Pressable accessibilityRole="button" onPress={()=>setEdits(previous=>{const next={...previous};delete next.product_label;return next;})} style={styles.refreshAction}>
++            <Pressable accessibilityRole="button" {...editContact.bind("discard-name-edit")} disabled={optionalDraftBusy}
++              onPress={event=>{if(claimEdit(event,"discard-name-edit"))setEdits(previous=>{const next={...previous};delete next.product_label;return next;});}} style={styles.refreshAction}>
+               <Text style={themedText(styles.refreshText)}>Discard only product name edit</Text>
+             </Pressable>
+           </View>}
+@@ -586,9 +644,10 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
+           {!!errors.creator_fashion_audience&&<Text accessibilityRole="alert" style={themedText(styles.error)}>{errors.creator_fashion_audience}</Text>}
+           {TAGGED_PHOTO_COMPOSER && !attachmentKey && !pickingTag && !tagChoice && (
+             <Pressable accessibilityRole="button" style={styles.refreshAction}
++              {...editContact.bind("open-tag-picker")}
+               accessibilityState={{ disabled: tagPickingBusy }} disabled={tagPickingBusy}
+-              onPress={() => {
+-                if (tagPickingBusy || savingRef.current || refreshingRef.current) return;
++              onPress={event => {
++                if (tagPickingBusy || !claimEdit(event,"open-tag-picker")) return;
+                 setPickingTag(true);
+                 setSaveError(null);
+               }}>
+@@ -614,8 +673,9 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
+                   : "This post already has a different tag. Your proposed tag was not applied."}
+               </Text>
+               <Pressable accessibilityRole="button" style={styles.refreshAction}
++                {...editContact.bind("discard-tag-choice")}
+                 accessibilityState={{ disabled: optionalDraftBusy }} disabled={optionalDraftBusy}
+-                onPress={() => { setTagChoice(null); setConfirmedContext({}); setSaveError(null); }}>
++                onPress={event => { if(!claimEdit(event,"discard-tag-choice"))return;setTagChoice(null); setConfirmedContext({}); setSaveError(null); }}>
+                 <Text style={themedText(styles.refreshText)}>Discard proposed product tag</Text>
+               </Pressable>
+             </View>
+@@ -634,9 +694,10 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
+                   : "Remove the tag if this is a different product. Your photo, caption, category and source link stay."}
+               </Text>
+               <Pressable accessibilityRole="button" style={styles.refreshAction}
++                {...editContact.bind(tagRemoval.state==="remove"?"undo-tag-remove":"remove-tag")}
+                 accessibilityState={{ disabled: optionalDraftBusy }} disabled={optionalDraftBusy}
+-                onPress={() => {
+-                  if (optionalDraftBusy || savingRef.current || refreshingRef.current) return;
++                onPress={event => {
++                  if (optionalDraftBusy || !claimEdit(event,tagRemoval.state==="remove"?"undo-tag-remove":"remove-tag")) return;
+                   setRemoveTagFrom(tagRemoval.state === "remove" ? null : attachmentKey);
+                   setConfirmedContext({});
+                   setSaveError(null);
+@@ -663,7 +724,9 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
+             {detailsExpanded && detailFields.map(renderField)}
+             {detailsExpanded && !choicePending && (hasOptionalDetails || clearedDetails) && (
+               <Pressable accessibilityRole="button" style={styles.refreshAction}
+-                accessibilityState={{ disabled: optionalDraftBusy }} disabled={optionalDraftBusy} onPress={changeOptionalDraft}>
++                {...editContact.bind(clearedDetails?"restore-optional":"clear-optional")}
++                accessibilityState={{ disabled: optionalDraftBusy }} disabled={optionalDraftBusy}
++                onPress={event=>{if(claimEdit(event,clearedDetails?"restore-optional":"clear-optional"))changeOptionalDraft();}}>
+                 <Text style={themedText(styles.refreshText)}>{clearedDetails ? "Restore optional details" : TAGGED_PHOTO_COMPOSER ? "Clear brand and link" : "Clear brand, price and link"}</Text>
+               </Pressable>
+             )}
+@@ -680,7 +743,8 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
+                   <Text accessibilityRole="status" accessibilityLiveRegion="polite" style={themedText(styles.note)}>
+                     The latest post matches your edits. No need to submit again.
+                   </Text>
+-                  <Pressable accessibilityRole="button" style={styles.refreshAction} onPress={finishTextChanges}>
++                  <Pressable accessibilityRole="button" style={styles.refreshAction} {...editContact.bind("done-reviewing")}
++                    onPress={event=>{if(claimEdit(event,"done-reviewing"))finishTextChanges();}}>
+                     <Text style={themedText(styles.refreshText)}>Done reviewing</Text>
+                   </Pressable>
+                 </>
+@@ -700,12 +764,13 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
+                   ))}
+                   {conflicts.length > 0 && <>
+                     <Text style={themedText(styles.note)}>Using the latest values only replaces the fields shown here.</Text>
+-                    <Pressable accessibilityRole="button" style={styles.refreshAction}
+-                      onPress={() => resolveConflict(true)}>
++                    <Pressable accessibilityRole="button" style={styles.refreshAction} {...editContact.bind("use-latest")}
++                      onPress={event=>{if(claimEdit(event,"use-latest"))resolveConflict(true);}}>
+                       <Text style={themedText(styles.refreshText)}>Use latest values</Text>
+                     </Pressable>
+                   </>}
+-                  <Pressable accessibilityRole="button" style={styles.refreshAction} onPress={() => resolveConflict(false)}>
++                  <Pressable accessibilityRole="button" style={styles.refreshAction} {...editContact.bind("keep-edits")}
++                    onPress={event=>{if(claimEdit(event,"keep-edits"))resolveConflict(false);}}>
+                     <Text style={themedText(styles.refreshText)}>{guardedReviewMismatch&&!hasPostDraft?"Review latest product details":"Keep my edits"}</Text>
+                   </Pressable>
+                 </>
+@@ -720,18 +785,20 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
+               {slowWrite ? "Still waiting for post save confirmation. No need to tap again." : "Saving your post changes…"}
+             </Text>
+           )}
+-          <StagingListingPhotoReplacement product={product} disabled={saving || listingCheck !== "verified"} onBusy={setPhotoSaving} onDraft={setPhotoDraft} />
++          </>}
++          <StagingListingPhotoReplacement product={product} hidden={credentialRechecking} disabled={credentialRechecking||saving || listingCheck !== "verified"} onBusy={setPhotoSaving} onDraft={setPhotoDraft} />
+ 
+-          <Pressable
++          {!credentialRechecking&&<Pressable
+             accessibilityRole="button"
+             accessibilityLabel="Save changes"
+             accessibilityState={{ disabled: saving || photoSaving || pickingTag || !!conflictSnapshot || listingCheck !== "verified", busy: saving }}
+             style={[styles.saveBtn, saving && { opacity: 0.6 }]}
+-            onPress={handleSave}
++            {...editContact.bind("save")}
++            onPress={event=>{if(claimEdit(event,"save"))void handleSave();}}
+             disabled={saving || photoSaving || pickingTag || !!conflictSnapshot || listingCheck !== "verified"}
+           >
+             {saving ? <ActivityIndicator /> : <Text style={themedText(styles.saveText)}>Save changes</Text>}
+-          </Pressable>
++          </Pressable>}
+         </ScrollView>
+       </KeyboardAvoidingView>
+     </SafeAreaView>
+@@ -759,12 +826,11 @@ function EditListingRoute({listingId,viewerId,marker,authLoading,ownerIntent}:{
+   const catalogError=ownerRestricted?ownerRead.status==="error"?"Owner post unavailable":null:publicError;
+   const refresh=ownerRestricted?ownerRead.refresh:refreshCatalog;
+   const product=ownerRestricted?ownerRead.status==="ready"?ownerRead.product:undefined:products.find(row=>row.id===listingId);
+-  const verified=product&&ownsListing(product.user_id,viewerId)?product:null;
+-  const [lastVerified,setLastVerified]=useState<{marker?:string;product:Product}|null>(verified?{marker,product:verified}:null);
+-  // Retain the form only across loading/error for the exact same session.
+-  const previous=lastVerified&&lastVerified.marker===marker?lastVerified.product:null;
+-  const editable=verified??(!product&&(productsLoading||catalogError)?previous??null:null);
+-  if(editable!==previous||lastVerified?.marker!==marker&&lastVerified!==null)setLastVerified(editable?{marker,product:editable}:null);
++  const [lastVerified,setLastVerified]=useState<OwnerEditReceipt<Product>|null>(null);
++  const continuity=ownerEditContinuity({listingId,viewerId,marker,product,previous:lastVerified,
++    checking:productsLoading,error:!!catalogError,authLoading});
++  const editable=continuity.editable;
++  if(continuity.receipt!==lastVerified)setLastVerified(continuity.receipt);
+   const listingCheck:ListingCheck=productsLoading?"loading":catalogError?"error":"verified";
+   const onFinish=()=>{
+     if(router.canGoBack())router.back();
+@@ -775,7 +841,7 @@ function EditListingRoute({listingId,viewerId,marker,authLoading,ownerIntent}:{
+   };
+ 
+   if (!authLoading && editable) {
+-    return <EditOwnedListing product={editable} onFinish={onFinish} onRefresh={refresh} listingCheck={listingCheck} />;
++    return <EditOwnedListing product={editable} onFinish={onFinish} onRefresh={refresh} listingCheck={listingCheck} credentialRechecking={continuity.credentialRechecking} />;
+   }
+ 
+   if (authLoading || (!product && productsLoading)) {
+diff --git a/components/EditPostTagPicker.tsx b/components/EditPostTagPicker.tsx
+index 047b36ff..ec0a78fe 100644
+--- a/components/EditPostTagPicker.tsx
++++ b/components/EditPostTagPicker.tsx
+@@ -1,5 +1,7 @@
+ import { useAppearanceStyles } from "../hooks/PenchantAppearance";
+-import React, { useState } from "react";
++import React, { useMemo,useState } from "react";
++import {useAuth} from "../hooks/AuthContext";
++import {useDraftContactActions} from "../hooks/useDraftContactActions";
+ import { Pressable, StyleSheet, Text, View } from "react-native";
+ import { TaggedUploadFields } from "./TaggedUploadFields";
+ import type { UploadBrand, UploadProduct } from "../lib/uploadCatalog";
+@@ -16,6 +18,10 @@ export function EditPostTagPicker({ initialBrand, disabled, onChoose, onCancel }
+   const [brand, setBrand] = useState<UploadBrand | null>(null);
+   const [product, setProduct] = useState<UploadProduct | null>(null);
+   const choice = catalogTagChoice(brand, product);
++  const {user,session}=useAuth();
++  const scope=useMemo(()=>({}),[user?.id,session?.user?.id,session?.access_token,brandText,brand,product,disabled,choice?.id,choice?.brand,choice?.category]);
++  const contact=useDraftContactActions(scope,!!user?.id&&session?.user.id===user.id&&!!session.access_token);
++
+   return (
+     <View style={styles.section}>
+       <Text accessibilityRole="header" style={themedText(styles.heading)}>Find a product to tag</Text>
+@@ -31,12 +37,14 @@ export function EditPostTagPicker({ initialBrand, disabled, onChoose, onCancel }
+       )}
+       {choice && (
+         <Pressable accessibilityRole="button" style={styles.action} disabled={disabled}
++          {...contact.bind("use-product-tag")}
+           accessibilityState={{ disabled }} accessibilityHint="Adds the product to the draft. Does not change the published photo."
+-          onPress={() => { if (!disabled) onChoose(choice); }}>
++          onPress={event => { if (!disabled&&contact.claim(event,"use-product-tag")) onChoose(choice); }}>
+           <Text style={themedText(styles.heading)}>Use this product tag</Text>
+         </Pressable>
+       )}
+-      <Pressable accessibilityRole="button" style={styles.action} onPress={onCancel}>
++      <Pressable accessibilityRole="button" style={styles.action} {...contact.bind("cancel-tag-picker")}
++        onPress={event=>{if(contact.claim(event,"cancel-tag-picker"))onCancel();}}>
+         <Text style={themedText(styles.heading)}>Cancel product selection</Text>
+       </Pressable>
+     </View>
+diff --git a/components/StagingListingPhotoReplacement.tsx b/components/StagingListingPhotoReplacement.tsx
+index c90ecfe5..7c347d46 100644
+--- a/components/StagingListingPhotoReplacement.tsx
++++ b/components/StagingListingPhotoReplacement.tsx
+@@ -22,8 +22,8 @@ const REPLACEMENT_RECEIPT_DEADLINE_MS = 8_000;
+ type Draft = { photo: PickedListingPhoto; expectedPhoto: string | null };
+ 
+ export function StagingListingPhotoReplacement({
+-  product, disabled, onBusy, onDraft,
+-}: { product: Product; disabled: boolean; onBusy: (busy: boolean) => void; onDraft: (hasDraft: boolean) => void }) {
++  product, disabled, hidden=false, onBusy, onDraft,
++}: { product: Product; disabled: boolean; hidden?:boolean; onBusy: (busy: boolean) => void; onDraft: (hasDraft: boolean) => void }) {
+   const {styles,themedText,textStyle}=useAppearanceStyles(baseStyles);
+   const { session } = useAuth();
+   const { refresh } = useProducts();
+@@ -250,7 +250,9 @@ export function StagingListingPhotoReplacement({
+     }
+   };
+ 
+-  if (!eligible) return null;
++  // Keep the selected replacement in memory when the parent is waiting on
++  // a renewed same-owner receipt. Do not render the prior photo or draft.
++  if (!eligible||hidden) return null;
+   if (product.moderation) {
+     return <Text style={themedText(styles.hint)}>This photo has entered review, so it can’t be replaced in the Staging pilot. You can still edit the post’s text.</Text>;
+   }
+diff --git a/hooks/useDraftContactActions.ts b/hooks/useDraftContactActions.ts
+new file mode 100644
+index 00000000..bb58b3a4
+--- /dev/null
++++ b/hooks/useDraftContactActions.ts
+@@ -0,0 +1,57 @@
++import {useCallback,useId,useLayoutEffect,useRef} from "react";
++import {AppState,Platform,type GestureResponderEvent} from "react-native";
++import {createOptionalCatalogChoiceContact,type OptionalCatalogActivation} from "../lib/optionalCatalogChoiceContact";
++
++// A group of controls acts on one exact opaque current draft receipt.
++// The web data attributes identify only the local control, never the
++// account, credential, listing, caption, URL, or proposed product.
++export function useDraftContactActions(scope:object,eligible:boolean){
++ const group=useId(),fence=useRef(createOptionalCatalogChoiceContact());
++ const cancel=useCallback(()=>fence.current.cancelContact(),[]);
++ useLayoutEffect(()=>{
++  const f=fence.current;f.show(scope,eligible);
++  return()=>f.retire(scope);
++ },[scope,eligible]);
++ useLayoutEffect(()=>{
++  if(Platform.OS!=="web"){
++   const subscription=AppState.addEventListener("change",state=>{if(state!=="active")cancel();});
++   return()=>subscription.remove();
++  }
++  const key=(target:EventTarget|null)=>{
++   const node=target instanceof Element?target.closest<HTMLElement>("[data-draft-contact-group][data-draft-contact-key]"):null;
++   return node?.dataset.draftContactGroup===group?node.dataset.draftContactKey??null:null;
++  };
++  const begin=(event:Event)=>{
++   const action=key(event.target);
++   if(!action||document.hidden){cancel();return;}
++   fence.current.begin(scope,action);
++  };
++  const beforeClick=(event:MouseEvent)=>{
++   const action=key(event.target);
++   if(action&&event.detail!==0&&(document.hidden||!fence.current.canActivate(scope,"web-physical",action))){
++    event.preventDefault();event.stopImmediatePropagation();
++   }
++  };
++  const hidden=()=>{if(document.hidden)cancel();};
++  const keyCancel=(event:KeyboardEvent)=>{if(event.key==="Tab"||event.key==="Escape")cancel();};
++  document.addEventListener("pointerdown",begin,true);document.addEventListener("touchstart",begin,true);
++  document.addEventListener("pointercancel",cancel,true);document.addEventListener("touchcancel",cancel,true);
++  document.addEventListener("visibilitychange",hidden);document.addEventListener("click",beforeClick,true);document.addEventListener("keydown",keyCancel,true);
++  window.addEventListener("blur",cancel);window.addEventListener("pagehide",cancel);
++  return()=>{
++   document.removeEventListener("pointerdown",begin,true);document.removeEventListener("touchstart",begin,true);
++   document.removeEventListener("pointercancel",cancel,true);document.removeEventListener("touchcancel",cancel,true);
++   document.removeEventListener("visibilitychange",hidden);document.removeEventListener("click",beforeClick,true);document.removeEventListener("keydown",keyCancel,true);
++   window.removeEventListener("blur",cancel);window.removeEventListener("pagehide",cancel);
++  };
++ },[scope,group,cancel]);
++ const bind=(key:string)=>Platform.OS==="web"?{dataSet:{draftContactGroup:group,draftContactKey:key}}:
++  {onPressIn:()=>{fence.current.begin(scope,key);}};
++ const claim=(event:GestureResponderEvent,key:string)=>{
++  if(!eligible||(Platform.OS==="web"?document.hidden:AppState.currentState!=="active"))return false;
++  const activation:OptionalCatalogActivation=Platform.OS!=="web"?"native":
++   (event.nativeEvent as {detail?:number}).detail===0?"keyboard":"web-physical";
++  return fence.current.claim(scope,activation,key);
++ };
++ return {bind,claim,cancel};
++}
+diff --git a/lib/ownerEditContinuity.ts b/lib/ownerEditContinuity.ts
+new file mode 100644
+index 00000000..36691aef
+--- /dev/null
++++ b/lib/ownerEditContinuity.ts
+@@ -0,0 +1,39 @@
++// The editor may keep its local draft mounted during a same-owner
++// credential refresh, but the previously read listing is not authorization
++// for the renewed session. The pending receipt is only an in-memory shell
++// anchor: hide its contents and disable all edits/writes until a new read.
++type OwnedRow={id:string;user_id?:string|null};
++export type OwnerEditReceipt<T extends OwnedRow>={
++ viewerId:string;listingId:string;marker:string;product:T;
++};
++export function ownerEditContinuity<T extends OwnedRow>({
++ listingId,viewerId,marker,product,previous,checking,error,authLoading,
++}:{
++ listingId:string;viewerId?:string;marker?:string;product?:T|null;
++ previous:OwnerEditReceipt<T>|null;checking:boolean;error:boolean;authLoading:boolean;
++}):{editable:T|null;receipt:OwnerEditReceipt<T>|null;credentialRechecking:boolean}{
++ if(!listingId||!viewerId||!marker||authLoading)return {editable:null,receipt:null,credentialRechecking:false};
++ const sameRow=(row:T)=>row.id===listingId&&row.user_id===viewerId;
++ if(product){
++  if(!sameRow(product))return {editable:null,receipt:null,credentialRechecking:false};
++  const receipt=previous?.viewerId===viewerId&&previous.listingId===listingId&&
++    previous.marker===marker&&previous.product===product?previous:{viewerId,listingId,marker,product};
++  return {editable:product,receipt,credentialRechecking:false};
++ }
++ if(previous&&previous.viewerId===viewerId&&previous.listingId===listingId&&sameRow(previous.product)&&(checking||error)){
++  return {editable:previous.product,receipt:previous,credentialRechecking:previous.marker!==marker};
++ }
++ // A completed missing/denied read, sign-out, or another account/listing
++ // cannot retain a previous editor. The caller unmounts it.
++ return {editable:null,receipt:null,credentialRechecking:false};
++}
++
++// A fresh authorized row establishes visibility, not permission to replace
++// a concurrently changed field. Keep the old draft comparison basis until
++// the creator deliberately reviews any conflicting values.
++export function ownerEditRevalidationConflicts<T extends Record<string,string>>(
++ before:T,latest:T,edits:Partial<T>,
++):Array<keyof T>{
++ return (Object.keys(edits) as Array<keyof T>).filter(key=>
++  edits[key]!==undefined&&before[key]!==latest[key]&&edits[key]!==latest[key]);
++}
+diff --git a/scripts/fixtures/creator-post-context-edit.mjs b/scripts/fixtures/creator-post-context-edit.mjs
+index de0907d1..401dc41b 100644
+--- a/scripts/fixtures/creator-post-context-edit.mjs
++++ b/scripts/fixtures/creator-post-context-edit.mjs
+@@ -18,6 +18,8 @@ export async function exerciseCreatorPostContextEdit({page,origin,photoBytes,mod
+   user_id:sibling.user_id,product_moderation:{...current.product_moderation,product_id:oldId}};
+  const patches=[],writes=[];
+  let expectedPatch,competing=false;
++ let holdCredentialRead=false,revalidationReads=0,releaseCredentialRead;
++ const credentialReadGate=new Promise(resolve=>{releaseCredentialRead=resolve;});
+  await page.route(u=>u.origin===origin&&u.pathname.startsWith("/creator-context-"),r=>r.fulfill({contentType:"image/png",body:photoBytes}));
+  const attachBrand={id:"93800000-0000-4000-8000-000000000090",slug:"fixture-attach-maker",name:"Fixture Attach Maker"};
+  const attachProduct={id:"93800000-0000-4000-8000-000000000091",brand_id:attachBrand.id,name:"Fixture Speakers",model_number:null,
+@@ -29,9 +31,12 @@ export async function exerciseCreatorPostContextEdit({page,origin,photoBytes,mod
+   if(attach&&u.pathname==="/rest/v1/catalog_products"&&(q.get("brand_id")==="eq."+attachBrand.id||q.get("id")?.includes(attachProduct.id)))return r.fulfill({json:[attachProduct]});
+   return r.fulfill({json:[]});
+  });
+- await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products",r=>{
++ await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products",async r=>{
+   const req=r.request(),query=new URL(req.url()).searchParams,exact=query.get("id")??"";
+   if(req.method()==="GET"){
++   if(holdCredentialRead&&/-reauth-2$/.test(req.headers().authorization??"")){
++    revalidationReads++;await credentialReadGate;
++   }
+    const all=[current,sibling,old];
+    return r.fulfill({json:exact.startsWith("eq.")?all.filter(p=>p.id===exact.slice(3)):all});
+   }
+@@ -93,6 +98,7 @@ export async function exerciseCreatorPostContextEdit({page,origin,photoBytes,mod
+   else{await brand.fill("JBL");await keepName.waitFor();await keepLink.waitFor();choice=mode==="contact-keep-name"?keepName:keepLink;}
+   await choice.waitFor();await choice.scrollIntoViewIfNeeded();
+   const bounds=await choice.boundingBox();assert.ok(bounds);await page.mouse.move(bounds.x+bounds.width/2,bounds.y+bounds.height/2);await page.mouse.down();
++  holdCredentialRead=true;
+   await page.evaluate(async({origin,email,password})=>{
+    const key=Object.keys(localStorage).find(k=>/auth-token$/.test(k));if(!key)throw Error("No isolated editor session");
+    const old=JSON.parse(localStorage.getItem(key)),resp=await fetch(origin+"/auth/v1/token?grant_type=password",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password})});
+@@ -102,6 +108,14 @@ export async function exerciseCreatorPostContextEdit({page,origin,photoBytes,mod
+    const channel=new BroadcastChannel(key);channel.postMessage({event:"TOKEN_REFRESHED",session:next});
+    await new Promise(r=>setTimeout(r,150));await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));channel.close();
+   },{origin,email:testerEmail,password:testerPassword});
++  try{
++   await page.getByRole("heading",{name:"Checking post access",exact:true}).waitFor();
++   assert.ok(revalidationReads>=1,"new credential started a separately scoped listing read");
++   assert.equal(await caption.count(),0,"unverified previous listing details stay hidden");
++   assert.equal(await source.count(),0,"unverified previous source stays hidden");
++   assert.equal(await save.count(),0,"no edit write control while credential is being reverified");
++   assert.equal(patches.length,0);
++  }finally{holdCredentialRead=false;releaseCredentialRead();}
+   await choice.waitFor();await page.mouse.up();await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+   const unchanged=async()=>{
+    assert.equal(patches.length,0,"retired edit contact must not send a save");
+@@ -120,6 +134,7 @@ export async function exerciseCreatorPostContextEdit({page,origin,photoBytes,mod
+    expectedPatch={brand:"JBL",url:null};await save.press("Enter");
+   }else if(mode==="contact-keep-source"){
+    assert.equal(await keepLink.count(),0);await b("Clear product name").press("Enter");
++   await keepLink.waitFor();await keepLink.press("Enter");await review.waitFor({state:"hidden"});
+    expectedPatch={brand:"JBL",product_label:null};await save.press("Enter");
+   }
+   await waitDetail();assert.equal(writes.length,1);assert.equal(patches.length,1);assert.equal(current.image_url,image);
+diff --git a/scripts/test-owner-edit-continuity.mjs b/scripts/test-owner-edit-continuity.mjs
+new file mode 100644
+index 00000000..560356bf
+--- /dev/null
++++ b/scripts/test-owner-edit-continuity.mjs
+@@ -0,0 +1,45 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {ownerEditContinuity as resolve,ownerEditRevalidationConflicts} from "../lib/ownerEditContinuity.ts";
++const row={id:"listing-1",user_id:"owner",title:"Synthetic previous photo"};
++const fresh={...row,title:"Synthetic renewed photo"};
++const init={listingId:row.id,viewerId:"owner",marker:"opaque-1",product:row,previous:null,checking:false,error:false,authLoading:false};
++test("same-owner credential refresh retains the in-memory draft shell but withholds all old listing UI until reverified",()=>{
++ const a=resolve(init),previous=a.receipt;assert.equal(a.editable,row);assert.equal(a.credentialRechecking,false);
++ const b=resolve({...init,previous,marker:"opaque-2",product:null,checking:true});
++ assert.equal(b.editable,row);assert.equal(b.receipt,previous);assert.equal(b.credentialRechecking,true);
++ const failed=resolve({...init,previous,marker:"opaque-2",product:null,error:true});assert.equal(failed.credentialRechecking,true);assert.equal(failed.receipt,previous);
++ const c=resolve({...init,previous,marker:"opaque-2",product:fresh});
++ assert.equal(c.editable,fresh);assert.equal(c.credentialRechecking,false);assert.equal(c.receipt.marker,"opaque-2");assert.equal(c.receipt.product,fresh);
++ assert.equal(resolve({...init,previous:c.receipt,marker:"opaque-2",product:fresh}).receipt,c.receipt);
++});
++test("same-credential retry preserves the existing editor without new authorization",()=>{
++ const previous=resolve(init).receipt;
++ for(const pending of [{checking:true},{error:true}]){
++  const r=resolve({...init,...pending,previous,product:null});assert.equal(r.editable,row);assert.equal(r.credentialRechecking,false);assert.equal(r.receipt,previous);
++ }
++});
++test("missing verified row, mismatched owner/listing, sign-out and unknown auth retire the shell without displaying old content",()=>{
++ const previous=resolve(init).receipt;
++ for(const o of [
++  {product:null,marker:"opaque-2"},
++  {product:{...row,user_id:"different"},checking:true},
++  {product:{...row,id:"another"},checking:true},
++  {product:null,viewerId:"different",checking:true},
++  {product:null,listingId:"other-listing",checking:true},
++  {product:null,viewerId:undefined,checking:true},
++  {product:null,marker:undefined,checking:true},
++  {authLoading:true,checking:true},
++ ]){
++  assert.deepEqual(resolve({...init,previous,...o}),{editable:null,receipt:null,credentialRechecking:false});
++ }
++});
++
++
++test("renewed owner receipt cannot silently overwrite an edited field changed by another authorized writer",()=>{
++ const before={title:"original",brand:"Sony",url:"https://example.invalid/one"};
++ const latest={...before,title:"another editor title",url:"https://example.invalid/two"};
++ assert.deepEqual(ownerEditRevalidationConflicts(before,latest,{title:"my draft",brand:"JBL"}),["title"]);
++ assert.deepEqual(ownerEditRevalidationConflicts(before,latest,{url:"https://example.invalid/two"}),[]);
++ assert.deepEqual(ownerEditRevalidationConflicts(before,latest,{brand:"JBL"}),[]);
++});
