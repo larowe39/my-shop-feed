@@ -22,10 +22,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Disposable read-only TrueLock Food Storage parent metadata
-            engine: none
-            mode: policy
-            suites: ""
+          - group: Core sign-in, pinned Feed and niche continuation Chromium
+            engine: chromium
+            mode: app
+            suites: "sharedPhotoAfterRequiredSignIn signedInFeedPinnedWordmark continuedFeedNicheMix"
+          - group: Core sign-in, pinned Feed and niche continuation WebKit
+            engine: webkit
+            mode: app
+            suites: "webkitParitySharedPhotoAfterRequiredSignIn webkitParitySignedInFeedPinnedWordmark webkitParityContinuedFeedNicheMix"
+          - group: Core category funnel dark, Discover retry, source and draft Chromium
+            engine: chromium
+            mode: app
+            suites: "canonicalCategoryBrowseDark pagedDiscoverRetriesAndContinues externalSourceSession creatorDraftContextLocalScope"
+          - group: Core category funnel dark, Discover retry, source and draft WebKit
+            engine: webkit
+            mode: app
+            suites: "webkitParityCanonicalCategoryBrowseDark webkitParityPagedDiscoverRetriesAndContinues webkitParityExternalSourceSession webkitParityCreatorDraftContextLocalScope"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -61,7 +73,7 @@ jobs:
           npm run catalog:test
           node --test scripts/test-reviewed-anchor-hocking-catalog.mjs scripts/test-staging-anchor-hocking-drinkware-readiness.mjs scripts/test-staging-anchor-hocking-truelock-readiness.mjs scripts/test-official-product-source.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
           npx --no-install tsc --noEmit
-      - name: Verify TrueLock creator and returning viewer
+      - name: Verify current app sign-in, feed, discovery, category and draft
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
