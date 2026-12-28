@@ -1,0 +1,84 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 9e96963b..afbd3447 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1340,6 +1340,10 @@ const baseSuites = Object.freeze({
+   touchCategoryToProfileCollection: { PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD: "1", PENCHANT_SMOKE_PROFILE_COLLECTIONS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   cloudPrivateCollectionsDrag:{PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   cloudPrivateCollectionsImportConflict:{PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_CLOUD_COLLECTION_IMPORT_CONFLICT:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  cloudCollectionHeldAppliedRenewal:{PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_CLOUD_COLLECTION_RENEWED_RECEIPT:"applied",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitCloudCollectionHeldAppliedRenewal:{PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_CLOUD_COLLECTION_RENEWED_RECEIPT:"applied",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  cloudCollectionHeldUnappliedRenewal:{PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_CLOUD_COLLECTION_RENEWED_RECEIPT:"unapplied",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitCloudCollectionHeldUnappliedRenewal:{PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_CLOUD_COLLECTION_RENEWED_RECEIPT:"unapplied",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   cloudPrivateCollectionsCrossDevice:{PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD:"1",PENCHANT_SMOKE_INDEPENDENT_COLLECTIONS:"1",PENCHANT_SMOKE_PROFILE_COLLECTIONS:"1",PENCHANT_SMOKE_FEED_COLLECTION_OWNER_SWITCH:"1",PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   cloudPrivateCollectionProfileCheck:{PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD:"1",PENCHANT_SMOKE_INDEPENDENT_COLLECTIONS:"1",PENCHANT_SMOKE_PROFILE_COLLECTIONS:"1",PENCHANT_SMOKE_FEED_COLLECTION_OWNER_SWITCH:"1",PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_CLOUD_PROFILE_READ_ONLY:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   touchCollectionWithoutSave: { PENCHANT_SMOKE_INDEPENDENT_COLLECTIONS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 18dff1b6..4c2b5397 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -14740,6 +14740,64 @@ test(discoveryPhotoRecovery
+       } else {
+         await signInFromProfile();
+       }
++      if(["applied","unapplied"].includes(process.env.PENCHANT_SMOKE_CLOUD_COLLECTION_RENEWED_RECEIPT)){
++        assert.ok(cloudCollectionFixture);
++        const applied=process.env.PENCHANT_SMOKE_CLOUD_COLLECTION_RENEWED_RECEIPT==="applied";
++        const name="Fixture collection receipt after renewal",button=n=>page.getByRole("button",{name:n,exact:true});
++        const list=button("Open private list: "+name),create=button("Create list"),check=button("Check collection change"),retry=button("Retry unconfirmed collection change");
++        let heldStart,release,firstBody,firstHeader,wireCalls=0;
++        const started=new Promise(resolve=>heldStart=resolve),held=new Promise(resolve=>release=resolve);
++        const writeRoute=u=>u.origin===origin&&u.pathname==="/rest/v1/rpc/write_private_photo_collections_v1";
++        await page.route(writeRoute,async route=>{
++          const req=route.request();assert.equal(req.method(),"POST");wireCalls++;
++          if(wireCalls===1){
++            firstBody=req.postDataJSON();firstHeader=req.headers().authorization;
++            assert.equal(firstBody.p_expected_revision,"0");
++            assert.deepEqual(firstBody.p_document,{nextId:2,lists:[{id:1,name,photoIds:[]}]});
++            const body=applied?await readCommittedCollectionFixtureResponse(await route.fetch(),"1"):JSON.stringify({message:"Synthetic held unapplied write"});
++            heldStart();await held;
++            return route.fulfill({status:applied?200:503,contentType:"application/json",body}).catch(()=>{});
++          }
++          assert.equal(wireCalls,2,"only one deliberate retry is permitted");
++          assert.deepEqual(req.postDataJSON(),firstBody);assert.notEqual(req.headers().authorization,firstHeader);
++          return route.fallback();
++        });
++        try{
++          await page.goto(origin+"/profile");await page.getByRole("tab",{name:"Collections",exact:true}).tap();
++          await button("New private list").press("Enter");await page.getByRole("textbox",{name:"Private list name",exact:true}).fill(name);
++          await create.press("Enter");await started;
++          assert.equal((await cloudCollectionFixture.readFor(commerceCreatorId)).revision,applied?"1":"0");
++          await page.evaluate(async({origin,email,password})=>{
++            const key=Object.keys(localStorage).find(k=>/auth-token$/.test(k));if(!key)throw Error("No isolated session");
++            const previous=JSON.parse(localStorage.getItem(key));
++            const response=await fetch(origin+"/auth/v1/token?grant_type=password",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password})});
++            if(!response.ok)throw Error("Synthetic credential rotation failed");
++            const issued=await response.json();if(issued.user.id!==previous.user.id||issued.access_token===previous.access_token)throw Error("Expected fresh same-viewer synthetic session");
++            const next={...issued,expires_at:Math.floor(Date.now()/1000)+issued.expires_in};
++            localStorage.setItem(key,JSON.stringify(next));const channel=new BroadcastChannel(key);channel.postMessage({event:"TOKEN_REFRESHED",session:next});
++            await new Promise(resolve=>setTimeout(resolve,80));channel.close();
++          },{origin,email:testerEmail,password:testerPassword});
++          release();
++          // Renewal must retire the old receipt without losing the already
++          // dispatched intent, even if an automatic current-scope read ran.
++          await check.waitFor({timeout:24000});
++          assert.equal(wireCalls,1,"no automatic replay under the new credential");
++          assert.equal(await check.isEnabled(),true);
++          if(await create.count())assert.equal(await create.isDisabled(),true);
++          if(applied){
++            await check.press("Enter");await page.getByText("Collection change confirmed.",{exact:true}).waitFor();
++            assert.equal(wireCalls,1);
++          }else{
++            await check.press("Enter");await page.getByText("Couldn’t confirm your last collection change. Check or retry it before making another.",{exact:true}).waitFor();
++            assert.equal(wireCalls,1);await retry.press("Enter");
++          }
++          await check.waitFor({state:"hidden"});await list.waitFor();
++          const current=await cloudCollectionFixture.readFor(commerceCreatorId);assert.equal(current.revision,"1");
++          assert.deepEqual(current.document,{nextId:2,lists:[{id:1,name,photoIds:[]}]});
++          assert.equal(wireCalls,applied?1:2);assert.equal(state.likeWrites+state.saveWrites,0);assert.deepEqual(failures,[]);
++        }finally{release();}
++        return;
++      }
+       if(cloudCollectionImportConflict){
+         assert.ok(cloudCollectionFixture);
+         const key="penchant.saved-photo-lists.v1."+commerceCreatorId;
