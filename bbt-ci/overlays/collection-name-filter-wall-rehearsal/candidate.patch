@@ -1,0 +1,46 @@
+diff --git a/scripts/fixtures/collection-overview-browser.mjs b/scripts/fixtures/collection-overview-browser.mjs
+index a29b746..384fb08 100644
+--- a/scripts/fixtures/collection-overview-browser.mjs
++++ b/scripts/fixtures/collection-overview-browser.mjs
+@@ -86,8 +86,9 @@ export async function exerciseCollectionOverview({page,origin,mode,state}){
+  await b("All collections").press("Enter");await card(2).waitFor();
+  if(nameFilterOn){assert.equal(await page.getByRole("textbox",{name:"Search collections by name",exact:true}).inputValue(),"older");assert.equal(await card(1).count(),0);await b("Clear collection name search").press("Enter");await card(1).waitFor();}
+  if(nameFilterCase){
+-  await page.goto(origin+"/"+current.id);
+-  const surface=page.getByTestId("detail-photo-gesture-surface"),dialog=page.getByRole("dialog");
++  await b("Open private list: Workshop ideas").press("Enter");await text("Showing list: Workshop ideas").waitFor();
++  const surface=b("Open Approved cover photo"),dialog=page.getByRole("dialog");
++  await surface.and(page.locator('[aria-keyshortcuts="Shift+F10"]')).waitFor();
+   await surface.waitFor();await surface.press("Shift+F10");
+   await dialog.getByText("Organize photo",{exact:true}).waitFor();
+   const pickerSearch=dialog.getByRole("textbox",{name:"Search collections by name",exact:true});
+@@ -103,14 +104,14 @@ export async function exerciseCollectionOverview({page,origin,mode,state}){
+   const added=structuredClone(lists);added[1].photoIds.push(current.id);
+   assert.deepEqual(await page.evaluate(k=>JSON.parse(sessionStorage.getItem(k)).lists,storage),added);
+   await dialog.getByRole("button",{name:"Done organizing",exact:true}).press("Enter");await dialog.waitFor({state:"hidden"});
+-  await surface.press("Shift+F10");await removeOlder.waitFor();
++  await surface.and(page.locator('[aria-keyshortcuts="Shift+F10"]')).waitFor();await surface.press("Shift+F10");await removeOlder.waitFor();
+   if(nameFilterOn){assert.equal(await pickerSearch.inputValue(),"");await pickerSearch.fill("cafe");await dialog.getByRole("button",{name:"Add to list: Café ideas",exact:true}).waitFor();assert.equal(await removeOlder.count(),0);await pickerSearch.fill("nothing here");await dialog.getByText("No collections match this name. Clear search to see all collections.",{exact:true}).waitFor();await dialog.getByRole("button",{name:"Clear collection name search",exact:true}).press("Enter");await removeOlder.waitFor();}
+   await removeOlder.click();await addOlder.waitFor();
+   await dialog.getByRole("button",{name:"Done organizing",exact:true}).press("Enter");await dialog.waitFor({state:"hidden"});
+   assert.deepEqual(await page.evaluate(k=>JSON.parse(sessionStorage.getItem(k)).lists,storage),lists);
+   if(mode==="name-filter"){
+    const cdp=await page.context().newCDPSession(page),point=async loc=>{await loc.scrollIntoViewIfNeeded();const box=await loc.boundingBox();assert.ok(box);return {x:Math.round(box.x+box.width/2),y:Math.round(box.y+box.height/2),id:9};};
+-   await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[await point(surface)]});await dialog.getByText("Organize photo",{exact:true}).waitFor();
++   await surface.and(page.locator('[aria-keyshortcuts="Shift+F10"]')).waitFor();await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[await point(surface)]});await dialog.getByText("Organize photo",{exact:true}).waitFor();
+    const addCafe=dialog.getByRole("button",{name:"Add to list: Café ideas",exact:true});await addCafe.waitFor();
+    await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[await point(addCafe)]});await dialog.getByTestId("collection-drag-ghost").waitFor();
+    // A different deliberate input reflows destinations. The old touch
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 552f6a4..08f40f5 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -928,7 +928,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(["on","gestures","return","server","cold"].includes(reviewedBrandWallMode)?{EXPO_PUBLIC_PENCHANT_REVIEWED_BRAND_PHOTO_WALL:"1"}:{}),
+       ...(reviewedBrandWallMode==="gestures"?{EXPO_PUBLIC_PENCHANT_BRAND_WALL_GESTURES:"1"}:{}),
+       ...(reviewedBrandWallMode==="server"?{EXPO_PUBLIC_PENCHANT_BRAND_WALL_SERVER_PAGES:"1"}:{}),
+-      ...(collectionOverviewMode?{EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_OWNER_PROFILE_POST_TABS:"1",EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_PAGED_FOR_YOU_FEED:"1",...(collectionOverviewMode!=="off"?{EXPO_PUBLIC_PENCHANT_COLLECTION_OVERVIEW:"1"}:{}),...(collectionOverviewMode.startsWith("name-filter")?{EXPO_PUBLIC_PENCHANT_DETAIL_PHOTO_GESTURES:"1",EXPO_PUBLIC_PENCHANT_PUBLIC_COLLECTION_RECEIPT:"1",...(collectionOverviewMode!=="name-filter-off"?{EXPO_PUBLIC_PENCHANT_COLLECTION_NAME_FILTER:"1"}:{})}:{})}:{}),
++      ...(collectionOverviewMode?{EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_OWNER_PROFILE_POST_TABS:"1",EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_PAGED_FOR_YOU_FEED:"1",...(collectionOverviewMode!=="off"?{EXPO_PUBLIC_PENCHANT_COLLECTION_OVERVIEW:"1"}:{}),...(collectionOverviewMode.startsWith("name-filter")?{EXPO_PUBLIC_PENCHANT_HISTORY_COLLECTION_GESTURES:"1",EXPO_PUBLIC_PENCHANT_PUBLIC_COLLECTION_RECEIPT:"1",...(collectionOverviewMode!=="name-filter-off"?{EXPO_PUBLIC_PENCHANT_COLLECTION_NAME_FILTER:"1"}:{})}:{})}:{}),
+       ...(publicCollectionDecodeMode&&publicCollectionDecodeMode!=="off"?{EXPO_PUBLIC_PENCHANT_PUBLIC_COLLECTION_RECEIPT:"1",...(publicCollectionDecodeMode==="album"?{EXPO_PUBLIC_PENCHANT_COLLECTION_OVERVIEW:"1"}:{})}:{}),
+       ...(["electronics-gestures","electronics-gesture-switch"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_RELATED_WALL_GESTURES:"1",EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_DISCOVER_COLLECTION_WEB_DRAG:"1",EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_OWNER_PROFILE_POST_TABS:"1"}:{}),
+       ...(creatorLabelRelatedMode==="fragrance"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FRAGRANCE_BROWSE:"1"}:{}),
