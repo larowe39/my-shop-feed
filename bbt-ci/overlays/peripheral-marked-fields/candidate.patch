@@ -1,0 +1,407 @@
+diff --git a/docs/reviewed-peripheral-marked-fields.md b/docs/reviewed-peripheral-marked-fields.md
+new file mode 100644
+index 0000000..f4354f3
+--- /dev/null
++++ b/docs/reviewed-peripheral-marked-fields.md
+@@ -0,0 +1,16 @@
++# Local marked keyboard/mouse family review
++
++The exact maker-published family names Keychron Q1 Pro, Q1 Max, Razer
++Basilisk V3 and DeathAdder V3 Pro are deliberately eligible only for a
++manual proposal when an explicit literal MODEL field appears with the
++complete maker, in one strong line or a separately strong adjacent aligned
++pair. A bare family name, partial generation, other visible label, weak
++reading, serial field, switch/layout/sensor/color suffix or bundle abstains.
++The original photo and caption remain unchanged, no canonical product ID
++or variant is inferred, no source link is added. Creator confirmation
++is required. Feature is separately opt-in and default off.
++
++The manufacturer pages establish the names, not an assertion that real
++packaging bears this exact printed format. Browser checks are synthetic
++local OCR only; no user photo, server recognition, inference token,
++provider transmission or physical device validation.
+diff --git a/lib/reviewedManufacturerModelRoster.json b/lib/reviewedManufacturerModelRoster.json
+index 4c71176..8851a2b 100644
+--- a/lib/reviewedManufacturerModelRoster.json
++++ b/lib/reviewedManufacturerModelRoster.json
+@@ -341,6 +341,18 @@
+     "model": "Pulse 5",
+     "category": "electronics"
+   },
++  {
++    "brand": "keychron",
++    "product": "keychron-q1-max",
++    "model": "Q1 Max",
++    "category": "electronics"
++  },
++  {
++    "brand": "keychron",
++    "product": "keychron-q1-pro",
++    "model": "Q1 Pro",
++    "category": "electronics"
++  },
+   {
+     "brand": "levis",
+     "product": "levis-mens-511-slim-jeans-045116329",
+@@ -605,6 +617,18 @@
+     "model": "100087757",
+     "category": "fashion"
+   },
++  {
++    "brand": "razer",
++    "product": "razer-basilisk-v3",
++    "model": "Basilisk V3",
++    "category": "electronics"
++  },
++  {
++    "brand": "razer",
++    "product": "razer-deathadder-v3-pro",
++    "model": "DeathAdder V3 Pro",
++    "category": "electronics"
++  },
+   {
+     "brand": "red-wing",
+     "product": "red-wing-classic-moc-1907",
+diff --git a/lib/reviewedManufacturerModelText.ts b/lib/reviewedManufacturerModelText.ts
+index 041865a..e2dd3da 100644
+--- a/lib/reviewedManufacturerModelText.ts
++++ b/lib/reviewedManufacturerModelText.ts
+@@ -144,6 +144,21 @@ export function reviewedManufacturerModelText(lines:readonly WebLabelLine[],cate
+       (readable[0].confidence>=.96&&readable[1].confidence>=.93&&literal(readable[1].text)==="model no. "+code);
+     return qualified&&literal(readable[0].text)===maker&&fields.includes(literal(readable[1].text))&&calibratedStylePair(readable[0].bounds,readable[1].bounds);
+   }
++  if(row.brand.slug==="keychron"||row.brand.slug==="razer"){
++    // A named keyboard/mouse generation is not a distinct layout, switch,
++    // sensor or packaged item. Only an explicit, literal maker+MODEL field
++    // with complete strong reading and an aligned pair offers manual review.
++    const cohort=new Map([["keychron-q1-pro","q1 pro"],["keychron-q1-max","q1 max"],
++      ["razer-deathadder-v3-pro","deathadder v3 pro"],["razer-basilisk-v3","basilisk v3"]]);
++    const literal=(value:string)=>value.normalize("NFKC").trim().replace(/\s+/gu," ").toLowerCase();
++    const code=literal(row.product.model);
++    if(cohort.get(row.product.key)!==code)return false;
++    const readable=lines.filter(line=>line&&Number.isFinite(line.confidence)&&line.confidence>=.75);
++    if(readable.length<1||readable.length>2||readable.some(line=>!valid(line)||line.confidence<.94||hasPrintedSensitiveMarker(line.text)))return false;
++    const fields=["model","model no","model no.","model number"].flatMap(prefix=>[prefix+" "+code,prefix+": "+code]);
++    if(readable.length===1)return fields.some(field=>literal(readable[0].text)===maker+" "+field);
++    return literal(readable[0].text)===maker&&fields.includes(literal(readable[1].text))&&calibratedStylePair(readable[0].bounds,readable[1].bounds);
++  }
+   if(row.brand.slug==="creality"||row.brand.slug==="anycubic"){
+     // Long marked printer model only. A generic label, filament/bundle
+     // marking, comparison photo or alternate hardware never identifies
+diff --git a/scripts/build-reviewed-manufacturer-model-roster.mjs b/scripts/build-reviewed-manufacturer-model-roster.mjs
+index 87d6495..d64a2fd 100644
+--- a/scripts/build-reviewed-manufacturer-model-roster.mjs
++++ b/scripts/build-reviewed-manufacturer-model-roster.mjs
+@@ -83,6 +83,14 @@ const reviewedPrinterFields=new Map([
+  ["creality-ender-3-v3-se",["creality","Creality","Ender-3 V3 SE","https://store.creality.com/products/ender-3-v3-se-3d-printer"]],
+  ["anycubic-photon-mono-m7-pro",["anycubic","Anycubic","Photon Mono M7 Pro","https://us.anycubic3d.com/products/photon-mono-m7-pro"]],
+ ]);
++// Only four exact family names have a separately bounded printed MODEL
++// field pilot; manufacturer product pages do not establish packaging or SKU.
++const reviewedPeripheralFields=new Map([
++ ["keychron-q1-pro",["keychron","Keychron","Q1 Pro","https://www.keychron.com/products/keychron-q1-pro-qmk-via-wireless-custom-mechanical-keyboard","computers/keyboards"]],
++ ["keychron-q1-max",["keychron","Keychron","Q1 Max","https://www.keychron.com/products/keychron-q1-max-qmk-via-wireless-custom-mechanical-keyboard","computers/keyboards"]],
++ ["razer-deathadder-v3-pro",["razer","Razer","DeathAdder V3 Pro","https://www.razer.com/gaming-mice/razer-deathadder-v3-pro","gaming/gaming-mice"]],
++ ["razer-basilisk-v3",["razer","Razer","Basilisk V3","https://www.razer.com/gaming-mice/razer-basilisk-v3","gaming/gaming-mice"]],
++]);
+ const reviewedPianoFields=new Map([
+  ["roland-fp-30x","FP-30X"],
+  ["roland-fp-90x","FP-90X"],
+@@ -124,6 +132,9 @@ export function buildReviewedManufacturerModelRoster(docs,starterBrands=brands,s
+   if(doc.brand.slug==="bissell"&&!reviewedBissell)continue;
+   const printerField=reviewedPrinterFields.get(item.slug);
+   const reviewedPrinter=printerField&&doc.category==="electronics"&&doc.brand.slug===printerField[0]&&doc.brand.name===printerField[1]&&item.modelNumber===printerField[2]&&item.name===printerField[2]&&item.source?.url===printerField[3]&&item.source?.type==="manufacturer"&&item.source.scope==="manufacturer-family-page"&&item.source.market==="US"&&item.variants?.length===0&&item.status==="active"&&item.subcategoryPath.join("/")==="printers-and-scanners/3d-printers"&&/^\d{4}-\d{2}-\d{2}$/.test(item.source.lastVerifiedAt);
++  const peripheralField=reviewedPeripheralFields.get(item.slug);
++  const reviewedPeripheral=peripheralField&&doc.category==="electronics"&&doc.brand.slug===peripheralField[0]&&doc.brand.name===peripheralField[1]&&item.modelNumber===peripheralField[2]&&item.name===peripheralField[2]&&item.source?.url===peripheralField[3]&&item.subcategoryPath.join("/")===peripheralField[4]&&item.source?.type==="manufacturer"&&item.source.scope==="manufacturer-family-page"&&item.source.market==="US"&&item.variants?.length===0&&item.status==="active"&&/^\d{4}-\d{2}-\d{2}$/.test(item.source.lastVerifiedAt);
++  if(["keychron","razer"].includes(doc.brand.slug)&&!reviewedPeripheral)continue;
+   const pianoField=reviewedPianoFields.get(item.slug);
+   const reviewedPiano=doc.category==="electronics"&&doc.brand.slug==="roland"&&doc.brand.name==="Roland"&&pianoField&&item.name===pianoField&&item.modelNumber===pianoField&&item.source?.url==="https://www.roland.com/us/products/"+pianoField.toLowerCase()+"/"&&item.source?.type==="manufacturer"&&item.source.scope==="manufacturer-family-page"&&item.source.market==="US"&&item.status==="active"&&item.variants?.length===0&&item.subcategoryPath.join("/")==="audio/digital-pianos"&&/^\d{4}-\d{2}-\d{2}$/.test(item.source.lastVerifiedAt);
+   const shoeStyle=reviewedRedWingStyles.get(item.slug);
+@@ -132,7 +143,7 @@ export function buildReviewedManufacturerModelRoster(docs,starterBrands=brands,s
+   if(["chamberlain","genie"].includes(doc.brand.slug)&&!reviewedGarageOpener)continue;
+   if(["creality","anycubic","elegoo","original-prusa"].includes(doc.brand.slug)&&!reviewedPrinter)continue;
+   if(["roland","korg"].includes(doc.brand.slug)&&!reviewedPiano)continue;
+-  if((!approved.has(doc.brand.slug+"/"+item.slug)&&!reviewedOrderTable&&!reviewedGoveeFamily&&!reviewedPioneerFamily&&!reviewedGarageOpener&&!reviewedBissell&&!reviewedPrinter&&!reviewedPiano&&!reviewedWeraSet)||WITHHELD_GENERIC_MODEL_KEYS.has(doc.brand.slug+"/"+item.slug)||!["automotive","fashion","electronics"].includes(doc.category)&&!(doc.category==="home"&&homeModelKeys.has(doc.brand.slug+"/"+item.slug)&&item.source?.market==="US")&&!reviewedShoe)continue;
++  if((!approved.has(doc.brand.slug+"/"+item.slug)&&!reviewedOrderTable&&!reviewedGoveeFamily&&!reviewedPioneerFamily&&!reviewedGarageOpener&&!reviewedBissell&&!reviewedPrinter&&!reviewedPiano&&!reviewedWeraSet&&!reviewedPeripheral)||WITHHELD_GENERIC_MODEL_KEYS.has(doc.brand.slug+"/"+item.slug)||!["automotive","fashion","electronics"].includes(doc.category)&&!(doc.category==="home"&&homeModelKeys.has(doc.brand.slug+"/"+item.slug)&&item.source?.market==="US")&&!reviewedShoe)continue;
+   const model=item.modelNumber;
+   if(doc.brand.slug==="ikea"&&(!/^\d{3}\.\d{3}\.\d{2}$/.test(model??"")||!item.source?.url?.endsWith("-"+model.replaceAll(".","")+"/")||item.variants?.length!==0))continue;
+   if(doc.brand.slug==="shark"&&(!/^[A-Z0-9]{5,8}$/.test(model??"")||!item.source?.url?.startsWith("https://www.sharkninja.com/")||!item.source.url.endsWith("/"+model+".html")||item.variants?.length!==0))continue;
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 3912cce..82addb6 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -23,7 +23,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+  if(["llbean-manual","llbean-manual-off"].includes(knownBrandMode))return knownBrandMode;
+  if(knownBrandMode==="arai-helmet-manual"&&["on","off"].includes(weakMakerGuidanceMode))return (weakMakerLedgerMode?"weak-maker-ledger-":"weak-maker-guidance-")+weakMakerGuidanceMode;
+- if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed","gaming-nintendo-source","gaming-microsoft-source","gaming-valve-source","monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office","tent-printed-on","tent-printed-off","tent-coleman","tent-msr","tent-coleman-source","tent-msr-source","lens-tamron-source","lens-sigma-off","peripheral-keychron-source","peripheral-razer-off","cycling-trek","cycling-canyon","cycling-canyon-source","guitar-fender","guitar-ibanez","guitar-fender-source","guitar-ibanez-source","piano-roland","piano-korg","piano-roland-source","piano-korg-source","piano-roland-30x-marked-on","piano-roland-30x-marked-off","piano-roland-90x-marked-on","piano-roland-90x-marked-off","printer-creality","printer-anycubic","printer-elegoo","printer-prusa","printer-creality-source","printer-anycubic-source","printer-elegoo-source","printer-prusa-source","printer-creality-marked-on","printer-creality-marked-off","printer-anycubic-marked-on","printer-anycubic-marked-off","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-cycling-word-on","redbull-cycling-word-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
++ if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed","gaming-nintendo-source","gaming-microsoft-source","gaming-valve-source","monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office","tent-printed-on","tent-printed-off","tent-coleman","tent-msr","tent-coleman-source","tent-msr-source","lens-tamron-source","lens-sigma-off","peripheral-keychron-marked-on","peripheral-keychron-marked-off","peripheral-razer-marked-on","peripheral-razer-marked-off","peripheral-keychron-source","peripheral-razer-off","cycling-trek","cycling-canyon","cycling-canyon-source","guitar-fender","guitar-ibanez","guitar-fender-source","guitar-ibanez-source","piano-roland","piano-korg","piano-roland-source","piano-korg-source","piano-roland-30x-marked-on","piano-roland-30x-marked-off","piano-roland-90x-marked-on","piano-roland-90x-marked-off","printer-creality","printer-anycubic","printer-elegoo","printer-prusa","printer-creality-source","printer-anycubic-source","printer-elegoo-source","printer-prusa-source","printer-creality-marked-on","printer-creality-marked-off","printer-anycubic-marked-on","printer-anycubic-marked-off","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-cycling-word-on","redbull-cycling-word-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"){
+   if(["mitutoyo-legacy","mitutoyo-legacy-off","starrett-manual","starrett-manual-off"].includes(knownBrandMode))return knownBrandMode;
+   if(["mitutoyo-model-on","mitutoyo-model-off","stanley-model-on","stanley-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+diff --git a/scripts/fixtures/iphone-beta-tagged-upload.mjs b/scripts/fixtures/iphone-beta-tagged-upload.mjs
+index a56c10a..8025fc0 100644
+--- a/scripts/fixtures/iphone-beta-tagged-upload.mjs
++++ b/scripts/fixtures/iphone-beta-tagged-upload.mjs
+@@ -566,8 +566,8 @@ export async function exerciseTaggedComposer({ page, origin, fixtureOrigin, mode
+           return route.fulfill({ status: 200, json: [nikeProduct, ...nearMatches] });
+         }
+         return route.fulfill({ status: 200, json: starterIndex === "multiple"
+-          ? [nikeProduct, { ...nikeProduct, id: makeId("8240"), model_number: "Another edition" }, motoProduct]
+-          : [nikeProduct, motoProduct] });
++          ? [nikeProduct, { ...nikeProduct, id: makeId("8240"), model_number: "Another edition" }]
++          : starterIndex==="foreign"?[nikeProduct,motoProduct]:[nikeProduct] });
+       }
+       return route.fulfill({ status: 200, json: [] });
+     }
+@@ -1779,6 +1779,12 @@ export async function exerciseTaggedComposer({ page, origin, fixtureOrigin, mode
+         assert.equal(await caption.inputValue(), postText);
+         assert.deepEqual([uploads, postBodies.length], [0, 0], "only deliberate Publish writes the photo");
+       } else {
++        // An out-of-scope returned maker is a malformed receipt, not proof
++        // of ambiguity or a unique exact match. Preserve the existing
++        // uncapped and multiple-coherent cases after proving it stays unlinked.
++        starterIndex="foreign";await retry.press("Enter");
++        await retry.waitFor();await hint.waitFor();await shoes.waitFor();assert.equal(await choose.count(),0);
++        assert.equal(await caption.inputValue(),postText);assert.deepEqual([uploads,postBodies.length],[0,0]);
+         starterIndex = "multiple";
+         await retry.press("Enter");
+         await page.getByText("More than one exact match was found. Change the product to choose one, or keep the starter category.", { exact: true }).waitFor();
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index aaa2416..36963f5 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -197,16 +197,16 @@
+     ]
+   },
+   "modelReviewed": {
+-    "parents": 131,
+-    "brands": 30,
++    "parents": 135,
++    "brands": 32,
+     "byCategory": {
+       "automotive": 47,
+-      "electronics": 26,
++      "electronics": 30,
+       "fashion": 25,
+       "home": 30,
+       "shoes": 3
+     },
+-    "sha256": "aa07ba86a9208e998366b9bb72d1f354f945cba3017956a9521145e859c57415"
++    "sha256": "3292d4bc4d61ffa2506e77d2192263ff168183855190fe19faf6d341634cb81e"
+   },
+   "providerRead": false,
+   "databaseRead": false,
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 3428973..cbabff9 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -396,6 +396,10 @@ const baseSuites = Object.freeze({
+   webkitTentColemanSourceCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_CAMPING_TENT_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"tent-coleman-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"tent-source",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   cyclingCanyonSourceCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_CYCLING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"cycling-canyon-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"cycling-source"},
+   webkitCyclingCanyonSourceCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_CYCLING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"cycling-canyon-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"cycling-source",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  keychronMarkedPeripheralCreatorOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_MANUFACTURER_MODEL:"peripheral-marked-on",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"peripheral-keychron-marked-on"},
++  keychronMarkedPeripheralCreatorOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_MANUFACTURER_MODEL:"peripheral-marked-off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"peripheral-keychron-marked-off"},
++  webkitRazerMarkedPeripheralCreatorOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_MANUFACTURER_MODEL:"peripheral-marked-on",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"peripheral-razer-marked-on",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  webkitRazerMarkedPeripheralCreatorOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_MANUFACTURER_MODEL:"peripheral-marked-off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"peripheral-razer-marked-off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   keychronPeripheralCreatorViewerSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"peripheral-keychron-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"peripheral-source"},
+   webkitRazerPeripheralCreatorViewerSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"peripheral-razer-off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   tamronLensCreatorViewerSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"lens-tamron-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"lens-source"},
+diff --git a/scripts/test-browser-peripheral-marked-model.mjs b/scripts/test-browser-peripheral-marked-model.mjs
+new file mode 100644
+index 0000000..79a1bd0
+--- /dev/null
++++ b/scripts/test-browser-peripheral-marked-model.mjs
+@@ -0,0 +1,70 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {createServer} from "node:http";
++import {once} from "node:events";
++import {readFileSync} from "node:fs";
++import {chromium,webkit} from "playwright-core";
++import ts from "typescript";
++import {reviewedManufacturerModelText} from "../lib/reviewedManufacturerModelText.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {assertLocalLabelFixtureAssets} from "./fixtures/local-label-asset-preflight.mjs";
++import {fileURLToPath} from "node:url";
++const root=new URL("../",import.meta.url),assets=new URL("public/penchant-local-label-v1/",root);
++const allowed=new Set(["recognize-worker.js","tesseract.min.js","worker.min.js","tesseract-core-lstm.wasm.js","tesseract-core-simd-lstm.wasm.js","eng.traineddata.gz"]);
++test("actual isolated local OCR reviews exact marked Keychron and Razer model fields only",{timeout:90000},async()=>{
++ assertLocalLabelFixtureAssets(fileURLToPath(root));
++ const adapter=ts.transpileModule(readFileSync(new URL("lib/readLocalWebLabel.ts",root),"utf8"),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
++ const unexpected=[],requests=[];
++ const server=createServer((req,res)=>{
++  const u=new URL(req.url,"http://127.0.0.1"),path=u.pathname;requests.push([req.method,path]);
++  res.setHeader("Content-Security-Policy","default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'");
++  if(req.method!=="GET"||u.search){unexpected.push("unexpected-method-or-query");return res.writeHead(404).end();}
++  if(path==="/"||path==="/favicon.ico"){res.setHeader("Content-Type","text/html");return res.end("<!doctype html><title>Fictional local maker fixture</title>");}
++  if(path==="/adapter.js"){res.setHeader("Content-Type","text/javascript");return res.end(adapter);}
++  const name=path.replace(/^\/penchant-local-label-v1\//,"");if(!path.startsWith("/penchant-local-label-v1/")||!allowed.has(name)){unexpected.push("unexpected-path");return res.writeHead(404).end();}
++  res.setHeader("Content-Type",name.endsWith(".gz")?"application/octet-stream":"text/javascript");res.end(readFileSync(new URL(name,assets)));
++ });
++ server.listen(0,"127.0.0.1");await once(server,"listening");const origin="http://127.0.0.1:"+server.address().port;let browser;
++ try{
++  const executablePath=process.env.PENCHANT_LOCAL_LABEL_WEBKIT_PATH;
++  browser=executablePath?await webkit.launch({executablePath,headless:true}):await chromium.launch({executablePath:process.env.PENCHANT_CHROMIUM_PATH||undefined,args:["--no-sandbox","--disable-background-networking","--host-resolver-rules=MAP * ~NOTFOUND,EXCLUDE 127.0.0.1"]});
++  const ctx=await browser.newContext();await ctx.route("**/*",r=>r.request().url().startsWith(origin+"/")&&r.request().method()==="GET"?r.continue():(unexpected.push("external-or-non-get"),r.abort()));
++  const page=await ctx.newPage();await page.goto(origin);
++  assert.ok(!requests.some(([,p])=>p.startsWith("/penchant-local-label-v1/")));
++  let confirmed=0;
++  const confirmedKeys=new Set();
++  for(const entry of [
++   {lines:["KEYCHRON","MODEL NO. Q1 PRO"],font:120,key:"keychron-q1-pro"},
++   {lines:["KEYCHRON","MODEL Q1 PRO"],font:130,key:"keychron-q1-pro"},
++   {lines:["KEYCHRON","MODEL NO. Q1 MAX"],font:120,key:"keychron-q1-max"},
++   {lines:["KEYCHRON","MODEL Q1 MAX"],font:130,key:"keychron-q1-max"},
++   {lines:["RAZER","MODEL NO. BASILISK V3"],font:120,key:"razer-basilisk-v3"},
++   {lines:["RAZER","MODEL BASILISK V3"],font:130,key:"razer-basilisk-v3"},
++   {lines:["RAZER","MODEL NO. DEATHADDER V3 PRO"],font:120,key:"razer-deathadder-v3-pro"},
++   {lines:["RAZER","MODEL DEATHADDER V3 PRO"],font:130,key:"razer-deathadder-v3-pro"},
++   {lines:["KEYCHRON", "Q1 PRO"],font:120,key:null},
++   {lines:["RAZER", "SERIAL NO. BASILISK V3"],font:120,key:null},
++   {lines:["RAZER", "MODEL NO. DEATHADDER V3"],font:120,key:null},
++   {lines:["KEYCHRON", "MODEL NO. Q1 MAX BUNDLE"],font:120,key:null},
++   {lines:["KEYCHRON", "MODEL NO. Q2 PRO"],font:120,key:null},
++   {lines:["RAZER", "MODEL NO. BASILISK V3", "KEYCHRON"],font:120,key:null},
++  ]){
++   const result=await page.evaluate(async ({lines,font})=>{
++    const {readLocalWebLabel}=await import("/adapter.js");
++    const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";
++    lines.forEach((label,i)=>{let size=font;g.font="bold "+size+"px Arial";while(g.measureText(label).width>1590){size-=4;g.font="bold "+size+"px Arial";}g.fillText(label,850,210+i*150);});
++    const photo=await new Promise(resolve=>c.toBlob(resolve,"image/png"));return readLocalWebLabel(photo,new AbortController().signal);
++   },entry);
++   assert.equal(result.state,"read");const pick=reviewedManufacturerModelText(result.labels);
++   console.log(JSON.stringify({synthetic:entry.lines,lines:result.labels,matched:pick?.product.key??null}));
++   if(entry.key===null||entry.lines[1].startsWith("MODEL ")&&!entry.lines[1].startsWith("MODEL NO.")&&result.labels[1]?.confidence<.94)assert.equal(pick,null,JSON.stringify(result.labels));
++   else if(pick){assert.equal(pick.product.key,entry.key,JSON.stringify(result.labels));confirmed++;confirmedKeys.add(pick.product.key);}
++
++   if(pick){assert.equal(pick.product.id,null);assert.equal(pick.product.barcodeVariant,undefined);}
++   assert.equal(localAutomaticLabelPick(result.labels),null);
++  }
++  console.log(JSON.stringify({confirmedSyntheticModelFixtures:confirmed,expectedPositiveFixtures:8,knownNegatives:6,physicalDeviceTested:false}));
++  assert.deepEqual([...confirmedKeys].sort(),["keychron-q1-max","keychron-q1-pro","razer-basilisk-v3","razer-deathadder-v3-pro"],"At least one exact marked synthetic fixture per model must be confirmed by this browser.");
++  assert.deepEqual(unexpected,[]);assert.ok(requests.every(([m])=>m==="GET"));
++ }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
++});
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index 40454d1..76a8c9b 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -126,3 +126,5 @@ test("The Ordinary creator source on/off must reach its exact skincare endpoint"
+ test("maker lens scenarios require exact creator-to-viewer endpoints",()=>{for(const knownBrandMode of ["lens-tamron-source","lens-sigma-off"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
+ 
+ test("peripheral scenarios require exact creator-to-viewer endpoints",()=>{for(const knownBrandMode of ["peripheral-keychron-source","peripheral-razer-off"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
++
++test("marked peripheral OCR fixtures require exact on/off creator endpoints",()=>{for(const knownBrandMode of ["peripheral-keychron-marked-on","peripheral-keychron-marked-off","peripheral-razer-marked-on","peripheral-razer-marked-off"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 34b362f..478cbec 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -833,7 +833,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(["on","frame"].includes(process.env.PENCHANT_SMOKE_PADDED_CURVED_BRAND)?{EXPO_PUBLIC_PENCHANT_LOCAL_PADDED_CURVED_LABEL_REVIEW:"1"}:{}),
+       ...(["on","cancel","conflict","account","sparse-retry","sparse-conflict","sparse-disabled","sparse-cancel","sparse-near-conflict"].includes(process.env.PENCHANT_SMOKE_QUICK_CURVED_BRAND)?{EXPO_PUBLIC_PENCHANT_LOCAL_QUICK_PRINTED_BRAND_REVIEW:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_QUICK_CURVED_BRAND==="sparse-disabled"?{EXPO_PUBLIC_PENCHANT_SPARSE_LABEL_REVIEW:"0"}:{}),
+-      ...(["on","category-on","coexist","electronics-on","electronics-sony-on","acne-style-on","ralph-style-on","bosch-model-on","bosch-source-on","bosch-fallback","mitutoyo-fallback","mitutoyo-model-on","stanley-model-on","wera-model-on","home-model-on","bissell-model-on","shark-model-on","govee-model-on","dj-model-on","ikea-article-on","ikea-article-home-on","garage-opener-model-on","red-wing-style-on","printer-marked-on","piano-marked-on","home-ninja-on","home-ninja-air-on","home-ninja-collection-on"].includes(manufacturerModelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW:"1"}:{}),
++      ...(["on","category-on","coexist","electronics-on","electronics-sony-on","acne-style-on","ralph-style-on","bosch-model-on","bosch-source-on","bosch-fallback","mitutoyo-fallback","mitutoyo-model-on","stanley-model-on","wera-model-on","home-model-on","bissell-model-on","shark-model-on","govee-model-on","dj-model-on","ikea-article-on","ikea-article-home-on","garage-opener-model-on","red-wing-style-on","printer-marked-on","piano-marked-on","peripheral-marked-on","home-ninja-on","home-ninja-air-on","home-ninja-collection-on"].includes(manufacturerModelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW:"1"}:{}),
+       ...(["on","ocr-on","split-ocr-on","split-confirm-on"].includes(levisCareLabelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_LEVIS_CARE_LABEL_REVIEW:"1"}:{}),
+       ...(["review","review-package","review-dewalt-package","review-milwaukee-package","review-knipex-part"].includes(workshopLabelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_WORKSHOP_LABEL_REVIEW:"1"}:{}),
+       ...(photoProductLabel?{EXPO_PUBLIC_PENCHANT_PHOTO_PRODUCT_LABEL:"1"}:{}),
+@@ -19370,6 +19370,32 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,model,{id:null,category:"outdoors",creatorDepartment:"Cycling",creatorLeaf:"Road Bikes",cyclingPeers:{sameMaker:alternate,otherMaker:wrongMaker,otherProduct:wrongModel},...(sourceOn?{url:expectedSource,sourceAttempt:true}:{})});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
++        if(["peripheral-keychron-marked-on","peripheral-keychron-marked-off","peripheral-razer-marked-on","peripheral-razer-marked-off"].includes(knownBrandMode)){
++          const on=knownBrandMode.endsWith("-on"),keyboard=knownBrandMode.startsWith("peripheral-keychron");
++          const maker=keyboard?"Keychron":"Razer",model=keyboard?"Q1 Pro":"Basilisk V3";
++          const button=name=>page.getByRole("button",{name,exact:true}),denied=visibleText("No supported product label was recognized. Your photo and caption are unchanged.");
++          const raster=async lines=>Buffer.from(await page.evaluate(lines=>{
++            const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";
++            lines.forEach((label,i)=>{let size=120;g.font="bold "+size+"px Arial";while(g.measureText(label).width>1590){size-=4;g.font="bold "+size+"px Arial";}g.fillText(label,850,210+i*150);});
++            return c.toDataURL("image/png").split(",")[1];
++          },lines),"base64");
++          await pickPhoto(await raster([maker.toUpperCase(),model.toUpperCase()]),"fixture-bare-peripheral-model.png");await denied.waitFor();assert.equal(await button("Use label suggestion").count(),0);
++          const original=await raster([maker.toUpperCase(),"MODEL NO. "+model.toUpperCase()]);
++          await pickPhoto(original,"fixture-exact-marked-peripheral.png");
++          if(on){
++            await visibleText("Suggested from the label: "+model+" · Electronics. Exact printed manufacturer model; confirm the object. No variant or link is inferred.").waitFor();
++            assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
++            await button("Use label suggestion").press("Enter");assert.equal(await brand.inputValue(),maker);
++          }else{
++            await denied.waitFor();assert.equal(await button("Use label suggestion").count(),0);assert.equal(await brand.inputValue(),"");
++            await brand.fill(maker);await button("Brand suggestion: "+maker).press("Enter");
++            const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await search.fill(model);await button("Product suggestion: "+model+", "+model).press("Enter");
++          }
++          await visibleText("Electronics · Filled from the product").waitFor();await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
++          assert.equal(await page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}).inputValue(),"");assert.equal(await button("Add official product page").count(),0);
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,model,{id:null,category:"electronics",creatorDepartment:keyboard?"Computers":"Gaming",creatorLeaf:keyboard?"Keyboards":"Mice"});
++          completeCreatorEndpoint(knownBrandMode);return;
++        }
+         if(["peripheral-keychron-source","peripheral-razer-off"].includes(knownBrandMode)){
+           const sourceOn=knownBrandMode.endsWith("-source"),maker=sourceOn?"Keychron":"Razer",model=sourceOn?"Q1 Pro":"DeathAdder V3 Pro",alternate=sourceOn?"Q1 Max":"DeathAdder V3",wrongModel=sourceOn?"DeathAdder V3":"Q1 Pro";
+           const expectedSource="https://www.keychron.com/products/keychron-q1-pro-qmk-via-wireless-custom-mechanical-keyboard",alternateSource="https://www.keychron.com/products/keychron-q1-max-qmk-via-wireless-custom-mechanical-keyboard";
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index 2dee1d6..a34a3d6 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1639,3 +1639,11 @@ test("legacy WebKit credential-rotation case uses its own unranked provisional r
+  assert.equal(env.PENCHANT_SMOKE_UPLOAD_CATALOG_SESSION_ROTATION,"legacy");assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,"1");
+  assert.equal(env.PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK,undefined);assert.equal(env.PENCHANT_SMOKE_RECOVERED_EXACT_BRAND,undefined);assert.equal(env.PENCHANT_SMOKE_ACCOUNT_GATE,"1");
+ });
++
++test("marked peripheral review actual fixtures independently gate local manual review and browser",()=>{
++ for(const [name,mode,on,w] of [["keychronMarkedPeripheralCreatorOn","peripheral-keychron-marked-on","on",undefined],["keychronMarkedPeripheralCreatorOff","peripheral-keychron-marked-off","off",undefined],["webkitRazerMarkedPeripheralCreatorOn","peripheral-razer-marked-on","on","1"],["webkitRazerMarkedPeripheralCreatorOff","peripheral-razer-marked-off","off","1"]]){
++  const env=environmentForCheck({SUPABASE_ACCESS_TOKEN:"fixture-forbidden",EXPO_PUBLIC_SUPABASE_URL:"not-for-tests"},name);
++  assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);
++  assert.equal(env.PENCHANT_SMOKE_KNOWN_PRINTED_BRAND,mode);assert.equal(env.PENCHANT_SMOKE_MANUFACTURER_MODEL,"peripheral-marked-"+on);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,w);assert.equal(env.PENCHANT_SMOKE_LOCAL_WEB_LABEL,"1");assert.equal(env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES,undefined);
++ }
++});
+diff --git a/scripts/test-reviewed-manufacturer-model-text.mjs b/scripts/test-reviewed-manufacturer-model-text.mjs
+index d596aae..7fb3511 100644
+--- a/scripts/test-reviewed-manufacturer-model-text.mjs
++++ b/scripts/test-reviewed-manufacturer-model-text.mjs
+@@ -64,7 +64,7 @@ test("broader metadata flags cannot bypass existing workshop reviewed-model geom
+ 
+ test("source-reviewed consumer electronics require an explicit model field and remain unlinked",()=>{
+  const catalog=readRepositoryVisualCatalog();
+- const roster=buildReviewedManufacturerModelRoster(catalog).filter(r=>r.category==="electronics"&&!["pioneer-dj","creality","anycubic","roland"].includes(r.brand));
++ const roster=buildReviewedManufacturerModelRoster(catalog).filter(r=>r.category==="electronics"&&!["pioneer-dj","creality","anycubic","roland","keychron","razer"].includes(r.brand));
+  assert.equal(roster.length,18);
+  for(const row of roster){
+   const doc=catalog.find(d=>d.category==="electronics"&&d.brand.slug===row.brand&&d.products.some(p=>p.slug===row.product));
+diff --git a/scripts/test-reviewed-peripheral-marked-model.mjs b/scripts/test-reviewed-peripheral-marked-model.mjs
+new file mode 100644
+index 0000000..922b433
+--- /dev/null
++++ b/scripts/test-reviewed-peripheral-marked-model.mjs
+@@ -0,0 +1,31 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {reviewedManufacturerModelText} from "../lib/reviewedManufacturerModelText.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {buildReviewedManufacturerModelRoster} from "./build-reviewed-manufacturer-model-roster.mjs";
++import keychron from "../catalog-data/electronics/keychron.json" with {type:"json"};
++import razer from "../catalog-data/electronics/razer.json" with {type:"json"};
++import roster from "../lib/reviewedManufacturerModelRoster.json" with {type:"json"};
++const cohort=[["Keychron","Q1 Pro","keychron-q1-pro"],["Keychron","Q1 Max","keychron-q1-max"],["Razer","Basilisk V3","razer-basilisk-v3"],["Razer","DeathAdder V3 Pro","razer-deathadder-v3-pro"]];
++const line=(text,confidence=.98,top=.2,bottom=.3)=>({text,confidence,bounds:{left:.17,right:.83,top,bottom}});
++const pair=(maker,code,score=.98,codeScore=.98)=>[line(maker,score),line(code,codeScore,.35,.45)];
++test("four exact reviewed named peripheral parents require a marked model, strong maker and bounded alignment",()=>{
++ const rebuilt=buildReviewedManufacturerModelRoster([keychron,razer]);assert.equal(rebuilt.length,4);
++ assert.deepEqual(rebuilt,roster.filter(r=>["keychron","razer"].includes(r.brand)));
++ const forged=structuredClone(keychron);forged.products.find(p=>p.slug==="keychron-q1-pro").source.url="https://example.invalid/not-maker";
++ assert.equal(buildReviewedManufacturerModelRoster([forged]).some(p=>p.product==="keychron-q1-pro"),false);
++ for(const [maker,code,key] of cohort){
++  for(const labels of [pair(maker,"MODEL NO. "+code),[line(maker+" MODEL "+code)]]){
++   const found=reviewedManufacturerModelText(labels,"electronics");
++   assert.equal(found?.product.key,key);assert.equal(found.product.id,null);assert.equal(found.brand.id,null);assert.equal(found.product.barcodeVariant,undefined);
++   assert.equal(localAutomaticLabelPick(labels),null);assert.equal(reviewedManufacturerModelText(labels,"home"),null);
++  }
++  const wrongs=[pair(maker,code),pair(maker,"SERIAL NO. "+code),pair(maker,"MODEL NO. "+code+" BLACK"),pair(maker,"MODEL NO. "+code+" BUNDLE"),pair(maker,"MODEL NO. "+code,.93),pair(maker,"MODEL NO. "+code,.98,.93),
++   pair(maker==="Keychron"?"Razer":"Keychron","MODEL NO. "+code),pair(maker,"MODEL NO. "+code).reverse(),[line(maker),line("MODEL NO. "+code,.98,.75,.85)],
++   [...pair(maker,"MODEL NO. "+code),line("SERIAL NO. FIXTURE",.76,.52,.62)],[...pair(maker,"MODEL NO. "+code),line(maker==="Keychron"?"Razer":"Keychron",.76,.52,.62)]];
++  for(const labels of wrongs){assert.equal(reviewedManufacturerModelText(labels),null,JSON.stringify(labels));assert.equal(localAutomaticLabelPick(labels),null);}
++ }
++ assert.equal(reviewedManufacturerModelText(pair("Keychron","MODEL NO. Q2 Pro")),null);
++ assert.equal(reviewedManufacturerModelText(pair("Razer","MODEL NO. DeathAdder V3")),null);
++ assert.equal(reviewedManufacturerModelText(pair("Keychron","MODEL NO. M3")),null);
++});
