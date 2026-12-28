@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 336,
+    "name": "Verify pinned Unicode identity for local and cloud collections",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/collection-pinned-browser-unicode\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"a709c602596aa56670d06d3a405c37602cf80a7f\" and m[\"baseSource\"]==\"c7104d58adeedfe2a4cf802745d9230293e573f2\"\nassert m[\"baseOverlaySha256\"]==\"c779166f684db79f5feedc7d3bcaa9c9d6dd978d3c56a59ae84aac7b658b0872\"\nassert len(m[\"files\"])==12 and sha(patch)==m[\"patchSha256\"]==\"e498d6f465ed1a8a5fef2d3b38bdbdaef417d533fb67c5fb887f787cc06cd510\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact pinned Unicode identity for local and cloud collections overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "6626cfee7cf0872bf238383d8bb57f6064780dbffbbbfb97d46fcc04fb1763e9"
+  }
+]

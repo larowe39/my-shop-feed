@@ -22,22 +22,38 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Private collection Unicode runtime conformance Chromium
+          - group: Pinned app Unicode identity Chromium
             engine: chromium
             mode: unicode
             suites: ""
-          - group: Private collection Unicode runtime conformance WebKit
+          - group: Pinned app Unicode identity WebKit
             engine: webkit
             mode: unicode
             suites: ""
-          - group: Private collection account renewal and name policy Chromium
+          - group: Cloud collection Unicode duplicate rejection Chromium
             engine: chromium
             mode: app
-            suites: "cloudCollectionNameValidation cloudCollectionHeldAppliedRemount"
-          - group: Private collection account renewal and name policy WebKit
+            suites: "cloudCollectionNameValidation"
+          - group: Cloud collection Unicode duplicate rejection WebKit
             engine: webkit
             mode: app
-            suites: "webkitCloudCollectionNameValidation webkitCloudCollectionHeldAppliedRemount"
+            suites: "webkitCloudCollectionNameValidation"
+          - group: Device-local collection Unicode duplicate rejection Chromium
+            engine: chromium
+            mode: app
+            suites: "localCollectionNameValidation"
+          - group: Device-local collection Unicode duplicate rejection WebKit
+            engine: webkit
+            mode: app
+            suites: "webkitLocalCollectionNameValidation"
+          - group: Pinned Unicode identity and legacy local preservation
+            engine: none
+            mode: policy
+            suites: ""
+          - group: Paired native Unicode collection identity sources
+            engine: none
+            mode: native
+            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -45,11 +61,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 335 exact pinned synthetic source verifications
+      - name: Replay 336 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 a5e4010525142bda84d85a56d0967742701f7b7f39f2d1856fc05def80fa0191 --count 335
+          python3 bbt-ci/replay/replay.py --sha256 9bb73e6638e4c7e974937ad382a1b50f8eda238726d504039ae04d7c4d31e1a3 --count 336
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -66,12 +82,12 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify Unicode duplicate-name parity and strict metadata source binding
+      - name: Verify pinned Unicode identity and legacy device-local protection
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm run catalog:test
-          node --test scripts/test-private-cloud-collection-db.mjs scripts/test-private-cloud-collection-readiness.mjs scripts/test-private-collection-name.mjs scripts/test-photo-led-core-review.mjs scripts/test-staging-metadata-review.mjs scripts/test-private-collection-receipt-lane.mjs scripts/test-private-cloud-collection-client.mjs scripts/test-drinkware-printed-maker-policy.mjs scripts/test-canonical-mode-routing.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-pilot-regressions.mjs
+          node --test scripts/test-private-cloud-collection-db.mjs scripts/test-private-cloud-collection-readiness.mjs scripts/test-private-collection-name.mjs scripts/test-photo-led-core-review.mjs scripts/test-staging-metadata-review.mjs scripts/test-private-collection-receipt-lane.mjs scripts/test-private-cloud-collection-client.mjs scripts/test-saved-photo-list-store.mjs scripts/test-collection-name-filter.mjs scripts/test-drinkware-printed-maker-policy.mjs scripts/test-canonical-mode-routing.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs
           npx --no-install tsc --noEmit
       - name: Verify printed and typed creator to viewer on actual app
         if: matrix.mode == 'app'
@@ -130,4 +146,4 @@ jobs:
           EXPO_PUBLIC_PENCHANT_PHOTO_PRODUCT_LABEL: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --cloud-private-collections-fixture "app/(tabs)/profile.tsx" "app/category/[category].tsx" components/ProfileCollections.tsx components/SavedListControls.tsx hooks/use-cloud-saved-photo-lists.ts hooks/use-saved-photo-lists.ts lib/privateCloudCollectionSnapshot.ts lib/privateCloudCollectionTransport.ts lib/privateCloudCollectionsApp.ts hooks/AuthContext.tsx lib/authSessionContinuity.ts lib/privateCollectionReceiptLane.ts components/FeedSavedPhotoOrganizer.tsx components/SavedCollection.tsx components/SavedPhotoDetailOrganizer.tsx lib/privateCollectionName.ts lib/savedPhotoListStore.ts
+          node scripts/check-native-pilot.mjs --cloud-private-collections-fixture "app/(tabs)/profile.tsx" "app/category/[category].tsx" components/ProfileCollections.tsx components/SavedListControls.tsx hooks/use-cloud-saved-photo-lists.ts hooks/use-saved-photo-lists.ts lib/privateCloudCollectionSnapshot.ts lib/privateCloudCollectionTransport.ts lib/privateCloudCollectionsApp.ts hooks/AuthContext.tsx lib/authSessionContinuity.ts lib/privateCollectionReceiptLane.ts components/FeedSavedPhotoOrganizer.tsx components/SavedCollection.tsx components/SavedPhotoDetailOrganizer.tsx lib/privateCollectionName.ts lib/privateCollectionUnicode.ts lib/savedPhotoListStore.ts

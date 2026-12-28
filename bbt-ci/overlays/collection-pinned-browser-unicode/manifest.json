@@ -1,0 +1,68 @@
+{
+  "sourceCommit": "a709c602596aa56670d06d3a405c37602cf80a7f",
+  "baseSource": "c7104d58adeedfe2a4cf802745d9230293e573f2",
+  "baseOverlaySha256": "c779166f684db79f5feedc7d3bcaa9c9d6dd978d3c56a59ae84aac7b658b0872",
+  "patchSha256": "e498d6f465ed1a8a5fef2d3b38bdbdaef417d533fb67c5fb887f787cc06cd510",
+  "files": [
+    {
+      "path": "hooks/use-cloud-saved-photo-lists.ts",
+      "beforeSha256": "b9edb2c5f2ef4aacf2135ed461a7b476a40118fe6a7e68838d4c48663305fc6a",
+      "afterSha256": "322d7bf2e66c45807ae0013b1aa35c5e51f7183b2777f3c76b832e5699c3d4b6"
+    },
+    {
+      "path": "lib/collectionNameFilter.ts",
+      "beforeSha256": "3f496b912385e1a896ca2f8afe72428c2fde9773bbc2aefd0fe7b9567e03cbe3",
+      "afterSha256": "78fa9770ed85682569e2e6c0f4a820ca5a244fb1fd386db34f1d91c4206b9623"
+    },
+    {
+      "path": "lib/privateCloudCollectionSnapshot.ts",
+      "beforeSha256": "9844a4bbc0daea1ed93b889d40d12b7c934cbb3fb639fb524098baf57bedd423",
+      "afterSha256": "78bdeeb806b31ea0fe7542493d3e5179a8e03024c7f1bccd33f922578a36f461"
+    },
+    {
+      "path": "lib/privateCollectionName.ts",
+      "beforeSha256": "3142a9fd7c9255c2afc09018e30e3aa1d1c3696f20ac61ab6192805d27dff231",
+      "afterSha256": "577fe2e1bbd3114f5126e30ab9d6635b16da9dd1039fff2cf5345b2f8185be16"
+    },
+    {
+      "path": "lib/privateCollectionUnicode.ts",
+      "beforeSha256": null,
+      "afterSha256": "5003409eaf3ac5a324c814c2790972e90cbef81f147930c6c6cef172c8df2d81"
+    },
+    {
+      "path": "lib/savedPhotoListStore.ts",
+      "beforeSha256": "f368fade3e3a53a05137e09a670c8fcb1e973145b0472877745a96b8254f0424",
+      "afterSha256": "7927f1c806b24bb3e7fdfcdd6404abb2db6e5fa3f640b26a24f6b73360318afd"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "7332a7983196bba9d6e132bb94dcf9654bc7910b27ae6b9141c41c720be5512b",
+      "afterSha256": "80790b196ba67877219af76a4ad4c52583d62630b4ccfc95c6f965cf72827d2d"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "6700d9b641430ecf6a746a7a9dbf2dd3803aa4ea4f7c51567c8ee92edd5770bb",
+      "afterSha256": "99c33a81a288585fe7b8c446383f53b9e82fa12be8629a09b6b635d35210436d"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "745140578525065ef35ca5b2490c938dc4bc91c5331bac4d66ad186d48ad7c35",
+      "afterSha256": "14863bf16bc89638f803080a4be95f1f57692b5104f846ee70da23569a30581b"
+    },
+    {
+      "path": "scripts/test-browser-private-collection-unicode.mjs",
+      "beforeSha256": "0a9905e0b73801757a47d9422e28ef9cbb31ba48e47dbe58c35e203fd23a54ca",
+      "afterSha256": "cd09397b08c5704ee94238b90665cc1bad0bcadd4267394cf95f8641d7c18942"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "54e195454bd29fb987e7ee05864eecff931102ba8f49a0769ce67e0d92c98e72",
+      "afterSha256": "5163832df487e181b0009b049ad5591c61921b0590b5e1cedc05fe38aefd3734"
+    },
+    {
+      "path": "scripts/test-private-collection-name.mjs",
+      "beforeSha256": "9026c58139104596db744191293fed65d8f844b03affbfe4a580709578e61f2a",
+      "afterSha256": "b5e25908e57e3270045fa14322337cc8c0a9f2dddb0ea759432bed45e73a3c22"
+    }
+  ]
+}
