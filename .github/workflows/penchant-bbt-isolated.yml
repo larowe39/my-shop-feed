@@ -22,7 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Disposable read-only Anchor Hocking parent metadata
+          - group: Current core photo-led discovery and creator receipts Chromium
+            engine: chromium
+            mode: app
+            suites: "studioUnreadableBarcodePhotoOnlyViewer studioPublishEditViewerReceipts photoDiscoveryKeepsSourceNotPrice"
+          - group: Current core photo-led discovery and creator receipts WebKit
+            engine: webkit
+            mode: app
+            suites: "webkitParityStudioUnreadableBarcodePhotoOnlyViewer webkitParityStudioPublishEditViewerReceipts webkitParityPhotoDiscoveryKeepsSourceNotPrice"
+          - group: Current creator contact and source policies
             engine: none
             mode: policy
             suites: ""
@@ -54,14 +62,14 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify owner edit continuity and receipt policies
+      - name: Verify creator contact and source policies
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm run catalog:test
-          node --test scripts/test-staging-anchor-hocking-drinkware-readiness.mjs scripts/test-reviewed-anchor-hocking-catalog.mjs scripts/test-reviewed-glencairn-catalog.mjs scripts/test-reviewed-riedel-catalog.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
+          node --test scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-optional-catalog-choice-contact.mjs scripts/test-official-product-source.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
           npx --no-install tsc --noEmit
-      - name: Verify actual owner edit revalidation and returning viewer
+      - name: Verify current photo-only and creator receipts through discovery
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
