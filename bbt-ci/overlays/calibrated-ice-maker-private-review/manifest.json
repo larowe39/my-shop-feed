@@ -1,0 +1,58 @@
+{
+  "sourceCommit": "9bc0bfa0885e5e0ebef316bf77e412ee21a50a46",
+  "baseSource": "4b907655f8c15552e5ddbd0257adca9e7a545fe3",
+  "baseOverlaySha256": "e8efeaa8800af35061d08ed62858ea25724dbf54181cd7748a1cd163a11ef48a",
+  "patchSha256": "15dca4fef488b7312c33e82f5bd5c7c5cfa87b9f5e030ed086aedf15a19315cb",
+  "files": [
+    {
+      "path": "docs/reviewed-ice-maker-models.md",
+      "beforeSha256": "c3a503ef6d049c5416b7a418f05e75056262d6b3ac85033b51ea8190889080f7",
+      "afterSha256": "0e2b36fa0df42b5efff09efdbe4b5dc08c3328956b77381a9b19d78661a42806"
+    },
+    {
+      "path": "lib/reviewedBeverageRefrigeratorPrintedModel.ts",
+      "beforeSha256": "572e26307d0f47582c647c69fedfaff66dd4782991a8508df99f69933ade1bc7",
+      "afterSha256": "fe80628b93ac6a59ec9116914f13a57f3d3ac289056a7844779cff010aa04ae9"
+    },
+    {
+      "path": "lib/reviewedIceMakerPrintedModel.ts",
+      "beforeSha256": "91e8631b70ebaa97b0cbddd84a3e97de0dbe7fd29bc8ca738a18d004469b6dc7",
+      "afterSha256": "07533a2080ff466bda7c2c6fb286b62558342496e9d71e7327b3b027b9b73b61"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "7e4b311df6478e46b00fa01233b9d21aaf85bc1932ee04c201740e9299ee0a65",
+      "afterSha256": "a7fa21976fea115990553869977c289a0c89e32a95afd5957d7b67acdc1f4070"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "afbfb8033c925a4deee8b25ff761159005e41de9718a9ee655ab4cef90c152bb",
+      "afterSha256": "fb74b0599cec1699df8238d6e831a765f6cc5d6c645be3b8e7b74c4afb8b2aa5"
+    },
+    {
+      "path": "scripts/report-local-recognition-scope.mjs",
+      "beforeSha256": "522441bb8c7fe01110d37127b41c343fa14e5f829865dfae10196506ed81b90d",
+      "afterSha256": "d353d7fbcdd03c9186017394e27788934d58b1ca938ad0f30a4b66ecf111befa"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "f88726eaa8d2639a763c41c3760d308d0e7a29b57a5db0bca5b6a773d66afcef",
+      "afterSha256": "b14718073e1ac29d9fd83d90f28018a16eefc61875b8113332bb6197bc732e43"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "1eeda245ac8fb39b55ed49c3232c9b5e5bd4c43b15873159736c381cd70db1ba",
+      "afterSha256": "99ff9b6b52ea0128bd1d51eb61fb6ff5a0d20eaa4c12e4e77905436150a9b313"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "7e302fb368cb0b241266065378368d323c23fd253b90c2c6b3ed9d01f6c4cbbf",
+      "afterSha256": "1aee4389a7c2bf0c392f34ffc2c669f42476a16d676c57cd223a90d7d2145ed3"
+    },
+    {
+      "path": "scripts/test-reviewed-ice-maker-printed-model.mjs",
+      "beforeSha256": "524500ec81b16b5a7956c78f0845393269a649d529afa38979841eed48c49c0a",
+      "afterSha256": "7a2bae035ffcad005630d130edc16034a88d4a73cbcfc3eb89330eb42bdeec0d"
+    }
+  ]
+}

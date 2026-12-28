@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 397,
+    "name": "Calibrated exact Whynter ice maker and private review coverage",
+    "shell": "default",
+    "scriptSha256": "6d8a8d4bcf9492f607fcc1357b46e02cb947928284422fe45eceeeb7ff7cc261",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/calibrated-ice-maker-private-review\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"973c20bc606101adca5c916399ef22ac0b5356f62466b62fee4861ec382a7fc5\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"9bc0bfa0885e5e0ebef316bf77e412ee21a50a46\" and m[\"baseSource\"]==\"4b907655f8c15552e5ddbd0257adca9e7a545fe3\"\nassert m[\"baseOverlaySha256\"]==\"e8efeaa8800af35061d08ed62858ea25724dbf54181cd7748a1cd163a11ef48a\"\nassert len(m[\"files\"])==10 and sha(patch)==m[\"patchSha256\"]==\"15dca4fef488b7312c33e82f5bd5c7c5cfa87b9f5e030ed086aedf15a19315cb\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Calibrated exact Whynter ice maker and private review coverage.\")\nPYOVERLAY\n"
+  }
+]
