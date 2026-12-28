@@ -1,0 +1,19 @@
+diff --git a/scripts/test-reviewed-workshop-storage-parents.mjs b/scripts/test-reviewed-workshop-storage-parents.mjs
+index 96bf977a..798fa3c7 100644
+--- a/scripts/test-reviewed-workshop-storage-parents.mjs
++++ b/scripts/test-reviewed-workshop-storage-parents.mjs
+@@ -126,3 +126,14 @@ test("explicit workshop printed maker UI fixtures isolate enabled and disabled b
+   assert.equal(env.EXPO_PUBLIC_PENCHANT_LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW,undefined);assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode:mode}),mode);
+  }
+ });
++
++test("ordinary photo-only creator and viewer regression lanes do not activate the experimental workshop maker feature",async()=>{
++ const {environmentForCheck}=await import("./pilot-regressions.mjs");
++ for(const name of ["studioUnreadableBarcodePhotoOnlyViewer","studioPublishEditViewerReceipts","photoDiscoveryKeepsSourceNotPrice","webkitParityStudioUnreadableBarcodePhotoOnlyViewer","webkitParityStudioPublishEditViewerReceipts","webkitParityPhotoDiscoveryKeepsSourceNotPrice"]){
++  const env=environmentForCheck({EXPO_PUBLIC_PENCHANT_LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW:"1",PENCHANT_SMOKE_WORKSHOP_STORAGE_PRINTED_MAKER:"on",SUPABASE_ACCESS_TOKEN:"fixture-denied"},name);
++  assert.equal(env.PENCHANT_SMOKE_WORKSHOP_STORAGE_PRINTED_MAKER,undefined);
++  assert.equal(env.EXPO_PUBLIC_PENCHANT_LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW,undefined);
++  assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);
++  assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,name.startsWith("webkit")?"1":undefined);
++ }
++});

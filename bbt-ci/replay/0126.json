@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 289,
+    "name": "Verify photo-led core regression without experimental workshop flags",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/workshop-photo-core-regression\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"503293858133d117331cd4c14e4f058a23f772d7\" and m[\"baseSource\"]==\"28c57147c58c66a85cc9beef2b48f1a84a0573b1\"\nassert m[\"baseOverlaySha256\"]==\"8a40061fab85a67888c402929ce36597bb5c43f5c9ae15da87ed7a3721a96121\"\nassert len(m[\"files\"])==1 and sha(patch)==m[\"patchSha256\"]==\"7ab706435ff1693b693e1ce38cc1a999e68aa7e14b2f16ff911acfb1154ae15c\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact photo-led core regression without experimental workshop flags overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "d8b42909172150bdf3501c1f6eaa81f45d9a85216c32974144cdb5f96dd14f4a"
+  }
+]

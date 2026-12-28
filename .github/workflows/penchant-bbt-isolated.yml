@@ -22,7 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Workshop Safari private profile and readiness
+          - group: Core photo only and publish receipt Chromium
+            engine: chromium
+            mode: app
+            suites: "studioUnreadableBarcodePhotoOnlyViewer studioPublishEditViewerReceipts photoDiscoveryKeepsSourceNotPrice"
+          - group: Core photo only and publish receipt WebKit
+            engine: webkit
+            mode: app
+            suites: "webkitParityStudioUnreadableBarcodePhotoOnlyViewer webkitParityStudioPublishEditViewerReceipts webkitParityPhotoDiscoveryKeepsSourceNotPrice"
+          - group: Core photo flag isolation policies
             engine: none
             mode: policy
             suites: ""
@@ -33,11 +41,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 288 exact pinned synthetic source verifications
+      - name: Replay 289 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 92a641fc39354bc1505be393a5a61c6693569f2ac4864b3f42fe4c0d4dbc6ba9 --count 288
+          python3 bbt-ci/replay/replay.py --sha256 d247a0c499ce18cc19b6dff99fe9140d9e91620ba57c7cb1624ef9ef9996f9ee --count 289
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -54,13 +62,13 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify workshop Safari review and metadata policies
+      - name: Verify core photo and workshop flag isolation policies
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-reviewed-workshop-storage-parents.mjs scripts/test-staging-workshop-storage-readiness.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
+          node --test scripts/test-reviewed-workshop-storage-parents.mjs scripts/test-local-known-printed-brand.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
           npx --no-install tsc --noEmit
-      - name: Verify actual printed action camera creator paths
+      - name: Verify actual photo-led core creator and viewer paths
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
