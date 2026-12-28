@@ -1,11 +1,10 @@
-diff --git a/docs/upload-catalog-suggestion-scale.md b/docs/upload-catalog-suggestion-scale.md
-index 69ae4d0..368a5b6 100644
---- a/docs/upload-catalog-suggestion-scale.md
-+++ b/docs/upload-catalog-suggestion-scale.md
-@@ -72,3 +72,11 @@ result cannot cause a product lookup for a different manufacturer.
- Local starter names remain available for an unlinked post, and a deliberate
- retry may use a now-consistent canonical result. No price or outbound link
- is fabricated and no real brand has been changed.
+diff --git a/docs/exact-alias-both-picker-modes.md b/docs/exact-alias-both-picker-modes.md
+new file mode 100644
+index 0000000..c310554
+--- /dev/null
++++ b/docs/exact-alias-both-picker-modes.md
+@@ -0,0 +1,9 @@
++# Exact alias receipts across upload picker modes
 +
 +Exact alias receipts no longer depend on either ranking preference. The
 +legacy picker also asks for the returned entity type, normalized alias, and

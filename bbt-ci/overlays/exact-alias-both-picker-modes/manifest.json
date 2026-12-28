@@ -1,13 +1,13 @@
 {
-  "sourceCommit": "c636c751f484eaaebdaa5c9245b411251e1c7359",
+  "sourceCommit": "8767a7f6f9cd1e875c4d68d1f56fb8d940e7b437",
   "baseSource": "60c8780149ecaaf49e3b39c3359ddfd3b29ca778",
   "baseOverlaySha256": "c2698d41ec546489454ef4576491ebf0426963f864cbed9d4320a3c2488ec2cb",
-  "patchSha256": "eafb30741cf5acf0361d18b13a230c7a9677bb91090886eb0c0e5700fb52c5b6",
+  "patchSha256": "0eecee29660328b8af6e499a3fb9346bc60ec082e703a7bb41ba1e09309db807",
   "files": [
     {
-      "path": "docs/upload-catalog-suggestion-scale.md",
-      "beforeSha256": "a94d5d1a37484be5d864e57e0477fb86b6fd47ba94c878591b39d716bf85b46b",
-      "afterSha256": "39ea9ac1320f3e5e1d7095f75ff53df389bfe616fb3cbb4871d8fc989ca2c26e"
+      "path": "docs/exact-alias-both-picker-modes.md",
+      "beforeSha256": null,
+      "afterSha256": "3c78a51a58a9f8e93df7247924630ab3f685773ffea6beb468334847633300bd"
     },
     {
       "path": "lib/uploadCatalog.ts",
