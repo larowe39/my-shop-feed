@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 242,
+    "name": "Verify exact paged Discover and creator-specific moderation overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/discover-creator-approval\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"7daaa18e5ce7e892c4694667e02ce738786c424e\" and m[\"baseSource\"]==\"50669e01021f285a211f67af65ca60b8502d1f1f\"\nassert m[\"baseOverlaySha256\"]==\"e8b17605255dee81f46c4ed185e6b29b8acbd6fcf26ffa3f3d018eb65ed84788\"\nassert len(m[\"files\"])==4 and sha(patch)==m[\"patchSha256\"]==\"d8f1f633e229aa55e17c91184cc9b14c14566cc8c1de98654ddfda2a59bf0951\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact Paged Discover and creator-specific approval privacy overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "1f8f158cb0745e0e4842d33f284abc321b3c826117e99fc83e70463cddf7528b"
+  }
+]

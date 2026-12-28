@@ -1,0 +1,133 @@
+diff --git a/app/(tabs)/search.tsx b/app/(tabs)/search.tsx
+index 459e544..8557f2a 100644
+--- a/app/(tabs)/search.tsx
++++ b/app/(tabs)/search.tsx
+@@ -1,4 +1,4 @@
+-import {relatedPhotoIdentitySet} from "../../lib/relatedPhotoIdentity";
++import {catalogHeadConflictingPhotoIds,relatedPhotoIdentitySet} from "../../lib/relatedPhotoIdentity";
+ import { InlinePhotoHeaderLedger, useInlinePhotoHeaderLedger } from "../../components/InlinePhotoHeaderLedger";
+ import {discoverScrollContinuation,discoverSparseContinuation} from "../../lib/discoverSparseContinuation";
+ import {capturePhotoOrganizer,resolvePhotoOrganizer,type PhotoOrganizerSelection} from "../../lib/photoOrganizerSelection";
+@@ -101,7 +101,10 @@ type LaterDiscoveryPhoto = Pick<Product, "id" | "title" | "category" | "brand" |
+   product_moderation?: ProductModeration | ProductModeration[] | null;
+   product_label?:string|null;catalog_product_id?:string|null;catalog_variant_id?:string|null;
+ };
+-function discoveryPageModeration(row: LaterDiscoveryPhoto) {
++function discoveryPageModeration(row: LaterDiscoveryPhoto):ProductModeration|null {
++  // Recheck the raw relation on chronological and scoped pages before any
++  // approval is flattened. A contradictory response is not a visible tile.
++  if(catalogHeadConflictingPhotoIds([row]).has(row.id))return {product_id:row.id,status:"hidden",is_hidden:true,is_blurred:false};
+   return Array.isArray(row.product_moderation) ? row.product_moderation[0] ?? null : row.product_moderation ?? null;
+ }
+ type SearchRetryKind = "products" | "sellers";
+diff --git a/app/seller/[userId].tsx b/app/seller/[userId].tsx
+index e70dcb0..ca79efe 100644
+--- a/app/seller/[userId].tsx
++++ b/app/seller/[userId].tsx
+@@ -1,4 +1,4 @@
+-import {relatedPhotoIdentitySet} from "../../lib/relatedPhotoIdentity";
++import {catalogHeadConflictingPhotoIds,relatedPhotoIdentitySet} from "../../lib/relatedPhotoIdentity";
+ import {capturePhotoOrganizer,resolvePhotoOrganizer,type PhotoOrganizerSelection} from "../../lib/photoOrganizerSelection";
+ import {usePhotoOrganizerScope} from "../../hooks/usePhotoOrganizerScope";
+ import { FeedSavedPhotoOrganizer } from "../../components/FeedSavedPhotoOrganizer";
+@@ -317,7 +317,12 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
+         const headPage=creatorServerPaging?creatorWallHead(rawCreatorProducts,sellerId):null;
+         if(creatorServerPaging&&!headPage)throw new Error("Invalid creator photo window");
+         if(headPage)setCreatorHeadPage(prior=>({more:headPage.more,after:headPage.after,revision:prior.revision+(isPullToRefresh?1:0)}));
++        // Seller-specific metadata is independent of the shared catalog head.
++        // Withhold every ambiguous approval/duplicate before creating cards,
++        // including on an owner route; do not guess which row is authoritative.
++        const conflicting=relatedPhotoIdentitySet(catalogHeadConflictingPhotoIds(rawCreatorProducts));
+         const typedProducts = (headPage?.head??rawCreatorProducts)
++          .filter(product=>!conflicting.has(product.id))
+           .map(({ product_moderation, ...product }) => ({
+             ...product,
+             moderation: Array.isArray(product_moderation) ? product_moderation[0] ?? null : product_moderation ?? null,
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 8d3a680..db668f4 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -4145,9 +4145,10 @@ test(discoveryPhotoRecovery
+         row(7,"Review failed",approvedAgain?"approved":"failed",sellerId,approvedAgain?allowed:forbidden),
+         row(5,"Review own draft","pending",commerceCreatorId,own),
+       ];
++      const ambiguous=(n,title)=>{const p=row(n,title,"approved",sellerId,forbidden);return {...p,product_moderation:[p.product_moderation,{...p.product_moderation,status:"hidden",is_hidden:true}]};};
+       const stale=()=>[row(9,"Review approved","approved"),row(8,"Review pending stale duplicate","approved",sellerId,forbidden),
+         row(7,"Review failed stale duplicate","approved",sellerId,forbidden),row(6,"Review older","approved",sellerId,older),
+-        row(5,"Review own draft stale duplicate","approved",commerceCreatorId,own)];
++        row(5,"Review own draft stale duplicate","approved",commerceCreatorId,own),ambiguous(4,"Review older ambiguous approval")];
+       await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products",r=>{
+         if(r.request().method()!=="GET")return r.fallback();
+         const q=new URL(r.request().url()).searchParams,select=q.get("select")??"";
+@@ -4155,6 +4156,7 @@ test(discoveryPhotoRecovery
+           olderReads++;return r.fulfill({json:stale()});
+         }
+         let rows=base();
++        if(q.get("user_id")==="eq."+sellerId&&!q.has("id"))rows.push(ambiguous(3,"Review creator ambiguous approval"));
+         if(q.has("id")){const value=q.get("id");rows=rows.filter(x=>value.includes(x.id));}
+         if(q.has("user_id")){const value=q.get("user_id");rows=rows.filter(x=>value.includes(x.user_id));}
+         return r.fulfill({json:rows});
+@@ -4166,7 +4168,7 @@ test(discoveryPhotoRecovery
+       const card=name=>page.getByRole("button",{name:"View details for "+name,exact:true});
+       const tile=name=>page.getByRole("button",{name:"Open "+name,exact:true});
+       const noPrivate=async()=>{
+-        for(const name of ["Review pending","Review failed","Review own draft","Review pending stale duplicate","Review failed stale duplicate","Review own draft stale duplicate"]){
++        for(const name of ["Review pending","Review failed","Review own draft","Review pending stale duplicate","Review failed stale duplicate","Review own draft stale duplicate","Review older ambiguous approval","Review creator ambiguous approval"]){
+           assert.equal(await card(name).count()+await tile(name).count(),0,name+" must not appear on public browse");
+         }
+         assert.equal(forbiddenReads,0);
+@@ -24485,6 +24487,8 @@ test(discoveryPhotoRecovery
+     if(process.env.PENCHANT_SMOKE_DISCOVER_CASE_FENCE==="1"){
+       const hidden="a1000000-0000-4000-8000-000000000001",duplicated="b1000000-0000-4000-8000-000000000001",fresh="91000000-0000-4000-8000-000000000001";
+       const rejectedUri=origin+"/fixture-case-withheld-older.png",duplicateUri=origin+"/fixture-case-duplicate-older.png";
++      const ambiguousUri=origin+"/fixture-case-ambiguous-older.png";let ambiguousReads=0;
++      await page.route(ambiguousUri,r=>{ambiguousReads++;return r.fulfill({contentType:"image/png",body:fixtureAvatarPng});});
+       let withheldReads=0,duplicateReads=0,detailReads=0,pages=0;
+       await page.route(rejectedUri,r=>{withheldReads++;return r.abort();});
+       await page.route(duplicateUri,r=>{duplicateReads++;return r.abort();});
+@@ -24492,7 +24496,11 @@ test(discoveryPhotoRecovery
+       state.collectionAdditions=[row(hidden.toUpperCase(),"Withheld original UUID photo",rejectedUri,"hidden"),row(duplicated.toUpperCase(),"Visible original UUID photo",pagedFixturePhoto)];
+       await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products"&&u.searchParams.get("order")==="created_at.desc,id.desc",r=>{
+         pages++;assert.equal(r.request().method(),"GET");assert.equal(new URL(r.request().url()).searchParams.get("or"),null);
+-        return r.fulfill({json:[row(duplicated,"Case duplicate older photo",duplicateUri),row(hidden,"Case withheld older photo",rejectedUri),row(fresh,"Fresh case control photo",pagedFixturePhoto)]});
++        const ambiguous=row("92000000-0000-4000-8000-000000000001","Case ambiguous older photo",ambiguousUri);
++        const mismatch=row("91500000-0000-4000-8000-000000000001","Case mismatched older photo",ambiguousUri);
++        return r.fulfill({json:[row(duplicated,"Case duplicate older photo",duplicateUri),row(hidden,"Case withheld older photo",rejectedUri),
++          {...ambiguous,product_moderation:[ambiguous.product_moderation,{...ambiguous.product_moderation,status:"hidden",is_hidden:true}]},
++          {...mismatch,product_moderation:{...mismatch.product_moderation,product_id:fresh}},row(fresh,"Fresh case control photo",pagedFixturePhoto)]});
+       });
+       await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products"&&u.searchParams.get("id")==="eq."+hidden,r=>{
+         detailReads++;return r.fulfill({json:[row(hidden,"Case withheld detail photo",rejectedUri)]});
+@@ -24503,12 +24511,12 @@ test(discoveryPhotoRecovery
+       await page.getByRole("tab",{name:/Search$/}).press("Enter");
+       const wall=page.getByTestId("paged-discover-wall");await wall.getByRole("button",{name:"Open Fresh case control photo",exact:true}).waitFor();
+       assert.equal(await wall.getByRole("button",{name:"Open Visible original UUID photo",exact:true}).count(),1);
+-      for(const title of ["Withheld original UUID photo","Case withheld older photo","Case duplicate older photo"])assert.equal(await wall.getByRole("button",{name:"Open "+title,exact:true}).count(),0);
+-      assert.equal(pages,1);assert.equal(withheldReads+duplicateReads,0);
++      for(const title of ["Withheld original UUID photo","Case withheld older photo","Case duplicate older photo","Case ambiguous older photo","Case mismatched older photo"])assert.equal(await wall.getByRole("button",{name:"Open "+title,exact:true}).count(),0);
++      assert.equal(pages,1);assert.equal(withheldReads+duplicateReads+ambiguousReads,0);
+       await page.goto(origin+"/"+hidden+"?fromDiscover=1",appWebKit?{waitUntil:"networkidle"}:undefined);
+       await visibleText("Photo unavailable").waitFor();
+       assert.equal(detailReads,0,"case-variant withdrawn identity is refused before a new detail request");
+-      assert.equal(withheldReads+duplicateReads,0);assert.deepEqual(failures,[]);return;
++      assert.equal(withheldReads+duplicateReads+ambiguousReads,0);assert.deepEqual(failures,[]);return;
+     }
+ 
+     if (process.env.PENCHANT_SMOKE_PAGED_DISCOVER_EMPTY === "1") {
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index 954d164..37e4449 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1533,3 +1533,12 @@ test("raw moderation identity fixtures remain isolated in both browser engines",
+   assert.equal(env.PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL,mode);assert.equal(env.PENCHANT_SMOKE_ACCOUNT_GATE,"1");assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,w);
+  }
+ });
++
++test("ambiguous later Discover and creator-profile fixtures retain distinct isolated route flags",()=>{
++ const tests=[["integratedPublicPhotoReview","PENCHANT_SMOKE_INTEGRATED_REVIEW",undefined],["webkitDiscoverCanonicalWithheldIdentity","PENCHANT_SMOKE_DISCOVER_CASE_FENCE","1"]];
++ for(const [name,key,webkit] of tests){
++  const env=environmentForCheck({SUPABASE_ACCESS_TOKEN:"fixture-forbidden",EXPO_PUBLIC_SUPABASE_URL:"not-for-tests"},name);
++  assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);
++  assert.equal(env[key],"1");assert.equal(env.PENCHANT_SMOKE_ACCOUNT_GATE,"1");assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,webkit);
++ }
++});
