@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: PENN printed manual parent on and off Chromium
+          - group: Calibrated PENN and Okuma printed manual review Chromium
             engine: chromium
             mode: app
-            suites: "pennSpinningReelCreatorViewerPrintedOn pennSpinningReelCreatorViewerPrintedOff"
-          - group: Okuma printed manual parent on and off WebKit
+            suites: "pennSpinningReelCreatorViewerPrintedOn pennSpinningReelCreatorViewerPrintedOff okumaSpinningReelCreatorViewerPrintedOn"
+          - group: Calibrated PENN and Okuma printed manual review WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitOkumaSpinningReelCreatorViewerPrintedOn webkitOkumaSpinningReelCreatorViewerPrintedOff"
-          - group: Exact printed reel policies gated on and off
+            suites: "webkitOkumaSpinningReelCreatorViewerPrintedOn webkitOkumaSpinningReelCreatorViewerPrintedOff webkitPennSpinningReelCreatorViewerPrintedOn"
+          - group: Exact printed reel and private pilot policies gated on and off
             engine: none
             mode: policy
             suites: ""
@@ -46,11 +46,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 385 exact pinned synthetic source verifications
+      - name: Replay 386 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 4c71be7677b0cb7d9370e82f9e327acd87e46e8a54f36c9b836040c5a966d56c --count 385
+          python3 bbt-ci/replay/replay.py --sha256 659695394d528cdee05a8883c52f1ef0c69d85d573eb859ee73f87644148e6f5 --count 386
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -71,8 +71,8 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-reviewed-spinning-reel-printed-parent.mjs scripts/test-reviewed-fishing-printed-parent.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-penn-okuma-spinning-reel-catalog.mjs
-          EXPO_PUBLIC_PENCHANT_LOCAL_SPINNING_REEL_PRINTED_PARENT_REVIEW=1 node --test scripts/test-reviewed-spinning-reel-printed-parent.mjs scripts/test-reviewed-fishing-printed-parent.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-penn-okuma-spinning-reel-catalog.mjs
+          node --test scripts/test-reviewed-spinning-reel-printed-parent.mjs scripts/test-reviewed-fishing-printed-parent.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-penn-okuma-spinning-reel-catalog.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-assess-private-pilot-evidence.mjs
+          EXPO_PUBLIC_PENCHANT_LOCAL_SPINNING_REEL_PRINTED_PARENT_REVIEW=1 node --test scripts/test-reviewed-spinning-reel-printed-parent.mjs scripts/test-reviewed-fishing-printed-parent.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-penn-okuma-spinning-reel-catalog.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-assess-private-pilot-evidence.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
@@ -207,4 +207,4 @@ jobs:
           EXPO_PUBLIC_PENCHANT_BUCK_MASON_OFFICIAL_SOURCE_REVIEW: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture --ios-vision-catalog-fixture "app/(tabs)/upload.tsx" lib/reviewedFishingPrintedParent.ts lib/localWebLabelSuggestion.ts lib/uploadCatalog.ts
+          node scripts/check-native-pilot.mjs --fishing-printed-parent-fixture --creator-tagged-fishing-fixture "app/(tabs)/upload.tsx" lib/reviewedFishingPrintedParent.ts lib/creatorTaggedFitnessBrowse.ts lib/uploadCatalog.ts

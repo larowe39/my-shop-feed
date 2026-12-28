@@ -1,0 +1,48 @@
+{
+  "sourceCommit": "7ed37843cf3bed683339acde58069b0fda7647ec",
+  "baseSource": "8e8a18257c3b1b97fc2863cba9873c0654f55dd0",
+  "baseOverlaySha256": "069e84aaafeab00a65ac67783f872ff12bd071e7a095cee8601b9613496a63a3",
+  "patchSha256": "b418b303bda68b204f97b6b8f5ca9f96e70806cb019067e13d8e9ed532c78949",
+  "files": [
+    {
+      "path": "docs/reviewed-penn-okuma-spinning-reel-parents.md",
+      "beforeSha256": "d5a0d8c02d2b345204d552384fcfe8fc8eb38a2a9be9b420aea14066fb84084f",
+      "afterSha256": "ae84a52d8b9333506b55ea15c0c2d548b70a6f8b1e6fb03b0b0eb8f2397d3c9f"
+    },
+    {
+      "path": "lib/reviewedFishingPrintedParent.ts",
+      "beforeSha256": "59c58893424ca47c83149b519dc93771eb7f5547a5a43ec4e6c179955aedb5c8",
+      "afterSha256": "62aa1571e50854be5c8ce24ab77ba12cd5f0ab365e809fa302aa38e4bb471f5a"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "5d0c0f04861c7e004db03d6bf74e861f3a73dd65bbf7f822c1395b4eb3a2b719",
+      "afterSha256": "45a28fbadec61f93d8fbd4274c0cd74b865daca7b2f22c5bd17be97a20b0383b"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "7b884472506f51d90a7415b9fb0b0b6c0e61f8735954cc73e0e66844e54b06da",
+      "afterSha256": "3869be37cdd76f0cecb67b47dcbce9c4ee07eea7127d605bd7fa344e9407ed92"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "e373f5ddf30c167a9d84d2ab84ba5bd0e2cc9107b09ab84c283769e74f1395fc",
+      "afterSha256": "51aeb4fca1c46fb4c0c26e4e5895ea32cd12614e69ecec593de24df13d6225b3"
+    },
+    {
+      "path": "scripts/test-assess-pilot-flag-plan.mjs",
+      "beforeSha256": "8052f417669682892310ad62bac263dd0cf62892703e284db4de9a68c2d1ec3d",
+      "afterSha256": "983cf815219a0aaa1181c12268ccfb36555112a84c88318d48d977a857b2f36d"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "1fffe6c7164aafb2be1234f2c75be1c604d4bb19c696386c07c3cdd5de2cdf84",
+      "afterSha256": "367a85c3d739ee8faaec4204eaa478905407c17c1b4dd29b4235dfd35cb6ca98"
+    },
+    {
+      "path": "scripts/test-reviewed-spinning-reel-printed-parent.mjs",
+      "beforeSha256": "7df4388676fbd9afcd450c5e1d45f27306b0eba19cc327a3c83bae3f667133e9",
+      "afterSha256": "c78421be3b8966cc05769311495f68dfeae04c6a6896227b50b5063ee32c660c"
+    }
+  ]
+}
