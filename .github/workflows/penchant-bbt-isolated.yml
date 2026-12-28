@@ -22,17 +22,21 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Manual named workbench creator Chromium
+          - group: Workbench source on and off Chromium
             engine: chromium
             mode: app
-            suites: "gladiatorWorkbenchCreatorViewer"
-          - group: Manual same-number bin creator WebKit
+            suites: "gladiatorWorkbenchCreatorOfficialSource gladiatorWorkbenchCreatorViewer"
+          - group: Same-number bin source on and off WebKit
             engine: webkit
             mode: app
-            suites: "webkitAkroMilsBinCreatorViewer"
-          - group: Workshop name and creator endpoint policies
+            suites: "webkitAkroMilsBinCreatorOfficialSource webkitAkroMilsBinCreatorViewer"
+          - group: Workshop source and shared number safety policies
             engine: none
             mode: policy
+            suites: ""
+          - group: Paired workshop link and identity guidance native scope
+            engine: none
+            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -41,11 +45,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 282 exact pinned synthetic source verifications
+      - name: Replay 283 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 f9468638f8a9eda8ee8603f85c11fa516bcc8461910a0a3e0320acedfac90dbd --count 282
+          python3 bbt-ci/replay/replay.py --sha256 388c6f0f4cb735267fa4120a7fd03a29efe1a41de284c85e60c67d1a5e0eb9dd --count 283
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -66,7 +70,7 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-reviewed-workshop-storage-parents.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-catalog-baseline.mjs
+          node --test scripts/test-reviewed-workshop-storage-parents.mjs scripts/test-official-product-source.mjs scripts/test-starter-product-identity-concern.mjs scripts/test-starter-catalog-review.mjs scripts/test-local-known-printed-brand.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
           npx --no-install tsc --noEmit
       - name: Verify actual printed action camera creator paths
         if: matrix.mode == 'app'
@@ -116,4 +120,4 @@ jobs:
           EXPO_PUBLIC_PENCHANT_PHOTO_PRODUCT_LABEL: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --creator-tagged-workshop-fixture "app/(tabs)/upload.tsx" "app/category/[category].tsx" lib/creatorTaggedFitnessBrowse.ts lib/uploadCatalog.ts
+          node scripts/check-native-pilot.mjs --creator-tagged-workshop-fixture --official-product-source-fixture "app/(tabs)/upload.tsx" components/TaggedUploadFields.tsx lib/officialProductSource.ts lib/starterProductIdentityConcern.ts "app/category/[category].tsx" lib/creatorTaggedFitnessBrowse.ts

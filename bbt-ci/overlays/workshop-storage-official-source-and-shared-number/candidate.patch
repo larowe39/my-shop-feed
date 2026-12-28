@@ -1,0 +1,420 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index b6d277ee..aadbe55b 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -1,5 +1,5 @@
+ import {REVIEWED_STARTER_CLOTHING_DETAILS,reviewedStarterClothingDetails,currentClothingDraft,clothingDetailsOfferLabel,createStarterClothingChoiceFence} from "../../lib/reviewedFashionStarterDetails";
+-import {OFFICIAL_PRODUCT_SOURCE,officialProductSource,reviewedCarharttDetroitParentSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedGamingParentSource,reviewedPrinterParentSource,reviewedPianoParentSource,reviewedGuitarParentSource,reviewedMirrorlessParentSource,reviewedActionCameraParentSource,reviewedCyclingParentSource,reviewedTentParentSource,reviewedSourceWarningNeeded,nextAcceptedOfficialSource,createOfficialSourceChoiceFence} from "../../lib/officialProductSource";
++import {OFFICIAL_PRODUCT_SOURCE,officialProductSource,reviewedCarharttDetroitParentSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedGamingParentSource,reviewedPrinterParentSource,reviewedPianoParentSource,reviewedGuitarParentSource,reviewedMirrorlessParentSource,reviewedActionCameraParentSource,reviewedWorkshopStorageParentSource,reviewedCyclingParentSource,reviewedTentParentSource,reviewedSourceWarningNeeded,nextAcceptedOfficialSource,createOfficialSourceChoiceFence} from "../../lib/officialProductSource";
+ import {LEDGER_UPLOAD_DIAGNOSTIC,formatStagingUploadDetails,type SafeStagingUploadDetails} from "../../lib/uploadDiagnosticLedger";
+ import { useAppearanceStyles } from "../../hooks/PenchantAppearance";
+ import {PRINTED_EXACT_CATALOG_REVIEW} from "../../lib/printedExactCatalogReview";
+@@ -2017,6 +2017,8 @@ function SignedInUpload() {
+                   <Text style={themedText(styles.captionHint)}>Official electric guitar parent page only. Your photo does not establish finish, handedness, hardware, year or authenticity.</Text>}
+                 {officialSource&&reviewedMirrorlessParentSource(officialSource)&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official camera parent page only. Confirm the named camera; a photo does not establish the lens, kit, finish or authenticity.</Text>}
++                {officialSource&&reviewedWorkshopStorageParentSource(officialSource)&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
++                  <Text style={themedText(styles.captionHint)}>Official workshop parent page only. Confirm the exact bench size or bin family yourself. A photo or shared number does not establish ESD properties, finish, accessories or package.</Text>}
+                 {officialSource&&reviewedActionCameraParentSource(officialSource)&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official action camera parent page only. Confirm the exact camera; a photo does not establish a kit, mounts, accessories or authenticity.</Text>}
+                 {officialSource&&reviewedCyclingParentSource(officialSource)&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+diff --git a/docs/reviewed-workshop-storage-parents.md b/docs/reviewed-workshop-storage-parents.md
+index 9b81d12d..250f3139 100644
+--- a/docs/reviewed-workshop-storage-parents.md
++++ b/docs/reviewed-workshop-storage-parents.md
+@@ -3,3 +3,5 @@
+ Dec 28, 2026. Nine manual source-reviewed names, exact maker and stated parent only. The 4/6/8-foot Gladiator adjustable hardwood workbench pages are separate parent choices; no finish, model, accessory, weight rating, availability or product image is inferred. Akro-Mils standard AkroBins and ESD bins share bare number identifiers 30210, 30220, and 30230. The respective complete named families must stay distinct. A bare number can offer both typed choices; do not assign it automatically, invent a globally unique model field, barcode, package, or ESD property from the image.
+ 
+ Manufacturer reference records are stored in the two catalog manifests. These URLs are not automatically attached to posts and no catalog ID or price is assigned. Workbench and Storage Bins are independently selectable Workshop Tools leaves; approved public photos with matching creator-entered parent only. No live catalog data, provider, actual photo, device, or deployment.
++
++Optional official links are separately reviewed, exact, unlinked parent references. A creator must deliberately add one; changing either the bench size or standard/ESD family warns that the old link may describe a different item. Explicit replace or remove is required; separately typed manual links stay unchanged. No real retailer contact or paid traffic is inferred.
+diff --git a/lib/localKnownPrintedBrand.ts b/lib/localKnownPrintedBrand.ts
+index 1e94ec2e..076478a7 100644
+--- a/lib/localKnownPrintedBrand.ts
++++ b/lib/localKnownPrintedBrand.ts
+@@ -13,7 +13,7 @@ const valid=(line:WebLabelLine)=>validText(line)&&line.confidence>=.85;
+ const unique=[...new Map([...brands,...food.brands].map(b=>[b.slug,b])).values()];
+ // A reviewed typed parent is not printed-label calibration. Keep these
+ // promoted hobby makers out of printed proposals until separate proof.
+-const typedOnlyCatalogNameSlugs=new Set(["the-ordinary","ironmaster","bissell","creality","anycubic","elegoo","original-prusa","roland","korg","fender","ibanez","trek","canyon","fluke"]);
++const typedOnlyCatalogNameSlugs=new Set(["the-ordinary","ironmaster","bissell","creality","anycubic","elegoo","original-prusa","roland","korg","fender","ibanez","trek","canyon","fluke","gladiator","akro-mils"]);
+ const choices=unique.filter(brand=>!typedOnlyCatalogNameSlugs.has(brand.slug)).map(brand=>({brand,forms:[clean(brand.name),...(brand.slug==="red-bull"?["redbull"]:brand.slug==="ski-doo"?["skidoo"]:brand.slug==="ll-bean"?["ll bean","llbean"]:[])].filter(v=>v.replace(/ /g,"").length>=3)}));
+ const contains=(line:string,phrase:string)=>(" "+line+" ").includes(" "+phrase+" ");
+ // Stanley drinkware and STANLEY Tools are separate catalog scopes. A bare
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index f9a6730a..c0b6b448 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -234,6 +234,20 @@ const reviewedDesktopPeripheralPages:Readonly<Record<string,readonly [string,str
+   "logitech-g915-x-lightspeed-tkl":["logitech","G915 X LIGHTSPEED TKL","https://www.logitechg.com/en-us/shop/p/g915-x-tkl-wireless"],
+   "logitech-pro-x-superlight-2-dex":["logitech","PRO X SUPERLIGHT 2 DEX","https://www.logitechg.com/en-us/shop/p/pro-x-superlight-2-dex"],
+ });
++const reviewedWorkshopStoragePages:Readonly<Record<string,readonly [string,string]>>=Object.freeze({
++  "gladiator-4-ft-adjustable-hardwood-workbench":["gladiator","https://www.gladiatorgarageworks.com/products/4-adjustable-height-hardwood-workbench"],
++  "gladiator-6-ft-adjustable-hardwood-workbench":["gladiator","https://www.gladiatorgarageworks.com/products/6-adjustable-height-hardwood-workbench"],
++  "gladiator-8-ft-adjustable-hardwood-workbench":["gladiator","https://www.gladiatorgarageworks.com/products/8-adjustable-height-hardwood-workbench"],
++  "akro-mils-akrobin-30210":["akro-mils","https://akro-mils.com/product/akrobins-plastic-storage-bin-30210/"],
++  "akro-mils-esd-bin-30210":["akro-mils","https://akro-mils.com/product/esd-bin-30210/"],
++  "akro-mils-akrobin-30220":["akro-mils","https://akro-mils.com/product/akrobins-plastic-storage-bin-30220/"],
++  "akro-mils-esd-bin-30220":["akro-mils","https://akro-mils.com/product/esd-bin-30220/"],
++  "akro-mils-akrobin-30230":["akro-mils","https://akro-mils.com/product/akrobins-plastic-storage-bin-30230/"],
++  "akro-mils-esd-bin-30230":["akro-mils","https://akro-mils.com/product/esd-bin-30230/"],
++});
++export function reviewedWorkshopStorageParentSource(url:string):boolean{
++ return Object.values(reviewedWorkshopStoragePages).some(row=>row[1]===url);
++}
+ const reviewedActionCameraPages:Readonly<Record<string,readonly [string,string|null,string]>>=Object.freeze({
+   "gopro-hero-13-black":["gopro","CHDHX-131","https://gopro.com/en/us/shop/cameras/learn/hero13black/CHDHX-131-master.html"],
+   "gopro-max2":["gopro",null,"https://gopro.com/en/us/shop/cameras/learn/max2/CHDHZ-311-master.html"],
+@@ -797,6 +811,9 @@ function verifiedUrl(row:Row):string|null{
+  }
+  if(row.brand==="otterbox"&&row.category==="electronics"&&row.model===null&&host==="www.otterbox.com"&&reviewedOtterBoxCasePaths[row.key]===url.pathname)return row.url;
+  if(row.brand==="jbl"&&row.category==="electronics"&&row.model===null&&host==="www.jbl.com"&&reviewedJblHomeAudioPaths[row.key]===url.pathname)return row.url;
++ if(row.category==="automotive"&&["gladiator","akro-mils"].includes(row.brand)){
++  const exact=reviewedWorkshopStoragePages[row.key];return row.model===null&&exact&&exact[0]===row.brand&&exact[1]===url.href?row.url:null;
++ }
+  if(!key)return null;
+  // Exact camera model reference only. No kit, color, refurbished or
+  // regional variant is inferred from a creator's parent product choice.
+@@ -822,7 +839,7 @@ function verifiedUrl(row:Row):string|null{
+ }
+ export function officialProductSource(brand:UploadBrand|null,product:UploadProduct|null){
+  if(!brand||!product||product.barcodeVariant)return null;
+- if(["fujifilm","sigma","tamron","keychron","razer","logitech","gopro","insta360"].includes(brand.slug)&&product.id!==null)return null;
++ if(["fujifilm","sigma","tamron","keychron","razer","logitech","gopro","insta360","gladiator","akro-mils"].includes(brand.slug)&&product.id!==null)return null;
+  if(["red-wing","vans","timbuk2","peak-design","nomatic","tom-bihn","waterfield-designs","owala","steelcase","all-clad","lodge-cast-iron","baratza","cuisinart","hario","bialetti","hydro-flask","nalgene","keurig","shark","bissell","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","tekton","gearwrench","wera","fluke","klein-tools","rep-fitness","rogue-fitness","powerblock","ironmaster","bowers-wilkins","klipsch","bang-olufsen","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","minn-kota","lowrance","citizen","tissot","the-ordinary","jo-malone","le-labo","ll-bean","rei-co-op","nintendo","microsoft","valve","creality","anycubic","elegoo","original-prusa","roland","korg","fender","ibanez","canyon","trek","coleman","msr"].includes(brand.slug)&&product.id!==null)return null;
+  const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  if(brand.id!==null&&!uuid.test(brand.id)||product.id!==null&&(!brand.id||!uuid.test(product.id)))return null;
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index 82881df2..4ca400b2 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -4399,5 +4399,86 @@
+     "model": null,
+     "category": "electronics",
+     "url": "https://www.insta360.com/product/insta360-go-ultra"
++  },
++  {
++    "brand": "gladiator",
++    "brandName": "Gladiator",
++    "key": "gladiator-4-ft-adjustable-hardwood-workbench",
++    "name": "4' Adjustable Height Hardwood Workbench",
++    "model": null,
++    "category": "automotive",
++    "url": "https://www.gladiatorgarageworks.com/products/4-adjustable-height-hardwood-workbench"
++  },
++  {
++    "brand": "gladiator",
++    "brandName": "Gladiator",
++    "key": "gladiator-6-ft-adjustable-hardwood-workbench",
++    "name": "6' Adjustable Height Hardwood Workbench",
++    "model": null,
++    "category": "automotive",
++    "url": "https://www.gladiatorgarageworks.com/products/6-adjustable-height-hardwood-workbench"
++  },
++  {
++    "brand": "gladiator",
++    "brandName": "Gladiator",
++    "key": "gladiator-8-ft-adjustable-hardwood-workbench",
++    "name": "8' Adjustable Height Hardwood Workbench",
++    "model": null,
++    "category": "automotive",
++    "url": "https://www.gladiatorgarageworks.com/products/8-adjustable-height-hardwood-workbench"
++  },
++  {
++    "brand": "akro-mils",
++    "brandName": "Akro-Mils",
++    "key": "akro-mils-akrobin-30210",
++    "name": "AkroBins Plastic Storage Bin 30210",
++    "model": null,
++    "category": "automotive",
++    "url": "https://akro-mils.com/product/akrobins-plastic-storage-bin-30210/"
++  },
++  {
++    "brand": "akro-mils",
++    "brandName": "Akro-Mils",
++    "key": "akro-mils-esd-bin-30210",
++    "name": "ESD Bin 30210",
++    "model": null,
++    "category": "automotive",
++    "url": "https://akro-mils.com/product/esd-bin-30210/"
++  },
++  {
++    "brand": "akro-mils",
++    "brandName": "Akro-Mils",
++    "key": "akro-mils-akrobin-30220",
++    "name": "AkroBins Plastic Storage Bin 30220",
++    "model": null,
++    "category": "automotive",
++    "url": "https://akro-mils.com/product/akrobins-plastic-storage-bin-30220/"
++  },
++  {
++    "brand": "akro-mils",
++    "brandName": "Akro-Mils",
++    "key": "akro-mils-esd-bin-30220",
++    "name": "ESD Bin 30220",
++    "model": null,
++    "category": "automotive",
++    "url": "https://akro-mils.com/product/esd-bin-30220/"
++  },
++  {
++    "brand": "akro-mils",
++    "brandName": "Akro-Mils",
++    "key": "akro-mils-akrobin-30230",
++    "name": "AkroBins Plastic Storage Bin 30230",
++    "model": null,
++    "category": "automotive",
++    "url": "https://akro-mils.com/product/akrobins-plastic-storage-bin-30230/"
++  },
++  {
++    "brand": "akro-mils",
++    "brandName": "Akro-Mils",
++    "key": "akro-mils-esd-bin-30230",
++    "name": "ESD Bin 30230",
++    "model": null,
++    "category": "automotive",
++    "url": "https://akro-mils.com/product/esd-bin-30230/"
+   }
+ ]
+diff --git a/lib/starterProductIdentityConcern.ts b/lib/starterProductIdentityConcern.ts
+index 6bd3a6c8..a6e20192 100644
+--- a/lib/starterProductIdentityConcern.ts
++++ b/lib/starterProductIdentityConcern.ts
+@@ -2,8 +2,8 @@ import type {UploadBrand,UploadProduct} from "./uploadCatalog.ts";
+ 
+ // Exact local source annotations. The older catalog rows remain separate
+ // manual parent labels; no canonical IDs, package or variant are merged.
+-type Kind="alias-overlap"|"legacy-generation"|"unverified-code"|"shared-model";
+-type Entry={maker:string;name:string;model:string|null;kind:Kind};
++type Kind="alias-overlap"|"legacy-generation"|"unverified-code"|"shared-model"|"shared-printed-number";
++type Entry={maker:string;name:string;model:string|null;kind:Kind;category?:"automotive"};
+ const reviewed:Readonly<Record<string,Entry>>=Object.freeze({
+  "logitech-g-pro-x-superlight-2":{maker:"logitech",name:"G Pro X Superlight 2",model:null,kind:"alias-overlap"},
+  "logitech-pro-x-superlight-2":{maker:"logitech",name:"PRO X Superlight 2",model:"PRO X Superlight 2",kind:"alias-overlap"},
+@@ -17,17 +17,24 @@ const reviewed:Readonly<Record<string,Entry>>=Object.freeze({
+  "apple-macbook-pro-16-m4":{maker:"apple",name:"MacBook Pro 16-inch (M4)",model:"M4",kind:"shared-model"},
+  "dell-xps-14-9440":{maker:"dell",name:"XPS 14 9440",model:"9440",kind:"shared-model"},
+  "dell-latitude-9440-2-in-1":{maker:"dell",name:"Latitude 9440 2-in-1",model:"9440",kind:"shared-model"},
++ "akro-mils-akrobin-30210":{maker:"akro-mils",name:"AkroBins Plastic Storage Bin 30210",model:null,kind:"shared-printed-number",category:"automotive"},
++ "akro-mils-esd-bin-30210":{maker:"akro-mils",name:"ESD Bin 30210",model:null,kind:"shared-printed-number",category:"automotive"},
++ "akro-mils-akrobin-30220":{maker:"akro-mils",name:"AkroBins Plastic Storage Bin 30220",model:null,kind:"shared-printed-number",category:"automotive"},
++ "akro-mils-esd-bin-30220":{maker:"akro-mils",name:"ESD Bin 30220",model:null,kind:"shared-printed-number",category:"automotive"},
++ "akro-mils-akrobin-30230":{maker:"akro-mils",name:"AkroBins Plastic Storage Bin 30230",model:null,kind:"shared-printed-number",category:"automotive"},
++ "akro-mils-esd-bin-30230":{maker:"akro-mils",name:"ESD Bin 30230",model:null,kind:"shared-printed-number",category:"automotive"},
+ });
+ const messages={
+  "alias-overlap":{label:"Overlapping starter names",message:"Two older starter names appear to describe the same marketed family. Keep this name unlinked until the catalog identities are reviewed."},
+  "legacy-generation":{label:"Generation not verified",message:"This older starter does not establish a generation. Choose an exact generation if you know it, or keep this name unlinked."},
+  "unverified-code":{label:"Starter code not verified",message:"This older starter code has not been verified against the maker. Keep the name unlinked; do not assume a hardware model or package."},
+  "shared-model":{label:"Shared model code",message:"This model code is used by more than one named product. Confirm the exact product name and size or family before linking."},
++ "shared-printed-number":{label:"Shared printed number",message:"This number is used by both standard and ESD bin families. Confirm the complete bin name yourself and keep this starter unlinked. The number does not establish ESD properties or packaging."},
+ };
+ export function starterProductIdentityConcern(product:UploadProduct|null,brand?:UploadBrand|null){
+  if(!product||product.id!==null||product.barcodeVariant||!Object.hasOwn(reviewed,product.key))return null;
+  const entry=reviewed[product.key];
+- if(product.name!==entry.name||product.model!==entry.model||product.category!=="electronics"||brand&&brand.slug!==entry.maker)
++ if(product.name!==entry.name||product.model!==entry.model||product.category!==(entry.category??"electronics")||brand&&brand.slug!==entry.maker)
+   return {kind:"unverified-code" as const,blocksCatalogReview:true,label:"Starter identity not verified",message:"This older starter record needs a fresh identity review. Keep it unlinked."};
+  return {...messages[entry.kind],kind:entry.kind,blocksCatalogReview:entry.kind!=="shared-model"};
+ }
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 47e30848..05f04186 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -23,7 +23,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+  if(["llbean-manual","llbean-manual-off"].includes(knownBrandMode))return knownBrandMode;
+  if(knownBrandMode==="arai-helmet-manual"&&["on","off"].includes(weakMakerGuidanceMode))return (weakMakerLedgerMode?"weak-maker-ledger-":"weak-maker-guidance-")+weakMakerGuidanceMode;
+- if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed","gaming-nintendo-source","gaming-microsoft-source","gaming-valve-source","monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office","tent-printed-on","tent-printed-off","tent-coleman","tent-msr","tent-coleman-source","tent-msr-source","lens-tamron-source","lens-sigma-off","meta-wearable-audio","meta-wearable-gen3","action-camera-gopro-max2","action-camera-insta360-x5","action-camera-gopro-max2-source","action-camera-insta360-x5-source","action-camera-printed-gopro-on","action-camera-printed-gopro-off","action-camera-printed-insta360-on","action-camera-printed-insta360-off","workshop-storage-gladiator","workshop-storage-akro-mils","peripheral-keychron-marked-on","peripheral-keychron-marked-off","peripheral-razer-marked-on","peripheral-razer-marked-off","peripheral-keychron-source","peripheral-razer-off","peripheral-logitech-source","peripheral-logitech-off","peripheral-logitech-prefix-legacy-off","cycling-trek","cycling-canyon","cycling-canyon-source","guitar-fender","guitar-ibanez","guitar-fender-source","guitar-ibanez-source","piano-roland","piano-korg","piano-roland-source","piano-korg-source","piano-roland-30x-marked-on","piano-roland-30x-marked-off","piano-roland-90x-marked-on","piano-roland-90x-marked-off","printer-creality","printer-anycubic","printer-elegoo","printer-prusa","printer-creality-source","printer-anycubic-source","printer-elegoo-source","printer-prusa-source","printer-creality-marked-on","printer-creality-marked-off","printer-anycubic-marked-on","printer-anycubic-marked-off","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-cycling-word-on","redbull-cycling-word-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
++ if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed","gaming-nintendo-source","gaming-microsoft-source","gaming-valve-source","monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office","tent-printed-on","tent-printed-off","tent-coleman","tent-msr","tent-coleman-source","tent-msr-source","lens-tamron-source","lens-sigma-off","meta-wearable-audio","meta-wearable-gen3","action-camera-gopro-max2","action-camera-insta360-x5","action-camera-gopro-max2-source","action-camera-insta360-x5-source","action-camera-printed-gopro-on","action-camera-printed-gopro-off","action-camera-printed-insta360-on","action-camera-printed-insta360-off","workshop-storage-gladiator","workshop-storage-akro-mils","workshop-storage-gladiator-source","workshop-storage-akro-mils-source","peripheral-keychron-marked-on","peripheral-keychron-marked-off","peripheral-razer-marked-on","peripheral-razer-marked-off","peripheral-keychron-source","peripheral-razer-off","peripheral-logitech-source","peripheral-logitech-off","peripheral-logitech-prefix-legacy-off","cycling-trek","cycling-canyon","cycling-canyon-source","guitar-fender","guitar-ibanez","guitar-fender-source","guitar-ibanez-source","piano-roland","piano-korg","piano-roland-source","piano-korg-source","piano-roland-30x-marked-on","piano-roland-30x-marked-off","piano-roland-90x-marked-on","piano-roland-90x-marked-off","printer-creality","printer-anycubic","printer-elegoo","printer-prusa","printer-creality-source","printer-anycubic-source","printer-elegoo-source","printer-prusa-source","printer-creality-marked-on","printer-creality-marked-off","printer-anycubic-marked-on","printer-anycubic-marked-off","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-cycling-word-on","redbull-cycling-word-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"){
+   if(["mitutoyo-legacy","mitutoyo-legacy-off","starrett-manual","starrett-manual-off"].includes(knownBrandMode))return knownBrandMode;
+   if(["mitutoyo-model-on","mitutoyo-model-off","stanley-model-on","stanley-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 183e2ede..15fabb85 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -406,6 +406,8 @@ const baseSuites = Object.freeze({
+   starterIdentityGuardChromium:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"maker-veto-starter-identity"},
+   webkitStarterIdentityGuardLegacy:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"maker-veto-starter-identity"},
+   webkitLogitechPeripheralCreatorViewerSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"peripheral-logitech-off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  gladiatorWorkbenchCreatorOfficialSource:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"workshop-storage-gladiator-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"workshop-storage-source"},
++  webkitAkroMilsBinCreatorOfficialSource:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"workshop-storage-akro-mils-source",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"workshop-storage-source"},
+   gladiatorWorkbenchCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"workshop-storage-gladiator"},
+   webkitAkroMilsBinCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"workshop-storage-akro-mils",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   goProLitHeroPrintedCreatorOn:{PENCHANT_SMOKE_WEAK_REVIEWED_LABEL_DIAGNOSTIC:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"action-camera-printed-gopro-on"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 8c7be6e3..1f9fddde 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -768,7 +768,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(partsCreatorJourney?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(partsCreatorJourney==="on"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_PARTS_BROWSE:"1"}:{})}:{}),
+       ...(vehicleCreatorJourney?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_VEHICLE_BROWSE:"1"}:{}),
+       ...((sharkMode||keurigCreatorJourney||coffeeEquipmentCreator)?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_HOME_BROWSE:"1"}:{}),
+-      ...(["workshop-storage-gladiator","workshop-storage-akro-mils"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_WORKSHOP_BROWSE:"1"}:{}),
++      ...(["workshop-storage-gladiator","workshop-storage-akro-mils","workshop-storage-gladiator-source","workshop-storage-akro-mils-source"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_WORKSHOP_BROWSE:"1"}:{}),
+       ...(["action-camera-printed-gopro-on","action-camera-printed-insta360-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_ACTION_CAMERA_PRINTED_PARENT_REVIEW:"1"}:{}),
+       ...(knownBrandMode==="tent-printed-on"?{EXPO_PUBLIC_PENCHANT_LOCAL_TENT_PRINTED_PARENT_REVIEW:"1"}:{}),
+       ...(campingTentCreatorJourney?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CAMPING_BROWSE:"1"}:{}),
+@@ -911,7 +911,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(stagePngCopyMode==="preflight"?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_SIZE_PREFLIGHT:"1"}:{}),
+       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+-      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","bissell-vacuum","ordinary-source","ironmaster-source","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","printer-source","piano-source","guitar-source","mirrorless-source","lens-source","peripheral-source","cycling-source","tent-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","bissell-vacuum","ordinary-source","ironmaster-source","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","printer-source","piano-source","guitar-source","mirrorless-source","lens-source","peripheral-source","workshop-storage-source","cycling-source","tent-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(["on","conflict","oversize","status-conflict"].includes(stageStorageCaptureMode)?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+       ...((stageOptionalDiagnosticLedger||storageUnknownLedger)?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
+       ...(storageUnknownLedger?{EXPO_PUBLIC_ENABLE_LEDGER:"1"}:{}),
+@@ -19561,8 +19561,8 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,model,{id:null,category:"electronics",creatorDepartment:"Cameras",creatorLeaf:"Action Cameras"});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
+-        if(["workshop-storage-gladiator","workshop-storage-akro-mils"].includes(knownBrandMode)){
+-          const bench=knownBrandMode.endsWith("gladiator"),maker=bench?"Gladiator":"Akro-Mils",model=bench?"4' Adjustable Height Hardwood Workbench":"ESD Bin 30210",alternate=bench?"6' Adjustable Height Hardwood Workbench":"AkroBins Plastic Storage Bin 30210";
++        if(["workshop-storage-gladiator","workshop-storage-akro-mils","workshop-storage-gladiator-source","workshop-storage-akro-mils-source"].includes(knownBrandMode)){
++          const bench=knownBrandMode.includes("gladiator"),sourceOn=knownBrandMode.endsWith("-source"),maker=bench?"Gladiator":"Akro-Mils",model=bench?"4' Adjustable Height Hardwood Workbench":"ESD Bin 30210",alternate=bench?"6' Adjustable Height Hardwood Workbench":"AkroBins Plastic Storage Bin 30210";
+           const button=name=>page.getByRole("button",{name,exact:true}),denied=visibleText("No supported product label was recognized. Your photo and caption are unchanged.");
+           const original=await labelBytes(bench?["GLADIATOR","WORKBENCH"]:["AKRO-MILS","30210"]);
+           await pickPhoto(original,"fixture-workshop-storage.png");await denied.waitFor();
+@@ -19574,14 +19574,29 @@ test(discoveryPhotoRecovery
+           if(!bench){
+             // An identical number must offer both families and not choose either automatically.
+             await search.fill("30210");await button("Product suggestion: "+model).waitFor();await button("Product suggestion: "+alternate).waitFor();
++            await visibleText("This number is used by both standard and ESD bin families. Confirm the complete bin name yourself and keep this starter unlinked. The number does not establish ESD properties or packaging.").waitFor();
++            assert.equal(await button("Product suggestion: "+model).getByText("Shared printed number",{exact:true}).count(),1);assert.equal(await button("Product suggestion: "+alternate).getByText("Shared printed number",{exact:true}).count(),1);
+             assert.equal(await button("Change selected product").count(),0);
+           }
+           const choose=async name=>{await search.fill(name);await button("Product suggestion: "+name).press("Enter");await visibleText("Automotive · Filled from the product").waitFor();};
+           await choose(alternate);await button("Change selected product").press("Enter");await choose(model);
+           await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
+-          assert.equal(await page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}).inputValue(),"");assert.equal(await button("Add official product page").count(),0);
++          if(!bench){await visibleText("This number is used by both standard and ESD bin families. Confirm the complete bin name yourself and keep this starter unlinked. The number does not establish ESD properties or packaging.").waitFor();assert.equal(await button("Check for an exact catalog match").count(),0);}
++          const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}),add=button("Add official product page"),replace=button("Replace with current official product page");
++          const expectedSource=bench?"https://www.gladiatorgarageworks.com/products/4-adjustable-height-hardwood-workbench":"https://akro-mils.com/product/esd-bin-30210/",alternateSource=bench?"https://www.gladiatorgarageworks.com/products/6-adjustable-height-hardwood-workbench":"https://akro-mils.com/product/akrobins-plastic-storage-bin-30210/";
++          assert.equal(await link.inputValue(),"");
++          if(sourceOn){
++            await visibleText("Official workshop parent page only. Confirm the exact bench size or bin family yourself. A photo or shared number does not establish ESD properties, finish, accessories or package.").waitFor();
++            const select=async name=>{await button("Change selected product").press("Enter");await choose(name);};
++            await add.press("Enter");assert.equal(await link.inputValue(),expectedSource);
++            await select(alternate);assert.equal(await link.inputValue(),expectedSource);
++            await visibleText("This official page may describe a different item. Review or remove it before posting.").waitFor();
++            await replace.press("Enter");assert.equal(await link.inputValue(),alternateSource);
++            await link.fill("https://fixture.invalid/workshop-manual");await select(model);assert.equal(await link.inputValue(),"https://fixture.invalid/workshop-manual");assert.equal(await add.count(),0);assert.equal(await replace.count(),0);
++            await button("Remove source link").press("Enter");assert.equal(await link.inputValue(),"");await add.press("Enter");assert.equal(await link.inputValue(),expectedSource);
++          }else assert.equal(await add.count(),0);
+           assert.equal(await caption.inputValue(),postTitle);assert.equal(await brand.inputValue(),maker);assert.equal(publishWrites,0);
+-          await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,model,{id:null,category:"automotive",creatorLeaf:bench?"Workbenches":"Storage Bins"});
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,model,{id:null,category:"automotive",creatorLeaf:bench?"Workbenches":"Storage Bins",...(sourceOn?{url:expectedSource,sourceAttempt:true}:{})});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
+         if(["action-camera-gopro-max2","action-camera-insta360-x5","action-camera-gopro-max2-source","action-camera-insta360-x5-source"].includes(knownBrandMode)){
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index 123a7d1c..8e4548f5 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -7,8 +7,8 @@ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,489);
+- assert.equal(new Set(rows.map(r=>r.url)).size,489);
++ assert.equal(rows.length,498);
++ assert.equal(new Set(rows.map(r=>r.url)).size,498);
+  for(const r of rows){
+    const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="accessories"||r.category==="shoes"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"||r.brand==="valve"||r.brand==="steelcase"||r.brand==="coleman"||r.brand==="msr"||r.brand==="sigma"||r.brand==="tamron"||r.brand==="insta360"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+diff --git a/scripts/test-reviewed-workshop-storage-parents.mjs b/scripts/test-reviewed-workshop-storage-parents.mjs
+index e323c7e3..4d55ae5e 100644
+--- a/scripts/test-reviewed-workshop-storage-parents.mjs
++++ b/scripts/test-reviewed-workshop-storage-parents.mjs
+@@ -7,16 +7,21 @@ import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
+ import {rankUploadProductSuggestions,indexUploadStarterProducts} from "../lib/uploadProductSuggestionRank.ts";
+ import {creatorTaggedFitnessRows,creatorTaggedFitnessPhotos,chooseCreatorTaggedFitnessStep} from "../lib/creatorTaggedFitnessBrowse.ts";
+ import {localAutomaticLabelPick,localWebLabelSuggestion} from "../lib/localWebLabelSuggestion.ts";
+-import {officialProductSource} from "../lib/officialProductSource.ts";
++import {localKnownPrintedBrand,localCompetingPrintedBrands,observedCompleteReviewedMakerSlugs,hasWeakReviewedPrintedMaker} from "../lib/localKnownPrintedBrand.ts";
++import {officialProductSource,reviewedWorkshopStorageParentSource,reviewedSourceForDifferentProduct,reviewedSourceWarningNeeded,nextAcceptedOfficialSource} from "../lib/officialProductSource.ts";
+ const docs=[gladiator,akro],index=indexUploadStarterProducts(products),fromStarter=r=>({id:null,key:r.slug,name:r.name,model:r.model,category:r.category});
+-test("nine manufacturer named workshop parents are unlinked manual choices, no model, variant or source offer",()=>{
++test("nine manufacturer named workshop parents are unlinked manual choices, no model or variant; only exact optional references",()=>{
+  assert.equal(docs.flatMap(d=>d.products).length,9);
+  for(const d of docs){assert.deepEqual(brands.filter(b=>b.slug===d.brand.slug),[{slug:d.brand.slug,name:d.brand.name}]);for(const p of d.products){
+   const actual=products.find(x=>x.brand===d.brand.slug&&x.slug===p.slug);assert.ok(actual);assert.equal(actual.model,null);
+   assert.equal(p.source.scope,"manufacturer-family-page");assert.equal(p.source.market,"US");assert.equal(new URL(p.source.url).search,"");assert.deepEqual(p.variants,[]);
+   for(const k of ["modelNumber","upc","gtin","mpn","price","imageUrl"])assert.equal(p[k],undefined);
+   const results=rankUploadProductSuggestions({brand:d.brand.slug,term:p.name,live:[],starter:index,fromStarter});assert.equal(results[0]?.key,p.slug);assert.ok(results.every(r=>r.id===null&&r.model===null));
+-  assert.equal(officialProductSource({id:null,slug:d.brand.slug,name:d.brand.name},fromStarter(actual)),null);
++  const maker={id:null,slug:d.brand.slug,name:d.brand.name},selected=fromStarter(actual);
++  assert.equal(officialProductSource(maker,selected),p.source.url);assert.equal(reviewedWorkshopStorageParentSource(p.source.url),true);
++  for(const invalid of [{...selected,name:p.name+" kit"},{...selected,model:"30210"},{...selected,category:"home"},{...selected,key:"different"},{...selected,id:"f0000000-0000-4000-8000-000000000001"},{...selected,barcodeVariant:{id:"f0000000-0000-4000-8000-000000000002",name:"other"}}])assert.equal(officialProductSource(maker,invalid),null);
++  assert.equal(officialProductSource({...maker,name:"Different"},selected),null);
++  assert.equal(reviewedWorkshopStorageParentSource(p.source.url+"?affiliate=fixture"),false);
+   const label=[{text:d.brand.name+" "+p.name,confidence:.99}];assert.equal(localAutomaticLabelPick(label),null);assert.equal(localWebLabelSuggestion(label),null);
+  }}
+  for(const n of [30210,30220,30230]){
+@@ -24,6 +29,13 @@ test("nine manufacturer named workshop parents are unlinked manual choices, no m
+   assert.deepEqual(new Set(result.map(r=>r.key)),new Set(["akro-mils-akrobin-"+n,"akro-mils-esd-bin-"+n]));
+   assert.equal(localAutomaticLabelPick([{text:"AKRO-MILS",confidence:.99},{text:String(n),confidence:.99}]),null);
+  }
++ for(const n of [30210,30220,30230]){
++  const standard=akro.products.find(p=>p.slug==="akro-mils-akrobin-"+n).source.url,esd=akro.products.find(p=>p.slug==="akro-mils-esd-bin-"+n).source.url;
++  assert.notEqual(standard,esd);assert.equal(reviewedSourceForDifferentProduct(standard,esd),true);
++  assert.equal(reviewedSourceWarningNeeded({value:standard,expected:esd,hasTaggedProduct:true,acceptedOfferUrl:standard}),true);
++  assert.equal(reviewedSourceWarningNeeded({value:standard,expected:null,hasTaggedProduct:false,acceptedOfferUrl:standard}),true);
++  assert.equal(nextAcceptedOfficialSource(standard,"https://fixture.invalid/manual",false),null);
++ }
+  assert.deepEqual(rankUploadProductSuggestions({brand:"gladiator",term:"30210",live:[],starter:index,fromStarter}),[]);
+ });
+ test("workshop visual funnel separates benches and bins, including same-number ESD and ordinary parents",()=>{
+@@ -41,10 +53,23 @@ test("workshop visual funnel separates benches and bins, including same-number E
+ 
+ test("creator proof suites explicitly require their exact manual workshop endpoint without enabling paid or official source paths",async()=>{
+  const {environmentForCheck}=await import("./pilot-regressions.mjs"),{requiredCreatorJourneyEndpoint}=await import("./fixtures/canonical-mode-routing.mjs");
+- for(const [suite,mode,w] of [["gladiatorWorkbenchCreatorViewer","workshop-storage-gladiator",undefined],["webkitAkroMilsBinCreatorViewer","workshop-storage-akro-mils","1"]]){
++ for(const [suite,mode,w] of [["gladiatorWorkbenchCreatorViewer","workshop-storage-gladiator",undefined],["webkitAkroMilsBinCreatorViewer","workshop-storage-akro-mils","1"],["gladiatorWorkbenchCreatorOfficialSource","workshop-storage-gladiator-source",undefined],["webkitAkroMilsBinCreatorOfficialSource","workshop-storage-akro-mils-source","1"]]){
+   const env=environmentForCheck({SUPABASE_ACCESS_TOKEN:"fixture-denied",EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"},suite);
+   assert.equal(env.PENCHANT_SMOKE_KNOWN_PRINTED_BRAND,mode);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,w);
+-  assert.equal(env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES,undefined);assert.equal(env.EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE,undefined);assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);
++  assert.equal(env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES,mode.endsWith("-source")?"workshop-storage-source":undefined);assert.equal(env.EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE,undefined);assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);
+   assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode:mode}),mode);
+  }
+ });
++
++
++test("unvalidated new maker text stays typed only, generic Gladiator does not veto an independently known printed name",()=>{
++ const line=(text,confidence=.99)=>({text,confidence});
++ for(const label of [[line("GLADIATOR")],[line("AKRO-MILS")],[line("AKRO-MILS"),line("30210")],[line("GLADIATOR"),line("4 FT WORKBENCH")]]){
++  assert.equal(localKnownPrintedBrand(label),null);assert.equal(localAutomaticLabelPick(label),null);assert.equal(localWebLabelSuggestion(label),null);
++  assert.deepEqual(localCompetingPrintedBrands(label),[]);assert.deepEqual(observedCompleteReviewedMakerSlugs(label),[]);
++ }
++ assert.equal(hasWeakReviewedPrintedMaker([line("GLADIATOR",.90)],true),false);
++ assert.equal(hasWeakReviewedPrintedMaker([line("AKRO-MILS",.90)],true),false);
++ assert.equal(localKnownPrintedBrand([line("RED BULL"),line("GLADIATOR")])?.slug,"red-bull");
++ assert.deepEqual(observedCompleteReviewedMakerSlugs([line("RED BULL"),line("GLADIATOR")]),["red-bull"]);
++});
+diff --git a/scripts/test-starter-product-identity-concern.mjs b/scripts/test-starter-product-identity-concern.mjs
+index fc6c1d8b..3ae7a5f4 100644
+--- a/scripts/test-starter-product-identity-concern.mjs
++++ b/scripts/test-starter-product-identity-concern.mjs
+@@ -27,3 +27,21 @@ test("shared model warning distinguishes legitimate named products, not a duplic
+  assert.notEqual(exactStarterIdentityText("B2+"),exactStarterIdentityText("B2"));
+  assert.notEqual(exactStarterIdentityText("Café"),exactStarterIdentityText("Cafe"));
+ });
++
++test("same-number standard and ESD bins display a shared printed number warning and cannot promote unreviewed local identity",()=>{
++ const b=brand("akro-mils");
++ for(const n of [30210,30220,30230]){
++  const standard=starter("akro-mils-akrobin-"+n),esd=starter("akro-mils-esd-bin-"+n);
++  for(const p of [standard,esd]){
++   const c=starterProductIdentityConcern(p,b);assert.equal(c.kind,"shared-printed-number");assert.equal(c.label,"Shared printed number");assert.equal(c.blocksCatalogReview,true);
++   assert.match(c.message,/both standard and ESD bin families/);assert.equal(p.model,null);
++   assert.deepEqual(reviewStarterCatalogRows(p,[{...p,id:"fixture",key:"fixture"}],true,b),{state:"incomplete"});
++   assert.equal(explicitlyTypedConcern(p.name,b,[standard,esd]),true);
++   assert.equal(explicitlyTypedConcern(String(n),b,[standard,esd]),false);
++   assert.equal(starterProductIdentityConcern({...p,id:"fixture",key:"fixture"},b),null);
++   assert.equal(starterProductIdentityConcern({...p,category:"home"},b).kind,"unverified-code");
++   assert.equal(officialProductSource(b,p)!==null,true,"an explicit local manufacturer reference is separate from canonical identity");
++  }
++ }
++ assert.equal(starterProductIdentityConcern(starter("gladiator-4-ft-adjustable-hardwood-workbench"),brand("gladiator")),null);
++});
