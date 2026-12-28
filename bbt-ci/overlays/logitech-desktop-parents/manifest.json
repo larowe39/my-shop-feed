@@ -1,0 +1,93 @@
+{
+  "sourceCommit": "59d20f59c10aa66729e3221d485fdc0bc5867793",
+  "baseSource": "8b17486157ea98e77f122ba0efb21532887e492d",
+  "baseOverlaySha256": "2dfaf2a9c55d387dc4058b4ee3932c8a39ab55415e843398dee54c4a869f9589",
+  "patchSha256": "d4d77415ca8c19305c0bfdc683b590b12b6ad4ebed2843735164b8b36248f9c7",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "d885f9dc180a958b7a36d56817bdcf04f0ec001671c88b6daf68a0ec7da80a44",
+      "afterSha256": "18b8482d3b29bd9994bc8f6141bdf9af14d37807bc4f7a00a912cf2857048a29"
+    },
+    {
+      "path": "catalog-data/electronics/logitech.json",
+      "beforeSha256": "84597c5083ed40035ac1ae2ea4103c83e2edf6d6aaa800644829fe73af29de1f",
+      "afterSha256": "9648d2b353e4a4909d29499aae8df97ac3c22959bc52b3227544be58ff81f1b7"
+    },
+    {
+      "path": "docs/reviewed-logitech-desktop-source.md",
+      "beforeSha256": null,
+      "afterSha256": "49904ddf93fec6372dba87412c4a802d1c0ccaaccb81c4ebdecd36182c0cc223"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "a2be84189265c4f49340b8d8bc2718529e7657cb0245c2e0922e601ba903dbc3",
+      "afterSha256": "ca7dc3e6b9c8f8aee44cd036feab696c87eefee0802c147f7094491a02318916"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "68ee5ec0f635cf2b7230f1b13461b15bf7089f887e6aeac8df491ce168907cd8",
+      "afterSha256": "ede0fe354842c9616bd5e8be239d3ba46a670400a447c69a7cb751884153acbc"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "25bb673fbe484afa3ec6fb22ba1d917bf2da51f737e3fa4af5ac0ecf53b7d350",
+      "afterSha256": "a2f7d927aa11becfa75d1051e5fa6c63e5721b016b30f3011275f46260d520bf"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "e8cd6e184d962ea1e05c33085edc5e01dfbe58606947a7b44cb84a6ced10fb47",
+      "afterSha256": "93e69dff04aa6f4c71649f95bf06afa1d34e45242402480024c6285f9167c2d1"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "a158528dbc02617fa0d786b1ee5aec260525c9899972286e03b18df87390e2c7",
+      "afterSha256": "c2025e96b97d1d5190368bca916614264fc637ecda69023658ca537ff64f3114"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "5b3eb752e7c522bf7a707c029ebbea0b530c228e8db8ebe513c69777dab59172",
+      "afterSha256": "2269dd0036ab4acb10474969a43cbcf63ca83ed546ba9fb7348b619f8fcf9203"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "5de9d700f58bfb5d8331607c75ebb9395af791c77607aa57299277e71b1df43e",
+      "afterSha256": "cd2180943e235c9c84dbeae2bf6f03729dd44962a94f6dc815e4f245c90b9439"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "307b3e0f9cecfa0a4af618f778505611aca17ea37db3be932a5dbca047b17884",
+      "afterSha256": "0c9cb13d381834f445ec17c3e6e0312291ab79918cb02654f8aac4e08fef97b8"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "f5c9a725d552f1ab6fba45a86a7a748de86f1c62557c59c425864e3afbd138e4",
+      "afterSha256": "6912c760fe7acd7407ae1670ecea3fe57aea1c2d518784c07680feff030b449c"
+    },
+    {
+      "path": "scripts/test-catalog-identity-review.mjs",
+      "beforeSha256": "31578b6c6291333e943f840bff79beb54c0bf14fb63afb7d97332ece207f2bbc",
+      "afterSha256": "9593502bec71586bcb1bdfca4cab15df65644f98f4efc50e54fe7308c8be0732"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "3acfe38a12f7d1d4dea8073513b4ba08efbfc893b2cee8532a7b81c9a2fab573",
+      "afterSha256": "2d03442cece4ced915482d8757f0c3fdc34eb1622ee8bb297707e16bc14f38f1"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "ca0e425eb1be3388a15cf03bd6be7d4d47564f49c0cabb2e61ce938155139a44",
+      "afterSha256": "a9216664c89272eec1340361610640aec66ed1cb4baa1e6512224cb82dc90179"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "c86ecf6f23370cdd4b9ef1b023763755cc3900f8ed28077b9dfcd2579fb98acb",
+      "afterSha256": "769112dde8eec8bbb17439f4bef7639ffbdf54d3070345429c88d06b1911c484"
+    },
+    {
+      "path": "scripts/test-reviewed-logitech-desktop.mjs",
+      "beforeSha256": null,
+      "afterSha256": "03bafbe5f26c146d27137fd7aeac1d20ae23a9125872ab6b9dc0b0aeae178fa9"
+    }
+  ]
+}

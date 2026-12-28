@@ -22,9 +22,21 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Catalog identity and taxonomy source audits
+          - group: Logitech exact TKL source creator viewer Chromium
+            engine: chromium
+            mode: app
+            suites: "logitechPeripheralCreatorViewerSourceOn"
+          - group: Logitech exact gaming mouse source off WebKit
+            engine: webkit
+            mode: app
+            suites: "webkitLogitechPeripheralCreatorViewerSourceOff"
+          - group: Logitech parent taxonomy and identity policies
             engine: none
             mode: policy
+            suites: ""
+          - group: Paired native Logitech parent sources
+            engine: none
+            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -33,11 +45,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 262 exact pinned synthetic source verifications
+      - name: Replay 263 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 765b526fe3d68db964bfd73d4e8398d323f07d8150686eb2b1a4782a20ec2ef6 --count 262
+          python3 bbt-ci/replay/replay.py --sha256 62ec8b8a4153136e8e3fb4b6b500c1a17574530986b95d10fa283f451cc23eba --count 263
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -54,14 +66,15 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify catalog identity and taxonomy source audits
+      - name: Verify Logitech parent taxonomy and identity policies
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/build-reviewed-manufacturer-model-roster.mjs --check && node scripts/reviewed-catalog-baseline.mjs --check
-          node --test scripts/test-catalog-identity-review.mjs scripts/test-catalog-family-audit.mjs scripts/test-upload-product-suggestion-rank.mjs scripts/test-reviewed-catalog-baseline.mjs && node scripts/catalog-identity-review.mjs
+          node scripts/sync-upload-catalog-starter.mjs --check && node scripts/build-reviewed-parent-readiness.mjs --check
+          node --test scripts/test-reviewed-logitech-desktop.mjs scripts/test-reviewed-peripheral-parents.mjs scripts/test-official-product-source.mjs scripts/test-catalog-identity-review.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs scripts/test-upload-product-suggestion-rank.mjs scripts/test-catalog-family-audit.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-summarize-reviewed-parent-readiness.mjs && node scripts/catalog-identity-review.mjs
           npx --no-install tsc --noEmit
-      - name: Verify actual marked peripheral and starter receipt paths
+      - name: Verify actual Logitech creator viewer paths
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
@@ -87,7 +100,7 @@ jobs:
             export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
           fi
           node --test scripts/test-browser-peripheral-marked-model.mjs
-      - name: Verify exact paired native marked peripheral sources
+      - name: Verify exact paired native Logitech parent sources
         if: matrix.mode == 'native'
         timeout-minutes: 12
         env:
@@ -98,8 +111,8 @@ jobs:
           EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT: "1"
           EXPO_PUBLIC_PENCHANT_EXACT_BRAND_SUGGESTION_RANK: "1"
           EXPO_PUBLIC_PENCHANT_PRODUCT_SUGGESTION_RANK: "1"
-          EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW: "1"
+          EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install expo export --platform ios --platform android --dump-sourcemap --output-dir "$RUNNER_TEMP/penchant-native"
-          node --input-type=module -e 'import {verifyNativeExportSources as verify} from "./scripts/verify-native-export-sources.mjs"; await verify(process.argv[1],["app/(tabs)/upload.tsx","lib/reviewedManufacturerModelText.ts"],process.cwd(),{onlyPlatforms:["ios","android"]});await verify(process.argv[1],["lib/localWebLabelSuggestion.ts","lib/nativeVisionLabelPolicy.ts"],process.cwd(),{onlyPlatforms:["ios"]});console.log("Two exact paired native marked peripheral sources and two exact iOS review adapters verified.");' "$RUNNER_TEMP/penchant-native"
+          node --input-type=module -e 'import {verifyNativeExportSources as verify} from "./scripts/verify-native-export-sources.mjs"; await verify(process.argv[1],["app/(tabs)/upload.tsx","lib/officialProductSource.ts","lib/creatorTaggedFitnessBrowse.ts"],process.cwd(),{onlyPlatforms:["ios","android"]}); console.log("Three exact paired native Logitech parent sources verified.");' "$RUNNER_TEMP/penchant-native"

@@ -1,0 +1,713 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index 285d0a1..16dca61 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -2021,7 +2021,7 @@ function SignedInUpload() {
+                   <Text style={themedText(styles.captionHint)}>Official bicycle parent page only. Your photo does not establish frame size, color, configuration, model year or authenticity.</Text>}
+                 {officialSource&&reviewedTentParentSource(officialSource)&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official tent parent page only. Confirm the exact capacity and generation yourself; your photo does not establish color, accessories, configuration or authenticity.</Text>}
+-                {officialSource&&["keychron","razer"].includes(taggedBrand?.slug??"")&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
++                {officialSource&&["keychron","razer","logitech"].includes(taggedBrand?.slug??"")&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official peripheral parent page only. Confirm the model yourself; a photo does not establish switch, key layout, color, sensor, connection or bundle.</Text>}
+                 {officialSource&&["sigma","tamron"].includes(taggedBrand?.slug??"")&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official lens parent page only. Confirm the exact generation and mount yourself; a photo does not establish compatibility, mount or bundle.</Text>}
+diff --git a/catalog-data/electronics/logitech.json b/catalog-data/electronics/logitech.json
+index 148d9c0..04a772d 100644
+--- a/catalog-data/electronics/logitech.json
++++ b/catalog-data/electronics/logitech.json
+@@ -13,16 +13,30 @@
+       "slug": "g-series",
+       "name": "G Series",
+       "subcategoryPath": [
+-        "gaming",
+-        "gaming-accessories"
++        "gaming"
+       ]
+     },
+     {
+       "slug": "mx",
+       "name": "MX",
+       "subcategoryPath": [
+-        "computers",
+-        "laptops"
++        "computers"
++      ]
++    },
++    {
++      "slug": "gaming-keyboards",
++      "name": "Gaming Keyboards",
++      "subcategoryPath": [
++        "gaming",
++        "gaming-keyboards"
++      ]
++    },
++    {
++      "slug": "gaming-mice",
++      "name": "Gaming Mice",
++      "subcategoryPath": [
++        "gaming",
++        "gaming-mice"
+       ]
+     }
+   ],
+@@ -33,7 +47,7 @@
+       "family": "g-series",
+       "subcategoryPath": [
+         "gaming",
+-        "gaming-accessories"
++        "gaming-mice"
+       ],
+       "releaseYear": 2023,
+       "aliases": [
+@@ -44,14 +58,22 @@
+     {
+       "slug": "logitech-g915",
+       "name": "G915",
+-      "family": "g-series",
++      "family": "gaming-keyboards",
+       "subcategoryPath": [
+         "gaming",
+-        "gaming-accessories"
++        "gaming-keyboards"
+       ],
+       "aliases": [
+-        "Logitech G915 TKL"
+-      ]
++        "Logitech G915"
++      ],
++      "variants": [],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.logitechg.com/en-us/shop/p/g915-low-profile-wireless-mechanical-gaming-keyboard",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      }
+     },
+     {
+       "slug": "logitech-mx-master-3s",
+@@ -59,7 +81,7 @@
+       "family": "mx",
+       "subcategoryPath": [
+         "computers",
+-        "laptops"
++        "mice"
+       ],
+       "modelNumber": "910-005694",
+       "releaseYear": 2022,
+@@ -73,7 +95,7 @@
+       "family": "mx",
+       "subcategoryPath": [
+         "computers",
+-        "laptops"
++        "keyboards"
+       ],
+       "modelNumber": "920-010720",
+       "releaseYear": 2022,
+@@ -84,30 +106,44 @@
+     {
+       "slug": "logitech-g915-tkl",
+       "name": "G915 TKL",
+-      "family": "g-series",
++      "family": "gaming-keyboards",
+       "subcategoryPath": [
+         "gaming",
+-        "gaming-accessories"
++        "gaming-keyboards"
+       ],
+       "modelNumber": "G915 TKL",
+       "releaseYear": 2024,
+       "status": "active",
+       "aliases": [],
+-      "variants": []
++      "variants": [],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.logitechg.com/en-us/shop/p/g915-tkl-wireless",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      }
+     },
+     {
+       "slug": "logitech-g502-x-plus",
+       "name": "G502 X Plus",
+-      "family": "g-series",
++      "family": "gaming-mice",
+       "subcategoryPath": [
+         "gaming",
+-        "gaming-accessories"
++        "gaming-mice"
+       ],
+       "modelNumber": "G502 X Plus",
+       "releaseYear": 2024,
+       "status": "active",
+       "aliases": [],
+-      "variants": []
++      "variants": [],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.logitechg.com/en-us/shop/p/g502-x-plus-wireless-lightforce",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      }
+     },
+     {
+       "slug": "logitech-pro-x-superlight-2",
+@@ -115,7 +151,7 @@
+       "family": "g-series",
+       "subcategoryPath": [
+         "gaming",
+-        "gaming-accessories"
++        "gaming-mice"
+       ],
+       "modelNumber": "PRO X Superlight 2",
+       "releaseYear": 2024,
+@@ -131,13 +167,79 @@
+       "family": "mx",
+       "subcategoryPath": [
+         "computers",
+-        "laptops"
++        "keyboards"
+       ],
+       "modelNumber": "920-011241",
+       "releaseYear": 2022,
+       "status": "active",
+       "aliases": [],
+       "variants": []
++    },
++    {
++      "slug": "logitech-g915-x",
++      "name": "G915 X",
++      "modelNumber": "G915 X",
++      "status": "active",
++      "aliases": [
++        "Logitech G915 X"
++      ],
++      "family": "gaming-keyboards",
++      "subcategoryPath": [
++        "gaming",
++        "gaming-keyboards"
++      ],
++      "variants": [],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.logitechg.com/en-us/shop/p/g915-x-mechanical-gaming-keyboard",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      }
++    },
++    {
++      "slug": "logitech-g915-x-lightspeed-tkl",
++      "name": "G915 X LIGHTSPEED TKL",
++      "modelNumber": "G915 X LIGHTSPEED TKL",
++      "status": "active",
++      "aliases": [
++        "Logitech G915 X LIGHTSPEED TKL"
++      ],
++      "family": "gaming-keyboards",
++      "subcategoryPath": [
++        "gaming",
++        "gaming-keyboards"
++      ],
++      "variants": [],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.logitechg.com/en-us/shop/p/g915-x-tkl-wireless",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      }
++    },
++    {
++      "slug": "logitech-pro-x-superlight-2-dex",
++      "name": "PRO X SUPERLIGHT 2 DEX",
++      "modelNumber": "PRO X SUPERLIGHT 2 DEX",
++      "status": "active",
++      "aliases": [
++        "Logitech PRO X SUPERLIGHT 2 DEX"
++      ],
++      "family": "gaming-mice",
++      "subcategoryPath": [
++        "gaming",
++        "gaming-mice"
++      ],
++      "variants": [],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.logitechg.com/en-us/shop/p/pro-x-superlight-2-dex",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      }
+     }
+   ]
+-}
+\ No newline at end of file
++}
+diff --git a/docs/reviewed-logitech-desktop-source.md b/docs/reviewed-logitech-desktop-source.md
+new file mode 100644
+index 0000000..eb05707
+--- /dev/null
++++ b/docs/reviewed-logitech-desktop-source.md
+@@ -0,0 +1,38 @@
++# Logitech desktop peripheral correction (2026-12-28)
++
++The original G915 and G915 TKL are different marketed keyboards (full
++size versus tenkeyless). The older G915 starter alias "Logitech G915
++TKL" was removed from local source rather than treating these as
++equivalent. Exact pages for both are separate. G502 X Plus is a gaming
++mouse. Three additional exact named parents are G915 X wired, G915 X
++LIGHTSPEED TKL and PRO X SUPERLIGHT 2 DEX. The six reviewed pages
++are recorded directly on the local catalog rows; only exact manual
++starter choices can offer a reference page. No canonical ID, keyboard
++switch, layout, package, mouse sensor, finish or barcode is inferred.
++
++The source itself uses both PRO X SUPERLIGHT 2 and Logitech G PRO X
++Superlight 2 for the same marketed name:
++https://www.logitechg.com/en-us/shop/p/pro-x2-superlight-wireless-mouse
++The two existing local slugs remain distinct and unreviewed for
++product-link purposes pending canonical reference/identity review.
++Neither a duplicate merge nor an identity rewrite is authorized. Their
++taxonomy is corrected to gaming mice only, not a variant or DEX.
++The original broad G Series family slug stays in the Gaming department,
++while independently reviewed named keyboard and mouse families use exact leaves.
++
++Other legacy rows with incorrect laptop paths:
++- MX Master 3S is a mouse:
++  https://support.logi.com/hc/en-us/articles/5218070669847-Specification-MX-Master-3S
++  (MR0077 is the hardware model; both Standard and Bluetooth editions are
++  listed, so it does not resolve bundle or existing starter SKU.)
++- MX Keys Mini is a keyboard:
++  https://www.logitech.com/en-us/shop/p/mx-keys-mini
++- POP Keys is a keyboard, not POP Icon Keys:
++  https://support.logi.com/hc/en-us/articles/4404543936919-Specification-POP-Keys
++
++Existing numeric starter model fields on those three were not verified
++as exact manufacturer SKU or label. They are retained for identity
++continuity, not promoted to reviewed source/model/variant recognition.
++The mixed-family legacy MX path is narrowed only to Computers, not
++Laptops; its slug is retained. POP's legacy family membership is left
++for a separate relationship audit. All changes are local source.
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index 37fa115..2211ff2 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -27,6 +27,7 @@ import nikon from "../catalog-data/electronics/nikon.json" with {type:"json"};
+ import fujifilm from "../catalog-data/electronics/fujifilm.json" with {type:"json"};
+ import keychron from "../catalog-data/electronics/keychron.json" with {type:"json"};
+ import razer from "../catalog-data/electronics/razer.json" with {type:"json"};
++import logitech from "../catalog-data/electronics/logitech.json" with {type:"json"};
+ import sigma from "../catalog-data/electronics/zz-batch-2/sigma.json" with {type:"json"};
+ import tamron from "../catalog-data/electronics/zz-batch-2/tamron.json" with {type:"json"};
+ import otterbox from "../catalog-data/electronics/otterbox.json" with {type:"json"};
+@@ -387,6 +388,12 @@ const reviewedDesktopPeripherals:Readonly<Record<string,readonly [string,string,
+   "razer-huntsman-mini":["razer","https://www.razer.com/gaming-keyboards/razer-huntsman-mini","gaming/gaming-keyboards"],
+   "razer-deathadder-v3-pro":["razer","https://www.razer.com/gaming-mice/razer-deathadder-v3-pro","gaming/gaming-mice"],
+   "razer-basilisk-v3":["razer","https://www.razer.com/gaming-mice/razer-basilisk-v3","gaming/gaming-mice"],
++  "logitech-g915":["logitech","https://www.logitechg.com/en-us/shop/p/g915-low-profile-wireless-mechanical-gaming-keyboard","gaming/gaming-keyboards"],
++  "logitech-g915-tkl":["logitech","https://www.logitechg.com/en-us/shop/p/g915-tkl-wireless","gaming/gaming-keyboards"],
++  "logitech-g502-x-plus":["logitech","https://www.logitechg.com/en-us/shop/p/g502-x-plus-wireless-lightforce","gaming/gaming-mice"],
++  "logitech-g915-x":["logitech","https://www.logitechg.com/en-us/shop/p/g915-x-mechanical-gaming-keyboard","gaming/gaming-keyboards"],
++  "logitech-g915-x-lightspeed-tkl":["logitech","https://www.logitechg.com/en-us/shop/p/g915-x-tkl-wireless","gaming/gaming-keyboards"],
++  "logitech-pro-x-superlight-2-dex":["logitech","https://www.logitechg.com/en-us/shop/p/pro-x-superlight-2-dex","gaming/gaming-mice"],
+ });
+ const reviewedLensParents:Readonly<Record<string,readonly [string,string]>>=Object.freeze({
+   "tamron-28-75-f2-8-di-iii-vxd-g2":["tamron","https://tamron-americas.com/product/28-75mm-f-2-8-di-iii-vxd-g2/"],
+@@ -400,11 +407,11 @@ const reviewedLensParents:Readonly<Record<string,readonly [string,string]>>=Obje
+   "sigma-16-28-f2-8-dg-dn-contemporary":["sigma","https://www.sigmaphoto.com/16-28mm-f2-8-dg-dn-c"],
+   "sigma-24-70-f2-8-dg-dn-ii-art":["sigma","https://www.sigmaphoto.com/24-70mm-f2-8-dg-dn-ii-a"],
+ });
+-const reviewedElectronicsMakers:typeof reviewedMakers=[jbl,sony,canon,nikon,fujifilm,sigma,tamron,keychron,razer,otterbox,bowers,klipsch,bangOlufsen,pioneerDj,hisense,tcl,samsung,lg,...reviewedGamingMakers,dell,benq,viewsonic,...reviewedPrinterMakers,...reviewedPianoMakers,...reviewedGuitarMakers];
++const reviewedElectronicsMakers:typeof reviewedMakers=[jbl,sony,canon,nikon,fujifilm,sigma,tamron,keychron,razer,logitech,otterbox,bowers,klipsch,bangOlufsen,pioneerDj,hisense,tcl,samsung,lg,...reviewedGamingMakers,dell,benq,viewsonic,...reviewedPrinterMakers,...reviewedPianoMakers,...reviewedGuitarMakers];
+ for(const maker of reviewedElectronicsMakers)for(const p of maker.products){
+- const peripheralMaker=maker===keychron||maker===razer;
++ const peripheralMaker=maker===keychron||maker===razer||maker===logitech;
+  if(peripheralMaker){
+-  const exact=reviewedDesktopPeripherals[p.slug],attested=(maker===keychron?keychron:razer).products.find(item=>item.slug===p.slug);
++  const exact=reviewedDesktopPeripherals[p.slug],attested=(maker===keychron?keychron:maker===razer?razer:logitech).products.find(item=>item.slug===p.slug);
+   if(!exact||maker.brand.slug!==exact[0]||!attested||attested.source?.url!==exact[1]||attested.source.scope!=="manufacturer-family-page"||attested.variants?.length!==0||p.subcategoryPath.join("/")!==exact[2])continue;
+  }
+  if(maker===sigma||maker===tamron){
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index 9436794..303caea 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -227,6 +227,12 @@ const reviewedDesktopPeripheralPages:Readonly<Record<string,readonly [string,str
+   "razer-huntsman-mini":["razer","Huntsman Mini","https://www.razer.com/gaming-keyboards/razer-huntsman-mini"],
+   "razer-deathadder-v3-pro":["razer","DeathAdder V3 Pro","https://www.razer.com/gaming-mice/razer-deathadder-v3-pro"],
+   "razer-basilisk-v3":["razer","Basilisk V3","https://www.razer.com/gaming-mice/razer-basilisk-v3"],
++  "logitech-g915":["logitech",null,"https://www.logitechg.com/en-us/shop/p/g915-low-profile-wireless-mechanical-gaming-keyboard"],
++  "logitech-g915-tkl":["logitech","G915 TKL","https://www.logitechg.com/en-us/shop/p/g915-tkl-wireless"],
++  "logitech-g502-x-plus":["logitech","G502 X Plus","https://www.logitechg.com/en-us/shop/p/g502-x-plus-wireless-lightforce"],
++  "logitech-g915-x":["logitech","G915 X","https://www.logitechg.com/en-us/shop/p/g915-x-mechanical-gaming-keyboard"],
++  "logitech-g915-x-lightspeed-tkl":["logitech","G915 X LIGHTSPEED TKL","https://www.logitechg.com/en-us/shop/p/g915-x-tkl-wireless"],
++  "logitech-pro-x-superlight-2-dex":["logitech","PRO X SUPERLIGHT 2 DEX","https://www.logitechg.com/en-us/shop/p/pro-x-superlight-2-dex"],
+ });
+ const reviewedLensParentPages:Readonly<Record<string,readonly [string,string|null,string]>>=Object.freeze({
+   "tamron-28-75-f2-8-di-iii-vxd-g2":["tamron","A063","https://tamron-americas.com/product/28-75mm-f-2-8-di-iii-vxd-g2/"],
+@@ -753,7 +759,7 @@ function verifiedUrl(row:Row):string|null{
+   if(row.brand==="oxo"){const exact=reviewedOxoSkuPaths[row.key];return exact&&row.model===exact[0]&&host==="www.oxo.com"&&url.pathname===exact[1]?row.url:null;}
+   const ref=reviewedHomeKitchenPages[row.key];return ref&&host===ref[0]&&url.pathname===ref[1]&&(!["all-clad","lodge-cast-iron","keurig","baratza","cuisinart","hario","bialetti","hydro-flask","nalgene"].includes(row.brand)||row.model===null)?row.url:null;
+  }
+- if(row.category==="electronics"&&["keychron","razer"].includes(row.brand)){
++ if(row.category==="electronics"&&["keychron","razer","logitech"].includes(row.brand)){
+   const exact=reviewedDesktopPeripheralPages[row.key];return exact&&exact[0]===row.brand&&exact[1]===row.model&&exact[2]===url.href?row.url:null;
+  }
+  if(row.category==="electronics"&&["sigma","tamron"].includes(row.brand)){
+@@ -801,7 +807,7 @@ function verifiedUrl(row:Row):string|null{
+ }
+ export function officialProductSource(brand:UploadBrand|null,product:UploadProduct|null){
+  if(!brand||!product||product.barcodeVariant)return null;
+- if(["fujifilm","sigma","tamron","keychron","razer"].includes(brand.slug)&&product.id!==null)return null;
++ if(["fujifilm","sigma","tamron","keychron","razer","logitech"].includes(brand.slug)&&product.id!==null)return null;
+  if(["red-wing","vans","timbuk2","peak-design","nomatic","tom-bihn","waterfield-designs","owala","steelcase","all-clad","lodge-cast-iron","baratza","cuisinart","hario","bialetti","hydro-flask","nalgene","keurig","shark","bissell","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","tekton","gearwrench","wera","fluke","klein-tools","rep-fitness","rogue-fitness","powerblock","ironmaster","bowers-wilkins","klipsch","bang-olufsen","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","minn-kota","lowrance","citizen","tissot","the-ordinary","jo-malone","le-labo","ll-bean","rei-co-op","nintendo","microsoft","valve","creality","anycubic","elegoo","original-prusa","roland","korg","fender","ibanez","canyon","trek","coleman","msr"].includes(brand.slug)&&product.id!==null)return null;
+  const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  if(brand.id!==null&&!uuid.test(brand.id)||product.id!==null&&(!brand.id||!uuid.test(product.id)))return null;
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index 595b563..2dee73a 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -4282,5 +4282,59 @@
+     "model": "Basilisk V3",
+     "category": "electronics",
+     "url": "https://www.razer.com/gaming-mice/razer-basilisk-v3"
++  },
++  {
++    "brand": "logitech",
++    "brandName": "Logitech",
++    "key": "logitech-g915",
++    "name": "G915",
++    "model": null,
++    "category": "electronics",
++    "url": "https://www.logitechg.com/en-us/shop/p/g915-low-profile-wireless-mechanical-gaming-keyboard"
++  },
++  {
++    "brand": "logitech",
++    "brandName": "Logitech",
++    "key": "logitech-g915-tkl",
++    "name": "G915 TKL",
++    "model": "G915 TKL",
++    "category": "electronics",
++    "url": "https://www.logitechg.com/en-us/shop/p/g915-tkl-wireless"
++  },
++  {
++    "brand": "logitech",
++    "brandName": "Logitech",
++    "key": "logitech-g502-x-plus",
++    "name": "G502 X Plus",
++    "model": "G502 X Plus",
++    "category": "electronics",
++    "url": "https://www.logitechg.com/en-us/shop/p/g502-x-plus-wireless-lightforce"
++  },
++  {
++    "brand": "logitech",
++    "brandName": "Logitech",
++    "key": "logitech-g915-x",
++    "name": "G915 X",
++    "model": "G915 X",
++    "category": "electronics",
++    "url": "https://www.logitechg.com/en-us/shop/p/g915-x-mechanical-gaming-keyboard"
++  },
++  {
++    "brand": "logitech",
++    "brandName": "Logitech",
++    "key": "logitech-g915-x-lightspeed-tkl",
++    "name": "G915 X LIGHTSPEED TKL",
++    "model": "G915 X LIGHTSPEED TKL",
++    "category": "electronics",
++    "url": "https://www.logitechg.com/en-us/shop/p/g915-x-tkl-wireless"
++  },
++  {
++    "brand": "logitech",
++    "brandName": "Logitech",
++    "key": "logitech-pro-x-superlight-2-dex",
++    "name": "PRO X SUPERLIGHT 2 DEX",
++    "model": "PRO X SUPERLIGHT 2 DEX",
++    "category": "electronics",
++    "url": "https://www.logitechg.com/en-us/shop/p/pro-x-superlight-2-dex"
+   }
+ ]
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index 607075b..2f666e0 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -885,10 +885,13 @@
+   {"brand":"logitech","slug":"logitech-g502-x-plus","name":"G502 X Plus","model":"G502 X Plus","category":"electronics"},
+   {"brand":"logitech","slug":"logitech-g915","name":"G915","model":null,"category":"electronics"},
+   {"brand":"logitech","slug":"logitech-g915-tkl","name":"G915 TKL","model":"G915 TKL","category":"electronics"},
++  {"brand":"logitech","slug":"logitech-g915-x","name":"G915 X","model":"G915 X","category":"electronics"},
++  {"brand":"logitech","slug":"logitech-g915-x-lightspeed-tkl","name":"G915 X LIGHTSPEED TKL","model":"G915 X LIGHTSPEED TKL","category":"electronics"},
+   {"brand":"logitech","slug":"logitech-mx-keys-mini","name":"MX Keys Mini","model":"920-010720","category":"electronics"},
+   {"brand":"logitech","slug":"logitech-mx-master-3s","name":"MX Master 3S","model":"910-005694","category":"electronics"},
+   {"brand":"logitech","slug":"logitech-pop-keys","name":"POP Keys","model":"920-011241","category":"electronics"},
+   {"brand":"logitech","slug":"logitech-pro-x-superlight-2","name":"PRO X Superlight 2","model":"PRO X Superlight 2","category":"electronics"},
++  {"brand":"logitech","slug":"logitech-pro-x-superlight-2-dex","name":"PRO X SUPERLIGHT 2 DEX","model":"PRO X SUPERLIGHT 2 DEX","category":"electronics"},
+   {"brand":"longines","slug":"longines-dolcevita-l5-512-4-71-0","name":"DolceVita L5.512.4.71.0","model":"L5.512.4.71.0","category":"watches"},
+   {"brand":"longines","slug":"longines-hydroconquest-41-l3-781-4-56-6","name":"HydroConquest 41 L3.781.4.56.6","model":"L3.781.4.56.6","category":"watches"},
+   {"brand":"longines","slug":"longines-hydroconquest-gmt-l3-790-4-56-6","name":"HydroConquest GMT L3.790.4.56.6","model":"L3.790.4.56.6","category":"watches"},
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 82addb6..0302782 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -23,7 +23,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+  if(["llbean-manual","llbean-manual-off"].includes(knownBrandMode))return knownBrandMode;
+  if(knownBrandMode==="arai-helmet-manual"&&["on","off"].includes(weakMakerGuidanceMode))return (weakMakerLedgerMode?"weak-maker-ledger-":"weak-maker-guidance-")+weakMakerGuidanceMode;
+- if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed","gaming-nintendo-source","gaming-microsoft-source","gaming-valve-source","monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office","tent-printed-on","tent-printed-off","tent-coleman","tent-msr","tent-coleman-source","tent-msr-source","lens-tamron-source","lens-sigma-off","peripheral-keychron-marked-on","peripheral-keychron-marked-off","peripheral-razer-marked-on","peripheral-razer-marked-off","peripheral-keychron-source","peripheral-razer-off","cycling-trek","cycling-canyon","cycling-canyon-source","guitar-fender","guitar-ibanez","guitar-fender-source","guitar-ibanez-source","piano-roland","piano-korg","piano-roland-source","piano-korg-source","piano-roland-30x-marked-on","piano-roland-30x-marked-off","piano-roland-90x-marked-on","piano-roland-90x-marked-off","printer-creality","printer-anycubic","printer-elegoo","printer-prusa","printer-creality-source","printer-anycubic-source","printer-elegoo-source","printer-prusa-source","printer-creality-marked-on","printer-creality-marked-off","printer-anycubic-marked-on","printer-anycubic-marked-off","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-cycling-word-on","redbull-cycling-word-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
++ if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed","gaming-nintendo-source","gaming-microsoft-source","gaming-valve-source","monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office","tent-printed-on","tent-printed-off","tent-coleman","tent-msr","tent-coleman-source","tent-msr-source","lens-tamron-source","lens-sigma-off","peripheral-keychron-marked-on","peripheral-keychron-marked-off","peripheral-razer-marked-on","peripheral-razer-marked-off","peripheral-keychron-source","peripheral-razer-off","peripheral-logitech-source","peripheral-logitech-off","cycling-trek","cycling-canyon","cycling-canyon-source","guitar-fender","guitar-ibanez","guitar-fender-source","guitar-ibanez-source","piano-roland","piano-korg","piano-roland-source","piano-korg-source","piano-roland-30x-marked-on","piano-roland-30x-marked-off","piano-roland-90x-marked-on","piano-roland-90x-marked-off","printer-creality","printer-anycubic","printer-elegoo","printer-prusa","printer-creality-source","printer-anycubic-source","printer-elegoo-source","printer-prusa-source","printer-creality-marked-on","printer-creality-marked-off","printer-anycubic-marked-on","printer-anycubic-marked-off","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-cycling-word-on","redbull-cycling-word-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"){
+   if(["mitutoyo-legacy","mitutoyo-legacy-off","starrett-manual","starrett-manual-off"].includes(knownBrandMode))return knownBrandMode;
+   if(["mitutoyo-model-on","mitutoyo-model-off","stanley-model-on","stanley-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index 36963f5..0ff4370 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "ba961d0cfe7c0bf6f6081acf50b03e0576c2cf39f356c655d920d1b440c65e22",
+-  "starterSha256": "0c1de2fe98a354f62ea284c61c2618b41ebf6c57ee2d5e0449f9661bd54c35a6",
++  "manifestSha256": "04c456d472912348d9f215ef9a58f87773790128ff303e701fa7215b8c1b2607",
++  "starterSha256": "1002a9a117f8643657ba5fafe89235d8d45ed674b8c48598beac19a6064f5b64",
+   "manifest": {
+     "files": 280,
+     "brands": 274,
+-    "products": 1717,
+-    "sourceBackedProducts": 723,
++    "products": 1720,
++    "sourceBackedProducts": 729,
+     "directCodeProducts": 30,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+     "brands": 274,
+-    "products": 1717,
++    "products": 1720,
+     "directCodeProducts": 30,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1588,
++    "noSupportedCodes": 1591,
+     "globallySuggestible": 30,
+     "globallySuggestibleWithVariantIndexes": 129,
+     "suggestibleWithinBrand": 129,
+@@ -61,10 +61,10 @@
+       },
+       {
+         "category": "electronics",
+-        "products": 638,
++        "products": 641,
+         "directCodeProducts": 0,
+         "variantOnlyProducts": 12,
+-        "noSupportedCodes": 626,
++        "noSupportedCodes": 629,
+         "globallySuggestible": 0,
+         "globallySuggestibleWithVariantIndexes": 12,
+         "suggestibleWithinBrand": 12
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index cbabff9..f0b950d 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -402,6 +402,8 @@ const baseSuites = Object.freeze({
+   webkitRazerMarkedPeripheralCreatorOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_MANUFACTURER_MODEL:"peripheral-marked-off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"peripheral-razer-marked-off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   keychronPeripheralCreatorViewerSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"peripheral-keychron-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"peripheral-source"},
+   webkitRazerPeripheralCreatorViewerSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"peripheral-razer-off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  logitechPeripheralCreatorViewerSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"peripheral-logitech-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"peripheral-source"},
++  webkitLogitechPeripheralCreatorViewerSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"peripheral-logitech-off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   tamronLensCreatorViewerSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"lens-tamron-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"lens-source"},
+   webkitSigmaLensCreatorViewerSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"lens-sigma-off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   mirrorlessFujiCreatorViewerOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"mirrorless-fuji-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"mirrorless-source"},
+diff --git a/scripts/staging/read-all-reviewed-parent-metadata.sql b/scripts/staging/read-all-reviewed-parent-metadata.sql
+index 2939efd..ece61a7 100644
+--- a/scripts/staging/read-all-reviewed-parent-metadata.sql
++++ b/scripts/staging/read-all-reviewed-parent-metadata.sql
+@@ -1,5 +1,5 @@
+ -- Generated from exact checked-in manufacturer-backed parent metadata.
+--- Reviewed parent projection SHA-256: b45e5d1af7f8e8b2ce5a3ab267dbae5f36a611cf94b7f20fd12192eb26846987
++-- Reviewed parent projection SHA-256: 814163601f275e88fce68070ca5e4986d1f1ab0847ad4cf5b1856109ce2bd33b
+ -- Designated Staging SQL editor only after separate explicit approval.
+ -- One bounded, read-only receipt across all reviewed parents, not a rollout.
+ -- No photo, account, feedback, variant, barcode, source URL or retailer traffic checks.
+@@ -395,6 +395,12 @@ with recursive expected(product_slug,product_name,brand_slug,brand_name,category
+  ('lodge-cast-iron-cast-iron-dutch-oven'::text,'Cast Iron Dutch Oven'::text,'lodge-cast-iron'::text,'Lodge Cast Iron'::text,'home'::text,'Home'::text,array['kitchen'::text,'cookware'::text]::text[],array['Kitchen'::text,'Cookware'::text]::text[],'seasoned-cast-iron'::text,'Seasoned Cast Iron'::text,array['kitchen'::text,'cookware'::text]::text[],array['Kitchen'::text,'Cookware'::text]::text[],null::text,'active'::text),
+  ('lodge-cast-iron-classic-cast-iron-skillet'::text,'Classic Cast Iron Skillet'::text,'lodge-cast-iron'::text,'Lodge Cast Iron'::text,'home'::text,'Home'::text,array['kitchen'::text,'cookware'::text]::text[],array['Kitchen'::text,'Cookware'::text]::text[],'seasoned-cast-iron'::text,'Seasoned Cast Iron'::text,array['kitchen'::text,'cookware'::text]::text[],array['Kitchen'::text,'Cookware'::text]::text[],null::text,'active'::text),
+  ('lodge-cast-iron-round-cast-iron-griddle'::text,'Round Cast Iron Griddle'::text,'lodge-cast-iron'::text,'Lodge Cast Iron'::text,'home'::text,'Home'::text,array['kitchen'::text,'cookware'::text]::text[],array['Kitchen'::text,'Cookware'::text]::text[],'seasoned-cast-iron'::text,'Seasoned Cast Iron'::text,array['kitchen'::text,'cookware'::text]::text[],array['Kitchen'::text,'Cookware'::text]::text[],null::text,'active'::text),
++ ('logitech-g502-x-plus'::text,'G502 X Plus'::text,'logitech'::text,'Logitech'::text,'electronics'::text,'Electronics'::text,array['gaming'::text,'gaming-mice'::text]::text[],array['Gaming'::text,'Mice'::text]::text[],'gaming-mice'::text,'Gaming Mice'::text,array['gaming'::text,'gaming-mice'::text]::text[],array['Gaming'::text,'Mice'::text]::text[],'G502 X Plus'::text,'active'::text),
++ ('logitech-g915'::text,'G915'::text,'logitech'::text,'Logitech'::text,'electronics'::text,'Electronics'::text,array['gaming'::text,'gaming-keyboards'::text]::text[],array['Gaming'::text,'Keyboards'::text]::text[],'gaming-keyboards'::text,'Gaming Keyboards'::text,array['gaming'::text,'gaming-keyboards'::text]::text[],array['Gaming'::text,'Keyboards'::text]::text[],null::text,'active'::text),
++ ('logitech-g915-tkl'::text,'G915 TKL'::text,'logitech'::text,'Logitech'::text,'electronics'::text,'Electronics'::text,array['gaming'::text,'gaming-keyboards'::text]::text[],array['Gaming'::text,'Keyboards'::text]::text[],'gaming-keyboards'::text,'Gaming Keyboards'::text,array['gaming'::text,'gaming-keyboards'::text]::text[],array['Gaming'::text,'Keyboards'::text]::text[],'G915 TKL'::text,'active'::text),
++ ('logitech-g915-x'::text,'G915 X'::text,'logitech'::text,'Logitech'::text,'electronics'::text,'Electronics'::text,array['gaming'::text,'gaming-keyboards'::text]::text[],array['Gaming'::text,'Keyboards'::text]::text[],'gaming-keyboards'::text,'Gaming Keyboards'::text,array['gaming'::text,'gaming-keyboards'::text]::text[],array['Gaming'::text,'Keyboards'::text]::text[],'G915 X'::text,'active'::text),
++ ('logitech-g915-x-lightspeed-tkl'::text,'G915 X LIGHTSPEED TKL'::text,'logitech'::text,'Logitech'::text,'electronics'::text,'Electronics'::text,array['gaming'::text,'gaming-keyboards'::text]::text[],array['Gaming'::text,'Keyboards'::text]::text[],'gaming-keyboards'::text,'Gaming Keyboards'::text,array['gaming'::text,'gaming-keyboards'::text]::text[],array['Gaming'::text,'Keyboards'::text]::text[],'G915 X LIGHTSPEED TKL'::text,'active'::text),
++ ('logitech-pro-x-superlight-2-dex'::text,'PRO X SUPERLIGHT 2 DEX'::text,'logitech'::text,'Logitech'::text,'electronics'::text,'Electronics'::text,array['gaming'::text,'gaming-mice'::text]::text[],array['Gaming'::text,'Mice'::text]::text[],'gaming-mice'::text,'Gaming Mice'::text,array['gaming'::text,'gaming-mice'::text]::text[],array['Gaming'::text,'Mice'::text]::text[],'PRO X SUPERLIGHT 2 DEX'::text,'active'::text),
+  ('lowrance-eagle-family'::text,'Eagle Family'::text,'lowrance'::text,'Lowrance'::text,'outdoors'::text,'Outdoors'::text,array['fishing'::text,'fish-finders'::text]::text[],array['Fishing'::text,'Fish Finders'::text]::text[],'fish-finders'::text,'Fish Finders'::text,array['fishing'::text,'fish-finders'::text]::text[],array['Fishing'::text,'Fish Finders'::text]::text[],null::text,'active'::text),
+  ('lowrance-elite-fs-family'::text,'Elite FS Family'::text,'lowrance'::text,'Lowrance'::text,'outdoors'::text,'Outdoors'::text,array['fishing'::text,'fish-finders'::text]::text[],array['Fishing'::text,'Fish Finders'::text]::text[],'fish-finders'::text,'Fish Finders'::text,array['fishing'::text,'fish-finders'::text]::text[],array['Fishing'::text,'Fish Finders'::text]::text[],null::text,'active'::text),
+  ('lowrance-hds-pro-family'::text,'HDS PRO Family'::text,'lowrance'::text,'Lowrance'::text,'outdoors'::text,'Outdoors'::text,array['fishing'::text,'fish-finders'::text]::text[],array['Fishing'::text,'Fish Finders'::text]::text[],'fish-finders'::text,'Fish Finders'::text,array['fishing'::text,'fish-finders'::text]::text[],array['Fishing'::text,'Fish Finders'::text]::text[],null::text,'active'::text),
+@@ -768,9 +774,9 @@ with recursive expected(product_slug,product_name,brand_slug,brand_name,category
+  select outcome,count(*) as count from outcomes group by outcome
+ )
+ select jsonb_build_object('scope','manufacturer-reviewed parent metadata only; source, code, variant, photo and device proof separate',
+- 'expected_parent_projection_sha256','b45e5d1af7f8e8b2ce5a3ab267dbae5f36a611cf94b7f20fd12192eb26846987',
++ 'expected_parent_projection_sha256','814163601f275e88fce68070ca5e4986d1f1ab0847ad4cf5b1856109ce2bd33b',
+  'expected_count',count(*),'exact_count',count(*) filter(where outcome='exact-reviewed-parent'),
+- 'all_expected_parent_metadata_present',count(*)=723 and bool_and(outcome='exact-reviewed-parent'),
++ 'all_expected_parent_metadata_present',count(*)=729 and bool_and(outcome='exact-reviewed-parent'),
+  'outcome_counts',(select jsonb_object_agg(outcome,count) from tally),
+  'apply_approved',false,'physical_device_tested',false,'source_url_checked',false,'variant_or_code_checked',false,
+  'rows',jsonb_agg(to_jsonb(outcomes) order by product_slug)) as all_reviewed_parent_metadata
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index 76a8c9b..93e0882 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -125,6 +125,6 @@ test("The Ordinary creator source on/off must reach its exact skincare endpoint"
+ 
+ test("maker lens scenarios require exact creator-to-viewer endpoints",()=>{for(const knownBrandMode of ["lens-tamron-source","lens-sigma-off"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
+ 
+-test("peripheral scenarios require exact creator-to-viewer endpoints",()=>{for(const knownBrandMode of ["peripheral-keychron-source","peripheral-razer-off"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
++test("peripheral scenarios require exact creator-to-viewer endpoints",()=>{for(const knownBrandMode of ["peripheral-keychron-source","peripheral-razer-off","peripheral-logitech-source","peripheral-logitech-off"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
+ 
+ test("marked peripheral OCR fixtures require exact on/off creator endpoints",()=>{for(const knownBrandMode of ["peripheral-keychron-marked-on","peripheral-keychron-marked-off","peripheral-razer-marked-on","peripheral-razer-marked-off"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
+diff --git a/scripts/test-catalog-identity-review.mjs b/scripts/test-catalog-identity-review.mjs
+index ddfd447..f211f1c 100644
+--- a/scripts/test-catalog-identity-review.mjs
++++ b/scripts/test-catalog-identity-review.mjs
+@@ -17,7 +17,7 @@ test("local identity review reports exact same maker aliases and shared model na
+ });
+ test("current local overlaps leave known CPU size and laptop family distinctions available",()=>{
+  const r=auditCatalogIdentityOverlaps(readRepositoryVisualCatalog());
+- assert.equal(r.applied,false);assert.equal(r.productCount,1717);
++ assert.equal(r.applied,false);assert.equal(r.productCount,1720);
+  assert.equal(r.aliasToTitle.length,1);assert.equal(r.aliasToTitle[0].brand,"logitech");
+  assert.deepEqual(r.aliasToTitle[0].products.map(p=>p.slug),["logitech-g-pro-x-superlight-2","logitech-pro-x-superlight-2"]);
+  assert.deepEqual(r.sameModel.map(g=>[g.brand,g.model]),[["apple","M2"],["apple","M4"],["dell","9440"]]);
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 478cbec..c10bd5d 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -19396,16 +19396,16 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,model,{id:null,category:"electronics",creatorDepartment:keyboard?"Computers":"Gaming",creatorLeaf:keyboard?"Keyboards":"Mice"});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
+-        if(["peripheral-keychron-source","peripheral-razer-off"].includes(knownBrandMode)){
+-          const sourceOn=knownBrandMode.endsWith("-source"),maker=sourceOn?"Keychron":"Razer",model=sourceOn?"Q1 Pro":"DeathAdder V3 Pro",alternate=sourceOn?"Q1 Max":"DeathAdder V3",wrongModel=sourceOn?"DeathAdder V3":"Q1 Pro";
+-          const expectedSource="https://www.keychron.com/products/keychron-q1-pro-qmk-via-wireless-custom-mechanical-keyboard",alternateSource="https://www.keychron.com/products/keychron-q1-max-qmk-via-wireless-custom-mechanical-keyboard";
++        if(["peripheral-keychron-source","peripheral-razer-off","peripheral-logitech-source","peripheral-logitech-off"].includes(knownBrandMode)){
++          const sourceOn=knownBrandMode.endsWith("-source"),isLogitech=knownBrandMode.startsWith("peripheral-logitech"),maker=isLogitech?"Logitech":sourceOn?"Keychron":"Razer",model=isLogitech?(sourceOn?"G915 TKL":"G502 X Plus"):sourceOn?"Q1 Pro":"DeathAdder V3 Pro",alternate=isLogitech?(sourceOn?"G915 X LIGHTSPEED TKL":"PRO X SUPERLIGHT 2 DEX"):sourceOn?"Q1 Max":"DeathAdder V3",wrongModel=isLogitech?"Q1 Pro":sourceOn?"DeathAdder V3":"Q1 Pro";
++          const expectedSource=isLogitech?"https://www.logitechg.com/en-us/shop/p/g915-tkl-wireless":"https://www.keychron.com/products/keychron-q1-pro-qmk-via-wireless-custom-mechanical-keyboard",alternateSource=isLogitech?"https://www.logitechg.com/en-us/shop/p/g915-x-tkl-wireless":"https://www.keychron.com/products/keychron-q1-max-qmk-via-wireless-custom-mechanical-keyboard";
+           const button=name=>page.getByRole("button",{name,exact:true}),denied=visibleText("No supported product label was recognized. Your photo and caption are unchanged.");
+           const original=await labelBytes(["WEEKEND","PHOTO WALK"]);await pickPhoto(original,"fixture-typed-peripheral.png");await denied.waitFor();
+           assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);assert.equal(publishWrites,0);
+           await brand.fill(maker);await button("Brand suggestion: "+maker).press("Enter");
+           const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});
+           await search.fill(wrongModel);await visibleText("No matching products for "+maker+". You can still post.").waitFor();
+-          const choose=async name=>{const code=sourceOn||name===model?name:null;await search.fill(code??name);await button("Product suggestion: "+name+(code?", "+code:"")).press("Enter");await visibleText("Electronics · Filled from the product").waitFor();};
++          const choose=async name=>{const code=isLogitech||sourceOn||name===model?name:null;await search.fill(code??name);await button("Product suggestion: "+name+(code?", "+code:"")).press("Enter");await visibleText("Electronics · Filled from the product").waitFor();};
+           await choose(alternate);await button("Change selected product").press("Enter");await choose(model);
+           await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
+           const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}),add=button("Add official product page"),replace=button("Replace with current official product page");
+@@ -19417,10 +19417,12 @@ test(discoveryPhotoRecovery
+             await select(alternate);assert.equal(await link.inputValue(),expectedSource);
+             await visibleText("This official page may describe a different item. Review or remove it before posting.").waitFor();await replace.press("Enter");assert.equal(await link.inputValue(),alternateSource);
+             await link.fill("https://example.invalid/creator-peripheral-source");await select(model);assert.equal(await link.inputValue(),"https://example.invalid/creator-peripheral-source");assert.equal(await replace.count(),0);assert.equal(await add.count(),0);
+-            await button("Remove source link").press("Enter");assert.equal(await link.inputValue(),"");await add.press("Enter");assert.equal(await link.inputValue(),expectedSource);
++            await button("Remove source link").press("Enter");assert.equal(await link.inputValue(),"");
++            if(isLogitech){await select("PRO X Superlight 2");assert.equal(await add.count(),0);assert.equal(await link.inputValue(),"");await select(model);}
++            await add.press("Enter");assert.equal(await link.inputValue(),expectedSource);
+           }else assert.equal(await add.count(),0);
+           assert.equal(await caption.inputValue(),postTitle);assert.equal(await brand.inputValue(),maker);assert.equal(publishWrites,0);
+-          await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,model,{id:null,category:"electronics",creatorDepartment:sourceOn?"Computers":"Gaming",creatorLeaf:sourceOn?"Keyboards":"Mice",...(sourceOn?{url:expectedSource,sourceAttempt:true}:{})});
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,model,{id:null,category:"electronics",creatorDepartment:sourceOn&&!isLogitech?"Computers":"Gaming",creatorLeaf:sourceOn?"Keyboards":"Mice",...(sourceOn?{url:expectedSource,sourceAttempt:true}:{})});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
+         if(["lens-tamron-source","lens-sigma-off"].includes(knownBrandMode)){
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index 86f3825..ffeba7c 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -7,8 +7,8 @@ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,476);
+- assert.equal(new Set(rows.map(r=>r.url)).size,476);
++ assert.equal(rows.length,482);
++ assert.equal(new Set(rows.map(r=>r.url)).size,482);
+  for(const r of rows){
+    const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="accessories"||r.category==="shoes"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"||r.brand==="valve"||r.brand==="steelcase"||r.brand==="coleman"||r.brand==="msr"||r.brand==="sigma"||r.brand==="tamron"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index a34a3d6..f99e850 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1626,7 +1626,7 @@ test("legacy direct receipt scenarios keep display rank off but exercise actual
+ });
+ 
+ test("peripheral creator-viewer routes isolate source flags and browser",()=>{
+- for(const [name,mode,source,w] of [["keychronPeripheralCreatorViewerSourceOn","peripheral-keychron-source","peripheral-source",undefined],["webkitRazerPeripheralCreatorViewerSourceOff","peripheral-razer-off",undefined,"1"]]){
++ for(const [name,mode,source,w] of [["keychronPeripheralCreatorViewerSourceOn","peripheral-keychron-source","peripheral-source",undefined],["webkitRazerPeripheralCreatorViewerSourceOff","peripheral-razer-off",undefined,"1"],["logitechPeripheralCreatorViewerSourceOn","peripheral-logitech-source","peripheral-source",undefined],["webkitLogitechPeripheralCreatorViewerSourceOff","peripheral-logitech-off",undefined,"1"]]){
+   const env=environmentForCheck({SUPABASE_ACCESS_TOKEN:"fixture-forbidden",EXPO_PUBLIC_SUPABASE_URL:"not-for-tests"},name);
+   assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);assert.equal(env.PENCHANT_SMOKE_KNOWN_PRINTED_BRAND,mode);assert.equal(env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES,source);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,w);
+   assert.equal(env.PENCHANT_SMOKE_LOCAL_WEB_LABEL,"1");assert.equal(env.PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY,"1");assert.equal(env.PENCHANT_SMOKE_ACCOUNT_GATE,"1");
+diff --git a/scripts/test-reviewed-logitech-desktop.mjs b/scripts/test-reviewed-logitech-desktop.mjs
+new file mode 100644
+index 0000000..ae8a44b
+--- /dev/null
++++ b/scripts/test-reviewed-logitech-desktop.mjs
+@@ -0,0 +1,55 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import logitech from "../catalog-data/electronics/logitech.json" with {type:"json"};
++import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import {officialProductSource,reviewedSourceForDifferentProduct} from "../lib/officialProductSource.ts";
++import {creatorTaggedFitnessRows,creatorTaggedFitnessPhotos,chooseCreatorTaggedFitnessStep} from "../lib/creatorTaggedFitnessBrowse.ts";
++import {creatorLabelRelatedPhotos} from "../lib/creatorLabelRelatedPhotos.ts";
++import {rankUploadProductSuggestions,indexUploadStarterProducts,mergeLegacyUploadProductSuggestions} from "../lib/uploadProductSuggestionRank.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++const b={id:null,slug:"logitech",name:"Logitech"};
++const bySlug=Object.fromEntries(logitech.products.map(p=>[p.slug,p]));
++const reviewed=logitech.products.filter(p=>p.source?.type==="manufacturer");
++const fromStarter=r=>({id:null,key:r.slug,name:r.name,model:r.model,category:r.category});
++const starter=indexUploadStarterProducts(products);
++const asStarter=slug=>fromStarter(products.find(p=>p.slug===slug));
++test("legacy Logitech classification is corrected without merging distinct slugs or endorsing unverified SKU fields",()=>{
++ assert.equal(logitech.products.length,11);
++ assert.deepEqual(logitech.families.find(f=>f.slug==="mx").subcategoryPath,["computers"]);
++ for(const [slug,leaf,model] of [["logitech-mx-master-3s","mice","910-005694"],["logitech-mx-keys-mini","keyboards","920-010720"],["logitech-pop-keys","keyboards","920-011241"]]){
++  const p=bySlug[slug];assert.deepEqual(p.subcategoryPath,["computers",leaf]);assert.equal(p.modelNumber,model);assert.equal(p.source,undefined);assert.equal(officialProductSource(b,asStarter(slug)),null);
++ }
++ for(const slug of ["logitech-g-pro-x-superlight-2","logitech-pro-x-superlight-2"]){
++  const p=bySlug[slug];assert.deepEqual(p.subcategoryPath,["gaming","gaming-mice"]);assert.equal(p.source,undefined);assert.equal(officialProductSource(b,asStarter(slug)),null);
++ }
++ assert.deepEqual(bySlug["logitech-g915"].aliases,["Logitech G915"]);
++ assert.ok(bySlug["logitech-g915-tkl"]);assert.ok(bySlug["logitech-g915"].slug!==bySlug["logitech-g915-tkl"].slug);
++});
++test("six reviewed exact parent options never imply package, SKU, variant or canonical identity",()=>{
++ assert.equal(reviewed.length,6);assert.equal(new Set(reviewed.map(p=>p.source.url)).size,6);
++ for(const p of reviewed){
++  assert.deepEqual(p.variants,[]);assert.equal(p.source.market,"US");assert.equal(p.source.scope,"manufacturer-family-page");
++  assert.deepEqual(p.subcategoryPath,logitech.families.find(f=>f.slug===p.family).subcategoryPath);
++  const pick=asStarter(p.slug);assert.equal(officialProductSource(b,pick),p.source.url);
++  for(const candidate of [{...pick,name:p.name+" Bundle"},{...pick,model:"SKU-unknown"},{...pick,id:"93720000-0000-4000-8000-000000000001"},{...pick,barcodeVariant:{id:"fixture",name:"switch"}},{...pick,key:"wrong-key"}])assert.equal(officialProductSource(b,candidate),null);
++  assert.equal(officialProductSource({...b,name:"Logitech G"},pick),null);
++  assert.equal(rankUploadProductSuggestions({brand:"logitech",term:p.name,live:[],starter,fromStarter})[0].key,p.slug);
++  assert.ok(mergeLegacyUploadProductSuggestions({brand:"logitech",term:p.name,live:[],starter:products,fromStarter}).some(x=>x.key===p.slug));
++  assert.equal(localAutomaticLabelPick([{text:"LOGITECH",confidence:.99},{text:p.name.toUpperCase(),confidence:.99}]),null);
++ }
++ assert.equal(reviewedSourceForDifferentProduct(bySlug["logitech-g915"].source.url,bySlug["logitech-g915-tkl"].source.url),true);
++});
++const id=n=>"93720000-0000-4000-8000-"+String(n).padStart(12,"0");
++const photo=(n,product_label,extra={})=>({id:id(n),title:"Synthetic creator photo",brand:"Logitech",product_label,category:"electronics",user_id:id(900),price:null,url:null,image_url:"https://fixture.invalid/photo-"+n+".jpg",catalog_product_id:null,catalog_variant_id:null,created_at:"2026-12-28T00:00:00Z",moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++test("only six independently reviewed creator labels participate in exact photo funnels and related photos",()=>{
++ const photos=reviewed.map((p,i)=>photo(i+1,p.name)),bad=[photo(20,"PRO X Superlight 2"),photo(21,"G Pro X Superlight 2"),photo(22,"MX Keys Mini"),photo(23,"MX Master 3S"),photo(24,"POP Keys"),photo(25,"G915 TKL Bundle"),photo(26,"G915",{catalog_product_id:id(800)}),photo(27,"G915",{brand:"Other"}),photo(28,"G915",{moderation:{product_id:id(28),status:"approved",is_hidden:true,is_blurred:false}})];
++ const all=[...photos,...bad],rows=creatorTaggedFitnessRows(all,new Set(all.map(p=>p.id)),new Map(),true,"electronics");
++ assert.deepEqual(rows.map(r=>r.photo.id),photos.map(p=>p.id));
++ let selection=chooseCreatorTaggedFitnessStep(rows,{},"gaming");selection=chooseCreatorTaggedFitnessStep(rows,selection,"gaming-keyboards");
++ assert.equal(creatorTaggedFitnessPhotos(rows,selection).length,4);
++ selection=chooseCreatorTaggedFitnessStep(rows,selection,"logitech");selection=chooseCreatorTaggedFitnessStep(rows,selection,"logitech-g915-tkl");
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,selection),[photos.find(p=>p.product_label==="G915 TKL")]);
++ assert.equal(creatorTaggedFitnessPhotos(rows,{department:"gaming",equipment:"gaming-mice"}).length,2);
++ const same=photo(30,"G915"),other=photos.find(p=>p.product_label==="G915 TKL");
++ assert.deepEqual(creatorLabelRelatedPhotos(photos[0],[same,other,...bad],new Set(),()=>true,null,true,false,true),[same]);
++});
