@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 296,
+    "name": "Verify complete source-bound creator contact review and photo-led core regression",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/creator-draft-contact-safari-review\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"8e1cb61869de49c9bef9a02aeeebf8cef565d2fb\" and m[\"baseSource\"]==\"2d508fe2a98e4c59dd94847f8d261888df1ca891\"\nassert m[\"baseOverlaySha256\"]==\"13c964e4dbf2a2951bb4e6553ab810d3bb365d600e0375f963d780f8c8eccb00\"\nassert len(m[\"files\"])==4 and sha(patch)==m[\"patchSha256\"]==\"cb4166a8ac3042f73162e54a6a0c9e57f763c7c1b5e8c141d050ae67c8d2ff97\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact complete source-bound creator contact review and photo-led core regression overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "58c8f0cc22cd2a5cfe67ebde0e39220f95c96f88806163ca639748ab9f86deb2"
+  }
+]

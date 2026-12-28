@@ -1,0 +1,70 @@
+diff --git a/docs/creator-draft-contact-review.md b/docs/creator-draft-contact-review.md
+new file mode 100644
+index 00000000..1029f24d
+--- /dev/null
++++ b/docs/creator-draft-contact-review.md
+@@ -0,0 +1,7 @@
++# Creator optional detail contact review
++
++Creator-selected text suggestions, catalog choices and optional destination links are user decisions, not standing authorization to update a later draft. A physical contact is bound to the current opaque selection receipt and exact presented identity. Changing the credential, selected photo, relevant draft content, settled catalog response or route retires the prior contact. The web capture rejects a delayed compatibility click; native source uses the same scope and contact policy. A fresh intentional tap or accessible keyboard activation remains valid.
++
++The optional caption hint never replaces a creator-entered product name. A typed search does not become a public label until deliberately copied; a linked maker/product must remain the exact current choice. A source is only a convenience link, never automatic acceptance, purchase, or measured retailer traffic. Add, replace and remove are distinct intentions. Manual link content survives a stale contact.
++
++Review the `creatorDraftContactSafariReview` profile against the exact source revision. It requires 19 named desktop browser checks, one authorized metadata attestation and distinct physical Safari observations. A browser-only pass is not physical iPhone proof. The blank plan remains blocked until independent actual evidence is supplied. Do not enable a hosted flag or apply any database change as part of this local check. No real photo, account or retailer request is needed to verify the isolated tests.
+diff --git a/scripts/assess-pilot-flag-plan.mjs b/scripts/assess-pilot-flag-plan.mjs
+index 25aede87..8707536c 100644
+--- a/scripts/assess-pilot-flag-plan.mjs
++++ b/scripts/assess-pilot-flag-plan.mjs
+@@ -273,6 +273,9 @@ export const featurePlan=Object.freeze({
+   localReviewedFoodBarcode:{flags:[...composer,f("LOCAL_WEB_RETAIL_BARCODE"),f("INDEXED_VARIANT_BARCODE"),f("LOCAL_REVIEWED_FOOD_BARCODE")],platforms:["web"],meta:["retail_barcode_catalog_index_verified","retail_barcode_variant_indexes_verified"],check:"Physical Safari: all four exact indexes return no match for a known local package; explicit unlinked starter review only. A live match wins; outage, ambiguity, invalid or unknown codes never offer a local suggestion. Off unchanged."},
+   indexedVariantBarcode:{flags:[...composer,f("INDEXED_VARIANT_BARCODE")],meta:["retail_barcode_catalog_index_verified","retail_barcode_variant_indexes_verified"],check:"Exact code lookup checks both product and variant indexes; conflicting parents or pack sizes are not a match. Verify the selected variant receipt, with no retailer link inferred."},
+   reviewedSnackLabels:{flags:[...label,f("LOCAL_SNACK_LABEL_REVIEW")],platforms:["web"],check:"Physical Safari: exact visible snack maker and distinctive label proposed for explicit review only; more than one product, incomplete flavor, conflicting variant and low confidence abstain. No inferred package size, canonical ID or URL."},
++  creatorDraftContactSafariReview:{flags:[...composer,f("PHOTO_PRODUCT_LABEL"),f("EXACT_BRAND_SUGGESTION_RANK"),f("PRODUCT_SUGGESTION_RANK"),f("OFFICIAL_PRODUCT_SOURCE")],platforms:["web"],
++    meta:["creator_product_label_metadata_ready"],
++    check:"Separately authorized physical Safari creator rehearsal: hold a caption, manual name, linked maker, linked product, add/replace/remove source; refresh credential or edit the draft before release. Retired contact and late compatibility click do not change the draft or select another row; fresh keyboard and tap work. Original photo/caption and deliberate manual source stay unchanged until explicit acceptance. Verify distinct returning viewer and optional source on/off; no real retailer-confirmed visit, billing, automatic fill, or deployment."},
+   workshopStorageSafariCreatorReview:{flags:[...categoryContinuation,f("PHOTO_PRODUCT_LABEL"),f("CREATOR_TAGGED_WORKSHOP_BROWSE"),f("LOCAL_KNOWN_BRAND_REVIEW"),f("LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW"),f("LOCAL_WEAK_REVIEWED_MAKER_GUIDANCE"),f("OFFICIAL_PRODUCT_SOURCE"),f("PRODUCT_SUGGESTION_RANK")],platforms:["web"],
+     web:[f("LOCAL_WEB_LABEL"),f("LOCAL_WEB_LABEL_AUTO_PHOTO")],meta:["creator_product_label_metadata_ready"],
+     check:"Separately authorized disposable physical Safari build: complete manufacturer name proposes maker only; weak, generic or competing labels never automatically fill. Confirm each maker and complete parent manually, preserve original photo and caption, distinguish shared standard and ESD numbers, do not infer ESD properties or model, explicitly add or replace optional source only, confirm returning viewer and feature-off. No live change or automatic acceptance."},
+diff --git a/scripts/assess-private-pilot-evidence.mjs b/scripts/assess-private-pilot-evidence.mjs
+index 45da545c..37d074f1 100644
+--- a/scripts/assess-private-pilot-evidence.mjs
++++ b/scripts/assess-private-pilot-evidence.mjs
+@@ -120,6 +120,11 @@ export const reviewProfiles=Object.freeze({
+   ninjaHomeCreatorJourney:{features:["creatorTaggedHome","creatorManufacturerModel","creatorHomeCollection"],groups:[],suites:["manufacturerNinjaAirFryerCreatorJourney","manufacturerNinjaFrozenTreatCollectionJourney"],
+     nativeSources:["app/(tabs)/upload.tsx","components/TaggedUploadFields.tsx","lib/reviewedManufacturerModelText.ts","lib/uploadCatalog.ts","app/category/[category].tsx","lib/creatorTaggedFitnessBrowse.ts","hooks/useDiscoveryCatalogPages.ts","lib/olderPublicPhotoLabelHydration.ts","lib/photoProductLabel.ts","app/[id].tsx","components/ProductGrid.tsx","components/FeedSavedPhotoOrganizer.tsx","components/ProfileCollections.tsx","lib/privateCollectionDrop.ts"],device:["physicalNinjaLocalModelConfirmation","physicalNinjaCreatorCategoryViewer","physicalCreatorHomeCollectionHoldDragAndLike","physicalCreatorHomeCollectionAccountIsolation"],nativeDevice:["nativeVisionSwiftCompiledAndLinked","nativeVisionModuleInstalled"]},
+   collectionOverview:{features:["collectionOverview"],groups:[],suites:["collectionOverviewOn","collectionOverviewOff","collectionOverviewGestureJourney"],nativeSources:["components/ProfileCollections.tsx","components/CollectionOverview.tsx","components/SavedListControls.tsx","hooks/useOlderCollectionPhotos.ts","lib/collectionOverview.ts","lib/ownerBoundPhotoRead.ts","lib/feedPagePresentation.ts","app/(tabs)/profile.tsx"],device:["physicalCollectionOverviewCovers","physicalCollectionOverviewOlderAndAccount","physicalCollectionOverviewOff"]},
++  creatorDraftContactSafariReview:{features:["creatorDraftContactSafariReview"],groups:[],
++    suites:["optionalCaptionChoiceRetiredContact","webkitOptionalCaptionChoiceRetiredContact","optionalProductNameChoiceRetiredContact","webkitOptionalProductNameChoiceRetiredContact","linkedBrandChoiceRetiredContact","webkitLinkedBrandChoiceRetiredContact","linkedProductChoiceRetiredContact","webkitLinkedProductChoiceRetiredContact","officialSourceAddRetiredContact","webkitOfficialSourceAddRetiredContact","officialSourceReplaceRetiredContact","webkitOfficialSourceReplaceRetiredContact","manualSourceRemoveRetiredContact","webkitManualSourceRemoveRetiredContact","webkitManualSourceRemoveRetiredContactOff","officialProductSourceExplicitPublish","webkitParityOfficialProductSourceExplicitPublish","manualProductNameHandoff","webkitParityManualProductNameHandoff"],
++    nativeSources:[],
++    device:["physicalCreatorCaptionChoiceRetirement","physicalCreatorTypedNameChoiceRetirement","physicalCreatorMakerAndProductContactRetirement","physicalCreatorSourceAddReplaceRemoveRetirement","physicalCreatorManualLinkAndPhotoPreservation","physicalCreatorFreshTapAndKeyboard","physicalCreatorViewerSafeLinkAndOff"],
++    webDevice:["physicalCreatorSafariCredentialAndTouch"]},
+   workshopStorageSafariCreatorReview:{features:["workshopStorageSafariCreatorReview"],groups:[],
+     suites:["gladiatorPrintedMakerCreatorOn","gladiatorPrintedMakerCreatorOff","webkitAkroMilsWeakMakerCreatorOn","webkitAkroMilsWeakMakerCreatorOff","gladiatorWorkbenchCreatorOfficialSource","gladiatorWorkbenchCreatorViewer","webkitAkroMilsBinCreatorOfficialSource","webkitAkroMilsBinCreatorViewer"],
+     nativeSources:[],
+diff --git a/scripts/test-assess-private-pilot-evidence.mjs b/scripts/test-assess-private-pilot-evidence.mjs
+index 7852f346..c08c42f7 100644
+--- a/scripts/test-assess-private-pilot-evidence.mjs
++++ b/scripts/test-assess-private-pilot-evidence.mjs
+@@ -1712,3 +1712,22 @@ test("workshop storage Safari profile requires exact manual recognition, source
+  assert.equal(browserOnly.browserGate.passed,true);assert.equal(browserOnly.state,"review-blocked");assert.equal(browserOnly.deploymentAuthorized,false);
+  for(const platform of ["ios","android"]){const r=assessPrivatePilotEvidence({...options,platform});assert.equal(r.state,"platform-incompatible");assert.equal(r.deploymentAuthorized,false);}
+ });
++
++
++test("creator contact Safari review needs all exact text, catalog and outbound link checks plus physical and metadata evidence",()=>{
++ const options={...opts,platform:"web",profiles:["creatorDraftContactSafariReview"]};
++ const web=assessPrivatePilotEvidence(options);
++ assert.equal(web.state,"review-blocked");assert.equal(web.deploymentAuthorized,false);assert.equal(web.physicalDeviceIndependentlyVerified,false);
++ assert.equal(web.next.browserSuites.length,19);assert.deepEqual(web.next.metadata,["creator_product_label_metadata_ready"]);
++ assert.ok(web.next.browserSuites.includes("webkitManualSourceRemoveRetiredContactOff"));assert.ok(web.next.browserSuites.includes("webkitParityOfficialProductSourceExplicitPublish"));
++ for(const k of ["REQUIRE_APP_ACCOUNT","TAGGED_COMPOSER","PHOTO_PRODUCT_LABEL","OFFICIAL_PRODUCT_SOURCE","EXACT_BRAND_SUGGESTION_RANK","PRODUCT_SUGGESTION_RANK"])assert.ok(web.plan.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_"+k));
++ for(const k of ["LOCAL_WEB_LABEL_AUTO_FILL","LOCAL_IOS_VISION_AUTO_FILL","LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW","PRIVATE_CLOUD_COLLECTIONS","REVIEWED_VIEWER_PHOTOS"])assert.ok(!web.plan.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_"+k));
++ assert.ok(web.next.physicalDevice.includes("physicalCreatorSafariCredentialAndTouch"));assert.ok(web.next.physicalDevice.includes("physicalCreatorManualLinkAndPhotoPreservation"));
++ assert.ok(Object.values(web.blankAttestationTemplates.device.checks).every(v=>v===null));
++ assert.ok(Object.values(web.blankAttestationTemplates.metadata.checks).every(v=>v===null));
++ const browserOnly=assessPrivatePilotEvidence({...options,browserFiles:[browser(web.next.browserSuites)]});
++ assert.equal(browserOnly.browserGate.passed,true);assert.equal(browserOnly.state,"review-blocked");assert.equal(browserOnly.deploymentAuthorized,false);
++ const missing=assessPrivatePilotEvidence({...options,browserFiles:[browser(web.next.browserSuites.filter(x=>x!=="webkitManualSourceRemoveRetiredContactOff"))]});
++ assert.equal(missing.browserGate.passed,false);assert.equal(missing.deploymentAuthorized,false);
++ for(const platform of ["ios","android"]){const r=assessPrivatePilotEvidence({...options,platform});assert.equal(r.state,"platform-incompatible");assert.equal(r.deploymentAuthorized,false);}
++});
