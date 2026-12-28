@@ -1,0 +1,124 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index 9052daf5..ed748555 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -223,7 +223,7 @@ function SignedInUpload() {
+   const uncertainOwnerRef = useRef<string | null>(null);
+   const ownerId = session?.user.id;
+   const [publishReview, setPublishReview] = useState<{ ownerId: string; canFind: boolean; restored?: true } | null>(null);
+-  const uncertainPhoto = useRef<{ ownerId: string; url: string } | null>(null);
++  const uncertainPhoto = useRef<{ ownerId: string; url: string; submittedCaption: string } | null>(null);
+   const [restoringPublishReview, setRestoringPublishReview] = useState(Boolean(PUBLISH_REVIEW_STORE));
+   const [publishReviewStoreFailed, setPublishReviewStoreFailed] = useState(false);
+   const activeReceiptRead = useRef<symbol | null>(null);
+@@ -1244,7 +1244,7 @@ function SignedInUpload() {
+       } else if (step === "insert" && !listingInsertWasRejected(error) && !missingCreatorFashionDetailsColumn(error)&&!missingPhotoProductLabelColumn(error)) {
+         if (currentOwnerId.current !== session.user.id) return;
+         uncertainOwnerRef.current = session.user.id;
+-        uncertainPhoto.current = attemptImageUrl ? { ownerId: session.user.id, url: attemptImageUrl } : null;
++        uncertainPhoto.current = attemptImageUrl ? { ownerId: session.user.id, url: attemptImageUrl, submittedCaption: listing.title } : null;
+         setReceiptReview(null);
+         setPublishReview({ ownerId: session.user.id, canFind: !!attemptImageUrl });
+         setSubmitError("Couldn’t confirm whether your post was published. Check your profile before posting again.");
+@@ -2484,15 +2484,19 @@ function SignedInUpload() {
+                     <Text style={themedText(styles.reviewLink)}>Keep this draft</Text>
+                   </TouchableOpacity>
+                   <TouchableOpacity accessibilityRole="button" style={styles.reviewButton} onPress={() => {
++                    // A creator may have edited the draft while the first
++                    // write was unconfirmed. Only the captured submitted
++                    // caption can count as the recovered post's backup.
++                    const recoveredAttempt = recoveredEarlierPost ? uncertainPhoto.current : null;
+                     clearPublishReview();
+                     setSubmitError(null);
+                     nextDraftFocus.current = "photo";
+                     resetListingDraft();
+                     if (recoveredEarlierPost) {
+-                      if (CAPTION_BACKUP_STORE && ownerId && currentOwnerId.current === ownerId) {
++                      if (CAPTION_BACKUP_STORE && ownerId && recoveredAttempt?.ownerId === ownerId && currentOwnerId.current === ownerId) {
+                         // The store serializes this comparison with its next read.
+                         // Preserve a different local caption saved by this owner.
+-                        void CAPTION_BACKUP_STORE.clearIfPublished(ownerId, title).catch(() => {});
++                        void CAPTION_BACKUP_STORE.clearIfPublished(ownerId, recoveredAttempt.submittedCaption).catch(() => {});
+                         setCaptionBackupRevision((revision) => revision + 1);
+                       }
+                       // The write may have committed before confirmation arrived.
+diff --git a/scripts/fixtures/studio-publish-receipt-deadline.mjs b/scripts/fixtures/studio-publish-receipt-deadline.mjs
+index dab5aa7f..e672964f 100644
+--- a/scripts/fixtures/studio-publish-receipt-deadline.mjs
++++ b/scripts/fixtures/studio-publish-receipt-deadline.mjs
+@@ -208,7 +208,7 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
+     }
+     const differentBackup = "A separate caption I saved on this device";
+     if (backupVariant) {
+-      await draft.fill(backupVariant === "different" ? differentBackup : title);
++      await draft.fill(["matching", "matching-after-edit"].includes(backupVariant) ? title : differentBackup);
+       await activate(button("Save caption on this phone"));
+       await text("Caption saved on this phone.").waitFor();
+     }
+@@ -470,12 +470,21 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
+     if (touch) assert.ok(await page.evaluate(() => window.fixtureReceiptTouches) >= (touchReviewPrompt ? 8 : readTrouble ? 5 : 3),
+       "the pending receipt path used touches, not just keyboard activation");
+     if (startAnother) {
++      // The unresolved post is the original exact photo/caption. An edit
++      // to the still-local draft is not the caption that was published.
++      const draftAtRecovery = ["edited-after-receipt", "matching-after-edit"].includes(backupVariant) ? differentBackup : title;
++      if (draftAtRecovery !== title) {
++        await draft.fill(differentBackup);
++        assert.equal(await draft.inputValue(), differentBackup);
++        assert.equal(listing.title, title);
++        assert.equal(await button("Publish to Feed").isDisabled(), true);
++      }
+       await activate(button("Start another post"));
+       await text("Start a new photo draft?").waitFor();
+       await text("This clears the draft on this device. Your earlier post stays as it is.").waitFor();
+-      assert.equal(await draft.inputValue(), title);
++      assert.equal(await draft.inputValue(), draftAtRecovery);
+       await activate(button("Keep this draft"));
+-      assert.equal(await draft.inputValue(), title);
++      assert.equal(await draft.inputValue(), draftAtRecovery);
+       if (backupVariant) {
+         assert.equal(await button("Remove saved caption").isVisible(), true);
+       }
+@@ -494,12 +503,12 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
+       assert.equal(await text("Photo Ready").count(), 0);
+       assert.equal(await button("View earlier post").count(), 0);
+       assert.deepEqual({ uploads, insertAttempts, editAttempts, reviews }, { uploads: 1, insertAttempts: 1, editAttempts: 0, reviews: 0 });
+-      if (backupVariant === "matching") {
++      if (["matching", "matching-after-edit"].includes(backupVariant)) {
+         await page.waitForFunction((owner) =>
+           window.sessionStorage.getItem("penchant.caption-draft.v1." + owner) === null, commerceCreatorId);
+         assert.equal(await button("Restore saved caption").count(), 0);
+       }
+-      if (backupVariant === "different") {
++      if (backupVariant === "different" || backupVariant === "edited-after-receipt") {
+         await activate(button("Restore saved caption"));
+         assert.equal(await draft.inputValue(), differentBackup);
+         assert.equal(await text("Photo Ready").count(), 0);
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 527f7a3c..3c0e9f3c 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1727,6 +1727,10 @@ const baseSuites = Object.freeze({
+   touchStudioFreshDraftAfterReceipt: { PENCHANT_SMOKE_STUDIO_PUBLISH_RECEIPT_DEADLINE: "1", PENCHANT_SMOKE_STUDIO_TOUCH_RECEIPT: "1", PENCHANT_SMOKE_STUDIO_FRESH_DRAFT_AFTER_RECEIPT: "1", PENCHANT_SMOKE_STUDIO_RECEIPT_LOOP: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "publish-deadline", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   studioClearsRecoveredCaptionBackup: { PENCHANT_SMOKE_STUDIO_PUBLISH_RECEIPT_DEADLINE: "1", PENCHANT_SMOKE_STUDIO_FRESH_DRAFT_AFTER_RECEIPT: "1", PENCHANT_SMOKE_STUDIO_RECOVERED_CAPTION_BACKUP: "matching", PENCHANT_SMOKE_TAGGED_COMPOSER: "publish-deadline", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   studioRetainsDifferentCaptionBackup: { PENCHANT_SMOKE_STUDIO_PUBLISH_RECEIPT_DEADLINE: "1", PENCHANT_SMOKE_STUDIO_FRESH_DRAFT_AFTER_RECEIPT: "1", PENCHANT_SMOKE_STUDIO_RECOVERED_CAPTION_BACKUP: "different", PENCHANT_SMOKE_TAGGED_COMPOSER: "publish-deadline", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  studioRetainsEditedRecoveredCaptionBackup: { PENCHANT_SMOKE_STUDIO_PUBLISH_RECEIPT_DEADLINE: "1", PENCHANT_SMOKE_STUDIO_FRESH_DRAFT_AFTER_RECEIPT: "1", PENCHANT_SMOKE_STUDIO_RECOVERED_CAPTION_BACKUP: "edited-after-receipt", PENCHANT_SMOKE_TAGGED_COMPOSER: "publish-deadline", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  webkitStudioRetainsEditedRecoveredCaptionBackup: { PENCHANT_SMOKE_STUDIO_PUBLISH_RECEIPT_DEADLINE: "1", PENCHANT_SMOKE_STUDIO_FRESH_DRAFT_AFTER_RECEIPT: "1", PENCHANT_SMOKE_STUDIO_RECOVERED_CAPTION_BACKUP: "edited-after-receipt", PENCHANT_SMOKE_TAGGED_COMPOSER: "publish-deadline", PENCHANT_SMOKE_WEBKIT_APP: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  studioClearsMatchingRecoveredCaptionAfterEdit: { PENCHANT_SMOKE_STUDIO_PUBLISH_RECEIPT_DEADLINE: "1", PENCHANT_SMOKE_STUDIO_FRESH_DRAFT_AFTER_RECEIPT: "1", PENCHANT_SMOKE_STUDIO_RECOVERED_CAPTION_BACKUP: "matching-after-edit", PENCHANT_SMOKE_TAGGED_COMPOSER: "publish-deadline", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  webkitStudioClearsMatchingRecoveredCaptionAfterEdit: { PENCHANT_SMOKE_STUDIO_PUBLISH_RECEIPT_DEADLINE: "1", PENCHANT_SMOKE_STUDIO_FRESH_DRAFT_AFTER_RECEIPT: "1", PENCHANT_SMOKE_STUDIO_RECOVERED_CAPTION_BACKUP: "matching-after-edit", PENCHANT_SMOKE_TAGGED_COMPOSER: "publish-deadline", PENCHANT_SMOKE_WEBKIT_APP: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   keyboardStudioRecoveryJourney: { PENCHANT_SMOKE_STUDIO_PUBLISH_RECEIPT_DEADLINE: "1", PENCHANT_SMOKE_STUDIO_RECEIPT_READ_TROUBLE: "1", PENCHANT_SMOKE_STUDIO_RECEIPT_FOCUS: "1", PENCHANT_SMOKE_STUDIO_FRESH_DRAFT_AFTER_RECEIPT: "1", PENCHANT_SMOKE_STUDIO_RECEIPT_LOOP: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "publish-deadline", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   touchStudioReceiptCheckRecovery: { PENCHANT_SMOKE_STUDIO_PUBLISH_RECEIPT_DEADLINE: "1", PENCHANT_SMOKE_STUDIO_TOUCH_RECEIPT: "1", PENCHANT_SMOKE_STUDIO_RECEIPT_READ_TROUBLE: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "publish-deadline", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   touchStudioPublishReceiptDeadline: { PENCHANT_SMOKE_STUDIO_PUBLISH_RECEIPT_DEADLINE: "1", PENCHANT_SMOKE_STUDIO_TOUCH_RECEIPT: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "publish-deadline", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 9f935695..421fa6bf 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -889,7 +889,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(["ordered","variant-local-auto","variant-local-expanded-auto","variant-local-sports-auto","variant-local-water-auto","variant-local-coffee-auto","variant-local-edge-auto"].includes(webRetailBarcodeMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_WEB_RETAIL_BARCODE_AUTO_PHOTO:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_AUTOMATIC_BARCODE?{EXPO_PUBLIC_PENCHANT_LOCAL_RETAIL_BARCODE_AUTO_PHOTO:"1"}:{}),
+       ...(captionAfterUnreadableBarcode || ["photo-barcode", "photo-barcode-brand", "photo-barcode-label", "photo-barcode-label-retry", "photo-barcode-label-retry-viewer", "photo-barcode-label-retry-source", "photo-barcode-label-retry-size-viewer", "photo-barcode-label-retry-size-touch", "photo-barcode-viewer", "photo-scan-boundary", "separate-label-session-boundary"].includes(taggedComposer) ? { EXPO_PUBLIC_PENCHANT_RETAIL_BARCODE_FIXTURE: "1" } : {}),
+-      ...(deletedDeviceSmoke || taggedComposer === "caption-backup" || ["matching", "different"].includes(process.env.PENCHANT_SMOKE_STUDIO_RECOVERED_CAPTION_BACKUP) ? { EXPO_PUBLIC_PENCHANT_CAPTION_BACKUP_FIXTURE: "1" } : {}),
++      ...(deletedDeviceSmoke || taggedComposer === "caption-backup" || ["matching", "different", "edited-after-receipt", "matching-after-edit"].includes(process.env.PENCHANT_SMOKE_STUDIO_RECOVERED_CAPTION_BACKUP) ? { EXPO_PUBLIC_PENCHANT_CAPTION_BACKUP_FIXTURE: "1" } : {}),
+       ...(deletedDeviceSmoke || studioReceiptRestartReview || studioReceiptFreshReview || studioRestartDuringWrite || process.env.PENCHANT_SMOKE_PROBE_DEFINITE_TAG_MARKER === "1" ? { EXPO_PUBLIC_PENCHANT_PUBLISH_REVIEW_FIXTURE: "1" } : {}),
+       ...(stagingIndicatorSmoke ? { EXPO_PUBLIC_PENCHANT_PILOT_LAUNCH_SOURCE: "clean:0123456789ab" } : {}),
+       ...(stagedWebJpegDerivative ? { EXPO_PUBLIC_PENCHANT_STAGING_WEB_JPEG_DERIVATIVE: "1" } : {}),

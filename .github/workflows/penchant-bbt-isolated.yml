@@ -22,14 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Bounded Ledger draft cap Chromium
+          - group: Recovered post caption and local backup Chromium
             engine: chromium
             mode: app
-            suites: --suite ledgerEditedRetryCap
-          - group: Bounded Ledger draft cap WebKit
+            suites: --suite studioRetainsEditedRecoveredCaptionBackup --suite studioClearsMatchingRecoveredCaptionAfterEdit --suite studioClearsRecoveredCaptionBackup --suite studioRetainsDifferentCaptionBackup
+          - group: Recovered post caption and local backup WebKit
             engine: webkit
             mode: app
-            suites: --suite webkitLedgerEditedRetryCap
+            suites: --suite webkitStudioRetainsEditedRecoveredCaptionBackup --suite webkitStudioClearsMatchingRecoveredCaptionAfterEdit
+          - group: Recovered photo caption policy and typecheck
+            engine: none
+            mode: policy
+            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -37,11 +41,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 208 exact pinned synthetic source verifications
+      - name: Replay 209 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 dd4f9d8056afa2221c84689831917265b8915ef81472659b613385e981b438bd --count 208
+          python3 bbt-ci/replay/replay.py --sha256 aec167ffa4e7eb5557d5801667c3c87c8f7da2177194b8085b502943e8088772 --count 209
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -58,7 +62,13 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify bounded exact private feedback cap and earlier retry
+      - name: Verify private local caption and owner receipt policies
+        if: matrix.mode == 'policy'
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-device-caption-draft.mjs scripts/test-caption-backup-interaction.mjs scripts/test-device-publish-review.mjs scripts/test-owner-bound-photo-receipt.mjs scripts/test-photo-publish-receipt.mjs
+          npx --no-install tsc --noEmit
+      - name: Verify recovered original caption and backup identity
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:

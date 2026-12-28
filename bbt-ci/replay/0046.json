@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 209,
+    "name": "Verify exact recovered original published caption and separate local draft backup identity overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/recovered-publish-caption-identity\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"f7cf31cc018df29d61ee621112fa631edbab3243\" and m[\"baseSource\"]==\"703c5c6ace19f8ec439da4f927655777b156c569\"\nassert m[\"baseOverlaySha256\"]==\"0cc37a45842ab994e6fa3bc3ff63c1f24dd72ab1fa497e2a8b0c699a2b6f6733\"\nassert len(m[\"files\"])==4 and sha(patch)==m[\"patchSha256\"]==\"35def3d78b777d04249d982e4d209e124fae7dd4a29e7f4a0f317588f67a3c5d\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact recovered original published caption and separate local draft backup identity overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "346d39986aeaf8109627ae54442a5ca28f4659b3b991f6459edc0f709217d187"
+  }
+]
