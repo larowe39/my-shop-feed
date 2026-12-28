@@ -128,10 +128,10 @@ index 72f4f99..032f8c3 100644
      },
 diff --git a/docs/reviewed-meta-smart-eyewear.md b/docs/reviewed-meta-smart-eyewear.md
 new file mode 100644
-index 0000000..6dddc64
+index 0000000..833c32c
 --- /dev/null
 +++ b/docs/reviewed-meta-smart-eyewear.md
-@@ -0,0 +1,31 @@
+@@ -0,0 +1,39 @@
 +# Smart eyewear catalog identity review (2026-12-28)
 +
 +The 2021 Ray-Ban Stories and 2023 Ray-Ban Meta smart glasses are
@@ -163,6 +163,14 @@ index 0000000..6dddc64
 +Re-pinned the current 133 taxonomy paths and 110 exact reviewed Fashion
 +facets, while preserving existing byte checks and read-only boundaries.
 +Only synthetic local database rehearsals are permitted.
++
++Two other bounded read-only operator helpers shared the old Fashion SQL
++pin: the Fashion composer probe and the combined parent-catalog probe.
++Both now use the same exact 110-row source and refuse obsolete receipts;
++the separate fishing, watch and fragrance cohort remains deliberately
++unchanged (6, 7, and 7 choices). A synthetic expanded fixture contains
++six non-cohort rows and verifies those do not inflate the bounded
++results. No hosted reader was used.
 diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
 index 2211ff2..a806375 100644
 --- a/lib/creatorTaggedFitnessBrowse.ts
@@ -221,18 +229,28 @@ index 2f666e0..00b0c38 100644
    {"brand":"metabo-hpt","slug":"metabo-hpt-c10fch2","name":"C10FCH2 Compound Miter Saw","model":"C10FCH2","category":"automotive"},
    {"brand":"metabo-hpt","slug":"metabo-hpt-c12rsh2","name":"C12RSH2 Sliding Compound Miter Saw","model":"C12RSH2","category":"automotive"},
 diff --git a/scripts/README-photo-led-core-review.md b/scripts/README-photo-led-core-review.md
-index 741cb1e..cd8512e 100644
+index f3a9d27..cd8512e 100644
 --- a/scripts/README-photo-led-core-review.md
 +++ b/scripts/README-photo-led-core-review.md
-@@ -19,7 +19,7 @@ Do not paste credentials, request URLs, user IDs, photos, feedback or server log
+@@ -12,15 +12,15 @@ Do not paste credentials, request URLs, user IDs, photos, feedback or server log
+    It reads only selected schema metadata and the named product-image bucket's
+    configuration. One JSON result covers optional product-label shape, private
+    Ledger owner metadata, bucket configuration, storage policy shapes, barcode
+-   index shapes, session fence and phase-two public catalog table/column shape. Save the one result locally as JSON.
++   index shapes, session fence and phase-two public catalog table/column shape. It also reports optional private cloud collection and owner post removal metadata, not authority or rollout approval. Save the one result locally as JSON.
+    Interpret it locally with:
+    `cmd /d /c "node scripts/photo-led-core-review.mjs summarize schema < core-schema-receipt.json"`.
+ 2. Only if the separately authorized operator verifies the required catalog
     shapes (the first summary must report catalogPhaseShapeReportedReady true), use `scripts/staging/read-photo-led-core-catalog.sql`.
     It reads public catalog metadata and aggregate code counts only. One JSON
     result counts direct/variant barcode coverage and collisions, exact
--   reviewed Fashion identities, and 118 exact taxonomy paths (including Computers / Monitors, Television Models, six Home Improvement
+-   reviewed Fashion identities, and the 101 exact taxonomy paths (including
+-   depth-three paths). No public post, user, storage object or feedback row
 +   reviewed Fashion identities, and 133 exact taxonomy paths (including Wearables / Smart Glasses, Computers / Monitors, Television Models, six Home Improvement
-    leaves and depth-three paths). No public post, user, storage object or feedback row
++   leaves and depth-three paths). No public post, user, storage object or feedback row
     is read. Interpret the result locally with:
     `cmd /d /c "node scripts/photo-led-core-review.mjs summarize catalog < core-catalog-receipt.json"`.
+    If this query fails because a table is missing, run `rollback;` in the
 diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
 index a3d1a22..18aaa69 100644
 --- a/scripts/fixtures/canonical-mode-routing.mjs
@@ -322,6 +340,32 @@ index 42115e0..f921b46 100644
    webkitLogitechPeripheralCreatorViewerPrefixLegacyOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"peripheral-logitech-prefix-legacy-off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
    tamronLensCreatorViewerSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"lens-tamron-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"lens-source"},
    webkitSigmaLensCreatorViewerSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"lens-sigma-off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+diff --git a/scripts/prepare-staging-metadata-review.mjs b/scripts/prepare-staging-metadata-review.mjs
+index 8d7c0a0..5f89442 100644
+--- a/scripts/prepare-staging-metadata-review.mjs
++++ b/scripts/prepare-staging-metadata-review.mjs
+@@ -20,7 +20,7 @@ const probes=Object.freeze([
+ const ledgerOwnerProbe=Object.freeze(["ledgerOwner","read-private-ledger-owner-metadata","3536a7b260efdf5c63b2f3f24fae1fe4117b946b12d8c71d744d513bf09808fb"]);
+ const workshopProbe=Object.freeze(["reviewedWorkshopCatalog","read-workshop-catalog-facets","306364dca470a02d04b9e73314dba69289fde9af5a5ec4d3ec3fe4ca8a0dfb48"]);
+ const boschProbe=Object.freeze(["reviewedBoschCatalog","read-bosch-workshop-catalog","b065699016f91fa7d31619d3150790fad06fb2c616e61d7073be6482f0226e5a"]);
+-const fashionProbe=Object.freeze(["reviewedFashionCatalog","read-reviewed-fashion-catalog-readiness","77eca60262d6ed3a79470e8c658931a710a7dba6db6ad0ef863c2aee4bd5e64e"]);
++const fashionProbe=Object.freeze(["reviewedFashionCatalog","read-reviewed-fashion-catalog-readiness","44bc19154a3b78de59009b64e344df2b2c8eda9257bbfcb49a6819293ad47eab"]);
+ const aliasProbe=Object.freeze(["catalogAliasReceipt","read-catalog-alias-receipt-capabilities","530f4c1581654e428655a855bb0c0d782316c15fd6eaabbe26e26a8ee208ae59"]);
+ export const stagingMetadataProbeNames=Object.freeze(probes.map(([key,name])=>Object.freeze({key,name})));
+ const sha=b=>createHash("sha256").update(b).digest("hex");
+diff --git a/scripts/review-parent-catalog-metadata.mjs b/scripts/review-parent-catalog-metadata.mjs
+index 233da6b..32fe4bf 100644
+--- a/scripts/review-parent-catalog-metadata.mjs
++++ b/scripts/review-parent-catalog-metadata.mjs
+@@ -8,7 +8,7 @@ import {summarizeReviewedFashionProbe} from "./summarize-staging-metadata-review
+ const schema="penchant-private-parent-catalog-metadata-review-v1";
+ const safety={projectVerified:false,functionalAuthorizationVerified:false,physicalDeviceVerified:false,deploymentAuthorized:false};
+ const definitions=Object.freeze([
+- {key:"fashion",file:"staging/read-reviewed-fashion-catalog-readiness.sql",sha:"77eca60262d6ed3a79470e8c658931a710a7dba6db6ad0ef863c2aee4bd5e64e"},
++ {key:"fashion",file:"staging/read-reviewed-fashion-catalog-readiness.sql",sha:"44bc19154a3b78de59009b64e344df2b2c8eda9257bbfcb49a6819293ad47eab"},
+  {key:"fishing",file:"staging-fishing-catalog-readiness.sql",sha:"0dd1d6f59a23471c75a23c099cee0f78f5c07138ffca3f4bcdee283e66c23d4c",choices:6,makers:2,paths:1,expected:"expected_parent_choices",linked:"exact_linked_parent_choices",ready:"reviewed_fishing_catalog_metadata_ready"},
+  {key:"watches",file:"staging-watch-catalog-readiness.sql",sha:"1abea2df8357fb39ff61a1d19240b63ae592a70102930f0c9655bcdeae47b368",choices:7,makers:3,paths:3,expected:"expected_reference_choices",linked:"exact_linked_reference_choices",ready:"reviewed_watch_catalog_metadata_ready"},
+  {key:"fragrance",file:"staging-fragrance-catalog-readiness.sql",sha:"ec7fa36ba418a277767b0efc8411fb095140a491322ea3b8f75abed782525e7f",choices:7,makers:2,paths:1,expected:"expected_format_choices",linked:"exact_linked_format_choices",ready:"reviewed_fragrance_catalog_metadata_ready"}
 diff --git a/scripts/staging/read-all-reviewed-parent-metadata.sql b/scripts/staging/read-all-reviewed-parent-metadata.sql
 index ece61a7..3579961 100644
 --- a/scripts/staging/read-all-reviewed-parent-metadata.sql
@@ -605,6 +649,49 @@ index 104b246..c51c341 100644
 +  assert.equal(env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES,source);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,w);assert.equal(env.PENCHANT_SMOKE_LOCAL_WEB_LABEL,"1");assert.equal(env.PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY,"1");
 + }
 +});
+diff --git a/scripts/test-review-parent-catalog-metadata.mjs b/scripts/test-review-parent-catalog-metadata.mjs
+index c900398..dbd04b7 100644
+--- a/scripts/test-review-parent-catalog-metadata.mjs
++++ b/scripts/test-review-parent-catalog-metadata.mjs
+@@ -61,7 +61,7 @@ async function insertFixtureCatalog(db){
+     await db.query("insert into public.catalog_products(brand_id,family_id,subcategory_id,slug,name,model_number) values($1,$2,$3,$4,$5,$6)",[maker,families.get(fkey),leaf,p.slug,p.name,p.modelNumber??null]);n++;
+    }
+  }
+- assert.equal(n,20);
++ assert.equal(n,26); // six newer reviewed rows remain outside this bounded operator cohort
+ }
+ 
+ test("combined empty, exact and drifting public metadata match standalone reviewed probes without reading sentinel posts",async t=>{
+@@ -82,15 +82,20 @@ test("combined empty, exact and drifting public metadata match standalone review
+  assert.equal(empty.summary.creatorProductLabelColumnPresent,false);assert.equal(empty.summary.reportedMetadataMatches,false);
+  await insertFixtureCatalog(db);
+  const exactWithoutColumn=await collect();
+- assert.deepEqual(exactWithoutColumn.summary.groups.map(g=>g.exactProducts),[98,6,7,7]);assert.ok(exactWithoutColumn.summary.groups.every(g=>g.reportedMetadata));assert.equal(exactWithoutColumn.summary.reportedMetadataMatches,false);
++ assert.deepEqual(exactWithoutColumn.summary.groups.map(g=>g.exactProducts),[110,6,7,7]);assert.ok(exactWithoutColumn.summary.groups.every(g=>g.reportedMetadata));assert.equal(exactWithoutColumn.summary.reportedMetadataMatches,false);
+  await db.exec("alter table public.products add column product_label text;");
+  const exact=await collect();assert.equal(exact.summary.reportedMetadataMatches,true);assert.equal(exact.summary.creatorProductLabelColumnPresent,true);
+  for(const [slug,model] of [["shimano-stradic-fm","guessed"],["rolex-submariner-124060","1240600"],["le-labo-santal-33-eau-de-parfum","50ml"]])await db.query("update public.catalog_products set model_number=$1 where slug=$2",[model,slug]);
+  await db.query("update public.catalog_products set attributes='{}' where slug=$1",["carhartt-womens-iconic-crawford-detroit-jacket-106208"]);
+  await db.query("update public.catalog_products set attributes=$1 where slug=$2",[JSON.stringify({penchant_fashion_v1:{audience:"men",garment:"shirts"}}),"buck-mason-toughknit-shrunken-pocket-tee"]);
+  const drift=await collect();
+- assert.equal(drift.summary.reportedMetadataMatches,false);assert.deepEqual(drift.summary.groups.map(g=>g.exactProducts),[96,5,6,6]);
++ assert.equal(drift.summary.reportedMetadataMatches,false);assert.deepEqual(drift.summary.groups.map(g=>g.exactProducts),[108,5,6,6]);
+  assert.equal(drift.summary.groups[0].outcomes["source-facet-mismatch"],2);
++ const oldFashion=structuredClone(drift.receipt);
++ oldFashion.probes.fashion.fashion_readiness.expected_count=98;
++ oldFashion.probes.fashion.fashion_readiness.rows=oldFashion.probes.fashion.fashion_readiness.rows.slice(0,98);
++ assert.throws(()=>summarizeParentCatalogMetadataReview(oldFashion));
++
+  assert.equal(drift.receipt.probes.fashion.fashion_readiness.rows.find(row=>row.product_slug==="buck-mason-toughknit-shrunken-pocket-tee").result,"source-facet-mismatch");
+  for(const mutate of [
+   r=>{r.deploymentAuthorized=true;},r=>{r.probes.fishing.product_slugs_present=2;},r=>{r.probes.watches.reviewed_watch_catalog_metadata_ready=true;},
+@@ -100,5 +105,5 @@ test("combined empty, exact and drifting public metadata match standalone review
+  const cliResult=spawnSync(process.execPath,[cli,"--summarize"],{input:JSON.stringify(drift.receipt),encoding:"utf8"});assert.equal(cliResult.status,0);assert.deepEqual(JSON.parse(cliResult.stdout),drift.summary);
+  const hostile=spawnSync(process.execPath,[cli,"--summarize"],{input:JSON.stringify({...drift.receipt,secret:"PRIVATE_SENTINEL"}),encoding:"utf8"});assert.notEqual(hostile.status,0);assert.equal(hostile.stdout,"");assert.doesNotMatch(hostile.stderr,/PRIVATE_SENTINEL/);
+  assert.equal((await db.query("select count(*)::int as count from public.products")).rows[0].count,1);
+- assert.equal((await db.query("select count(*)::int as count from public.catalog_products")).rows[0].count,118);
++ assert.equal((await db.query("select count(*)::int as count from public.catalog_products")).rows[0].count,136);
+ });
 diff --git a/scripts/test-reviewed-meta-smart-eyewear.mjs b/scripts/test-reviewed-meta-smart-eyewear.mjs
 new file mode 100644
 index 0000000..6478b80

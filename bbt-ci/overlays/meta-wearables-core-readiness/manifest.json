@@ -1,8 +1,8 @@
 {
-  "sourceCommit": "7a1f575f53e8300ba75b4af74fe906cad93fabc4",
+  "sourceCommit": "6cbbdfdfe3b5112b22eb568ce8f8ddf38de1a699",
   "baseSource": "1395f544f96d7573cebbf12c3b5d6d85c062ddef",
   "baseOverlaySha256": "522f55d593a529e42c0d9ea634a3cba8278488b24cd052f8f3b7917164066ea8",
-  "patchSha256": "ceb2a0834355c2c03d7b5beea59740a37e13f7234857fa4369ea9490987434e3",
+  "patchSha256": "b61d6ad69f58d9b7837ad33446c856ae047374aa01c14d13931a20888cecede6",
   "files": [
     {
       "path": "catalog-data/electronics/meta.json",
@@ -17,7 +17,7 @@
     {
       "path": "docs/reviewed-meta-smart-eyewear.md",
       "beforeSha256": null,
-      "afterSha256": "bcd683e7ba24cb80ea53f74590df2b1b6e38bd79687f4536e2c2168ee3f6038c"
+      "afterSha256": "6bcd976eae518a173acc0531ad9734fc790c5702d4938b80178670457e2fdc01"
     },
     {
       "path": "lib/creatorTaggedFitnessBrowse.ts",
@@ -31,7 +31,7 @@
     },
     {
       "path": "scripts/README-photo-led-core-review.md",
-      "beforeSha256": "e296bc3cea9a945434b40cbf9ff86d69c3934614851cacb9bfdb4f0ead55c9c8",
+      "beforeSha256": "36db96b62bcf9dfcbbd82149af54acf627f5f03f8afa3f4436d6e01a9ef529a3",
       "afterSha256": "01dd7724fcfeee2e25b5fdd5f10127af6f0064acd1d566edd1daae47ac64592d"
     },
     {
@@ -53,6 +53,16 @@
       "path": "scripts/pilot-regressions.mjs",
       "beforeSha256": "23d010dd9fd451cc14f9d3a0fe106ce05b791eed4140dc146bafdce6cd8014e5",
       "afterSha256": "747d15ad7c85d74dc6b10a49fcea254ba396477f4a6a35d1f80eedf16d47ee10"
+    },
+    {
+      "path": "scripts/prepare-staging-metadata-review.mjs",
+      "beforeSha256": "039972593ad2007394a5e2c0222ce8a3587e4ce1e72dccffef3bdc35a1673693",
+      "afterSha256": "3613ce279581a5fa4adec13a53c84c8dd54dba125d5cdaf941eaf56b02c28b65"
+    },
+    {
+      "path": "scripts/review-parent-catalog-metadata.mjs",
+      "beforeSha256": "84e4cb5adfb195415aeb0dcf9f9fd9cb0c1891297969000b4f75026b68bd3565",
+      "afterSha256": "9f81d4054b3213489129917f624a50b6a7b354943873d1853ada33da039beed0"
     },
     {
       "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
@@ -93,6 +103,11 @@
       "path": "scripts/test-pilot-regressions.mjs",
       "beforeSha256": "6dceb01a336c49d9e914efe17934e06ab7be80d050f6bc5c3b250ec511ad981f",
       "afterSha256": "ef7a2af748975d3c6e750e060981ccd0bc1871b5353c5fd51e23bae5a4d157cc"
+    },
+    {
+      "path": "scripts/test-review-parent-catalog-metadata.mjs",
+      "beforeSha256": "a8d6cc982cfe7f5f9b42fe894f1842579e928a56ddf7423c4e748f242879e91b",
+      "afterSha256": "3f9ff7f42e7f5993212a9dcf661965e9e6a043e4c68a6122968d5847f45eeab9"
     },
     {
       "path": "scripts/test-reviewed-meta-smart-eyewear.mjs",

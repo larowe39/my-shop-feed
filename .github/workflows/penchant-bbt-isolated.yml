@@ -30,7 +30,7 @@ jobs:
             engine: webkit
             mode: app
             suites: "webkitMetaGen3WearableCreatorViewerNoSource"
-          - group: Smart eyewear and exact core metadata policies
+          - group: Smart eyewear and exact core plus Fashion metadata policies
             engine: none
             mode: policy
             suites: ""
@@ -49,7 +49,7 @@ jobs:
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 bb1df52bf47765325b45ad7f61579c419ce4f6e69a08838dcdf4b09c330b117f --count 265
+          python3 bbt-ci/replay/replay.py --sha256 a7e59cb6387ed3a4c8ffbdbefc04429bcfbe6a4eb6df60fc2013b7681a543e13 --count 265
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -66,14 +66,14 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify Smart eyewear and exact core metadata policies
+      - name: Verify Smart eyewear and exact core plus Fashion metadata policies
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/build-reviewed-manufacturer-model-roster.mjs --check && node scripts/reviewed-catalog-baseline.mjs --check
           node scripts/sync-upload-catalog-starter.mjs --check && node scripts/build-reviewed-parent-readiness.mjs --check
           node scripts/build-reviewed-fashion-readiness.mjs --check
-          node --test scripts/test-reviewed-meta-smart-eyewear.mjs scripts/test-reviewed-logitech-desktop.mjs scripts/test-reviewed-peripheral-parents.mjs scripts/test-photo-led-core-review.mjs scripts/test-reviewed-fashion-readiness.mjs scripts/test-catalog-family-audit.mjs scripts/test-catalog-identity-review.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs
+          node --test scripts/test-reviewed-meta-smart-eyewear.mjs scripts/test-reviewed-logitech-desktop.mjs scripts/test-reviewed-peripheral-parents.mjs scripts/test-photo-led-core-review.mjs scripts/test-reviewed-fashion-readiness.mjs scripts/test-review-parent-catalog-metadata.mjs scripts/test-fashion-composer-metadata-review.mjs scripts/test-catalog-family-audit.mjs scripts/test-catalog-identity-review.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs
           npx --no-install tsc --noEmit
       - name: Verify actual smart eyewear creator viewer paths
         if: matrix.mode == 'app'
