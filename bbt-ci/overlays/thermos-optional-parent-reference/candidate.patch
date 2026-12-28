@@ -1,0 +1,508 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index 16b3bd761b2107a85c1bfb74c2cc6bddc8c5e71a..efbd72023ed7bf3f4b2bc3ac2be7a223e8091ff9 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -1,5 +1,5 @@
+ import {REVIEWED_STARTER_CLOTHING_DETAILS,reviewedStarterClothingDetails,currentClothingDraft,clothingDetailsOfferLabel,createStarterClothingChoiceFence} from "../../lib/reviewedFashionStarterDetails";
+-import {OFFICIAL_PRODUCT_SOURCE,officialProductSource,reviewedCarharttDetroitParentSource,reviewedBarbourColorParentSource,reviewedBuckMasonStyleSource,reviewedASColourStyleSource,reviewedEverlaneNamedColorSource,reviewedDuralexGlassParentSource,reviewedBormioliGlassParentSource,reviewedTelevisionModelSource,reviewedMonitorModelSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedGamingParentSource,reviewedPrinterParentSource,reviewedPianoParentSource,reviewedGuitarParentSource,reviewedMirrorlessParentSource,reviewedActionCameraParentSource,reviewedWorkshopStorageParentSource,reviewedCyclingParentSource,reviewedTentParentSource,reviewedSourceWarningNeeded,nextAcceptedOfficialSource,createOfficialSourceChoiceFence} from "../../lib/officialProductSource";
++import {OFFICIAL_PRODUCT_SOURCE,officialProductSource,reviewedCarharttDetroitParentSource,reviewedBarbourColorParentSource,reviewedBuckMasonStyleSource,reviewedASColourStyleSource,reviewedEverlaneNamedColorSource,reviewedThermosParentSource,reviewedDuralexGlassParentSource,reviewedBormioliGlassParentSource,reviewedTelevisionModelSource,reviewedMonitorModelSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedGamingParentSource,reviewedPrinterParentSource,reviewedPianoParentSource,reviewedGuitarParentSource,reviewedMirrorlessParentSource,reviewedActionCameraParentSource,reviewedWorkshopStorageParentSource,reviewedCyclingParentSource,reviewedTentParentSource,reviewedSourceWarningNeeded,nextAcceptedOfficialSource,createOfficialSourceChoiceFence} from "../../lib/officialProductSource";
+ import {LEDGER_UPLOAD_DIAGNOSTIC,formatStagingUploadDetails,type SafeStagingUploadDetails} from "../../lib/uploadDiagnosticLedger";
+ import { useAppearanceStyles } from "../../hooks/PenchantAppearance";
+ import {PRINTED_EXACT_CATALOG_REVIEW} from "../../lib/printedExactCatalogReview";
+@@ -2069,6 +2069,8 @@ function SignedInUpload() {
+                   <Text style={themedText(styles.captionHint)}>Official page for the selected garment and color. Choose the correct size and fit yourself.</Text>}
+                 {officialSource&&(reviewedLLBeanParentSource(officialSource)||reviewedREICoopParentSource(officialSource))&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official garment style page only. The maker may show a default color or size; your photo does not establish either.</Text>}
++                {officialSource&&reviewedThermosParentSource(officialSource)&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
++                  <Text style={themedText(styles.captionHint)}>Official page for the selected container and capacity. Choose a color or design yourself; your photo does not establish either.</Text>}
+                 {officialSource&&(reviewedBormioliGlassParentSource(officialSource)||reviewedDuralexGlassParentSource(officialSource))&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official page for the selected glass design and capacity. The maker may sell a set; your photo does not establish how many you own.</Text>}
+                 {officialSource&&reviewedMonitorModelSource(officialSource)&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+diff --git a/docs/catalog-thermos-typed-parent-review.md b/docs/catalog-thermos-typed-parent-review.md
+index 229b32188253a3ae94ec3be0421d45ef4dacb21e..ebdac7ca5b22cd44755b5f74c39c767be95ca547 100644
+--- a/docs/catalog-thermos-typed-parent-review.md
++++ b/docs/catalog-thermos-typed-parent-review.md
+@@ -27,3 +27,19 @@ parent/family/leaf, the exact status and absence of unreviewed package
+ fields in disposable SQL only. No hosted database or physical device was
+ accessed. The synthetic creator/returning viewer journeys keep the
+ photo/caption, distinguish near names, and require explicit choices.
++
++## Separate optional parent reference candidate
++
++A subsequent review verifies the nine distinct manufacturer product pages
++are exact named container/capacity parent pages, not arbitrary brand or
++family landing pages. The new Thermos-specific default-off control is
++independent of the generic optional source feature and only supports the
++exact unlinked reviewed starter choice. A maker page may default to a
++color/design; the chooser does not infer which variant the owner has.
++
++No link is automatically inserted. Explicit add, retain stale source
++until deliberately replaced, remove and feature-off behaviors are
++covered by synthetic creator/returning viewer routes. The private review
++requires all eight source on/off browser journeys, exact metadata receipts
++and physical observations before it can be considered ready for authorized
++review. No deployment, real retailer traffic or billing is authorized.
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index ce91908c3c7666d38136379160a701b2324c2149..7d400434f48cbf3a7688fdac9bfffd236e77a2e4 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -16,6 +16,7 @@ export const BUCK_MASON_OFFICIAL_SOURCE_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_
+ export const AS_COLOUR_OFFICIAL_SOURCE_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_AS_COLOUR_OFFICIAL_SOURCE_REVIEW==="1";
+ export const MONITOR_OFFICIAL_SOURCE_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_MONITOR_OFFICIAL_SOURCE_REVIEW==="1";
+ export const EVERLANE_OFFICIAL_SOURCE_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_EVERLANE_OFFICIAL_SOURCE_REVIEW==="1";
++export const THERMOS_OFFICIAL_SOURCE_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_THERMOS_OFFICIAL_SOURCE_REVIEW==="1";
+ export const DURALEX_OFFICIAL_SOURCE_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_DURALEX_OFFICIAL_SOURCE_REVIEW==="1";
+ export const BORMIOLI_OFFICIAL_SOURCE_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_BORMIOLI_OFFICIAL_SOURCE_REVIEW==="1";
+ type Row=(typeof rows)[number];
+@@ -817,6 +818,18 @@ const bormioliGlassParentPages:Readonly<Record<string,string>>=Object.freeze({
+  "bormioli-rocco-sorgente-15-5-oz-cooler-glass":"https://bormioliroccous.com/products/bormioli-rocco-sorgente-15-5-oz-cooler-drinking-glasses-set-of-4",
+ });
+ export function reviewedBormioliGlassParentSource(url:string){return Object.values(bormioliGlassParentPages).includes(url);}
++const thermosParentPages:Readonly<Record<string,string>>=Object.freeze({
++ "thermos-stainless-king-16-oz-mug": "https://thermos.com/products/stainless-king-mug-16oz",
++ "thermos-stainless-king-16-oz-beverage-bottle": "https://thermos.com/products/stainless-king-beverage-bottle-16oz",
++ "thermos-stainless-king-24-oz-drink-bottle": "https://thermos.com/products/stainless-king-drink-bottle-24oz",
++ "thermos-stainless-king-40-oz-beverage-bottle": "https://thermos.com/products/stainless-king-beverage-bottle-40oz",
++ "thermos-funtainer-12-oz-water-bottle": "https://thermos.com/products/funtainer-r-water-bottle-12oz",
++ "thermos-funtainer-16-oz-locking-lid-water-bottle": "https://thermos.com/products/16oz-funtainer-r-water-bottle-with-locking-lid",
++ "thermos-stainless-king-24-oz-food-jar": "https://thermos.com/products/stainless-king-food-jar-24oz",
++ "thermos-funtainer-10-oz-food-jar": "https://thermos.com/products/funtainer-r-stainless-steel-food-jar-10oz",
++ "thermos-funtainer-10-oz-food-jar-snack-top": "https://thermos.com/products/10oz-funtainer-r-food-jar-with-snack-top",
++});
++export function reviewedThermosParentSource(url:string){return Object.values(thermosParentPages).includes(url);}
+ const duralexGlassParentPages:Readonly<Record<string,string>>=Object.freeze({
+  "duralex-le-picardie-16-125-oz-clear-mug-with-handle": "https://www.duralexusa.com/products/le-picardie-clear-glass-mug-with-handle-set-of-6",
+  "duralex-le-gigogne-7-375-oz-glass-mug": "https://www.duralexusa.com/products/gigogne-mug"
+@@ -892,6 +905,7 @@ function verifiedUrl(row:Row):string|null{
+   const ref=reviewedFishingParentPages[row.key];return ref&&host===ref[0]&&url.pathname===ref[1]?row.url:null;
+  }
+  if(row.category==="home"){
++  if(row.brand==="thermos")return row.model===null&&thermosParentPages[row.key]===url.href?row.url:null;
+   if(row.brand==="duralex")return row.model===null&&duralexGlassParentPages[row.key]===url.href?row.url:null;
+   if(row.brand==="bormioli-rocco")return row.model===null&&bormioliGlassParentPages[row.key]===url.href?row.url:null;
+   if(row.brand==="owala")return row.model===null&&host==="owalalife.com"&&reviewedOwalaFamilyPaths[row.key]===url.pathname?row.url:null;
+@@ -962,6 +976,7 @@ export function officialProductSource(brand:UploadBrand|null,product:UploadProdu
+  if(!brand||!product||product.barcodeVariant)return null;
+  if(brand.slug==="wiha"&&(!WIHA_OFFICIAL_SOURCE_REVIEW||brand.id!==null||product.id!==null))return null;
+  if(["dell","benq","viewsonic"].includes(brand.slug)&&(!MONITOR_OFFICIAL_SOURCE_REVIEW||brand.id!==null||product.id!==null))return null;
++ if(brand.slug==="thermos"&&(!THERMOS_OFFICIAL_SOURCE_REVIEW||brand.id!==null||product.id!==null))return null;
+  if(brand.slug==="duralex"&&(!DURALEX_OFFICIAL_SOURCE_REVIEW||brand.id!==null||product.id!==null))return null;
+  if(brand.slug==="bormioli-rocco"&&(!BORMIOLI_OFFICIAL_SOURCE_REVIEW||brand.id!==null||product.id!==null))return null;
+  if(brand.slug==="buck-mason"&&(!BUCK_MASON_OFFICIAL_SOURCE_REVIEW||brand.id!==null||product.id!==null))return null;
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index 0c9b24b3539a8b7439aac60102bbbc9463a99834..b120d72286f4340155372344646a4f6ae1b4726d 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -5128,5 +5128,86 @@
+     "model": null,
+     "category": "food-drink",
+     "url": "https://www.coca-cola.com/us/en/brands/diet-coke/products/cherry"
++  },
++  {
++    "brand": "thermos",
++    "brandName": "Thermos",
++    "key": "thermos-stainless-king-16-oz-mug",
++    "name": "Stainless King 16 oz Mug",
++    "model": null,
++    "category": "home",
++    "url": "https://thermos.com/products/stainless-king-mug-16oz"
++  },
++  {
++    "brand": "thermos",
++    "brandName": "Thermos",
++    "key": "thermos-stainless-king-16-oz-beverage-bottle",
++    "name": "Stainless King 16 oz Beverage Bottle",
++    "model": null,
++    "category": "home",
++    "url": "https://thermos.com/products/stainless-king-beverage-bottle-16oz"
++  },
++  {
++    "brand": "thermos",
++    "brandName": "Thermos",
++    "key": "thermos-stainless-king-24-oz-drink-bottle",
++    "name": "Stainless King 24 oz Drink Bottle",
++    "model": null,
++    "category": "home",
++    "url": "https://thermos.com/products/stainless-king-drink-bottle-24oz"
++  },
++  {
++    "brand": "thermos",
++    "brandName": "Thermos",
++    "key": "thermos-stainless-king-40-oz-beverage-bottle",
++    "name": "Stainless King 40 oz Beverage Bottle",
++    "model": null,
++    "category": "home",
++    "url": "https://thermos.com/products/stainless-king-beverage-bottle-40oz"
++  },
++  {
++    "brand": "thermos",
++    "brandName": "Thermos",
++    "key": "thermos-funtainer-12-oz-water-bottle",
++    "name": "FUNtainer 12 oz Water Bottle",
++    "model": null,
++    "category": "home",
++    "url": "https://thermos.com/products/funtainer-r-water-bottle-12oz"
++  },
++  {
++    "brand": "thermos",
++    "brandName": "Thermos",
++    "key": "thermos-funtainer-16-oz-locking-lid-water-bottle",
++    "name": "FUNtainer 16 oz Water Bottle with Locking Lid",
++    "model": null,
++    "category": "home",
++    "url": "https://thermos.com/products/16oz-funtainer-r-water-bottle-with-locking-lid"
++  },
++  {
++    "brand": "thermos",
++    "brandName": "Thermos",
++    "key": "thermos-stainless-king-24-oz-food-jar",
++    "name": "Stainless King 24 oz Food Jar",
++    "model": null,
++    "category": "home",
++    "url": "https://thermos.com/products/stainless-king-food-jar-24oz"
++  },
++  {
++    "brand": "thermos",
++    "brandName": "Thermos",
++    "key": "thermos-funtainer-10-oz-food-jar",
++    "name": "FUNtainer 10 oz Food Jar",
++    "model": null,
++    "category": "home",
++    "url": "https://thermos.com/products/funtainer-r-stainless-steel-food-jar-10oz"
++  },
++  {
++    "brand": "thermos",
++    "brandName": "Thermos",
++    "key": "thermos-funtainer-10-oz-food-jar-snack-top",
++    "name": "FUNtainer 10 oz Food Jar with Snack Top",
++    "model": null,
++    "category": "home",
++    "url": "https://thermos.com/products/10oz-funtainer-r-food-jar-with-snack-top"
+   }
+ ]
+diff --git a/scripts/assess-pilot-flag-plan.mjs b/scripts/assess-pilot-flag-plan.mjs
+index 8d6125d512aab9d7d8d92200e055e42227229ed0..8fb5dd7e24480d8780e4fbd9e6de32fa64742667 100644
+--- a/scripts/assess-pilot-flag-plan.mjs
++++ b/scripts/assess-pilot-flag-plan.mjs
+@@ -167,6 +167,7 @@ export const featurePlan=Object.freeze({
+   monitorModelReference:{flags:[...composer,f("OFFICIAL_PRODUCT_SOURCE"),f("MONITOR_OFFICIAL_SOURCE_REVIEW")],platforms:["web","ios"],meta:["creator_product_label_metadata_ready"],check:"Manually selected exact Dell, BenQ or ViewSonic monitor model page; no inferred device identity, condition, generic monitor link or automatic replacement."},
+   everlaneColorReference:{flags:[...composer,f("OFFICIAL_PRODUCT_SOURCE"),f("EVERLANE_OFFICIAL_SOURCE_REVIEW")],platforms:["web","ios"],meta:["creator_product_label_metadata_ready"],check:"Explicit named Everlane style and color page; reviewed inseam-specific parent withheld because stable exact length page not established."},
+   monitorMarkedModel:{flags:[...composer,f("PHOTO_PRODUCT_LABEL"),f("LOCAL_MANUFACTURER_MODEL_REVIEW"),f("LOCAL_MONITOR_MARKED_MODEL_REVIEW"),f("LOCAL_MARKED_MODEL_GUIDANCE")],platforms:["web","ios"],web:label,native:vision,meta:["creator_product_label_metadata_ready"],check:"Physical exact locally read maker and explicit model field. Creator must review/accept; competing/serial/suffix fields abstain, other monitor models remain typed. No automatic fill or provider."},
++  thermosParentReference:{flags:[...composer,f("OFFICIAL_PRODUCT_SOURCE"),f("THERMOS_OFFICIAL_SOURCE_REVIEW")],platforms:["web","ios"],meta:["creator_product_label_metadata_ready","thermos_parents_present"],check:"Exact Thermos parent and capacity page only by explicit choice; no default color/design, SKU, price or quantity."},
+   duralexGlassReference:{flags:[...composer,f("OFFICIAL_PRODUCT_SOURCE"),f("DURALEX_OFFICIAL_SOURCE_REVIEW")],platforms:["web","ios"],meta:["creator_product_label_metadata_ready","duralex_parents_present"],check:"Only two exact Duralex glass mug pages, ten capacity-ambiguous references held. No set or owned quantity inference."},
+   bormioliGlassReference:{flags:[...composer,f("OFFICIAL_PRODUCT_SOURCE"),f("BORMIOLI_OFFICIAL_SOURCE_REVIEW")],platforms:["web","ios"],meta:["creator_product_label_metadata_ready","bormioli_rocco_parents_present"],check:"Exact creator-selected Bormioli glass design/capacity reference; maker may sell grouped sets, no inferred quantity or size."},
+   televisionMarkedModel:{flags:[...composer,f("PHOTO_PRODUCT_LABEL"),f("LOCAL_MANUFACTURER_MODEL_REVIEW"),f("LOCAL_TELEVISION_MARKED_MODEL_REVIEW"),f("LOCAL_MARKED_MODEL_GUIDANCE")],platforms:["web","ios"],web:label,native:vision,meta:["creator_product_label_metadata_ready"],check:"Exact locally read maker plus complete reviewed television MODEL field, independent manual review only; weak LG65 and Samsung65, regional/serial fields remain typed/unconfirmed."},
+@@ -311,6 +312,9 @@ export const featurePlan=Object.freeze({
+   wihaTypedSafariReview:{flags:[...categoryContinuation,f("PHOTO_PRODUCT_LABEL"),f("CREATOR_TAGGED_WORKSHOP_BROWSE"),f("PRODUCT_SUGGESTION_RANK"),f("OFFICIAL_PRODUCT_SOURCE"),f("LOCAL_KNOWN_BRAND_REVIEW")],platforms:["web"],
+     web:[f("LOCAL_WEB_LABEL"),f("LOCAL_WEB_LABEL_AUTO_PHOTO")],meta:["creator_product_label_metadata_ready","wiha_parents_present"],
+     check:"Separately authorized disposable Safari typed Wiha review: exact article choices manually selected, no inferred maker from printed label, barcode, product, package or official source. Preserve original creator photo/caption and return as exact reviewed Pliers viewer."},
++  thermosTypedSafariReview:{flags:[...categoryContinuation,f("PHOTO_PRODUCT_LABEL"),f("CREATOR_TAGGED_HOME_BROWSE"),f("LOCAL_KNOWN_BRAND_REVIEW"),f("PRODUCT_SUGGESTION_RANK"),f("OFFICIAL_PRODUCT_SOURCE")],platforms:["web"],
++    web:[f("LOCAL_WEB_LABEL"),f("LOCAL_WEB_LABEL_AUTO_PHOTO")],meta:["creator_product_label_metadata_ready","thermos_parents_present"],
++    check:"Exact typed Thermos drinkware and food jars, no generic-word, printed capacity or color inference; creator selects and returning viewer can find the original photo."},
+   duralexTypedSafariReview:{flags:[...categoryContinuation,f("PHOTO_PRODUCT_LABEL"),f("CREATOR_TAGGED_HOME_BROWSE"),f("LOCAL_KNOWN_BRAND_REVIEW"),f("PRODUCT_SUGGESTION_RANK"),f("OFFICIAL_PRODUCT_SOURCE")],platforms:["web"],
+     web:[f("LOCAL_WEB_LABEL"),f("LOCAL_WEB_LABEL_AUTO_PHOTO")],meta:["creator_product_label_metadata_ready","duralex_parents_present"],
+     check:"Separately approved physical Safari typed Duralex pilot: printed maker and family are intentionally not proposed; manually choose the exact individual color, capacity and mug/tumbler, keep the original photo and caption, no inferred set, code, model or retailer link, and find the exact post as a returning viewer in Home Drinkware."},
+diff --git a/scripts/assess-private-pilot-evidence.mjs b/scripts/assess-private-pilot-evidence.mjs
+index 15b5e05e41586d6cc1770b3cb32a5b534fd0f0a9..537de6ff6fede8a156c2aad4be2288ea25e68407 100644
+--- a/scripts/assess-private-pilot-evidence.mjs
++++ b/scripts/assess-private-pilot-evidence.mjs
+@@ -70,6 +70,7 @@ export const reviewProfiles=Object.freeze({
+   reviewedMonitorModelSource:{features:["creatorTaggedElectronics","officialProductReference","monitorModelReference"],groups:[],suites:["monitorDellSourceOn","monitorDellSourceOff","webkitMonitorDellSourceOn","webkitMonitorDellSourceOff","monitorBenqSourceOn","monitorBenqSourceOff","webkitMonitorBenqSourceOn","webkitMonitorBenqSourceOff","monitorBenqGamingSourceOn","monitorBenqGamingSourceOff","webkitMonitorBenqGamingSourceOn","webkitMonitorBenqGamingSourceOff","monitorViewsonicSourceOn","monitorViewsonicSourceOff","webkitMonitorViewsonicSourceOn","webkitMonitorViewsonicSourceOff","monitorViewsonicOfficeSourceOn","monitorViewsonicOfficeSourceOff","webkitMonitorViewsonicOfficeSourceOn","webkitMonitorViewsonicOfficeSourceOff"],nativeSources:["app/(tabs)/upload.tsx","lib/officialProductSource.ts","lib/uploadCatalog.ts","app/[id].tsx","lib/storeLink.ts"],device:["physicalExactMonitorModelReference","physicalMonitorReferenceReplacement","physicalMonitorViewerAndOff"]},
+   reviewedEverlaneColorSource:{features:["reviewedStarterClothing","officialProductReference","everlaneColorReference"],groups:[],suites:["reviewedEverlaneColorSourceOn","reviewedEverlaneColorSourceOff","webkitEverlaneColorSourceOn","webkitEverlaneColorSourceOff"],nativeSources:["app/(tabs)/upload.tsx","lib/officialProductSource.ts","lib/uploadCatalog.ts","app/[id].tsx","lib/storeLink.ts"],device:["physicalEverlaneColorReference","physicalEverlaneInseamWithheld","physicalEverlaneReplacementViewerAndOff"]},
+   reviewedMonitorMarkedModel:{features:["creatorManufacturerModel","creatorTaggedElectronics","monitorMarkedModel","monitorModelReference"],groups:[],suites:["monitorMarkedDellU2723qeOn","monitorMarkedDellU2723qeOff","webkitMonitorMarkedDellU2723qeOn","webkitMonitorMarkedDellU2723qeOff","monitorMarkedDellU3223qeOn","webkitMonitorMarkedDellU3223qeOn","monitorMarkedBenqPd3220uOn","monitorMarkedBenqPd3220uOff","webkitMonitorMarkedBenqPd3220uOn","webkitMonitorMarkedBenqPd3220uOff","monitorMarkedBenqEx3210uOn","webkitMonitorMarkedBenqEx3210uOn","monitorMarkedViewsonicXg321ugOn","monitorMarkedViewsonicXg321ugOff","webkitMonitorMarkedViewsonicXg321ugOn","webkitMonitorMarkedViewsonicXg321ugOff","monitorMarkedViewsonicVx2776On","webkitMonitorMarkedViewsonicVx2776On"],nativeSources:["app/(tabs)/upload.tsx","lib/officialProductSource.ts","app/[id].tsx","lib/storeLink.ts"],device:["physicalMonitorPrintedManualChoice","physicalMonitorNewPhotoRetiresSuggestion","physicalMonitorMarkedOffAndViewer"],nativeDevice:["nativeVisionSwiftCompiledAndLinked","nativeVisionModuleInstalled"]},
++  reviewedThermosParentSource:{features:["thermosTypedSafariReview","officialProductReference","thermosParentReference"],groups:[],suites:["thermosDrinkwareSourceOn","thermosDrinkwareSourceOff","webkitThermosDrinkwareSourceOn","webkitThermosDrinkwareSourceOff","thermosFoodJarSourceOn","thermosFoodJarSourceOff","webkitThermosFoodJarSourceOn","webkitThermosFoodJarSourceOff"],nativeSources:[],device:["physicalThermosExactParentCapacity","physicalThermosSourceRetirement"]},
+   reviewedDuralexGlassSource:{features:["duralexPrintedSafariReview","officialProductReference","duralexGlassReference"],groups:[],suites:["duralexTypedSourceOn","duralexTypedSourceOff","webkitDuralexTypedSourceOn","webkitDuralexTypedSourceOff","duralexPrintedSourceOn","duralexPrintedSourceOff","webkitDuralexPrintedSourceOn","webkitDuralexPrintedSourceOff"],nativeSources:[],device:["physicalDuralexExactMugsAndHolds","physicalDuralexSourceRetirement"]},
+   reviewedBormioliGlassSource:{features:["drinkwarePrintedMakerSafariReview","officialProductReference","bormioliGlassReference"],groups:[],suites:["bormioliRoccoTypedSourceOn","bormioliRoccoTypedSourceOff","webkitBormioliRoccoTypedSourceOn","webkitBormioliRoccoTypedSourceOff","bormioliRoccoPrintedSourceOn","bormioliRoccoPrintedSourceOff","webkitBormioliRoccoPrintedSourceOn","webkitBormioliRoccoPrintedSourceOff"],nativeSources:[],device:["physicalBormioliExactGlassReference","physicalBormioliSetQuantityNotInferred","physicalBormioliSourceRetirementViewerAndOff"]},
+   reviewedTelevisionMarkedModel:{features:["creatorManufacturerModel","creatorTaggedElectronics","televisionMarkedModel","televisionModelReference"],groups:[],suites:["televisionMarkedHisense100On","televisionMarkedHisense100Off","webkitTelevisionMarkedHisense100On","webkitTelevisionMarkedHisense100Off","televisionMarkedSony8On","webkitTelevisionMarkedSony8On","televisionMarkedSony8IIOn","televisionMarkedSony8IIOff","webkitTelevisionMarkedSony8IIOn","webkitTelevisionMarkedSony8IIOff","televisionMarkedSamsung77On","televisionMarkedSamsung77Off","webkitTelevisionMarkedSamsung77On","webkitTelevisionMarkedSamsung77Off","televisionMarkedLg77On","televisionMarkedLg77Off","webkitTelevisionMarkedLg77On","webkitTelevisionMarkedLg77Off"],nativeSources:["app/(tabs)/upload.tsx","lib/officialProductSource.ts","app/[id].tsx","lib/storeLink.ts"],device:["physicalTelevisionPrintedManualChoice","physicalTelevisionUnconfirmedFields","physicalTelevisionSuggestionRetirementViewer"],nativeDevice:["nativeVisionSwiftCompiledAndLinked","nativeVisionModuleInstalled"]},
+@@ -1104,6 +1105,8 @@ const deviceInstructions=Object.freeze({
+   physicalMonitorPrintedManualChoice:"On an independently authorized phone select a synthetic reviewed monitor label and confirm explicit manual product suggestion; photo/ caption and source unchanged until deliberate choose.",
+   physicalMonitorNewPhotoRetiresSuggestion:"Replace the picked image with serial, different maker or suffix; no stale model or automatic tag should remain.",
+   physicalMonitorMarkedOffAndViewer:"Disabled feature must use typed product route. Source remains a separate explicit choice and returning viewer sees exact label; no retailer visit or device identity claim.",
++  physicalThermosExactParentCapacity:"In separately authorized private device session, deliberately choose correct mug/bottle or food jar capacity; exact manufacturer page is optional. No generic-word or color/design inference.",
++  physicalThermosSourceRetirement:"Change the named container, retain then explicitly replace or remove the old link, verify original photo/caption and returning viewer, repeat with source flag disabled.",
+   physicalDuralexExactMugsAndHolds:"In an authorized private device session, two exact mug pages are offered, ten ambiguous sizes are withheld. No ownership count inferred.",
+   physicalDuralexSourceRetirement:"Select a held capacity, old link stays for explicit removal; choose another exact mug, manually add its source; check returning viewer and default-off behavior.",
+   physicalBormioliExactGlassReference:"Privately authorized Safari: choose exact glass design and capacity, and deliberately add a source. Printed maker alone cannot infer glass parent.",
+@@ -1186,6 +1189,7 @@ const metadataInstructions=Object.freeze({
+   staging_replacement_owner_policy_verified:"Only after separate approval, review the exact designated Staging owner-only replacement RPC authorization and compare-and-set, private bucket and expected authenticated owner path. Verify any authorized disposable receiver readback, never change policies or deploy to satisfy this metadata gate. No real account or photo, wider viewer permission, or production change.",
+   creator_product_label_metadata_ready:"Verify the read-only product-label capability check and safe unverified label retirement.",
+   wiha_parents_present:"Separately authorized read-only Staging metadata check for eight exact individual Wiha pliers and article identifiers; no actual retailer or device proof.",
++  thermos_parents_present:"Separately authorized read-only Staging metadata check for nine exact Thermos parent choices across two kitchen leaves; no actual retailer offer or physical device proof.",
+   duralex_parents_present:"Separately authorized read-only Staging metadata check for twelve exact Duralex glass and mug parents; no actual retailer offer or device proof.",
+   bormioli_rocco_parents_present:"Separately authorized read-only staging metadata check for all ten exact individual Bormioli Rocco glass parents; require the readiness worksheet, not package, code or link inference.",
+   local_sparse_label_static_assets_verified:"For the separately authorized exact private candidate, check the pinned static OCR coordinator and distinct same-origin sparse worker using verify-sparse-local-label-assets.mjs. Confirm all assets match, no external provider and no production change; local asset verification alone is not physical Safari evidence.",
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 4db79cff762b29bd3bf2219737c7dc82603e1ff6..23dc892d5b520c261c9272fb7ead690f6705b6a9 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -39,6 +39,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+   if(["knipex-workshop","knipex-workshop-off","makita-workshop","makita-workshop-off","stanley-workshop","stanley-workshop-off"].includes(officialPageMode))return officialPageMode;
+  }
+  if(mode==="home-tagged"&&["bormioli-rocco-typed","bormioli-rocco-printed"].includes(knownBrandMode)&&["bormioli-rocco-source","bormioli-rocco-source-off"].includes(officialPageMode))return knownBrandMode+":"+officialPageMode;
++ if(mode==="home-tagged"&&["thermos-drinkware-typed","thermos-food-storage-typed"].includes(knownBrandMode)&&["thermos-source","thermos-source-off"].includes(officialPageMode))return knownBrandMode+":"+officialPageMode;
+  if(mode==="home-tagged"&&["duralex-typed","duralex-printed"].includes(knownBrandMode)&&["duralex-source","duralex-source-off"].includes(officialPageMode))return knownBrandMode+":"+officialPageMode;
+  if(mode==="home-tagged"&&homeCreatorViewerJourney){
+   if(["libbey-source","libbey-source-off","ikea-source","ikea-source-off","riedel-source","riedel-source-off","oxo-source","oxo-source-off"].includes(officialPageMode))return officialPageMode;
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 015a30571ff26368ab92afc3efd8a64650501cb1..60cf1d0e3a07c69681e1c0475644647438b4d899 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -699,6 +699,14 @@ const baseSuites = Object.freeze({
+   duralexPrintedSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_DURALEX_PRINTED_MAKER:"1",PENCHANT_SMOKE_WEAK_MAKER_GUIDANCE:"on",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"duralex-printed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"duralex-source-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitDuralexPrintedSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_DURALEX_PRINTED_MAKER:"1",PENCHANT_SMOKE_WEAK_MAKER_GUIDANCE:"on",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"duralex-printed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"duralex-source",PENCHANT_SMOKE_DURALEX_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   webkitDuralexPrintedSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_DURALEX_PRINTED_MAKER:"1",PENCHANT_SMOKE_WEAK_MAKER_GUIDANCE:"on",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"duralex-printed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"duralex-source-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  thermosDrinkwareSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"thermos-drinkware-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_THERMOS_OFFICIAL_SOURCE:"1"},
++  webkitThermosDrinkwareSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"thermos-drinkware-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_THERMOS_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  thermosDrinkwareSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"thermos-drinkware-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-source-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitThermosDrinkwareSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"thermos-drinkware-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-source-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  thermosFoodJarSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"thermos-food-storage-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_THERMOS_OFFICIAL_SOURCE:"1"},
++  webkitThermosFoodJarSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"thermos-food-storage-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_THERMOS_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  thermosFoodJarSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"thermos-food-storage-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-source-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitThermosFoodJarSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"thermos-food-storage-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-source-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   thermosDrinkwareTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"thermos-drinkware-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitThermosDrinkwareTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"thermos-drinkware-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   thermosFoodJarTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"thermos-food-storage-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/report-official-reference-coverage.mjs b/scripts/report-official-reference-coverage.mjs
+index 3d859e0f3ad6736022fb8481a68ef29429c74edc..0abcfe541ef220fc58c26c7bb498e057311d566b 100644
+--- a/scripts/report-official-reference-coverage.mjs
++++ b/scripts/report-official-reference-coverage.mjs
+@@ -85,7 +85,7 @@ export function buildOfficialReferenceCoverage(docs,refs,{reviewedUrl=url=>revie
+   }
+   // Wiha, Barbour and television reviewed references require their own flags; no report asserts any
+   // app feature is enabled on the user's phone or hosted project.
+-  const gated=hasReference&&["wiha","barbour","sony","samsung","lg","hisense","as-colour","dell","benq","viewsonic","everlane","bormioli-rocco","duralex","buck-mason"].includes(brand.slug);
++  const gated=hasReference&&["wiha","barbour","sony","samsung","lg","hisense","as-colour","dell","benq","viewsonic","everlane","bormioli-rocco","duralex","buck-mason","thermos"].includes(brand.slug);
+   if(!categoryTotals.has(category))categoryTotals.set(category,countRow());
+   const bk=category+"/"+brand.slug;
+   if(!brandTotals.has(bk))brandTotals.set(bk,{category,brand:brand.name,slug:brand.slug,...countRow()});
+diff --git a/scripts/test-assess-private-pilot-evidence.mjs b/scripts/test-assess-private-pilot-evidence.mjs
+index e8d4ce05700098b1353f2babdc538bea5cf40360..0028d7d547642af6c3c34ada77d8e64e270fdf10 100644
+--- a/scripts/test-assess-private-pilot-evidence.mjs
++++ b/scripts/test-assess-private-pilot-evidence.mjs
+@@ -1930,3 +1930,14 @@ test("TV marked field review requires separate explicit native fixture and no ph
+  const exact=native(plan.next.nativeSources,{fixtures:{...ordinary.fixtures,televisionMarkedModel:true}});
+  assert.equal(assessPrivatePilotEvidence({...ios,nativeReceipt:exact}).nativeSources.manufacturerModelFixtureMatched,true);
+ });
++
++test("Thermos optional references require all eight exact source journeys plus separate metadata and device",()=>{
++ const options={...opts,platform:"web",profiles:["reviewedThermosParentSource"]},r=assessPrivatePilotEvidence(options);
++ const suites=["thermosDrinkwareSourceOn","thermosDrinkwareSourceOff","webkitThermosDrinkwareSourceOn","webkitThermosDrinkwareSourceOff","thermosFoodJarSourceOn","thermosFoodJarSourceOff","webkitThermosFoodJarSourceOn","webkitThermosFoodJarSourceOff"];
++ assert.deepEqual(new Set(r.next.browserSuites),new Set(suites));
++ assert.deepEqual(new Set(r.next.metadata),new Set(["creator_product_label_metadata_ready","thermos_parents_present"]));
++ for(const f of ["THERMOS_OFFICIAL_SOURCE_REVIEW","OFFICIAL_PRODUCT_SOURCE","CREATOR_TAGGED_HOME_BROWSE","LOCAL_KNOWN_BRAND_REVIEW"])assert.ok(r.plan.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_"+f));
++ assert.ok(!r.plan.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_LOCAL_WEB_LABEL_AUTO_FILL"));
++ assert.ok(r.next.physicalDevice.includes("physicalThermosExactParentCapacity"));assert.ok(r.next.physicalDevice.includes("physicalThermosSourceRetirement"));
++ const only=assessPrivatePilotEvidence({...options,browserFiles:[browser(suites)]});assert.equal(only.browserGate.passed,true);assert.equal(only.state,"review-blocked");assert.equal(only.deploymentAuthorized,false);
++});
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index 386bb3f0eec5837994d6185f033c7b6b81f69605..cb3bb50bc1e93b986b59f8b122e4d56d5e6f1444 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -211,3 +211,9 @@ test("Thermos separate exact drinkware and food jar journeys cannot complete gen
+  for(const knownBrandMode of ["thermos-drinkware-typed","thermos-food-storage-typed"])
+   assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{knownBrandMode,officialPageMode:"thermos-no-source",homeCreatorViewerJourney:true}),knownBrandMode);
+ });
++
++test("Thermos optional source modes require distinct exact terminal receipts",()=>{
++ for(const knownBrandMode of ["thermos-drinkware-typed","thermos-food-storage-typed"])
++  for(const officialPageMode of ["thermos-source","thermos-source-off"])
++   assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{knownBrandMode,officialPageMode,homeCreatorViewerJourney:true}),knownBrandMode+":"+officialPageMode);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 9e87affdd1d18c22bfa0b7861a66487fcf5305f0..5c72494a654d1c35b24877279ff15eecae432132 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -773,6 +773,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(process.env.PENCHANT_SMOKE_FOOD_STORAGE_PRINTED_MAKER==="1"?{EXPO_PUBLIC_PENCHANT_LOCAL_FOOD_STORAGE_PRINTED_MAKER_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_DRINKWARE_PRINTED_MAKER==="1"?{EXPO_PUBLIC_PENCHANT_LOCAL_DRINKWARE_PRINTED_MAKER_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_DURALEX_PRINTED_MAKER==="1"?{EXPO_PUBLIC_PENCHANT_LOCAL_DURALEX_PRINTED_MAKER_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
++      ...(process.env.PENCHANT_SMOKE_THERMOS_OFFICIAL_SOURCE==="1"?{EXPO_PUBLIC_PENCHANT_THERMOS_OFFICIAL_SOURCE_REVIEW:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_DURALEX_OFFICIAL_SOURCE==="1"?{EXPO_PUBLIC_PENCHANT_DURALEX_OFFICIAL_SOURCE_REVIEW:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_BORMIOLI_OFFICIAL_SOURCE==="1"?{EXPO_PUBLIC_PENCHANT_BORMIOLI_OFFICIAL_SOURCE_REVIEW:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_WIHA_OFFICIAL_SOURCE==="1"?{EXPO_PUBLIC_PENCHANT_WIHA_OFFICIAL_SOURCE_REVIEW:"1"}:{}),
+@@ -927,7 +928,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(stagePngCopyMode==="preflight"?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_SIZE_PREFLIGHT:"1"}:{}),
+       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+-      ...((["on","fashion","barbour-color","barbour-color-off","as-colour-style","as-colour-style-off","buck-mason-style","buck-mason-style-off","everlane-color","everlane-color-off","television-source","television-source-off","television-guide-source-on","television-guide-source-off","monitor-source","monitor-source-off","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","bissell-vacuum","ordinary-source","ironmaster-source","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","anchor-hocking-no-source","rubbermaid-no-source","bormioli-rocco-no-source","bormioli-rocco-source","bormioli-rocco-source-off","duralex-no-source","thermos-no-source","duralex-source","duralex-source-off","wiha-no-source","wiha-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","printer-source","piano-source","guitar-source","mirrorless-source","lens-source","peripheral-source","workshop-storage-source","cycling-source","tent-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...((["on","fashion","barbour-color","barbour-color-off","as-colour-style","as-colour-style-off","buck-mason-style","buck-mason-style-off","everlane-color","everlane-color-off","television-source","television-source-off","television-guide-source-on","television-guide-source-off","monitor-source","monitor-source-off","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","bissell-vacuum","ordinary-source","ironmaster-source","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","anchor-hocking-no-source","rubbermaid-no-source","bormioli-rocco-no-source","bormioli-rocco-source","bormioli-rocco-source-off","duralex-no-source","thermos-no-source","thermos-source","thermos-source-off","duralex-source","duralex-source-off","wiha-no-source","wiha-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","printer-source","piano-source","guitar-source","mirrorless-source","lens-source","peripheral-source","workshop-storage-source","cycling-source","tent-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(["on","conflict","oversize","status-conflict"].includes(stageStorageCaptureMode)?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+       ...((stageOptionalDiagnosticLedger||storageUnknownLedger)?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
+       ...(storageUnknownLedger?{EXPO_PUBLIC_ENABLE_LEDGER:"1"}:{}),
+@@ -21021,6 +21022,9 @@ test(discoveryPhotoRecovery
+         }
+         if(["thermos-drinkware-typed","thermos-food-storage-typed"].includes(knownBrandMode)){
+           const food=knownBrandMode==="thermos-food-storage-typed",button=name=>page.getByRole("button",{name,exact:true});
++          const sourceOn=officialPageMode==="thermos-source",sourceMode=sourceOn||officialPageMode==="thermos-source-off";
++          const firstSource=food?"https://thermos.com/products/funtainer-r-stainless-steel-food-jar-10oz":"https://thermos.com/products/stainless-king-mug-16oz";
++          const nextSource=food?"https://thermos.com/products/10oz-funtainer-r-food-jar-with-snack-top":"https://thermos.com/products/stainless-king-beverage-bottle-16oz";
+           const original=await labelBytes(food?["THERMOS","FUNTAINER","10 OZ"]:["THERMOS","STAINLESS KING","16 OZ"]);
+           await pickPhoto(original,"fixture-thermos-typed.png");
+           await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
+@@ -21035,13 +21039,21 @@ test(discoveryPhotoRecovery
+           assert.equal(await button("Product suggestion: Le Picardie 16.875 oz Clear Glass Tumbler").count(),0);
+           await button("Product suggestion: "+first).press("Enter");await visibleText("Home · Filled from the product").waitFor();
+           const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});await link.waitFor();
+-          assert.equal(await link.inputValue(),"");assert.equal(await button("Add official product page").count(),0);
++          assert.equal(await link.inputValue(),"");
++          if(sourceOn){
++            await visibleText("Official page for the selected container and capacity. Choose a color or design yourself; your photo does not establish either.").waitFor();
++            await button("Add official product page").press("Enter");assert.equal(await link.inputValue(),firstSource);
++          }else assert.equal(await button("Add official product page").count(),0);
+           await button("Change selected product").press("Enter");await search.fill(next);
+           await button("Product suggestion: "+next).press("Enter");await visibleText("Home · Filled from the product").waitFor();
+-          assert.equal(await link.inputValue(),"");assert.equal(await button("Add official product page").count(),0);
++          if(sourceOn){
++            assert.equal(await link.inputValue(),firstSource);
++            await visibleText("This official page may describe a different item. Review or remove it before posting.").waitFor();
++            await button("Replace with current official product page").press("Enter");assert.equal(await link.inputValue(),nextSource);
++          }else {assert.equal(await link.inputValue(),"");assert.equal(await button("Add official product page").count(),0);}
+           assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
+-          await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Thermos",next,{id:null,category:"home",creatorLeaf:food?"Food Storage":"Drinkware"});
+-          completeCreatorEndpoint(knownBrandMode);return;
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Thermos",next,{id:null,category:"home",creatorLeaf:food?"Food Storage":"Drinkware",...(sourceOn?{url:nextSource,sourceAttempt:true}:{})});
++          completeCreatorEndpoint(sourceMode?knownBrandMode+":"+officialPageMode:knownBrandMode);return;
+         }
+         if(["duralex-typed","duralex-printed"].includes(knownBrandMode)){
+           const sourceOn=officialPageMode==="duralex-source",sourceMode=sourceOn||officialPageMode==="duralex-source-off";
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index 0be59b2ed1a3cc16919bc69089c348c1f6e49bc5..d2a028cf11903ea2508c3ff2a5c2d9d6c01d5fa9 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -1,14 +1,14 @@
+ import {test} from "node:test";
+ import assert from "node:assert/strict";
+ import {readFileSync} from "node:fs";
+-import {officialProductSource,reviewedCarharttDetroitParentSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedGamingParentSource,reviewedPrinterParentSource,reviewedPianoParentSource,reviewedGuitarParentSource,reviewedActionCameraParentSource,reviewedCyclingParentSource,reviewedTentParentSource,reviewedSourceForDifferentProduct,reviewedSourceWarningNeeded,nextAcceptedOfficialSource,OFFICIAL_PRODUCT_SOURCE,WIHA_OFFICIAL_SOURCE_REVIEW,BARBOUR_OFFICIAL_SOURCE_REVIEW,TELEVISION_OFFICIAL_SOURCE_REVIEW,AS_COLOUR_OFFICIAL_SOURCE_REVIEW,BUCK_MASON_OFFICIAL_SOURCE_REVIEW,MONITOR_OFFICIAL_SOURCE_REVIEW,EVERLANE_OFFICIAL_SOURCE_REVIEW,BORMIOLI_OFFICIAL_SOURCE_REVIEW,DURALEX_OFFICIAL_SOURCE_REVIEW,createOfficialSourceChoiceFence,officialProductSourceEnabled} from "../lib/officialProductSource.ts";
++import {officialProductSource,reviewedCarharttDetroitParentSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedGamingParentSource,reviewedPrinterParentSource,reviewedPianoParentSource,reviewedGuitarParentSource,reviewedActionCameraParentSource,reviewedCyclingParentSource,reviewedTentParentSource,reviewedSourceForDifferentProduct,reviewedSourceWarningNeeded,nextAcceptedOfficialSource,OFFICIAL_PRODUCT_SOURCE,WIHA_OFFICIAL_SOURCE_REVIEW,BARBOUR_OFFICIAL_SOURCE_REVIEW,TELEVISION_OFFICIAL_SOURCE_REVIEW,AS_COLOUR_OFFICIAL_SOURCE_REVIEW,BUCK_MASON_OFFICIAL_SOURCE_REVIEW,MONITOR_OFFICIAL_SOURCE_REVIEW,EVERLANE_OFFICIAL_SOURCE_REVIEW,BORMIOLI_OFFICIAL_SOURCE_REVIEW,DURALEX_OFFICIAL_SOURCE_REVIEW,THERMOS_OFFICIAL_SOURCE_REVIEW,createOfficialSourceChoiceFence,officialProductSourceEnabled} from "../lib/officialProductSource.ts";
+ const rows=JSON.parse(readFileSync(new URL("../lib/reviewedOfficialProductPages.json",import.meta.url),"utf8"));
+ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,570);
+- assert.equal(new Set(rows.map(r=>r.url)).size,570);
++ assert.equal(rows.length,579);
++ assert.equal(new Set(rows.map(r=>r.url)).size,579);
+  for(const r of rows){
+    const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="accessories"||r.category==="shoes"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"||r.brand==="valve"||r.brand==="steelcase"||r.brand==="coleman"||r.brand==="msr"||["dell","benq","viewsonic"].includes(r.brand)||r.brand==="hisense"||r.brand==="sigma"||r.brand==="tamron"||r.brand==="insta360"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+@@ -16,7 +16,7 @@ test("reviewed source pages map only exact manufacturer-backed starter identity"
+    assert.equal(found[0].source.type,"manufacturer");
+    assert.equal(found[0].source.market,r.brand==="wera"?"international English":"US");
+    assert.equal(found[0].source.url,r.url);
+-   assert.equal(officialProductSource(brand(r),product(r)),r.brand==="wiha"&&!WIHA_OFFICIAL_SOURCE_REVIEW||r.brand==="barbour"&&!BARBOUR_OFFICIAL_SOURCE_REVIEW||r.brand==="buck-mason"&&!BUCK_MASON_OFFICIAL_SOURCE_REVIEW||r.brand==="as-colour"&&!AS_COLOUR_OFFICIAL_SOURCE_REVIEW||r.brand==="everlane"&&!EVERLANE_OFFICIAL_SOURCE_REVIEW||r.brand==="duralex"&&!DURALEX_OFFICIAL_SOURCE_REVIEW||r.brand==="bormioli-rocco"&&!BORMIOLI_OFFICIAL_SOURCE_REVIEW||["sony","samsung","lg","hisense"].includes(r.brand)&&!TELEVISION_OFFICIAL_SOURCE_REVIEW||["dell","benq","viewsonic"].includes(r.brand)&&!MONITOR_OFFICIAL_SOURCE_REVIEW?null:r.url);
++   assert.equal(officialProductSource(brand(r),product(r)),r.brand==="wiha"&&!WIHA_OFFICIAL_SOURCE_REVIEW||r.brand==="barbour"&&!BARBOUR_OFFICIAL_SOURCE_REVIEW||r.brand==="buck-mason"&&!BUCK_MASON_OFFICIAL_SOURCE_REVIEW||r.brand==="as-colour"&&!AS_COLOUR_OFFICIAL_SOURCE_REVIEW||r.brand==="everlane"&&!EVERLANE_OFFICIAL_SOURCE_REVIEW||r.brand==="thermos"&&!THERMOS_OFFICIAL_SOURCE_REVIEW||r.brand==="duralex"&&!DURALEX_OFFICIAL_SOURCE_REVIEW||r.brand==="bormioli-rocco"&&!BORMIOLI_OFFICIAL_SOURCE_REVIEW||["sony","samsung","lg","hisense"].includes(r.brand)&&!TELEVISION_OFFICIAL_SOURCE_REVIEW||["dell","benq","viewsonic"].includes(r.brand)&&!MONITOR_OFFICIAL_SOURCE_REVIEW?null:r.url);
+    assert.equal(new URL(r.url).protocol,"https:");
+    assert.equal(new URL(r.url).search,"");
+    assert.equal(new URL(r.url).hash,"");
+@@ -180,10 +180,10 @@ test("Rogue Fitness source choices require exact reviewed parent, not finish, cu
+ });
+ 
+ test("Home maker references keep specific kitchen and furniture choices separate",()=>{
+- const home=rows.filter(r=>r.category==="home");assert.equal(home.length,108);
++ const home=rows.filter(r=>r.category==="home");assert.equal(home.length,117);
+  for(const r of home){
+   const b=brand(r),p=product(r);
+-  assert.equal(officialProductSource(b,p),r.brand==="duralex"&&!DURALEX_OFFICIAL_SOURCE_REVIEW||r.brand==="bormioli-rocco"&&!BORMIOLI_OFFICIAL_SOURCE_REVIEW?null:r.url);
++  assert.equal(officialProductSource(b,p),r.brand==="thermos"&&!THERMOS_OFFICIAL_SOURCE_REVIEW||r.brand==="duralex"&&!DURALEX_OFFICIAL_SOURCE_REVIEW||r.brand==="bormioli-rocco"&&!BORMIOLI_OFFICIAL_SOURCE_REVIEW?null:r.url);
+   assert.equal(officialProductSource(b,{...p,name:p.name+" bundle"}),null);
+   assert.equal(officialProductSource(b,{...p,barcodeVariant:{id:"fixture",name:"color"}}),null);
+   const id="90000000-0000-4000-8000-000000000001";
+diff --git a/scripts/test-official-reference-coverage.mjs b/scripts/test-official-reference-coverage.mjs
+index f2fe18cc29545a57593ecb19cb7a26408e6088ae..6557d8a249aa53459cfd7fbbb939def81d3bcfc0 100644
+--- a/scripts/test-official-reference-coverage.mjs
++++ b/scripts/test-official-reference-coverage.mjs
+@@ -7,11 +7,11 @@ import refs from "../lib/reviewedOfficialProductPages.json" with {type:"json"};
+ test("real local source reference report reconciles exact parent identities, gated Wiha and Barbour links and distinct evidence gaps",()=>{
+  const r=buildOfficialReferenceCoverage(readRepositoryVisualCatalog(),refs,{holds});
+  assert.equal(r.totals.catalogParents,1800);assert.equal(r.uniqueCatalogBrands,282);
+- assert.equal(r.totals.reviewedReferences,570);assert.equal(r.totals.separatelyGatedReferences,69);
++ assert.equal(r.totals.reviewedReferences,579);assert.equal(r.totals.separatelyGatedReferences,78);
+  assert.equal(r.totals.manufacturerEvidence+r.totals.noManufacturerEvidence,r.totals.catalogParents);
+  assert.equal(r.totals.reviewedReferences+r.totals.manufacturerWithoutReviewedReference,r.totals.manufacturerEvidence);
+- assert.equal(r.categories.reduce((n,x)=>n+x.reviewedReferences,0),570);
+- assert.equal(r.unreviewedEvidenceTriage.uniqueCleanExactPage,9);assert.equal(r.unreviewedEvidenceTriage.explicitReviewHold,11);assert.equal(r.unreviewedEvidenceTriage.baseSharedUrl,72);assert.equal(r.unreviewedEvidenceTriage.unclassifiedCleanUniquePage,123);assert.equal(r.reviewedReferenceHolds.filter(x=>x.key==="everlane-womens-utility-straight-leg-pant-black-26-5").length,1);
++ assert.equal(r.categories.reduce((n,x)=>n+x.reviewedReferences,0),579);
++ assert.equal(r.unreviewedEvidenceTriage.uniqueCleanExactPage,0);assert.equal(r.unreviewedEvidenceTriage.explicitReviewHold,11);assert.equal(r.unreviewedEvidenceTriage.baseSharedUrl,72);assert.equal(r.unreviewedEvidenceTriage.unclassifiedCleanUniquePage,123);assert.equal(r.reviewedReferenceHolds.filter(x=>x.key==="everlane-womens-utility-straight-leg-pant-black-26-5").length,1);
+  assert.ok(r.prioritizedReferenceReviewBrands.every(x=>x.manufacturerWithoutReviewedReference>0));
+  for(const key of ["deploymentAuthorized","actualDeviceVerified","merchantTrafficVerified","billingVerified"])assert.equal(r[key],false);
+  assert.doesNotMatch(JSON.stringify(r),/https?:\/\/|user_id|session_token|billing_amount/);
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index a9cbc68b3613e66f95790a29dba4cf396958b1a6..da4218bae603152da4baf4f0a5d9c48c87c30ed4 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1737,3 +1737,15 @@ test("Thermos typed parent cases cover both distinct kitchen leaves in both engi
+   assert.equal(e.PENCHANT_SMOKE_WEBKIT_APP,name.startsWith("webkit")?"1":undefined);
+  }
+ });
++
++test("Thermos source on/off and two kitchen leaves are independently scoped",()=>{
++ for(const leaf of ["Drinkware","FoodJar"])for(const enabled of ["On","Off"])for(const webkit of [false,true]){
++  const name=(webkit?"webkitThermos":"thermos")+leaf+"Source"+enabled;
++  const e=environmentForCheck({EXPO_PUBLIC_SUPABASE_URL:"hosted",PENCHANT_SMOKE_THERMOS_OFFICIAL_SOURCE:"1"},name);
++  assert.equal(e.EXPO_PUBLIC_SUPABASE_URL,undefined);
++  assert.equal(e.PENCHANT_SMOKE_THERMOS_OFFICIAL_SOURCE,enabled==="On"?"1":undefined);
++  assert.equal(e.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES,enabled==="On"?"thermos-source":"thermos-source-off");
++  assert.equal(e.PENCHANT_SMOKE_KNOWN_PRINTED_BRAND,leaf==="FoodJar"?"thermos-food-storage-typed":"thermos-drinkware-typed");
++  assert.equal(e.PENCHANT_SMOKE_WEBKIT_APP,webkit?"1":undefined);
++ }
++});
+diff --git a/scripts/test-report-local-recognition-scope.mjs b/scripts/test-report-local-recognition-scope.mjs
+index f17cda82c96e06072bd00d4fde61cc127dc35ffe..79db3ca4e49603b728024e1ce9d386e89600c83e 100644
+--- a/scripts/test-report-local-recognition-scope.mjs
++++ b/scripts/test-report-local-recognition-scope.mjs
+@@ -4,7 +4,7 @@ import {localRecognitionScope,repositoryLocalRecognitionScope} from "./report-lo
+ 
+ test("catalog coverage distinguishes ordinary and food opt-in, name hints and independent exact model/code/reference evidence",()=>{
+  const r=repositoryLocalRecognitionScope(),t=r.totals;
+- assert.deepEqual(t,{checkedInBrands:282,checkedInParents:1800,ordinaryTypedBrands:263,ordinaryTypedParents:1719,optInFoodDrinkBrands:19,optInFoodDrinkParents:81,reviewedNameHintRows:145,nameHintsMatchingExistingBrandName:43,additionalNameOnlyHints:102,reviewedManufacturerModelRoster:135,markedDisplayManualPolicy:11,monitorPolicyParents:6,televisionPolicyParents:5,distinctModelRosterOrMarkedDisplayParents:146,directCodeParents:30,variantOnlyCodeParents:106,noSupportedCodeParents:1664,uniqueDirectCodeParentCandidates:30,uniqueCodeParentCandidatesWithVariants:136,optionalReferenceRows:570});
++ assert.deepEqual(t,{checkedInBrands:282,checkedInParents:1800,ordinaryTypedBrands:263,ordinaryTypedParents:1719,optInFoodDrinkBrands:19,optInFoodDrinkParents:81,reviewedNameHintRows:145,nameHintsMatchingExistingBrandName:43,additionalNameOnlyHints:102,reviewedManufacturerModelRoster:135,markedDisplayManualPolicy:11,monitorPolicyParents:6,televisionPolicyParents:5,distinctModelRosterOrMarkedDisplayParents:146,directCodeParents:30,variantOnlyCodeParents:106,noSupportedCodeParents:1664,uniqueDirectCodeParentCandidates:30,uniqueCodeParentCandidatesWithVariants:136,optionalReferenceRows:579});
+  const food=r.byCategory.find(c=>c.category==="food-drink");
+  assert.equal(food.ordinaryTypedParents,0);assert.equal(food.optInFoodDrinkParents,81);
+  for(const f of ["checkedInParents","ordinaryTypedParents","optInFoodDrinkParents","reviewedManufacturerModelRoster","markedDisplayManualPolicy","directCodeParents","variantOnlyCodeParents","noSupportedCodeParents","optionalReferenceRows"])assert.equal(r.byCategory.reduce((n,c)=>n+c[f],0),t[f],f);
+diff --git a/scripts/test-thermos-optional-source.mjs b/scripts/test-thermos-optional-source.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..3d38b97ba71310b0b0e292e55c51728e526305d0
+--- /dev/null
++++ b/scripts/test-thermos-optional-source.mjs
+@@ -0,0 +1,39 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {spawnSync} from "node:child_process";
++import {assessPilotFlagPlan} from "./assess-pilot-flag-plan.mjs";
++const check=String.raw`
++import assert from "node:assert/strict";
++import doc from "./catalog-data/home/thermos.json" with {type:"json"};
++import {officialProductSource,reviewedThermosParentSource,reviewedSourceWarningNeeded,nextAcceptedOfficialSource} from "./lib/officialProductSource.ts";
++const on=process.env.EXPO_PUBLIC_PENCHANT_THERMOS_OFFICIAL_SOURCE_REVIEW==="1",brand={id:null,slug:"thermos",name:"Thermos"};
++assert.equal(doc.products.length,9);
++for(const item of doc.products){
++ const p={id:null,key:item.slug,name:item.name,model:null,category:"home"};
++ assert.equal(officialProductSource(brand,p),on?item.source.url:null);
++ assert.equal(reviewedThermosParentSource(item.source.url),true);
++ for(const altered of [{...p,name:p.name+" Purple"},{...p,name:"Thermos"},{...p,model:"SKU"},{...p,barcodeVariant:{id:"fixture",name:"Blue"}},{...p,category:"food-drink"}])assert.equal(officialProductSource(brand,altered),null);
++ assert.equal(reviewedThermosParentSource(item.source.url+"?variant=17"),false);
++ const id="95500000-0000-4000-8000-000000000002";
++ assert.equal(officialProductSource({...brand,id},{...p,id,key:id}),null);
++ assert.equal(officialProductSource({...brand,name:"Stanley"},p),null);
++}
++const [a,b]=doc.products.map(p=>p.source.url);
++assert.equal(nextAcceptedOfficialSource(null,a,true),a);
++assert.equal(reviewedSourceWarningNeeded({value:a,expected:b,hasTaggedProduct:true,acceptedOfferUrl:a}),true);
++assert.equal(nextAcceptedOfficialSource(a,b,true),b);
++assert.equal(reviewedSourceWarningNeeded({value:b,expected:b,hasTaggedProduct:true,acceptedOfferUrl:b}),false);
++assert.equal(nextAcceptedOfficialSource(b,"",false),null);
++assert.equal(nextAcceptedOfficialSource(b,"https://fixture.invalid/my-manual-source",false),null);
++`;
++for(const flag of ["0","1"])test("nine exact optional parent references independently gated; no color, variant or inferred link "+flag,()=>{
++ const r=spawnSync(process.execPath,["--input-type=module","-e",check],{cwd:new URL("../",import.meta.url),encoding:"utf8",env:{...process.env,EXPO_PUBLIC_PENCHANT_THERMOS_OFFICIAL_SOURCE_REVIEW:flag}});
++ assert.equal(r.status,0,r.stderr||r.stdout);
++});
++test("Thermos source pilot remains separate and requires exact public metadata",()=>{
++ const r=assessPilotFlagPlan({scope:"staging-review",platform:"web",features:["thermosParentReference"]});
++ assert.ok(r.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_THERMOS_OFFICIAL_SOURCE_REVIEW"));
++ assert.ok(r.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE"));
++ assert.deepEqual(r.missingMetadata,["creator_product_label_metadata_ready","thermos_parents_present"]);
++ assert.equal(assessPilotFlagPlan({scope:"isolated",platform:"android",features:["thermosParentReference"]}).status,"platform-incompatible");
++});

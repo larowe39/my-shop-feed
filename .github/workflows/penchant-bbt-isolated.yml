@@ -22,23 +22,27 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Thermos exact drinkware and food jar creator journeys Chromium
+          - group: Thermos drinkware reference on-off Chromium
             engine: chromium
             mode: app
-            suites: "thermosDrinkwareTypedCreatorViewer thermosFoodJarTypedCreatorViewer"
-          - group: Thermos exact drinkware and food jar creator journeys WebKit
+            suites: "thermosDrinkwareSourceOn thermosDrinkwareSourceOff"
+          - group: Thermos food jar reference on-off Chromium
+            engine: chromium
+            mode: app
+            suites: "thermosFoodJarSourceOn thermosFoodJarSourceOff"
+          - group: Thermos drinkware reference on-off WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitThermosDrinkwareTypedCreatorViewer webkitThermosFoodJarTypedCreatorViewer"
-          - group: WebKit manual barcode disabled moderation receipt recovery
+            suites: "webkitThermosDrinkwareSourceOn webkitThermosDrinkwareSourceOff"
+          - group: Thermos food jar reference on-off WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitBarcodeManualFallbackOff"
-          - group: Thermos exact local catalog and disposable metadata policy
+            suites: "webkitThermosFoodJarSourceOn webkitThermosFoodJarSourceOff"
+          - group: Exact optional Thermos source and private review policies
             engine: none
             mode: policy
             suites: ""
-          - group: Paired native exact typed parent and viewer source consumption
+          - group: Paired native optional parent reference consumption
             engine: none
             mode: native
             suites: ""
@@ -49,11 +53,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 365 exact pinned synthetic source verifications
+      - name: Replay 366 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 21e746c69b5e4433eae42790c822c8696f230b83466cf5541071ed38788ed0e1 --count 365
+          python3 bbt-ci/replay/replay.py --sha256 419a18ced86040dccadc19b56e11fdaf78f143036d2da5073c9ffab94a8f0861 --count 366
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -70,11 +74,11 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify Thermos catalog, exact scope and disposable metadata
+      - name: Verify exact optional source scope and private review policies
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW=1 node --test scripts/test-reviewed-thermos-catalog.mjs scripts/test-staging-thermos-kitchen-readiness.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-official-reference-coverage.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-typed-barcode-review.mjs scripts/test-barcode-review-receipt.mjs
+          node --test scripts/test-thermos-optional-source.mjs scripts/test-reviewed-thermos-catalog.mjs scripts/test-official-product-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
@@ -171,8 +175,9 @@ jobs:
           EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW: "1"
           EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY: "1"
           EXPO_PUBLIC_PENCHANT_PHOTO_PRODUCT_LABEL: "1"
+          EXPO_PUBLIC_PENCHANT_THERMOS_OFFICIAL_SOURCE_REVIEW: "1"
           EXPO_PUBLIC_PENCHANT_DURALEX_OFFICIAL_SOURCE_REVIEW: "1"
           EXPO_PUBLIC_PENCHANT_BUCK_MASON_OFFICIAL_SOURCE_REVIEW: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --retail-barcode-fixture --reviewed-native-nonfood-fixture --typed-barcode-review-fixture "app/(tabs)/upload.tsx" components/TaggedUploadFields.tsx lib/creatorTaggedFitnessBrowse.ts lib/localKnownPrintedBrand.ts lib/uploadCatalog.ts lib/typedBarcodeReview.ts lib/barcodePhotoSourceSize.ts
+          node scripts/check-native-pilot.mjs --retail-barcode-fixture --reviewed-native-nonfood-fixture --typed-barcode-review-fixture "app/(tabs)/upload.tsx" components/TaggedUploadFields.tsx lib/creatorTaggedFitnessBrowse.ts lib/officialProductSource.ts lib/uploadCatalog.ts lib/typedBarcodeReview.ts lib/barcodePhotoSourceSize.ts

@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 366,
+    "name": "Nine deliberate exact Thermos parent references",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/thermos-optional-parent-reference\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"2ae5949563d181f3b5a809596a49322e50d9abfb\" and m[\"baseSource\"]==\"f34e1737e8f22da1e7e43db0414fc3c92efad8b1\"\nassert m[\"baseOverlaySha256\"]==\"7350dc35e0516c4c3dd1c06b34782aed9cc2b0977f65fcc71a3a586538b19c89\"\nassert len(m[\"files\"])==17 and sha(patch)==m[\"patchSha256\"]==\"243fdd57fd4edb3e152ad46cc08954167c3122a490422906daa9601335f85796\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact Nine deliberate exact Thermos parent references overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "6883842ad9682985e38aa039e426dd8fb8789a159e4e26071cc158c6012f1a4b"
+  }
+]

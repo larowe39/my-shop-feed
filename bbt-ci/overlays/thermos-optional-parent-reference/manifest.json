@@ -1,0 +1,93 @@
+{
+  "sourceCommit": "2ae5949563d181f3b5a809596a49322e50d9abfb",
+  "baseSource": "f34e1737e8f22da1e7e43db0414fc3c92efad8b1",
+  "baseOverlaySha256": "7350dc35e0516c4c3dd1c06b34782aed9cc2b0977f65fcc71a3a586538b19c89",
+  "patchSha256": "243fdd57fd4edb3e152ad46cc08954167c3122a490422906daa9601335f85796",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "e34ddeecc64fc27820dd167af5bb7e4ac07c274bceb4e95ed42e68a74eb15ed7",
+      "afterSha256": "04ab2777ca0e698ca6f49b284ae97530f3785f539c859c14e2f9c83027292f8c"
+    },
+    {
+      "path": "docs/catalog-thermos-typed-parent-review.md",
+      "beforeSha256": "35e46c96465d8976b7c13643368ba2d19842e4251ad2aff8c97c0f289d1972ec",
+      "afterSha256": "5c421d4b098ffa80044a3f8dc027642029112dbeddee4d752172d2506acb667b"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "e7f1c61cb12ad96ae253a8c8089d4c83a58d4628494187ea3c6ad0a3a0a632e0",
+      "afterSha256": "9c7386ee9513efc2444fea9439f661474112391b2fece82d2ee1ed30abb7c636"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "cef3d85162b269cebf60335b09f4bfd1c5df0b5bddf72ee36488e1a9a656a48b",
+      "afterSha256": "cfb144356fd711fc9f0ae150a23519704b38d2b0586a918dd70612fedcc7fa3a"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "0465aef16be0d182e1f219630a18ce2c9ce52d3dc0dd5370c28162e959458095",
+      "afterSha256": "274e01088f4e65bb4633a754ece8022dcf7ab5c49ea8a4de791a925e132be23e"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "8690400b22b2f9f84b76aa39247f74c0812217cb86f333c9e9fc2a4987105466",
+      "afterSha256": "f007f94a49d887d07b297b43c6bc1ca17cc595fbe5b4f972322a1ea907315582"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "da9e5dbb97ba8e4e6053b96a2c0456aebda16c0c571584cd0e33391fb911bb10",
+      "afterSha256": "4af98a97205ae0dc18bc040c5b8b4296ab1fd4b16e67d61ccbf2d7e9d5534b07"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "05d3ea62dfbe50ae566713c7717ccf70c22e2f2ba4801b1e73cd45517b771af6",
+      "afterSha256": "d0ac2fb10fbc26b344db35330f9176c28a3c25f02d7cb322326b8258a8addefc"
+    },
+    {
+      "path": "scripts/report-official-reference-coverage.mjs",
+      "beforeSha256": "d29d57abe279c5c04a7538c0b495e2fadcd02fb74f2ae0a1d40a5ae3fe3cd0c4",
+      "afterSha256": "5afe4218ce8339b73aa0cf6a5e771137fab2092fa748db30ebffa5ef989a84f8"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "68ff85452f8caa695b2a91de6c266ca3ef85af9bcd3b6a8d5b324ec916e31c41",
+      "afterSha256": "ab22d59f92877e2f86acbf339bea74c99d3aa4cec223ac3c21e80185ea27dcfe"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "5e32ff43a103874d67665602ec780c45b28cae914fbd5c229655d1eb7f59f05d",
+      "afterSha256": "309ecade2acfa1315d723630efb843986d515f2e643de69291e5adb09ee65513"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "7a9b293748e2da4ecba790fd41fd3413bf25fea7141b6350f3542f2aa23866b7",
+      "afterSha256": "2997ade767e9b088bf64bb3ab2345d43f30771def0de4e0fa8c6c60a9b329b90"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "762808d467cbc9c18ce903f4bb1c854b8d3471abcfe4d77b46b5b404d2d00958",
+      "afterSha256": "4710eeb8c4769d30fa74c596686619026a304a54ae26fa056ff0410f10fc66bc"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "ea406a5b9ee1baba1fd697284935c1d908c103eb84913c49ad019cb80a5878a7",
+      "afterSha256": "b386a5f357ea7287dc63d62c870976c2b86ebf11f0bacce4a769d24986428ca6"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "f71e708ae136442f07f1858f071de0f476e2ccfa5665bb9f4795f113c60aa075",
+      "afterSha256": "eb99d7d8bc7452a7d5be92e5d82ecae6acff8b58e2d782ab1426d8e2ca7a97e5"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "4181bfe1a460886b0b8fbfd60d91222dfd734e28089e799e5b9b6be703ed39a7",
+      "afterSha256": "a51d8bf8bd9beffb40b3d920d80dffb9b6099ab18f65a1a3c0d547b1f555657d"
+    },
+    {
+      "path": "scripts/test-thermos-optional-source.mjs",
+      "beforeSha256": null,
+      "afterSha256": "3a4e8bdbe72d4fb1510fdf7bb27a799361c5b01881c6b700ef0d58419531e384"
+    }
+  ]
+}
