@@ -1,0 +1,94 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 6931d85f..7fc79c5f 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -2253,6 +2253,12 @@ const baseSuites = Object.freeze({
+   webkitPrivatePhotoDecodeRetry:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_PRIVATE_PHOTO_DECODE_RETRY:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   mockReplacementCredentialDraft:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT:"1",PENCHANT_SMOKE_TAGGED_REPLACEMENT:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_REPLACEMENT_CREDENTIAL_DRAFT:"1"},
+   webkitMockReplacementCredentialDraft:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT:"1",PENCHANT_SMOKE_TAGGED_REPLACEMENT:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_REPLACEMENT_CREDENTIAL_DRAFT:"1"},
++  mockReplacementRetiredSave:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT:"1",PENCHANT_SMOKE_TAGGED_REPLACEMENT:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_REPLACEMENT_CREDENTIAL_DRAFT:"1",PENCHANT_SMOKE_REPLACEMENT_RETIRED_CONTACT:"save"},
++  webkitMockReplacementRetiredSave:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT:"1",PENCHANT_SMOKE_TAGGED_REPLACEMENT:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_REPLACEMENT_CREDENTIAL_DRAFT:"1",PENCHANT_SMOKE_REPLACEMENT_RETIRED_CONTACT:"save",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  mockReplacementRetiredClear:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT:"1",PENCHANT_SMOKE_TAGGED_REPLACEMENT:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_REPLACEMENT_CREDENTIAL_DRAFT:"1",PENCHANT_SMOKE_REPLACEMENT_RETIRED_CONTACT:"clear"},
++  webkitMockReplacementRetiredClear:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT:"1",PENCHANT_SMOKE_TAGGED_REPLACEMENT:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_REPLACEMENT_CREDENTIAL_DRAFT:"1",PENCHANT_SMOKE_REPLACEMENT_RETIRED_CONTACT:"clear",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  mockReplacementRetiredChoose:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT:"1",PENCHANT_SMOKE_TAGGED_REPLACEMENT:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_REPLACEMENT_CREDENTIAL_DRAFT:"1",PENCHANT_SMOKE_REPLACEMENT_RETIRED_CONTACT:"choose"},
++  webkitMockReplacementRetiredChoose:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT:"1",PENCHANT_SMOKE_TAGGED_REPLACEMENT:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_REPLACEMENT_CREDENTIAL_DRAFT:"1",PENCHANT_SMOKE_REPLACEMENT_RETIRED_CONTACT:"choose",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   mockReplacementInflightCredential:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT:"1",PENCHANT_SMOKE_TAGGED_REPLACEMENT:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_REPLACEMENT_CREDENTIAL_DRAFT:"1",PENCHANT_SMOKE_REPLACEMENT_INFLIGHT_CREDENTIAL:"1",PENCHANT_SMOKE_STAGING_REPLACEMENT_HELD_RECEIPT:"1"},
+   webkitMockReplacementInflightCredential:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT:"1",PENCHANT_SMOKE_TAGGED_REPLACEMENT:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_REPLACEMENT_CREDENTIAL_DRAFT:"1",PENCHANT_SMOKE_REPLACEMENT_INFLIGHT_CREDENTIAL:"1",PENCHANT_SMOKE_STAGING_REPLACEMENT_HELD_RECEIPT:"1",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   mockReplacementStorageReceipt:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT:"1",PENCHANT_SMOKE_STAGING_REPLACEMENT_STORAGE_RECEIPT:"1",PENCHANT_SMOKE_TAGGED_REPLACEMENT:"1"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 998c989f..976524ec 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -1596,7 +1596,7 @@ test(discoveryPhotoRecovery
+         response.writeHead(200,{"Content-Type":"application/json","Cache-Control":"no-store"});response.end(body);return;
+       }
+       if (photoReplacementSmoke && url.pathname.startsWith(replacementUpload) && request.method === "POST") {
+-        assert.match(request.headers.authorization ?? "", /^Bearer .*local-fixture-not-a-signature$/);
++        assert.match(request.headers.authorization ?? "",process.env.PENCHANT_SMOKE_REPLACEMENT_RETIRED_CONTACT?/^Bearer .*local-fixture-not-a-signature-reauth-2$/:/^Bearer .*local-fixture-not-a-signature$/);
+         assert.equal(request.headers["content-type"], combinedPhotoSmoke ? "image/jpeg" : "image/png");
+         const path = url.pathname.slice(replacementUpload.length);
+         assert.match(path, new RegExp(`^${owner}/[0-9]{13}-[a-f0-9]+[.]${combinedPhotoSmoke ? "jpg" : "png"}$`));
+@@ -1624,7 +1624,7 @@ test(discoveryPhotoRecovery
+         const args = JSON.parse(Buffer.concat(chunks).toString());
+         assert.equal(args.listing_id, productId);
+         assert.equal(storedReplacement.has(args.new_object_path), true);
+-        assert.match(request.headers.authorization ?? "", /^Bearer .*local-fixture-not-a-signature$/);
++        assert.match(request.headers.authorization ?? "",process.env.PENCHANT_SMOKE_REPLACEMENT_RETIRED_CONTACT?/^Bearer .*local-fixture-not-a-signature-reauth-2$/:/^Bearer .*local-fixture-not-a-signature$/);
+         replacementCounts.requests++;
+         replacementBaselines.push(args.expected_image_url);
+         if (args.expected_image_url !== photoFixture.ownerUrl) {
+@@ -5999,6 +5999,16 @@ test(discoveryPhotoRecovery
+         await frame.waitFor();await frame.locator("img").waitFor({state:"attached"});
+         const initial=await previewBytes();assert.deepEqual(initial,Array.from(replacementJpeg));
+         const inflight=process.env.PENCHANT_SMOKE_REPLACEMENT_INFLIGHT_CREDENTIAL==="1";
++        const retiredContact=process.env.PENCHANT_SMOKE_REPLACEMENT_RETIRED_CONTACT;
++        let heldAction;
++        if(retiredContact){
++          assert.ok(["save","clear","choose"].includes(retiredContact));
++          const name=retiredContact==="save"?"Save replacement photo":retiredContact==="clear"?"Clear replacement selection":"Choose a different photo";
++          heldAction=page.getByRole("button",{name,exact:true});
++          await heldAction.waitFor();await heldAction.scrollIntoViewIfNeeded();
++          const bounds=await heldAction.boundingBox();assert.ok(bounds);
++          await page.mouse.move(bounds.x+bounds.width/2,bounds.y+bounds.height/2);await page.mouse.down();
++        }
+         if(inflight){
+           const savePhoto=page.getByRole("button",{name:"Save replacement photo",exact:true});
+           await savePhoto.press("Enter");
+@@ -6041,6 +6051,37 @@ test(discoveryPhotoRecovery
+         }finally{hold=false;release();if(inflight)releaseReplacementResponse();}
+         await titleField.waitFor();await frame.waitFor();
+         assert.equal(await titleField.inputValue(),title);assert.deepEqual(await previewBytes(),initial);
++        if(retiredContact){
++          await heldAction.waitFor();await page.mouse.up();
++          await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
++          assert.equal(await frame.count(),1,"retired held contact must not reset the selected photo");
++          assert.deepEqual(replacementCounts,{uploads:0,requests:0,commits:0});
++          const cancelled=await heldAction.evaluate(node=>!node.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,detail:1})));
++          assert.equal(cancelled,true,"retired replacement compatibility click must be canceled: "+retiredContact);
++          assert.equal(await frame.count(),1);assert.deepEqual(await previewBytes(),initial);
++          assert.deepEqual(replacementCounts,{uploads:0,requests:0,commits:0});
++          if(retiredContact==="save"){
++            await heldAction.click();
++            await visibleText("Couldn’t upload the replacement. The old photo is still in place. Try again.").waitFor();
++            assert.deepEqual(replacementCounts,{uploads:1,requests:0,commits:0});
++            await heldAction.press("Enter");await visibleText("Replacement photo saved.").waitFor();
++            assert.deepEqual(replacementCounts,{uploads:2,requests:1,commits:1});
++            assert.notEqual(photoFixture.ownerUrl,oldPhoto);assert.equal(await frame.count(),0);
++          }else if(retiredContact==="clear"){
++            await heldAction.press("Enter");
++            await visibleText("Replacement selection cleared. The current photo is unchanged.").waitFor();
++            assert.equal(await frame.count(),0);assert.deepEqual(replacementCounts,{uploads:0,requests:0,commits:0});
++          }else{
++            const [freshPicker]=await Promise.all([page.waitForEvent("filechooser"),heldAction.click()]);
++            await freshPicker.setFiles({name:"fresh-replacement.png",mimeType:"image/png",buffer:png});
++            await frame.waitFor();await frame.locator("img").waitFor({state:"attached"});
++            await page.waitForFunction(()=>[...document.querySelectorAll('[data-testid="selected-replacement-photo-frame"] img')].some(img=>img.complete&&img.naturalWidth===1));
++            assert.deepEqual(await previewBytes(),Array.from(png));
++            assert.deepEqual(replacementCounts,{uploads:0,requests:0,commits:0});
++          }
++          assert.equal(await titleField.inputValue(),title);assert.deepEqual(failures,[]);
++          console.log("Owner replacement: retired held release and compatibility click rejected; exact fresh deliberate action succeeds",retiredContact);return;
++        }
+         if(inflight){
+           const check=page.getByRole("button",{name:"Check replacement photo",exact:true});
+           await check.waitFor();assert.equal(await page.getByRole("button",{name:"Save replacement photo",exact:true}).count(),0);

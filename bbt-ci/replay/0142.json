@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 305,
+    "name": "Verify Reproduce retired replacement photo Save clear and chooser contacts",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/owner-photo-contact-reproduction\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"3715043223064e90146ce9b71c50c199063257e1\" and m[\"baseSource\"]==\"d7ac7f9e431a60894ca9376430982f325c852e43\"\nassert m[\"baseOverlaySha256\"]==\"2b4d6301b26df558d293e71b40e3c5e265de2be560db3b9f712b9b24d401c315\"\nassert len(m[\"files\"])==2 and sha(patch)==m[\"patchSha256\"]==\"98c019f183088de6738bb58700e695304365e2b178c043f716fef17872a35991\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact Reproduce retired replacement photo Save clear and chooser contacts overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "77ce203f6f5e16b9ab7d815241307a058b86803a3023f5f6ab477153e39856ab"
+  }
+]
