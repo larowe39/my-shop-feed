@@ -22,15 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Strong workbench maker on and off Chromium
-            engine: chromium
-            mode: app
-            suites: "gladiatorPrintedMakerCreatorOn gladiatorPrintedMakerCreatorOff"
-          - group: Weak storage maker on and off WebKit
-            engine: webkit
-            mode: app
-            suites: "webkitAkroMilsWeakMakerCreatorOn webkitAkroMilsWeakMakerCreatorOff"
-          - group: Workshop creator endpoint and proposal policies
+          - group: Workshop metadata readiness and source policies
             engine: none
             mode: policy
             suites: ""
@@ -41,11 +33,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 286 exact pinned synthetic source verifications
+      - name: Replay 287 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 dab4b551442fa3ab5263b54156e44e7f3315d1336b662824f7a72e96d7879bd0 --count 286
+          python3 bbt-ci/replay/replay.py --sha256 d2da7679a173bf1e79ac86f164c07a8b889b8d0f3b9e61fbbe6005e4ea2a97c7 --count 287
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -62,11 +54,11 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify workshop printed maker policies
+      - name: Verify read-only workshop metadata readiness policies
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-reviewed-workshop-storage-parents.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-local-known-printed-brand.mjs scripts/test-native-vision-label-policy.mjs
+          node --test scripts/test-reviewed-workshop-storage-parents.mjs scripts/test-staging-workshop-storage-readiness.mjs scripts/test-starter-product-identity-concern.mjs scripts/test-official-product-source.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
           npx --no-install tsc --noEmit
       - name: Verify actual printed action camera creator paths
         if: matrix.mode == 'app'

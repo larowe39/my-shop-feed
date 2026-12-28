@@ -1,0 +1,128 @@
+diff --git a/docs/reviewed-workshop-storage-parents.md b/docs/reviewed-workshop-storage-parents.md
+index 13c6a258..d9014e20 100644
+--- a/docs/reviewed-workshop-storage-parents.md
++++ b/docs/reviewed-workshop-storage-parents.md
+@@ -9,3 +9,5 @@ Optional official links are separately reviewed, exact, unlinked parent referenc
+ Separate local printed-maker trial: only the complete distinctive manufacturer names AKRO-MILS (official [manufacturer description](https://akro-mils.com/about/)) or GLADIATOR GARAGEWORKS (official [manufacturer contact page](https://www.gladiatorgarageworks.com/pages/contact-us)) qualify for a manually confirmed brand suggestion under the explicit flag. Bare Gladiator, GarageWorks, bin numbers or family words never identify a maker or a product. Mixed competing labels abstain; no automatic fill or new external recognition service. Synthetic text test evidence does not establish phone recognition.
+ 
+ Measured synthetic OCR at .90–.92 for some Akro-Mils and Gladiator names remains below the .94 maker proposal gate. When the separately enabled weak-maker guidance is on, a single complete weak label can offer only generic crop/manual-entry guidance. It never exposes a guessed brand, code, or property. The worker verifies both measured strong Gladiator and measured weak Akro-Mils separately; any strong alternate formatting is reported as actually measured, not assumed.
++
++The separate read-only workshop storage catalog worksheet checks nine named public parent rows, exact maker, complete name and family, Tools leaf, status and absence of inferred package/variants. It deliberately flags a database model or identifier claim on either shared printed number, rather than treating two distinct named rows as duplicates. No hosted query is part of this rehearsal; the app's manual unlinked choices do not require applying the worksheet or enabling canonical review. Operator review remains separately authorized.
+diff --git a/scripts/staging/read-workshop-storage-catalog-readiness.sql b/scripts/staging/read-workshop-storage-catalog-readiness.sql
+new file mode 100644
+index 00000000..0bf1e847
+--- /dev/null
++++ b/scripts/staging/read-workshop-storage-catalog-readiness.sql
+@@ -0,0 +1,62 @@
++-- Public manufacturer parent metadata only; separately authorized Staging review.
++-- Same printed number belongs to two named bin families, never a unique model.
++-- No user, image, event or private photo data.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected(brand_slug,brand_name,product_slug,product_name,family_slug,family_name,leaf_slug,leaf_name,shared_number) as (
++ values
++ ('gladiator','Gladiator','gladiator-4-ft-adjustable-hardwood-workbench','4'' Adjustable Height Hardwood Workbench','adjustable-hardwood-workbenches','Adjustable Height Hardwood Workbenches','workbenches','Workbenches',null),
++ ('gladiator','Gladiator','gladiator-6-ft-adjustable-hardwood-workbench','6'' Adjustable Height Hardwood Workbench','adjustable-hardwood-workbenches','Adjustable Height Hardwood Workbenches','workbenches','Workbenches',null),
++ ('gladiator','Gladiator','gladiator-8-ft-adjustable-hardwood-workbench','8'' Adjustable Height Hardwood Workbench','adjustable-hardwood-workbenches','Adjustable Height Hardwood Workbenches','workbenches','Workbenches',null),
++ ('akro-mils','Akro-Mils','akro-mils-akrobin-30210','AkroBins Plastic Storage Bin 30210','akrobins','AkroBins','storage-bins','Storage Bins','30210'),
++ ('akro-mils','Akro-Mils','akro-mils-esd-bin-30210','ESD Bin 30210','esd-bins','ESD Bins','storage-bins','Storage Bins','30210'),
++ ('akro-mils','Akro-Mils','akro-mils-akrobin-30220','AkroBins Plastic Storage Bin 30220','akrobins','AkroBins','storage-bins','Storage Bins','30220'),
++ ('akro-mils','Akro-Mils','akro-mils-esd-bin-30220','ESD Bin 30220','esd-bins','ESD Bins','storage-bins','Storage Bins','30220'),
++ ('akro-mils','Akro-Mils','akro-mils-akrobin-30230','AkroBins Plastic Storage Bin 30230','akrobins','AkroBins','storage-bins','Storage Bins','30230'),
++ ('akro-mils','Akro-Mils','akro-mils-esd-bin-30230','ESD Bin 30230','esd-bins','ESD Bins','storage-bins','Storage Bins','30230')
++), inspection as (
++ select e.*,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++  (select count(*) from public.catalog_brands b where lower(trim(b.slug))=e.brand_slug or regexp_replace(lower(b.name),'[^a-z0-9]','','g')=regexp_replace(lower(e.brand_name),'[^a-z0-9]','','g')) as maker_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++   where b.slug=e.brand_slug and regexp_replace(lower(p.name),'[^a-z0-9]','','g')=regexp_replace(lower(e.product_name),'[^a-z0-9]','','g')) as name_claims,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++   where e.shared_number is not null and b.slug=e.brand_slug and
++   (trim(p.model_number)=e.shared_number or trim(p.mpn)=e.shared_number or trim(p.upc)=e.shared_number or trim(p.gtin)=e.shared_number)) as shared_code_claims,
++  (select count(*) from public.catalog_subcategories s join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++   join public.catalog_categories c on c.id=s.category_id where c.slug='automotive' and c.name='Automotive'
++   and s.slug=e.leaf_slug and s.name=e.leaf_name and root.slug='tools' and root.name='Tools'
++   and root.category_id=s.category_id and root.parent_subcategory_id is null) as path_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++   where p.slug=e.product_slug and b.slug=e.brand_slug and b.name=e.brand_name and p.name=e.product_name and p.model_number is null and p.release_year is null) as exact_identity,
++  (select count(*) from public.catalog_product_families f join public.catalog_brands b on b.id=f.brand_id where b.slug=e.brand_slug and f.slug=e.family_slug) as family_count,
++  (select count(*) from public.catalog_products p join public.catalog_subcategories s on s.id=p.subcategory_id
++   join public.catalog_subcategories root on root.id=s.parent_subcategory_id join public.catalog_categories c on c.id=s.category_id
++   join public.catalog_product_families f on f.id=p.family_id where p.slug=e.product_slug and c.slug='automotive'
++   and c.name='Automotive' and s.slug=e.leaf_slug and s.name=e.leaf_name
++   and root.slug='tools' and root.name='Tools' and root.category_id=s.category_id and root.parent_subcategory_id is null
++   and f.brand_id=p.brand_id and f.slug=e.family_slug and f.name=e.family_name and f.subcategory_id=s.id) as exact_path_family,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug and p.status='active'
++   and p.upc is null and p.gtin is null and p.mpn is null
++   and not exists(select 1 from public.catalog_product_variants v where v.product_id=p.id)) as exact_parent
++ from expected e
++), outcomes as (
++ select product_slug,product_name,brand_slug,
++ case when slug_count=0 then 'missing-parent'
++      when slug_count<>1 or maker_count<>1 then 'ambiguous-identity'
++      when shared_code_claims<>0 then 'shared-number-claim'
++      when exact_identity<>1 then 'identity-mismatch'
++      when name_claims<>1 then 'name-collision'
++      when path_count<>1 or family_count<>1 or exact_path_family<>1 then 'path-family-mismatch'
++      when exact_parent<>1 then 'unexpected-package-or-status'
++      else 'exact-parent' end as outcome
++ from inspection
++)
++select jsonb_build_object('scope','public workshop storage and bench parent metadata only; never depicted identity, ESD properties, unique model, finish, package or accessory',
++ 'expected_count',count(*),'exact_count',count(*) filter(where outcome='exact-parent'),
++ 'workshop_storage_parents_present',count(*)=9 and bool_and(outcome='exact-parent'),
++ 'apply_approved',false,'physical_device_tested',false,
++ 'rows',jsonb_agg(to_jsonb(outcomes) order by product_slug)) as workshop_storage_parent_readiness
++from outcomes;
++rollback;
+diff --git a/scripts/test-staging-workshop-storage-readiness.mjs b/scripts/test-staging-workshop-storage-readiness.mjs
+new file mode 100644
+index 00000000..ca54de16
+--- /dev/null
++++ b/scripts/test-staging-workshop-storage-readiness.mjs
+@@ -0,0 +1,44 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++import gladiator from "../catalog-data/automotive/gladiator.json" with {type:"json"};
++import akro from "../catalog-data/automotive/akro-mils.json" with {type:"json"};
++const docs=[gladiator,akro],rows=docs.flatMap((d,index)=>d.products.map(p=>({d,p,brandId:index+1,f:d.families.find(f=>f.slug===p.family),leaf:p.subcategoryPath[1]==="workbenches"?2:3})));
++const sql=readFileSync(new URL("./staging/read-workshop-storage-catalog-readiness.sql",import.meta.url),"utf8");
++test("nine manual storage and bench parents distinguish shared bin numbers, exact family and status without inferring a product",async t=>{
++ const db=new PGlite();t.after(()=>db.close());
++ assert.match(sql,/begin transaction read only;/i);assert.match(sql,/rollback;\s*$/i);
++ assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);
++ assert.doesNotMatch(sql,/public\.(?:products|profiles|user_events|feedback_ledger|listing_photos)\b/);
++ assert.equal(rows.length,9);
++ for(const {d,p,f} of rows){
++  for(const v of [d.brand.slug,d.brand.name,p.slug,p.name,f.slug,f.name])assert.ok(sql.includes("'"+v.replaceAll("'","''")+"'"),v);
++  assert.equal(p.status,"active");assert.deepEqual(p.variants,[]);assert.equal(p.subcategoryPath[0],"tools");
++  assert.equal(p.modelNumber,undefined);assert.equal(p.releaseYear,undefined);
++ }
++ await db.exec("create table catalog_categories(id int primary key,slug text,name text);create table catalog_subcategories(id int primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id int primary key,slug text,name text);create table catalog_product_families(id int primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id int primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id int primary key,product_id int,slug text,upc text,gtin text);insert into catalog_categories values(1,'automotive','Automotive');insert into catalog_subcategories values(1,1,null,'tools','Tools'),(2,1,1,'workbenches','Workbenches'),(3,1,1,'storage-bins','Storage Bins'),(4,1,1,'socket-sets','Socket Sets');insert into catalog_brands values(1,'gladiator','Gladiator'),(2,'akro-mils','Akro-Mils');");
++ const familyIds=new Map();let n=0;
++ for(const {brandId,f,leaf} of rows){const k=brandId+":"+f.slug;if(!familyIds.has(k)){familyIds.set(k,++n);await db.query("insert into catalog_product_families values($1,$2,$3,$4,$5)",[n,brandId,leaf,f.slug,f.name]);}}
++ const read=async()=>{const q=(await db.exec(sql)).flatMap(x=>x.rows??[]);assert.equal(q.length,1);return q[0].workshop_storage_parent_readiness;};
++ let r=await read();assert.deepEqual([r.expected_count,r.exact_count,r.workshop_storage_parents_present],[9,0,false]);
++ for(const [i,{p,brandId,f,leaf}] of rows.entries())await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,status) values($1,$2,$3,$4,$5,$6,'active')",[i+1,p.slug,p.name,brandId,leaf,familyIds.get(brandId+":"+f.slug)]);
++ r=await read();assert.deepEqual([r.expected_count,r.exact_count,r.workshop_storage_parents_present,r.apply_approved,r.physical_device_tested],[9,9,true,false,false]);
++ assert.ok(r.rows.every(x=>Object.keys(x).sort().join(",")==="brand_slug,outcome,product_name,product_slug"));
++ const outcome=k=>r.rows.find(x=>x.product_slug===k).outcome;
++ // Distinct complete names using the same printed family number are not collisions.
++ await db.exec("insert into catalog_products(id,slug,name,brand_id,status) values(20,'fixture-unreviewed-name','Different named bin 30210',2,'active')");
++ assert.equal((await read()).exact_count,9);
++ await db.exec("update catalog_products set model_number='30210' where slug='akro-mils-akrobin-30210';update catalog_products set family_id=(select family_id from catalog_products where slug='akro-mils-akrobin-30220') where slug='akro-mils-esd-bin-30220';update catalog_products set name='ESD Bin 30231' where slug='akro-mils-esd-bin-30230';update catalog_products set subcategory_id=4 where slug='gladiator-4-ft-adjustable-hardwood-workbench';insert into catalog_product_variants values(1,(select id from catalog_products where slug='gladiator-6-ft-adjustable-hardwood-workbench'),'fixture-kit',null,null);update catalog_products set status='inactive' where slug='gladiator-8-ft-adjustable-hardwood-workbench';");
++ r=await read();assert.equal(r.exact_count,2);
++ for(const x of ["akro-mils-akrobin-30210","akro-mils-esd-bin-30210"])assert.equal(outcome(x),"shared-number-claim");
++ assert.equal(outcome("akro-mils-esd-bin-30220"),"path-family-mismatch");assert.equal(outcome("akro-mils-esd-bin-30230"),"identity-mismatch");
++ assert.equal(outcome("gladiator-4-ft-adjustable-hardwood-workbench"),"path-family-mismatch");assert.equal(outcome("gladiator-6-ft-adjustable-hardwood-workbench"),"unexpected-package-or-status");assert.equal(outcome("gladiator-8-ft-adjustable-hardwood-workbench"),"unexpected-package-or-status");
++ assert.doesNotMatch(JSON.stringify(r),/fixture-kit|ESD Bin 30231/);
++ await db.exec("update catalog_products set model_number=null where slug='akro-mils-akrobin-30210';update catalog_products set family_id=(select family_id from catalog_products where slug='akro-mils-esd-bin-30210') where slug='akro-mils-esd-bin-30220';update catalog_products set name='ESD Bin 30230' where slug='akro-mils-esd-bin-30230';update catalog_products set subcategory_id=2 where slug='gladiator-4-ft-adjustable-hardwood-workbench';delete from catalog_product_variants;update catalog_products set status='active' where slug='gladiator-8-ft-adjustable-hardwood-workbench';");
++ assert.equal((await read()).exact_count,9);
++ await db.exec("update catalog_products set mpn=' 30220 ' where id=20");r=await read();assert.equal(r.exact_count,7);assert.equal(outcome("akro-mils-akrobin-30220"),"shared-number-claim");assert.equal(outcome("akro-mils-esd-bin-30220"),"shared-number-claim");
++ await db.exec("delete from catalog_products where id=20;insert into catalog_brands values(3,'akro-alt','Akro Mils')");r=await read();assert.equal(r.exact_count,3);assert.equal(outcome("akro-mils-esd-bin-30220"),"ambiguous-identity");
++ await db.exec("delete from catalog_brands where id=3;insert into catalog_products(id,slug,name,brand_id,status) values(21,'fixture-name','ESD BIN-30230',2,'active');");r=await read();assert.equal(r.exact_count,8);assert.equal(outcome("akro-mils-esd-bin-30230"),"name-collision");
++ await db.exec("delete from catalog_products where id=21;insert into catalog_subcategories values(5,1,1,'storage-bins','Storage Bins')");r=await read();assert.equal(r.exact_count,3);assert.equal(outcome("akro-mils-esd-bin-30230"),"path-family-mismatch");
++});

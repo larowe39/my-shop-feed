@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 287,
+    "name": "Verify read-only exact workshop parent readiness and shared identifier collision checks",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/workshop-storage-catalog-readiness\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"5619bea9f399b0632334941b116fd53fc111a1f4\" and m[\"baseSource\"]==\"14d4a6fc34e7e059f94764815d8754a13c4dea60\"\nassert m[\"baseOverlaySha256\"]==\"46b4e88aead92ebf0905e0621727120e633ec3ca47618103ff407d599d950eea\"\nassert len(m[\"files\"])==3 and sha(patch)==m[\"patchSha256\"]==\"2adebc36acdd59064ec2d20b516601e1c35058e5f7f44ddc2e6b4f0e9b55b9d9\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact read-only exact workshop parent readiness and shared identifier collision checks overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "7dad9e59d5cdfbf25160a2111d7821e41958b796c6eaab8b0b9ad8d81d7fa683"
+  }
+]
