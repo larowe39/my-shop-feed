@@ -1,0 +1,63 @@
+{
+  "sourceCommit": "5482da438c18cd132eff0d02dfd20605935207d5",
+  "baseSource": "3149bab845ae385f0d830b9a72221f398abdc926",
+  "baseOverlaySha256": "92c26031663e28718cf6e0f49494374e7a670d5fdcd51f2001d2c206cdcbaf98",
+  "patchSha256": "fa4e2eda65f29b8f8bee2ade9766f6de92fae3c7367fc0858724bf27190ccca1",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "747437df96e40db62c22f21728819310fb0d8cf4d10fb6b951e93fc00bd81b57",
+      "afterSha256": "095edc84247b8965a68a91d31ddd21c8a649da46542e2bab0d187b65e8b24fa9"
+    },
+    {
+      "path": "lib/creatorTaggedWorkshopRoster.json",
+      "beforeSha256": "1bf49ef87b9de653ad4fc79635aa87d763376cdf00704c5912edacd25957ace9",
+      "afterSha256": "4f17c727e3abe4778202ba73efd50163e756b610f307ce8f24701097e85e3b36"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "e328e02a238c32853455ffa2e2c331ec828c551a84db07477fe461b05e43b82e",
+      "afterSha256": "964e30d2a470dcb4fef05b1207ebdc2cb36306be02bcb91b97e595bf5d76b79a"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "8a66786e4d8a2e15b2a9ad41fae50372bccdee1b15d75619e3461e20cde9af2d",
+      "afterSha256": "84bb99ac6deb82d26a07ab155676cef7a8f5296873f464177ab6756547449d1c"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "b7cbcce059b292838bbc4bb6536075a9dcc407f4dda63f1f4bcaa8431717224e",
+      "afterSha256": "0162c8005c79da3437aad24f1cf84715854164e3cbc9b20993386983b05c89eb"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "cd20ddc49963f62595579862e66ee2ef4685a628f6fa8956d3a0a4b9d7534edc",
+      "afterSha256": "a87a640cdbb774d8c63fe471ed34fdfcd14e5f54c3705ddcf171a9c11ea210d2"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "c6de9f0f009dda0d8d9ff69dcfc161d13ff5f750f8bddcb3dad28b5272ea0d32",
+      "afterSha256": "b321745ac032333909abc3918dfc359017aa270f9e4f0bf4a76a4fb6f048f3bf"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "a65ebe58ceffde9add65760a657430ad747e5670f769a76d0ce656be204cfd82",
+      "afterSha256": "bcc6d77a2f75827a5c001e54e6e2b72cd66f4d8e329f8ce08169f2d7545fd5fe"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "0e349bf0c3331d0f9aa2bdba5a7f99fe1f2d1ee0bb18801fdea498d629e8fb2c",
+      "afterSha256": "11249ef5a0c46c4ca70cbcef85c38c9265e11d9caa70ae895e3216c954f7087d"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "d1fdf9b1d8ba2fe1c274121c923b7e8c29664ee9e2fc6319083cf6257c587edf",
+      "afterSha256": "bca88c713b7e0c7bfa98c50b416efcb06b02010f9a13366b6b78b69ec152ca2e"
+    },
+    {
+      "path": "scripts/test-reviewed-wera-ratchet-sets.mjs",
+      "beforeSha256": "2952a37a38a25d668a922e03231d7cef04261df49f9ed7a8b07e952b46da4781",
+      "afterSha256": "c28ca742476efe3726013f781bff961b99c20692920d1d99bedc5c9bd8a97870"
+    }
+  ]
+}

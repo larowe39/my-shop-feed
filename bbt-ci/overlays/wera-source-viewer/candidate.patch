@@ -1,0 +1,310 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index 44c5c55..06ab7b7 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -2069,7 +2069,7 @@ function SignedInUpload() {
+                   <Text style={themedText(styles.captionHint)}>Official page for this exact furniture configuration. Check the finish, size and article number against your item before adding it.</Text>}
+                 {officialSource&&taggedBrand?.slug==="riedel"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official two-glass set page. Check the article number; identifying a loose glass from a photo does not establish its set.</Text>}
+-                {officialSource&&["tekton","gearwrench"].includes(taggedBrand?.slug??"")&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
++                {officialSource&&["tekton","gearwrench","wera"].includes(taggedBrand?.slug??"")&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official page for this exact maker set number. Confirm your complete set; a single socket or photo does not establish the set contents.</Text>}
+                 {officialSource&&taggedBrand?.slug==="oxo"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official page for this exact maker product number. Check the configuration before adding it; a similar-looking appliance is not a match.</Text>}
+diff --git a/lib/creatorTaggedWorkshopRoster.json b/lib/creatorTaggedWorkshopRoster.json
+index 5b00afa..8e939fd 100644
+--- a/lib/creatorTaggedWorkshopRoster.json
++++ b/lib/creatorTaggedWorkshopRoster.json
+@@ -526,5 +526,53 @@
+     "brandName": "TEKTON",
+     "product": "tekton-sid91401",
+     "productName": "3/8 in Drive Shallow and Deep 6-Point Impact Socket and Accessory Set, 41 Piece (6–24 mm)"
++  },
++  {
++    "equipment": "socket-sets",
++    "equipmentName": "Socket Sets",
++    "brand": "wera",
++    "brandName": "Wera",
++    "product": "wera-05003533001",
++    "productName": "8100 SA 2 Zyklop Speed Ratchet Set (1/4 in, metric, 42 pc)"
++  },
++  {
++    "equipment": "socket-sets",
++    "equipmentName": "Socket Sets",
++    "brand": "wera",
++    "brandName": "Wera",
++    "product": "wera-05003594001",
++    "productName": "8100 SB 2 Zyklop Speed Ratchet Set (3/8 in, metric, 43 pc)"
++  },
++  {
++    "equipment": "socket-sets",
++    "equipmentName": "Socket Sets",
++    "brand": "wera",
++    "brandName": "Wera",
++    "product": "wera-05003645001",
++    "productName": "8100 SC 2 Zyklop Speed Ratchet Set (1/2 in, metric, 37 pc)"
++  },
++  {
++    "equipment": "socket-sets",
++    "equipmentName": "Socket Sets",
++    "brand": "wera",
++    "brandName": "Wera",
++    "product": "wera-05004016001",
++    "productName": "8100 SA 6 Zyklop Speed Ratchet Set (1/4 in, metric, 28 pc)"
++  },
++  {
++    "equipment": "socket-sets",
++    "equipmentName": "Socket Sets",
++    "brand": "wera",
++    "brandName": "Wera",
++    "product": "wera-05003755001",
++    "productName": "8100 SA All-in Zyklop Speed Ratchet Set (1/4 in, metric, 42 pc)"
++  },
++  {
++    "equipment": "socket-sets",
++    "equipmentName": "Socket Sets",
++    "brand": "wera",
++    "brandName": "Wera",
++    "product": "wera-05160785001",
++    "productName": "8100 SA/SC 2 Zyklop Speed Ratchet Set (1/4 and 1/2 in, metric, 43 pc)"
+   }
+ ]
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index 0545479..5443484 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -555,7 +555,7 @@ const reviewedMilwaukeeM12Paths:Readonly<Record<string,readonly [string,string]>
+   "milwaukee-3453-22":["3453-22","/products/details/m12-fuel-1-4-hex-impact-driver-kit/3453-22"],
+   "milwaukee-3497-22":["3497-22","/3497-22"],
+ });
+-// Exact order-code pages for the six reviewed socket sets only.
++// Exact order-code pages for separately reviewed socket and ratchet sets only.
+ const reviewedSocketSetPaths:Readonly<Record<string,readonly [string,string,string]>>=Object.freeze({
+   "tekton-shd91106":["SHD91106","www.tekton.com","/3-8-inch-drive-deep-6-point-socket-set-shd91106"],
+   "tekton-shd91114":["SHD91114","www.tekton.com","/3-8-inch-drive-deep-6-point-socket-set-shd91114"],
+@@ -563,6 +563,12 @@ const reviewedSocketSetPaths:Readonly<Record<string,readonly [string,string,stri
+   "gearwrench-80552":["80552","www.gearwrench.com","/all-tools/ratchets-sockets/chrome-sockets/80552-14-piece-38-drive-6-point-standard-metric-socket-set"],
+   "gearwrench-80553":["80553","www.gearwrench.com","/all-tools/ratchets-sockets/chrome-sockets/80553-13-piece-38-drive-6-point-standard-sae-socket-set"],
+   "gearwrench-80565":["80565","www.gearwrench.com","/all-tools/ratchets-sockets/chrome-sockets/80565-10-piece-38-drive-6-point-flex-metric-socket-set"],
++  "wera-05003533001":["05003533001","www.wera.de","/en/tools/8100-sa-2-zyklop-speed-ratchet-set-1-4-drive-metric"],
++  "wera-05003594001":["05003594001","www.wera.de","/en/tools/8100-sb-2-zyklop-speed-ratchet-set-3-8-drive-metric"],
++  "wera-05003645001":["05003645001","www.wera.de","/en/tools/8100-sc-2-zyklop-speed-ratchet-set-1-2-drive-metric"],
++  "wera-05004016001":["05004016001","www.wera.de","/en/tools/8100-sa-6-zyklop-speed-ratchet-set-1-4-drive-metric"],
++  "wera-05003755001":["05003755001","www.wera.de","/en/tools/8100-sa-all-in-zyklop-speed-ratchet-set-1-4-drive-with-holding-function-metric"],
++  "wera-05160785001":["05160785001","www.wera.de","/en/tools/8100-sa-sc-2-zyklop-speed-ratchet-set-1-4-drive-and-1-2-drive-metric"],
+ });
+ const reviewedStanleyToolPaths:Readonly<Record<string,readonly [string,string]>>=Object.freeze({
+   "stanley-tools-fmht38316s":["FMHT38316S","/en-us/product/fmht38316s/16-ft-x-1-14-in-premium-tape-measure"],
+@@ -729,7 +735,7 @@ function verifiedUrl(row:Row):string|null{
+    if(row.brand==="nikon"&&host==="www.nikonusa.com"&&key==="d850"&&path==="/p/d850/1585/overview")return row.url;
+    return null;
+  }
+- if((row.brand==="tekton"||row.brand==="gearwrench")&&row.category==="automotive"){const exact=reviewedSocketSetPaths[row.key];return exact&&row.model===exact[0]&&host===exact[1]&&url.pathname===exact[2]?row.url:null;}
++ if((row.brand==="tekton"||row.brand==="gearwrench"||row.brand==="wera")&&row.category==="automotive"){const exact=reviewedSocketSetPaths[row.key];return exact&&row.model===exact[0]&&host===exact[1]&&url.pathname===exact[2]?row.url:null;}
+  if(row.brand==="stanley-tools"&&row.category==="automotive"){const exact=reviewedStanleyToolPaths[row.key];return exact&&row.model===exact[0]&&host==="www.stanleytools.com"&&url.pathname===exact[1]?row.url:null;}
+  if(row.brand==="knipex"&&row.category==="automotive"&&host==="www.knipex-tools.com"&&reviewedKnipexPaths[row.key]===url.pathname)return row.url;
+  if(row.brand==="bosch"&&row.category==="automotive"&&host==="www.boschtools.com"&&reviewedBoschPaths[row.key]===url.pathname)return row.url;
+@@ -743,7 +749,7 @@ function verifiedUrl(row:Row):string|null{
+ export function officialProductSource(brand:UploadBrand|null,product:UploadProduct|null){
+  if(!brand||!product||product.barcodeVariant)return null;
+  if(brand.slug==="fujifilm"&&product.id!==null)return null;
+- if(["red-wing","vans","timbuk2","peak-design","nomatic","tom-bihn","waterfield-designs","owala","steelcase","all-clad","lodge-cast-iron","baratza","cuisinart","hario","bialetti","hydro-flask","nalgene","keurig","shark","bissell","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","tekton","gearwrench","rep-fitness","rogue-fitness","powerblock","ironmaster","bowers-wilkins","klipsch","bang-olufsen","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","minn-kota","lowrance","citizen","tissot","the-ordinary","jo-malone","le-labo","ll-bean","rei-co-op","nintendo","microsoft","valve","creality","anycubic","elegoo","original-prusa","roland","korg","fender","ibanez","canyon","trek","coleman","msr"].includes(brand.slug)&&product.id!==null)return null;
++ if(["red-wing","vans","timbuk2","peak-design","nomatic","tom-bihn","waterfield-designs","owala","steelcase","all-clad","lodge-cast-iron","baratza","cuisinart","hario","bialetti","hydro-flask","nalgene","keurig","shark","bissell","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","tekton","gearwrench","wera","rep-fitness","rogue-fitness","powerblock","ironmaster","bowers-wilkins","klipsch","bang-olufsen","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","minn-kota","lowrance","citizen","tissot","the-ordinary","jo-malone","le-labo","ll-bean","rei-co-op","nintendo","microsoft","valve","creality","anycubic","elegoo","original-prusa","roland","korg","fender","ibanez","canyon","trek","coleman","msr"].includes(brand.slug)&&product.id!==null)return null;
+  const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  if(brand.id!==null&&!uuid.test(brand.id)||product.id!==null&&(!brand.id||!uuid.test(product.id)))return null;
+  const matching=rows.filter(row=>row.brand===brand.slug&&row.brandName===brand.name&&
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index 66e1ceb..4b6aa38 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -3895,5 +3895,59 @@
+     "model": "X-H2",
+     "category": "electronics",
+     "url": "https://www.fujifilm-x.com/en-us/products/cameras/x-h2/"
++  },
++  {
++    "brand": "wera",
++    "brandName": "Wera",
++    "key": "wera-05003533001",
++    "name": "8100 SA 2 Zyklop Speed Ratchet Set (1/4 in, metric, 42 pc)",
++    "model": "05003533001",
++    "category": "automotive",
++    "url": "https://www.wera.de/en/tools/8100-sa-2-zyklop-speed-ratchet-set-1-4-drive-metric"
++  },
++  {
++    "brand": "wera",
++    "brandName": "Wera",
++    "key": "wera-05003594001",
++    "name": "8100 SB 2 Zyklop Speed Ratchet Set (3/8 in, metric, 43 pc)",
++    "model": "05003594001",
++    "category": "automotive",
++    "url": "https://www.wera.de/en/tools/8100-sb-2-zyklop-speed-ratchet-set-3-8-drive-metric"
++  },
++  {
++    "brand": "wera",
++    "brandName": "Wera",
++    "key": "wera-05003645001",
++    "name": "8100 SC 2 Zyklop Speed Ratchet Set (1/2 in, metric, 37 pc)",
++    "model": "05003645001",
++    "category": "automotive",
++    "url": "https://www.wera.de/en/tools/8100-sc-2-zyklop-speed-ratchet-set-1-2-drive-metric"
++  },
++  {
++    "brand": "wera",
++    "brandName": "Wera",
++    "key": "wera-05004016001",
++    "name": "8100 SA 6 Zyklop Speed Ratchet Set (1/4 in, metric, 28 pc)",
++    "model": "05004016001",
++    "category": "automotive",
++    "url": "https://www.wera.de/en/tools/8100-sa-6-zyklop-speed-ratchet-set-1-4-drive-metric"
++  },
++  {
++    "brand": "wera",
++    "brandName": "Wera",
++    "key": "wera-05003755001",
++    "name": "8100 SA All-in Zyklop Speed Ratchet Set (1/4 in, metric, 42 pc)",
++    "model": "05003755001",
++    "category": "automotive",
++    "url": "https://www.wera.de/en/tools/8100-sa-all-in-zyklop-speed-ratchet-set-1-4-drive-with-holding-function-metric"
++  },
++  {
++    "brand": "wera",
++    "brandName": "Wera",
++    "key": "wera-05160785001",
++    "name": "8100 SA/SC 2 Zyklop Speed Ratchet Set (1/4 and 1/2 in, metric, 43 pc)",
++    "model": "05160785001",
++    "category": "automotive",
++    "url": "https://www.wera.de/en/tools/8100-sa-sc-2-zyklop-speed-ratchet-set-1-4-drive-and-1-2-drive-metric"
+   }
+ ]
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 457df4d..9f847ef 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -17,7 +17,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(mode==="accessories-tagged"&&["bag-manual-on","bag-manual-off","bag-manual-collection","bag-printed-maker"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"&&["on","off","mixed"].includes(ridingGearMode))return "riding-gear-"+ridingGearMode;
+  if(mode==="workshop-tagged"&&["gearwrench-package-source","gearwrench-package-source-off"].includes(workshopPackageSourceMode))return workshopPackageSourceMode;
+- if(mode==="workshop-tagged"&&["tekton","gearwrench","gearwrench-off"].includes(socketSetMode))return socketSetMode;
++ if(mode==="workshop-tagged"&&["tekton","gearwrench","gearwrench-off","wera"].includes(socketSetMode))return socketSetMode;
+  if(clothingMode==="starter-rei"&&["rei-style","rei-style-off"].includes(officialPageMode))return officialPageMode;
+  if(["starter-barbour","starter-barbour-off","starter-llbean","starter-llbean-off","starter-rei","starter-rei-off","starter-buck","starter-buck-off","starter-fjallraven","starter-fjallraven-off","starter-arc-atom","starter-arc-atom-off","starter-as-colour","starter-as-colour-off","starter-everlane","starter-everlane-off"].includes(clothingMode))return clothingMode;
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 25f1d65..555385c 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -746,6 +746,8 @@ const baseSuites = Object.freeze({
+   creatorKawasakiPublishViewer:{PENCHANT_SMOKE_VEHICLE_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_MOTORCYCLE_STARTER:"1",PENCHANT_SMOKE_KAWASAKI_STARTER:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   kawasakiOfficialSourceOn:{PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"kawasaki",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   kawasakiOfficialSourceOff:{PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"kawasaki-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  creatorWeraSocketSourceViewer:{PENCHANT_SMOKE_SOCKET_SET_CREATOR:"wera",PENCHANT_SMOKE_SOCKET_SOURCE:"on",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitCreatorWeraSocketSourceOff:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_SOCKET_SET_CREATOR:"wera",PENCHANT_SMOKE_SOCKET_SOURCE:"off",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorTektonSocketSourceViewer:{PENCHANT_SMOKE_SOCKET_SET_CREATOR:"tekton",PENCHANT_SMOKE_SOCKET_SOURCE:"on",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorGearwrenchSocketSourceViewer:{PENCHANT_SMOKE_SOCKET_SET_CREATOR:"gearwrench",PENCHANT_SMOKE_SOCKET_SOURCE:"on",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorSocketSourceOff:{PENCHANT_SMOKE_SOCKET_SET_CREATOR:"gearwrench",PENCHANT_SMOKE_SOCKET_SOURCE:"off",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index 31bab4c..aed72f0 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -49,7 +49,7 @@ test("the GB parent-only glassware workflow must reach its own exact creator end
+ });
+ 
+ test("socket-set creator journeys require their own terminal marker, including lane-off",()=>{
+- for(const socketSetMode of ["tekton","gearwrench","gearwrench-off"])assert.equal(requiredCreatorJourneyEndpoint("workshop-tagged",{socketSetMode}),socketSetMode);
++ for(const socketSetMode of ["tekton","gearwrench","gearwrench-off","wera"])assert.equal(requiredCreatorJourneyEndpoint("workshop-tagged",{socketSetMode}),socketSetMode);
+  assert.equal(requiredCreatorJourneyEndpoint("1",{socketSetMode:"tekton"}),null);
+  assert.equal(requiredCreatorJourneyEndpoint("workshop-tagged",{socketSetMode:"unknown"}),null);
+ });
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 7beb4d5..1507c1b 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -15374,10 +15374,13 @@ test(discoveryPhotoRecovery
+         const snowmobile=process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER==="1",kawasaki=process.env.PENCHANT_SMOKE_KAWASAKI_STARTER==="1",ducatiHonda=process.env.PENCHANT_SMOKE_DUCATI_HONDA_CREATOR;
+         const socketPlans={
+           tekton:{maker:"TEKTON",products:[["3/8 in Drive Deep 6-Point Metric Socket Set, 12 Piece (8–19 mm)","SHD91106"],["3/8 in Drive Deep 6-Point Metric Socket Set, 19 Piece (6–24 mm)","SHD91114"],["3/8 in Drive Shallow and Deep 6-Point Impact Socket and Accessory Set, 41 Piece (6–24 mm)","SID91401"]]},
++          wera:{maker:"Wera",products:[["8100 SA 2 Zyklop Speed Ratchet Set (1/4 in, metric, 42 pc)", "05003533001"], ["8100 SB 2 Zyklop Speed Ratchet Set (3/8 in, metric, 43 pc)", "05003594001"], ["8100 SC 2 Zyklop Speed Ratchet Set (1/2 in, metric, 37 pc)", "05003645001"], ["8100 SA 6 Zyklop Speed Ratchet Set (1/4 in, metric, 28 pc)", "05004016001"], ["8100 SA All-in Zyklop Speed Ratchet Set (1/4 in, metric, 42 pc)", "05003755001"], ["8100 SA/SC 2 Zyklop Speed Ratchet Set (1/4 and 1/2 in, metric, 43 pc)", "05160785001"]]},
+           gearwrench:{maker:"GEARWRENCH",products:[["14 Piece 3/8 in Drive 6-Point Standard Metric Socket Set","80552"],["13 Piece 3/8 in Drive 6-Point Standard SAE Socket Set","80553"],["10 Piece 3/8 in Drive 6-Point Flex Metric Socket Set","80565"]]},
+         };
+-        const socketKey=socketSetMode?.startsWith("tekton")?"tekton":"gearwrench",socketPlan=socketSetMode?socketPlans[socketKey]:null,socketOtherPlan=socketSetMode?socketPlans[socketKey==="tekton"?"gearwrench":"tekton"]:null;
++        const socketKey=socketSetMode?.startsWith("wera")?"wera":socketSetMode?.startsWith("tekton")?"tekton":"gearwrench",socketPlan=socketSetMode?socketPlans[socketKey]:null,socketOtherPlan=socketSetMode?socketPlans[socketKey==="tekton"?"gearwrench":"tekton"]:null;
+         const socketUrls={
++          "05003533001":"https://www.wera.de/en/tools/8100-sa-2-zyklop-speed-ratchet-set-1-4-drive-metric",
++          "05003594001":"https://www.wera.de/en/tools/8100-sb-2-zyklop-speed-ratchet-set-3-8-drive-metric",
+           SHD91106:"https://www.tekton.com/3-8-inch-drive-deep-6-point-socket-set-shd91106",
+           SHD91114:"https://www.tekton.com/3-8-inch-drive-deep-6-point-socket-set-shd91114",
+           "80552":"https://www.gearwrench.com/all-tools/ratchets-sockets/chrome-sockets/80552-14-piece-38-drive-6-point-standard-metric-socket-set",
+@@ -15664,7 +15667,7 @@ test(discoveryPhotoRecovery
+             assert.equal(await button("Brand suggestion: "+plan.maker+" · name only").count(),0);
+             await button("Brand suggestion: "+plan.maker).press("Enter");
+             for(const [name,code] of plan.products)await button("Product suggestion: "+name+", "+code).waitFor();
+-            assert.equal(await choices.count(),3);
++            assert.equal(await choices.count(),plan.products.length);
+             await search.fill(other.products[0][1]);await visibleText("No matching products for "+plan.maker+". You can still post.").waitFor();assert.equal(await choices.count(),0);
+             await search.fill(plan.products[0][1]);await button("Product suggestion: "+plan.products[0].join(", ")).waitFor();
+             assert.equal(await choices.count(),1);
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index 6117be7..fbc8596 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -7,14 +7,14 @@ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,433);
+- assert.equal(new Set(rows.map(r=>r.url)).size,433);
++ assert.equal(rows.length,439);
++ assert.equal(new Set(rows.map(r=>r.url)).size,439);
+  for(const r of rows){
+    const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="accessories"||r.category==="shoes"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"||r.brand==="valve"||r.brand==="steelcase"||r.brand==="coleman"||r.brand==="msr"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+    assert.equal(found.length,1);
+    assert.equal(found[0].source.type,"manufacturer");
+-   assert.equal(found[0].source.market,"US");
++   assert.equal(found[0].source.market,r.brand==="wera"?"international English":"US");
+    assert.equal(found[0].source.url,r.url);
+    assert.equal(officialProductSource(brand(r),product(r)),r.url);
+    assert.equal(new URL(r.url).protocol,"https:");
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index 67b4823..a3a44a7 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1504,3 +1504,10 @@ test("bounded older-label recovery fixtures keep account gate and no live backen
+   assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);assert.equal(env.PENCHANT_SMOKE_ACCOUNT_GATE,"1");assert.equal(env.PENCHANT_SMOKE_OLDER_PRODUCT_LABELS,mode);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,w);
+  }
+ });
++
++test("Wera source on/off creator journeys are isolated, account gated, and require the explicit named route",()=>{
++ for(const [name,mode,w] of [["creatorWeraSocketSourceViewer","on",undefined],["webkitCreatorWeraSocketSourceOff","off","1"]]){
++  const env=environmentForCheck({SUPABASE_ACCESS_TOKEN:"fixture-forbidden",EXPO_PUBLIC_SUPABASE_URL:"not-for-tests"},name);
++  assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);assert.equal(env.PENCHANT_SMOKE_SOCKET_SET_CREATOR,"wera");assert.equal(env.PENCHANT_SMOKE_SOCKET_SOURCE,mode);assert.equal(env.PENCHANT_SMOKE_ACCOUNT_GATE,"1");assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,w);
++ }
++});
+diff --git a/scripts/test-reviewed-wera-ratchet-sets.mjs b/scripts/test-reviewed-wera-ratchet-sets.mjs
+index 54870bc..f9290ad 100644
+--- a/scripts/test-reviewed-wera-ratchet-sets.mjs
++++ b/scripts/test-reviewed-wera-ratchet-sets.mjs
+@@ -33,3 +33,22 @@ test("after explicitly selecting Wera, both creator product picker paths rank ex
+  const all=rankUploadProductSuggestions({brand:"wera",term:"Zyklop",live:[],starter:index,fromStarter});
+  assert.equal(all.length,6);assert.equal(new Set(all.map(p=>p.key)).size,6);assert.ok(all.every(p=>p.id===null&&p.category==="automotive"));
+ });
++
++test("separately reviewed Wera source links and category photos bind exact parent only",async()=>{
++ const {officialProductSource,reviewedSourceForDifferentProduct}=await import("../lib/officialProductSource.ts");
++ const {creatorTaggedFitnessRows,chooseCreatorTaggedFitnessStep,creatorTaggedFitnessPhotos}=await import("../lib/creatorTaggedFitnessBrowse.ts");
++ const brand={id:null,slug:"wera",name:"Wera"};
++ const id=n=>"97000000-0000-4000-8000-"+String(n).padStart(12,"0");
++ for(const p of doc.products){
++  const exact={id:null,key:p.slug,name:p.name,model:p.modelNumber,category:"automotive"};
++  assert.equal(officialProductSource(brand,exact),p.source.url);
++  for(const bad of [{...exact,model:p.modelNumber.slice(1)},{...exact,name:p.name+" variant"},{...exact,category:"home"},{...exact,id:id(3),key:id(3)},{...exact,barcodeVariant:{id:id(4),name:"unverified"}}])assert.equal(officialProductSource(brand,bad),null);
++ }
++ assert.equal(reviewedSourceForDifferentProduct(doc.products[0].source.url,doc.products[1].source.url),true);
++ const photo=(n,label,more={})=>({id:id(n),title:"Synthetic related tools photo",brand:"Wera",category:"automotive",user_id:id(90),image_url:"https://fixture.invalid/photo.jpg",price:null,url:null,catalog_product_id:null,catalog_variant_id:null,product_label:label,moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...more});
++ const good=doc.products.map((p,i)=>photo(i+1,p.name)),bad=[photo(40,"Zyklop set"),photo(41,doc.products[0].name,{brand:"GEARWRENCH"}),photo(42,doc.products[0].name,{catalog_product_id:id(98)}),photo(43,doc.products[0].name,{moderation:{product_id:id(43),status:"hidden",is_hidden:true,is_blurred:false}})];
++ const all=[...good,...bad],rows=creatorTaggedFitnessRows(all,new Set(all.map(p=>p.id)),new Map(),true,"automotive");
++ assert.deepEqual(rows.map(r=>r.photo.id),good.map(p=>p.id));
++ let step=chooseCreatorTaggedFitnessStep(rows,{},"socket-sets");step=chooseCreatorTaggedFitnessStep(rows,step,"wera");step=chooseCreatorTaggedFitnessStep(rows,step,doc.products[0].slug);
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,step),[good[0]]);
++});

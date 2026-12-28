@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Corrected Fashion funnel and retained oversized older label Chromium
+          - group: Wera source-confirmed creator returning viewer Chromium
             engine: chromium
             mode: app
-            suites: --suite olderProductLabelOversizedRecovery --suite sourceReviewedDickiesFashionFunnel
-          - group: Invalid UTF-8 older labels and canonical Home WebKit
+            suites: --suite creatorWeraSocketSourceViewer
+          - group: Wera source-disabled creator returning viewer WebKit
             engine: webkit
             mode: app
-            suites: --suite webkitOlderProductLabelInvalidUtf8Recovery --suite webkitKeurigHomeCreatorOn
-          - group: Wera reviewed parents and corrected Fashion cohort policies
+            suites: --suite webkitCreatorWeraSocketSourceOff
+          - group: Wera source, exact creator labels and route policies
             engine: none
             mode: policy
             suites: ""
@@ -45,11 +45,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 235 exact pinned synthetic source verifications
+      - name: Replay 236 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 4e70f275a030f2349c55e631eda32cb3a45c926879b65314313937b29d1d621e --count 235
+          python3 bbt-ci/replay/replay.py --sha256 7347b6e20a9b06085b87db72fc5ae0b218945e3978d33eb00ad04e1f95973711 --count 236
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -70,11 +70,11 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-reviewed-wera-ratchet-sets.mjs scripts/test-reviewed-fashion-source-facets.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-pilot-regressions.mjs scripts/test-owner-bound-category-facets.mjs scripts/test-older-public-photo-label-hydration.mjs scripts/test-canonical-mode-routing.mjs
+          node --test scripts/test-reviewed-wera-ratchet-sets.mjs scripts/test-reviewed-socket-set-catalog.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs scripts/test-official-product-source.mjs
           node scripts/validate-catalog-data.js
           node scripts/reviewed-catalog-baseline.mjs --check
           npx --no-install tsc --noEmit
-      - name: Verify actual older label recovery and corrected category funnel
+      - name: Verify actual Wera creator publish, viewer category, saved recovery and optional source
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
@@ -98,4 +98,4 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install expo export --platform ios --platform android --dump-sourcemap --output-dir "$RUNNER_TEMP/penchant-native"
-          node scripts/verify-native-export-sources.mjs "$RUNNER_TEMP/penchant-native" lib/olderPublicPhotoLabelHydration.ts lib/ownerBoundCategoryFacets.ts lib/uploadProductSuggestionRank.ts
+          node scripts/verify-native-export-sources.mjs "$RUNNER_TEMP/penchant-native" 'app/(tabs)/upload.tsx' lib/officialProductSource.ts lib/creatorTaggedFitnessBrowse.ts
