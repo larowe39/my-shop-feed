@@ -1,0 +1,78 @@
+{
+  "sourceCommit": "4d786e18276b51dfa22a505fcd3ceebef5e7127e",
+  "baseSource": "15e3d9c6cf483ce3c0c8e17c121af6cf87609f04",
+  "baseOverlaySha256": "91262325f83f27958610c7102a87efc94028c9b445f25249071efbf8276010e5",
+  "patchSha256": "a4735ef46fee4fb49ca56f5252b3078deff400ee8473d3b82126edf22eb9ace0",
+  "files": [
+    {
+      "path": "components/FeedSavedPhotoOrganizer.tsx",
+      "beforeSha256": "120b2e7d166de463b760c9cdba8e7fee962537e6f9ad29c3e900bc77d92d54fa",
+      "afterSha256": "f68d90e55f0e6af10fcd6f4bdadc677845884d9fd8cd04c84c9a2f18a0d7759c"
+    },
+    {
+      "path": "components/ProfileCollections.tsx",
+      "beforeSha256": "94e2deb3bfdd6ac22fc31f833b08aa0a037dfb78a31d7611029c3169691175e0",
+      "afterSha256": "5c74956385ecff5f1868529382275d24c3d4545b6b9763dcb11bf03ff7403d71"
+    },
+    {
+      "path": "components/SavedCollection.tsx",
+      "beforeSha256": "9d22f2e4fb026de7412464e1ee30afd2e6f882f493af134620b68e54bc8559de",
+      "afterSha256": "89d715c43872b0e15d0969383e7dd38e00a69b087c9dff813655ab537a6a1633"
+    },
+    {
+      "path": "components/SavedPhotoDetailOrganizer.tsx",
+      "beforeSha256": "ce2411bc8c7b40cf30b5451229c7104742234ef23038d13035bd8ce862f8594e",
+      "afterSha256": "59a7ef5cb0f4c658e01b6756a89c50319c601f7b5773c3e53d7f7cb32e68b537"
+    },
+    {
+      "path": "hooks/AuthContext.tsx",
+      "beforeSha256": "90c61966fe1e97bc4ec4c0612ca76c8f2f6c49ec8a00b442e37d954cea1cdd41",
+      "afterSha256": "925b126df2b16bc17167486b436107c3678190c176622aceee959127d42cfd5c"
+    },
+    {
+      "path": "hooks/use-cloud-saved-photo-lists.ts",
+      "beforeSha256": "08582c9441a2818095ed9e6cc6e06f970ab24f9cc01f1e1fe00f472b36c3f11e",
+      "afterSha256": "b9edb2c5f2ef4aacf2135ed461a7b476a40118fe6a7e68838d4c48663305fc6a"
+    },
+    {
+      "path": "hooks/use-saved-photo-lists.ts",
+      "beforeSha256": "101719fff63715a05ed6b3f59de938897a88a2f20916dc485c1012be56af33d3",
+      "afterSha256": "3f0e3ce7cb9e91791031a641a5e0f732fbb593bfab18beb520fb5e15122dbb63"
+    },
+    {
+      "path": "lib/privateCollectionReceiptLane.ts",
+      "beforeSha256": null,
+      "afterSha256": "7c76d0881a1eb547efc2bc745af868cfb257e7b1ca4174513154be66f84df9e7"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "47cc508a23684abc988996def21f0ff466f91287db0af55dc2c3e41607399cfb",
+      "afterSha256": "bdc6720bdb804c1216e7ca90b335418421fd0d23abe845bc1a6cf75e35bef8be"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "f046213b7145ebb4cdccab086fba2f0c4ca280e82c66f845a63db19b40034077",
+      "afterSha256": "bdf02463c3ce3e5686023027f1a959ce9cad3faad3621bd7d99fab1daac7ba01"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "f39dd959316274ad62c77554c28637f1e616d3575c022489765fb0af54f768eb",
+      "afterSha256": "d6a519e3364dfb95ce2c6d68197dfd654476dc729b89a2e7b8d28f8f66e4f9f8"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "dfa8b98d5f3608b1bc684dbf80018b20ad9008abc5901c670699c69eb51103e1",
+      "afterSha256": "722f842d5dea3e171c41889793175a9a60b55febd300c017e43942a9b3487de9"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "220d45d6871471797d816614bb70d54e8164b28c1559bb49c84f96b966ee6dca",
+      "afterSha256": "3155512b97547d4e50367d9d475e1d48cd78a4cce97bb6f992253931d70e13a1"
+    },
+    {
+      "path": "scripts/test-private-collection-receipt-lane.mjs",
+      "beforeSha256": null,
+      "afterSha256": "617acc6998fc110736e35634cea532e3cf4b8489452c23f1f4bf435ecd8ab310"
+    }
+  ]
+}

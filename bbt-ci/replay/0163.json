@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 326,
+    "name": "Verify token-free auth-scoped collection receipt lane across surfaces",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/cloud-collection-session-receipt-lane\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"4d786e18276b51dfa22a505fcd3ceebef5e7127e\" and m[\"baseSource\"]==\"15e3d9c6cf483ce3c0c8e17c121af6cf87609f04\"\nassert m[\"baseOverlaySha256\"]==\"91262325f83f27958610c7102a87efc94028c9b445f25249071efbf8276010e5\"\nassert len(m[\"files\"])==14 and sha(patch)==m[\"patchSha256\"]==\"a4735ef46fee4fb49ca56f5252b3078deff400ee8473d3b82126edf22eb9ace0\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact token-free auth-scoped collection receipt lane across surfaces overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "77c4b0082b51e4c736834aeec1c2874957b38436de9d120430b151069e7c894c"
+  }
+]

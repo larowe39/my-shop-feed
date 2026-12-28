@@ -22,14 +22,38 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Reproduce held applied collection receipt across Profile tab remount
+          - group: Collection applied and unapplied Profile remount Chromium
             engine: chromium
             mode: app
-            suites: "cloudCollectionHeldAppliedRemount"
-          - group: Reproduce held unapplied collection receipt across Profile tab remount
+            suites: "cloudCollectionHeldAppliedRemount cloudCollectionHeldUnappliedRemount"
+          - group: Collection applied and unapplied Profile remount WebKit
+            engine: webkit
+            mode: app
+            suites: "webkitCloudCollectionHeldAppliedRemount webkitCloudCollectionHeldUnappliedRemount"
+          - group: Collection existing renewal sign-out and switch Chromium
             engine: chromium
             mode: app
-            suites: "cloudCollectionHeldUnappliedRemount"
+            suites: "cloudCollectionHeldAppliedRenewal cloudCollectionHeldUnappliedRenewal cloudCollectionHeldSignOut cloudCollectionHeldAccountSwitch"
+          - group: Collection existing renewal sign-out and switch WebKit
+            engine: webkit
+            mode: app
+            suites: "webkitCloudCollectionHeldAppliedRenewal webkitCloudCollectionHeldUnappliedRenewal webkitCloudCollectionHeldSignOut webkitCloudCollectionHeldAccountSwitch"
+          - group: Organizer check and close without confirmation to Profile
+            engine: chromium
+            mode: app
+            suites: "cloudPrivateCollectionPendingCheck cloudPrivateCollectionPendingDismissRemount"
+          - group: Existing cloud collections cross-device import and drag
+            engine: chromium
+            mode: app
+            suites: "cloudPrivateCollectionsCrossDevice cloudPrivateCollectionsImportConflict cloudPrivateCollectionsDrag"
+          - group: Private collection session-wide receipt lane policies
+            engine: none
+            mode: policy
+            suites: ""
+          - group: Paired native private collection receipt lane source paths
+            engine: none
+            mode: native
+            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -37,11 +61,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 325 exact pinned synthetic source verifications
+      - name: Replay 326 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 d9ef85c1f1428d15030ad6e33c6b664dd70caca0025eec786daeafdab98ea54d --count 325
+          python3 bbt-ci/replay/replay.py --sha256 2d8e88ced1d40c1393eae3c19f6b63693a191054a69e9895c2709984a91aa929 --count 326
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -63,7 +87,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm run catalog:test
-          node --test scripts/test-private-cloud-collection-client.mjs scripts/test-private-cloud-collection-db.mjs scripts/test-private-cloud-collection-transport.mjs scripts/test-collection-confirmation-policy.mjs scripts/test-private-cloud-collection-http-fixture.mjs scripts/test-auth-session-continuity.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs
+          node --test scripts/test-private-cloud-collection-client.mjs scripts/test-private-cloud-collection-db.mjs scripts/test-private-cloud-collection-transport.mjs scripts/test-collection-confirmation-policy.mjs scripts/test-private-cloud-collection-http-fixture.mjs scripts/test-auth-session-continuity.mjs scripts/test-private-collection-receipt-lane.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs
           npx --no-install tsc --noEmit
       - name: Verify held collection receipt recovery and full sign-out retirement
         if: matrix.mode == 'app'
@@ -113,4 +137,4 @@ jobs:
           EXPO_PUBLIC_PENCHANT_PHOTO_PRODUCT_LABEL: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --cloud-private-collections-fixture hooks/AuthContext.tsx lib/authSessionContinuity.ts hooks/use-cloud-saved-photo-lists.ts components/SavedListControls.tsx lib/privateCloudCollectionSnapshot.ts
+          node scripts/check-native-pilot.mjs --cloud-private-collections-fixture hooks/AuthContext.tsx lib/authSessionContinuity.ts hooks/use-cloud-saved-photo-lists.ts components/SavedListControls.tsx lib/privateCloudCollectionSnapshot.ts lib/privateCollectionReceiptLane.ts hooks/use-saved-photo-lists.ts components/FeedSavedPhotoOrganizer.tsx components/ProfileCollections.tsx components/SavedCollection.tsx components/SavedPhotoDetailOrganizer.tsx
