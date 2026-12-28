@@ -1,0 +1,119 @@
+diff --git a/docs/local-barcode-angular-sweep.md b/docs/local-barcode-angular-sweep.md
+index 805f6808a9fe3ef93e25e8353ea34bb54b3eac01..14fd60fa4849409f11cf2bed8f7c2d865147f72d 100644
+--- a/docs/local-barcode-angular-sweep.md
++++ b/docs/local-barcode-angular-sweep.md
+@@ -25,3 +25,24 @@ only the original posted photo rather than a separate barcode reference.
+ These tests do not measure real-world recognition accuracy or iPhone
+ performance. The exact native adapter/source-map check is not physical
+ device verification. No Staging/production flag or deployment changes.
++
++## Short complete labels at intermediate angles
++
++Synthetic 22- and 32-pixel-high complete EAN-13 strips at 7.5-degree
++midpoints failed the existing coarse sweep; worse, an upright code beside
++a different 22-pixel-high strip at 37.5 degrees previously returned the
++upright code alone. Midpoint directions ±7.5, ±22.5, ±37.5, ±52.5, ±67.5,
++±82.5 are now checked within the same shared deadline and cancellation.
++Every angular code still needs two measured lines. Once two distinct codes
++are confirmed, the ambiguity is terminal. Exhaustion and unresolved
++alternate evidence still fail closed, never a misleading single match.
++No invented quiet zone, cropped-width reconstruction, threshold relaxation
++or external image processing.
++
++Synthetic before/after confirmed six short off-angle examples, the mixed
++upright/short label and duplicate. On this cloud machine a blank 1280x1280
++synthetic JPEG completed in approximately 687 ms (not iPhone latency).
++Physical-camera recognition performance remains unverified. The actual
++isolated browser cases exercise the original post/close-up separation,
++no catalog request on ambiguity and explicit acceptance after lookup
++recovery, before any synthetic write.
+diff --git a/lib/localRetailBarcodeJpeg.ts b/lib/localRetailBarcodeJpeg.ts
+index 6a9ce463665dbe464e5a80ff390e06ab71be3778..20d9a15c620603104d0aa240f4a60f4b04e5f68a 100644
+--- a/lib/localRetailBarcodeJpeg.ts
++++ b/lib/localRetailBarcodeJpeg.ts
+@@ -174,7 +174,14 @@ export async function scanPreparedRetailJpeg(
+       }
+       collect(quarterTurn, height, width);
+     }
+-    for(const degrees of [15,-15,30,-30,45,-45,60,-60,75,-75]){if(stop())break;angularSweep(degrees);}
++    // Short/truncated-height (not truncated-width) labels may fit only an
++    // intermediate angle. Check the midpoint directions even after one
++    // readable label: a second, differently angled code must not be hidden
++    // by fast-path success. No change to the shared deadline or evidence cap.
++    for(const degrees of [15,-15,30,-30,45,-45,60,-60,75,-75,
++      7.5,-7.5,22.5,-22.5,37.5,-37.5,52.5,-52.5,67.5,-67.5,82.5,-82.5]){
++      if(stop())break;angularSweep(degrees);
++    }
+     stop();
+     // One added scan row alone is not enough to propose an exact product.
+     // If it suggested an unresolved alternate, don't silently return one code.
+diff --git a/scripts/fixtures/web-real-retail-barcode.mjs b/scripts/fixtures/web-real-retail-barcode.mjs
+index f0a9cb8eeaac92fd5980149d761f4bb2430a892c..0e9e2e5bdc0d9cb12fae40fe4c2aa457bc857a62 100644
+--- a/scripts/fixtures/web-real-retail-barcode.mjs
++++ b/scripts/fixtures/web-real-retail-barcode.mjs
+@@ -66,9 +66,9 @@ export async function exerciseRealWebBarcode({page,origin,testerEmail,testerPass
+   }
+  };
+  const noCode=synthetic("0".repeat(119));
+- const angular=process.env.PENCHANT_SMOKE_ANGLED_BARCODE==="1";
+- const valid=angular?placedAngledLabels([{code:"0"+model.upc,cx:400,cy:400,angle:-30}]):synthetic(strip("0"+model.upc),true);
+- const multiple=angular?placedAngledLabels([{code:"0"+model.upc,cx:400,cy:160,angle:0},{code:"0"+kit.upc,cx:400,cy:530,angle:30}]):twoLabels("0"+model.upc,"0"+kit.upc,"side");
++ const shortAngular=process.env.PENCHANT_SMOKE_ANGLED_BARCODE==="short",angular=shortAngular||process.env.PENCHANT_SMOKE_ANGLED_BARCODE==="1";
++ const valid=angular?placedAngledLabels([{code:"0"+model.upc,cx:400,cy:400,angle:shortAngular?-22.5:-30,h:shortAngular?22:50}]):synthetic(strip("0"+model.upc),true);
++ const multiple=angular?placedAngledLabels([{code:"0"+model.upc,cx:400,cy:160,angle:0},{code:"0"+kit.upc,cx:400,cy:530,angle:shortAngular?37.5:30,h:shortAngular?22:50}]):twoLabels("0"+model.upc,"0"+kit.upc,"side");
+  const manualFallback=process.env.PENCHANT_SMOKE_BARCODE_MANUAL_FALLBACK;
+  if(manualFallback){
+   const typed=page.getByRole("textbox",{name:"Printed barcode number",exact:true}),check=button("Check entered barcode number");
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 60cf1d0e3a07c69681e1c0475644647438b4d899..7357434da2b517baa22da6e685fa73ebfa106d85 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -202,6 +202,8 @@ const baseSuites = Object.freeze({
+   realWebLocalReviewedFoodBarcodeOff:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-local-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebVariantBarcodePublish:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebVariantBarcodeOff:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  realWebShortAngledBarcodePhotoPublish:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"on",PENCHANT_SMOKE_ANGLED_BARCODE:"short",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitShortAngledBarcodePhotoPublish:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"on",PENCHANT_SMOKE_ANGLED_BARCODE:"short",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebAngledBarcodePhotoPublish:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"on",PENCHANT_SMOKE_ANGLED_BARCODE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitAngledBarcodePhotoPublish:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"on",PENCHANT_SMOKE_ANGLED_BARCODE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebBarcodeManualFallback:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"on",PENCHANT_SMOKE_BARCODE_MANUAL_FALLBACK:"on",PENCHANT_SMOKE_TYPED_BARCODE:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-local-retail-barcode-jpeg.mjs b/scripts/test-local-retail-barcode-jpeg.mjs
+index 401e8624d23bada0291d885d058d3a62b8ee2c4b..6fdacb544150f7d5d0917b281e0b319d5dec04a0 100644
+--- a/scripts/test-local-retail-barcode-jpeg.mjs
++++ b/scripts/test-local-retail-barcode-jpeg.mjs
+@@ -140,3 +140,17 @@ test("a cancelled angular pass cannot return a stale code",async t=>{
+   assert.ok(controller.signal.aborted);
+  }finally{mock.mock.restore();}
+ });
++
++test("short but complete retail labels at half-step angles do not disappear",async()=>{
++ for(const angle of [7.5,-22.5,37.5,-52.5,67.5,82.5]){
++  const r=await scanPreparedRetailJpeg(placedAngledLabels([{code:ean,cx:400,cy:400,angle,h:22}]));
++  assert.deepEqual(r,{printedCodes:[ean]},"short complete angle "+angle);
++ }
++});
++test("a short intermediate tilt remains an ambiguity even beside an upright readable code",async()=>{
++ const upright={code:ean,cx:400,cy:150,angle:0},short={code:"0012345678905",cx:400,cy:530,angle:37.5,h:22};
++ assert.deepEqual(new Set((await scanPreparedRetailJpeg(placedAngledLabels([upright,short]))).printedCodes),new Set([ean,short.code]));
++ assert.deepEqual(await scanPreparedRetailJpeg(placedAngledLabels([upright,{...short,code:ean}])),{printedCodes:[ean]});
++ const clipped={...short,cx:18,cy:530};
++ assert.deepEqual(await scanPreparedRetailJpeg(placedAngledLabels([clipped])),{printedCodes:[]});
++});
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index da4218bae603152da4baf4f0a5d9c48c87c30ed4..31cebf65a9a02a7e64724340c631a576a38572d4 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1749,3 +1749,13 @@ test("Thermos source on/off and two kitchen leaves are independently scoped",()=
+   assert.equal(e.PENCHANT_SMOKE_WEBKIT_APP,webkit?"1":undefined);
+  }
+ });
++
++test("short intermediate angular barcode discovery and competition use actual isolated browser fixture only",()=>{
++ for(const name of ["realWebShortAngledBarcodePhotoPublish","webkitShortAngledBarcodePhotoPublish"]){
++  const env=environmentForCheck({PENCHANT_SMOKE_ANGLED_BARCODE:"hostile",EXPO_PUBLIC_SUPABASE_URL:"hosted"},name);
++  assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);
++  assert.equal(env.PENCHANT_SMOKE_ANGLED_BARCODE,"short");
++  assert.equal(env.PENCHANT_SMOKE_WEB_RETAIL_BARCODE,"on");assert.equal(env.PENCHANT_SMOKE_ACCOUNT_GATE,"1");
++  assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,name.startsWith("webkit")?"1":undefined);
++ }
++});

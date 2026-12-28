@@ -1,0 +1,38 @@
+{
+  "sourceCommit": "af11f5fb9ce194c2c2646b368f69cc4ce8659b2f",
+  "baseSource": "2ae5949563d181f3b5a809596a49322e50d9abfb",
+  "baseOverlaySha256": "243fdd57fd4edb3e152ad46cc08954167c3122a490422906daa9601335f85796",
+  "patchSha256": "b79f25fa051ef6fce95a9e0a3b82d666c9f5ad30d619c0fcb356801f01881929",
+  "files": [
+    {
+      "path": "docs/local-barcode-angular-sweep.md",
+      "beforeSha256": "9c74176698a38ae5eff992f0746746489dab4f66ab49479742c1fd02b6cd715f",
+      "afterSha256": "56ea77c848448364efc1a27bf8dd8ea102e0d6999682fe3f56292d48c5100b25"
+    },
+    {
+      "path": "lib/localRetailBarcodeJpeg.ts",
+      "beforeSha256": "c9f28aee4552b343e39af65176668417c13f40ee590fd065bda7e060b1862301",
+      "afterSha256": "e9d14aba963f4b74ac1ba79fbddacedc3785c50372fe4db9199833c79e5ddb27"
+    },
+    {
+      "path": "scripts/fixtures/web-real-retail-barcode.mjs",
+      "beforeSha256": "06a35ebf0090514eb8807b212b82e7b66c0e028521abc1f30091139115a03fc1",
+      "afterSha256": "49284605ea4a76c0c97d34c4ab3158b0385de8496881f2a358fcc5b79be37cd2"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "d0ac2fb10fbc26b344db35330f9176c28a3c25f02d7cb322326b8258a8addefc",
+      "afterSha256": "75c28c11cee35becd03318f44011a819c75cdd5905ebd558662b7833f64ffdd5"
+    },
+    {
+      "path": "scripts/test-local-retail-barcode-jpeg.mjs",
+      "beforeSha256": "3ccc1cd47cb64dc48d6aaa4966d526fb18575994907bce52b3ac433b55c190a4",
+      "afterSha256": "f654fed9e2a86388fe56dab4cf30e8ff72a95991635201112d924e59616cb349"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "eb99d7d8bc7452a7d5be92e5d82ecae6acff8b58e2d782ab1426d8e2ca7a97e5",
+      "afterSha256": "a0d678feb0d6644b5ea13c73ab68739a4bfc7db4a6c80aa5a8aec44928fb1e5c"
+    }
+  ]
+}
