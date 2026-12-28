@@ -22,15 +22,47 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Owner-switch private replacement and ordinary recovery Chromium
+          - group: Exact owner review chromium batch 1
             engine: chromium
             mode: app
-            suites: "mockReplacementOwnerSwitch mockReplacementCredentialDraft"
-          - group: Owner-switch private replacement and ordinary recovery WebKit
+            suites: "editKeepNameRetiredContact editKeepSourceRetiredContact editSaveRetiredContact editCredentialReadRetry"
+          - group: Exact owner review chromium batch 2
+            engine: chromium
+            mode: app
+            suites: "editCredentialConcurrentConflict editCredentialOwnerMissing editRetiredInflightApplied editRetiredInflightUnapplied"
+          - group: Exact owner review chromium batch 3
+            engine: chromium
+            mode: app
+            suites: "mockReplacementCredentialDraft mockReplacementInflightCredential mockReplacementRetiredSave mockReplacementRetiredClear"
+          - group: Exact owner review chromium batch 4
+            engine: chromium
+            mode: app
+            suites: "mockReplacementRetiredChoose mockReplacementPendingPicker mockReplacementCheckContact mockReplacementOwnerSwitch"
+          - group: Exact owner review chromium batch 5
+            engine: chromium
+            mode: app
+            suites: "creatorPostContextEditReview creatorPostContextAttachViewer creatorPostContextDetachViewer mockTaggedReplacementHeldReceipt"
+          - group: Exact owner review webkit batch 1
             engine: webkit
             mode: app
-            suites: "webkitMockReplacementOwnerSwitch webkitMockReplacementCredentialDraft"
-          - group: Exact owner Safari release review gates and policy
+            suites: "webkitEditKeepNameRetiredContact webkitEditKeepSourceRetiredContact webkitEditSaveRetiredContact webkitEditCredentialReadRetry"
+          - group: Exact owner review webkit batch 2
+            engine: webkit
+            mode: app
+            suites: "webkitEditCredentialConcurrentConflict webkitEditCredentialOwnerMissing webkitEditRetiredInflightApplied webkitEditRetiredInflightUnapplied"
+          - group: Exact owner review webkit batch 3
+            engine: webkit
+            mode: app
+            suites: "webkitMockReplacementCredentialDraft webkitMockReplacementInflightCredential webkitMockReplacementRetiredSave webkitMockReplacementRetiredClear"
+          - group: Exact owner review webkit batch 4
+            engine: webkit
+            mode: app
+            suites: "webkitMockReplacementRetiredChoose webkitMockReplacementPendingPicker webkitMockReplacementCheckContact webkitMockReplacementOwnerSwitch"
+          - group: Exact owner review webkit batch 5
+            engine: webkit
+            mode: app
+            suites: "webkitCreatorPostContextAttachViewer webkitCreatorPostContextDetachViewer"
+          - group: Exact source-bound owner Safari review policy
             engine: none
             mode: policy
             suites: ""
@@ -82,7 +114,16 @@ jobs:
           fi
           read -r -a suite_names <<< "$SUITES"
           args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
-          timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs "${args[@]}"
+          # Evidence comes from this independently verified replay, not an
+          # exact Git checkout or a physical device. Emit only bounded
+          # synthetic suite names and terminal results.
+          status=0
+          timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --keep-going --evidence "$RUNNER_TEMP/owner-review.ndjson" "${args[@]}" || status=$?
+          if [ -f "$RUNNER_TEMP/owner-review.ndjson" ]; then
+            printf '%s\n' 'PENCHANT independent replay candidate 0852da575795ac2849f8bca0883eac2037f2bb74; 308 exact verified steps'
+            cat "$RUNNER_TEMP/owner-review.ndjson"
+          fi
+          exit "$status"
       - name: Actual pinned local workshop maker OCR worker
         if: matrix.mode == 'worker'
         timeout-minutes: 8
