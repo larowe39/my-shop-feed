@@ -1,0 +1,88 @@
+{
+  "sourceCommit": "9539aa2df7863944181463ef1eb43a3dd21f250d",
+  "baseSource": "049e4f0b901ddd6f151bf86e50610422e53d2130",
+  "baseOverlaySha256": "b2ff95df8488f52244400d60c8e5a87040b5311b1fe4d5f9b3916d870535c955",
+  "patchSha256": "70e3d8b50f1ec6aa9f3665864da35ab093df56cae50f16d32f3eee308e7d7f61",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "7d3cea52191dead92535db596399af60d46f1ec811d975929957f83c45f3c3f3",
+      "afterSha256": "5c1eb8a802db1395f15d200ae7a9a88409055bf8f84e1e5b6e825fdf9be219ae"
+    },
+    {
+      "path": "docs/private-television-reference-review.md",
+      "beforeSha256": null,
+      "afterSha256": "f07c1bb9ee4c25c7e6ef9a5d0fe1c832dff6aa7f4c2707c67190a256f0dfcefa"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "7900e780bfdff0d91587c9c640cb98e57e33a01da09a98450927d65dc30a9d9f",
+      "afterSha256": "c8e15c8c44862ceb3df83838e993f65dbc0faf2af5c842a47df56a99d92acbed"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "b4a14357fab89fa190a34a3c6cff76ee754bc71777a99b226452214a861d17c3",
+      "afterSha256": "b0140c9bfd7f24fb3344e4e17506a0d09007c484075298a5e8d682468955cb3b"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "02e99089904d0d92d315e4562e1076d2b8204093392b02eef0d72dc5e1d32c52",
+      "afterSha256": "8cf7ff6f76b6b2a44180aa0faf2d6a28ed358a7e361236b75db63bc89addf713"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "d5a061b8316a12be0198560c9ef614412da74d50e7f79c80285fe4f50fee9067",
+      "afterSha256": "73f3836005a0e848a66286f3d7bfb662c5cda4248118bf4b5c10b689979bc3d8"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "15e330485c182bee181172ea380a294331194016374e378302a937bbee84dbda",
+      "afterSha256": "011e24b02568efe460183163544a1346642e9c2bc5908e31ee52b28c9ad6c4bb"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "eede00d800fa2952bd6d0d23c8244af02a8d3a6ca586edd80c46701e13dc30be",
+      "afterSha256": "415b35cc7a258b8b85a11b8001c224f0d26819b12a002e76b9b07b57efc1d2ee"
+    },
+    {
+      "path": "scripts/report-official-reference-coverage.mjs",
+      "beforeSha256": "d3c918d70433d9aec7673376f0608dad4b48d3fc5195b1c2b480624b3ba44ebd",
+      "afterSha256": "639c09ff6aeb5e8d3f5cea848d3f7cdf5944cba52b75ffaa8227ac71dc95a2a6"
+    },
+    {
+      "path": "scripts/test-assess-pilot-flag-plan.mjs",
+      "beforeSha256": "3815d11478d98ea7f625347d80fa4de60414c3bb34766c68b3340590934ea163",
+      "afterSha256": "7d52de1c89664b9abc528c2b46e76e6174924062540c9aa09d15c66c4f3f4c6a"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "87e1d392ee8dd6cf7f7b5a3c79a556bac8551d94273d14dfd7640f94d360b2bb",
+      "afterSha256": "a0be1d666fc8c47b315bf70360625d6e0ca2879b213fb3fea69209c3c157ab5e"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "7305e4aa2b8bafc50da6a38001767f3f1f7c9a84a9ff03842fdedb255d50605a",
+      "afterSha256": "239a171195e5282683d0557497e45a6cd5b415fc20bb90a9d4f4583834d12275"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "e8dc2c05899b4c7e3f1347452df753709b7282fa611d7b2f5db1a16b1370a245",
+      "afterSha256": "007ff25a3d6f1584180dbd592cb72c61a2810de2972afb978b2d71e374919140"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "05ecec2d53f906897521406575893f2b2340699ecfbfdf4302afa2dc893761c5",
+      "afterSha256": "cd033b1cc3ff7732aac3721123ca8755ce78ebc8de6f4e01e5ed3133e231365c"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "1c5c786128bcc36fb30e7513f0fc4d1e1aed346eb6b0dc02d2ab6e006db9b602",
+      "afterSha256": "85fb34884cc81cf00619326257ade4103a48c6787fb4624276666709deed1b66"
+    },
+    {
+      "path": "scripts/test-television-optional-source.mjs",
+      "beforeSha256": null,
+      "afterSha256": "9220ce14737f274ea41eedab6bea4b0a50120a59bcc150e9c7cbaa6c8b6b62de"
+    }
+  ]
+}
