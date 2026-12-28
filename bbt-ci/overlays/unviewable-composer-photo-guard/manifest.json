@@ -1,0 +1,33 @@
+{
+  "sourceCommit": "a3f096519393dcdd51cc07dd46234de7c30681a2",
+  "baseSource": "6b0bbaf1e83cfb01d17914bde744e606b52536c1",
+  "baseOverlaySha256": "f7ca64312be98e165c4e509cf4461bc341602aebe0d46be10f488fad52cf6d06",
+  "patchSha256": "1723a05be3478dfa223c8d440213598314352819ca7a54db12440ec7dd88bf55",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "3a11df4380529638d4dec84cb62add983bd787a6eb4ad266fb47ccee1e9e06b0",
+      "afterSha256": "40fb3c024dbe1c53384b95db96474b2cac97e9688572d834d9442147d086567a"
+    },
+    {
+      "path": "lib/composerPhotoFrame.ts",
+      "beforeSha256": "0652f10b6b335b31d84025a864bbd174798483765b2e07ce18b0405925915b98",
+      "afterSha256": "a33e8f3b2f00852fff6b8d909b9bfb1b86663859c3c859f2a2f8d3863f63cafc"
+    },
+    {
+      "path": "scripts/fixtures/web-composer-full-frame.mjs",
+      "beforeSha256": "d40b79f46fb3409b99549acf80917162354b4194eca30c9136b7685e12157542",
+      "afterSha256": "2ac67ac73d2fc7240d41f79ab2625f0e7801e5234005d360b81606ce7ac74e01"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "4a40a09cd14bba68493b35e25284a1057b9bdd8e11f0181ab9530211e0fdeac4",
+      "afterSha256": "39a88c671a8709ed6dc2d985e1ece4b4bab49a1dab03e3b7f78dc887c88be964"
+    },
+    {
+      "path": "scripts/test-composer-photo-frame.mjs",
+      "beforeSha256": "5089839d6fcce8a9f5d00aa0389c3f7cf7ed3c6d18c4818763d44cd4ea6c3c7e",
+      "afterSha256": "4b83e40e101227d6a1877b173852526746ad709bb508fb6ee2dbc3ef240e5ed8"
+    }
+  ]
+}

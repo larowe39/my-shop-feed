@@ -1,0 +1,143 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index 01be859f..7ef43fe3 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -38,7 +38,7 @@ import {
+ import { CATEGORIES } from "../../constants/categories";
+ import {photoRecognitionClaims} from "../../lib/photoRecognitionClaims";
+ import {barcodeReferenceSourceAllowed,barcodeReferenceStillCurrent,barcodeReferencePermissionRecovery} from "../../lib/barcodeReferenceCapture";
+-import {composerPhotoAspect,composerPhotoPickerOptions} from "../../lib/composerPhotoFrame";
++import {composerPhotoAspect,composerPhotoPickerOptions,shouldBlockUnviewablePhoto} from "../../lib/composerPhotoFrame";
+ import {automaticBarcodeEligible,retireAutomaticBarcodeTag,rebindAutomaticBarcodeReceipt} from "../../lib/automaticBarcodePolicy";
+ import {orderedWebLabelState,orderedNativeLabelState,type AutomaticBarcodeSettlement} from "../../lib/orderedWebPhotoRecognition";
+ import { canChooseBarcodeLabelPhoto, supportsPickedPhotoBarcode, supportsAutomaticWebBarcode, supportsAutomaticIphoneBarcode } from "../../lib/pickedPhotoBarcode";
+@@ -125,6 +125,8 @@ const LISTING_INSERT_DEADLINE_MS = 8_000;
+ const PUBLISH_REMINDER_WRITE_LIMIT_MS = 400;
+ type CatalogReviewChoice = "accept" | "skip" | "edit";
+ const supportedPhotoMessage = "Choose a JPEG, PNG, WebP, HEIC, or HEIF photo.";
++const unviewablePhotoFieldError = "Choose or reselect a photo that can be displayed.";
++const unviewablePhotoMessage = "Your selected photo couldn’t be displayed. Choose it again or select another photo before publishing.";
+ const CAPTION_BACKUP_STORE = !TAGGED_PHOTO_COMPOSER ? null : Platform.OS === "ios" || Platform.OS === "android"
+   ? nativeCaptionDraft
+   : Platform.OS === "web" && process.env.EXPO_PUBLIC_PENCHANT_CAPTION_BACKUP_FIXTURE === "1" &&
+@@ -797,6 +799,7 @@ function SignedInUpload() {
+         setSubmitError(null);
+       }
+       clearError("image");
++      setSubmitError(current=>current===unviewablePhotoMessage?null:current);
+     } catch {
+       if (stillCurrent()) setPickerNotice({
+         text: labelOnly ? (fromCamera ? "Couldn’t take a barcode photo. Try again or choose one from your library. Your post photo was kept."
+@@ -833,6 +836,8 @@ function SignedInUpload() {
+     setPreparedCopy(null);
+     setSizeCopyCandidate(null);setFormatCopyCandidate(null);
+     setPhoto(null);
++    clearError("image");
++    setSubmitError(current=>current===unviewablePhotoMessage?null:current);
+   };
+ 
+   const uploadToSupabaseStorage = async (selected: PickedPhoto, ownerId: string,client:PhotoWriteClient): Promise<string> => {
+@@ -932,6 +937,15 @@ function SignedInUpload() {
+       return;
+     }
+ 
++    // A known failed display must not turn into an unseen photo post.
++    // Keep explicit HEIC preparation/rejection recovery intact: that
++    // format may be locally convertible even if this display cannot open it.
++    if(shouldBlockUnviewablePhoto(TAGGED_PHOTO_COMPOSER,photoPreviewUnavailable,selectedPhotoFormat)){
++      setFormErrors({image:unviewablePhotoFieldError});
++      fields.requestErrorFocus();
++      setSubmitError(unviewablePhotoMessage);
++      return;
++    }
+     if(draftContextReview.nameRequired||draftContextReview.sourceRequired){setSubmitError(CREATOR_DRAFT_REVIEW_MESSAGE);return;}
+     if(clothingEligible&&creatorFashionDraftIncomplete(clothingDraft)){
+       setSubmitError("Choose both clothing details, or clear them before publishing.");return;
+@@ -1391,7 +1405,15 @@ function SignedInUpload() {
+                     accessibilityLabel={TAGGED_PHOTO_COMPOSER?"Full selected post photo":undefined}
+                     testID={TAGGED_PHOTO_COMPOSER?"studio-full-photo-frame":undefined}
+                     onError={()=>{if(TAGGED_PHOTO_COMPOSER&&photo&&currentPreviewPhoto.current===photo)setFailedPreviewPhoto(photo);}}
+-                    onLoad={()=>{if(TAGGED_PHOTO_COMPOSER&&photo&&currentPreviewPhoto.current===photo)setFailedPreviewPhoto(value=>value===photo?null:value);}}
++                    onLoad={()=>{
++                      if(TAGGED_PHOTO_COMPOSER&&photo&&currentPreviewPhoto.current===photo){
++                        setFailedPreviewPhoto(value=>value===photo?null:value);
++                        if(failedPreviewPhoto===photo){
++                          setFormErrors(current=>current.image===unviewablePhotoFieldError?Object.fromEntries(Object.entries(current).filter(([key])=>key!=="image")):current);
++                          setSubmitError(current=>current===unviewablePhotoMessage?null:current);
++                        }
++                      }
++                    }}
+                   />
+                 </View>
+                 <View style={TAGGED_PHOTO_COMPOSER?styles.previewActionsFlow:styles.previewOverlay}>
+diff --git a/lib/composerPhotoFrame.ts b/lib/composerPhotoFrame.ts
+index 6080cd92..5071aa5d 100644
+--- a/lib/composerPhotoFrame.ts
++++ b/lib/composerPhotoFrame.ts
+@@ -13,3 +13,11 @@ export function composerPhotoPickerOptions(photoLed:boolean,labelOnly:boolean){
+  const edit=!photoLed&&!labelOnly;
+  return {mediaTypes:["images"] as ["images"],quality:.9,allowsEditing:edit,...(edit?{aspect:[4,5] as [number,number]}:{})};
+ }
++
++
++// A known failed display is not an unseen photo-post approval. Preserve
++// the explicit HEIC/HEIF preparation and conversion/rejection path;
++// those formats may be convertible even when a display cannot decode.
++export function shouldBlockUnviewablePhoto(photoLed:boolean,displayFailed:boolean,format?:string):boolean{
++ return photoLed&&displayFailed&&format!=="heic"&&format!=="heif";
++}
+diff --git a/scripts/fixtures/web-composer-full-frame.mjs b/scripts/fixtures/web-composer-full-frame.mjs
+index 7c3c5360..bb79b372 100644
+--- a/scripts/fixtures/web-composer-full-frame.mjs
++++ b/scripts/fixtures/web-composer-full-frame.mjs
+@@ -54,7 +54,12 @@ export async function exerciseComposerFullFrame({page,origin,testerEmail,testerP
+   await warning.waitFor({timeout:15_000});assert.equal(await page.evaluate(()=>globalThis.__restoreSyntheticDisplay()),1);
+   await page.getByText("Photo selected",{exact:true}).waitFor();assert.equal(await page.getByText("Photo Ready",{exact:true}).count(),0);
+   assert.equal(await page.getByRole("textbox",{name:"Caption",exact:true}).inputValue(),postText);assert.deepEqual([uploads,posts,moderation],[0,0,0]);
+-  await pick("synthetic-landscape-retry.png","Change photo");await warning.waitFor({state:"hidden"});
++  const blocked=page.getByText("Your selected photo couldn’t be displayed. Choose it again or select another photo before publishing.",{exact:true});
++  await button("Publish to Feed").press("Enter");await blocked.waitFor();
++  await button("Change photo").and(page.locator(":focus")).waitFor();
++  assert.deepEqual([uploads,posts,moderation],[0,0,0],"a known display failure cannot upload or create an unseen post");
++  assert.equal(await page.getByRole("textbox",{name:"Caption",exact:true}).inputValue(),postText);
++  await pick("synthetic-landscape-retry.png","Change photo");await warning.waitFor({state:"hidden"});await blocked.waitFor({state:"hidden"});
+  }else await pick("synthetic-landscape.png","Photo Library");
+  await page.getByText("Photo Ready",{exact:true}).waitFor();
+  await page.waitForFunction(()=>Array.from(document.images).some(img=>img.naturalWidth===1200&&img.naturalHeight===480));
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 93b32d5f..765fb16e 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -118,6 +118,7 @@ const baseSuites = Object.freeze({
+   webPickedFileUploadOff:{PENCHANT_SMOKE_WEB_PICKED_FILE_UPLOAD:"off",PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"picked-file-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webPickedFileUploadStalled:{PENCHANT_SMOKE_WEB_PICKED_FILE_UPLOAD:"stalled",PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"picked-file-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   composerPreviewUnavailableRecovery:{PENCHANT_SMOKE_COMPOSER_FULL_FRAME:"recovery",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitComposerPreviewUnavailableRecovery:{PENCHANT_SMOKE_COMPOSER_FULL_FRAME:"recovery",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   composerFullFramePhotoOn:{PENCHANT_SMOKE_COMPOSER_FULL_FRAME:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   composerFullFramePhotoOff:{PENCHANT_SMOKE_COMPOSER_FULL_FRAME:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   orderedWebRecognition:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"ordered",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-composer-photo-frame.mjs b/scripts/test-composer-photo-frame.mjs
+index 239b9e0d..f6bd3ebe 100644
+--- a/scripts/test-composer-photo-frame.mjs
++++ b/scripts/test-composer-photo-frame.mjs
+@@ -1,6 +1,6 @@
+ import assert from "node:assert/strict";
+ import {test} from "node:test";
+-import {composerPhotoAspect,composerPhotoPickerOptions} from "../lib/composerPhotoFrame.ts";
++import {composerPhotoAspect,composerPhotoPickerOptions,shouldBlockUnviewablePhoto} from "../lib/composerPhotoFrame.ts";
+ 
+ test("photo-led previews preserve landscape and portrait framing within usable screen bounds",()=>{
+  assert.equal(composerPhotoAspect(1600,1000),1.6);
+@@ -15,3 +15,12 @@ test("photo-led post and private reference pickers do not force a native crop; l
+  }
+  assert.deepEqual(composerPhotoPickerOptions(false,false),{mediaTypes:["images"],quality:.9,allowsEditing:true,aspect:[4,5]});
+ });
++
++test("only a known failed display for the current photo-led non-HEIC photo blocks publish",()=>{
++ for(const format of ["jpg","png","webp",undefined]){
++  assert.equal(shouldBlockUnviewablePhoto(true,true,format),true);
++  assert.equal(shouldBlockUnviewablePhoto(true,false,format),false);
++  assert.equal(shouldBlockUnviewablePhoto(false,true,format),false);
++ }
++ for(const format of ["heic","heif"])assert.equal(shouldBlockUnviewablePhoto(true,true,format),false);
++});

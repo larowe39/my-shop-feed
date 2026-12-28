@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 212,
+    "name": "Verify exact known failed composer display guard before upload overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/unviewable-composer-photo-guard\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"a3f096519393dcdd51cc07dd46234de7c30681a2\" and m[\"baseSource\"]==\"6b0bbaf1e83cfb01d17914bde744e606b52536c1\"\nassert m[\"baseOverlaySha256\"]==\"f7ca64312be98e165c4e509cf4461bc341602aebe0d46be10f488fad52cf6d06\"\nassert len(m[\"files\"])==5 and sha(patch)==m[\"patchSha256\"]==\"1723a05be3478dfa223c8d440213598314352819ca7a54db12440ec7dd88bf55\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact known failed composer display guard before upload overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "d33f5810e1b85ab964deab9e773e6915b96b92ffa720695a3653a2dc8696f531"
+  }
+]
