@@ -1,0 +1,63 @@
+{
+  "sourceCommit": "9b141e3705fbec5ea505de8f69f589f14a3de210",
+  "baseSource": "3275041614da15a702fea21427a1f25781450b35",
+  "baseOverlaySha256": "d2c93913b1af07e6a7ce8d67c014f9e158691d3f6e20aa1d7718d2bc1db8359a",
+  "patchSha256": "daa4c350320e9621a8359f624ecd9b0e36c958cccd8d7f7ecf7f2a638e0239b0",
+  "files": [
+    {
+      "path": "docs/reviewed-beverage-refrigerator-models.md",
+      "beforeSha256": "d0c4a0da6b00a8b7d6240e1a9f900dd382a03ec786fe8bb8c04f68fe1e054193",
+      "afterSha256": "b7ce343f2f5f1b0aba497533ead0274a804ddd5eec837f91dc09954223d96fe0"
+    },
+    {
+      "path": "lib/localWebLabelSuggestion.ts",
+      "beforeSha256": "245cc60ef8cb1811d8c4ad64d7695ce067938ed5c94a5b0718159c3731f90c3a",
+      "afterSha256": "f6510605f25b355eb7addf0932170b1b2deaf707bae0a6e43aff223863f77895"
+    },
+    {
+      "path": "lib/nativeVisionLabelPolicy.ts",
+      "beforeSha256": "bffa424a03a0bf4ae67bdef145c6ec0c2dd840cc670cf184120ded17a1728011",
+      "afterSha256": "fd5762283e15cc78045f66b61db1c7f34894412468e513687e2eea0712d15c87"
+    },
+    {
+      "path": "lib/reviewedBeverageRefrigeratorPrintedModel.ts",
+      "beforeSha256": null,
+      "afterSha256": "341c9609189c0dde8e3474594f468326fd8e358d02b18804f90c2a80043da00b"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "22be5b73b78a65aea9495f008d85fc174d447b15f787d737db67056c91d5a1e9",
+      "afterSha256": "61ccc83bdbda73f64833e0f6960029dfd77092259626ea04a96b110060dcf8cd"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "48c791513f4a0fb6ec3bf23849becddceccc9366286dd91b8562055e42a9e7d4",
+      "afterSha256": "fc5f26d8456e269f780ed8b9d9639650de7c54727949c32ace6b934d9fec8415"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "6651cb7a2d87f181953c54299efa466f255d75732ddec9e85a997eef94041663",
+      "afterSha256": "fe04078148dd9a6dea08c1f1cc7664e4b7b8886034088d9900abac4a3ba542aa"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "68e4ab041e1ca738bc72c61603b218e7c7d34ad6004b19b94e2fc6b30db56b02",
+      "afterSha256": "dbee805a09ebb5ee41b610dcb55e67b0c37093a967ad562b5a74eb034e36b6dc"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "7c38ce21a39bd6a6de144b19ce90e5cd03a31d9526578737a97c1d707793f8c6",
+      "afterSha256": "e311bb945fdb06b7cf652f094dd8d5ddccd61d6eb22dce0870fe279f2a77660e"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "d001eb97e1b9b87031c794e5ff948e51b2de5318cf8aa64e4a9423a4d5f38e1b",
+      "afterSha256": "96fc02f19c999060cb678d58e9eaea693a0758925bcbbce568462ff88a9fc818"
+    },
+    {
+      "path": "scripts/test-reviewed-beverage-printed-model.mjs",
+      "beforeSha256": null,
+      "afterSha256": "4ada07c5524641491dea3c456379be3835149f6bbcba838bf97dd4349571468b"
+    }
+  ]
+}

@@ -22,19 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Whynter barcode original photo creator-viewer Chromium
+          - group: Newair and Whynter exact printed model Chromium
             engine: chromium
             mode: app
-            suites: "whynterDirectBarcodePhotoCreatorViewer whynterDirectBarcodeOff"
-          - group: Whynter barcode original photo creator-viewer WebKit
+            suites: "newairBeveragePrintedCreatorViewerOn whynterBeveragePrintedCreatorViewerOn newairBeveragePrintedCreatorViewerOff whynterBeveragePrintedCreatorViewerOff"
+          - group: Newair and Whynter exact printed model WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitWhynterDirectBarcodePhotoCreatorViewer webkitWhynterDirectBarcodeOff"
-          - group: Exact code fence and consolidated metadata policies
+            suites: "webkitNewairBeveragePrintedCreatorViewerOn webkitWhynterBeveragePrintedCreatorViewerOn webkitNewairBeveragePrintedCreatorViewerOff webkitWhynterBeveragePrintedCreatorViewerOff"
+          - group: Exact local model policy and native gate on and off
             engine: none
             mode: policy
             suites: ""
-          - group: Paired native shared barcode source gate
+          - group: Paired native Vision model isolation
             engine: none
             mode: native
             suites: ""
@@ -46,11 +46,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 389 exact pinned synthetic source verifications
+      - name: Replay 390 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 3f3849354bd7ffcc699ec5879086e098e73556fda9bfbba52e403df54e42a33a --count 389
+          python3 bbt-ci/replay/replay.py --sha256 dfc2b27463c149f92f77dc3222ecfe24c1b10ada31613609680b1f56568611e5 --count 390
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -71,7 +71,8 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-report-local-recognition-scope.mjs scripts/test-photo-led-core-review.mjs scripts/test-reviewed-local-beverage-refrigerator-barcode.mjs scripts/test-reviewed-local-code-fence.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-official-reference-coverage.mjs scripts/test-reviewed-full-code-readiness.mjs scripts/test-staging-beverage-refrigerator-catalog-readiness.mjs scripts/test-reviewed-beverage-refrigerator-catalog.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-native-reviewed-nonfood-barcode-policy.mjs scripts/test-brand-bound-barcode-review.mjs scripts/test-barcode-review-receipt.mjs scripts/test-web-retail-barcode-policy.mjs scripts/test-reviewed-code-full-catalog-parity.mjs
+          node --test scripts/test-reviewed-beverage-printed-model.mjs scripts/test-reviewed-beverage-refrigerator-catalog.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs scripts/test-native-vision-label-policy.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-local-web-label-suggestion.mjs
+          EXPO_PUBLIC_PENCHANT_LOCAL_BEVERAGE_REFRIGERATOR_PRINTED_MODEL_REVIEW=1 node --test scripts/test-reviewed-beverage-printed-model.mjs scripts/test-reviewed-beverage-refrigerator-catalog.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs scripts/test-native-vision-label-policy.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-local-web-label-suggestion.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
@@ -206,4 +207,4 @@ jobs:
           EXPO_PUBLIC_PENCHANT_BUCK_MASON_OFFICIAL_SOURCE_REVIEW: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --reviewed-native-nonfood-fixture "app/(tabs)/upload.tsx" lib/uploadCatalog.ts lib/reviewedLocalBarcodeFallback.ts lib/reviewedLocalBeverageRefrigeratorBarcode.ts lib/reviewedLocalCodeFence.ts components/TaggedUploadFields.tsx
+          node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture "app/(tabs)/upload.tsx" components/TaggedUploadFields.tsx

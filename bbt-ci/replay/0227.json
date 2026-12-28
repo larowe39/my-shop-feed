@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 390,
+    "name": "Exact beverage printed model manual review and native isolation",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/beverage-printed-model-review\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"e58d9bed6da0b9766454c043376a71d6c91367790494f2fcac60451d4e8a992b\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"9b141e3705fbec5ea505de8f69f589f14a3de210\" and m[\"baseSource\"]==\"3275041614da15a702fea21427a1f25781450b35\"\nassert m[\"baseOverlaySha256\"]==\"d2c93913b1af07e6a7ce8d67c014f9e158691d3f6e20aa1d7718d2bc1db8359a\"\nassert len(m[\"files\"])==11 and sha(patch)==m[\"patchSha256\"]==\"daa4c350320e9621a8359f624ecd9b0e36c958cccd8d7f7ecf7f2a638e0239b0\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Exact beverage printed model manual review and native isolation.\")\nPYOVERLAY\n",
+    "scriptSha256": "1124d63e20b945d5a59c5904e5c64956d3bab60b063950393387b30911d9268f"
+  }
+]
