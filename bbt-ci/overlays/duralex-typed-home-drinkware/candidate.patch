@@ -1,0 +1,764 @@
+diff --git a/catalog-data/home/duralex.json b/catalog-data/home/duralex.json
+new file mode 100644
+index 00000000..bb6114c2
+--- /dev/null
++++ b/catalog-data/home/duralex.json
+@@ -0,0 +1,255 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "home",
++  "brand": {
++    "slug": "duralex",
++    "name": "Duralex",
++    "websiteUrl": "https://www.duralexusa.com/",
++    "description": "Glassware"
++  },
++  "families": [
++    {
++      "slug": "duralex-le-picardie",
++      "name": "Le Picardie",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ]
++    },
++    {
++      "slug": "duralex-unie",
++      "name": "Unie",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ]
++    },
++    {
++      "slug": "duralex-le-gigogne",
++      "name": "Le Gigogne",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ]
++    },
++    {
++      "slug": "duralex-provence",
++      "name": "Provence",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ]
++    },
++    {
++      "slug": "duralex-prisme",
++      "name": "Prisme",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ]
++    },
++    {
++      "slug": "duralex-amalfi",
++      "name": "Amalfi",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "duralex-le-picardie-3-oz-clear-tumbler",
++      "name": "Le Picardie 3 oz Clear Glass Tumbler",
++      "family": "duralex-le-picardie",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.duralexusa.com/products/duralex-le-picardie-clear-tumbler",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "duralex-le-picardie-16-875-oz-clear-tumbler",
++      "name": "Le Picardie 16.875 oz Clear Glass Tumbler",
++      "family": "duralex-le-picardie",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.duralexusa.com/products/duralex-le-picardie-clear-tumbler?variant=7290156023867",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "duralex-le-picardie-8-375-oz-grey-tumbler",
++      "name": "Le Picardie 8.375 oz Grey Glass Tumbler",
++      "family": "duralex-le-picardie",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.duralexusa.com/products/duralex-le-picardie-grey-tumbler-set-of-6",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "duralex-le-picardie-12-125-oz-amber-tumbler",
++      "name": "Le Picardie 12.125 oz Amber Glass Tumbler",
++      "family": "duralex-le-picardie",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.duralexusa.com/products/duralex-le-picardie-amber-tumbler-set-of-6?variant=44054446211309",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "duralex-le-picardie-16-125-oz-clear-mug-with-handle",
++      "name": "Le Picardie 16.125 oz Clear Glass Mug with Handle",
++      "family": "duralex-le-picardie",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.duralexusa.com/products/le-picardie-clear-glass-mug-with-handle-set-of-6",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "duralex-unie-6-75-oz-glass-tumbler",
++      "name": "Unie 6.75 oz Glass Tumbler",
++      "family": "duralex-unie",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.duralexusa.com/products/duralex-unie-tumbler-set-of-6",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "duralex-unie-18-875-oz-glass-tumbler",
++      "name": "Unie 18.875 oz Glass Tumbler",
++      "family": "duralex-unie",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.duralexusa.com/products/duralex-unie-tumbler-set-of-6?variant=7290165264443",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "duralex-le-gigogne-3-oz-glass-tumbler",
++      "name": "Le Gigogne 3 oz Glass Tumbler",
++      "family": "duralex-le-gigogne",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.duralexusa.com/products/duralex-le-gigogne-tumbler-set-of-6",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "duralex-le-gigogne-7-375-oz-glass-mug",
++      "name": "Le Gigogne 7.375 oz Glass Mug",
++      "family": "duralex-le-gigogne",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.duralexusa.com/products/gigogne-mug",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "duralex-provence-3-oz-glass-tumbler",
++      "name": "Provence 3 oz Glass Tumbler",
++      "family": "duralex-provence",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.duralexusa.com/products/provence-tumbler",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "duralex-prisme-7-375-oz-clear-tumbler",
++      "name": "Prisme 7.375 oz Clear Glass Tumbler",
++      "family": "duralex-prisme",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.duralexusa.com/products/prisme-clear-tumbler-set-of-6",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "duralex-amalfi-2-25-oz-clear-tumbler",
++      "name": "Amalfi 2.25 oz Clear Glass Tumbler",
++      "family": "duralex-amalfi",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.duralexusa.com/products/duralex-amalfi-tumbler-set-of-4",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/docs/catalog-duralex-typed-parent-review.md b/docs/catalog-duralex-typed-parent-review.md
+new file mode 100644
+index 00000000..e5654e51
+--- /dev/null
++++ b/docs/catalog-duralex-typed-parent-review.md
+@@ -0,0 +1,28 @@
++# Duralex typed home drinkware parent review (2026-12-28)
++
++Public manufacturer US product pages were reviewed for the selected style,
++color (where named), and individual glass capacity. Use typed maker/product
++selection only. The page often sells multiple glasses; the photographed
++object is an individual glass, not evidence of an exact set, variant SKU,
++barcode, merchant click, retailer availability, or image rights. No page
++assets, prices, customer reviews, or copied marketing language are included.
++
++The exact source URLs and reviewed parent names are in
++`catalog-data/home/duralex.json`. Selected manufacturer capacities are:
++
++- Le Picardie clear tumbler: 3 oz and 16 7/8 oz.
++- Le Picardie grey tumbler: 8 3/8 oz; amber tumbler: 12 1/8 oz.
++- Le Picardie clear mug with handle: 16 1/8 oz.
++- Unie tumbler: 6 3/4 oz and 18 7/8 oz.
++- Le Gigogne tumbler: 3 oz; glass mug: 7 3/8 oz.
++- Provence tumbler: 3 oz; Prisme clear tumbler: 7 3/8 oz.
++- Amalfi clear tumbler: 2 1/4 oz.
++
++Names use decimal equivalents rather than inferring actual measured volume.
++The source variant query parameters identify the reviewed selected page; they
++are not stored as PENCHANT product variants and are not offered as automatic
++outbound links. The read-only named-parent worksheet is
++`scripts/staging/read-duralex-drinkware-readiness.sql`, separate from physical
++device and functional authorization. It may be run only in a separately
++authorized designated Staging metadata review. No promotion or deployment
++is implied.
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index 9471a316..5dc5a98f 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -73,6 +73,7 @@ import riedel from "../catalog-data/home/riedel.json" with {type:"json"};
+ import glencairn from "../catalog-data/home/glencairn.json" with {type:"json"};
+ import anchorHocking from "../catalog-data/home/anchor-hocking.json" with {type:"json"};
+ import bormioliRocco from "../catalog-data/home/bormioli-rocco.json" with {type:"json"};
++import duralex from "../catalog-data/home/duralex.json" with {type:"json"};
+ import rubbermaid from "../catalog-data/home/rubbermaid.json" with {type:"json"};
+ import steelcase from "../catalog-data/home/zz-batch-2/steelcase.json" with {type:"json"};
+ import owensCorning from "../catalog-data/home/owens-corning.json" with {type:"json"};
+@@ -696,6 +697,30 @@ for(const p of bormioliRocco.products){
+  const facet={equipment:"drinkware",equipmentName,brand:bormioliRocco.brand.slug,brandName:bormioliRocco.brand.name,product:p.slug,productName:p.name};
+  homeRows.set(identity,homeRows.has(identity)?null:facet);
+ }
++// Individual Duralex size/color identities explicitly named on US set pages.
++// These are typed parent choices only; package and retailer links are not inferred.
++const duralexReviewed:Readonly<Record<string,readonly [string,string,string]>>=Object.freeze({
++ "duralex-le-picardie-3-oz-clear-tumbler":["Le Picardie 3 oz Clear Glass Tumbler","duralex-le-picardie","https://www.duralexusa.com/products/duralex-le-picardie-clear-tumbler"],
++ "duralex-le-picardie-16-875-oz-clear-tumbler":["Le Picardie 16.875 oz Clear Glass Tumbler","duralex-le-picardie","https://www.duralexusa.com/products/duralex-le-picardie-clear-tumbler?variant=7290156023867"],
++ "duralex-le-picardie-8-375-oz-grey-tumbler":["Le Picardie 8.375 oz Grey Glass Tumbler","duralex-le-picardie","https://www.duralexusa.com/products/duralex-le-picardie-grey-tumbler-set-of-6"],
++ "duralex-le-picardie-12-125-oz-amber-tumbler":["Le Picardie 12.125 oz Amber Glass Tumbler","duralex-le-picardie","https://www.duralexusa.com/products/duralex-le-picardie-amber-tumbler-set-of-6?variant=44054446211309"],
++ "duralex-le-picardie-16-125-oz-clear-mug-with-handle":["Le Picardie 16.125 oz Clear Glass Mug with Handle","duralex-le-picardie","https://www.duralexusa.com/products/le-picardie-clear-glass-mug-with-handle-set-of-6"],
++ "duralex-unie-6-75-oz-glass-tumbler":["Unie 6.75 oz Glass Tumbler","duralex-unie","https://www.duralexusa.com/products/duralex-unie-tumbler-set-of-6"],
++ "duralex-unie-18-875-oz-glass-tumbler":["Unie 18.875 oz Glass Tumbler","duralex-unie","https://www.duralexusa.com/products/duralex-unie-tumbler-set-of-6?variant=7290165264443"],
++ "duralex-le-gigogne-3-oz-glass-tumbler":["Le Gigogne 3 oz Glass Tumbler","duralex-le-gigogne","https://www.duralexusa.com/products/duralex-le-gigogne-tumbler-set-of-6"],
++ "duralex-le-gigogne-7-375-oz-glass-mug":["Le Gigogne 7.375 oz Glass Mug","duralex-le-gigogne","https://www.duralexusa.com/products/gigogne-mug"],
++ "duralex-provence-3-oz-glass-tumbler":["Provence 3 oz Glass Tumbler","duralex-provence","https://www.duralexusa.com/products/provence-tumbler"],
++ "duralex-prisme-7-375-oz-clear-tumbler":["Prisme 7.375 oz Clear Glass Tumbler","duralex-prisme","https://www.duralexusa.com/products/prisme-clear-tumbler-set-of-6"],
++ "duralex-amalfi-2-25-oz-clear-tumbler":["Amalfi 2.25 oz Clear Glass Tumbler","duralex-amalfi","https://www.duralexusa.com/products/duralex-amalfi-tumbler-set-of-4"],
++});
++for(const p of duralex.products){
++ const review=duralexReviewed[p.slug],equipmentName=kitchenLeaves.get("drinkware");
++ if(!review||review[0]!==p.name||review[1]!==p.family||review[2]!==p.source.url||!equipmentName||
++    p.subcategoryPath.join("/")!=="kitchen/drinkware"||p.source.type!=="manufacturer"||p.source.market!=="US"||p.variants.length!==0)continue;
++ const identity=key(duralex.brand.name)+"\u0000"+key(p.name);
++ const facet={equipment:"drinkware",equipmentName,brand:duralex.brand.slug,brandName:duralex.brand.name,product:p.slug,productName:p.name};
++ homeRows.set(identity,homeRows.has(identity)?null:facet);
++}
+ // Explicit manufacturer-reviewed TrueLock shape/capacity parent labels.
+ // Not an inferred package, variant, SKU, or an exact official source offer.
+ const anchorHockingTrueLockReviewed=Object.freeze({
+diff --git a/lib/localKnownPrintedBrand.ts b/lib/localKnownPrintedBrand.ts
+index 2de81c92..895309e6 100644
+--- a/lib/localKnownPrintedBrand.ts
++++ b/lib/localKnownPrintedBrand.ts
+@@ -17,7 +17,7 @@ const valid=(line:WebLabelLine)=>validText(line)&&line.confidence>=.85;
+ const unique=[...new Map([...brands,...food.brands].map(b=>[b.slug,b])).values()];
+ // A reviewed typed parent is not printed-label calibration. Keep these
+ // promoted hobby makers out of printed proposals until separate proof.
+-const typedOnlyCatalogNameSlugs=new Set(["the-ordinary","ironmaster","bissell","creality","anycubic","elegoo","original-prusa","roland","korg","fender","ibanez","trek","canyon","fluke","gladiator","akro-mils","anchor-hocking","rubbermaid","bormioli-rocco"]);
++const typedOnlyCatalogNameSlugs=new Set(["the-ordinary","ironmaster","bissell","creality","anycubic","elegoo","original-prusa","roland","korg","fender","ibanez","trek","canyon","fluke","gladiator","akro-mils","anchor-hocking","rubbermaid","bormioli-rocco","duralex"]);
+ const workshopStoragePrintedForms:Readonly<Record<string,readonly string[]>>=Object.freeze({
+  "gladiator":["gladiator garageworks","gladiator garage works"],
+  "akro-mils":["akro mils","akromils"],
+diff --git a/lib/uploadCatalogBrands.json b/lib/uploadCatalogBrands.json
+index 6de204bf..0392eea7 100644
+--- a/lib/uploadCatalogBrands.json
++++ b/lib/uploadCatalogBrands.json
+@@ -283,6 +283,10 @@
+     "slug": "ducati",
+     "name": "Ducati"
+   },
++  {
++    "slug": "duralex",
++    "name": "Duralex"
++  },
+   {
+     "slug": "dyson",
+     "name": "Dyson"
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index 731174ac..58e99e07 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -514,6 +514,18 @@
+   {"brand":"ducati","slug":"ducati-monster","name":"Monster","model":null,"category":"automotive"},
+   {"brand":"ducati","slug":"ducati-multistrada-v2","name":"Multistrada V2","model":null,"category":"automotive"},
+   {"brand":"ducati","slug":"ducati-scrambler-icon","name":"Scrambler Icon","model":null,"category":"automotive"},
++  {"brand":"duralex","slug":"duralex-amalfi-2-25-oz-clear-tumbler","name":"Amalfi 2.25 oz Clear Glass Tumbler","model":null,"category":"home"},
++  {"brand":"duralex","slug":"duralex-le-gigogne-3-oz-glass-tumbler","name":"Le Gigogne 3 oz Glass Tumbler","model":null,"category":"home"},
++  {"brand":"duralex","slug":"duralex-le-gigogne-7-375-oz-glass-mug","name":"Le Gigogne 7.375 oz Glass Mug","model":null,"category":"home"},
++  {"brand":"duralex","slug":"duralex-le-picardie-12-125-oz-amber-tumbler","name":"Le Picardie 12.125 oz Amber Glass Tumbler","model":null,"category":"home"},
++  {"brand":"duralex","slug":"duralex-le-picardie-16-125-oz-clear-mug-with-handle","name":"Le Picardie 16.125 oz Clear Glass Mug with Handle","model":null,"category":"home"},
++  {"brand":"duralex","slug":"duralex-le-picardie-16-875-oz-clear-tumbler","name":"Le Picardie 16.875 oz Clear Glass Tumbler","model":null,"category":"home"},
++  {"brand":"duralex","slug":"duralex-le-picardie-3-oz-clear-tumbler","name":"Le Picardie 3 oz Clear Glass Tumbler","model":null,"category":"home"},
++  {"brand":"duralex","slug":"duralex-le-picardie-8-375-oz-grey-tumbler","name":"Le Picardie 8.375 oz Grey Glass Tumbler","model":null,"category":"home"},
++  {"brand":"duralex","slug":"duralex-prisme-7-375-oz-clear-tumbler","name":"Prisme 7.375 oz Clear Glass Tumbler","model":null,"category":"home"},
++  {"brand":"duralex","slug":"duralex-provence-3-oz-glass-tumbler","name":"Provence 3 oz Glass Tumbler","model":null,"category":"home"},
++  {"brand":"duralex","slug":"duralex-unie-18-875-oz-glass-tumbler","name":"Unie 18.875 oz Glass Tumbler","model":null,"category":"home"},
++  {"brand":"duralex","slug":"duralex-unie-6-75-oz-glass-tumbler","name":"Unie 6.75 oz Glass Tumbler","model":null,"category":"home"},
+   {"brand":"dyson","slug":"dyson-fan-am07","name":"Cool AM07","model":"AM07","category":"home"},
+   {"brand":"dyson","slug":"dyson-purifier-cool-tp07","name":"Purifier Cool TP07","model":"TP07","category":"home"},
+   {"brand":"dyson","slug":"dyson-purifier-hot-cool-hp09","name":"Purifier Hot+Cool Formaldehyde HP09","model":"HP09","category":"home"},
+diff --git a/scripts/assess-pilot-flag-plan.mjs b/scripts/assess-pilot-flag-plan.mjs
+index 4fdf1ee9..a4efc143 100644
+--- a/scripts/assess-pilot-flag-plan.mjs
++++ b/scripts/assess-pilot-flag-plan.mjs
+@@ -291,6 +291,9 @@ export const featurePlan=Object.freeze({
+   actionCameraCreatorReview:{flags:[...categoryContinuation,f("PHOTO_PRODUCT_LABEL"),f("CREATOR_TAGGED_ELECTRONICS_BROWSE"),f("LOCAL_ACTION_CAMERA_PRINTED_PARENT_REVIEW"),f("OFFICIAL_PRODUCT_SOURCE"),"EXPO_PUBLIC_ENABLE_LEDGER",f("LEDGER_RECOGNITION_DIAGNOSTIC")],platforms:["web","ios"],
+     web:[f("LOCAL_WEB_LABEL"),f("LOCAL_WEB_LABEL_AUTO_PHOTO"),f("LOCAL_WEAK_REVIEWED_LABEL_DIAGNOSTIC")],native:[f("LOCAL_IOS_VISION_LABEL"),f("LOCAL_IOS_VISION_AUTO_PHOTO"),f("LOCAL_IOS_ACTION_CAMERA_LABEL_GUIDANCE")],meta:["creator_product_label_metadata_ready","private_ledger_owner_policy_verified"],
+     check:"Separately authorized disposable build: read complete action camera maker and name only; weak, kit, conflict, stale and partial labels do not fill details. Focus closer or type; exact proposal manually confirmed, original photo/caption retained, optional manufacturer link only by deliberate choice, returning viewer finds exact public creator label. Private fixed diagnostic is opt-in and never records raw OCR, camera identity or confidence. No auto acceptance, no hosted change."},
++  duralexTypedSafariReview:{flags:[...categoryContinuation,f("PHOTO_PRODUCT_LABEL"),f("CREATOR_TAGGED_HOME_BROWSE"),f("LOCAL_KNOWN_BRAND_REVIEW"),f("PRODUCT_SUGGESTION_RANK"),f("OFFICIAL_PRODUCT_SOURCE")],platforms:["web"],
++    web:[f("LOCAL_WEB_LABEL"),f("LOCAL_WEB_LABEL_AUTO_PHOTO")],meta:["creator_product_label_metadata_ready","duralex_parents_present"],
++    check:"Separately approved physical Safari typed Duralex pilot: printed maker and family are intentionally not proposed; manually choose the exact individual color, capacity and mug/tumbler, keep the original photo and caption, no inferred set, code, model or retailer link, and find the exact post as a returning viewer in Home Drinkware."},
+   reviewedWaterCoffeeLabels:{flags:[...composer,f("LOCAL_DRINK_LABEL_REVIEW")],platforms:["web","ios"],web:[f("LOCAL_WEB_LABEL"),f("LOCAL_WEB_LABEL_AUTO_PHOTO"),f("LOCAL_WEB_LABEL_AUTO_FILL")],native:[f("LOCAL_IOS_VISION_LABEL")],check:"Exact named water or coffee parent requires explicit creator review, not automatic acceptance. Unknown, conflicting, incomplete, weak, and disabled labels abstain; no package, URL or canonical ID inferred. Physical iPhone needs the local Swift Vision bridge."},
+   reviewedDrinkLabels:{flags:[...label,f("LOCAL_DRINK_LABEL_REVIEW")],platforms:["web"],check:"Physical Safari: reviewed explicit printed flavors only; brand-only, competing brands, contradictory variant wording and low confidence stay unlinked. No size or source URL inferred."},
+   reviewedPersonalCareLabels:{flags:[...label,f("LOCAL_PERSONAL_CARE_LABEL_REVIEW")],platforms:["web"],check:"Physical Safari: exact source-reviewed skincare parent names require explicit review; competing maker, weak, generic or unrelated text abstains. No exact package or URL is inferred."},
+diff --git a/scripts/assess-private-pilot-evidence.mjs b/scripts/assess-private-pilot-evidence.mjs
+index 55f5c095..483571c3 100644
+--- a/scripts/assess-private-pilot-evidence.mjs
++++ b/scripts/assess-private-pilot-evidence.mjs
+@@ -141,6 +141,9 @@ export const reviewProfiles=Object.freeze({
+   drinkwarePrintedMakerSafariReview:{features:["drinkwarePrintedMakerSafariReview"],groups:[],
+     suites:["bormioliRoccoPrintedCreatorViewer","webkitBormioliRoccoPrintedCreatorViewer","bormioliRoccoTypedCreatorViewer","webkitBormioliRoccoTypedCreatorViewer"],
+     nativeSources:[],device:["physicalDrinkwareMakerManual","physicalDrinkwareFamilyOnlyAndCompeting","physicalDrinkwareExactCapacity","physicalDrinkwareOriginalPhotoAndCaption","physicalDrinkwareViewerAndOff"],webDevice:["physicalDrinkwareSafariLocalRecognition"]},
++  duralexTypedSafariReview:{features:["duralexTypedSafariReview"],groups:[],
++    suites:["duralexTypedCreatorViewer","webkitDuralexTypedCreatorViewer"],nativeSources:[],
++    device:["physicalDuralexTypedNoMakerProposal","physicalDuralexCapacityColorShape","physicalDuralexOriginalAndViewer"]},
+   actionCameraCreatorReview:{features:["actionCameraCreatorReview"],groups:[],
+     suites:["goProLitHeroPrintedCreatorOn","goProLitHeroPrintedCreatorOff","webkitInsta360AcePro2PrintedCreatorOn","webkitInsta360AcePro2PrintedCreatorOff","goProMax2CreatorViewerOfficialSource","goProMax2CreatorViewerNoSource","webkitInsta360X5CreatorViewerOfficialSource","webkitInsta360X5CreatorViewerNoSource"],
+     nativeSources:["app/(tabs)/upload.tsx","lib/nativeVisionMode.ts","lib/recognitionDiagnosticLedger.ts","lib/officialProductSource.ts","components/TaggedUploadFields.tsx","app/category/[category].tsx","lib/creatorTaggedFitnessBrowse.ts","app/[id].tsx"],
+@@ -1072,6 +1075,9 @@ const deviceInstructions=Object.freeze({
+   physicalFoodStorageOriginalPhotoAndCaption:"Confirm the original photo and creator caption remain unchanged, and optional details stay manually controlled.",
+   physicalFoodStorageViewerAndOff:"With a separately authorized disposable viewer, find the exact published parent in Home Food Storage. Feature-off retains typed maker/product entry without a printed proposal.",
+   physicalFoodStorageSafariLocalRecognition:"Observe local label processing only in the exact physical Safari candidate; never equate synthetic worker readings or desktop browser checks with the actual phone result.",
++  physicalDuralexTypedNoMakerProposal:"In an approved disposable Safari review, a Duralex label must stay manual; no inferred maker, product or source.",
++  physicalDuralexCapacityColorShape:"Explicitly distinguish individual nearby capacities, color and mug versus tumbler; no retail package or product code is inferred.",
++  physicalDuralexOriginalAndViewer:"Original creator photo and caption remain exact after deliberate product selection; returning viewer reaches the named parent in Home Drinkware.",
+   physicalDrinkwareMakerManual:"In a separately authorized disposable review, a readable full Bormioli Rocco name may be proposed for explicit brand confirmation, never pre-populated.",
+   physicalDrinkwareFamilyOnlyAndCompeting:"Present family-only, weak or competing labels; no automatic maker, product or source fill. Manual controls remain usable.",
+   physicalDrinkwareExactCapacity:"Choose the individual correct glass shape and exact capacity among nearby choices; no set, variant, model, code or retailer link is inferred.",
+@@ -1118,6 +1124,7 @@ const metadataInstructions=Object.freeze({
+   photo_post_caption_metadata_ready:"Run only the separately authorized exact Staging staging-private-photo-story-readiness.sql. Verify optional text bound, column grants and RLS metadata; actual recipient-visible row and gateway permissions require separate tests.",
+   staging_replacement_owner_policy_verified:"Only after separate approval, review the exact designated Staging owner-only replacement RPC authorization and compare-and-set, private bucket and expected authenticated owner path. Verify any authorized disposable receiver readback, never change policies or deploy to satisfy this metadata gate. No real account or photo, wider viewer permission, or production change.",
+   creator_product_label_metadata_ready:"Verify the read-only product-label capability check and safe unverified label retirement.",
++  duralex_parents_present:"Separately authorized read-only Staging metadata check for twelve exact Duralex glass and mug parents; no actual retailer offer or device proof.",
+   bormioli_rocco_parents_present:"Separately authorized read-only staging metadata check for all ten exact individual Bormioli Rocco glass parents; require the readiness worksheet, not package, code or link inference.",
+   local_sparse_label_static_assets_verified:"For the separately authorized exact private candidate, check the pinned static OCR coordinator and distinct same-origin sparse worker using verify-sparse-local-label-assets.mjs. Confirm all assets match, no external provider and no production change; local asset verification alone is not physical Safari evidence.",
+   canonical_tag_edit_shape_ready:"In separately authorized Staging only, use read-canonical-tag-edit-shape.sql. Check exact nullable product/variant references, guarded context column types, authenticated select/update privileges and products RLS. Missing or mismatched means not ready. This metadata is not owner authorization or functional write proof.",
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index c4ea4cba..5c3d7142 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -31,7 +31,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  }
+  if(mode==="home-tagged"&&homeCreatorViewerJourney){
+   if(["libbey-source","libbey-source-off","ikea-source","ikea-source-off","riedel-source","riedel-source-off","oxo-source","oxo-source-off"].includes(officialPageMode))return officialPageMode;
+-  if(["libbey-manual","libbey-manual-off","bialetti-manual","bialetti-manual-off","glencairn-manual","glencairn-manual-off","anchor-hocking-typed","anchor-hocking-truelock-typed","anchor-hocking-truelock-printed","rubbermaid-brilliance-typed","rubbermaid-brilliance-printed","bormioli-rocco-typed","bormioli-rocco-printed","steelcase-manual","steelcase-manual-off","owala-manual-off","owala-manual"].includes(knownBrandMode))return knownBrandMode;
++  if(["libbey-manual","libbey-manual-off","bialetti-manual","bialetti-manual-off","glencairn-manual","glencairn-manual-off","anchor-hocking-typed","anchor-hocking-truelock-typed","anchor-hocking-truelock-printed","rubbermaid-brilliance-typed","rubbermaid-brilliance-printed","bormioli-rocco-typed","bormioli-rocco-printed","duralex-typed","steelcase-manual","steelcase-manual-off","owala-manual-off","owala-manual"].includes(knownBrandMode))return knownBrandMode;
+   if(["home-ninja-air-on","home-ninja-collection-on","ikea-article-on","ikea-article-off","ikea-article-home-on","ikea-article-home-off","garage-opener-model-on","garage-opener-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+   if(["home-kitchen","bissell-vacuum"].includes(officialPageMode))return officialPageMode;
+  }
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index 868e1af3..02360e63 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "820c4ca0f9e4199501e46946615cfdbbaa5578da8724a3ece046c440d85ed9d4",
+-  "starterSha256": "7fec521377040ddbec8be4bd62b047f6138383118dae93dbdf718289e772e4bc",
++  "manifestSha256": "f04e4647231045d7f1ae1406ae4b7e74827e35152ec4e03c5596a3c8f348773b",
++  "starterSha256": "948ed4a4bbf50ab618242e2d63c3d6226e516c3a209ed2ca8dd0d89ed041d23e",
+   "manifest": {
+-    "files": 285,
+-    "brands": 279,
+-    "products": 1771,
+-    "sourceBackedProducts": 782,
++    "files": 286,
++    "brands": 280,
++    "products": 1783,
++    "sourceBackedProducts": 794,
+     "directCodeProducts": 30,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+-    "brands": 279,
+-    "products": 1771,
++    "brands": 280,
++    "products": 1783,
+     "directCodeProducts": 30,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1642,
++    "noSupportedCodes": 1654,
+     "globallySuggestible": 30,
+     "globallySuggestibleWithVariantIndexes": 129,
+     "suggestibleWithinBrand": 129,
+@@ -101,10 +101,10 @@
+       },
+       {
+         "category": "home",
+-        "products": 219,
++        "products": 231,
+         "directCodeProducts": 0,
+         "variantOnlyProducts": 5,
+-        "noSupportedCodes": 214,
++        "noSupportedCodes": 226,
+         "globallySuggestible": 0,
+         "globallySuggestibleWithVariantIndexes": 5,
+         "suggestibleWithinBrand": 5
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index fc85c55a..4d2d9386 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -553,6 +553,8 @@ const baseSuites = Object.freeze({
+   webkitRubbermaidBrillianceTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"rubbermaid-brilliance-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"rubbermaid-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   bormioliRoccoTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bormioli-rocco-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bormioli-rocco-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitBormioliRoccoTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bormioli-rocco-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bormioli-rocco-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  duralexTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"duralex-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"duralex-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitDuralexTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"duralex-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"duralex-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   bormioliRoccoPrintedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_DRINKWARE_PRINTED_MAKER:"1",PENCHANT_SMOKE_WEAK_MAKER_GUIDANCE:"on",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bormioli-rocco-printed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bormioli-rocco-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitBormioliRoccoPrintedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_DRINKWARE_PRINTED_MAKER:"1",PENCHANT_SMOKE_WEAK_MAKER_GUIDANCE:"on",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bormioli-rocco-printed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bormioli-rocco-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   anchorHockingTrueLockPrintedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_FOOD_STORAGE_PRINTED_MAKER:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"anchor-hocking-truelock-printed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"anchor-hocking-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/staging/read-duralex-drinkware-readiness.sql b/scripts/staging/read-duralex-drinkware-readiness.sql
+new file mode 100644
+index 00000000..f93240ea
+--- /dev/null
++++ b/scripts/staging/read-duralex-drinkware-readiness.sql
+@@ -0,0 +1,75 @@
++-- Twelve named individual Duralex glass/mug size and color parents; set pages are provenance only.
++-- Designated Staging only after separate approval. No photo, account or actual source URL offer.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected(product_slug,product_name,family_slug,family_name) as (
++ values
++ ('duralex-le-picardie-3-oz-clear-tumbler','Le Picardie 3 oz Clear Glass Tumbler','duralex-le-picardie','Le Picardie'),
++ ('duralex-le-picardie-16-875-oz-clear-tumbler','Le Picardie 16.875 oz Clear Glass Tumbler','duralex-le-picardie','Le Picardie'),
++ ('duralex-le-picardie-8-375-oz-grey-tumbler','Le Picardie 8.375 oz Grey Glass Tumbler','duralex-le-picardie','Le Picardie'),
++ ('duralex-le-picardie-12-125-oz-amber-tumbler','Le Picardie 12.125 oz Amber Glass Tumbler','duralex-le-picardie','Le Picardie'),
++ ('duralex-le-picardie-16-125-oz-clear-mug-with-handle','Le Picardie 16.125 oz Clear Glass Mug with Handle','duralex-le-picardie','Le Picardie'),
++ ('duralex-unie-6-75-oz-glass-tumbler','Unie 6.75 oz Glass Tumbler','duralex-unie','Unie'),
++ ('duralex-unie-18-875-oz-glass-tumbler','Unie 18.875 oz Glass Tumbler','duralex-unie','Unie'),
++ ('duralex-le-gigogne-3-oz-glass-tumbler','Le Gigogne 3 oz Glass Tumbler','duralex-le-gigogne','Le Gigogne'),
++ ('duralex-le-gigogne-7-375-oz-glass-mug','Le Gigogne 7.375 oz Glass Mug','duralex-le-gigogne','Le Gigogne'),
++ ('duralex-provence-3-oz-glass-tumbler','Provence 3 oz Glass Tumbler','duralex-provence','Provence'),
++ ('duralex-prisme-7-375-oz-clear-tumbler','Prisme 7.375 oz Clear Glass Tumbler','duralex-prisme','Prisme'),
++ ('duralex-amalfi-2-25-oz-clear-tumbler','Amalfi 2.25 oz Clear Glass Tumbler','duralex-amalfi','Amalfi')
++), lane as (
++ select count(*) as lane_count from public.catalog_subcategories s
++ join public.catalog_subcategories r on r.id=s.parent_subcategory_id
++ join public.catalog_categories c on c.id=s.category_id
++ where c.slug='home' and c.name='Home' and r.slug='kitchen' and r.name='Kitchen'
++ and r.category_id=s.category_id and r.parent_subcategory_id is null
++ and s.slug='drinkware' and s.name='Drinkware'
++), family as (
++ select f.slug,f.name,count(*) as family_count from public.catalog_product_families f
++ join public.catalog_brands b on b.id=f.brand_id
++ join public.catalog_subcategories s on s.id=f.subcategory_id
++ join public.catalog_subcategories r on r.id=s.parent_subcategory_id
++ join public.catalog_categories c on c.id=s.category_id
++ where b.slug='duralex' and b.name='Duralex'
++ and c.slug='home' and c.name='Home' and r.slug='kitchen' and r.name='Kitchen'
++ and r.category_id=s.category_id and r.parent_subcategory_id is null
++ and s.slug='drinkware' and s.name='Drinkware'
++ and (f.slug,f.name) in (('duralex-le-picardie','Le Picardie'),('duralex-unie','Unie'),('duralex-le-gigogne','Le Gigogne'),('duralex-provence','Provence'),('duralex-prisme','Prisme'),('duralex-amalfi','Amalfi'))
++ group by f.slug,f.name
++), inspection as (
++ select e.*,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++  (select count(*) from public.catalog_brands b where b.slug='duralex' and b.name='Duralex') as maker_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++    where b.slug='duralex' and lower(regexp_replace(trim(p.name),'[[:space:]]+',' ','g'))=lower(e.product_name)) as normalized_name_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++    where p.slug=e.product_slug and b.slug='duralex' and b.name='Duralex' and p.name=e.product_name) as exact_identity,
++  (select count(*) from public.catalog_products p join public.catalog_subcategories s on s.id=p.subcategory_id
++    join public.catalog_subcategories root on root.id=s.parent_subcategory_id join public.catalog_categories c on c.id=s.category_id
++    join public.catalog_product_families f on f.id=p.family_id where p.slug=e.product_slug and c.slug='home' and c.name='Home'
++    and s.slug='drinkware' and s.name='Drinkware' and root.slug='kitchen' and root.name='Kitchen'
++    and root.category_id=s.category_id and root.parent_subcategory_id is null
++    and f.brand_id=p.brand_id and f.slug=e.family_slug and f.name=e.family_name and f.subcategory_id=s.id) as exact_path_family,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug and p.status='active'
++    and p.model_number is null and p.release_year is null and p.upc is null and p.gtin is null and p.mpn is null
++    and not exists(select 1 from public.catalog_product_variants v where v.product_id=p.id)) as exact_parent
++ from expected e
++), outcomes as (
++ select product_slug,
++ case when slug_count=0 then 'missing-parent'
++      when slug_count<>1 or maker_count<>1 or normalized_name_count>1 then 'ambiguous-identity'
++      when exact_identity<>1 or normalized_name_count<>1 then 'identity-mismatch'
++      when (select lane_count from lane)<>1 or coalesce((select family_count from family where slug=family_slug and name=family_name),0)<>1 or exact_path_family<>1 then 'path-family-mismatch'
++      when exact_parent<>1 then 'unexpected-package-or-status'
++      else 'exact-reviewed-parent' end as outcome
++ from inspection
++)
++select jsonb_build_object('scope','public named individual glass and capacity parent metadata only, no retail offer or photo identity',
++ 'drinkware_lane_count',(select lane_count from lane),
++ 'family_counts',(select coalesce(jsonb_object_agg(slug,family_count),'{}'::jsonb) from family),
++ 'expected_count',count(*),'exact_count',count(*) filter(where outcome='exact-reviewed-parent'),
++ 'duralex_parents_present',count(*)=12 and bool_and(outcome='exact-reviewed-parent'),
++ 'apply_approved',false,'physical_device_tested',false,
++ 'rows',jsonb_agg(to_jsonb(outcomes) order by product_slug)) as duralex_readiness
++from outcomes;
++rollback;
+diff --git a/scripts/test-assess-private-pilot-evidence.mjs b/scripts/test-assess-private-pilot-evidence.mjs
+index 830705b1..c84c75b5 100644
+--- a/scripts/test-assess-private-pilot-evidence.mjs
++++ b/scripts/test-assess-private-pilot-evidence.mjs
+@@ -1791,3 +1791,13 @@ test("Drinkware Safari maker review is separately gated, exact typed-off and on
+  const only=assessPrivatePilotEvidence({...options,browserFiles:[browser(r.next.browserSuites)]});assert.equal(only.browserGate.passed,true);assert.equal(only.state,"review-blocked");assert.equal(only.deploymentAuthorized,false);
+  for(const platform of ["ios","android"])assert.equal(assessPrivatePilotEvidence({...options,platform}).state,"platform-incompatible");
+ });
++
++test("Duralex typed-only Safari gate separates exact parent metadata from the two browser cases and physical device",()=>{
++ const options={...opts,platform:"web",profiles:["duralexTypedSafariReview"]};
++ const r=assessPrivatePilotEvidence(options);
++ assert.deepEqual(r.next.browserSuites.sort(),["duralexTypedCreatorViewer","webkitDuralexTypedCreatorViewer"]);
++ assert.deepEqual(new Set(r.next.metadata),new Set(["creator_product_label_metadata_ready","duralex_parents_present"]));
++ for(const f of ["LOCAL_DRINKWARE_PRINTED_MAKER_REVIEW","LOCAL_WEB_LABEL_AUTO_FILL","LOCAL_IOS_VISION_LABEL","REVIEWED_VIEWER_PHOTOS"])assert.ok(!r.plan.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_"+f));
++ for(const gate of ["physicalDuralexTypedNoMakerProposal","physicalDuralexCapacityColorShape","physicalDuralexOriginalAndViewer"])assert.ok(r.next.physicalDevice.includes(gate));
++ const only=assessPrivatePilotEvidence({...options,browserFiles:[browser(r.next.browserSuites)]});assert.equal(only.browserGate.passed,true);assert.equal(only.state,"review-blocked");assert.equal(only.deploymentAuthorized,false);
++});
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index b180b827..3262a8f5 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -144,3 +144,7 @@ test("action camera routes require exact creator-viewer endpoint",()=>{for(const
+ test("Bormioli typed and printed single-glass journeys require exact creator and viewer endpoints",()=>{
+  for(const knownBrandMode of ["bormioli-rocco-typed","bormioli-rocco-printed"])assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{knownBrandMode,officialPageMode:"bormioli-rocco-no-source",homeCreatorViewerJourney:true}),knownBrandMode);
+ });
++
++test("Duralex typed creator journey requires the exact viewer endpoint",()=>{
++ assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{knownBrandMode:"duralex-typed",officialPageMode:"duralex-no-source",homeCreatorViewerJourney:true}),"duralex-typed");
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 17d81087..6da781b5 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -829,7 +829,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(["on","soda-on","sports-on","edition-on","water-coffee-on","water-coffee-source-on","water-coffee-source-off"].includes(reviewedDrinkLabelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_DRINK_LABEL_REVIEW:"1"}:{}),
+       ...(reviewedDrinkLabelMode==="snack-on"?{EXPO_PUBLIC_PENCHANT_LOCAL_SNACK_LABEL_REVIEW:"1"}:{}),
+       ...(reviewedPersonalCareLabelMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_PERSONAL_CARE_LABEL_REVIEW:"1"}:{}),
+-      ...(["on","harvey","snowmobile","bosch","mitutoyo-legacy","starrett-manual","libbey-manual","ikea-manual","riedel-manual","bialetti-manual","glencairn-manual","anchor-hocking-typed","anchor-hocking-truelock-typed","anchor-hocking-truelock-printed","rubbermaid-brilliance-typed","rubbermaid-brilliance-printed","bormioli-rocco-typed","bormioli-rocco-printed","owala-manual","bag-printed-maker","steelcase-manual","ducati-family-manual","honda-family-manual","shoei-helmet-manual","arai-helmet-manual","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","gaming-nintendo-printed","gaming-valve-printed","redbull-split-veto-on","redbull-cycling-word-on","oxo-weak-veto","llbean-manual","maker-veto-on","namehint","namehint-off"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
++      ...(["on","harvey","snowmobile","bosch","mitutoyo-legacy","starrett-manual","libbey-manual","ikea-manual","riedel-manual","bialetti-manual","glencairn-manual","anchor-hocking-typed","anchor-hocking-truelock-typed","anchor-hocking-truelock-printed","rubbermaid-brilliance-typed","rubbermaid-brilliance-printed","bormioli-rocco-typed","bormioli-rocco-printed","duralex-typed","owala-manual","bag-printed-maker","steelcase-manual","ducati-family-manual","honda-family-manual","shoei-helmet-manual","arai-helmet-manual","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","gaming-nintendo-printed","gaming-valve-printed","redbull-split-veto-on","redbull-cycling-word-on","oxo-weak-veto","llbean-manual","maker-veto-on","namehint","namehint-off"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
+       ...(["namehint","namehint-off","llbean-manual","llbean-manual-off","maker-veto-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_BRAND_NAME_HINTS:"1"}:{}),
+       ...(["namehint","llbean-manual","maker-veto-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_PRINTED_NAME_HINT_REVIEW:"1"}:{}),
+       ...(["on","sparse"].includes(process.env.PENCHANT_SMOKE_FOREGROUND_LABEL)?{EXPO_PUBLIC_PENCHANT_FOREGROUND_PRINTED_PRODUCT_REVIEW:"1"}:{}),
+@@ -914,7 +914,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(stagePngCopyMode==="preflight"?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_SIZE_PREFLIGHT:"1"}:{}),
+       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+-      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","bissell-vacuum","ordinary-source","ironmaster-source","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","anchor-hocking-no-source","rubbermaid-no-source","bormioli-rocco-no-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","printer-source","piano-source","guitar-source","mirrorless-source","lens-source","peripheral-source","workshop-storage-source","cycling-source","tent-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","bissell-vacuum","ordinary-source","ironmaster-source","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","anchor-hocking-no-source","rubbermaid-no-source","bormioli-rocco-no-source","duralex-no-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","printer-source","piano-source","guitar-source","mirrorless-source","lens-source","peripheral-source","workshop-storage-source","cycling-source","tent-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(["on","conflict","oversize","status-conflict"].includes(stageStorageCaptureMode)?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+       ...((stageOptionalDiagnosticLedger||storageUnknownLedger)?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
+       ...(storageUnknownLedger?{EXPO_PUBLIC_ENABLE_LEDGER:"1"}:{}),
+@@ -20786,6 +20786,29 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Anchor Hocking","TrueLock 3.75 Cup Rectangle Storage Container",{id:null,category:"home",creatorLeaf:"Food Storage"});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
++        if(knownBrandMode==="duralex-typed"){
++          const button=name=>page.getByRole("button",{name,exact:true});
++          const original=await labelBytes(["DURALEX","LE PICARDIE","16.875 OZ"]);
++          await pickPhoto(original,"fixture-duralex-typed-only.png");
++          await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
++          assert.equal(await brand.inputValue(),"");assert.equal(await button("Use printed brand: Duralex").count(),0);
++          assert.equal(await button("Use label suggestion").count(),0);assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
++          await brand.fill("Duralex");await button("Brand suggestion: Duralex").press("Enter");
++          const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await search.waitFor();
++          await search.fill("Picardie");
++          const mug="Le Picardie 16.125 oz Clear Glass Mug with Handle",tumbler="Le Picardie 16.875 oz Clear Glass Tumbler";
++          for(const name of [mug,tumbler,"Le Picardie 8.375 oz Grey Glass Tumbler","Le Picardie 12.125 oz Amber Glass Tumbler"])await button("Product suggestion: "+name).waitFor();
++          assert.equal(await button("Product suggestion: Rock Bar 13.25 oz DOF Glass").count(),0);
++          await button("Product suggestion: "+mug).press("Enter");await visibleText("Home · Filled from the product").waitFor();
++          const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});await link.waitFor();
++          assert.equal(await link.inputValue(),"");assert.equal(await button("Add official product page").count(),0);
++          await button("Change selected product").press("Enter");await search.fill("Picardie 16.875 oz");
++          await button("Product suggestion: "+tumbler).press("Enter");await visibleText("Home · Filled from the product").waitFor();
++          assert.equal(await link.inputValue(),"");assert.equal(await button("Add official product page").count(),0);
++          assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Duralex",tumbler,{id:null,category:"home",creatorLeaf:"Drinkware"});
++          completeCreatorEndpoint(knownBrandMode);return;
++        }
+         if(["bormioli-rocco-typed","bormioli-rocco-printed"].includes(knownBrandMode)){
+           const printed=knownBrandMode.endsWith("-printed"),button=name=>page.getByRole("button",{name,exact:true});
+           const wideExact=async (lines,font)=>Buffer.from(await page.evaluate(({lines,font})=>{
+diff --git a/scripts/test-reviewed-duralex-drinkware-catalog.mjs b/scripts/test-reviewed-duralex-drinkware-catalog.mjs
+new file mode 100644
+index 00000000..bb3bc551
+--- /dev/null
++++ b/scripts/test-reviewed-duralex-drinkware-catalog.mjs
+@@ -0,0 +1,51 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import doc from "../catalog-data/home/duralex.json" with {type:"json"};
++import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
++import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import barcode from "../lib/uploadReviewedHomeDrinkwareBarcodeCatalog.json" with {type:"json"};
++import models from "../lib/reviewedManufacturerModelRoster.json" with {type:"json"};
++import {indexUploadStarterProducts,rankUploadProductSuggestions} from "../lib/uploadProductSuggestionRank.ts";
++import {officialProductSource} from "../lib/officialProductSource.ts";
++import {localKnownPrintedBrand} from "../lib/localKnownPrintedBrand.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {creatorTaggedFitnessRows,creatorTaggedFitnessChoices,creatorTaggedFitnessPhotos,chooseCreatorTaggedFitnessStep} from "../lib/creatorTaggedFitnessBrowse.ts";
++const maker={id:null,slug:"duralex",name:"Duralex"},index=indexUploadStarterProducts(products);
++const search=(slug,term)=>rankUploadProductSuggestions({brand:slug,term,live:[],starter:index,fromStarter:r=>({id:null,key:r.slug,name:r.name,model:r.model,category:r.category})});
++const expected=["Le Picardie 3 oz Clear Glass Tumbler","Le Picardie 16.875 oz Clear Glass Tumbler","Le Picardie 8.375 oz Grey Glass Tumbler","Le Picardie 12.125 oz Amber Glass Tumbler","Le Picardie 16.125 oz Clear Glass Mug with Handle","Unie 6.75 oz Glass Tumbler","Unie 18.875 oz Glass Tumbler","Le Gigogne 3 oz Glass Tumbler","Le Gigogne 7.375 oz Glass Mug","Provence 3 oz Glass Tumbler","Prisme 7.375 oz Clear Glass Tumbler","Amalfi 2.25 oz Clear Glass Tumbler"];
++test("twelve verified Duralex named single-object sizes and colors are typed parent choices only",()=>{
++ assert.deepEqual(doc.products.map(p=>p.name),expected);
++ assert.equal(brands.filter(b=>b.slug===maker.slug&&b.name===maker.name).length,1);
++ assert.equal(products.filter(p=>p.brand===maker.slug).length,12);
++ for(const p of doc.products){
++  assert.deepEqual(p.subcategoryPath,["kitchen","drinkware"]);assert.deepEqual(p.variants,[]);
++  assert.equal(p.source.type,"manufacturer");assert.equal(p.source.market,"US");assert.equal(p.source.lastVerifiedAt,"2026-12-28");
++  assert.equal(new URL(p.source.url).origin,"https://www.duralexusa.com");
++  for(const field of ["price","modelNumber","upc","gtin","mpn"])assert.equal(p[field],undefined,field);
++  const match=search(maker.slug,p.name)[0];assert.equal(match.key,p.slug);assert.equal(match.id,null);assert.equal(match.category,"home");assert.equal(match.model,null);
++  assert.equal(officialProductSource(maker,match),null);assert.ok(!search("bormioli-rocco",p.name).some(x=>x.key===p.slug));
++ }
++ assert.ok(!models.some(x=>x.brand===maker.slug));assert.ok(!barcode.some(x=>x.brand===maker.slug));
++ assert.deepEqual(new Set(search(maker.slug,"Picardie").map(x=>x.name)),new Set(expected.slice(0,5)));
++ assert.equal(search(maker.slug,"Picardie 16.125 oz")[0].name,expected[4]);
++ assert.equal(search(maker.slug,"Picardie 16.875 oz")[0].name,expected[1]);
++ assert.equal(search(maker.slug,"Grey")[0].name,expected[2]);
++});
++test("printed maker, collection and capacity do not infer a product or maker for Duralex before separate recognition review",()=>{
++ const lines=(...text)=>text.map(text=>({text,confidence:.99}));
++ assert.equal(localKnownPrintedBrand(lines("DURALEX")),null);
++ for(const terms of [["DURALEX","LE PICARDIE","16.875 OZ"],["LE PICARDIE","16.125 OZ"],["DURALEX"]])assert.equal(localAutomaticLabelPick(lines(...terms)),null);
++});
++test("creator photo discovery keeps exact Duralex color, size and mug versus tumbler separate",()=>{
++ const id=n=>"95400000-0000-4000-8000-"+String(n).padStart(12,"0");
++ const photo=(n,label,extra={})=>({id:id(n),title:"Synthetic glassware photo",category:"home",brand:maker.name,user_id:id(99),url:null,price:null,created_at:"2026-12-28T15:43:00Z",image_url:"https://fixture.invalid/post.png",catalog_product_id:null,catalog_variant_id:null,product_label:label,moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++ const exact=doc.products.map((p,i)=>photo(i+1,p.name));
++ const other=photo(15,"Rock Bar 13.25 oz DOF Glass",{brand:"Bormioli Rocco"});
++ const data=[...exact,other,photo(20,"Le Picardie"),photo(21,"Le Picardie 16.125 oz Clear Glass Tumbler"),photo(22,expected[7],{brand:"Libbey"}),photo(23,expected[7],{catalog_product_id:id(89)}),photo(24,expected[7],{moderation:{product_id:id(99),status:"approved",is_hidden:false,is_blurred:false}}),photo(25,expected[1],{moderation:{product_id:id(25),status:"approved",is_hidden:true,is_blurred:false}})];
++ const rows=creatorTaggedFitnessRows(data,new Set(data.map(p=>p.id)),new Map(),true,"home");
++ assert.deepEqual(rows.map(r=>r.photo.id),[...exact,other].map(p=>p.id));
++ const leaf=chooseCreatorTaggedFitnessStep(rows,{},"drinkware"),step=chooseCreatorTaggedFitnessStep(rows,leaf,maker.slug);
++ assert.equal(creatorTaggedFitnessChoices(rows,step).length,12);
++ for(const n of [1,2,3,4,7,8])assert.deepEqual(creatorTaggedFitnessPhotos(rows,chooseCreatorTaggedFitnessStep(rows,step,doc.products[n].slug)),[exact[n]]);
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,chooseCreatorTaggedFitnessStep(rows,leaf,"bormioli-rocco")),[other]);
++});
+diff --git a/scripts/test-staging-duralex-drinkware-readiness.mjs b/scripts/test-staging-duralex-drinkware-readiness.mjs
+new file mode 100644
+index 00000000..8e07dddb
+--- /dev/null
++++ b/scripts/test-staging-duralex-drinkware-readiness.mjs
+@@ -0,0 +1,27 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++import doc from "../catalog-data/home/duralex.json" with {type:"json"};
++test("Duralex individual parent metadata is exact by family and capacity, not set, barcode or package",async t=>{
++ const db=new PGlite();t.after(()=>db.close());
++ const sql=readFileSync(new URL("./staging/read-duralex-drinkware-readiness.sql",import.meta.url),"utf8");
++ assert.match(sql,/begin transaction read only;/i);assert.match(sql,/rollback;\s*$/i);assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);
++ await db.exec("create table catalog_categories(id serial primary key,slug text,name text);create table catalog_subcategories(id serial primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id serial primary key,slug text,name text);create table catalog_product_families(id serial primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id serial primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id serial primary key,product_id int,slug text);insert into catalog_categories values(1,'home','Home');insert into catalog_subcategories values(1,1,null,'kitchen','Kitchen'),(2,1,1,'drinkware','Drinkware'),(3,1,1,'food-storage','Food Storage');insert into catalog_brands values(1,'duralex','Duralex'),(2,'anchor-hocking','Anchor Hocking');");
++ const read=async()=>{const out=(await db.exec(sql)).flatMap(r=>r.rows??[]);assert.equal(out.length,1);return out[0].duralex_readiness;};
++ let r=await read();assert.deepEqual([r.expected_count,r.exact_count,r.drinkware_lane_count],[12,0,1]);assert.deepEqual(r.family_counts,{});
++ for(const [i,f] of doc.families.entries())await db.query("insert into catalog_product_families(id,brand_id,subcategory_id,slug,name) values($1,1,2,$2,$3)",[i+1,f.slug,f.name]);
++ for(const [i,p] of doc.products.entries())await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,status) values($1,$2,$3,1,2,$4,'active')",[i+1,p.slug,p.name,doc.families.findIndex(f=>f.slug===p.family)+1]);
++ r=await read();assert.equal(r.exact_count,12);assert.equal(r.duralex_parents_present,true);assert.equal(r.apply_approved,false);assert.equal(r.physical_device_tested,false);
++ assert.deepEqual(r.family_counts,Object.fromEntries(doc.families.map(f=>[f.slug,1])));
++ assert.ok(r.rows.every(x=>Object.keys(x).sort().join(",")==="outcome,product_slug"));
++ await db.exec("insert into catalog_product_families values(99,1,2,'duralex-le-picardie','Le Picardie')");
++ r=await read();assert.equal(r.family_counts["duralex-le-picardie"],2);assert.equal(r.exact_count,7,"duplicate does not contaminate other families");
++ await db.exec("delete from catalog_product_families where id=99;insert into catalog_subcategories values(4,1,1,'drinkware','Drinkware')");
++ r=await read();assert.equal(r.drinkware_lane_count,2);assert.equal(r.exact_count,0);
++ await db.exec("delete from catalog_subcategories where id=4;update catalog_products set family_id=2 where id=1;update catalog_products set brand_id=2 where id=2;update catalog_products set model_number='synthetic-set' where id=3;delete from catalog_products where id=4;insert into catalog_product_variants values(1,5,'fixture-set');update catalog_products set status='inactive' where id=6;");
++ await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,status) values(99,'fixture-other-name',$1,1,2,3,'active')",[doc.products[6].name.toUpperCase().replaceAll(" ","  ")]);
++ r=await read();assert.equal(r.duralex_parents_present,false);assert.equal(r.exact_count,5);
++ const outcome=i=>r.rows.find(row=>row.product_slug===doc.products[i].slug)?.outcome;
++ assert.deepEqual([0,1,2,3,4,5,6,7,8,9,10,11].map(outcome),["path-family-mismatch","identity-mismatch","unexpected-package-or-status","missing-parent","unexpected-package-or-status","unexpected-package-or-status","ambiguous-identity","exact-reviewed-parent","exact-reviewed-parent","exact-reviewed-parent","exact-reviewed-parent","exact-reviewed-parent"]);
++});

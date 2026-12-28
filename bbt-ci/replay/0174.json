@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 337,
+    "name": "Verify twelve named Duralex glass and mug parent choices",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/duralex-typed-home-drinkware\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"75233b27e1c0f27477ceac3ee75d256a4e0ec6db\" and m[\"baseSource\"]==\"a709c602596aa56670d06d3a405c37602cf80a7f\"\nassert m[\"baseOverlaySha256\"]==\"e498d6f465ed1a8a5fef2d3b38bdbdaef417d533fb67c5fb887f787cc06cd510\"\nassert len(m[\"files\"])==17 and sha(patch)==m[\"patchSha256\"]==\"0102ad1092998b99fa3f88551b466f6d24e8cfd4635061f4b4e97cb3894c78a2\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact twelve named Duralex glass and mug parent choices overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "fa7f2b19d26b598b5a475cec5032bf389715a4a962fd30b01bb04b936086b273"
+  }
+]

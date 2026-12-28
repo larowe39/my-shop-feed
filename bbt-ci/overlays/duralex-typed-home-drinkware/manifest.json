@@ -1,0 +1,93 @@
+{
+  "sourceCommit": "75233b27e1c0f27477ceac3ee75d256a4e0ec6db",
+  "baseSource": "a709c602596aa56670d06d3a405c37602cf80a7f",
+  "baseOverlaySha256": "e498d6f465ed1a8a5fef2d3b38bdbdaef417d533fb67c5fb887f787cc06cd510",
+  "patchSha256": "0102ad1092998b99fa3f88551b466f6d24e8cfd4635061f4b4e97cb3894c78a2",
+  "files": [
+    {
+      "path": "catalog-data/home/duralex.json",
+      "beforeSha256": null,
+      "afterSha256": "17a5f85cbf0a6a711d01842eddb62f90fe10eaf5cbf061648f68a48026b96736"
+    },
+    {
+      "path": "docs/catalog-duralex-typed-parent-review.md",
+      "beforeSha256": null,
+      "afterSha256": "68fb0b29e9213dd07d79c7d53f04545d9958a7c1e10cf9d4c13db197e74fd8fa"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "9c96933df3e706b90815a0ee58da2cf7f9f22ec79ba8dfe5f381fd29c370fb1d",
+      "afterSha256": "48bb83049cb5fd6e07229f96bf7040cac52fc98bb83008e1ba0c6040b9349291"
+    },
+    {
+      "path": "lib/localKnownPrintedBrand.ts",
+      "beforeSha256": "58691f61a9d827f696cc1c264d56e504b015f189e7acc2b9798f99dd0797e7a3",
+      "afterSha256": "a203000e02a1991ae9f96f1876b335cb9454d315d3b3c4165ed741216ba5a460"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "33a8f11c70acd75bfe245218574e83f1b15112301159a6c9fe296823f4da5e46",
+      "afterSha256": "230df109f7d4b7eddbcd6b7a74b389ca05f741cf16cc1abe8e926eba84760dea"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "51a6b301d135837f8efe2931a86874542a603d77a9d18aa79f189d27983da2f9",
+      "afterSha256": "ab8640deb4685b0d5607938a31f6e9fea5c6125c04f39d0b20c411ca66b6f86c"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "80790b196ba67877219af76a4ad4c52583d62630b4ccfc95c6f965cf72827d2d",
+      "afterSha256": "59ecc26aeab34053863581ffe6d6eb714e642c26f5df9d9eb5eb938dffb29be9"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "99c33a81a288585fe7b8c446383f53b9e82fa12be8629a09b6b635d35210436d",
+      "afterSha256": "444f7363e55ab06f4dcd24af29966a06f0ef6b059c0a04feea39077a2bd05787"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "e1612360c3a02ea4535d59c13957b1adb8fdfad137a638569bb60b3b0d507f9d",
+      "afterSha256": "20864d06460ef81e5fba3b7d4058bef5838c3f64bd4682fd49e8cb90813a9bab"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "82f651c415c56c8b0500f2ec9a6e121b8fcca3a5afb2d17958cf9db82dfb976b",
+      "afterSha256": "d41ad482139b6bff8b1ac4ac5b94410a775445948992145fdbe0fb6c9b7e2b48"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "ab11462a2791cac0a3a65e16d4d284c528e5e19d4f5bf136a36e80e45aed88dc",
+      "afterSha256": "2952e7a1e9bc29cde5ac5e1562b5de4d7a9b09dce47af51dde6f894a57e6a934"
+    },
+    {
+      "path": "scripts/staging/read-duralex-drinkware-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "af40c6bdfe30555d4ae80cba7982256d0e36eb0bebb35f1b99982297010aec33"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "14863bf16bc89638f803080a4be95f1f57692b5104f846ee70da23569a30581b",
+      "afterSha256": "e09bab397de69d34d57d5423a3e13e26af45494a464ab7431eeeb3af48d14f95"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "ee855dfdaa48d18182a8d1e663653907bb14cdcb7e0b3b4e382675a7b59522f4",
+      "afterSha256": "58b2047dbfaabb7f4c6767b00a299c02b589e6f33e6775e8fc526a7d73548381"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "5163832df487e181b0009b049ad5591c61921b0590b5e1cedc05fe38aefd3734",
+      "afterSha256": "a32b333e72e6c84204ed9e9a311cdc8d33cf869f00578bca07a72c814d9d9829"
+    },
+    {
+      "path": "scripts/test-reviewed-duralex-drinkware-catalog.mjs",
+      "beforeSha256": null,
+      "afterSha256": "3b0a743fcd7592f85555f9bcecb7f22032e35becaea65bb8d90105c07fae6bcc"
+    },
+    {
+      "path": "scripts/test-staging-duralex-drinkware-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "9ffb007b93432b8793f5d6b22a2386ce0a797097e76bffb91c378c74fd6cea70"
+    }
+  ]
+}
