@@ -1,0 +1,228 @@
+diff --git a/docs/reviewed-code-full-catalog-parity.md b/docs/reviewed-code-full-catalog-parity.md
+new file mode 100644
+index 00000000..a712d429
+--- /dev/null
++++ b/docs/reviewed-code-full-catalog-parity.md
+@@ -0,0 +1,40 @@
++# Exact local trade-code parity rehearsal
++
++This rehearsal is about **exact identifiers**, not general picture matching.
++The creator's original photo and caption are independent. In the current
++checked-in catalog there are 281 makers and 1,791 product parents. Only 136
++parents have a unique supported direct or variant code in the reviewed
++catalog. The separately opt-in Food & Drink cohort now has at least one
++reviewed package code for each of its 81 parents (138 codes, not every
++possible size or package). Across the six explicitly reviewed local cohorts
++there are 217 exact codes. The totals overlap; they are not scan-accuracy
++percentages, coverage of all products in commerce, or a claim of iPhone
++recognition.
++
++Run `node --test scripts/test-reviewed-code-full-catalog-parity.mjs` in the
++locked **offline** candidate checkout. It verifies:
++
++- Every reviewed code has a unique actual checked-in parent and applicable
++  package. A synthetic EAN-13 pixel raster is decoded, independent of OCR,
++  and equivalent UPC/EAN/zero-padding forms reach the same local proposal.
++- A disposable in-memory database applies the candidate catalog/index
++  schema, removes its own demonstration seed records, and loads the full
++  reviewed source roster. Four exact index queries, each capped at four,
++  reconcile to the exact parent and variant, not a nearby brand or model.
++  The aggregate read-only index worksheet must agree with the local audit.
++- A distinct live-shaped canonical match wins; missing, partial, ambiguous,
++  unavailable or aborted evidence does not become a different local
++  identity. An injected competing parent or same-parent duplicate variant
++  abstains. Authenticated test-role catalog writes are rejected. These are
++  simulated permission checks, not hosted permission verification.
++- Local review is unlinked and requires deliberate creator acceptance.
++  Native iPhone, web, Android, disabled and Home-only gates remain separate.
++  No raw images leave the process, no provider, tokens, live accounts, live
++  catalog, user posts, store links, app flag changes or deployment occur.
++
++Before any separately approved physical phone trial, verify the exact
++Staging origin, index shape and authenticated authorization, confirm an
++allowed disposable account, and test both recognized and unrecognized
++package photos. Ordinary caption-only posting must still work without
++recognition. No synthetic raster or source-map proof substitutes for that
++trial.
+diff --git a/scripts/fixtures/web-variant-barcode.mjs b/scripts/fixtures/web-variant-barcode.mjs
+index 2b54edd6..a07e9b8d 100644
+--- a/scripts/fixtures/web-variant-barcode.mjs
++++ b/scripts/fixtures/web-variant-barcode.mjs
+@@ -77,8 +77,19 @@ export async function exerciseVariantWebBarcode({page,origin,testerEmail,testerP
+   await chooser.setFiles({name,mimeType:mime,buffer:Buffer.from(bytes)});await text("Photo Ready").waitFor();
+  };
+  await pick("original.png",avatar,"image/png","Photo Library");
+- await pick("retail-label.jpg",synthetic(strip("0"+sku.upc)),"image/jpeg","Choose a separate barcode photo");
+- const scan=button("Look up a product by barcode"),use=button("Use suggested product: "+brand.name+", "+item.name+" · "+sku.name);
++ const typedMode=process.env.PENCHANT_SMOKE_TYPED_BARCODE??"";
++ const typed=page.getByRole("textbox",{name:"Printed barcode number",exact:true}),check=button("Check entered barcode number");
++ if(typedMode==="on"){
++  await typed.waitFor();
++  const invalid=sku.upc.slice(0,-1)+((Number(sku.upc.at(-1))+1)%10);
++  await typed.fill(invalid);assert.equal(await check.isDisabled(),true);
++  assert.deepEqual([directReads,variantReads,storage,posts,moderation],[0,0,0,0,0]);
++  await typed.fill("0"+sku.upc);assert.equal(await check.isEnabled(),true);assert.deepEqual([directReads,variantReads],[0,0]);
++ }else{
++  if(typedMode==="off"){assert.equal(await typed.count(),0);assert.equal(await check.count(),0);}
++  await pick("retail-label.jpg",synthetic(strip("0"+sku.upc)),"image/jpeg","Choose a separate barcode photo");
++ }
++ const scan=typedMode==="on"?check:button("Look up a product by barcode"),use=button("Use suggested product: "+brand.name+", "+item.name+" · "+sku.name);
+  const noWrites=async()=>{assert.deepEqual([storage,posts,moderation],[0,0,0]);assert.equal(await caption.inputValue(),captionText);assert.equal(await brandInput.inputValue(),"");};
+  await noWrites();assert.deepEqual([directReads,variantReads],[0,0]);await scan.press("Enter");
+  if(mode==="variant-off"){
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 8fe77ede..88c1ce03 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -174,6 +174,8 @@ const baseSuites = Object.freeze({
+   webkitFinalPinkPackageOff:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-local-final-pink-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitFinalMediterraneanPackage:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-local-final-mediterranean",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebFinalCherryPackage:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-local-final-cherry",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitFinalCherryTypedBarcode:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-local-final-cherry",PENCHANT_SMOKE_TYPED_BARCODE:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  realWebFinalPinkTypedBarcodeOff:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-local-final-pink",PENCHANT_SMOKE_TYPED_BARCODE:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebReviewedSnackBarcode:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-local-snack",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebReviewedSnackBarcodeOff:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-local-snack-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebReviewedCoffeeBarcode:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-local-coffee",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-reviewed-code-full-catalog-parity.mjs b/scripts/test-reviewed-code-full-catalog-parity.mjs
+new file mode 100644
+index 00000000..88bf6bd6
+--- /dev/null
++++ b/scripts/test-reviewed-code-full-catalog-parity.mjs
+@@ -0,0 +1,137 @@
++// Offline integration of checked-in public product metadata with the real
++// candidate index schema. The database, IDs, scans and mutations are disposable;
++// no account, user photo, service connection or release is involved.
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {readFile} from "node:fs/promises";
++import {fileURLToPath} from "node:url";
++import {PGlite} from "@electric-sql/pglite";
++import loader from "./lib/catalogDataLoader.js";
++import {normalizeCatalogText} from "../lib/catalogMatching.ts";
++import {catalogTradeItemForms} from "../lib/catalogTradeItemCode.ts";
++import {reconcileIndexedBarcodeCandidates} from "../lib/indexedVariantBarcode.ts";
++import {reviewedLocalBarcodeFallback,reviewedLocalBarcodeFallbackForPlatform} from "../lib/reviewedLocalBarcodeFallback.ts";
++import {scanPreparedRetailJpeg} from "../lib/localRetailBarcodeJpeg.ts";
++import {strip,synthetic} from "./fixtures/retail-barcode-jpeg.mjs";
++import {readReviewedCatalogBaseline} from "./reviewed-catalog-baseline.mjs";
++
++const baseline=readReviewedCatalogBaseline();
++const data=loader.loadAndValidateCatalogData(fileURLToPath(new URL("../catalog-data",import.meta.url)),normalizeCatalogText);
++const cohorts=["Food","Workshop","Electronics","PersonalCare","OutdoorDrinkware","HomeDrinkware"];
++const claims=(await Promise.all(cohorts.map(async name=>(JSON.parse(await readFile(new URL("../lib/uploadReviewed"+name+"BarcodeCatalog.json",import.meta.url),"utf8"))).map(row=>({...row,cohort:name}))))).flat();
++const canon=code=>typeof code==="string"?catalogTradeItemForms(code).find(x=>x.length===14):null;
++const ready={allFourRead:true,liveState:"missing",foodEnabled:true,workshopEnabled:true,electronicsEnabled:true,personalCareEnabled:true,outdoorDrinkwareEnabled:true,homeDrinkwareEnabled:true};
++const iphone={flag:"1",nonFoodFlag:"1",scanner:"1",variant:"1",food:"1",account:"1",composer:"1",backend:"https://vmyxehlsuxkgfebbbzmv.supabase.co"};
++function sourceFor(row){
++ const p=data.products.find(p=>p.brandSlug===row.brand&&p.slug===row.product);
++ assert.ok(p);
++ const has=x=>[x.upc,x.gtin].some(c=>canon(c)===row.code);
++ const matches=[...(has(p)?[null]:[]),...(p.variants??[]).filter(has)];
++ assert.equal(matches.length,1);return {p,variant:matches[0]};
++}
++
++test("all reviewed trade codes have a unique checked-in package, a real synthetic raster and a correctly scoped local proposal",async()=>{
++ assert.deepEqual(data.errors,[]);
++ assert.equal(claims.length,baseline.localReviewed.codes);
++ assert.equal(new Set(claims.map(r=>r.code)).size,claims.length);
++ assert.equal(new Set(claims.map(r=>r.brand+"/"+r.product)).size,baseline.localReviewed.parents);
++ for(const row of claims){
++  const {p}=sourceFor(row),forms=catalogTradeItemForms(row.code).filter(v=>[12,13,14].includes(v.length));
++  const visible=forms.find(v=>v.length===13);assert.ok(visible);
++  const actual=await scanPreparedRetailJpeg(synthetic(strip(visible)));
++  assert.deepEqual(actual,{printedCodes:[visible]});
++  for(const code of forms){
++   const pick=reviewedLocalBarcodeFallback({...ready,code});
++   assert.equal(pick?.state,"local-review");assert.equal(pick.brand.slug,row.brand);
++   assert.equal(pick.product.key,row.product);assert.equal(pick.product.name,p.name);
++   assert.equal(pick.product.category,p.category);assert.equal(pick.brand.id,null);assert.equal(pick.product.id,null);
++   assert.equal(pick.product.barcodeVariant,undefined);assert.equal(pick.product.url,undefined);
++   for(const liveState of ["match","ambiguous","partial","unavailable"])assert.equal(reviewedLocalBarcodeFallback({...ready,code,liveState}),null);
++   assert.equal(reviewedLocalBarcodeFallback({...ready,code,allFourRead:false}),null);
++   assert.equal(reviewedLocalBarcodeFallback({...ready,code,aborted:true}),null);
++   const native=reviewedLocalBarcodeFallbackForPlatform("ios",{...ready,code},iphone);
++   if(row.cohort==="HomeDrinkware")assert.equal(native,null);
++   else assert.deepEqual(native,pick);
++   assert.equal(reviewedLocalBarcodeFallbackForPlatform("ios",{...ready,code},{...iphone,scanner:"0"}),null);
++   assert.equal(reviewedLocalBarcodeFallbackForPlatform("android",{...ready,code},iphone),null);
++  }
++ }
++});
++
++test("disposable full catalog reconciles every reviewed code across four actual index reads and refuses collisions and writes",async()=>{
++ const db=new PGlite(),read=name=>readFile(new URL("../supabase/migrations/"+name,import.meta.url),"utf8");
++ try{
++  await db.exec("create role anon;create role authenticated;create table public.products(id uuid primary key);");
++  await db.exec(await read("20260913_add_canonical_product_catalog.sql"));
++  // Food & Drink category may not exist in the old baseline; a disposable
++  // category/subcategory for each product's actual manifest category lets the
++  // query check category identity, not pretend the hosted taxonomy is ready.
++  await db.exec(await read("20261222124000_catalog_variant_trade_code_indexes.sql"));
++  // The original migration contains demonstration catalog seed rows. Replace
++  // only those disposable in-memory catalog seeds so the counts reconcile
++  // exactly to the checked-in roster, while retaining migration schema.
++  await db.exec("delete from public.catalog_aliases;delete from public.catalog_products;delete from public.catalog_product_families;delete from public.catalog_brands;");
++  const categories=[...new Set(data.products.map(p=>p.category))].sort();
++  await db.query("insert into public.catalog_categories(slug,name) select x,x from unnest($1::text[]) x on conflict(slug) do nothing",[categories]);
++  await db.query("insert into public.catalog_subcategories(category_id,slug,name) select id,'parity-fixture',name from public.catalog_categories where slug=any($1::text[])",[categories]);
++  await db.query("insert into public.catalog_brands(slug,name) select slug,name from jsonb_to_recordset($1::jsonb) as r(slug text,name text)",[JSON.stringify(data.brands.map(b=>({slug:b.slug,name:b.name})))]);
++  const parents=data.products.map(p=>({brand:p.brandSlug,slug:p.slug,name:p.name,category:p.category,model:p.modelNumber??null,upc:p.upc??null,gtin:p.gtin??null,status:p.status??"active"}));
++  await db.query(`insert into public.catalog_products(brand_id,subcategory_id,slug,name,model_number,upc,gtin,status)
++   select b.id,s.id,r.slug,r.name,r.model,r.upc,r.gtin,r.status from jsonb_to_recordset($1::jsonb) r(brand text,slug text,name text,category text,model text,upc text,gtin text,status text)
++   join public.catalog_brands b on b.slug=r.brand join public.catalog_categories c on c.slug=r.category
++   join public.catalog_subcategories s on s.category_id=c.id and s.slug='parity-fixture'`,[JSON.stringify(parents)]);
++  const variants=data.products.flatMap(p=>(p.variants??[]).map(v=>({parent:p.slug,slug:v.slug,name:v.name,upc:v.upc??null,gtin:v.gtin??null})));
++  await db.query(`insert into public.catalog_product_variants(product_id,slug,name,upc,gtin)
++   select p.id,r.slug,r.name,r.upc,r.gtin from jsonb_to_recordset($1::jsonb) r(parent text,slug text,name text,upc text,gtin text)
++   join public.catalog_products p on p.slug=r.parent`,[JSON.stringify(variants)]);
++  assert.equal((await db.query("select count(*)::int n from public.catalog_products")).rows[0].n,data.products.length);
++  assert.equal((await db.query("select count(*)::int n from public.catalog_product_variants")).rows[0].n,variants.length);
++  const diag=(await db.exec(await readFile(new URL("./staging-variant-barcode-readiness.sql",import.meta.url),"utf8"))).flatMap(r=>r.rows)[0];
++  assert.equal(diag.variant_code_indexes_present,true);
++  assert.equal(diag.variant_rows_with_codes,baseline.manifest.reviewedVariantCodeRows);
++  assert.equal(diag.codes_with_conflicting_parents,0);assert.equal(diag.codes_with_conflicting_variants,0);
++  assert.equal(diag.products_with_a_unique_global_code,baseline.barcodeCoverage.globallySuggestibleWithVariantIndexes);
++  async function resolve(code){
++   const forms=catalogTradeItemForms(code);assert.ok(forms.length);
++   const pages=[],identities=[];
++   for(const variant of [false,true])for(const field of ["gtin","upc"]){
++    const where=(variant?"v":"p")+"."+field+"=any($1::text[])";
++    const rows=(await db.query(`select b.id bid,b.slug bslug,b.name bname,p.id pid,p.slug pslug,p.name pname,p.model_number model,c.slug category${variant?",v.id vid,v.slug vslug,v.name vname":""}
++     from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++     join public.catalog_subcategories s on s.id=p.subcategory_id join public.catalog_categories c on c.id=s.category_id
++     ${variant?"join public.catalog_product_variants v on v.product_id=p.id":""}
++     where ${where} order by ${variant?"v.id":"p.id"} limit 4`,[forms])).rows;
++    identities.push(...rows.map(r=>({product:r.pslug,variant:r.vslug??null})));
++    pages.push(rows.map(r=>({brand:{id:r.bid,slug:r.bslug,name:r.bname},product:{id:r.pid,name:r.pname,model:r.model,category:r.category},...(variant?{variant:{id:r.vid,name:r.vname}}:{})})));
++   }
++   return {resolved:reconcileIndexedBarcodeCandidates(pages),pages,identities};
++  }
++  await db.exec("set role authenticated;");
++  for(const row of claims){
++   const {p,variant}=sourceFor(row);
++   const {resolved,pages,identities}=await resolve(row.code);
++   assert.ok(identities.length>0);assert.ok(identities.every(r=>r.product===p.slug&&r.variant===(variant?.slug??null)));
++   assert.equal(resolved.state,"match");
++   const hit=resolved.candidate;
++   assert.equal(hit.brand.slug,row.brand);assert.equal(hit.product.name,p.name);
++   assert.equal(hit.product.model,p.modelNumber??null);assert.equal(hit.product.category,p.category);
++   assert.equal(hit.variant?.name,variant?.name);
++   assert.equal(reviewedLocalBarcodeFallback({...ready,code:row.code,liveState:resolved.state}),null);
++   assert.equal(reconcileIndexedBarcodeCandidates([pages[0],pages[1],pages[2],null]).state,"unavailable");
++  }
++  await assert.rejects(db.query("update public.catalog_products set upc='012345678901'"),{code:"42501"});
++  await assert.rejects(db.query("delete from public.catalog_product_variants"),{code:"42501"});
++  await db.exec("reset role");
++  const collision=claims.find(r=>r.cohort==="Food"),{p,variant}=sourceFor(collision);
++  await db.query("insert into public.catalog_product_variants(product_id,slug,name,upc) select id,'collision-fixture','Synthetic duplicate package',$2 from public.catalog_products where slug=$1",[p.slug,variant.upc]);
++  await db.exec("set role authenticated");
++  let {resolved}=await resolve(collision.code);assert.equal(resolved.state,"ambiguous");
++  assert.equal(reviewedLocalBarcodeFallback({...ready,code:collision.code,liveState:resolved.state}),null);
++  await db.exec("reset role");
++  await db.query("delete from public.catalog_product_variants where slug='collision-fixture'");
++  await db.query("update public.catalog_products set upc=$1 where slug=(select slug from public.catalog_products where slug<>$2 and upc is null and gtin is null order by slug limit 1)",[variant.upc,p.slug]);
++  await db.exec("set role authenticated");
++  ({resolved}=await resolve(collision.code));assert.equal(resolved.state,"ambiguous");
++  assert.equal(reviewedLocalBarcodeFallback({...ready,code:collision.code,liveState:resolved.state}),null);
++ }finally{await db.close();}
++});

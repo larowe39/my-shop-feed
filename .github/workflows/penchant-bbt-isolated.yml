@@ -22,34 +22,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: webkitSmartLabelSnackBarcode
-            engine: webkit
-            mode: app
-            suites: "webkitSmartLabelSnackBarcode"
-          - group: webkitSmartLabelSnackBarcodeOff
-            engine: webkit
-            mode: app
-            suites: "webkitSmartLabelSnackBarcodeOff"
-          - group: realWebFinalPinkPackage
-            engine: chromium
-            mode: app
-            suites: "realWebFinalPinkPackage"
-          - group: webkitFinalPinkPackageOff
-            engine: webkit
-            mode: app
-            suites: "webkitFinalPinkPackageOff"
-          - group: webkitFinalMediterraneanPackage
-            engine: webkit
-            mode: app
-            suites: "webkitFinalMediterraneanPackage"
-          - group: realWebFinalCherryPackage
-            engine: chromium
-            mode: app
-            suites: "realWebFinalCherryPackage"
-          - group: All reviewed food package and barcode privacy policies
+          - group: Full catalog reviewed code and four-index parity
             engine: none
             mode: policy
             suites: ""
+          - group: Paired native reviewed barcode consuming sources
+            engine: none
+            mode: native
+            suites: ""
+          - group: webkitFinalCherryTypedBarcode
+            engine: webkit
+            mode: app
+            suites: "webkitFinalCherryTypedBarcode"
+          - group: realWebFinalPinkTypedBarcodeOff
+            engine: chromium
+            mode: app
+            suites: "realWebFinalPinkTypedBarcodeOff"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -57,11 +45,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 359 exact pinned synthetic source verifications
+      - name: Replay 360 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 dbe36d2dfe89c937d6cbeed4481df94af8d23ed859979a10210068988157c1a9 --count 359
+          python3 bbt-ci/replay/replay.py --sha256 4a787018e8b828d15be5b31083e78d40337553abff2abecfd3017f13aebcf422 --count 360
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -78,14 +66,12 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify all reviewed food package and barcode privacy policies
+      - name: Verify all reviewed code and exact index parity
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          npm run catalog:test
-          node scripts/sync-reviewed-food-barcode-starter.mjs --check
-          node --test scripts/test-food-drink-canonical-data.mjs scripts/test-reviewed-local-food-barcode.mjs scripts/test-native-reviewed-food-barcode-policy.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-audit-photo-barcode-coverage.mjs scripts/test-official-reference-coverage.mjs scripts/test-optional-catalog-choice-contact.mjs scripts/test-recognition-diagnostic-ledger.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-recognition-ledger-metadata-review.mjs scripts/test-unconfirmed-marked-model-guidance.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs scripts/test-native-pilot-receipt.mjs
-          EXPO_PUBLIC_PENCHANT_LOCAL_MARKED_MODEL_GUIDANCE=1 EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=1 node --test scripts/test-unconfirmed-marked-model-guidance.mjs scripts/test-recognition-diagnostic-ledger.mjs
+          npm run catalog:review-baseline:check
+          node --test scripts/test-reviewed-code-full-catalog-parity.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-native-reviewed-food-barcode-policy.mjs scripts/test-native-reviewed-nonfood-barcode-policy.mjs scripts/test-web-retail-barcode-policy.mjs scripts/test-typed-barcode-review.mjs scripts/test-pilot-regressions.mjs scripts/test-native-pilot-receipt.mjs scripts/test-report-local-recognition-scope.mjs
           npx --no-install tsc --noEmit
       - name: Verify printed and typed creator to viewer on actual app
         if: matrix.mode == 'app'
@@ -122,7 +108,7 @@ jobs:
             export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
           fi
           node --test scripts/test-browser-private-collection-unicode.mjs
-      - name: Verify paired native optional official source consumers
+      - name: Verify paired native reviewed barcode consuming sources
         if: matrix.mode == 'native'
         timeout-minutes: 12
         env:
@@ -146,4 +132,4 @@ jobs:
           EXPO_PUBLIC_PENCHANT_BUCK_MASON_OFFICIAL_SOURCE_REVIEW: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture --retail-barcode-fixture --recognition-ledger-fixture --manufacturer-model-fixture "app/(tabs)/upload.tsx" components/RecognitionFeedbackAction.tsx components/FeedbackLedger.tsx components/TaggedUploadFields.tsx hooks/LedgerEntryContext.tsx lib/recognitionDiagnosticLedger.ts lib/optionalCatalogChoiceContact.ts
+          node scripts/check-native-pilot.mjs --retail-barcode-fixture --reviewed-native-nonfood-fixture --typed-barcode-review-fixture "app/(tabs)/upload.tsx" components/TaggedUploadFields.tsx lib/uploadCatalog.ts lib/indexedVariantBarcode.ts lib/reviewedLocalFoodBarcode.ts lib/reviewedLocalBarcodeFallback.ts lib/reviewedLocalCodeFence.ts

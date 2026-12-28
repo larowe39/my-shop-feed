@@ -1,0 +1,28 @@
+{
+  "sourceCommit": "64756dbc2a3b3f01c9edcf0d99a255a101af4b1c",
+  "baseSource": "cccbd316eb8f2d523c8f55c4cfc6daaebf42085e",
+  "baseOverlaySha256": "549571ba865ba45f9697646b9b09ebc9739f423b18496b02821c28f53244229a",
+  "patchSha256": "d07d07e06ae39af87d9a3ed1de68f0f6321267e9745bdb26715ebaf46e3d5781",
+  "files": [
+    {
+      "path": "docs/reviewed-code-full-catalog-parity.md",
+      "beforeSha256": null,
+      "afterSha256": "523ea95caace281b3ffddda27f3e682be1d91013bac28e02d4102478885fdf74"
+    },
+    {
+      "path": "scripts/fixtures/web-variant-barcode.mjs",
+      "beforeSha256": "7eedf107db2762bdec6ad255f9b93c42155b8a9be91fdc32215f88da54abe82f",
+      "afterSha256": "ef6e24173a2fe026368a6b2aed14eaba6a307e36c4d69df6628732e4f85dc4cb"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "bd0de68da46dd8acb99d65d2e337d17ee5296bafbb598d1e016cc873989854cd",
+      "afterSha256": "7cc47b55d6f69a88a66f226dfb2c1b65503cd5ee1f82f1c727c7c5c62967fdd8"
+    },
+    {
+      "path": "scripts/test-reviewed-code-full-catalog-parity.mjs",
+      "beforeSha256": null,
+      "afterSha256": "89997078b81c3ed2fa2aaeb6994280bf4717416abd0f7b9fda110a6c36127668"
+    }
+  ]
+}
