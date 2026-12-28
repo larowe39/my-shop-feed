@@ -1,0 +1,122 @@
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index de74a6a8..6d489242 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -2106,20 +2106,22 @@ test(discoveryPhotoRecovery
+     page = await context.newPage();
+     page.setDefaultTimeout(12_000);
+     if(privatePhotoContrast||actionPanelDark)await page.emulateMedia({colorScheme:"dark"});
++    const collectionReceiptWebKit=appWebKit&&["applied","unapplied","signout","switch"].includes(process.env.PENCHANT_SMOKE_CLOUD_COLLECTION_RENEWED_RECEIPT);
+     const rotationWebKit=appWebKit&&process.env.PENCHANT_SMOKE_ORGANIZER_SCOPE_ROTATION==="1";
++    const traceFixtureModules=rotationWebKit||collectionReceiptWebKit;
+     const rotationTrace={failed:[],badResponses:[],pageErrors:[]};
+     let rotationPhase="created page";
+     const rotationModuleStarts=new WeakMap();
+     const isFixtureModule=url=>{const u=new URL(url);return u.origin===origin&&u.pathname.startsWith("/_expo/static/js/web/");};
+     const fixturePath=()=>new URL(page.url()).pathname;
+-    if(rotationWebKit){
++    if(traceFixtureModules){
+       page.on("request",r=>{if(isFixtureModule(r.url()))rotationModuleStarts.set(r,rotationPhase);});
+       page.on("requestfailed",r=>{if(isFixtureModule(r.url()))rotationTrace.failed.push({route:fixturePath(),startPhase:rotationModuleStarts.get(r)??"unknown",failurePhase:rotationPhase,asset:new URL(r.url()).pathname,error:r.failure()?.errorText??"unknown"});});
+       page.on("response",r=>{if(isFixtureModule(r.url())&&r.status()>=400)rotationTrace.badResponses.push({route:fixturePath(),status:r.status(),asset:new URL(r.url()).pathname});});
+     }
+     page.on("pageerror", (error) => {
+       failures.push(error.message);
+-      if(rotationWebKit)rotationTrace.pageErrors.push({route:fixturePath(),phase:rotationPhase,localModule:error.message.includes("/_expo/static/js/web/")});
++      if(traceFixtureModules)rotationTrace.pageErrors.push({route:fixturePath(),phase:rotationPhase,localModule:error.message.includes("/_expo/static/js/web/")});
+     });
+     const visibleText = (label) => page.getByText(label, { exact: true }).filter({ visible: true });
+     const actionPanelContrast=async(target,label,theme)=>{
+@@ -14727,9 +14729,9 @@ test(discoveryPhotoRecovery
+       if ((categoryPhotoGestures || feedDoubleTap || feedCollectionWebDrag) && appAccountGateSmoke) {
+         rotationPhase="initial account gate";
+         const direct=rotationWebKit&&process.env.PENCHANT_SMOKE_WEBKIT_DIRECT_SIGNIN==="1";
+-        await page.goto(origin+(direct?"/sign-in":""),rotationWebKit?{waitUntil:"networkidle"}:undefined);
++        await page.goto(origin+(direct?"/sign-in":""),traceFixtureModules?{waitUntil:"networkidle"}:undefined);
+         await page.getByRole("heading", { name: "PENCHANT · Account required", exact: true }).waitFor();
+-        if(rotationWebKit)await page.waitForLoadState("networkidle");
++        if(traceFixtureModules)await page.waitForLoadState("networkidle");
+         assert.equal(await page.getByRole("tab").count(), 0);
+         assert.equal(state.catalogReads, 0);
+         await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+@@ -14746,6 +14748,33 @@ test(discoveryPhotoRecovery
+         const name="Fixture renewed receipt",button=n=>page.getByRole("button",{name:n,exact:true});
+         assert.ok(Array.from(name).length<=36,"fixture must satisfy the actual collection name limit");
+         const list=button("Open private list: "+name),create=button("Create list"),check=button("Check collection change"),retry=button("Retry unconfirmed collection change");
++        // In WebKit, an artificial full-document departure immediately after
++        // sign-in can cancel the previous route's still-loading lazy module.
++        // Exercise the actual in-app Profile tab after the auth gate settles.
++        // Keep all page errors and failed module requests as hard failures.
++        const profileCollectionsAfterLogin=async()=>{
++          if(collectionReceiptWebKit){
++            rotationPhase="settle sign-in and enter Profile tab";
++            await page.waitForLoadState("networkidle");
++            if(new URL(page.url()).pathname!=="/profile"){
++              await page.getByRole("tab",{name:/Profile$/}).tap();
++              await page.waitForURL(origin+"/profile");
++              await page.waitForLoadState("networkidle");
++            }
++          }else await page.goto(origin+"/profile");
++          await page.getByRole("tab",{name:"Collections",exact:true}).tap();
++        };
++        const finishReceiptBrowser=async()=>{
++          if(collectionReceiptWebKit){
++            rotationPhase="verify completed collection receipt module loads";
++            await page.waitForLoadState("networkidle");
++            console.log("WebKit collection receipt module completion",JSON.stringify(rotationTrace));
++            assert.deepEqual(rotationTrace.failed,[]);
++            assert.deepEqual(rotationTrace.badResponses,[]);
++            assert.deepEqual(rotationTrace.pageErrors,[]);
++          }
++          assert.deepEqual(failures,[]);
++        };
+         let heldStart,heldFailure,release,firstBody,firstHeader,wireCalls=0;
+         const started=new Promise((resolve,reject)=>{heldStart=resolve;heldFailure=reject;}),held=new Promise(resolve=>release=resolve);
+         const writeRoute=u=>u.origin===origin&&u.pathname==="/rest/v1/rpc/write_private_photo_collections_v1";
+@@ -14766,29 +14795,34 @@ test(discoveryPhotoRecovery
+           return route.fallback();
+         });
+         try{
+-          await page.goto(origin+"/profile");await page.getByRole("tab",{name:"Collections",exact:true}).tap();
++          await profileCollectionsAfterLogin();
++          rotationPhase="create and hold exact collection write";
+           await button("New private list").press("Enter");await page.getByRole("textbox",{name:"Private list name",exact:true}).fill(name);
+           await create.tap();let startTimer;
+           try{await Promise.race([started,new Promise((_,reject)=>{startTimer=setTimeout(()=>reject(Error("Synthetic cloud collection dispatch did not reach its held fixture")),20000);})]);}finally{clearTimeout(startTimer);}
+           assert.equal((await cloudCollectionFixture.readFor(commerceCreatorId)).revision,applied?"1":"0");
+           if(receiptMode==="signout"||receiptMode==="switch"){
+             const email=receiptMode==="switch"?commerceBuyerEmail:testerEmail;
++            rotationPhase="full sign-out while exact write held";
+             await button("Sign Out").press("Enter");
+             await button("Sign Out").waitFor({state:"hidden"});
+             await page.getByPlaceholder("Email",{exact:true}).waitFor();
++            if(collectionReceiptWebKit)await page.waitForLoadState("networkidle");
++            rotationPhase="sign in after full sign-out";
+             await page.getByPlaceholder("Email",{exact:true}).fill(email);
+             await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);
+             await page.getByRole("button",{name:"Sign in",exact:true}).press("Enter");
+             await page.getByRole("tab",{name:"Profile",exact:true}).waitFor();
+-            await page.goto(origin+"/profile");await page.getByRole("tab",{name:"Collections",exact:true}).tap();
++            await profileCollectionsAfterLogin();
+             await button("New private list").waitFor();release();
+             assert.equal(await check.count(),0);assert.equal(await retry.count(),0);assert.equal(await list.count(),0);
+             assert.equal(await page.getByRole("textbox",{name:"Private list name",exact:true}).count(),0);
+             assert.equal(wireCalls,1,"sign-out does not replay the previous account request");
+             assert.equal((await cloudCollectionFixture.readFor(commerceCreatorId)).revision,applied?"1":"0");
+             assert.equal((await cloudCollectionFixture.readFor(commerceBuyerId)).revision,"0");
+-            assert.equal(state.likeWrites+state.saveWrites,0);assert.deepEqual(failures,[]);return;
++            assert.equal(state.likeWrites+state.saveWrites,0);await finishReceiptBrowser();return;
+           }
++          rotationPhase="renew same-viewer credential with held receipt";
+           await page.evaluate(async({origin,email,password})=>{
+             const key=Object.keys(localStorage).find(k=>/auth-token$/.test(k));if(!key)throw Error("No isolated session");
+             const previous=JSON.parse(localStorage.getItem(key));
+@@ -14817,7 +14851,7 @@ test(discoveryPhotoRecovery
+           await check.waitFor({state:"hidden"});await list.waitFor();
+           const current=await cloudCollectionFixture.readFor(commerceCreatorId);assert.equal(current.revision,"1");
+           assert.deepEqual(current.document,{nextId:2,lists:[{id:1,name,photoIds:[]}]});
+-          assert.equal(wireCalls,applied?1:2);assert.equal(state.likeWrites+state.saveWrites,0);assert.deepEqual(failures,[]);
++          assert.equal(wireCalls,applied?1:2);assert.equal(state.likeWrites+state.saveWrites,0);await finishReceiptBrowser();
+         }finally{release();}
+         return;
+       }

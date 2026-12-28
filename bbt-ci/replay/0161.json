@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 324,
+    "name": "Verify settled WebKit sign-in and collection receipt navigation",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/cloud-collection-held-renewal-webkit-navigation\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"a5228dac2ccde65db479c1a58ee31e461f2c3b1e\" and m[\"baseSource\"]==\"4afa0e4021cd9783bd3e0501707ab3dca5e7027a\"\nassert m[\"baseOverlaySha256\"]==\"4e03dc7f7769c674faa3bd6122891d2b4b7aa2586e5a0e75b774bda482cc4a47\"\nassert len(m[\"files\"])==1 and sha(patch)==m[\"patchSha256\"]==\"a4a0b9f38c263a2fc5a81c5d8e13f80e2a73d281b52a77bb65626871140215e2\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact settled WebKit sign-in and collection receipt navigation overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "82de6574b682eda014c3ab02b3a7361768e3e59f11631271728a12d0247decdf"
+  }
+]

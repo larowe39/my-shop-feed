@@ -22,30 +22,30 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Cloud collection applied and unapplied renewal Chromium
-            engine: chromium
-            mode: app
-            suites: "cloudCollectionHeldAppliedRenewal cloudCollectionHeldUnappliedRenewal"
-          - group: Cloud collection applied and unapplied renewal WebKit
+          - group: Collection receipt applied and unapplied WebKit with settled routes
             engine: webkit
             mode: app
             suites: "webkitCloudCollectionHeldAppliedRenewal webkitCloudCollectionHeldUnappliedRenewal"
-          - group: Cloud collection full sign-out and account switch Chromium
-            engine: chromium
-            mode: app
-            suites: "cloudCollectionHeldSignOut cloudCollectionHeldAccountSwitch"
-          - group: Cloud collection full sign-out and account switch WebKit
+          - group: Collection full sign-out and account switch WebKit with settled routes
             engine: webkit
             mode: app
             suites: "webkitCloudCollectionHeldSignOut webkitCloudCollectionHeldAccountSwitch"
-          - group: Private collection continuity, auth and exact readback policies
-            engine: none
-            mode: policy
-            suites: ""
-          - group: Paired native collection continuity source paths
-            engine: none
-            mode: native
-            suites: ""
+          - group: Existing cloud collection cross-device and import conflict Chromium
+            engine: chromium
+            mode: app
+            suites: "cloudPrivateCollectionsCrossDevice cloudPrivateCollectionsImportConflict"
+          - group: Existing cloud drag and gated category collection Chromium
+            engine: chromium
+            mode: app
+            suites: "cloudPrivateCollectionsDrag gatedCategorySelectionPreservesPrivateCollection"
+          - group: Ordinary auth retry and slow sign-in Chromium
+            engine: chromium
+            mode: app
+            suites: "accountAuthFeedbackRecoversToSignIn accountOnlySlowSignInStaysSingle"
+          - group: Ordinary web account sign-in and Feed WebKit
+            engine: webkit
+            mode: app
+            suites: "webkitParitySharedPhotoAfterRequiredSignIn webkitParitySignedInFeedPinnedWordmark"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -53,11 +53,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 323 exact pinned synthetic source verifications
+      - name: Replay 324 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 038e60303c728843662843b2a187d49b655da970a1d8c44fc3e279aa29e8f0e0 --count 323
+          python3 bbt-ci/replay/replay.py --sha256 ca3607e27c7618938e79fc76cac93910af7b0ffd9590e29f484417cd8783d65b --count 324
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
