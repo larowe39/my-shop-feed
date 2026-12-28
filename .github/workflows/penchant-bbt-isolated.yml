@@ -22,27 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Skincare category on off and mixed Chromium
+          - group: The Ordinary creator returning viewer Chromium
             engine: chromium
             mode: app
-            suites: --suite creatorTaggedSkincareOn --suite creatorTaggedSkincareOff --suite creatorTaggedSkincareBoth
-          - group: Skincare category on off and mixed WebKit
+            suites: --suite ordinaryCreatorViewerOn --suite ordinaryCreatorViewerOff
+          - group: The Ordinary creator returning viewer WebKit
             engine: webkit
             mode: app
-            suites: --suite webkitCreatorTaggedSkincareOn --suite webkitCreatorTaggedSkincareOff --suite webkitCreatorTaggedSkincareBoth
-          - group: Skincare related photos and corrected public fixture Chromium
-            engine: chromium
-            mode: app
-            suites: --suite skincareExactRelatedPhotos --suite skincareExactRelatedPhotosOff --suite ironmasterExactRelatedPhotos --suite ironmasterExactRelatedPhotosOff
-          - group: Skincare related photos WebKit
-            engine: webkit
-            mode: app
-            suites: --suite webkitSkincareExactRelatedPhotos --suite webkitSkincareExactRelatedPhotosOff
-          - group: Exact public skincare label policies
+            suites: --suite webkitOrdinaryCreatorViewerOn --suite webkitOrdinaryCreatorViewerOff
+          - group: The Ordinary exact source and independent recognition policies
             engine: none
             mode: policy
             suites: ""
-          - group: Exact paired skincare category and related photo maps
+          - group: The Ordinary exact native metadata and typed-only recognition maps
             engine: none
             mode: native
             suites: ""
@@ -53,11 +45,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 221 exact pinned synthetic source verifications
+      - name: Replay 222 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 50df0e9a8a74675ddeb622e95c594836bd39a66fde41219a198743ab376dbbed --count 221
+          python3 bbt-ci/replay/replay.py --sha256 e97feb79ff21f0037d458a6e9d6cf664e20abfc5843ff063a303f1694cf1cbca --count 222
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -74,13 +66,13 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact public skincare label and routing policies
+      - name: Verify reviewed exact skincare source and independent recognition policies
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-creator-tagged-fitness-browse.mjs scripts/test-creator-label-related-photos.mjs scripts/test-pilot-regressions.mjs
+          node --test scripts/test-official-product-source.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-local-known-printed-brand.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs scripts/test-upload-brand-suggestion-rank.mjs
           npx --no-install tsc --noEmit
-      - name: Verify exact paired skincare source maps
+      - name: Verify exact shared source and iOS recognition maps
         if: matrix.mode == 'native'
         timeout-minutes: 12
         env:
@@ -92,11 +84,19 @@ jobs:
           EXPO_PUBLIC_PENCHANT_PHOTO_PRODUCT_LABEL: "1"
           EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_SKINCARE_BROWSE: "1"
           EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_RELATED_WALL: "1"
+          EXPO_PUBLIC_PENCHANT_LOCAL_IOS_VISION_LABEL: "1"
+          EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install expo export --platform ios --platform android --dump-sourcemap --output-dir "$RUNNER_TEMP/penchant-native"
-          node scripts/verify-native-export-sources.mjs "$RUNNER_TEMP/penchant-native" lib/creatorTaggedFitnessBrowse.ts lib/creatorLabelRelatedPhotos.ts 'app/category/[category].tsx' components/RelatedPhotoWall.tsx
-      - name: Verify exact skincare category or related photo wall
+          node --input-type=module <<'VERIFY_NATIVE'
+          import {verifyNativeExportSources} from "./scripts/verify-native-export-sources.mjs";
+          const folder=process.env.RUNNER_TEMP+"/penchant-native";
+          await verifyNativeExportSources(folder,["lib/creatorTaggedFitnessBrowse.ts","lib/officialProductSource.ts","app/(tabs)/upload.tsx"]);
+          await verifyNativeExportSources(folder,["lib/localWebLabelSuggestion.ts","lib/reviewedDrinkPrintedLabel.ts"],undefined,{onlyPlatforms:["ios"]});
+          console.log("Verified three shared paired source maps and two iOS recognition source maps.");
+          VERIFY_NATIVE
+      - name: Verify exact skincare creator and returning viewer
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:

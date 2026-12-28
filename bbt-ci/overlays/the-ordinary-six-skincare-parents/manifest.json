@@ -1,0 +1,108 @@
+{
+  "sourceCommit": "33030870d978ede21a85fc179e7d2bb1055cbf01",
+  "baseSource": "98e77efe86d2b30497c1ee39a6ddac21b21ef0da",
+  "baseOverlaySha256": "c58b9194e940e64e70317a95d9b338121d525b21aa1ece4623354cea170d5fe7",
+  "patchSha256": "7b601f1cba088b3ec3fb4a6382dc6381eec18a4b3fd6b8383a5a72ef819849dc",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "de5f04a77f04eac64f5bff86feb177e030195e24e34c33a4f0c277d3be3d77d1",
+      "afterSha256": "3f132fca8edaa2812a328aab29befa2192e465012c8bdab2125304ca8b065801"
+    },
+    {
+      "path": "catalog-data/beauty/the-ordinary.json",
+      "beforeSha256": null,
+      "afterSha256": "b8cf9816b4bdaa947aa663ed16c1ab572b7ff0de2f72241f0851f4d468051f29"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "18f232645aae98a0ba50e02db45a1fe1f265eca198cbd99a4b4db51b50cb3bee",
+      "afterSha256": "52ad7d7dbb2922afa001511be2b465de0d75d3fad1cc8082f9c6a9140db035ab"
+    },
+    {
+      "path": "lib/localKnownPrintedBrand.ts",
+      "beforeSha256": "41cb4a345159f6861d3d56c600de1c3445273f43834aedcdfc21fb7920280052",
+      "afterSha256": "efda767bd513de630200edcc233b62ca58b90300ad8693b88c0980a13cf47d46"
+    },
+    {
+      "path": "lib/localWebLabelSuggestion.ts",
+      "beforeSha256": "72a678b82880dd8332bd065bb26805d873bacbd4c21e7379fa197e3c83151ed9",
+      "afterSha256": "681dd47e94de082f6d89b5bd9965665b3d1f01a0a40230d76435bb4f0707f75c"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "67a3dcb8075ea3c2091e21db700778928abe8f329c528bc75ff26a7cbb94af37",
+      "afterSha256": "e2b7bb6d42c6b436b084fc542e189b4525b471584e8da86214e977eaa6998bc4"
+    },
+    {
+      "path": "lib/reviewedDrinkPrintedLabel.ts",
+      "beforeSha256": "cc06f8be04f5eec9da07198d9edd21bfc47b69a190c962ba60191f35e5c08152",
+      "afterSha256": "efe99473fdcb0c46b050c2802bd4107dcce548092ec0d278c461b415ab1cc828"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "e3f9338450b29339306103729e136aa75b723b8f9598a4241e727f7e868ad2e8",
+      "afterSha256": "3bb92683d379dbf99462c39fe56dc462d0ad8c0ce2ceadab6a499cbc72caaccd"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "e5380f6f05e8f4ef3a48cca9c4569161f25d61dc725e20a45773ba7f70c9bd79",
+      "afterSha256": "d6f0d746697c34cea6e35fd38990ee182e201506ca854427507b94f003d95b76"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "b823b65796abebedceba58b10e0244d1321a18f93bc5dcf3698776b9cbc458bc",
+      "afterSha256": "2101d53a6d2c381019c8ba51e3c8cffe8c27901e7d204df00f6decad69bd95f2"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "7392323a638a29ef690483e219cfe32059067b414a1e20e7e2c6a062871a2be6",
+      "afterSha256": "b7cbcce059b292838bbc4bb6536075a9dcc407f4dda63f1f4bcaa8431717224e"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "23cedbead2cc38d0f548eb90c65c678fe122655e10d970d824d31489368f4737",
+      "afterSha256": "e181f8cd995c7674fe7f21122aed5882adba4bdbdc12a5ee405b6b85016d21de"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "2adf4313e5824cc1120310683509988109dbc32a0f594d835eee6a0fce39e478",
+      "afterSha256": "13598af3a5d19f2447454024f0f90af14e13455a7837b06f5d0a3ed96c3f9720"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "a15e1b11793f8e3ca572043bc70148c57580eb781881cb00ab8665594354c7a6",
+      "afterSha256": "c6de9f0f009dda0d8d9ff69dcfc161d13ff5f750f8bddcb3dad28b5272ea0d32"
+    },
+    {
+      "path": "scripts/test-creator-tagged-fitness-browse.mjs",
+      "beforeSha256": "7b2b732fb4d2da61839207febf0507b7d214c6230c0e99ac466e00f409da54e9",
+      "afterSha256": "ce4314cba87e218739880de0b69108043be47bc52ae8084c00318dc1d4fca400"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "2c9b936a8a7413536a50c86f1b20cead6aa13b982842839806e9b43848ff563f",
+      "afterSha256": "4d2ff0d9f646c54ffbe6787132aeab498bb5455f2363c3e505a9afc0a05d078a"
+    },
+    {
+      "path": "scripts/test-local-known-printed-brand.mjs",
+      "beforeSha256": "eee73a4e6c275d34db3f03c46774adfee6e914ff5e8e07bea35e5364aa9417d7",
+      "afterSha256": "d81f8d060dd9be104a69eaef11ae989dad2a007e437c43da9f49d48c5ecad832"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "5b6c15f83e599861106d5a9ef96ee3bdc41cadd3f0b4f9e128a8c7219ea1bbfe",
+      "afterSha256": "c182726b24f8a36d307841efe977671880e383dff4d69decb8f6f229e9a44b31"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "aa2cb1e645331fc820a09d8e6e2b981a774f8b215879f0cc1e5a18fc2a41e487",
+      "afterSha256": "a2755fc39ff769c2808115ba298cae5a19f63a9bac7c226073a6792c08f3bd99"
+    },
+    {
+      "path": "scripts/test-reviewed-brand-name-hints.mjs",
+      "beforeSha256": "0f5da9a95241f70f10a706bcab67b37b099aa2cb8bc53c2eeeaa5a376a43053a",
+      "afterSha256": "e498af1df86e04e194753b91db9b1d03f89c4d53fc4ffda7b5194ec31f9e8b08"
+    }
+  ]
+}
