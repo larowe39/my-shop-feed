@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 339,
+    "name": "Verify Wiha typed tool articles and measured Duralex maker corroboration",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/wiha-typed-and-duralex-calibrated\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"f2fd185ada6dd96b2530c2fb78819c784a4f4fb4\" and m[\"baseSource\"]==\"ad71a7bc2622de9cec202902617b60ef34e17847\"\nassert m[\"baseOverlaySha256\"]==\"b8ade87a9e4774d7d17f09eaa80cc485a6dbfe86463c98c2a77fdcb085c8ed42\"\nassert len(m[\"files\"])==20 and sha(patch)==m[\"patchSha256\"]==\"0e40e60b7798f205395e04d150a1b92a2ea06b52b6c1db80a08b5975f6fd55bf\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact Wiha typed tool articles and measured Duralex maker corroboration overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "aab87ec4818882b13ca6ce239bae63509c6d5551e931325d53a7d1be55d5a29a"
+  }
+]

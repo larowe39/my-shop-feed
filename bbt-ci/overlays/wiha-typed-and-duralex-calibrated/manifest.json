@@ -1,0 +1,108 @@
+{
+  "sourceCommit": "f2fd185ada6dd96b2530c2fb78819c784a4f4fb4",
+  "baseSource": "ad71a7bc2622de9cec202902617b60ef34e17847",
+  "baseOverlaySha256": "b8ade87a9e4774d7d17f09eaa80cc485a6dbfe86463c98c2a77fdcb085c8ed42",
+  "patchSha256": "0e40e60b7798f205395e04d150a1b92a2ea06b52b6c1db80a08b5975f6fd55bf",
+  "files": [
+    {
+      "path": "catalog-data/automotive/wiha.json",
+      "beforeSha256": null,
+      "afterSha256": "c89bd042ec78a545f4937e8c4b68f3554919f310252f0230f94feffddc4402cc"
+    },
+    {
+      "path": "docs/catalog-wiha-typed-pliers-review.md",
+      "beforeSha256": null,
+      "afterSha256": "1e3ecfc614a67730fad4d01015bf2f21916d9b3b348dcaedd15b75eb4daa88eb"
+    },
+    {
+      "path": "lib/creatorTaggedWorkshopRoster.json",
+      "beforeSha256": "7133f55dd0baeea158d3e9c1e668af5a5f02387037f55724f2a7ae2cff127682",
+      "afterSha256": "2bd284c79ff776d334c93d14e8a0f48e8b21f6962e64b9c53c5b38f6e28cfee3"
+    },
+    {
+      "path": "lib/localKnownPrintedBrand.ts",
+      "beforeSha256": "839b4966050516f5463cff0fcec0dab0ebd8cdbfc81d16195211b51b2ab9f8ab",
+      "afterSha256": "686d10c7120f077fd54721cd291fa2633bf6a7b999b05f73b1e83ed484fccfbf"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "230df109f7d4b7eddbcd6b7a74b389ca05f741cf16cc1abe8e926eba84760dea",
+      "afterSha256": "512bff5a882f87ba3a5c1e4dd8686e7fa2c666ab2b9ebfc1296e42ddfc49a38f"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "ab8640deb4685b0d5607938a31f6e9fea5c6125c04f39d0b20c411ca66b6f86c",
+      "afterSha256": "cfd1e0c8aef8e35cce7cc80931d97bece3769ffab27c23fa64fc4dc8816452be"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "f131d7685f4d461a30f1e84ba6086c3cf60ae102ba1851778e078760e086bf6d",
+      "afterSha256": "0a054c6131e12822b665b4adc86b2a965babe6a1f15a1c5cca29d5d9c80039d3"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "a2f4d657869dd44415a2599787e17c69509a7c9a79c73e57b091f1d6eeab95f3",
+      "afterSha256": "6a21fbfa4cb2019693b71cdf1d4cdc0b28ea6300b0127f26065bfc2a409e1233"
+    },
+    {
+      "path": "scripts/build-reviewed-manufacturer-model-roster.mjs",
+      "beforeSha256": "260a624d5b34031d5baa7a9b4167765a1dae52147bc75b5afebb38939eb38185",
+      "afterSha256": "5580a6375ea4bdd4b9ba3aad6506486a8537bd23028d3ca3f4c639909217e808"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "4359bbe7ada8efc9054cde40e24251261de3265352ff5eccda87ce4bf0517ce8",
+      "afterSha256": "85be5d93afdd5760c065838b87fa4f16b60d4d19a16e1b286130f804a9229e8c"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "d41ad482139b6bff8b1ac4ac5b94410a775445948992145fdbe0fb6c9b7e2b48",
+      "afterSha256": "8037914a2ad6831107241d989a881cfc758db8c4c2a239239754cd51f82b31c8"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "e4101b8216a3bfaab2eaff543b894ac4c1d7a742e5b80134cb4aedb334e3687b",
+      "afterSha256": "85d6065b4a29f18382aff9b0564f3f8256f3f53646be9244ceed26b3dcfb5d2b"
+    },
+    {
+      "path": "scripts/staging/read-wiha-pliers-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "e923da9181e144b2358812b3de21c29afde09e8cce10e47bcb718bca5b78dede"
+    },
+    {
+      "path": "scripts/sync-creator-tagged-workshop-roster.mjs",
+      "beforeSha256": "50850fed7d2c0aebe8f025cc8d51165dc8cc12d4b6c76d6f7a09f7efdb15cb6f",
+      "afterSha256": "aab2cbc1a8fb64c1c156bc078db0768dd37c9ff4d582295ef0228350840d66bd"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "d156cf9e9d66de99609e0d541fd0adfd1492bf432baa711188bea917f8726068",
+      "afterSha256": "96768e60561293e0dfb7f8c0a9f3243818094233b7765d85b2ebea6979865e95"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "9bce08626c6a754e1b2b6dbeeccd58e098f876bcc631f0bea0733c79ff3a31ec",
+      "afterSha256": "5427166318d45170124a05982fd6887ede4fc28fbf78f56801aaf989bdaa6ec9"
+    },
+    {
+      "path": "scripts/test-duralex-printed-maker-policy.mjs",
+      "beforeSha256": "74176727f30381622df8d285eb8a25b39dc73f8ea200205fb8a5ced6bf78f8fb",
+      "afterSha256": "3872948dd62e054364a1f5e8c6eaecd57e3e133aaf6e7e6a6ad587dfc1a9a7e8"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "8c99d7cb12795ce33f4455ce85aacb771fdf4ccf5208b1e6ccb41df01b056932",
+      "afterSha256": "df3de9af19e76c8bdcf30b6afdcd83b180e6e5187cd2b1e5cd86dbb9433710d1"
+    },
+    {
+      "path": "scripts/test-reviewed-wiha-catalog.mjs",
+      "beforeSha256": null,
+      "afterSha256": "c814187fd6b6a657401e3f36e93156629794c24f9efcb11aff7d4f94970fbe9b"
+    },
+    {
+      "path": "scripts/test-staging-wiha-pliers-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "160dc83f9fc441bae76980d5e573053261e1ab1113064ccc86215a41a3b57248"
+    }
+  ]
+}

@@ -1,0 +1,814 @@
+diff --git a/catalog-data/automotive/wiha.json b/catalog-data/automotive/wiha.json
+new file mode 100644
+index 00000000..a142f3d6
+--- /dev/null
++++ b/catalog-data/automotive/wiha.json
+@@ -0,0 +1,207 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "automotive",
++  "brand": {
++    "slug": "wiha",
++    "name": "Wiha",
++    "websiteUrl": "https://www.wihatools.com/",
++    "description": "Workshop hand tools"
++  },
++  "families": [
++    {
++      "slug": "wiha-classic-grip-long-nose",
++      "name": "Classic Grip Long Nose Pliers",
++      "subcategoryPath": [
++        "tools",
++        "pliers"
++      ]
++    },
++    {
++      "slug": "wiha-classic-grip-bent-long-nose",
++      "name": "Classic Grip Bent Long Nose Pliers",
++      "subcategoryPath": [
++        "tools",
++        "pliers"
++      ]
++    },
++    {
++      "slug": "wiha-insulated-industrial-long-nose",
++      "name": "Insulated Industrial Long Nose Pliers",
++      "subcategoryPath": [
++        "tools",
++        "pliers"
++      ]
++    },
++    {
++      "slug": "wiha-insulated-industrial-combination",
++      "name": "Insulated Industrial Combination Pliers",
++      "subcategoryPath": [
++        "tools",
++        "pliers"
++      ]
++    },
++    {
++      "slug": "wiha-insulated-industrial-tongue-groove",
++      "name": "Insulated Industrial Tongue and Groove Pliers",
++      "subcategoryPath": [
++        "tools",
++        "pliers"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "wiha-32618",
++      "name": "Classic Grip Long Nose Pliers with Cutters 6.3 in (32618)",
++      "family": "wiha-classic-grip-long-nose",
++      "subcategoryPath": [
++        "tools",
++        "pliers"
++      ],
++      "modelNumber": "32618",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.wihatools.com/products/soft-grip-long-nose-pliers-6-3",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "exact-product-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "wiha-32621",
++      "name": "Classic Grip Long Nose Pliers with Cutters 8 in (32621)",
++      "family": "wiha-classic-grip-long-nose",
++      "subcategoryPath": [
++        "tools",
++        "pliers"
++      ],
++      "modelNumber": "32621",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.wihatools.com/products/soft-grip-long-nose-pliers-8",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "exact-product-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "wiha-32623",
++      "name": "Classic Grip Bent Long Nose Pliers 6.3 in (32623)",
++      "family": "wiha-classic-grip-bent-long-nose",
++      "subcategoryPath": [
++        "tools",
++        "pliers"
++      ],
++      "modelNumber": "32623",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.wihatools.com/products/soft-grip-bent-long-nose-pliers-6-3",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "exact-product-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "wiha-32625",
++      "name": "Classic Grip Bent Long Nose Pliers 8 in (32625)",
++      "family": "wiha-classic-grip-bent-long-nose",
++      "subcategoryPath": [
++        "tools",
++        "pliers"
++      ],
++      "modelNumber": "32625",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.wihatools.com/products/soft-grip-bent-long-nose-pliers-8",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "exact-product-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "wiha-32926",
++      "name": "Insulated Industrial Long Nose Pliers 6.3 in (32926)",
++      "family": "wiha-insulated-industrial-long-nose",
++      "subcategoryPath": [
++        "tools",
++        "pliers"
++      ],
++      "modelNumber": "32926",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.wihatools.com/products/insulated-industrial-long-nose-pliers6-3",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "exact-product-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "wiha-32923",
++      "name": "Insulated Industrial Long Nose Pliers with Cutters 8 in (32923)",
++      "family": "wiha-insulated-industrial-long-nose",
++      "subcategoryPath": [
++        "tools",
++        "pliers"
++      ],
++      "modelNumber": "32923",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.wihatools.com/products/insulated-industrial-long-nose-pliers-8",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "exact-product-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "wiha-32930",
++      "name": "Insulated Industrial Combination Pliers 8 in (32930)",
++      "family": "wiha-insulated-industrial-combination",
++      "subcategoryPath": [
++        "tools",
++        "pliers"
++      ],
++      "modelNumber": "32930",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.wihatools.com/products/insulated-industrial-high-leverage-combination-pliers-8-inch",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "exact-product-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "wiha-32956",
++      "name": "Insulated Industrial Push Button V-Jaw Tongue and Groove Pliers 10 in (32956)",
++      "family": "wiha-insulated-industrial-tongue-groove",
++      "subcategoryPath": [
++        "tools",
++        "pliers"
++      ],
++      "modelNumber": "32956",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.wihatools.com/products/insulated-industrial-push-button-water-pump-pliers-10-inch",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "exact-product-page"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/docs/catalog-wiha-typed-pliers-review.md b/docs/catalog-wiha-typed-pliers-review.md
+new file mode 100644
+index 00000000..e69a27ed
+--- /dev/null
++++ b/docs/catalog-wiha-typed-pliers-review.md
+@@ -0,0 +1,16 @@
++# Wiha typed pliers parent review (2026-12-28)
++
++Eight individual Wiha pliers were verified on the manufacturer's US product
++pages. Exact article identifiers 32618, 32621, 32623, 32625, 32926, 32923,
++32930 and 32956 distinguish grip family, nose shape and length. The current
++product heading uses Classic Grip on the four non-insulated long-nose pages;
++historical Soft Grip search titles are not used as separate models.
++
++Source page and named article identities are in
++`catalog-data/automotive/wiha.json` (Automotive / Tools / Pliers). The
++manufacturer article identifier is not a UPC, trade-item code or proof of
++printed model recognition. No package variant, barcode, source-link offer
++or customer identity is inferred. These eight products remain typed-only,
++with a separate read-only disposable metadata worksheet in
++`scripts/staging/read-wiha-pliers-readiness.sql`. Staging/physical review
++requires separate authorization.
+diff --git a/lib/creatorTaggedWorkshopRoster.json b/lib/creatorTaggedWorkshopRoster.json
+index 17c0be42..f12c7bda 100644
+--- a/lib/creatorTaggedWorkshopRoster.json
++++ b/lib/creatorTaggedWorkshopRoster.json
+@@ -750,5 +750,69 @@
+     "brandName": "Wera",
+     "product": "wera-05160785001",
+     "productName": "8100 SA/SC 2 Zyklop Speed Ratchet Set (1/4 and 1/2 in, metric, 43 pc)"
++  },
++  {
++    "equipment": "pliers",
++    "equipmentName": "Pliers",
++    "brand": "wiha",
++    "brandName": "Wiha",
++    "product": "wiha-32618",
++    "productName": "Classic Grip Long Nose Pliers with Cutters 6.3 in (32618)"
++  },
++  {
++    "equipment": "pliers",
++    "equipmentName": "Pliers",
++    "brand": "wiha",
++    "brandName": "Wiha",
++    "product": "wiha-32621",
++    "productName": "Classic Grip Long Nose Pliers with Cutters 8 in (32621)"
++  },
++  {
++    "equipment": "pliers",
++    "equipmentName": "Pliers",
++    "brand": "wiha",
++    "brandName": "Wiha",
++    "product": "wiha-32623",
++    "productName": "Classic Grip Bent Long Nose Pliers 6.3 in (32623)"
++  },
++  {
++    "equipment": "pliers",
++    "equipmentName": "Pliers",
++    "brand": "wiha",
++    "brandName": "Wiha",
++    "product": "wiha-32625",
++    "productName": "Classic Grip Bent Long Nose Pliers 8 in (32625)"
++  },
++  {
++    "equipment": "pliers",
++    "equipmentName": "Pliers",
++    "brand": "wiha",
++    "brandName": "Wiha",
++    "product": "wiha-32923",
++    "productName": "Insulated Industrial Long Nose Pliers with Cutters 8 in (32923)"
++  },
++  {
++    "equipment": "pliers",
++    "equipmentName": "Pliers",
++    "brand": "wiha",
++    "brandName": "Wiha",
++    "product": "wiha-32926",
++    "productName": "Insulated Industrial Long Nose Pliers 6.3 in (32926)"
++  },
++  {
++    "equipment": "pliers",
++    "equipmentName": "Pliers",
++    "brand": "wiha",
++    "brandName": "Wiha",
++    "product": "wiha-32930",
++    "productName": "Insulated Industrial Combination Pliers 8 in (32930)"
++  },
++  {
++    "equipment": "pliers",
++    "equipmentName": "Pliers",
++    "brand": "wiha",
++    "brandName": "Wiha",
++    "product": "wiha-32956",
++    "productName": "Insulated Industrial Push Button V-Jaw Tongue and Groove Pliers 10 in (32956)"
+   }
+ ]
+diff --git a/lib/localKnownPrintedBrand.ts b/lib/localKnownPrintedBrand.ts
+index 70f7d871..b2070b07 100644
+--- a/lib/localKnownPrintedBrand.ts
++++ b/lib/localKnownPrintedBrand.ts
+@@ -18,7 +18,7 @@ const valid=(line:WebLabelLine)=>validText(line)&&line.confidence>=.85;
+ const unique=[...new Map([...brands,...food.brands].map(b=>[b.slug,b])).values()];
+ // A reviewed typed parent is not printed-label calibration. Keep these
+ // promoted hobby makers out of printed proposals until separate proof.
+-const typedOnlyCatalogNameSlugs=new Set(["the-ordinary","ironmaster","bissell","creality","anycubic","elegoo","original-prusa","roland","korg","fender","ibanez","trek","canyon","fluke","gladiator","akro-mils","anchor-hocking","rubbermaid","bormioli-rocco","duralex"]);
++const typedOnlyCatalogNameSlugs=new Set(["the-ordinary","ironmaster","bissell","creality","anycubic","elegoo","original-prusa","roland","korg","fender","ibanez","trek","canyon","fluke","gladiator","akro-mils","anchor-hocking","rubbermaid","bormioli-rocco","duralex","wiha"]);
+ const workshopStoragePrintedForms:Readonly<Record<string,readonly string[]>>=Object.freeze({
+  "gladiator":["gladiator garageworks","gladiator garage works"],
+  "akro-mils":["akro mils","akromils"],
+@@ -111,6 +111,26 @@ function corroboratedBialettiMaker(lines:readonly WebLabelLine[]):boolean{
+  return gap>=0&&gap<=Math.min(.12,1.35*Math.max(a.bottom-a.top,b.bottom-b.top))&&overlap>=.65*Math.min(a.right-a.left,b.right-b.left);
+ }
+ 
++// Both pinned workers consistently read a synthetic complete DURALEX line
++// at .91-.92, the exact LE PICARDIE line at .96, and the distinct 16.875 OZ
++// line at .95-.96. Retain the ordinary .94 threshold for isolated names.
++// Only this complete, aligned three-line observation may corroborate a
++// manual maker proposal; never infer a capacity, color, product or source.
++function corroboratedDuralexMaker(lines:readonly WebLabelLine[]):boolean{
++ const relevant=lines.filter(line=>validText(line)&&line.text.trim());
++ if(relevant.length!==3||lines.some(line=>!validText(line)))return false;
++ const [maker,family,size]=relevant;
++ if(maker.confidence<.91||family.confidence<.95||size.confidence<.94||
++    !/^DURALEX$/i.test(maker.text)||!/^LE PICARDIE$/i.test(family.text)||!/^16\.875 OZ$/i.test(size.text)||
++    !validBox(maker.bounds)||!validBox(family.bounds)||!validBox(size.bounds))return false;
++ const aligned=(a:NonNullable<WebLabelLine["bounds"]>,b:NonNullable<WebLabelLine["bounds"]>)=>{
++  const gap=b.top-a.bottom,overlap=Math.min(a.right,b.right)-Math.max(a.left,b.left);
++  return gap>=0&&gap<=Math.min(.12,1.35*Math.max(a.bottom-a.top,b.bottom-b.top))&&
++    overlap>=.70*Math.min(a.right-a.left,b.right-b.left)&&Math.abs((a.left+a.right-b.left-b.right)/2)<=.10;
++ };
++ return aligned(maker.bounds!,family.bounds!)&&aligned(family.bounds!,size.bounds!);
++}
++
+ // VALVE is an ordinary mechanical word. Never offer it as a gaming maker
+ // from that word alone, even with perfect OCR. A separate, strong and
+ // spatially adjacent Steam Deck family line permits only a manual maker
+@@ -166,8 +186,8 @@ const flukeChoice=unique.find(brand=>brand.slug==="fluke"&&brand.name==="Fluke")
+ export function localKnownPrintedBrand(lines:readonly WebLabelLine[]):LocalKnownPrintedBrand|null{
+  if(!Array.isArray(lines)||lines.length>32)return null;
+  const observed=lines.filter(valid).map(line=>({text:clean(line.text),confidence:line.confidence,calibratedSkiDoo:calibratedSkiDooLine(line)})).filter(line=>line.text);
+- const bialettiCorroborated=corroboratedBialettiMaker(lines);
+- const exact=choices.filter(({brand,forms})=>observed.some(line=>forms.includes(line.text)&&(line.confidence>=.94||(brand.slug==="ski-doo"&&line.calibratedSkiDoo)||(brand.slug==="bialetti"&&bialettiCorroborated))));
++ const bialettiCorroborated=corroboratedBialettiMaker(lines),duralexCorroborated=LOCAL_DURALEX_PRINTED_MAKER_REVIEW&&corroboratedDuralexMaker(lines);
++ const exact=choices.filter(({brand,forms})=>observed.some(line=>forms.includes(line.text)&&(line.confidence>=.94||(brand.slug==="ski-doo"&&line.calibratedSkiDoo)||(brand.slug==="bialetti"&&bialettiCorroborated)||(brand.slug==="duralex"&&duralexCorroborated))));
+  if(flukeChoice&&reviewedFlukeMaker(lines))exact.push({brand:flukeChoice,forms:["fluke"]});
+  if(exact.length!==1)return null;
+  const current=exact[0];
+diff --git a/lib/uploadCatalogBrands.json b/lib/uploadCatalogBrands.json
+index 0392eea7..a7e488a0 100644
+--- a/lib/uploadCatalogBrands.json
++++ b/lib/uploadCatalogBrands.json
+@@ -1031,6 +1031,10 @@
+     "slug": "wera",
+     "name": "Wera"
+   },
++  {
++    "slug": "wiha",
++    "name": "Wiha"
++  },
+   {
+     "slug": "wolfbox",
+     "name": "Wolfbox"
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index 58e99e07..765ffbbf 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -1688,6 +1688,14 @@
+   {"brand":"wera","slug":"wera-05003755001","name":"8100 SA All-in Zyklop Speed Ratchet Set (1/4 in, metric, 42 pc)","model":"05003755001","category":"automotive"},
+   {"brand":"wera","slug":"wera-05004016001","name":"8100 SA 6 Zyklop Speed Ratchet Set (1/4 in, metric, 28 pc)","model":"05004016001","category":"automotive"},
+   {"brand":"wera","slug":"wera-05160785001","name":"8100 SA/SC 2 Zyklop Speed Ratchet Set (1/4 and 1/2 in, metric, 43 pc)","model":"05160785001","category":"automotive"},
++  {"brand":"wiha","slug":"wiha-32618","name":"Classic Grip Long Nose Pliers with Cutters 6.3 in (32618)","model":"32618","category":"automotive"},
++  {"brand":"wiha","slug":"wiha-32621","name":"Classic Grip Long Nose Pliers with Cutters 8 in (32621)","model":"32621","category":"automotive"},
++  {"brand":"wiha","slug":"wiha-32623","name":"Classic Grip Bent Long Nose Pliers 6.3 in (32623)","model":"32623","category":"automotive"},
++  {"brand":"wiha","slug":"wiha-32625","name":"Classic Grip Bent Long Nose Pliers 8 in (32625)","model":"32625","category":"automotive"},
++  {"brand":"wiha","slug":"wiha-32923","name":"Insulated Industrial Long Nose Pliers with Cutters 8 in (32923)","model":"32923","category":"automotive"},
++  {"brand":"wiha","slug":"wiha-32926","name":"Insulated Industrial Long Nose Pliers 6.3 in (32926)","model":"32926","category":"automotive"},
++  {"brand":"wiha","slug":"wiha-32930","name":"Insulated Industrial Combination Pliers 8 in (32930)","model":"32930","category":"automotive"},
++  {"brand":"wiha","slug":"wiha-32956","name":"Insulated Industrial Push Button V-Jaw Tongue and Groove Pliers 10 in (32956)","model":"32956","category":"automotive"},
+   {"brand":"wolfbox","slug":"wolfbox-g840s","name":"G840S Mirror Dash Cam","model":"G840S","category":"automotive"},
+   {"brand":"wolfbox","slug":"wolfbox-g850","name":"G850 Mirror Dash Cam","model":"G850","category":"automotive"},
+   {"brand":"wolfbox","slug":"wolfbox-g900","name":"G900 Mirror Dash Cam","model":"G900","category":"automotive"},
+diff --git a/scripts/assess-pilot-flag-plan.mjs b/scripts/assess-pilot-flag-plan.mjs
+index 461683aa..986a1ef9 100644
+--- a/scripts/assess-pilot-flag-plan.mjs
++++ b/scripts/assess-pilot-flag-plan.mjs
+@@ -294,6 +294,9 @@ export const featurePlan=Object.freeze({
+   duralexPrintedSafariReview:{flags:[...categoryContinuation,f("PHOTO_PRODUCT_LABEL"),f("CREATOR_TAGGED_HOME_BROWSE"),f("LOCAL_KNOWN_BRAND_REVIEW"),f("LOCAL_DURALEX_PRINTED_MAKER_REVIEW"),f("LOCAL_WEAK_REVIEWED_MAKER_GUIDANCE"),f("PRODUCT_SUGGESTION_RANK"),f("OFFICIAL_PRODUCT_SOURCE")],platforms:["web"],
+     web:[f("LOCAL_WEB_LABEL"),f("LOCAL_WEB_LABEL_AUTO_PHOTO")],meta:["creator_product_label_metadata_ready","duralex_parents_present"],
+     check:"Separately approved physical Safari Duralex review: strong complete printed maker may be manually confirmed; weak, partial, family-only or competing text abstains; no automatic product/color/capacity, package, code or source link. Choose exact named glass, preserve original photo and caption, returning viewer exact Home Drinkware, and typed-only feature-off path."},
++  wihaTypedSafariReview:{flags:[...categoryContinuation,f("PHOTO_PRODUCT_LABEL"),f("CREATOR_TAGGED_WORKSHOP_BROWSE"),f("PRODUCT_SUGGESTION_RANK"),f("OFFICIAL_PRODUCT_SOURCE"),f("LOCAL_KNOWN_BRAND_REVIEW")],platforms:["web"],
++    web:[f("LOCAL_WEB_LABEL"),f("LOCAL_WEB_LABEL_AUTO_PHOTO")],meta:["creator_product_label_metadata_ready","wiha_parents_present"],
++    check:"Separately authorized disposable Safari typed Wiha review: exact article choices manually selected, no inferred maker from printed label, barcode, product, package or official source. Preserve original creator photo/caption and return as exact reviewed Pliers viewer."},
+   duralexTypedSafariReview:{flags:[...categoryContinuation,f("PHOTO_PRODUCT_LABEL"),f("CREATOR_TAGGED_HOME_BROWSE"),f("LOCAL_KNOWN_BRAND_REVIEW"),f("PRODUCT_SUGGESTION_RANK"),f("OFFICIAL_PRODUCT_SOURCE")],platforms:["web"],
+     web:[f("LOCAL_WEB_LABEL"),f("LOCAL_WEB_LABEL_AUTO_PHOTO")],meta:["creator_product_label_metadata_ready","duralex_parents_present"],
+     check:"Separately approved physical Safari typed Duralex pilot: printed maker and family are intentionally not proposed; manually choose the exact individual color, capacity and mug/tumbler, keep the original photo and caption, no inferred set, code, model or retailer link, and find the exact post as a returning viewer in Home Drinkware."},
+diff --git a/scripts/assess-private-pilot-evidence.mjs b/scripts/assess-private-pilot-evidence.mjs
+index ca95e7c0..48f54f8c 100644
+--- a/scripts/assess-private-pilot-evidence.mjs
++++ b/scripts/assess-private-pilot-evidence.mjs
+@@ -144,6 +144,8 @@ export const reviewProfiles=Object.freeze({
+   duralexPrintedSafariReview:{features:["duralexPrintedSafariReview"],groups:[],
+     suites:["duralexPrintedCreatorViewer","webkitDuralexPrintedCreatorViewer","duralexTypedCreatorViewer","webkitDuralexTypedCreatorViewer"],nativeSources:[],
+     device:["physicalDuralexMakerManualOnly","physicalDuralexMakerWeakFamilyCompeting","physicalDuralexTypedNoMakerProposal","physicalDuralexCapacityColorShape","physicalDuralexOriginalAndViewer"],webDevice:["physicalDuralexSafariLocalRecognition"]},
++  wihaTypedSafariReview:{features:["wihaTypedSafariReview"],groups:[],suites:["wihaTypedCreatorViewer","webkitWihaTypedCreatorViewer"],nativeSources:[],
++    device:["physicalWihaTypedArticle","physicalWihaNoInferredLink","physicalWihaCreatorViewer"]},
+   duralexTypedSafariReview:{features:["duralexTypedSafariReview"],groups:[],
+     suites:["duralexTypedCreatorViewer","webkitDuralexTypedCreatorViewer"],nativeSources:[],
+     device:["physicalDuralexTypedNoMakerProposal","physicalDuralexCapacityColorShape","physicalDuralexOriginalAndViewer"]},
+@@ -1081,6 +1083,9 @@ const deviceInstructions=Object.freeze({
+   physicalDuralexMakerManualOnly:"Approved disposable Safari: a complete strong Duralex printed name may be proposed only for deliberate maker confirmation.",
+   physicalDuralexMakerWeakFamilyCompeting:"Weak, partial, family-only or competing text abstains without auto-populating maker, product or source.",
+   physicalDuralexSafariLocalRecognition:"Check the real authorized iPhone Safari local label path and actual creator photo; synthetic raster workers and desktop browsers are not device proof.",
++  physicalWihaTypedArticle:"Choose the reviewed Wiha individual pliers article using typed maker and exact model, not a guessed label or product family.",
++  physicalWihaNoInferredLink:"Verify the printed label does not auto-tag Wiha, infer a code or package, or place an official retailer/source link.",
++  physicalWihaCreatorViewer:"Verify original photo and caption survive explicit product selection; returning viewer finds the exact article in Pliers.",
+   physicalDuralexTypedNoMakerProposal:"In an approved disposable Safari review, a Duralex label must stay manual; no inferred maker, product or source.",
+   physicalDuralexCapacityColorShape:"Explicitly distinguish individual nearby capacities, color and mug versus tumbler; no retail package or product code is inferred.",
+   physicalDuralexOriginalAndViewer:"Original creator photo and caption remain exact after deliberate product selection; returning viewer reaches the named parent in Home Drinkware.",
+@@ -1130,6 +1135,7 @@ const metadataInstructions=Object.freeze({
+   photo_post_caption_metadata_ready:"Run only the separately authorized exact Staging staging-private-photo-story-readiness.sql. Verify optional text bound, column grants and RLS metadata; actual recipient-visible row and gateway permissions require separate tests.",
+   staging_replacement_owner_policy_verified:"Only after separate approval, review the exact designated Staging owner-only replacement RPC authorization and compare-and-set, private bucket and expected authenticated owner path. Verify any authorized disposable receiver readback, never change policies or deploy to satisfy this metadata gate. No real account or photo, wider viewer permission, or production change.",
+   creator_product_label_metadata_ready:"Verify the read-only product-label capability check and safe unverified label retirement.",
++  wiha_parents_present:"Separately authorized read-only Staging metadata check for eight exact individual Wiha pliers and article identifiers; no actual retailer or device proof.",
+   duralex_parents_present:"Separately authorized read-only Staging metadata check for twelve exact Duralex glass and mug parents; no actual retailer offer or device proof.",
+   bormioli_rocco_parents_present:"Separately authorized read-only staging metadata check for all ten exact individual Bormioli Rocco glass parents; require the readiness worksheet, not package, code or link inference.",
+   local_sparse_label_static_assets_verified:"For the separately authorized exact private candidate, check the pinned static OCR coordinator and distinct same-origin sparse worker using verify-sparse-local-label-assets.mjs. Confirm all assets match, no external provider and no production change; local asset verification alone is not physical Safari evidence.",
+diff --git a/scripts/build-reviewed-manufacturer-model-roster.mjs b/scripts/build-reviewed-manufacturer-model-roster.mjs
+index d64a2fd4..875961f2 100644
+--- a/scripts/build-reviewed-manufacturer-model-roster.mjs
++++ b/scripts/build-reviewed-manufacturer-model-roster.mjs
+@@ -107,7 +107,7 @@ export function buildReviewedManufacturerModelRoster(docs,starterBrands=brands,s
+  for(const doc of docs)for(const item of doc.products){
+   // Numeric Knipex markings are typed/manual identities until a distinct
+   // printed-label cohort has been validated against packaging and competing codes.
+-  if(doc.brand.slug==="knipex"||doc.brand.slug==="as-colour"||doc.brand.slug==="fender"||doc.brand.slug==="ibanez"||doc.brand.slug==="trek"||doc.brand.slug==="canyon")continue;
++  if(doc.brand.slug==="wiha"||doc.brand.slug==="knipex"||doc.brand.slug==="as-colour"||doc.brand.slug==="fender"||doc.brand.slug==="ibanez"||doc.brand.slug==="trek"||doc.brand.slug==="canyon")continue;
+   const reviewedOrderTable=doc.brand.slug==="mitutoyo"&&mitutoyoManualModelKeys.has(item.slug)&&
+    item.source?.type==="manufacturer"&&item.source.scope==="manufacturer-order-table"&&item.source.market==="US"&&
+    typeof item.source.url==="string"&&item.source.url.startsWith("https://pim.mitutoyo.com/products/")&&
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 3ca75b4d..41922b86 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -25,7 +25,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(knownBrandMode==="arai-helmet-manual"&&["on","off"].includes(weakMakerGuidanceMode))return (weakMakerLedgerMode?"weak-maker-ledger-":"weak-maker-guidance-")+weakMakerGuidanceMode;
+  if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed","gaming-nintendo-source","gaming-microsoft-source","gaming-valve-source","monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office","tent-printed-on","tent-printed-off","tent-coleman","tent-msr","tent-coleman-source","tent-msr-source","lens-tamron-source","lens-sigma-off","meta-wearable-audio","meta-wearable-gen3","action-camera-gopro-max2","action-camera-insta360-x5","action-camera-gopro-max2-source","action-camera-insta360-x5-source","action-camera-printed-gopro-on","action-camera-printed-gopro-off","action-camera-printed-insta360-on","action-camera-printed-insta360-off","workshop-storage-gladiator","workshop-storage-akro-mils","workshop-storage-gladiator-source","workshop-storage-akro-mils-source","peripheral-keychron-marked-on","peripheral-keychron-marked-off","peripheral-razer-marked-on","peripheral-razer-marked-off","peripheral-keychron-source","peripheral-razer-off","peripheral-logitech-source","peripheral-logitech-off","peripheral-logitech-prefix-legacy-off","cycling-trek","cycling-canyon","cycling-canyon-source","guitar-fender","guitar-ibanez","guitar-fender-source","guitar-ibanez-source","piano-roland","piano-korg","piano-roland-source","piano-korg-source","piano-roland-30x-marked-on","piano-roland-30x-marked-off","piano-roland-90x-marked-on","piano-roland-90x-marked-off","printer-creality","printer-anycubic","printer-elegoo","printer-prusa","printer-creality-source","printer-anycubic-source","printer-elegoo-source","printer-prusa-source","printer-creality-marked-on","printer-creality-marked-off","printer-anycubic-marked-on","printer-anycubic-marked-off","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-cycling-word-on","redbull-cycling-word-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"){
+-  if(["mitutoyo-legacy","mitutoyo-legacy-off","starrett-manual","starrett-manual-off"].includes(knownBrandMode))return knownBrandMode;
++  if(["mitutoyo-legacy","mitutoyo-legacy-off","wiha-typed","starrett-manual","starrett-manual-off"].includes(knownBrandMode))return knownBrandMode;
+   if(["mitutoyo-model-on","mitutoyo-model-off","stanley-model-on","stanley-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+   if(["knipex-workshop","knipex-workshop-off","makita-workshop","makita-workshop-off","stanley-workshop","stanley-workshop-off"].includes(officialPageMode))return officialPageMode;
+  }
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index 02360e63..5a566ea3 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "f04e4647231045d7f1ae1406ae4b7e74827e35152ec4e03c5596a3c8f348773b",
+-  "starterSha256": "948ed4a4bbf50ab618242e2d63c3d6226e516c3a209ed2ca8dd0d89ed041d23e",
++  "manifestSha256": "d493391d47073887533b4bd2efaf66842bb99846636d5fe0615cc23dd28bb979",
++  "starterSha256": "8ed2af4edfd9a9fee4cc9ffffa61b804e0b3fb6ba5ca901c325f2147a7a13bf4",
+   "manifest": {
+-    "files": 286,
+-    "brands": 280,
+-    "products": 1783,
+-    "sourceBackedProducts": 794,
++    "files": 287,
++    "brands": 281,
++    "products": 1791,
++    "sourceBackedProducts": 802,
+     "directCodeProducts": 30,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+-    "brands": 280,
+-    "products": 1783,
++    "brands": 281,
++    "products": 1791,
+     "directCodeProducts": 30,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1654,
++    "noSupportedCodes": 1662,
+     "globallySuggestible": 30,
+     "globallySuggestibleWithVariantIndexes": 129,
+     "suggestibleWithinBrand": 129,
+@@ -41,10 +41,10 @@
+       },
+       {
+         "category": "automotive",
+-        "products": 248,
++        "products": 256,
+         "directCodeProducts": 30,
+         "variantOnlyProducts": 0,
+-        "noSupportedCodes": 218,
++        "noSupportedCodes": 226,
+         "globallySuggestible": 30,
+         "globallySuggestibleWithVariantIndexes": 30,
+         "suggestibleWithinBrand": 30
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index dca71474..a48737b0 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -600,6 +600,8 @@ const baseSuites = Object.freeze({
+   starrettManualMakerRecoveryOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"starrett-manual-off",PENCHANT_SMOKE_MANUFACTURER_MODEL:"mitutoyo-fallback",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   mitutoyoLegacyMakerRecoveryOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"mitutoyo-legacy",PENCHANT_SMOKE_MANUFACTURER_MODEL:"mitutoyo-fallback",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   mitutoyoLegacyMakerRecoveryOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"mitutoyo-legacy-off",PENCHANT_SMOKE_MANUFACTURER_MODEL:"mitutoyo-fallback",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  wihaTypedCreatorViewer:{PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"wiha-no-source",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"wiha-typed",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitWihaTypedCreatorViewer:{PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"wiha-no-source",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"wiha-typed",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   boschPrintedMakerRecovery:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bosch",PENCHANT_SMOKE_MANUFACTURER_MODEL:"bosch-fallback",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   boschPrintedMakerRecoveryOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bosch-off",PENCHANT_SMOKE_MANUFACTURER_MODEL:"bosch-fallback",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   snowmobilePrintedMakerReviewOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"snowmobile-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/staging/read-wiha-pliers-readiness.sql b/scripts/staging/read-wiha-pliers-readiness.sql
+new file mode 100644
+index 00000000..5a5fb3b2
+--- /dev/null
++++ b/scripts/staging/read-wiha-pliers-readiness.sql
+@@ -0,0 +1,71 @@
++-- Eight manufacturer-named Wiha single pliers with exact article numbers; no barcode or retail offer.
++-- Designated Staging only after separate approval. No photo, account or actual source URL offer.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected(product_slug,product_name,family_slug,family_name,model_number) as (
++ values
++ ('wiha-32618','Classic Grip Long Nose Pliers with Cutters 6.3 in (32618)','wiha-classic-grip-long-nose','Classic Grip Long Nose Pliers','32618'),
++ ('wiha-32621','Classic Grip Long Nose Pliers with Cutters 8 in (32621)','wiha-classic-grip-long-nose','Classic Grip Long Nose Pliers','32621'),
++ ('wiha-32623','Classic Grip Bent Long Nose Pliers 6.3 in (32623)','wiha-classic-grip-bent-long-nose','Classic Grip Bent Long Nose Pliers','32623'),
++ ('wiha-32625','Classic Grip Bent Long Nose Pliers 8 in (32625)','wiha-classic-grip-bent-long-nose','Classic Grip Bent Long Nose Pliers','32625'),
++ ('wiha-32926','Insulated Industrial Long Nose Pliers 6.3 in (32926)','wiha-insulated-industrial-long-nose','Insulated Industrial Long Nose Pliers','32926'),
++ ('wiha-32923','Insulated Industrial Long Nose Pliers with Cutters 8 in (32923)','wiha-insulated-industrial-long-nose','Insulated Industrial Long Nose Pliers','32923'),
++ ('wiha-32930','Insulated Industrial Combination Pliers 8 in (32930)','wiha-insulated-industrial-combination','Insulated Industrial Combination Pliers','32930'),
++ ('wiha-32956','Insulated Industrial Push Button V-Jaw Tongue and Groove Pliers 10 in (32956)','wiha-insulated-industrial-tongue-groove','Insulated Industrial Tongue and Groove Pliers','32956')
++), lane as (
++ select count(*) as lane_count from public.catalog_subcategories s
++ join public.catalog_subcategories r on r.id=s.parent_subcategory_id
++ join public.catalog_categories c on c.id=s.category_id
++ where c.slug='automotive' and c.name='Automotive' and r.slug='tools' and r.name='Tools'
++ and r.category_id=s.category_id and r.parent_subcategory_id is null
++ and s.slug='pliers' and s.name='Pliers'
++), family as (
++ select f.slug,f.name,count(*) as family_count from public.catalog_product_families f
++ join public.catalog_brands b on b.id=f.brand_id
++ join public.catalog_subcategories s on s.id=f.subcategory_id
++ join public.catalog_subcategories r on r.id=s.parent_subcategory_id
++ join public.catalog_categories c on c.id=s.category_id
++ where b.slug='wiha' and b.name='Wiha'
++ and c.slug='automotive' and c.name='Automotive' and r.slug='tools' and r.name='Tools'
++ and r.category_id=s.category_id and r.parent_subcategory_id is null
++ and s.slug='pliers' and s.name='Pliers'
++ and (f.slug,f.name) in (('wiha-classic-grip-long-nose','Classic Grip Long Nose Pliers'),('wiha-classic-grip-bent-long-nose','Classic Grip Bent Long Nose Pliers'),('wiha-insulated-industrial-long-nose','Insulated Industrial Long Nose Pliers'),('wiha-insulated-industrial-combination','Insulated Industrial Combination Pliers'),('wiha-insulated-industrial-tongue-groove','Insulated Industrial Tongue and Groove Pliers'))
++ group by f.slug,f.name
++), inspection as (
++ select e.*,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++  (select count(*) from public.catalog_brands b where b.slug='wiha' and b.name='Wiha') as maker_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++    where b.slug='wiha' and lower(regexp_replace(trim(p.name),'[[:space:]]+',' ','g'))=lower(e.product_name)) as normalized_name_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++    where p.slug=e.product_slug and b.slug='wiha' and b.name='Wiha' and p.name=e.product_name) as exact_identity,
++  (select count(*) from public.catalog_products p join public.catalog_subcategories s on s.id=p.subcategory_id
++    join public.catalog_subcategories root on root.id=s.parent_subcategory_id join public.catalog_categories c on c.id=s.category_id
++    join public.catalog_product_families f on f.id=p.family_id where p.slug=e.product_slug and c.slug='automotive' and c.name='Automotive'
++    and s.slug='pliers' and s.name='Pliers' and root.slug='tools' and root.name='Tools'
++    and root.category_id=s.category_id and root.parent_subcategory_id is null
++    and f.brand_id=p.brand_id and f.slug=e.family_slug and f.name=e.family_name and f.subcategory_id=s.id) as exact_path_family,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug and p.status='active'
++    and p.model_number=e.model_number and p.release_year is null and p.upc is null and p.gtin is null and p.mpn is null
++    and not exists(select 1 from public.catalog_product_variants v where v.product_id=p.id)) as exact_parent
++ from expected e
++), outcomes as (
++ select product_slug,
++ case when slug_count=0 then 'missing-parent'
++      when slug_count<>1 or maker_count<>1 or normalized_name_count>1 then 'ambiguous-identity'
++      when exact_identity<>1 or normalized_name_count<>1 then 'identity-mismatch'
++      when (select lane_count from lane)<>1 or coalesce((select family_count from family where slug=family_slug and name=family_name),0)<>1 or exact_path_family<>1 then 'path-family-mismatch'
++      when exact_parent<>1 then 'unexpected-package-or-status'
++      else 'exact-reviewed-parent' end as outcome
++ from inspection
++)
++select jsonb_build_object('scope','public named individual pliers and exact article metadata only, no retail offer or photo identity',
++ 'pliers_lane_count',(select lane_count from lane),
++ 'family_counts',(select coalesce(jsonb_object_agg(slug,family_count),'{}'::jsonb) from family),
++ 'expected_count',count(*),'exact_count',count(*) filter(where outcome='exact-reviewed-parent'),
++ 'wiha_parents_present',count(*)=8 and bool_and(outcome='exact-reviewed-parent'),
++ 'apply_approved',false,'physical_device_tested',false,
++ 'rows',jsonb_agg(to_jsonb(outcomes) order by product_slug)) as wiha_readiness
++from outcomes;
++rollback;
+diff --git a/scripts/sync-creator-tagged-workshop-roster.mjs b/scripts/sync-creator-tagged-workshop-roster.mjs
+index 0627ec74..a0fe347e 100644
+--- a/scripts/sync-creator-tagged-workshop-roster.mjs
++++ b/scripts/sync-creator-tagged-workshop-roster.mjs
+@@ -6,6 +6,21 @@ export function buildCreatorTaggedWorkshopRoster(){
+  const workshop=read("lib/reviewedWorkshopModels.json");
+  const additional=read("lib/reviewedManufacturerModelRoster.json").filter(x=>["bosch","harvey-tool"].includes(x.brand)&&x.category==="automotive");
+  const manualKnipex=read("catalog-data/automotive/knipex.json").products.filter(p=>p.source?.type==="manufacturer"&&p.source.market==="US").map(p=>({brand:"knipex",product:p.slug,model:p.modelNumber}));
++ const wihaReviewed=new Map([
++  ["32618",["Classic Grip Long Nose Pliers with Cutters 6.3 in (32618)","https://www.wihatools.com/products/soft-grip-long-nose-pliers-6-3"]],
++  ["32621",["Classic Grip Long Nose Pliers with Cutters 8 in (32621)","https://www.wihatools.com/products/soft-grip-long-nose-pliers-8"]],
++  ["32623",["Classic Grip Bent Long Nose Pliers 6.3 in (32623)","https://www.wihatools.com/products/soft-grip-bent-long-nose-pliers-6-3"]],
++  ["32625",["Classic Grip Bent Long Nose Pliers 8 in (32625)","https://www.wihatools.com/products/soft-grip-bent-long-nose-pliers-8"]],
++  ["32926",["Insulated Industrial Long Nose Pliers 6.3 in (32926)","https://www.wihatools.com/products/insulated-industrial-long-nose-pliers6-3"]],
++  ["32923",["Insulated Industrial Long Nose Pliers with Cutters 8 in (32923)","https://www.wihatools.com/products/insulated-industrial-long-nose-pliers-8"]],
++  ["32930",["Insulated Industrial Combination Pliers 8 in (32930)","https://www.wihatools.com/products/insulated-industrial-high-leverage-combination-pliers-8-inch"]],
++  ["32956",["Insulated Industrial Push Button V-Jaw Tongue and Groove Pliers 10 in (32956)","https://www.wihatools.com/products/insulated-industrial-push-button-water-pump-pliers-10-inch"]],
++]);
++ const manualWiha=read("catalog-data/automotive/wiha.json").products.filter(p=>{
++  const expected=wihaReviewed.get(p.modelNumber);
++  return expected&&p.name===expected[0]&&p.source?.url===expected[1]&&p.source?.type==="manufacturer"&&p.source.market==="US"&&p.source.scope==="exact-product-page"&&p.slug==="wiha-"+p.modelNumber&&p.subcategoryPath.join("/")==="tools/pliers"&&p.status==="active"&&p.variants.length===0;
++ }).map(p=>({brand:"wiha",product:p.slug,model:p.modelNumber}));
++ if(manualWiha.length!==8)throw Error("Expected eight reviewed typed Wiha individual pliers.");
+  const manualMitutoyo=read("catalog-data/automotive/mitutoyo.json").products.filter(p=>p.source?.type==="manufacturer"&&p.source.scope==="manufacturer-order-table"&&p.source.market==="US").map(p=>({brand:"mitutoyo",product:p.slug,model:p.modelNumber}));
+  const manualStarrett=read("catalog-data/automotive/starrett.json").products.filter(p=>p.source?.type==="manufacturer"&&p.source.scope==="manufacturer-order-table"&&p.source.market==="US").map(p=>({brand:"starrett",product:p.slug,model:p.modelNumber}));
+  const manualM12=read("catalog-data/automotive/milwaukee.json").products.filter(p=>p.family==="m12"&&["3404-20","3453-20","3453-22","3497-22"].includes(p.modelNumber)&&p.source?.type==="manufacturer"&&p.source.market==="US").map(p=>({brand:"milwaukee",product:p.slug,model:p.modelNumber}));
+@@ -22,7 +37,7 @@ export function buildCreatorTaggedWorkshopRoster(){
+  const manualWorkshopStorage=["gladiator","akro-mils"].flatMap(brand=>read("catalog-data/automotive/"+brand+".json").products.filter(p=>p.status==="active"&&p.source?.type==="manufacturer"&&p.source.market==="US"&&p.source.scope==="manufacturer-family-page"&&!p.modelNumber&&p.variants?.length===0&&["workbenches","storage-bins"].includes(p.subcategoryPath[1])).map(p=>({brand,product:p.slug,model:undefined})));
+  if(manualWorkshopStorage.length!==9)throw Error("Expected nine distinct manufacturer-reviewed manual storage/workbench parent choices.");
+  const seen=new Set(),result=[];
+- for(const row of [...workshop,...additional,...manualKnipex,...manualMitutoyo,...manualStarrett,...manualStanley,...manualM12,...manualSocketSets,...manualWera,...manualFluke,...manualKlein,...manualWorkshopStorage]){
++ for(const row of [...workshop,...additional,...manualKnipex,...manualWiha,...manualMitutoyo,...manualStarrett,...manualStanley,...manualM12,...manualSocketSets,...manualWera,...manualFluke,...manualKlein,...manualWorkshopStorage]){
+   const doc=read("catalog-data/automotive/"+row.brand+".json"),p=doc.products.find(p=>p.slug===row.product&&p.modelNumber===row.model);
+   const key=row.brand+"/"+row.product;
+   if(seen.has(key)||!p||p.source?.type!=="manufacturer"||p.subcategoryPath.length!==2||p.subcategoryPath[0]!=="tools"||!names.has(p.subcategoryPath[1]))throw Error("Invalid reviewed workshop tag roster.");
+diff --git a/scripts/test-assess-private-pilot-evidence.mjs b/scripts/test-assess-private-pilot-evidence.mjs
+index 4dff7d0e..c69f4296 100644
+--- a/scripts/test-assess-private-pilot-evidence.mjs
++++ b/scripts/test-assess-private-pilot-evidence.mjs
+@@ -1812,3 +1812,11 @@ test("Duralex printed-maker review is separately gated from Bormioli and require
+  for(const gate of ["physicalDuralexMakerManualOnly","physicalDuralexMakerWeakFamilyCompeting","physicalDuralexSafariLocalRecognition"])assert.ok(r.next.physicalDevice.includes(gate));
+  const only=assessPrivatePilotEvidence({...options,browserFiles:[browser(r.next.browserSuites)]});assert.equal(only.browserGate.passed,true);assert.equal(only.state,"review-blocked");assert.equal(only.deploymentAuthorized,false);
+ });
++
++test("Wiha typed-only review requires two exact browser cases and separate article metadata/device gates",()=>{
++ const options={...opts,platform:"web",profiles:["wihaTypedSafariReview"]},r=assessPrivatePilotEvidence(options);
++ assert.deepEqual(r.next.browserSuites.sort(),["webkitWihaTypedCreatorViewer","wihaTypedCreatorViewer"]);
++ assert.deepEqual(new Set(r.next.metadata),new Set(["creator_product_label_metadata_ready","wiha_parents_present"]));
++ for(const gate of ["physicalWihaTypedArticle","physicalWihaNoInferredLink","physicalWihaCreatorViewer"])assert.ok(r.next.physicalDevice.includes(gate));
++ const only=assessPrivatePilotEvidence({...options,browserFiles:[browser(r.next.browserSuites)]});assert.equal(only.browserGate.passed,true);assert.equal(only.state,"review-blocked");
++});
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index 4087a9af..285aaa4f 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -148,3 +148,5 @@ test("Bormioli typed and printed single-glass journeys require exact creator and
+ test("Duralex typed creator journey requires the exact viewer endpoint",()=>{
+  for(const knownBrandMode of ["duralex-typed","duralex-printed"])assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{knownBrandMode,officialPageMode:"duralex-no-source",homeCreatorViewerJourney:true}),knownBrandMode);
+ });
++
++test("Wiha exact typed workshop journey requires returning viewer",()=>{assert.equal(requiredCreatorJourneyEndpoint("workshop-tagged",{knownBrandMode:"wiha-typed",officialPageMode:"wiha-no-source"}),"wiha-typed");});
+diff --git a/scripts/test-duralex-printed-maker-policy.mjs b/scripts/test-duralex-printed-maker-policy.mjs
+index 05fc5fd7..ed00ddd9 100644
+--- a/scripts/test-duralex-printed-maker-policy.mjs
++++ b/scripts/test-duralex-printed-maker-policy.mjs
+@@ -19,6 +19,23 @@ for(const phrase of ["DURA","DURALE","DURAL","LE PICARDIE","LE GIGOGNE","UNIE","
+ for(const phrase of ["DURA","LE PICARDIE","LE GIGOGNE"])assert.equal(hasWeakReviewedPrintedMaker([{text:phrase,confidence:.93}],true),false,phrase);
+ assert.equal(localKnownPrintedBrand(lines("DURA","LEX")),null);
+ assert.equal(localKnownPrintedBrand([{text:"DURALEX",confidence:.98},{text:"LIBBEY",confidence:.80}]),null);
++const line=(text,confidence,left,top,right,bottom)=>({text,confidence,bounds:{left,top,right,bottom}});
++const witnessed=[line("DURALEX",.91,.334,.18,.67,.301),line("LE PICARDIE",.96,.281,.393,.721,.516),line("16.875 OZ",.95,.338,.607,.665,.73)];
++assert.deepEqual(localKnownPrintedBrand(witnessed),on?brand:null);
++assert.equal(localAutomaticLabelPick(witnessed),null);assert.equal(reviewedManufacturerModelText(witnessed),null);
++for(const invalid of [
++ [witnessed[0]],
++ witnessed.slice(0,2),
++ [{...witnessed[0],confidence:.90},...witnessed.slice(1)],
++ [witnessed[0],{...witnessed[1],confidence:.94},witnessed[2]],
++ [...witnessed.slice(0,2),{...witnessed[2],confidence:.93}],
++ [witnessed[0],{...witnessed[1],text:"LE GIGOGNE"},witnessed[2]],
++ [...witnessed.slice(0,2),{...witnessed[2],text:"16.125 OZ"}],
++ [witnessed[1],witnessed[0],witnessed[2]],
++ [witnessed[0],{...witnessed[1],bounds:{left:0,top:.393,right:.15,bottom:.516}},witnessed[2]],
++ [witnessed[0],{...witnessed[1],bounds:null},witnessed[2]],
++ [...witnessed,line("LIBBEY",.8,.4,.75,.6,.85)],
++]){assert.equal(localKnownPrintedBrand(invalid),null);assert.equal(localAutomaticLabelPick(invalid),null);}
+ const both=lines("DURALEX","LIBBEY");
+ assert.deepEqual(localKnownPrintedBrand(both),on?null:{id:null,slug:"libbey",name:"Libbey"});
+ assert.equal(localAutomaticLabelPick(both),null);
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 98687b99..94d0c067 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -830,7 +830,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(["on","soda-on","sports-on","edition-on","water-coffee-on","water-coffee-source-on","water-coffee-source-off"].includes(reviewedDrinkLabelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_DRINK_LABEL_REVIEW:"1"}:{}),
+       ...(reviewedDrinkLabelMode==="snack-on"?{EXPO_PUBLIC_PENCHANT_LOCAL_SNACK_LABEL_REVIEW:"1"}:{}),
+       ...(reviewedPersonalCareLabelMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_PERSONAL_CARE_LABEL_REVIEW:"1"}:{}),
+-      ...(["on","harvey","snowmobile","bosch","mitutoyo-legacy","starrett-manual","libbey-manual","ikea-manual","riedel-manual","bialetti-manual","glencairn-manual","anchor-hocking-typed","anchor-hocking-truelock-typed","anchor-hocking-truelock-printed","rubbermaid-brilliance-typed","rubbermaid-brilliance-printed","bormioli-rocco-typed","bormioli-rocco-printed","duralex-typed","duralex-printed","owala-manual","bag-printed-maker","steelcase-manual","ducati-family-manual","honda-family-manual","shoei-helmet-manual","arai-helmet-manual","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","gaming-nintendo-printed","gaming-valve-printed","redbull-split-veto-on","redbull-cycling-word-on","oxo-weak-veto","llbean-manual","maker-veto-on","namehint","namehint-off"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
++      ...(["on","harvey","snowmobile","bosch","mitutoyo-legacy","wiha-typed","starrett-manual","libbey-manual","ikea-manual","riedel-manual","bialetti-manual","glencairn-manual","anchor-hocking-typed","anchor-hocking-truelock-typed","anchor-hocking-truelock-printed","rubbermaid-brilliance-typed","rubbermaid-brilliance-printed","bormioli-rocco-typed","bormioli-rocco-printed","duralex-typed","duralex-printed","owala-manual","bag-printed-maker","steelcase-manual","ducati-family-manual","honda-family-manual","shoei-helmet-manual","arai-helmet-manual","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","gaming-nintendo-printed","gaming-valve-printed","redbull-split-veto-on","redbull-cycling-word-on","oxo-weak-veto","llbean-manual","maker-veto-on","namehint","namehint-off"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
+       ...(["namehint","namehint-off","llbean-manual","llbean-manual-off","maker-veto-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_BRAND_NAME_HINTS:"1"}:{}),
+       ...(["namehint","llbean-manual","maker-veto-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_PRINTED_NAME_HINT_REVIEW:"1"}:{}),
+       ...(["on","sparse"].includes(process.env.PENCHANT_SMOKE_FOREGROUND_LABEL)?{EXPO_PUBLIC_PENCHANT_FOREGROUND_PRINTED_PRODUCT_REVIEW:"1"}:{}),
+@@ -915,7 +915,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(stagePngCopyMode==="preflight"?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_SIZE_PREFLIGHT:"1"}:{}),
+       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+-      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","bissell-vacuum","ordinary-source","ironmaster-source","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","anchor-hocking-no-source","rubbermaid-no-source","bormioli-rocco-no-source","duralex-no-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","printer-source","piano-source","guitar-source","mirrorless-source","lens-source","peripheral-source","workshop-storage-source","cycling-source","tent-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","bissell-vacuum","ordinary-source","ironmaster-source","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","anchor-hocking-no-source","rubbermaid-no-source","bormioli-rocco-no-source","duralex-no-source","wiha-no-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","printer-source","piano-source","guitar-source","mirrorless-source","lens-source","peripheral-source","workshop-storage-source","cycling-source","tent-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(["on","conflict","oversize","status-conflict"].includes(stageStorageCaptureMode)?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+       ...((stageOptionalDiagnosticLedger||storageUnknownLedger)?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
+       ...(storageUnknownLedger?{EXPO_PUBLIC_ENABLE_LEDGER:"1"}:{}),
+@@ -21358,6 +21358,23 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Starrett",name,{id:null,category:"automotive",creatorLeaf:"Calipers",precisionPeers:true});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
++        if(knownBrandMode==="wiha-typed"){
++          const original=await labelBytes(["WIHA","32618"]),button=name=>page.getByRole("button",{name,exact:true});
++          await pickPhoto(original,"fixture-wiha-typed-pliers.png");await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
++          assert.equal(await brand.inputValue(),"");assert.equal(await button("Use printed brand: Wiha").count(),0);assert.equal(await button("Use label suggestion").count(),0);
++          await brand.fill("Wiha");await button("Brand suggestion: Wiha").press("Enter");
++          const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await search.waitFor();
++          const smaller="Classic Grip Long Nose Pliers with Cutters 6.3 in (32618)",larger="Classic Grip Long Nose Pliers with Cutters 8 in (32621)";
++          const small=button("Product suggestion: "+smaller+", 32618"),large=button("Product suggestion: "+larger+", 32621");
++          await search.fill("326");await small.waitFor();await large.waitFor();assert.equal(await button("Product suggestion: Pliers Wrench 86 01 250, 86 01 250").count(),0);
++          await search.fill("32621");await large.waitFor();await large.press("Enter");await visibleText("Automotive · Filled from the product").waitFor();
++          const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});await link.waitFor();assert.equal(await link.inputValue(),"");assert.equal(await button("Add official product page").count(),0);
++          await button("Change selected product").press("Enter");await search.fill("32618");await small.waitFor();await small.press("Enter");
++          await visibleText("Automotive · Filled from the product").waitFor();assert.equal(await link.inputValue(),"");assert.equal(await button("Add official product page").count(),0);
++          assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Wiha",smaller,{id:null,category:"automotive",creatorLeaf:"Pliers"});
++          completeCreatorEndpoint(knownBrandMode);return;
++        }
+         if(knownBrandMode==="mitutoyo-legacy"||knownBrandMode==="mitutoyo-legacy-off"){
+           const original=await labelBytes(["MITUTOYO","MODEL NO. 500-196-30"]),competing=await labelBytes(["MITUTOYO","BOSCH"]);
+           const button=name=>page.getByRole("button",{name,exact:true}),useBrand=button("Use printed brand: Mitutoyo");
+diff --git a/scripts/test-reviewed-wiha-catalog.mjs b/scripts/test-reviewed-wiha-catalog.mjs
+new file mode 100644
+index 00000000..3ea75002
+--- /dev/null
++++ b/scripts/test-reviewed-wiha-catalog.mjs
+@@ -0,0 +1,42 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import doc from "../catalog-data/automotive/wiha.json" with {type:"json"};
++import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
++import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import models from "../lib/reviewedManufacturerModelRoster.json" with {type:"json"};
++import workshop from "../lib/creatorTaggedWorkshopRoster.json" with {type:"json"};
++import {indexUploadStarterProducts,rankUploadProductSuggestions} from "../lib/uploadProductSuggestionRank.ts";
++import {officialProductSource} from "../lib/officialProductSource.ts";
++import {localKnownPrintedBrand} from "../lib/localKnownPrintedBrand.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {creatorTaggedFitnessRows,creatorTaggedFitnessChoices,creatorTaggedFitnessPhotos,chooseCreatorTaggedFitnessStep} from "../lib/creatorTaggedFitnessBrowse.ts";
++const maker={id:null,slug:"wiha",name:"Wiha"},index=indexUploadStarterProducts(products);
++const search=(slug,term)=>rankUploadProductSuggestions({brand:slug,term,live:[],starter:index,fromStarter:r=>({id:null,key:r.slug,name:r.name,model:r.model,category:r.category})});
++test("eight exact Wiha individual pliers and maker article numbers are manual parent choices",()=>{
++ assert.deepEqual(doc.products.map(p=>p.modelNumber),["32618","32621","32623","32625","32926","32923","32930","32956"]);
++ assert.equal(brands.filter(b=>b.slug==="wiha"&&b.name==="Wiha").length,1);
++ for(const p of doc.products){
++  assert.deepEqual(p.subcategoryPath,["tools","pliers"]);assert.deepEqual(p.variants,[]);
++  assert.equal(p.source.type,"manufacturer");assert.equal(p.source.market,"US");assert.equal(p.source.scope,"exact-product-page");assert.equal(new URL(p.source.url).origin,"https://www.wihatools.com");
++  assert.equal(p.slug,"wiha-"+p.modelNumber);assert.equal(p.status,"active");
++  for(const field of ["price","upc","gtin","mpn"])assert.equal(p[field],undefined);
++  assert.equal(search("wiha",p.modelNumber)[0].key,p.slug);assert.equal(search("wiha",p.modelNumber)[0].model,p.modelNumber);
++  assert.equal(officialProductSource(maker,search("wiha",p.modelNumber)[0]),null);
++  assert.ok(!search("knipex",p.modelNumber).some(x=>x.key===p.slug));assert.ok(!models.some(x=>x.product===p.slug));
++  assert.ok(workshop.some(x=>x.brand==="wiha"&&x.product===p.slug&&x.productName===p.name&&x.equipment==="pliers"));
++  assert.equal(localAutomaticLabelPick([{text:"WIHA "+p.modelNumber,confidence:.99}]),null);
++ }
++ assert.equal(localKnownPrintedBrand([{text:"WIHA",confidence:.99}]),null);
++});
++test("exact pliers maker, style, size and article route holds on returning creator-tagged viewer",()=>{
++ const id=n=>"95500000-0000-4000-8000-"+String(n).padStart(12,"0");
++ const row=(n,product_label,extra={})=>({id:id(n),title:"Fixture",category:"automotive",brand:"Wiha",user_id:id(99),url:null,price:null,created_at:"2026-12-28T15:55:00Z",image_url:"https://fixture.invalid/post.png",catalog_product_id:null,catalog_variant_id:null,product_label,moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++ const exact=doc.products.map((p,i)=>row(i+1,p.name)),other=row(20,"Pliers Wrench 86 01 250",{brand:"Knipex"});
++ const data=[...exact,other,row(21,"32618"),row(22,exact[0].product_label,{brand:"Knipex"}),row(23,exact[0].product_label,{catalog_product_id:id(50)}),row(24,exact[0].product_label,{moderation:{product_id:id(24),status:"pending",is_hidden:false,is_blurred:false}})];
++ const head=new Set(data.map(p=>p.id)),rows=creatorTaggedFitnessRows(data,head,new Map(),true,"automotive");
++ assert.deepEqual(rows.map(r=>r.photo.id),[...exact,other].map(x=>x.id));
++ const leaf=chooseCreatorTaggedFitnessStep(rows,{},"pliers"),brand=chooseCreatorTaggedFitnessStep(rows,leaf,"wiha");
++ assert.equal(creatorTaggedFitnessChoices(rows,brand).length,8);
++ for(const i of [0,1,2,3,4,5])assert.deepEqual(creatorTaggedFitnessPhotos(rows,chooseCreatorTaggedFitnessStep(rows,brand,doc.products[i].slug)),[exact[i]]);
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,chooseCreatorTaggedFitnessStep(rows,leaf,"knipex")),[other]);
++});
+diff --git a/scripts/test-staging-wiha-pliers-readiness.mjs b/scripts/test-staging-wiha-pliers-readiness.mjs
+new file mode 100644
+index 00000000..f46aebd0
+--- /dev/null
++++ b/scripts/test-staging-wiha-pliers-readiness.mjs
+@@ -0,0 +1,20 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++import doc from "../catalog-data/automotive/wiha.json" with {type:"json"};
++test("eight Wiha exact article and pliers path metadata checks fail closed on mismatches",async t=>{
++ const db=new PGlite();t.after(()=>db.close());
++ const sql=readFileSync(new URL("./staging/read-wiha-pliers-readiness.sql",import.meta.url),"utf8");
++ assert.match(sql,/begin transaction read only;/i);assert.match(sql,/rollback;\s*$/i);assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);
++ await db.exec("create table catalog_categories(id serial primary key,slug text,name text);create table catalog_subcategories(id serial primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id serial primary key,slug text,name text);create table catalog_product_families(id serial primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id serial primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id serial primary key,product_id int,slug text);insert into catalog_categories values(1,'automotive','Automotive');insert into catalog_subcategories values(1,1,null,'tools','Tools'),(2,1,1,'pliers','Pliers'),(3,1,1,'calipers','Calipers');insert into catalog_brands values(1,'wiha','Wiha'),(2,'knipex','Knipex');");
++ const read=async()=>{const out=(await db.exec(sql)).flatMap(r=>r.rows??[]);assert.equal(out.length,1);return out[0].wiha_readiness;};
++ assert.equal((await read()).exact_count,0);
++ for(const [i,f] of doc.families.entries())await db.query("insert into catalog_product_families(id,brand_id,subcategory_id,slug,name) values($1,1,2,$2,$3)",[i+1,f.slug,f.name]);
++ for(const [i,p] of doc.products.entries())await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,model_number,status) values($1,$2,$3,1,2,$4,$5,'active')",[i+1,p.slug,p.name,doc.families.findIndex(f=>f.slug===p.family)+1,p.modelNumber]);
++ const clean=await read();assert.equal(clean.exact_count,8);assert.equal(clean.wiha_parents_present,true);assert.equal(clean.apply_approved,false);assert.equal(clean.physical_device_tested,false);
++ await db.exec("update catalog_products set model_number='32621' where id=1;update catalog_products set brand_id=2 where id=2;update catalog_products set subcategory_id=3 where id=3;insert into catalog_product_variants values(1,4,'fixture-package');update catalog_products set status='inactive' where id=5;");
++ const changed=await read();assert.equal(changed.exact_count,3);assert.equal(changed.wiha_parents_present,false);
++ const statuses=Object.fromEntries(changed.rows.map(row=>[row.product_slug,row.outcome]));
++ assert.deepEqual(doc.products.map(p=>statuses[p.slug]),["unexpected-package-or-status","identity-mismatch","path-family-mismatch","unexpected-package-or-status","unexpected-package-or-status","exact-reviewed-parent","exact-reviewed-parent","exact-reviewed-parent"]);
++});
