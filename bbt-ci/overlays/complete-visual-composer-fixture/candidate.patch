@@ -1,0 +1,106 @@
+diff --git a/scripts/fixtures/static-visual-reference-package.mjs b/scripts/fixtures/static-visual-reference-package.mjs
+index a4d09ae..6cfd61c 100644
+--- a/scripts/fixtures/static-visual-reference-package.mjs
++++ b/scripts/fixtures/static-visual-reference-package.mjs
+@@ -8,10 +8,13 @@ const review=(cohort,rows)=>({reviewOnly:true,runtimeEnabled:false,version:VISUA
+  receipt:{productCount:new Set(rows.map(r=>r.productKey)).size,referenceCount:rows.length,baseProductOnly:true,variantAutofill:false,indexSha256:createHash("sha256").update(JSON.stringify(rows)).digest("hex")}});
+ export async function staticVisualFixture(ambiguous){
+  const first=fixtureDetailedVisualReferenceIndex().rows,all=fixtureDetailedVisualReferenceIndex(true).rows;
+- const other={...first[1],referenceKey:"page-two-other",productKey:"page-two-other",model:"Fixture Page Two Other"};
+- const rows=[other,ambiguous?all[2]:{...other,referenceKey:"page-two-alt",productKey:"page-two-alt",model:"Fixture Page Two Alt"}];
+- const a=review("first",first),b=review("second",rows),manifest={schema:1,mode:"operator-review-only",cohort:"static-app-fixture",reviewDate:"2026-12-22",expectedProductKeys:[...first,...rows].map(r=>r.productKey)};
+- const result=staticAssetsFromReviewedPagedPackage(await buildReviewedPagedVisualPackage({manifest,reviews:[a,b]}));
++ // The final page owns the near-identical competitor in ambiguous mode;
++ // it cannot be skipped just because an earlier page proposes a match.
++ const pages=[2,3,4,5].map(n=>[1,2].map(i=>({...first[1],referenceKey:"page-"+n+"-other-"+i,productKey:"page-"+n+"-other-"+i,model:"Fixture Page "+n+" Other "+i})));
++ if(ambiguous)pages[3][1]=all[2];
++ const reviews=[review("first",first),...pages.map((rows,i)=>review("page"+(i+2),rows))];
++ const manifest={schema:1,mode:"operator-review-only",cohort:"static-app-fixture",reviewDate:"2026-12-22",expectedProductKeys:[...first,...pages.flat()].map(r=>r.productKey)};
++ const result=staticAssetsFromReviewedPagedPackage(await buildReviewedPagedVisualPackage({manifest,reviews}));
+  if(!result)throw Error("Fictional static package could not be prepared");
+  return result;
+ }
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 8ac3407..760e304 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -978,6 +978,8 @@ const baseSuites = Object.freeze({
+   integratedOfflineSuggestedProductCrop:{PENCHANT_SMOKE_TAGGED_COMPOSER:"photo-barcode-viewer",PENCHANT_SMOKE_VISUAL_REVIEW:"local-page-static-crop-offline-match",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   staticPagedVisualReferenceLookalike:{PENCHANT_SMOKE_TAGGED_COMPOSER:"photo-barcode-brand",PENCHANT_SMOKE_VISUAL_REVIEW:"local-page-static-lookalike",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   staticPagedVisualReferenceAmbiguous:{PENCHANT_SMOKE_TAGGED_COMPOSER:"photo-barcode-brand",PENCHANT_SMOKE_VISUAL_REVIEW:"local-page-static-ambiguous",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitStaticPagedVisualReferenceAmbiguous:{PENCHANT_SMOKE_TAGGED_COMPOSER:"photo-barcode-brand",PENCHANT_SMOKE_VISUAL_REVIEW:"local-page-static-ambiguous",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  webkitStaticPagedVisualReferencePublish:{PENCHANT_SMOKE_TAGGED_COMPOSER:"photo-barcode-viewer",PENCHANT_SMOKE_VISUAL_REVIEW:"local-page-static-match",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   staticVisualCropPublish:{PENCHANT_SMOKE_TAGGED_COMPOSER:"photo-barcode-viewer",PENCHANT_SMOKE_VISUAL_REVIEW:"local-page-static-crop-match",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   staticVisualSuggestedCropPublish:{PENCHANT_SMOKE_TAGGED_COMPOSER:"photo-barcode-viewer",PENCHANT_SMOKE_VISUAL_REVIEW:"local-page-static-crop-suggested-match",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   staticVisualCropLookalike:{PENCHANT_SMOKE_TAGGED_COMPOSER:"photo-barcode-brand",PENCHANT_SMOKE_VISUAL_REVIEW:"local-page-static-crop-lookalike",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 4e3d804..e56a6ee 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -21963,9 +21963,11 @@ test(discoveryPhotoRecovery
+         const scans=positive?2:1;
+         assert.equal(staticReferenceRequests.filter(p=>p.endsWith("root.json")).length,scans+Number(crop));
+         const dirs=staticReferenceRequests.filter(p=>p.endsWith("directory.json"));
+-        assert(dirs.some(p=>p.includes("/page-001/")));assert(dirs.some(p=>p.includes("/page-002/")));
++        const root=JSON.parse(staticReference.files.find(f=>f.path.endsWith("/root.json")).text);
++        const pages=root.pages;assert.equal(pages.length,5,"complete multi-batch fixture expected");
++        for(const p of pages)assert.equal(dirs.filter(d=>d.includes("/"+p.id+"/")).length,scans+Number(crop)+(p.id==="page-001"&&!process.env.PENCHANT_SMOKE_VISUAL_REVIEW.endsWith("-ambiguous")?scans:0),p.id);
+         assert.equal(staticReferenceRequests.filter(p=>/shard-\d+\.json$/.test(p)).length,process.env.PENCHANT_SMOKE_VISUAL_REVIEW.endsWith("-ambiguous")?0:scans);
+-        assert.equal(dirs.length,process.env.PENCHANT_SMOKE_VISUAL_REVIEW.endsWith("-ambiguous")?2+2*Number(crop):3*scans+2*Number(crop));
++        assert.equal(dirs.length,pages.length*(scans+Number(crop))+(process.env.PENCHANT_SMOKE_VISUAL_REVIEW.endsWith("-ambiguous")?0:scans));
+         assert.deepEqual(failures,[]);
+       }
+       if (starterLedgerSessionSmoke || ["photo-scan-boundary", "separate-label-session-boundary"].includes(taggedComposer)) {
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index b67330f..53f7daf 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1574,3 +1574,17 @@ test("Fluke context-maker scans require exact independent on/off creator routes"
+   assert.equal(env.PENCHANT_SMOKE_LOCAL_WEB_LABEL,"1");assert.equal(env.PENCHANT_SMOKE_RECOVERED_AUTO_LABEL,"1");assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,w);
+  }
+ });
++
++test("complete static visual cohort browser routes cannot inherit hosted credentials or another engine",()=>{
++ for(const [name,review,composer,w] of [
++  ["staticPagedVisualReferencePublish","local-page-static-match","photo-barcode-viewer",undefined],
++  ["staticPagedVisualReferenceAmbiguous","local-page-static-ambiguous","photo-barcode-brand",undefined],
++  ["webkitStaticPagedVisualReferencePublish","local-page-static-match","photo-barcode-viewer","1"],
++  ["webkitStaticPagedVisualReferenceAmbiguous","local-page-static-ambiguous","photo-barcode-brand","1"],
++ ]){
++  const env=environmentForCheck({SUPABASE_ACCESS_TOKEN:"fixture-forbidden",EXPO_PUBLIC_SUPABASE_URL:"not-for-tests",PENCHANT_SMOKE_WEBKIT_APP:"untrusted"},name);
++  assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);
++  assert.equal(env.PENCHANT_SMOKE_VISUAL_REVIEW,review);assert.equal(env.PENCHANT_SMOKE_TAGGED_COMPOSER,composer);
++  assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,w);assert.equal(env.EXPO_OFFLINE,"1");
++ }
++});
+diff --git a/scripts/test-reviewed-paged-visual-package.mjs b/scripts/test-reviewed-paged-visual-package.mjs
+index c57f15d..689f3b8 100644
+--- a/scripts/test-reviewed-paged-visual-package.mjs
++++ b/scripts/test-reviewed-paged-visual-package.mjs
+@@ -30,3 +30,26 @@ test("static package emits only hash-bound page/shard paths and refuses changed
+  assert.equal(staticAssetsFromReviewedPagedPackage(tampered),null);
+  const invalid=structuredClone(bundle);invalid.payloads[0].id="../outside";assert.equal(staticAssetsFromReviewedPagedPackage(invalid),null);
+ });
++
++test("actual composer static fixtures retain the last-page near competitor and complete five-page pack",async()=>{
++ const {staticVisualFixture}=await import("./fixtures/static-visual-reference-package.mjs");
++ const {fixtureDetailedVisualReferenceRaster,fixtureDetailedVisualReferenceIndex}=await import("../lib/syntheticVisualReferenceFixture.ts");
++ const {matchPagedVisualReference}=await import("../lib/pagedVisualReference.ts");
++ const scope={photoRevision:1,accountRevision:1,requestRevision:1};
++ const paths=[];
++ for(const ambiguous of [false,true]){
++  const bundle=await staticVisualFixture(ambiguous),root=JSON.parse(bundle.files.find(f=>f.path.endsWith("/root.json")).text);
++  assert.equal(root.pages.length,5);assert.equal(root.references,10);assert.equal(bundle.files.length,11);
++  const files=new Map(bundle.files.map(f=>[f.path,JSON.parse(f.text)])),base="penchant-reference-v1/"+bundle.directorySha256+"/";
++  const expected=fixtureDetailedVisualReferenceIndex(true).rows[2].productKey;
++  assert.equal(files.get(base+"page-005/directory.json").rows.some(r=>r.productKey===expected),ambiguous);
++  const reads=[],details=[];
++  const result=await matchPagedVisualReference({query:fixtureDetailedVisualReferenceRaster("speaker"),directory:root,expectedSha256:bundle.directorySha256,requested:scope,current:()=>scope,explicitlyRequested:true,signal:new AbortController().signal,
++   readLocalDirectory:async id=>{reads.push(id);return files.get(base+id+"/directory.json");},
++   readLocalShard:async(page,id)=>{details.push([page,id]);return files.get(base+page+"/"+id+".json");}});
++  assert.deepEqual(reads.slice(0,5),root.pages.map(p=>p.id));assert.equal(result.state,ambiguous?"ambiguous":"review");
++  assert.equal(details.length,ambiguous?0:1);assert.equal(reads.length,ambiguous?5:6);
++  paths.push(bundle.directorySha256);
++ }
++ assert.notEqual(...paths);
++});
