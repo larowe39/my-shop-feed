@@ -1,0 +1,136 @@
+diff --git a/scripts/report-local-recognition-scope.mjs b/scripts/report-local-recognition-scope.mjs
+new file mode 100644
+index 00000000..87712812
+--- /dev/null
++++ b/scripts/report-local-recognition-scope.mjs
+@@ -0,0 +1,92 @@
++// Offline scope audit: checked-in catalog facts, not scanner accuracy,
++// device verification, account access or a promise of universal autofill.
++import { fileURLToPath, pathToFileURL } from "node:url";
++import { resolve } from "node:path";
++import catalogLoader from "./lib/catalogDataLoader.js";
++import { normalizeCatalogText } from "../lib/catalogMatching.ts";
++import { auditPhotoBarcodeCoverage } from "./audit-photo-barcode-coverage.mjs";
++import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
++import food from "../lib/uploadFoodDrinkCatalog.json" with {type:"json"};
++import modelRoster from "../lib/reviewedManufacturerModelRoster.json" with {type:"json"};
++import nameHints from "../lib/reviewedBrandNameHints.json" with {type:"json"};
++import references from "../lib/reviewedOfficialProductPages.json" with {type:"json"};
++import { reviewedMonitorMarkedModel } from "../lib/reviewedMonitorMarkedModel.ts";
++import { reviewedTelevisionMarkedModel } from "../lib/reviewedTelevisionMarkedModel.ts";
++
++const slug=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
++function unique(rows,key,label){
++ if(!Array.isArray(rows))throw Error("Missing "+label);
++ const map=new Map();
++ for(const value of rows){const id=key(value);if(typeof id!=="string"||!slug.test(id)||map.has(id))throw Error("Invalid or duplicate "+label);map.set(id,value);}
++ return map;
++}
++const categoryCount=(map,category)=>{if(!map.has(category))map.set(category,{category,checkedInParents:0,ordinaryTypedParents:0,optInFoodDrinkParents:0,reviewedManufacturerModelRoster:0,markedDisplayManualPolicy:0,optionalReferenceRows:0});return map.get(category);};
++function matchesParent(a,p){return a.brand===p.brandSlug&&a.name===p.name&&a.model===(p.modelNumber??null)&&a.category===p.category;}
++const bounds1={left:.3,top:.18,right:.7,bottom:.3},bounds2={left:.15,top:.35,right:.85,bottom:.46};
++export function localRecognitionScope({catalog,ordinaryBrands,ordinaryProducts,foodCatalog,roster,hints,officialReferences,displayReview=[reviewedMonitorMarkedModel,reviewedTelevisionMarkedModel]}){
++ if(!catalog||!Array.isArray(catalog.errors)||catalog.errors.length||!foodCatalog||!Array.isArray(displayReview)||displayReview.length!==2)throw Error("Invalid checked-in catalog");
++ const fullBrands=unique(catalog.brands,r=>r?.slug,"catalog brands"),fullProducts=unique(catalog.products,r=>r?.slug,"catalog parents");
++ const ordinaryBrandMap=unique(ordinaryBrands,r=>r?.slug,"ordinary brands"),foodBrandMap=unique(foodCatalog.brands,r=>r?.slug,"food brands");
++ const ordinary=unique(ordinaryProducts,r=>r?.slug,"ordinary parents"),foodRows=unique(foodCatalog.products,r=>r?.slug,"food parents");
++ const combinedBrands=unique([...ordinaryBrandMap.values(),...foodBrandMap.values()],r=>r.slug,"combined starter brands");
++ const combined=unique([...ordinary.values(),...foodRows.values()],r=>r.slug,"combined starter parents");
++ if(combinedBrands.size!==fullBrands.size||combined.size!==fullProducts.size)throw Error("Starter coverage differs from validated catalog");
++ for(const [key,b] of combinedBrands)if(fullBrands.get(key)?.name!==b.name||typeof b.name!=="string"||!b.name.trim())throw Error("Starter brand identity differs");
++ const categories=new Map();
++ for(const [key,p] of combined){
++  const source=fullProducts.get(key),maker=combinedBrands.get(p.brand);
++  if(!source||!maker||!matchesParent(p,source)||!slug.test(p.category)||foodRows.has(key)!==(p.category==="food-drink"))throw Error("Starter parent identity or opt-in scope differs");
++  const c=categoryCount(categories,p.category);c.checkedInParents++;c[foodRows.has(key)?"optInFoodDrinkParents":"ordinaryTypedParents"]++;
++ }
++ const rosterMap=unique(roster,r=>r?.product,"reviewed model roster");
++ for(const [key,r] of rosterMap){
++  const p=ordinary.get(key);
++  if(!p||r.brand!==p.brand||r.model!==p.model||r.category!==p.category||typeof r.model!=="string"||!r.model.trim())throw Error("Model roster identity differs");
++  categoryCount(categories,r.category).reviewedManufacturerModelRoster++;
++ }
++ const referenceMap=unique(officialReferences,r=>r?.key,"official reference rows");
++ for(const [key,r] of referenceMap){
++  const p=combined.get(key);if(!p||r.brand!==p.brand||r.name!==p.name||r.model!==p.model||r.category!==p.category||r.brandName!==combinedBrands.get(p.brand)?.name)throw Error("Optional reference identity differs");
++  categoryCount(categories,p.category).optionalReferenceRows++;
++ }
++ const marked=new Set(),markedCounts=[0,0];
++ for(const [key,p] of ordinary){
++  if(p.category!=="electronics"||typeof p.model!=="string"||!p.model.trim())continue;
++  const lines=[{text:combinedBrands.get(p.brand).name.toUpperCase(),confidence:.99,bounds:bounds1},{text:"MODEL NO. "+p.model,confidence:.99,bounds:bounds2}];
++  for(let i=0;i<displayReview.length;i++){
++   const pick=displayReview[i](lines,p.category);
++   if(!pick)continue;
++   if(marked.has(key)||pick.source!=="manufacturer-model"||pick.brand?.id!==null||pick.product?.id!==null||pick.brand?.slug!==p.brand||pick.product?.key!==key||pick.product?.model!==p.model||pick.product?.category!==p.category)throw Error("Marked display policy identity differs");
++   marked.add(key);markedCounts[i]++;categoryCount(categories,p.category).markedDisplayManualPolicy++;
++  }
++ }
++ const hintMap=unique(hints,r=>r?.slug,"reviewed name hints"),hintNames=new Set(),knownNames=new Set([...combinedBrands.values()].map(r=>normalizeCatalogText(r.name)));
++ let coinciding=0;
++ for(const h of hintMap.values()){
++  if(typeof h.name!=="string"||!h.slug.startsWith("name-hint-"))throw Error("Invalid name hint");
++  const name=normalizeCatalogText(h.name);if(!name||hintNames.has(name))throw Error("Duplicate name hint identity");
++  hintNames.add(name);if(knownNames.has(name))coinciding++;
++ }
++ const barcode=auditPhotoBarcodeCoverage(catalog.products),codeCats=new Map(barcode.byCategory.map(c=>[c.category,c]));
++ if(barcode.products!==combined.size||barcode.brands!==combinedBrands.size||codeCats.size!==categories.size)throw Error("Barcode coverage differs");
++ for(const [cat,c] of categories){
++  const data=codeCats.get(cat);if(!data||data.products!==c.checkedInParents)throw Error("Barcode category differs");
++  Object.assign(c,{directCodeParents:data.directCodeProducts,variantOnlyCodeParents:data.variantOnlyProducts,noSupportedCodeParents:data.noSupportedCodes,uniqueDirectCodeParentCandidates:data.globallySuggestible,uniqueCodeParentCandidatesWithVariants:data.globallySuggestibleWithVariantIndexes});
++ }
++ return {
++  schema:"penchant-local-recognition-scope-v1",
++  totals:{checkedInBrands:fullBrands.size,checkedInParents:fullProducts.size,ordinaryTypedBrands:ordinaryBrandMap.size,ordinaryTypedParents:ordinary.size,optInFoodDrinkBrands:foodBrandMap.size,optInFoodDrinkParents:foodRows.size,reviewedNameHintRows:hintMap.size,nameHintsMatchingExistingBrandName:coinciding,additionalNameOnlyHints:hintMap.size-coinciding,reviewedManufacturerModelRoster:rosterMap.size,markedDisplayManualPolicy:marked.size,monitorPolicyParents:markedCounts[0],televisionPolicyParents:markedCounts[1],distinctModelRosterOrMarkedDisplayParents:new Set([...rosterMap.keys(),...marked]).size,directCodeParents:barcode.directCodeProducts,variantOnlyCodeParents:barcode.variantOnlyProducts,noSupportedCodeParents:barcode.noSupportedCodes,uniqueDirectCodeParentCandidates:barcode.globallySuggestible,uniqueCodeParentCandidatesWithVariants:barcode.globallySuggestibleWithVariantIndexes,optionalReferenceRows:referenceMap.size},
++  byCategory:[...categories.values()].sort((a,b)=>a.category.localeCompare(b.category)),
++  physicalDeviceVerified:false,liveCatalogVerified:false,automaticIdentityVerified:false,providerRecognitionVerified:false,merchantTrafficVerified:false,deploymentAuthorized:false,
++  scope:"Checked-in local metadata and exact synthetic marked-display policy only. Barcode candidates require a matching supported code and correct scope; model rosters are manual-review eligibility, not measured OCR. Name hints are maker-only. Optional pages are independent. Counts overlap and must not be added into an accuracy rate. Food & Drink is separately opt-in. No live catalog, physical phone, actual photos, trained model, automatic recognition or provider cost claim."
++ };
++}
++export function repositoryLocalRecognitionScope(){
++ const catalog=catalogLoader.loadAndValidateCatalogData(fileURLToPath(new URL("../catalog-data",import.meta.url)),normalizeCatalogText);
++ return localRecognitionScope({catalog,ordinaryBrands:brands,ordinaryProducts:products,foodCatalog:food,roster:modelRoster,hints:nameHints,officialReferences:references});
++}
++if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
++ try{if(process.argv.length!==2)throw Error("No arguments accepted");console.log(JSON.stringify(repositoryLocalRecognitionScope(),null,2));}
++ catch{console.error("Local recognition scope audit failed. No partial report.");process.exitCode=1;}
++}
+diff --git a/scripts/test-report-local-recognition-scope.mjs b/scripts/test-report-local-recognition-scope.mjs
+new file mode 100644
+index 00000000..4a5bf1ee
+--- /dev/null
++++ b/scripts/test-report-local-recognition-scope.mjs
+@@ -0,0 +1,32 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {localRecognitionScope,repositoryLocalRecognitionScope} from "./report-local-recognition-scope.mjs";
++
++test("catalog coverage distinguishes ordinary and food opt-in, name hints and independent exact model/code/reference evidence",()=>{
++ const r=repositoryLocalRecognitionScope(),t=r.totals;
++ assert.deepEqual(t,{checkedInBrands:281,checkedInParents:1791,ordinaryTypedBrands:262,ordinaryTypedParents:1710,optInFoodDrinkBrands:19,optInFoodDrinkParents:81,reviewedNameHintRows:145,nameHintsMatchingExistingBrandName:43,additionalNameOnlyHints:102,reviewedManufacturerModelRoster:135,markedDisplayManualPolicy:11,monitorPolicyParents:6,televisionPolicyParents:5,distinctModelRosterOrMarkedDisplayParents:146,directCodeParents:30,variantOnlyCodeParents:99,noSupportedCodeParents:1662,uniqueDirectCodeParentCandidates:30,uniqueCodeParentCandidatesWithVariants:129,optionalReferenceRows:567});
++ const food=r.byCategory.find(c=>c.category==="food-drink");
++ assert.equal(food.ordinaryTypedParents,0);assert.equal(food.optInFoodDrinkParents,81);
++ for(const f of ["checkedInParents","ordinaryTypedParents","optInFoodDrinkParents","reviewedManufacturerModelRoster","markedDisplayManualPolicy","directCodeParents","variantOnlyCodeParents","noSupportedCodeParents","optionalReferenceRows"])assert.equal(r.byCategory.reduce((n,c)=>n+c[f],0),t[f],f);
++ for(const k of ["physicalDeviceVerified","liveCatalogVerified","automaticIdentityVerified","providerRecognitionVerified","merchantTrafficVerified","deploymentAuthorized"])assert.equal(r[k],false);
++ assert.doesNotMatch(JSON.stringify(r),/https?:\/\/|100QD6QF|privateLabel|confidence|access_token/);
++});
++
++function fixture(){
++ const a={slug:"fixture-maker",name:"Fixture Maker"},b={slug:"fixture-food",name:"Fixture Food"};
++ const p={brand:a.slug,slug:"fixture-model",name:"Fixture first product",model:"FW12",category:"electronics"},q={brand:b.slug,slug:"fixture-drink",name:"Fixture drink",model:null,category:"food-drink"};
++ const catalog={errors:[],brands:[a,b],products:[{...p,brandSlug:a.slug,modelNumber:p.model,variants:[]},{...q,brandSlug:b.slug,variants:[]}]};
++ return {catalog,ordinaryBrands:[a],ordinaryProducts:[p],foodCatalog:{brands:[b],products:[q]},roster:[{brand:p.brand,product:p.slug,model:p.model,category:p.category}],hints:[{slug:"name-hint-overlap",name:a.name},{slug:"name-hint-distinct",name:"Other Maker"}],officialReferences:[{...p,key:p.slug,brandName:a.name,url:"https://fixture.invalid/exact"}],displayReview:[()=>null,()=>null]};
++}
++test("audit rejects incomplete, duplicated, miscategorized and mismatched evidence; emits no partial report",()=>{
++ let input=fixture();assert.equal(localRecognitionScope(input).totals.additionalNameOnlyHints,1);
++ assert.equal(localRecognitionScope(input).totals.ordinaryTypedParents,1);assert.equal(localRecognitionScope(input).totals.optInFoodDrinkParents,1);
++ for(const mutate of [
++  v=>{v.catalog.errors=["fixture-error"];},v=>{delete v.catalog.errors;},v=>{v.ordinaryProducts=[];},
++  v=>{v.ordinaryProducts.push(v.ordinaryProducts[0]);},v=>{v.ordinaryProducts[0]={...v.ordinaryProducts[0],name:"Mismatch"};},
++  v=>{v.foodCatalog.products[0]={...v.foodCatalog.products[0],category:"electronics"};},
++  v=>{v.roster[0]={...v.roster[0],model:"FW13"};},v=>{v.officialReferences[0]={...v.officialReferences[0],brandName:"Incorrect"};},
++  v=>{v.hints.push({slug:"name-hint-duplicate",name:v.hints[0].name});},
++  v=>{v.displayReview[0]=()=>({source:"manufacturer-model",brand:{id:null,slug:"fixture-maker"},product:{id:"invented",key:"fixture-model",model:"FW12",category:"electronics"}});}
++ ]){input=fixture();mutate(input);assert.throws(()=>localRecognitionScope(input));}
++});

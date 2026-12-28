@@ -1,0 +1,259 @@
+diff --git a/components/LevisCareLabelReview.web.tsx b/components/LevisCareLabelReview.web.tsx
+index 2ac6bc0c..1971db8d 100644
+--- a/components/LevisCareLabelReview.web.tsx
++++ b/components/LevisCareLabelReview.web.tsx
+@@ -81,7 +81,7 @@ export function LevisCareLabelReview({postPhoto,accountMarker,category,disabled,
+      setState(pick?{kind:"review",pick}:{kind:"no-match"});setCode("");
+     }}><Text style={themedText(styles.actionText)}>Confirm this is the printed PC9</Text></Pressable>
+    </>}
+-   <RecognitionFeedbackAction careLabel details={insideLabelRecognitionDiagnostic(state.kind)}
++   <RecognitionFeedbackAction careLabel receiptScope={state} details={insideLabelRecognitionDiagnostic(state.kind)}
+     disabled={disabled||state.kind==="reading"} isCurrent={()=>active.current&&!request.current&&!document.hidden&&committedState.current===state}/>
+    {state.kind==="review"&&<>
+     <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Reviewed style and finish: {state.pick.product.name}. Confirm it is your garment. No size, product ID or link is inferred.</Text>
+diff --git a/components/LocalNativeLabelReview.ios.tsx b/components/LocalNativeLabelReview.ios.tsx
+index 2714da32..1e19802c 100644
+--- a/components/LocalNativeLabelReview.ios.tsx
++++ b/components/LocalNativeLabelReview.ios.tsx
+@@ -62,6 +62,7 @@ export function LocalNativeLabelReview({photo,accountMarker,disabled:externallyD
+  const exactScope=useRef<ReviewScope>({photoRevision:0,accountRevision:0,requestRevision:0});
+  const [exactStatus,setExactStatus]=useState<"idle"|"checking"|"none"|"ambiguous"|"conflict"|"ready">("idle");
+  const [exactPick,setExactPick]=useState<{scope:ReviewScope;brand:UploadBrand;product:UploadProduct}|null>(null);
++ const diagnosticReceiptScope=useMemo(()=>({}),[photo,accountMarker,selectedCategory,status,exactStatus,regionMode,regionPreset,focused,nativeForeground]);
+  const cancelExact=useCallback(()=>{
+    request.current?.abort();request.current=null;
+    exactScope.current={...exactScope.current,requestRevision:exactScope.current.requestRevision+1};
+@@ -125,7 +126,7 @@ export function LocalNativeLabelReview({photo,accountMarker,disabled:externallyD
+    <Text style={themedText(styles.title)}>Read a printed product label</Text>
+    <Text style={themedText(styles.hint)}>{ready?"Reads supported printed labels on this iPhone. It does not read every logo or send your image anywhere.":"The native reader requires a custom PENCHANT development build. You can still enter product details."}</Text>
+    {waitingForBarcode&&<Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Checking the barcode first. You can review the printed label afterward if needed.</Text>}
+-   <RecognitionFeedbackAction details={labelRecognitionDiagnostic("iphone-label",status,exactStatus,competingBrands.length>1,ready,!!knownBrand,uncertainName,false,false,audioGuidance,coffeeGuidance,drinkwareGuidance,actionCameraGuidance,markedModelGuidance)}
++   <RecognitionFeedbackAction receiptScope={diagnosticReceiptScope} details={labelRecognitionDiagnostic("iphone-label",status,exactStatus,competingBrands.length>1,ready,!!knownBrand,uncertainName,false,false,audioGuidance,coffeeGuidance,drinkwareGuidance,actionCameraGuidance,markedModelGuidance)}
+       disabled={disabled||status==="reading"||exactStatus==="checking"} isCurrent={()=>scopeCurrent()&&active.current&&!request.current&&AppState.currentState==="active"} />
+    {status==="empty"&&audioGuidance&&<Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>{audioGuidance==="native-audio-generation-confirmation-needed"?"This audio family may have more than one generation. Check the full model name or focus on the label before choosing a product.":"The printed audio label was not clear enough to confirm. Focus closer or type the details."}</Text>}
+    {status==="empty"&&coffeeGuidance&&<Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>The printed coffee equipment label was not clear enough to confirm. Focus closer on the complete name or enter the details.</Text>}
+diff --git a/components/LocalWebLabelReview.web.tsx b/components/LocalWebLabelReview.web.tsx
+index 6e009518..46b29c43 100644
+--- a/components/LocalWebLabelReview.web.tsx
++++ b/components/LocalWebLabelReview.web.tsx
+@@ -93,6 +93,7 @@ export function LocalWebLabelReview({ postPhoto, disabled, selectedCategory, aut
+   type ExactPick={scope:ReviewScope;brand:UploadBrand;product:UploadProduct};
+   const [exactState,setExactState]=useState<"idle"|"checking"|"no-match"|"ambiguous"|"category-conflict"|"unavailable"|"review">("idle");
+   const [exactPick,setExactPick]=useState<ExactPick|null>(null);
++  const diagnosticReceiptScope=useMemo(()=>({}),[postPhoto,catalogAccountMarker,selectedCategory,status,exactState,curvedOutcome,file,fileTurns,cropMode,help,focused]);
+   const cancelExact=useCallback(()=>{
+     request.current?.abort();request.current=null;
+     exactScope.current={...exactScope.current,requestRevision:exactScope.current.requestRevision+1};
+@@ -440,7 +441,7 @@ export function LocalWebLabelReview({ postPhoto, disabled, selectedCategory, aut
+         </View>
+       </View>}
+ 
+-      <RecognitionFeedbackAction details={curvedLabelRecognitionDiagnostic(curvedOutcome)??labelRecognitionDiagnostic("browser-label",status,exactState,competingBrands.length>1,true,!!knownBrand,uncertainName,weakReviewedName,needsGenerationConfirmation,undefined,undefined,undefined,undefined,markedModelGuidance)}
++      <RecognitionFeedbackAction receiptScope={diagnosticReceiptScope} details={curvedLabelRecognitionDiagnostic(curvedOutcome)??labelRecognitionDiagnostic("browser-label",status,exactState,competingBrands.length>1,true,!!knownBrand,uncertainName,weakReviewedName,needsGenerationConfirmation,undefined,undefined,undefined,undefined,markedModelGuidance)}
+         disabled={disabled||status==="reading"||exactState==="checking"} isCurrent={()=>active.current&&!request.current&&!document.hidden} />
+ 
+       {recoveryVisible&&LOCAL_EXPLICIT_COLOR_CONTRAST_RETRY&&retryContrastReady&&status==="empty"&&
+diff --git a/components/RecognitionFeedbackAction.tsx b/components/RecognitionFeedbackAction.tsx
+index 39cbcedc..ac037fe2 100644
+--- a/components/RecognitionFeedbackAction.tsx
++++ b/components/RecognitionFeedbackAction.tsx
+@@ -1,18 +1,55 @@
+-import React,{useRef} from "react";
+-import {Pressable,StyleSheet,Text} from "react-native";
++import React,{useLayoutEffect,useMemo,useRef} from "react";
++import {AppState,Platform,Pressable,StyleSheet,Text,type GestureResponderEvent} from "react-native";
+ import {useAuth} from "../hooks/AuthContext";
+ import {useLedgerEntry} from "../hooks/LedgerEntryContext";
+ import {useAppearanceStyles} from "../hooks/PenchantAppearance";
+ import {isStagingPhotoUpload} from "../lib/stagingHeicUpload";
+ import {LEDGER_RECOGNITION_DIAGNOSTIC,formatRecognitionDiagnostic,type RecognitionDiagnosticInvitation} from "../lib/recognitionDiagnosticLedger";
++import {createReusableDraftContact,type OptionalCatalogActivation} from "../lib/optionalCatalogChoiceContact";
+ 
+-export function RecognitionFeedbackAction({details,isCurrent,disabled,barcode=false,careLabel=false,typedBarcode=false}:{details:RecognitionDiagnosticInvitation["details"]|null;isCurrent:()=>boolean;disabled:boolean;barcode?:boolean;careLabel?:boolean;typedBarcode?:boolean}){
+- const {user}=useAuth(),ledger=useLedgerEntry();
++export function RecognitionFeedbackAction({details,isCurrent,receiptScope,disabled,barcode=false,careLabel=false,typedBarcode=false}:{details:RecognitionDiagnosticInvitation["details"]|null;isCurrent:()=>boolean;receiptScope?:object|null;disabled:boolean;barcode?:boolean;careLabel?:boolean;typedBarcode?:boolean}){
++ const {user,session}=useAuth(),ledger=useLedgerEntry();
+  const {styles,themedText}=useAppearanceStyles(baseStyles),control=useRef<React.ComponentRef<typeof Pressable>>(null);
+- if(!LEDGER_RECOGNITION_DIAGNOSTIC||!isStagingPhotoUpload(process.env.EXPO_PUBLIC_SUPABASE_URL)||!user?.id||!ledger||!details||!formatRecognitionDiagnostic(details))return null;
++ const contact=useRef(createReusableDraftContact());
++ // Equal fixed statuses on two photos are not the same reader receipt.
++ // Scope stays opaque and device-local; never put a photo, account marker or
++ // code in the feedback invitation. A fresh contact can reopen after discard.
++ const label=formatRecognitionDiagnostic(details),visible=LEDGER_RECOGNITION_DIAGNOSTIC&&isStagingPhotoUpload(process.env.EXPO_PUBLIC_SUPABASE_URL)&&!!user?.id&&!!ledger&&!!details&&!!label;
++ const scope=useMemo(()=>({}),[receiptScope,user?.id,session?.access_token,label,visible,disabled,barcode,careLabel,typedBarcode]);
++ useLayoutEffect(()=>{
++  const f=contact.current;f.show(scope,visible&&!disabled);
++  return()=>f.retire(scope);
++ },[scope,visible,disabled]);
++ useLayoutEffect(()=>{
++  if(!visible)return;
++  const f=contact.current;
++  if(Platform.OS!=="web"){
++   const subscription=AppState.addEventListener("change",state=>{if(state!=="active")f.cancelContact();});
++   return()=>subscription.remove();
++  }
++  const owns=(target:EventTarget|null)=>control.current instanceof HTMLElement&&target instanceof Node&&control.current.contains(target);
++  const cancel=()=>f.cancelContact();
++  const begin=(event:Event)=>{if(owns(event.target)&&!document.hidden)f.begin(scope);else cancel();};
++  const beforeClick=(event:MouseEvent)=>{if(owns(event.target)&&event.detail!==0&&(document.hidden||!f.canActivate(scope,"web-physical"))){event.preventDefault();event.stopImmediatePropagation();}};
++  const hidden=()=>{if(document.hidden)cancel();};
++  const keyCancel=(event:KeyboardEvent)=>{if(event.key==="Tab"||event.key==="Escape")cancel();};
++  document.addEventListener("pointerdown",begin,true);document.addEventListener("touchstart",begin,true);
++  document.addEventListener("pointercancel",cancel,true);document.addEventListener("touchcancel",cancel,true);
++  document.addEventListener("visibilitychange",hidden);document.addEventListener("click",beforeClick,true);document.addEventListener("keydown",keyCancel,true);
++  window.addEventListener("blur",cancel);window.addEventListener("pagehide",cancel);
++  return()=>{
++   document.removeEventListener("pointerdown",begin,true);document.removeEventListener("touchstart",begin,true);
++   document.removeEventListener("pointercancel",cancel,true);document.removeEventListener("touchcancel",cancel,true);
++   document.removeEventListener("visibilitychange",hidden);document.removeEventListener("click",beforeClick,true);document.removeEventListener("keydown",keyCancel,true);
++   window.removeEventListener("blur",cancel);window.removeEventListener("pagehide",cancel);
++  };
++ },[scope,visible]);
++ if(!visible||!user?.id||!ledger||!details)return null;
++ const activation=(event:GestureResponderEvent):OptionalCatalogActivation=>Platform.OS!=="web"?"native":(event.nativeEvent as {detail?:number}).detail===0?"keyboard":"web-physical";
+  return <Pressable ref={control} accessibilityRole="button" disabled={disabled} style={styles.button}
+     accessibilityHint="Opens a blank private feedback form with an optional fixed reader status, never your photo, extracted words or product code."
+-    onPress={()=>{if(!disabled&&isCurrent())ledger.open(control.current,{kind:"recognition",viewerId:user.id,details});}}>
++    onPressIn={Platform.OS==="web"?undefined:()=>{contact.current.begin(scope);}}
++    onPress={event=>{if(!disabled&&isCurrent()&&(Platform.OS==="web"?!document.hidden:AppState.currentState==="active")&&contact.current.claim(scope,activation(event)))ledger.open(control.current,{kind:"recognition",viewerId:user.id,details});}}>
+    <Text style={themedText(styles.label)}>{typedBarcode?"Report typed barcode lookup privately":careLabel?"Report inside-label issue privately":barcode?"Report barcode problem with diagnostic":"Report recognition problem privately"}</Text>
+  </Pressable>;
+ }
+diff --git a/components/TaggedUploadFields.tsx b/components/TaggedUploadFields.tsx
+index 1c53bb84..fd08ac89 100644
+--- a/components/TaggedUploadFields.tsx
++++ b/components/TaggedUploadFields.tsx
+@@ -613,7 +613,7 @@ export function TaggedUploadFields({
+             <Text accessibilityLiveRegion="polite" aria-live="polite" style={themedText(styles.hint)}>
+               More than one product barcode was found. Try a photo with one barcode or enter the brand yourself.
+             </Text>}
+-          {currentBarcode?.origin==="typed"?<RecognitionFeedbackAction typedBarcode details={typedBarcodeDiagnostic} isCurrent={reportCurrentTypedBarcode} disabled={disabled||barcodePending}/>:<RecognitionFeedbackAction barcode details={barcodeDiagnostic} isCurrent={reportCurrentBarcode} disabled={disabled||barcodePending} />}
++          {currentBarcode?.origin==="typed"?<RecognitionFeedbackAction typedBarcode receiptScope={currentBarcode} details={typedBarcodeDiagnostic} isCurrent={reportCurrentTypedBarcode} disabled={disabled||barcodePending}/>:<RecognitionFeedbackAction barcode receiptScope={currentBarcode} details={barcodeDiagnostic} isCurrent={reportCurrentBarcode} disabled={disabled||barcodePending} />}
+           {indexedPhotoPick && ((indexedPhotoPick.state === "match" || indexedPhotoPick.state === "local-review") ? (
+             <>
+               <Text accessibilityLiveRegion="polite" aria-live="polite" style={themedText(styles.hint)}>
+@@ -818,7 +818,7 @@ export function TaggedUploadFields({
+                             : `Barcode read, but no match came back for ${selectedBrand.name}. Search by name or leave the product blank.`}
+                     </Text>
+                   )}
+-                  <RecognitionFeedbackAction barcode details={barcodeDiagnostic} isCurrent={reportCurrentBarcode} disabled={disabled||barcodePending} />
++                  <RecognitionFeedbackAction barcode receiptScope={currentBarcode} details={barcodeDiagnostic} isCurrent={reportCurrentBarcode} disabled={disabled||barcodePending} />
+                   {barcodeDecoded && (productRead.state === "error" || (productRead.state === "ready" && !productChoices.length)) && (
+                     <Pressable accessibilityRole="button" accessibilityLabel="Browse products without barcode" style={styles.option}
+                       onPress={() => {
+diff --git a/scripts/assess-private-pilot-evidence.mjs b/scripts/assess-private-pilot-evidence.mjs
+index 2cd5956c..15b5e05e 100644
+--- a/scripts/assess-private-pilot-evidence.mjs
++++ b/scripts/assess-private-pilot-evidence.mjs
+@@ -536,7 +536,7 @@ export const reviewProfiles=Object.freeze({
+     nativeSources:["lib/supabase.ts","lib/storeListingPhoto.ts","lib/photoStorageReceiptCapture.ts","lib/photoStorageReceiptCode.ts","lib/photoUploadTransport.ts"],
+     device:["modernStructuredStorageCodeObserved","genericStorageFailureStillUnclassified","privateScopedReceiptRetainedDraft"],
+   },
+-  markedModelLedgerDiagnostic:{features:["markedModelLedgerDiagnostic"],groups:[],suites:["markedModelLedgerOn","markedModelLedgerGuidanceOff","markedModelLedgerDiagnosticOff","webkitMarkedModelLedgerOn","webkitMarkedModelLedgerGuidanceOff","webkitMarkedModelLedgerDiagnosticOff"],nativeSources:["app/(tabs)/upload.tsx","components/RecognitionFeedbackAction.tsx","components/FeedbackLedger.tsx","hooks/LedgerEntryContext.tsx","lib/recognitionDiagnosticLedger.ts"],device:["physicalMarkedModelLedgerOutcome","physicalMarkedModelLedgerPrivacyAndOff"],nativeDevice:["nativeVisionSwiftCompiledAndLinked","nativeVisionModuleInstalled"]},
++  markedModelLedgerDiagnostic:{features:["markedModelLedgerDiagnostic"],groups:[],suites:["markedModelLedgerContact","webkitMarkedModelLedgerContact","markedModelLedgerOn","markedModelLedgerGuidanceOff","markedModelLedgerDiagnosticOff","webkitMarkedModelLedgerOn","webkitMarkedModelLedgerGuidanceOff","webkitMarkedModelLedgerDiagnosticOff"],nativeSources:["app/(tabs)/upload.tsx","components/RecognitionFeedbackAction.tsx","components/FeedbackLedger.tsx","hooks/LedgerEntryContext.tsx","lib/recognitionDiagnosticLedger.ts"],device:["physicalMarkedModelLedgerOutcome","physicalMarkedModelLedgerPrivacyAndOff"],nativeDevice:["nativeVisionSwiftCompiledAndLinked","nativeVisionModuleInstalled"]},
+   ledgerRecognitionDiagnostic:{
+     features:["ledgerRecognitionDiagnostic"],groups:[],suites:["studioLocalRecognitionDiagnosticLedgerOn","studioLocalRecognitionDiagnosticLedgerOff","studioBarcodeRecognitionDiagnosticLedger","stagingUploadDiagnosticOptionalLedger","ledgerSessionBoundary"],
+     nativeSources:["app/(tabs)/upload.tsx","components/RecognitionFeedbackAction.tsx","components/TaggedUploadFields.tsx","components/FeedbackLedger.tsx","hooks/LedgerEntryContext.tsx","lib/recognitionDiagnosticLedger.ts","lib/uploadDiagnosticLedger.ts"],
+@@ -812,7 +812,7 @@ const deviceInstructions=Object.freeze({
+   catalogAliasSelectedMakerAndOff:"Verify a different selected maker cannot inherit the same alias's product; explicit pick fills only optional product fields, keeps caption and image, and does not publish or create a source link. Verify an authorized flag-off comparison.",
+ 
+   physicalMarkedModelLedgerOutcome:"On an explicitly authorized disposable local reader, possible unconfirmed marked field yields fixed optional report, never the actual maker, model, raw words or score.",
+-  physicalMarkedModelLedgerPrivacyAndOff:"Verify include/remove/discard/send, changed photo or account retirement, guidance-off and diagnostic-off, original photo and caption unchanged; no automatic telemetry.",
++  physicalMarkedModelLedgerPrivacyAndOff:"Verify include/remove/discard/send, held-report contact retired on same-status replacement photo, fresh contact still opens, changed photo or account retirement, guidance-off and diagnostic-off, original photo and caption unchanged; no automatic telemetry.",
+   recognitionLedgerLocalOutcome:"On the exact private Staging browser or custom iPhone build, use a disposable fixture with an unrecognized or unavailable local label. The optional recognition report shows the fixed reader/outcome in a still-blank feedback form; no raw words or image are attached.",
+   recognitionLedgerExplicitPrivacy:"Confirm an explicit Include action, removable editable diagnostic text and a separate Send action. Before Send, no Ledger request is made. Verify ordinary blank shortcut, current signed-in account, posting surface, and privacy from another disposable viewer.",
+   recognitionLedgerNativeModuleAndOff:"Verify actual iPhone Vision and native barcode readers in the private build; exercise unreadable input, no exact match, unavailable, and feature-off behavior. Local paired source exports do not establish image recognition or authorization.",
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 753f58cd..902f90f5 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -26,7 +26,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(["starter-barbour","starter-barbour-off","starter-llbean","starter-llbean-off","starter-rei","starter-rei-off","starter-buck","starter-buck-off","starter-fjallraven","starter-fjallraven-off","starter-arc-atom","starter-arc-atom-off","starter-as-colour","starter-as-colour-off","starter-everlane","starter-everlane-off"].includes(clothingMode))return clothingMode;
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+  if(["llbean-manual","llbean-manual-off"].includes(knownBrandMode))return knownBrandMode;
+- if(knownBrandMode==="television-hisense"&&["on","guidance-off","diagnostic-off"].includes(markedModelLedgerMode))return "marked-model-ledger-"+markedModelLedgerMode;
++ if(knownBrandMode==="television-hisense"&&["on","guidance-off","diagnostic-off","contact"].includes(markedModelLedgerMode))return "marked-model-ledger-"+markedModelLedgerMode;
+  if(knownBrandMode==="arai-helmet-manual"&&["on","off"].includes(weakMakerGuidanceMode))return (weakMakerLedgerMode?"weak-maker-ledger-":"weak-maker-guidance-")+weakMakerGuidanceMode;
+  if(/^television-marked-(?:hisense-100qd6qf|sony-k65xr80|sony-k65xr80m2|samsung-qn77|lg-oled77)-(?:on|off)$/.test(knownBrandMode))return knownBrandMode;
+  if(/^monitor-marked-(?:dell-u2723qe|dell-u3223qe|benq-pd3220u|benq-ex3210u|viewsonic-xg321ug|viewsonic-vx2776)-(?:on|off)$/.test(knownBrandMode))return knownBrandMode;
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index f426bbcd..a8206ea5 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -564,6 +564,8 @@ const baseSuites = Object.freeze({
+   televisionSamsungCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-samsung"},
+   televisionLgCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-lg"},
+   televisionSonyCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-sony"},
++  markedModelLedgerContact:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-hisense",PENCHANT_SMOKE_MARKED_MODEL_GUIDANCE:"on",PENCHANT_SMOKE_LOCAL_WEB_LABEL_NO_MATCH_VIEWER:"1",PENCHANT_SMOKE_LEDGER_RECOGNITION_DIAGNOSTIC:"on",PENCHANT_SMOKE_MARKED_MODEL_LEDGER:"contact"},
++  webkitMarkedModelLedgerContact:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-hisense",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_MARKED_MODEL_GUIDANCE:"on",PENCHANT_SMOKE_LOCAL_WEB_LABEL_NO_MATCH_VIEWER:"1",PENCHANT_SMOKE_LEDGER_RECOGNITION_DIAGNOSTIC:"on",PENCHANT_SMOKE_MARKED_MODEL_LEDGER:"contact"},
+   markedModelLedgerOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-hisense",PENCHANT_SMOKE_MARKED_MODEL_GUIDANCE:"on",PENCHANT_SMOKE_LOCAL_WEB_LABEL_NO_MATCH_VIEWER:"1",PENCHANT_SMOKE_LEDGER_RECOGNITION_DIAGNOSTIC:"on",PENCHANT_SMOKE_MARKED_MODEL_LEDGER:"on"},
+   markedModelLedgerGuidanceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-hisense",PENCHANT_SMOKE_MARKED_MODEL_GUIDANCE:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL_NO_MATCH_VIEWER:"1",PENCHANT_SMOKE_LEDGER_RECOGNITION_DIAGNOSTIC:"on",PENCHANT_SMOKE_MARKED_MODEL_LEDGER:"guidance-off"},
+   markedModelLedgerDiagnosticOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"television-hisense",PENCHANT_SMOKE_MARKED_MODEL_GUIDANCE:"on",PENCHANT_SMOKE_LOCAL_WEB_LABEL_NO_MATCH_VIEWER:"1",PENCHANT_SMOKE_LEDGER_RECOGNITION_DIAGNOSTIC:"off",PENCHANT_SMOKE_MARKED_MODEL_LEDGER:"diagnostic-off"},
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index 0b162c3b..59d8ad0d 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -205,4 +205,4 @@ test("distinct television marker actual app endpoints cannot fall through to typ
+ 
+ test("Buck Mason distinct source on/off terminal endpoints",()=>{for(const officialPageMode of ["buck-mason-style","buck-mason-style-off"])assert.equal(requiredCreatorJourneyEndpoint(null,{clothingMode:"starter-buck",officialPageMode}),officialPageMode);});
+ 
+-test("marked model private diagnostic journeys have independent terminal identities",()=>{for(const mode of ["on","guidance-off","diagnostic-off"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode:"television-hisense",markedModelLedgerMode:mode}),"marked-model-ledger-"+mode);});
++test("marked model private diagnostic journeys have independent terminal identities",()=>{for(const mode of ["on","guidance-off","diagnostic-off","contact"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode:"television-hisense",markedModelLedgerMode:mode}),"marked-model-ledger-"+mode);});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index dafc7642..c41bea11 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -20757,7 +20757,7 @@ test(discoveryPhotoRecovery
+             };
+             if(markedModelLedgerMode){
+               assert.equal(knownBrandMode,"television-hisense");
+-              assert.ok(["on","guidance-off","diagnostic-off"].includes(markedModelLedgerMode));
++              assert.ok(["on","guidance-off","diagnostic-off","contact"].includes(markedModelLedgerMode));
+               assert.equal(guideMode,markedModelLedgerMode==="guidance-off"?"off":"on");
+               assert.equal(diagnosticEnabled,markedModelLedgerMode!=="diagnostic-off");
+               modelLedgerDb=await openFeedbackLedgerFixture();testContext.after(()=>modelLedgerDb.close());
+@@ -20793,6 +20793,21 @@ test(discoveryPhotoRecovery
+             assert.ok(receipt.some(l=>l.text===maker.toUpperCase()&&l.confidence>=.85));assert.ok(receipt.some(l=>l.text==="MODEL NO. "+model&&l.confidence>=.85));
+             if(guideMode==="on")await guide.waitFor();else assert.equal(await guide.count(),0);
+             await checkUnchanged();
++            if(markedModelLedgerMode==="contact"){
++              await report.scrollIntoViewIfNeeded();const before=await report.boundingBox();assert.ok(before);
++              await page.mouse.move(before.x+before.width/2,before.y+before.height/2);await page.mouse.down();
++              await read(original,"fixture-same-marked-status-new-photo.png");await guide.waitFor();await checkUnchanged();await report.scrollIntoViewIfNeeded();
++              await page.mouse.up();
++              // Delayed compatibility click from the retired press must not
++              // acquire the identical visible diagnostic on the new photo.
++              await report.evaluate(node=>node.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,detail:1})));
++              await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
++              assert.equal(await ledgerHeading.count(),0);assert.deepEqual([mints,sends],[0,0]);
++              // A fresh deliberate pointer contact on that same replacement
++              // receipt can still open the blank optional form.
++              await report.click();await ledgerHeading.waitFor();await visibleText(expectedLedgerLine).waitFor();assert.equal(await feedback.inputValue(),"");
++              await button("Close").press("Enter");await ledgerHeading.waitFor({state:"hidden"});await checkUnchanged();
++            }
+             if(markedModelLedgerMode){await ordinaryLedger();await diagnosticPreview(expectedLedgerLine,true);await checkUnchanged();}
+             const serial=await read(await raster([maker.toUpperCase(),"SERIAL NO. "+model]),"fixture-serial-only.png");
+             assert.ok(serial.some(l=>l.text.includes("SERIAL NO.")));await guide.waitFor({state:"hidden"});await checkUnchanged();
+diff --git a/scripts/test-optional-catalog-choice-contact.mjs b/scripts/test-optional-catalog-choice-contact.mjs
+index 3ba4ca94..cde8a9e6 100644
+--- a/scripts/test-optional-catalog-choice-contact.mjs
++++ b/scripts/test-optional-catalog-choice-contact.mjs
+@@ -125,3 +125,18 @@ test("reusable draft contact preserves the retired credential and exact control
+  f.begin(b,"save");assert.equal(f.claim(b,"native","save"),true);
+  f.show(a,false);assert.equal(f.claim(a,"keyboard","save"),false);
+ });
++
++test("same fixed recognition status on a replacement receipt cannot inherit an earlier report press",()=>{
++ const f=createReusableDraftContact(),photoA={},photoB={};
++ f.show(photoA,true);assert.equal(f.begin(photoA),true);
++ f.retire(photoA);f.show(photoB,true);
++ assert.equal(f.claim(photoA,"web-physical"),false);
++ assert.equal(f.claim(photoB,"web-physical"),false);
++ assert.equal(f.claim(photoB,"native"),false);
++ assert.equal(f.begin(photoB),true);
++ assert.equal(f.claim(photoB,"web-physical"),true); // open, not submit
++ assert.equal(f.claim(photoB,"web-physical"),false);
++ assert.equal(f.claim(photoB,"keyboard"),true); // intentional reopen after discard
++ assert.equal(f.begin(photoB),true);f.cancelContact();
++ assert.equal(f.claim(photoB,"web-physical"),false);
++});

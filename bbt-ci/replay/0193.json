@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 356,
+    "name": "Verify Retire held private recognition report contacts on changed receipts",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/recognition-ledger-receipt-contact\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"dd6868b1dd82a709e0cbfb346d1526ef38d8c7c7\" and m[\"baseSource\"]==\"176dbd86c3244417b325551c30c18f0730a16f83\"\nassert m[\"baseOverlaySha256\"]==\"660f89d0fb3e1b20811737ef474eb7facf86cf29fd0e98898bffa374fcebeb36\"\nassert len(m[\"files\"])==11 and sha(patch)==m[\"patchSha256\"]==\"4c804ab83b5a28ffaf538a78a49bcf8e27621e5266ea812636a856406384963d\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact Retire held private recognition report contacts on changed receipts overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "b0c0c2553960a6aaa11dc3a4cd877c7a6b8d0b801e8e42ae462cd716cf5400dd"
+  }
+]

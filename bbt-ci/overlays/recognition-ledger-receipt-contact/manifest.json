@@ -1,0 +1,63 @@
+{
+  "sourceCommit": "dd6868b1dd82a709e0cbfb346d1526ef38d8c7c7",
+  "baseSource": "176dbd86c3244417b325551c30c18f0730a16f83",
+  "baseOverlaySha256": "660f89d0fb3e1b20811737ef474eb7facf86cf29fd0e98898bffa374fcebeb36",
+  "patchSha256": "4c804ab83b5a28ffaf538a78a49bcf8e27621e5266ea812636a856406384963d",
+  "files": [
+    {
+      "path": "components/LevisCareLabelReview.web.tsx",
+      "beforeSha256": "ec54c993aed69ae30bef3b47dd0f66d6ff979457ba617f2ce8d67149e7fab011",
+      "afterSha256": "aacf4ff9ef65f4f9c6267b0788e3d2b49fc65df80827776bbf2d915f61f97c60"
+    },
+    {
+      "path": "components/LocalNativeLabelReview.ios.tsx",
+      "beforeSha256": "d136404ffb26b86b927c5bd2ef5e29517f99a8917c9aa46b574d296e2e4f7609",
+      "afterSha256": "c3d3ab92214fd3133a82d2a313ebc9a140297c76a061b48495666d73fb1f43e6"
+    },
+    {
+      "path": "components/LocalWebLabelReview.web.tsx",
+      "beforeSha256": "7b3836a39e4d07736bf722f9bf4ea2297f8e8de1b9eb81f7d3b9331dad04cdd2",
+      "afterSha256": "08965b64d6b8c0fc5770122ebea10506e09e54384f3d0948c5bf5a30601ed6a4"
+    },
+    {
+      "path": "components/RecognitionFeedbackAction.tsx",
+      "beforeSha256": "183272b5d9aa813dda6f9ae5af4f81c5e2486e3793b1c7601cb9cdfabca5a51d",
+      "afterSha256": "553790a5559c436eb8abbc414e0c666056905ff234b426ac21439d76636bb366"
+    },
+    {
+      "path": "components/TaggedUploadFields.tsx",
+      "beforeSha256": "e762669575011dda723954e9b502b5f1dd6de54465a2f9d73071e0ac1d46437d",
+      "afterSha256": "a646881580c8b1cea5c3e00676b951d205a61270e5cfc249fb4b310cbef68bb4"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "fbbf7b983405df124e54eeab61a8a27147dae76fec17d88c166c07fb6716be20",
+      "afterSha256": "8690400b22b2f9f84b76aa39247f74c0812217cb86f333c9e9fc2a4987105466"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "b6e35581cb7eb27d28171957e47e36dd80509b21ae43bc7228cb923006a1d9ec",
+      "afterSha256": "17a13ed1a6edc94dc41fb0745aae094d2c32baaffba629e20471ea33b761e015"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "22de3baae82a16c99e32097fac6cecd94d1be1055b5a61f43c78e0571f8969de",
+      "afterSha256": "c59caa83ad1ac43351348c313a553f0dd01b28e1713a3905cb61be60b4b41ecb"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "325901ff2aea7365f2ebd9966c6d6e0636bd96540997dbc5a2931ec12db4398a",
+      "afterSha256": "1ee9472bbeb345f0703115b8de94f7bbcd212378ad12120614403f49c562e838"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "7e98526152e181f2829d07a6d46955e1c5390fc0e386285969776bdb15de8130",
+      "afterSha256": "225a95148c54f832701209ee2c941f37c9c7d9614bf1f3a254286707d9c783af"
+    },
+    {
+      "path": "scripts/test-optional-catalog-choice-contact.mjs",
+      "beforeSha256": "a616231b65061fdea7027b5c47b0d56e5fca3857f94500d8e78b459a3eaf8102",
+      "afterSha256": "b4231572d72e749bbf74da47c42e20ae21fae949847b84b914066cf5278f54c9"
+    }
+  ]
+}

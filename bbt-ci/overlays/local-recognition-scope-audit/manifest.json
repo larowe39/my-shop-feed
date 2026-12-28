@@ -1,0 +1,18 @@
+{
+  "sourceCommit": "7492faef7ae8a892bf016e82eb460be34490bd84",
+  "baseSource": "dd6868b1dd82a709e0cbfb346d1526ef38d8c7c7",
+  "baseOverlaySha256": "4c804ab83b5a28ffaf538a78a49bcf8e27621e5266ea812636a856406384963d",
+  "patchSha256": "2e04c51155d9413aa36e75e2a75b8f76d600b0fb0c5190114feeb6b921c982a0",
+  "files": [
+    {
+      "path": "scripts/report-local-recognition-scope.mjs",
+      "beforeSha256": null,
+      "afterSha256": "b63fdd960f8a0da6c2dcff7ed2f3f38e9d5cb70bffac85c9821856c6e5ef4ba4"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": null,
+      "afterSha256": "0b1f727eb675d6741f8e32018330b3f48f84fa95c6fda1294388f3fb1c9ce5b8"
+    }
+  ]
+}
