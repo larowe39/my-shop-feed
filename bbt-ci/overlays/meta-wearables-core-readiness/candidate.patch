@@ -1,0 +1,655 @@
+diff --git a/catalog-data/electronics/meta.json b/catalog-data/electronics/meta.json
+index 8298ef9..57c0c52 100644
+--- a/catalog-data/electronics/meta.json
++++ b/catalog-data/electronics/meta.json
+@@ -6,7 +6,7 @@
+     "slug": "meta",
+     "name": "Meta",
+     "websiteUrl": "https://www.meta.com",
+-    "description": "Meta Quest VR"
++    "description": "Meta VR and smart eyewear"
+   },
+   "families": [
+     {
+@@ -16,6 +16,14 @@
+         "gaming",
+         "consoles"
+       ]
++    },
++    {
++      "slug": "smart-eyewear",
++      "name": "Smart Eyewear",
++      "subcategoryPath": [
++        "wearables",
++        "smart-glasses"
++      ]
+     }
+   ],
+   "products": [
+@@ -70,10 +78,10 @@
+     {
+       "slug": "meta-ray-ban-stories",
+       "name": "Ray-Ban Meta",
+-      "family": "quest",
++      "family": "smart-eyewear",
+       "subcategoryPath": [
+-        "audio",
+-        "headphones"
++        "wearables",
++        "smart-glasses"
+       ],
+       "modelNumber": "Ray-Ban Meta",
+       "releaseYear": 2023,
+@@ -82,6 +90,66 @@
+         "Meta Ray-Ban"
+       ],
+       "variants": []
++    },
++    {
++      "slug": "meta-ray-ban-meta-gen-2",
++      "name": "Ray-Ban Meta (Gen 2)",
++      "family": "smart-eyewear",
++      "subcategoryPath": [
++        "wearables",
++        "smart-glasses"
++      ],
++      "releaseYear": 2025,
++      "status": "active",
++      "aliases": [],
++      "variants": [],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.meta.com/ai-glasses/ray-ban-meta-gen-2/",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      }
++    },
++    {
++      "slug": "meta-ray-ban-meta-gen-3",
++      "name": "Ray-Ban Meta (Gen 3)",
++      "family": "smart-eyewear",
++      "subcategoryPath": [
++        "wearables",
++        "smart-glasses"
++      ],
++      "releaseYear": 2026,
++      "status": "active",
++      "aliases": [],
++      "variants": [],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://about.fb.com/news/2026/09/introducing-ray-ban-meta-audio-glasses-new-styles-plus-muse/",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      }
++    },
++    {
++      "slug": "meta-ray-ban-meta-audio",
++      "name": "Ray-Ban Meta Audio",
++      "family": "smart-eyewear",
++      "subcategoryPath": [
++        "wearables",
++        "smart-glasses"
++      ],
++      "releaseYear": 2026,
++      "status": "active",
++      "aliases": [],
++      "variants": [],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.meta.com/ai-glasses/ray-ban-meta-audio/",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      }
+     }
+   ]
+ }
+diff --git a/catalog-data/taxonomy.json b/catalog-data/taxonomy.json
+index 72f4f99..032f8c3 100644
+--- a/catalog-data/taxonomy.json
++++ b/catalog-data/taxonomy.json
+@@ -91,6 +91,14 @@
+             { "slug": "gaming-keyboards", "name": "Keyboards", "sortOrder": 53 },
+             { "slug": "gaming-mice", "name": "Mice", "sortOrder": 54 }
+           ]
++        },
++        {
++          "slug": "wearables",
++          "name": "Wearables",
++          "sortOrder": 60,
++          "subcategories": [
++            { "slug": "smart-glasses", "name": "Smart Glasses", "sortOrder": 61 }
++          ]
+         }
+       ]
+     },
+diff --git a/docs/reviewed-meta-smart-eyewear.md b/docs/reviewed-meta-smart-eyewear.md
+new file mode 100644
+index 0000000..6dddc64
+--- /dev/null
++++ b/docs/reviewed-meta-smart-eyewear.md
+@@ -0,0 +1,31 @@
++# Smart eyewear catalog identity review (2026-12-28)
++
++The 2021 Ray-Ban Stories and 2023 Ray-Ban Meta smart glasses are
++distinct generations, not interchangeable names:
++- https://about.fb.com/news/2021/09/introducing-ray-ban-stories-smart-glasses/
++- https://about.fb.com/news/2023/09/new-ray-ban-meta-smart-glasses/
++
++The legacy slug meta-ray-ban-stories is titled Ray-Ban Meta and has
++a 2023 release year. No canonical identity can be settled from this
++contradiction. Preserve its slug, marketed label, model field and
++source-unreviewed status; move only its local taxonomy from headphones
++/ Quest to Wearables / Smart Glasses. No legacy generation or camera
++specification is inferred. Do not introduce separate Stories or Gen 1
++rows until the legacy identity and references have been reviewed.
++
++Three distinct newer named manufacturer families are reviewed:
++Ray-Ban Meta (Gen 2), Ray-Ban Meta (Gen 3), and Ray-Ban Meta Audio.
++The official generation-level pages and the dated manufacturer family
++announcement identify them. They do not identify the owner's exact
++frame, lens, prescription, color, hardware SKU, barcode or generation
++merely from a picture. Audio is marketed separately from camera-enabled
++glasses. All three are eligible for explicit creator labels and the
++Wearables photo funnel, not automatic recognition or product-link
++offers. Ray-Ban ordinary sunglasses remain in Accessories / Eyewear.
++No image, personal data, provider or live database was accessed.
++
++The two-phase operator metadata worksheet previously pinned an older
++taxonomy and Fashion SQL, causing safe refusal after source expansion.
++Re-pinned the current 133 taxonomy paths and 110 exact reviewed Fashion
++facets, while preserving existing byte checks and read-only boundaries.
++Only synthetic local database rehearsals are permitted.
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index 2211ff2..a806375 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -28,6 +28,7 @@ import fujifilm from "../catalog-data/electronics/fujifilm.json" with {type:"jso
+ import keychron from "../catalog-data/electronics/keychron.json" with {type:"json"};
+ import razer from "../catalog-data/electronics/razer.json" with {type:"json"};
+ import logitech from "../catalog-data/electronics/logitech.json" with {type:"json"};
++import meta from "../catalog-data/electronics/meta.json" with {type:"json"};
+ import sigma from "../catalog-data/electronics/zz-batch-2/sigma.json" with {type:"json"};
+ import tamron from "../catalog-data/electronics/zz-batch-2/tamron.json" with {type:"json"};
+ import otterbox from "../catalog-data/electronics/otterbox.json" with {type:"json"};
+@@ -343,7 +344,7 @@ function automotiveFacet(identity:string,mode:CreatorAutomotiveMode):Facet|null|
+ }
+ 
+ const electronicsTaxonomy=taxonomy.categories.find(c=>c.slug==="electronics");
+-const electronicsDepartments=new Map(electronicsTaxonomy?.subcategories?.filter(d=>d.slug==="audio"||d.slug==="cameras"||d.slug==="phones"||d.slug==="televisions"||d.slug==="gaming"||d.slug==="computers"||d.slug==="printers-and-scanners").map(d=>[d.slug,d])??[]);
++const electronicsDepartments=new Map(electronicsTaxonomy?.subcategories?.filter(d=>d.slug==="audio"||d.slug==="cameras"||d.slug==="phones"||d.slug==="televisions"||d.slug==="gaming"||d.slug==="computers"||d.slug==="printers-and-scanners"||d.slug==="wearables").map(d=>[d.slug,d])??[]);
+ // The seven independently attested console parents are deliberately separate
+ // from unreviewed hardware, bundles and accessories. These are creator labels,
+ // not evidence that a photographed console is a specific SKU or configuration.
+@@ -407,9 +408,20 @@ const reviewedLensParents:Readonly<Record<string,readonly [string,string]>>=Obje
+   "sigma-16-28-f2-8-dg-dn-contemporary":["sigma","https://www.sigmaphoto.com/16-28mm-f2-8-dg-dn-c"],
+   "sigma-24-70-f2-8-dg-dn-ii-art":["sigma","https://www.sigmaphoto.com/24-70mm-f2-8-dg-dn-ii-a"],
+ });
+-const reviewedElectronicsMakers:typeof reviewedMakers=[jbl,sony,canon,nikon,fujifilm,sigma,tamron,keychron,razer,logitech,otterbox,bowers,klipsch,bangOlufsen,pioneerDj,hisense,tcl,samsung,lg,...reviewedGamingMakers,dell,benq,viewsonic,...reviewedPrinterMakers,...reviewedPianoMakers,...reviewedGuitarMakers];
++// Generation-level manufacturer families, not inferred frame/lens or camera.
++const reviewedMetaWearableParents:Readonly<Record<string,string>>=Object.freeze({
++  "meta-ray-ban-meta-gen-2":"https://www.meta.com/ai-glasses/ray-ban-meta-gen-2/",
++  "meta-ray-ban-meta-gen-3":"https://about.fb.com/news/2026/09/introducing-ray-ban-meta-audio-glasses-new-styles-plus-muse/",
++  "meta-ray-ban-meta-audio":"https://www.meta.com/ai-glasses/ray-ban-meta-audio/",
++});
++const reviewedElectronicsMakers:typeof reviewedMakers=[jbl,sony,canon,nikon,fujifilm,sigma,tamron,keychron,razer,logitech,meta,otterbox,bowers,klipsch,bangOlufsen,pioneerDj,hisense,tcl,samsung,lg,...reviewedGamingMakers,dell,benq,viewsonic,...reviewedPrinterMakers,...reviewedPianoMakers,...reviewedGuitarMakers];
+ for(const maker of reviewedElectronicsMakers)for(const p of maker.products){
+  const peripheralMaker=maker===keychron||maker===razer||maker===logitech;
++ if(maker===meta){
++  const expected=reviewedMetaWearableParents[p.slug],attested=meta.products.find(item=>item.slug===p.slug);
++  if(!expected||!attested||attested.source?.url!==expected||attested.source.scope!=="manufacturer-family-page"||attested.variants?.length!==0||p.subcategoryPath.join("/")!=="wearables/smart-glasses")continue;
++ }
++
+  if(peripheralMaker){
+   const exact=reviewedDesktopPeripherals[p.slug],attested=(maker===keychron?keychron:maker===razer?razer:logitech).products.find(item=>item.slug===p.slug);
+   if(!exact||maker.brand.slug!==exact[0]||!attested||attested.source?.url!==exact[1]||attested.source.scope!=="manufacturer-family-page"||attested.variants?.length!==0||p.subcategoryPath.join("/")!==exact[2])continue;
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index 2f666e0..00b0c38 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -948,6 +948,9 @@
+   {"brand":"meta","slug":"meta-quest-3","name":"Quest 3","model":"Quest 3","category":"electronics"},
+   {"brand":"meta","slug":"meta-quest-3s","name":"Quest 3S","model":"Quest 3S","category":"electronics"},
+   {"brand":"meta","slug":"meta-quest-pro","name":"Quest Pro","model":"Quest Pro","category":"electronics"},
++  {"brand":"meta","slug":"meta-ray-ban-meta-audio","name":"Ray-Ban Meta Audio","model":null,"category":"electronics"},
++  {"brand":"meta","slug":"meta-ray-ban-meta-gen-2","name":"Ray-Ban Meta (Gen 2)","model":null,"category":"electronics"},
++  {"brand":"meta","slug":"meta-ray-ban-meta-gen-3","name":"Ray-Ban Meta (Gen 3)","model":null,"category":"electronics"},
+   {"brand":"meta","slug":"meta-ray-ban-stories","name":"Ray-Ban Meta","model":"Ray-Ban Meta","category":"electronics"},
+   {"brand":"metabo-hpt","slug":"metabo-hpt-c10fch2","name":"C10FCH2 Compound Miter Saw","model":"C10FCH2","category":"automotive"},
+   {"brand":"metabo-hpt","slug":"metabo-hpt-c12rsh2","name":"C12RSH2 Sliding Compound Miter Saw","model":"C12RSH2","category":"automotive"},
+diff --git a/scripts/README-photo-led-core-review.md b/scripts/README-photo-led-core-review.md
+index 741cb1e..cd8512e 100644
+--- a/scripts/README-photo-led-core-review.md
++++ b/scripts/README-photo-led-core-review.md
+@@ -19,7 +19,7 @@ Do not paste credentials, request URLs, user IDs, photos, feedback or server log
+    shapes (the first summary must report catalogPhaseShapeReportedReady true), use `scripts/staging/read-photo-led-core-catalog.sql`.
+    It reads public catalog metadata and aggregate code counts only. One JSON
+    result counts direct/variant barcode coverage and collisions, exact
+-   reviewed Fashion identities, and 118 exact taxonomy paths (including Computers / Monitors, Television Models, six Home Improvement
++   reviewed Fashion identities, and 133 exact taxonomy paths (including Wearables / Smart Glasses, Computers / Monitors, Television Models, six Home Improvement
+    leaves and depth-three paths). No public post, user, storage object or feedback row
+    is read. Interpret the result locally with:
+    `cmd /d /c "node scripts/photo-led-core-review.mjs summarize catalog < core-catalog-receipt.json"`.
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index a3d1a22..18aaa69 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -23,7 +23,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+  if(["llbean-manual","llbean-manual-off"].includes(knownBrandMode))return knownBrandMode;
+  if(knownBrandMode==="arai-helmet-manual"&&["on","off"].includes(weakMakerGuidanceMode))return (weakMakerLedgerMode?"weak-maker-ledger-":"weak-maker-guidance-")+weakMakerGuidanceMode;
+- if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed","gaming-nintendo-source","gaming-microsoft-source","gaming-valve-source","monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office","tent-printed-on","tent-printed-off","tent-coleman","tent-msr","tent-coleman-source","tent-msr-source","lens-tamron-source","lens-sigma-off","peripheral-keychron-marked-on","peripheral-keychron-marked-off","peripheral-razer-marked-on","peripheral-razer-marked-off","peripheral-keychron-source","peripheral-razer-off","peripheral-logitech-source","peripheral-logitech-off","peripheral-logitech-prefix-legacy-off","cycling-trek","cycling-canyon","cycling-canyon-source","guitar-fender","guitar-ibanez","guitar-fender-source","guitar-ibanez-source","piano-roland","piano-korg","piano-roland-source","piano-korg-source","piano-roland-30x-marked-on","piano-roland-30x-marked-off","piano-roland-90x-marked-on","piano-roland-90x-marked-off","printer-creality","printer-anycubic","printer-elegoo","printer-prusa","printer-creality-source","printer-anycubic-source","printer-elegoo-source","printer-prusa-source","printer-creality-marked-on","printer-creality-marked-off","printer-anycubic-marked-on","printer-anycubic-marked-off","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-cycling-word-on","redbull-cycling-word-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
++ if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed","gaming-nintendo-source","gaming-microsoft-source","gaming-valve-source","monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office","tent-printed-on","tent-printed-off","tent-coleman","tent-msr","tent-coleman-source","tent-msr-source","lens-tamron-source","lens-sigma-off","meta-wearable-audio","meta-wearable-gen3","peripheral-keychron-marked-on","peripheral-keychron-marked-off","peripheral-razer-marked-on","peripheral-razer-marked-off","peripheral-keychron-source","peripheral-razer-off","peripheral-logitech-source","peripheral-logitech-off","peripheral-logitech-prefix-legacy-off","cycling-trek","cycling-canyon","cycling-canyon-source","guitar-fender","guitar-ibanez","guitar-fender-source","guitar-ibanez-source","piano-roland","piano-korg","piano-roland-source","piano-korg-source","piano-roland-30x-marked-on","piano-roland-30x-marked-off","piano-roland-90x-marked-on","piano-roland-90x-marked-off","printer-creality","printer-anycubic","printer-elegoo","printer-prusa","printer-creality-source","printer-anycubic-source","printer-elegoo-source","printer-prusa-source","printer-creality-marked-on","printer-creality-marked-off","printer-anycubic-marked-on","printer-anycubic-marked-off","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-cycling-word-on","redbull-cycling-word-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"){
+   if(["mitutoyo-legacy","mitutoyo-legacy-off","starrett-manual","starrett-manual-off"].includes(knownBrandMode))return knownBrandMode;
+   if(["mitutoyo-model-on","mitutoyo-model-off","stanley-model-on","stanley-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index 0ff4370..d19534f 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "04c456d472912348d9f215ef9a58f87773790128ff303e701fa7215b8c1b2607",
+-  "starterSha256": "1002a9a117f8643657ba5fafe89235d8d45ed674b8c48598beac19a6064f5b64",
++  "manifestSha256": "c98bf651aecdd71a2047f5633d44a0906d8641bd6f88ddf0b5c990058a0f2165",
++  "starterSha256": "6d510471cd3e4b7652e4e706969ed70c30b4cf161c357d38d61ea36b18e344a4",
+   "manifest": {
+     "files": 280,
+     "brands": 274,
+-    "products": 1720,
+-    "sourceBackedProducts": 729,
++    "products": 1723,
++    "sourceBackedProducts": 732,
+     "directCodeProducts": 30,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+     "brands": 274,
+-    "products": 1720,
++    "products": 1723,
+     "directCodeProducts": 30,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1591,
++    "noSupportedCodes": 1594,
+     "globallySuggestible": 30,
+     "globallySuggestibleWithVariantIndexes": 129,
+     "suggestibleWithinBrand": 129,
+@@ -61,10 +61,10 @@
+       },
+       {
+         "category": "electronics",
+-        "products": 641,
++        "products": 644,
+         "directCodeProducts": 0,
+         "variantOnlyProducts": 12,
+-        "noSupportedCodes": 629,
++        "noSupportedCodes": 632,
+         "globallySuggestible": 0,
+         "globallySuggestibleWithVariantIndexes": 12,
+         "suggestibleWithinBrand": 12
+diff --git a/scripts/photo-led-core-review.mjs b/scripts/photo-led-core-review.mjs
+index 3f78794..bba655b 100644
+--- a/scripts/photo-led-core-review.mjs
++++ b/scripts/photo-led-core-review.mjs
+@@ -19,9 +19,9 @@ const schemaProbes=Object.freeze([
+ const catalogProbes=Object.freeze([
+  ["directBarcode","scripts/staging-photo-barcode-readiness.sql","6dd5a0befabeced6d19389dd0db4f758a29132995190dd4e610d8e396c39553b"],
+  ["variantBarcode","scripts/staging-variant-barcode-readiness.sql","8a9ee3dc3e5d74ffcd9fcaaf13435fd0de6f43bd71c5d7c3cae29c0201c0e275"],
+- ["fashion","scripts/staging/read-reviewed-fashion-catalog-readiness.sql","be1d7a16bda07ff2bdc18fd6711b781cba7f5ab6ab78b2d87a8e594f07ea3a2e"],
++ ["fashion","scripts/staging/read-reviewed-fashion-catalog-readiness.sql","44bc19154a3b78de59009b64e344df2b2c8eda9257bbfcb49a6819293ad47eab"],
+ ].map(Object.freeze));
+-const taxonomyPath="catalog-data/taxonomy.json",taxonomySha="5b28f51efa712de845c0e300e4b7611c74ee3c52ce22e712ab7bb05047767c9d";
++const taxonomyPath="catalog-data/taxonomy.json",taxonomySha="63f0f1f21c6e2ebd36fba4e3df91655a351da4f64777a50980da2cd0f527db51";
+ const sourceRead=path=>readFileSync(new URL("../"+path,import.meta.url));
+ const flags=["projectVerified","functionalAuthorizationVerified","physicalDeviceVerified","deploymentAuthorized"];
+ const noAttestations=()=>Object.fromEntries(flags.map(k=>[k,false]));
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 42115e0..f921b46 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -404,6 +404,8 @@ const baseSuites = Object.freeze({
+   webkitRazerPeripheralCreatorViewerSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"peripheral-razer-off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   logitechPeripheralCreatorViewerSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"peripheral-logitech-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"peripheral-source"},
+   webkitLogitechPeripheralCreatorViewerSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"peripheral-logitech-off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  metaAudioWearableCreatorViewerNoSource:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"meta-wearable-audio",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"peripheral-source"},
++  webkitMetaGen3WearableCreatorViewerNoSource:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"meta-wearable-gen3",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   webkitLogitechPeripheralCreatorViewerPrefixLegacyOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"peripheral-logitech-prefix-legacy-off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   tamronLensCreatorViewerSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"lens-tamron-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"lens-source"},
+   webkitSigmaLensCreatorViewerSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"lens-sigma-off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+diff --git a/scripts/staging/read-all-reviewed-parent-metadata.sql b/scripts/staging/read-all-reviewed-parent-metadata.sql
+index ece61a7..3579961 100644
+--- a/scripts/staging/read-all-reviewed-parent-metadata.sql
++++ b/scripts/staging/read-all-reviewed-parent-metadata.sql
+@@ -1,5 +1,5 @@
+ -- Generated from exact checked-in manufacturer-backed parent metadata.
+--- Reviewed parent projection SHA-256: 814163601f275e88fce68070ca5e4986d1f1ab0847ad4cf5b1856109ce2bd33b
++-- Reviewed parent projection SHA-256: bf60e0e483bad27beaf3ae5689d0692712dd8ffa76e311d9f855f8755d74c17b
+ -- Designated Staging SQL editor only after separate explicit approval.
+ -- One bounded, read-only receipt across all reviewed parents, not a rollout.
+ -- No photo, account, feedback, variant, barcode, source URL or retailer traffic checks.
+@@ -424,6 +424,9 @@ with recursive expected(product_slug,product_name,brand_slug,brand_name,category
+  ('makita-xsh06z'::text,'LXT Circular Saw XSH06Z'::text,'makita'::text,'Makita'::text,'automotive'::text,'Automotive'::text,array['tools'::text,'circular-saws'::text]::text[],array['Tools'::text,'Circular Saws'::text]::text[],'lxt'::text,'LXT'::text,array['tools'::text]::text[],array['Tools'::text]::text[],'XSH06Z'::text,'active'::text),
+  ('makita-xt297t'::text,'LXT Drill and Impact Driver Combo Kit XT297T'::text,'makita'::text,'Makita'::text,'automotive'::text,'Automotive'::text,array['tools'::text,'tool-combo-kits'::text]::text[],array['Tools'::text,'Tool Combo Kits'::text]::text[],'lxt'::text,'LXT'::text,array['tools'::text]::text[],array['Tools'::text]::text[],'XT297T'::text,'active'::text),
+  ('matador-garage-door-insulation-kit'::text,'Garage Door Insulation Kit'::text,'matador'::text,'Matador'::text,'home'::text,'Home'::text,array['home-improvement'::text,'garage-door-insulation'::text]::text[],array['Home Improvement'::text,'Garage Door Insulation'::text]::text[],'garage-door-insulation'::text,'Garage Door Insulation'::text,array['home-improvement'::text,'garage-door-insulation'::text]::text[],array['Home Improvement'::text,'Garage Door Insulation'::text]::text[],null::text,'active'::text),
++ ('meta-ray-ban-meta-audio'::text,'Ray-Ban Meta Audio'::text,'meta'::text,'Meta'::text,'electronics'::text,'Electronics'::text,array['wearables'::text,'smart-glasses'::text]::text[],array['Wearables'::text,'Smart Glasses'::text]::text[],'smart-eyewear'::text,'Smart Eyewear'::text,array['wearables'::text,'smart-glasses'::text]::text[],array['Wearables'::text,'Smart Glasses'::text]::text[],null::text,'active'::text),
++ ('meta-ray-ban-meta-gen-2'::text,'Ray-Ban Meta (Gen 2)'::text,'meta'::text,'Meta'::text,'electronics'::text,'Electronics'::text,array['wearables'::text,'smart-glasses'::text]::text[],array['Wearables'::text,'Smart Glasses'::text]::text[],'smart-eyewear'::text,'Smart Eyewear'::text,array['wearables'::text,'smart-glasses'::text]::text[],array['Wearables'::text,'Smart Glasses'::text]::text[],null::text,'active'::text),
++ ('meta-ray-ban-meta-gen-3'::text,'Ray-Ban Meta (Gen 3)'::text,'meta'::text,'Meta'::text,'electronics'::text,'Electronics'::text,array['wearables'::text,'smart-glasses'::text]::text[],array['Wearables'::text,'Smart Glasses'::text]::text[],'smart-eyewear'::text,'Smart Eyewear'::text,array['wearables'::text,'smart-glasses'::text]::text[],array['Wearables'::text,'Smart Glasses'::text]::text[],null::text,'active'::text),
+  ('michelin-motorcycle-anakee-adventure'::text,'Anakee Adventure'::text,'michelin'::text,'Michelin'::text,'automotive'::text,'Automotive'::text,array['parts'::text,'motorcycle-tires'::text]::text[],array['Parts'::text,'Motorcycle tires'::text]::text[],'anakee'::text,'Anakee'::text,array['parts'::text,'motorcycle-tires'::text]::text[],array['Parts'::text,'Motorcycle tires'::text]::text[],null::text,'active'::text),
+  ('michelin-motorcycle-commander-iii-cruiser'::text,'Commander III Cruiser'::text,'michelin'::text,'Michelin'::text,'automotive'::text,'Automotive'::text,array['parts'::text,'motorcycle-tires'::text]::text[],array['Parts'::text,'Motorcycle tires'::text]::text[],'commander'::text,'Commander'::text,array['parts'::text,'motorcycle-tires'::text]::text[],array['Parts'::text,'Motorcycle tires'::text]::text[],null::text,'active'::text),
+  ('michelin-motorcycle-power-6'::text,'Power 6'::text,'michelin'::text,'Michelin'::text,'automotive'::text,'Automotive'::text,array['parts'::text,'motorcycle-tires'::text]::text[],array['Parts'::text,'Motorcycle tires'::text]::text[],'power'::text,'Power'::text,array['parts'::text,'motorcycle-tires'::text]::text[],array['Parts'::text,'Motorcycle tires'::text]::text[],null::text,'active'::text),
+@@ -774,9 +777,9 @@ with recursive expected(product_slug,product_name,brand_slug,brand_name,category
+  select outcome,count(*) as count from outcomes group by outcome
+ )
+ select jsonb_build_object('scope','manufacturer-reviewed parent metadata only; source, code, variant, photo and device proof separate',
+- 'expected_parent_projection_sha256','814163601f275e88fce68070ca5e4986d1f1ab0847ad4cf5b1856109ce2bd33b',
++ 'expected_parent_projection_sha256','bf60e0e483bad27beaf3ae5689d0692712dd8ffa76e311d9f855f8755d74c17b',
+  'expected_count',count(*),'exact_count',count(*) filter(where outcome='exact-reviewed-parent'),
+- 'all_expected_parent_metadata_present',count(*)=729 and bool_and(outcome='exact-reviewed-parent'),
++ 'all_expected_parent_metadata_present',count(*)=732 and bool_and(outcome='exact-reviewed-parent'),
+  'outcome_counts',(select jsonb_object_agg(outcome,count) from tally),
+  'apply_approved',false,'physical_device_tested',false,'source_url_checked',false,'variant_or_code_checked',false,
+  'rows',jsonb_agg(to_jsonb(outcomes) order by product_slug)) as all_reviewed_parent_metadata
+diff --git a/scripts/staging/read-photo-led-core-catalog.sql b/scripts/staging/read-photo-led-core-catalog.sql
+index 63e91d6..a7a7323 100644
+--- a/scripts/staging/read-photo-led-core-catalog.sql
++++ b/scripts/staging/read-photo-led-core-catalog.sql
+@@ -168,6 +168,12 @@ with expected(brand_slug,brand_name,product_slug,product_name,model_number,path,
+   ('dickies','Dickies','dickies-womens-574-original-work-shirt','Women''s 574 Original Work Shirt',null::text,'apparel/shirts','women','shirts'),
+   ('dickies','Dickies','dickies-womens-874-work-pants','Women''s 874 Work Pants',null::text,'apparel/pants','women','pants'),
+   ('dickies','Dickies','dickies-womens-unlined-eisenhower-jacket','Women''s Unlined Eisenhower Jacket',null::text,'outerwear','women','outerwear'),
++  ('everlane','Everlane','everlane-mens-bedford-cord-coaches-jacket-deep-taupe','Bedford Cord Coaches Jacket (Deep Taupe)',null::text,'outerwear','men','outerwear'),
++  ('everlane','Everlane','everlane-mens-classic-oxford-shirt-white-standard','The Classic Oxford Shirt (White, Standard)',null::text,'apparel/shirts','men','shirts'),
++  ('everlane','Everlane','everlane-mens-everyday-straight-fit-chino-olive-night','Everyday Straight-Fit Chino (Olive Night)',null::text,'apparel/pants','men','pants'),
++  ('everlane','Everlane','everlane-womens-boxy-oxford-white','The Boxy Oxford (White)',null::text,'apparel/shirts','women','shirts'),
++  ('everlane','Everlane','everlane-womens-organic-cotton-twill-field-jacket-beech','Organic Cotton Twill Field Jacket (Beech)',null::text,'outerwear','women','outerwear'),
++  ('everlane','Everlane','everlane-womens-utility-straight-leg-pant-black-26-5','The Utility Straight-Leg Pant (Black, 26.5-inch Inseam)',null::text,'apparel/pants','women','pants'),
+   ('fjallraven','Fjällräven','fjallraven-abisko-hike-shirt-ls-m','Abisko Hike Shirt LS M',null::text,'apparel/shirts','men','shirts'),
+   ('fjallraven','Fjällräven','fjallraven-abisko-hike-shirt-w','Abisko Hike Shirt W',null::text,'apparel/shirts','women','shirts'),
+   ('fjallraven','Fjällräven','fjallraven-greenland-jacket-m','Greenland Jacket M',null::text,'outerwear','men','outerwear'),
+@@ -248,7 +254,7 @@ with expected(brand_slug,brand_name,product_slug,product_name,model_number,path,
+ )
+ select jsonb_build_object('scope','exact public catalog metadata only, not user photo or device verification',
+  'expected_count',count(*),'exact_count',count(*) filter(where result='exact-reviewed-facet'),
+- 'reviewed_fashion_facets_present',count(*)=104 and bool_and(result='exact-reviewed-facet'),
++ 'reviewed_fashion_facets_present',count(*)=110 and bool_and(result='exact-reviewed-facet'),
+  'apply_approved',false,'physical_device_tested',false,
+  'rows',jsonb_agg(to_jsonb(outcome) order by brand_slug,product_slug)) as fashion_readiness from outcome
+ ) probe),
+@@ -261,6 +267,8 @@ with recursive expected(category_slug,category_name,slugs,names) as (
+  ('electronics','Electronics',array['audio','home-audio']::text[],array['Audio','Home Audio']::text[]),
+  ('electronics','Electronics',array['audio','smart-speakers']::text[],array['Audio','Smart Speakers']::text[]),
+  ('electronics','Electronics',array['audio','dj-equipment']::text[],array['Audio','DJ Equipment']::text[]),
++ ('electronics','Electronics',array['audio','digital-pianos']::text[],array['Audio','Digital Pianos']::text[]),
++ ('electronics','Electronics',array['audio','electric-guitars']::text[],array['Audio','Electric Guitars']::text[]),
+  ('electronics','Electronics',array['phones']::text[],array['Phones']::text[]),
+  ('electronics','Electronics',array['phones','phone-cases']::text[],array['Phones','Phone Cases']::text[]),
+  ('electronics','Electronics',array['televisions']::text[],array['Televisions']::text[]),
+@@ -269,6 +277,8 @@ with recursive expected(category_slug,category_name,slugs,names) as (
+  ('electronics','Electronics',array['computers','laptops']::text[],array['Computers','Laptops']::text[]),
+  ('electronics','Electronics',array['computers','tablets']::text[],array['Computers','Tablets']::text[]),
+  ('electronics','Electronics',array['computers','monitors']::text[],array['Computers','Monitors']::text[]),
++ ('electronics','Electronics',array['computers','keyboards']::text[],array['Computers','Keyboards']::text[]),
++ ('electronics','Electronics',array['computers','mice']::text[],array['Computers','Mice']::text[]),
+  ('electronics','Electronics',array['printers-and-scanners']::text[],array['Printers & Scanners']::text[]),
+  ('electronics','Electronics',array['printers-and-scanners','printing-supplies']::text[],array['Printers & Scanners','Printing Supplies']::text[]),
+  ('electronics','Electronics',array['printers-and-scanners','printing-supplies','ink-cartridges']::text[],array['Printers & Scanners','Printing Supplies','Ink Cartridges']::text[]),
+@@ -280,13 +290,19 @@ with recursive expected(category_slug,category_name,slugs,names) as (
+  ('electronics','Electronics',array['printers-and-scanners','printing-media','printing-films']::text[],array['Printers & Scanners','Printing Media','Printing Films']::text[]),
+  ('electronics','Electronics',array['printers-and-scanners','printing-media','printable-textiles']::text[],array['Printers & Scanners','Printing Media','Printable Textiles']::text[]),
+  ('electronics','Electronics',array['printers-and-scanners','printing-media','plotter-paper']::text[],array['Printers & Scanners','Printing Media','Plotter Paper']::text[]),
++ ('electronics','Electronics',array['printers-and-scanners','3d-printers']::text[],array['Printers & Scanners','3D Printers']::text[]),
+  ('electronics','Electronics',array['cameras']::text[],array['Cameras']::text[]),
+  ('electronics','Electronics',array['cameras','mirrorless']::text[],array['Cameras','Mirrorless']::text[]),
+  ('electronics','Electronics',array['cameras','dslr']::text[],array['Cameras','DSLR']::text[]),
+  ('electronics','Electronics',array['cameras','action-cameras']::text[],array['Cameras','Action Cameras']::text[]),
++ ('electronics','Electronics',array['cameras','lenses']::text[],array['Cameras','Lenses']::text[]),
+  ('electronics','Electronics',array['gaming']::text[],array['Gaming']::text[]),
+  ('electronics','Electronics',array['gaming','consoles']::text[],array['Gaming','Consoles']::text[]),
+  ('electronics','Electronics',array['gaming','gaming-accessories']::text[],array['Gaming','Accessories']::text[]),
++ ('electronics','Electronics',array['gaming','gaming-keyboards']::text[],array['Gaming','Keyboards']::text[]),
++ ('electronics','Electronics',array['gaming','gaming-mice']::text[],array['Gaming','Mice']::text[]),
++ ('electronics','Electronics',array['wearables']::text[],array['Wearables']::text[]),
++ ('electronics','Electronics',array['wearables','smart-glasses']::text[],array['Wearables','Smart Glasses']::text[]),
+  ('fashion','Fashion',array['apparel']::text[],array['Apparel']::text[]),
+  ('fashion','Fashion',array['apparel','shirts']::text[],array['Apparel','Shirts']::text[]),
+  ('fashion','Fashion',array['apparel','pants']::text[],array['Apparel','Pants']::text[]),
+@@ -319,6 +335,7 @@ with recursive expected(category_slug,category_name,slugs,names) as (
+  ('automotive','Automotive',array['tools','levels']::text[],array['Tools','Levels']::text[]),
+  ('automotive','Automotive',array['tools','squares']::text[],array['Tools','Squares']::text[]),
+  ('automotive','Automotive',array['tools','socket-sets']::text[],array['Tools','Socket Sets']::text[]),
++ ('automotive','Automotive',array['tools','multimeters']::text[],array['Tools','Multimeters']::text[]),
+  ('automotive','Automotive',array['car-care']::text[],array['Car Care']::text[]),
+  ('automotive','Automotive',array['riding-gear']::text[],array['Riding Gear']::text[]),
+  ('automotive','Automotive',array['riding-gear','motorcycle-helmets']::text[],array['Riding Gear','Motorcycle helmets']::text[]),
+@@ -352,6 +369,10 @@ with recursive expected(category_slug,category_name,slugs,names) as (
+  ('outdoors','Outdoors',array['fishing','spinning-reels']::text[],array['Fishing','Spinning Reels']::text[]),
+  ('outdoors','Outdoors',array['fishing','trolling-motors']::text[],array['Fishing','Trolling Motors']::text[]),
+  ('outdoors','Outdoors',array['fishing','fish-finders']::text[],array['Fishing','Fish Finders']::text[]),
++ ('outdoors','Outdoors',array['cycling']::text[],array['Cycling']::text[]),
++ ('outdoors','Outdoors',array['cycling','road-bikes']::text[],array['Cycling','Road Bikes']::text[]),
++ ('outdoors','Outdoors',array['cycling','gravel-bikes']::text[],array['Cycling','Gravel Bikes']::text[]),
++ ('outdoors','Outdoors',array['cycling','mountain-bikes']::text[],array['Cycling','Mountain Bikes']::text[]),
+  ('beauty','Beauty',array['skincare']::text[],array['Skincare']::text[]),
+  ('beauty','Beauty',array['fragrance']::text[],array['Fragrance']::text[]),
+  ('fitness','Fitness',array['training']::text[],array['Training']::text[]),
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index dead915..38be221 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -128,3 +128,5 @@ test("maker lens scenarios require exact creator-to-viewer endpoints",()=>{for(c
+ test("peripheral scenarios require exact creator-to-viewer endpoints",()=>{for(const knownBrandMode of ["peripheral-keychron-source","peripheral-razer-off","peripheral-logitech-source","peripheral-logitech-off","peripheral-logitech-prefix-legacy-off"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
+ 
+ test("marked peripheral OCR fixtures require exact on/off creator endpoints",()=>{for(const knownBrandMode of ["peripheral-keychron-marked-on","peripheral-keychron-marked-off","peripheral-razer-marked-on","peripheral-razer-marked-off"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
++
++test("smart eyewear routes require exact independent creator-viewer endpoints",()=>{for(const knownBrandMode of ["meta-wearable-audio","meta-wearable-gen3"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
+diff --git a/scripts/test-catalog-family-audit.mjs b/scripts/test-catalog-family-audit.mjs
+index a24499b..0cb1400 100644
+--- a/scripts/test-catalog-family-audit.mjs
++++ b/scripts/test-catalog-family-audit.mjs
+@@ -24,13 +24,14 @@ test("bad input never silently reports a clean catalog",()=>{
+  assert.throws(()=>auditCatalogFamilies({...load([p]),families:[f,f]}));
+  assert.throws(()=>auditCatalogFamilies({...load([p]),families:[]}));
+ });
+-test("repository source review tracks the remaining cross-department identity conflict exactly",()=>{
++test("repository source review has no family branch conflicts; legacy identity still unverified",()=>{
+  const catalog=loadAndValidateCatalogData(fileURLToPath(new URL("../catalog-data",import.meta.url)),normalizeCatalogText);
+  assert.deepEqual(catalog.errors,[]);
+  const result=auditCatalogFamilies(catalog);
+- assert.deepEqual(result.findings.map(p=>p.product).sort(),[
+-  "meta-ray-ban-stories"
+- ].sort());
++ assert.deepEqual(result.findings,[]);
++ const old=catalog.products.find(p=>p.slug==="meta-ray-ban-stories");
++ assert.equal(old.subcategoryKey,"electronics::wearables/smart-glasses");assert.equal(old.source,undefined);
++ assert.equal(old.name,"Ray-Ban Meta");
+  for(const slug of ["bose-home-speaker-500","lg-tone-free-fp9","tcl-nxtpaper-11","hp-omen-45l","lenovo-legion-go","marshall-stanmore-iii","nikon-d850","breitling-superocean-heritage","citizen-promaster-dive-ny0040-09e","citizen-promaster-diver-bn0150-28e","panerai-luminor-due-pam01248","the-north-face-base-camp-duffel-medium"]){
+   const p=catalog.products.find(p=>p.slug===slug);
+   const f=catalog.families.find(f=>f.slug===p.family&&f.brandSlug===p.brandSlug);
+diff --git a/scripts/test-catalog-identity-review.mjs b/scripts/test-catalog-identity-review.mjs
+index f211f1c..cabea6e 100644
+--- a/scripts/test-catalog-identity-review.mjs
++++ b/scripts/test-catalog-identity-review.mjs
+@@ -17,7 +17,7 @@ test("local identity review reports exact same maker aliases and shared model na
+ });
+ test("current local overlaps leave known CPU size and laptop family distinctions available",()=>{
+  const r=auditCatalogIdentityOverlaps(readRepositoryVisualCatalog());
+- assert.equal(r.applied,false);assert.equal(r.productCount,1720);
++ assert.equal(r.applied,false);assert.equal(r.productCount,1723);
+  assert.equal(r.aliasToTitle.length,1);assert.equal(r.aliasToTitle[0].brand,"logitech");
+  assert.deepEqual(r.aliasToTitle[0].products.map(p=>p.slug),["logitech-g-pro-x-superlight-2","logitech-pro-x-superlight-2"]);
+  assert.deepEqual(r.sameModel.map(g=>[g.brand,g.model]),[["apple","M2"],["apple","M4"],["dell","9440"]]);
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 3bccbca..d406d60 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -19370,6 +19370,23 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,model,{id:null,category:"outdoors",creatorDepartment:"Cycling",creatorLeaf:"Road Bikes",cyclingPeers:{sameMaker:alternate,otherMaker:wrongMaker,otherProduct:wrongModel},...(sourceOn?{url:expectedSource,sourceAttempt:true}:{})});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
++        if(["meta-wearable-audio","meta-wearable-gen3"].includes(knownBrandMode)){
++          const maker="Meta",model=knownBrandMode.endsWith("audio")?"Ray-Ban Meta Audio":"Ray-Ban Meta (Gen 3)",alternate="Ray-Ban Meta (Gen 2)";
++          const button=name=>page.getByRole("button",{name,exact:true}),denied=visibleText("No supported product label was recognized. Your photo and caption are unchanged.");
++          const original=await labelBytes(["WEEKEND","PHOTO WALK"]);await pickPhoto(original,"fixture-typed-smart-eyewear.png");await denied.waitFor();
++          assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);
++          await brand.fill(maker);await button("Brand suggestion: "+maker).press("Enter");
++          const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});
++          await search.fill("Original Wayfarer RB2140");await visibleText("No matching products for Meta. You can still post.").waitFor();
++          const choose=async name=>{await search.fill(name);await button("Product suggestion: "+name).press("Enter");await visibleText("Electronics · Filled from the product").waitFor();};
++          await choose(alternate);await button("Change selected product").press("Enter");await choose(model);
++          await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
++          const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
++          assert.equal(await link.inputValue(),"");assert.equal(await button("Add official product page").count(),0);
++          assert.equal(await caption.inputValue(),postTitle);assert.equal(await brand.inputValue(),maker);assert.equal(publishWrites,0);
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,model,{id:null,category:"electronics",creatorDepartment:"Wearables",creatorLeaf:"Smart Glasses"});
++          completeCreatorEndpoint(knownBrandMode);return;
++        }
+         if(["peripheral-keychron-marked-on","peripheral-keychron-marked-off","peripheral-razer-marked-on","peripheral-razer-marked-off"].includes(knownBrandMode)){
+           const on=knownBrandMode.endsWith("-on"),keyboard=knownBrandMode.startsWith("peripheral-keychron");
+           const maker=keyboard?"Keychron":"Razer",model=keyboard?"Q1 Pro":"Basilisk V3";
+diff --git a/scripts/test-photo-led-core-review.mjs b/scripts/test-photo-led-core-review.mjs
+index 4afab07..816ff66 100644
+--- a/scripts/test-photo-led-core-review.mjs
++++ b/scripts/test-photo-led-core-review.mjs
+@@ -21,7 +21,7 @@ test("two fixed offline phases are exact, byte-pinned and refuse tampered probe
+  for(const [phase,paths] of [["schema",["scripts/staging/read-optional-candidate-capabilities.sql","scripts/staging/read-private-ledger-owner-metadata.sql","scripts/staging/read-photo-upload-barcode-schema.sql","scripts/staging/read-photo-session-proof-readiness.sql","scripts/staging-photo-upload-readiness.sql","scripts/staging/read-private-collection-capabilities.sql","scripts/staging/read-owner-post-removal-shape.sql"]],["catalog",["scripts/staging-photo-barcode-readiness.sql","scripts/staging-variant-barcode-readiness.sql","scripts/staging/read-reviewed-fashion-catalog-readiness.sql","catalog-data/taxonomy.json"]]]){
+   for(const path of paths)assert.throws(()=>preparePhotoLedCoreReview(phase,p=>p===path?Buffer.concat([read(p),Buffer.from("\n")]):read(p)),/source changed/);
+  }
+- assert.throws(()=>preparePhotoLedCoreReview("apply"));assert.equal(coreTaxonomyPaths().length,118);assert.ok(coreTaxonomyPaths().some(r=>r.path.length===3));
++ assert.throws(()=>preparePhotoLedCoreReview("apply"));assert.equal(coreTaxonomyPaths().length,133);assert.ok(coreTaxonomyPaths().some(r=>r.path.length===3));
+  const home=coreTaxonomyPaths().filter(r=>r.category==="home"&&r.path[0]==="home-improvement").map(r=>r.path.join("/"));
+  assert.deepEqual(home,["home-improvement","home-improvement/garage-door-insulation","home-improvement/rigid-foam-insulation","home-improvement/garage-door-bottom-seals","home-improvement/garage-door-perimeter-seals","home-improvement/garage-door-thresholds","home-improvement/garage-door-openers"]);
+ });
+@@ -105,7 +105,7 @@ test("catalog phase checks every depth-three taxonomy path, reviewed fashion ros
+  create index catalog_product_variants_gtin_idx on catalog_product_variants(gtin);`);
+  let receipt=await parse(db,"catalog");let summary=summarizePhotoLedCoreReview("catalog",receipt);
+  assert.equal(summary.groups.length,4);assert.ok(summary.groups.every(g=>g.status==="reported-mismatch"));
+- assert.ok(flags.every(k=>summary[k]===false));assert.equal(groups(summary)["Canonical taxonomy path coverage"].counts.expected_paths,118);
++ assert.ok(flags.every(k=>summary[k]===false));assert.equal(groups(summary)["Canonical taxonomy path coverage"].counts.expected_paths,133);
+  const categoryIds=new Map(),paths=new Map();
+  for(const p of coreTaxonomyPaths()){
+   if(!categoryIds.has(p.category)){const r=await db.query("insert into catalog_categories(slug,name) values($1,$2) returning id",[p.category,p.categoryName]);categoryIds.set(p.category,r.rows[0].id);}
+@@ -121,7 +121,7 @@ test("catalog phase checks every depth-three taxonomy path, reviewed fashion ros
+  const prod=(await db.query("insert into catalog_products(slug,name,brand_id,subcategory_id,status,upc) values('fixture-coded','Synthetic coded parent',$1,$2,'active',$3) returning id",[brand,paths.get("electronics/printers-and-scanners/printing-supplies/ink-cartridges"),c1])).rows[0].id;
+  await db.query("insert into catalog_product_variants(product_id,upc) values($1,$2)",[prod,c2]);
+  receipt=await parse(db,"catalog");summary=summarizePhotoLedCoreReview("catalog",[{private_photo_led_core_review:receipt}]);
+- assert.equal(summary.matching,4);assert.equal(groups(summary)["Canonical taxonomy path coverage"].counts.exact_paths,118);
++ assert.equal(summary.matching,4);assert.equal(groups(summary)["Canonical taxonomy path coverage"].counts.exact_paths,133);
+  assert.equal(groups(summary)["Reviewed Fashion catalog"].exactCount,fashionReadinessRoster(readRepositoryVisualCatalog()).length);
+  assert.equal(groups(summary)["Direct barcode catalog coverage"].counts.distinct_products_with_an_unambiguous_direct_code,1);
+  assert.equal(groups(summary)["Variant barcode catalog coverage"].counts.variant_rows_with_codes,1);
+@@ -133,16 +133,25 @@ test("catalog phase checks every depth-three taxonomy path, reviewed fashion ros
+  assert.ok(tvPath);
+  await db.query("update catalog_subcategories set name='Drift' where id=$1",[tvPath]);
+  let televisionDrift=await parse(db,"catalog"),tvSummary=summarizePhotoLedCoreReview("catalog",televisionDrift);
+- assert.equal(groups(tvSummary)["Canonical taxonomy path coverage"].counts.exact_paths,117);
++ assert.equal(groups(tvSummary)["Canonical taxonomy path coverage"].counts.exact_paths,132);
+  assert.equal(groups(tvSummary)["Canonical taxonomy path coverage"].status,"reported-mismatch");
+  assert.throws(()=>summarizePhotoLedCoreReview("catalog",{...televisionDrift,probes:{...televisionDrift.probes,taxonomyPaths:{...televisionDrift.probes.taxonomyPaths,expected_paths:116,exact_paths:116}}}));
+  await db.query("update catalog_subcategories set name='Television Models' where id=$1",[tvPath]);
++ // Newly reviewed smart glasses must be a distinct Wearables path, not audio or gaming.
++ const glasses=paths.get("electronics/wearables/smart-glasses");assert.ok(glasses);
++ await db.query("insert into catalog_products(slug,name,brand_id,subcategory_id,status) values('fixture-glasses','Synthetic glasses parent',$1,$2,'active')",[brand,glasses]);
++ await db.query("update catalog_subcategories set name='Drift' where id=$1",[glasses]);
++ const glassesDrift=await parse(db,"catalog"),glassesSummary=summarizePhotoLedCoreReview("catalog",glassesDrift);
++ assert.equal(groups(glassesSummary)["Canonical taxonomy path coverage"].counts.exact_paths,132);
++ assert.equal(groups(glassesSummary)["Canonical taxonomy path coverage"].counts.active_products_outside_exact_paths,1);
++ assert.throws(()=>summarizePhotoLedCoreReview("catalog",{...glassesDrift,probes:{...glassesDrift.probes,taxonomyPaths:{...glassesDrift.probes.taxonomyPaths,expected_paths:131,exact_paths:131}}}));
++ await db.query("update catalog_subcategories set name='Smart Glasses' where id=$1",[glasses]);
+  // The distinct computer monitor leaf must be present and accurately named.
+  const monitorPath=paths.get("electronics/computers/monitors");assert.ok(monitorPath);
+  await db.query("insert into catalog_products(slug,name,brand_id,subcategory_id,status) values('fixture-monitor','Synthetic monitor parent',$1,$2,'active')",[brand,monitorPath]);
+  await db.query("update catalog_subcategories set name='Drift' where id=$1",[monitorPath]);
+  const monitorDrift=await parse(db,"catalog"),monitorSummary=summarizePhotoLedCoreReview("catalog",monitorDrift);
+- assert.equal(groups(monitorSummary)["Canonical taxonomy path coverage"].counts.exact_paths,117);
++ assert.equal(groups(monitorSummary)["Canonical taxonomy path coverage"].counts.exact_paths,132);
+  assert.equal(groups(monitorSummary)["Canonical taxonomy path coverage"].counts.active_products_outside_exact_paths,1);
+  assert.throws(()=>summarizePhotoLedCoreReview("catalog",{...monitorDrift,probes:{...monitorDrift.probes,taxonomyPaths:{...monitorDrift.probes.taxonomyPaths,expected_paths:117,exact_paths:117}}}));
+  await db.query("update catalog_subcategories set name='Monitors' where id=$1",[monitorPath]);
+@@ -152,7 +161,7 @@ test("catalog phase checks every depth-three taxonomy path, reviewed fashion ros
+  await db.query("insert into catalog_products(slug,name,brand_id,subcategory_id,status) values('fixture-new-home','Synthetic Home parent',$1,$2,'active')",[brand,openerPath]);
+  await db.query("update catalog_subcategories set name='Drift' where id=$1",[openerPath]);
+  let recent=await parse(db,"catalog"),recentSummary=summarizePhotoLedCoreReview("catalog",recent);
+- assert.equal(groups(recentSummary)["Canonical taxonomy path coverage"].counts.exact_paths,117);
++ assert.equal(groups(recentSummary)["Canonical taxonomy path coverage"].counts.exact_paths,132);
+  assert.equal(groups(recentSummary)["Canonical taxonomy path coverage"].counts.active_products_outside_exact_paths,1);
+  assert.throws(()=>summarizePhotoLedCoreReview("catalog",{...recent,probes:{...recent.probes,taxonomyPaths:{...recent.probes.taxonomyPaths,expected_paths:109,exact_paths:109}}}));
+  await db.query("update catalog_subcategories set name='Garage Door Openers' where id=$1",[openerPath]);
+@@ -164,7 +173,7 @@ test("catalog phase checks every depth-three taxonomy path, reviewed fashion ros
+  await db.query("update catalog_subcategories set name='Drift' where id=$1",[paths.get("electronics/printers-and-scanners/printing-supplies")]);
+  await db.query("insert into catalog_products(slug,name,brand_id,subcategory_id,status,upc) values('fixture-other','Other',$1,null,'active',$2)",[brand,c1]);
+  receipt=await parse(db,"catalog");summary=summarizePhotoLedCoreReview("catalog",receipt);
+- assert.ok(groups(summary)["Canonical taxonomy path coverage"].counts.exact_paths<118);
++ assert.ok(groups(summary)["Canonical taxonomy path coverage"].counts.exact_paths<133);
+  assert.ok(groups(summary)["Canonical taxonomy path coverage"].counts.active_products_outside_exact_paths>=2);
+  assert.equal(groups(summary)["Direct barcode catalog coverage"].status,"reported-mismatch");
+  assert.equal(groups(summary)["Variant barcode catalog coverage"].status,"reported-mismatch");
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index 104b246..c51c341 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1656,3 +1656,11 @@ test("selected-maker prefix browser route verifies the independent unranked WebK
+  assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,"1");assert.equal(env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES,undefined);
+  assert.equal(env.PENCHANT_SMOKE_LOCAL_WEB_LABEL,"1");assert.equal(env.PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY,"1");
+ });
++
++test("smart eyewear creator routes isolate source offer and browser with no inferred model",()=>{
++ for(const [name,mode,source,w] of [["metaAudioWearableCreatorViewerNoSource","meta-wearable-audio","peripheral-source",undefined],["webkitMetaGen3WearableCreatorViewerNoSource","meta-wearable-gen3",undefined,"1"]]){
++  const env=environmentForCheck({SUPABASE_ACCESS_TOKEN:"fixture-forbidden",EXPO_PUBLIC_SUPABASE_URL:"not-for-tests"},name);
++  assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);assert.equal(env.PENCHANT_SMOKE_KNOWN_PRINTED_BRAND,mode);
++  assert.equal(env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES,source);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,w);assert.equal(env.PENCHANT_SMOKE_LOCAL_WEB_LABEL,"1");assert.equal(env.PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY,"1");
++ }
++});
+diff --git a/scripts/test-reviewed-meta-smart-eyewear.mjs b/scripts/test-reviewed-meta-smart-eyewear.mjs
+new file mode 100644
+index 0000000..6478b80
+--- /dev/null
++++ b/scripts/test-reviewed-meta-smart-eyewear.mjs
+@@ -0,0 +1,42 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import meta from "../catalog-data/electronics/meta.json" with {type:"json"};
++import rayban from "../catalog-data/accessories/zz-batch-2/ray-ban.json" with {type:"json"};
++import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import {officialProductSource} from "../lib/officialProductSource.ts";
++import {creatorTaggedFitnessRows,creatorTaggedFitnessPhotos,chooseCreatorTaggedFitnessStep} from "../lib/creatorTaggedFitnessBrowse.ts";
++import {creatorLabelRelatedPhotos} from "../lib/creatorLabelRelatedPhotos.ts";
++import {rankUploadProductSuggestions,indexUploadStarterProducts} from "../lib/uploadProductSuggestionRank.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++const newer=meta.products.filter(p=>p.source?.type==="manufacturer"),starter=indexUploadStarterProducts(products);
++const fromStarter=r=>({id:null,key:r.slug,name:r.name,model:r.model,category:r.category});
++test("legacy Meta identity is not merged or asserted as either Stories or an exact generation",()=>{
++ assert.equal(meta.products.length,7);
++ const old=meta.products.find(p=>p.slug==="meta-ray-ban-stories");
++ assert.equal(old.name,"Ray-Ban Meta");assert.equal(old.modelNumber,"Ray-Ban Meta");assert.equal(old.releaseYear,2023);assert.equal(old.source,undefined);
++ assert.deepEqual(old.subcategoryPath,["wearables","smart-glasses"]);
++ assert.deepEqual(meta.products.filter(p=>p.family==="quest").map(p=>p.subcategoryPath),Array(3).fill(["gaming","consoles"]));
++ assert.deepEqual(newer.map(p=>p.name),["Ray-Ban Meta (Gen 2)","Ray-Ban Meta (Gen 3)","Ray-Ban Meta Audio"]);
++ assert.equal(rayban.category,"accessories");assert.ok(rayban.products.every(p=>p.subcategoryPath[0]==="eyewear"));
++ for(const p of newer){
++  assert.equal(p.source.market,"US");assert.equal(p.source.scope,"manufacturer-family-page");assert.deepEqual(p.variants,[]);assert.equal(p.modelNumber,undefined);
++  const row=fromStarter(products.find(r=>r.slug===p.slug));assert.equal(row.id,null);
++  assert.equal(officialProductSource({id:null,slug:"meta",name:"Meta"},row),null);
++  assert.equal(rankUploadProductSuggestions({brand:"meta",term:p.name,live:[],starter,fromStarter})[0].key,p.slug);
++  assert.equal(localAutomaticLabelPick([{text:"RAY-BAN META",confidence:.99},{text:p.name.toUpperCase(),confidence:.99}]),null);
++ }
++});
++const id=n=>"93720000-0000-4000-8000-"+String(n).padStart(12,"0");
++const photo=(n,product_label,extra={})=>({id:id(n),title:"Synthetic creator photo",brand:"Meta",product_label,category:"electronics",user_id:id(900),price:null,url:null,image_url:"https://fixture.invalid/photo-"+n+".jpg",catalog_product_id:null,catalog_variant_id:null,created_at:"2026-12-28T00:00:00Z",moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++test("only explicit reviewed wearables have exact creator photo funnel membership; ordinary and unknown remain separate",()=>{
++ const rowsIn=newer.map((p,i)=>photo(i+1,p.name)),bad=[photo(20,"Ray-Ban Meta"),photo(21,"Ray-Ban Stories"),photo(22,"Ray-Ban Meta (Gen 1)"),photo(23,"Quest 3"),photo(24,"Ray-Ban Meta (Gen 3) Wayfarer"),photo(25,"Ray-Ban Meta Audio",{brand:"Ray-Ban"}),photo(26,"Ray-Ban Meta (Gen 2)",{catalog_product_id:id(800)}),photo(27,"Ray-Ban Meta (Gen 2)",{moderation:{product_id:id(27),status:"approved",is_hidden:true,is_blurred:false}})];
++ const all=[...rowsIn,...bad],rows=creatorTaggedFitnessRows(all,new Set(all.map(p=>p.id)),new Map(),true,"electronics");
++ assert.deepEqual(rows.map(r=>r.photo.id),rowsIn.map(p=>p.id));
++ let chosen=chooseCreatorTaggedFitnessStep(rows,{},"wearables");chosen=chooseCreatorTaggedFitnessStep(rows,chosen,"smart-glasses");
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,chosen),rowsIn);
++ chosen=chooseCreatorTaggedFitnessStep(rows,chosen,"meta");chosen=chooseCreatorTaggedFitnessStep(rows,chosen,"meta-ray-ban-meta-gen-3");
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,chosen),[rowsIn[1]]);
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,{department:"gaming"}),[]);
++ const same=photo(30,"Ray-Ban Meta (Gen 3)");
++ assert.deepEqual(creatorLabelRelatedPhotos(rowsIn[1],[same,rowsIn[0],rowsIn[2],...bad],new Set(),()=>true,null,true,false,true),[same]);
++});

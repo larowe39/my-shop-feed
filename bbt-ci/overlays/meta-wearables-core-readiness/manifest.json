@@ -1,0 +1,103 @@
+{
+  "sourceCommit": "7a1f575f53e8300ba75b4af74fe906cad93fabc4",
+  "baseSource": "1395f544f96d7573cebbf12c3b5d6d85c062ddef",
+  "baseOverlaySha256": "522f55d593a529e42c0d9ea634a3cba8278488b24cd052f8f3b7917164066ea8",
+  "patchSha256": "ceb2a0834355c2c03d7b5beea59740a37e13f7234857fa4369ea9490987434e3",
+  "files": [
+    {
+      "path": "catalog-data/electronics/meta.json",
+      "beforeSha256": "3a3b392cd927523d295b6c3d5679fac779ca47af32764a24ec4d9ca630c92912",
+      "afterSha256": "1186990067706539d4d9ecc98e9daa76104e1ed74f6823af701cf4df2b99b47c"
+    },
+    {
+      "path": "catalog-data/taxonomy.json",
+      "beforeSha256": "95d5accb49d3e17d4eb73657968cec5bff9a373a7cec3a3c4d50ca3d5db25aa5",
+      "afterSha256": "63f0f1f21c6e2ebd36fba4e3df91655a351da4f64777a50980da2cd0f527db51"
+    },
+    {
+      "path": "docs/reviewed-meta-smart-eyewear.md",
+      "beforeSha256": null,
+      "afterSha256": "bcd683e7ba24cb80ea53f74590df2b1b6e38bd79687f4536e2c2168ee3f6038c"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "ca7dc3e6b9c8f8aee44cd036feab696c87eefee0802c147f7094491a02318916",
+      "afterSha256": "aa1e7469b069550e79a5ac8a45f387e1726a2c921db7ec17c6198e4a3da507a7"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "93e69dff04aa6f4c71649f95bf06afa1d34e45242402480024c6285f9167c2d1",
+      "afterSha256": "54a34183c81f5a8040b53e23d68d821171bf292082ef9bbc4dbae41f3e1c554a"
+    },
+    {
+      "path": "scripts/README-photo-led-core-review.md",
+      "beforeSha256": "e296bc3cea9a945434b40cbf9ff86d69c3934614851cacb9bfdb4f0ead55c9c8",
+      "afterSha256": "01dd7724fcfeee2e25b5fdd5f10127af6f0064acd1d566edd1daae47ac64592d"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "6f5a2ce5db6a4c1e6366471e4dc043cd75a0d969ecbc6834f88772b335d6e541",
+      "afterSha256": "d036a09a0237c800bd61507e61bcabe0c70443dccf0f0d2f750a709a4b7f983a"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "2269dd0036ab4acb10474969a43cbcf63ca83ed546ba9fb7348b619f8fcf9203",
+      "afterSha256": "af49fb7ee4809282b70ec0ad751dfd6e72ae30e7149cf3f3c6c24c506d05cf0a"
+    },
+    {
+      "path": "scripts/photo-led-core-review.mjs",
+      "beforeSha256": "4f8edd7ac188a048f04f0bf1e9b3f6bcb2cc4d9f1a07247f717d65c4431270e3",
+      "afterSha256": "8a2ee4ff861cc0507242c991ed6954bc550cd84c515ed5e2cba0f196d902f733"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "23d010dd9fd451cc14f9d3a0fe106ce05b791eed4140dc146bafdce6cd8014e5",
+      "afterSha256": "747d15ad7c85d74dc6b10a49fcea254ba396477f4a6a35d1f80eedf16d47ee10"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "0c9cb13d381834f445ec17c3e6e0312291ab79918cb02654f8aac4e08fef97b8",
+      "afterSha256": "8064ae225965c0766ad71c5f8485508ffe2cded234bbc7a6abe2cdb77a02aaa2"
+    },
+    {
+      "path": "scripts/staging/read-photo-led-core-catalog.sql",
+      "beforeSha256": "c57b96471c37ecf4224912c01790874bc2b13faf863c723927d265976705415c",
+      "afterSha256": "07a68fc73936b2a5617d1c511ef0fd6cadca023ebf3e680840363fe04e86040e"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "01100bc10981da82454f3b30e337617aff5d751cfffe9e55a1c6fd2d9b4a6b3d",
+      "afterSha256": "a23b852c1c005b8f4c9847ee486813dcc8c8aeabcbb77ed7c3bac810bd8ca6f7"
+    },
+    {
+      "path": "scripts/test-catalog-family-audit.mjs",
+      "beforeSha256": "5f4723c478a72efbbf4cc457ecc53052ae3e45bd06c34acedb717cb40844e05d",
+      "afterSha256": "62caca7617eca1f300d1afbed8afa85f766258139dd21cdc1d9f13e85508885c"
+    },
+    {
+      "path": "scripts/test-catalog-identity-review.mjs",
+      "beforeSha256": "9593502bec71586bcb1bdfca4cab15df65644f98f4efc50e54fe7308c8be0732",
+      "afterSha256": "b2530a05c5cb12d96dfcfa7e9932ab9fddee072424efe4ff874c6f185248e5a2"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "ab7b3c1e521b457aa8850bc24d299ef4c1970ea46e2e08df4a9dfaa232f57384",
+      "afterSha256": "6a943c35c119e5390008f32813ed4d941a3647a8cc8b23b13166b93885141243"
+    },
+    {
+      "path": "scripts/test-photo-led-core-review.mjs",
+      "beforeSha256": "831af9b7734920205f795353abe4da59abbb9f410c907ba74d361db45dd38c78",
+      "afterSha256": "091f2d111a97a85d3cf4f48682c37970e37dd5776b07e52faa4bce9e90ec60f6"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "6dceb01a336c49d9e914efe17934e06ab7be80d050f6bc5c3b250ec511ad981f",
+      "afterSha256": "ef7a2af748975d3c6e750e060981ccd0bc1871b5353c5fd51e23bae5a4d157cc"
+    },
+    {
+      "path": "scripts/test-reviewed-meta-smart-eyewear.mjs",
+      "beforeSha256": null,
+      "afterSha256": "8bc1df245854bc810c70a3f0a8e35907e1ca4b01a80b033459e1cefa87885cd5"
+    }
+  ]
+}
