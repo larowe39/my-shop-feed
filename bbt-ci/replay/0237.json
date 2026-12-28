@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 400,
+    "name": "Exact named Blackstone griddles and public outdoor cooking funnel",
+    "shell": "default",
+    "scriptSha256": "4130c672a36153867e460adeb001be133ec62a6b447deb5e5ddf96e26e51d922",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/blackstone-griddle-creator-funnel\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"45e4d7276eeaa926b9f9afd07b36c17a983eb5712d93613015f88596b754f767\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"d36099f3eece33990d73c8e4cdfcd9a7a9076606\" and m[\"baseSource\"]==\"bad9a8394c11d4ad47e0a020c295230a22f707e0\"\nassert m[\"baseOverlaySha256\"]==\"3b604bcdea2432a1e1f515db37502a0033a48a9dd2d5692a5dc85a8e51180e53\"\nassert len(m[\"files\"])==23 and sha(patch)==m[\"patchSha256\"]==\"666af4f9bab9e314bbe4b3bad4785faf5ef407528cca6499b203a9f3065f96a1\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Exact named Blackstone griddles and public outdoor cooking funnel.\")\nPYOVERLAY\n"
+  }
+]

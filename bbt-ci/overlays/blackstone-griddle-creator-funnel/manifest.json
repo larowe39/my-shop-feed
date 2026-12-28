@@ -1,0 +1,123 @@
+{
+  "sourceCommit": "d36099f3eece33990d73c8e4cdfcd9a7a9076606",
+  "baseSource": "bad9a8394c11d4ad47e0a020c295230a22f707e0",
+  "baseOverlaySha256": "3b604bcdea2432a1e1f515db37502a0033a48a9dd2d5692a5dc85a8e51180e53",
+  "patchSha256": "666af4f9bab9e314bbe4b3bad4785faf5ef407528cca6499b203a9f3065f96a1",
+  "files": [
+    {
+      "path": "app/category/[category].tsx",
+      "beforeSha256": "c552309b5f72c8f24e8154d0c0341980216523990d19e68d4af247744b98acff",
+      "afterSha256": "8e31664acca55fc138d5b0dec9da849c5f147226a1c86d2a70fcc693611c2776"
+    },
+    {
+      "path": "catalog-data/outdoors/blackstone.json",
+      "beforeSha256": null,
+      "afterSha256": "333837840cbc8f69a4ec22c6ff4e00477ba05bbb24acd8df6d99cda57e9f99d9"
+    },
+    {
+      "path": "catalog-data/taxonomy.json",
+      "beforeSha256": "010c4d2a5aaec2c4c44e8966eeb96e84334b79a81a0093c578b85903d17941a5",
+      "afterSha256": "b5ddc79a5cafc3e083991256c681a98b418193673dfeb8376f80ef8ca0170d32"
+    },
+    {
+      "path": "docs/reviewed-blackstone-griddle-parents.md",
+      "beforeSha256": null,
+      "afterSha256": "f963f9ac1212290ebee7f48eddb72a5182509330aeebd2fbd4e1425f6516817a"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "6b1262a22561fe5e1f41d181525c4592330b8ae15bd37fb5e190581443307ec1",
+      "afterSha256": "aa76e8fe3a3f480430a8dfd951b2d5f4baa066e9a6565a8aec5b779d65b965b5"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "41ec73566c982441f43bf5a6fb660e0601fa9b251d00f7b3a68e1600fc1bc5aa",
+      "afterSha256": "eec8e2e14c7b3c0ea24eff4e6921e56731be4ed162d2c00fe7b7e0c2348f4400"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "37fc728c3733b70a1b46c65e1095699723b5713f65864359aa3baaac0478222e",
+      "afterSha256": "78b09af3dd9933105906616ff324c086dc992f035e56470c1cdb820bfc62f217"
+    },
+    {
+      "path": "scripts/README-photo-led-core-review.md",
+      "beforeSha256": "f25f57095f71108eefcd4f2ecbdccff773b7a9e242a03492b60df7268ecdce7d",
+      "afterSha256": "f8c6e25d41630c21375b900d3cfe8a4f21655d9845267e515dda56d7ae86e13b"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "d20f04262d8ee514c265beca730a81182b2b1fc7e0b03cf931e65dffe19adfea",
+      "afterSha256": "4fefb6cda153ac0f7ca714e628c87e778205d6528d20733f5b6a544bc7bc186a"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "6789748ed688b4bc2aee057994f2b8782a4e6478a5d1175843c18133c38e8bc3",
+      "afterSha256": "691f8157c6cdc55f1983965a46d008de8ee1375a255943eebd03a403bbb66b6b"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "f0752016d62381e90a04e2fdf3bc447a6f54d1b70548aba4e4c590689d2866c4",
+      "afterSha256": "95531ad0c83fa53c9125707f7e0b67a25cafa652fb985108bf362e87714b1f78"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "d80cfc161d571dc41824530105f9693f7e10caa4c942aec942382c609a1bc525",
+      "afterSha256": "28ea988af194061f9348989f6efb9c16d3c385db63182aa31ebd492e187f45b1"
+    },
+    {
+      "path": "scripts/photo-led-core-review.mjs",
+      "beforeSha256": "eda9bfb0a77191cac936474e81cac6fe41ca9beb25f1c915ad614a5fe2d98f99",
+      "afterSha256": "5cc38e1fca26ffe50915f4af38d929bb495f9dc03c8285dc21ac8fcfa24bf1fe"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "8a645126b0fe7107c007b8e676af4a6dea8656218df4f3c953c4474fb07c2440",
+      "afterSha256": "2629a97a22d23052a1f6073bc0eb0076e84fee79dc67bca3e967d01c2b5648dc"
+    },
+    {
+      "path": "scripts/staging-blackstone-griddle-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "588af18009293176bb7f3c3fd10aa7fa19c60d6f9c56fd4c6dc1c0f841866efe"
+    },
+    {
+      "path": "scripts/staging/read-photo-led-core-catalog.sql",
+      "beforeSha256": "a4b975985a1124bc493f84f2114df37369e0c31add0354c4c6236f6df617561f",
+      "afterSha256": "181305e273a09887ac6058e676b8b1a82ae1f11445af0bd90b388a9b68258aef"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "ee326d0fff13b96ff9a0ca2f127debedc3032bc7f09dc62e1cdb2fcfd4ba0325",
+      "afterSha256": "fdd1ada3e7381665b299f0a2faaa2344a2c038a371634a3d9622f2187e48c844"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "c4f9de5ce6ce291d602e198e9dff97f46639b34e6a3f00154170329bfe2a7483",
+      "afterSha256": "e25f3182f57f8f8c55ae84cc3147c12f6e51a9d5f80617d11a05002757db8de8"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "7aae0890ad96cdd6b46dfbfba7fb99ca0a5142079d415a7fd0ac2f797776e2d1",
+      "afterSha256": "10072dfe6fdd44369627c5dce032171a486e463bb825bc5bff5c6fb688c4c6ce"
+    },
+    {
+      "path": "scripts/test-photo-led-core-review.mjs",
+      "beforeSha256": "4cb189f8990a93f573408ccbdee0928663e13a5f628f6721a43d3812d516f063",
+      "afterSha256": "42d4b99f656e91565c373852ab4c3096f06f8afaf62a8f4b282e214b9b9fc0ac"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "1aee4389a7c2bf0c392f34ffc2c669f42476a16d676c57cd223a90d7d2145ed3",
+      "afterSha256": "c43edc19b6f5b5cf5a204bc19b0165ff02336880b95e9d21ff165de3f0c03bdc"
+    },
+    {
+      "path": "scripts/test-reviewed-blackstone-griddle-parents.mjs",
+      "beforeSha256": null,
+      "afterSha256": "a91289ba627bae9f00a5f4a863cfb4520daf517dc618c8b2aa7b95aaa6fea3ad"
+    },
+    {
+      "path": "scripts/test-staging-blackstone-griddle-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "6452574447a33e25732037089c8cc889034703b0e8905cf75167f1213b40c90e"
+    }
+  ]
+}
