@@ -22,12 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Sparse coarse reference manual posting Chromium
+          - group: Feed photo retirement and touch regressions Chromium
             engine: chromium
             mode: app
-          - group: Sparse detail reference manual posting WebKit
+          - group: Feed retirement and trusted touch regressions WebKit
             engine: webkit
             mode: app
+          - group: Photo gesture retirement policy
+            engine: none
+            mode: policy
+          - group: Paired native photo gesture source
+            engine: none
+            mode: native
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -35,11 +41,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 197 exact pinned synthetic source verifications
+      - name: Replay 198 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 0e348766dd09e52049f65a5a59046a7e916009a45aafb618652a7b45aeca27f6 --count 197
+          python3 bbt-ci/replay/replay.py --sha256 a5f0f7d4b10fdc081b265bb37f7c24072d8762da16e004682badd41949f3a421 --count 198
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -56,16 +62,31 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify actual creator recovery then returning viewer
-        if: matrix.mode == 'app'
+      - name: Verify retirement policy and TypeScript
+        if: matrix.mode == 'policy'
+        timeout-minutes: 10
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-feed-photo-tap-coordinator.mjs scripts/test-root-grid-contact.mjs scripts/test-native-collection-drag.mjs scripts/test-reviewed-collection-gesture.mjs
+          npx --no-install tsc --noEmit
+      - name: Verify exact paired native gestures
+        if: matrix.mode == 'native'
         timeout-minutes: 12
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node scripts/check-native-pilot.mjs --public-photo-gestures-fixture 'app/(tabs)/index.tsx' components/ProductFeedCard.tsx hooks/use-feed-photo-tap.ts lib/feedPhotoTapCoordinator.ts
+      - name: Verify browser reordered compatibility and actual Feed touch journeys
+        if: matrix.mode == 'app'
+        timeout-minutes: 15
         env:
           ENGINE: ${{ matrix.engine }}
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-loopback-route-transport.mjs
           if [ "$ENGINE" = webkit ]; then
-            timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --suite webkitLocalSparseDetailManualPublish
+            PENCHANT_REFERENCE_WEBKIT=1 node --test scripts/test-browser-feed-photo-retirement.mjs
+            timeout --kill-after=10s 780s node scripts/pilot-regressions.mjs --suite webkitFeedTrustedDoubleTap
           else
-            timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --suite localSparseReferenceManualPublish
+            node --test scripts/test-browser-feed-photo-retirement.mjs
+            timeout --kill-after=10s 780s node scripts/pilot-regressions.mjs --suite touchMainFeedDoubleLike --suite touchMainFeedBackgroundCancelsTap --suite feedPhotoContactCredentialRotation --suite touchMainFeedHeldSecondContact
           fi

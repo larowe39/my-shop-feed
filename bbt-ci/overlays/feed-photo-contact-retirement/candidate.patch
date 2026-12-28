@@ -1,0 +1,320 @@
+diff --git a/components/ProductFeedCard.tsx b/components/ProductFeedCard.tsx
+index 67a8a79c..1859dc6d 100644
+--- a/components/ProductFeedCard.tsx
++++ b/components/ProductFeedCard.tsx
+@@ -355,12 +355,12 @@ export function ProductFeedCard({
+               pressedScope.current=actionScope;
+               if (canDoubleTap) photoTap?.begin(photoControlId, event);
+             } : undefined}
+-            onTouchCancel={canDoubleTap ? () => photoTap?.cancelContact() : undefined}
++            onTouchCancel={canDoubleTap ? () => photoTap?.cancelPhotoContact(photoControlId) : undefined}
+             onLongPress={canHoldToOrganize ? (event) => {
+               if(!sameActionScope())return;
+-              if(pressedScope.current!==actionScope){photoTap?.cancelContact();return;}
++              if(pressedScope.current!==actionScope){photoTap?.cancelPhotoContact(photoControlId);return;}
+               heldPhoto.current = true;
+-              photoTap?.clear();
++              photoTap?.cancelPhotoContact(photoControlId);
+               const originalType = (event.nativeEvent as { type?: string }).type;
+               const source = Platform.OS === "web" && originalType === "touchstart" && event.nativeEvent.touches?.length === 1
+                 ? event.nativeEvent.touches[0] : undefined;
+@@ -374,7 +374,7 @@ export function ProductFeedCard({
+               if(!sameActionScope())return;
+               const keyboard=Platform.OS==="web"&&(event.nativeEvent as {detail?:number}).detail===0;
+               const pressed=pressedScope.current;pressedScope.current=null;
+-              if(!keyboard&&pressed&&pressed!==actionScope){photoTap?.cancelContact();return;}
++              if(!keyboard&&pressed&&pressed!==actionScope){photoTap?.cancelPhotoContact(photoControlId);return;}
+               if (canHoldToOrganize && heldPhoto.current) { heldPhoto.current = false; return; }
+               const origin = event.target;
+               const open = () => {if(sameActionScope())onProductPress(origin, photoDetailsId);};
+diff --git a/hooks/use-feed-photo-tap.ts b/hooks/use-feed-photo-tap.ts
+index ffe97f72..bf38d217 100644
+--- a/hooks/use-feed-photo-tap.ts
++++ b/hooks/use-feed-photo-tap.ts
+@@ -13,7 +13,7 @@ function createRoutePhotoTapCoordinator(){
+     // Explicit wrappers preserve browser timer receiver binding.
+     cancel:(timer)=>clearTimeout(timer),
+   },()=>focused&&isAppForeground());
+-  return {...driver,focus:()=>{focused=true;},blur:()=>{focused=false;driver.clear();}};
++  return {...driver,focus:()=>{focused=true;},blur:()=>{focused=false;driver.cancelContact();}};
+ }
+ 
+ // One tap window for the whole Feed, never one per card. Keyboard and mouse
+@@ -22,6 +22,7 @@ export function useFeedPhotoTap(scope: string | object, enabled: boolean) {
+   const [coordinator]=useState(createRoutePhotoTapCoordinator);
+   const clear=useCallback(()=>coordinator.clear(),[coordinator]);
+   const cancelContact=useCallback(()=>coordinator.cancelContact(),[coordinator]);
++  const cancelPhotoContact=useCallback((photoId:string)=>coordinator.cancelContact(photoId),[coordinator]);
+   useFocusEffect(useCallback(()=>{
+     coordinator.focus();return coordinator.blur;
+   },[coordinator]));
+@@ -31,24 +32,32 @@ export function useFeedPhotoTap(scope: string | object, enabled: boolean) {
+   useLayoutEffect(()=>{cancelContact();return cancelContact;},[cancelContact,scope,enabled]);
+   useEffect(()=>{
+     if(!enabled)return;
+-    return subscribeAppForeground(active=>{if(!active)clear();});
+-  },[clear,enabled]);
++    return subscribeAppForeground(active=>{if(!active)cancelContact();});
++  },[cancelContact,enabled]);
+   useEffect(()=>{
+     if(!enabled||Platform.OS!=="web")return;
+-    let start:{x:number;y:number}|null=null;
++    let start:{photoId:string;x:number;y:number}|null=null;
++    const tileId=(event:TouchEvent)=>event.target instanceof Element?event.target.closest<HTMLElement>('[data-feed-photo-tap][id]')?.id??null:null;
+     const begin=(event:TouchEvent)=>{
+-      const tile=event.target instanceof Element?event.target.closest<HTMLElement>('[data-feed-photo-tap][id]'):null;
+-      const single=event.touches.length===1;
+-      start=single&&tile?{x:event.touches[0].clientX,y:event.touches[0].clientY}:null;
+-      coordinator.begin(tile?.id??null,single);
++      const photoId=tileId(event),single=event.touches.length===1;
++      const point=event.touches[0];
++      start=single&&photoId&&point?{photoId,x:point.clientX,y:point.clientY}:null;
++      coordinator.begin(photoId,single);
+     };
+     const move=(event:TouchEvent)=>{
+-      if(!start)return;
++      const photoId=tileId(event);
++      if(!start||photoId&&photoId!==start.photoId)return;
+       const p=event.touches[0];
+       if(event.touches.length!==1||!p||Math.hypot(p.clientX-start.x,p.clientY-start.y)>18){start=null;cancelContact();}
+     };
+     const retire=()=>{start=null;cancelContact();};
+-    const end=()=>{start=null;};
++    const cancelTouch=(event:TouchEvent)=>{
++      const photoId=tileId(event);
++      if(!photoId){retire();return;}
++      if(start?.photoId===photoId)start=null;
++      cancelPhotoContact(photoId);
++    };
++    const end=(event:TouchEvent)=>{const photoId=tileId(event);if(!photoId||start?.photoId===photoId)start=null;};
+     // A real fresh mouse pointer is not a compatibility click from a
+     // previously retired touch. Never clear retirement on press-in alone.
+     const mouseBegin=(event:PointerEvent)=>{
+@@ -58,20 +67,20 @@ export function useFeedPhotoTap(scope: string | object, enabled: boolean) {
+     document.addEventListener("touchstart",begin,true);
+     document.addEventListener("touchmove",move,true);
+     document.addEventListener("touchend",end,true);
+-    document.addEventListener("touchcancel",retire,true);
++    document.addEventListener("touchcancel",cancelTouch,true);
+     window.addEventListener("blur",retire);
+     return ()=>{
+       document.removeEventListener("pointerdown",mouseBegin,true);
+       document.removeEventListener("touchstart",begin,true);
+       document.removeEventListener("touchmove",move,true);
+       document.removeEventListener("touchend",end,true);
+-      document.removeEventListener("touchcancel",retire,true);
++      document.removeEventListener("touchcancel",cancelTouch,true);
+       window.removeEventListener("blur",retire);
+       retire();
+     };
+-  },[cancelContact,clear,coordinator,enabled]);
++  },[cancelContact,cancelPhotoContact,clear,coordinator,enabled]);
+   return useMemo(()=>({
+-    clear,cancelContact,
++    clear,cancelContact,cancelPhotoContact,
+     begin(photoId:string,event:GestureResponderEvent){
+       if(Platform.OS==="web")return;
+       coordinator.begin(photoId,event.nativeEvent.touches?.length===1);
+@@ -80,6 +89,6 @@ export function useFeedPhotoTap(scope: string | object, enabled: boolean) {
+       const detail=(event.nativeEvent as {detail?:number}).detail;
+       coordinator.press(photoId,Platform.OS==="web"&&detail===0,open,like);
+     },
+-  }),[clear,cancelContact,coordinator]);
++  }),[clear,cancelContact,cancelPhotoContact,coordinator]);
+ }
+ export type FeedPhotoTap=ReturnType<typeof useFeedPhotoTap>;
+diff --git a/lib/feedPhotoTapCoordinator.ts b/lib/feedPhotoTapCoordinator.ts
+index 988c1bd0..d9249368 100644
+--- a/lib/feedPhotoTapCoordinator.ts
++++ b/lib/feedPhotoTapCoordinator.ts
+@@ -6,37 +6,55 @@ export const FEED_DOUBLE_TAP_MS=280;
+ export type FeedTapClock<T>=Readonly<{now:()=>number;schedule:(fn:()=>void,delay:number)=>T;cancel:(timer:T)=>void}>;
+ export function createFeedPhotoTapCoordinator<T>(clock:FeedTapClock<T>,isActive:()=>boolean){
+  let contact:{photoId:string;beganAt:number;reserved:boolean}|null=null;
+- let retired:{photoId:string}|null=null;
++ const retired=new Set<string>();
+  let pending:{photoId:string;timer:T;token:object;releasedAt:number}|null=null;
+- const clear=()=>{const previous=pending;pending=null;contact=null;retired=null;if(previous)clock.cancel(previous.timer);};
+- function cancelContact(){
+-  const prior=contact;
+-  const previousRetired=retired;
+-  clear();
+-  retired=prior?{photoId:prior.photoId}:previousRetired;
++ const clearWindow=()=>{const previous=pending;pending=null;contact=null;if(previous)clock.cancel(previous.timer);};
++ const clear=()=>{clearWindow();retired.clear();};
++ const retire=(photoId:string)=>{
++  retired.delete(photoId);retired.add(photoId);
++  // Bound the history on an indefinitely scrolling wall. A fresh physical
++  // contact reauthorizes its tile; a real mouse or keyboard resets it.
++  if(retired.size>128)retired.delete(retired.values().next().value!);
++ };
++ function retireWindow(except?:string){
++  if(contact&&contact.photoId!==except)retire(contact.photoId);
++  if(pending&&pending.photoId!==except)retire(pending.photoId);
++  clearWindow();
++ }
++ function cancelContact(photoId?:string){
++  if(photoId){
++   retire(photoId);
++   if(contact?.photoId!==photoId&&pending?.photoId!==photoId)return;
++  }
++  retireWindow();
+  }
+  function begin(photoId:string|null,singleTouch:boolean){
+   if(!photoId||!singleTouch){cancelContact();return;}
+   const now=clock.now();
+   const reserved=!!pending&&pending.photoId===photoId&&now-pending.releasedAt<=FEED_DOUBLE_TAP_MS;
+-  // Any new touch retires the old opener. A second touch on the same photo
+-  // gets a reservation; a different tile starts its own tap window.
+-  clear();contact={photoId,beganAt:now,reserved};
++  // Only the new physical tile is reauthorized. A delayed compatibility
++  // click from another tile must not consume its active or pending contact.
++  retireWindow(photoId);retired.delete(photoId);contact={photoId,beganAt:now,reserved};
+  }
+  function press(photoId:string,keyboard:boolean,open:()=>void,like?:()=>void){
++  if(keyboard){clear();if(isActive())open();return;}
++  if(retired.has(photoId))return;
++  if(!contact&&pending?.photoId===photoId)return; // duplicate release, not a second physical touch
++  if((contact&&contact.photoId!==photoId)||(pending&&pending.photoId!==photoId)){
++   retire(photoId);return;
++  }
+   const input=contact;contact=null;
+-  if(!keyboard&&retired?.photoId===photoId){clear();return;}
+-  if(keyboard||!like){clear();if(isActive())open();return;}
+-  if(!input||input.photoId!==photoId){clear();if(isActive())open();return;}
+-  if(!isActive()){clear();return;}
++  if(!like){clearWindow();if(input)retire(photoId);if(isActive())open();return;}
++  if(!input){clearWindow();if(isActive())open();return;}
++  if(!isActive()){retire(photoId);clearWindow();return;}
+   const quick=clock.now()-input.beganAt<=FEED_QUICK_TOUCH_MS;
+-  if(!quick){clear();if(!input.reserved)open();return;}
+-  if(input.reserved){clear();like();return;}
+-  clear();
++  if(!quick){clearWindow();retire(photoId);if(!input.reserved)open();return;}
++  if(input.reserved){clearWindow();retire(photoId);like();return;}
++  clearWindow();
+   const token={},releasedAt=clock.now();
+   const timer=clock.schedule(()=>{
+    if(pending?.token!==token)return;
+-   pending=null;
++   pending=null;retire(photoId);
+    if(isActive())open();
+   },FEED_DOUBLE_TAP_MS);
+   pending={photoId,timer,token,releasedAt};
+diff --git a/scripts/test-browser-feed-photo-retirement.mjs b/scripts/test-browser-feed-photo-retirement.mjs
+new file mode 100644
+index 00000000..ef46cb78
+--- /dev/null
++++ b/scripts/test-browser-feed-photo-retirement.mjs
+@@ -0,0 +1,46 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {createRequire} from "node:module";
++import {createServer} from "node:http";
++const require=createRequire(import.meta.url),ts=require("typescript");
++const {chromium,webkit}=require(process.env.PENCHANT_PLAYWRIGHT_MODULE||"playwright-core");
++test("browser reordered photo compatibility clicks cannot steal a newer tile gesture",async()=>{
++ const code=ts.transpileModule(readFileSync(new URL("../lib/feedPhotoTapCoordinator.ts",import.meta.url),"utf8"),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
++ const server=createServer((req,res)=>{
++  if(req.method!=="GET"){res.writeHead(405);res.end();return;}
++  if(req.url==="/"){res.setHeader("content-type","text/html");res.end('<!doctype html><button id="A">Photo A</button><button id="B">Photo B</button>');return;}
++  if(req.url==="/coordinator.js"){res.setHeader("content-type","text/javascript");res.end(code);return;}res.writeHead(404);res.end();
++ });
++ await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));const origin="http://127.0.0.1:"+server.address().port;
++ let browser;
++ try{
++  browser=process.env.PENCHANT_REFERENCE_WEBKIT==="1"?await webkit.launch({headless:true}):await chromium.launch({executablePath:process.env.PENCHANT_CHROMIUM_PATH||undefined});
++  const page=await browser.newPage();let external=0,writes=0;
++  await page.route("**/*",route=>{const r=route.request();if(!r.url().startsWith(origin+"/")){external++;return route.abort();}if(r.method()!=="GET"){writes++;return route.abort();}return route.continue();});
++  await page.goto(origin);
++  const result=await page.evaluate(async()=>{
++   const {createFeedPhotoTapCoordinator}=await import("/coordinator.js");
++   let now=0,active=true,n=0;const actions=[],tasks=new Map();
++   const c=createFeedPhotoTapCoordinator({now:()=>now,schedule:(fn,delay)=>{tasks.set(++n,{at:now+delay,fn});return n;},cancel:id=>tasks.delete(id)},()=>active);
++   const advance=delta=>{now+=delta;for(const [id,t] of tasks)if(t.at<=now){tasks.delete(id);t.fn();}};
++   for(const tile of document.querySelectorAll("button")){
++    tile.addEventListener("touchstart",()=>c.begin(tile.id,true));
++    tile.addEventListener("touchcancel",()=>c.cancelContact(tile.id));
++    tile.addEventListener("click",e=>c.press(tile.id,e.detail===0,()=>actions.push("open:"+tile.id),()=>actions.push("like:"+tile.id)));
++   }
++   const event=(id,type)=>document.getElementById(id).dispatchEvent(type==="click"?new MouseEvent(type,{bubbles:true,detail:1}):new Event(type,{bubbles:true}));
++   // Deliberately reordered synthetic compatibility delivery, not a claim of
++   // physical device touch. The browser executes the exact coordinator.
++   event("A","touchstart");event("A","touchcancel");event("B","touchstart");event("A","touchcancel");event("A","click");event("B","click");event("A","click");
++   advance(280);const first=actions.slice();event("A","click");
++   event("A","touchstart");event("A","click");advance(100);event("B","touchstart");event("A","click");event("B","click");
++   advance(100);event("B","touchstart");event("A","click");event("B","click");event("B","click");advance(500);
++   const second=actions.slice();event("B","touchstart");event("B","click");active=false;c.cancelContact();active=true;event("B","click");advance(500);
++   const third=actions.slice();document.getElementById("A").dispatchEvent(new MouseEvent("click",{bubbles:true,detail:0}));
++   return {first,second,third,final:actions};
++  });
++  assert.deepEqual(result.first,["open:B"]);assert.deepEqual(result.second,["open:B","like:B"]);assert.deepEqual(result.third,result.second);
++  assert.deepEqual(result.final,["open:B","like:B","open:A"]);assert.equal(external+writes,0);
++ }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
++});
+diff --git a/scripts/test-feed-photo-tap-coordinator.mjs b/scripts/test-feed-photo-tap-coordinator.mjs
+index 9cec6040..fbf16771 100644
+--- a/scripts/test-feed-photo-tap-coordinator.mjs
++++ b/scripts/test-feed-photo-tap-coordinator.mjs
+@@ -6,7 +6,7 @@ function fixture(){
+  const c=createFeedPhotoTapCoordinator({now:()=>now,schedule:(fn,delay)=>{tasks.set(++n,{at:now+delay,fn});return n;},cancel:id=>tasks.delete(id)},()=>active);
+  const advance=delta=>{now+=delta;for(const [id,t] of tasks)if(t.at<=now){tasks.delete(id);t.fn();}};
+  const press=(id="A",keyboard=false)=>c.press(id,keyboard,()=>actions.push("open:"+id),()=>actions.push("like:"+id));
+- return {c,advance,press,actions,background:()=>{active=false;c.clear();},foreground:()=>{active=true;}};
++ return {c,advance,press,actions,background:()=>{active=false;c.cancelContact();},foreground:()=>{active=true;}};
+ }
+ test("single tap opens after delay; second contact reserves before delayed release",()=>{
+  const f=fixture();f.c.begin("A",true);f.press();f.advance(250);assert.deepEqual(f.actions,[]);
+@@ -48,6 +48,7 @@ test("credential scope cleanup retains the physical-contact retirement guard",as
+  assert.match(hook,/useLayoutEffect\(\(\)=>\{cancelContact\(\);return cancelContact;\},\[cancelContact,scope,enabled\]\)/);
+  assert.match(card,/pressed&&pressed!==actionScope/);
+  assert.match(card,/feedback&&sameActionScope\(\)/);
++ assert.match(hook,/cancelPhotoContact\(photoId\)/);assert.match(hook,/photoId!==start\.photoId/);assert.match(card,/cancelPhotoContact\(photoControlId\)/);
+  const f=fixture();f.c.begin("A",true);f.press();f.advance(10);f.c.begin("A",true);
+  // Effect cleanup and setup both cancel, so a subsequently delivered repeat
+  // press cannot run the old delayed navigation or Like.
+@@ -60,3 +61,43 @@ test("credential-retired hold stays retired beyond any short-tap window, even wh
+  f.c.press("A",false,()=>f.actions.push("retired"));assert.deepEqual(f.actions,[]);
+  f.c.begin("A",true);f.press();f.advance(280);assert.deepEqual(f.actions,["open:A"]);
+ });
++
++test("a canceled old tile cannot consume or open underneath a new physical tile",()=>{
++ const f=fixture();
++ f.c.begin("A",true);f.c.cancelContact();f.c.begin("B",true);
++ f.press("A");f.press("A");assert.deepEqual(f.actions,[]);
++ f.press("B");f.advance(100);f.press("A");assert.deepEqual(f.actions,[]);
++ f.advance(180);assert.deepEqual(f.actions,["open:B"]);
++ f.press("A");assert.deepEqual(f.actions,["open:B"]);
++ f.c.begin("A",true);f.press("A");f.advance(280);assert.deepEqual(f.actions,["open:B","open:A"]);
++});
++test("superseded pending or active tile cannot steal a new double-tap; keyboard/mouse recover",()=>{
++ const f=fixture();f.c.begin("A",true);f.press("A");f.advance(100);
++ f.c.begin("B",true);f.press("A");f.press("B");f.advance(100);
++ f.c.begin("B",true);f.press("A");f.press("B");f.advance(500);
++ assert.deepEqual(f.actions,["like:B"]);
++ f.press("A");assert.deepEqual(f.actions,["like:B"]);
++ f.press("A",true);assert.deepEqual(f.actions,["like:B","open:A"]);
++ f.c.clear();f.press("B");assert.deepEqual(f.actions,["like:B","open:A","open:B"]);
++});
++test("background or a canceled pending release remains retired across return",()=>{
++ const f=fixture();f.c.begin("A",true);f.press();f.background();f.foreground();
++ f.press("A");f.advance(500);assert.deepEqual(f.actions,[]);
++ f.c.begin("A",true);f.press();f.c.cancelContact();f.press();f.advance(500);assert.deepEqual(f.actions,[]);
++ f.c.begin("B",true);f.press("A");f.press("B");f.advance(280);assert.deepEqual(f.actions,["open:B"]);
++});
++
++test("duplicate release does not become a second touch or navigate after a completed Like",()=>{
++ const f=fixture();f.c.begin("A",true);f.press();f.press();f.advance(100);assert.deepEqual(f.actions,[]);
++ f.c.begin("A",true);f.press();f.press();f.advance(500);assert.deepEqual(f.actions,["like:A"]);
++ f.c.begin("A",true);f.press();f.advance(280);f.press();assert.deepEqual(f.actions,["like:A","open:A"]);
++});
++
++test("a stale per-card cancellation cannot retire another tile's physical or pending window",()=>{
++ const f=fixture();f.c.begin("A",true);f.c.begin("B",true);
++ f.c.cancelContact("A");f.press("A");f.press("B");f.advance(100);
++ f.c.cancelContact("A");f.press("A");f.advance(180);
++ assert.deepEqual(f.actions,["open:B"]);
++ f.c.begin("B",true);f.c.cancelContact("B");f.press("B");f.advance(500);
++ assert.deepEqual(f.actions,["open:B"]);
++});
