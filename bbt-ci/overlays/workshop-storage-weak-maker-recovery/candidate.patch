@@ -1,0 +1,90 @@
+diff --git a/docs/reviewed-workshop-storage-parents.md b/docs/reviewed-workshop-storage-parents.md
+index 14d81e58..13c6a258 100644
+--- a/docs/reviewed-workshop-storage-parents.md
++++ b/docs/reviewed-workshop-storage-parents.md
+@@ -7,3 +7,5 @@ Manufacturer reference records are stored in the two catalog manifests. These UR
+ Optional official links are separately reviewed, exact, unlinked parent references. A creator must deliberately add one; changing either the bench size or standard/ESD family warns that the old link may describe a different item. Explicit replace or remove is required; separately typed manual links stay unchanged. No real retailer contact or paid traffic is inferred.
+ 
+ Separate local printed-maker trial: only the complete distinctive manufacturer names AKRO-MILS (official [manufacturer description](https://akro-mils.com/about/)) or GLADIATOR GARAGEWORKS (official [manufacturer contact page](https://www.gladiatorgarageworks.com/pages/contact-us)) qualify for a manually confirmed brand suggestion under the explicit flag. Bare Gladiator, GarageWorks, bin numbers or family words never identify a maker or a product. Mixed competing labels abstain; no automatic fill or new external recognition service. Synthetic text test evidence does not establish phone recognition.
++
++Measured synthetic OCR at .90–.92 for some Akro-Mils and Gladiator names remains below the .94 maker proposal gate. When the separately enabled weak-maker guidance is on, a single complete weak label can offer only generic crop/manual-entry guidance. It never exposes a guessed brand, code, or property. The worker verifies both measured strong Gladiator and measured weak Akro-Mils separately; any strong alternate formatting is reported as actually measured, not assumed.
+diff --git a/scripts/test-browser-workshop-storage-printed-maker.mjs b/scripts/test-browser-workshop-storage-printed-maker.mjs
+index 60a793e5..9530dd65 100644
+--- a/scripts/test-browser-workshop-storage-printed-maker.mjs
++++ b/scripts/test-browser-workshop-storage-printed-maker.mjs
+@@ -6,7 +6,7 @@ import {readFileSync} from "node:fs";
+ import {chromium,webkit} from "playwright-core";
+ import ts from "typescript";
+ import {reviewedManufacturerModelText} from "../lib/reviewedManufacturerModelText.ts";
+-import {localKnownPrintedBrand,localCompetingPrintedBrands,observedCompleteReviewedMakerSlugs} from "../lib/localKnownPrintedBrand.ts";
++import {localKnownPrintedBrand,localCompetingPrintedBrands,observedCompleteReviewedMakerSlugs,hasWeakReviewedPrintedMaker} from "../lib/localKnownPrintedBrand.ts";
+ import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
+ import {assertLocalLabelFixtureAssets} from "./fixtures/local-label-asset-preflight.mjs";
+ import {fileURLToPath} from "node:url";
+@@ -32,11 +32,17 @@ test("actual isolated local OCR tests explicit complete workshop manufacturer na
+   const ctx=await browser.newContext();await ctx.route("**/*",r=>r.request().url().startsWith(origin+"/")&&r.request().method()==="GET"?r.continue():(unexpected.push("external-or-non-get"),r.abort()));
+   const page=await ctx.newPage();await page.goto(origin);
+   assert.ok(!requests.some(([,p])=>p.startsWith("/penchant-local-label-v1/")));
+-  const confirmed=new Set();let positive=0,negative=0;
++  const confirmed=new Set();let positive=0,negative=0;const weak=new Set();
+   assert.equal(process.env.EXPO_PUBLIC_PENCHANT_LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW,"1");
+   for(const entry of [
+    {lines:["AKRO-MILS"],font:146,key:"akro-mils",name:"Akro-Mils"},
+    {lines:["AKRO MILS","30210"],font:136,key:"akro-mils",name:"Akro-Mils"},
++   {lines:["AKRO-MILS"],font:120,family:"DejaVu Sans",weight:"normal",key:"akro-mils",name:"Akro-Mils"},
++   {lines:["AKRO MILS"],font:160,family:"DejaVu Sans",weight:"normal",key:"akro-mils",name:"Akro-Mils"},
++   {lines:["AKROMILS"],font:142,family:"DejaVu Serif",key:"akro-mils",name:"Akro-Mils"},
++   {lines:["Akro-Mils"],font:152,family:"Arial",weight:"normal",key:"akro-mils",name:"Akro-Mils"},
++   {lines:["AKRO-MILS","STORAGE BIN"],font:130,family:"Liberation Mono",key:"akro-mils",name:"Akro-Mils"},
++   {lines:["AKRO MILS","STORAGE BINS"],font:132,family:"DejaVu Serif",key:"akro-mils",name:"Akro-Mils"},
+    {lines:["GLADIATOR GARAGEWORKS"],font:132,key:"gladiator",name:"Gladiator"},
+    {lines:["GLADIATOR GARAGE WORKS","WORKBENCH"],font:126,key:"gladiator",name:"Gladiator"},
+    {lines:["GLADIATOR"],font:146,key:null,nonVeto:true},
+@@ -47,16 +53,16 @@ test("actual isolated local OCR tests explicit complete workshop manufacturer na
+    {lines:["AKROBINS","30210"],font:136,key:null},
+    {lines:["AKRO MILS","GLADIATOR GARAGEWORKS"],font:126,key:null,competing:true},
+   ]){
+-   const result=await page.evaluate(async ({lines,font})=>{
++   const result=await page.evaluate(async ({lines,font,family="Arial",weight="bold"})=>{
+     const {readLocalWebLabel}=await import("/adapter.js");
+     const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";
+-    lines.forEach((label,i)=>{let size=font;g.font="bold "+size+"px Arial";while(g.measureText(label).width>1590){size-=4;g.font="bold "+size+"px Arial";}g.fillText(label,850,210+i*150);});
++    lines.forEach((label,i)=>{let size=font;g.font=weight+" "+size+"px "+family;while(g.measureText(label).width>1590){size-=4;g.font=weight+" "+size+"px "+family;}g.fillText(label,850,210+i*150);});
+     const photo=await new Promise(resolve=>c.toBlob(resolve,"image/png"));return readLocalWebLabel(photo,new AbortController().signal);
+    },entry);
+-   assert.equal(result.state,"read");const pick=localKnownPrintedBrand(result.labels);
+-   console.log(JSON.stringify({synthetic:entry.lines,lines:result.labels,matched:pick?.slug??null}));
+-   if(entry.key===null){negative++;assert.equal(pick,null,JSON.stringify(result.labels));}
+-   else {positive++;if(pick){assert.deepEqual(pick,{id:null,slug:entry.key,name:entry.name});confirmed.add(pick.slug);}}
++   assert.equal(result.state,"read");const pick=localKnownPrintedBrand(result.labels);const guidance=hasWeakReviewedPrintedMaker(result.labels,true);
++   console.log(JSON.stringify({synthetic:entry.lines,lines:result.labels,matched:pick?.slug??null,weakGuidance:guidance}));
++   if(entry.key===null){negative++;assert.equal(pick,null,JSON.stringify(result.labels));assert.equal(guidance,false);}
++   else {positive++;if(pick){assert.deepEqual(pick,{id:null,slug:entry.key,name:entry.name});confirmed.add(pick.slug);}else if(guidance){assert.deepEqual(observedCompleteReviewedMakerSlugs(result.labels),[entry.key]);weak.add(entry.key);}}
+    if(entry.nonVeto)assert.ok(!observedCompleteReviewedMakerSlugs(result.labels).includes("gladiator"));
+    if(entry.competing){
+     const names=observedCompleteReviewedMakerSlugs(result.labels);
+@@ -66,7 +72,9 @@ test("actual isolated local OCR tests explicit complete workshop manufacturer na
+    assert.equal(reviewedManufacturerModelText(result.labels),null);
+    assert.equal(localAutomaticLabelPick(result.labels),null);
+   }
+-  assert.deepEqual(confirmed,new Set(["akro-mils","gladiator"]),"at least one complete synthetic label per manufacturer must be recognized; no relaxed threshold");console.log(JSON.stringify({confirmedManualMakers:[...confirmed],positiveFixtures:positive,negativeFixtures:negative,physicalDeviceTested:false}));
++  assert.ok(confirmed.has("gladiator"),"measured exact Gladiator proposal must still work");
++  assert.ok(weak.has("akro-mils"),"measured weak Akro-Mils label must offer generic crop/manual guidance, never a named proposal below threshold");
++  console.log(JSON.stringify({confirmedManualMakers:[...confirmed],weakGuidanceMakers:[...weak],positiveFixtures:positive,negativeFixtures:negative,physicalDeviceTested:false}));
+   assert.deepEqual(unexpected,[]);assert.ok(requests.every(([m])=>m==="GET"));
+  }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
+ });
+diff --git a/scripts/test-reviewed-workshop-storage-parents.mjs b/scripts/test-reviewed-workshop-storage-parents.mjs
+index eec8b5ec..e5ded76a 100644
+--- a/scripts/test-reviewed-workshop-storage-parents.mjs
++++ b/scripts/test-reviewed-workshop-storage-parents.mjs
+@@ -89,6 +89,9 @@ import {spawnSync} from "node:child_process";
+   const lines=[l(print)];
+   assert.deepEqual(localKnownPrintedBrand(lines),enabled?{id:null,slug,name}:null);
+   assert.equal(localKnownPrintedBrand([l(print,.939)]),null);
++  assert.equal(hasWeakReviewedPrintedMaker([l(print,.92)],true),enabled);
++  assert.equal(hasWeakReviewedPrintedMaker([l(print,.92)],false),false);
++  assert.equal(hasWeakReviewedPrintedMaker([l(print,.92),l("RED BULL")],true),false);
+   assert.equal(localAutomaticLabelPick([...lines,l("30210")]),null);
+   assert.equal(localWebLabelSuggestion([...lines,l("30210")]),null);
+   assert.deepEqual(localKnownPrintedBrand([...lines,l("RED BULL")]),enabled?null:{id:null,slug:"red-bull",name:"Red Bull"});

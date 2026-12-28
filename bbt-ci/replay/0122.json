@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 285,
+    "name": "Verify measured strong maker and weak workshop label recovery",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/workshop-storage-weak-maker-recovery\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"339819565b46390d06a5caebebef1f6e81b12a49\" and m[\"baseSource\"]==\"4b846d8dd82bc6b57c9de00de7f5ce2a963958d9\"\nassert m[\"baseOverlaySha256\"]==\"9461458a6e591b0ea10accc623b9e52a10ea668e64974a3d97ab3943153d84dd\"\nassert len(m[\"files\"])==3 and sha(patch)==m[\"patchSha256\"]==\"435e64a6b2b05dd90bf7d8b22bedacad88debd3fc603076f39287571f6dd3020\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact measured strong maker and weak workshop label recovery overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "1afb7586da7a30d283cff7548d0eacdce2af03eb37d4f4a3068660caa161fc93"
+  }
+]

@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "339819565b46390d06a5caebebef1f6e81b12a49",
+  "baseSource": "4b846d8dd82bc6b57c9de00de7f5ce2a963958d9",
+  "baseOverlaySha256": "9461458a6e591b0ea10accc623b9e52a10ea668e64974a3d97ab3943153d84dd",
+  "patchSha256": "435e64a6b2b05dd90bf7d8b22bedacad88debd3fc603076f39287571f6dd3020",
+  "files": [
+    {
+      "path": "docs/reviewed-workshop-storage-parents.md",
+      "beforeSha256": "74857571859de282901bcf9dd95c7840d48a41dcd9a86409104fea3da9c5ff13",
+      "afterSha256": "f7aa4c108ac986829ac903a3abffa50ffdc7b7c429ce879b9e25d1d2101c921f"
+    },
+    {
+      "path": "scripts/test-browser-workshop-storage-printed-maker.mjs",
+      "beforeSha256": "ae642bc92aeef786d3113343232c0677e45352018ed24006ae37a1c8becc8b4d",
+      "afterSha256": "1714e6e6e397c4790bdf9b561d94c8512f5da25ae9beeb7cfe7bf035bacf3241"
+    },
+    {
+      "path": "scripts/test-reviewed-workshop-storage-parents.mjs",
+      "beforeSha256": "0f2ef2f61cb8a769bbad3708a3b0f992f177e6d9d232b75708f22107bc9f8669",
+      "afterSha256": "bc18ad9a5d6ae8ea997d0bc06c420ec3af6e7cb39ee1df9f385c0d4937d77c52"
+    }
+  ]
+}
