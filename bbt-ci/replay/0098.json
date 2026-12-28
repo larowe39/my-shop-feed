@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 261,
+    "name": "Verify calibrated exact marked peripheral fields",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/peripheral-marked-calibration\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"ce86dc0c025cb489dc9d5da3a51982c8392c9a7c\" and m[\"baseSource\"]==\"f6ed76242fc60fd038d77fd5bb77863d4f2831e9\"\nassert m[\"baseOverlaySha256\"]==\"8ff2d2d45a7c1784fbf1eb0d00f9ad7a65f23db8258497f6d22687321a3a5b28\"\nassert len(m[\"files\"])==3 and sha(patch)==m[\"patchSha256\"]==\"28dc994d4d3eceb3d9b2d7b15e0fddd922ab06d49342f1cb22b0785076e537ee\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact calibrated exact marked peripheral fields overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "9e88fe7d15f27a040203c2abf370f694df7a73388bb7c06983da0aac45087488"
+  }
+]

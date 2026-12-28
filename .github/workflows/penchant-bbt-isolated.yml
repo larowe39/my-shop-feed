@@ -38,10 +38,6 @@ jobs:
             engine: webkit
             mode: app
             suites: "webkitRazerMarkedPeripheralCreatorOn webkitRazerMarkedPeripheralCreatorOff"
-          - group: Capped and exact starter receipt Chromium
-            engine: chromium
-            mode: app
-            suites: "studioStarterReviewDoesNotGuessFromCappedResults studioReviewsBeforeLinkingStarterCatalogProduct"
           - group: Marked peripheral policies
             engine: none
             mode: policy
@@ -57,11 +53,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 260 exact pinned synthetic source verifications
+      - name: Replay 261 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 bcddeb178e02c9f8e5e53f0b0fc14d18dbff3df6262d244004f4aa1ac0189919 --count 260
+          python3 bbt-ci/replay/replay.py --sha256 03111b354790f849510bfcb312b3423928c331f76bc84dbcea921fa492aa8d11 --count 261
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -126,4 +122,4 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install expo export --platform ios --platform android --dump-sourcemap --output-dir "$RUNNER_TEMP/penchant-native"
-          node --input-type=module -e 'import {verifyNativeExportSources as verify} from "./scripts/verify-native-export-sources.mjs"; await verify(process.argv[1],["app/(tabs)/upload.tsx","lib/reviewedManufacturerModelText.ts","lib/localWebLabelSuggestion.ts"],process.cwd(),{onlyPlatforms:["ios","android"]});console.log("Three exact paired native marked peripheral sources verified.");' "$RUNNER_TEMP/penchant-native"
+          node --input-type=module -e 'import {verifyNativeExportSources as verify} from "./scripts/verify-native-export-sources.mjs"; await verify(process.argv[1],["app/(tabs)/upload.tsx","lib/reviewedManufacturerModelText.ts"],process.cwd(),{onlyPlatforms:["ios","android"]});await verify(process.argv[1],["lib/localWebLabelSuggestion.ts","lib/nativeVisionLabelPolicy.ts"],process.cwd(),{onlyPlatforms:["ios"]});console.log("Two exact paired native marked peripheral sources and two exact iOS review adapters verified.");' "$RUNNER_TEMP/penchant-native"

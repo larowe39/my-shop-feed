@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "ce86dc0c025cb489dc9d5da3a51982c8392c9a7c",
+  "baseSource": "f6ed76242fc60fd038d77fd5bb77863d4f2831e9",
+  "baseOverlaySha256": "8ff2d2d45a7c1784fbf1eb0d00f9ad7a65f23db8258497f6d22687321a3a5b28",
+  "patchSha256": "28dc994d4d3eceb3d9b2d7b15e0fddd922ab06d49342f1cb22b0785076e537ee",
+  "files": [
+    {
+      "path": "docs/peripheral-marked-worker-calibration.md",
+      "beforeSha256": null,
+      "afterSha256": "b132467b3675f18a5077cd405bfa133ff8c03faae3b96fb83553636a8683ba0e"
+    },
+    {
+      "path": "lib/reviewedManufacturerModelText.ts",
+      "beforeSha256": "41846a312f714f01ad63fb5ded865e3c41b1acc2b5bcda5e42ee8054e09fca72",
+      "afterSha256": "1a37bf8c23e2f9cbe61ee5a2be184ca77316ec7603df95f499d08eb712713f30"
+    },
+    {
+      "path": "scripts/test-reviewed-peripheral-marked-model.mjs",
+      "beforeSha256": "49cb8ad7395cf46f51e3227b434e69fa005f4424a9e826c1023f2e58afacf582",
+      "afterSha256": "686aa34e75747ec45233908c920649660850095655c2cd96e377218c68d93b01"
+    }
+  ]
+}

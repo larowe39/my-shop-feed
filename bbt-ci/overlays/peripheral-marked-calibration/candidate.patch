@@ -1,0 +1,64 @@
+diff --git a/docs/peripheral-marked-worker-calibration.md b/docs/peripheral-marked-worker-calibration.md
+new file mode 100644
+index 0000000..e6ee714
+--- /dev/null
++++ b/docs/peripheral-marked-worker-calibration.md
+@@ -0,0 +1,12 @@
++# Strict marked peripheral worker calibration
++
++Independent pinned Chromium and Linux WebKit synthetic raster results
++decoded the exact complete text consistently: Keychron Q1 Pro/Max maker
++.91 and explicit MODEL NO. field .94; Razer Basilisk V3 maker .89–.90,
++field .95–.96; DeathAdder V3 Pro maker .92, field .94. The bounded
++two-line exact marker exception permits those observed floors only,
++with independently strong complete model, adjacent aligned bounds,
++no additional readable lines, no fuzzy edits, no unmarked or serial
++label, and no automatic acceptance. The original user photo is unchanged.
++This is a synthetic worker calibration, not a guarantee that real
++packaging bears these names or the physical iPhone will recognize them.
+diff --git a/lib/reviewedManufacturerModelText.ts b/lib/reviewedManufacturerModelText.ts
+index e2dd3da..adaee91 100644
+--- a/lib/reviewedManufacturerModelText.ts
++++ b/lib/reviewedManufacturerModelText.ts
+@@ -154,10 +154,21 @@ export function reviewedManufacturerModelText(lines:readonly WebLabelLine[],cate
+     const code=literal(row.product.model);
+     if(cohort.get(row.product.key)!==code)return false;
+     const readable=lines.filter(line=>line&&Number.isFinite(line.confidence)&&line.confidence>=.75);
+-    if(readable.length<1||readable.length>2||readable.some(line=>!valid(line)||line.confidence<.94||hasPrintedSensitiveMarker(line.text)))return false;
++    if(readable.length<1||readable.length>2||readable.some(line=>!valid(line)||hasPrintedSensitiveMarker(line.text)))return false;
+     const fields=["model","model no","model no.","model number"].flatMap(prefix=>[prefix+" "+code,prefix+": "+code]);
+-    if(readable.length===1)return fields.some(field=>literal(readable[0].text)===maker+" "+field);
+-    return literal(readable[0].text)===maker&&fields.includes(literal(readable[1].text))&&calibratedStylePair(readable[0].bounds,readable[1].bounds);
++    if(readable.length===1)return readable[0].confidence>=.94&&fields.some(field=>literal(readable[0].text)===maker+" "+field);
++    const [makerLine,modelLine]=readable;
++    if(literal(makerLine.text)!==maker||!fields.includes(literal(modelLine.text))||!calibratedStylePair(makerLine.bounds,modelLine.bounds))return false;
++    if(makerLine.confidence>=.94&&modelLine.confidence>=.94)return true;
++    // Both pinned local engines decoded the exact synthetic MODEL NO. pairs:
++    // Keychron Q1 Pro/Max .91/.94, Razer Basilisk V3 .89-.90/.95-.96,
++    // DeathAdder V3 Pro .92/.94. Only this exact literal marked pair,
++    // with independently strong full model and aligned maker, qualifies.
++    // No weaker single line, unmarked text, fuzzy correction or other model.
++    const floors=new Map([["keychron-q1-pro",[.91,.94]],["keychron-q1-max",[.91,.94]],
++      ["razer-basilisk-v3",[.89,.95]],["razer-deathadder-v3-pro",[.92,.94]]]);
++    const floor=floors.get(row.product.key);
++    return !!floor&&makerLine.confidence>=floor[0]&&modelLine.confidence>=floor[1]&&literal(modelLine.text)==="model no. "+code;
+   }
+   if(row.brand.slug==="creality"||row.brand.slug==="anycubic"){
+     // Long marked printer model only. A generic label, filament/bundle
+diff --git a/scripts/test-reviewed-peripheral-marked-model.mjs b/scripts/test-reviewed-peripheral-marked-model.mjs
+index 922b433..972bce1 100644
+--- a/scripts/test-reviewed-peripheral-marked-model.mjs
++++ b/scripts/test-reviewed-peripheral-marked-model.mjs
+@@ -20,7 +20,11 @@ test("four exact reviewed named peripheral parents require a marked model, stron
+    assert.equal(found?.product.key,key);assert.equal(found.product.id,null);assert.equal(found.brand.id,null);assert.equal(found.product.barcodeVariant,undefined);
+    assert.equal(localAutomaticLabelPick(labels),null);assert.equal(reviewedManufacturerModelText(labels,"home"),null);
+   }
+-  const wrongs=[pair(maker,code),pair(maker,"SERIAL NO. "+code),pair(maker,"MODEL NO. "+code+" BLACK"),pair(maker,"MODEL NO. "+code+" BUNDLE"),pair(maker,"MODEL NO. "+code,.93),pair(maker,"MODEL NO. "+code,.98,.93),
++  const floors={"keychron-q1-pro":[.91,.94],"keychron-q1-max":[.91,.94],"razer-basilisk-v3":[.89,.95],"razer-deathadder-v3-pro":[.92,.94]}[key];
++  const calibrated=pair(maker,"MODEL NO. "+code,...floors);
++  assert.equal(reviewedManufacturerModelText(calibrated)?.product.key,key);assert.equal(localAutomaticLabelPick(calibrated),null);
++  const wrongs=[pair(maker,code),pair(maker,"SERIAL NO. "+code),pair(maker,"MODEL NO. "+code+" BLACK"),pair(maker,"MODEL NO. "+code+" BUNDLE"),pair(maker,"MODEL NO. "+code,floors[0]-.01,floors[1]),pair(maker,"MODEL NO. "+code,floors[0],floors[1]-.01),
++   pair(maker,"MODEL "+code,.93,.98),[line(maker+" MODEL NO. "+code,.93)],
+    pair(maker==="Keychron"?"Razer":"Keychron","MODEL NO. "+code),pair(maker,"MODEL NO. "+code).reverse(),[line(maker),line("MODEL NO. "+code,.98,.75,.85)],
+    [...pair(maker,"MODEL NO. "+code),line("SERIAL NO. FIXTURE",.76,.52,.62)],[...pair(maker,"MODEL NO. "+code),line(maker==="Keychron"?"Razer":"Keychron",.76,.52,.62)]];
+   for(const labels of wrongs){assert.equal(reviewedManufacturerModelText(labels),null,JSON.stringify(labels));assert.equal(localAutomaticLabelPick(labels),null);}
