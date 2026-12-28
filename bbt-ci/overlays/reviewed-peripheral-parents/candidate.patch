@@ -1,0 +1,1039 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index 6cbfffc..285d0a1 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -2021,6 +2021,8 @@ function SignedInUpload() {
+                   <Text style={themedText(styles.captionHint)}>Official bicycle parent page only. Your photo does not establish frame size, color, configuration, model year or authenticity.</Text>}
+                 {officialSource&&reviewedTentParentSource(officialSource)&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official tent parent page only. Confirm the exact capacity and generation yourself; your photo does not establish color, accessories, configuration or authenticity.</Text>}
++                {officialSource&&["keychron","razer"].includes(taggedBrand?.slug??"")&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
++                  <Text style={themedText(styles.captionHint)}>Official peripheral parent page only. Confirm the model yourself; a photo does not establish switch, key layout, color, sensor, connection or bundle.</Text>}
+                 {officialSource&&["sigma","tamron"].includes(taggedBrand?.slug??"")&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official lens parent page only. Confirm the exact generation and mount yourself; a photo does not establish compatibility, mount or bundle.</Text>}
+                 {officialSource&&taggedProduct?.category==="watches"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+diff --git a/catalog-data/electronics/keychron.json b/catalog-data/electronics/keychron.json
+index 0ae4d18..9423118 100644
+--- a/catalog-data/electronics/keychron.json
++++ b/catalog-data/electronics/keychron.json
+@@ -13,16 +13,32 @@
+       "slug": "q-series",
+       "name": "Q Series",
+       "subcategoryPath": [
+-        "gaming",
+-        "gaming-accessories"
++        "computers",
++        "keyboards"
+       ]
+     },
+     {
+       "slug": "k-series",
+       "name": "K Series",
+       "subcategoryPath": [
+-        "gaming",
+-        "gaming-accessories"
++        "computers",
++        "keyboards"
++      ]
++    },
++    {
++      "slug": "v-series",
++      "name": "V Series",
++      "subcategoryPath": [
++        "computers",
++        "keyboards"
++      ]
++    },
++    {
++      "slug": "m-series",
++      "name": "M Series",
++      "subcategoryPath": [
++        "computers",
++        "mice"
+       ]
+     }
+   ],
+@@ -32,8 +48,8 @@
+       "name": "Q1 Pro",
+       "family": "q-series",
+       "subcategoryPath": [
+-        "gaming",
+-        "gaming-accessories"
++        "computers",
++        "keyboards"
+       ],
+       "modelNumber": "Q1 Pro",
+       "releaseYear": 2023,
+@@ -41,15 +57,22 @@
+       "aliases": [
+         "Keychron Q1 Pro"
+       ],
+-      "variants": []
++      "variants": [],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.keychron.com/products/keychron-q1-pro-qmk-via-wireless-custom-mechanical-keyboard",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      }
+     },
+     {
+       "slug": "keychron-q2-pro",
+       "name": "Q2 Pro",
+       "family": "q-series",
+       "subcategoryPath": [
+-        "gaming",
+-        "gaming-accessories"
++        "computers",
++        "keyboards"
+       ],
+       "modelNumber": "Q2 Pro",
+       "releaseYear": 2024,
+@@ -57,15 +80,22 @@
+       "aliases": [
+         "Keychron Q2 Pro"
+       ],
+-      "variants": []
++      "variants": [],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.keychron.com/products/keychron-q2-pro-qmk-via-wireless-custom-mechanical-keyboard",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      }
+     },
+     {
+       "slug": "keychron-q3-max",
+       "name": "Q3 Max",
+       "family": "q-series",
+       "subcategoryPath": [
+-        "gaming",
+-        "gaming-accessories"
++        "computers",
++        "keyboards"
+       ],
+       "modelNumber": "Q3 Max",
+       "releaseYear": 2024,
+@@ -73,15 +103,22 @@
+       "aliases": [
+         "Keychron Q3 Max"
+       ],
+-      "variants": []
++      "variants": [],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.keychron.com/products/keychron-q3-max-qmk-via-wireless-custom-mechanical-keyboard",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      }
+     },
+     {
+       "slug": "keychron-k2-pro",
+       "name": "K2 Pro",
+       "family": "k-series",
+       "subcategoryPath": [
+-        "gaming",
+-        "gaming-accessories"
++        "computers",
++        "keyboards"
+       ],
+       "modelNumber": "K2 Pro",
+       "releaseYear": 2023,
+@@ -89,15 +126,22 @@
+       "aliases": [
+         "Keychron K2 Pro"
+       ],
+-      "variants": []
++      "variants": [],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.keychron.com/products/keychron-k2-pro-qmk-via-wireless-mechanical-keyboard",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      }
+     },
+     {
+       "slug": "keychron-k8-pro",
+       "name": "K8 Pro",
+       "family": "k-series",
+       "subcategoryPath": [
+-        "gaming",
+-        "gaming-accessories"
++        "computers",
++        "keyboards"
+       ],
+       "modelNumber": "K8 Pro",
+       "releaseYear": 2024,
+@@ -105,7 +149,102 @@
+       "aliases": [
+         "Keychron K8 Pro"
+       ],
+-      "variants": []
++      "variants": [],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.keychron.com/products/keychron-k8-pro-qmk-via-wireless-mechanical-keyboard",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      }
++    },
++    {
++      "slug": "keychron-q1-max",
++      "name": "Q1 Max",
++      "family": "q-series",
++      "subcategoryPath": [
++        "computers",
++        "keyboards"
++      ],
++      "modelNumber": "Q1 Max",
++      "status": "active",
++      "aliases": [
++        "Keychron Q1 Max"
++      ],
++      "variants": [],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.keychron.com/products/keychron-q1-max-qmk-via-wireless-custom-mechanical-keyboard",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      }
++    },
++    {
++      "slug": "keychron-v1-max",
++      "name": "V1 Max",
++      "family": "v-series",
++      "subcategoryPath": [
++        "computers",
++        "keyboards"
++      ],
++      "modelNumber": "V1 Max",
++      "status": "active",
++      "aliases": [
++        "Keychron V1 Max"
++      ],
++      "variants": [],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.keychron.com/products/keychron-v1-max-qmk-via-wireless-custom-mechanical-keyboard",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      }
++    },
++    {
++      "slug": "keychron-m3-wireless-mouse",
++      "name": "M3 Wireless Mouse",
++      "family": "m-series",
++      "subcategoryPath": [
++        "computers",
++        "mice"
++      ],
++      "modelNumber": "M3",
++      "status": "active",
++      "aliases": [
++        "Keychron M3 Wireless Mouse"
++      ],
++      "variants": [],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.keychron.com/products/keychron-m3-wireless-mouse",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      }
++    },
++    {
++      "slug": "keychron-m6-wireless-mouse",
++      "name": "M6 Wireless Mouse",
++      "family": "m-series",
++      "subcategoryPath": [
++        "computers",
++        "mice"
++      ],
++      "modelNumber": "M6",
++      "status": "active",
++      "aliases": [
++        "Keychron M6 Wireless Mouse"
++      ],
++      "variants": [],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.keychron.com/products/keychron-m6-wireless-mouse",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      }
+     }
+   ]
+ }
+diff --git a/catalog-data/electronics/razer.json b/catalog-data/electronics/razer.json
+index 1bf4e69..c171d37 100644
+--- a/catalog-data/electronics/razer.json
++++ b/catalog-data/electronics/razer.json
+@@ -30,7 +30,7 @@
+       "name": "Keyboard",
+       "subcategoryPath": [
+         "gaming",
+-        "gaming-accessories"
++        "gaming-keyboards"
+       ]
+     },
+     {
+@@ -38,7 +38,7 @@
+       "name": "Mouse",
+       "subcategoryPath": [
+         "gaming",
+-        "gaming-accessories"
++        "gaming-mice"
+       ]
+     }
+   ],
+@@ -70,26 +70,42 @@
+     {
+       "slug": "razer-deathadder-v3",
+       "name": "DeathAdder V3",
+-      "family": "peripherals",
++      "family": "mouse",
+       "subcategoryPath": [
+         "gaming",
+-        "gaming-accessories"
++        "gaming-mice"
+       ],
+       "aliases": [
+         "Razer DeathAdder V3"
+-      ]
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.razer.com/gaming-mice/razer-deathadder-v3",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
+     },
+     {
+       "slug": "razer-blackwidow-v4",
+       "name": "BlackWidow V4",
+-      "family": "peripherals",
++      "family": "keyboard",
+       "subcategoryPath": [
+         "gaming",
+-        "gaming-accessories"
++        "gaming-keyboards"
+       ],
+       "aliases": [
+         "Razer BlackWidow V4"
+-      ]
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.razer.com/gaming-keyboards/razer-blackwidow-v4",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
+     },
+     {
+       "slug": "razer-huntsman-mini",
+@@ -97,13 +113,20 @@
+       "family": "keyboard",
+       "subcategoryPath": [
+         "gaming",
+-        "gaming-accessories"
++        "gaming-keyboards"
+       ],
+       "modelNumber": "Huntsman Mini",
+       "releaseYear": 2023,
+       "status": "active",
+       "aliases": [],
+-      "variants": []
++      "variants": [],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.razer.com/gaming-keyboards/razer-huntsman-mini",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      }
+     },
+     {
+       "slug": "razer-deathadder-v3-pro",
+@@ -111,13 +134,20 @@
+       "family": "mouse",
+       "subcategoryPath": [
+         "gaming",
+-        "gaming-accessories"
++        "gaming-mice"
+       ],
+       "modelNumber": "DeathAdder V3 Pro",
+       "releaseYear": 2022,
+       "status": "active",
+       "aliases": [],
+-      "variants": []
++      "variants": [],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.razer.com/gaming-mice/razer-deathadder-v3-pro",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      }
+     },
+     {
+       "slug": "razer-basilisk-v3",
+@@ -125,18 +155,25 @@
+       "family": "mouse",
+       "subcategoryPath": [
+         "gaming",
+-        "gaming-accessories"
++        "gaming-mice"
+       ],
+       "modelNumber": "Basilisk V3",
+       "releaseYear": 2021,
+       "status": "active",
+       "aliases": [],
+-      "variants": []
++      "variants": [],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.razer.com/gaming-mice/razer-basilisk-v3",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      }
+     },
+     {
+       "slug": "razer-hammerhead-pro",
+       "name": "Hammerhead Pro",
+-      "family": "mouse",
++      "family": "peripherals",
+       "subcategoryPath": [
+         "gaming",
+         "gaming-accessories"
+@@ -148,4 +185,4 @@
+       "variants": []
+     }
+   ]
+-}
+\ No newline at end of file
++}
+diff --git a/catalog-data/taxonomy.json b/catalog-data/taxonomy.json
+index 3376edd..72f4f99 100644
+--- a/catalog-data/taxonomy.json
++++ b/catalog-data/taxonomy.json
+@@ -35,7 +35,9 @@
+           "subcategories": [
+             { "slug": "laptops", "name": "Laptops", "sortOrder": 31 },
+             { "slug": "tablets", "name": "Tablets", "sortOrder": 32 },
+-            { "slug": "monitors", "name": "Monitors", "sortOrder": 33 }
++            { "slug": "monitors", "name": "Monitors", "sortOrder": 33 },
++            { "slug": "keyboards", "name": "Keyboards", "sortOrder": 34 },
++            { "slug": "mice", "name": "Mice", "sortOrder": 35 }
+           ]
+         },
+         {
+@@ -85,7 +87,9 @@
+           "sortOrder": 50,
+           "subcategories": [
+             { "slug": "consoles", "name": "Consoles", "sortOrder": 51 },
+-            { "slug": "gaming-accessories", "name": "Accessories", "sortOrder": 52 }
++            { "slug": "gaming-accessories", "name": "Accessories", "sortOrder": 52 },
++            { "slug": "gaming-keyboards", "name": "Keyboards", "sortOrder": 53 },
++            { "slug": "gaming-mice", "name": "Mice", "sortOrder": 54 }
+           ]
+         }
+       ]
+diff --git a/docs/reviewed-peripheral-parents.md b/docs/reviewed-peripheral-parents.md
+new file mode 100644
+index 0000000..7426606
+--- /dev/null
++++ b/docs/reviewed-peripheral-parents.md
+@@ -0,0 +1,20 @@
++# Reviewed keyboard and mouse parent metadata
++
++Reviewed 2026-12-28 UTC against the manufacturer's own named family
++pages. Keychron Q1 Pro, Q2 Pro, Q3 Max, K2 Pro, K8 Pro, Q1 Max and V1 Max
++are computer keyboards; M3 and M6 Wireless Mouse are computer mice.
++Four new product parents are Q1 Max, V1 Max, M3 and M6. Razer DeathAdder
++V3, V3 Pro and Basilisk V3 are gaming mice. BlackWidow V4 and Huntsman
++Mini are gaming keyboards. Both categories retain distinct leaves:
++Computers / Keyboards or Mice and Gaming / Keyboards or Mice. Product
++slugs for existing rows are stable and no canonical data was changed.
++
++The exact public maker pages are recorded in the two source manifests,
++not borrowed product photographs. They establish named families, not
++keyboard layout, switch, finish, polling rate, sensor, connection, bundle,
++SKU or barcode. Razer Blade and ambiguous Hammerhead Pro are not included
++in this reviewed route. The latter was previously classified as a mouse;
++it now retains only a generic unreviewed accessory classification.
++The optional maker link requires explicit creator selection and review
++of the exact local parent; no linked catalog ID, variant or photo
++automatically implies a page. No provider, hosted data or purchase action.
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index 3df5207..37fa115 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -25,6 +25,8 @@ import sony from "../catalog-data/electronics/sony.json" with {type:"json"};
+ import canon from "../catalog-data/electronics/canon.json" with {type:"json"};
+ import nikon from "../catalog-data/electronics/nikon.json" with {type:"json"};
+ import fujifilm from "../catalog-data/electronics/fujifilm.json" with {type:"json"};
++import keychron from "../catalog-data/electronics/keychron.json" with {type:"json"};
++import razer from "../catalog-data/electronics/razer.json" with {type:"json"};
+ import sigma from "../catalog-data/electronics/zz-batch-2/sigma.json" with {type:"json"};
+ import tamron from "../catalog-data/electronics/zz-batch-2/tamron.json" with {type:"json"};
+ import otterbox from "../catalog-data/electronics/otterbox.json" with {type:"json"};
+@@ -370,6 +372,22 @@ const reviewedMirrorlessParents:Readonly<Record<string,readonly [string,string]>
+  "fujifilm-x-s20":["fujifilm","https://www.fujifilm-x.com/en-us/products/cameras/x-s20/"],
+  "fujifilm-x-h2":["fujifilm","https://www.fujifilm-x.com/en-us/products/cameras/x-h2/"],
+ };
++const reviewedDesktopPeripherals:Readonly<Record<string,readonly [string,string,string]>>=Object.freeze({
++  "keychron-q1-pro":["keychron","https://www.keychron.com/products/keychron-q1-pro-qmk-via-wireless-custom-mechanical-keyboard","computers/keyboards"],
++  "keychron-q2-pro":["keychron","https://www.keychron.com/products/keychron-q2-pro-qmk-via-wireless-custom-mechanical-keyboard","computers/keyboards"],
++  "keychron-q3-max":["keychron","https://www.keychron.com/products/keychron-q3-max-qmk-via-wireless-custom-mechanical-keyboard","computers/keyboards"],
++  "keychron-k2-pro":["keychron","https://www.keychron.com/products/keychron-k2-pro-qmk-via-wireless-mechanical-keyboard","computers/keyboards"],
++  "keychron-k8-pro":["keychron","https://www.keychron.com/products/keychron-k8-pro-qmk-via-wireless-mechanical-keyboard","computers/keyboards"],
++  "keychron-q1-max":["keychron","https://www.keychron.com/products/keychron-q1-max-qmk-via-wireless-custom-mechanical-keyboard","computers/keyboards"],
++  "keychron-v1-max":["keychron","https://www.keychron.com/products/keychron-v1-max-qmk-via-wireless-custom-mechanical-keyboard","computers/keyboards"],
++  "keychron-m3-wireless-mouse":["keychron","https://www.keychron.com/products/keychron-m3-wireless-mouse","computers/mice"],
++  "keychron-m6-wireless-mouse":["keychron","https://www.keychron.com/products/keychron-m6-wireless-mouse","computers/mice"],
++  "razer-deathadder-v3":["razer","https://www.razer.com/gaming-mice/razer-deathadder-v3","gaming/gaming-mice"],
++  "razer-blackwidow-v4":["razer","https://www.razer.com/gaming-keyboards/razer-blackwidow-v4","gaming/gaming-keyboards"],
++  "razer-huntsman-mini":["razer","https://www.razer.com/gaming-keyboards/razer-huntsman-mini","gaming/gaming-keyboards"],
++  "razer-deathadder-v3-pro":["razer","https://www.razer.com/gaming-mice/razer-deathadder-v3-pro","gaming/gaming-mice"],
++  "razer-basilisk-v3":["razer","https://www.razer.com/gaming-mice/razer-basilisk-v3","gaming/gaming-mice"],
++});
+ const reviewedLensParents:Readonly<Record<string,readonly [string,string]>>=Object.freeze({
+   "tamron-28-75-f2-8-di-iii-vxd-g2":["tamron","https://tamron-americas.com/product/28-75mm-f-2-8-di-iii-vxd-g2/"],
+   "tamron-35-150-f2-2-8-di-iii-vxd":["tamron","https://tamron-americas.com/product/35-150mm-f-2-2-8-di-iii-vxd/"],
+@@ -382,8 +400,13 @@ const reviewedLensParents:Readonly<Record<string,readonly [string,string]>>=Obje
+   "sigma-16-28-f2-8-dg-dn-contemporary":["sigma","https://www.sigmaphoto.com/16-28mm-f2-8-dg-dn-c"],
+   "sigma-24-70-f2-8-dg-dn-ii-art":["sigma","https://www.sigmaphoto.com/24-70mm-f2-8-dg-dn-ii-a"],
+ });
+-const reviewedElectronicsMakers:typeof reviewedMakers=[jbl,sony,canon,nikon,fujifilm,sigma,tamron,otterbox,bowers,klipsch,bangOlufsen,pioneerDj,hisense,tcl,samsung,lg,...reviewedGamingMakers,dell,benq,viewsonic,...reviewedPrinterMakers,...reviewedPianoMakers,...reviewedGuitarMakers];
++const reviewedElectronicsMakers:typeof reviewedMakers=[jbl,sony,canon,nikon,fujifilm,sigma,tamron,keychron,razer,otterbox,bowers,klipsch,bangOlufsen,pioneerDj,hisense,tcl,samsung,lg,...reviewedGamingMakers,dell,benq,viewsonic,...reviewedPrinterMakers,...reviewedPianoMakers,...reviewedGuitarMakers];
+ for(const maker of reviewedElectronicsMakers)for(const p of maker.products){
++ const peripheralMaker=maker===keychron||maker===razer;
++ if(peripheralMaker){
++  const exact=reviewedDesktopPeripherals[p.slug],attested=(maker===keychron?keychron:razer).products.find(item=>item.slug===p.slug);
++  if(!exact||maker.brand.slug!==exact[0]||!attested||attested.source?.url!==exact[1]||attested.source.scope!=="manufacturer-family-page"||attested.variants?.length!==0||p.subcategoryPath.join("/")!==exact[2])continue;
++ }
+  if(maker===sigma||maker===tamron){
+   const exact=reviewedLensParents[p.slug],attested=(maker===sigma?sigma:tamron).products.find(item=>item.slug===p.slug);
+   if(!exact||maker.brand.slug!==exact[0]||!attested||attested.source?.url!==exact[1]||attested.source.scope!=="manufacturer-family-page"||attested.variants?.length!==0||p.subcategoryPath.join("/")!=="cameras/lenses")continue;
+@@ -394,7 +417,7 @@ for(const maker of reviewedElectronicsMakers)for(const p of maker.products){
+  }
+  // Newly added Samsung and LG makers enter only the reviewed exact TV lane.
+  if((maker===samsung||maker===lg)&&p.subcategoryPath.join("/")!=="televisions/television-models")continue;
+- if(p.subcategoryPath[0]==="computers"||monitorMakerNames.has(key(maker.brand.name))){
++ if(!peripheralMaker&&(p.subcategoryPath[0]==="computers"||monitorMakerNames.has(key(maker.brand.name)))){
+   if(!monitorMakerNames.has(key(maker.brand.name))||!monitorParents.has(p.slug)||p.subcategoryPath.join("/")!=="computers/monitors")continue;
+  }
+  if(p.subcategoryPath[0]==="printers-and-scanners"||printerMakerNames.has(key(maker.brand.name))){
+@@ -406,7 +429,7 @@ for(const maker of reviewedElectronicsMakers)for(const p of maker.products){
+  if(p.subcategoryPath[1]==="electric-guitars"||guitarMakerNames.has(key(maker.brand.name))){
+   if(!guitarMakerNames.has(key(maker.brand.name))||!guitarParents.has(p.slug)||p.subcategoryPath.join("/")!=="audio/electric-guitars"||!reviewedGuitarMakers.some(d=>d.brand.slug===maker.brand.slug&&d.products.some(g=>g.slug===p.slug&&g.variants.length===0&&g.source.scope==="manufacturer-family-page")))continue;
+  }
+- if(p.subcategoryPath[0]==="gaming"||gamingMakerNames.has(key(maker.brand.name))){
++ if(!peripheralMaker&&(p.subcategoryPath[0]==="gaming"||gamingMakerNames.has(key(maker.brand.name)))){
+   if(!gamingMakerNames.has(key(maker.brand.name))||!gamingParents.has(p.slug)||p.subcategoryPath.join("/")!=="gaming/consoles")continue;
+  }
+  const department=electronicsDepartments.get(p.subcategoryPath[0]),leaf=department?.subcategories?.find(x=>x.slug===p.subcategoryPath[1]);
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index 8cd64ff..9436794 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -212,6 +212,22 @@ export function reviewedGuitarParentSource(url:string):boolean{
+ }
+ // Reviewed US Fujifilm camera parent pages. Nikon product-specific routes
+ // retain catalog provenance only until exact body-only destination is confirmed.
++const reviewedDesktopPeripheralPages:Readonly<Record<string,readonly [string,string|null,string]>>=Object.freeze({
++  "keychron-q1-pro":["keychron","Q1 Pro","https://www.keychron.com/products/keychron-q1-pro-qmk-via-wireless-custom-mechanical-keyboard"],
++  "keychron-q2-pro":["keychron","Q2 Pro","https://www.keychron.com/products/keychron-q2-pro-qmk-via-wireless-custom-mechanical-keyboard"],
++  "keychron-q3-max":["keychron","Q3 Max","https://www.keychron.com/products/keychron-q3-max-qmk-via-wireless-custom-mechanical-keyboard"],
++  "keychron-k2-pro":["keychron","K2 Pro","https://www.keychron.com/products/keychron-k2-pro-qmk-via-wireless-mechanical-keyboard"],
++  "keychron-k8-pro":["keychron","K8 Pro","https://www.keychron.com/products/keychron-k8-pro-qmk-via-wireless-mechanical-keyboard"],
++  "keychron-q1-max":["keychron","Q1 Max","https://www.keychron.com/products/keychron-q1-max-qmk-via-wireless-custom-mechanical-keyboard"],
++  "keychron-v1-max":["keychron","V1 Max","https://www.keychron.com/products/keychron-v1-max-qmk-via-wireless-custom-mechanical-keyboard"],
++  "keychron-m3-wireless-mouse":["keychron","M3","https://www.keychron.com/products/keychron-m3-wireless-mouse"],
++  "keychron-m6-wireless-mouse":["keychron","M6","https://www.keychron.com/products/keychron-m6-wireless-mouse"],
++  "razer-deathadder-v3":["razer",null,"https://www.razer.com/gaming-mice/razer-deathadder-v3"],
++  "razer-blackwidow-v4":["razer",null,"https://www.razer.com/gaming-keyboards/razer-blackwidow-v4"],
++  "razer-huntsman-mini":["razer","Huntsman Mini","https://www.razer.com/gaming-keyboards/razer-huntsman-mini"],
++  "razer-deathadder-v3-pro":["razer","DeathAdder V3 Pro","https://www.razer.com/gaming-mice/razer-deathadder-v3-pro"],
++  "razer-basilisk-v3":["razer","Basilisk V3","https://www.razer.com/gaming-mice/razer-basilisk-v3"],
++});
+ const reviewedLensParentPages:Readonly<Record<string,readonly [string,string|null,string]>>=Object.freeze({
+   "tamron-28-75-f2-8-di-iii-vxd-g2":["tamron","A063","https://tamron-americas.com/product/28-75mm-f-2-8-di-iii-vxd-g2/"],
+   "tamron-35-150-f2-2-8-di-iii-vxd":["tamron","A058","https://tamron-americas.com/product/35-150mm-f-2-2-8-di-iii-vxd/"],
+@@ -737,6 +753,9 @@ function verifiedUrl(row:Row):string|null{
+   if(row.brand==="oxo"){const exact=reviewedOxoSkuPaths[row.key];return exact&&row.model===exact[0]&&host==="www.oxo.com"&&url.pathname===exact[1]?row.url:null;}
+   const ref=reviewedHomeKitchenPages[row.key];return ref&&host===ref[0]&&url.pathname===ref[1]&&(!["all-clad","lodge-cast-iron","keurig","baratza","cuisinart","hario","bialetti","hydro-flask","nalgene"].includes(row.brand)||row.model===null)?row.url:null;
+  }
++ if(row.category==="electronics"&&["keychron","razer"].includes(row.brand)){
++  const exact=reviewedDesktopPeripheralPages[row.key];return exact&&exact[0]===row.brand&&exact[1]===row.model&&exact[2]===url.href?row.url:null;
++ }
+  if(row.category==="electronics"&&["sigma","tamron"].includes(row.brand)){
+   const exact=reviewedLensParentPages[row.key];return exact&&exact[0]===row.brand&&exact[1]===row.model&&exact[2]===url.href?row.url:null;
+  }
+@@ -782,7 +801,7 @@ function verifiedUrl(row:Row):string|null{
+ }
+ export function officialProductSource(brand:UploadBrand|null,product:UploadProduct|null){
+  if(!brand||!product||product.barcodeVariant)return null;
+- if(["fujifilm","sigma","tamron"].includes(brand.slug)&&product.id!==null)return null;
++ if(["fujifilm","sigma","tamron","keychron","razer"].includes(brand.slug)&&product.id!==null)return null;
+  if(["red-wing","vans","timbuk2","peak-design","nomatic","tom-bihn","waterfield-designs","owala","steelcase","all-clad","lodge-cast-iron","baratza","cuisinart","hario","bialetti","hydro-flask","nalgene","keurig","shark","bissell","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","tekton","gearwrench","wera","fluke","klein-tools","rep-fitness","rogue-fitness","powerblock","ironmaster","bowers-wilkins","klipsch","bang-olufsen","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","minn-kota","lowrance","citizen","tissot","the-ordinary","jo-malone","le-labo","ll-bean","rei-co-op","nintendo","microsoft","valve","creality","anycubic","elegoo","original-prusa","roland","korg","fender","ibanez","canyon","trek","coleman","msr"].includes(brand.slug)&&product.id!==null)return null;
+  const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  if(brand.id!==null&&!uuid.test(brand.id)||product.id!==null&&(!brand.id||!uuid.test(product.id)))return null;
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index 54af9c5..595b563 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -3009,7 +3009,7 @@
+     "brand": "tekton",
+     "brandName": "TEKTON",
+     "key": "tekton-shd91106",
+-    "name": "3/8 in Drive Deep 6-Point Metric Socket Set, 12 Piece (8–19 mm)",
++    "name": "3/8 in Drive Deep 6-Point Metric Socket Set, 12 Piece (8\u201319 mm)",
+     "model": "SHD91106",
+     "category": "automotive",
+     "url": "https://www.tekton.com/3-8-inch-drive-deep-6-point-socket-set-shd91106"
+@@ -3018,7 +3018,7 @@
+     "brand": "tekton",
+     "brandName": "TEKTON",
+     "key": "tekton-shd91114",
+-    "name": "3/8 in Drive Deep 6-Point Metric Socket Set, 19 Piece (6–24 mm)",
++    "name": "3/8 in Drive Deep 6-Point Metric Socket Set, 19 Piece (6\u201324 mm)",
+     "model": "SHD91114",
+     "category": "automotive",
+     "url": "https://www.tekton.com/3-8-inch-drive-deep-6-point-socket-set-shd91114"
+@@ -3027,7 +3027,7 @@
+     "brand": "tekton",
+     "brandName": "TEKTON",
+     "key": "tekton-sid91401",
+-    "name": "3/8 in Drive Shallow and Deep 6-Point Impact Socket and Accessory Set, 41 Piece (6–24 mm)",
++    "name": "3/8 in Drive Shallow and Deep 6-Point Impact Socket and Accessory Set, 41 Piece (6\u201324 mm)",
+     "model": "SID91401",
+     "category": "automotive",
+     "url": "https://www.tekton.com/3-8-inch-drive-shallow-and-deep-6-point-impact-socket-set-sid91401"
+@@ -4156,5 +4156,131 @@
+     "model": null,
+     "category": "electronics",
+     "url": "https://www.sigmaphoto.com/24-70mm-f2-8-dg-dn-ii-a"
++  },
++  {
++    "brand": "keychron",
++    "brandName": "Keychron",
++    "key": "keychron-q1-pro",
++    "name": "Q1 Pro",
++    "model": "Q1 Pro",
++    "category": "electronics",
++    "url": "https://www.keychron.com/products/keychron-q1-pro-qmk-via-wireless-custom-mechanical-keyboard"
++  },
++  {
++    "brand": "keychron",
++    "brandName": "Keychron",
++    "key": "keychron-q2-pro",
++    "name": "Q2 Pro",
++    "model": "Q2 Pro",
++    "category": "electronics",
++    "url": "https://www.keychron.com/products/keychron-q2-pro-qmk-via-wireless-custom-mechanical-keyboard"
++  },
++  {
++    "brand": "keychron",
++    "brandName": "Keychron",
++    "key": "keychron-q3-max",
++    "name": "Q3 Max",
++    "model": "Q3 Max",
++    "category": "electronics",
++    "url": "https://www.keychron.com/products/keychron-q3-max-qmk-via-wireless-custom-mechanical-keyboard"
++  },
++  {
++    "brand": "keychron",
++    "brandName": "Keychron",
++    "key": "keychron-k2-pro",
++    "name": "K2 Pro",
++    "model": "K2 Pro",
++    "category": "electronics",
++    "url": "https://www.keychron.com/products/keychron-k2-pro-qmk-via-wireless-mechanical-keyboard"
++  },
++  {
++    "brand": "keychron",
++    "brandName": "Keychron",
++    "key": "keychron-k8-pro",
++    "name": "K8 Pro",
++    "model": "K8 Pro",
++    "category": "electronics",
++    "url": "https://www.keychron.com/products/keychron-k8-pro-qmk-via-wireless-mechanical-keyboard"
++  },
++  {
++    "brand": "keychron",
++    "brandName": "Keychron",
++    "key": "keychron-q1-max",
++    "name": "Q1 Max",
++    "model": "Q1 Max",
++    "category": "electronics",
++    "url": "https://www.keychron.com/products/keychron-q1-max-qmk-via-wireless-custom-mechanical-keyboard"
++  },
++  {
++    "brand": "keychron",
++    "brandName": "Keychron",
++    "key": "keychron-v1-max",
++    "name": "V1 Max",
++    "model": "V1 Max",
++    "category": "electronics",
++    "url": "https://www.keychron.com/products/keychron-v1-max-qmk-via-wireless-custom-mechanical-keyboard"
++  },
++  {
++    "brand": "keychron",
++    "brandName": "Keychron",
++    "key": "keychron-m3-wireless-mouse",
++    "name": "M3 Wireless Mouse",
++    "model": "M3",
++    "category": "electronics",
++    "url": "https://www.keychron.com/products/keychron-m3-wireless-mouse"
++  },
++  {
++    "brand": "keychron",
++    "brandName": "Keychron",
++    "key": "keychron-m6-wireless-mouse",
++    "name": "M6 Wireless Mouse",
++    "model": "M6",
++    "category": "electronics",
++    "url": "https://www.keychron.com/products/keychron-m6-wireless-mouse"
++  },
++  {
++    "brand": "razer",
++    "brandName": "Razer",
++    "key": "razer-deathadder-v3",
++    "name": "DeathAdder V3",
++    "model": null,
++    "category": "electronics",
++    "url": "https://www.razer.com/gaming-mice/razer-deathadder-v3"
++  },
++  {
++    "brand": "razer",
++    "brandName": "Razer",
++    "key": "razer-blackwidow-v4",
++    "name": "BlackWidow V4",
++    "model": null,
++    "category": "electronics",
++    "url": "https://www.razer.com/gaming-keyboards/razer-blackwidow-v4"
++  },
++  {
++    "brand": "razer",
++    "brandName": "Razer",
++    "key": "razer-huntsman-mini",
++    "name": "Huntsman Mini",
++    "model": "Huntsman Mini",
++    "category": "electronics",
++    "url": "https://www.razer.com/gaming-keyboards/razer-huntsman-mini"
++  },
++  {
++    "brand": "razer",
++    "brandName": "Razer",
++    "key": "razer-deathadder-v3-pro",
++    "name": "DeathAdder V3 Pro",
++    "model": "DeathAdder V3 Pro",
++    "category": "electronics",
++    "url": "https://www.razer.com/gaming-mice/razer-deathadder-v3-pro"
++  },
++  {
++    "brand": "razer",
++    "brandName": "Razer",
++    "key": "razer-basilisk-v3",
++    "name": "Basilisk V3",
++    "model": "Basilisk V3",
++    "category": "electronics",
++    "url": "https://www.razer.com/gaming-mice/razer-basilisk-v3"
+   }
+ ]
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index d12f991..607075b 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -770,9 +770,13 @@
+   {"brand":"keurig","slug":"keurig-k-mini-plus","name":"K-Mini Plus Single Serve Coffee Maker","model":null,"category":"home"},
+   {"brand":"keychron","slug":"keychron-k2-pro","name":"K2 Pro","model":"K2 Pro","category":"electronics"},
+   {"brand":"keychron","slug":"keychron-k8-pro","name":"K8 Pro","model":"K8 Pro","category":"electronics"},
++  {"brand":"keychron","slug":"keychron-m3-wireless-mouse","name":"M3 Wireless Mouse","model":"M3","category":"electronics"},
++  {"brand":"keychron","slug":"keychron-m6-wireless-mouse","name":"M6 Wireless Mouse","model":"M6","category":"electronics"},
++  {"brand":"keychron","slug":"keychron-q1-max","name":"Q1 Max","model":"Q1 Max","category":"electronics"},
+   {"brand":"keychron","slug":"keychron-q1-pro","name":"Q1 Pro","model":"Q1 Pro","category":"electronics"},
+   {"brand":"keychron","slug":"keychron-q2-pro","name":"Q2 Pro","model":"Q2 Pro","category":"electronics"},
+   {"brand":"keychron","slug":"keychron-q3-max","name":"Q3 Max","model":"Q3 Max","category":"electronics"},
++  {"brand":"keychron","slug":"keychron-v1-max","name":"V1 Max","model":"V1 Max","category":"electronics"},
+   {"brand":"kiehls","slug":"kiehls-clearly-corrective-dark-spot-solution","name":"Clearly Corrective Dark Spot Solution","model":null,"category":"beauty"},
+   {"brand":"kiehls","slug":"kiehls-creamy-eye-treatment-avocado","name":"Creamy Eye Treatment with Avocado","model":null,"category":"beauty"},
+   {"brand":"kiehls","slug":"kiehls-midnight-recovery-concentrate","name":"Midnight Recovery Concentrate","model":null,"category":"beauty"},
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 848041e..3912cce 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -23,7 +23,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+  if(["llbean-manual","llbean-manual-off"].includes(knownBrandMode))return knownBrandMode;
+  if(knownBrandMode==="arai-helmet-manual"&&["on","off"].includes(weakMakerGuidanceMode))return (weakMakerLedgerMode?"weak-maker-ledger-":"weak-maker-guidance-")+weakMakerGuidanceMode;
+- if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed","gaming-nintendo-source","gaming-microsoft-source","gaming-valve-source","monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office","tent-printed-on","tent-printed-off","tent-coleman","tent-msr","tent-coleman-source","tent-msr-source","lens-tamron-source","lens-sigma-off","cycling-trek","cycling-canyon","cycling-canyon-source","guitar-fender","guitar-ibanez","guitar-fender-source","guitar-ibanez-source","piano-roland","piano-korg","piano-roland-source","piano-korg-source","piano-roland-30x-marked-on","piano-roland-30x-marked-off","piano-roland-90x-marked-on","piano-roland-90x-marked-off","printer-creality","printer-anycubic","printer-elegoo","printer-prusa","printer-creality-source","printer-anycubic-source","printer-elegoo-source","printer-prusa-source","printer-creality-marked-on","printer-creality-marked-off","printer-anycubic-marked-on","printer-anycubic-marked-off","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-cycling-word-on","redbull-cycling-word-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
++ if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed","gaming-nintendo-source","gaming-microsoft-source","gaming-valve-source","monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office","tent-printed-on","tent-printed-off","tent-coleman","tent-msr","tent-coleman-source","tent-msr-source","lens-tamron-source","lens-sigma-off","peripheral-keychron-source","peripheral-razer-off","cycling-trek","cycling-canyon","cycling-canyon-source","guitar-fender","guitar-ibanez","guitar-fender-source","guitar-ibanez-source","piano-roland","piano-korg","piano-roland-source","piano-korg-source","piano-roland-30x-marked-on","piano-roland-30x-marked-off","piano-roland-90x-marked-on","piano-roland-90x-marked-off","printer-creality","printer-anycubic","printer-elegoo","printer-prusa","printer-creality-source","printer-anycubic-source","printer-elegoo-source","printer-prusa-source","printer-creality-marked-on","printer-creality-marked-off","printer-anycubic-marked-on","printer-anycubic-marked-off","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-cycling-word-on","redbull-cycling-word-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"){
+   if(["mitutoyo-legacy","mitutoyo-legacy-off","starrett-manual","starrett-manual-off"].includes(knownBrandMode))return knownBrandMode;
+   if(["mitutoyo-model-on","mitutoyo-model-off","stanley-model-on","stanley-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index fa5c36a..aaa2416 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "587c6190e916858a9ea5cc9dcaa010b0e4840bae4c42096efd8326ed20e5ade0",
+-  "starterSha256": "75aae4c9c74e9b157c5a4b5eba7846d30a7b189be1fbc21c15ec6266006df667",
++  "manifestSha256": "ba961d0cfe7c0bf6f6081acf50b03e0576c2cf39f356c655d920d1b440c65e22",
++  "starterSha256": "0c1de2fe98a354f62ea284c61c2618b41ebf6c57ee2d5e0449f9661bd54c35a6",
+   "manifest": {
+     "files": 280,
+     "brands": 274,
+-    "products": 1713,
+-    "sourceBackedProducts": 709,
++    "products": 1717,
++    "sourceBackedProducts": 723,
+     "directCodeProducts": 30,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+     "brands": 274,
+-    "products": 1713,
++    "products": 1717,
+     "directCodeProducts": 30,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1584,
++    "noSupportedCodes": 1588,
+     "globallySuggestible": 30,
+     "globallySuggestibleWithVariantIndexes": 129,
+     "suggestibleWithinBrand": 129,
+@@ -61,10 +61,10 @@
+       },
+       {
+         "category": "electronics",
+-        "products": 634,
++        "products": 638,
+         "directCodeProducts": 0,
+         "variantOnlyProducts": 12,
+-        "noSupportedCodes": 622,
++        "noSupportedCodes": 626,
+         "globallySuggestible": 0,
+         "globallySuggestibleWithVariantIndexes": 12,
+         "suggestibleWithinBrand": 12
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index e1b4a7b..f00e935 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -395,6 +395,8 @@ const baseSuites = Object.freeze({
+   webkitTentColemanSourceCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_CAMPING_TENT_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"tent-coleman-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"tent-source",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   cyclingCanyonSourceCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_CYCLING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"cycling-canyon-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"cycling-source"},
+   webkitCyclingCanyonSourceCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_CYCLING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"cycling-canyon-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"cycling-source",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  keychronPeripheralCreatorViewerSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"peripheral-keychron-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"peripheral-source"},
++  webkitRazerPeripheralCreatorViewerSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"peripheral-razer-off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   tamronLensCreatorViewerSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"lens-tamron-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"lens-source"},
+   webkitSigmaLensCreatorViewerSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"lens-sigma-off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   mirrorlessFujiCreatorViewerOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"mirrorless-fuji-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"mirrorless-source"},
+diff --git a/scripts/staging/read-all-reviewed-parent-metadata.sql b/scripts/staging/read-all-reviewed-parent-metadata.sql
+index 37d68bb..2939efd 100644
+--- a/scripts/staging/read-all-reviewed-parent-metadata.sql
++++ b/scripts/staging/read-all-reviewed-parent-metadata.sql
+@@ -1,5 +1,5 @@
+ -- Generated from exact checked-in manufacturer-backed parent metadata.
+--- Reviewed parent projection SHA-256: c108decc4f823f618a798976b4d7c6d4413c15b73692f1a82b2ee9fa51decd1c
++-- Reviewed parent projection SHA-256: b45e5d1af7f8e8b2ce5a3ab267dbae5f36a611cf94b7f20fd12192eb26846987
+ -- Designated Staging SQL editor only after separate explicit approval.
+ -- One bounded, read-only receipt across all reviewed parents, not a rollout.
+ -- No photo, account, feedback, variant, barcode, source URL or retailer traffic checks.
+@@ -327,6 +327,15 @@ with recursive expected(product_slug,product_name,brand_slug,brand_name,category
+  ('keurig-k-mini'::text,'K-Mini Single Serve Coffee Maker'::text,'keurig'::text,'Keurig'::text,'home'::text,'Home'::text,array['kitchen'::text,'coffee-makers'::text]::text[],array['Kitchen'::text,'Coffee Makers'::text]::text[],'single-serve-coffee-makers'::text,'Single Serve Coffee Makers'::text,array['kitchen'::text,'coffee-makers'::text]::text[],array['Kitchen'::text,'Coffee Makers'::text]::text[],null::text,'active'::text),
+  ('keurig-k-mini-mate'::text,'K-Mini Mate Coffee Maker'::text,'keurig'::text,'Keurig'::text,'home'::text,'Home'::text,array['kitchen'::text,'coffee-makers'::text]::text[],array['Kitchen'::text,'Coffee Makers'::text]::text[],'single-serve-coffee-makers'::text,'Single Serve Coffee Makers'::text,array['kitchen'::text,'coffee-makers'::text]::text[],array['Kitchen'::text,'Coffee Makers'::text]::text[],null::text,'active'::text),
+  ('keurig-k-mini-plus'::text,'K-Mini Plus Single Serve Coffee Maker'::text,'keurig'::text,'Keurig'::text,'home'::text,'Home'::text,array['kitchen'::text,'coffee-makers'::text]::text[],array['Kitchen'::text,'Coffee Makers'::text]::text[],'single-serve-coffee-makers'::text,'Single Serve Coffee Makers'::text,array['kitchen'::text,'coffee-makers'::text]::text[],array['Kitchen'::text,'Coffee Makers'::text]::text[],null::text,'active'::text),
++ ('keychron-k2-pro'::text,'K2 Pro'::text,'keychron'::text,'Keychron'::text,'electronics'::text,'Electronics'::text,array['computers'::text,'keyboards'::text]::text[],array['Computers'::text,'Keyboards'::text]::text[],'k-series'::text,'K Series'::text,array['computers'::text,'keyboards'::text]::text[],array['Computers'::text,'Keyboards'::text]::text[],'K2 Pro'::text,'active'::text),
++ ('keychron-k8-pro'::text,'K8 Pro'::text,'keychron'::text,'Keychron'::text,'electronics'::text,'Electronics'::text,array['computers'::text,'keyboards'::text]::text[],array['Computers'::text,'Keyboards'::text]::text[],'k-series'::text,'K Series'::text,array['computers'::text,'keyboards'::text]::text[],array['Computers'::text,'Keyboards'::text]::text[],'K8 Pro'::text,'active'::text),
++ ('keychron-m3-wireless-mouse'::text,'M3 Wireless Mouse'::text,'keychron'::text,'Keychron'::text,'electronics'::text,'Electronics'::text,array['computers'::text,'mice'::text]::text[],array['Computers'::text,'Mice'::text]::text[],'m-series'::text,'M Series'::text,array['computers'::text,'mice'::text]::text[],array['Computers'::text,'Mice'::text]::text[],'M3'::text,'active'::text),
++ ('keychron-m6-wireless-mouse'::text,'M6 Wireless Mouse'::text,'keychron'::text,'Keychron'::text,'electronics'::text,'Electronics'::text,array['computers'::text,'mice'::text]::text[],array['Computers'::text,'Mice'::text]::text[],'m-series'::text,'M Series'::text,array['computers'::text,'mice'::text]::text[],array['Computers'::text,'Mice'::text]::text[],'M6'::text,'active'::text),
++ ('keychron-q1-max'::text,'Q1 Max'::text,'keychron'::text,'Keychron'::text,'electronics'::text,'Electronics'::text,array['computers'::text,'keyboards'::text]::text[],array['Computers'::text,'Keyboards'::text]::text[],'q-series'::text,'Q Series'::text,array['computers'::text,'keyboards'::text]::text[],array['Computers'::text,'Keyboards'::text]::text[],'Q1 Max'::text,'active'::text),
++ ('keychron-q1-pro'::text,'Q1 Pro'::text,'keychron'::text,'Keychron'::text,'electronics'::text,'Electronics'::text,array['computers'::text,'keyboards'::text]::text[],array['Computers'::text,'Keyboards'::text]::text[],'q-series'::text,'Q Series'::text,array['computers'::text,'keyboards'::text]::text[],array['Computers'::text,'Keyboards'::text]::text[],'Q1 Pro'::text,'active'::text),
++ ('keychron-q2-pro'::text,'Q2 Pro'::text,'keychron'::text,'Keychron'::text,'electronics'::text,'Electronics'::text,array['computers'::text,'keyboards'::text]::text[],array['Computers'::text,'Keyboards'::text]::text[],'q-series'::text,'Q Series'::text,array['computers'::text,'keyboards'::text]::text[],array['Computers'::text,'Keyboards'::text]::text[],'Q2 Pro'::text,'active'::text),
++ ('keychron-q3-max'::text,'Q3 Max'::text,'keychron'::text,'Keychron'::text,'electronics'::text,'Electronics'::text,array['computers'::text,'keyboards'::text]::text[],array['Computers'::text,'Keyboards'::text]::text[],'q-series'::text,'Q Series'::text,array['computers'::text,'keyboards'::text]::text[],array['Computers'::text,'Keyboards'::text]::text[],'Q3 Max'::text,'active'::text),
++ ('keychron-v1-max'::text,'V1 Max'::text,'keychron'::text,'Keychron'::text,'electronics'::text,'Electronics'::text,array['computers'::text,'keyboards'::text]::text[],array['Computers'::text,'Keyboards'::text]::text[],'v-series'::text,'V Series'::text,array['computers'::text,'keyboards'::text]::text[],array['Computers'::text,'Keyboards'::text]::text[],'V1 Max'::text,'active'::text),
+  ('klein-tools-mm325'::text,'MM325 Manual-Ranging Digital Multimeter'::text,'klein-tools'::text,'Klein Tools'::text,'automotive'::text,'Automotive'::text,array['tools'::text,'multimeters'::text]::text[],array['Tools'::text,'Multimeters'::text]::text[],'digital-multimeters'::text,'Digital Multimeters'::text,array['tools'::text,'multimeters'::text]::text[],array['Tools'::text,'Multimeters'::text]::text[],'MM325'::text,'active'::text),
+  ('klein-tools-mm420'::text,'MM420 Auto-Ranging Digital Multimeter'::text,'klein-tools'::text,'Klein Tools'::text,'automotive'::text,'Automotive'::text,array['tools'::text,'multimeters'::text]::text[],array['Tools'::text,'Multimeters'::text]::text[],'digital-multimeters'::text,'Digital Multimeters'::text,array['tools'::text,'multimeters'::text]::text[],array['Tools'::text,'Multimeters'::text]::text[],'MM420'::text,'active'::text),
+  ('klein-tools-mm450'::text,'MM450 Slim True-RMS Digital Multimeter'::text,'klein-tools'::text,'Klein Tools'::text,'automotive'::text,'Automotive'::text,array['tools'::text,'multimeters'::text]::text[],array['Tools'::text,'Multimeters'::text]::text[],'digital-multimeters'::text,'Digital Multimeters'::text,array['tools'::text,'multimeters'::text]::text[],array['Tools'::text,'Multimeters'::text]::text[],'MM450'::text,'active'::text),
+@@ -531,6 +540,11 @@ with recursive expected(product_slug,product_name,brand_slug,brand_name,category
+  ('ralph-lauren-polo-womens-classic-fit-cotton-oxford-shirt-100044085'::text,'Polo Women''s Classic Fit Cotton Oxford Shirt'::text,'ralph-lauren'::text,'Ralph Lauren'::text,'fashion'::text,'Fashion'::text,array['apparel'::text,'shirts'::text]::text[],array['Apparel'::text,'Shirts'::text]::text[],'shirts'::text,'Shirts'::text,array['apparel'::text,'shirts'::text]::text[],array['Apparel'::text,'Shirts'::text]::text[],'100044085'::text,'active'::text),
+  ('ralph-lauren-polo-womens-cotton-chino-straight-leg-pant-100040968'::text,'Polo Women''s Cotton Chino Straight-Leg Pant'::text,'ralph-lauren'::text,'Ralph Lauren'::text,'fashion'::text,'Fashion'::text,array['apparel'::text,'pants'::text]::text[],array['Apparel'::text,'Pants'::text]::text[],'pants'::text,'Pants'::text,array['apparel'::text,'pants'::text]::text[],array['Apparel'::text,'Pants'::text]::text[],'100040968'::text,'active'::text),
+  ('ralph-lauren-polo-womens-double-breasted-quilted-jacket-100087757'::text,'Polo Women''s Double-Breasted Quilted Jacket'::text,'ralph-lauren'::text,'Ralph Lauren'::text,'fashion'::text,'Fashion'::text,array['outerwear'::text]::text[],array['Outerwear'::text]::text[],'outerwear'::text,'Outerwear'::text,array['outerwear'::text]::text[],array['Outerwear'::text]::text[],'100087757'::text,'active'::text),
++ ('razer-basilisk-v3'::text,'Basilisk V3'::text,'razer'::text,'Razer'::text,'electronics'::text,'Electronics'::text,array['gaming'::text,'gaming-mice'::text]::text[],array['Gaming'::text,'Mice'::text]::text[],'mouse'::text,'Mouse'::text,array['gaming'::text,'gaming-mice'::text]::text[],array['Gaming'::text,'Mice'::text]::text[],'Basilisk V3'::text,'active'::text),
++ ('razer-blackwidow-v4'::text,'BlackWidow V4'::text,'razer'::text,'Razer'::text,'electronics'::text,'Electronics'::text,array['gaming'::text,'gaming-keyboards'::text]::text[],array['Gaming'::text,'Keyboards'::text]::text[],'keyboard'::text,'Keyboard'::text,array['gaming'::text,'gaming-keyboards'::text]::text[],array['Gaming'::text,'Keyboards'::text]::text[],null::text,'active'::text),
++ ('razer-deathadder-v3'::text,'DeathAdder V3'::text,'razer'::text,'Razer'::text,'electronics'::text,'Electronics'::text,array['gaming'::text,'gaming-mice'::text]::text[],array['Gaming'::text,'Mice'::text]::text[],'mouse'::text,'Mouse'::text,array['gaming'::text,'gaming-mice'::text]::text[],array['Gaming'::text,'Mice'::text]::text[],null::text,'active'::text),
++ ('razer-deathadder-v3-pro'::text,'DeathAdder V3 Pro'::text,'razer'::text,'Razer'::text,'electronics'::text,'Electronics'::text,array['gaming'::text,'gaming-mice'::text]::text[],array['Gaming'::text,'Mice'::text]::text[],'mouse'::text,'Mouse'::text,array['gaming'::text,'gaming-mice'::text]::text[],array['Gaming'::text,'Mice'::text]::text[],'DeathAdder V3 Pro'::text,'active'::text),
++ ('razer-huntsman-mini'::text,'Huntsman Mini'::text,'razer'::text,'Razer'::text,'electronics'::text,'Electronics'::text,array['gaming'::text,'gaming-keyboards'::text]::text[],array['Gaming'::text,'Keyboards'::text]::text[],'keyboard'::text,'Keyboard'::text,array['gaming'::text,'gaming-keyboards'::text]::text[],array['Gaming'::text,'Keyboards'::text]::text[],'Huntsman Mini'::text,'active'::text),
+  ('red-bull-amber-edition'::text,'Red Bull Amber Edition Strawberry Apricot'::text,'red-bull'::text,'Red Bull'::text,'food-drink'::text,'Food & Drink'::text,array['beverages'::text,'energy-drinks'::text]::text[],array['Beverages'::text,'Energy Drinks'::text]::text[],'energy-drinks'::text,'Energy Drinks'::text,array['beverages'::text,'energy-drinks'::text]::text[],array['Beverages'::text,'Energy Drinks'::text]::text[],null::text,'active'::text),
+  ('red-bull-energy-drink'::text,'Red Bull Energy Drink'::text,'red-bull'::text,'Red Bull'::text,'food-drink'::text,'Food & Drink'::text,array['beverages'::text,'energy-drinks'::text]::text[],array['Beverages'::text,'Energy Drinks'::text]::text[],'energy-drinks'::text,'Energy Drinks'::text,array['beverages'::text,'energy-drinks'::text]::text[],array['Beverages'::text,'Energy Drinks'::text]::text[],null::text,'active'::text),
+  ('red-bull-red-edition'::text,'Red Bull Red Edition Watermelon'::text,'red-bull'::text,'Red Bull'::text,'food-drink'::text,'Food & Drink'::text,array['beverages'::text,'energy-drinks'::text]::text[],array['Beverages'::text,'Energy Drinks'::text]::text[],'energy-drinks'::text,'Energy Drinks'::text,array['beverages'::text,'energy-drinks'::text]::text[],array['Beverages'::text,'Energy Drinks'::text]::text[],null::text,'active'::text),
+@@ -754,9 +768,9 @@ with recursive expected(product_slug,product_name,brand_slug,brand_name,category
+  select outcome,count(*) as count from outcomes group by outcome
+ )
+ select jsonb_build_object('scope','manufacturer-reviewed parent metadata only; source, code, variant, photo and device proof separate',
+- 'expected_parent_projection_sha256','c108decc4f823f618a798976b4d7c6d4413c15b73692f1a82b2ee9fa51decd1c',
++ 'expected_parent_projection_sha256','b45e5d1af7f8e8b2ce5a3ab267dbae5f36a611cf94b7f20fd12192eb26846987',
+  'expected_count',count(*),'exact_count',count(*) filter(where outcome='exact-reviewed-parent'),
+- 'all_expected_parent_metadata_present',count(*)=709 and bool_and(outcome='exact-reviewed-parent'),
++ 'all_expected_parent_metadata_present',count(*)=723 and bool_and(outcome='exact-reviewed-parent'),
+  'outcome_counts',(select jsonb_object_agg(outcome,count) from tally),
+  'apply_approved',false,'physical_device_tested',false,'source_url_checked',false,'variant_or_code_checked',false,
+  'rows',jsonb_agg(to_jsonb(outcomes) order by product_slug)) as all_reviewed_parent_metadata
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index fdac101..40454d1 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -124,3 +124,5 @@ test("The Ordinary creator source on/off must reach its exact skincare endpoint"
+ });
+ 
+ test("maker lens scenarios require exact creator-to-viewer endpoints",()=>{for(const knownBrandMode of ["lens-tamron-source","lens-sigma-off"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
++
++test("peripheral scenarios require exact creator-to-viewer endpoints",()=>{for(const knownBrandMode of ["peripheral-keychron-source","peripheral-razer-off"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 1e70de3..8468278 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -909,7 +909,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(stagePngCopyMode==="preflight"?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_SIZE_PREFLIGHT:"1"}:{}),
+       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+-      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","bissell-vacuum","ordinary-source","ironmaster-source","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","printer-source","piano-source","guitar-source","mirrorless-source","lens-source","cycling-source","tent-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","bissell-vacuum","ordinary-source","ironmaster-source","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","printer-source","piano-source","guitar-source","mirrorless-source","lens-source","peripheral-source","cycling-source","tent-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(["on","conflict","oversize","status-conflict"].includes(stageStorageCaptureMode)?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+       ...((stageOptionalDiagnosticLedger||storageUnknownLedger)?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
+       ...(storageUnknownLedger?{EXPO_PUBLIC_ENABLE_LEDGER:"1"}:{}),
+@@ -19356,6 +19356,33 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,model,{id:null,category:"outdoors",creatorDepartment:"Cycling",creatorLeaf:"Road Bikes",cyclingPeers:{sameMaker:alternate,otherMaker:wrongMaker,otherProduct:wrongModel},...(sourceOn?{url:expectedSource,sourceAttempt:true}:{})});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
++        if(["peripheral-keychron-source","peripheral-razer-off"].includes(knownBrandMode)){
++          const sourceOn=knownBrandMode.endsWith("-source"),maker=sourceOn?"Keychron":"Razer",model=sourceOn?"Q1 Pro":"DeathAdder V3 Pro",alternate=sourceOn?"Q1 Max":"DeathAdder V3",wrongModel=sourceOn?"DeathAdder V3":"Q1 Pro";
++          const expectedSource="https://www.keychron.com/products/keychron-q1-pro-qmk-via-wireless-custom-mechanical-keyboard",alternateSource="https://www.keychron.com/products/keychron-q1-max-qmk-via-wireless-custom-mechanical-keyboard";
++          const button=name=>page.getByRole("button",{name,exact:true}),denied=visibleText("No supported product label was recognized. Your photo and caption are unchanged.");
++          const original=await labelBytes(["WEEKEND","PHOTO WALK"]);await pickPhoto(original,"fixture-typed-peripheral.png");await denied.waitFor();
++          assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);assert.equal(publishWrites,0);
++          await brand.fill(maker);await button("Brand suggestion: "+maker).press("Enter");
++          const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});
++          await search.fill(wrongModel);await visibleText("No matching products for "+maker+". You can still post.").waitFor();
++          const choose=async name=>{const code=sourceOn||name===model?name:null;await search.fill(code??name);await button("Product suggestion: "+name+(code?", "+code:"")).press("Enter");await visibleText("Electronics · Filled from the product").waitFor();};
++          await choose(alternate);await button("Change selected product").press("Enter");await choose(model);
++          await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
++          const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}),add=button("Add official product page"),replace=button("Replace with current official product page");
++          assert.equal(await link.inputValue(),"");
++          if(sourceOn){
++            await visibleText("Official peripheral parent page only. Confirm the model yourself; a photo does not establish switch, key layout, color, sensor, connection or bundle.").waitFor();
++            const select=async name=>{await button("Change selected product").press("Enter");await choose(name);};
++            await add.press("Enter");assert.equal(await link.inputValue(),expectedSource);
++            await select(alternate);assert.equal(await link.inputValue(),expectedSource);
++            await visibleText("This official page may describe a different item. Review or remove it before posting.").waitFor();await replace.press("Enter");assert.equal(await link.inputValue(),alternateSource);
++            await link.fill("https://example.invalid/creator-peripheral-source");await select(model);assert.equal(await link.inputValue(),"https://example.invalid/creator-peripheral-source");assert.equal(await replace.count(),0);assert.equal(await add.count(),0);
++            await button("Remove source link").press("Enter");assert.equal(await link.inputValue(),"");await add.press("Enter");assert.equal(await link.inputValue(),expectedSource);
++          }else assert.equal(await add.count(),0);
++          assert.equal(await caption.inputValue(),postTitle);assert.equal(await brand.inputValue(),maker);assert.equal(publishWrites,0);
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,model,{id:null,category:"electronics",creatorDepartment:sourceOn?"Computers":"Gaming",creatorLeaf:sourceOn?"Keyboards":"Mice",...(sourceOn?{url:expectedSource,sourceAttempt:true}:{})});
++          completeCreatorEndpoint(knownBrandMode);return;
++        }
+         if(["lens-tamron-source","lens-sigma-off"].includes(knownBrandMode)){
+           const sourceOn=knownBrandMode.endsWith("-source"),maker=sourceOn?"Tamron":"Sigma",model=sourceOn?"16-30mm F2.8 Di III VXD G2":"24-70mm F2.8 DG DN II Art",alternate=sourceOn?"28-75mm F2.8 Di III VXD G2":"28-70mm F2.8 DG DN Contemporary",wrongModel=sourceOn?"D850":"A064";
+           const expectedSource="https://tamron-americas.com/product/16-30mm-f-2-8-di-iii-vxd-g2/",alternateSource="https://tamron-americas.com/product/28-75mm-f-2-8-di-iii-vxd-g2/";
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index 8ea4be9..86f3825 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -7,8 +7,8 @@ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,462);
+- assert.equal(new Set(rows.map(r=>r.url)).size,462);
++ assert.equal(rows.length,476);
++ assert.equal(new Set(rows.map(r=>r.url)).size,476);
+  for(const r of rows){
+    const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="accessories"||r.category==="shoes"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"||r.brand==="valve"||r.brand==="steelcase"||r.brand==="coleman"||r.brand==="msr"||r.brand==="sigma"||r.brand==="tamron"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index ff3a7d0..a98fd39 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1624,3 +1624,11 @@ test("legacy direct receipt scenarios keep display rank off but exercise actual
+   assert.equal(env.PENCHANT_SMOKE_RECOVERED_EXACT_BRAND,undefined);assert.equal(env.PENCHANT_SMOKE_ACCOUNT_GATE,"1");
+  }
+ });
++
++test("peripheral creator-viewer routes isolate source flags and browser",()=>{
++ for(const [name,mode,source,w] of [["keychronPeripheralCreatorViewerSourceOn","peripheral-keychron-source","peripheral-source",undefined],["webkitRazerPeripheralCreatorViewerSourceOff","peripheral-razer-off",undefined,"1"]]){
++  const env=environmentForCheck({SUPABASE_ACCESS_TOKEN:"fixture-forbidden",EXPO_PUBLIC_SUPABASE_URL:"not-for-tests"},name);
++  assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);assert.equal(env.PENCHANT_SMOKE_KNOWN_PRINTED_BRAND,mode);assert.equal(env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES,source);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,w);
++  assert.equal(env.PENCHANT_SMOKE_LOCAL_WEB_LABEL,"1");assert.equal(env.PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY,"1");assert.equal(env.PENCHANT_SMOKE_ACCOUNT_GATE,"1");
++ }
++});
+diff --git a/scripts/test-reviewed-peripheral-parents.mjs b/scripts/test-reviewed-peripheral-parents.mjs
+new file mode 100644
+index 0000000..2485bd8
+--- /dev/null
++++ b/scripts/test-reviewed-peripheral-parents.mjs
+@@ -0,0 +1,47 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import keychron from "../catalog-data/electronics/keychron.json" with {type:"json"};
++import razer from "../catalog-data/electronics/razer.json" with {type:"json"};
++import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import {officialProductSource,reviewedSourceForDifferentProduct} from "../lib/officialProductSource.ts";
++import {creatorTaggedFitnessRows,creatorTaggedFitnessPhotos,chooseCreatorTaggedFitnessStep} from "../lib/creatorTaggedFitnessBrowse.ts";
++import {creatorLabelRelatedPhotos} from "../lib/creatorLabelRelatedPhotos.ts";
++import {rankUploadProductSuggestions,indexUploadStarterProducts} from "../lib/uploadProductSuggestionRank.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++const docs=[keychron,razer],reviewed=docs.flatMap(doc=>doc.products.filter(p=>p.source?.type==="manufacturer").map(p=>({doc,p})));
++const starter=indexUploadStarterProducts(products),fromStarter=p=>({id:null,key:p.slug,name:p.name,model:p.model,category:p.category});
++const brand=doc=>({id:null,slug:doc.brand.slug,name:doc.brand.name});
++test("fourteen exact reviewed peripheral parents describe the family, not switch/layout/sensor or bundled item",()=>{
++ assert.equal(reviewed.length,14);assert.equal(reviewed.filter(x=>x.doc===keychron).length,9);
++ assert.deepEqual(reviewed.filter(x=>x.doc===razer).map(x=>x.p.slug).sort(),["razer-basilisk-v3","razer-blackwidow-v4","razer-deathadder-v3","razer-deathadder-v3-pro","razer-huntsman-mini"]);
++ for(const {doc,p} of reviewed){
++  assert.equal(p.source.scope,"manufacturer-family-page");assert.equal(p.source.market,"US");assert.deepEqual(p.variants,[]);
++  for(const field of ["upc","gtin","mpn","layout","switch","sensor","color","price","imageUrl"])assert.equal(p[field],undefined);
++  const exact=fromStarter(products.find(x=>x.slug===p.slug));assert.equal(officialProductSource(brand(doc),exact),p.source.url);
++  for(const wrong of [{...exact,name:p.name+" ISO"},{...exact,name:p.name+" bundle"},{...exact,model:"unreviewed"},{...exact,id:"fixture-canonical"},{...exact,barcodeVariant:{id:"fixture",name:"switch"}}])assert.equal(officialProductSource(brand(doc),wrong),null);
++  assert.equal(officialProductSource(brand(doc===keychron?razer:keychron),exact),null);
++  const typed=p.name;assert.equal(rankUploadProductSuggestions({brand:doc.brand.slug,term:typed,live:[],starter,fromStarter})[0].key,p.slug);
++  assert.equal(localAutomaticLabelPick([{text:doc.brand.name.toUpperCase(),confidence:.99},{text:typed.toUpperCase(),confidence:.99}]),null);
++ }
++ assert.equal(razer.products.find(p=>p.slug==="razer-hammerhead-pro").source,undefined);
++ assert.deepEqual(razer.products.find(p=>p.slug==="razer-hammerhead-pro").subcategoryPath,["gaming","gaming-accessories"]);
++ assert.deepEqual(razer.products.filter(p=>p.family==="blade").map(p=>p.subcategoryPath),[["computers","laptops"],["computers","laptops"]]);
++ const alpha=keychron.products.find(p=>p.slug==="keychron-q1-pro"),beta=keychron.products.find(p=>p.slug==="keychron-q1-max");
++ assert.equal(reviewedSourceForDifferentProduct(alpha.source.url,beta.source.url),true);
++});
++const id=n=>"93720000-0000-4000-8000-"+String(n).padStart(12,"0");
++const photo=(n,brand,product_label,extra={})=>({id:id(n),title:"Synthetic photo caption",brand,product_label,category:"electronics",user_id:id(900),price:null,url:null,image_url:"https://fixture.invalid/photo-"+n+".jpg",catalog_product_id:null,catalog_variant_id:null,created_at:"2026-12-28T00:00:00Z",moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++test("peripheral creator labels separate computer and gaming keyboards/mice, not unreviewed labels or variant",()=>{
++ const actual=reviewed.map(({doc,p},i)=>photo(i+1,doc.brand.name,p.name)),monitor=photo(20,"Dell","UltraSharp U2723QE"),console=photo(21,"Nintendo","Nintendo Switch");
++ const bad=[photo(22,"Razer","Hammerhead Pro"),photo(23,"Keychron","Q1 Pro ISO"),photo(24,"Keychron","DeathAdder V3 Pro"),photo(25,"Keychron","Q1 Pro",{catalog_product_id:id(90)}),photo(26,"Keychron","Q1 Pro",{moderation:{product_id:id(26),status:"approved",is_hidden:true,is_blurred:false}}),photo(27,"Razer","Blade 16")];
++ const all=[...actual,monitor,console,...bad],rows=creatorTaggedFitnessRows(all,new Set(all.map(p=>p.id)),new Map(),true,"electronics");
++ assert.deepEqual(rows.map(r=>r.photo.id),[...actual,monitor,console].map(p=>p.id));
++ let step=chooseCreatorTaggedFitnessStep(rows,{},"computers");step=chooseCreatorTaggedFitnessStep(rows,step,"keyboards");
++ assert.equal(creatorTaggedFitnessPhotos(rows,step).length,7);assert.ok(creatorTaggedFitnessPhotos(rows,step).every(p=>p.brand==="Keychron"));
++ step=chooseCreatorTaggedFitnessStep(rows,step,"keychron");step=chooseCreatorTaggedFitnessStep(rows,step,"keychron-q1-pro");assert.deepEqual(creatorTaggedFitnessPhotos(rows,step),[actual[0]]);
++ assert.equal(creatorTaggedFitnessPhotos(rows,{department:"computers",equipment:"mice"}).length,2);
++ assert.equal(creatorTaggedFitnessPhotos(rows,{department:"gaming",equipment:"gaming-keyboards"}).length,2);
++ assert.equal(creatorTaggedFitnessPhotos(rows,{department:"gaming",equipment:"gaming-mice"}).length,3);
++ const same=photo(30,"Keychron","Q1 Pro");
++ assert.deepEqual(creatorLabelRelatedPhotos(actual[0],[same,monitor,console,...bad],new Set(),()=>true,null,true,false,true),[same]);
++});

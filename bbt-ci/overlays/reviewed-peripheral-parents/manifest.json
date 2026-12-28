@@ -1,0 +1,98 @@
+{
+  "sourceCommit": "ec807722faf1c44b1a6d715ce210f5b0d74bbbb9",
+  "baseSource": "288a1123bb39de8d7e0d5576c0e4e5fecff35517",
+  "baseOverlaySha256": "360de281df1654893b3df7fd2fbaed37a753a39ad278fb4b9a28b439734402ac",
+  "patchSha256": "4e7ac823305f6bc06023d0be1e64af64d3d2dd847aa6655634d9a56a915147a8",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "6007ce75d6ace2917d17aabb54e6d656119a07042691d02cf4c6bccda9a621cf",
+      "afterSha256": "d885f9dc180a958b7a36d56817bdcf04f0ec001671c88b6daf68a0ec7da80a44"
+    },
+    {
+      "path": "catalog-data/electronics/keychron.json",
+      "beforeSha256": "c89ed83cc3a2a6717f2374ec3f0e4928e75c513dc7361264a33afe6b0b111ee2",
+      "afterSha256": "ebb96071469b70321747213b9cf6e71a0f7306dfa5a4922dad150e826559b326"
+    },
+    {
+      "path": "catalog-data/electronics/razer.json",
+      "beforeSha256": "ab8835307c0da27425639c011124ebab8b76062d1c7ea4d95d8b6291124269ee",
+      "afterSha256": "0479b25411282a1389f345533dd09eaaca795c0ea3cedff1dab29ebaa5955dc7"
+    },
+    {
+      "path": "catalog-data/taxonomy.json",
+      "beforeSha256": "e5b4909597215fda2c3633c2709d2f92f0ad5ff1f4d3714e2fa132a87f401a8e",
+      "afterSha256": "95d5accb49d3e17d4eb73657968cec5bff9a373a7cec3a3c4d50ca3d5db25aa5"
+    },
+    {
+      "path": "docs/reviewed-peripheral-parents.md",
+      "beforeSha256": null,
+      "afterSha256": "26b6cb6fdef8a61a1c2a6ce540556a3294b75ac333567b37d450e98977b72d2b"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "0c4b37c29615ddcaaf8204969af483e99e49afe2b3e9bd5e4dabcd493b3d34c1",
+      "afterSha256": "a2be84189265c4f49340b8d8bc2718529e7657cb0245c2e0922e601ba903dbc3"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "46faf85b11251972e61ff4a144bf2801cedd5fdf28eec3e9c508d66f06956058",
+      "afterSha256": "68ee5ec0f635cf2b7230f1b13461b15bf7089f887e6aeac8df491ce168907cd8"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "477435f9301d742ad81e86c46b77f003d284932d4ced6dd00e1faa73aedfe9b6",
+      "afterSha256": "25bb673fbe484afa3ec6fb22ba1d917bf2da51f737e3fa4af5ac0ecf53b7d350"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "4eb3af28b5fb73df45e251ece3797d34dc7e31369ac65bd755cc7ad6f85825e7",
+      "afterSha256": "e8cd6e184d962ea1e05c33085edc5e01dfbe58606947a7b44cb84a6ced10fb47"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "525c976458709a46ef8d9d613b1c5b92b77795ef06172539630e912587cbaa7d",
+      "afterSha256": "757be49e5ec24847d71a0273f306adf8e7d31886d015bcce3823f3e9983ac509"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "fa949179391f606a1997c59dc9ee8c0d7fe536a57a0563de68dce7750ab51b7a",
+      "afterSha256": "e4a5ef42bbca927c8515c3e46979e7849c6f061304cec9046144539c29c16921"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "0e2b763fcb6af96b995541ca17cb0cf28156b6240c3140f4c0ec0833aa623ca4",
+      "afterSha256": "e1beabfd304628544b3ebcd2079991a15eeb4130848cd764e52ea1c938a5d6fe"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "7fa12b05907ab7df22eb4dfebec136651ee895eafeb69382e1f4604b4dc525e5",
+      "afterSha256": "307b3e0f9cecfa0a4af618f778505611aca17ea37db3be932a5dbca047b17884"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "6b792731ad1cbec450427ac7522e463882e9a3f1563a56da6d61a2e8250d3a9c",
+      "afterSha256": "392b1c99e976963714af53f22420357c2cdb4d438c800a1ec1c72aff45e6c4e2"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "fd183e926732afb66a2663714c759c7a3b18276dd797f12951a042abe6271efe",
+      "afterSha256": "68e710aad3ed19c80760108a3838e8a56b485cd32709727f7363c8029a444d82"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "dfa72706be4d4b6afb0a2d58b0741be030cb0321efed2b6a9e35727cec2bb18a",
+      "afterSha256": "ca0e425eb1be3388a15cf03bd6be7d4d47564f49c0cabb2e61ce938155139a44"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "1e8f30a2d2c383acce18edfaa6ff02c9b50c1dae05ed121558ae4c8c190d5831",
+      "afterSha256": "947f8a3ae7d0a9fb00308f83ddb0ed5213f0a4d985dd0bbe7ef54c12debc74c5"
+    },
+    {
+      "path": "scripts/test-reviewed-peripheral-parents.mjs",
+      "beforeSha256": null,
+      "afterSha256": "6d57c758d176b7222fa6a1a01cd9476edd2c66dca7ff99c0b121155709a93e35"
+    }
+  ]
+}
