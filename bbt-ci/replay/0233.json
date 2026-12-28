@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 396,
+    "name": "Reusable strict Home marked model review and ice maker worker diagnostic",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/strict-ice-maker-printed-model\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"7343265e338b64ac02f09d90f228f5f1218d581ed8d740ec44facac75b0a345d\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"4b907655f8c15552e5ddbd0257adca9e7a545fe3\" and m[\"baseSource\"]==\"a9a34f92de267c3b49acea0165f98f2e8f9cfac3\"\nassert m[\"baseOverlaySha256\"]==\"1bc7ed7faba00b21be7b39bcc66269948ad530786b82c91f9ebaa3705d6b9922\"\nassert len(m[\"files\"])==12 and sha(patch)==m[\"patchSha256\"]==\"e8efeaa8800af35061d08ed62858ea25724dbf54181cd7748a1cd163a11ef48a\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Reusable strict Home marked model review and ice maker worker diagnostic.\")\nPYOVERLAY\n",
+    "scriptSha256": "aa83c375bb0ec956ee26eec38639a672e9c5d3c1e23da741479e7415b746ab7e"
+  }
+]
