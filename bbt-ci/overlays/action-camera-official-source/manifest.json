@@ -1,0 +1,58 @@
+{
+  "sourceCommit": "5f9144e47439d7f74a2329c487819114ac0190ed",
+  "baseSource": "52eea48241dec7dabc9c00b01aa484f5a18ea49f",
+  "baseOverlaySha256": "8f8f60c8da5d927ae262a92740f5e8907e26af308349b53244307a13e3c228a5",
+  "patchSha256": "93f7fd38e1b72265576b1b72b15324e54dac350e87cca14a3c28e7887bd86c25",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "18b8482d3b29bd9994bc8f6141bdf9af14d37807bc4f7a00a912cf2857048a29",
+      "afterSha256": "c847fbc2e8e7cdb0cc21b6711b455fa8ae14e8e19b58a377b58e28f771533d10"
+    },
+    {
+      "path": "docs/reviewed-action-camera-parents.md",
+      "beforeSha256": "5b4282f4a76891cfe4b2a0010f99651d96df3c593ee5b9a713590f851a0f8978",
+      "afterSha256": "7845a7ecc43ef0af4b6477d6668b750cc7b18aaa6739791a60e1990e7a807043"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "ede0fe354842c9616bd5e8be239d3ba46a670400a447c69a7cb751884153acbc",
+      "afterSha256": "6b881f51cf689e74dec97a0e0d14e7cbd29a9be746e31827f74a05685a6eae27"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "a2f7d927aa11becfa75d1051e5fa6c63e5721b016b30f3011275f46260d520bf",
+      "afterSha256": "c3df5e568493923a11afe6ebce92c76abffab7b1984a9c4646847f14d8879882"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "725943cc6ed1a67fd2a16f95ad690865c3affd1fc67e21d4efa0b2c5bc8aa836",
+      "afterSha256": "eb6fb307526ef5988c7dd6f5d6e5485e58412d1b889edbb5e0432406bbe11c05"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "80aa236cd8e3773c46f5313f2875a145e3e1887306d33dd2ea2961cc1dc9c9a1",
+      "afterSha256": "e0fb71255ffa741a6948d2af5880bfdd2cc2e794cbe4ebf7743497095f50773f"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "e51cd7f7cfb5675ae9495b53477042bf214b2f1237aa4594995be0dd37a2a705",
+      "afterSha256": "b0bd98383804aa2e5e928af79ee21eaac3c8616eaa602cfb1c52c6019c774b7e"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "99ab0f4ec584ac5500f1e83c1da841c63ffb2fbe5742b57106e705f484c9d1a9",
+      "afterSha256": "8a98289e9af9e5f955d8d7a918badd4d04436b21245ec73fee6a4503bcf44ec2"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "a9216664c89272eec1340361610640aec66ed1cb4baa1e6512224cb82dc90179",
+      "afterSha256": "b5f6907a5ab490ae6ca4bc213bca1f29a51e383cc6bc3f62f06c8b0fcf74ba60"
+    },
+    {
+      "path": "scripts/test-reviewed-action-camera-parents.mjs",
+      "beforeSha256": "af7fbbfec248800c3b93f587a98e2f25e7a7941d13c0ed7ecd558641b622665a",
+      "afterSha256": "4c6cc88933d42ebef7dafc6610c2f9524297057e776cdab1c701a7c4312548b1"
+    }
+  ]
+}

@@ -1,0 +1,299 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index 16dca61..b6d277e 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -1,5 +1,5 @@
+ import {REVIEWED_STARTER_CLOTHING_DETAILS,reviewedStarterClothingDetails,currentClothingDraft,clothingDetailsOfferLabel,createStarterClothingChoiceFence} from "../../lib/reviewedFashionStarterDetails";
+-import {OFFICIAL_PRODUCT_SOURCE,officialProductSource,reviewedCarharttDetroitParentSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedGamingParentSource,reviewedPrinterParentSource,reviewedPianoParentSource,reviewedGuitarParentSource,reviewedMirrorlessParentSource,reviewedCyclingParentSource,reviewedTentParentSource,reviewedSourceWarningNeeded,nextAcceptedOfficialSource,createOfficialSourceChoiceFence} from "../../lib/officialProductSource";
++import {OFFICIAL_PRODUCT_SOURCE,officialProductSource,reviewedCarharttDetroitParentSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedGamingParentSource,reviewedPrinterParentSource,reviewedPianoParentSource,reviewedGuitarParentSource,reviewedMirrorlessParentSource,reviewedActionCameraParentSource,reviewedCyclingParentSource,reviewedTentParentSource,reviewedSourceWarningNeeded,nextAcceptedOfficialSource,createOfficialSourceChoiceFence} from "../../lib/officialProductSource";
+ import {LEDGER_UPLOAD_DIAGNOSTIC,formatStagingUploadDetails,type SafeStagingUploadDetails} from "../../lib/uploadDiagnosticLedger";
+ import { useAppearanceStyles } from "../../hooks/PenchantAppearance";
+ import {PRINTED_EXACT_CATALOG_REVIEW} from "../../lib/printedExactCatalogReview";
+@@ -2017,6 +2017,8 @@ function SignedInUpload() {
+                   <Text style={themedText(styles.captionHint)}>Official electric guitar parent page only. Your photo does not establish finish, handedness, hardware, year or authenticity.</Text>}
+                 {officialSource&&reviewedMirrorlessParentSource(officialSource)&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official camera parent page only. Confirm the named camera; a photo does not establish the lens, kit, finish or authenticity.</Text>}
++                {officialSource&&reviewedActionCameraParentSource(officialSource)&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
++                  <Text style={themedText(styles.captionHint)}>Official action camera parent page only. Confirm the exact camera; a photo does not establish a kit, mounts, accessories or authenticity.</Text>}
+                 {officialSource&&reviewedCyclingParentSource(officialSource)&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official bicycle parent page only. Your photo does not establish frame size, color, configuration, model year or authenticity.</Text>}
+                 {officialSource&&reviewedTentParentSource(officialSource)&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+diff --git a/docs/reviewed-action-camera-parents.md b/docs/reviewed-action-camera-parents.md
+index eb540f2..6172e8a 100644
+--- a/docs/reviewed-action-camera-parents.md
++++ b/docs/reviewed-action-camera-parents.md
+@@ -12,7 +12,9 @@ as printed marking or trade item code.
+ Explicit creator-named, currently approved public action camera posts
+ can enter Electronics → Cameras → Action Cameras → maker → exact parent.
+ The existing broad path is retained, including 360-capable cameras;
+-this is not an inferred lens count or compatibility tag. No automatic
+-image recognition, link suggestion, hosted import or private visibility
+-is enabled by this source-only review. Independently check optional
+-exact source-link offers in a later candidate.
++this is not an inferred lens count or compatibility tag. The separate
++optional reference review allows only these exact clean
++manufacturer URLs after deliberate parent and link selection, never a
++canonical ID, variant, bundle, automatic recognition or automatic link.
++Source replacement is explicit and creator-entered manual URLs are preserved.
++No hosted import or private visibility is enabled.
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index 303caea..f9a6730 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -234,6 +234,18 @@ const reviewedDesktopPeripheralPages:Readonly<Record<string,readonly [string,str
+   "logitech-g915-x-lightspeed-tkl":["logitech","G915 X LIGHTSPEED TKL","https://www.logitechg.com/en-us/shop/p/g915-x-tkl-wireless"],
+   "logitech-pro-x-superlight-2-dex":["logitech","PRO X SUPERLIGHT 2 DEX","https://www.logitechg.com/en-us/shop/p/pro-x-superlight-2-dex"],
+ });
++const reviewedActionCameraPages:Readonly<Record<string,readonly [string,string|null,string]>>=Object.freeze({
++  "gopro-hero-13-black":["gopro","CHDHX-131","https://gopro.com/en/us/shop/cameras/learn/hero13black/CHDHX-131-master.html"],
++  "gopro-max2":["gopro",null,"https://gopro.com/en/us/shop/cameras/learn/max2/CHDHZ-311-master.html"],
++  "gopro-lit-hero":["gopro",null,"https://gopro.com/en/us/shop/cameras/learn/lit-hero/CHDHF-132-master.html"],
++  "insta360-x4":["insta360",null,"https://www.insta360.com/product/insta360-x4"],
++  "insta360-x5":["insta360",null,"https://www.insta360.com/product/insta360-x5"],
++  "insta360-ace-pro-2":["insta360",null,"https://www.insta360.com/product/insta360-ace-pro2"],
++  "insta360-go-ultra":["insta360",null,"https://www.insta360.com/product/insta360-go-ultra"],
++});
++export function reviewedActionCameraParentSource(url:string):boolean{
++ return Object.values(reviewedActionCameraPages).some(row=>row[2]===url);
++}
+ const reviewedLensParentPages:Readonly<Record<string,readonly [string,string|null,string]>>=Object.freeze({
+   "tamron-28-75-f2-8-di-iii-vxd-g2":["tamron","A063","https://tamron-americas.com/product/28-75mm-f-2-8-di-iii-vxd-g2/"],
+   "tamron-35-150-f2-2-8-di-iii-vxd":["tamron","A058","https://tamron-americas.com/product/35-150mm-f-2-2-8-di-iii-vxd/"],
+@@ -762,6 +774,9 @@ function verifiedUrl(row:Row):string|null{
+  if(row.category==="electronics"&&["keychron","razer","logitech"].includes(row.brand)){
+   const exact=reviewedDesktopPeripheralPages[row.key];return exact&&exact[0]===row.brand&&exact[1]===row.model&&exact[2]===url.href?row.url:null;
+  }
++ if(row.category==="electronics"&&["gopro","insta360"].includes(row.brand)){
++  const exact=reviewedActionCameraPages[row.key];return exact&&exact[0]===row.brand&&exact[1]===row.model&&exact[2]===url.href?row.url:null;
++ }
+  if(row.category==="electronics"&&["sigma","tamron"].includes(row.brand)){
+   const exact=reviewedLensParentPages[row.key];return exact&&exact[0]===row.brand&&exact[1]===row.model&&exact[2]===url.href?row.url:null;
+  }
+@@ -807,7 +822,7 @@ function verifiedUrl(row:Row):string|null{
+ }
+ export function officialProductSource(brand:UploadBrand|null,product:UploadProduct|null){
+  if(!brand||!product||product.barcodeVariant)return null;
+- if(["fujifilm","sigma","tamron","keychron","razer","logitech"].includes(brand.slug)&&product.id!==null)return null;
++ if(["fujifilm","sigma","tamron","keychron","razer","logitech","gopro","insta360"].includes(brand.slug)&&product.id!==null)return null;
+  if(["red-wing","vans","timbuk2","peak-design","nomatic","tom-bihn","waterfield-designs","owala","steelcase","all-clad","lodge-cast-iron","baratza","cuisinart","hario","bialetti","hydro-flask","nalgene","keurig","shark","bissell","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","tekton","gearwrench","wera","fluke","klein-tools","rep-fitness","rogue-fitness","powerblock","ironmaster","bowers-wilkins","klipsch","bang-olufsen","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","minn-kota","lowrance","citizen","tissot","the-ordinary","jo-malone","le-labo","ll-bean","rei-co-op","nintendo","microsoft","valve","creality","anycubic","elegoo","original-prusa","roland","korg","fender","ibanez","canyon","trek","coleman","msr"].includes(brand.slug)&&product.id!==null)return null;
+  const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  if(brand.id!==null&&!uuid.test(brand.id)||product.id!==null&&(!brand.id||!uuid.test(product.id)))return null;
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index 2dee73a..82881df 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -4336,5 +4336,68 @@
+     "model": "PRO X SUPERLIGHT 2 DEX",
+     "category": "electronics",
+     "url": "https://www.logitechg.com/en-us/shop/p/pro-x-superlight-2-dex"
++  },
++  {
++    "brand": "gopro",
++    "brandName": "GoPro",
++    "key": "gopro-hero-13-black",
++    "name": "Hero 13 Black",
++    "model": "CHDHX-131",
++    "category": "electronics",
++    "url": "https://gopro.com/en/us/shop/cameras/learn/hero13black/CHDHX-131-master.html"
++  },
++  {
++    "brand": "gopro",
++    "brandName": "GoPro",
++    "key": "gopro-max2",
++    "name": "MAX2",
++    "model": null,
++    "category": "electronics",
++    "url": "https://gopro.com/en/us/shop/cameras/learn/max2/CHDHZ-311-master.html"
++  },
++  {
++    "brand": "gopro",
++    "brandName": "GoPro",
++    "key": "gopro-lit-hero",
++    "name": "LIT HERO",
++    "model": null,
++    "category": "electronics",
++    "url": "https://gopro.com/en/us/shop/cameras/learn/lit-hero/CHDHF-132-master.html"
++  },
++  {
++    "brand": "insta360",
++    "brandName": "Insta360",
++    "key": "insta360-x4",
++    "name": "X4",
++    "model": null,
++    "category": "electronics",
++    "url": "https://www.insta360.com/product/insta360-x4"
++  },
++  {
++    "brand": "insta360",
++    "brandName": "Insta360",
++    "key": "insta360-x5",
++    "name": "X5",
++    "model": null,
++    "category": "electronics",
++    "url": "https://www.insta360.com/product/insta360-x5"
++  },
++  {
++    "brand": "insta360",
++    "brandName": "Insta360",
++    "key": "insta360-ace-pro-2",
++    "name": "Ace Pro 2",
++    "model": null,
++    "category": "electronics",
++    "url": "https://www.insta360.com/product/insta360-ace-pro2"
++  },
++  {
++    "brand": "insta360",
++    "brandName": "Insta360",
++    "key": "insta360-go-ultra",
++    "name": "GO Ultra",
++    "model": null,
++    "category": "electronics",
++    "url": "https://www.insta360.com/product/insta360-go-ultra"
+   }
+ ]
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 9aa0dea..59263b1 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -23,7 +23,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+  if(["llbean-manual","llbean-manual-off"].includes(knownBrandMode))return knownBrandMode;
+  if(knownBrandMode==="arai-helmet-manual"&&["on","off"].includes(weakMakerGuidanceMode))return (weakMakerLedgerMode?"weak-maker-ledger-":"weak-maker-guidance-")+weakMakerGuidanceMode;
+- if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed","gaming-nintendo-source","gaming-microsoft-source","gaming-valve-source","monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office","tent-printed-on","tent-printed-off","tent-coleman","tent-msr","tent-coleman-source","tent-msr-source","lens-tamron-source","lens-sigma-off","meta-wearable-audio","meta-wearable-gen3","action-camera-gopro-max2","action-camera-insta360-x5","peripheral-keychron-marked-on","peripheral-keychron-marked-off","peripheral-razer-marked-on","peripheral-razer-marked-off","peripheral-keychron-source","peripheral-razer-off","peripheral-logitech-source","peripheral-logitech-off","peripheral-logitech-prefix-legacy-off","cycling-trek","cycling-canyon","cycling-canyon-source","guitar-fender","guitar-ibanez","guitar-fender-source","guitar-ibanez-source","piano-roland","piano-korg","piano-roland-source","piano-korg-source","piano-roland-30x-marked-on","piano-roland-30x-marked-off","piano-roland-90x-marked-on","piano-roland-90x-marked-off","printer-creality","printer-anycubic","printer-elegoo","printer-prusa","printer-creality-source","printer-anycubic-source","printer-elegoo-source","printer-prusa-source","printer-creality-marked-on","printer-creality-marked-off","printer-anycubic-marked-on","printer-anycubic-marked-off","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-cycling-word-on","redbull-cycling-word-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
++ if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed","gaming-nintendo-source","gaming-microsoft-source","gaming-valve-source","monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office","tent-printed-on","tent-printed-off","tent-coleman","tent-msr","tent-coleman-source","tent-msr-source","lens-tamron-source","lens-sigma-off","meta-wearable-audio","meta-wearable-gen3","action-camera-gopro-max2","action-camera-insta360-x5","action-camera-gopro-max2-source","action-camera-insta360-x5-source","peripheral-keychron-marked-on","peripheral-keychron-marked-off","peripheral-razer-marked-on","peripheral-razer-marked-off","peripheral-keychron-source","peripheral-razer-off","peripheral-logitech-source","peripheral-logitech-off","peripheral-logitech-prefix-legacy-off","cycling-trek","cycling-canyon","cycling-canyon-source","guitar-fender","guitar-ibanez","guitar-fender-source","guitar-ibanez-source","piano-roland","piano-korg","piano-roland-source","piano-korg-source","piano-roland-30x-marked-on","piano-roland-30x-marked-off","piano-roland-90x-marked-on","piano-roland-90x-marked-off","printer-creality","printer-anycubic","printer-elegoo","printer-prusa","printer-creality-source","printer-anycubic-source","printer-elegoo-source","printer-prusa-source","printer-creality-marked-on","printer-creality-marked-off","printer-anycubic-marked-on","printer-anycubic-marked-off","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-cycling-word-on","redbull-cycling-word-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"){
+   if(["mitutoyo-legacy","mitutoyo-legacy-off","starrett-manual","starrett-manual-off"].includes(knownBrandMode))return knownBrandMode;
+   if(["mitutoyo-model-on","mitutoyo-model-off","stanley-model-on","stanley-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index d671096..678808e 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -406,7 +406,9 @@ const baseSuites = Object.freeze({
+   starterIdentityGuardChromium:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"maker-veto-starter-identity"},
+   webkitStarterIdentityGuardLegacy:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"maker-veto-starter-identity"},
+   webkitLogitechPeripheralCreatorViewerSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"peripheral-logitech-off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+-  goProMax2CreatorViewerNoSource:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"action-camera-gopro-max2",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"peripheral-source"},
++  goProMax2CreatorViewerOfficialSource:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"action-camera-gopro-max2-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"peripheral-source"},
++  webkitInsta360X5CreatorViewerOfficialSource:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"action-camera-insta360-x5-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"peripheral-source",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  goProMax2CreatorViewerNoSource:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"action-camera-gopro-max2"},
+   webkitInsta360X5CreatorViewerNoSource:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"action-camera-insta360-x5",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   metaAudioWearableCreatorViewerNoSource:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"meta-wearable-audio",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"peripheral-source"},
+   webkitMetaGen3WearableCreatorViewerNoSource:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"meta-wearable-gen3",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index 6a2baf6..35f1be4 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -131,4 +131,4 @@ test("marked peripheral OCR fixtures require exact on/off creator endpoints",()=
+ 
+ test("smart eyewear routes require exact independent creator-viewer endpoints",()=>{for(const knownBrandMode of ["meta-wearable-audio","meta-wearable-gen3"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
+ 
+-test("action camera routes require exact creator-viewer endpoint",()=>{for(const knownBrandMode of ["action-camera-gopro-max2","action-camera-insta360-x5"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
++test("action camera routes require exact creator-viewer endpoint",()=>{for(const knownBrandMode of ["action-camera-gopro-max2","action-camera-insta360-x5","action-camera-gopro-max2-source","action-camera-insta360-x5-source"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 8b41a5b..3264f19 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -19508,8 +19508,8 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,model,{id:null,category:"outdoors",creatorDepartment:"Cycling",creatorLeaf:"Road Bikes",cyclingPeers:{sameMaker:alternate,otherMaker:wrongMaker,otherProduct:wrongModel},...(sourceOn?{url:expectedSource,sourceAttempt:true}:{})});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
+-        if(["action-camera-gopro-max2","action-camera-insta360-x5"].includes(knownBrandMode)){
+-          const gp=knownBrandMode==="action-camera-gopro-max2",maker=gp?"GoPro":"Insta360",model=gp?"MAX2":"X5",alternate=gp?"LIT HERO":"Ace Pro 2",wrong=gp?"Ace Pro 2":"LIT HERO";
++        if(["action-camera-gopro-max2","action-camera-insta360-x5","action-camera-gopro-max2-source","action-camera-insta360-x5-source"].includes(knownBrandMode)){
++          const sourceOn=knownBrandMode.endsWith("-source"),gp=knownBrandMode.startsWith("action-camera-gopro"),maker=gp?"GoPro":"Insta360",model=gp?"MAX2":"X5",alternate=gp?"LIT HERO":"Ace Pro 2",wrong=gp?"Ace Pro 2":"LIT HERO";
+           const button=name=>page.getByRole("button",{name,exact:true}),denied=visibleText("No supported product label was recognized. Your photo and caption are unchanged.");
+           const original=await labelBytes(["WEEKEND","PHOTO WALK"]);await pickPhoto(original,"fixture-typed-action-camera.png");await denied.waitFor();
+           assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);
+@@ -19519,10 +19519,21 @@ test(discoveryPhotoRecovery
+           const choose=async name=>{await search.fill(name);await button("Product suggestion: "+name).press("Enter");await visibleText("Electronics · Filled from the product").waitFor();};
+           await choose(alternate);await button("Change selected product").press("Enter");await choose(model);
+           await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
+-          const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
+-          assert.equal(await link.inputValue(),"");assert.equal(await button("Add official product page").count(),0);
++          const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}),add=button("Add official product page"),replace=button("Replace with current official product page");
++          const expectedSource=gp?"https://gopro.com/en/us/shop/cameras/learn/max2/CHDHZ-311-master.html":"https://www.insta360.com/product/insta360-x5",alternateSource=gp?"https://gopro.com/en/us/shop/cameras/learn/lit-hero/CHDHF-132-master.html":"https://www.insta360.com/product/insta360-ace-pro2";
++          assert.equal(await link.inputValue(),"");
++          if(sourceOn){
++            await visibleText("Official action camera parent page only. Confirm the exact camera; a photo does not establish a kit, mounts, accessories or authenticity.").waitFor();
++            const select=async name=>{await button("Change selected product").press("Enter");await choose(name);};
++            await add.press("Enter");assert.equal(await link.inputValue(),expectedSource);
++            await select(alternate);assert.equal(await link.inputValue(),expectedSource);
++            await visibleText("This official page may describe a different item. Review or remove it before posting.").waitFor();
++            await replace.press("Enter");assert.equal(await link.inputValue(),alternateSource);
++            await link.fill("https://example.invalid/creator-action-camera");await select(model);assert.equal(await link.inputValue(),"https://example.invalid/creator-action-camera");assert.equal(await replace.count(),0);assert.equal(await add.count(),0);
++            await button("Remove source link").press("Enter");assert.equal(await link.inputValue(),"");await add.press("Enter");assert.equal(await link.inputValue(),expectedSource);
++          }else assert.equal(await add.count(),0);
+           assert.equal(await caption.inputValue(),postTitle);assert.equal(await brand.inputValue(),maker);assert.equal(publishWrites,0);
+-          await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,model,{id:null,category:"electronics",creatorDepartment:"Cameras",creatorLeaf:"Action Cameras"});
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,model,{id:null,category:"electronics",creatorDepartment:"Cameras",creatorLeaf:"Action Cameras",...(sourceOn?{url:expectedSource,sourceAttempt:true}:{})});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
+         if(["meta-wearable-audio","meta-wearable-gen3"].includes(knownBrandMode)){
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index ffeba7c..123a7d1 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -1,16 +1,16 @@
+ import {test} from "node:test";
+ import assert from "node:assert/strict";
+ import {readFileSync} from "node:fs";
+-import {officialProductSource,reviewedCarharttDetroitParentSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedGamingParentSource,reviewedPrinterParentSource,reviewedPianoParentSource,reviewedGuitarParentSource,reviewedCyclingParentSource,reviewedTentParentSource,reviewedSourceForDifferentProduct,reviewedSourceWarningNeeded,nextAcceptedOfficialSource,OFFICIAL_PRODUCT_SOURCE,createOfficialSourceChoiceFence,officialProductSourceEnabled} from "../lib/officialProductSource.ts";
++import {officialProductSource,reviewedCarharttDetroitParentSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedGamingParentSource,reviewedPrinterParentSource,reviewedPianoParentSource,reviewedGuitarParentSource,reviewedActionCameraParentSource,reviewedCyclingParentSource,reviewedTentParentSource,reviewedSourceForDifferentProduct,reviewedSourceWarningNeeded,nextAcceptedOfficialSource,OFFICIAL_PRODUCT_SOURCE,createOfficialSourceChoiceFence,officialProductSourceEnabled} from "../lib/officialProductSource.ts";
+ const rows=JSON.parse(readFileSync(new URL("../lib/reviewedOfficialProductPages.json",import.meta.url),"utf8"));
+ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,482);
+- assert.equal(new Set(rows.map(r=>r.url)).size,482);
++ assert.equal(rows.length,489);
++ assert.equal(new Set(rows.map(r=>r.url)).size,489);
+  for(const r of rows){
+-   const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="accessories"||r.category==="shoes"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"||r.brand==="valve"||r.brand==="steelcase"||r.brand==="coleman"||r.brand==="msr"||r.brand==="sigma"||r.brand==="tamron"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
++   const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="accessories"||r.category==="shoes"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"||r.brand==="valve"||r.brand==="steelcase"||r.brand==="coleman"||r.brand==="msr"||r.brand==="sigma"||r.brand==="tamron"||r.brand==="insta360"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+    assert.equal(found.length,1);
+    assert.equal(found[0].source.type,"manufacturer");
+@@ -554,3 +554,20 @@ test("six The Ordinary named skincare parents offer exact optional pages without
+  }
+  const hyaluronic=get("the-ordinary-hyaluronic-acid-2-b5-ceramides");assert.equal(officialProductSource(brand(hyaluronic),{...product(hyaluronic),name:"Hyaluronic Acid 2% + B5 (Original Formulation)"}),null);
+ });
++
++
++test("action camera pages match only reviewed literal parent, never a kit or canonical assumption",()=>{
++ const camera=rows.filter(r=>["gopro","insta360"].includes(r.brand));
++ assert.equal(camera.length,7);
++ for(const r of camera){
++  const b=brand(r),p=product(r);
++  assert.equal(officialProductSource(b,p),r.url);assert.equal(reviewedActionCameraParentSource(r.url),true);
++  assert.equal(reviewedActionCameraParentSource(r.url+"?ref=tracking"),false);
++  for(const bad of [{...p,name:p.name+" kit"},{...p,name:p.name+" II"},{...p,model:"other"},{...p,category:"accessories"},{...p,barcodeVariant:{id:"fixture",name:"kit"}},{...p,id:"90000000-0000-4000-8000-000000000002",key:"90000000-0000-4000-8000-000000000002"}])assert.equal(officialProductSource(b,bad),null);
++  assert.equal(officialProductSource({...b,slug:r.brand==="gopro"?"insta360":"gopro"},p),null);
++ }
++ assert.ok(!rows.some(r=>r.key==="gopro-max"||r.key==="insta360-ace-pro"||r.key==="insta360-go-3"));
++ assert.equal(reviewedSourceForDifferentProduct(get("gopro-max2").url,get("gopro-lit-hero").url),true);
++ assert.equal(reviewedSourceWarningNeeded({value:get("gopro-max2").url,expected:null,hasTaggedProduct:false,acceptedOfferUrl:get("gopro-max2").url}),true);
++ assert.equal(reviewedSourceWarningNeeded({value:"https://example.invalid/creator-camera",expected:get("gopro-max2").url,hasTaggedProduct:true,acceptedOfferUrl:null}),false);
++});
+diff --git a/scripts/test-reviewed-action-camera-parents.mjs b/scripts/test-reviewed-action-camera-parents.mjs
+index eef5061..0374b92 100644
+--- a/scripts/test-reviewed-action-camera-parents.mjs
++++ b/scripts/test-reviewed-action-camera-parents.mjs
+@@ -9,7 +9,7 @@ import {creatorLabelRelatedPhotos} from "../lib/creatorLabelRelatedPhotos.ts";
+ import {rankUploadProductSuggestions,indexUploadStarterProducts} from "../lib/uploadProductSuggestionRank.ts";
+ const docs=[gopro,insta360],reviewed=docs.flatMap(doc=>doc.products.filter(p=>p.source?.type==="manufacturer").map(p=>({doc,p})));
+ const starter=indexUploadStarterProducts(products),fromStarter=p=>({id:null,key:p.slug,name:p.name,model:p.model,category:p.category});
+-test("seven exact manufacturer action camera names retain independent generations and no new package code or source offer",()=>{
++test("seven exact manufacturer action camera names retain independent generations and no inferred package code or variant source",()=>{
+  assert.deepEqual(reviewed.map(x=>x.p.slug).sort(),["gopro-hero-13-black","gopro-lit-hero","gopro-max2","insta360-ace-pro-2","insta360-go-ultra","insta360-x4","insta360-x5"]);
+  for(const {doc,p} of reviewed){
+   assert.deepEqual(p.subcategoryPath,["cameras","action-cameras"]);assert.deepEqual(p.variants,[]);assert.equal(p.source.scope,"manufacturer-family-page");
+@@ -18,7 +18,7 @@ test("seven exact manufacturer action camera names retain independent generation
+   for(const key of ["upc","gtin","price","imageUrl","compatibility"])assert.equal(p[key],undefined);
+   const exact=fromStarter(products.find(x=>x.slug===p.slug));
+   assert.equal(rankUploadProductSuggestions({brand:doc.brand.slug,term:p.name,live:[],starter,fromStarter})[0].key,p.slug);
+-  assert.equal(officialProductSource({id:null,slug:doc.brand.slug,name:doc.brand.name},exact),null);
++  assert.equal(officialProductSource({id:null,slug:doc.brand.slug,name:doc.brand.name},exact),p.source.url);
+  }
+  assert.equal(gopro.products.find(p=>p.slug==="gopro-max").source,undefined);
+  assert.equal(insta360.products.find(p=>p.slug==="insta360-ace-pro").source,undefined);
