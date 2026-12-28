@@ -1,0 +1,87 @@
+diff --git a/components/FeedbackLedger.tsx b/components/FeedbackLedger.tsx
+index 7e02af3d..5290c9d4 100644
+--- a/components/FeedbackLedger.tsx
++++ b/components/FeedbackLedger.tsx
+@@ -29,6 +29,8 @@ export default function FeedbackLedger() {
+ function LedgerForm({ viewerId }: { viewerId: string | null }) {
+   const { styles, color, textStyle, themedText, placeholder } = useAppearanceStyles(baseStyles);
+   const { session } = useAuth();
++  const currentSession = useRef(session);
++  useLayoutEffect(() => { currentSession.current = session; }, [session]);
+   const canSubmit = Boolean(viewerId);
+   const router = useRouter();
+   const segments = useSegments();
+@@ -181,12 +183,21 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
+         if(signal.aborted||!live.current)return null;
+         if(!pressSession.matches(current))throw Error("Feedback session changed");
+         attemptedSend = true;
+-        return supabase.rpc("accept_ledger_feedback", {
++        const receipt = await supabase.rpc("accept_ledger_feedback", {
+           p_request_id: requestId, p_surface: draft.entry.surface,
+           p_kind: draft.entry.kind, p_body: draft.entry.body,
+         }).setHeader("Authorization",captured).abortSignal(signal);
++        // The write may have arrived, even if these credentials were retired.
++        // Keep the draft and its idempotent request ID until a fresh deliberate
++        // retry confirms it; never clear the form on an old receipt.
++        if (signal.aborted || !live.current) return null;
++        const receiptSession = (await supabase.auth.getSession()).data.session;
++        if (signal.aborted || !live.current) return null;
++        if (!pressSession.matches(receiptSession)) throw Error("Feedback session changed");
++        return receipt;
+       });
+       if (!live.current || !result) return;
++      if (!pressSession.matches(currentSession.current)) throw Error("Feedback session changed");
+       const { data, error: submitError } = result;
+       if (submitError) throw new Error("Unconfirmed feedback");
+       if (data !== true) {
+diff --git a/scripts/assess-private-pilot-evidence.mjs b/scripts/assess-private-pilot-evidence.mjs
+index 0efec253..1e662a7a 100644
+--- a/scripts/assess-private-pilot-evidence.mjs
++++ b/scripts/assess-private-pilot-evidence.mjs
+@@ -604,7 +604,7 @@ export const reviewProfiles=Object.freeze({
+     device:["currentPopularitySnapshotAndFallbackObserved"],
+   },
+   ledger:{
+-    features:["privateLedger"],groups:[],suites:["ledgerSessionBoundary","ledgerNetworkDeadline","creatorPrivateReadFeedback","withdrawnSharedPhotoPrivateLedger"],
++    features:["privateLedger"],groups:[],suites:["ledgerSessionBoundary","ledgerNetworkDeadline","creatorPrivateReadFeedback","withdrawnSharedPhotoPrivateLedger","ledgerCredentialRotation","webkitLedgerCredentialRotation","ledgerHeldAcceptCredentialRotation","webkitLedgerHeldAcceptCredentialRotation"],
+     nativeSources:["components/FeedbackLedger.tsx","lib/feedbackLedger.ts","hooks/LedgerEntryContext.tsx"],
+     device:["signedInPrivateLedgerSubmission","otherAccountCannotReadLedger","authorizedOperatorLedgerReview"],
+   },
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 1339a404..1c5a4e8a 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1967,9 +1967,11 @@ const baseSuites = Object.freeze({
+   studioRecoveryPrivateFeedback: { PENCHANT_SMOKE_STUDIO_PRIVATE_FEEDBACK: "1",
+     PENCHANT_SMOKE_STUDIO_FEEDBACK_AFTER_UPLOAD_REJECTION: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   ledgerCredentialRotation: { PENCHANT_SMOKE_LEDGER:"1",PENCHANT_SMOKE_LEDGER_SESSION_BOUNDARY:"1",PENCHANT_SMOKE_LEDGER_CREDENTIAL_ROTATION:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
++  webkitLedgerCredentialRotation: { PENCHANT_SMOKE_LEDGER:"1",PENCHANT_SMOKE_LEDGER_SESSION_BOUNDARY:"1",PENCHANT_SMOKE_LEDGER_CREDENTIAL_ROTATION:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off", PENCHANT_SMOKE_WEBKIT_APP:"1" },
+   ledgerHeldAcceptCredentialRotation: { PENCHANT_SMOKE_LEDGER:"1",PENCHANT_SMOKE_LEDGER_SESSION_BOUNDARY:"1",PENCHANT_SMOKE_LEDGER_CREDENTIAL_ROTATION:"accept",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+   webkitLedgerHeldAcceptCredentialRotation: { PENCHANT_SMOKE_LEDGER:"1",PENCHANT_SMOKE_LEDGER_SESSION_BOUNDARY:"1",PENCHANT_SMOKE_LEDGER_CREDENTIAL_ROTATION:"accept",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1" },
+   ledgerSessionBoundary: { PENCHANT_SMOKE_LEDGER: "1", PENCHANT_SMOKE_LEDGER_SESSION_BOUNDARY: "1" },
++  webkitLedgerSessionBoundary: { PENCHANT_SMOKE_LEDGER: "1", PENCHANT_SMOKE_LEDGER_SESSION_BOUNDARY: "1", PENCHANT_SMOKE_WEBKIT_APP:"1" },
+   ledgerGuestSearchReturn: { PENCHANT_SMOKE_LEDGER: "1", PENCHANT_SMOKE_LEDGER_GUEST_SEARCH_RETURN: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   ledgerGuestPhotoDefaultReturn: { PENCHANT_SMOKE_LEDGER: "1", PENCHANT_SMOKE_LEDGER_GUEST_SEARCH_RETURN: "1", PENCHANT_SMOKE_LEDGER_GUEST_PHOTO_DEFAULT: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   ledgerGuestProfileReturn: { PENCHANT_SMOKE_LEDGER: "1", PENCHANT_SMOKE_LEDGER_GUEST_SEARCH_RETURN: "1", PENCHANT_SMOKE_LEDGER_GUEST_PROFILE_RETURN: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+@@ -1978,6 +1980,7 @@ const baseSuites = Object.freeze({
+   ledgerEditedRetryIdentity:{PENCHANT_SMOKE_LEDGER:"1",PENCHANT_SMOKE_LEDGER_EDITED_RETRY:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitLedgerEditedRetryIdentity:{PENCHANT_SMOKE_LEDGER:"1",PENCHANT_SMOKE_LEDGER_EDITED_RETRY:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   ledgerNetworkDeadline: { PENCHANT_SMOKE_LEDGER: "1", PENCHANT_SMOKE_LEDGER_DRAFT_CHOICE: "1", PENCHANT_SMOKE_LEDGER_NETWORK_DEADLINE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  webkitLedgerNetworkDeadline: { PENCHANT_SMOKE_LEDGER: "1", PENCHANT_SMOKE_LEDGER_DRAFT_CHOICE: "1", PENCHANT_SMOKE_LEDGER_NETWORK_DEADLINE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off", PENCHANT_SMOKE_WEBKIT_APP:"1" },
+   weeklyPrivateOperatorFileBrief:{PENCHANT_SMOKE_LEDGER:"1",PENCHANT_SMOKE_WEEKLY_OPERATOR_BRIEF:"1",PENCHANT_SMOKE_WEEKLY_OPERATOR_FILE_BRIEF:"1"},
+   weeklyPrivateOperatorBrief:{PENCHANT_SMOKE_LEDGER:"1",PENCHANT_SMOKE_WEEKLY_OPERATOR_BRIEF:"1"},
+   feedbackLedger: { PENCHANT_SMOKE_LEDGER: "1" },
+diff --git a/scripts/test-assess-private-pilot-evidence.mjs b/scripts/test-assess-private-pilot-evidence.mjs
+index 6558632a..ed0bfd66 100644
+--- a/scripts/test-assess-private-pilot-evidence.mjs
++++ b/scripts/test-assess-private-pilot-evidence.mjs
+@@ -1751,3 +1751,9 @@ test("owner edit Safari recovery review requires all exact browser cases plus in
+  assert.equal(missing.browserGate.passed,false);assert.equal(missing.deploymentAuthorized,false);
+  for(const platform of ["ios","android"]){const r=assessPrivatePilotEvidence({...options,platform});assert.equal(r.state,"platform-incompatible");assert.equal(r.deploymentAuthorized,false);}
+ });
++
++ test("private Ledger review requires both engines for retired credential receipts",()=>{
++ const r=assessPrivatePilotEvidence({...opts,profiles:["ledger"]});
++ for(const suite of ["ledgerCredentialRotation","webkitLedgerCredentialRotation","ledgerHeldAcceptCredentialRotation","webkitLedgerHeldAcceptCredentialRotation"])assert.ok(r.next.browserSuites.includes(suite),suite);
++ for(const name of ["signedInPrivateLedgerSubmission","otherAccountCannotReadLedger","authorizedOperatorLedgerReview"])assert.ok(r.next.physicalDevice.includes(name));
++ });

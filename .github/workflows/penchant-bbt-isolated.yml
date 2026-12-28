@@ -57,7 +57,7 @@ jobs:
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 bcd715bdbd4fbb2166f10fab9614141827b40d0abe457ac0ea1a289ed14d21c9 --count 314
+          python3 bbt-ci/replay/replay.py --sha256 3390f9fccefa4fb477707eacb42a89f53a5baf6b43663e386e4e866ab139b140 --count 314
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
