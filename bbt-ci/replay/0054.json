@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 217,
+    "name": "Verify exact bounded BISSELL split label creator viewer overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/bissell-calibrated-exact-split-creator\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"b9fe7c22e7389bca1ec9d5b625f0efce60ce6314\" and m[\"baseSource\"]==\"791b893d469773f14f877688aa791b363fecec3d\"\nassert m[\"baseOverlaySha256\"]==\"80e045f1b05f7288606d3bfeb7c3e8eea21a3f92fdc6a8fbac96a582bf6bbb28\"\nassert len(m[\"files\"])==6 and sha(patch)==m[\"patchSha256\"]==\"43f0880df3e1c6d5e86fa524ddcbf40d145c9ed18221b7004ddf34e46cfc02c1\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact bounded exact BISSELL split label creator viewer overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "f66b8e93b22ca9c6c603030719fb18aba655095a5ccb7d85b9cf67de0af1ac63"
+  }
+]
