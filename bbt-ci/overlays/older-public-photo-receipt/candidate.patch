@@ -1,0 +1,196 @@
+diff --git a/hooks/useOlderPublicPhoto.ts b/hooks/useOlderPublicPhoto.ts
+index 864c842..0e7631d 100644
+--- a/hooks/useOlderPublicPhoto.ts
++++ b/hooks/useOlderPublicPhoto.ts
+@@ -3,32 +3,34 @@ import type { Product } from "./ProductsContext";
+ import { catalogReadWithDeadline } from "../lib/catalogReadDeadline";
+ import { PHOTO_POST_CAPTION_ENABLED } from "../lib/photoPostCaption";
+ import { PHOTO_PRODUCT_LABEL_ENABLED, missingPhotoProductLabelColumn } from "../lib/photoProductLabel";
+-import { photoCanBeShared, publicPostShareHref } from "../lib/sharePublicPost";
+-import type { ProductModeration } from "../lib/moderation";
++import { publicPostShareHref } from "../lib/sharePublicPost";
++import {verifiedOlderPublicPhotoRows} from "../lib/olderPublicPhotoReceipt";
++import {boundedPhotoJsonResponse,DISCOVERY_METADATA_MAX_BYTES,PHOTO_RECEIPT_MAX_BYTES} from "../lib/boundedPhotoJsonResponse";
+ 
+ const origin = process.env.EXPO_PUBLIC_POST_SHARE_ORIGIN;
+ const backend = process.env.EXPO_PUBLIC_SUPABASE_URL ?? "";
+ const publicKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? "";
+ type Outcome = { status: "idle" | "loading" | "missing" | "error" } | { status: "ready"; product: Product };
+-type Row = Product & { product_moderation: ProductModeration | ProductModeration[] | null };
+ const columns = "id,title,brand,price,url,category,image_url,user_id,created_at,catalog_product_id,catalog_variant_id,product_moderation(product_id,status,is_hidden,is_blurred)";
+ 
+ async function loadOlderPublicPhotos(ids: string[], signal: AbortSignal): Promise<Product[]> {
+   if (!publicKey || !ids.length) return [];
+-  const read = (includeCaption: boolean, includeLabel: boolean) => {
++  const read = async (includeCaption: boolean, includeLabel: boolean) => {
+     const url = new URL("/rest/v1/products", backend);
+     url.searchParams.set("id", ids.length === 1 ? "eq." + ids[0] : "in.(" + ids.join(",") + ")");
+     url.searchParams.set("select", columns + (includeCaption ? ",caption" : "") + (includeLabel ? ",product_label" : ""));
+     url.searchParams.set("limit", String(ids.length));
+     // Same public-read policy as share verification; never reuse the viewer
+     // session to classify an older photo as publicly available.
+-    return fetch(url.href, { signal, credentials: "omit", redirect: "error", cache: "no-store",
++    const response=await fetch(url.href, { signal, credentials: "omit", redirect: "error", cache: "no-store",
+       headers: { apikey: publicKey, Authorization: "Bearer " + publicKey } });
++    if(response.redirected||(response.url&&response.url!==url.href))throw new Error("Photo lookup did not respond.");
++    return response;
+   };
+   let includeCaption=PHOTO_POST_CAPTION_ENABLED, includeLabel=PHOTO_PRODUCT_LABEL_ENABLED;
+   let response=await read(includeCaption,includeLabel);
+   for(let count=0; count<2 && !signal.aborted && response.status===400;count++){
+-    const problem=await response.json().catch(()=>null);
++    const problem=await boundedPhotoJsonResponse(response,PHOTO_RECEIPT_MAX_BYTES,signal).catch(()=>null) as {code?:string;message?:string}|null;
+     if(includeLabel && missingPhotoProductLabelColumn(problem))includeLabel=false;
+     else if(includeCaption && problem?.code==="42703" && /(?:column (?:products\.)?caption does not exist)/i.test(problem?.message??""))includeCaption=false;
+     else break;
+@@ -36,20 +38,8 @@ async function loadOlderPublicPhotos(ids: string[], signal: AbortSignal): Promis
+   }
+   if (response.status === 401 || response.status === 403 || response.status === 404) return [];
+   if (!response.ok) throw new Error("Photo lookup did not respond.");
+-  const rows: unknown = await response.json();
+-  if (!Array.isArray(rows) || rows.length > ids.length) throw new Error("Unexpected photo lookup response.");
+-  const verified: Product[] = [];
+-  const seen = new Set<string>();
+-  for (const row of rows as Row[]) {
+-    if (!row || !ids.includes(row.id) || seen.has(row.id)) throw new Error("Unexpected photo lookup row.");
+-    seen.add(row.id);
+-    if (typeof row.title !== "string" || typeof row.category !== "string") continue;
+-    const { product_moderation: relation, ...rest } = row;
+-    if (Array.isArray(relation) && relation.length !== 1) continue;
+-    const product = { ...rest, moderation: Array.isArray(relation) ? relation[0] : relation };
+-    if (photoCanBeShared(product, backend)) verified.push(product);
+-  }
+-  return verified;
++  const rows=await boundedPhotoJsonResponse(response,DISCOVERY_METADATA_MAX_BYTES,signal);
++  return verifiedOlderPublicPhotoRows(rows,ids,backend);
+ }
+ 
+ const EMPTY: Product[] = [];
+diff --git a/lib/olderPublicPhotoReceipt.ts b/lib/olderPublicPhotoReceipt.ts
+new file mode 100644
+index 0000000..ea4dd74
+--- /dev/null
++++ b/lib/olderPublicPhotoReceipt.ts
+@@ -0,0 +1,25 @@
++import type {Product} from "../hooks/ProductsContext";
++import type {ProductModeration} from "./moderation";
++import {photoCanBeShared} from "./sharePublicPost.ts";
++
++type Row=Product&{product_moderation:ProductModeration|ProductModeration[]|null};
++
++/** The public metadata lookup grants no new read authority. Only the exact
++ * requested ID, current approval relation and public owner path may enter
++ * an older-photo view. No photo bytes or owner/session credentials here. */
++export function verifiedOlderPublicPhotoRows(rows:unknown,ids:readonly string[],backend:string):Product[]{
++ if(!Array.isArray(rows)||rows.length>ids.length)throw new Error("Unexpected photo lookup response.");
++ const verified:Product[]=[],seen=new Set<string>();
++ for(const row of rows as Row[]){
++  if(!row||typeof row!=="object"||!ids.includes(row.id)||seen.has(row.id))throw new Error("Unexpected photo lookup row.");
++  seen.add(row.id);
++  if(typeof row.title!=="string"||typeof row.category!=="string")continue;
++  const {product_moderation:relation,...rest}=row;
++  if(Array.isArray(relation)&&relation.length!==1)continue;
++  const moderation=Array.isArray(relation)?relation[0]:relation;
++  if(moderation?.product_id!==row.id)continue;
++  const product={...rest,moderation};
++  if(photoCanBeShared(product,backend))verified.push(product);
++ }
++ return verified;
++}
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 9374f82..f3c5ebd 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1550,6 +1550,10 @@ const baseSuites = Object.freeze({
+   parentBarcodeIdentityConflict: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-brand", PENCHANT_SMOKE_PARENT_BARCODE_CONFLICT: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   pickedPhotoBarcodeSuggestion: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   taggedComposerBarcodeLookup: { PENCHANT_SMOKE_TAGGED_COMPOSER: "barcode-lookup", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  olderDirectPhotoWrongApproval:{PENCHANT_SMOKE_OLDER_DIRECT_PHOTO:"wrong-approval",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitOlderDirectPhotoMissingApproval:{PENCHANT_SMOKE_OLDER_DIRECT_PHOTO:"missing-approval",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  olderDirectPhotoBoundedRetry:{PENCHANT_SMOKE_OLDER_DIRECT_PHOTO:"bounded-retry",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitOlderDirectPhotoSavedRetry:{PENCHANT_SMOKE_OLDER_DIRECT_PHOTO:"saved-retry",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   olderDirectPhotoReady: { PENCHANT_SMOKE_OLDER_DIRECT_PHOTO: "ready", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   olderDirectPhotoRetry: { PENCHANT_SMOKE_OLDER_DIRECT_PHOTO: "retry", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   olderPhotoPrivateReadFeedback: { PENCHANT_SMOKE_OLDER_DIRECT_PHOTO: "retry-ledger", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index f270b8b..a7514bb 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -10705,7 +10705,7 @@ test(discoveryPhotoRecovery
+       let imageReads = 0;
+       const historyAfterRecovery = olderDirectPhoto === "retry-ledger-history";
+       const privateFeedbackOnRetry = olderDirectPhoto === "retry-ledger" || historyAfterRecovery;
+-      const exactRetry = olderDirectPhoto === "retry" || privateFeedbackOnRetry;
++      const exactRetry = olderDirectPhoto === "retry" || olderDirectPhoto==="bounded-retry" || privateFeedbackOnRetry;
+       const historyKey = `penchant.recently-viewed.v1.${commerceCreatorId}`;
+       const historyUrl = origin + "/recently-viewed";
+       const localHistory = () => page.evaluate(key =>
+@@ -10752,7 +10752,7 @@ test(discoveryPhotoRecovery
+         if (!url.searchParams.has("id")) {
+           const rows = knownHiddenInCatalog ? catalog.map((row) => row.id === productId ? {
+             ...row, image_url: publicImage,
+-            product_moderation: [{ status: "hidden", is_hidden: true, is_blurred: false }],
++            product_moderation: [{ product_id:productId,status: "hidden", is_hidden: true, is_blurred: false }],
+           } : row) : catalog.filter((row) => row.id !== productId);
+           return route.fulfill({ response: original, json: rows });
+         }
+@@ -10776,11 +10776,11 @@ test(discoveryPhotoRecovery
+         assert.equal(route.request().method(), "GET");
+         assert.equal(route.request().headers().authorization, "Bearer offline-test-only");
+         exactReads++;
+-        if (failExactRead) return route.fulfill({ status: 503, json: { message: "Synthetic exact photo read outage" } });
++        if (failExactRead&&olderDirectPhoto!=="bounded-retry") return route.fulfill({ status: 503, json: { message: "Synthetic exact photo read outage" } });
+         const row = catalog.find((product) => product.id === productId);
+         const allowed = olderDirectPhoto !== "hidden";
+         const reply = () => route.fulfill({ response: original, json: [{ ...row, title, image_url: publicImage,
+-          product_moderation: [{ status: allowed ? "approved" : "hidden", is_hidden: !allowed, is_blurred: false }] }] });
++          product_moderation: [{ ...(olderDirectPhoto==="missing-approval"?{}:{product_id:olderDirectPhoto==="wrong-approval"?otherProductId:productId}),status: allowed ? "approved" : "hidden", is_hidden: !allowed, is_blurred: false }],...(failExactRead&&olderDirectPhoto==="bounded-retry"?{extra:"x".repeat(530*1024)}:{}) }] });
+         if (!holdProfileRead) return reply();
+         holdProfileRead = false;
+         markHeld();
+@@ -10870,7 +10870,7 @@ test(discoveryPhotoRecovery
+         assert.deepEqual(failures, []);
+         return;
+       }
+-      if (olderDirectPhoto === "hidden" || olderDirectPhoto === "blocked") {
++      if (["hidden","blocked","missing-approval","wrong-approval"].includes(olderDirectPhoto)) {
+         await page.getByRole("alert").filter({ hasText: "Photo unavailable" }).waitFor();
+         assert.equal(await heading.count(), 0);
+         assert.equal(imageReads, 0);
+diff --git a/scripts/test-older-public-photo-receipt.mjs b/scripts/test-older-public-photo-receipt.mjs
+new file mode 100644
+index 0000000..ec70e3f
+--- /dev/null
++++ b/scripts/test-older-public-photo-receipt.mjs
+@@ -0,0 +1,16 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {verifiedOlderPublicPhotoRows} from "../lib/olderPublicPhotoReceipt.ts";
++const id=n=>"93700000-0000-4000-8000-"+String(n).padStart(12,"0");
++const backend="https://fixture.invalid",owner=id(99);
++const row=(n,extra={})=>({id:id(n),title:"Fixture photo",category:"home",brand:"Fixture",user_id:owner,image_url:backend+"/storage/v1/object/public/product-images/"+owner+"/photo-"+n+".png",product_moderation:[{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false}],...extra});
++test("older public photo receipts require an explicit exact approval row and matched owner path",()=>{
++ const missing=row(2,{product_moderation:[{status:"approved",is_hidden:false,is_blurred:false}]}),wrong=row(3,{product_moderation:[{product_id:id(1),status:"approved",is_hidden:false,is_blurred:false}]}),privateRow=row(4,{image_url:backend+"/storage/v1/object/sign/product-images/"+owner+"/photo.png?token=fixture"}),wrongOwner=row(5,{user_id:id(100)}),old=row(6,{product_moderation:{product_id:id(6),status:"approved",is_hidden:false,is_blurred:false}}),hidden=row(7,{product_moderation:{product_id:id(7),status:"hidden",is_hidden:true,is_blurred:false}}),duplicateApproval=row(8,{product_moderation:[row(8).product_moderation[0],row(8).product_moderation[0]]});
++ const all=[row(1),missing,wrong,privateRow,wrongOwner,old,hidden,duplicateApproval];
++ const verified=verifiedOlderPublicPhotoRows(all,all.map(x=>x.id),backend);
++ assert.deepEqual(verified.map(x=>x.id),[id(1),id(6)]);
++ assert.ok(verified.every(x=>x.moderation.product_id===x.id&&x.product_moderation===undefined));
++});
++test("unexpected ids, nonarray or duplicate rows cannot silently return partial public history",()=>{
++ for(const rows of [null,{rows:[row(1)]},[row(1),row(1)],[row(2)],[null]])assert.throws(()=>verifiedOlderPublicPhotoRows(rows,[id(1),id(3)],backend),/Unexpected photo lookup/);
++});
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index e6195be..17cb3c1 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1483,3 +1483,10 @@ test("bounded account post share receipt runs in isolated browser variants",()=>
+   assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);assert.equal(env.PENCHANT_SMOKE_ACCOUNT_SHARED_POST,"1");assert.equal(env.PENCHANT_SMOKE_SHARE_BOUNDED_RECEIPT,"1");assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,w);
+  }
+ });
++
++test("older share photo receipt regression isolates browser tests and fixture mode",()=>{
++ for(const [name,mode,w] of [["olderDirectPhotoWrongApproval","wrong-approval",undefined],["webkitOlderDirectPhotoMissingApproval","missing-approval","1"],["olderDirectPhotoBoundedRetry","bounded-retry",undefined],["webkitOlderDirectPhotoSavedRetry","saved-retry","1"]]){
++  const env=environmentForCheck({SUPABASE_ACCESS_TOKEN:"fixture-forbidden",EXPO_PUBLIC_SUPABASE_URL:"not-for-tests"},name);
++  assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);assert.equal(env.PENCHANT_SMOKE_OLDER_DIRECT_PHOTO,mode);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,w);
++ }
++});
