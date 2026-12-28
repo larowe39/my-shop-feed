@@ -22,23 +22,23 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Food Storage exact variant and deliberate parent recovery Chromium
+          - group: Real local Thermos family text worker Chromium
             engine: chromium
-            mode: app
-            suites: "thermosFoodStorageVariantUpgradeBoundaryPhoto"
-          - group: Drinkware typed exact variant and parent recovery WebKit
+            mode: worker
+            suites: ""
+          - group: Real local Thermos family text worker WebKit
             engine: webkit-container
-            mode: app
-            suites: "webkitThermosDrinkwareVariantUpgradeBoundaryTyped"
-          - group: Ordinary reviewed glassware parent and optional source
+            mode: worker
+            suites: ""
+          - group: Red Bull creator viewer regression and existing typed Thermos
             engine: chromium
             mode: app
-            suites: "libbeyPackageSourceCreatorViewerOn libbeyPackageSourceCreatorViewerOff"
-          - group: Starter identity and exact local variant policies
+            suites: "coldAccountRedBullCreatorViewer thermosDrinkwareTypedCreatorViewer"
+          - group: Exact maker pair and legacy autofill veto policies
             engine: none
             mode: policy
             suites: ""
-          - group: Paired native exact parent review consuming sources
+          - group: Paired native maker review consuming sources with new flag off
             engine: none
             mode: native
             suites: ""
@@ -50,11 +50,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 374 exact pinned synthetic source verifications
+      - name: Replay 375 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 0008ba3111d7fe4a8d4ffb327c517e17d117a1e57b2dbf4f6e5ae228a22405c8 --count 374
+          python3 bbt-ci/replay/replay.py --sha256 79fea67b565050850ff1c1461180863d9f976e339b7e22a07d8f319ce1290518 --count 375
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -71,11 +71,12 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify local variant and ordinary parent identity boundaries
+      - name: Verify explicit maker-family proof and previous autofill vetoes
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-starter-catalog-review.mjs scripts/test-starter-product-identity-concern.mjs scripts/test-pilot-regressions.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-reviewed-thermos-food-storage-barcode.mjs scripts/test-reviewed-thermos-color-barcode.mjs
+          node --test scripts/test-local-known-printed-brand.mjs scripts/test-recovered-label-autofill.mjs scripts/test-reviewed-thermos-printed-maker.mjs scripts/test-reviewed-thermos-catalog.mjs scripts/test-assess-pilot-flag-plan.mjs
+          EXPO_PUBLIC_PENCHANT_LOCAL_THERMOS_PRINTED_MAKER_REVIEW=1 node --test scripts/test-reviewed-thermos-printed-maker.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
@@ -88,8 +89,8 @@ jobs:
           if ! [[ "$image" =~ ^mcr\.microsoft\.com/playwright@sha256:[0-9a-f]{64}$ ]]; then exit 1; fi
           printf '%s\n' "$image" > "$RUNNER_TEMP/penchant-webkit-image"
           printf 'Exact version browser image: %s\n' "$image"
-      - name: Verify actual WebKit app fixtures in isolated no-network browser container
-        if: matrix.engine == 'webkit-container' && matrix.mode == 'app'
+      - name: Verify actual WebKit Thermos family worker in isolated no-network browser container
+        if: matrix.engine == 'webkit-container' && matrix.mode == 'worker'
         timeout-minutes: 12
         env:
           SUITES: ${{ matrix.suites }}
@@ -113,9 +114,7 @@ jobs:
             test "$(node -p '\''require("playwright-core/package.json").version'\'')" = "1.66.1"
             export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e '\''import {webkit} from "playwright-core"; console.log(webkit.executablePath())'\'')"
             test -x "$PENCHANT_LOCAL_LABEL_WEBKIT_PATH"
-            read -r -a suite_names <<< "$SUITES"
-            args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
-            timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs "${args[@]}"
+            EXPO_PUBLIC_PENCHANT_LOCAL_THERMOS_PRINTED_MAKER_REVIEW=1 timeout --kill-after=10s 180s node --test scripts/test-browser-thermos-maker-label.mjs
           '
       - name: Verify printed and typed creator to viewer on actual app
         if: matrix.mode == 'app' && matrix.engine != 'webkit-container'
@@ -132,8 +131,8 @@ jobs:
           read -r -a suite_names <<< "$SUITES"
           args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
           timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs "${args[@]}"
-      - name: Actual pinned television model local OCR manual proposal
-        if: matrix.mode == 'worker'
+      - name: Actual pinned Thermos family local OCR manual maker proposal
+        if: matrix.mode == 'worker' && matrix.engine != 'webkit-container'
         timeout-minutes: 8
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -142,7 +141,7 @@ jobs:
           if [ "${{ matrix.engine }}" = "webkit" ]; then
             export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
           fi
-          EXPO_PUBLIC_PENCHANT_LOCAL_TELEVISION_MARKED_MODEL_REVIEW=1 EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=1 node --test scripts/test-browser-television-marked-review.mjs
+          EXPO_PUBLIC_PENCHANT_LOCAL_THERMOS_PRINTED_MAKER_REVIEW=1 node --test scripts/test-browser-thermos-maker-label.mjs
       - name: Verify actual pinned browser Unicode compatibility
         if: matrix.mode == 'unicode'
         timeout-minutes: 5
@@ -177,4 +176,4 @@ jobs:
           EXPO_PUBLIC_PENCHANT_BUCK_MASON_OFFICIAL_SOURCE_REVIEW: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --retail-barcode-fixture --reviewed-native-nonfood-fixture --typed-barcode-review-fixture "app/(tabs)/upload.tsx" components/TaggedUploadFields.tsx lib/starterCatalogReview.ts lib/starterProductIdentityConcern.ts lib/uploadCatalog.ts lib/officialProductSource.ts lib/brandBoundBarcodeReview.ts
+          node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture --ios-vision-catalog-fixture "app/(tabs)/upload.tsx" components/TaggedUploadFields.tsx lib/localKnownPrintedBrand.ts lib/localWebLabelSuggestion.ts lib/uploadCatalog.ts lib/nativeVisionLabelPolicy.ts

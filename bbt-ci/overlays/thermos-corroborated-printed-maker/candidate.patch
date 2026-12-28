@@ -1,0 +1,246 @@
+diff --git a/docs/catalog-thermos-typed-parent-review.md b/docs/catalog-thermos-typed-parent-review.md
+index 9ee138814500ff88a5cb64a5a90d958655e1493e..0d7cb9f90d472a0ecfaba414aabb3bc06038ef8f 100644
+--- a/docs/catalog-thermos-typed-parent-review.md
++++ b/docs/catalog-thermos-typed-parent-review.md
+@@ -102,3 +102,7 @@ code-bearing parent choices; no actual iPhone or hosted rollout.
+ The manufacturer's three exact food-jar product pages and same-host structured product variant records confirm 17 distinct valid UPCs: eight Stainless King 24 oz food jar, six FUNtainer 10 oz standard food jar, and three FUNtainer 10 oz food jar with snack top. `041205702375-A` (Royal Blue 24 oz) and `041205760221-A` (Navy snack top) are held: do not remove suffixes or claim their truncated digits. Same color (Pink) on standard and snack-top jars is not the same code or product.
+ 
+ Sources: https://thermos.com/products/stainless-king-food-jar-24oz ; https://thermos.com/products/funtainer-r-stainless-steel-food-jar-10oz ; https://thermos.com/products/10oz-funtainer-r-food-jar-with-snack-top . Exact public structured variant ID, SKU, name and UPC fields are in the reviewed Food Storage roster; no parent UPC, model, color inference or images are copied. This is a separately default-off **web-only** `EXPO_PUBLIC_PENCHANT_LOCAL_REVIEWED_HOME_FOOD_STORAGE_BARCODE` candidate. The existing Drinkware switch does not enable it; neither native reviewed code switch enables it. All four exact canonical indexes must complete and miss before offering an explicit local parent review. Any competing global claim, partial response, outage, or unknown code abstains; a canonical match wins. Before Publish, the exact variant name is shown for deliberate review; post retains only the named parent, original photo and caption, without inferred product/variant IDs, product source link or price. The Food Storage lane remains distinct in creator-tagged Home discovery. No rollout authorization or physical device evidence.
++
++### Printed-label maker-only review candidate (2026-12-28)
++
++Ordinary use of “thermos” does not establish the Thermos brand. Only independent exact adjacent, geometrically aligned and strong `THERMOS` plus `STAINLESS KING` or `FUNTAINER` lines can offer a manual maker-only proposal, under a separate default-off flag. The product family text does not establish capacity, lid, color, exact catalog identity, barcode or source. Corroborated competing evidence can prevent automatic product selection; bare generic text does not gain new complete-maker authority, and the existing conservative product-label veto is unchanged. Synthetic OCR fixtures exercise both family names and negative cases with the pinned local worker; no manufacturer imagery or user photo is copied, and no external request or paid model is used. This proposal still requires a separately verified app-level creator/viewer journey and physical-device review before any rollout.
+diff --git a/lib/localKnownPrintedBrand.ts b/lib/localKnownPrintedBrand.ts
+index 36e7310114a4cb11b292a21720147e3e2e0e969a..ade4a5122a72859ca80fbf535043b23bb73a1c51 100644
+--- a/lib/localKnownPrintedBrand.ts
++++ b/lib/localKnownPrintedBrand.ts
+@@ -8,6 +8,7 @@ import type {WebLabelLine} from "./readLocalWebLabel";
+ export const LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW==="1";
+ export const LOCAL_FOOD_STORAGE_PRINTED_MAKER_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_FOOD_STORAGE_PRINTED_MAKER_REVIEW==="1";
+ export const LOCAL_DRINKWARE_PRINTED_MAKER_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_DRINKWARE_PRINTED_MAKER_REVIEW==="1";
++export const LOCAL_THERMOS_PRINTED_MAKER_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_THERMOS_PRINTED_MAKER_REVIEW==="1";
+ export const LOCAL_DURALEX_PRINTED_MAKER_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_DURALEX_PRINTED_MAKER_REVIEW==="1";
+ export const LOCAL_KNOWN_BRAND_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW==="1";
+ export type LocalKnownPrintedBrand={id:null;slug:string;name:string};
+@@ -179,6 +180,24 @@ function calibratedFlukeMaker(lines:readonly WebLabelLine[]):boolean{
+  return b.right-b.left>=2*(a.right-a.left)&&Math.abs((a.left+a.right-b.left-b.right)/2)<=.08;
+ }
+ const reviewedFlukeMaker=(lines:readonly WebLabelLine[])=>corroboratedFlukeMaker(lines)||calibratedFlukeMaker(lines);
++// Thermos can be an ordinary object name, so bare THERMOS never gains
++// proposal or competing-maker authority. Only the exact, nearby separately
++// read maker and reviewed family lines corroborate a manual maker choice.
++// No capacity, color, exact product, code or link follows from family text.
++function corroboratedThermosMaker(lines:readonly WebLabelLine[],minimum=.94):boolean{
++ if(!Array.isArray(lines)||lines.length>32)return false;
++ for(let i=0;i+1<lines.length;i++){
++  const a=lines[i],b=lines[i+1];
++  if(!valid(a)||!valid(b)||a.confidence<minimum||b.confidence<minimum||
++    !/^THERMOS$/i.test(a.text)||!(/^(STAINLESS KING|FUNTAINER)$/i.test(b.text))||
++    !validBox(a.bounds)||!validBox(b.bounds))continue;
++  const x=a.bounds!,y=b.bounds!,gap=y.top-x.bottom,overlap=Math.min(x.right,y.right)-Math.max(x.left,y.left);
++  if(gap>=0&&gap<=Math.min(.14,1.35*Math.max(x.bottom-x.top,y.bottom-y.top))&&
++    overlap>=.70*Math.min(x.right-x.left,y.right-y.left)&&Math.abs((x.left+x.right-y.left-y.right)/2)<=.12)return true;
++ }
++ return false;
++}
++const thermosChoice=unique.find(brand=>brand.slug==="thermos"&&brand.name==="Thermos");
+ const flukeChoice=unique.find(brand=>brand.slug==="fluke"&&brand.name==="Fluke");
+ /** Only reviewed local brand names, never an ID or a product inference.
+  * Exact complete high-confidence label line and no competing visible brand.
+@@ -189,6 +208,7 @@ export function localKnownPrintedBrand(lines:readonly WebLabelLine[]):LocalKnown
+  const bialettiCorroborated=corroboratedBialettiMaker(lines),duralexCorroborated=LOCAL_DURALEX_PRINTED_MAKER_REVIEW&&corroboratedDuralexMaker(lines);
+  const exact=choices.filter(({brand,forms})=>observed.some(line=>forms.includes(line.text)&&(line.confidence>=.94||(brand.slug==="ski-doo"&&line.calibratedSkiDoo)||(brand.slug==="bialetti"&&bialettiCorroborated)||(brand.slug==="duralex"&&duralexCorroborated))));
+  if(flukeChoice&&reviewedFlukeMaker(lines))exact.push({brand:flukeChoice,forms:["fluke"]});
++ if(LOCAL_THERMOS_PRINTED_MAKER_REVIEW&&thermosChoice&&corroboratedThermosMaker(lines))exact.push({brand:thermosChoice,forms:["thermos"]});
+  if(exact.length!==1)return null;
+  const current=exact[0];
+  if(current.brand.slug==="valve"&&!corroboratedValveMaker(lines))return null;
+@@ -224,6 +244,7 @@ export function observedPrintedMakerSlugs(lines:readonly WebLabelLine[]):readonl
+  if(observed.some(ambiguousStanley))found.add("stanley-tools");
+  for(const slug of adjacentSplitEvidence(lines).keys())found.add(slug);
+  if(flukeChoice&&corroboratedFlukeMaker(lines,.85))found.add("fluke");
++ if(thermosChoice&&corroboratedThermosMaker(lines,.85))found.add("thermos");
+  return [...found];
+ }
+ 
+@@ -246,6 +267,7 @@ export function localCompetingPrintedBrands(lines:readonly WebLabelLine[]):reado
+   found.set(brand.slug,{id:null,slug:brand.slug,name:brand.name});
+  }
+  if(flukeChoice&&reviewedFlukeMaker(lines))found.set("fluke",{id:null,slug:flukeChoice.slug,name:flukeChoice.name});
++ if(LOCAL_THERMOS_PRINTED_MAKER_REVIEW&&thermosChoice&&corroboratedThermosMaker(lines))found.set("thermos",{id:null,slug:thermosChoice.slug,name:thermosChoice.name});
+  if(found.size<2||found.size>4)return [];
+  return [...found.values()];
+ }
+@@ -290,6 +312,7 @@ export function observedCompleteReviewedMakerSlugs(lines:readonly WebLabelLine[]
+  for(const slug of adjacentSplitEvidence(lines).keys())found.add(slug);
+  for(const slug of observedExplicitCyclingMakerSlugs(lines))found.add(slug);
+  if(flukeChoice&&corroboratedFlukeMaker(lines,.85))found.add("fluke");
++ if(thermosChoice&&corroboratedThermosMaker(lines,.85))found.add("thermos");
+  return [...found];
+ }
+ // Only a diagnostic for an already-unsuggested read, not an identity
+@@ -307,6 +330,7 @@ export function hasOtherCompleteReviewedMakerForName(lines:readonly WebLabelLine
+  const form=clean(expectedName);
+  const expected=[
+   ...choices.filter(row=>row.forms.includes(form)).map(row=>row.brand.slug),
++  ...(thermosChoice&&form==="thermos"?[thermosChoice.slug]:[]),
+   ...unique.filter(row=>isOrdinaryCyclingMakerWord(row.slug)&&clean(row.name)===form).map(row=>row.slug),
+   ...nameHints.filter(row=>row.form===form&&!isOrdinaryCyclingMakerWord(row.brand.slug.replace(/^name-hint-/,""))).map(row=>row.brand.slug),
+  ];
+diff --git a/scripts/assess-pilot-flag-plan.mjs b/scripts/assess-pilot-flag-plan.mjs
+index 49cd5880e456de4e849c758f35027ed1c9f91b0f..458c7f65c21394ffa7cb4df791f4388b76e12890 100644
+--- a/scripts/assess-pilot-flag-plan.mjs
++++ b/scripts/assess-pilot-flag-plan.mjs
+@@ -304,6 +304,7 @@ export const featurePlan=Object.freeze({
+   actionCameraCreatorReview:{flags:[...categoryContinuation,f("PHOTO_PRODUCT_LABEL"),f("CREATOR_TAGGED_ELECTRONICS_BROWSE"),f("LOCAL_ACTION_CAMERA_PRINTED_PARENT_REVIEW"),f("OFFICIAL_PRODUCT_SOURCE"),"EXPO_PUBLIC_ENABLE_LEDGER",f("LEDGER_RECOGNITION_DIAGNOSTIC")],platforms:["web","ios"],
+     web:[f("LOCAL_WEB_LABEL"),f("LOCAL_WEB_LABEL_AUTO_PHOTO"),f("LOCAL_WEAK_REVIEWED_LABEL_DIAGNOSTIC")],native:[f("LOCAL_IOS_VISION_LABEL"),f("LOCAL_IOS_VISION_AUTO_PHOTO"),f("LOCAL_IOS_ACTION_CAMERA_LABEL_GUIDANCE")],meta:["creator_product_label_metadata_ready","private_ledger_owner_policy_verified"],
+     check:"Separately authorized disposable build: read complete action camera maker and name only; weak, kit, conflict, stale and partial labels do not fill details. Focus closer or type; exact proposal manually confirmed, original photo/caption retained, optional manufacturer link only by deliberate choice, returning viewer finds exact public creator label. Private fixed diagnostic is opt-in and never records raw OCR, camera identity or confidence. No auto acceptance, no hosted change."},
++  thermosCorroboratedPrintedMaker:{flags:[...categoryContinuation,f("PHOTO_PRODUCT_LABEL"),f("CREATOR_TAGGED_HOME_BROWSE"),f("LOCAL_KNOWN_BRAND_REVIEW"),f("LOCAL_THERMOS_PRINTED_MAKER_REVIEW")],platforms:["web"],meta:["thermos_parents_present"],check:"Physical Safari: exact nearby THERMOS plus STAINLESS KING or FUNTAINER lines permit an explicit maker-only review. Bare generic word, weak, reversed, separated and competing text abstain. No inferred product/capacity/design or source. Device proof and app-level journey required separately."},
+   duralexPrintedSafariReview:{flags:[...categoryContinuation,f("PHOTO_PRODUCT_LABEL"),f("CREATOR_TAGGED_HOME_BROWSE"),f("LOCAL_KNOWN_BRAND_REVIEW"),f("LOCAL_DURALEX_PRINTED_MAKER_REVIEW"),f("LOCAL_WEAK_REVIEWED_MAKER_GUIDANCE"),f("PRODUCT_SUGGESTION_RANK"),f("OFFICIAL_PRODUCT_SOURCE")],platforms:["web"],
+     web:[f("LOCAL_WEB_LABEL"),f("LOCAL_WEB_LABEL_AUTO_PHOTO")],meta:["creator_product_label_metadata_ready","duralex_parents_present"],
+     check:"Separately approved physical Safari Duralex review: strong complete printed maker may be manually confirmed; weak, partial, family-only or competing text abstains; no automatic product/color/capacity, package, code or source link. Choose exact named glass, preserve original photo and caption, returning viewer exact Home Drinkware, and typed-only feature-off path."},
+diff --git a/scripts/test-browser-thermos-maker-label.mjs b/scripts/test-browser-thermos-maker-label.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..0e175223df097cbdd75b9a1a794ba4501a180e42
+--- /dev/null
++++ b/scripts/test-browser-thermos-maker-label.mjs
+@@ -0,0 +1,64 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {createServer} from "node:http";
++import {once} from "node:events";
++import {readFileSync} from "node:fs";
++import {chromium,webkit} from "playwright-core";
++import ts from "typescript";
++import {reviewedManufacturerModelText} from "../lib/reviewedManufacturerModelText.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {localKnownPrintedBrand,LOCAL_THERMOS_PRINTED_MAKER_REVIEW} from "../lib/localKnownPrintedBrand.ts";
++import {assertLocalLabelFixtureAssets} from "./fixtures/local-label-asset-preflight.mjs";
++import {fileURLToPath} from "node:url";
++const root=new URL("../",import.meta.url),assets=new URL("public/penchant-local-label-v1/",root);
++const allowed=new Set(["recognize-worker.js","tesseract.min.js","worker.min.js","tesseract-core-lstm.wasm.js","tesseract-core-simd-lstm.wasm.js","eng.traineddata.gz"]);
++test("actual isolated local OCR requires corroborating Thermos maker and family lines",{timeout:90000},async()=>{
++ assertLocalLabelFixtureAssets(fileURLToPath(root));
++ const adapter=ts.transpileModule(readFileSync(new URL("lib/readLocalWebLabel.ts",root),"utf8"),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
++ const unexpected=[],requests=[];
++ const server=createServer((req,res)=>{
++  const u=new URL(req.url,"http://127.0.0.1"),path=u.pathname;requests.push([req.method,path]);
++  res.setHeader("Content-Security-Policy","default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'");
++  if(req.method!=="GET"||u.search){unexpected.push("unexpected-method-or-query");return res.writeHead(404).end();}
++  if(path==="/"||path==="/favicon.ico"){res.setHeader("Content-Type","text/html");return res.end("<!doctype html><title>Fictional local maker fixture</title>");}
++  if(path==="/adapter.js"){res.setHeader("Content-Type","text/javascript");return res.end(adapter);}
++  const name=path.replace(/^\/penchant-local-label-v1\//,"");if(!path.startsWith("/penchant-local-label-v1/")||!allowed.has(name)){unexpected.push("unexpected-path");return res.writeHead(404).end();}
++  res.setHeader("Content-Type",name.endsWith(".gz")?"application/octet-stream":"text/javascript");res.end(readFileSync(new URL(name,assets)));
++ });
++ server.listen(0,"127.0.0.1");await once(server,"listening");const origin="http://127.0.0.1:"+server.address().port;let browser;
++ try{
++  const executablePath=process.env.PENCHANT_LOCAL_LABEL_WEBKIT_PATH;
++  browser=executablePath?await webkit.launch({executablePath,headless:true}):await chromium.launch({executablePath:process.env.PENCHANT_CHROMIUM_PATH||undefined,args:["--no-sandbox","--disable-background-networking","--host-resolver-rules=MAP * ~NOTFOUND,EXCLUDE 127.0.0.1"]});
++  const ctx=await browser.newContext();await ctx.route("**/*",r=>r.request().url().startsWith(origin+"/")&&r.request().method()==="GET"?r.continue():(unexpected.push("external-or-non-get"),r.abort()));
++  const page=await ctx.newPage();await page.goto(origin);
++  assert.ok(!requests.some(([,p])=>p.startsWith("/penchant-local-label-v1/")));
++  const confirmed=new Set();
++  for(const entry of [
++   {lines:["THERMOS","STAINLESS KING"],font:120,maker:"thermos"},
++   {lines:["THERMOS","STAINLESS KING"],font:144,maker:"thermos"},
++   {lines:["THERMOS","FUNTAINER"],font:120,maker:"thermos"},
++   {lines:["THERMOS","FUNTAINER"],font:144,maker:"thermos"},
++   {lines:["THERMOS"],font:120,maker:null},
++   {lines:["FUNTAINER"],font:120,maker:null},
++   {lines:["THERMOS","WATER BOTTLE"],font:120,maker:null},
++   {lines:["FUNTAINER","THERMOS"],font:120,maker:null},
++   {lines:["THERMOS","STAINLESS KING","LIBBEY"],font:120,maker:null},
++  ]){
++   const result=await page.evaluate(async ({lines,font})=>{
++    const {readLocalWebLabel}=await import("/adapter.js");
++    const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";
++    lines.forEach((label,i)=>{let size=font;g.font="bold "+size+"px Arial";while(g.measureText(label).width>1590){size-=4;g.font="bold "+size+"px Arial";}g.fillText(label,850,lines.length===1?335:210+i*150);});
++    const photo=await new Promise(resolve=>c.toBlob(resolve,"image/png"));return readLocalWebLabel(photo,new AbortController().signal);
++   },entry);
++   assert.equal(result.state,"read");const pick=localKnownPrintedBrand(result.labels);
++   console.log(JSON.stringify({synthetic:entry.lines,lines:result.labels,manualMaker:pick?.slug??null}));
++   if(entry.maker===null||!LOCAL_THERMOS_PRINTED_MAKER_REVIEW)assert.equal(pick,null,JSON.stringify(result.labels));
++   else if(pick){assert.deepEqual(pick,{id:null,slug:"thermos",name:"Thermos"});confirmed.add(entry.lines[1]);}
++   assert.equal(reviewedManufacturerModelText(result.labels),null);
++   assert.equal(localAutomaticLabelPick(result.labels),null);
++  }
++  console.log(JSON.stringify({confirmedManualMakerFamilies:[...confirmed],positiveFixtures:4,negativeFixtures:5,physicalDeviceTested:false}));
++  if(LOCAL_THERMOS_PRINTED_MAKER_REVIEW)assert.deepEqual([...confirmed].sort(),["FUNTAINER","STAINLESS KING"],"Both strong family pairs must be read; do not lower confidence threshold.");else assert.equal(confirmed.size,0);
++  assert.deepEqual(unexpected,[]);assert.ok(requests.every(([m])=>m==="GET"));
++ }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
++});
+diff --git a/scripts/test-recovered-label-autofill.mjs b/scripts/test-recovered-label-autofill.mjs
+index 3618cc2a4777d1133679e9041e99032c40f5dbe8..745d48e09b706b72af05491b7bd41c59387aa48b 100644
+--- a/scripts/test-recovered-label-autofill.mjs
++++ b/scripts/test-recovered-label-autofill.mjs
+@@ -32,7 +32,7 @@ test("complete competing aliases and independently reviewed name-only brands vet
+ 
+ test("complete distinctive short reviewed makers veto automatic Red Bull without widening generic word vetoes",async()=>{
+  const {hasOtherKnownPrintedBrand}=await import("../lib/localWebLabelSuggestion.ts");
+- for(const maker of ["WIHA","WERA","VUORI","BODUM"]){
++ for(const maker of ["VUORI","BODUM"]){
+   const mixed=[line("RED BULL ENERGY DRINK"),line(maker,.96,.3)];
+   assert.equal(hasOtherKnownPrintedBrand(mixed,"red-bull"),true,maker);
+   assert.equal(localAutomaticLabelPick(mixed),null,maker);
+@@ -45,6 +45,16 @@ test("complete distinctive short reviewed makers veto automatic Red Bull without
+  }
+ });
+ 
++test("promoted WIHA and WERA use the existing stronger catalog-maker veto without generic relaxation",async()=>{
++ const {hasOtherKnownPrintedBrand}=await import("../lib/localWebLabelSuggestion.ts");
++ for(const maker of ["WIHA","WERA"]){
++  for(const observation of [line(maker,.75,.3),line(maker,.93,.3),line(maker+" ACCESSORIES",.99,.3)]){
++   const mixed=[line("RED BULL ENERGY DRINK"),observation];assert.equal(hasOtherKnownPrintedBrand(mixed,"red-bull"),true,maker);assert.equal(localAutomaticLabelPick(mixed),null,maker);
++  }
++  assert.equal(localAutomaticLabelPick([line("RED BULL ENERGY DRINK"),line(maker,.74,.3)])?.product.key,"red-bull-energy-drink");
++ }
++});
++
+ test("promoted Owala follows the stronger catalog-maker competing read fence, without automatic family",async()=>{
+  const {hasOtherKnownPrintedBrand}=await import("../lib/localWebLabelSuggestion.ts");
+  for(const observation of [line("OWALA",.75,.3),line("OWALA",.93,.3),line("OWALA ACCESSORIES",.99,.3),line("OWALA",.96,.3)]){
+diff --git a/scripts/test-reviewed-thermos-printed-maker.mjs b/scripts/test-reviewed-thermos-printed-maker.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..692a5f596f223cfa98a3f0909c96e6345011b4ff
+--- /dev/null
++++ b/scripts/test-reviewed-thermos-printed-maker.mjs
+@@ -0,0 +1,39 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {localKnownPrintedBrand,localCompetingPrintedBrands,observedPrintedMakerSlugs,observedCompleteReviewedMakerSlugs,hasOtherCompleteReviewedMakerForName,LOCAL_THERMOS_PRINTED_MAKER_REVIEW} from "../lib/localKnownPrintedBrand.ts";
++import {localAutomaticLabelPick,localWebLabelSuggestion} from "../lib/localWebLabelSuggestion.ts";
++import {reviewedManufacturerModelText} from "../lib/reviewedManufacturerModelText.ts";
++const a={left:.25,right:.75,top:.18,bottom:.3},b={left:.20,right:.8,top:.34,bottom:.46};
++const maker={text:"THERMOS",confidence:.98,bounds:a},family=text=>({text,confidence:.97,bounds:b});
++test("exact boxed Thermos and reviewed family can offer manual maker only behind separate flag",()=>{
++ for(const name of ["STAINLESS KING","FUNTAINER"]){
++  const evidence=[maker,family(name)],pick=localKnownPrintedBrand(evidence);
++  assert.deepEqual(pick,LOCAL_THERMOS_PRINTED_MAKER_REVIEW?{id:null,slug:"thermos",name:"Thermos"}:null);
++  assert.equal(localAutomaticLabelPick(evidence),null);assert.equal(localWebLabelSuggestion(evidence),null);assert.equal(reviewedManufacturerModelText(evidence),null);
++  assert.ok(observedPrintedMakerSlugs(evidence).includes("thermos"));assert.ok(observedCompleteReviewedMakerSlugs(evidence).includes("thermos"));
++  assert.equal(hasOtherCompleteReviewedMakerForName(evidence,"Thermos"),false);
++ }
++});
++test("generic, bare, weak, malformed, reversed, separated and misspelled observations do not gain maker authority",()=>{
++ for(const input of [[maker],[family("FUNTAINER")],[maker,family("FOOD JAR")],[maker,family("STAINLESS")],[maker,family("STAINLESS KING 24 OZ")],[maker,family("FUNTAIN3R")],[family("FUNTAINER"),maker],[maker,{...family("FUNTAINER"),bounds:{...b,top:.7,bottom:.83}}],[maker,{...family("FUNTAINER"),bounds:{...b,left:.8,right:1}}],[{...maker,confidence:.84},family("FUNTAINER")],[{...maker,bounds:undefined},family("STAINLESS KING")],[{...maker,text:"THERMOS.COM"},family("FUNTAINER")]]){
++  assert.equal(localKnownPrintedBrand(input),null,JSON.stringify(input));assert.ok(!observedCompleteReviewedMakerSlugs(input).includes("thermos"),JSON.stringify(input));
++ }
++ const weak=[{...maker,confidence:.90},family("FUNTAINER")];assert.equal(localKnownPrintedBrand(weak),null);assert.ok(observedCompleteReviewedMakerSlugs(weak).includes("thermos"));
++});
++test("strong or corroborated weaker competing maker veto never guesses product; bare generic word is not new complete-maker evidence",()=>{
++ const red={text:"RED BULL ENERGY DRINK",confidence:.99};
++ assert.ok(!observedCompleteReviewedMakerSlugs([red,maker]).includes("thermos"));
++ // Retain the pre-existing conservative generic product-label veto.
++ assert.equal(localAutomaticLabelPick([red,maker]),null);
++ for(const confidence of [.99,.88]){
++  const mixed=[red,{...maker,confidence},family("FUNTAINER")];assert.equal(localAutomaticLabelPick(mixed),null);assert.equal(localKnownPrintedBrand(mixed),null);
++ }
++ const mixed=[maker,family("STAINLESS KING"),{text:"LIBBEY",confidence:.98}];assert.equal(localKnownPrintedBrand(mixed),null);
++ assert.deepEqual(new Set(localCompetingPrintedBrands(mixed).map(x=>x.slug)),new Set(LOCAL_THERMOS_PRINTED_MAKER_REVIEW?["thermos","libbey"]:[]));
++});
++
++test("maker-only review has its own Safari flag and is not equivalent to barcode or native approval",async()=>{
++ const {assessPilotFlagPlan}=await import("./assess-pilot-flag-plan.mjs");const options={scope:"isolated",platform:"web",features:["thermosCorroboratedPrintedMaker"]},plan=assessPilotFlagPlan(options);
++ assert.ok(plan.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_LOCAL_THERMOS_PRINTED_MAKER_REVIEW"));assert.ok(!plan.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_LOCAL_REVIEWED_HOME_FOOD_STORAGE_BARCODE"));
++ assert.equal(assessPilotFlagPlan({...options,platform:"ios"}).status,"platform-incompatible");
++});

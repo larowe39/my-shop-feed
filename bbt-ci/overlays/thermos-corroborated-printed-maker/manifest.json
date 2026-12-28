@@ -1,0 +1,38 @@
+{
+  "sourceCommit": "18c3c23603360400ceffeeae496cd30cc2201a7a",
+  "baseSource": "18919f2d4f917fd5dee2c67e92259e060b4732b3",
+  "baseOverlaySha256": "0b52b2c0e6c818cd38aa031901109a2899a8c6e0d43978841ab874358452b748",
+  "patchSha256": "814d4262756dc5b10065bc363beab5b66c92b7929984f6785662f6092a5d2bd7",
+  "files": [
+    {
+      "path": "docs/catalog-thermos-typed-parent-review.md",
+      "beforeSha256": "d5ef0e94c63b213653c164d5134553bef4182725760709b1221c1aeb00d6429c",
+      "afterSha256": "1623be5a272a6ca822b784b918bb553a5c2977fa0bb21d3cdb3dde2661cfb78a"
+    },
+    {
+      "path": "lib/localKnownPrintedBrand.ts",
+      "beforeSha256": "5a38fcf81621e9a8686bbe12760f12f671fc6ebdad9ed94a7f1d8a30deaa1c8d",
+      "afterSha256": "c937853676e1a9309f2e46cbb3fc557f871a13c4ea368cc0320b5700821c07b9"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "27bb19f7bfc8c51c56cea05e5fe13c1566f5611e0b450fcf1c57aa67a4eae308",
+      "afterSha256": "5d0c0f04861c7e004db03d6bf74e861f3a73dd65bbf7f822c1395b4eb3a2b719"
+    },
+    {
+      "path": "scripts/test-browser-thermos-maker-label.mjs",
+      "beforeSha256": null,
+      "afterSha256": "008748d015f55caa9af9be139acc7dd0d787107a0f5717b7932677138dd4db5b"
+    },
+    {
+      "path": "scripts/test-recovered-label-autofill.mjs",
+      "beforeSha256": "ab8504d87b993595981bfa71c669aa87e2df0adfa1b6794a8b3dd5b60e3a7269",
+      "afterSha256": "cbf6bea4f7f989a734eb74101e163f99bcbdce978c64c4f803d87db771b0024e"
+    },
+    {
+      "path": "scripts/test-reviewed-thermos-printed-maker.mjs",
+      "beforeSha256": null,
+      "afterSha256": "9c524f6842d327833b0487ef4a876ec2f4eede18b06d6f16a3abe49ea70337c1"
+    }
+  ]
+}
