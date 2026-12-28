@@ -22,23 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Explicit maker bound barcode scan Chromium
+          - group: Thermos additional bottle barcode and disabled Chromium
             engine: chromium
             mode: app
-            suites: "thermosBrandBoundCodePhotoCreatorViewer"
-          - group: Explicit maker bound printed code WebKit
+            suites: "thermosBottleCodePhotoCreatorViewer realWebThermosBottleCodeOff"
+          - group: Thermos additional bottle typed code and disabled WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitThermosBrandBoundCodeTypedCreatorViewer"
-          - group: Legacy two-index picked photo and viewer loop
-            engine: chromium
-            mode: app
-            suites: "pickedPhotoViewerLoop recoveredBarcodePhotoViewerLoop"
-          - group: Maker scope, typed and scanned receipt policies
+            suites: "webkitThermosBottleCodeTypedCreatorViewer webkitThermosBottleCodeOff"
+          - group: Thermos 37 codes and 254-code aggregate parity
             engine: none
             mode: policy
             suites: ""
-          - group: Paired native selected maker and exact code review boundaries
+          - group: Paired native bottle barcode review boundaries
             engine: none
             mode: native
             suites: ""
@@ -50,11 +46,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 369 exact pinned synthetic source verifications
+      - name: Replay 370 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 bd09417a2d44636e68111020871dbb1d981e5661d472aa01e0f4139d4cd99fcd --count 369
+          python3 bbt-ci/replay/replay.py --sha256 b1c7849b3bf3718cb1966d21f9c8d4c5f3f5061b7cd5ea4c7cc81fc6b8bce482 --count 370
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -71,11 +67,13 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact maker scope, typed code and receipt policy
+      - name: Verify expanded Thermos bottle codes, complete raster and metadata parity
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-brand-bound-barcode-review.mjs scripts/test-photo-suggestion-announcement.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-recognition-diagnostic-ledger.mjs scripts/test-barcode-review-receipt.mjs scripts/test-reviewed-thermos-color-barcode.mjs scripts/test-typed-barcode-review.mjs
+          node --test scripts/test-reviewed-local-home-drinkware-barcode.mjs scripts/test-reviewed-thermos-color-barcode.mjs scripts/test-reviewed-thermos-catalog.mjs scripts/test-reviewed-full-code-readiness.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs scripts/test-report-local-recognition-scope.mjs
+          EXPO_PUBLIC_PENCHANT_THERMOS_OFFICIAL_SOURCE_REVIEW=1 node --test scripts/test-reviewed-thermos-color-barcode.mjs
+          npm run catalog:test
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
@@ -177,4 +175,4 @@ jobs:
           EXPO_PUBLIC_PENCHANT_BUCK_MASON_OFFICIAL_SOURCE_REVIEW: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --retail-barcode-fixture --reviewed-native-nonfood-fixture --typed-barcode-review-fixture "app/(tabs)/upload.tsx" components/TaggedUploadFields.tsx lib/brandBoundBarcodeReview.ts lib/photoSuggestionAnnouncement.ts lib/uploadCatalog.ts lib/typedBarcodeReview.ts lib/barcodeReviewReceipt.ts
+          node scripts/check-native-pilot.mjs --retail-barcode-fixture --reviewed-native-nonfood-fixture --typed-barcode-review-fixture "app/(tabs)/upload.tsx" components/TaggedUploadFields.tsx lib/reviewedThermosVariantIdentity.ts lib/reviewedLocalHomeDrinkwareBarcode.ts lib/uploadCatalog.ts lib/typedBarcodeReview.ts lib/brandBoundBarcodeReview.ts

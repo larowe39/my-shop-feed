@@ -1,0 +1,123 @@
+{
+  "sourceCommit": "24bd294d96b8dff44a18498a6578d728cd8d469b",
+  "baseSource": "583f194f2030447271b5786083f9b4338244ef40",
+  "baseOverlaySha256": "f33c7c01f331710739e46d02a699a6af256ae47c030a8aae796efe3af922a7c5",
+  "patchSha256": "d64d6a434511cd9705ab62ce9c66314967e490a0ff4fc59d761beb205767215f",
+  "files": [
+    {
+      "path": "catalog-data/home/thermos.json",
+      "beforeSha256": "9ff4c39eb0f5c50ae6e54f77ff2e348251912ee7a5e20be462c41903edf0cfd6",
+      "afterSha256": "5cf1ed5815c14a24126b9ec11c988d87b7e758b914256132dad4946b6dcf5ba1"
+    },
+    {
+      "path": "components/TaggedUploadFields.tsx",
+      "beforeSha256": "bee0e997ccb3f87133001f9003f30f8e1f5e46b8f55b57d128dd6b3218e533c0",
+      "afterSha256": "dbf711263e0425d1c0bad9cbc1402e4d3cbca0a8408aa5f0908908cc5de228aa"
+    },
+    {
+      "path": "docs/catalog-thermos-typed-parent-review.md",
+      "beforeSha256": "1fba8cd9bb5c074b9c38e9287d87e56a15fdb16febff2287f6160d362c2dfdc7",
+      "afterSha256": "9d3e739cb4182c3c8d9719a32d35c29d997f78575528f2331d767fae26e0f649"
+    },
+    {
+      "path": "docs/reviewed-code-full-catalog-parity.md",
+      "beforeSha256": "ea8996b1ee1c9151ee18bee091911e19be5b942a96b5fffb50fc71351c84c71a",
+      "afterSha256": "d22e999a09a97187e225d414fc8462f3a72abf5a7ed559fa02d9ad9ff9a92882"
+    },
+    {
+      "path": "lib/reviewedThermosColorVariants.json",
+      "beforeSha256": "d0e21022317ad10c3fc7968022caa86e1f96b6a38899aa35534909194fc81752",
+      "afterSha256": "d55b66bffd00cfb913034a191f18e857126752249b15fdbb3bbf4cfe15b22189"
+    },
+    {
+      "path": "lib/uploadReviewedHomeDrinkwareBarcodeCatalog.json",
+      "beforeSha256": "53819cf43166fd8e2f73ba4783cf824d4d83f311c55cbf927d9e9d357466805d",
+      "afterSha256": "d748b28e753de4d07d738e2b49ae7da2b0c25ba9e07bce46c5741d95190f7ac7"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "8ec8b5108e422a349903970039abee981d0b01b39187808743e29606cfbad6ce",
+      "afterSha256": "c733b8a23375ec0b58da21af554127945e0be4089606dfa1fb1844ec9ac73d76"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "35cdaa4b66ee5fc9bd818831ad7b70455d1b0286e958a53a5a25226a8da977b5",
+      "afterSha256": "e9731117c46c5b4a6af74d6d6d4d91ea976fa10deb2d00d9a4676d0750d86cae"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "29f52e93422b2891d5992763abceb3e00873e009b62832e81a484dda9bc41a1f",
+      "afterSha256": "1889158fa6e68069e44034010a0ad166cf8fe1a5ca172521f18c786b1e31e1fb"
+    },
+    {
+      "path": "scripts/fixtures/web-local-reviewed-home-drinkware-barcode.mjs",
+      "beforeSha256": "8296e34ea31aa57cf92f3e5e8605b8d88f238b055040b61ddec1a193d8452370",
+      "afterSha256": "9b7fc6cc5b50e553e0324e393765d6c439d9e7e95624d6ceb3a1548ea503b3d4"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "bcb372c64430a731b822896ba1408e9d52ab492635978d600b1b16ce836ca644",
+      "afterSha256": "35729b56817870bd339170c2a8aaf316177565236b159ae24dab28a87aa6240b"
+    },
+    {
+      "path": "scripts/staging/read-reviewed-full-code-readiness.sql",
+      "beforeSha256": "0e90eb067dab025e9526a06901b268babb845a04c271e7fec96abab6e284f63e",
+      "afterSha256": "fa4854dfa5fd062993e79dc1529c3d9ffbf53bf4108db259466d83741da68443"
+    },
+    {
+      "path": "scripts/staging/read-thermos-kitchen-readiness.sql",
+      "beforeSha256": "503f0871b4b34c2f480dd91cbfdfc2cf5805e4e8c95399ef875eedb916cbb20a",
+      "afterSha256": "83170b09e8862d1f84ada0979b3d899f0269133e064b51b84a1bae63c42472dd"
+    },
+    {
+      "path": "scripts/sync-reviewed-home-drinkware-barcode-starter.mjs",
+      "beforeSha256": "ccac864be97fc5893755741cc983c8de8d158d3cde061a30ee3aa12ae71b0a88",
+      "afterSha256": "c0f6e4f6e4d92788fd751a1b4569dd4b4bcb30414ff41e09657363cc09dc75a2"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "e6105170eb48be876b06e611bedc6eca9cecf501f57d406adff578f2a35f63e6",
+      "afterSha256": "314c64d90d272fbec0ed728686958706fcde1f72c877957b971016247b6d513d"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "338b3ef53fa68e8c4853e3147f9aba43ab4054887bc0f8b487ff03d0a6346599",
+      "afterSha256": "fb82e6548a0f41e6c3949308dcd3e8fd6af02fabd65cb3162b47f8a3824b7d1a"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "3b5d7c40263838659ae36edd183590eb6050acfe0e6f0b49bda622418337d726",
+      "afterSha256": "3500f904f41fa9a5096e164883c95c341d19444a83281d531214058e8df48388"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "883d7a93283571ac9113cd378c4e834a81228b5e6982a5c55783ec629d363519",
+      "afterSha256": "86d93a915e8ea502e9b17ba894e00ce608c22656c911744160b672dbc73db79f"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "2c3a0881772bbd2001a8b63058755190d55230b9ae5b0a278d71ec176e29a6ca",
+      "afterSha256": "716d6e4c31391a7dbcd19ad06e172c58caf38f68203aa4243edf7b028326b402"
+    },
+    {
+      "path": "scripts/test-reviewed-full-code-readiness.mjs",
+      "beforeSha256": "4ab8a33a81b3ea218d0d658912d1cdffe6df3ebbf2755a02dc4235ecb5d1eeef",
+      "afterSha256": "31a4e3b046654521897550ba71df61c74f729d694ae9e6bec54cc4fbb9d60b9d"
+    },
+    {
+      "path": "scripts/test-reviewed-local-home-drinkware-barcode.mjs",
+      "beforeSha256": "85197b69e5d5e5a02f9bfeafc00c43ed9dbe5d57d9bebda69e56e2ebaddeae89",
+      "afterSha256": "f9c53a6b533bb5b272fcff75041ed0360b73fa40b4f96ef1769864610b342773"
+    },
+    {
+      "path": "scripts/test-reviewed-thermos-catalog.mjs",
+      "beforeSha256": "247096945cddf76192eabe2d0494ad4e9a3108e7b92bdab3c8ec28b8bfb3bfbe",
+      "afterSha256": "19716143cde736aab348bed92e8135982868b0ea9e9eb5ba55a4b3ad044a8e53"
+    },
+    {
+      "path": "scripts/test-reviewed-thermos-color-barcode.mjs",
+      "beforeSha256": "0dbd98180c606607c82d6d1be306b691535c3d8458d61ab23dc27839c715b74f",
+      "afterSha256": "73aac23f856481ba529f21e7952507ab24cc9066d1653f067664aca3eda879b2"
+    }
+  ]
+}

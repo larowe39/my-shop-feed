@@ -1,0 +1,1385 @@
+diff --git a/catalog-data/home/thermos.json b/catalog-data/home/thermos.json
+index a2ea06316b610578ff9e5de186561acd5c9066f8..3950e634d05c160b1ac77982dc98433525571ace 100644
+--- a/catalog-data/home/thermos.json
++++ b/catalog-data/home/thermos.json
+@@ -204,7 +204,40 @@
+         "lastVerifiedAt": "2026-12-28",
+         "market": "US"
+       },
+-      "variants": []
++      "variants": [
++        {
++          "slug": "thermos-stainless-king-16-oz-beverage-bottle-midnight-blue",
++          "name": "Midnight Blue",
++          "upc": "041205747512",
++          "attributes": {
++            "color": "Midnight Blue",
++            "manufacturer_sku": "SK2000MDB4",
++            "code_source": {
++              "type": "manufacturer_variant_record",
++              "market": "US",
++              "url": "https://thermos.com/products/stainless-king-beverage-bottle-16oz",
++              "manufacturer_variant_id": "40160994525340",
++              "lastVerifiedAt": "2026-12-28"
++            }
++          }
++        },
++        {
++          "slug": "thermos-stainless-king-16-oz-beverage-bottle-matte-stainless-steel",
++          "name": "Matte Stainless Steel",
++          "upc": "041205701163",
++          "attributes": {
++            "color": "Matte Stainless Steel",
++            "manufacturer_sku": "SK2000MSTRI4",
++            "code_source": {
++              "type": "manufacturer_variant_record",
++              "market": "US",
++              "url": "https://thermos.com/products/stainless-king-beverage-bottle-16oz",
++              "manufacturer_variant_id": "40160994623644",
++              "lastVerifiedAt": "2026-12-28"
++            }
++          }
++        }
++      ]
+     },
+     {
+       "slug": "thermos-stainless-king-24-oz-drink-bottle",
+@@ -337,7 +370,152 @@
+         "lastVerifiedAt": "2026-12-28",
+         "market": "US"
+       },
+-      "variants": []
++      "variants": [
++        {
++          "slug": "thermos-funtainer-12-oz-water-bottle-navy",
++          "name": "Navy",
++          "upc": "041205747079",
++          "attributes": {
++            "color": "Navy",
++            "manufacturer_sku": "F4104NY6",
++            "code_source": {
++              "type": "manufacturer_variant_record",
++              "market": "US",
++              "url": "https://thermos.com/products/funtainer-r-water-bottle-12oz",
++              "manufacturer_variant_id": "40161442889884",
++              "lastVerifiedAt": "2026-12-28"
++            }
++          }
++        },
++        {
++          "slug": "thermos-funtainer-12-oz-water-bottle-grey",
++          "name": "Grey",
++          "upc": "041205749103",
++          "attributes": {
++            "color": "Grey",
++            "manufacturer_sku": "F4100CH6",
++            "code_source": {
++              "type": "manufacturer_variant_record",
++              "market": "US",
++              "url": "https://thermos.com/products/funtainer-r-water-bottle-12oz",
++              "manufacturer_variant_id": "40161442824348",
++              "lastVerifiedAt": "2026-12-28"
++            }
++          }
++        },
++        {
++          "slug": "thermos-funtainer-12-oz-water-bottle-lime",
++          "name": "Lime",
++          "upc": "041205749097",
++          "attributes": {
++            "color": "Lime",
++            "manufacturer_sku": "F4100LM6",
++            "code_source": {
++              "type": "manufacturer_variant_record",
++              "market": "US",
++              "url": "https://thermos.com/products/funtainer-r-water-bottle-12oz",
++              "manufacturer_variant_id": "40161442857116",
++              "lastVerifiedAt": "2026-12-28"
++            }
++          }
++        },
++        {
++          "slug": "thermos-funtainer-12-oz-water-bottle-pink",
++          "name": "Pink",
++          "upc": "041205747109",
++          "attributes": {
++            "color": "Pink",
++            "manufacturer_sku": "F4104PK6",
++            "code_source": {
++              "type": "manufacturer_variant_record",
++              "market": "US",
++              "url": "https://thermos.com/products/funtainer-r-water-bottle-12oz",
++              "manufacturer_variant_id": "40161442922652",
++              "lastVerifiedAt": "2026-12-28"
++            }
++          }
++        },
++        {
++          "slug": "thermos-funtainer-12-oz-water-bottle-purple",
++          "name": "Purple",
++          "upc": "041205747093",
++          "attributes": {
++            "color": "Purple",
++            "manufacturer_sku": "F4104PU6",
++            "code_source": {
++              "type": "manufacturer_variant_record",
++              "market": "US",
++              "url": "https://thermos.com/products/funtainer-r-water-bottle-12oz",
++              "manufacturer_variant_id": "40161442955420",
++              "lastVerifiedAt": "2026-12-28"
++            }
++          }
++        },
++        {
++          "slug": "thermos-funtainer-12-oz-water-bottle-teal",
++          "name": "Teal",
++          "upc": "041205747086",
++          "attributes": {
++            "color": "Teal",
++            "manufacturer_sku": "F4104TL6",
++            "code_source": {
++              "type": "manufacturer_variant_record",
++              "market": "US",
++              "url": "https://thermos.com/products/funtainer-r-water-bottle-12oz",
++              "manufacturer_variant_id": "40161442988188",
++              "lastVerifiedAt": "2026-12-28"
++            }
++          }
++        },
++        {
++          "slug": "thermos-funtainer-12-oz-water-bottle-blue-green",
++          "name": "Blue/Green",
++          "upc": "041205751809",
++          "attributes": {
++            "color": "Blue/Green",
++            "manufacturer_sku": "F4101BL6",
++            "code_source": {
++              "type": "manufacturer_variant_record",
++              "market": "US",
++              "url": "https://thermos.com/products/funtainer-r-water-bottle-12oz",
++              "manufacturer_variant_id": "40161443020956",
++              "lastVerifiedAt": "2026-12-28"
++            }
++          }
++        },
++        {
++          "slug": "thermos-funtainer-12-oz-water-bottle-purple-pink",
++          "name": "Purple/Pink",
++          "upc": "041205751823",
++          "attributes": {
++            "color": "Purple/Pink",
++            "manufacturer_sku": "F4101PU6",
++            "code_source": {
++              "type": "manufacturer_variant_record",
++              "market": "US",
++              "url": "https://thermos.com/products/funtainer-r-water-bottle-12oz",
++              "manufacturer_variant_id": "40161443152028",
++              "lastVerifiedAt": "2026-12-28"
++            }
++          }
++        },
++        {
++          "slug": "thermos-funtainer-12-oz-water-bottle-matte-black",
++          "name": "Matte Black",
++          "upc": "041205751458",
++          "attributes": {
++            "color": "Matte Black",
++            "manufacturer_sku": "F4104BK6",
++            "code_source": {
++              "type": "manufacturer_variant_record",
++              "market": "US",
++              "url": "https://thermos.com/products/funtainer-r-water-bottle-12oz",
++              "manufacturer_variant_id": "40374131294364",
++              "lastVerifiedAt": "2026-12-28"
++            }
++          }
++        }
++      ]
+     },
+     {
+       "slug": "thermos-funtainer-16-oz-locking-lid-water-bottle",
+@@ -354,7 +532,216 @@
+         "lastVerifiedAt": "2026-12-28",
+         "market": "US"
+       },
+-      "variants": []
++      "variants": [
++        {
++          "slug": "thermos-funtainer-16-oz-locking-lid-water-bottle-neon-purple",
++          "name": "Neon Purple",
++          "upc": "041205765677",
++          "attributes": {
++            "color": "Neon Purple",
++            "manufacturer_sku": "F42100LV6",
++            "code_source": {
++              "type": "manufacturer_variant_record",
++              "market": "US",
++              "url": "https://thermos.com/products/16oz-funtainer-r-water-bottle-with-locking-lid",
++              "manufacturer_variant_id": "43497717039260",
++              "lastVerifiedAt": "2026-12-28"
++            }
++          }
++        },
++        {
++          "slug": "thermos-funtainer-16-oz-locking-lid-water-bottle-dark-navy",
++          "name": "Dark Navy",
++          "upc": "041205755142",
++          "attributes": {
++            "color": "Dark Navy",
++            "manufacturer_sku": "F42100NY6",
++            "code_source": {
++              "type": "manufacturer_variant_record",
++              "market": "US",
++              "url": "https://thermos.com/products/16oz-funtainer-r-water-bottle-with-locking-lid",
++              "manufacturer_variant_id": "43497716908188",
++              "lastVerifiedAt": "2026-12-28"
++            }
++          }
++        },
++        {
++          "slug": "thermos-funtainer-16-oz-locking-lid-water-bottle-matte-black",
++          "name": "Matte Black",
++          "upc": "041205749660",
++          "attributes": {
++            "color": "Matte Black",
++            "manufacturer_sku": "F42100BK6",
++            "code_source": {
++              "type": "manufacturer_variant_record",
++              "market": "US",
++              "url": "https://thermos.com/products/16oz-funtainer-r-water-bottle-with-locking-lid",
++              "manufacturer_variant_id": "43497716940956",
++              "lastVerifiedAt": "2026-12-28"
++            }
++          }
++        },
++        {
++          "slug": "thermos-funtainer-16-oz-locking-lid-water-bottle-charcoal",
++          "name": "Charcoal",
++          "upc": "041205759829",
++          "attributes": {
++            "color": "Charcoal",
++            "manufacturer_sku": "F42100CH6",
++            "code_source": {
++              "type": "manufacturer_variant_record",
++              "market": "US",
++              "url": "https://thermos.com/products/16oz-funtainer-r-water-bottle-with-locking-lid",
++              "manufacturer_variant_id": "43497716973724",
++              "lastVerifiedAt": "2026-12-28"
++            }
++          }
++        },
++        {
++          "slug": "thermos-funtainer-16-oz-locking-lid-water-bottle-electric-blue",
++          "name": "Electric Blue",
++          "upc": "041205748953",
++          "attributes": {
++            "color": "Electric Blue",
++            "manufacturer_sku": "F42100BL6",
++            "code_source": {
++              "type": "manufacturer_variant_record",
++              "market": "US",
++              "url": "https://thermos.com/products/16oz-funtainer-r-water-bottle-with-locking-lid",
++              "manufacturer_variant_id": "43497717006492",
++              "lastVerifiedAt": "2026-12-28"
++            }
++          }
++        },
++        {
++          "slug": "thermos-funtainer-16-oz-locking-lid-water-bottle-neon-lime",
++          "name": "Neon Lime",
++          "upc": "041205764502",
++          "attributes": {
++            "color": "Neon Lime",
++            "manufacturer_sku": "F42100LM6",
++            "code_source": {
++              "type": "manufacturer_variant_record",
++              "market": "US",
++              "url": "https://thermos.com/products/16oz-funtainer-r-water-bottle-with-locking-lid",
++              "manufacturer_variant_id": "43497717072028",
++              "lastVerifiedAt": "2026-12-28"
++            }
++          }
++        },
++        {
++          "slug": "thermos-funtainer-16-oz-locking-lid-water-bottle-neon-pink",
++          "name": "Neon Pink",
++          "upc": "041205764519",
++          "attributes": {
++            "color": "Neon Pink",
++            "manufacturer_sku": "F42100NP6",
++            "code_source": {
++              "type": "manufacturer_variant_record",
++              "market": "US",
++              "url": "https://thermos.com/products/16oz-funtainer-r-water-bottle-with-locking-lid",
++              "manufacturer_variant_id": "43497717104796",
++              "lastVerifiedAt": "2026-12-28"
++            }
++          }
++        },
++        {
++          "slug": "thermos-funtainer-16-oz-locking-lid-water-bottle-orange",
++          "name": "Orange",
++          "upc": "041205764526",
++          "attributes": {
++            "color": "Orange",
++            "manufacturer_sku": "F42100OR6",
++            "code_source": {
++              "type": "manufacturer_variant_record",
++              "market": "US",
++              "url": "https://thermos.com/products/16oz-funtainer-r-water-bottle-with-locking-lid",
++              "manufacturer_variant_id": "43497717137564",
++              "lastVerifiedAt": "2026-12-28"
++            }
++          }
++        },
++        {
++          "slug": "thermos-funtainer-16-oz-locking-lid-water-bottle-graffiti-boy",
++          "name": "Graffiti Boy",
++          "upc": "041205765738",
++          "attributes": {
++            "color": "Graffiti Boy",
++            "manufacturer_sku": "F42104GFB6",
++            "code_source": {
++              "type": "manufacturer_variant_record",
++              "market": "US",
++              "url": "https://thermos.com/products/16oz-funtainer-r-water-bottle-with-locking-lid",
++              "manufacturer_variant_id": "43497717170332",
++              "lastVerifiedAt": "2026-12-28"
++            }
++          }
++        },
++        {
++          "slug": "thermos-funtainer-16-oz-locking-lid-water-bottle-graffiti-girl",
++          "name": "Graffiti Girl",
++          "upc": "041205765745",
++          "attributes": {
++            "color": "Graffiti Girl",
++            "manufacturer_sku": "F42104GFG6",
++            "code_source": {
++              "type": "manufacturer_variant_record",
++              "market": "US",
++              "url": "https://thermos.com/products/16oz-funtainer-r-water-bottle-with-locking-lid",
++              "manufacturer_variant_id": "43497717203100",
++              "lastVerifiedAt": "2026-12-28"
++            }
++          }
++        },
++        {
++          "slug": "thermos-funtainer-16-oz-locking-lid-water-bottle-wavy-checkers-teal",
++          "name": "Wavy Checkers Teal",
++          "upc": "041205765752",
++          "attributes": {
++            "color": "Wavy Checkers Teal",
++            "manufacturer_sku": "F42104WCT6",
++            "code_source": {
++              "type": "manufacturer_variant_record",
++              "market": "US",
++              "url": "https://thermos.com/products/16oz-funtainer-r-water-bottle-with-locking-lid",
++              "manufacturer_variant_id": "43497717235868",
++              "lastVerifiedAt": "2026-12-28"
++            }
++          }
++        },
++        {
++          "slug": "thermos-funtainer-16-oz-locking-lid-water-bottle-wavy-checkers-orange",
++          "name": "Wavy Checkers Orange",
++          "upc": "041205765769",
++          "attributes": {
++            "color": "Wavy Checkers Orange",
++            "manufacturer_sku": "F42104WCO6",
++            "code_source": {
++              "type": "manufacturer_variant_record",
++              "market": "US",
++              "url": "https://thermos.com/products/16oz-funtainer-r-water-bottle-with-locking-lid",
++              "manufacturer_variant_id": "43497717268636",
++              "lastVerifiedAt": "2026-12-28"
++            }
++          }
++        },
++        {
++          "slug": "thermos-funtainer-16-oz-locking-lid-water-bottle-lightning-bolt-girl",
++          "name": "Lightning Bolt Girl",
++          "upc": "041205770244",
++          "attributes": {
++            "color": "Lightning Bolt Girl",
++            "manufacturer_sku": "F42105LIG6",
++            "code_source": {
++              "type": "manufacturer_variant_record",
++              "market": "US",
++              "url": "https://thermos.com/products/16oz-funtainer-r-water-bottle-with-locking-lid",
++              "manufacturer_variant_id": "45000184496284",
++              "lastVerifiedAt": "2026-12-28"
++            }
++          }
++        }
++      ]
+     },
+     {
+       "slug": "thermos-stainless-king-24-oz-food-jar",
+diff --git a/components/TaggedUploadFields.tsx b/components/TaggedUploadFields.tsx
+index 14fbb72a56cc99c1da128670aef7c81159c969a8..4d2ecf4bf2975ee288eb1c013290353db9ad7384 100644
+--- a/components/TaggedUploadFields.tsx
++++ b/components/TaggedUploadFields.tsx
+@@ -565,7 +565,7 @@ export function TaggedUploadFields({
+     indexedPhotoPick && ((indexedPhotoPick.state === "match" || indexedPhotoPick.state === "local-review") ? (
+             <>
+               <Text accessibilityLiveRegion="polite" aria-live="polite" style={themedText(styles.hint)}>
+-                {indexedPhotoPick.state === "local-review" ? (indexedPhotoPick.brand.slug==="thermos"?"Reviewed local color code found. Check it before adding the parent product; no catalog or source link will be added.":"Reviewed local package found. No catalog link will be added. Review it before adding it.") : "One catalog match found. Review it before adding it."}
++                {indexedPhotoPick.state === "local-review" ? (indexedPhotoPick.brand.slug==="thermos"?"Reviewed local color or design code found. Check it before adding the parent product; no catalog or source link will be added.":"Reviewed local package found. No catalog link will be added. Review it before adding it.") : "One catalog match found. Review it before adding it."}
+               </Text>
+               <Pressable accessibilityRole="button" accessibilityLabel={`Use suggested product: ${indexedPhotoPick.brand.name}, ${indexedPhotoPick.product.name}${indexedPhotoPick.state === "local-review"?" · "+indexedPhotoPick.packageName:indexedPhotoPick.product.barcodeVariant?" · "+indexedPhotoPick.product.barcodeVariant.name:""}`}
+                 disabled={disabled} style={styles.option} onPress={(event) => {
+diff --git a/docs/catalog-thermos-typed-parent-review.md b/docs/catalog-thermos-typed-parent-review.md
+index e2bc8ea948e303e59e88c781ba92fa50d694da2b..af4792199b2e93b5fb75d939cce2a3c33615e4cd 100644
+--- a/docs/catalog-thermos-typed-parent-review.md
++++ b/docs/catalog-thermos-typed-parent-review.md
+@@ -73,3 +73,26 @@ aggregate worksheet now covers 230 exact reviewed codes across 139
+ code-bearing parents in the 282-maker / 1,800-parent checked-in source.
+ All checks are disposable or isolated; the exact four-browser private
+ review and metadata and device gates cannot authorize a hosted rollout.
++
++## Extend exact code coverage across all six named drinkware parents
++
++Additional manufacturer structured records identify two clean 16 oz
++Stainless King beverage-bottle variants, nine 12 oz FUNtainer water-bottle
++variants, and thirteen 16 oz FUNtainer locking-lid water-bottle color or
++design variants. All 24 additional numeric UPCs passed checksum and
++normalized global parent/variant collision checks. The four manufacturer
++fields with nonnumeric `-A` suffixes on these pages remain unreviewed and
++are not stripped. In combination with the first thirteen reviewed codes,
++all six named drinkware parents now have some exact color/design code
++coverage (37 codes, not all retail variants); the three food jar parents
++remain typed-only. Source URLs and manufacturer variant IDs are stored
++only as public metadata. No stock, actual appearance, artwork rights or
++color/design from the photo is inferred.
++
++The same Matte Black color name is present on the 12 oz bottle and 16 oz
++locking-lid bottle, but their codes, exact parent choices and capacity
++must remain distinct. Explicit accepted unlinked review saves the old
++parent-only post label, keeps the decoded variant in the current
++composer hint, and withholds variant-specific source offers. The full
++offline aggregate now spans 254 exact reviewed codes across 142
++code-bearing parent choices; no actual iPhone or hosted rollout.
+diff --git a/docs/reviewed-code-full-catalog-parity.md b/docs/reviewed-code-full-catalog-parity.md
+index 737a4b3bcd3215dd0d57c38067da22e38ea3551a..252e343a286e406540ed30942dc7f1c383dad56a 100644
+--- a/docs/reviewed-code-full-catalog-parity.md
++++ b/docs/reviewed-code-full-catalog-parity.md
+@@ -2,12 +2,12 @@
+ 
+ This rehearsal is about **exact identifiers**, not general picture matching.
+ The creator's original photo and caption are independent. In the current
+-checked-in catalog there are 282 makers and 1,800 product parents. Only 139
++checked-in catalog there are 282 makers and 1,800 product parents. Only 142
+ parents have a unique supported direct or variant code in the reviewed
+ catalog. The separately opt-in Food & Drink cohort now has at least one
+ reviewed package code for each of its 81 parents (138 codes, not every
+ possible size or package). Across the six explicitly reviewed local cohorts
+-there are 230 exact codes. The totals overlap; they are not scan-accuracy
++there are 254 exact codes. The totals overlap; they are not scan-accuracy
+ percentages, coverage of all products in commerce, or a claim of iPhone
+ recognition.
+ 
+diff --git a/lib/reviewedThermosColorVariants.json b/lib/reviewedThermosColorVariants.json
+index 201768a066ab71e1f3f5a29eb064a0f8bc51d453..7683f32d2ad86ce753f13681bcc4de047edcc6f7 100644
+--- a/lib/reviewedThermosColorVariants.json
++++ b/lib/reviewedThermosColorVariants.json
+@@ -8,6 +8,15 @@
+     "sourceUrl": "https://thermos.com/products/stainless-king-mug-16oz",
+     "manufacturerVariantId": "40160978731164"
+   },
++  {
++    "parent": "thermos-stainless-king-16-oz-beverage-bottle",
++    "variant": "thermos-stainless-king-16-oz-beverage-bottle-matte-stainless-steel",
++    "color": "Matte Stainless Steel",
++    "sku": "SK2000MSTRI4",
++    "upc": "041205701163",
++    "sourceUrl": "https://thermos.com/products/stainless-king-beverage-bottle-16oz",
++    "manufacturerVariantId": "40160994623644"
++  },
+   {
+     "parent": "thermos-stainless-king-40-oz-beverage-bottle",
+     "variant": "thermos-stainless-king-40-oz-beverage-bottle-matte-stainless-steel",
+@@ -53,6 +62,42 @@
+     "sourceUrl": "https://thermos.com/products/stainless-king-beverage-bottle-40oz",
+     "manufacturerVariantId": "40160996720796"
+   },
++  {
++    "parent": "thermos-funtainer-12-oz-water-bottle",
++    "variant": "thermos-funtainer-12-oz-water-bottle-navy",
++    "color": "Navy",
++    "sku": "F4104NY6",
++    "upc": "041205747079",
++    "sourceUrl": "https://thermos.com/products/funtainer-r-water-bottle-12oz",
++    "manufacturerVariantId": "40161442889884"
++  },
++  {
++    "parent": "thermos-funtainer-12-oz-water-bottle",
++    "variant": "thermos-funtainer-12-oz-water-bottle-teal",
++    "color": "Teal",
++    "sku": "F4104TL6",
++    "upc": "041205747086",
++    "sourceUrl": "https://thermos.com/products/funtainer-r-water-bottle-12oz",
++    "manufacturerVariantId": "40161442988188"
++  },
++  {
++    "parent": "thermos-funtainer-12-oz-water-bottle",
++    "variant": "thermos-funtainer-12-oz-water-bottle-purple",
++    "color": "Purple",
++    "sku": "F4104PU6",
++    "upc": "041205747093",
++    "sourceUrl": "https://thermos.com/products/funtainer-r-water-bottle-12oz",
++    "manufacturerVariantId": "40161442955420"
++  },
++  {
++    "parent": "thermos-funtainer-12-oz-water-bottle",
++    "variant": "thermos-funtainer-12-oz-water-bottle-pink",
++    "color": "Pink",
++    "sku": "F4104PK6",
++    "upc": "041205747109",
++    "sourceUrl": "https://thermos.com/products/funtainer-r-water-bottle-12oz",
++    "manufacturerVariantId": "40161442922652"
++  },
+   {
+     "parent": "thermos-stainless-king-16-oz-mug",
+     "variant": "thermos-stainless-king-16-oz-mug-midnight-blue",
+@@ -62,6 +107,15 @@
+     "sourceUrl": "https://thermos.com/products/stainless-king-mug-16oz",
+     "manufacturerVariantId": "40160978632860"
+   },
++  {
++    "parent": "thermos-stainless-king-16-oz-beverage-bottle",
++    "variant": "thermos-stainless-king-16-oz-beverage-bottle-midnight-blue",
++    "color": "Midnight Blue",
++    "sku": "SK2000MDB4",
++    "upc": "041205747512",
++    "sourceUrl": "https://thermos.com/products/stainless-king-beverage-bottle-16oz",
++    "manufacturerVariantId": "40160994525340"
++  },
+   {
+     "parent": "thermos-stainless-king-24-oz-drink-bottle",
+     "variant": "thermos-stainless-king-24-oz-drink-bottle-midnight-blue",
+@@ -80,6 +134,168 @@
+     "sourceUrl": "https://thermos.com/products/stainless-king-beverage-bottle-40oz",
+     "manufacturerVariantId": "40160996688028"
+   },
++  {
++    "parent": "thermos-funtainer-16-oz-locking-lid-water-bottle",
++    "variant": "thermos-funtainer-16-oz-locking-lid-water-bottle-electric-blue",
++    "color": "Electric Blue",
++    "sku": "F42100BL6",
++    "upc": "041205748953",
++    "sourceUrl": "https://thermos.com/products/16oz-funtainer-r-water-bottle-with-locking-lid",
++    "manufacturerVariantId": "43497717006492"
++  },
++  {
++    "parent": "thermos-funtainer-12-oz-water-bottle",
++    "variant": "thermos-funtainer-12-oz-water-bottle-lime",
++    "color": "Lime",
++    "sku": "F4100LM6",
++    "upc": "041205749097",
++    "sourceUrl": "https://thermos.com/products/funtainer-r-water-bottle-12oz",
++    "manufacturerVariantId": "40161442857116"
++  },
++  {
++    "parent": "thermos-funtainer-12-oz-water-bottle",
++    "variant": "thermos-funtainer-12-oz-water-bottle-grey",
++    "color": "Grey",
++    "sku": "F4100CH6",
++    "upc": "041205749103",
++    "sourceUrl": "https://thermos.com/products/funtainer-r-water-bottle-12oz",
++    "manufacturerVariantId": "40161442824348"
++  },
++  {
++    "parent": "thermos-funtainer-16-oz-locking-lid-water-bottle",
++    "variant": "thermos-funtainer-16-oz-locking-lid-water-bottle-matte-black",
++    "color": "Matte Black",
++    "sku": "F42100BK6",
++    "upc": "041205749660",
++    "sourceUrl": "https://thermos.com/products/16oz-funtainer-r-water-bottle-with-locking-lid",
++    "manufacturerVariantId": "43497716940956"
++  },
++  {
++    "parent": "thermos-funtainer-12-oz-water-bottle",
++    "variant": "thermos-funtainer-12-oz-water-bottle-matte-black",
++    "color": "Matte Black",
++    "sku": "F4104BK6",
++    "upc": "041205751458",
++    "sourceUrl": "https://thermos.com/products/funtainer-r-water-bottle-12oz",
++    "manufacturerVariantId": "40374131294364"
++  },
++  {
++    "parent": "thermos-funtainer-12-oz-water-bottle",
++    "variant": "thermos-funtainer-12-oz-water-bottle-blue-green",
++    "color": "Blue/Green",
++    "sku": "F4101BL6",
++    "upc": "041205751809",
++    "sourceUrl": "https://thermos.com/products/funtainer-r-water-bottle-12oz",
++    "manufacturerVariantId": "40161443020956"
++  },
++  {
++    "parent": "thermos-funtainer-12-oz-water-bottle",
++    "variant": "thermos-funtainer-12-oz-water-bottle-purple-pink",
++    "color": "Purple/Pink",
++    "sku": "F4101PU6",
++    "upc": "041205751823",
++    "sourceUrl": "https://thermos.com/products/funtainer-r-water-bottle-12oz",
++    "manufacturerVariantId": "40161443152028"
++  },
++  {
++    "parent": "thermos-funtainer-16-oz-locking-lid-water-bottle",
++    "variant": "thermos-funtainer-16-oz-locking-lid-water-bottle-dark-navy",
++    "color": "Dark Navy",
++    "sku": "F42100NY6",
++    "upc": "041205755142",
++    "sourceUrl": "https://thermos.com/products/16oz-funtainer-r-water-bottle-with-locking-lid",
++    "manufacturerVariantId": "43497716908188"
++  },
++  {
++    "parent": "thermos-funtainer-16-oz-locking-lid-water-bottle",
++    "variant": "thermos-funtainer-16-oz-locking-lid-water-bottle-charcoal",
++    "color": "Charcoal",
++    "sku": "F42100CH6",
++    "upc": "041205759829",
++    "sourceUrl": "https://thermos.com/products/16oz-funtainer-r-water-bottle-with-locking-lid",
++    "manufacturerVariantId": "43497716973724"
++  },
++  {
++    "parent": "thermos-funtainer-16-oz-locking-lid-water-bottle",
++    "variant": "thermos-funtainer-16-oz-locking-lid-water-bottle-neon-lime",
++    "color": "Neon Lime",
++    "sku": "F42100LM6",
++    "upc": "041205764502",
++    "sourceUrl": "https://thermos.com/products/16oz-funtainer-r-water-bottle-with-locking-lid",
++    "manufacturerVariantId": "43497717072028"
++  },
++  {
++    "parent": "thermos-funtainer-16-oz-locking-lid-water-bottle",
++    "variant": "thermos-funtainer-16-oz-locking-lid-water-bottle-neon-pink",
++    "color": "Neon Pink",
++    "sku": "F42100NP6",
++    "upc": "041205764519",
++    "sourceUrl": "https://thermos.com/products/16oz-funtainer-r-water-bottle-with-locking-lid",
++    "manufacturerVariantId": "43497717104796"
++  },
++  {
++    "parent": "thermos-funtainer-16-oz-locking-lid-water-bottle",
++    "variant": "thermos-funtainer-16-oz-locking-lid-water-bottle-orange",
++    "color": "Orange",
++    "sku": "F42100OR6",
++    "upc": "041205764526",
++    "sourceUrl": "https://thermos.com/products/16oz-funtainer-r-water-bottle-with-locking-lid",
++    "manufacturerVariantId": "43497717137564"
++  },
++  {
++    "parent": "thermos-funtainer-16-oz-locking-lid-water-bottle",
++    "variant": "thermos-funtainer-16-oz-locking-lid-water-bottle-neon-purple",
++    "color": "Neon Purple",
++    "sku": "F42100LV6",
++    "upc": "041205765677",
++    "sourceUrl": "https://thermos.com/products/16oz-funtainer-r-water-bottle-with-locking-lid",
++    "manufacturerVariantId": "43497717039260"
++  },
++  {
++    "parent": "thermos-funtainer-16-oz-locking-lid-water-bottle",
++    "variant": "thermos-funtainer-16-oz-locking-lid-water-bottle-graffiti-boy",
++    "color": "Graffiti Boy",
++    "sku": "F42104GFB6",
++    "upc": "041205765738",
++    "sourceUrl": "https://thermos.com/products/16oz-funtainer-r-water-bottle-with-locking-lid",
++    "manufacturerVariantId": "43497717170332"
++  },
++  {
++    "parent": "thermos-funtainer-16-oz-locking-lid-water-bottle",
++    "variant": "thermos-funtainer-16-oz-locking-lid-water-bottle-graffiti-girl",
++    "color": "Graffiti Girl",
++    "sku": "F42104GFG6",
++    "upc": "041205765745",
++    "sourceUrl": "https://thermos.com/products/16oz-funtainer-r-water-bottle-with-locking-lid",
++    "manufacturerVariantId": "43497717203100"
++  },
++  {
++    "parent": "thermos-funtainer-16-oz-locking-lid-water-bottle",
++    "variant": "thermos-funtainer-16-oz-locking-lid-water-bottle-wavy-checkers-teal",
++    "color": "Wavy Checkers Teal",
++    "sku": "F42104WCT6",
++    "upc": "041205765752",
++    "sourceUrl": "https://thermos.com/products/16oz-funtainer-r-water-bottle-with-locking-lid",
++    "manufacturerVariantId": "43497717235868"
++  },
++  {
++    "parent": "thermos-funtainer-16-oz-locking-lid-water-bottle",
++    "variant": "thermos-funtainer-16-oz-locking-lid-water-bottle-wavy-checkers-orange",
++    "color": "Wavy Checkers Orange",
++    "sku": "F42104WCO6",
++    "upc": "041205765769",
++    "sourceUrl": "https://thermos.com/products/16oz-funtainer-r-water-bottle-with-locking-lid",
++    "manufacturerVariantId": "43497717268636"
++  },
++  {
++    "parent": "thermos-funtainer-16-oz-locking-lid-water-bottle",
++    "variant": "thermos-funtainer-16-oz-locking-lid-water-bottle-lightning-bolt-girl",
++    "color": "Lightning Bolt Girl",
++    "sku": "F42105LIG6",
++    "upc": "041205770244",
++    "sourceUrl": "https://thermos.com/products/16oz-funtainer-r-water-bottle-with-locking-lid",
++    "manufacturerVariantId": "45000184496284"
++  },
+   {
+     "parent": "thermos-stainless-king-16-oz-mug",
+     "variant": "thermos-stainless-king-16-oz-mug-matte-green",
+diff --git a/lib/uploadReviewedHomeDrinkwareBarcodeCatalog.json b/lib/uploadReviewedHomeDrinkwareBarcodeCatalog.json
+index c600d32e5d1a0151e3cc7f30012038035f033925..fdab4ef743992cae320f4c368420bb11a3293382 100644
+--- a/lib/uploadReviewedHomeDrinkwareBarcodeCatalog.json
++++ b/lib/uploadReviewedHomeDrinkwareBarcodeCatalog.json
+@@ -23,6 +23,12 @@
+     "product": "thermos-stainless-king-16-oz-mug",
+     "packageName": "Matte Stainless Steel"
+   },
++  {
++    "code": "00041205701163",
++    "brand": "thermos",
++    "product": "thermos-stainless-king-16-oz-beverage-bottle",
++    "packageName": "Matte Stainless Steel"
++  },
+   {
+     "code": "00041205701170",
+     "brand": "thermos",
+@@ -53,12 +59,42 @@
+     "product": "thermos-stainless-king-40-oz-beverage-bottle",
+     "packageName": "Rustic Red"
+   },
++  {
++    "code": "00041205747079",
++    "brand": "thermos",
++    "product": "thermos-funtainer-12-oz-water-bottle",
++    "packageName": "Navy"
++  },
++  {
++    "code": "00041205747086",
++    "brand": "thermos",
++    "product": "thermos-funtainer-12-oz-water-bottle",
++    "packageName": "Teal"
++  },
++  {
++    "code": "00041205747093",
++    "brand": "thermos",
++    "product": "thermos-funtainer-12-oz-water-bottle",
++    "packageName": "Purple"
++  },
++  {
++    "code": "00041205747109",
++    "brand": "thermos",
++    "product": "thermos-funtainer-12-oz-water-bottle",
++    "packageName": "Pink"
++  },
+   {
+     "code": "00041205747499",
+     "brand": "thermos",
+     "product": "thermos-stainless-king-16-oz-mug",
+     "packageName": "Midnight Blue"
+   },
++  {
++    "code": "00041205747512",
++    "brand": "thermos",
++    "product": "thermos-stainless-king-16-oz-beverage-bottle",
++    "packageName": "Midnight Blue"
++  },
+   {
+     "code": "00041205747543",
+     "brand": "thermos",
+@@ -71,6 +107,114 @@
+     "product": "thermos-stainless-king-40-oz-beverage-bottle",
+     "packageName": "Midnight Blue"
+   },
++  {
++    "code": "00041205748953",
++    "brand": "thermos",
++    "product": "thermos-funtainer-16-oz-locking-lid-water-bottle",
++    "packageName": "Electric Blue"
++  },
++  {
++    "code": "00041205749097",
++    "brand": "thermos",
++    "product": "thermos-funtainer-12-oz-water-bottle",
++    "packageName": "Lime"
++  },
++  {
++    "code": "00041205749103",
++    "brand": "thermos",
++    "product": "thermos-funtainer-12-oz-water-bottle",
++    "packageName": "Grey"
++  },
++  {
++    "code": "00041205749660",
++    "brand": "thermos",
++    "product": "thermos-funtainer-16-oz-locking-lid-water-bottle",
++    "packageName": "Matte Black"
++  },
++  {
++    "code": "00041205751458",
++    "brand": "thermos",
++    "product": "thermos-funtainer-12-oz-water-bottle",
++    "packageName": "Matte Black"
++  },
++  {
++    "code": "00041205751809",
++    "brand": "thermos",
++    "product": "thermos-funtainer-12-oz-water-bottle",
++    "packageName": "Blue/Green"
++  },
++  {
++    "code": "00041205751823",
++    "brand": "thermos",
++    "product": "thermos-funtainer-12-oz-water-bottle",
++    "packageName": "Purple/Pink"
++  },
++  {
++    "code": "00041205755142",
++    "brand": "thermos",
++    "product": "thermos-funtainer-16-oz-locking-lid-water-bottle",
++    "packageName": "Dark Navy"
++  },
++  {
++    "code": "00041205759829",
++    "brand": "thermos",
++    "product": "thermos-funtainer-16-oz-locking-lid-water-bottle",
++    "packageName": "Charcoal"
++  },
++  {
++    "code": "00041205764502",
++    "brand": "thermos",
++    "product": "thermos-funtainer-16-oz-locking-lid-water-bottle",
++    "packageName": "Neon Lime"
++  },
++  {
++    "code": "00041205764519",
++    "brand": "thermos",
++    "product": "thermos-funtainer-16-oz-locking-lid-water-bottle",
++    "packageName": "Neon Pink"
++  },
++  {
++    "code": "00041205764526",
++    "brand": "thermos",
++    "product": "thermos-funtainer-16-oz-locking-lid-water-bottle",
++    "packageName": "Orange"
++  },
++  {
++    "code": "00041205765677",
++    "brand": "thermos",
++    "product": "thermos-funtainer-16-oz-locking-lid-water-bottle",
++    "packageName": "Neon Purple"
++  },
++  {
++    "code": "00041205765738",
++    "brand": "thermos",
++    "product": "thermos-funtainer-16-oz-locking-lid-water-bottle",
++    "packageName": "Graffiti Boy"
++  },
++  {
++    "code": "00041205765745",
++    "brand": "thermos",
++    "product": "thermos-funtainer-16-oz-locking-lid-water-bottle",
++    "packageName": "Graffiti Girl"
++  },
++  {
++    "code": "00041205765752",
++    "brand": "thermos",
++    "product": "thermos-funtainer-16-oz-locking-lid-water-bottle",
++    "packageName": "Wavy Checkers Teal"
++  },
++  {
++    "code": "00041205765769",
++    "brand": "thermos",
++    "product": "thermos-funtainer-16-oz-locking-lid-water-bottle",
++    "packageName": "Wavy Checkers Orange"
++  },
++  {
++    "code": "00041205770244",
++    "brand": "thermos",
++    "product": "thermos-funtainer-16-oz-locking-lid-water-bottle",
++    "packageName": "Lightning Bolt Girl"
++  },
+   {
+     "code": "00041205779698",
+     "brand": "thermos",
+diff --git a/scripts/assess-private-pilot-evidence.mjs b/scripts/assess-private-pilot-evidence.mjs
+index 30912a2d4970fcd58c917bb4010fab896cac156a..60c6885e49dbfe5eafa96d8c7cf509949839f9ac 100644
+--- a/scripts/assess-private-pilot-evidence.mjs
++++ b/scripts/assess-private-pilot-evidence.mjs
+@@ -475,7 +475,7 @@ export const reviewProfiles=Object.freeze({
+   },
+   thermosColorBarcodeCreatorViewer:{
+     features:["accountGate","localReviewedHomeDrinkwareBarcode","typedBarcodeReview","officialProductReference","thermosParentReference","creatorTaggedHome"],groups:[],
+-    suites:["thermosColorCodePhotoCreatorViewer","webkitThermosColorCodeTypedCreatorViewer","realWebThermosColorCodeOff","webkitThermosColorCodeOff","thermosBrandBoundCodePhotoCreatorViewer","webkitThermosBrandBoundCodeTypedCreatorViewer"],nativeSources:[],
++    suites:["thermosColorCodePhotoCreatorViewer","webkitThermosColorCodeTypedCreatorViewer","realWebThermosColorCodeOff","webkitThermosColorCodeOff","thermosBrandBoundCodePhotoCreatorViewer","webkitThermosBrandBoundCodeTypedCreatorViewer","thermosBottleCodePhotoCreatorViewer","webkitThermosBottleCodeTypedCreatorViewer","realWebThermosBottleCodeOff","webkitThermosBottleCodeOff"],nativeSources:[],
+     device:["physicalThermosExactColorBarcode","physicalThermosColorSourceWithheld","localHomeDrinkwareBarcodeCompleteMissOnly","localHomeDrinkwareBarcodeUnlinkedPublishAndOff"],
+   },
+   homeDrinkwarePackageSourceJourney:{
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index fd2ee5b8d9fb50d88ed093b9dec3765212f90bc2..4752d92734c26b08b6790c63980d3253bf6825c3 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -42,7 +42,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(mode==="home-tagged"&&["thermos-drinkware-typed","thermos-food-storage-typed"].includes(knownBrandMode)&&["thermos-source","thermos-source-off"].includes(officialPageMode))return knownBrandMode+":"+officialPageMode;
+  if(mode==="home-tagged"&&["duralex-typed","duralex-printed"].includes(knownBrandMode)&&["duralex-source","duralex-source-off"].includes(officialPageMode))return knownBrandMode+":"+officialPageMode;
+  if(mode==="home-tagged"&&homeCreatorViewerJourney){
+-  if(["thermos-code-source","thermos-brand-bound-code-source","libbey-source","libbey-source-off","ikea-source","ikea-source-off","riedel-source","riedel-source-off","oxo-source","oxo-source-off"].includes(officialPageMode))return officialPageMode;
++  if(["thermos-code-source","thermos-brand-bound-code-source","thermos-bottle-code-source","libbey-source","libbey-source-off","ikea-source","ikea-source-off","riedel-source","riedel-source-off","oxo-source","oxo-source-off"].includes(officialPageMode))return officialPageMode;
+   if(["libbey-manual","libbey-manual-off","bialetti-manual","bialetti-manual-off","glencairn-manual","glencairn-manual-off","anchor-hocking-typed","anchor-hocking-truelock-typed","anchor-hocking-truelock-printed","rubbermaid-brilliance-typed","rubbermaid-brilliance-printed","bormioli-rocco-typed","bormioli-rocco-printed","thermos-drinkware-typed","thermos-food-storage-typed","duralex-typed","duralex-printed","steelcase-manual","steelcase-manual-off","owala-manual-off","owala-manual"].includes(knownBrandMode))return knownBrandMode;
+   if(["home-ninja-air-on","home-ninja-collection-on","ikea-article-on","ikea-article-off","ikea-article-home-on","ikea-article-home-off","garage-opener-model-on","garage-opener-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+   if(["home-kitchen","bissell-vacuum"].includes(officialPageMode))return officialPageMode;
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index 351f892cd1a593c394f41c647395d8797cc06df3..4b48202f2d50a8f4236e3a9a6313fdc9c5c5b936 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,7 +1,7 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "f09fc9076a1d6c6998dcc1c82bdfd6ecb08d138780754cc924e68e4c1a3a1795",
++  "manifestSha256": "b7622ecc97da8052800f06dc7453980d09edbceaa7b451e3633d9e29a150e318",
+   "starterSha256": "ce4235779b661ac9c19d80c339382b00f2d14749d66a14b49daf36167a424793",
+   "manifest": {
+     "files": 288,
+@@ -9,18 +9,18 @@
+     "products": 1800,
+     "sourceBackedProducts": 811,
+     "directCodeProducts": 30,
+-    "variantCodeProducts": 109,
+-    "reviewedVariantCodeRows": 200
++    "variantCodeProducts": 112,
++    "reviewedVariantCodeRows": 224
+   },
+   "barcodeCoverage": {
+     "brands": 282,
+     "products": 1800,
+     "directCodeProducts": 30,
+-    "variantOnlyProducts": 109,
+-    "noSupportedCodes": 1661,
++    "variantOnlyProducts": 112,
++    "noSupportedCodes": 1658,
+     "globallySuggestible": 30,
+-    "globallySuggestibleWithVariantIndexes": 139,
+-    "suggestibleWithinBrand": 139,
++    "globallySuggestibleWithVariantIndexes": 142,
++    "suggestibleWithinBrand": 142,
+     "invalidOrNonCanonicalFields": 0,
+     "unsupportedLabelFields": 0,
+     "directCodesWithMultipleProducts": 0,
+@@ -103,11 +103,11 @@
+         "category": "home",
+         "products": 240,
+         "directCodeProducts": 0,
+-        "variantOnlyProducts": 8,
+-        "noSupportedCodes": 232,
++        "variantOnlyProducts": 11,
++        "noSupportedCodes": 229,
+         "globallySuggestible": 0,
+-        "globallySuggestibleWithVariantIndexes": 8,
+-        "suggestibleWithinBrand": 8
++        "globallySuggestibleWithVariantIndexes": 11,
++        "suggestibleWithinBrand": 11
+       },
+       {
+         "category": "outdoors",
+@@ -142,9 +142,9 @@
+     ]
+   },
+   "localReviewed": {
+-    "codes": 230,
++    "codes": 254,
+     "brands": 31,
+-    "parents": 139,
++    "parents": 142,
+     "byCohort": [
+       {
+         "cohort": "Food",
+@@ -189,10 +189,10 @@
+       {
+         "cohort": "HomeDrinkware",
+         "category": "home",
+-        "codes": 18,
++        "codes": 42,
+         "brands": 2,
+-        "parents": 8,
+-        "sha256": "9ec5d74af8a0df1010cf179ecf3fc6febfa4a0248ee63dcd8c1cf4cac4ca3801"
++        "parents": 11,
++        "sha256": "452d0b2cac9db0cdbc4a7b67844fcf3bbf3ba53de1aed8634611100581571204"
+       }
+     ]
+   },
+diff --git a/scripts/fixtures/web-local-reviewed-home-drinkware-barcode.mjs b/scripts/fixtures/web-local-reviewed-home-drinkware-barcode.mjs
+index 4488fce0447b2db4efb1dd5bb7777800cbadea61..d94a6bb816ef37d9cbf5895e6c7ff30a13dfa565 100644
+--- a/scripts/fixtures/web-local-reviewed-home-drinkware-barcode.mjs
++++ b/scripts/fixtures/web-local-reviewed-home-drinkware-barcode.mjs
+@@ -2,12 +2,12 @@ import {fixturePhotoPublishCore} from "./fixture-photo-publish-core.mjs";
+ import assert from "node:assert/strict";import {readFile} from "node:fs/promises";import {Buffer} from "node:buffer";
+ import {strip,synthetic} from "./retail-barcode-jpeg.mjs";import {catalogTradeItemForms} from "../../lib/catalogTradeItemCode.ts";
+ export async function exerciseLocalReviewedHomeDrinkwareBarcode({page,origin,testerEmail,testerPassword,mode,creatorId,publishedId,avatar,state,buyerEmail,buyerId}){
+- const thermos=process.env.PENCHANT_SMOKE_THERMOS_COLOR_BARCODE==="1",brandBound=thermos&&process.env.PENCHANT_SMOKE_BRAND_BOUND_BARCODE==="1";
++ const thermos=process.env.PENCHANT_SMOKE_THERMOS_COLOR_BARCODE==="1",brandBound=thermos&&process.env.PENCHANT_SMOKE_BRAND_BOUND_BARCODE==="1",bottle=thermos&&process.env.PENCHANT_SMOKE_THERMOS_BOTTLE_CODE==="1";
+  const m=JSON.parse(await readFile(new URL("../../catalog-data/home/"+(thermos?"thermos":"libbey")+".json",import.meta.url),"utf8"));
+- const item=m.products.find(p=>p.slug===(thermos?"thermos-stainless-king-16-oz-mug":"libbey-ascent-black-ribbon-8"));
+- const stackable=thermos?item:m.products.find(p=>p.slug==="libbey-ascent-black-ribbon-16");
+- const pump=thermos?item.variants.find(v=>v.name==="Matte Green"):item.variants[0];
+- const refill=thermos?item.variants.find(v=>v.name==="Matte Teal"):stackable.variants[0];
++ const item=m.products.find(p=>p.slug===(thermos?(bottle?"thermos-funtainer-12-oz-water-bottle":"thermos-stainless-king-16-oz-mug"):"libbey-ascent-black-ribbon-8"));
++ const stackable=thermos?(bottle?m.products.find(p=>p.slug==="thermos-funtainer-16-oz-locking-lid-water-bottle"):item):m.products.find(p=>p.slug==="libbey-ascent-black-ribbon-16");
++ const pump=thermos?item.variants.find(v=>v.name===(bottle?"Matte Black":"Matte Green")):item.variants[0];
++ const refill=thermos?item.variants.find(v=>v.name===(bottle?"Matte Black":"Matte Teal")):stackable.variants[0];
+  assert.ok(pump&&refill&&pump.upc!==refill.upc);
+  const id=n=>"9e000000-0000-4000-8000-"+String(n).padStart(12,"0"),brand={id:id(1),slug:m.brand.slug,name:m.brand.name};
+  const parent={id:id(2),brand_id:brand.id,name:item.name,model_number:null,upc:null,gtin:null,catalog_brands:brand,catalog_subcategories:{catalog_categories:{slug:"home",name:"Home"}}};
+@@ -36,7 +36,7 @@ export async function exerciseLocalReviewedHomeDrinkwareBarcode({page,origin,tes
+   assert.equal(r.request().method(),"POST");assert.ok(r.request().url().includes(creatorId));assert.deepEqual(r.request().postDataBuffer(),Buffer.from(avatar));storage++;
+   const key=new URL(r.request().url()).pathname.split("/object/")[1];locator=origin+"/storage/v1/object/public/"+key;return r.fulfill({json:{Key:key}});
+  });
+- const captionText=thermos?"My fixture insulated mug photo":"My fixture glassware photo";
++ const captionText=thermos?(bottle?"My fixture insulated bottle photo":"My fixture insulated mug photo"):"My fixture glassware photo";
+  await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products",r=>{
+   if(r.request().method()!=="POST")return r.fallback();
+   posts++;const row=r.request().postDataJSON();assert.equal(row.title,captionText);assert.equal(row.brand,brand.name);assert.equal(row.category,"home");assert.equal(row.image_url,locator);assert.equal(row.product_label,stackable.name);
+@@ -96,7 +96,7 @@ export async function exerciseLocalReviewedHomeDrinkwareBarcode({page,origin,tes
+  if(mode==="variant-home-drinkware-off"){
+   await text("No exact product match came back. Choose a brand to check more product codes, or skip product details.").waitFor();assert.equal(await use(pump).count(),0);await noWrites();assert.deepEqual([direct,variants],[8+extraReads,8+extraReads]);return;
+  }
+- await use(pump).waitFor();await text(thermos?"Reviewed local color code found. Check it before adding the parent product; no catalog or source link will be added.":"Reviewed local package found. No catalog link will be added. Review it before adding it.").waitFor();await noWrites();
++ await use(pump).waitFor();await text(thermos?"Reviewed local color or design code found. Check it before adding the parent product; no catalog or source link will be added.":"Reviewed local package found. No catalog link will be added. Review it before adding it.").waitFor();await noWrites();
+  current=refill;
+  if(typedMode){
+   await typed.fill("0"+refill.upc);assert.equal(await use(pump).count(),0);assert.deepEqual([direct,variants],[8+extraReads,8+extraReads]);
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 960937d2c28b19944340586af798b51b8fdcf022..ab83184aafa1225679522abbbe68574b2d8c3484 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -148,6 +148,10 @@ const baseSuites = Object.freeze({
+   realWebLocalReviewedElectronicsBarcodeOff:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-electronics-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebLocalReviewedPersonalCareBarcode:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-personal-care",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebLocalReviewedPersonalCareBarcodeOff:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-personal-care-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  thermosBottleCodePhotoCreatorViewer:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-home-drinkware",PENCHANT_SMOKE_THERMOS_COLOR_BARCODE:"1",PENCHANT_SMOKE_THERMOS_BOTTLE_CODE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_PACKAGE_SOURCE_JOURNEY:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-bottle-code-source",PENCHANT_SMOKE_THERMOS_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitThermosBottleCodeTypedCreatorViewer:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TYPED_BARCODE:"on",PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-home-drinkware",PENCHANT_SMOKE_THERMOS_COLOR_BARCODE:"1",PENCHANT_SMOKE_THERMOS_BOTTLE_CODE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_PACKAGE_SOURCE_JOURNEY:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-bottle-code-source",PENCHANT_SMOKE_THERMOS_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  realWebThermosBottleCodeOff:{PENCHANT_SMOKE_TYPED_BARCODE:"on",PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-home-drinkware-off",PENCHANT_SMOKE_THERMOS_COLOR_BARCODE:"1",PENCHANT_SMOKE_THERMOS_BOTTLE_CODE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitThermosBottleCodeOff:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-home-drinkware-off",PENCHANT_SMOKE_THERMOS_COLOR_BARCODE:"1",PENCHANT_SMOKE_THERMOS_BOTTLE_CODE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   thermosBrandBoundCodePhotoCreatorViewer:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-home-drinkware",PENCHANT_SMOKE_THERMOS_COLOR_BARCODE:"1",PENCHANT_SMOKE_BRAND_BOUND_BARCODE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_PACKAGE_SOURCE_JOURNEY:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-brand-bound-code-source",PENCHANT_SMOKE_THERMOS_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitThermosBrandBoundCodeTypedCreatorViewer:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TYPED_BARCODE:"on",PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-home-drinkware",PENCHANT_SMOKE_THERMOS_COLOR_BARCODE:"1",PENCHANT_SMOKE_BRAND_BOUND_BARCODE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_PACKAGE_SOURCE_JOURNEY:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-brand-bound-code-source",PENCHANT_SMOKE_THERMOS_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   thermosColorCodePhotoCreatorViewer:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-home-drinkware",PENCHANT_SMOKE_THERMOS_COLOR_BARCODE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_PACKAGE_SOURCE_JOURNEY:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-code-source",PENCHANT_SMOKE_THERMOS_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/staging/read-reviewed-full-code-readiness.sql b/scripts/staging/read-reviewed-full-code-readiness.sql
+index 8eef51db3ee07d46464297ea0c6bf9bc866169e9..6c774c50f39cd1973d1b45443b6340967e8c5128 100644
+--- a/scripts/staging/read-reviewed-full-code-readiness.sql
++++ b/scripts/staging/read-reviewed-full-code-readiness.sql
+@@ -1,4 +1,4 @@
+--- Exact reviewed public catalog code projection SHA-256: 3fb0f4bd9a17b7e4db51994aff9c8b8b1c47c0576abda6dc4a7b5bbb79abfe98
++-- Exact reviewed public catalog code projection SHA-256: d46f84652abd677f26f07202f7548e8e0171a9b46b1e882913ecc32f8dba22a1
+ -- Read-only designated Staging SQL editor only after separate approval.
+ -- Returns aggregate counts by fixed cohort and outcome; no raw code, ID,
+ -- account, photo, listing, user records or private feedback are returned.
+@@ -223,20 +223,44 @@ with expected(n,cohort,brand_slug,brand_name,product_slug,product_name,model_num
+  (214::integer,'HomeDrinkware'::text,'libbey'::text,'Libbey'::text,'libbey-reno-patterned-8'::text,'Reno Patterned Tumbler Glasses, 16 oz, Set of 8'::text,null::text,'home'::text,'active'::text,'libbey-reno-patterned-8-maker-package'::text,'8 glass set · 16 oz each'::text,array['00031009683864'::text,'031009683864'::text,'0031009683864'::text]::text[]),
+  (215::integer,'HomeDrinkware'::text,'libbey'::text,'Libbey'::text,'libbey-gibraltar-duratuff-12'::text,'Gibraltar DuraTuff Cooler Glasses, 16 oz, Set of 12'::text,null::text,'home'::text,'active'::text,'libbey-gibraltar-duratuff-12-maker-package'::text,'12 glass set · 16 oz each'::text,array['00031009747771'::text,'031009747771'::text,'0031009747771'::text]::text[]),
+  (216::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-stainless-king-16-oz-mug'::text,'Stainless King 16 oz Mug'::text,null::text,'home'::text,'active'::text,'thermos-stainless-king-16-oz-mug-matte-stainless-steel'::text,'Matte Stainless Steel'::text,array['00041205701149'::text,'041205701149'::text,'0041205701149'::text]::text[]),
+- (217::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-stainless-king-40-oz-beverage-bottle'::text,'Stainless King 40 oz Beverage Bottle'::text,null::text,'home'::text,'active'::text,'thermos-stainless-king-40-oz-beverage-bottle-matte-stainless-steel'::text,'Matte Stainless Steel'::text,array['00041205701170'::text,'041205701170'::text,'0041205701170'::text]::text[]),
+- (218::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-stainless-king-24-oz-drink-bottle'::text,'Stainless King 24 oz Drink Bottle'::text,null::text,'home'::text,'active'::text,'thermos-stainless-king-24-oz-drink-bottle-matte-stainless-steel'::text,'Matte Stainless Steel'::text,array['00041205701217'::text,'041205701217'::text,'0041205701217'::text]::text[]),
+- (219::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-stainless-king-16-oz-mug'::text,'Stainless King 16 oz Mug'::text,null::text,'home'::text,'active'::text,'thermos-stainless-king-16-oz-mug-army-green'::text,'Army Green'::text,array['00041205725909'::text,'041205725909'::text,'0041205725909'::text]::text[]),
+- (220::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-stainless-king-16-oz-mug'::text,'Stainless King 16 oz Mug'::text,null::text,'home'::text,'active'::text,'thermos-stainless-king-16-oz-mug-rustic-red'::text,'Rustic Red'::text,array['00041205746782'::text,'041205746782'::text,'0041205746782'::text]::text[]),
+- (221::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-stainless-king-40-oz-beverage-bottle'::text,'Stainless King 40 oz Beverage Bottle'::text,null::text,'home'::text,'active'::text,'thermos-stainless-king-40-oz-beverage-bottle-rustic-red'::text,'Rustic Red'::text,array['00041205746850'::text,'041205746850'::text,'0041205746850'::text]::text[]),
+- (222::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-stainless-king-16-oz-mug'::text,'Stainless King 16 oz Mug'::text,null::text,'home'::text,'active'::text,'thermos-stainless-king-16-oz-mug-midnight-blue'::text,'Midnight Blue'::text,array['00041205747499'::text,'041205747499'::text,'0041205747499'::text]::text[]),
+- (223::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-stainless-king-24-oz-drink-bottle'::text,'Stainless King 24 oz Drink Bottle'::text,null::text,'home'::text,'active'::text,'thermos-stainless-king-24-oz-drink-bottle-midnight-blue'::text,'Midnight Blue'::text,array['00041205747543'::text,'041205747543'::text,'0041205747543'::text]::text[]),
+- (224::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-stainless-king-40-oz-beverage-bottle'::text,'Stainless King 40 oz Beverage Bottle'::text,null::text,'home'::text,'active'::text,'thermos-stainless-king-40-oz-beverage-bottle-midnight-blue'::text,'Midnight Blue'::text,array['00041205747550'::text,'041205747550'::text,'0041205747550'::text]::text[]),
+- (225::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-stainless-king-16-oz-mug'::text,'Stainless King 16 oz Mug'::text,null::text,'home'::text,'active'::text,'thermos-stainless-king-16-oz-mug-matte-green'::text,'Matte Green'::text,array['00041205779698'::text,'041205779698'::text,'0041205779698'::text]::text[]),
+- (226::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-stainless-king-16-oz-mug'::text,'Stainless King 16 oz Mug'::text,null::text,'home'::text,'active'::text,'thermos-stainless-king-16-oz-mug-matte-pink'::text,'Matte Pink'::text,array['00041205779704'::text,'041205779704'::text,'0041205779704'::text]::text[]),
+- (227::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-stainless-king-16-oz-mug'::text,'Stainless King 16 oz Mug'::text,null::text,'home'::text,'active'::text,'thermos-stainless-king-16-oz-mug-matte-light-blue'::text,'Matte Light Blue'::text,array['00041205779711'::text,'041205779711'::text,'0041205779711'::text]::text[]),
+- (228::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-stainless-king-16-oz-mug'::text,'Stainless King 16 oz Mug'::text,null::text,'home'::text,'active'::text,'thermos-stainless-king-16-oz-mug-matte-teal'::text,'Matte Teal'::text,array['00041205779728'::text,'041205779728'::text,'0041205779728'::text]::text[]),
+- (229::integer,'HomeDrinkware'::text,'libbey'::text,'Libbey'::text,'libbey-ascent-black-ribbon-8'::text,'Ascent Black Ribbon Cooler Glasses, 16 oz, Set of 8'::text,null::text,'home'::text,'active'::text,'libbey-ascent-black-ribbon-8-maker-package'::text,'8 cooler glass set · 16 oz each'::text,array['00078917250207'::text,'078917250207'::text,'0078917250207'::text]::text[]),
+- (230::integer,'HomeDrinkware'::text,'libbey'::text,'Libbey'::text,'libbey-ascent-black-ribbon-16'::text,'Ascent Black Ribbon 16-Piece Tumbler and Rocks Glass Set'::text,null::text,'home'::text,'active'::text,'libbey-ascent-black-ribbon-16-maker-package'::text,'16 glass set · 8 coolers and 8 rocks glasses'::text,array['00078917250221'::text,'078917250221'::text,'0078917250221'::text]::text[])
++ (217::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-stainless-king-16-oz-beverage-bottle'::text,'Stainless King 16 oz Beverage Bottle'::text,null::text,'home'::text,'active'::text,'thermos-stainless-king-16-oz-beverage-bottle-matte-stainless-steel'::text,'Matte Stainless Steel'::text,array['00041205701163'::text,'041205701163'::text,'0041205701163'::text]::text[]),
++ (218::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-stainless-king-40-oz-beverage-bottle'::text,'Stainless King 40 oz Beverage Bottle'::text,null::text,'home'::text,'active'::text,'thermos-stainless-king-40-oz-beverage-bottle-matte-stainless-steel'::text,'Matte Stainless Steel'::text,array['00041205701170'::text,'041205701170'::text,'0041205701170'::text]::text[]),
++ (219::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-stainless-king-24-oz-drink-bottle'::text,'Stainless King 24 oz Drink Bottle'::text,null::text,'home'::text,'active'::text,'thermos-stainless-king-24-oz-drink-bottle-matte-stainless-steel'::text,'Matte Stainless Steel'::text,array['00041205701217'::text,'041205701217'::text,'0041205701217'::text]::text[]),
++ (220::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-stainless-king-16-oz-mug'::text,'Stainless King 16 oz Mug'::text,null::text,'home'::text,'active'::text,'thermos-stainless-king-16-oz-mug-army-green'::text,'Army Green'::text,array['00041205725909'::text,'041205725909'::text,'0041205725909'::text]::text[]),
++ (221::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-stainless-king-16-oz-mug'::text,'Stainless King 16 oz Mug'::text,null::text,'home'::text,'active'::text,'thermos-stainless-king-16-oz-mug-rustic-red'::text,'Rustic Red'::text,array['00041205746782'::text,'041205746782'::text,'0041205746782'::text]::text[]),
++ (222::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-stainless-king-40-oz-beverage-bottle'::text,'Stainless King 40 oz Beverage Bottle'::text,null::text,'home'::text,'active'::text,'thermos-stainless-king-40-oz-beverage-bottle-rustic-red'::text,'Rustic Red'::text,array['00041205746850'::text,'041205746850'::text,'0041205746850'::text]::text[]),
++ (223::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-funtainer-12-oz-water-bottle'::text,'FUNtainer 12 oz Water Bottle'::text,null::text,'home'::text,'active'::text,'thermos-funtainer-12-oz-water-bottle-navy'::text,'Navy'::text,array['00041205747079'::text,'041205747079'::text,'0041205747079'::text]::text[]),
++ (224::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-funtainer-12-oz-water-bottle'::text,'FUNtainer 12 oz Water Bottle'::text,null::text,'home'::text,'active'::text,'thermos-funtainer-12-oz-water-bottle-teal'::text,'Teal'::text,array['00041205747086'::text,'041205747086'::text,'0041205747086'::text]::text[]),
++ (225::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-funtainer-12-oz-water-bottle'::text,'FUNtainer 12 oz Water Bottle'::text,null::text,'home'::text,'active'::text,'thermos-funtainer-12-oz-water-bottle-purple'::text,'Purple'::text,array['00041205747093'::text,'041205747093'::text,'0041205747093'::text]::text[]),
++ (226::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-funtainer-12-oz-water-bottle'::text,'FUNtainer 12 oz Water Bottle'::text,null::text,'home'::text,'active'::text,'thermos-funtainer-12-oz-water-bottle-pink'::text,'Pink'::text,array['00041205747109'::text,'041205747109'::text,'0041205747109'::text]::text[]),
++ (227::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-stainless-king-16-oz-mug'::text,'Stainless King 16 oz Mug'::text,null::text,'home'::text,'active'::text,'thermos-stainless-king-16-oz-mug-midnight-blue'::text,'Midnight Blue'::text,array['00041205747499'::text,'041205747499'::text,'0041205747499'::text]::text[]),
++ (228::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-stainless-king-16-oz-beverage-bottle'::text,'Stainless King 16 oz Beverage Bottle'::text,null::text,'home'::text,'active'::text,'thermos-stainless-king-16-oz-beverage-bottle-midnight-blue'::text,'Midnight Blue'::text,array['00041205747512'::text,'041205747512'::text,'0041205747512'::text]::text[]),
++ (229::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-stainless-king-24-oz-drink-bottle'::text,'Stainless King 24 oz Drink Bottle'::text,null::text,'home'::text,'active'::text,'thermos-stainless-king-24-oz-drink-bottle-midnight-blue'::text,'Midnight Blue'::text,array['00041205747543'::text,'041205747543'::text,'0041205747543'::text]::text[]),
++ (230::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-stainless-king-40-oz-beverage-bottle'::text,'Stainless King 40 oz Beverage Bottle'::text,null::text,'home'::text,'active'::text,'thermos-stainless-king-40-oz-beverage-bottle-midnight-blue'::text,'Midnight Blue'::text,array['00041205747550'::text,'041205747550'::text,'0041205747550'::text]::text[]),
++ (231::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-funtainer-16-oz-locking-lid-water-bottle'::text,'FUNtainer 16 oz Water Bottle with Locking Lid'::text,null::text,'home'::text,'active'::text,'thermos-funtainer-16-oz-locking-lid-water-bottle-electric-blue'::text,'Electric Blue'::text,array['00041205748953'::text,'041205748953'::text,'0041205748953'::text]::text[]),
++ (232::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-funtainer-12-oz-water-bottle'::text,'FUNtainer 12 oz Water Bottle'::text,null::text,'home'::text,'active'::text,'thermos-funtainer-12-oz-water-bottle-lime'::text,'Lime'::text,array['00041205749097'::text,'041205749097'::text,'0041205749097'::text]::text[]),
++ (233::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-funtainer-12-oz-water-bottle'::text,'FUNtainer 12 oz Water Bottle'::text,null::text,'home'::text,'active'::text,'thermos-funtainer-12-oz-water-bottle-grey'::text,'Grey'::text,array['00041205749103'::text,'041205749103'::text,'0041205749103'::text]::text[]),
++ (234::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-funtainer-16-oz-locking-lid-water-bottle'::text,'FUNtainer 16 oz Water Bottle with Locking Lid'::text,null::text,'home'::text,'active'::text,'thermos-funtainer-16-oz-locking-lid-water-bottle-matte-black'::text,'Matte Black'::text,array['00041205749660'::text,'041205749660'::text,'0041205749660'::text]::text[]),
++ (235::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-funtainer-12-oz-water-bottle'::text,'FUNtainer 12 oz Water Bottle'::text,null::text,'home'::text,'active'::text,'thermos-funtainer-12-oz-water-bottle-matte-black'::text,'Matte Black'::text,array['00041205751458'::text,'041205751458'::text,'0041205751458'::text]::text[]),
++ (236::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-funtainer-12-oz-water-bottle'::text,'FUNtainer 12 oz Water Bottle'::text,null::text,'home'::text,'active'::text,'thermos-funtainer-12-oz-water-bottle-blue-green'::text,'Blue/Green'::text,array['00041205751809'::text,'041205751809'::text,'0041205751809'::text]::text[]),
++ (237::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-funtainer-12-oz-water-bottle'::text,'FUNtainer 12 oz Water Bottle'::text,null::text,'home'::text,'active'::text,'thermos-funtainer-12-oz-water-bottle-purple-pink'::text,'Purple/Pink'::text,array['00041205751823'::text,'041205751823'::text,'0041205751823'::text]::text[]),
++ (238::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-funtainer-16-oz-locking-lid-water-bottle'::text,'FUNtainer 16 oz Water Bottle with Locking Lid'::text,null::text,'home'::text,'active'::text,'thermos-funtainer-16-oz-locking-lid-water-bottle-dark-navy'::text,'Dark Navy'::text,array['00041205755142'::text,'041205755142'::text,'0041205755142'::text]::text[]),
++ (239::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-funtainer-16-oz-locking-lid-water-bottle'::text,'FUNtainer 16 oz Water Bottle with Locking Lid'::text,null::text,'home'::text,'active'::text,'thermos-funtainer-16-oz-locking-lid-water-bottle-charcoal'::text,'Charcoal'::text,array['00041205759829'::text,'041205759829'::text,'0041205759829'::text]::text[]),
++ (240::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-funtainer-16-oz-locking-lid-water-bottle'::text,'FUNtainer 16 oz Water Bottle with Locking Lid'::text,null::text,'home'::text,'active'::text,'thermos-funtainer-16-oz-locking-lid-water-bottle-neon-lime'::text,'Neon Lime'::text,array['00041205764502'::text,'041205764502'::text,'0041205764502'::text]::text[]),
++ (241::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-funtainer-16-oz-locking-lid-water-bottle'::text,'FUNtainer 16 oz Water Bottle with Locking Lid'::text,null::text,'home'::text,'active'::text,'thermos-funtainer-16-oz-locking-lid-water-bottle-neon-pink'::text,'Neon Pink'::text,array['00041205764519'::text,'041205764519'::text,'0041205764519'::text]::text[]),
++ (242::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-funtainer-16-oz-locking-lid-water-bottle'::text,'FUNtainer 16 oz Water Bottle with Locking Lid'::text,null::text,'home'::text,'active'::text,'thermos-funtainer-16-oz-locking-lid-water-bottle-orange'::text,'Orange'::text,array['00041205764526'::text,'041205764526'::text,'0041205764526'::text]::text[]),
++ (243::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-funtainer-16-oz-locking-lid-water-bottle'::text,'FUNtainer 16 oz Water Bottle with Locking Lid'::text,null::text,'home'::text,'active'::text,'thermos-funtainer-16-oz-locking-lid-water-bottle-neon-purple'::text,'Neon Purple'::text,array['00041205765677'::text,'041205765677'::text,'0041205765677'::text]::text[]),
++ (244::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-funtainer-16-oz-locking-lid-water-bottle'::text,'FUNtainer 16 oz Water Bottle with Locking Lid'::text,null::text,'home'::text,'active'::text,'thermos-funtainer-16-oz-locking-lid-water-bottle-graffiti-boy'::text,'Graffiti Boy'::text,array['00041205765738'::text,'041205765738'::text,'0041205765738'::text]::text[]),
++ (245::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-funtainer-16-oz-locking-lid-water-bottle'::text,'FUNtainer 16 oz Water Bottle with Locking Lid'::text,null::text,'home'::text,'active'::text,'thermos-funtainer-16-oz-locking-lid-water-bottle-graffiti-girl'::text,'Graffiti Girl'::text,array['00041205765745'::text,'041205765745'::text,'0041205765745'::text]::text[]),
++ (246::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-funtainer-16-oz-locking-lid-water-bottle'::text,'FUNtainer 16 oz Water Bottle with Locking Lid'::text,null::text,'home'::text,'active'::text,'thermos-funtainer-16-oz-locking-lid-water-bottle-wavy-checkers-teal'::text,'Wavy Checkers Teal'::text,array['00041205765752'::text,'041205765752'::text,'0041205765752'::text]::text[]),
++ (247::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-funtainer-16-oz-locking-lid-water-bottle'::text,'FUNtainer 16 oz Water Bottle with Locking Lid'::text,null::text,'home'::text,'active'::text,'thermos-funtainer-16-oz-locking-lid-water-bottle-wavy-checkers-orange'::text,'Wavy Checkers Orange'::text,array['00041205765769'::text,'041205765769'::text,'0041205765769'::text]::text[]),
++ (248::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-funtainer-16-oz-locking-lid-water-bottle'::text,'FUNtainer 16 oz Water Bottle with Locking Lid'::text,null::text,'home'::text,'active'::text,'thermos-funtainer-16-oz-locking-lid-water-bottle-lightning-bolt-girl'::text,'Lightning Bolt Girl'::text,array['00041205770244'::text,'041205770244'::text,'0041205770244'::text]::text[]),
++ (249::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-stainless-king-16-oz-mug'::text,'Stainless King 16 oz Mug'::text,null::text,'home'::text,'active'::text,'thermos-stainless-king-16-oz-mug-matte-green'::text,'Matte Green'::text,array['00041205779698'::text,'041205779698'::text,'0041205779698'::text]::text[]),
++ (250::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-stainless-king-16-oz-mug'::text,'Stainless King 16 oz Mug'::text,null::text,'home'::text,'active'::text,'thermos-stainless-king-16-oz-mug-matte-pink'::text,'Matte Pink'::text,array['00041205779704'::text,'041205779704'::text,'0041205779704'::text]::text[]),
++ (251::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-stainless-king-16-oz-mug'::text,'Stainless King 16 oz Mug'::text,null::text,'home'::text,'active'::text,'thermos-stainless-king-16-oz-mug-matte-light-blue'::text,'Matte Light Blue'::text,array['00041205779711'::text,'041205779711'::text,'0041205779711'::text]::text[]),
++ (252::integer,'HomeDrinkware'::text,'thermos'::text,'Thermos'::text,'thermos-stainless-king-16-oz-mug'::text,'Stainless King 16 oz Mug'::text,null::text,'home'::text,'active'::text,'thermos-stainless-king-16-oz-mug-matte-teal'::text,'Matte Teal'::text,array['00041205779728'::text,'041205779728'::text,'0041205779728'::text]::text[]),
++ (253::integer,'HomeDrinkware'::text,'libbey'::text,'Libbey'::text,'libbey-ascent-black-ribbon-8'::text,'Ascent Black Ribbon Cooler Glasses, 16 oz, Set of 8'::text,null::text,'home'::text,'active'::text,'libbey-ascent-black-ribbon-8-maker-package'::text,'8 cooler glass set · 16 oz each'::text,array['00078917250207'::text,'078917250207'::text,'0078917250207'::text]::text[]),
++ (254::integer,'HomeDrinkware'::text,'libbey'::text,'Libbey'::text,'libbey-ascent-black-ribbon-16'::text,'Ascent Black Ribbon 16-Piece Tumbler and Rocks Glass Set'::text,null::text,'home'::text,'active'::text,'libbey-ascent-black-ribbon-16-maker-package'::text,'16 glass set · 8 coolers and 8 rocks glasses'::text,array['00078917250221'::text,'078917250221'::text,'0078917250221'::text]::text[])
+ ), resolved as (
+  select e.*,
+   (select count(*) from public.catalog_products p where p.slug=e.product_slug) as parent_count,
+@@ -277,9 +301,9 @@ with expected(n,cohort,brand_slug,brand_name,product_slug,product_name,model_num
+  select cohort,sum(n) expected_count,sum(n) filter(where outcome in ('exact-direct-parent','exact-variant')) exact_count,
+   jsonb_object_agg(outcome,n) outcome_counts from grouped group by cohort
+ )
+-select jsonb_build_object('schema','penchant-reviewed-full-code-metadata-v1','projection_sha256','3fb0f4bd9a17b7e4db51994aff9c8b8b1c47c0576abda6dc4a7b5bbb79abfe98',
++select jsonb_build_object('schema','penchant-reviewed-full-code-metadata-v1','projection_sha256','d46f84652abd677f26f07202f7548e8e0171a9b46b1e882913ecc32f8dba22a1',
+  'expected_count',count(*),'exact_count',count(*) filter(where outcome in ('exact-direct-parent','exact-variant')),
+- 'all_exact',count(*)=230 and bool_and(outcome in ('exact-direct-parent','exact-variant')),
++ 'all_exact',count(*)=254 and bool_and(outcome in ('exact-direct-parent','exact-variant')),
+  'cohorts',(select jsonb_agg(jsonb_build_object('cohort',cohort,'expected_count',expected_count,'exact_count',coalesce(exact_count,0),'outcome_counts',outcome_counts) order by cohort) from by_cohort),
+  'project_verified',false,'functional_match_verified',false,'account_authorization_verified',false,
+  'physical_device_tested',false,'apply_approved',false) as reviewed_full_code_metadata from audit;
+diff --git a/scripts/staging/read-thermos-kitchen-readiness.sql b/scripts/staging/read-thermos-kitchen-readiness.sql
+index 26e0bdd040ee57215fac3fec8402ff335bb8b106..1b73c9322c7959892ddae694b1ff67533b64c2c6 100644
+--- a/scripts/staging/read-thermos-kitchen-readiness.sql
++++ b/scripts/staging/read-thermos-kitchen-readiness.sql
+@@ -27,7 +27,31 @@ with expected(product_slug,product_name,family_slug,family_name,leaf_slug,leaf_n
+  ('thermos-stainless-king-16-oz-mug','thermos-stainless-king-16-oz-mug-matte-green','Matte Green','041205779698'),
+  ('thermos-stainless-king-16-oz-mug','thermos-stainless-king-16-oz-mug-matte-pink','Matte Pink','041205779704'),
+  ('thermos-stainless-king-16-oz-mug','thermos-stainless-king-16-oz-mug-matte-light-blue','Matte Light Blue','041205779711'),
+- ('thermos-stainless-king-16-oz-mug','thermos-stainless-king-16-oz-mug-matte-teal','Matte Teal','041205779728')
++ ('thermos-stainless-king-16-oz-mug','thermos-stainless-king-16-oz-mug-matte-teal','Matte Teal','041205779728'),
++ ('thermos-stainless-king-16-oz-beverage-bottle','thermos-stainless-king-16-oz-beverage-bottle-midnight-blue','Midnight Blue','041205747512'),
++ ('thermos-stainless-king-16-oz-beverage-bottle','thermos-stainless-king-16-oz-beverage-bottle-matte-stainless-steel','Matte Stainless Steel','041205701163'),
++ ('thermos-funtainer-12-oz-water-bottle','thermos-funtainer-12-oz-water-bottle-navy','Navy','041205747079'),
++ ('thermos-funtainer-12-oz-water-bottle','thermos-funtainer-12-oz-water-bottle-grey','Grey','041205749103'),
++ ('thermos-funtainer-12-oz-water-bottle','thermos-funtainer-12-oz-water-bottle-lime','Lime','041205749097'),
++ ('thermos-funtainer-12-oz-water-bottle','thermos-funtainer-12-oz-water-bottle-pink','Pink','041205747109'),
++ ('thermos-funtainer-12-oz-water-bottle','thermos-funtainer-12-oz-water-bottle-purple','Purple','041205747093'),
++ ('thermos-funtainer-12-oz-water-bottle','thermos-funtainer-12-oz-water-bottle-teal','Teal','041205747086'),
++ ('thermos-funtainer-12-oz-water-bottle','thermos-funtainer-12-oz-water-bottle-blue-green','Blue/Green','041205751809'),
++ ('thermos-funtainer-12-oz-water-bottle','thermos-funtainer-12-oz-water-bottle-purple-pink','Purple/Pink','041205751823'),
++ ('thermos-funtainer-12-oz-water-bottle','thermos-funtainer-12-oz-water-bottle-matte-black','Matte Black','041205751458'),
++ ('thermos-funtainer-16-oz-locking-lid-water-bottle','thermos-funtainer-16-oz-locking-lid-water-bottle-neon-purple','Neon Purple','041205765677'),
++ ('thermos-funtainer-16-oz-locking-lid-water-bottle','thermos-funtainer-16-oz-locking-lid-water-bottle-dark-navy','Dark Navy','041205755142'),
++ ('thermos-funtainer-16-oz-locking-lid-water-bottle','thermos-funtainer-16-oz-locking-lid-water-bottle-matte-black','Matte Black','041205749660'),
++ ('thermos-funtainer-16-oz-locking-lid-water-bottle','thermos-funtainer-16-oz-locking-lid-water-bottle-charcoal','Charcoal','041205759829'),
++ ('thermos-funtainer-16-oz-locking-lid-water-bottle','thermos-funtainer-16-oz-locking-lid-water-bottle-electric-blue','Electric Blue','041205748953'),
++ ('thermos-funtainer-16-oz-locking-lid-water-bottle','thermos-funtainer-16-oz-locking-lid-water-bottle-neon-lime','Neon Lime','041205764502'),
++ ('thermos-funtainer-16-oz-locking-lid-water-bottle','thermos-funtainer-16-oz-locking-lid-water-bottle-neon-pink','Neon Pink','041205764519'),
++ ('thermos-funtainer-16-oz-locking-lid-water-bottle','thermos-funtainer-16-oz-locking-lid-water-bottle-orange','Orange','041205764526'),
++ ('thermos-funtainer-16-oz-locking-lid-water-bottle','thermos-funtainer-16-oz-locking-lid-water-bottle-graffiti-boy','Graffiti Boy','041205765738'),
++ ('thermos-funtainer-16-oz-locking-lid-water-bottle','thermos-funtainer-16-oz-locking-lid-water-bottle-graffiti-girl','Graffiti Girl','041205765745'),
++ ('thermos-funtainer-16-oz-locking-lid-water-bottle','thermos-funtainer-16-oz-locking-lid-water-bottle-wavy-checkers-teal','Wavy Checkers Teal','041205765752'),
++ ('thermos-funtainer-16-oz-locking-lid-water-bottle','thermos-funtainer-16-oz-locking-lid-water-bottle-wavy-checkers-orange','Wavy Checkers Orange','041205765769'),
++ ('thermos-funtainer-16-oz-locking-lid-water-bottle','thermos-funtainer-16-oz-locking-lid-water-bottle-lightning-bolt-girl','Lightning Bolt Girl','041205770244')
+ ), lanes as (
+  select s.id,s.slug,s.name from public.catalog_subcategories s
+  join public.catalog_subcategories r on r.id=s.parent_subcategory_id
+diff --git a/scripts/sync-reviewed-home-drinkware-barcode-starter.mjs b/scripts/sync-reviewed-home-drinkware-barcode-starter.mjs
+index 6f5e68858d30b4cc0b8c7a1eaaab6bf0999754bf..7d2b4f3dc77f99fb94cf9e1082521d414c4e3835 100644
+--- a/scripts/sync-reviewed-home-drinkware-barcode-starter.mjs
++++ b/scripts/sync-reviewed-home-drinkware-barcode-starter.mjs
+@@ -30,7 +30,7 @@ export function generateReviewedHomeDrinkwareBarcodeStarter(){
+   seen.add(code);rows.push({code,brand:"libbey",product:p.slug,packageName:v.name});
+  }
+  const thermos=JSON.parse(readFileSync(thermosSource,"utf8"));
+- if(thermos.kind!=="catalog"||thermos.category!=="home"||thermos.brand.slug!=="thermos"||thermos.products.length!==9||thermosReview.length!==13)throw Error("Unexpected Thermos source");
++ if(thermos.kind!=="catalog"||thermos.category!=="home"||thermos.brand.slug!=="thermos"||thermos.products.length!==9||thermosReview.length!==37)throw Error("Unexpected Thermos source");
+  const thermosParents=new Set(),thermosSeen=new Set();
+  for(const p of thermos.products){
+   if(thermosParents.has(p.slug)||p.upc||p.gtin||p.modelNumber||p.source?.type!=="manufacturer"||p.source.market!=="US"||
+diff --git a/scripts/test-assess-private-pilot-evidence.mjs b/scripts/test-assess-private-pilot-evidence.mjs
+index 6321c670092f828fa335bbb4c32db0ade0a0d054..f9a467ec9a6f7457ba7920ac6dc4b05650692c33 100644
+--- a/scripts/test-assess-private-pilot-evidence.mjs
++++ b/scripts/test-assess-private-pilot-evidence.mjs
+@@ -1942,9 +1942,9 @@ test("Thermos optional references require all eight exact source journeys plus s
+  const only=assessPrivatePilotEvidence({...options,browserFiles:[browser(suites)]});assert.equal(only.browserGate.passed,true);assert.equal(only.state,"review-blocked");assert.equal(only.deploymentAuthorized,false);
+ });
+ 
+-test("Thermos exact color-code private review has six browser cases and separate metadata/device evidence",()=>{
++test("Thermos exact color-code private review has ten browser cases and separate metadata/device evidence",()=>{
+  const options={...opts,platform:"web",profiles:["thermosColorBarcodeCreatorViewer"]};const r=assessPrivatePilotEvidence(options);
+- const names=["thermosColorCodePhotoCreatorViewer","webkitThermosColorCodeTypedCreatorViewer","realWebThermosColorCodeOff","webkitThermosColorCodeOff","thermosBrandBoundCodePhotoCreatorViewer","webkitThermosBrandBoundCodeTypedCreatorViewer"];
++ const names=["thermosColorCodePhotoCreatorViewer","webkitThermosColorCodeTypedCreatorViewer","realWebThermosColorCodeOff","webkitThermosColorCodeOff","thermosBrandBoundCodePhotoCreatorViewer","webkitThermosBrandBoundCodeTypedCreatorViewer","thermosBottleCodePhotoCreatorViewer","webkitThermosBottleCodeTypedCreatorViewer","realWebThermosBottleCodeOff","webkitThermosBottleCodeOff"];
+  assert.deepEqual(new Set(r.next.browserSuites),new Set(names));
+  for(const meta of ["retail_barcode_catalog_index_verified","retail_barcode_variant_indexes_verified","thermos_parents_present","creator_product_label_metadata_ready"])assert.ok(r.next.metadata.includes(meta),meta);
+  for(const flag of ["LOCAL_REVIEWED_HOME_DRINKWARE_BARCODE","THERMOS_OFFICIAL_SOURCE_REVIEW","LOCAL_TYPED_BARCODE_REVIEW","INDEXED_VARIANT_BARCODE"])assert.ok(r.plan.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_"+flag),flag);
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index 64796f44ffb29c8701d98c8a7decb0ca9b4e73ed..4970c10b97a969d051383ba83e7cde18c0cab2ca 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -225,3 +225,7 @@ test("Thermos color-code creator journey requires a distinct returning viewer te
+ test("brand-bound exact code review has its own returning viewer terminal",()=>{
+  assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{officialPageMode:"thermos-brand-bound-code-source",homeCreatorViewerJourney:true}),"thermos-brand-bound-code-source");
+ });
++
++test("Thermos two-capacity bottle code route requires its exact own viewer terminal",()=>{
++ assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{officialPageMode:"thermos-bottle-code-source",homeCreatorViewerJourney:true}),"thermos-bottle-code-source");
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 049250fce175d290ba9bb8fb394f7d6bb8604796..0c7d4d48154641e9ed0986dc12dd8d6cad704570 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -928,7 +928,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(stagePngCopyMode==="preflight"?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_SIZE_PREFLIGHT:"1"}:{}),
+       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+-      ...((["on","fashion","barbour-color","barbour-color-off","as-colour-style","as-colour-style-off","buck-mason-style","buck-mason-style-off","everlane-color","everlane-color-off","television-source","television-source-off","television-guide-source-on","television-guide-source-off","monitor-source","monitor-source-off","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","bissell-vacuum","ordinary-source","ironmaster-source","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","anchor-hocking-no-source","rubbermaid-no-source","bormioli-rocco-no-source","bormioli-rocco-source","bormioli-rocco-source-off","duralex-no-source","thermos-no-source","thermos-source","thermos-source-off","thermos-code-source","thermos-brand-bound-code-source","duralex-source","duralex-source-off","wiha-no-source","wiha-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","printer-source","piano-source","guitar-source","mirrorless-source","lens-source","peripheral-source","workshop-storage-source","cycling-source","tent-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...((["on","fashion","barbour-color","barbour-color-off","as-colour-style","as-colour-style-off","buck-mason-style","buck-mason-style-off","everlane-color","everlane-color-off","television-source","television-source-off","television-guide-source-on","television-guide-source-off","monitor-source","monitor-source-off","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","bissell-vacuum","ordinary-source","ironmaster-source","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","anchor-hocking-no-source","rubbermaid-no-source","bormioli-rocco-no-source","bormioli-rocco-source","bormioli-rocco-source-off","duralex-no-source","thermos-no-source","thermos-source","thermos-source-off","thermos-code-source","thermos-brand-bound-code-source","thermos-bottle-code-source","duralex-source","duralex-source-off","wiha-no-source","wiha-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","printer-source","piano-source","guitar-source","mirrorless-source","lens-source","peripheral-source","workshop-storage-source","cycling-source","tent-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(["on","conflict","oversize","status-conflict"].includes(stageStorageCaptureMode)?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+       ...((stageOptionalDiagnosticLedger||storageUnknownLedger)?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
+       ...(storageUnknownLedger?{EXPO_PUBLIC_ENABLE_LEDGER:"1"}:{}),
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index 7e66db07ec2914651d9b166eec1a9c844e8bbaf6..c4ec668aef91ec41b109300f14408e530cca626d 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1781,3 +1781,12 @@ test("brand-bound global exact code tests explicitly cover scanner and typed wit
+   assert.equal(e.PENCHANT_SMOKE_WEBKIT_APP,name.startsWith("webkit")?"1":undefined);
+  }
+ });
++
++test("same-color Thermos bottle codes use distinct parent creator journeys and independent off controls",()=>{
++ for(const name of ["thermosBottleCodePhotoCreatorViewer","webkitThermosBottleCodeTypedCreatorViewer","realWebThermosBottleCodeOff","webkitThermosBottleCodeOff"]){
++  const e=environmentForCheck({EXPO_PUBLIC_SUPABASE_URL:"hosted",PENCHANT_SMOKE_THERMOS_BOTTLE_CODE:"hostile"},name);
++  assert.equal(e.EXPO_PUBLIC_SUPABASE_URL,undefined);assert.equal(e.PENCHANT_SMOKE_THERMOS_BOTTLE_CODE,"1");
++  assert.equal(e.PENCHANT_SMOKE_WEB_RETAIL_BARCODE,name.endsWith("Off")?"variant-home-drinkware-off":"variant-home-drinkware");
++  assert.equal(e.PENCHANT_SMOKE_HOME_PACKAGE_SOURCE_JOURNEY,name.endsWith("Off")?undefined:"1");
++ }
++});
+diff --git a/scripts/test-report-local-recognition-scope.mjs b/scripts/test-report-local-recognition-scope.mjs
+index 53ec03606492af70ab8305175932bfeda867291b..5a702c1c57a5e591013fe35c41428cb97e4fb75d 100644
+--- a/scripts/test-report-local-recognition-scope.mjs
++++ b/scripts/test-report-local-recognition-scope.mjs
+@@ -4,7 +4,7 @@ import {localRecognitionScope,repositoryLocalRecognitionScope} from "./report-lo
+ 
+ test("catalog coverage distinguishes ordinary and food opt-in, name hints and independent exact model/code/reference evidence",()=>{
+  const r=repositoryLocalRecognitionScope(),t=r.totals;
+- assert.deepEqual(t,{checkedInBrands:282,checkedInParents:1800,ordinaryTypedBrands:263,ordinaryTypedParents:1719,optInFoodDrinkBrands:19,optInFoodDrinkParents:81,reviewedNameHintRows:145,nameHintsMatchingExistingBrandName:43,additionalNameOnlyHints:102,reviewedManufacturerModelRoster:135,markedDisplayManualPolicy:11,monitorPolicyParents:6,televisionPolicyParents:5,distinctModelRosterOrMarkedDisplayParents:146,directCodeParents:30,variantOnlyCodeParents:109,noSupportedCodeParents:1661,uniqueDirectCodeParentCandidates:30,uniqueCodeParentCandidatesWithVariants:139,optionalReferenceRows:579});
++ assert.deepEqual(t,{checkedInBrands:282,checkedInParents:1800,ordinaryTypedBrands:263,ordinaryTypedParents:1719,optInFoodDrinkBrands:19,optInFoodDrinkParents:81,reviewedNameHintRows:145,nameHintsMatchingExistingBrandName:43,additionalNameOnlyHints:102,reviewedManufacturerModelRoster:135,markedDisplayManualPolicy:11,monitorPolicyParents:6,televisionPolicyParents:5,distinctModelRosterOrMarkedDisplayParents:146,directCodeParents:30,variantOnlyCodeParents:112,noSupportedCodeParents:1658,uniqueDirectCodeParentCandidates:30,uniqueCodeParentCandidatesWithVariants:142,optionalReferenceRows:579});
+  const food=r.byCategory.find(c=>c.category==="food-drink");
+  assert.equal(food.ordinaryTypedParents,0);assert.equal(food.optInFoodDrinkParents,81);
+  for(const f of ["checkedInParents","ordinaryTypedParents","optInFoodDrinkParents","reviewedManufacturerModelRoster","markedDisplayManualPolicy","directCodeParents","variantOnlyCodeParents","noSupportedCodeParents","optionalReferenceRows"])assert.equal(r.byCategory.reduce((n,c)=>n+c[f],0),t[f],f);
+diff --git a/scripts/test-reviewed-full-code-readiness.mjs b/scripts/test-reviewed-full-code-readiness.mjs
+index d9450040d1bce8a1f886f5b08015bee7217bf33c..99ef77bf02055f650b64d7679cd2698bba63a565 100644
+--- a/scripts/test-reviewed-full-code-readiness.mjs
++++ b/scripts/test-reviewed-full-code-readiness.mjs
+@@ -7,14 +7,14 @@ import {summarizeReviewedFullCodeReadiness} from "./summarize-reviewed-full-code
+ const rows=fullReviewedCodeRows(),sql=readFileSync(new URL("./staging/read-reviewed-full-code-readiness.sql",import.meta.url),"utf8");
+ const id=n=>"88810000-0000-4000-8000-"+String(n).padStart(12,"0");
+ test("exact generated worksheet is aggregate-only, read-only and matches every reviewed code",()=>{
+- assert.equal(rows.length,230);assert.equal(sql,buildFullReviewedCodeReadiness(rows));
++ assert.equal(rows.length,254);assert.equal(sql,buildFullReviewedCodeReadiness(rows));
+  assert.match(sql,/begin transaction read only;/);assert.match(sql,/rollback;\s*$/);
+  assert.equal((sql.match(/order by id limit 4/g)??[]).length,4);
+  assert.equal(rows.filter(r=>r.cohort==="Food").length,138);
+  assert.equal(rows.filter(r=>r.variant===null).length,30);
+  assert.doesNotMatch(sql,/\b(?:insert into|update public|delete from|service_role|auth\.users|feedback_ledger|storage\.objects)\b/i);
+ });
+-test("disposable aggregate probe distinguishes all 230 exact code units from wrong metadata, missing and conflicting claims",async t=>{
++test("disposable aggregate probe distinguishes all 254 exact code units from wrong metadata, missing and conflicting claims",async t=>{
+  const db=new PGlite();t.after(()=>db.close());
+  await db.exec(`create table public.catalog_brands(id uuid primary key,slug text,name text);
+  create table public.catalog_categories(id uuid primary key,slug text);
+@@ -24,9 +24,9 @@ test("disposable aggregate probe distinguishes all 230 exact code units from wro
+  create index on public.catalog_products(upc);create index on public.catalog_products(gtin);
+  create index on public.catalog_product_variants(upc);create index on public.catalog_product_variants(gtin);`);
+  const probe=async()=>{const result=(await db.exec(sql)).flatMap(r=>r.rows??[]);assert.equal(result.length,1);return result[0].reviewed_full_code_metadata;};
+- let receipt=await probe();assert.equal(receipt.expected_count,230);assert.equal(receipt.exact_count,0);
++ let receipt=await probe();assert.equal(receipt.expected_count,254);assert.equal(receipt.exact_count,0);
+  assert.ok(receipt.cohorts.every(c=>c.outcome_counts["missing-parent"]===c.expected_count));
+- assert.equal(summarizeReviewedFullCodeReadiness([{"reviewed_full_code_metadata":receipt}]).gap,230);
++ assert.equal(summarizeReviewedFullCodeReadiness([{"reviewed_full_code_metadata":receipt}]).gap,254);
+  const cats=new Map(),brands=new Map(),parents=new Map(),variants=new Map();
+  for(const [i,r] of rows.entries()){
+   if(!cats.has(r.category)){const n=cats.size,cat=id(10+n),sub=id(30+n);cats.set(r.category,sub);await db.query("insert into catalog_categories values($1,$2)",[cat,r.category]);await db.query("insert into catalog_subcategories values($1,$2)",[sub,cat]);}
+@@ -34,9 +34,9 @@ test("disposable aggregate probe distinguishes all 230 exact code units from wro
+   if(!parents.has(r.product)){const p=id(200+parents.size);parents.set(r.product,p);await db.query("insert into catalog_products values($1,$2,$3,$4,$5,$6,$7,$8,$9)",[p,r.product,r.name,brands.get(r.brand),cats.get(r.category),r.model,r.status,r.variant===null?r.forms.find(f=>f.length===12)??null:null,r.variant===null?r.forms[0]:null]);}
+   if(r.variant!==null){const v=id(600+i);variants.set(r.product+"/"+r.variant,v);await db.query("insert into catalog_product_variants values($1,$2,$3,$4,$5,$6)",[v,parents.get(r.product),r.variant,r.variantName,r.forms.find(f=>f.length===12)??null,r.forms[0]]);}
+  }
+- receipt=await probe();assert.equal(receipt.exact_count,230);assert.equal(receipt.all_exact,true);
++ receipt=await probe();assert.equal(receipt.exact_count,254);assert.equal(receipt.all_exact,true);
+  assert.equal(summarizeReviewedFullCodeReadiness(receipt).gap,0);
+- for(const corrupt of [{...receipt,projection_sha256:"0".repeat(64)},{...receipt,physical_device_tested:true},{...receipt,exact_count:229},{...receipt,cohorts:[receipt.cohorts[0],...receipt.cohorts.slice(0,-1)]},{...receipt,cohorts:receipt.cohorts.map((c,i)=>i===0?{...c,outcome_counts:{...c.outcome_counts,privateCode:"bad"}}:c)}])
++ for(const corrupt of [{...receipt,projection_sha256:"0".repeat(64)},{...receipt,physical_device_tested:true},{...receipt,exact_count:253},{...receipt,cohorts:[receipt.cohorts[0],...receipt.cohorts.slice(0,-1)]},{...receipt,cohorts:receipt.cohorts.map((c,i)=>i===0?{...c,outcome_counts:{...c.outcome_counts,privateCode:"bad"}}:c)}])
+   assert.throws(()=>summarizeReviewedFullCodeReadiness(corrupt));
+  const work=rows.find(r=>r.cohort==="Workshop"),food=rows.filter(r=>r.cohort==="Food"&&r.variant!==null);
+  const [a,b,c,d,e]=[...new Map(food.map(r=>[r.product,r])).values()].slice(0,5);
+@@ -51,7 +51,7 @@ test("disposable aggregate probe distinguishes all 230 exact code units from wro
+  await db.query("update catalog_product_variants set upc=null,gtin=null where id=$1",[variants.get(e.product+"/"+e.variant)]);
+  await db.query("insert into catalog_product_variants values($1,$2,'other-unit','Other unit',$3,null)",[id(998),parents.get(e.product),e.forms[0]]);
+  receipt=await probe();const summary=summarizeReviewedFullCodeReadiness(receipt);
+- assert.equal(summary.exact,224);assert.equal(summary.gap,6);
++ assert.equal(summary.exact,248);assert.equal(summary.gap,6);
+  const result=Object.fromEntries(summary.cohorts.map(c=>[c.cohort,c.outcomes]));
+  assert.equal(result.Workshop["no-indexed-code"],1);
+  for(const outcome of ["no-indexed-code","variant-metadata-mismatch","ambiguous-indexed-code","unexpected-direct-claim","different-variant-claim"])assert.equal(result.Food[outcome],1,outcome);
+diff --git a/scripts/test-reviewed-local-home-drinkware-barcode.mjs b/scripts/test-reviewed-local-home-drinkware-barcode.mjs
+index d5e74d0b98d4f63ffb4aba3eca08b2e3e0fcb455..69309f3eb586e7517c2a90002830b8450c96a60f 100644
+--- a/scripts/test-reviewed-local-home-drinkware-barcode.mjs
++++ b/scripts/test-reviewed-local-home-drinkware-barcode.mjs
+@@ -14,7 +14,7 @@ const claim={foodEnabled:true,workshopEnabled:true,electronicsEnabled:true,perso
+ const code8="078917250207",code16="078917250221";
+ test("five manufacturer set UPCs are exact original package references, never loose glass identity",async()=>{
+  assert.deepEqual(rows,generateReviewedHomeDrinkwareBarcodeStarter());
+- assert.equal(rows.filter(row=>row.brand==="libbey").length,5);assert.equal(rows.length,18);
++ assert.equal(rows.filter(row=>row.brand==="libbey").length,5);assert.equal(rows.length,42);
+  for(const p of doc.products){
+   const v=p.variants[0];
+   assert.equal(p.upc,undefined);assert.equal(p.gtin,undefined);assert.equal(p.modelNumber,undefined);
+diff --git a/scripts/test-reviewed-thermos-catalog.mjs b/scripts/test-reviewed-thermos-catalog.mjs
+index 7add748c9c8a22fa7953b87de2108f3be3abf5b2..ad5720dea8503fdea413e9e820cdb998fbd6e2e2 100644
+--- a/scripts/test-reviewed-thermos-catalog.mjs
++++ b/scripts/test-reviewed-thermos-catalog.mjs
+@@ -28,7 +28,7 @@ test("nine separate Thermos insulated drinking and food container parent choices
+   const match=search(maker.slug,p.name)[0];assert.equal(match.key,p.slug);assert.equal(match.id,null);assert.equal(match.category,"home");assert.equal(match.model,null);
+   assert.equal(officialProductSource(maker,match),null);assert.ok(!search("stanley",p.name).some(x=>x.key===p.slug));
+  }
+- assert.ok(!models.some(x=>x.brand===maker.slug));assert.equal(barcode.filter(x=>x.brand===maker.slug).length,13);assert.equal(thermosColors.length,13);
++ assert.ok(!models.some(x=>x.brand===maker.slug));assert.equal(barcode.filter(x=>x.brand===maker.slug).length,37);assert.equal(thermosColors.length,37);
+  assert.deepEqual(new Set(search(maker.slug,"Stainless King 16 oz").map(x=>x.name).slice(0,2)),new Set(expected.slice(0,2)));
+  assert.equal(search(maker.slug,"FUNtainer 10 oz Food Jar with Snack Top")[0].name,expected[8]);
+ });
+diff --git a/scripts/test-reviewed-thermos-color-barcode.mjs b/scripts/test-reviewed-thermos-color-barcode.mjs
+index 92accd0d6ed34385c5105fc4f120dbe328e356ce..508953fbd902013463758442323fd67745c7d65d 100644
+--- a/scripts/test-reviewed-thermos-color-barcode.mjs
++++ b/scripts/test-reviewed-thermos-color-barcode.mjs
+@@ -11,9 +11,9 @@ import {catalogTradeItemForms} from "../lib/catalogTradeItemCode.ts";
+ import {scanPreparedRetailJpeg} from "../lib/localRetailBarcodeJpeg.ts";
+ import {strip,synthetic,twoLabels} from "./fixtures/retail-barcode-jpeg.mjs";
+ const ready={enabled:true,allFourRead:true,liveState:"missing"};
+-test("13 exact manufacturer color codes are variant-only and remain unlinked parent choices",()=>{
++test("37 exact manufacturer color or design codes are variant-only and remain unlinked parent choices",()=>{
+  assert.deepEqual(rows,generateReviewedHomeDrinkwareBarcodeStarter());
+- assert.equal(roster.length,13);assert.equal(rows.filter(r=>r.brand==="thermos").length,13);
++ assert.equal(roster.length,37);assert.equal(rows.filter(r=>r.brand==="thermos").length,37);
+  for(const r of roster){
+   const p=doc.products.find(p=>p.slug===r.parent),v=p.variants.find(v=>v.slug===r.variant);
+   assert.equal(p.upc,undefined);assert.equal(p.gtin,undefined);assert.equal(p.modelNumber,undefined);
+@@ -41,3 +41,21 @@ test("distinct colors of one parent remain separate raster evidence and local re
+  for(const change of [{packageName:"wrong color"},{product:"thermos-stainless-king-24-oz-drink-bottle"},{brand:"libbey"}])assert.equal(reviewedHomeDrinkwareBarcodeFallback({...ready,code:a.upc,index:[{...row,...change}]}),null);
+  assert.equal(reviewedHomeDrinkwareBarcodeFallback({...ready,code:a.upc,index:[row,row]}),null);
+ });
++
++test("same color on different FUNtainer capacities or lid families does not collapse the identity",async()=>{
++ const bottles=roster.filter(r=>r.color==="Matte Black"&&r.parent.includes("funtainer"));
++ assert.equal(bottles.length,2);assert.equal(new Set(bottles.map(r=>r.parent)).size,2);
++ assert.notEqual(bottles[0].upc,bottles[1].upc);
++ for(const r of bottles){
++  assert.deepEqual(await scanPreparedRetailJpeg(synthetic(strip("0"+r.upc))),{printedCodes:["0"+r.upc]});
++  const pick=reviewedHomeDrinkwareBarcodeFallback({...ready,code:r.upc});assert.equal(pick.product.key,r.parent);
++  assert.equal(pick.product.localBarcodeVariant.name,"Matte Black");assert.equal(pick.product.id,null);
++  assert.equal(officialProductSource(pick.brand,pick.product),null);
++ }
++ const pattern=roster.find(r=>r.color==="Wavy Checkers Teal");
++ assert.ok(pattern);assert.equal(reviewedHomeDrinkwareBarcodeFallback({...ready,code:pattern.upc}).packageName,"Wavy Checkers Teal");
++ for(const raw of ["041205726128-A","041205751816-A","041205755104-A","041205745693-A"]){
++  assert.equal(reviewedHomeDrinkwareBarcodeFallback({...ready,code:raw}),null);
++  assert.equal(reviewedHomeDrinkwareBarcodeFallback({...ready,code:raw.slice(0,-2)}),null,"never strip a suffix to invent an exact code");
++ }
++});
