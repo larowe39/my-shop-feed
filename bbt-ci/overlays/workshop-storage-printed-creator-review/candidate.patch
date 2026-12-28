@@ -1,0 +1,86 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 15fabb85..ffbc09d6 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -406,6 +406,10 @@ const baseSuites = Object.freeze({
+   starterIdentityGuardChromium:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"maker-veto-starter-identity"},
+   webkitStarterIdentityGuardLegacy:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"maker-veto-starter-identity"},
+   webkitLogitechPeripheralCreatorViewerSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"peripheral-logitech-off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  gladiatorPrintedMakerCreatorOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"workshop-storage-gladiator",PENCHANT_SMOKE_WORKSHOP_STORAGE_PRINTED_MAKER:"on"},
++  gladiatorPrintedMakerCreatorOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"workshop-storage-gladiator",PENCHANT_SMOKE_WORKSHOP_STORAGE_PRINTED_MAKER:"off"},
++  webkitAkroMilsWeakMakerCreatorOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"workshop-storage-akro-mils",PENCHANT_SMOKE_WORKSHOP_STORAGE_PRINTED_MAKER:"on",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  webkitAkroMilsWeakMakerCreatorOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"workshop-storage-akro-mils",PENCHANT_SMOKE_WORKSHOP_STORAGE_PRINTED_MAKER:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   gladiatorWorkbenchCreatorOfficialSource:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"workshop-storage-gladiator-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"workshop-storage-source"},
+   webkitAkroMilsBinCreatorOfficialSource:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"workshop-storage-akro-mils-source",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"workshop-storage-source"},
+   gladiatorWorkbenchCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"workshop-storage-gladiator"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 1f9fddde..27965bc5 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -768,6 +768,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(partsCreatorJourney?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(partsCreatorJourney==="on"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_PARTS_BROWSE:"1"}:{})}:{}),
+       ...(vehicleCreatorJourney?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_VEHICLE_BROWSE:"1"}:{}),
+       ...((sharkMode||keurigCreatorJourney||coffeeEquipmentCreator)?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_HOME_BROWSE:"1"}:{}),
++      ...(process.env.PENCHANT_SMOKE_WORKSHOP_STORAGE_PRINTED_MAKER==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_WEAK_REVIEWED_MAKER_GUIDANCE:"1"}:{}),
+       ...(["workshop-storage-gladiator","workshop-storage-akro-mils","workshop-storage-gladiator-source","workshop-storage-akro-mils-source"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_WORKSHOP_BROWSE:"1"}:{}),
+       ...(["action-camera-printed-gopro-on","action-camera-printed-insta360-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_ACTION_CAMERA_PRINTED_PARENT_REVIEW:"1"}:{}),
+       ...(knownBrandMode==="tent-printed-on"?{EXPO_PUBLIC_PENCHANT_LOCAL_TENT_PRINTED_PARENT_REVIEW:"1"}:{}),
+@@ -19564,10 +19565,36 @@ test(discoveryPhotoRecovery
+         if(["workshop-storage-gladiator","workshop-storage-akro-mils","workshop-storage-gladiator-source","workshop-storage-akro-mils-source"].includes(knownBrandMode)){
+           const bench=knownBrandMode.includes("gladiator"),sourceOn=knownBrandMode.endsWith("-source"),maker=bench?"Gladiator":"Akro-Mils",model=bench?"4' Adjustable Height Hardwood Workbench":"ESD Bin 30210",alternate=bench?"6' Adjustable Height Hardwood Workbench":"AkroBins Plastic Storage Bin 30210";
+           const button=name=>page.getByRole("button",{name,exact:true}),denied=visibleText("No supported product label was recognized. Your photo and caption are unchanged.");
+-          const original=await labelBytes(bench?["GLADIATOR","WORKBENCH"]:["AKRO-MILS","30210"]);
+-          await pickPhoto(original,"fixture-workshop-storage.png");await denied.waitFor();
+-          assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);
+-          await brand.fill(maker);await button("Brand suggestion: "+maker).press("Enter");
++          const printedMode=process.env.PENCHANT_SMOKE_WORKSHOP_STORAGE_PRINTED_MAKER;
++          const printedOn=printedMode==="on",use=button("Use printed brand: "+maker),guide=visibleText("A printed brand name was not clear enough to confirm. Crop closer around the name or enter the brand yourself.");
++          const raster=async(lines,font)=>Buffer.from(await page.evaluate(({lines,font})=>{
++            const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";
++            lines.forEach((label,i)=>{let size=font;g.font="bold "+size+"px Arial";while(g.measureText(label).width>1590){size-=4;g.font="bold "+size+"px Arial";}g.fillText(label,850,210+i*150);});
++            return c.toDataURL("image/png").split(",")[1];
++          },{lines,font}),"base64");
++          if(printedMode){
++            await pickPhoto(await raster(bench?["GLADIATOR","WORKBENCH"]:["30210"],146),"fixture-ambiguous-workshop-maker.png");await denied.waitFor();
++            assert.equal(await use.count(),0);assert.equal(await guide.count(),0);assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),postTitle);
++            if(printedOn){
++              await pickPhoto(await raster(["AKRO MILS","GLADIATOR GARAGEWORKS"],126),"fixture-two-workshop-makers.png");
++              await denied.or(button("Choose printed brand: Akro-Mils")).first().waitFor();
++              assert.equal(await use.count(),0);assert.equal(await guide.count(),0);assert.equal(await button("Use label suggestion").count(),0);assert.equal(await brand.inputValue(),"");
++            }
++          }
++          const original=printedMode?await raster(bench?["GLADIATOR GARAGE WORKS","WORKBENCH"]:["AKRO-MILS"],bench?126:146):await labelBytes(bench?["GLADIATOR","WORKBENCH"]:["AKRO-MILS","30210"]);
++          await pickPhoto(original,"fixture-workshop-storage.png");
++          if(printedOn){await use.or(denied).first().waitFor();}else await denied.waitFor();
++          assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
++          if(printedOn&&await use.isVisible()){
++            await visibleText("Printed brand found: "+maker+". Choose the product yourself or leave it blank.").waitFor();
++            await use.press("Enter");assert.equal(await brand.inputValue(),maker);
++            console.log("Actual synthetic complete workshop maker explicitly confirmed:",maker);
++          }else{
++            if(printedOn){assert.ok(!bench,"measured strong Gladiator fixture must propose maker");await guide.waitFor();console.log("Actual synthetic weak workshop maker withheld; manually typed",maker);}
++            else {assert.equal(await use.count(),0);assert.equal(await guide.count(),0);}
++            await brand.fill(maker);await button("Brand suggestion: "+maker).press("Enter");
++          }
++          assert.equal(await button("Change selected product").count(),0);
+           const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});
+           await search.fill(bench?"30210":"4' Adjustable Height Hardwood Workbench");
+           await visibleText("No matching products for "+maker+". You can still post.").waitFor();
+diff --git a/scripts/test-reviewed-workshop-storage-parents.mjs b/scripts/test-reviewed-workshop-storage-parents.mjs
+index e5ded76a..96bf977a 100644
+--- a/scripts/test-reviewed-workshop-storage-parents.mjs
++++ b/scripts/test-reviewed-workshop-storage-parents.mjs
+@@ -116,3 +116,13 @@ import {spawnSync} from "node:child_process";
+   assert.equal(result.status,0,result.stderr);assert.deepEqual(JSON.parse(result.stdout),{enabled:flag==="1",physicalDeviceTested:false});
+  }
+ });
++
++
++test("explicit workshop printed maker UI fixtures isolate enabled and disabled browser lanes",async()=>{
++ const {environmentForCheck}=await import("./pilot-regressions.mjs"),{requiredCreatorJourneyEndpoint}=await import("./fixtures/canonical-mode-routing.mjs");
++ for(const [name,mode,flag,w] of [["gladiatorPrintedMakerCreatorOn","workshop-storage-gladiator","on",undefined],["gladiatorPrintedMakerCreatorOff","workshop-storage-gladiator","off",undefined],["webkitAkroMilsWeakMakerCreatorOn","workshop-storage-akro-mils","on","1"],["webkitAkroMilsWeakMakerCreatorOff","workshop-storage-akro-mils","off","1"]]){
++  const env=environmentForCheck({EXPO_PUBLIC_PENCHANT_LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW:"1",SUPABASE_ACCESS_TOKEN:"fixture-denied"},name);
++  assert.equal(env.PENCHANT_SMOKE_WORKSHOP_STORAGE_PRINTED_MAKER,flag);assert.equal(env.PENCHANT_SMOKE_KNOWN_PRINTED_BRAND,mode);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,w);
++  assert.equal(env.EXPO_PUBLIC_PENCHANT_LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW,undefined);assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode:mode}),mode);
++ }
++});

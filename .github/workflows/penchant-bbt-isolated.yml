@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Strong and weak workshop OCR Chromium
+          - group: Strong workbench maker on and off Chromium
             engine: chromium
-            mode: worker
-            suites: ""
-          - group: Strong and weak workshop OCR WebKit
+            mode: app
+            suites: "gladiatorPrintedMakerCreatorOn gladiatorPrintedMakerCreatorOff"
+          - group: Weak storage maker on and off WebKit
             engine: webkit
-            mode: worker
-            suites: ""
-          - group: Workshop maker weak guidance and identity policies
+            mode: app
+            suites: "webkitAkroMilsWeakMakerCreatorOn webkitAkroMilsWeakMakerCreatorOff"
+          - group: Workshop creator endpoint and proposal policies
             engine: none
             mode: policy
             suites: ""
@@ -41,11 +41,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 285 exact pinned synthetic source verifications
+      - name: Replay 286 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 524cfdeeeba3907da0b51591944e8731829eb8c1e57ca74f1c03fedfcd5f819a --count 285
+          python3 bbt-ci/replay/replay.py --sha256 dab4b551442fa3ab5263b54156e44e7f3315d1336b662824f7a72e96d7879bd0 --count 286
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -66,7 +66,7 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-reviewed-workshop-storage-parents.mjs scripts/test-local-known-printed-brand.mjs scripts/test-native-vision-label-policy.mjs scripts/test-local-web-label-input.mjs scripts/test-starter-product-identity-concern.mjs
+          node --test scripts/test-reviewed-workshop-storage-parents.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-local-known-printed-brand.mjs scripts/test-native-vision-label-policy.mjs
           npx --no-install tsc --noEmit
       - name: Verify actual printed action camera creator paths
         if: matrix.mode == 'app'
