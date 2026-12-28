@@ -1,0 +1,43 @@
+{
+  "sourceCommit": "bb88f6bb58b47e16616e3b5dec7f57548937f0b3",
+  "baseSource": "5482da438c18cd132eff0d02dfd20605935207d5",
+  "baseOverlaySha256": "fa4e2eda65f29b8f8bee2ade9766f6de92fae3c7367fc0858724bf27190ccca1",
+  "patchSha256": "97757ec798555f2d279ca2f6cf0f56fda12b651744c9b2c9a4295fa602d2c174",
+  "files": [
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "a87a640cdbb774d8c63fe471ed34fdfcd14e5f54c3705ddcf171a9c11ea210d2",
+      "afterSha256": "b4c3e763d586b56d1e08b335392822cbd11735b02822ee5261681dd3a1fc28c3"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "65e2307d5a0779397adbfec7909bcc850152c6b9934904bc2e2b67d23fe97e32",
+      "afterSha256": "69aa92b152b22a90fe1f8c09d3e8df1f594aefc63e2f0fd295103d0e1ecab70f"
+    },
+    {
+      "path": "scripts/staging/read-wera-ratchet-set-catalog-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "904daa635e82b8933af92ac26a293a4698fbc49aa8b8b0032cfa48a5bd2bb71b"
+    },
+    {
+      "path": "scripts/test-creator-label-related-photos.mjs",
+      "beforeSha256": "129e3fcf49f99211a8d0e12390f8625bdc45c6c8d12f2ddfe6b204e03e541987",
+      "afterSha256": "4dc9d3dd088d756d580964ac21fb59097db093541af94e021084b5f68f5f35d4"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "bcc6d77a2f75827a5c001e54e6e2b72cd66f4d8e329f8ce08169f2d7545fd5fe",
+      "afterSha256": "32b24560618adbc903aea28dba506a5c3fd8573f9c55e0886dfcc762d7c45570"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "bca88c713b7e0c7bfa98c50b416efcb06b02010f9a13366b6b78b69ec152ca2e",
+      "afterSha256": "f78564642e42c2836199eae6b2755b89026e0f9b0d624201bf7351d3059e61f6"
+    },
+    {
+      "path": "scripts/test-staging-wera-ratchet-set-catalog-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "c4e92dae69efdabb0cc3dafc3dc784f955d7a56bb925e1eaad1fea7bda65bbc6"
+    }
+  ]
+}

@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Wera source-confirmed creator returning viewer Chromium
+          - group: Wera exact related photos Chromium
             engine: chromium
             mode: app
-            suites: --suite creatorWeraSocketSourceViewer
-          - group: Wera source-disabled creator returning viewer WebKit
+            suites: --suite weraExactRelatedPhotos
+          - group: Wera exact related photos disabled WebKit
             engine: webkit
             mode: app
-            suites: --suite webkitCreatorWeraSocketSourceOff
-          - group: Wera source, exact creator labels and route policies
+            suites: --suite webkitWeraExactRelatedPhotosOff
+          - group: Wera related photo and aggregate read-only metadata policies
             engine: none
             mode: policy
             suites: ""
@@ -45,11 +45,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 236 exact pinned synthetic source verifications
+      - name: Replay 237 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 7347b6e20a9b06085b87db72fc5ae0b218945e3978d33eb00ad04e1f95973711 --count 236
+          python3 bbt-ci/replay/replay.py --sha256 da194f102b14dd35b469e3312081bfea08430f90b2ce0f4ef3b15a1da26c1994 --count 237
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -70,11 +70,11 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-reviewed-wera-ratchet-sets.mjs scripts/test-reviewed-socket-set-catalog.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs scripts/test-official-product-source.mjs
+          node --test scripts/test-creator-label-related-photos.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-staging-wera-ratchet-set-catalog-readiness.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-summarize-reviewed-parent-readiness.mjs
           node scripts/validate-catalog-data.js
           node scripts/reviewed-catalog-baseline.mjs --check
           npx --no-install tsc --noEmit
-      - name: Verify actual Wera creator publish, viewer category, saved recovery and optional source
+      - name: Verify actual Wera related photo group enabled and disabled
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
@@ -98,4 +98,4 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install expo export --platform ios --platform android --dump-sourcemap --output-dir "$RUNNER_TEMP/penchant-native"
-          node scripts/verify-native-export-sources.mjs "$RUNNER_TEMP/penchant-native" 'app/(tabs)/upload.tsx' lib/officialProductSource.ts lib/creatorTaggedFitnessBrowse.ts
+          node scripts/verify-native-export-sources.mjs "$RUNNER_TEMP/penchant-native" 'app/[id].tsx' lib/creatorLabelRelatedPhotos.ts lib/creatorTaggedFitnessBrowse.ts
