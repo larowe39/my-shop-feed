@@ -1,0 +1,228 @@
+diff --git a/catalog-data/electronics/fujifilm.json b/catalog-data/electronics/fujifilm.json
+index 6c7bff8..05b986c 100644
+--- a/catalog-data/electronics/fujifilm.json
++++ b/catalog-data/electronics/fujifilm.json
+@@ -64,7 +64,7 @@
+         "mirrorless"
+       ],
+       "modelNumber": "X-S20",
+-      "releaseYear": 2022,
++      "releaseYear": 2023,
+       "status": "active",
+       "aliases": [
+         "Fuji X-S20"
+diff --git a/docs/mirrorless-camera-parent-review.md b/docs/mirrorless-camera-parent-review.md
+new file mode 100644
+index 0000000..0081dff
+--- /dev/null
++++ b/docs/mirrorless-camera-parent-review.md
+@@ -0,0 +1,7 @@
++# Reviewed mirrorless camera parent metadata
++
++Six named existing Nikon and Fujifilm body parents were checked against the maker's US product pages on 2026-12-28. The specific Nikon commerce routes establish named model provenance only, not the selected kit or finish. The Fujifilm neutral model pages may be offered only after a manual exact product selection and explicit Add. None of these rows establishes a lens, kit, serial number, package, photo identity, price, variant or authenticity.
++
++The previous local X-S20 record gave 2022. Fujifilm's [May 24, 2023 announcement](https://www.fujifilm-x.com/global/news/introducing-fujifilm-x-s20/) confirms its launch in June 2023. The local parent metadata was corrected to 2023; this is not an inferred year for a photographed object.
++
++The separate read-only worksheet checks local parent metadata and taxonomy agreement only. It is tested with disposable synthetic records, not hosted Staging. A separate authorization is required for hosted checks.
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index d9a49ef..cd16464 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,7 +1,7 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "071e4896124484aeaf6dffff7f6366eb853b80ad0aa18790f2cb472f0df9c0f2",
++  "manifestSha256": "a7b99869dee70f613cae438fb5b0301723e50706d9bb10d4159c0c8f0d37d13e",
+   "starterSha256": "de08dcfe55e1e944dbf064774299104ac1d1b3b44aa60f8b7721971129ed8e23",
+   "manifest": {
+     "files": 278,
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index e51aff4..a206455 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -568,6 +568,10 @@ const baseSuites = Object.freeze({
+   creatorLabelWatchRelatedDisabled:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"watch-disabled",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorLabelFishingRelated:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"fishing",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorLabelFishingRelatedDisabled:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"fishing-disabled",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  mirrorlessExactRelatedPhotos:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"electronics-mirrorless",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  mirrorlessExactRelatedPhotosOff:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"electronics-mirrorless-disabled",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitMirrorlessExactRelatedPhotos:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"electronics-mirrorless",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  webkitMirrorlessExactRelatedPhotosOff:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"electronics-mirrorless-disabled",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   creatorLabelPhoneCaseRelated:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"electronics-case",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorLabelPhoneCaseRelatedOff:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"electronics-case-disabled",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitCreatorLabelPhoneCaseRelated:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"electronics-case",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/staging/read-mirrorless-camera-catalog-readiness.sql b/scripts/staging/read-mirrorless-camera-catalog-readiness.sql
+new file mode 100644
+index 0000000..bf4c7de
+--- /dev/null
++++ b/scripts/staging/read-mirrorless-camera-catalog-readiness.sql
+@@ -0,0 +1,57 @@
++-- Reviewed public manufacturer parent metadata only. Separate Staging
++-- authorization is required. No user, image, event or private photo data.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected(brand_slug,brand_name,product_slug,product_name,family_slug,family_name,model_number,release_year) as (
++ values
++ ('nikon','Nikon','nikon-z6-iii','Z6 III','z-series','Z Series',null::text,2024),
++ ('nikon','Nikon','nikon-z8','Z8','z-series','Z Series',null::text,2023),
++ ('nikon','Nikon','nikon-zf','Zf','z-series','Z Series','Zf',2023),
++ ('fujifilm','Fujifilm','fujifilm-x-t5','X-T5','x-series','X Series',null::text,2022),
++ ('fujifilm','Fujifilm','fujifilm-x-s20','X-S20','x-series','X Series','X-S20',2023),
++ ('fujifilm','Fujifilm','fujifilm-x-h2','X-H2','x-series','X Series','X-H2',2022)
++), inspection as (
++ select e.*,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++  (select count(*) from public.catalog_brands b where lower(trim(b.slug))=e.brand_slug or lower(trim(b.name))=lower(e.brand_name)) as maker_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++   where b.slug=e.brand_slug and regexp_replace(lower(p.name),'[^a-z0-9]','','g')=regexp_replace(lower(e.product_name),'[^a-z0-9]','','g')) as name_claims,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++   where b.slug=e.brand_slug and e.model_number is not null and upper(trim(p.model_number))=upper(e.model_number)) as model_claims,
++  (select count(*) from public.catalog_subcategories s join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++   join public.catalog_categories c on c.id=s.category_id where c.slug='electronics' and c.name='Electronics'
++   and s.slug='mirrorless' and s.name='Mirrorless' and root.slug='cameras' and root.name='Cameras'
++   and root.category_id=s.category_id and root.parent_subcategory_id is null) as path_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++   where p.slug=e.product_slug and b.slug=e.brand_slug and b.name=e.brand_name and p.name=e.product_name and p.model_number is not distinct from e.model_number and p.release_year=e.release_year) as exact_identity,
++  (select count(*) from public.catalog_product_families f join public.catalog_brands b on b.id=f.brand_id where b.slug=e.brand_slug and f.slug=e.family_slug) as family_count,
++  (select count(*) from public.catalog_products p join public.catalog_subcategories s on s.id=p.subcategory_id
++   join public.catalog_subcategories root on root.id=s.parent_subcategory_id join public.catalog_categories c on c.id=s.category_id
++   join public.catalog_product_families f on f.id=p.family_id where p.slug=e.product_slug and c.slug='electronics'
++   and c.name='Electronics' and s.slug='mirrorless' and s.name='Mirrorless'
++   and root.slug='cameras' and root.name='Cameras' and root.category_id=s.category_id and root.parent_subcategory_id is null
++   and f.brand_id=p.brand_id and f.slug=e.family_slug and f.name=e.family_name and f.subcategory_id=s.id) as exact_path_family,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug and p.status='active'
++   and p.upc is null and p.gtin is null and p.mpn is null
++   and not exists(select 1 from public.catalog_product_variants v where v.product_id=p.id)) as exact_parent
++ from expected e
++), outcomes as (
++ select product_slug,product_name,brand_slug,
++ case when slug_count=0 then 'missing-parent'
++      when slug_count<>1 or maker_count<>1 then 'ambiguous-identity'
++      when exact_identity<>1 then 'identity-mismatch'
++      when name_claims<>1 then 'name-collision'
++      when model_number is not null and model_claims<>1 then 'model-collision'
++      when path_count<>1 or family_count<>1 or exact_path_family<>1 then 'path-family-mismatch'
++      when exact_parent<>1 then 'unexpected-package-or-status'
++      else 'exact-parent' end as outcome
++ from inspection
++)
++select jsonb_build_object('scope','public mirrorless parent metadata only; not physical identity, serial, lens, kit, finish, availability or actual source visit',
++ 'expected_count',count(*),'exact_count',count(*) filter(where outcome='exact-parent'),
++ 'mirrorless_camera_parents_present',count(*)=6 and bool_and(outcome='exact-parent'),
++ 'apply_approved',false,'physical_device_tested',false,
++ 'rows',jsonb_agg(to_jsonb(outcomes) order by product_slug)) as mirrorless_camera_parent_readiness
++from outcomes;
++rollback;
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index de15785..a60aa65 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -934,7 +934,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(creatorLabelRelatedMode==="watch"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_WATCH_BROWSE:"1"}:{}),
+       ...(["camping","camping-fishing","camping-cooler","camping-cooler-fishing"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CAMPING_BROWSE:"1"}:{}),
+       ...(["fishing","camping-fishing","camping-cooler-fishing"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FISHING_BROWSE:"1"}:{}),
+-      ...(creatorLabelRelatedMode?{EXPO_PUBLIC_PENCHANT_PHOTO_FIRST_RELATED_WALL:"1",...(creatorLabelRelatedMode!=="off"&&!creatorLabelRelatedMode.endsWith("-disabled")?{EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_RELATED_WALL:"1"}:{}),...(["vehicle","private-vehicle"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_VEHICLE_BROWSE:"1"}:{}),...(["parts","private-parts"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_PARTS_BROWSE:"1"}:{}),...(["electronics","private-electronics","electronics-gestures","electronics-gesture-switch","electronics-case"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_ELECTRONICS_BROWSE:"1"}:{}),...(creatorLabelRelatedMode.startsWith("private")?{EXPO_PUBLIC_PENCHANT_REVIEWED_VIEWER_PHOTOS:"1"}:{}),...(["bags-related","bags-related-disabled"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_ACCESSORIES_BROWSE:"1"}:{}),...(["shoes-related","shoes-related-disabled"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_SHOES_BROWSE:"1"}:{})}:{}),
++      ...(creatorLabelRelatedMode?{EXPO_PUBLIC_PENCHANT_PHOTO_FIRST_RELATED_WALL:"1",...(creatorLabelRelatedMode!=="off"&&!creatorLabelRelatedMode.endsWith("-disabled")?{EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_RELATED_WALL:"1"}:{}),...(["vehicle","private-vehicle"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_VEHICLE_BROWSE:"1"}:{}),...(["parts","private-parts"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_PARTS_BROWSE:"1"}:{}),...(["electronics","private-electronics","electronics-gestures","electronics-gesture-switch","electronics-case","electronics-mirrorless","electronics-mirrorless-disabled"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_ELECTRONICS_BROWSE:"1"}:{}),...(creatorLabelRelatedMode.startsWith("private")?{EXPO_PUBLIC_PENCHANT_REVIEWED_VIEWER_PHOTOS:"1"}:{}),...(["bags-related","bags-related-disabled"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_ACCESSORIES_BROWSE:"1"}:{}),...(["shoes-related","shoes-related-disabled"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_SHOES_BROWSE:"1"}:{})}:{}),
+       ...(["on","return","gestures","cold"].includes(reviewedRelatedWallMode)?{EXPO_PUBLIC_PENCHANT_PHOTO_FIRST_RELATED_WALL:"1"}:{}),
+       ...(reviewedRelatedWallMode==="gestures"?{EXPO_PUBLIC_PENCHANT_RELATED_WALL_GESTURES:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_CREATOR_WALL_GESTURES==="1"?{EXPO_PUBLIC_PENCHANT_CREATOR_WALL_GESTURES:"1"}:{}),
+@@ -2676,10 +2676,10 @@ test(discoveryPhotoRecovery
+       return;
+     }
+     if(creatorLabelRelatedMode){
+-      const shoesRelated=creatorLabelRelatedMode.startsWith("shoes-related"),bagsRelated=creatorLabelRelatedMode.startsWith("bags-related"),hueRelated=creatorLabelRelatedMode.startsWith("hue-related"),goveeRelated=creatorLabelRelatedMode.startsWith("govee-related"),lightingRelated=hueRelated||goveeRelated,sharkRelated=creatorLabelRelatedMode.startsWith("shark-related"),bissellRelated=creatorLabelRelatedMode.startsWith("bissell-related"),ironmasterRelated=creatorLabelRelatedMode.startsWith("ironmaster-related"),skincareRelated=creatorLabelRelatedMode.startsWith("skincare-related"),ordinaryRelated=creatorLabelRelatedMode.startsWith("ordinary-related"),caseMode=creatorLabelRelatedMode.includes("electronics-case"),cooler=creatorLabelRelatedMode.includes("cooler"),camping=creatorLabelRelatedMode.includes("camping"),fragrance=creatorLabelRelatedMode.includes("fragrance"),watch=creatorLabelRelatedMode.includes("watch"),fishing=creatorLabelRelatedMode.includes("fishing"),electronics=creatorLabelRelatedMode.includes("electronics"),vehicle=creatorLabelRelatedMode.includes("vehicle"),parts=creatorLabelRelatedMode.includes("parts"),on=creatorLabelRelatedMode!=="off"&&creatorLabelRelatedMode!=="parts-off"&&creatorLabelRelatedMode!=="camping-off"&&creatorLabelRelatedMode!=="camping-cooler-off"&&creatorLabelRelatedMode!=="bags-related-no-category"&&creatorLabelRelatedMode!=="shoes-related-no-category"&&!creatorLabelRelatedMode.endsWith("-disabled"),privateAnchor=creatorLabelRelatedMode.startsWith("private"),refreshCase=creatorLabelRelatedMode==="private-refresh",id=n=>"93400000-0000-4000-8000-"+String(n).padStart(12,"0");
++      const shoesRelated=creatorLabelRelatedMode.startsWith("shoes-related"),bagsRelated=creatorLabelRelatedMode.startsWith("bags-related"),hueRelated=creatorLabelRelatedMode.startsWith("hue-related"),goveeRelated=creatorLabelRelatedMode.startsWith("govee-related"),lightingRelated=hueRelated||goveeRelated,sharkRelated=creatorLabelRelatedMode.startsWith("shark-related"),bissellRelated=creatorLabelRelatedMode.startsWith("bissell-related"),ironmasterRelated=creatorLabelRelatedMode.startsWith("ironmaster-related"),skincareRelated=creatorLabelRelatedMode.startsWith("skincare-related"),ordinaryRelated=creatorLabelRelatedMode.startsWith("ordinary-related"),caseMode=creatorLabelRelatedMode.includes("electronics-case"),mirrorlessRelated=creatorLabelRelatedMode.includes("electronics-mirrorless"),cooler=creatorLabelRelatedMode.includes("cooler"),camping=creatorLabelRelatedMode.includes("camping"),fragrance=creatorLabelRelatedMode.includes("fragrance"),watch=creatorLabelRelatedMode.includes("watch"),fishing=creatorLabelRelatedMode.includes("fishing"),electronics=creatorLabelRelatedMode.includes("electronics"),vehicle=creatorLabelRelatedMode.includes("vehicle"),parts=creatorLabelRelatedMode.includes("parts"),on=creatorLabelRelatedMode!=="off"&&creatorLabelRelatedMode!=="parts-off"&&creatorLabelRelatedMode!=="camping-off"&&creatorLabelRelatedMode!=="camping-cooler-off"&&creatorLabelRelatedMode!=="bags-related-no-category"&&creatorLabelRelatedMode!=="shoes-related-no-category"&&!creatorLabelRelatedMode.endsWith("-disabled"),privateAnchor=creatorLabelRelatedMode.startsWith("private"),refreshCase=creatorLabelRelatedMode==="private-refresh",id=n=>"93400000-0000-4000-8000-"+String(n).padStart(12,"0");
+       let gatewayReads=0,entered,release,refreshGate=null,changed=false;const enteredPromise=new Promise(r=>entered=r),hold=new Promise(r=>release=r);
+-      const row=(n,title,extra={})=>({id:id(n),title,category:shoesRelated?"shoes":bagsRelated?"accessories":lightingRelated||sharkRelated||bissellRelated?"home":ironmasterRelated?"fitness":skincareRelated||ordinaryRelated?"beauty":fragrance?"beauty":watch?"watches":camping||fishing?"outdoors":electronics?"electronics":vehicle||parts?"automotive":"food-drink",brand:shoesRelated?"Red Wing":bagsRelated?"Peak Design":hueRelated?"Philips Hue":goveeRelated?"Govee":sharkRelated?"Shark":bissellRelated?"BISSELL":ironmasterRelated?"Ironmaster":skincareRelated?"CeraVe":ordinaryRelated?"The Ordinary":fragrance?"Le Labo":watch?"Citizen":camping?"YETI":fishing?"Shimano":caseMode?"OtterBox":electronics?"Sony":vehicle?"Harley-Davidson":parts?"Michelin":"Red Bull",product_label:shoesRelated?"Iron Ranger 8111":bagsRelated?"Travel Backpack":hueRelated?"Play Gradient Lightstrip 55 inch":goveeRelated?"RGBIC LED Strip Light 100 ft H617F":sharkRelated?"Navigator Deluxe Upright Vacuum NV360":bissellRelated?"CleanView Compact Turbo Upright Vacuum 3437F":ironmasterRelated?"Quick-Lock Adjustable Dumbbell System 75 lb Set":skincareRelated?"Hydrating Facial Cleanser":ordinaryRelated?"Hyaluronic Acid 2% + B5 (with Ceramides)":fragrance?"Santal 33 Eau de Parfum":watch?"Promaster Tough BN0211-50E":cooler?"Tundra 45 Hard Cooler":camping?"Rambler 20 oz Stackable Cup":fishing?"Stradic FM":caseMode?"iPhone 17 Commuter Series Case":electronics?"WH-1000XM6":vehicle?"Street Glide":parts?"Road 6":"Red Bull Energy Drink",price:null,url:null,image_url:origin+"/creator-related-photo-"+n+".png",user_id:sellerId,created_at:"2026-12-24T00:00:00Z",catalog_product_id:null,catalog_variant_id:null,product_moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
+-      const anchor=row(1,"Fixture anchor photo",privateAnchor?{image_url:stagingPath(otherOwner),user_id:otherOwner}:{}),same=row(2,"Exact public sibling",{user_id:otherOwner}),same2=row(3,"Another exact public sibling"),wrong=row(4,"Different parent public photo",{product_label:shoesRelated?"Iron Ranger 8085":bagsRelated?"Everyday Backpack":hueRelated?"Play Gradient Lightstrip 65 inch":goveeRelated?"RGBIC LED Strip Light 131.2 ft H617G":sharkRelated?"Detect Upright Vacuum LA492":bissellRelated?"CleanView Compact Upright Vacuum 3508":ironmasterRelated?"Quick-Lock Adjustable Dumbbell System 45 lb Set":skincareRelated?"Foaming Facial Cleanser":ordinaryRelated?"Niacinamide 10% + Zinc 1% Serum":fragrance?"Bergamote 22 Eau de Parfum":watch?"Tsuyosa NJ0150-56E":cooler?"Tundra 65 Hard Cooler":camping?"Rambler 20 oz Tumbler":fishing?"Vanford FA":caseMode?"iPhone 17 Symmetry Series Case":electronics?"WH-1000XM5":vehicle?"Road Glide":parts?"Road 6 GT":"Red Bull Sugarfree"}),wrongMaker=row(5,"Wrong maker photo",{brand:shoesRelated?"Vans":bagsRelated?"Timbuk2":hueRelated?"Philips Norelco":goveeRelated?"Philips Hue":sharkRelated?"Dyson":bissellRelated?"Shark":ironmasterRelated?"PowerBlock":skincareRelated?"Aesop":ordinaryRelated?"CeraVe":fragrance?"Jo Malone London":watch?"Rolex":camping?"STANLEY":fishing?"Daiwa":caseMode?"Apple":electronics?"JBL":vehicle?"Indian Motorcycle":parts?"Other tire maker":"Monster Energy"}),linked=row(6,"Linked public photo",{catalog_product_id:id(19)}),unknown=row(7,"Unconfirmed public label",{product_label:null});
++      const row=(n,title,extra={})=>({id:id(n),title,category:shoesRelated?"shoes":bagsRelated?"accessories":lightingRelated||sharkRelated||bissellRelated?"home":ironmasterRelated?"fitness":skincareRelated||ordinaryRelated?"beauty":fragrance?"beauty":watch?"watches":camping||fishing?"outdoors":electronics?"electronics":vehicle||parts?"automotive":"food-drink",brand:shoesRelated?"Red Wing":bagsRelated?"Peak Design":hueRelated?"Philips Hue":goveeRelated?"Govee":sharkRelated?"Shark":bissellRelated?"BISSELL":ironmasterRelated?"Ironmaster":skincareRelated?"CeraVe":ordinaryRelated?"The Ordinary":fragrance?"Le Labo":watch?"Citizen":camping?"YETI":fishing?"Shimano":caseMode?"OtterBox":mirrorlessRelated?"Fujifilm":electronics?"Sony":vehicle?"Harley-Davidson":parts?"Michelin":"Red Bull",product_label:shoesRelated?"Iron Ranger 8111":bagsRelated?"Travel Backpack":hueRelated?"Play Gradient Lightstrip 55 inch":goveeRelated?"RGBIC LED Strip Light 100 ft H617F":sharkRelated?"Navigator Deluxe Upright Vacuum NV360":bissellRelated?"CleanView Compact Turbo Upright Vacuum 3437F":ironmasterRelated?"Quick-Lock Adjustable Dumbbell System 75 lb Set":skincareRelated?"Hydrating Facial Cleanser":ordinaryRelated?"Hyaluronic Acid 2% + B5 (with Ceramides)":fragrance?"Santal 33 Eau de Parfum":watch?"Promaster Tough BN0211-50E":cooler?"Tundra 45 Hard Cooler":camping?"Rambler 20 oz Stackable Cup":fishing?"Stradic FM":caseMode?"iPhone 17 Commuter Series Case":mirrorlessRelated?"X-S20":electronics?"WH-1000XM6":vehicle?"Street Glide":parts?"Road 6":"Red Bull Energy Drink",price:null,url:null,image_url:origin+"/creator-related-photo-"+n+".png",user_id:sellerId,created_at:"2026-12-24T00:00:00Z",catalog_product_id:null,catalog_variant_id:null,product_moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++      const anchor=row(1,"Fixture anchor photo",privateAnchor?{image_url:stagingPath(otherOwner),user_id:otherOwner}:{}),same=row(2,"Exact public sibling",{user_id:otherOwner}),same2=row(3,"Another exact public sibling"),wrong=row(4,"Different parent public photo",{product_label:shoesRelated?"Iron Ranger 8085":bagsRelated?"Everyday Backpack":hueRelated?"Play Gradient Lightstrip 65 inch":goveeRelated?"RGBIC LED Strip Light 131.2 ft H617G":sharkRelated?"Detect Upright Vacuum LA492":bissellRelated?"CleanView Compact Upright Vacuum 3508":ironmasterRelated?"Quick-Lock Adjustable Dumbbell System 45 lb Set":skincareRelated?"Foaming Facial Cleanser":ordinaryRelated?"Niacinamide 10% + Zinc 1% Serum":fragrance?"Bergamote 22 Eau de Parfum":watch?"Tsuyosa NJ0150-56E":cooler?"Tundra 65 Hard Cooler":camping?"Rambler 20 oz Tumbler":fishing?"Vanford FA":caseMode?"iPhone 17 Symmetry Series Case":mirrorlessRelated?"X-H2":electronics?"WH-1000XM5":vehicle?"Road Glide":parts?"Road 6 GT":"Red Bull Sugarfree"}),wrongMaker=row(5,"Wrong maker photo",{brand:shoesRelated?"Vans":bagsRelated?"Timbuk2":hueRelated?"Philips Norelco":goveeRelated?"Philips Hue":sharkRelated?"Dyson":bissellRelated?"Shark":ironmasterRelated?"PowerBlock":skincareRelated?"Aesop":ordinaryRelated?"CeraVe":fragrance?"Jo Malone London":watch?"Rolex":camping?"STANLEY":fishing?"Daiwa":caseMode?"Apple":mirrorlessRelated?"Nikon":electronics?"JBL":vehicle?"Indian Motorcycle":parts?"Other tire maker":"Monster Energy"}),linked=row(6,"Linked public photo",{catalog_product_id:id(19)}),unknown=row(7,"Unconfirmed public label",{product_label:null});
+       const sameUri=row(8,"Duplicated sibling image",{image_url:same.image_url}),privateOther=row(9,"Private sibling",{user_id:otherOwner,image_url:stagingPath(otherOwner).replace("-a1.png","-a2.png")});
+       const hidden=row(10,"Hidden sibling",{product_moderation:{product_id:id(10),status:"hidden",is_hidden:true,is_blurred:false}});
+       const identityCase=creatorLabelRelatedMode.startsWith("identity");
+@@ -2690,6 +2690,7 @@ test(discoveryPhotoRecovery
+       const signed=row(24,"Signed sibling must not be loaded",{image_url:origin+"/storage/v1/object/sign/product-images/private.png?token=synthetic-fixture"});
+       const coolerNegatives=cooler?[row(25,"Legacy partial cooler",{product_label:"Tundra 45"}),row(26,"Unreviewed cooler color",{product_label:"Tundra 45 Hard Cooler White"}),row(27,"Different equipment drinkware",{product_label:"Rambler 20 oz Tumbler"}),row(28,"Different department fishing",{brand:"Shimano",product_label:"Stradic FM"})]:[];
+       const caseNegatives=caseMode?[row(25,"Unconfirmed phone model",{product_label:"iPhone 17 Pro Commuter Series Case"}),row(26,"Unreviewed case color",{product_label:"iPhone 17 Commuter Series Case Black"}),row(27,"Direct phone photo",{brand:"Apple",product_label:"iPhone 17"}),row(28,"Bare case line",{product_label:"Commuter Series"})]:[];
++      const cameraNegatives=mirrorlessRelated?[row(25,"Unknown fixed lens parent",{product_label:"X100VI"}),row(26,"Unreviewed camera kit",{product_label:"X-S20 with XF16-50 lens"}),row(27,"Different mirrorless parent",{brand:"Nikon",product_label:"Z8"}),row(28,"Partial camera parent",{product_label:"X-S"})]:[];
+       const sharkNegatives=ordinaryRelated?[row(25,"Legacy formula",{product_label:"Hyaluronic Acid 2% + B5 (Original Formulation)"}),row(26,"Unreviewed size",{product_label:"Hyaluronic Acid 2% + B5 (with Ceramides) 30 ml"}),row(27,"Partial formula",{product_label:"Hyaluronic Acid 2% + B5"}),row(28,"Wrong skincare maker",{brand:"CeraVe"})]:skincareRelated?[row(25,"Partial skincare label",{product_label:"Hydrating"}),row(26,"Unreviewed size",{product_label:"Hydrating Facial Cleanser 12 fl oz"}),row(27,"Fragrance in different lane",{brand:"Le Labo",product_label:"Santal 33 Eau de Parfum"}),row(28,"Conflicting maker label",{brand:"Aesop"})]:ironmasterRelated?[row(25,"Generic adjustable weights",{product_label:"Quick-Lock Adjustable Dumbbell System"}),row(26,"Unreviewed attached stand",{product_label:"Quick-Lock Adjustable Dumbbell System 75 lb Set with stand"}),row(27,"Other free weight parent",{product_label:"Quick-Lock Adjustable Kettlebell Handle 22.5 lb"}),row(28,"Conflicting maker label",{brand:"PowerBlock"})]:bissellRelated?[row(25,"Bare vacuum model",{product_label:"3437F"}),row(26,"Unreviewed vacuum color",{product_label:"CleanView Compact Turbo Upright Vacuum 3437F Black"}),row(27,"Wrong vacuum parent",{product_label:"CleanView Rewind Upright Vacuum Cleaner 3534"}),row(28,"Conflicting maker label",{brand:"Shark"})]:sharkRelated?[row(25,"Bare vacuum model",{product_label:"NV360"}),row(26,"Unreviewed vacuum color",{product_label:"Navigator Deluxe Upright Vacuum NV360 Black"}),row(27,"Robot vacuum sibling",{product_label:"Navigator Self-Emptying Robot Vacuum RV2120AE"}),row(28,"Conflicting maker label",{brand:"Dyson"})]:[];
+       const lightingNegatives=lightingRelated?[row(25,"Partial lighting parent",{product_label:hueRelated?"Play Gradient Lightstrip":"RGBIC LED Strip Light"}),row(26,"Unreviewed lighting finish",{product_label:hueRelated?"Play Gradient Lightstrip 55 inch White":"RGBIC LED Strip Light 100 ft H617F White"}),row(27,"Different lighting leaf",{product_label:hueRelated?"Signe Gradient Table Lamp":"Table Lamp 2 H6022"}),row(28,"Different lighting maker",{brand:hueRelated?"Govee":"Philips Hue"})]:[];
+       const shoeNegatives=shoesRelated?[row(29,"Unreviewed shoe size",{product_label:"Iron Ranger 8111 10D"}),row(30,"Unreviewed shoe width",{product_label:"Iron Ranger 8111 Wide"}),row(31,"Reviewed other footwear leaf",{brand:"Vans",product_label:"Old Skool"}),privateOther]:[];
+@@ -2699,12 +2700,12 @@ test(discoveryPhotoRecovery
+       // the same fixture bytes locally; never materialize withheld media.
+       if(shoesRelated)for(const n of [29,30,31])await writeFile(join(dist,"creator-related-photo-"+n+".png"),fixtureAvatarPng);
+       // Approved public alternate labels may load in the ordinary related wall during teardown; only fixture bytes, never hidden/private media.
+-      if(ironmasterRelated||skincareRelated||ordinaryRelated)for(const n of [25,26,27,28])await writeFile(join(dist,"creator-related-photo-"+n+".png"),fixtureAvatarPng);
++      if(ironmasterRelated||skincareRelated||ordinaryRelated||mirrorlessRelated)for(const n of [25,26,27,28])await writeFile(join(dist,"creator-related-photo-"+n+".png"),fixtureAvatarPng);
+       const bagNegatives=bagsRelated?[row(25,"Unreviewed bag capacity",{product_label:"Travel Backpack 53L"}),row(26,"Wrong bag finish",{product_label:"Travel Backpack Black"}),row(27,"Generic backpack",{product_label:"Backpack"}),privateOther]:[];
+       const additions=identityCase?[collision,collision2,mismatch,signed]:[];
+       let detailBadReads=0,checkingDetail=identityCase;
+       if(identityCase)await page.route(u=>u.origin===origin&&u.pathname==="/storage/v1/object/sign/product-images/private.png",r=>{if(checkingDetail)detailBadReads++;return r.fulfill({contentType:"image/png",body:fixtureAvatarPng});});
+-      const posts=[anchor,same,same2,wrong,wrongMaker,linked,unknown,sameUri,...(privateAnchor?[privateOther]:[]),hidden,...additions,...coolerNegatives,...caseNegatives,...sharkNegatives,...lightingNegatives,...bagNegatives,...shoeNegatives];
++      const posts=[anchor,same,same2,wrong,wrongMaker,linked,unknown,sameUri,...(privateAnchor?[privateOther]:[]),hidden,...additions,...coolerNegatives,...caseNegatives,...cameraNegatives,...sharkNegatives,...lightingNegatives,...bagNegatives,...shoeNegatives];
+       let pickerMediaGate=null;
+       await page.route(u=>u.origin===origin&&u.pathname.startsWith("/creator-related-photo-"),async r=>{
+         if(identityCase&&checkingDetail&&[collision.image_url,collision2.image_url,mismatch.image_url].includes(r.request().url()))detailBadReads++;
+@@ -2835,7 +2836,7 @@ test(discoveryPhotoRecovery
+         assert.equal(likes,1);assert.equal(state.saveWrites+state.shopClicks,0);assert.deepEqual(failures,[]);return;
+       }
+ 
+-      for(const excluded of [wrong,wrongMaker,linked,unknown,sameUri,privateOther,hidden,...coolerNegatives,...caseNegatives,...sharkNegatives,...lightingNegatives,...bagNegatives,...shoeNegatives])assert.equal(await tile(excluded.title,exact).count(),0,excluded.title);
++      for(const excluded of [wrong,wrongMaker,linked,unknown,sameUri,privateOther,hidden,...coolerNegatives,...caseNegatives,...cameraNegatives,...sharkNegatives,...lightingNegatives,...bagNegatives,...shoeNegatives])assert.equal(await tile(excluded.title,exact).count(),0,excluded.title);
+       assert.equal(await tile(same.title).count(),1);assert.ok(await exact.getByText("Names supplied by creators, not verified product matches.",{exact:true}).isVisible());
+       if(privateAnchor){
+         const before=gatewayReads;
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index cfd12a5..d7ab6e0 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1462,3 +1462,10 @@ test("mirrorless camera creator journey tests separate source flags and engines"
+   assert.equal(env.PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY,"1");
+  }
+ });
++
++test("mirrorless related photo wall fixture isolates account, browser and related gate",()=>{
++ for(const [name,mode,w] of [["mirrorlessExactRelatedPhotos","electronics-mirrorless",undefined],["mirrorlessExactRelatedPhotosOff","electronics-mirrorless-disabled",undefined],["webkitMirrorlessExactRelatedPhotos","electronics-mirrorless","1"],["webkitMirrorlessExactRelatedPhotosOff","electronics-mirrorless-disabled","1"]]){
++  const env=environmentForCheck({SUPABASE_ACCESS_TOKEN:"fixture-forbidden",EXPO_PUBLIC_SUPABASE_URL:"not-for-tests"},name);
++  assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);assert.equal(env.PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL,mode);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,w);
++ }
++});
+diff --git a/scripts/test-staging-mirrorless-camera-readiness.mjs b/scripts/test-staging-mirrorless-camera-readiness.mjs
+new file mode 100644
+index 0000000..7ae72d2
+--- /dev/null
++++ b/scripts/test-staging-mirrorless-camera-readiness.mjs
+@@ -0,0 +1,31 @@
++import {test} from "node:test";import assert from "node:assert/strict";import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++import nikon from "../catalog-data/electronics/nikon.json" with {type:"json"};
++import fujifilm from "../catalog-data/electronics/fujifilm.json" with {type:"json"};
++const names=new Set(["nikon-z6-iii","nikon-z8","nikon-zf","fujifilm-x-t5","fujifilm-x-s20","fujifilm-x-h2"]);
++const docs=[nikon,fujifilm],rows=docs.flatMap((d,index)=>d.products.filter(p=>names.has(p.slug)).map(p=>({d,p,brandId:index+1})));
++const sql=readFileSync(new URL("./staging/read-mirrorless-camera-catalog-readiness.sql",import.meta.url),"utf8");
++test("six exact read-only mirrorless parents reject ambiguous maker/model, taxonomy, status and variant drift",async t=>{
++ const db=new PGlite();t.after(()=>db.close());
++ assert.match(sql,/begin transaction read only;/i);assert.match(sql,/rollback;\s*$/i);
++ assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);
++ assert.doesNotMatch(sql,/public\.(?:products|profiles|user_events|feedback_ledger|listing_photos)\b/);
++ assert.equal(rows.length,6);assert.equal(rows.find(x=>x.p.slug==="fujifilm-x-s20").p.releaseYear,2023);
++ for(const {d,p} of rows)for(const v of [p.slug,p.name,d.brand.name])assert.ok(sql.includes("'"+v+"'"));
++ await db.exec("create table catalog_categories(id int primary key,slug text,name text);create table catalog_subcategories(id int primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id int primary key,slug text,name text);create table catalog_product_families(id int primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id int primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id int primary key,product_id int,slug text,upc text,gtin text);insert into catalog_categories values(1,'electronics','Electronics');insert into catalog_subcategories values(1,1,null,'cameras','Cameras'),(2,1,1,'mirrorless','Mirrorless'),(3,1,1,'dslr','DSLR');insert into catalog_brands values(1,'nikon','Nikon'),(2,'fujifilm','Fujifilm');insert into catalog_product_families values(1,1,2,'z-series','Z Series'),(2,2,2,'x-series','X Series');");
++ const read=async()=>{const q=(await db.exec(sql)).flatMap(x=>x.rows??[]);assert.equal(q.length,1);return q[0].mirrorless_camera_parent_readiness;};
++ let r=await read();assert.deepEqual([r.expected_count,r.exact_count],[6,0]);
++ for(const [i,{p,brandId}] of rows.entries())await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,model_number,status,release_year) values($1,$2,$3,$4,2,$4,$5,'active',$6)",[i+1,p.slug,p.name,brandId,p.modelNumber??null,p.releaseYear]);
++ r=await read();assert.deepEqual([r.expected_count,r.exact_count,r.mirrorless_camera_parents_present,r.apply_approved,r.physical_device_tested],[6,6,true,false,false]);
++ assert.ok(r.rows.every(x=>Object.keys(x).sort().join(",")==="brand_slug,outcome,product_name,product_slug"));
++ const outcome=k=>r.rows.find(x=>x.product_slug===k).outcome;
++ await db.exec("update catalog_products set model_number='fixture-guessed' where slug='nikon-z6-iii';update catalog_products set subcategory_id=3 where slug='nikon-z8';insert into catalog_product_variants values(1,3,'fixture-kit',null,null);update catalog_products set status='inactive' where slug='fujifilm-x-t5';update catalog_products set release_year=2022 where slug='fujifilm-x-s20';delete from catalog_products where slug='fujifilm-x-h2';");
++ r=await read();assert.equal(r.exact_count,0);assert.deepEqual(rows.map(({p})=>outcome(p.slug)),["identity-mismatch","path-family-mismatch","unexpected-package-or-status","unexpected-package-or-status","identity-mismatch","missing-parent"]);
++ assert.doesNotMatch(JSON.stringify(r),/fixture-guessed|fixture-kit/);
++ await db.exec("update catalog_products set model_number=null where slug='nikon-z6-iii';update catalog_products set subcategory_id=2 where slug='nikon-z8';delete from catalog_product_variants;update catalog_products set status='active' where slug='fujifilm-x-t5';update catalog_products set release_year=2023 where slug='fujifilm-x-s20';insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,model_number,status,release_year) values(6,'fujifilm-x-h2','X-H2',2,2,2,'X-H2','active',2022);");
++ r=await read();assert.equal(r.exact_count,6);
++ await db.exec("insert into catalog_brands values(3,'nikon-alt','NIKON')");r=await read();assert.equal(r.exact_count,3);assert.equal(outcome('nikon-z8'),'ambiguous-identity');
++ await db.exec("delete from catalog_brands where id=3;insert into catalog_products(id,slug,name,brand_id,status) values(8,'fixture-name','Z 8',1,'active');insert into catalog_products(id,slug,name,brand_id,model_number,status) values(9,'fixture-model','Fixture name',2,' x-s20 ','active');");
++ r=await read();assert.equal(outcome('nikon-z8'),'name-collision');assert.equal(outcome('fujifilm-x-s20'),'model-collision');assert.equal(r.exact_count,4);
++ await db.exec("delete from catalog_products where id in (8,9);insert into catalog_subcategories values(4,1,1,'mirrorless','Mirrorless');");r=await read();assert.equal(r.exact_count,0);
++});

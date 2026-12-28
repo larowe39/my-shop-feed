@@ -1,0 +1,48 @@
+{
+  "sourceCommit": "5e76bee85828c9b4f12e0814d51b7212255611f8",
+  "baseSource": "5be4be01e510e67e1075cafd0f7b45433cb1a0d8",
+  "baseOverlaySha256": "29dc524ca5a16c3323f1dde13aedcaf59d1777b03815fab3c621116d71a836e6",
+  "patchSha256": "8975564372090342fc5d476bbe43ffe90da17c515518bd55a8ed9de980eab3fb",
+  "files": [
+    {
+      "path": "catalog-data/electronics/fujifilm.json",
+      "beforeSha256": "96f07d94aaf9c338f94213361309448e4402a81f4369a061fe186c515fda5c35",
+      "afterSha256": "a87829cbd281160438c06e75d82a450637ba8aa6b816d00b436ea6c4630f420d"
+    },
+    {
+      "path": "docs/mirrorless-camera-parent-review.md",
+      "beforeSha256": null,
+      "afterSha256": "e18f7882e839617e8db9d5c9779fc689bfab95a001ec2ba9aa5d2a362e4bed91"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "6d6a60d66f3f97a2c5a99c4218a47e02fe7030110237a3add4832d486eed4432",
+      "afterSha256": "7afea84e81f344bfe516f9dd8457067301d485fde975b1c6f62775f2b55deab7"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "76a9a274bdb2e7ab29fcff124807a882fd83f0c0c1548c16ff0b175e5e24a297",
+      "afterSha256": "12f7f0acfd04368b1fe8d0b3fc6d5371636bcef4636b6cdad253eb1c0a73f2e4"
+    },
+    {
+      "path": "scripts/staging/read-mirrorless-camera-catalog-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "f3220f4cca1be87f765b7090f5ed5c4f28807c561f1f3413084877ab355007c3"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "cd6c7d9c415af1d75aff4c58188e0f50fe145d45fea1c019de61260ede57b43e",
+      "afterSha256": "9cd26e63821f089191034620508c221c8a4b1ed1841b4bad8cb51ee399667b92"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "385de0a60582566a0471805a2e6fb7eb7f0cfa194da20f9d78f7ecc933e0076e",
+      "afterSha256": "e342b6bb22b1f274a9d40c6b46ae4916b62abdf07a876557ac730995da08bf04"
+    },
+    {
+      "path": "scripts/test-staging-mirrorless-camera-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "e5c8e20613d7cc41fb46fe7c2dccf4d7269ba7fc7d92b6725ade4ccc7b886713"
+    }
+  ]
+}
