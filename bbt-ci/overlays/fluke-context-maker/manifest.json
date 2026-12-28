@@ -1,0 +1,53 @@
+{
+  "sourceCommit": "2a29ca838a6da663d7f6e4dd7693d7d09f119746",
+  "baseSource": "5d507cd89b51ce9914f24c1d4baf764daef105f7",
+  "baseOverlaySha256": "31c1da2f0ad69bb1db3e625d465eac9aa7bf3b512c82637f9319c1f622323109",
+  "patchSha256": "dcf7c9b5c25af3873fb195925b491e8e226379eb6840f910207c6b3f37766ca2",
+  "files": [
+    {
+      "path": "docs/reviewed-fluke-multimeter-parents.md",
+      "beforeSha256": "877b47e971373db50b146b5a1ad04526f9e875c7149e39ac89cc14ab25a90243",
+      "afterSha256": "6d01d1ea4539148f63e6031df7fbee56671b03f7770a1be22c2a01a39071265b"
+    },
+    {
+      "path": "lib/localKnownPrintedBrand.ts",
+      "beforeSha256": "cd91b958736d7d7ea733cff6c2e7bfe50fb613c2094feb2c084eadf4a8bbe3f6",
+      "afterSha256": "6e525f01721baa63624a14d7361268ea41d69ba18b321c57cf04b3b5c8a0b342"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "1a5ad5323b568cade96150acfe57c70596f385f8451d55c506b9c251095286bc",
+      "afterSha256": "4ea5c4654ecb6d259ed1bf0c070d702263ea1f0ccd89d80b6bf45c547f338335"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "feed1a2549fa71959335dcd0475f7a74521e793185a91a951094311286051509",
+      "afterSha256": "7a8c221e5acd078fdd7608e69ecd81c68ff409db14a77e31a926a39666c38c27"
+    },
+    {
+      "path": "scripts/test-browser-fluke-meter-maker.mjs",
+      "beforeSha256": null,
+      "afterSha256": "19b477e7920f2904fca562d46d651ad8a2b33eb92b8effa06e6df35ec2eb917d"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "2e70c1e6f49c7df0401dfd8a0caf4b33ba64068b75d9b0ccc860ba39511f096f",
+      "afterSha256": "611b31b3ce46177689f8f12188e591fa04234d4fe8c3390b94665ea3994a4b5f"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "0bf0f644f005741f76733a636473b8b2f2ffc38863ff0dc81ab9b3354b8b2639",
+      "afterSha256": "33440a71e19bed92d58b351df2a20843a6eb963a4dfedc98c18138d1139ca40e"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "1576260a2608539f92db0f957b8b3bd653e7fb683156694651a5a1e211f8defa",
+      "afterSha256": "ea01b328c3a94ba3e46bfed294a17ee932d17a342ad4c56994ddef36acca2ee1"
+    },
+    {
+      "path": "scripts/test-reviewed-fluke-multimeter-parents.mjs",
+      "beforeSha256": "b6cb0e04714cf3f8f8d574e1ffc47954f5a016520c409218ef46e8e62d11523a",
+      "afterSha256": "b5640ed11b7fa555c9d25d6866feb135c100ba3a37f2fa216d83794152225955"
+    }
+  ]
+}

@@ -1,0 +1,301 @@
+diff --git a/docs/reviewed-fluke-multimeter-parents.md b/docs/reviewed-fluke-multimeter-parents.md
+index bcedde7..9708857 100644
+--- a/docs/reviewed-fluke-multimeter-parents.md
++++ b/docs/reviewed-fluke-multimeter-parents.md
+@@ -12,3 +12,5 @@ Eight exact US manufacturer model identities. These are manual product-picker ch
+ - 289 True-RMS Data Logging Multimeter; model `289`: [Fluke parent page](https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/fluke-289).
+ 
+ No source images or technical instructions reproduced. Source links are optional and must be explicitly added by the creator. Product posts remain independent of source links.
++
++Local label review candidate: an exact strong FLUKE line plus an adjacent exact DIGITAL MULTIMETER or TRUE RMS MULTIMETER line can propose the maker for manual confirmation. It does not choose a model, set a category, add a link, infer a configuration or claim physical instrument identification. Bare numbers, serial or model fields without context, and competing makers remain unconfirmed. Synthetic browser OCR checks are separate from real instrument or device testing.
+diff --git a/lib/localKnownPrintedBrand.ts b/lib/localKnownPrintedBrand.ts
+index 9d4184c..6360264 100644
+--- a/lib/localKnownPrintedBrand.ts
++++ b/lib/localKnownPrintedBrand.ts
+@@ -101,6 +101,24 @@ function corroboratedValveMaker(lines:readonly WebLabelLine[]):boolean{
+  return false;
+ }
+ 
++// "Fluke" is also an ordinary word. Only a strong, explicit adjacent
++// instrument-family line can identify the maker for manual confirmation.
++// A number, serial, display reading or isolated word cannot substitute.
++function corroboratedFlukeMaker(lines:readonly WebLabelLine[],minimum=.94):boolean{
++ if(!Array.isArray(lines)||lines.length>32)return false;
++ for(let i=0;i+1<lines.length;i++){
++  const a=lines[i],b=lines[i+1];
++  if(!valid(a)||!valid(b)||a.confidence<minimum||b.confidence<minimum||
++    clean(a.text)!=="fluke"||!["digital multimeter","true rms multimeter"].includes(clean(b.text))||
++    !validBox(a.bounds)||!validBox(b.bounds))continue;
++  const x=a.bounds!,y=b.bounds!,gap=y.top-x.bottom;
++  const overlap=Math.min(x.right,y.right)-Math.max(x.left,y.left);
++  if(gap>=0&&gap<=Math.min(.12,1.25*Math.max(x.bottom-x.top,y.bottom-y.top))&&
++    overlap>=.70*Math.min(x.right-x.left,y.right-y.left)&&Math.abs((x.left+x.right-y.left-y.right)/2)<=.14)return true;
++ }
++ return false;
++}
++const flukeChoice=unique.find(brand=>brand.slug==="fluke"&&brand.name==="Fluke");
+ /** Only reviewed local brand names, never an ID or a product inference.
+  * Exact complete high-confidence label line and no competing visible brand.
+  * This result is always a proposal, never an automatically applied tag. */
+@@ -109,6 +127,7 @@ export function localKnownPrintedBrand(lines:readonly WebLabelLine[]):LocalKnown
+  const observed=lines.filter(valid).map(line=>({text:clean(line.text),confidence:line.confidence,calibratedSkiDoo:calibratedSkiDooLine(line)})).filter(line=>line.text);
+  const bialettiCorroborated=corroboratedBialettiMaker(lines);
+  const exact=choices.filter(({brand,forms})=>observed.some(line=>forms.includes(line.text)&&(line.confidence>=.94||(brand.slug==="ski-doo"&&line.calibratedSkiDoo)||(brand.slug==="bialetti"&&bialettiCorroborated))));
++ if(flukeChoice&&corroboratedFlukeMaker(lines))exact.push({brand:flukeChoice,forms:["fluke"]});
+  if(exact.length!==1)return null;
+  const current=exact[0];
+  if(current.brand.slug==="valve"&&!corroboratedValveMaker(lines))return null;
+@@ -143,6 +162,7 @@ export function observedPrintedMakerSlugs(lines:readonly WebLabelLine[]):readonl
+  const found=new Set(choices.filter(({forms})=>observed.some(text=>forms.some(form=>otherForm(text,form)))).map(row=>row.brand.slug));
+  if(observed.some(ambiguousStanley))found.add("stanley-tools");
+  for(const slug of adjacentSplitEvidence(lines).keys())found.add(slug);
++ if(flukeChoice&&corroboratedFlukeMaker(lines,.85))found.add("fluke");
+  return [...found];
+ }
+ 
+@@ -164,6 +184,7 @@ export function localCompetingPrintedBrands(lines:readonly WebLabelLine[]):reado
+   if(brand.slug==="valve"&&!corroboratedValveMaker(lines))continue;
+   found.set(brand.slug,{id:null,slug:brand.slug,name:brand.name});
+  }
++ if(flukeChoice&&corroboratedFlukeMaker(lines))found.set("fluke",{id:null,slug:flukeChoice.slug,name:flukeChoice.name});
+  if(found.size<2||found.size>4)return [];
+  return [...found.values()];
+ }
+@@ -207,6 +228,7 @@ export function observedCompleteReviewedMakerSlugs(lines:readonly WebLabelLine[]
+  }
+  for(const slug of adjacentSplitEvidence(lines).keys())found.add(slug);
+  for(const slug of observedExplicitCyclingMakerSlugs(lines))found.add(slug);
++ if(flukeChoice&&corroboratedFlukeMaker(lines,.85))found.add("fluke");
+  return [...found];
+ }
+ // Only a diagnostic for an already-unsuggested read, not an identity
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 757b413..74e1156 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -17,7 +17,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(mode==="accessories-tagged"&&["bag-manual-on","bag-manual-off","bag-manual-collection","bag-printed-maker"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"&&["on","off","mixed"].includes(ridingGearMode))return "riding-gear-"+ridingGearMode;
+  if(mode==="workshop-tagged"&&["gearwrench-package-source","gearwrench-package-source-off"].includes(workshopPackageSourceMode))return workshopPackageSourceMode;
+- if(mode==="workshop-tagged"&&["tekton","gearwrench","gearwrench-off","wera","wera-scan-on","wera-scan-off","fluke"].includes(socketSetMode))return socketSetMode;
++ if(mode==="workshop-tagged"&&["tekton","gearwrench","gearwrench-off","wera","wera-scan-on","wera-scan-off","fluke","fluke-scan-on","fluke-scan-off"].includes(socketSetMode))return socketSetMode;
+  if(clothingMode==="starter-rei"&&["rei-style","rei-style-off"].includes(officialPageMode))return officialPageMode;
+  if(["starter-barbour","starter-barbour-off","starter-llbean","starter-llbean-off","starter-rei","starter-rei-off","starter-buck","starter-buck-off","starter-fjallraven","starter-fjallraven-off","starter-arc-atom","starter-arc-atom-off","starter-as-colour","starter-as-colour-off","starter-everlane","starter-everlane-off"].includes(clothingMode))return clothingMode;
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index bb8fcb4..8ac3407 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -753,8 +753,10 @@ const baseSuites = Object.freeze({
+   webkitCreatorWeraPickedPhotoScanOff:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_SOCKET_SET_CREATOR:"wera-scan-off",PENCHANT_SMOKE_SOCKET_SOURCE:"off",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_MANUFACTURER_MODEL:"wera-model-off",PENCHANT_SMOKE_MARKED_MODEL_GUIDANCE:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorWeraSocketSourceViewer:{PENCHANT_SMOKE_SOCKET_SET_CREATOR:"wera",PENCHANT_SMOKE_SOCKET_SOURCE:"on",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorFlukeMeterSourceViewer:{PENCHANT_SMOKE_SOCKET_SET_CREATOR:"fluke",PENCHANT_SMOKE_SOCKET_SOURCE:"on",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  creatorFlukeContextMakerScanOn:{PENCHANT_SMOKE_SOCKET_SET_CREATOR:"fluke-scan-on",PENCHANT_SMOKE_SOCKET_SOURCE:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"on",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitCreatorWeraSocketSourceOff:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_SOCKET_SET_CREATOR:"wera",PENCHANT_SMOKE_SOCKET_SOURCE:"off",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitCreatorFlukeMeterSourceOff:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_SOCKET_SET_CREATOR:"fluke",PENCHANT_SMOKE_SOCKET_SOURCE:"off",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitCreatorFlukeContextMakerScanOff:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_SOCKET_SET_CREATOR:"fluke-scan-off",PENCHANT_SMOKE_SOCKET_SOURCE:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorTektonSocketSourceViewer:{PENCHANT_SMOKE_SOCKET_SET_CREATOR:"tekton",PENCHANT_SMOKE_SOCKET_SOURCE:"on",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorGearwrenchSocketSourceViewer:{PENCHANT_SMOKE_SOCKET_SET_CREATOR:"gearwrench",PENCHANT_SMOKE_SOCKET_SOURCE:"on",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorSocketSourceOff:{PENCHANT_SMOKE_SOCKET_SET_CREATOR:"gearwrench",PENCHANT_SMOKE_SOCKET_SOURCE:"off",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-browser-fluke-meter-maker.mjs b/scripts/test-browser-fluke-meter-maker.mjs
+new file mode 100644
+index 0000000..9dff1ab
+--- /dev/null
++++ b/scripts/test-browser-fluke-meter-maker.mjs
+@@ -0,0 +1,63 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {createServer} from "node:http";
++import {once} from "node:events";
++import {readFileSync} from "node:fs";
++import {chromium,webkit} from "playwright-core";
++import ts from "typescript";
++import {reviewedManufacturerModelText} from "../lib/reviewedManufacturerModelText.ts";
++import {localKnownPrintedBrand} from "../lib/localKnownPrintedBrand.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {assertLocalLabelFixtureAssets} from "./fixtures/local-label-asset-preflight.mjs";
++import {fileURLToPath} from "node:url";
++const root=new URL("../",import.meta.url),assets=new URL("public/penchant-local-label-v1/",root);
++const allowed=new Set(["recognize-worker.js","tesseract.min.js","worker.min.js","tesseract-core-lstm.wasm.js","tesseract-core-simd-lstm.wasm.js","eng.traineddata.gz"]);
++test("actual isolated local OCR tests explicit Fluke instrument-family maker context only",{timeout:90000},async()=>{
++ assertLocalLabelFixtureAssets(fileURLToPath(root));
++ const adapter=ts.transpileModule(readFileSync(new URL("lib/readLocalWebLabel.ts",root),"utf8"),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
++ const unexpected=[],requests=[];
++ const server=createServer((req,res)=>{
++  const u=new URL(req.url,"http://127.0.0.1"),path=u.pathname;requests.push([req.method,path]);
++  res.setHeader("Content-Security-Policy","default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'");
++  if(req.method!=="GET"||u.search){unexpected.push("unexpected-method-or-query");return res.writeHead(404).end();}
++  if(path==="/"||path==="/favicon.ico"){res.setHeader("Content-Type","text/html");return res.end("<!doctype html><title>Fictional local maker fixture</title>");}
++  if(path==="/adapter.js"){res.setHeader("Content-Type","text/javascript");return res.end(adapter);}
++  const name=path.replace(/^\/penchant-local-label-v1\//,"");if(!path.startsWith("/penchant-local-label-v1/")||!allowed.has(name)){unexpected.push("unexpected-path");return res.writeHead(404).end();}
++  res.setHeader("Content-Type",name.endsWith(".gz")?"application/octet-stream":"text/javascript");res.end(readFileSync(new URL(name,assets)));
++ });
++ server.listen(0,"127.0.0.1");await once(server,"listening");const origin="http://127.0.0.1:"+server.address().port;let browser;
++ try{
++  const executablePath=process.env.PENCHANT_LOCAL_LABEL_WEBKIT_PATH;
++  browser=executablePath?await webkit.launch({executablePath,headless:true}):await chromium.launch({executablePath:process.env.PENCHANT_CHROMIUM_PATH||undefined,args:["--no-sandbox","--disable-background-networking","--host-resolver-rules=MAP * ~NOTFOUND,EXCLUDE 127.0.0.1"]});
++  const ctx=await browser.newContext();await ctx.route("**/*",r=>r.request().url().startsWith(origin+"/")&&r.request().method()==="GET"?r.continue():(unexpected.push("external-or-non-get"),r.abort()));
++  const page=await ctx.newPage();await page.goto(origin);
++  assert.ok(!requests.some(([,p])=>p.startsWith("/penchant-local-label-v1/")));
++  let confirmed=0;
++  for(const entry of [
++   {lines:["FLUKE","DIGITAL MULTIMETER"],font:146,key:"fluke"},
++   {lines:["FLUKE","TRUE RMS MULTIMETER"],font:146,key:"fluke"},
++   {lines:["FLUKE"],font:146,key:null},
++   {lines:["FLUKE","115"],font:146,key:null},
++   {lines:["FLUKE","MODEL NO. 115"],font:146,key:null},
++   {lines:["FLUKE","SERIAL NO. 115"],font:146,key:null},
++   {lines:["FLUKE","MULTIMETER"],font:146,key:null},
++   {lines:["FLUKE","DIGITAL MULTIMETER","TEKTON"],font:115,key:null},
++  ]){
++   const result=await page.evaluate(async ({lines,font})=>{
++    const {readLocalWebLabel}=await import("/adapter.js");
++    const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";
++    lines.forEach((label,i)=>{let size=font;g.font="bold "+size+"px Arial";while(g.measureText(label).width>1590){size-=4;g.font="bold "+size+"px Arial";}g.fillText(label,850,210+i*150);});
++    const photo=await new Promise(resolve=>c.toBlob(resolve,"image/png"));return readLocalWebLabel(photo,new AbortController().signal);
++   },entry);
++   assert.equal(result.state,"read");const pick=localKnownPrintedBrand(result.labels);
++   console.log(JSON.stringify({synthetic:entry.lines,lines:result.labels,matched:pick?.slug??null}));
++   if(entry.key===null)assert.equal(pick,null,JSON.stringify(result.labels));
++   else if(pick){assert.equal(pick.slug,entry.key,JSON.stringify(result.labels));confirmed++;}
++   if(pick)assert.deepEqual(pick,{id:null,slug:"fluke",name:"Fluke"});
++   assert.equal(reviewedManufacturerModelText(result.labels),null);
++   assert.equal(localAutomaticLabelPick(result.labels),null);
++  }
++  assert.ok(confirmed>=1&&confirmed<=2,"at least one synthetic context must yield an exact manual maker proposal");console.log(JSON.stringify({confirmedManualMakers:confirmed,positiveFixtures:2,negativeFixtures:6,physicalDeviceTested:false}));
++  assert.deepEqual(unexpected,[]);assert.ok(requests.every(([m])=>m==="GET"));
++ }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
++});
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index dd6b0ed..0908335 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -49,7 +49,7 @@ test("the GB parent-only glassware workflow must reach its own exact creator end
+ });
+ 
+ test("socket-set creator journeys require their own terminal marker, including lane-off",()=>{
+- for(const socketSetMode of ["tekton","gearwrench","gearwrench-off","wera","wera-scan-on","wera-scan-off","fluke"])assert.equal(requiredCreatorJourneyEndpoint("workshop-tagged",{socketSetMode}),socketSetMode);
++ for(const socketSetMode of ["tekton","gearwrench","gearwrench-off","wera","wera-scan-on","wera-scan-off","fluke","fluke-scan-on","fluke-scan-off"])assert.equal(requiredCreatorJourneyEndpoint("workshop-tagged",{socketSetMode}),socketSetMode);
+  assert.equal(requiredCreatorJourneyEndpoint("1",{socketSetMode:"tekton"}),null);
+  assert.equal(requiredCreatorJourneyEndpoint("workshop-tagged",{socketSetMode:"unknown"}),null);
+ });
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 287a557..4e3d804 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -15481,7 +15481,8 @@ test(discoveryPhotoRecovery
+           gearwrench:{maker:"GEARWRENCH",products:[["14 Piece 3/8 in Drive 6-Point Standard Metric Socket Set","80552"],["13 Piece 3/8 in Drive 6-Point Standard SAE Socket Set","80553"],["10 Piece 3/8 in Drive 6-Point Flex Metric Socket Set","80565"]]},
+         };
+         const weraScan=socketSetMode?.startsWith("wera-scan-"),weraScanOn=socketSetMode==="wera-scan-on";
+-        const socketKey=socketSetMode==="fluke"?"fluke":socketSetMode?.startsWith("wera")?"wera":socketSetMode?.startsWith("tekton")?"tekton":"gearwrench",socketPlan=socketSetMode?socketPlans[socketKey]:null,socketOtherPlan=socketSetMode?socketPlans[socketKey==="tekton"?"gearwrench":"tekton"]:null;
++        const flukeScan=socketSetMode?.startsWith("fluke-scan-"),flukeScanOn=socketSetMode==="fluke-scan-on";
++        const socketKey=socketSetMode?.startsWith("fluke")?"fluke":socketSetMode?.startsWith("wera")?"wera":socketSetMode?.startsWith("tekton")?"tekton":"gearwrench",socketPlan=socketSetMode?socketPlans[socketKey]:null,socketOtherPlan=socketSetMode?socketPlans[socketKey==="tekton"?"gearwrench":"tekton"]:null;
+         const socketUrls={
+           "115":"https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/fluke-115",
+           "116":"https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/fluke-116",
+@@ -15495,7 +15496,7 @@ test(discoveryPhotoRecovery
+         const ducatiChoice=["Ducati","Ducati",["Monster","Multistrada V2","Scrambler Icon"],"Monster"];
+         const hondaChoice=["Honda","Honda",["Rebel 500","Africa Twin","NX500"],"Rebel 500"];
+         const category=(sharkMode||keurigCreatorJourney||coffeeEquipmentCreator)?"home":(otterBoxMode||jblHomeAudioCreator)?"electronics":fragranceCreatorJourney?"beauty":watchCreatorJourney?"watches":(fishingCreatorJourney||yetiCreatorJourney)?"outdoors":"automotive",categoryName=(sharkMode||keurigCreatorJourney||coffeeEquipmentCreator)?"Home":(otterBoxMode||jblHomeAudioCreator)?"Electronics":fragranceCreatorJourney?"Beauty":watchCreatorJourney?"Watches":(fishingCreatorJourney||yetiCreatorJourney)?"Outdoors":"Automotive";
+-        const captionText=socketSetMode==="fluke"?"Synthetic multimeter photo":socketSetMode?"Synthetic socket set photo":lowranceCreator?"Synthetic Lowrance fish finder family photo":minnKotaCreator?"Synthetic Minn Kota motor family photo":bialettiCreator?"Synthetic Bialetti coffee equipment photo":cookwareCreator?"Synthetic cookware photo":nalgeneCreator?"Synthetic Nalgene bottle photo":hydroCreator?"Synthetic Hydro Flask bottle photo":harioCreator?"Synthetic Hario equipment photo":coffeeEquipmentCreator?"Fictional coffee grinder photo":bowersHeadphoneCreator?"Fictional headphone photo":jblHomeAudioCreator?(djPrintedMode?"Fictional DJ controller photo":"Fictional whole-home speaker photo"):keurigCreatorJourney?"Fictional kitchen brewer photo":sharkMode?(goveePrintedMode?"Fictional home lighting photo":"Fictional home vacuum photo"):otterBoxMode?"Fictional phone case photo":yetiCoolerMode?"Fictional camping cooler photo":yetiCreatorJourney?"Fictional camping drinkware photo":fragranceCreatorJourney?"Fictional fragrance shelf photo":watchCreatorJourney?"Fictional watch collection photo":fishingCreatorJourney?"Fictional fishing reel photo":snowmobile?"Fictional garage snowmobile photo":"Fictional garage motorcycle photo";await caption.fill(captionText);
++        const captionText=socketSetMode?.startsWith("fluke")?"Synthetic multimeter photo":socketSetMode?"Synthetic socket set photo":lowranceCreator?"Synthetic Lowrance fish finder family photo":minnKotaCreator?"Synthetic Minn Kota motor family photo":bialettiCreator?"Synthetic Bialetti coffee equipment photo":cookwareCreator?"Synthetic cookware photo":nalgeneCreator?"Synthetic Nalgene bottle photo":hydroCreator?"Synthetic Hydro Flask bottle photo":harioCreator?"Synthetic Hario equipment photo":coffeeEquipmentCreator?"Fictional coffee grinder photo":bowersHeadphoneCreator?"Fictional headphone photo":jblHomeAudioCreator?(djPrintedMode?"Fictional DJ controller photo":"Fictional whole-home speaker photo"):keurigCreatorJourney?"Fictional kitchen brewer photo":sharkMode?(goveePrintedMode?"Fictional home lighting photo":"Fictional home vacuum photo"):otterBoxMode?"Fictional phone case photo":yetiCoolerMode?"Fictional camping cooler photo":yetiCreatorJourney?"Fictional camping drinkware photo":fragranceCreatorJourney?"Fictional fragrance shelf photo":watchCreatorJourney?"Fictional watch collection photo":fishingCreatorJourney?"Fictional fishing reel photo":snowmobile?"Fictional garage snowmobile photo":"Fictional garage motorcycle photo";await caption.fill(captionText);
+         const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
+         const choices=page.getByRole("button",{name:/^Product suggestion:/});
+         let publicationPhoto=fixtureAvatarPng;
+@@ -15768,7 +15769,30 @@ test(discoveryPhotoRecovery
+           assert.equal(await link.inputValue(),"");assert.ok(state.syntheticLocalLabelRequests?.some(path=>path.endsWith("/eng.traineddata.gz")));
+          }else if(socketSetMode){
+           const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});
+-          if(weraScan){
++          if(flukeScan){
++            const render=words=>page.evaluate(async lines=>{
++              const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";
++              lines.forEach((label,i)=>{let size=146;g.font="bold "+size+"px Arial";while(g.measureText(label).width>1590){size-=4;g.font="bold "+size+"px Arial";}g.fillText(label,850,210+i*150);});return c.toDataURL("image/png").split(",")[1];
++            },words).then(x=>Buffer.from(x,"base64"));
++            await page.evaluate(()=>{globalThis.__flukeMakerReceipts=[];const OriginalWorker=globalThis.Worker;globalThis.Worker=class extends OriginalWorker{
++              constructor(url,opts){super(url,opts);if(String(url).endsWith("/recognize-worker.js"))this.addEventListener("message",ev=>{if(ev.data?.type==="complete")globalThis.__flukeMakerReceipts.push(ev.data.labels);});}
++            };});
++            const pick=async(bytes,name,change=false)=>{const before=await page.evaluate(()=>globalThis.__flukeMakerReceipts.length);
++              const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button(change?"Change photo":"Photo Library").press("Enter")]);await chooser.setFiles({name,mimeType:"image/png",buffer:bytes});
++              await visibleText("Photo Ready").waitFor();await page.waitForFunction(n=>globalThis.__flukeMakerReceipts.length>n,before);return page.evaluate(()=>globalThis.__flukeMakerReceipts.at(-1));};
++            const use=button("Use printed brand: Fluke"),denied=visibleText("No supported product label was recognized. Your photo and caption are unchanged.");
++            await pick(await render(["FLUKE","115"]),"synthetic-fluke-numeric.png");await denied.waitFor();assert.equal(await use.count(),0);assert.equal(await brand.inputValue(),"");
++            publicationPhoto=await render(["FLUKE","DIGITAL MULTIMETER"]);const receipt=await pick(publicationPhoto,"synthetic-fluke-context.png",true);
++            assert.ok(receipt.some(l=>l.text==="FLUKE"));assert.ok(receipt.some(l=>l.text==="DIGITAL MULTIMETER"));
++            assert.equal(await caption.inputValue(),captionText);assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);assert.equal(publishWrites,0);
++            if(flukeScanOn){await use.waitFor();await use.press("Enter");}
++            else {await denied.waitFor();assert.equal(await use.count(),0);await brand.fill("Fluke");await button("Brand suggestion: Fluke").press("Enter");}
++            assert.equal(await brand.inputValue(),"Fluke");await search.waitFor();assert.equal(await search.inputValue(),"");
++            await search.fill("115");await button("Product suggestion: "+socketPlan.products[0].join(", ")).waitFor();assert.equal(await choices.count(),1);
++            await button("Product suggestion: "+socketPlan.products[0].join(", ")).press("Enter");await visibleText("Automotive · Filled from the product").waitFor();
++            await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();assert.equal(await caption.inputValue(),captionText);
++            assert.equal(await link.inputValue(),"");assert.equal(publishWrites,0);assert.ok(state.syntheticLocalLabelRequests?.some(path=>path.endsWith("/eng.traineddata.gz")));
++          }else if(weraScan){
+             const model=socketPlan.products[0][1],product=socketPlan.products[0][0];
+             const render=words=>page.evaluate(async lines=>{
+               const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";
+@@ -15846,7 +15870,7 @@ test(discoveryPhotoRecovery
+           const maker=socketPlan?socketPlan.maker:lowranceCreator?"Lowrance":minnKotaCreator?"Minn Kota":bialettiCreator?"Bialetti":cookwareCreator?cookwareMaker:nalgeneCreator?"Nalgene":hydroCreator?"Hydro Flask":harioCreator?"Hario":coffeeEquipmentCreator?"Baratza":bowersHeadphoneCreator?"Bowers & Wilkins":klipschAudioCreator?"Klipsch":boAudioCreator?"Bang & Olufsen":jblHomeAudioCreator?(djPrintedMode?"Pioneer DJ":"JBL"):keurigCreatorJourney?"Keurig":sharkMode?(goveePrintedMode?"Govee":"Shark"):otterBoxMode?"OtterBox":yetiCreatorJourney?"YETI":fragranceCreatorJourney?"Le Labo":watchCreatorJourney?"Citizen":fishingCreatorJourney?"Daiwa":snowmobile?"Polaris":kawasaki?"Kawasaki":ducatiHonda==="ducati"?"Ducati":ducatiHonda==="honda"?"Honda":partsCreatorJourney?"Michelin":"Triumph Motorcycles",parent=socketPlan?socketPlan.products[0][0]:lowranceCreator?"Elite FS Family":minnKotaCreator?"Terrova Family":harioCreatorPlan?harioCreatorPlan.parent:coffeePrintedCreator?"Encore ESP":coffeeEquipmentCreator?"Encore":bowersHeadphoneCreator?"Px7 S3":klipschAudioCreator?"The Fives II":boAudioPlan?boAudioPlan.parent:jblHomeAudioCreator?(djPrintedMode?"DDJ-FLX4":"Cove M1"):keurigCreatorJourney?"K-Mini Single Serve Coffee Maker":sharkMode?(goveePrintedMode?"RGBIC LED Strip Light 100 ft H617F":"Navigator Deluxe Upright Vacuum NV360"):otterBoxMode?"iPhone 17 Commuter Series Case":yetiCoolerMode?"Tundra 45 Hard Cooler":yetiCreatorJourney?"Rambler 20 oz Stackable Cup":fragranceCreatorJourney?"Santal 33 Eau de Parfum":watchCreatorJourney?"Promaster Tough BN0211-50E":fishingCreatorJourney?"Fuego LT":snowmobile?"2027 INDY 200":kawasaki?"2026 Ninja 500":ducatiHonda==="ducati"?"Monster":ducatiHonda==="honda"?"Rebel 500":partsCreatorJourney?"Road 6":"Bonneville T120",otherParent=socketPlan?socketPlan.products[1][0]:lowranceCreator?"HDS PRO Family":minnKotaCreator?"Riptide Terrova Family":harioCreatorPlan?harioCreatorPlan.other:coffeePrintedCreator?"Encore":coffeeEquipmentCreator?"Encore ESP":bowersHeadphoneCreator?"Px7 S2e":klipschAudioCreator?"The Fives":boAudioPlan?boAudioPlan.other:jblHomeAudioCreator?(djPrintedMode?"DDJ-REV1":"Cove P1"):keurigCreatorJourney?"K-Mini Plus Single Serve Coffee Maker":sharkMode?(goveePrintedMode?"RGBIC LED Strip Lights with Covers 9.84 ft H61B3":"Detect Upright Vacuum LA492"):otterBoxMode?"iPhone 17 Symmetry Series Case":yetiCoolerMode?"Tundra 65 Hard Cooler":yetiCreatorJourney?"Rambler 20 oz Tumbler":fragranceCreatorJourney?"Bergamote 22 Eau de Parfum":watchCreatorJourney?"Tsuyosa NJ0150-56E":fishingCreatorJourney?"Regal LT":snowmobile?"2027 INDY XC":kawasaki?"2026 Ninja 650":ducatiHonda==="ducati"?"Multistrada V2":ducatiHonda==="honda"?"Africa Twin":partsCreatorJourney?"Road 6 GT":"Bonneville T120 Black",leaf=socketPlan?(socketKey==="fluke"?"Multimeters":"Socket Sets"):lowranceCreator?"Fish Finders":minnKotaCreator?"Trolling Motors":harioCreatorPlan?harioCreatorPlan.leaf:coffeeEquipmentCreator?"Coffee Grinders":bowersHeadphoneCreator?"Headphones":boAudioPlan?boAudioPlan.leaf:jblHomeAudioCreator?(djPrintedMode?"DJ Equipment":"Home Audio"):keurigCreatorJourney?"Coffee Makers":sharkMode?(goveePrintedMode?"LED Strip Lights":"Upright Vacuums"):otterBoxMode?"Phone Cases":yetiCoolerMode?"Coolers":yetiCreatorJourney?"Drinkware":fragranceCreatorJourney?"Fragrance":watchCreatorJourney?"Sport Watches":fishingCreatorJourney?"Spinning Reels":snowmobile?"Snowmobiles":partsCreatorJourney?"Motorcycle tires":"Motorcycles";
+           // The final starter selection is explicit after changing makers. Its
+           // photo and caption stay independent, and no retailer link is guessed.
+-          if(!weraScan&&!jblHomeAudioCreator&&!keurigCreatorJourney&&!coffeeEquipmentCreator&&!sharkMode&&!otterBoxMode&&!yetiCoolerMode&&!yetiPrintedMode&&!michelinPrintedMode&&!fishingPrintedMode&&!watchPrintedMode&&!fragrancePrintedMode){const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").press("Enter")]);
++          if(!weraScan&&!flukeScan&&!jblHomeAudioCreator&&!keurigCreatorJourney&&!coffeeEquipmentCreator&&!sharkMode&&!otterBoxMode&&!yetiCoolerMode&&!yetiPrintedMode&&!michelinPrintedMode&&!fishingPrintedMode&&!watchPrintedMode&&!fragrancePrintedMode){const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").press("Enter")]);
+           await chooser.setFiles({name:"synthetic-vehicle.png",mimeType:"image/png",buffer:publicationPhoto});await visibleText("Photo Ready").waitFor();}
+           assert.equal(await caption.inputValue(),captionText);assert.equal(await link.inputValue(),"");assert.equal(publishWrites,0);
+           const expectedSource=socketPlan&&socketSourceMode==="on"?socketUrls[socketPlan.products[0][1]]:lowranceCreator?(lowranceCreator==="on"?"https://www.lowrance.com/products/fish-finders/elite-fs/":null):minnKotaCreator?(minnKotaCreator==="on"?"https://minnkota.johnsonoutdoors.com/us/shop/freshwater-trolling-motors/terrova":null):harioCreatorPlan?((bialettiCreator??cookwareCreator??hydroCreator??harioCreator)==="on"?harioCreatorPlan.url:null):coffeePrintedCreator==="on"?"https://www.baratza.com/en-us/product/encore-esp-coffee-grinder-zcg495":coffeeEquipmentCreator==="on"?"https://www.baratza.com/en-us/product/encore-coffee-grinder-zcg485":bowersHeadphoneCreator==="on"?"https://www.bowerswilkins.com/en-us/product/over-ear-headphones/px7-s3/301020.html":klipschAudioCreator==="on"?"https://www.klipsch.com/products/the-fives-ii-powered-speakers/":boAudioCreator==="on"?boAudioPlan.url:jblHomeAudioCreator==="on"?"https://www.jbl.com/COVE-M1.html":keurigCreatorJourney==="on"?"https://www.keurig.com/Brewers/Compact/K-Mini/p/K-Mini-Coffee-Maker":sharkSourceJourney==="on"?"https://www.sharkninja.com/shark-navigator-lift-away-deluxe-upright-vacuum/NV360.html":otterBoxSourceJourney==="on"?"https://www.otterbox.com/products/iphone-17-commuter-series-case":yetiCoolerMode&&yetiSourceJourney==="on"?"https://www.yeti.com/coolers/hard-coolers/tundra/tundra-45.html":yetiSourceJourney==="on"?"https://www.yeti.com/drinkware/tumblers/rambler-stackable-20oz.html":michelinSourceJourney==="on"?"https://www.michelinman.com/motorcycle/tires/michelin-road-6":kawasakiSourceJourney==="on"?"https://www.kawasaki.com/en-us/motorcycle/ninja/sport/ninja-500/2026-ninja-500":fragranceSourceJourney==="on"?"https://www.lelabofragrances.com/santal-33-147.html":watchSourceJourney==="on"?"https://www.citizenwatch.com/us/en/product/BN0211-50E":fishingSourceJourney==="on"?"https://daiwa.us/products/23-fuego-lt":null;
+@@ -15951,7 +15975,7 @@ test(discoveryPhotoRecovery
+           await page.goto(origin+"/sign-in");await page.getByPlaceholder("Email",{exact:true}).fill(commerceBuyerEmail);await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);await button("Sign in").press("Enter");
+           await page.getByRole("tab",{name:/Categories$/}).click();await button("Browse "+categoryName+" category").click();await button("Open Synthetic canonical comparison").waitFor();
+           const lane=button("Browse "+categoryName+": "+(socketPlan?"Creator-tagged workshop tools":(sharkMode||keurigCreatorJourney||coffeeEquipmentCreator)?"Creator-tagged home items":(otterBoxMode||jblHomeAudioCreator)?"Creator-tagged electronics":yetiCreatorJourney?"Creator-tagged camping gear":fragranceCreatorJourney?"Creator-tagged fragrances":watchCreatorJourney?"Creator-tagged watches":fishingCreatorJourney?"Creator-tagged fishing gear":partsCreatorJourney?"Creator-tagged parts":"Creator-tagged vehicles"));
+-          if(partsCreatorJourney==="off"||(!weraScan&&socketSetMode?.endsWith("-off"))){
++          if(partsCreatorJourney==="off"||(!weraScan&&!flukeScan&&socketSetMode?.endsWith("-off"))){
+             assert.equal(await lane.count(),0);
+             await button("Open Synthetic canonical comparison").waitFor();
+           }else{
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index 3cf95a1..b67330f 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1565,3 +1565,12 @@ test("Fluke typed exact model fixtures retain source-on/off and separate viewer
+   assert.equal(env.PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER,"1");assert.equal(env.PENCHANT_SMOKE_ACCOUNT_GATE,"1");assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,w);
+  }
+ });
++
++test("Fluke context-maker scans require exact independent on/off creator routes",()=>{
++ for(const [name,mode,known,w] of [["creatorFlukeContextMakerScanOn","fluke-scan-on","on",undefined],["webkitCreatorFlukeContextMakerScanOff","fluke-scan-off",undefined,"1"]]){
++  const env=environmentForCheck({SUPABASE_ACCESS_TOKEN:"fixture-forbidden",EXPO_PUBLIC_SUPABASE_URL:"not-for-tests"},name);
++  assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);
++  assert.equal(env.PENCHANT_SMOKE_SOCKET_SET_CREATOR,mode);assert.equal(env.PENCHANT_SMOKE_KNOWN_PRINTED_BRAND,known);
++  assert.equal(env.PENCHANT_SMOKE_LOCAL_WEB_LABEL,"1");assert.equal(env.PENCHANT_SMOKE_RECOVERED_AUTO_LABEL,"1");assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,w);
++ }
++});
+diff --git a/scripts/test-reviewed-fluke-multimeter-parents.mjs b/scripts/test-reviewed-fluke-multimeter-parents.mjs
+index 7a87811..8eabcdd 100644
+--- a/scripts/test-reviewed-fluke-multimeter-parents.mjs
++++ b/scripts/test-reviewed-fluke-multimeter-parents.mjs
+@@ -54,3 +54,25 @@ test("exact optional manufacturer link and workshop funnel stay parent-only",asy
+  let step=chooseCreatorTaggedFitnessStep(rows,{},"multimeters");step=chooseCreatorTaggedFitnessStep(rows,step,"fluke");step=chooseCreatorTaggedFitnessStep(rows,step,"fluke-87v-max");
+  assert.deepEqual(creatorTaggedFitnessPhotos(rows,step),[good[6]]);
+ });
++
++test("only a complete adjacent instrument family permits a manual Fluke maker proposal",async()=>{
++ const {localCompetingPrintedBrands,observedCompleteReviewedMakerSlugs}=await import("../lib/localKnownPrintedBrand.ts");
++ const line=(text,top,confidence=.97,box={left:.16,right:.84})=>({text,confidence,bounds:{...box,top,bottom:top+.1}});
++ const a=line("FLUKE",.14),b=line("DIGITAL MULTIMETER",.28),c=line("TRUE RMS MULTIMETER",.28);
++ for(const labels of [[a,b],[a,c]]){
++  assert.deepEqual(localKnownPrintedBrand(labels),{id:null,slug:"fluke",name:"Fluke"});
++  assert.equal(reviewedManufacturerModelText(labels),null);assert.equal(localAutomaticLabelPick(labels),null);
++  assert.ok(observedCompleteReviewedMakerSlugs(labels).includes("fluke"));
++ }
++ for(const labels of [[a],[a,line("MODEL NO. 115",.28)],[a,line("115",.28)],[a,line("SERIAL NO. 115",.28)],
++  [a,line("MULTIMETER",.28)],[line("FLUKE",.14,.93),b],[a,line("DIGITAL MULTIMETER",.28,.93)],
++  [a,line("DIGITAL MULTIMETER",.7)],[a,line("DIGITAL MULTIMETER",.28,.97,{left:.0,right:.08})],[b,a],
++  [a,b,line("KLEIN TOOLS",.5,.96)]]){
++  assert.equal(localKnownPrintedBrand(labels),null,JSON.stringify(labels));assert.equal(localAutomaticLabelPick(labels),null);
++ }
++ assert.deepEqual(localCompetingPrintedBrands([a,line("NIKE",.30)]),[]);
++ assert.equal(localKnownPrintedBrand([a,b,line("RED BULL",.5)]),null);
++ assert.equal(localAutomaticLabelPick([a,b,line("RED BULL ENERGY DRINK",.5)]),null);
++ assert.equal(localKnownPrintedBrand([line("FLUKE",.14,.86),b,line("RED BULL",.5)]),null);
++ assert.equal(localAutomaticLabelPick([line("FLUKE",.14,.86),b,line("RED BULL ENERGY DRINK",.5)]),null);
++});
