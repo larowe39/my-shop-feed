@@ -22,19 +22,27 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Newair and Whynter exact printed model Chromium
+          - group: Newair calibrated exact model Chromium
             engine: chromium
             mode: app
-            suites: "newairBeveragePrintedCreatorViewerOn whynterBeveragePrintedCreatorViewerOn newairBeveragePrintedCreatorViewerOff whynterBeveragePrintedCreatorViewerOff"
-          - group: Newair and Whynter exact printed model WebKit
+            suites: "newairBeveragePrintedCreatorViewerOn newairBeveragePrintedCreatorViewerOff"
+          - group: Newair calibrated exact model WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitNewairBeveragePrintedCreatorViewerOn webkitWhynterBeveragePrintedCreatorViewerOn webkitNewairBeveragePrintedCreatorViewerOff webkitWhynterBeveragePrintedCreatorViewerOff"
-          - group: Exact local model policy and native gate on and off
+            suites: "webkitNewairBeveragePrintedCreatorViewerOn webkitNewairBeveragePrintedCreatorViewerOff"
+          - group: Whynter strict exact model Chromium
+            engine: chromium
+            mode: app
+            suites: "whynterBeveragePrintedCreatorViewerOn whynterBeveragePrintedCreatorViewerOff"
+          - group: Whynter strict exact model WebKit
+            engine: webkit-container
+            mode: app
+            suites: "webkitWhynterBeveragePrintedCreatorViewerOn webkitWhynterBeveragePrintedCreatorViewerOff"
+          - group: Calibrated model and private review evidence on and off
             engine: none
             mode: policy
             suites: ""
-          - group: Paired native Vision model isolation
+          - group: Paired native Vision isolation
             engine: none
             mode: native
             suites: ""
@@ -46,11 +54,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 390 exact pinned synthetic source verifications
+      - name: Replay 391 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 dfc2b27463c149f92f77dc3222ecfe24c1b10ada31613609680b1f56568611e5 --count 390
+          python3 bbt-ci/replay/replay.py --sha256 1a954c719debe4f1ef9df062272f7649d0cee5205144104bb07397965b7c6641 --count 391
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -71,8 +79,8 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-reviewed-beverage-printed-model.mjs scripts/test-reviewed-beverage-refrigerator-catalog.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs scripts/test-native-vision-label-policy.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-local-web-label-suggestion.mjs
-          EXPO_PUBLIC_PENCHANT_LOCAL_BEVERAGE_REFRIGERATOR_PRINTED_MODEL_REVIEW=1 node --test scripts/test-reviewed-beverage-printed-model.mjs scripts/test-reviewed-beverage-refrigerator-catalog.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs scripts/test-native-vision-label-policy.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-local-web-label-suggestion.mjs
+          node --test scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-reviewed-beverage-printed-model.mjs scripts/test-reviewed-local-beverage-refrigerator-barcode.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs scripts/test-native-vision-label-policy.mjs scripts/test-local-web-label-suggestion.mjs
+          EXPO_PUBLIC_PENCHANT_LOCAL_BEVERAGE_REFRIGERATOR_PRINTED_MODEL_REVIEW=1 node --test scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-reviewed-beverage-printed-model.mjs scripts/test-reviewed-local-beverage-refrigerator-barcode.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs scripts/test-native-vision-label-policy.mjs scripts/test-local-web-label-suggestion.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'

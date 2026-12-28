@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 391,
+    "name": "Calibrated exact Newair model pair and private readiness profiles",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/beverage-model-calibrated-private-review\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"e3dcd9c336f19c781b22be5ae6e20f28f8aa7e7d3725a64193c808be5923526c\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"429cc3f7c3a91cb4a72adb4d5fe23b946c24374d\" and m[\"baseSource\"]==\"9b141e3705fbec5ea505de8f69f589f14a3de210\"\nassert m[\"baseOverlaySha256\"]==\"daa4c350320e9621a8359f624ecd9b0e36c958cccd8d7f7ecf7f2a638e0239b0\"\nassert len(m[\"files\"])==6 and sha(patch)==m[\"patchSha256\"]==\"046bb6c1db2b2d9af8a9b8fa4ab59d429245fe9454d8719a8997209f480ad6fd\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Calibrated exact Newair model pair and private readiness profiles.\")\nPYOVERLAY\n",
+    "scriptSha256": "4d1770f767ec7ee63a3bbebd3cdd8eca8029fceb2d1ebbfd8734c8da7808d56e"
+  }
+]

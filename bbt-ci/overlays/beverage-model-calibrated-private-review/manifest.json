@@ -1,0 +1,38 @@
+{
+  "sourceCommit": "429cc3f7c3a91cb4a72adb4d5fe23b946c24374d",
+  "baseSource": "9b141e3705fbec5ea505de8f69f589f14a3de210",
+  "baseOverlaySha256": "daa4c350320e9621a8359f624ecd9b0e36c958cccd8d7f7ecf7f2a638e0239b0",
+  "patchSha256": "046bb6c1db2b2d9af8a9b8fa4ab59d429245fe9454d8719a8997209f480ad6fd",
+  "files": [
+    {
+      "path": "docs/reviewed-beverage-refrigerator-models.md",
+      "beforeSha256": "b7ce343f2f5f1b0aba497533ead0274a804ddd5eec837f91dc09954223d96fe0",
+      "afterSha256": "d38c93728b544b119c47bd6725702c812459acba8c67ed8d61a2268d31ea0ed0"
+    },
+    {
+      "path": "lib/reviewedBeverageRefrigeratorPrintedModel.ts",
+      "beforeSha256": "341c9609189c0dde8e3474594f468326fd8e358d02b18804f90c2a80043da00b",
+      "afterSha256": "3369ca70ce4a19031c2a39c6a93c29cbf334ddfed3ba25c9f298377658c57299"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "61ccc83bdbda73f64833e0f6960029dfd77092259626ea04a96b110060dcf8cd",
+      "afterSha256": "37e2fe0b2bdf021f8f61f39d8b39a743482425d927fdd4f4706044f2f4a62798"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "3869be37cdd76f0cecb67b47dcbce9c4ee07eea7127d605bd7fa344e9407ed92",
+      "afterSha256": "afbfb8033c925a4deee8b25ff761159005e41de9718a9ee655ab4cef90c152bb"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "367a85c3d739ee8faaec4204eaa478905407c17c1b4dd29b4235dfd35cb6ca98",
+      "afterSha256": "f88726eaa8d2639a763c41c3760d308d0e7a29b57a5db0bca5b6a773d66afcef"
+    },
+    {
+      "path": "scripts/test-reviewed-beverage-printed-model.mjs",
+      "beforeSha256": "4ada07c5524641491dea3c456379be3835149f6bbcba838bf97dd4349571468b",
+      "afterSha256": "8d80a7d07e48eca32f8b13c0c1086c8de4c29fc50289198798d3796320145764"
+    }
+  ]
+}
