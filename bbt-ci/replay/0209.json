@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 372,
+    "name": "Seventeen exact Home Food Storage jar codes and independent web gate",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/thermos-food-storage-exact-codes\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"501c003c1292b3ba88a9e7d4c72744e8484f30fe\" and m[\"baseSource\"]==\"5ea47bc8c9bbc4c3e55bd36f06c311ce2d2b3352\"\nassert m[\"baseOverlaySha256\"]==\"550193c1c143fdb2f55d8be78a623fa1292b20ccb754ee9096b040938ea70427\"\nassert len(m[\"files\"])==28 and sha(patch)==m[\"patchSha256\"]==\"3079888b3ef1e2393f8d61e2bb0ca77432d02f23488cbc511f7a7f76d9813f51\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact Seventeen exact Home Food Storage jar codes and independent web gate overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "c3990b341e5b47d67b79c9f500a6d6ab59655887dba7ca50294e66eb1c0ba4dd"
+  }
+]
