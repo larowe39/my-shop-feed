@@ -22,21 +22,35 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Authorized private photo decode and deadline Chromium
+          - group: Full creator local-label Red Bull recovery Chromium
             engine: chromium
             mode: app
-            suites: --suite privatePhotoDecodeRetry --suite privatePhotoIgnoredAbortDeadline --suite privatePhotoAppearanceContrast
-          - group: Authorized private photo decode and appearance WebKit
+            ocr: "1"
+            suites: --suite coldAccountRedBullCreatorViewer --suite redBullAdjacentSplitCropRecovery --suite studioLocalWebLabelNoMatchPhotoOnlyViewer
+          - group: Full creator local-label Red Bull recovery WebKit
             engine: webkit
             mode: app
-            suites: --suite webkitPrivatePhotoDecodeRetry --suite webkitPrivatePhotoAppearanceContrast
-          - group: Private photo read and gateway policy
+            ocr: "1"
+            suites: --suite webkitRedBullCreatorViewer --suite webkitParityRedBullAdjacentSplitCropRecovery --suite webkitParityStudioUnreadableBarcodePhotoOnlyViewer
+          - group: Photo first Feed discovery and category controls Chromium
+            engine: chromium
+            mode: app
+            ocr: "0"
+            suites: --suite signedInFeedPinnedWordmarkReturnToTop --suite typedPhotoSearchUsesThreeColumnWall --suite canonicalCategoryBrowseDark --suite touchDiscoverCollectionDrop
+          - group: Private discovery and optional source Chromium
+            engine: chromium
+            mode: app
+            ocr: "0"
+            suites: --suite photoDiscoveryKeepsSourceNotPrice --suite sourceFeedbackDraftClosesOnSignOut --suite ledgerEditedRetryCap
+          - group: Photo first discovery and optional source WebKit
+            engine: webkit
+            mode: app
+            ocr: "0"
+            suites: --suite webkitParitySignedInFeedPinnedWordmark --suite webkitParityPagedDiscoverRetriesAndContinues --suite webkitParityCanonicalCategoryBrowseDark --suite webkitParityPhotoDiscoveryKeepsSourceNotPrice
+          - group: Local recognition and photo discovery policies
             engine: none
             mode: policy
-            suites: ""
-          - group: Exact native private photo viewer source maps
-            engine: none
-            mode: native
+            ocr: "0"
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -66,25 +80,19 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact private photo decode and gateway policies
+      - name: Verify exact local recognition and discovery policies
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-staging-listing-photo-retry.mjs scripts/test-staging-private-photo-gateway-policy.mjs scripts/test-staging-reviewed-viewer-photo-client.mjs
+          node --test scripts/test-local-photo-recognition.mjs scripts/test-ordered-web-photo-recognition.mjs scripts/test-photo-label-catalog-evidence.mjs scripts/test-canonical-category-funnel.mjs scripts/test-reviewed-collection-gesture.mjs scripts/test-photo-catalog-caption.mjs
           npx --no-install tsc --noEmit
-      - name: Verify exact paired private viewer source maps
-        if: matrix.mode == 'native'
-        timeout-minutes: 12
-        env:
-          EXPO_PUBLIC_SUPABASE_URL: http://127.0.0.1:9199
-          EXPO_PUBLIC_SUPABASE_ANON_KEY: offline-test-only
-          EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1"
-          EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT: "1"
+      - name: Prepare locked same-origin local label assets
+        if: matrix.ocr == '1'
         run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          npx --no-install expo export --platform ios --platform android --dump-sourcemap --output-dir "$RUNNER_TEMP/penchant-native"
-          node scripts/verify-native-export-sources.mjs "$RUNNER_TEMP/penchant-native" components/StagingListingPhoto.tsx lib/stagingListingPhotos.ts
-      - name: Verify bounded authorized private photo decoder recovery
+          cd "$RUNNER_TEMP/penchant-source/tools/local-label-ocr"
+          npm ci --ignore-scripts --no-audit --no-fund
+          node stage-assets.mjs
+      - name: Verify integrated photo-first creator and viewer journeys
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
