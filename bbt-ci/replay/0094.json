@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 257,
+    "name": "Verify settled linked upload catalog identity overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/settled-upload-identities\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"288a1123bb39de8d7e0d5576c0e4e5fecff35517\" and m[\"baseSource\"]==\"8767a7f6f9cd1e875c4d68d1f56fb8d940e7b437\"\nassert m[\"baseOverlaySha256\"]==\"0eecee29660328b8af6e499a3fb9346bc60ec082e703a7bb41ba1e09309db807\"\nassert len(m[\"files\"])==7 and sha(patch)==m[\"patchSha256\"]==\"360de281df1654893b3df7fd2fbaed37a753a39ad278fb4b9a28b439734402ac\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact settled linked upload catalog identities overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "0516881758dd9e5a7d26bf7b39cb262d2cdfa608b50076645b9520fb704cc1ee"
+  }
+]

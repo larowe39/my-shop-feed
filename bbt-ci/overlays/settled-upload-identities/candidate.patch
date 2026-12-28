@@ -1,0 +1,709 @@
+diff --git a/components/TaggedUploadFields.tsx b/components/TaggedUploadFields.tsx
+index 001a075..6044440 100644
+--- a/components/TaggedUploadFields.tsx
++++ b/components/TaggedUploadFields.tsx
+@@ -43,10 +43,9 @@ function useOptions<T>(
+     if (!key) return;
+     const controller = new AbortController();
+     let active = true;
+-    let verifiedRows: readonly T[] = noResults;
+-    const finishIncomplete = () => setResult({
+-      scope, state: verifiedRows.length ? "partial" : "error", rows: verifiedRows,
+-    });
++    // Preview rows are deliberately not a settled identity receipt. A
++    // thrown/aborted final merge must not resurrect a provisional identity.
++    const finishIncomplete = () => setResult({ scope, state:"error", rows:noResults });
+     let deadline: ReturnType<typeof setTimeout> | undefined;
+     const debounce = setTimeout(() => {
+       deadline = setTimeout(() => {
+@@ -56,7 +55,6 @@ function useOptions<T>(
+       }, 5_000);
+       void fetchRows(controller.signal, (rows) => {
+         if (!active) return;
+-        verifiedRows = rows;
+         setResult({ scope, state: "loading", rows });
+       }).then(({ rows, complete, limited }) => {
+         if (active) setResult({ scope, state: complete ? "ready" : rows.length ? "partial" : "error", rows, limited });
+@@ -74,6 +72,7 @@ function useOptions<T>(
+   const current = key && result?.scope === scope ? result : undefined;
+   const state: Result<T>["state"] | "idle" = current?.state ?? (key ? "loading" : "idle");
+   return {
++    scope,
+     rows: current?.rows ?? noResults,
+     limited: current?.limited===true,
+     state,
+@@ -83,7 +82,7 @@ function useOptions<T>(
+ 
+ type InputKey = Parameters<NonNullable<React.ComponentProps<typeof TextInput>["onKeyPress"]>>[0];
+ 
+-function useSuggestionKeys<T>(scope: object, rows: readonly T[], keyFor: (row: T) => string, select: (row: T) => void) {
++function useSuggestionKeys<T>(scope: object, rows: readonly T[], keyFor: (row: T) => string, select: (row: T) => boolean) {
+   const [cursor, setCursor] = useState<{ scope: object; key: string }>();
+   const [closedScope, setClosedScope] = useState<object>();
+   // Later catalog indexes can rebuild or reorder the list. Keep the
+@@ -107,8 +106,7 @@ function useSuggestionKeys<T>(scope: object, rows: readonly T[], keyFor: (row: T
+       setCursor({ scope, key: keyFor(rows[index]) });
+     } else if (key === "Enter" && active >= 0) {
+       event.preventDefault();
+-      select(rows[active]);
+-      reset();
++      if(select(rows[active]))reset();
+     }
+   };
+   return { active, closed: closedScope === scope, reset, onKeyPress };
+@@ -336,8 +334,8 @@ export function TaggedUploadFields({
+   const reportCurrentBarcode=()=>currentBarcode?.origin!=="typed"&&focused&&!disabled&&!activeBarcode.current&&!!currentBarcode&&
+     (Platform.OS==="web"?!document.hidden:AppState.currentState==="active");
+ 
+-  const catalogActionScope=useMemo(()=>({catalogAccountScope,barcodeAccountCurrent,focused,disabled,brandTerm,selectedBrand,selectedProduct,productSearch,barcodeDecoded}),
+-    [catalogAccountScope,barcodeAccountCurrent,focused,disabled,brandTerm,selectedBrand,selectedProduct,productSearch,barcodeDecoded]);
++  const catalogActionScope=useMemo(()=>({catalogAccountScope,barcodeAccountCurrent,focused,disabled,brandTerm,selectedBrand,selectedProduct,productSearch,barcodeDecoded,brandOptionScope:brandRead.scope,brandState:brandRead.state,brandRows:brandRead.rows,productOptionScope:productRead.scope,productState:productRead.state,productRows:productRead.rows}),
++    [catalogAccountScope,barcodeAccountCurrent,focused,disabled,brandTerm,selectedBrand,selectedProduct,productSearch,barcodeDecoded,brandRead.scope,brandRead.state,brandRead.rows,productRead.scope,productRead.state,productRead.rows]);
+   const currentCatalogAction=useRef<object|null>(null);
+   useLayoutEffect(()=>{
+     currentCatalogAction.current=catalogActionScope;
+@@ -345,21 +343,23 @@ export function TaggedUploadFields({
+   },[catalogActionScope]);
+   const catalogActionCurrent=()=>barcodeAccountCurrent&&focused&&!disabled&&currentCatalogAction.current===catalogActionScope;
+   const chooseBrand = (item: UploadBrand, moveFocus: boolean) => {
+-    if (!catalogActionCurrent()) return;
++    if (!catalogActionCurrent()||(item.id!==null&&brandRead.state!=="ready"&&brandRead.state!=="partial")) return false;
+     cancelBarcode();
+     if (moveFocus&&!isNameHintSlug(item.slug)) focusAfterChoice.current = "product-input";
+     setManualProductSearch("");
+     setChosenBrandLabel({id:item.id,slug:item.slug,label:brandChoiceLabel(item)});
+     onBrand(item);
++    return true;
+   };
+   const chooseProduct = (item: UploadProduct, moveFocus: boolean) => {
+-    if (!catalogActionCurrent()) return;
++    if (!catalogActionCurrent()||(item.id!==null&&productRead.state!=="ready"&&productRead.state!=="partial")) return false;
+     cancelBarcode();
+     if (moveFocus) focusAfterChoice.current = "change-product";
+     onProduct(item, barcodeDecoded);
++    return true;
+   };
+-  const brandKeyScope=useMemo(()=>({catalogAccountScope,brandTerm}),[catalogAccountScope,brandTerm]);
+-  const productKeyScope=useMemo(()=>({catalogAccountScope,brand: selectedBrand?.id,slug:selectedBrand?.slug,productSearch,barcodeDecoded}),[catalogAccountScope,selectedBrand?.id,selectedBrand?.slug,productSearch,barcodeDecoded]);
++  const brandKeyScope=brandRead.scope;
++  const productKeyScope=productRead.scope;
+   const brandKeys = useSuggestionKeys(brandKeyScope, barcodeAccountCurrent && !selectedBrand && !disabled ? brandChoices : [],
+     (entry) => JSON.stringify([entry.slug, entry.id]), (entry) => chooseBrand(entry, true));
+   const productKeys = useSuggestionKeys(productKeyScope,
+@@ -539,7 +539,7 @@ export function TaggedUploadFields({
+         <View style={styles.options} accessibilityLabel="Brand suggestions">
+           {brandChoices.map((entry, index) => (
+             <Pressable key={entry.id ?? entry.slug} accessibilityRole="button" accessibilityLabel={`Brand suggestion: ${brandChoiceLabel(entry)}`}
+-              style={[styles.option, brandKeys.active === index && styles.activeOption]} disabled={disabled}
++              style={[styles.option, brandKeys.active === index && styles.activeOption, entry.id!==null&&brandRead.state==="loading"&&styles.pendingOption]} disabled={disabled||entry.id!==null&&brandRead.state==="loading"}
+               onPress={(event) => chooseBrand(entry, ownsWebFocus(event))}>
+               <Text style={themedText(styles.optionText)}>{brandChoiceLabel(entry)}</Text>
+             </Pressable>
+@@ -550,6 +550,7 @@ export function TaggedUploadFields({
+         {`Brand suggestion ${brandKeys.active + 1} of ${brandChoices.length}: ${brandChoiceLabel(brandChoices[brandKeys.active])}`}
+       </Text>}
+       {brandRead.state === "loading" && <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Checking more brands…</Text>}
++      {brandRead.state==="loading"&&brandRead.rows.length>0&&<Text style={themedText(styles.hint)}>Linked brand choices are available after the catalog check.</Text>}
+       {(brandRead.state === "error" || brandRead.state === "partial") && (
+         <Pressable accessibilityRole="button" accessibilityLabel="Retry brand suggestions" style={styles.option} onPress={brandRead.retry}>
+           <Text style={themedText(styles.optionText)}>{brandRead.state === "partial" ? "Some brand results couldn’t be checked. Retry" : "More brands are unavailable. Retry"}</Text>
+@@ -722,6 +723,7 @@ export function TaggedUploadFields({
+                     : productChoices.length ? "Showing starter products while checking the catalog…" : "Finding products…"}
+                 </Text>
+               )}
++              {productRead.state==="loading"&&productRead.rows.length>0&&!barcodeDecoded&&<Text style={themedText(styles.hint)}>Linked product choices are available after the catalog check.</Text>}
+               {productRead.state === "ready" && !productRead.limited && !productChoices.length && !barcodeDecoded &&
+                 <Text style={themedText(styles.hint)}>No matching products for {selectedBrand.name}. You can still post.</Text>}
+               {productRead.state === "ready" && productRead.limited && !barcodeDecoded &&
+@@ -769,8 +771,8 @@ export function TaggedUploadFields({
+                 {productChoices.map((entry, index) => (
+                   <Pressable key={entry.key} accessibilityRole="button"
+                     accessibilityLabel={`Product suggestion: ${entry.name}${entry.model ? `, ${entry.model}` : ""}`}
+-                    style={[styles.option, productKeys.active === index && styles.activeOption]}
+-                    disabled={disabled} onPress={(event) => chooseProduct(entry, ownsWebFocus(event))}>
++                    style={[styles.option, productKeys.active === index && styles.activeOption,entry.id!==null&&productRead.state==="loading"&&styles.pendingOption]}
++                    disabled={disabled||entry.id!==null&&productRead.state==="loading"} onPress={(event) => chooseProduct(entry, ownsWebFocus(event))}>
+                     <Text style={themedText(styles.optionText)}>{entry.name}{entry.model ? ` · ${entry.model}` : ""}</Text>
+                   </Pressable>
+                 ))}
+@@ -791,6 +793,7 @@ const baseStyles = StyleSheet.create({
+   input: { borderWidth: 1, borderColor: "#8C988E", borderRadius: 8, paddingHorizontal: 12, minHeight: 46, color: "#19221C", fontSize: 16 },
+   options: { gap: 4 },
+   option: { minHeight: 44, justifyContent: "center", paddingHorizontal: 12, paddingVertical: 7, borderRadius: 7, backgroundColor: "#E9EFE8" },
++  pendingOption:{opacity:0.65},
+   activeOption: { borderWidth: 2, borderColor: "#294435" },
+   srOnly: { position: "absolute", width: 1, height: 1, overflow: "hidden" },
+   optionText: { fontSize: 15, fontWeight: "600", color: "#1C3221" },
+diff --git a/docs/settled-upload-catalog-identities.md b/docs/settled-upload-catalog-identities.md
+new file mode 100644
+index 0000000..d978907
+--- /dev/null
++++ b/docs/settled-upload-catalog-identities.md
+@@ -0,0 +1,20 @@
++# Settled linked upload catalog identities
++
++Ranked and legacy display preferences now share the same literal name,
++model, slug, verified alias, maker and exact barcode receipt checks.
++A contradictory canonical ID or brand slug is removed from the settled
++result, even if a separate positive index returned it. Malformed pages
++cannot establish an empty complete result; independently checked unrelated
++positive choices may remain after a bounded unsuccessful secondary read.
++
++Local starter choices remain usable immediately; a legacy early linked
++brand/product may be previewed but not chosen by pointer or keyboard until
++its bounded checks settle. The keyboard can highlight a provisional result,
++keep that identity through harmless reordering, or retire it if it is
++removed. Retrying starts a new keyboard scope. An aborted or thrown final
++merge does not promote an earlier preview into a completed candidate.
++A held stale option callback cannot apply after the receipt changes.
++No source link, caption or post is generated from a provisional result.
++
++Verification is confined to isolated synthetic fixtures, without hosted
++catalog data or deployment.
+diff --git a/lib/uploadCatalog.ts b/lib/uploadCatalog.ts
+index 23d69b8..1252b92 100644
+--- a/lib/uploadCatalog.ts
++++ b/lib/uploadCatalog.ts
+@@ -202,8 +202,7 @@ export async function findUploadBrands(
+     boundedCatalogRead(signal, (abort) => supabase.from("catalog_brands").select("id, slug, name").ilike("name", namePattern)
+       .order("name").order("id").limit(16).abortSignal(abort)).then((result) => {
+       if (catalogRowsAvailable(result)) {
+-        const items=EXACT_BRAND_SUGGESTION_RANK?verifyUploadBrandPage(result?.data,nameScope,16).rows:
+-          (result?.data ?? []).flatMap(row=>{const item=readBrand(row);return item?[item]:[];});
++        const items=verifyUploadBrandPage(result?.data,nameScope,16).rows;
+         preview(items, item => item.id??item.slug);
+       }
+       return result;
+@@ -220,52 +219,21 @@ export async function findUploadBrands(
+   let complete = catalogRowsAvailable(names) && catalogRowsAvailable(aliases) && (!slugPrefix || catalogRowsAvailable(slugs)) &&
+     (!compactSlug||catalogRowsAvailable(compactSlugs)) && (!EXACT_BRAND_SUGGESTION_RANK||exact?.coherent===true);
+   let limited=false;
+-  if(EXACT_BRAND_SUGGESTION_RANK){
+-    const pages:UploadBrandPage[]=[verifyUploadBrandPage(names&&!names.error?names.data:null,nameScope,16)];
+-    if(slugPrefix)pages.push(verifyUploadBrandPage(slugs&&!slugs.error?slugs.data:null,{kind:"slug-prefix",term:slugPrefix},8));
+-    if(compactSlug)pages.push(verifyUploadBrandPage(compactSlugs&&!compactSlugs.error?compactSlugs.data:null,{kind:"slug-exact",term:compactSlug},4));
+-    if(exact)pages.push(exact);
+-    const aliasCheck=verifyCatalogAliasReceipt(aliases&&!aliases.error?aliases.data:null,"brand",normalizedTerm,8);
+-    const aliasIds=aliasCheck.ids;
+-    complete&&=aliasCheck.coherent;limited||=aliasCheck.limited;
+-    if(aliasIds.length&&!signal.aborted){
+-      const resolved=await boundedCatalogRead(signal,abort=>supabase.from("catalog_brands").select("id, slug, name").in("id",aliasIds).limit(8).abortSignal(abort),800);
+-      if(signal.aborted)return {rows:[],complete:false};
+-      pages.push(verifyUploadBrandPage(resolved&&!resolved.error?resolved.data:null,{kind:"ids",ids:aliasIds},8));
+-    }
+-    const merged=mergeUploadBrandPages(pages);complete&&=merged.complete;limited||=merged.limited;
+-    if(!merged.rows.length&&!complete)throw Error("Catalog brand search is unavailable.");
+-    return {rows:merged.rows,complete,limited};
+-  }
+-  const brands = !names || names.error ? [] : (names.data ?? []).flatMap((row) => {
+-    const brand = readBrand(row);
+-    return brand ? [brand] : [];
+-  });
+-  if (slugPrefix && slugs && !slugs.error) for (const row of slugs.data ?? []) {
+-    const brand = readBrand(row);
+-    if (brand?.slug.startsWith(slugPrefix)) brands.push(brand);
+-  }
+-  if(compactSlug&&compactSlugs&&!compactSlugs.error)for(const row of compactSlugs.data??[]){
+-    const brand=readBrand(row);if(brand?.slug===compactSlug)brands.push(brand);
+-  }
+-  if(exact)brands.push(...exact.rows);
+-  // Exact alias identity is independent of display ranking. A returned ID
+-  // without the requested type and normalized alias cannot authorize hydration.
++  const pages:UploadBrandPage[]=[verifyUploadBrandPage(names&&!names.error?names.data:null,nameScope,16)];
++  if(slugPrefix)pages.push(verifyUploadBrandPage(slugs&&!slugs.error?slugs.data:null,{kind:"slug-prefix",term:slugPrefix},8));
++  if(compactSlug)pages.push(verifyUploadBrandPage(compactSlugs&&!compactSlugs.error?compactSlugs.data:null,{kind:"slug-exact",term:compactSlug},4));
++  if(exact)pages.push(exact);
+   const aliasCheck=verifyCatalogAliasReceipt(aliases&&!aliases.error?aliases.data:null,"brand",normalizedTerm,8);
+-  complete&&=aliasCheck.coherent;
+   const aliasIds=aliasCheck.ids;
+-  if (aliasIds.length && !signal.aborted) {
+-    const resolved = await boundedCatalogRead(signal, (abort) => supabase.from("catalog_brands").select("id, slug, name")
+-      .in("id", aliasIds).limit(8).abortSignal(abort), 800);
+-    if (signal.aborted) return { rows: [], complete: false };
+-    const page=verifyUploadBrandPage(resolved&&!resolved.error?resolved.data:null,{kind:"ids",ids:aliasIds},8);
+-    complete&&=page.coherent;
+-    brands.push(...page.rows.filter((row):row is UploadBrand=>row.id!==null));
++  complete&&=aliasCheck.coherent;limited||=aliasCheck.limited;
++  if(aliasIds.length&&!signal.aborted){
++    const resolved=await boundedCatalogRead(signal,abort=>supabase.from("catalog_brands").select("id, slug, name").in("id",aliasIds).limit(8).abortSignal(abort),800);
++    if(signal.aborted)return {rows:[],complete:false};
++    pages.push(verifyUploadBrandPage(resolved&&!resolved.error?resolved.data:null,{kind:"ids",ids:aliasIds},8));
+   }
+-  // Usable positive suggestions may still be selected. Empty results from
+-  // one index cannot certify that a brand is absent from the others.
+-  if (!brands.length && !complete) throw new Error("Catalog brand search is unavailable.");
+-  return { rows: brands, complete };
++  const merged=mergeUploadBrandPages(pages);complete&&=merged.complete;limited||=merged.limited;
++  if(!merged.rows.length&&!complete)throw Error("Catalog brand search is unavailable.");
++  return {rows:merged.rows,complete,limited};
+ }
+ 
+ function relation(row: unknown): Record<string, unknown> | undefined {
+@@ -369,12 +337,6 @@ export async function findUploadProducts(
+   if (signal.aborted) return { rows: [], complete: false };
+   if (!id || !uuid.test(id)) return { rows: [], complete: !id };
+   const activeBrand = id;
+-  let pageAtLimit = false;
+-  const recordPage = (result: { data?: unknown; error?: unknown } | null, limit: number) => {
+-    if (policy?.requireUncapped && result && !result.error && Array.isArray(result.data) && result.data.length >= limit) {
+-      pageAtLimit = true;
+-    }
+-  };
+   const productFields = "id, brand_id, name, model_number, catalog_subcategories(catalog_categories(slug, name)), catalog_product_families(catalog_subcategories(catalog_categories(slug, name)))";
+   const query = (abort: AbortSignal) => supabase.from("catalog_products")
+     .select(productFields)
+@@ -388,170 +350,72 @@ export async function findUploadProducts(
+     return { id: row.id, key: row.id, name: row.name, model: productModel(row.model_number),
+       category: department(row.catalog_subcategories, row.catalog_product_families) };
+   };
+-  // The ranked composer may use verified text and alias suggestions without
+-  // relying on the backend returning exactly what it was asked for. Wait for
+-  // the bounded pages to settle so conflicting identities cannot be offered
+-  // briefly while the other index is still checking. Local starters remain
+-  // available to the composer throughout the read.
+-  // Exact code identity is a safety boundary, not an optional ranking
+-  // feature. Both manually typed valid GTINs and photo-derived codes use
+-  // the verified four-lane receipts even in the legacy picker.
+-  if(PRODUCT_SUGGESTION_RANK||exactBarcodeOnly||tradeCodes.length>0){
+-    if(exactBarcodeOnly&&!tradeCodes.length)throw Error("Catalog barcode search is unavailable.");
+-    type LinkedProduct=UploadProduct&{id:string};
+-    const decode=(row:Record<string,unknown>):LinkedProduct|null=>{
+-      const item=readProduct(row);return item?.id?{...item,id:item.id}:null;
+-    };
+-    const readPage=(result:{data?:unknown;error?:unknown}|null,scope:Parameters<typeof verifyUploadProductPage>[2],limit:number)=>
+-      verifyUploadProductPage(result&&!result.error?result.data:null,activeBrand,scope,limit,decode);
+-    const literal=brandLiteralLookupTerm(term);
+-    const nameRead=!exactBarcodeOnly?boundedCatalogRead(signal,abort=>pattern?query(abort).ilike("name",pattern):query(abort),3500)
+-      .then(result=>readPage(result,pattern?{kind:"name",term:literal}:{kind:"all"},20)):null;
+-    const modelRead=!exactBarcodeOnly&&pattern?boundedCatalogRead(signal,abort=>query(abort).ilike("model_number",pattern))
+-      .then(result=>readPage(result,{kind:"model",term:literal},20)):null;
+-    const slugPrefix=!exactBarcodeOnly&&!tradeCodes.length&&exactAlias.length>=4?slugPrefixFor(exactAlias):null;
+-    const slugRead=slugPrefix?boundedCatalogRead(signal,abort=>supabase.from("catalog_products").select(`slug, ${productFields}` as const)
+-      .eq("brand_id",activeBrand).like("slug",slugPrefix+"%").order("slug").limit(8).abortSignal(abort),1100)
+-      .then(result=>readPage(result,{kind:"slug",term:slugPrefix},8)):null;
+-    const aliasRead=!exactBarcodeOnly&&pattern&&exactAlias?(async()=>{
+-      const result=await boundedCatalogRead(signal,abort=>supabase.from("catalog_aliases").select(VERIFIED_ALIAS_COLUMNS)
+-        .eq("entity_type","product").eq("normalized_alias",exactAlias).limit(8).abortSignal(abort));
+-      const checked=verifyCatalogAliasReceipt(result&&!result.error?result.data:null,"product",exactAlias,8);
+-      if(!checked.ids.length)return {rows:[] as LinkedProduct[],coherent:checked.coherent,limited:checked.limited};
+-      const hydrated=await boundedCatalogRead(signal,abort=>query(abort).in("id",checked.ids));
+-      const page=readPage(hydrated,{kind:"ids",ids:checked.ids},20);
+-      return {...page,coherent:page.coherent&&checked.coherent,limited:page.limited||checked.limited};
+-    })():null;
+-    const codeFields=["gtin","upc"] as const;
+-    const codeReads=tradeCodes.length?codeFields.map(field=>boundedCatalogRead(signal,abort=>supabase.from("catalog_products")
+-      .select(`${productFields}, ${field}` as const).eq("brand_id",activeBrand).in(field,tradeCodes).order("name").order("id").limit(20).abortSignal(abort))
+-      .then(result=>readPage(result,{kind:"code",field,forms:tradeCodes},20))):[];
+-    const variantRead=tradeCodes.length?(async()=>{
+-      const results=await Promise.all(codeFields.map(async field=>{
+-        const result=await boundedCatalogRead(signal,abort=>supabase.from("catalog_product_variants")
+-          .select(`id,product_id,${field},catalog_products!inner(id,brand_id)` as const)
+-          .eq("catalog_products.brand_id",activeBrand).in(field,tradeCodes).order("id").limit(8).abortSignal(abort));
+-        return verifyMakerVariantCodePage(result&&!result.error?result.data:null,activeBrand,field,tradeCodes,8);
+-      }));
+-      const checked=mergeMakerVariantCodePages(results);
+-      if(!checked.ids.length)return {rows:[] as LinkedProduct[],coherent:checked.coherent,limited:checked.limited,conflictedIds:checked.conflictedIds};
+-      const hydrated=await boundedCatalogRead(signal,abort=>query(abort).in("id",checked.ids));
+-      const page=readPage(hydrated,{kind:"ids",ids:checked.ids},20);
+-      // These IDs were already observed inside the selected maker unlike
+-      // global text aliases, so absence in hydration is incomplete.
+-      return {...page,coherent:page.coherent&&checked.coherent&&page.rows.length===checked.ids.length,
+-        limited:page.limited||checked.limited,conflictedIds:[...new Set([...(page.conflictedIds??[]),...checked.conflictedIds])]};
+-    })():null;
+-    const pages=(await Promise.all([...codeReads,variantRead,nameRead,modelRead,slugRead,aliasRead])).filter(page=>page!==null);
+-    if(signal.aborted)return {rows:[],complete:false};
+-    const merged=mergeUploadProductPages(pages);
+-    if(!merged.rows.length&&!merged.complete)throw Error("Catalog product search is unavailable.");
+-    return {...merged,complete:merged.complete&&(!(policy?.requireUncapped||exactBarcodeOnly)||!merged.limited)};
+-  }
+-  // Barcode evidence waits for its exact-code indexes rather than offering an
+-  // early text match that could be mistaken for the product number.
+-  const preview = verifiedPreview(signal, !exactBarcodeOnly && !tradeCodes.length ? onAvailable : undefined);
+-  const previewProducts = (result: { data?: unknown; error?: unknown } | null) => {
+-    recordPage(result, 20);
+-    if (!result || result.error || !Array.isArray(result.data)) return;
+-    preview(result.data.flatMap((row) => {
+-      const product = row && typeof row === "object" ? readProduct(row) : null;
+-      return product ? [product] : [];
+-    }), (product) => product.key);
++  // Every picker checks exact literal, alias, maker and barcode receipts.
++  // The legacy picker can preview verified positive pages, but they are
++  // non-selectable until the full identity merge has finished.
++  if(exactBarcodeOnly&&!tradeCodes.length)throw Error("Catalog barcode search is unavailable.");
++  type LinkedProduct=UploadProduct&{id:string};
++  const decode=(row:Record<string,unknown>):LinkedProduct|null=>{
++    const item=readProduct(row);return item?.id?{...item,id:item.id}:null;
+   };
+-  const names = exactBarcodeOnly ? Promise.resolve(null) : boundedCatalogRead(signal, (abort) =>
+-    pattern ? query(abort).ilike("name", pattern) : query(abort), 3_500).then((result) => {
+-    previewProducts(result);
+-    return result;
+-  });
+-  const models = !exactBarcodeOnly && pattern ? boundedCatalogRead(signal, (abort) =>
+-    query(abort).ilike("model_number", pattern)).then((result) => {
+-    previewProducts(result);
+-    return result;
+-  }) : Promise.resolve(null);
+-  const aliases = !exactBarcodeOnly && pattern && exactAlias ? (async () => {
+-    const aliasRows = await boundedCatalogRead(signal, (abort) => supabase.from("catalog_aliases").select(VERIFIED_ALIAS_COLUMNS)
+-      .eq("entity_type", "product").eq("normalized_alias", exactAlias).limit(8).abortSignal(abort));
+-    recordPage(aliasRows, 8);
+-    const aliasCheck=verifyCatalogAliasReceipt(aliasRows&&!aliasRows.error?aliasRows.data:null,"product",exactAlias,8);
+-    const ids=aliasCheck.ids;
+-    const result = ids.length ? await boundedCatalogRead(signal, (abort) => query(abort).in("id", ids)) : null;
+-    recordPage(result, 20);
+-    const page=ids.length?verifyUploadProductPage(result&&!result.error?result.data:null,activeBrand,{kind:"ids",ids},20,row=>{
+-      const item=readProduct(row);return item?.id?{...item,id:item.id}:null;
+-    }):null;
+-    const checked=result&&page?{...result,data:(Array.isArray(result.data)?result.data:[]).filter(row=>page.rows.some(item=>item.id===row.id))}:null;
+-    return {result:checked,complete:aliasCheck.coherent&&(!ids.length||page?.coherent===true)};
+-  })() : Promise.resolve(null);
+-  // A slug read is optional: older/partial catalogs still use names,
+-  // models and aliases. The request is always restricted to the chosen brand.
+-  if (exactBarcodeOnly && !tradeCodes.length) throw new Error("Catalog barcode search is unavailable.");
+-  const productSlug = !exactBarcodeOnly && exactAlias.length >= 4 && !tradeCodes.length ? slugPrefixFor(exactAlias) : null;
+-  const slugs = productSlug ? boundedCatalogRead(signal, (abort) =>
+-    supabase.from("catalog_products").select(`slug, ${productFields}` as const).eq("brand_id", activeBrand)
+-      .like("slug", productSlug + "%").order("slug").limit(8).abortSignal(abort), 1_100).then((result) => {
+-        recordPage(result, 8);
+-        return result && !result.error ? { ...result, data: (result.data ?? []).filter((row) =>
+-          row.brand_id === activeBrand && typeof row.slug === "string" && row.slug.startsWith(productSlug)) } : result;
+-      })
+-    : Promise.resolve(null);
+-  const skuFields = ["gtin", "upc"] as const;
+-  const exactProducts = tradeCodes.length ? skuFields.map((field) => boundedCatalogRead(signal, (abort) =>
+-    query(abort).in(field, tradeCodes)).then((result) => {
+-    recordPage(result, 20);
+-    return result;
+-  })) : [];
+-  const exactVariantProducts = tradeCodes.length ? (async () => {
+-    const reads = await Promise.all(skuFields.map((field) => boundedCatalogRead(signal, (abort) =>
+-      supabase.from("catalog_product_variants").select("product_id,catalog_products!inner(brand_id)")
+-        .eq("catalog_products.brand_id", activeBrand).in(field, tradeCodes).limit(8).abortSignal(abort))));
+-    reads.forEach((read) => recordPage(read, 8));
+-    const ids = [...new Set(reads.flatMap((result) => !result || result.error ? [] :
+-      (result.data ?? []).flatMap((row) => relation(row.catalog_products)?.brand_id === activeBrand &&
+-        typeof row.product_id === "string" && uuid.test(row.product_id) ? [row.product_id] : [])))];
+-    const resolved = ids.length ? await boundedCatalogRead(signal, (abort) => query(abort).in("id", ids)) : null;
+-    recordPage(resolved, 20);
+-    return {
+-      resolved,
+-      complete: reads.every((read) => read && !read.error && Array.isArray(read.data)) &&
+-        (!ids.length || !!resolved && !resolved.error && Array.isArray(resolved.data)),
+-    };
+-  })() : Promise.resolve(null);
+-  const [nameResult, modelResult, aliasResult, slugResult, exactReads, variants] = await Promise.all([
+-    names, models, aliases, slugs, Promise.all(exactProducts), exactVariantProducts,
+-  ]);
+-  if (signal.aborted) return { rows: [], complete: false };
+-  const ordinaryReads = [nameResult, modelResult, aliasResult?.result ?? null, slugResult];
+-  const codeReads = [...exactReads, variants?.resolved ?? null];
+-  const usableRows = (result: (typeof ordinaryReads)[number]) =>
+-    result && !result.error && Array.isArray(result.data) ? result.data : null;
+-  const exactIds = new Set(codeReads.flatMap((result) => (usableRows(result) ?? []).flatMap((row) =>
+-    row.brand_id === activeBrand && typeof row.id === "string" ? [row.id] : [])));
+-  const reads = [...codeReads, ...ordinaryReads].flatMap((result) =>
+-    result && !result.error && Array.isArray(result.data) ? [result.data] : []);
+-  const results = new Map<string, UploadProduct>();
+-  for (const row of reads.flat()) {
+-    const product = readProduct(row);
+-    if (product && !results.has(product.key)) results.set(product.key, product);
+-  }
+-  // A match can still be used from an available index, but an empty
+-  // answer requires all applicable indexes to have answered coherently.
+-  const exactComplete = !tradeCodes.length || (variants?.complete && exactReads.every(catalogRowsAvailable));
+-  const textComplete = exactBarcodeOnly || (catalogRowsAvailable(nameResult) &&
+-    (!pattern || catalogRowsAvailable(modelResult)) &&
+-    (!pattern || !exactAlias || aliasResult?.complete) &&
+-    (!productSlug || catalogRowsAvailable(slugResult)));
+-  if (!results.size && !(exactComplete && textComplete) && !signal.aborted) {
+-    throw new Error(exactBarcodeOnly ? "Catalog barcode search is unavailable." : "Catalog product search is unavailable.");
+-  }
+-  // A full page is useful for suggestions, but cannot prove a match is
+-  // unique. Only explicit exact starter review opts into this constraint.
+-  const complete = Boolean(exactComplete && textComplete && !pageAtLimit);
+-  if (!pattern) return { rows: [...results.values()], complete };
+-  const exactTerm = compactToken(term);
+-  const rank = ({ id, name, model }: UploadProduct) =>
+-    id && exactIds.has(id) ? 0 : [compactToken(name), compactToken(model)].includes(exactTerm) ? 1 : 2;
+-  return { rows: [...results.values()].sort((a, b) => rank(a) - rank(b)), complete };
++  const readPage=(result:{data?:unknown;error?:unknown}|null,scope:Parameters<typeof verifyUploadProductPage>[2],limit:number)=>
++    verifyUploadProductPage(result&&!result.error?result.data:null,activeBrand,scope,limit,decode);
++  const previewPages:ReturnType<typeof readPage>[]=[];
++  const provisional=(page:ReturnType<typeof readPage>)=>{
++    if(!PRODUCT_SUGGESTION_RANK&&!exactBarcodeOnly&&!tradeCodes.length&&onAvailable&&!signal.aborted){
++      previewPages.push(page);
++      onAvailable(mergeUploadProductPages(previewPages).rows);
++    }
++    return page;
++  };
++  const literal=brandLiteralLookupTerm(term);
++  const nameRead=!exactBarcodeOnly?boundedCatalogRead(signal,abort=>pattern?query(abort).ilike("name",pattern):query(abort),3500)
++    .then(result=>provisional(readPage(result,pattern?{kind:"name",term:literal}:{kind:"all"},20))):null;
++  const modelRead=!exactBarcodeOnly&&pattern?boundedCatalogRead(signal,abort=>query(abort).ilike("model_number",pattern))
++    .then(result=>provisional(readPage(result,{kind:"model",term:literal},20))):null;
++  const slugPrefix=!exactBarcodeOnly&&!tradeCodes.length&&exactAlias.length>=4?slugPrefixFor(exactAlias):null;
++  const slugRead=slugPrefix?boundedCatalogRead(signal,abort=>supabase.from("catalog_products").select(`slug, ${productFields}` as const)
++    .eq("brand_id",activeBrand).like("slug",slugPrefix+"%").order("slug").limit(8).abortSignal(abort),1100)
++    .then(result=>readPage(result,{kind:"slug",term:slugPrefix},8)):null;
++  const aliasRead=!exactBarcodeOnly&&pattern&&exactAlias?(async()=>{
++    const result=await boundedCatalogRead(signal,abort=>supabase.from("catalog_aliases").select(VERIFIED_ALIAS_COLUMNS)
++      .eq("entity_type","product").eq("normalized_alias",exactAlias).limit(8).abortSignal(abort));
++    const checked=verifyCatalogAliasReceipt(result&&!result.error?result.data:null,"product",exactAlias,8);
++    if(!checked.ids.length)return {rows:[] as LinkedProduct[],coherent:checked.coherent,limited:checked.limited};
++    const hydrated=await boundedCatalogRead(signal,abort=>query(abort).in("id",checked.ids));
++    const page=readPage(hydrated,{kind:"ids",ids:checked.ids},20);
++    return {...page,coherent:page.coherent&&checked.coherent,limited:page.limited||checked.limited};
++  })():null;
++  const codeFields=["gtin","upc"] as const;
++  const codeReads=tradeCodes.length?codeFields.map(field=>boundedCatalogRead(signal,abort=>supabase.from("catalog_products")
++    .select(`${productFields}, ${field}` as const).eq("brand_id",activeBrand).in(field,tradeCodes).order("name").order("id").limit(20).abortSignal(abort))
++    .then(result=>readPage(result,{kind:"code",field,forms:tradeCodes},20))):[];
++  const variantRead=tradeCodes.length?(async()=>{
++    const results=await Promise.all(codeFields.map(async field=>{
++      const result=await boundedCatalogRead(signal,abort=>supabase.from("catalog_product_variants")
++        .select(`id,product_id,${field},catalog_products!inner(id,brand_id)` as const)
++        .eq("catalog_products.brand_id",activeBrand).in(field,tradeCodes).order("id").limit(8).abortSignal(abort));
++      return verifyMakerVariantCodePage(result&&!result.error?result.data:null,activeBrand,field,tradeCodes,8);
++    }));
++    const checked=mergeMakerVariantCodePages(results);
++    if(!checked.ids.length)return {rows:[] as LinkedProduct[],coherent:checked.coherent,limited:checked.limited,conflictedIds:checked.conflictedIds};
++    const hydrated=await boundedCatalogRead(signal,abort=>query(abort).in("id",checked.ids));
++    const page=readPage(hydrated,{kind:"ids",ids:checked.ids},20);
++    // These IDs were already observed inside the selected maker unlike
++    // global text aliases, so absence in hydration is incomplete.
++    return {...page,coherent:page.coherent&&checked.coherent&&page.rows.length===checked.ids.length,
++      limited:page.limited||checked.limited,conflictedIds:[...new Set([...(page.conflictedIds??[]),...checked.conflictedIds])]};
++  })():null;
++  const pages=(await Promise.all([...codeReads,variantRead,nameRead,modelRead,slugRead,aliasRead])).filter(page=>page!==null);
++  if(signal.aborted)return {rows:[],complete:false};
++  const merged=mergeUploadProductPages(pages);
++  if(!merged.rows.length&&!merged.complete)throw Error("Catalog product search is unavailable.");
++  const complete=merged.complete&&(!(policy?.requireUncapped||exactBarcodeOnly)||!merged.limited);
++  const exactTerm=compactToken(term);
++  const legacyRank=(row:LinkedProduct)=>Number(![compactToken(row.name),compactToken(row.model)].includes(exactTerm));
++  const rows=PRODUCT_SUGGESTION_RANK||exactBarcodeOnly||tradeCodes.length||!pattern?merged.rows:
++    [...merged.rows].sort((a,b)=>legacyRank(a)-legacyRank(b));
++  return {...merged,rows,complete};
+ }
+ 
+ // Exact visual-review catalog binding. The creator must explicitly authorize
+diff --git a/scripts/fixtures/iphone-beta-tagged-upload.mjs b/scripts/fixtures/iphone-beta-tagged-upload.mjs
+index d74c78f..a56c10a 100644
+--- a/scripts/fixtures/iphone-beta-tagged-upload.mjs
++++ b/scripts/fixtures/iphone-beta-tagged-upload.mjs
+@@ -242,7 +242,7 @@ export async function exerciseTaggedComposer({ page, origin, fixtureOrigin, mode
+   const approvedPhoto = origin + "/fixture-tagged-catalog-photo.png";
+   const fallback = mode === "fallback" || starter;
+   const lookupProduct = { ...audioProduct, model_number: "DX-42" };
+-  const laterProduct = { ...lookupProduct, id: makeId("8236"), name: "Fixture Audio Companion" };
++  const laterProduct = { ...lookupProduct, id: makeId("8236"), name: "Fixture Audio Companion DX-42" };
+   const at = (pathname) => (url) => url.origin === origin && url.pathname === pathname;
+   if (sourceLedger) {
+     await page.route(at("/rest/v1/rpc/new_ledger_request_id"), (route) => {
+@@ -622,20 +622,21 @@ export async function exerciseTaggedComposer({ page, origin, fixtureOrigin, mode
+         }
+         if (partialWithMatches && !partialProductWithMatches) {
+           return route.fulfill({ status: 200, json: query.get("name").includes(lookupProduct.name)
+-            ? [lookupProduct, motoProduct] : [] });
++            ? [lookupProduct] : [] });
+         }
+         return route.fulfill({ status: 503, json: { message: "Fixture name lookup unavailable" } });
+       }
+       if (query.has("model_number")) {
+         assert.match(query.get("model_number") ?? "", /^ilike\./);
+         return route.fulfill({ status: 200, json: query.get("model_number").includes("DX-42")
+-          ? [lookupProduct, motoProduct] : [] });
++          ? [lookupProduct] : [] });
+       }
+       if (query.has("id")) {
+         assert.match(query.get("id") ?? "", new RegExp(audioProduct.id));
+         return route.fulfill({ status:200,json:[lookupProduct] });
+       }
+-      return route.fulfill({ status: 200, json: [lookupProduct, motoProduct] });
++      if(query.has("slug"))return route.fulfill({status:200,json:[]});
++      return route.fulfill({ status: 200, json: [lookupProduct] });
+     }
+     // In the malformed-reference rehearsal the expected manually selected
+     // product is the independently mocked codeProduct, not the default
+@@ -1843,6 +1844,7 @@ export async function exerciseTaggedComposer({ page, origin, fixtureOrigin, mode
+     try {
+       if (mode === "catalog") await button("Category: Home").press("Enter");
+       await brand.fill(moto.name);
++      await button("Brand suggestion: " + moto.name).and(page.locator(':not([aria-disabled="true"])')).waitFor();
+       await button("Brand suggestion: " + moto.name).press("Enter");
+       await motoEntered;
+       await brand.fill(audio.name);
+@@ -1851,6 +1853,12 @@ export async function exerciseTaggedComposer({ page, origin, fixtureOrigin, mode
+         await page.getByText("Checking more brands…", { exact: true }).waitFor();
+         assert.equal(await button("Retry brand suggestions").count(), 0);
+         assert.equal(await caption.inputValue(), postText);
++        const pendingChoice=button("Brand suggestion: "+audio.name);
++        await pendingChoice.waitFor();
++        assert.equal(await pendingChoice.isEnabled(),false);
++        await brand.press("ArrowDown");await brand.press("Enter");
++        assert.equal(await page.getByRole("textbox",{name:"Search products for selected brand"}).count(),0);
++        releaseBrand();
+       }
+       if (partialWithMatches) {
+         const retryBrand = button("Retry brand suggestions");
+@@ -1864,7 +1872,8 @@ export async function exerciseTaggedComposer({ page, origin, fixtureOrigin, mode
+         await retryBrand.press("Enter");
+         await retryBrand.waitFor({ state: "hidden" });
+       }
+-      await button("Brand suggestion: " + audio.name).press("Enter");
++      const readyBrand=button("Brand suggestion: "+audio.name);
++      await readyBrand.click();
+       releaseBrand();
+       const product = button("Product suggestion: " + audioProduct.name + (lookup ? ", DX-42" : ""));
+       await product.waitFor();
+@@ -1881,6 +1890,12 @@ export async function exerciseTaggedComposer({ page, origin, fixtureOrigin, mode
+           assert.equal(await caption.inputValue(), postText);
+           assert.equal(uploads, 0);
+           assert.deepEqual(postBodies, []);
++          await product.waitFor();assert.equal(await product.isEnabled(),false);
++          if(!progressiveKeyboard){
++            await filter.press("ArrowDown");await filter.press("Enter");
++            assert.equal(await button("Change selected product").count(),0);
++            releaseProduct();
++          }
+         } else {
+           await product.waitFor({ state: "hidden" });
+         }
+@@ -1912,8 +1927,9 @@ export async function exerciseTaggedComposer({ page, origin, fixtureOrigin, mode
+         if (progressiveKeyboard) {
+           await filter.press("ArrowDown");
+           await page.getByText("Product suggestion 1 of 1: " + lookupProduct.name, { exact: true }).waitFor();
++          await filter.press("Enter");assert.equal(await button("Change selected product").count(),0);
+           releaseProduct();
+-          await button("Product suggestion: " + laterProduct.name + ", DX-42").waitFor();
++          await button("Product suggestion: " + laterProduct.name + ", DX-42").and(page.locator(':not([aria-disabled="true"])')).waitFor();
+           await page.getByText("Product suggestion 2 of 2: " + lookupProduct.name, { exact: true }).waitFor();
+           assert.equal(await button("Change selected product").count(), 0);
+           assert.deepEqual(postBodies, []);
+@@ -1921,7 +1937,7 @@ export async function exerciseTaggedComposer({ page, origin, fixtureOrigin, mode
+           await button("Change selected product").and(page.locator(":focus")).waitFor();
+         }
+       }
+-      if (!progressiveKeyboard) await product.press("Enter");
++      if (!progressiveKeyboard) {await product.and(page.locator(':not([aria-disabled="true"])')).waitFor();await product.press("Enter");}
+       releaseProduct();
+       await page.getByText("Electronics · Filled from the product", { exact: true }).waitFor();
+       assert.equal(await brand.inputValue(), audio.name);
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index d74645d..e1b4a7b 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -215,11 +215,13 @@ const baseSuites = Object.freeze({
+   uploadCatalogSessionRotation:{PENCHANT_SMOKE_UPLOAD_CATALOG_SESSION_ROTATION:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitUploadCatalogSessionRotation:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_UPLOAD_CATALOG_SESSION_ROTATION:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   productReplyCoherence:{PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  legacyProductReplyCoherence:{PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE:"legacy",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   starterBrandIdentityFence:{PENCHANT_SMOKE_STARTER_BRAND_IDENTITY_FENCE:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   brandSuggestionCoherence:{PENCHANT_SMOKE_BRAND_SUGGESTION_COHERENCE:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   legacySameNameIdentityChoices:{PENCHANT_SMOKE_LEGACY_IDENTITY_CHOICES:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitRankedSameNameIdentityChoices:{PENCHANT_SMOKE_LEGACY_IDENTITY_CHOICES:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   brandCrossIndexConflict:{PENCHANT_SMOKE_BRAND_CROSS_INDEX_CONFLICT:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  legacyBrandCrossIndexConflict:{PENCHANT_SMOKE_BRAND_CROSS_INDEX_CONFLICT:"legacy",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   crossNicheTypedHintViewer:{PENCHANT_SMOKE_BRAND_NAME_HINTS:"expanded-on",PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   crossNicheTypedHintOff:{PENCHANT_SMOKE_BRAND_NAME_HINTS:"expanded-off",PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   expandedCrossNicheHintsViewer:{PENCHANT_SMOKE_BRAND_NAME_HINTS:"expanded-on",PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT:"2",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index cf02424..1e70de3 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -17418,7 +17418,9 @@ test(discoveryPhotoRecovery
+         const make=(n,name,model=null,more={})=>({id:id(n),brand_id:maker.id,name,model_number:model,
+           catalog_subcategories:{catalog_categories:{slug:"electronics",name:"Electronics"}},...more});
+         let phase="broken",queries=0;const scoped=[];
+-        await page.route(u=>u.origin===origin&&u.pathname.startsWith("/rest/v1/catalog_"),r=>{
++        const legacy=process.env.PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE==="legacy";let finishHeld,seenHeld;
++        const held=new Promise(r=>finishHeld=r),seen=new Promise(r=>seenHeld=r);testContext.after(()=>finishHeld());
++        await page.route(u=>u.origin===origin&&u.pathname.startsWith("/rest/v1/catalog_"),async r=>{
+           const u=new URL(r.request().url()),q=u.searchParams;
+           if(u.pathname==="/rest/v1/catalog_brands"&&q.get("name")==="ilike.%Fixture Maker%")return r.fulfill({json:[maker]});
+           if(u.pathname==="/rest/v1/catalog_aliases"&&q.get("entity_type")==="eq.product"&&q.get("normalized_alias")==="eq.zephyr")
+@@ -17430,7 +17432,10 @@ test(discoveryPhotoRecovery
+               queries++;
+               return r.fulfill({json:phase==="broken"?[make(2,"Unrelated same maker"),make(3,"Zephyr wrong maker",null,{brand_id:id(99)})]:phase==="scope"?[make(4,"Unrelated receiver revision",null),make(7,"Zephyr radio")]:phase==="case"?[make(4,"Zephyr contradictory",null,{id:id(4).toUpperCase()}),make(7,"Zephyr radio")]:[make(7,"Zephyr radio")]});
+             }
+-            if(q.get("model_number")==="ilike.%Zephyr%")return r.fulfill({json:[make(4,"Fixture receiver","Zephyr-X")]});
++            if(q.get("model_number")==="ilike.%Zephyr%"){
++              if(phase==="hold"){seenHeld();await held;return r.fulfill({json:[make(7,"Conflicting returned model","Zephyr-X")]}).catch(()=>{});}
++              return r.fulfill({json:[make(4,"Fixture receiver","Zephyr-X")]});
++            }
+             if(q.get("slug")==="like.zephyr%")return r.fulfill({json:phase==="broken"?[make(8,"Wrong slug",null,{slug:"different"})]:[]});
+             if(q.get("name")==="ilike.%Crowded%")return r.fulfill({json:Array.from({length:20},(_,i)=>make(20+i,"Crowded fixture "+i))});
+           }
+@@ -17447,7 +17452,7 @@ test(discoveryPhotoRecovery
+         for(const name of bad)assert.equal(await page.getByRole("button",{name:"Product suggestion: "+name,exact:true}).count(),0);
+         assert.equal(await visibleText("No matching products for Fixture Maker. You can still post.").count(),0);
+         phase="correct";await retry.click();
+-        await page.getByRole("button",{name:"Product suggestion: Zephyr radio",exact:true}).waitFor();
++        await page.getByRole("button",{name:"Product suggestion: Zephyr radio",exact:true}).and(page.locator(':not([aria-disabled="true"])')).waitFor();
+         assert.equal(await retry.count(),0);
+         assert.equal(queries,2);
+         await search.fill("Crowded");
+@@ -17459,7 +17464,7 @@ test(discoveryPhotoRecovery
+           "same canonical product returned outside the name scope cannot be selected via its model index");
+         assert.equal(await page.getByRole("button",{name:"Product suggestion: Unrelated receiver revision",exact:true}).count(),0);
+         phase="correct";await retry.click();
+-        await page.getByRole("button",{name:"Product suggestion: Fixture receiver, Zephyr-X",exact:true}).waitFor();
++        await page.getByRole("button",{name:"Product suggestion: Fixture receiver, Zephyr-X",exact:true}).and(page.locator(':not([aria-disabled="true"])')).waitFor();
+         assert.equal(await retry.count(),0);
+         await search.fill("Crowded");
+         await visibleText("Showing up to 20 product suggestions. Narrow your search.").waitFor();
+@@ -17468,6 +17473,16 @@ test(discoveryPhotoRecovery
+         assert.equal(await page.getByRole("button",{name:"Product suggestion: Fixture receiver, Zephyr-X",exact:true}).count(),0);
+         assert.equal(await page.getByRole("button",{name:"Product suggestion: Zephyr contradictory",exact:true}).count(),0);
+         phase="correct";await retry.click();await page.getByRole("button",{name:"Product suggestion: Fixture receiver, Zephyr-X",exact:true}).waitFor();
++        if(legacy){
++          await search.fill("Crowded");await visibleText("Showing up to 20 product suggestions. Narrow your search.").waitFor();
++          phase="hold";await search.fill("Zephyr");await seen;
++          const candidate=page.getByRole("button",{name:"Product suggestion: Zephyr radio",exact:true});
++          await candidate.waitFor();assert.equal(await candidate.isEnabled(),false);await search.press("ArrowDown");await search.press("Enter");
++          assert.equal(await page.getByRole("button",{name:"Change selected product",exact:true}).count(),0);
++          finishHeld();await retry.waitFor();assert.equal(await candidate.count(),0);
++          assert.equal(await page.getByRole("button",{name:"Product suggestion: Conflicting returned model, Zephyr-X",exact:true}).count(),0);
++          phase="correct";await retry.click();await candidate.and(page.locator(':not([aria-disabled="true"])')).waitFor();
++        }
+         await page.getByRole("button",{name:"Product suggestion: Zephyr radio",exact:true}).click();
+         await visibleText("Electronics · Filled from the product").waitFor();
+         assert.equal(await brand.inputValue(),"Fixture Maker");
+@@ -17584,13 +17599,17 @@ test(discoveryPhotoRecovery
+         const namesReturned=page.waitForResponse(r=>new URL(r.url()).pathname==="/rest/v1/catalog_brands"&&new URL(r.url()).searchParams.get("name")==="ilike.%Zyq%"&&r.ok());
+         await brand.fill("Zyq");await Promise.all([slugSeen,namesReturned]);
+         await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+-        assert.equal(await choice(good.name).count(),0,"canonical result cannot become selectable while another index is unsettled");
++        if(process.env.PENCHANT_SMOKE_BRAND_CROSS_INDEX_CONFLICT==="legacy"){
++          await choice(good.name).waitFor();assert.equal(await choice(good.name).isEnabled(),false);
++          await brand.press("ArrowDown");await brand.press("Enter");assert.equal(productReads.length,0);
++          assert.equal(await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).count(),0);
++        }else assert.equal(await choice(good.name).count(),0,"canonical result cannot become selectable while another index is unsettled");
+         releaseSlug();await retry.waitFor();await choice(safe.name).waitFor();assert.equal(await choice(good.name).count(),0);
+         assert.equal(await choice("Zyq Rename").count()+await choice("Zyq Mirror").count(),0);
+         mode="scope";await retry.click();await retry.waitFor();await choice(safe.name).waitFor();
+         assert.equal(await choice(good.name).count(),0,"same maker ID outside slug scope cannot reappear from the name index");
+         assert.equal(await choice("Unrelated maker revision").count(),0);
+-        mode="correct";await retry.click();await choice(good.name).waitFor();assert.equal(await retry.count(),0);
++        mode="correct";await retry.click();await choice(good.name).and(page.locator(':not([aria-disabled="true"])')).waitFor();assert.equal(await retry.count(),0);
+         await choice(good.name).click();await page.getByRole("button",{name:"Product suggestion: Fixture product",exact:true}).waitFor();
+         assert.ok(productReads.length>0);assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;
+       }
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index 9bd7465..ff3a7d0 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1615,3 +1615,12 @@ test("maker lens creator-viewer routes isolate source flags and browser",()=>{
+   assert.equal(env.PENCHANT_SMOKE_LOCAL_WEB_LABEL,"1");assert.equal(env.PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY,"1");assert.equal(env.PENCHANT_SMOKE_ACCOUNT_GATE,"1");
+  }
+ });
++
++test("legacy direct receipt scenarios keep display rank off but exercise actual account-gated fixtures",()=>{
++ for(const [name,flag] of [["legacyProductReplyCoherence","PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE"],["legacyBrandCrossIndexConflict","PENCHANT_SMOKE_BRAND_CROSS_INDEX_CONFLICT"]]){
++  const env=environmentForCheck({SUPABASE_ACCESS_TOKEN:"fixture-forbidden",EXPO_PUBLIC_SUPABASE_URL:"not-for-tests",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"untrusted"},name);
++  assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);
++  assert.equal(env[flag],"legacy");assert.equal(env.PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK,undefined);
++  assert.equal(env.PENCHANT_SMOKE_RECOVERED_EXACT_BRAND,undefined);assert.equal(env.PENCHANT_SMOKE_ACCOUNT_GATE,"1");
++ }
++});
