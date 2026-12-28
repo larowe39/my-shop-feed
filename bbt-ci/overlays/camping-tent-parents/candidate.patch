@@ -1,0 +1,556 @@
+diff --git a/catalog-data/outdoors/zz-batch-2/coleman.json b/catalog-data/outdoors/zz-batch-2/coleman.json
+index 2bc0fbfa..c2007085 100644
+--- a/catalog-data/outdoors/zz-batch-2/coleman.json
++++ b/catalog-data/outdoors/zz-batch-2/coleman.json
+@@ -1 +1,111 @@
+-{"kind":"catalog","version":1,"category":"outdoors","brand":{"slug":"coleman","name":"Coleman","websiteUrl":"https://www.coleman.com","description":"Coleman camping gear"},"families":[{"slug":"tents","name":"Tents","subcategoryPath":["camping"]},{"slug":"coolers","name":"Coolers","subcategoryPath":["camping"]},{"slug":"stoves","name":"Stoves","subcategoryPath":["camping"]}],"products":[{"slug":"coleman-sundome-4-person-tent","name":"Sundome 4-Person Tent","family":"tents","subcategoryPath":["camping"]},{"slug":"coleman-instant-cabin-6-person-tent","name":"Instant Cabin 6-Person Tent","family":"tents","subcategoryPath":["camping"]},{"slug":"coleman-skydome-6-person-tent","name":"Skydome 6-Person Tent","family":"tents","subcategoryPath":["camping"]},{"slug":"coleman-316-series-70-quart-cooler","name":"316 Series 70-Quart Cooler","family":"coolers","subcategoryPath":["camping"]},{"slug":"coleman-1900-collection-54-quart-steel-belted-cooler","name":"1900 Collection 54-Quart Steel Belted Cooler","family":"coolers","subcategoryPath":["camping"]},{"slug":"coleman-classic-propane-stove","name":"Classic Propane Stove","family":"stoves","subcategoryPath":["camping"]}]}
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "outdoors",
++  "brand": {
++    "slug": "coleman",
++    "name": "Coleman",
++    "websiteUrl": "https://www.coleman.com",
++    "description": "Coleman camping gear"
++  },
++  "families": [
++    {
++      "slug": "tents",
++      "name": "Tents",
++      "subcategoryPath": [
++        "camping"
++      ]
++    },
++    {
++      "slug": "coolers",
++      "name": "Coolers",
++      "subcategoryPath": [
++        "camping"
++      ]
++    },
++    {
++      "slug": "stoves",
++      "name": "Stoves",
++      "subcategoryPath": [
++        "camping"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "coleman-sundome-4-person-tent",
++      "name": "Sundome 4-Person Tent",
++      "family": "tents",
++      "subcategoryPath": [
++        "camping"
++      ],
++      "status": "active",
++      "variants": [],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.coleman.com/camp-sports/tents-by-size/4-person-tents/sundome-4-person-camping-tent/SP_271238.html",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      }
++    },
++    {
++      "slug": "coleman-instant-cabin-6-person-tent",
++      "name": "Instant Cabin 6-Person Tent",
++      "family": "tents",
++      "subcategoryPath": [
++        "camping"
++      ],
++      "status": "active",
++      "variants": [],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.coleman.com/camp-sports/tents-by-size/6-person-instant-cabin/SP_270939.html",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      }
++    },
++    {
++      "slug": "coleman-skydome-6-person-tent",
++      "name": "Skydome 6-Person Tent",
++      "family": "tents",
++      "subcategoryPath": [
++        "camping"
++      ],
++      "status": "active",
++      "variants": [],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.coleman.com/camp-sports/tents-by-size/6-person-skydome-camping-tent/SP_271287.html",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      }
++    },
++    {
++      "slug": "coleman-316-series-70-quart-cooler",
++      "name": "316 Series 70-Quart Cooler",
++      "family": "coolers",
++      "subcategoryPath": [
++        "camping"
++      ]
++    },
++    {
++      "slug": "coleman-1900-collection-54-quart-steel-belted-cooler",
++      "name": "1900 Collection 54-Quart Steel Belted Cooler",
++      "family": "coolers",
++      "subcategoryPath": [
++        "camping"
++      ]
++    },
++    {
++      "slug": "coleman-classic-propane-stove",
++      "name": "Classic Propane Stove",
++      "family": "stoves",
++      "subcategoryPath": [
++        "camping"
++      ]
++    }
++  ]
++}
+diff --git a/catalog-data/outdoors/zz-batch-2/msr.json b/catalog-data/outdoors/zz-batch-2/msr.json
+index 90be847b..f439c8f6 100644
+--- a/catalog-data/outdoors/zz-batch-2/msr.json
++++ b/catalog-data/outdoors/zz-batch-2/msr.json
+@@ -1 +1,169 @@
+-{"kind":"catalog","version":1,"category":"outdoors","brand":{"slug":"msr","name":"MSR","websiteUrl":"https://www.msrgear.com","description":"MSR camping and backpacking gear"},"families":[{"slug":"stoves","name":"Stoves","subcategoryPath":["camping"]},{"slug":"tents","name":"Tents","subcategoryPath":["camping"]},{"slug":"filters","name":"Water Filters","subcategoryPath":["camping"]}],"products":[{"slug":"msr-pocketrocket-2","name":"PocketRocket 2 Stove","family":"stoves","subcategoryPath":["camping"]},{"slug":"msr-pocketrocket-deluxe","name":"PocketRocket Deluxe Stove","family":"stoves","subcategoryPath":["camping"]},{"slug":"msr-whisperlite","name":"WhisperLite Stove","family":"stoves","subcategoryPath":["camping"]},{"slug":"msr-hubba-hubba-2","name":"Hubba Hubba 2 Tent","family":"tents","subcategoryPath":["camping"]},{"slug":"msr-elixir-2","name":"Elixir 2 Tent","family":"tents","subcategoryPath":["camping"]},{"slug":"msr-guardian-purifier","name":"Guardian Purifier","family":"filters","subcategoryPath":["camping"]},{"slug":"msr-trailshot-microfilter","name":"TrailShot Microfilter","family":"filters","subcategoryPath":["camping"]}]}
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "outdoors",
++  "brand": {
++    "slug": "msr",
++    "name": "MSR",
++    "websiteUrl": "https://www.msrgear.com",
++    "description": "MSR camping and backpacking gear"
++  },
++  "families": [
++    {
++      "slug": "stoves",
++      "name": "Stoves",
++      "subcategoryPath": [
++        "camping"
++      ]
++    },
++    {
++      "slug": "tents",
++      "name": "Tents",
++      "subcategoryPath": [
++        "camping"
++      ]
++    },
++    {
++      "slug": "filters",
++      "name": "Water Filters",
++      "subcategoryPath": [
++        "camping"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "msr-pocketrocket-2",
++      "name": "PocketRocket 2 Stove",
++      "family": "stoves",
++      "subcategoryPath": [
++        "camping"
++      ]
++    },
++    {
++      "slug": "msr-pocketrocket-deluxe",
++      "name": "PocketRocket Deluxe Stove",
++      "family": "stoves",
++      "subcategoryPath": [
++        "camping"
++      ]
++    },
++    {
++      "slug": "msr-whisperlite",
++      "name": "WhisperLite Stove",
++      "family": "stoves",
++      "subcategoryPath": [
++        "camping"
++      ]
++    },
++    {
++      "slug": "msr-hubba-hubba-2",
++      "name": "Hubba Hubba 2 Tent",
++      "family": "tents",
++      "subcategoryPath": [
++        "camping"
++      ]
++    },
++    {
++      "slug": "msr-elixir-2",
++      "name": "Elixir 2 Tent",
++      "family": "tents",
++      "subcategoryPath": [
++        "camping"
++      ],
++      "status": "active",
++      "variants": [],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://cascadedesigns.com/products/elixir-2-backpacking-tent",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      }
++    },
++    {
++      "slug": "msr-guardian-purifier",
++      "name": "Guardian Purifier",
++      "family": "filters",
++      "subcategoryPath": [
++        "camping"
++      ]
++    },
++    {
++      "slug": "msr-trailshot-microfilter",
++      "name": "TrailShot Microfilter",
++      "family": "filters",
++      "subcategoryPath": [
++        "camping"
++      ]
++    },
++    {
++      "slug": "msr-elixir-3",
++      "name": "Elixir 3 Tent",
++      "family": "tents",
++      "subcategoryPath": [
++        "camping"
++      ],
++      "status": "active",
++      "variants": [],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://cascadedesigns.com/products/elixir-3-backpacking-tent",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      }
++    },
++    {
++      "slug": "msr-hubba-hubba-hd-2",
++      "name": "Hubba Hubba HD 2-Person Backpacking Tent",
++      "family": "tents",
++      "subcategoryPath": [
++        "camping"
++      ],
++      "status": "active",
++      "variants": [],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://cascadedesigns.com/products/hubba-hubba-hd-2-person-backpacking-tent",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      }
++    },
++    {
++      "slug": "msr-hubba-hubba-lt-2",
++      "name": "Hubba Hubba LT 2-Person Backpacking Tent",
++      "family": "tents",
++      "subcategoryPath": [
++        "camping"
++      ],
++      "status": "active",
++      "variants": [],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://cascadedesigns.com/products/hubba-hubba-lt-2-person-tent",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      }
++    },
++    {
++      "slug": "msr-hubba-hubba-bikepack-2",
++      "name": "Hubba Hubba Bikepack 2-Person Tent",
++      "family": "tents",
++      "subcategoryPath": [
++        "camping"
++      ],
++      "status": "active",
++      "variants": [],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://cascadedesigns.com/products/hubba-hubba-bikepack-2-person-tent",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      }
++    }
++  ]
++}
+diff --git a/docs/reviewed-camping-tent-parents.md b/docs/reviewed-camping-tent-parents.md
+new file mode 100644
+index 00000000..b163324a
+--- /dev/null
++++ b/docs/reviewed-camping-tent-parents.md
+@@ -0,0 +1,4 @@
++# Reviewed camping tent parents
++Checked U.S. manufacturer pages, December 28, 2026. Existing Coleman Sundome 4-Person, Instant Cabin 6-Person and Skydome 6-Person labels now have manufacturer parent provenance. Existing MSR Elixir 2 Tent and new Elixir 3, Hubba Hubba HD 2, LT 2 and Bikepack 2 parent choices have separate official Cascade Designs MSR pages. The older generic Hubba Hubba 2 Tent remains unreviewed: the HD, LT and bikepacking names are distinct. Do not infer capacity, color, year, authenticity, actual tent condition or accessory package from a photo.
++ 
++All eight reviewed choices are typed/manual only. They may appear in the exact creator-named Camping → Tents → Brand → Product photo funnel under the existing camping gate, and exact eligible related photos; no optional link, automatic exact product recognition (existing brand-only label support is unchanged), variant, barcode, price, availability or image rights are inferred. Older canonical linked items, rough labels and any hidden/private original remain outside this unlinked creator-label funnel. Existing drinkware, coolers, fishing and cycling gates stay independent.
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index 3625c46c..20427a16 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -6,6 +6,8 @@ import rolex from "../catalog-data/watches/rolex.json" with {type:"json"};
+ import citizen from "../catalog-data/watches/zz-batch-2/citizen.json" with {type:"json"};
+ import tissot from "../catalog-data/watches/zz-batch-2/tissot.json" with {type:"json"};
+ import yeti from "../catalog-data/outdoors/yeti.json" with {type:"json"};
++import coleman from "../catalog-data/outdoors/zz-batch-2/coleman.json" with {type:"json"};
++import msr from "../catalog-data/outdoors/zz-batch-2/msr.json" with {type:"json"};
+ import shimano from "../catalog-data/outdoors/shimano.json" with {type:"json"};
+ import daiwa from "../catalog-data/outdoors/daiwa.json" with {type:"json"};
+ import lowrance from "../catalog-data/outdoors/lowrance.json" with {type:"json"};
+@@ -386,6 +388,14 @@ for(const p of yeti.products){
+  const identity=key(yeti.brand.name)+"\u0000"+key(p.name);
+  campingRows.set(identity,campingRows.has(identity)?null:{department:campingDepartment.slug,departmentName:campingDepartment.name,...lane,brand:yeti.brand.slug,brandName:yeti.brand.name,product:p.slug,productName:p.name});
+ }
++// Only exact reviewed tent parent labels are eligible; legacy generic
++// Hubba Hubba, capacity/color inference and unreviewed kits remain manual.
++const reviewedCampingTentParents=new Set(["coleman-sundome-4-person-tent","coleman-instant-cabin-6-person-tent","coleman-skydome-6-person-tent","msr-elixir-2","msr-elixir-3","msr-hubba-hubba-hd-2","msr-hubba-hubba-lt-2","msr-hubba-hubba-bikepack-2"]);
++for(const maker of [coleman,msr])for(const p of maker.products){
++ if(!campingDepartment||!reviewedCampingTentParents.has(p.slug)||p.family!=="tents"||p.subcategoryPath.join("/")!=="camping"||p.source?.type!=="manufacturer"||p.source.market!=="US"||p.source.scope!=="manufacturer-family-page"||p.variants?.length!==0)continue;
++ const identity=key(maker.brand.name)+"\u0000"+key(p.name);
++ campingRows.set(identity,campingRows.has(identity)?null:{department:campingDepartment.slug,departmentName:campingDepartment.name,equipment:"tents",equipmentName:"Tents",brand:maker.brand.slug,brandName:maker.brand.name,product:p.slug,productName:p.name});
++}
+ // Exact creator-selected road, gravel and mountain bike model parents.
+ // No physical bike, generation, frame size, drivetrain, serial or private-photo inference.
+ const cyclingRows=new Map<string,Facet|null>();
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index 84d72576..e9528a0c 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -990,8 +990,12 @@
+   {"brand":"msi","slug":"msi-titan-18-hx","name":"Titan 18 HX","model":null,"category":"electronics"},
+   {"brand":"msi","slug":"msi-titan-gt77-hx","name":"Titan GT77 HX","model":null,"category":"electronics"},
+   {"brand":"msr","slug":"msr-elixir-2","name":"Elixir 2 Tent","model":null,"category":"outdoors"},
++  {"brand":"msr","slug":"msr-elixir-3","name":"Elixir 3 Tent","model":null,"category":"outdoors"},
+   {"brand":"msr","slug":"msr-guardian-purifier","name":"Guardian Purifier","model":null,"category":"outdoors"},
+   {"brand":"msr","slug":"msr-hubba-hubba-2","name":"Hubba Hubba 2 Tent","model":null,"category":"outdoors"},
++  {"brand":"msr","slug":"msr-hubba-hubba-bikepack-2","name":"Hubba Hubba Bikepack 2-Person Tent","model":null,"category":"outdoors"},
++  {"brand":"msr","slug":"msr-hubba-hubba-hd-2","name":"Hubba Hubba HD 2-Person Backpacking Tent","model":null,"category":"outdoors"},
++  {"brand":"msr","slug":"msr-hubba-hubba-lt-2","name":"Hubba Hubba LT 2-Person Backpacking Tent","model":null,"category":"outdoors"},
+   {"brand":"msr","slug":"msr-pocketrocket-2","name":"PocketRocket 2 Stove","model":null,"category":"outdoors"},
+   {"brand":"msr","slug":"msr-pocketrocket-deluxe","name":"PocketRocket Deluxe Stove","model":null,"category":"outdoors"},
+   {"brand":"msr","slug":"msr-trailshot-microfilter","name":"TrailShot Microfilter","model":null,"category":"outdoors"},
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index 60bd5d33..d2ea3a30 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "993a9f2a83e8170c3227f39c3ff4c21d9aaa00b094bb559495f1db1febd4283a",
+-  "starterSha256": "d9914e90989e5f48ecfe998ac9ede3f096dcccce9e263b1ae23d20069f350517",
++  "manifestSha256": "7179d8aee546b7a38f3d39c44cfa510dc3d6139d5b89fd921498efa878a61904",
++  "starterSha256": "56170a681792b688e36a1121d5f237b1df02a20270042e7916f19f18c316bbb4",
+   "manifest": {
+     "files": 275,
+     "brands": 269,
+-    "products": 1670,
+-    "sourceBackedProducts": 648,
++    "products": 1674,
++    "sourceBackedProducts": 656,
+     "directCodeProducts": 25,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+     "brands": 269,
+-    "products": 1670,
++    "products": 1674,
+     "directCodeProducts": 25,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1546,
++    "noSupportedCodes": 1550,
+     "globallySuggestible": 25,
+     "globallySuggestibleWithVariantIndexes": 124,
+     "suggestibleWithinBrand": 124,
+@@ -111,10 +111,10 @@
+       },
+       {
+         "category": "outdoors",
+-        "products": 67,
++        "products": 71,
+         "directCodeProducts": 0,
+         "variantOnlyProducts": 3,
+-        "noSupportedCodes": 64,
++        "noSupportedCodes": 68,
+         "globallySuggestible": 0,
+         "globallySuggestibleWithVariantIndexes": 3,
+         "suggestibleWithinBrand": 3
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 0005d7bc..775f4ef0 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -800,6 +800,9 @@ const baseSuites = Object.freeze({
+   yetiPrintedParentManualFallback:{PENCHANT_SMOKE_YETI_PRINTED_PARENT:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitYetiPrintedParentCreatorViewer:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_YETI_PRINTED_PARENT:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorCampingDrinkwareOn:{PENCHANT_SMOKE_CREATOR_TAGGED_CAMPING:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  creatorCampingTentsOn:{PENCHANT_SMOKE_CREATOR_TAGGED_CAMPING:"tents",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitCreatorCampingTentsOn:{PENCHANT_SMOKE_CREATOR_TAGGED_CAMPING:"tents",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  creatorCampingTentsOff:{PENCHANT_SMOKE_CREATOR_TAGGED_CAMPING:"tents-off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorCampingDrinkwareOff:{PENCHANT_SMOKE_CREATOR_TAGGED_CAMPING:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorCampingFishingCombined:{PENCHANT_SMOKE_CREATOR_TAGGED_CAMPING:"both",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorFishingPrintedParentViewer:{PENCHANT_SMOKE_FISHING_PRINTED_PARENT:"on",PENCHANT_SMOKE_FISHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/staging/read-all-reviewed-parent-metadata.sql b/scripts/staging/read-all-reviewed-parent-metadata.sql
+index 19fc6ed1..56446c87 100644
+--- a/scripts/staging/read-all-reviewed-parent-metadata.sql
++++ b/scripts/staging/read-all-reviewed-parent-metadata.sql
+@@ -1,5 +1,5 @@
+ -- Generated from exact checked-in manufacturer-backed parent metadata.
+--- Reviewed parent projection SHA-256: 9bac66f67ed729761b6b3f1e38c50a95c12d4f28faaed19af4af2885c47fbe1a
++-- Reviewed parent projection SHA-256: e63b231cfc5d7e97cb073c7413608a34f0060e0ec097b0075ded73f1249b2b9d
+ -- Designated Staging SQL editor only after separate explicit approval.
+ -- One bounded, read-only receipt across all reviewed parents, not a rollout.
+ -- No photo, account, feedback, variant, barcode, source URL or retailer traffic checks.
+@@ -142,6 +142,9 @@ with recursive expected(product_slug,product_name,brand_slug,brand_name,category
+  ('coca-cola-cherry-zero-sugar'::text,'Coca-Cola Cherry Zero Sugar'::text,'coca-cola'::text,'Coca-Cola'::text,'food-drink'::text,'Food & Drink'::text,array['beverages'::text,'soft-drinks'::text]::text[],array['Beverages'::text,'Soft Drinks'::text]::text[],'soft-drinks'::text,'Soft Drinks'::text,array['beverages'::text,'soft-drinks'::text]::text[],array['Beverages'::text,'Soft Drinks'::text]::text[],null::text,'active'::text),
+  ('coca-cola-original'::text,'Coca-Cola Original'::text,'coca-cola'::text,'Coca-Cola'::text,'food-drink'::text,'Food & Drink'::text,array['beverages'::text,'soft-drinks'::text]::text[],array['Beverages'::text,'Soft Drinks'::text]::text[],'soft-drinks'::text,'Soft Drinks'::text,array['beverages'::text,'soft-drinks'::text]::text[],array['Beverages'::text,'Soft Drinks'::text]::text[],null::text,'active'::text),
+  ('coca-cola-zero-sugar'::text,'Coca-Cola Zero Sugar'::text,'coca-cola'::text,'Coca-Cola'::text,'food-drink'::text,'Food & Drink'::text,array['beverages'::text,'soft-drinks'::text]::text[],array['Beverages'::text,'Soft Drinks'::text]::text[],'soft-drinks'::text,'Soft Drinks'::text,array['beverages'::text,'soft-drinks'::text]::text[],array['Beverages'::text,'Soft Drinks'::text]::text[],null::text,'active'::text),
++ ('coleman-instant-cabin-6-person-tent'::text,'Instant Cabin 6-Person Tent'::text,'coleman'::text,'Coleman'::text,'outdoors'::text,'Outdoors'::text,array['camping'::text]::text[],array['Camping'::text]::text[],'tents'::text,'Tents'::text,array['camping'::text]::text[],array['Camping'::text]::text[],null::text,'active'::text),
++ ('coleman-skydome-6-person-tent'::text,'Skydome 6-Person Tent'::text,'coleman'::text,'Coleman'::text,'outdoors'::text,'Outdoors'::text,array['camping'::text]::text[],array['Camping'::text]::text[],'tents'::text,'Tents'::text,array['camping'::text]::text[],array['Camping'::text]::text[],null::text,'active'::text),
++ ('coleman-sundome-4-person-tent'::text,'Sundome 4-Person Tent'::text,'coleman'::text,'Coleman'::text,'outdoors'::text,'Outdoors'::text,array['camping'::text]::text[],array['Camping'::text]::text[],'tents'::text,'Tents'::text,array['camping'::text]::text[],array['Camping'::text]::text[],null::text,'active'::text),
+  ('creality-ender-3-v3-se'::text,'Ender-3 V3 SE'::text,'creality'::text,'Creality'::text,'electronics'::text,'Electronics'::text,array['printers-and-scanners'::text,'3d-printers'::text]::text[],array['Printers & Scanners'::text,'3D Printers'::text]::text[],'ender'::text,'Ender Series'::text,array['printers-and-scanners'::text,'3d-printers'::text]::text[],array['Printers & Scanners'::text,'3D Printers'::text]::text[],'Ender-3 V3 SE'::text,'active'::text),
+  ('creality-k1c'::text,'K1C'::text,'creality'::text,'Creality'::text,'electronics'::text,'Electronics'::text,array['printers-and-scanners'::text,'3d-printers'::text]::text[],array['Printers & Scanners'::text,'3D Printers'::text]::text[],'k'::text,'K Series'::text,array['printers-and-scanners'::text,'3d-printers'::text]::text[],array['Printers & Scanners'::text,'3D Printers'::text]::text[],'K1C'::text,'active'::text),
+  ('cuisinart-14-cup-programmable'::text,'14 Cup Programmable Coffee Maker'::text,'cuisinart'::text,'Cuisinart'::text,'home'::text,'Home'::text,array['kitchen'::text,'coffee-makers'::text]::text[],array['Kitchen'::text,'Coffee Makers'::text]::text[],'coffee-makers'::text,'Coffee Makers'::text,array['kitchen'::text,'coffee-makers'::text]::text[],array['Kitchen'::text,'Coffee Makers'::text]::text[],null::text,'active'::text),
+@@ -413,6 +416,11 @@ with recursive expected(product_slug,product_name,brand_slug,brand_name,category
+  ('monster-energy-original-green'::text,'Monster Energy Original Green'::text,'monster-energy'::text,'Monster Energy'::text,'food-drink'::text,'Food & Drink'::text,array['beverages'::text,'energy-drinks'::text]::text[],array['Beverages'::text,'Energy Drinks'::text]::text[],'energy-drinks'::text,'Energy Drinks'::text,array['beverages'::text,'energy-drinks'::text]::text[],array['Beverages'::text,'Energy Drinks'::text]::text[],null::text,'active'::text),
+  ('monster-energy-zero-sugar'::text,'Monster Energy Zero Sugar'::text,'monster-energy'::text,'Monster Energy'::text,'food-drink'::text,'Food & Drink'::text,array['beverages'::text,'energy-drinks'::text]::text[],array['Beverages'::text,'Energy Drinks'::text]::text[],'energy-drinks'::text,'Energy Drinks'::text,array['beverages'::text,'energy-drinks'::text]::text[],array['Beverages'::text,'Energy Drinks'::text]::text[],null::text,'active'::text),
+  ('monster-ultra-zero-ultra'::text,'Monster Ultra Zero Ultra'::text,'monster-energy'::text,'Monster Energy'::text,'food-drink'::text,'Food & Drink'::text,array['beverages'::text,'energy-drinks'::text]::text[],array['Beverages'::text,'Energy Drinks'::text]::text[],'energy-drinks'::text,'Energy Drinks'::text,array['beverages'::text,'energy-drinks'::text]::text[],array['Beverages'::text,'Energy Drinks'::text]::text[],null::text,'active'::text),
++ ('msr-elixir-2'::text,'Elixir 2 Tent'::text,'msr'::text,'MSR'::text,'outdoors'::text,'Outdoors'::text,array['camping'::text]::text[],array['Camping'::text]::text[],'tents'::text,'Tents'::text,array['camping'::text]::text[],array['Camping'::text]::text[],null::text,'active'::text),
++ ('msr-elixir-3'::text,'Elixir 3 Tent'::text,'msr'::text,'MSR'::text,'outdoors'::text,'Outdoors'::text,array['camping'::text]::text[],array['Camping'::text]::text[],'tents'::text,'Tents'::text,array['camping'::text]::text[],array['Camping'::text]::text[],null::text,'active'::text),
++ ('msr-hubba-hubba-bikepack-2'::text,'Hubba Hubba Bikepack 2-Person Tent'::text,'msr'::text,'MSR'::text,'outdoors'::text,'Outdoors'::text,array['camping'::text]::text[],array['Camping'::text]::text[],'tents'::text,'Tents'::text,array['camping'::text]::text[],array['Camping'::text]::text[],null::text,'active'::text),
++ ('msr-hubba-hubba-hd-2'::text,'Hubba Hubba HD 2-Person Backpacking Tent'::text,'msr'::text,'MSR'::text,'outdoors'::text,'Outdoors'::text,array['camping'::text]::text[],array['Camping'::text]::text[],'tents'::text,'Tents'::text,array['camping'::text]::text[],array['Camping'::text]::text[],null::text,'active'::text),
++ ('msr-hubba-hubba-lt-2'::text,'Hubba Hubba LT 2-Person Backpacking Tent'::text,'msr'::text,'MSR'::text,'outdoors'::text,'Outdoors'::text,array['camping'::text]::text[],array['Camping'::text]::text[],'tents'::text,'Tents'::text,array['camping'::text]::text[],array['Camping'::text]::text[],null::text,'active'::text),
+  ('nalgene-16-oz-narrow-mouth'::text,'16 oz Narrow Mouth Bottle'::text,'nalgene'::text,'Nalgene'::text,'home'::text,'Home'::text,array['kitchen'::text,'drinkware'::text]::text[],array['Kitchen'::text,'Drinkware'::text]::text[],'narrow-mouth'::text,'Narrow Mouth'::text,array['kitchen'::text,'drinkware'::text]::text[],array['Kitchen'::text,'Drinkware'::text]::text[],null::text,'active'::text),
+  ('nalgene-16-oz-wide-mouth'::text,'16 oz Wide Mouth Bottle'::text,'nalgene'::text,'Nalgene'::text,'home'::text,'Home'::text,array['kitchen'::text,'drinkware'::text]::text[],array['Kitchen'::text,'Drinkware'::text]::text[],'wide-mouth'::text,'Wide Mouth'::text,array['kitchen'::text,'drinkware'::text]::text[],array['Kitchen'::text,'Drinkware'::text]::text[],null::text,'active'::text),
+  ('nalgene-24-oz-on-the-fly'::text,'24 oz On-The-Fly Lock-Top Bottle'::text,'nalgene'::text,'Nalgene'::text,'home'::text,'Home'::text,array['kitchen'::text,'drinkware'::text]::text[],array['Kitchen'::text,'Drinkware'::text]::text[],'lock-top'::text,'On-The-Fly Lock-Top'::text,array['kitchen'::text,'drinkware'::text]::text[],array['Kitchen'::text,'Drinkware'::text]::text[],null::text,'active'::text),
+@@ -693,9 +701,9 @@ with recursive expected(product_slug,product_name,brand_slug,brand_name,category
+  select outcome,count(*) as count from outcomes group by outcome
+ )
+ select jsonb_build_object('scope','manufacturer-reviewed parent metadata only; source, code, variant, photo and device proof separate',
+- 'expected_parent_projection_sha256','9bac66f67ed729761b6b3f1e38c50a95c12d4f28faaed19af4af2885c47fbe1a',
++ 'expected_parent_projection_sha256','e63b231cfc5d7e97cb073c7413608a34f0060e0ec097b0075ded73f1249b2b9d',
+  'expected_count',count(*),'exact_count',count(*) filter(where outcome='exact-reviewed-parent'),
+- 'all_expected_parent_metadata_present',count(*)=648 and bool_and(outcome='exact-reviewed-parent'),
++ 'all_expected_parent_metadata_present',count(*)=656 and bool_and(outcome='exact-reviewed-parent'),
+  'outcome_counts',(select jsonb_object_agg(outcome,count) from tally),
+  'apply_approved',false,'physical_device_tested',false,'source_url_checked',false,'variant_or_code_checked',false,
+  'rows',jsonb_agg(to_jsonb(outcomes) order by product_slug)) as all_reviewed_parent_metadata
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 92e5df21..c4a1dbc9 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -600,7 +600,7 @@ if(watchCreatorJourney||creatorWatchMode||newWatchCreatorMode)routes.add("/categ
+ if(fragranceCreatorJourney||creatorFragranceMode)routes.add("/category/beauty");
+ if(creatorFragranceMode){routes.add("/93510000-0000-4000-8000-000000000900");routes.add("/93510000-0000-4000-8000-000000000800");}
+ if(creatorWatchMode){routes.add("/93900000-0000-4000-8000-000000000900");routes.add("/93900000-0000-4000-8000-000000000800");}
+-if(creatorCampingMode){routes.add("/93800000-0000-4000-8000-000000000900");routes.add("/93800000-0000-4000-8000-000000000891");}
++if(creatorCampingMode){routes.add("/93800000-0000-4000-8000-000000000900");routes.add("/93800000-0000-4000-8000-000000000891");if(creatorCampingMode.startsWith("tents")){routes.add("/93800000-0000-4000-8000-000000000885");routes.add("/93800000-0000-4000-8000-000000000883");}}
+ if(creatorFishingMode){routes.add("/93800000-0000-4000-8000-000000000900");routes.add("/93800000-0000-4000-8000-000000000800");}
+ if(creatorElectronicsMode){routes.add("/category/electronics");routes.add("/93700000-0000-4000-8000-000000000900");routes.add("/93700000-0000-4000-8000-000000000800");routes.add("/93700000-0000-4000-8000-000000000889");if(creatorElectronicsMode==="audio")routes.add("/93700000-0000-4000-8000-000000000882");if(process.env.PENCHANT_SMOKE_DJ_EQUIPMENT_FIXTURE==="1")routes.add("/93700000-0000-4000-8000-000000000875");}
+ if(creatorVehicleMode){routes.add("/category/automotive");routes.add("/93600000-0000-4000-8000-000000000900");}
+@@ -733,7 +733,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(expandedNameHints?{EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1"}:{}),
+       ...(creatorFragranceMode||fragranceCreatorJourney?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorFragranceMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FRAGRANCE_BROWSE:"1"}:{}),...(creatorFragranceMode==="older"?{EXPO_PUBLIC_PENCHANT_PAGED_FOR_YOU_FEED:"1",EXPO_PUBLIC_PENCHANT_PAGED_CATEGORY_PHOTOS:"1"}:{})}:{}),
+       ...(creatorWatchMode||watchCreatorJourney?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorWatchMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_WATCH_BROWSE:"1"}:{}),...(creatorWatchMode==="older"?{EXPO_PUBLIC_PENCHANT_PAGED_FOR_YOU_FEED:"1",EXPO_PUBLIC_PENCHANT_PAGED_CATEGORY_PHOTOS:"1"}:{})}:{}),
+-      ...(creatorCampingMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorCampingMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CAMPING_BROWSE:"1"}:{}),...(creatorCampingMode==="both"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FISHING_BROWSE:"1"}:{})}:{}),
++      ...(creatorCampingMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(!["off","tents-off"].includes(creatorCampingMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CAMPING_BROWSE:"1"}:{}),...(creatorCampingMode==="both"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FISHING_BROWSE:"1"}:{})}:{}),
+       ...(creatorFishingMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorFishingMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FISHING_BROWSE:"1"}:{}),...(creatorFishingMode==="older"?{EXPO_PUBLIC_PENCHANT_PAGED_FOR_YOU_FEED:"1",EXPO_PUBLIC_PENCHANT_PAGED_CATEGORY_PHOTOS:"1"}:{})}:{}),
+       ...(process.env.PENCHANT_SMOKE_OUTDOOR_PACKAGE_VIEWER==="1"?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CAMPING_BROWSE:"1"}:{}),
+       ...(socketSourceMode==="on"||yetiSourceJourney==="on"||otterBoxSourceJourney==="on"||sharkSourceJourney==="on"||goveePrintedMode||djPrintedMode||(coffeeEquipmentTypedSource==="on"||coffeeEquipmentTypedSource==="hario-on")||keurigTypedSource==="on"||jblHomeAudioSource==="on"||jblHomeAudioCreator==="on"||keurigCreatorJourney==="on"||coffeeEquipmentCreator==="on"?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+@@ -5919,12 +5919,13 @@ test(discoveryPhotoRecovery
+       assert.equal(forbidden+state.likeWrites+state.saveWrites+state.shopClicks,0);assert.deepEqual(failures,[]);return;
+     }
+     if(creatorCampingMode){
+-      const on=creatorCampingMode!=="off",both=creatorCampingMode==="both",id=n=>"93800000-0000-4000-8000-"+String(n).padStart(12,"0"),when="2026-12-24T07:00:00.123456Z",photo=origin+"/creator-camping-fixture.png",withheld=origin+"/creator-camping-hidden.png";
++      const tentMode=creatorCampingMode.startsWith("tents"),on=!["off","tents-off"].includes(creatorCampingMode),both=creatorCampingMode==="both",id=n=>"93800000-0000-4000-8000-"+String(n).padStart(12,"0"),when="2026-12-24T07:00:00.123456Z",photo=origin+"/creator-camping-fixture.png",withheld=origin+"/creator-camping-hidden.png";
+       const row=(n,title,brand,product_label,extra={})=>({id:id(n),title,brand,product_label,category:"outdoors",price:null,url:null,image_url:photo,user_id:sellerId,created_at:when,catalog_product_id:null,catalog_variant_id:null,product_moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
+       const a=row(900,"Creator 20 oz tumbler","YETI","Rambler 20 oz Tumbler"),b=row(899,"Creator 30 oz tumbler","YETI","Rambler 30 oz Tumbler"),c=row(898,"Creator stackable cup","YETI","Rambler 20 oz Stackable Cup"),reel=row(897,"Creator Shimano reel","Shimano","Stradic FM");
+       const wrong=row(896,"Wrong maker","Stanley","Rambler 20 oz Tumbler"),ambiguous=row(895,"Ambiguous Rambler","YETI","Rambler 20 oz"),variant=row(894,"Unreviewed color","YETI","Rambler 20 oz Tumbler Black"),linked=row(893,"Canonical tumbler","YETI","Rambler 20 oz Tumbler",{catalog_product_id:id(99)}),hidden=row(892,"Hidden cup","YETI","Rambler 20 oz Tumbler",{image_url:withheld,product_moderation:{product_id:id(892),status:"hidden",is_hidden:true,is_blurred:false}});
+       const hard45=row(891,"Creator Tundra 45","YETI","Tundra 45 Hard Cooler"),hard65=row(890,"Creator Tundra 65","YETI","Tundra 65 Hard Cooler"),roadie=row(889,"Creator Roadie 24","YETI","Roadie 24 Hard Cooler"),oldCooler=row(888,"Legacy partial cooler","YETI","Tundra 45"),coloredCooler=row(887,"Unreviewed cooler color","YETI","Tundra 45 Hard Cooler White"),linkedCooler=row(886,"Linked cooler","YETI","Tundra 45 Hard Cooler",{catalog_product_id:id(98)});
+-      const rows=[a,b,c,reel,wrong,ambiguous,variant,linked,hidden,hard45,hard65,roadie,oldCooler,coloredCooler,linkedCooler];let forbidden=0;
++      const sundome=row(885,"Creator Sundome tent","Coleman","Sundome 4-Person Tent"),skydome=row(884,"Creator Skydome tent","Coleman","Skydome 6-Person Tent"),hd=row(883,"Creator Hubba HD tent","MSR","Hubba Hubba HD 2-Person Backpacking Tent"),lt=row(882,"Creator Hubba LT tent","MSR","Hubba Hubba LT 2-Person Backpacking Tent"),legacyTent=row(881,"Legacy ambiguous tent","MSR","Hubba Hubba 2 Tent"),wrongTent=row(880,"Wrong tent maker","MSR","Sundome 4-Person Tent"),coloredTent=row(879,"Unreviewed tent color","Coleman","Sundome 4-Person Tent Blue"),linkedTent=row(878,"Canonical tent photo","Coleman","Sundome 4-Person Tent",{catalog_product_id:id(97)}),hiddenTent=row(877,"Hidden tent photo","Coleman","Sundome 4-Person Tent",{image_url:withheld,product_moderation:{product_id:id(877),status:"hidden",is_hidden:true,is_blurred:false}});
++      const rows=tentMode?[sundome,skydome,hd,lt,legacyTent,wrongTent,coloredTent,linkedTent,hiddenTent,a,reel,hard45]:[a,b,c,reel,wrong,ambiguous,variant,linked,hidden,hard45,hard65,roadie,oldCooler,coloredCooler,linkedCooler];let forbidden=0;
+       await page.setViewportSize({width:360,height:590});
+       await page.route(photo,r=>r.fulfill({contentType:"image/png",body:fixtureAvatarPng}));await page.route(withheld,r=>{forbidden++;return r.fulfill({contentType:"image/png",body:fixtureAvatarPng});});
+       await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products",r=>{if(r.request().method()!=="GET")return r.fallback();const q=new URL(r.request().url()).searchParams,exact=q.get("id")??"";if(exact.startsWith("eq."))return r.fulfill({json:rows.filter(p=>p.id===exact.slice(3))});return r.fulfill({json:rows});});
+@@ -5932,6 +5933,20 @@ test(discoveryPhotoRecovery
+       await page.goto(origin+"/sign-in");await page.getByPlaceholder("Email",{exact:true}).fill(testerEmail);await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);await page.getByRole("button",{name:"Sign in",exact:true}).press("Enter");
+       await page.getByRole("tab",{name:/Categories$/}).click();await page.getByRole("button",{name:"Browse Outdoors category",exact:true}).click();
+       const tile=title=>page.getByRole("button",{name:"Open "+title,exact:true}),choose=label=>page.getByRole("button",{name:"Browse creator-tagged Outdoors: "+label,exact:true}),entry=page.getByRole("button",{name:"Browse Outdoors: "+(both?"Creator-tagged camping & fishing":"Creator-tagged camping gear"),exact:true});
++      if(tentMode){
++        await tile(sundome.title).waitFor();await tile(linkedTent.title).waitFor();assert.equal(await tile(hiddenTent.title).count(),0);
++        if(!on){assert.equal(await entry.count(),0);assert.equal(forbidden,0);assert.deepEqual(failures,[]);return;}
++        await entry.press("Enter");for(const item of [legacyTent,wrongTent,coloredTent,linkedTent,hiddenTent,reel])assert.equal(await tile(item.title).count(),0);
++        await choose("Camping").press("Enter");await choose("Tents").press("Enter");await tile(sundome.title).waitFor();await tile(hd.title).waitFor();assert.equal(await tile(a.title).count(),0);assert.equal(await tile(hard45.title).count(),0);
++        await choose("Coleman").press("Enter");await choose("Sundome 4-Person Tent").press("Enter");await tile(sundome.title).waitFor();assert.equal(await tile(skydome.title).count(),0);assert.equal(await tile(hd.title).count(),0);
++        await tile(sundome.title).locator("img").evaluate(img=>img.decode());await tile(sundome.title).press("Enter");await page.waitForURL(u=>u.pathname==="/"+sundome.id);
++        await visibleText("Product named by creator: Sundome 4-Person Tent").waitFor();assert.equal(await page.getByRole("button",{name:"Show tagged product",exact:true}).count(),0);
++        await page.getByRole("button",{name:"Back from listing",exact:true}).press("Enter");await tile(sundome.title).waitFor();
++        const back=page.getByRole("button",{name:"Back one creator label level",exact:true});for(let i=0;i<2;i++)await back.press("Enter");
++        await choose("MSR").press("Enter");await choose("Hubba Hubba HD 2-Person Backpacking Tent").press("Enter");await tile(hd.title).waitFor();assert.equal(await tile(lt.title).count(),0);
++        await tile(hd.title).press("Enter");await page.waitForURL(u=>u.pathname==="/"+hd.id);await visibleText("Product named by creator: Hubba Hubba HD 2-Person Backpacking Tent").waitFor();
++        assert.equal(forbidden+state.likeWrites+state.saveWrites+state.shopClicks,0);assert.deepEqual(failures,[]);return;
++      }
+       await tile(a.title).waitFor();await tile(linked.title).waitFor();await tile(reel.title).waitFor();await tile(hard45.title).waitFor();assert.equal(await tile(hidden.title).count(),0);
+       if(!on){assert.equal(await entry.count(),0);assert.equal(forbidden,0);assert.deepEqual(failures,[]);return;}
+       await entry.press("Enter");for(const item of [wrong,ambiguous,variant,linked,hidden,oldCooler,coloredCooler,linkedCooler])assert.equal(await tile(item.title).count(),0);
+diff --git a/scripts/test-reviewed-camping-tent-parents.mjs b/scripts/test-reviewed-camping-tent-parents.mjs
+new file mode 100644
+index 00000000..2da101e1
+--- /dev/null
++++ b/scripts/test-reviewed-camping-tent-parents.mjs
+@@ -0,0 +1,38 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import coleman from "../catalog-data/outdoors/zz-batch-2/coleman.json" with {type:"json"};
++import msr from "../catalog-data/outdoors/zz-batch-2/msr.json" with {type:"json"};
++import starter from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import printed from "../lib/reviewedManufacturerModelRoster.json" with {type:"json"};
++import official from "../lib/reviewedOfficialProductPages.json" with {type:"json"};
++import {creatorTaggedFitnessRows,chooseCreatorTaggedFitnessStep,creatorTaggedFitnessChoices,creatorTaggedFitnessPhotos,creatorOutdoorsMode} from "../lib/creatorTaggedFitnessBrowse.ts";
++import {indexUploadStarterProducts,rankUploadProductSuggestions} from "../lib/uploadProductSuggestionRank.ts";
++import {localKnownPrintedBrand,reviewPrintedNameHint} from "../lib/localKnownPrintedBrand.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {creatorLabelRelatedPhotos} from "../lib/creatorLabelRelatedPhotos.ts";
++const docs=[coleman,msr],expected=docs.flatMap(d=>d.products.filter(p=>p.source?.type==="manufacturer"&&p.family==="tents").map(p=>({d,p})));
++const id=n=>"98000000-0000-4000-8000-"+String(n).padStart(12,"0");
++const row=(n,brand,product_label,extra={})=>({id:id(n),title:"Fixture camp photo",category:"outdoors",brand,product_label,user_id:id(999+n),price:null,url:null,image_url:"https://fixture.invalid/camp-"+n+".png",catalog_product_id:null,catalog_variant_id:null,created_at:"2026-12-28T00:00:00Z",moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++test("eight exact reviewed tent parents are manually selected, never inferred from a capacity, color or legacy family",()=>{
++ assert.equal(expected.length,8);const idx=indexUploadStarterProducts(starter),fromStarter=p=>({id:null,key:p.slug,name:p.name,model:p.model,category:p.category});
++ for(const {d,p} of expected){
++  assert.equal(p.subcategoryPath.join("/"),"camping");assert.equal(p.source.market,"US");assert.equal(p.source.lastVerifiedAt,"2026-12-28");assert.equal(p.source.scope,"manufacturer-family-page");
++  assert.deepEqual(p.variants,[]);assert.equal(p.modelNumber,undefined);assert.equal(printed.some(x=>x.product===p.slug),false);assert.equal(official.some(x=>x.key===p.slug),false);
++  const choice=rankUploadProductSuggestions({brand:d.brand.slug,term:p.name,live:[],starter:idx,fromStarter});assert.equal(choice[0]?.key,p.slug);assert.equal(choice[0]?.id,null);assert.equal(choice[0]?.category,"outdoors");
++  const lines=[d.brand.name,p.name].map(text=>({text,confidence:.99}));assert.deepEqual(localKnownPrintedBrand(lines),{id:null,slug:d.brand.slug,name:d.brand.name});assert.deepEqual(reviewPrintedNameHint(lines,true),{state:"none"});assert.equal(localAutomaticLabelPick(lines),null);
++ }
++ assert.equal(msr.products.find(x=>x.slug==="msr-hubba-hubba-2").source,undefined);
++});
++test("tent photo funnel separates capacities, exact Hubba parents, private originals and other camping lanes",()=>{
++ const photos=expected.map(({d,p},i)=>row(i+1,d.brand.name,p.name)),cup=row(20,"YETI","Rambler 20 oz Tumbler"),cooler=row(21,"YETI","Tundra 45 Hard Cooler"),bike=row(22,"Trek","Domane AL 2 Gen 4"),reel=row(23,"Shimano","Stradic FM");
++ const bad=[row(30,"MSR","Hubba Hubba 2 Tent"),row(31,"Coleman","Sundome 4-Person Tent Blue"),row(32,"MSR","Sundome 4-Person Tent"),row(33,"MSR",null,{title:"Elixir 2 Tent"}),row(34,"MSR","Elixir 2 Tent",{catalog_product_id:id(44)}),row(35,"MSR","Elixir 2 Tent",{catalog_variant_id:id(45)}),row(36,"MSR","Elixir 2 Tent",{moderation:{product_id:id(36),status:"approved",is_hidden:true,is_blurred:false}}),row(37,"MSR","Elixir 2 Tent",{image_url:null})];
++ const all=[...photos,cup,cooler,bike,reel,...bad],head=new Set(all.map(x=>x.id));let privateReads=0;
++ const rows=mode=>creatorTaggedFitnessRows(all,head,new Map(),true,"outdoors",()=>{privateReads++;throw Error("Private label read forbidden");},false,undefined,"workshop",mode);
++ const camp=rows(creatorOutdoorsMode(false,true));assert.deepEqual(camp.map(x=>x.photo),[...photos,cup,cooler]);assert.deepEqual(rows(creatorOutdoorsMode(true,false)).map(x=>x.photo),[reel]);assert.deepEqual(rows(creatorOutdoorsMode(false,false,true)).map(x=>x.photo),[bike]);
++ const department=chooseCreatorTaggedFitnessStep(camp,{},"camping"),tent=chooseCreatorTaggedFitnessStep(camp,department,"tents");
++ assert.deepEqual(creatorTaggedFitnessChoices(camp,tent).map(x=>[x.id,x.count]),[["coleman",3],["msr",5]]);
++ const maker=chooseCreatorTaggedFitnessStep(camp,tent,"msr"),exact=chooseCreatorTaggedFitnessStep(camp,maker,"msr-hubba-hubba-hd-2");
++ const hd=photos.find(x=>x.product_label==="Hubba Hubba HD 2-Person Backpacking Tent");assert.deepEqual(creatorTaggedFitnessPhotos(camp,exact),[hd]);assert.equal(privateReads,0);
++ const peer=row(59,"MSR",hd.product_label),related=creatorLabelRelatedPhotos(hd,all.concat(peer),new Set(),()=>true,null,true,false,false,false,false,false,false,true);
++ assert.deepEqual(related,[peer]);assert.deepEqual(creatorLabelRelatedPhotos(hd,all.concat(peer),new Set(),()=>true,null,true),[]);
++});

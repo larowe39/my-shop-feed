@@ -1,0 +1,58 @@
+{
+  "sourceCommit": "d945fe04cb1c783f2cc21ebdc1bcc59d3d873479",
+  "baseSource": "dfe46f1434710db5834fe187b32d2f1af873ee68",
+  "baseOverlaySha256": "db9d158a4e33f5fd7ba3d99ca7e8f73f94c86a645a3fa21bada067d7038cb1eb",
+  "patchSha256": "6b4ca02ccbb820494fe43c4d06e7936d900240445d863d91344f586460aea67c",
+  "files": [
+    {
+      "path": "catalog-data/outdoors/zz-batch-2/coleman.json",
+      "beforeSha256": "fa6a148460194b456de098f13b9f7470b99954c8bc6ad347225dcfe32e184e67",
+      "afterSha256": "f1669ffa267c5c2c760a94a4f4253c41e349e52492e8741dea5b199d966e0b3f"
+    },
+    {
+      "path": "catalog-data/outdoors/zz-batch-2/msr.json",
+      "beforeSha256": "318e2a9ed48c977126a4f768553902c422735a44acea3a500a006cdbf2ec7b60",
+      "afterSha256": "4a1ef73345661b964c72bce727dcd7bd03399076b2b9cca11dc128e1905438cb"
+    },
+    {
+      "path": "docs/reviewed-camping-tent-parents.md",
+      "beforeSha256": null,
+      "afterSha256": "34a5b3a03f35bc30422649a76cfc34dd9565c339bd1dace9392c9d6ca331a5cc"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "71d4baffbb45b80a6395bcd325d4129b6b5ce1eaf865bb9ad06b838baaa44f13",
+      "afterSha256": "c66f0e465f4eef4b601120f9e1293d23dcdc482befe4bfe9f658456bc288ea05"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "23f7a8f481f09283ce0734fa1e87b00d5d4233957e2c01881046bff9656c77ed",
+      "afterSha256": "92b854f8cf1b5b51172ed762b66f446b6d99dc5a1cee19ed26e5b044e7b1d23f"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "f4b31573645ec2de5dade44a9040958b03c6d5798034f5e1417ee88921d6e410",
+      "afterSha256": "b331a08a8447e5860e287b3e5d1bd1f63b444e20c57a8e2bc29db0bfd6fbee24"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "5d1b3c2ff15d9a2b6b131bc1f9843fdcd5e1917050667f92e95753ce5386400f",
+      "afterSha256": "dfa9f05953ac8aff222616ffddc5e2e4a15db1df8a742370bcc350792024abef"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "3394592a073827550db98e511b98e63358779658dfe767d68cd298fa38aa8feb",
+      "afterSha256": "65e2307d5a0779397adbfec7909bcc850152c6b9934904bc2e2b67d23fe97e32"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "f301aab12322febcaa5e5d3941681b7e54aea639ff8087f2e402ad9bf76acba0",
+      "afterSha256": "1a797df1f03b51605626207be69a08eedaf78bf0e4d9bdda8487f0ad4d87efd3"
+    },
+    {
+      "path": "scripts/test-reviewed-camping-tent-parents.mjs",
+      "beforeSha256": null,
+      "afterSha256": "c6e86fcf7c7dc8818009415a2abdded16690e58752d7a77dfd41885f3989f4e4"
+    }
+  ]
+}

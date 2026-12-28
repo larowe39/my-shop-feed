@@ -22,21 +22,20 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Reviewed related and brand photo walls
+          - group: Camping tents catalog and read-only readiness
+            engine: none
+            mode: policy
+          - group: Camping tent selector shared native source
+            engine: none
+            mode: native
+          - group: Camping tents exact creator funnel Chromium on and off
             engine: chromium
-            suites: --suite reviewedRelatedPhotoWallGestures --suite reviewedBrandPhotoWallGestures
-          - group: Reviewed creator wall and category directory
-            engine: chromium
-            suites: --suite reviewedCreatorPhotoWallGestures --suite rootCategoryDirectoryGestures
-          - group: Reviewed category gesture gate on and off
-            engine: chromium
-            suites: --suite windowedReviewedCategoryGesturesOn --suite windowedReviewedCategoryGesturesOff
-          - group: Private history and detail credential continuity
-            engine: chromium
-            suites: --suite historyCollectionGesturesOn --suite detailPhotoGestureCredentialRotation
-          - group: Raw held contact in Discover and private collections
-            engine: chromium
-            suites: --suite touchDiscoverCollectionRawContact --suite cloudPrivateCollectionRawContact
+            mode: app
+            suites: --suite creatorCampingTentsOn --suite creatorCampingTentsOff
+          - group: Camping tents and fishing coexistence WebKit
+            engine: webkit
+            mode: app
+            suites: --suite webkitCreatorCampingTentsOn --suite creatorCampingFishingCombined
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -44,26 +43,51 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 199 exact pinned synthetic source verifications
+      - name: Replay 200 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 4d862ea64e8282bbcad884f350a8444f14cf209cc9bf366892ffb9318845f215 --count 199
+          python3 bbt-ci/replay/replay.py --sha256 0d9e1935b0f8582cca8b871658640f8ddc1751070f18b6c3bcfff17a6c4e847a --count 200
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install pinned Playwright WebKit
+        timeout-minutes: 6
+        if: matrix.engine == 'webkit'
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          npx --no-install playwright-core install --with-deps webkit
       - name: Install pinned Playwright Chromium
         timeout-minutes: 6
         if: matrix.engine == 'chromium'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify cross-surface creator photo gestures and exact private membership
-        timeout-minutes: 15
+      - name: Verify reviewed tent parents and exact local metadata
+        if: matrix.mode == 'policy'
+        timeout-minutes: 10
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node scripts/validate-catalog-data.js
+          node scripts/sync-upload-catalog-starter.mjs --check
+          node scripts/reviewed-catalog-baseline.mjs --check
+          node scripts/build-reviewed-parent-readiness.mjs --check
+          node scripts/build-reviewed-manufacturer-model-roster.mjs --check
+          node --test scripts/test-reviewed-camping-tent-parents.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-reviewed-cycling-parents.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-reviewed-brand-name-hints.mjs
+          npx --no-install tsc --noEmit
+      - name: Verify paired shared creator funnel source maps
+        if: matrix.mode == 'native'
+        timeout-minutes: 12
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node scripts/check-native-pilot.mjs --creator-tagged-cycling-fixture 'app/category/[category].tsx' lib/creatorTaggedFitnessBrowse.ts lib/creatorLabelRelatedPhotos.ts
+      - name: Verify exact camping photo funnel on and off
+        if: matrix.mode == 'app'
+        timeout-minutes: 12
         env:
           SUITES: ${{ matrix.suites }}
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-loopback-route-transport.mjs
-          timeout --kill-after=10s 780s node scripts/pilot-regressions.mjs $SUITES
+          timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs $SUITES
