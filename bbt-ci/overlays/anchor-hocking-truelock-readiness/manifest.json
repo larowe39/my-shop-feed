@@ -1,0 +1,18 @@
+{
+  "sourceCommit": "bb679f7f339a1ba71edf81243f32b92ed5a3c2ef",
+  "baseSource": "da9ef39d8afe1637b8836de6914e7fe3bf8087e7",
+  "baseOverlaySha256": "fe493cbfcad8742d88e8eb2cbd5d468d86ac5610a2e2256259d9776d10866ee0",
+  "patchSha256": "0ed537e3e56980a3ff951ae1cb6f7e2e0ff0239b01815042fbdaf74934a9e732",
+  "files": [
+    {
+      "path": "scripts/staging/read-anchor-hocking-truelock-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "61f859cb42c3db50e4aa2effc40e70d707125ed3b8509c23aafa717c02740caa"
+    },
+    {
+      "path": "scripts/test-staging-anchor-hocking-truelock-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "12fdb6d2da434a16ba8305a20e7435515cca227a44e1bf17fe0e063c4a543337"
+    }
+  ]
+}

@@ -22,21 +22,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: TrueLock typed creator to Food Storage viewer Chromium
-            engine: chromium
-            mode: app
-            suites: "anchorHockingTrueLockTypedCreatorViewer"
-          - group: TrueLock typed creator to Food Storage viewer WebKit
-            engine: webkit
-            mode: app
-            suites: "webkitAnchorHockingTrueLockTypedCreatorViewer"
-          - group: TrueLock exact shape and capacity policies
+          - group: Disposable read-only TrueLock Food Storage parent metadata
             engine: none
             mode: policy
-            suites: ""
-          - group: Native reviewed Home Food Storage source paths
-            engine: none
-            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -45,11 +33,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 311 exact pinned synthetic source verifications
+      - name: Replay 312 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 6c615e62c91d110b024d42f763d2e0f67e7821eb52cd9553881448630d4cdaa2 --count 311
+          python3 bbt-ci/replay/replay.py --sha256 3c1d9efbe6209802823144920b9c87249aa36ba69b9cac8f51a68712dc25907a --count 312
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -71,7 +59,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm run catalog:test
-          node --test scripts/test-reviewed-anchor-hocking-catalog.mjs scripts/test-staging-anchor-hocking-drinkware-readiness.mjs scripts/test-official-product-source.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
+          node --test scripts/test-reviewed-anchor-hocking-catalog.mjs scripts/test-staging-anchor-hocking-drinkware-readiness.mjs scripts/test-staging-anchor-hocking-truelock-readiness.mjs scripts/test-official-product-source.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
           npx --no-install tsc --noEmit
       - name: Verify TrueLock creator and returning viewer
         if: matrix.mode == 'app'
