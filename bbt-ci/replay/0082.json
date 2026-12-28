@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 245,
+    "name": "Verify exact Fluke multimeter parents and manual creator overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/fluke-meter-parents\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"5d507cd89b51ce9914f24c1d4baf764daef105f7\" and m[\"baseSource\"]==\"46dda222d8efeeee35d06e1bb1ab4abd6750dcb3\"\nassert m[\"baseOverlaySha256\"]==\"8f34d0d0d51846feee33633b080d119cb894347fd161d52d43a792bba565eb5f\"\nassert len(m[\"files\"])==22 and sha(patch)==m[\"patchSha256\"]==\"31c1da2f0ad69bb1db3e625d465eac9aa7bf3b512c82637f9319c1f622323109\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact Fluke exact reviewed multimeter parents and viewer overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "958756f8de7e000006e30b565f3e28689d82d7e770c7062c52054a07c19a1a4e"
+  }
+]

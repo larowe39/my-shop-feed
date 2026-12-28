@@ -1,0 +1,855 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index 06ab7b7..9e53a5d 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -2069,6 +2069,8 @@ function SignedInUpload() {
+                   <Text style={themedText(styles.captionHint)}>Official page for this exact furniture configuration. Check the finish, size and article number against your item before adding it.</Text>}
+                 {officialSource&&taggedBrand?.slug==="riedel"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official two-glass set page. Check the article number; identifying a loose glass from a photo does not establish its set.</Text>}
++                {officialSource&&taggedBrand?.slug==="fluke"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
++                  <Text style={themedText(styles.captionHint)}>Official page for this exact multimeter model. Confirm the model yourself; a photo does not establish calibration, accessories or package.</Text>}
+                 {officialSource&&["tekton","gearwrench","wera"].includes(taggedBrand?.slug??"")&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official page for this exact maker set number. Confirm your complete set; a single socket or photo does not establish the set contents.</Text>}
+                 {officialSource&&taggedBrand?.slug==="oxo"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+diff --git a/catalog-data/automotive/fluke.json b/catalog-data/automotive/fluke.json
+new file mode 100644
+index 0000000..2ac3ad1
+--- /dev/null
++++ b/catalog-data/automotive/fluke.json
+@@ -0,0 +1,175 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "automotive",
++  "brand": {
++    "slug": "fluke",
++    "name": "Fluke",
++    "websiteUrl": "https://www.fluke.com/en-us",
++    "description": "Electrical test and measurement tools"
++  },
++  "families": [
++    {
++      "slug": "digital-multimeters",
++      "name": "Digital Multimeters",
++      "subcategoryPath": [
++        "tools",
++        "multimeters"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "fluke-115",
++      "name": "115 Field Technicians Digital Multimeter",
++      "family": "digital-multimeters",
++      "subcategoryPath": [
++        "tools",
++        "multimeters"
++      ],
++      "modelNumber": "115",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/fluke-115",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-parent-product"
++      },
++      "variants": []
++    },
++    {
++      "slug": "fluke-116",
++      "name": "116 Digital HVAC Multimeter",
++      "family": "digital-multimeters",
++      "subcategoryPath": [
++        "tools",
++        "multimeters"
++      ],
++      "modelNumber": "116",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/fluke-116",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-parent-product"
++      },
++      "variants": []
++    },
++    {
++      "slug": "fluke-117",
++      "name": "117 Electrician's Multimeter",
++      "family": "digital-multimeters",
++      "subcategoryPath": [
++        "tools",
++        "multimeters"
++      ],
++      "modelNumber": "117",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/fluke-117",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-parent-product"
++      },
++      "variants": []
++    },
++    {
++      "slug": "fluke-177",
++      "name": "177 True-RMS Digital Multimeter",
++      "family": "digital-multimeters",
++      "subcategoryPath": [
++        "tools",
++        "multimeters"
++      ],
++      "modelNumber": "177",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/fluke-177",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-parent-product"
++      },
++      "variants": []
++    },
++    {
++      "slug": "fluke-179",
++      "name": "179 True-RMS Digital Multimeter",
++      "family": "digital-multimeters",
++      "subcategoryPath": [
++        "tools",
++        "multimeters"
++      ],
++      "modelNumber": "179",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/fluke-179",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-parent-product"
++      },
++      "variants": []
++    },
++    {
++      "slug": "fluke-87v",
++      "name": "87V Industrial Multimeter",
++      "family": "digital-multimeters",
++      "subcategoryPath": [
++        "tools",
++        "multimeters"
++      ],
++      "modelNumber": "87V",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/fluke-87v",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-parent-product"
++      },
++      "variants": []
++    },
++    {
++      "slug": "fluke-87v-max",
++      "name": "87V MAX True-RMS Digital Multimeter",
++      "family": "digital-multimeters",
++      "subcategoryPath": [
++        "tools",
++        "multimeters"
++      ],
++      "modelNumber": "87V MAX",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/87v-max",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-parent-product"
++      },
++      "variants": []
++    },
++    {
++      "slug": "fluke-289",
++      "name": "289 True-RMS Data Logging Multimeter",
++      "family": "digital-multimeters",
++      "subcategoryPath": [
++        "tools",
++        "multimeters"
++      ],
++      "modelNumber": "289",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/fluke-289",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-parent-product"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/catalog-data/taxonomy.json b/catalog-data/taxonomy.json
+index d793ca5..0dde792 100644
+--- a/catalog-data/taxonomy.json
++++ b/catalog-data/taxonomy.json
+@@ -172,7 +172,8 @@
+             { "slug": "tape-measures", "name": "Tape Measures", "sortOrder": 110 },
+             { "slug": "levels", "name": "Levels", "sortOrder": 120 },
+             { "slug": "squares", "name": "Squares", "sortOrder": 130 },
+-            { "slug": "socket-sets", "name": "Socket Sets", "sortOrder": 140 }
++            { "slug": "socket-sets", "name": "Socket Sets", "sortOrder": 140 },
++            { "slug": "multimeters", "name": "Multimeters", "sortOrder": 150 }
+           ]
+         },
+         { "slug": "car-care", "name": "Car Care", "sortOrder": 50 },
+diff --git a/docs/reviewed-fluke-multimeter-parents.md b/docs/reviewed-fluke-multimeter-parents.md
+new file mode 100644
+index 0000000..bcedde7
+--- /dev/null
++++ b/docs/reviewed-fluke-multimeter-parents.md
+@@ -0,0 +1,14 @@
++# Fluke multimeter manufacturer parent review — Dec 28, 2026
++
++Eight exact US manufacturer model identities. These are manual product-picker choices, not barcode, image recognition, calibration, instrument condition, accessory bundle, stock, price or safety claims. A numeric reading, serial, short model number or the ordinary word 'fluke' must not become an automatic photo tag.
++
++- 115 Field Technicians Digital Multimeter; model `115`: [Fluke parent page](https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/fluke-115).
++- 116 Digital HVAC Multimeter; model `116`: [Fluke parent page](https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/fluke-116).
++- 117 Electrician's Multimeter; model `117`: [Fluke parent page](https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/fluke-117).
++- 177 True-RMS Digital Multimeter; model `177`: [Fluke parent page](https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/fluke-177).
++- 179 True-RMS Digital Multimeter; model `179`: [Fluke parent page](https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/fluke-179).
++- 87V Industrial Multimeter; model `87V`: [Fluke parent page](https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/fluke-87v).
++- 87V MAX True-RMS Digital Multimeter; model `87V MAX`: [Fluke parent page](https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/87v-max).
++- 289 True-RMS Data Logging Multimeter; model `289`: [Fluke parent page](https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/fluke-289).
++
++No source images or technical instructions reproduced. Source links are optional and must be explicitly added by the creator. Product posts remain independent of source links.
+diff --git a/lib/creatorTaggedWorkshopRoster.json b/lib/creatorTaggedWorkshopRoster.json
+index 8e939fd..67f3a02 100644
+--- a/lib/creatorTaggedWorkshopRoster.json
++++ b/lib/creatorTaggedWorkshopRoster.json
+@@ -79,6 +79,70 @@
+     "product": "dewalt-dcs565p1",
+     "productName": "20V MAX XR Circular Saw Kit DCS565P1"
+   },
++  {
++    "equipment": "multimeters",
++    "equipmentName": "Multimeters",
++    "brand": "fluke",
++    "brandName": "Fluke",
++    "product": "fluke-115",
++    "productName": "115 Field Technicians Digital Multimeter"
++  },
++  {
++    "equipment": "multimeters",
++    "equipmentName": "Multimeters",
++    "brand": "fluke",
++    "brandName": "Fluke",
++    "product": "fluke-116",
++    "productName": "116 Digital HVAC Multimeter"
++  },
++  {
++    "equipment": "multimeters",
++    "equipmentName": "Multimeters",
++    "brand": "fluke",
++    "brandName": "Fluke",
++    "product": "fluke-117",
++    "productName": "117 Electrician's Multimeter"
++  },
++  {
++    "equipment": "multimeters",
++    "equipmentName": "Multimeters",
++    "brand": "fluke",
++    "brandName": "Fluke",
++    "product": "fluke-177",
++    "productName": "177 True-RMS Digital Multimeter"
++  },
++  {
++    "equipment": "multimeters",
++    "equipmentName": "Multimeters",
++    "brand": "fluke",
++    "brandName": "Fluke",
++    "product": "fluke-179",
++    "productName": "179 True-RMS Digital Multimeter"
++  },
++  {
++    "equipment": "multimeters",
++    "equipmentName": "Multimeters",
++    "brand": "fluke",
++    "brandName": "Fluke",
++    "product": "fluke-289",
++    "productName": "289 True-RMS Data Logging Multimeter"
++  },
++  {
++    "equipment": "multimeters",
++    "equipmentName": "Multimeters",
++    "brand": "fluke",
++    "brandName": "Fluke",
++    "product": "fluke-87v",
++    "productName": "87V Industrial Multimeter"
++  },
++  {
++    "equipment": "multimeters",
++    "equipmentName": "Multimeters",
++    "brand": "fluke",
++    "brandName": "Fluke",
++    "product": "fluke-87v-max",
++    "productName": "87V MAX True-RMS Digital Multimeter"
++  },
+   {
+     "equipment": "socket-sets",
+     "equipmentName": "Socket Sets",
+@@ -556,16 +620,16 @@
+     "equipmentName": "Socket Sets",
+     "brand": "wera",
+     "brandName": "Wera",
+-    "product": "wera-05004016001",
+-    "productName": "8100 SA 6 Zyklop Speed Ratchet Set (1/4 in, metric, 28 pc)"
++    "product": "wera-05003755001",
++    "productName": "8100 SA All-in Zyklop Speed Ratchet Set (1/4 in, metric, 42 pc)"
+   },
+   {
+     "equipment": "socket-sets",
+     "equipmentName": "Socket Sets",
+     "brand": "wera",
+     "brandName": "Wera",
+-    "product": "wera-05003755001",
+-    "productName": "8100 SA All-in Zyklop Speed Ratchet Set (1/4 in, metric, 42 pc)"
++    "product": "wera-05004016001",
++    "productName": "8100 SA 6 Zyklop Speed Ratchet Set (1/4 in, metric, 28 pc)"
+   },
+   {
+     "equipment": "socket-sets",
+diff --git a/lib/localKnownPrintedBrand.ts b/lib/localKnownPrintedBrand.ts
+index fbf266e..9d4184c 100644
+--- a/lib/localKnownPrintedBrand.ts
++++ b/lib/localKnownPrintedBrand.ts
+@@ -13,7 +13,7 @@ const valid=(line:WebLabelLine)=>validText(line)&&line.confidence>=.85;
+ const unique=[...new Map([...brands,...food.brands].map(b=>[b.slug,b])).values()];
+ // A reviewed typed parent is not printed-label calibration. Keep these
+ // promoted hobby makers out of printed proposals until separate proof.
+-const typedOnlyCatalogNameSlugs=new Set(["the-ordinary","ironmaster","bissell","creality","anycubic","elegoo","original-prusa","roland","korg","fender","ibanez","trek","canyon"]);
++const typedOnlyCatalogNameSlugs=new Set(["the-ordinary","ironmaster","bissell","creality","anycubic","elegoo","original-prusa","roland","korg","fender","ibanez","trek","canyon","fluke"]);
+ const choices=unique.filter(brand=>!typedOnlyCatalogNameSlugs.has(brand.slug)).map(brand=>({brand,forms:[clean(brand.name),...(brand.slug==="red-bull"?["redbull"]:brand.slug==="ski-doo"?["skidoo"]:brand.slug==="ll-bean"?["ll bean","llbean"]:[])].filter(v=>v.replace(/ /g,"").length>=3)}));
+ const contains=(line:string,phrase:string)=>(" "+line+" ").includes(" "+phrase+" ");
+ // Stanley drinkware and STANLEY Tools are separate catalog scopes. A bare
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index 5443484..0163010 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -556,6 +556,16 @@ const reviewedMilwaukeeM12Paths:Readonly<Record<string,readonly [string,string]>
+   "milwaukee-3497-22":["3497-22","/3497-22"],
+ });
+ // Exact order-code pages for separately reviewed socket and ratchet sets only.
++const reviewedFlukeMeterPages:Readonly<Record<string,readonly [string,string]>>=Object.freeze({
++  "fluke-115":["115","https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/fluke-115"],
++  "fluke-116":["116","https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/fluke-116"],
++  "fluke-117":["117","https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/fluke-117"],
++  "fluke-177":["177","https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/fluke-177"],
++  "fluke-179":["179","https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/fluke-179"],
++  "fluke-87v":["87V","https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/fluke-87v"],
++  "fluke-87v-max":["87V MAX","https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/87v-max"],
++  "fluke-289":["289","https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/fluke-289"],
++});
+ const reviewedSocketSetPaths:Readonly<Record<string,readonly [string,string,string]>>=Object.freeze({
+   "tekton-shd91106":["SHD91106","www.tekton.com","/3-8-inch-drive-deep-6-point-socket-set-shd91106"],
+   "tekton-shd91114":["SHD91114","www.tekton.com","/3-8-inch-drive-deep-6-point-socket-set-shd91114"],
+@@ -735,6 +745,7 @@ function verifiedUrl(row:Row):string|null{
+    if(row.brand==="nikon"&&host==="www.nikonusa.com"&&key==="d850"&&path==="/p/d850/1585/overview")return row.url;
+    return null;
+  }
++ if(row.brand==="fluke"&&row.category==="automotive"){const exact=reviewedFlukeMeterPages[row.key];return exact&&row.model===exact[0]&&url.href===exact[1]?row.url:null;}
+  if((row.brand==="tekton"||row.brand==="gearwrench"||row.brand==="wera")&&row.category==="automotive"){const exact=reviewedSocketSetPaths[row.key];return exact&&row.model===exact[0]&&host===exact[1]&&url.pathname===exact[2]?row.url:null;}
+  if(row.brand==="stanley-tools"&&row.category==="automotive"){const exact=reviewedStanleyToolPaths[row.key];return exact&&row.model===exact[0]&&host==="www.stanleytools.com"&&url.pathname===exact[1]?row.url:null;}
+  if(row.brand==="knipex"&&row.category==="automotive"&&host==="www.knipex-tools.com"&&reviewedKnipexPaths[row.key]===url.pathname)return row.url;
+@@ -749,7 +760,7 @@ function verifiedUrl(row:Row):string|null{
+ export function officialProductSource(brand:UploadBrand|null,product:UploadProduct|null){
+  if(!brand||!product||product.barcodeVariant)return null;
+  if(brand.slug==="fujifilm"&&product.id!==null)return null;
+- if(["red-wing","vans","timbuk2","peak-design","nomatic","tom-bihn","waterfield-designs","owala","steelcase","all-clad","lodge-cast-iron","baratza","cuisinart","hario","bialetti","hydro-flask","nalgene","keurig","shark","bissell","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","tekton","gearwrench","wera","rep-fitness","rogue-fitness","powerblock","ironmaster","bowers-wilkins","klipsch","bang-olufsen","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","minn-kota","lowrance","citizen","tissot","the-ordinary","jo-malone","le-labo","ll-bean","rei-co-op","nintendo","microsoft","valve","creality","anycubic","elegoo","original-prusa","roland","korg","fender","ibanez","canyon","trek","coleman","msr"].includes(brand.slug)&&product.id!==null)return null;
++ if(["red-wing","vans","timbuk2","peak-design","nomatic","tom-bihn","waterfield-designs","owala","steelcase","all-clad","lodge-cast-iron","baratza","cuisinart","hario","bialetti","hydro-flask","nalgene","keurig","shark","bissell","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","tekton","gearwrench","wera","fluke","rep-fitness","rogue-fitness","powerblock","ironmaster","bowers-wilkins","klipsch","bang-olufsen","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","minn-kota","lowrance","citizen","tissot","the-ordinary","jo-malone","le-labo","ll-bean","rei-co-op","nintendo","microsoft","valve","creality","anycubic","elegoo","original-prusa","roland","korg","fender","ibanez","canyon","trek","coleman","msr"].includes(brand.slug)&&product.id!==null)return null;
+  const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  if(brand.id!==null&&!uuid.test(brand.id)||product.id!==null&&(!brand.id||!uuid.test(product.id)))return null;
+  const matching=rows.filter(row=>row.brand===brand.slug&&row.brandName===brand.name&&
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index 4b6aa38..466d760 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -3949,5 +3949,77 @@
+     "model": "05160785001",
+     "category": "automotive",
+     "url": "https://www.wera.de/en/tools/8100-sa-sc-2-zyklop-speed-ratchet-set-1-4-drive-and-1-2-drive-metric"
++  },
++  {
++    "brand": "fluke",
++    "brandName": "Fluke",
++    "key": "fluke-115",
++    "name": "115 Field Technicians Digital Multimeter",
++    "model": "115",
++    "category": "automotive",
++    "url": "https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/fluke-115"
++  },
++  {
++    "brand": "fluke",
++    "brandName": "Fluke",
++    "key": "fluke-116",
++    "name": "116 Digital HVAC Multimeter",
++    "model": "116",
++    "category": "automotive",
++    "url": "https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/fluke-116"
++  },
++  {
++    "brand": "fluke",
++    "brandName": "Fluke",
++    "key": "fluke-117",
++    "name": "117 Electrician's Multimeter",
++    "model": "117",
++    "category": "automotive",
++    "url": "https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/fluke-117"
++  },
++  {
++    "brand": "fluke",
++    "brandName": "Fluke",
++    "key": "fluke-177",
++    "name": "177 True-RMS Digital Multimeter",
++    "model": "177",
++    "category": "automotive",
++    "url": "https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/fluke-177"
++  },
++  {
++    "brand": "fluke",
++    "brandName": "Fluke",
++    "key": "fluke-179",
++    "name": "179 True-RMS Digital Multimeter",
++    "model": "179",
++    "category": "automotive",
++    "url": "https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/fluke-179"
++  },
++  {
++    "brand": "fluke",
++    "brandName": "Fluke",
++    "key": "fluke-87v",
++    "name": "87V Industrial Multimeter",
++    "model": "87V",
++    "category": "automotive",
++    "url": "https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/fluke-87v"
++  },
++  {
++    "brand": "fluke",
++    "brandName": "Fluke",
++    "key": "fluke-87v-max",
++    "name": "87V MAX True-RMS Digital Multimeter",
++    "model": "87V MAX",
++    "category": "automotive",
++    "url": "https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/87v-max"
++  },
++  {
++    "brand": "fluke",
++    "brandName": "Fluke",
++    "key": "fluke-289",
++    "name": "289 True-RMS Data Logging Multimeter",
++    "model": "289",
++    "category": "automotive",
++    "url": "https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/fluke-289"
+   }
+ ]
+diff --git a/lib/uploadCatalogBrands.json b/lib/uploadCatalogBrands.json
+index 214e1e6..2ae9bb3 100644
+--- a/lib/uploadCatalogBrands.json
++++ b/lib/uploadCatalogBrands.json
+@@ -311,6 +311,10 @@
+     "slug": "fjallraven",
+     "name": "Fjällräven"
+   },
++  {
++    "slug": "fluke",
++    "name": "Fluke"
++  },
+   {
+     "slug": "frost-king",
+     "name": "Frost King"
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index 907160a..992f8c7 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -537,6 +537,14 @@
+   {"brand":"fjallraven","slug":"fjallraven-stina-jacket-w","name":"Stina Jacket W","model":null,"category":"fashion"},
+   {"brand":"fjallraven","slug":"fjallraven-vidda-pro-trousers-m","name":"Vidda Pro Trousers M","model":null,"category":"fashion"},
+   {"brand":"fjallraven","slug":"fjallraven-vidda-pro-trousers-w","name":"Vidda Pro Trousers W","model":null,"category":"fashion"},
++  {"brand":"fluke","slug":"fluke-115","name":"115 Field Technicians Digital Multimeter","model":"115","category":"automotive"},
++  {"brand":"fluke","slug":"fluke-116","name":"116 Digital HVAC Multimeter","model":"116","category":"automotive"},
++  {"brand":"fluke","slug":"fluke-117","name":"117 Electrician's Multimeter","model":"117","category":"automotive"},
++  {"brand":"fluke","slug":"fluke-177","name":"177 True-RMS Digital Multimeter","model":"177","category":"automotive"},
++  {"brand":"fluke","slug":"fluke-179","name":"179 True-RMS Digital Multimeter","model":"179","category":"automotive"},
++  {"brand":"fluke","slug":"fluke-289","name":"289 True-RMS Data Logging Multimeter","model":"289","category":"automotive"},
++  {"brand":"fluke","slug":"fluke-87v","name":"87V Industrial Multimeter","model":"87V","category":"automotive"},
++  {"brand":"fluke","slug":"fluke-87v-max","name":"87V MAX True-RMS Digital Multimeter","model":"87V MAX","category":"automotive"},
+   {"brand":"frost-king","slug":"frost-king-dual-vinyl-garage-door-side-and-top-weatherseal","name":"Dual Vinyl Garage Door Side and Top Weatherseal","model":null,"category":"home"},
+   {"brand":"frost-king","slug":"frost-king-epdm-rubber-garage-door-bottom-kit","name":"EPDM Rubber Garage Door Bottom Kit","model":null,"category":"home"},
+   {"brand":"frost-king","slug":"frost-king-vinyl-garage-door-bottom-weatherseal-replacement","name":"Vinyl Garage Door Bottom Weatherseal Replacement","model":null,"category":"home"},
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index a61a54c..757b413 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -17,7 +17,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(mode==="accessories-tagged"&&["bag-manual-on","bag-manual-off","bag-manual-collection","bag-printed-maker"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"&&["on","off","mixed"].includes(ridingGearMode))return "riding-gear-"+ridingGearMode;
+  if(mode==="workshop-tagged"&&["gearwrench-package-source","gearwrench-package-source-off"].includes(workshopPackageSourceMode))return workshopPackageSourceMode;
+- if(mode==="workshop-tagged"&&["tekton","gearwrench","gearwrench-off","wera","wera-scan-on","wera-scan-off"].includes(socketSetMode))return socketSetMode;
++ if(mode==="workshop-tagged"&&["tekton","gearwrench","gearwrench-off","wera","wera-scan-on","wera-scan-off","fluke"].includes(socketSetMode))return socketSetMode;
+  if(clothingMode==="starter-rei"&&["rei-style","rei-style-off"].includes(officialPageMode))return officialPageMode;
+  if(["starter-barbour","starter-barbour-off","starter-llbean","starter-llbean-off","starter-rei","starter-rei-off","starter-buck","starter-buck-off","starter-fjallraven","starter-fjallraven-off","starter-arc-atom","starter-arc-atom-off","starter-as-colour","starter-as-colour-off","starter-everlane","starter-everlane-off"].includes(clothingMode))return clothingMode;
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index 376cc35..d5d48a9 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "eda76cf2359b1396f230158274d5d8d3efdb9537a082abb94a0f109031eeffc2",
+-  "starterSha256": "3a0571065acef448a3e984bc1b494ae2b9b9d70f8059dd96017b17d7ffd39436",
++  "manifestSha256": "e47db9c3343e77b6853fd02bcda9d11e408a7957708ffb5212139a101f8ac755",
++  "starterSha256": "97d1752d746074f7ca8535434ed9f3fad469ca62d63c0455e59fcafc02908906",
+   "manifest": {
+-    "files": 279,
+-    "brands": 273,
+-    "products": 1698,
+-    "sourceBackedProducts": 686,
++    "files": 280,
++    "brands": 274,
++    "products": 1706,
++    "sourceBackedProducts": 694,
+     "directCodeProducts": 25,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+-    "brands": 273,
+-    "products": 1698,
++    "brands": 274,
++    "products": 1706,
+     "directCodeProducts": 25,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1574,
++    "noSupportedCodes": 1582,
+     "globallySuggestible": 25,
+     "globallySuggestibleWithVariantIndexes": 124,
+     "suggestibleWithinBrand": 124,
+@@ -41,10 +41,10 @@
+       },
+       {
+         "category": "automotive",
+-        "products": 226,
++        "products": 234,
+         "directCodeProducts": 25,
+         "variantOnlyProducts": 0,
+-        "noSupportedCodes": 201,
++        "noSupportedCodes": 209,
+         "globallySuggestible": 25,
+         "globallySuggestibleWithVariantIndexes": 25,
+         "suggestibleWithinBrand": 25
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 2a13395..bb8fcb4 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -752,7 +752,9 @@ const baseSuites = Object.freeze({
+   creatorWeraPickedPhotoScanOn:{PENCHANT_SMOKE_SOCKET_SET_CREATOR:"wera-scan-on",PENCHANT_SMOKE_SOCKET_SOURCE:"off",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_MANUFACTURER_MODEL:"wera-model-on",PENCHANT_SMOKE_MARKED_MODEL_GUIDANCE:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitCreatorWeraPickedPhotoScanOff:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_SOCKET_SET_CREATOR:"wera-scan-off",PENCHANT_SMOKE_SOCKET_SOURCE:"off",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_MANUFACTURER_MODEL:"wera-model-off",PENCHANT_SMOKE_MARKED_MODEL_GUIDANCE:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorWeraSocketSourceViewer:{PENCHANT_SMOKE_SOCKET_SET_CREATOR:"wera",PENCHANT_SMOKE_SOCKET_SOURCE:"on",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  creatorFlukeMeterSourceViewer:{PENCHANT_SMOKE_SOCKET_SET_CREATOR:"fluke",PENCHANT_SMOKE_SOCKET_SOURCE:"on",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitCreatorWeraSocketSourceOff:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_SOCKET_SET_CREATOR:"wera",PENCHANT_SMOKE_SOCKET_SOURCE:"off",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitCreatorFlukeMeterSourceOff:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_SOCKET_SET_CREATOR:"fluke",PENCHANT_SMOKE_SOCKET_SOURCE:"off",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorTektonSocketSourceViewer:{PENCHANT_SMOKE_SOCKET_SET_CREATOR:"tekton",PENCHANT_SMOKE_SOCKET_SOURCE:"on",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorGearwrenchSocketSourceViewer:{PENCHANT_SMOKE_SOCKET_SET_CREATOR:"gearwrench",PENCHANT_SMOKE_SOCKET_SOURCE:"on",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorSocketSourceOff:{PENCHANT_SMOKE_SOCKET_SET_CREATOR:"gearwrench",PENCHANT_SMOKE_SOCKET_SOURCE:"off",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/staging/read-all-reviewed-parent-metadata.sql b/scripts/staging/read-all-reviewed-parent-metadata.sql
+index 5f2bb9e..32353d2 100644
+--- a/scripts/staging/read-all-reviewed-parent-metadata.sql
++++ b/scripts/staging/read-all-reviewed-parent-metadata.sql
+@@ -1,5 +1,5 @@
+ -- Generated from exact checked-in manufacturer-backed parent metadata.
+--- Reviewed parent projection SHA-256: c37f332048f59e5f117e622dd84d91c6aabfbdcf70004c28686e0590ff042f5d
++-- Reviewed parent projection SHA-256: 3170aa729c7721290c2281d8793bdac0d2d177fb8a7f0e0bbd98f90fc62ab606
+ -- Designated Staging SQL editor only after separate explicit approval.
+ -- One bounded, read-only receipt across all reviewed parents, not a rollout.
+ -- No photo, account, feedback, variant, barcode, source URL or retailer traffic checks.
+@@ -216,6 +216,14 @@ with recursive expected(product_slug,product_name,brand_slug,brand_name,category
+  ('fjallraven-stina-jacket-w'::text,'Stina Jacket W'::text,'fjallraven'::text,'Fjällräven'::text,'fashion'::text,'Fashion'::text,array['outerwear'::text]::text[],array['Outerwear'::text]::text[],'outerwear'::text,'Outerwear'::text,array['outerwear'::text]::text[],array['Outerwear'::text]::text[],null::text,'active'::text),
+  ('fjallraven-vidda-pro-trousers-m'::text,'Vidda Pro Trousers M'::text,'fjallraven'::text,'Fjällräven'::text,'fashion'::text,'Fashion'::text,array['apparel'::text,'pants'::text]::text[],array['Apparel'::text,'Pants'::text]::text[],'pants'::text,'Pants'::text,array['apparel'::text,'pants'::text]::text[],array['Apparel'::text,'Pants'::text]::text[],null::text,'active'::text),
+  ('fjallraven-vidda-pro-trousers-w'::text,'Vidda Pro Trousers W'::text,'fjallraven'::text,'Fjällräven'::text,'fashion'::text,'Fashion'::text,array['apparel'::text,'pants'::text]::text[],array['Apparel'::text,'Pants'::text]::text[],'pants'::text,'Pants'::text,array['apparel'::text,'pants'::text]::text[],array['Apparel'::text,'Pants'::text]::text[],null::text,'active'::text),
++ ('fluke-115'::text,'115 Field Technicians Digital Multimeter'::text,'fluke'::text,'Fluke'::text,'automotive'::text,'Automotive'::text,array['tools'::text,'multimeters'::text]::text[],array['Tools'::text,'Multimeters'::text]::text[],'digital-multimeters'::text,'Digital Multimeters'::text,array['tools'::text,'multimeters'::text]::text[],array['Tools'::text,'Multimeters'::text]::text[],'115'::text,'active'::text),
++ ('fluke-116'::text,'116 Digital HVAC Multimeter'::text,'fluke'::text,'Fluke'::text,'automotive'::text,'Automotive'::text,array['tools'::text,'multimeters'::text]::text[],array['Tools'::text,'Multimeters'::text]::text[],'digital-multimeters'::text,'Digital Multimeters'::text,array['tools'::text,'multimeters'::text]::text[],array['Tools'::text,'Multimeters'::text]::text[],'116'::text,'active'::text),
++ ('fluke-117'::text,'117 Electrician''s Multimeter'::text,'fluke'::text,'Fluke'::text,'automotive'::text,'Automotive'::text,array['tools'::text,'multimeters'::text]::text[],array['Tools'::text,'Multimeters'::text]::text[],'digital-multimeters'::text,'Digital Multimeters'::text,array['tools'::text,'multimeters'::text]::text[],array['Tools'::text,'Multimeters'::text]::text[],'117'::text,'active'::text),
++ ('fluke-177'::text,'177 True-RMS Digital Multimeter'::text,'fluke'::text,'Fluke'::text,'automotive'::text,'Automotive'::text,array['tools'::text,'multimeters'::text]::text[],array['Tools'::text,'Multimeters'::text]::text[],'digital-multimeters'::text,'Digital Multimeters'::text,array['tools'::text,'multimeters'::text]::text[],array['Tools'::text,'Multimeters'::text]::text[],'177'::text,'active'::text),
++ ('fluke-179'::text,'179 True-RMS Digital Multimeter'::text,'fluke'::text,'Fluke'::text,'automotive'::text,'Automotive'::text,array['tools'::text,'multimeters'::text]::text[],array['Tools'::text,'Multimeters'::text]::text[],'digital-multimeters'::text,'Digital Multimeters'::text,array['tools'::text,'multimeters'::text]::text[],array['Tools'::text,'Multimeters'::text]::text[],'179'::text,'active'::text),
++ ('fluke-289'::text,'289 True-RMS Data Logging Multimeter'::text,'fluke'::text,'Fluke'::text,'automotive'::text,'Automotive'::text,array['tools'::text,'multimeters'::text]::text[],array['Tools'::text,'Multimeters'::text]::text[],'digital-multimeters'::text,'Digital Multimeters'::text,array['tools'::text,'multimeters'::text]::text[],array['Tools'::text,'Multimeters'::text]::text[],'289'::text,'active'::text),
++ ('fluke-87v'::text,'87V Industrial Multimeter'::text,'fluke'::text,'Fluke'::text,'automotive'::text,'Automotive'::text,array['tools'::text,'multimeters'::text]::text[],array['Tools'::text,'Multimeters'::text]::text[],'digital-multimeters'::text,'Digital Multimeters'::text,array['tools'::text,'multimeters'::text]::text[],array['Tools'::text,'Multimeters'::text]::text[],'87V'::text,'active'::text),
++ ('fluke-87v-max'::text,'87V MAX True-RMS Digital Multimeter'::text,'fluke'::text,'Fluke'::text,'automotive'::text,'Automotive'::text,array['tools'::text,'multimeters'::text]::text[],array['Tools'::text,'Multimeters'::text]::text[],'digital-multimeters'::text,'Digital Multimeters'::text,array['tools'::text,'multimeters'::text]::text[],array['Tools'::text,'Multimeters'::text]::text[],'87V MAX'::text,'active'::text),
+  ('frost-king-dual-vinyl-garage-door-side-and-top-weatherseal'::text,'Dual Vinyl Garage Door Side and Top Weatherseal'::text,'frost-king'::text,'Frost King'::text,'home'::text,'Home'::text,array['home-improvement'::text,'garage-door-perimeter-seals'::text]::text[],array['Home Improvement'::text,'Garage Door Perimeter Seals'::text]::text[],'garage-door-perimeter-seals'::text,'Garage Door Perimeter Seals'::text,array['home-improvement'::text,'garage-door-perimeter-seals'::text]::text[],array['Home Improvement'::text,'Garage Door Perimeter Seals'::text]::text[],null::text,'active'::text),
+  ('frost-king-epdm-rubber-garage-door-bottom-kit'::text,'EPDM Rubber Garage Door Bottom Kit'::text,'frost-king'::text,'Frost King'::text,'home'::text,'Home'::text,array['home-improvement'::text,'garage-door-bottom-seals'::text]::text[],array['Home Improvement'::text,'Garage Door Bottom Seals'::text]::text[],'garage-door-bottom-seals'::text,'Garage Door Bottom Seals'::text,array['home-improvement'::text,'garage-door-bottom-seals'::text]::text[],array['Home Improvement'::text,'Garage Door Bottom Seals'::text]::text[],null::text,'active'::text),
+  ('frost-king-vinyl-garage-door-bottom-weatherseal-replacement'::text,'Vinyl Garage Door Bottom Weatherseal Replacement'::text,'frost-king'::text,'Frost King'::text,'home'::text,'Home'::text,array['home-improvement'::text,'garage-door-bottom-seals'::text]::text[],array['Home Improvement'::text,'Garage Door Bottom Seals'::text]::text[],'garage-door-bottom-seals'::text,'Garage Door Bottom Seals'::text,array['home-improvement'::text,'garage-door-bottom-seals'::text]::text[],array['Home Improvement'::text,'Garage Door Bottom Seals'::text]::text[],null::text,'active'::text),
+@@ -731,9 +739,9 @@ with recursive expected(product_slug,product_name,brand_slug,brand_name,category
+  select outcome,count(*) as count from outcomes group by outcome
+ )
+ select jsonb_build_object('scope','manufacturer-reviewed parent metadata only; source, code, variant, photo and device proof separate',
+- 'expected_parent_projection_sha256','c37f332048f59e5f117e622dd84d91c6aabfbdcf70004c28686e0590ff042f5d',
++ 'expected_parent_projection_sha256','3170aa729c7721290c2281d8793bdac0d2d177fb8a7f0e0bbd98f90fc62ab606',
+  'expected_count',count(*),'exact_count',count(*) filter(where outcome='exact-reviewed-parent'),
+- 'all_expected_parent_metadata_present',count(*)=686 and bool_and(outcome='exact-reviewed-parent'),
++ 'all_expected_parent_metadata_present',count(*)=694 and bool_and(outcome='exact-reviewed-parent'),
+  'outcome_counts',(select jsonb_object_agg(outcome,count) from tally),
+  'apply_approved',false,'physical_device_tested',false,'source_url_checked',false,'variant_or_code_checked',false,
+  'rows',jsonb_agg(to_jsonb(outcomes) order by product_slug)) as all_reviewed_parent_metadata
+diff --git a/scripts/sync-creator-tagged-workshop-roster.mjs b/scripts/sync-creator-tagged-workshop-roster.mjs
+index 96c17ce..0c8d58f 100644
+--- a/scripts/sync-creator-tagged-workshop-roster.mjs
++++ b/scripts/sync-creator-tagged-workshop-roster.mjs
+@@ -13,8 +13,11 @@ export function buildCreatorTaggedWorkshopRoster(){
+  const manualStanley=read("catalog-data/automotive/stanley-tools.json").products.filter(p=>p.source?.type==="manufacturer"&&p.source.market==="US").map(p=>({brand:"stanley-tools",product:p.slug,model:p.modelNumber}));
+  const manualSocketSets=["tekton","gearwrench"].flatMap(brand=>read("catalog-data/automotive/"+brand+".json").products.filter(p=>p.source?.type==="manufacturer"&&p.source.market==="US"&&p.family==="socket-sets"&&p.modelNumber).map(p=>({brand,product:p.slug,model:p.modelNumber})));
+  if(manualSocketSets.length!==6)throw Error("Expected six distinct manufacturer-reviewed socket sets.");
++ const manualWera=read("catalog-data/automotive/wera.json").products.filter(p=>p.source?.type==="manufacturer"&&p.source.market==="international English"&&p.source.scope==="manufacturer-parent-product"&&p.family==="zyklop-ratchet-sets"&&p.modelNumber).map(p=>({brand:"wera",product:p.slug,model:p.modelNumber}));
++ const manualFluke=read("catalog-data/automotive/fluke.json").products.filter(p=>p.source?.type==="manufacturer"&&p.source.market==="US"&&p.source.scope==="manufacturer-parent-product"&&p.family==="digital-multimeters"&&p.modelNumber).map(p=>({brand:"fluke",product:p.slug,model:p.modelNumber}));
++ if(manualWera.length!==6||manualFluke.length!==8)throw Error("Expected exact Wera set and Fluke multimeter parents.");
+  const seen=new Set(),result=[];
+- for(const row of [...workshop,...additional,...manualKnipex,...manualMitutoyo,...manualStarrett,...manualStanley,...manualM12,...manualSocketSets]){
++ for(const row of [...workshop,...additional,...manualKnipex,...manualMitutoyo,...manualStarrett,...manualStanley,...manualM12,...manualSocketSets,...manualWera,...manualFluke]){
+   const doc=read("catalog-data/automotive/"+row.brand+".json"),p=doc.products.find(p=>p.slug===row.product&&p.modelNumber===row.model);
+   const key=row.brand+"/"+row.product;
+   if(seen.has(key)||!p||p.source?.type!=="manufacturer"||p.subcategoryPath.length!==2||p.subcategoryPath[0]!=="tools"||!names.has(p.subcategoryPath[1]))throw Error("Invalid reviewed workshop tag roster.");
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index bb70c02..dd6b0ed 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -49,7 +49,7 @@ test("the GB parent-only glassware workflow must reach its own exact creator end
+ });
+ 
+ test("socket-set creator journeys require their own terminal marker, including lane-off",()=>{
+- for(const socketSetMode of ["tekton","gearwrench","gearwrench-off","wera","wera-scan-on","wera-scan-off"])assert.equal(requiredCreatorJourneyEndpoint("workshop-tagged",{socketSetMode}),socketSetMode);
++ for(const socketSetMode of ["tekton","gearwrench","gearwrench-off","wera","wera-scan-on","wera-scan-off","fluke"])assert.equal(requiredCreatorJourneyEndpoint("workshop-tagged",{socketSetMode}),socketSetMode);
+  assert.equal(requiredCreatorJourneyEndpoint("1",{socketSetMode:"tekton"}),null);
+  assert.equal(requiredCreatorJourneyEndpoint("workshop-tagged",{socketSetMode:"unknown"}),null);
+ });
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index a0b1c89..287a557 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -15475,13 +15475,16 @@ test(discoveryPhotoRecovery
+         const button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true});
+         const snowmobile=process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER==="1",kawasaki=process.env.PENCHANT_SMOKE_KAWASAKI_STARTER==="1",ducatiHonda=process.env.PENCHANT_SMOKE_DUCATI_HONDA_CREATOR;
+         const socketPlans={
++          fluke:{maker:"Fluke",products:[["115 Field Technicians Digital Multimeter","115"],["116 Digital HVAC Multimeter","116"],["117 Electrician's Multimeter","117"],["177 True-RMS Digital Multimeter","177"],["179 True-RMS Digital Multimeter","179"],["87V Industrial Multimeter","87V"],["87V MAX True-RMS Digital Multimeter","87V MAX"],["289 True-RMS Data Logging Multimeter","289"]]},
+           tekton:{maker:"TEKTON",products:[["3/8 in Drive Deep 6-Point Metric Socket Set, 12 Piece (8–19 mm)","SHD91106"],["3/8 in Drive Deep 6-Point Metric Socket Set, 19 Piece (6–24 mm)","SHD91114"],["3/8 in Drive Shallow and Deep 6-Point Impact Socket and Accessory Set, 41 Piece (6–24 mm)","SID91401"]]},
+           wera:{maker:"Wera",products:[["8100 SA 2 Zyklop Speed Ratchet Set (1/4 in, metric, 42 pc)", "05003533001"], ["8100 SB 2 Zyklop Speed Ratchet Set (3/8 in, metric, 43 pc)", "05003594001"], ["8100 SC 2 Zyklop Speed Ratchet Set (1/2 in, metric, 37 pc)", "05003645001"], ["8100 SA 6 Zyklop Speed Ratchet Set (1/4 in, metric, 28 pc)", "05004016001"], ["8100 SA All-in Zyklop Speed Ratchet Set (1/4 in, metric, 42 pc)", "05003755001"], ["8100 SA/SC 2 Zyklop Speed Ratchet Set (1/4 and 1/2 in, metric, 43 pc)", "05160785001"]]},
+           gearwrench:{maker:"GEARWRENCH",products:[["14 Piece 3/8 in Drive 6-Point Standard Metric Socket Set","80552"],["13 Piece 3/8 in Drive 6-Point Standard SAE Socket Set","80553"],["10 Piece 3/8 in Drive 6-Point Flex Metric Socket Set","80565"]]},
+         };
+         const weraScan=socketSetMode?.startsWith("wera-scan-"),weraScanOn=socketSetMode==="wera-scan-on";
+-        const socketKey=socketSetMode?.startsWith("wera")?"wera":socketSetMode?.startsWith("tekton")?"tekton":"gearwrench",socketPlan=socketSetMode?socketPlans[socketKey]:null,socketOtherPlan=socketSetMode?socketPlans[socketKey==="tekton"?"gearwrench":"tekton"]:null;
++        const socketKey=socketSetMode==="fluke"?"fluke":socketSetMode?.startsWith("wera")?"wera":socketSetMode?.startsWith("tekton")?"tekton":"gearwrench",socketPlan=socketSetMode?socketPlans[socketKey]:null,socketOtherPlan=socketSetMode?socketPlans[socketKey==="tekton"?"gearwrench":"tekton"]:null;
+         const socketUrls={
++          "115":"https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/fluke-115",
++          "116":"https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/fluke-116",
+           "05003533001":"https://www.wera.de/en/tools/8100-sa-2-zyklop-speed-ratchet-set-1-4-drive-metric",
+           "05003594001":"https://www.wera.de/en/tools/8100-sb-2-zyklop-speed-ratchet-set-3-8-drive-metric",
+           SHD91106:"https://www.tekton.com/3-8-inch-drive-deep-6-point-socket-set-shd91106",
+@@ -15492,7 +15495,7 @@ test(discoveryPhotoRecovery
+         const ducatiChoice=["Ducati","Ducati",["Monster","Multistrada V2","Scrambler Icon"],"Monster"];
+         const hondaChoice=["Honda","Honda",["Rebel 500","Africa Twin","NX500"],"Rebel 500"];
+         const category=(sharkMode||keurigCreatorJourney||coffeeEquipmentCreator)?"home":(otterBoxMode||jblHomeAudioCreator)?"electronics":fragranceCreatorJourney?"beauty":watchCreatorJourney?"watches":(fishingCreatorJourney||yetiCreatorJourney)?"outdoors":"automotive",categoryName=(sharkMode||keurigCreatorJourney||coffeeEquipmentCreator)?"Home":(otterBoxMode||jblHomeAudioCreator)?"Electronics":fragranceCreatorJourney?"Beauty":watchCreatorJourney?"Watches":(fishingCreatorJourney||yetiCreatorJourney)?"Outdoors":"Automotive";
+-        const captionText=socketSetMode?"Synthetic socket set photo":lowranceCreator?"Synthetic Lowrance fish finder family photo":minnKotaCreator?"Synthetic Minn Kota motor family photo":bialettiCreator?"Synthetic Bialetti coffee equipment photo":cookwareCreator?"Synthetic cookware photo":nalgeneCreator?"Synthetic Nalgene bottle photo":hydroCreator?"Synthetic Hydro Flask bottle photo":harioCreator?"Synthetic Hario equipment photo":coffeeEquipmentCreator?"Fictional coffee grinder photo":bowersHeadphoneCreator?"Fictional headphone photo":jblHomeAudioCreator?(djPrintedMode?"Fictional DJ controller photo":"Fictional whole-home speaker photo"):keurigCreatorJourney?"Fictional kitchen brewer photo":sharkMode?(goveePrintedMode?"Fictional home lighting photo":"Fictional home vacuum photo"):otterBoxMode?"Fictional phone case photo":yetiCoolerMode?"Fictional camping cooler photo":yetiCreatorJourney?"Fictional camping drinkware photo":fragranceCreatorJourney?"Fictional fragrance shelf photo":watchCreatorJourney?"Fictional watch collection photo":fishingCreatorJourney?"Fictional fishing reel photo":snowmobile?"Fictional garage snowmobile photo":"Fictional garage motorcycle photo";await caption.fill(captionText);
++        const captionText=socketSetMode==="fluke"?"Synthetic multimeter photo":socketSetMode?"Synthetic socket set photo":lowranceCreator?"Synthetic Lowrance fish finder family photo":minnKotaCreator?"Synthetic Minn Kota motor family photo":bialettiCreator?"Synthetic Bialetti coffee equipment photo":cookwareCreator?"Synthetic cookware photo":nalgeneCreator?"Synthetic Nalgene bottle photo":hydroCreator?"Synthetic Hydro Flask bottle photo":harioCreator?"Synthetic Hario equipment photo":coffeeEquipmentCreator?"Fictional coffee grinder photo":bowersHeadphoneCreator?"Fictional headphone photo":jblHomeAudioCreator?(djPrintedMode?"Fictional DJ controller photo":"Fictional whole-home speaker photo"):keurigCreatorJourney?"Fictional kitchen brewer photo":sharkMode?(goveePrintedMode?"Fictional home lighting photo":"Fictional home vacuum photo"):otterBoxMode?"Fictional phone case photo":yetiCoolerMode?"Fictional camping cooler photo":yetiCreatorJourney?"Fictional camping drinkware photo":fragranceCreatorJourney?"Fictional fragrance shelf photo":watchCreatorJourney?"Fictional watch collection photo":fishingCreatorJourney?"Fictional fishing reel photo":snowmobile?"Fictional garage snowmobile photo":"Fictional garage motorcycle photo";await caption.fill(captionText);
+         const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
+         const choices=page.getByRole("button",{name:/^Product suggestion:/});
+         let publicationPhoto=fixtureAvatarPng;
+@@ -15840,7 +15843,7 @@ test(discoveryPhotoRecovery
+           assert.equal(publishWrites,0);
+         }
+         if(socketSetMode||jblHomeAudioCreator||keurigCreatorJourney||coffeeEquipmentCreator||sharkMode||otterBoxMode||yetiCreatorJourney||vehicleCreatorJourney||partsCreatorJourney||fishingCreatorJourney||watchCreatorJourney||fragranceCreatorJourney){
+-          const maker=socketPlan?socketPlan.maker:lowranceCreator?"Lowrance":minnKotaCreator?"Minn Kota":bialettiCreator?"Bialetti":cookwareCreator?cookwareMaker:nalgeneCreator?"Nalgene":hydroCreator?"Hydro Flask":harioCreator?"Hario":coffeeEquipmentCreator?"Baratza":bowersHeadphoneCreator?"Bowers & Wilkins":klipschAudioCreator?"Klipsch":boAudioCreator?"Bang & Olufsen":jblHomeAudioCreator?(djPrintedMode?"Pioneer DJ":"JBL"):keurigCreatorJourney?"Keurig":sharkMode?(goveePrintedMode?"Govee":"Shark"):otterBoxMode?"OtterBox":yetiCreatorJourney?"YETI":fragranceCreatorJourney?"Le Labo":watchCreatorJourney?"Citizen":fishingCreatorJourney?"Daiwa":snowmobile?"Polaris":kawasaki?"Kawasaki":ducatiHonda==="ducati"?"Ducati":ducatiHonda==="honda"?"Honda":partsCreatorJourney?"Michelin":"Triumph Motorcycles",parent=socketPlan?socketPlan.products[0][0]:lowranceCreator?"Elite FS Family":minnKotaCreator?"Terrova Family":harioCreatorPlan?harioCreatorPlan.parent:coffeePrintedCreator?"Encore ESP":coffeeEquipmentCreator?"Encore":bowersHeadphoneCreator?"Px7 S3":klipschAudioCreator?"The Fives II":boAudioPlan?boAudioPlan.parent:jblHomeAudioCreator?(djPrintedMode?"DDJ-FLX4":"Cove M1"):keurigCreatorJourney?"K-Mini Single Serve Coffee Maker":sharkMode?(goveePrintedMode?"RGBIC LED Strip Light 100 ft H617F":"Navigator Deluxe Upright Vacuum NV360"):otterBoxMode?"iPhone 17 Commuter Series Case":yetiCoolerMode?"Tundra 45 Hard Cooler":yetiCreatorJourney?"Rambler 20 oz Stackable Cup":fragranceCreatorJourney?"Santal 33 Eau de Parfum":watchCreatorJourney?"Promaster Tough BN0211-50E":fishingCreatorJourney?"Fuego LT":snowmobile?"2027 INDY 200":kawasaki?"2026 Ninja 500":ducatiHonda==="ducati"?"Monster":ducatiHonda==="honda"?"Rebel 500":partsCreatorJourney?"Road 6":"Bonneville T120",otherParent=socketPlan?socketPlan.products[1][0]:lowranceCreator?"HDS PRO Family":minnKotaCreator?"Riptide Terrova Family":harioCreatorPlan?harioCreatorPlan.other:coffeePrintedCreator?"Encore":coffeeEquipmentCreator?"Encore ESP":bowersHeadphoneCreator?"Px7 S2e":klipschAudioCreator?"The Fives":boAudioPlan?boAudioPlan.other:jblHomeAudioCreator?(djPrintedMode?"DDJ-REV1":"Cove P1"):keurigCreatorJourney?"K-Mini Plus Single Serve Coffee Maker":sharkMode?(goveePrintedMode?"RGBIC LED Strip Lights with Covers 9.84 ft H61B3":"Detect Upright Vacuum LA492"):otterBoxMode?"iPhone 17 Symmetry Series Case":yetiCoolerMode?"Tundra 65 Hard Cooler":yetiCreatorJourney?"Rambler 20 oz Tumbler":fragranceCreatorJourney?"Bergamote 22 Eau de Parfum":watchCreatorJourney?"Tsuyosa NJ0150-56E":fishingCreatorJourney?"Regal LT":snowmobile?"2027 INDY XC":kawasaki?"2026 Ninja 650":ducatiHonda==="ducati"?"Multistrada V2":ducatiHonda==="honda"?"Africa Twin":partsCreatorJourney?"Road 6 GT":"Bonneville T120 Black",leaf=socketPlan?"Socket Sets":lowranceCreator?"Fish Finders":minnKotaCreator?"Trolling Motors":harioCreatorPlan?harioCreatorPlan.leaf:coffeeEquipmentCreator?"Coffee Grinders":bowersHeadphoneCreator?"Headphones":boAudioPlan?boAudioPlan.leaf:jblHomeAudioCreator?(djPrintedMode?"DJ Equipment":"Home Audio"):keurigCreatorJourney?"Coffee Makers":sharkMode?(goveePrintedMode?"LED Strip Lights":"Upright Vacuums"):otterBoxMode?"Phone Cases":yetiCoolerMode?"Coolers":yetiCreatorJourney?"Drinkware":fragranceCreatorJourney?"Fragrance":watchCreatorJourney?"Sport Watches":fishingCreatorJourney?"Spinning Reels":snowmobile?"Snowmobiles":partsCreatorJourney?"Motorcycle tires":"Motorcycles";
++          const maker=socketPlan?socketPlan.maker:lowranceCreator?"Lowrance":minnKotaCreator?"Minn Kota":bialettiCreator?"Bialetti":cookwareCreator?cookwareMaker:nalgeneCreator?"Nalgene":hydroCreator?"Hydro Flask":harioCreator?"Hario":coffeeEquipmentCreator?"Baratza":bowersHeadphoneCreator?"Bowers & Wilkins":klipschAudioCreator?"Klipsch":boAudioCreator?"Bang & Olufsen":jblHomeAudioCreator?(djPrintedMode?"Pioneer DJ":"JBL"):keurigCreatorJourney?"Keurig":sharkMode?(goveePrintedMode?"Govee":"Shark"):otterBoxMode?"OtterBox":yetiCreatorJourney?"YETI":fragranceCreatorJourney?"Le Labo":watchCreatorJourney?"Citizen":fishingCreatorJourney?"Daiwa":snowmobile?"Polaris":kawasaki?"Kawasaki":ducatiHonda==="ducati"?"Ducati":ducatiHonda==="honda"?"Honda":partsCreatorJourney?"Michelin":"Triumph Motorcycles",parent=socketPlan?socketPlan.products[0][0]:lowranceCreator?"Elite FS Family":minnKotaCreator?"Terrova Family":harioCreatorPlan?harioCreatorPlan.parent:coffeePrintedCreator?"Encore ESP":coffeeEquipmentCreator?"Encore":bowersHeadphoneCreator?"Px7 S3":klipschAudioCreator?"The Fives II":boAudioPlan?boAudioPlan.parent:jblHomeAudioCreator?(djPrintedMode?"DDJ-FLX4":"Cove M1"):keurigCreatorJourney?"K-Mini Single Serve Coffee Maker":sharkMode?(goveePrintedMode?"RGBIC LED Strip Light 100 ft H617F":"Navigator Deluxe Upright Vacuum NV360"):otterBoxMode?"iPhone 17 Commuter Series Case":yetiCoolerMode?"Tundra 45 Hard Cooler":yetiCreatorJourney?"Rambler 20 oz Stackable Cup":fragranceCreatorJourney?"Santal 33 Eau de Parfum":watchCreatorJourney?"Promaster Tough BN0211-50E":fishingCreatorJourney?"Fuego LT":snowmobile?"2027 INDY 200":kawasaki?"2026 Ninja 500":ducatiHonda==="ducati"?"Monster":ducatiHonda==="honda"?"Rebel 500":partsCreatorJourney?"Road 6":"Bonneville T120",otherParent=socketPlan?socketPlan.products[1][0]:lowranceCreator?"HDS PRO Family":minnKotaCreator?"Riptide Terrova Family":harioCreatorPlan?harioCreatorPlan.other:coffeePrintedCreator?"Encore":coffeeEquipmentCreator?"Encore ESP":bowersHeadphoneCreator?"Px7 S2e":klipschAudioCreator?"The Fives":boAudioPlan?boAudioPlan.other:jblHomeAudioCreator?(djPrintedMode?"DDJ-REV1":"Cove P1"):keurigCreatorJourney?"K-Mini Plus Single Serve Coffee Maker":sharkMode?(goveePrintedMode?"RGBIC LED Strip Lights with Covers 9.84 ft H61B3":"Detect Upright Vacuum LA492"):otterBoxMode?"iPhone 17 Symmetry Series Case":yetiCoolerMode?"Tundra 65 Hard Cooler":yetiCreatorJourney?"Rambler 20 oz Tumbler":fragranceCreatorJourney?"Bergamote 22 Eau de Parfum":watchCreatorJourney?"Tsuyosa NJ0150-56E":fishingCreatorJourney?"Regal LT":snowmobile?"2027 INDY XC":kawasaki?"2026 Ninja 650":ducatiHonda==="ducati"?"Multistrada V2":ducatiHonda==="honda"?"Africa Twin":partsCreatorJourney?"Road 6 GT":"Bonneville T120 Black",leaf=socketPlan?(socketKey==="fluke"?"Multimeters":"Socket Sets"):lowranceCreator?"Fish Finders":minnKotaCreator?"Trolling Motors":harioCreatorPlan?harioCreatorPlan.leaf:coffeeEquipmentCreator?"Coffee Grinders":bowersHeadphoneCreator?"Headphones":boAudioPlan?boAudioPlan.leaf:jblHomeAudioCreator?(djPrintedMode?"DJ Equipment":"Home Audio"):keurigCreatorJourney?"Coffee Makers":sharkMode?(goveePrintedMode?"LED Strip Lights":"Upright Vacuums"):otterBoxMode?"Phone Cases":yetiCoolerMode?"Coolers":yetiCreatorJourney?"Drinkware":fragranceCreatorJourney?"Fragrance":watchCreatorJourney?"Sport Watches":fishingCreatorJourney?"Spinning Reels":snowmobile?"Snowmobiles":partsCreatorJourney?"Motorcycle tires":"Motorcycles";
+           // The final starter selection is explicit after changing makers. Its
+           // photo and caption stay independent, and no retailer link is guessed.
+           if(!weraScan&&!jblHomeAudioCreator&&!keurigCreatorJourney&&!coffeeEquipmentCreator&&!sharkMode&&!otterBoxMode&&!yetiCoolerMode&&!yetiPrintedMode&&!michelinPrintedMode&&!fishingPrintedMode&&!watchPrintedMode&&!fragrancePrintedMode){const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").press("Enter")]);
+@@ -15850,7 +15853,7 @@ test(discoveryPhotoRecovery
+           if(socketPlan){
+             const add=button("Add official product page"),replace=button("Replace with current official product page"),change=button("Change selected product"),search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});
+             if(expectedSource){
+-              await visibleText("Official page for this exact maker set number. Confirm your complete set; a single socket or photo does not establish the set contents.").waitFor();
++              await visibleText(socketKey==="fluke"?"Official page for this exact multimeter model. Confirm the model yourself; a photo does not establish calibration, accessories or package.":"Official page for this exact maker set number. Confirm your complete set; a single socket or photo does not establish the set contents.").waitFor();
+               await add.press("Enter");assert.equal(await link.inputValue(),expectedSource);
+               await change.press("Enter");await search.fill(socketPlan.products[1][1]);await button("Product suggestion: "+socketPlan.products[1].join(", ")).press("Enter");
+               assert.equal(await link.inputValue(),expectedSource);await visibleText("This official page may describe a different item. Review or remove it before posting.").waitFor();
+@@ -15938,7 +15941,7 @@ test(discoveryPhotoRecovery
+           state.collectionAdditions=[published,
+             {...published,id:alt,title:"Synthetic different model family",product_label:otherParent,url:null,product_moderation:{...published.product_moderation,product_id:alt}},
+             {...published,id:linked,title:"Synthetic canonical comparison",catalog_product_id:other,url:null,product_moderation:{...published.product_moderation,product_id:linked}},
+-            ...(socketPlan?[{...published,id:"93600000-0000-4000-8000-000000001110",title:"Synthetic other maker socket set",brand:socketOtherPlan.maker,product_label:socketOtherPlan.products[0][0],url:null,product_moderation:{...published.product_moderation,product_id:"93600000-0000-4000-8000-000000001110"}},{...published,id:"93600000-0000-4000-8000-000000001111",title:"Synthetic ambiguous socket set",product_label:"3/8 in socket set",url:null,product_moderation:{...published.product_moderation,product_id:"93600000-0000-4000-8000-000000001111"}}]:[]),
++            ...(socketPlan?[{...published,id:"93600000-0000-4000-8000-000000001110",title:"Synthetic other maker socket set",brand:socketOtherPlan.maker,product_label:socketOtherPlan.products[0][0],url:null,product_moderation:{...published.product_moderation,product_id:"93600000-0000-4000-8000-000000001110"}},{...published,id:"93600000-0000-4000-8000-000000001111",title:"Synthetic ambiguous workshop item",product_label:socketKey==="fluke"?"Multimeter":"3/8 in socket set",url:null,product_moderation:{...published.product_moderation,product_id:"93600000-0000-4000-8000-000000001111"}}]:[]),
+             ...(sharkMode?[{...published,id:"93600000-0000-4000-8000-000000001104",title:goveePrintedMode?"Synthetic separate table lamp":"Synthetic robot vacuum photo",product_label:goveePrintedMode?"Table Lamp 2 H6022":"Navigator Self-Emptying Robot Vacuum RV2120AE",url:null,product_moderation:{...published.product_moderation,product_id:"93600000-0000-4000-8000-000000001104"}}]:[]),
+             ...(jblHomeAudioCreator?[{...published,id:"93600000-0000-4000-8000-000000001106",title:boAudioPlan?"Synthetic separate audio leaf":"Synthetic separate portable speaker",brand:boAudioPlan?"Bang & Olufsen":"JBL",product_label:boAudioPlan?boAudioPlan.separate:"Boombox 4",url:null,product_moderation:{...published.product_moderation,product_id:"93600000-0000-4000-8000-000000001106"}}]:[]),
+             ...(minnKotaCreator||lowranceCreator?[{...published,id:"93600000-0000-4000-8000-000000001109",title:"Synthetic separate spinning reel",brand:"Shimano",product_label:"Stradic FM",url:null,product_moderation:{...published.product_moderation,product_id:"93600000-0000-4000-8000-000000001109"}}]:[]),
+@@ -15952,7 +15955,7 @@ test(discoveryPhotoRecovery
+             assert.equal(await lane.count(),0);
+             await button("Open Synthetic canonical comparison").waitFor();
+           }else{
+-            await lane.press("Enter");assert.equal(await button("Open Synthetic canonical comparison").count(),0);if(socketPlan){await button("Open Synthetic other maker socket set").waitFor();assert.equal(await button("Open Synthetic ambiguous socket set").count(),0);}
++            await lane.press("Enter");assert.equal(await button("Open Synthetic canonical comparison").count(),0);if(socketPlan){await button("Open Synthetic other maker socket set").waitFor();assert.equal(await button("Open Synthetic ambiguous workshop item").count(),0);}
+             if(fishingCreatorJourney)await button("Browse creator-tagged Outdoors: Fishing").press("Enter");
+             if(minnKotaCreator||lowranceCreator)await button("Open Synthetic separate spinning reel").waitFor();
+             if(yetiCreatorJourney)await button("Browse creator-tagged Outdoors: Camping").press("Enter");
+diff --git a/scripts/test-local-known-printed-brand.mjs b/scripts/test-local-known-printed-brand.mjs
+index 8e9e15e..667bf0e 100644
+--- a/scripts/test-local-known-printed-brand.mjs
++++ b/scripts/test-local-known-printed-brand.mjs
+@@ -171,13 +171,17 @@ test("native competing maker abstention reports uncertainty even without a name-
+ });
+ 
+ test("cross-niche maker hints require complete printed name and manual confirmation, not an automatic product match",()=>{
+- for(const [print,name,slug] of [["IGLOO","Igloo","igloo"],["WIHA","Wiha","wiha"],["WERA","Wera","wera"],["DARN TOUGH","Darn Tough","darn-tough"],["PELICAN","Pelican","pelican"]]){
++ for(const [print,name,slug] of [["IGLOO","Igloo","igloo"],["WIHA","Wiha","wiha"],["DARN TOUGH","Darn Tough","darn-tough"],["PELICAN","Pelican","pelican"]]){
+   assert.deepEqual(reviewPrintedNameHint(lines(print),true),{state:"review",brand:{id:null,name,slug:"name-hint-"+slug}});
+   assert.deepEqual(reviewPrintedNameHint(lines(print),false),{state:"none"});
+   assert.equal(localAutomaticLabelPick(lines(print)),null);
+   assert.deepEqual(reviewPrintedNameHint([{text:print,confidence:.93}],true),{state:"ambiguous"});
+   assert.deepEqual(reviewPrintedNameHint(lines(print,"RED BULL"),true),{state:"ambiguous"});
+  }
++ // Wera graduated from name-only hints into the reviewed catalog.
++ assert.deepEqual(reviewPrintedNameHint(lines("WERA"),true),{state:"none"});
++ assert.deepEqual(localKnownPrintedBrand(lines("WERA")),{id:null,slug:"wera",name:"Wera"});
++ assert.equal(localAutomaticLabelPick(lines("WERA")),null);
+  assert.deepEqual(reviewPrintedNameHint(lines("LODGE"),true),{state:"none"});
+  assert.deepEqual(reviewPrintedNameHint(lines("OWALA BOTTLE"),true),{state:"none"});
+ });
+@@ -187,7 +191,7 @@ test("distinctive short reviewed competing names inhibit native automatic produc
+  const photo={uri:"file:///cache/fixture.png",width:640,height:480,fileSize:8192};
+  for(const [name,slug] of [["OWALA","owala"],["WIHA","wiha"],["WERA","wera"],["VUORI","vuori"],["BODUM","bodum"]]){
+   const mixed=[{text:"RED BULL ENERGY DRINK",confidence:.98},{text:name,confidence:.96}];
+-  assert.ok(observedCompleteReviewedMakerSlugs(mixed).includes(slug==="owala"?"owala":"name-hint-"+slug));
++  assert.ok(observedCompleteReviewedMakerSlugs(mixed).includes(["owala","wera"].includes(slug)?slug:"name-hint-"+slug));
+   const result=await reviewNativeVisionPhoto({photo,signal:new AbortController().signal,stillCurrent:()=>true,read:async()=>({labels:mixed}),automatic:true,autoFill:true,allowKnownBrandReview:false});
+   assert.deepEqual(result,{state:"empty",uncertainPrintedName:true});
+  }
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index fbc8596..9e2bd77 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -7,8 +7,8 @@ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,439);
+- assert.equal(new Set(rows.map(r=>r.url)).size,439);
++ assert.equal(rows.length,447);
++ assert.equal(new Set(rows.map(r=>r.url)).size,447);
+  for(const r of rows){
+    const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="accessories"||r.category==="shoes"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"||r.brand==="valve"||r.brand==="steelcase"||r.brand==="coleman"||r.brand==="msr"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index 4c9cd12..3cf95a1 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1556,3 +1556,12 @@ test("bounded creator-profile batch fixture is an isolated signed-in WebKit app"
+  assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);
+  assert.equal(env.PENCHANT_SMOKE_HEAD_SELLER_PROFILE_BATCHES,"1");assert.equal(env.PENCHANT_SMOKE_ACCOUNT_GATE,"1");assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,"1");
+ });
++
++test("Fluke typed exact model fixtures retain source-on/off and separate viewer account",()=>{
++ for(const [name,source,w] of [["creatorFlukeMeterSourceViewer","on",undefined],["webkitCreatorFlukeMeterSourceOff","off","1"]]){
++  const env=environmentForCheck({SUPABASE_ACCESS_TOKEN:"fixture-forbidden",EXPO_PUBLIC_SUPABASE_URL:"not-for-tests"},name);
++  assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);
++  assert.equal(env.PENCHANT_SMOKE_SOCKET_SET_CREATOR,"fluke");assert.equal(env.PENCHANT_SMOKE_SOCKET_SOURCE,source);
++  assert.equal(env.PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER,"1");assert.equal(env.PENCHANT_SMOKE_ACCOUNT_GATE,"1");assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,w);
++ }
++});
+diff --git a/scripts/test-reviewed-fluke-multimeter-parents.mjs b/scripts/test-reviewed-fluke-multimeter-parents.mjs
+new file mode 100644
+index 0000000..7a87811
+--- /dev/null
++++ b/scripts/test-reviewed-fluke-multimeter-parents.mjs
+@@ -0,0 +1,56 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import doc from "../catalog-data/automotive/fluke.json" with {type:"json"};
++import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
++import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import {rankUploadProductSuggestions,indexUploadStarterProducts,mergeLegacyUploadProductSuggestions} from "../lib/uploadProductSuggestionRank.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {localKnownPrintedBrand} from "../lib/localKnownPrintedBrand.ts";
++import {reviewedManufacturerModelText} from "../lib/reviewedManufacturerModelText.ts";
++const index=indexUploadStarterProducts(products),fromStarter=row=>({id:null,key:row.slug,name:row.name,model:row.model,category:row.category});
++test("eight exact manufacturer multimeter models are typed parents, not barcode or photo evidence",()=>{
++ assert.deepEqual(doc.products.map(p=>p.modelNumber),["115","116","117","177","179","87V","87V MAX","289"]);
++ assert.deepEqual(brands.filter(b=>b.slug==="fluke"),[{slug:"fluke",name:"Fluke"}]);
++ for(const p of doc.products){
++  assert.deepEqual(p.subcategoryPath,["tools","multimeters"]);assert.deepEqual(p.variants,[]);
++  assert.equal(p.upc,undefined);assert.equal(p.gtin,undefined);assert.equal(p.source.scope,"manufacturer-parent-product");
++  const url=new URL(p.source.url);assert.equal(url.origin,"https://www.fluke.com");assert.equal(url.search,"");assert.equal(url.hash,"");
++  assert.deepEqual(products.find(x=>x.brand==="fluke"&&x.slug===p.slug),{brand:"fluke",slug:p.slug,name:p.name,model:p.modelNumber,category:"automotive"});
++  const line=text=>({text,confidence:.99});
++  for(const labels of [[line("FLUKE"),line(p.modelNumber)],[line("FLUKE"),line("MODEL NO. "+p.modelNumber)],[line("FLUKE"),line("SERIAL NO. "+p.modelNumber)]]){
++   assert.equal(localKnownPrintedBrand(labels),null);
++   assert.equal(reviewedManufacturerModelText(labels),null);assert.equal(localAutomaticLabelPick(labels),null);
++  }
++ }
++ assert.equal(localKnownPrintedBrand([{text:"FLUKE",confidence:.99}]),null);
++});
++test("typed same-brand model suggestions rank exact parent first without collapsing MAX and base",()=>{
++ for(const p of doc.products){
++  const args={brand:"fluke",term:p.modelNumber,live:[],starter:index,fromStarter};
++  const picked=rankUploadProductSuggestions(args),legacy=mergeLegacyUploadProductSuggestions({...args,starter:products});
++  assert.equal(picked[0]?.key,p.slug);assert.ok(legacy.some(row=>row.key===p.slug));
++  assert.ok(picked.every(row=>doc.products.some(p=>p.slug===row.key)&&row.id===null));
++ }
++ assert.deepEqual(rankUploadProductSuggestions({brand:"fluke",term:"SHD91106",live:[],starter:index,fromStarter}),[]);
++ assert.equal(rankUploadProductSuggestions({brand:"fluke",term:"Multimeter",live:[],starter:index,fromStarter}).length,8);
++ assert.equal(rankUploadProductSuggestions({brand:"fluke",term:"87V MAX",live:[],starter:index,fromStarter})[0].key,"fluke-87v-max");
++});
++test("exact optional manufacturer link and workshop funnel stay parent-only",async()=>{
++ const {officialProductSource,reviewedSourceForDifferentProduct}=await import("../lib/officialProductSource.ts");
++ const {creatorTaggedFitnessRows,chooseCreatorTaggedFitnessStep,creatorTaggedFitnessPhotos}=await import("../lib/creatorTaggedFitnessBrowse.ts");
++ const brand={id:null,slug:"fluke",name:"Fluke"};
++ const id=n=>"99700000-0000-4000-8000-"+String(n).padStart(12,"0");
++ for(const p of doc.products){
++  const exact={id:null,key:p.slug,name:p.name,model:p.modelNumber,category:"automotive"};
++  assert.equal(officialProductSource(brand,exact),p.source.url);
++  for(const bad of [{...exact,model:p.modelNumber+"X"},{...exact,name:p.name+" Kit"},{...exact,category:"home"},{...exact,id:id(3),key:id(3)},{...exact,barcodeVariant:{id:id(4),name:"unreviewed"}}])assert.equal(officialProductSource(brand,bad),null);
++ }
++ assert.equal(reviewedSourceForDifferentProduct(doc.products[5].source.url,doc.products[6].source.url),true);
++ const photo=(n,label,extra={})=>({id:id(n),title:"Synthetic multimeter",brand:"Fluke",category:"automotive",user_id:id(90),image_url:"https://fixture.invalid/photo.jpg",
++  price:null,url:null,catalog_product_id:null,catalog_variant_id:null,product_label:label,moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++ const good=doc.products.map((p,i)=>photo(i+1,p.name)),negative=[photo(40,"Multimeter"),photo(41,"87V MAX kit"),photo(42,doc.products[0].name,{brand:"Klein Tools"}),photo(43,doc.products[0].name,{catalog_product_id:id(81)}),photo(44,doc.products[0].name,{moderation:{product_id:id(44),status:"hidden",is_hidden:true}})];
++ const all=[...good,...negative],rows=creatorTaggedFitnessRows(all,new Set(all.map(p=>p.id)),new Map(),true,"automotive");
++ assert.deepEqual(rows.map(r=>r.photo.id),good.map(p=>p.id));
++ let step=chooseCreatorTaggedFitnessStep(rows,{},"multimeters");step=chooseCreatorTaggedFitnessStep(rows,step,"fluke");step=chooseCreatorTaggedFitnessStep(rows,step,"fluke-87v-max");
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,step),[good[6]]);
++});
+diff --git a/scripts/test-reviewed-parent-readiness.mjs b/scripts/test-reviewed-parent-readiness.mjs
+index 5216550..c76ccc1 100644
+--- a/scripts/test-reviewed-parent-readiness.mjs
++++ b/scripts/test-reviewed-parent-readiness.mjs
+@@ -19,6 +19,9 @@ test("combined parent worksheet regenerates exact manufacturer manifest, never c
+  assert.doesNotMatch(sql,/public\.(?:users|products\b|profiles|catalog_product_variants|feedback_ledger|user_events)/i);
+  assert.equal(rows.find(x=>x.productSlug==="nintendo-switch-2").modelNumber,null);
+  assert.equal(rows.find(x=>x.productSlug==="steelcase-series-2").familySlug,"chairs");
++ const meters=rows.filter(x=>x.brandSlug==="fluke");
++ assert.equal(meters.length,8);assert.ok(meters.every(x=>x.path.join("/")==="tools/multimeters"&&x.familySlug==="digital-multimeters"));
++ assert.equal(meters.find(x=>x.productSlug==="fluke-87v-max").modelNumber,"87V MAX");
+  assert.ok(rows.some(x=>x.path.join("/")!==x.familyPath.join("/")));
+  assert.ok(rows.some(x=>x.status==="unknown"));
+  assert.throws(()=>buildReviewedParentReadiness([]),/No manufacturer/);
+@@ -59,6 +62,11 @@ test("one disposable read-only receipt reports all expected parents, exact path/
+  r=await read();assert.equal(r.all_expected_parent_metadata_present,true);assert.equal(r.exact_count,count);
+  assert.deepEqual(r.outcome_counts,{"exact-reviewed-parent":count});
+  assert.equal(summarizeReviewedParentReadiness(r,rows).gaps,0);
++ // Base 87V must not satisfy the explicitly reviewed MAX parent.
++ await db.query("update catalog_products set model_number='87V' where slug='fluke-87v-max'");
++ const meterDrift=await read();assert.equal(meterDrift.exact_count,count-1);
++ assert.equal(meterDrift.rows.find(x=>x.product_slug==="fluke-87v-max").outcome,"model-or-status-mismatch");
++ await db.query("update catalog_products set model_number='87V MAX' where slug='fluke-87v-max'");
+  for(const field of ["apply_approved","physical_device_tested","source_url_checked","variant_or_code_checked"])assert.equal(r[field],false);
+  assert.ok(r.rows.every(x=>Object.keys(x).sort().join(",")==="outcome,product_slug"));
+  const emptyModel=rows.findIndex(e=>e.productSlug==="nintendo-switch-2")+1;await db.query("update catalog_products set model_number='' where id=$1",[emptyModel]);

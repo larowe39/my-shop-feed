@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Captured catalog and creator profile account switch Chromium
+          - group: Fluke exact model source-on creator viewer Chromium
             engine: chromium
             mode: app
             suites: ""
-          - group: Bounded creator profile batches WebKit
+          - group: Fluke exact model source-off creator viewer WebKit
             engine: webkit
             mode: app
             suites: ""
-          - group: Bounded creator profiles and captured session policies
+          - group: Fluke exact catalog, funnel and combined metadata policies
             engine: none
             mode: policy
             suites: ""
@@ -45,11 +45,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 244 exact pinned synthetic source verifications
+      - name: Replay 245 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 c388a68d40c93f4168c63ec492aac9b23c2eb1d5b0399bf8c0d691699c742b7e --count 244
+          python3 bbt-ci/replay/replay.py --sha256 74115f9181a1452e8f1a41feedddf91e00ddd363f6e9efa7bf9f43ad70f60f34 --count 245
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -70,11 +70,14 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-pilot-regressions.mjs scripts/test-owner-bound-seller-profiles.mjs scripts/test-owner-bound-catalog-head.mjs scripts/test-owner-bound-search-terms.mjs scripts/test-bounded-photo-json-response.mjs
+          node --test scripts/test-reviewed-fluke-multimeter-parents.mjs scripts/test-reviewed-wera-ratchet-sets.mjs scripts/test-official-product-source.mjs scripts/test-local-known-printed-brand.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-reviewed-catalog-baseline.mjs
+          node scripts/sync-creator-tagged-workshop-roster.mjs --check
+          node scripts/sync-upload-catalog-starter.mjs --check
+          node scripts/build-reviewed-parent-readiness.mjs --check
           node scripts/validate-catalog-data.js
           node scripts/reviewed-catalog-baseline.mjs --check
           npx --no-install tsc --noEmit
-      - name: Verify creator profile batches and viewer retirement
+      - name: Verify exact Fluke manual creator and viewer journeys
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
@@ -83,9 +86,9 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-loopback-route-transport.mjs
           if [ "${{ matrix.engine }}" = "webkit" ]; then
-            timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --suite webkitSignedInHeadSellerProfileBatches
+            timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --suite webkitCreatorFlukeMeterSourceOff
           else
-            timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --suite signedInHeadCatalogOwnerSwitch
+            timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --suite creatorFlukeMeterSourceViewer
           fi
       - name: Verify paired exact native share and detail source maps
         if: matrix.mode == 'native'
@@ -100,7 +103,8 @@ jobs:
           EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW: "1"
           EXPO_PUBLIC_PENCHANT_LOCAL_MARKED_MODEL_GUIDANCE: "1"
           EXPO_PUBLIC_PENCHANT_PHOTO_PRODUCT_LABEL: "1"
+          EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_WORKSHOP_BROWSE: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install expo export --platform ios --platform android --dump-sourcemap --output-dir "$RUNNER_TEMP/penchant-native"
-          node --input-type=module -e 'import {verifyNativeExportSources as verify} from "./scripts/verify-native-export-sources.mjs"; await verify(process.argv[1],["hooks/ProductsContext.tsx","lib/ownerBoundSellerProfiles.ts","lib/boundedPhotoJsonResponse.ts"],process.cwd(),{onlyPlatforms:["ios","android"]});console.log("Three paired exact bounded creator profile sources verified.");' "$RUNNER_TEMP/penchant-native"
+          node --input-type=module -e 'import {verifyNativeExportSources as verify} from "./scripts/verify-native-export-sources.mjs"; await verify(process.argv[1],["app/(tabs)/upload.tsx","lib/officialProductSource.ts","lib/creatorTaggedFitnessBrowse.ts","lib/localKnownPrintedBrand.ts"],process.cwd(),{onlyPlatforms:["ios","android"]});console.log("Four exact paired Fluke creator and viewer sources verified.");' "$RUNNER_TEMP/penchant-native"
