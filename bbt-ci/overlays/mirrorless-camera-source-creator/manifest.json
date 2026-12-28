@@ -1,0 +1,48 @@
+{
+  "sourceCommit": "5be4be01e510e67e1075cafd0f7b45433cb1a0d8",
+  "baseSource": "88beda60288874694126de841d414265a29ca591",
+  "baseOverlaySha256": "e24368e1d49a61f0e12bfb3b9627c482aba184c0e54feb083fc3790118761135",
+  "patchSha256": "29dc524ca5a16c3323f1dde13aedcaf59d1777b03815fab3c621116d71a836e6",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "694016c2f17bbfd8a7bec6ba8334e5cf28d88bd3b6b4aca6c863a2a90d848aab",
+      "afterSha256": "747437df96e40db62c22f21728819310fb0d8cf4d10fb6b951e93fc00bd81b57"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "e2b7bb6d42c6b436b084fc542e189b4525b471584e8da86214e977eaa6998bc4",
+      "afterSha256": "e328e02a238c32853455ffa2e2c331ec828c551a84db07477fe461b05e43b82e"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "3bb92683d379dbf99462c39fe56dc462d0ad8c0ce2ceadab6a499cbc72caaccd",
+      "afterSha256": "8a66786e4d8a2e15b2a9ad41fae50372bccdee1b15d75619e3461e20cde9af2d"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "40579a22c375ccb30dba2b8cf3dd294527852ed4e47093e744118ceecff30e73",
+      "afterSha256": "76a9a274bdb2e7ab29fcff124807a882fd83f0c0c1548c16ff0b175e5e24a297"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "e25fbb843c566e92ac783ffd8a2fb7b47aba1a89237fdbb8e3e4314a5878627e",
+      "afterSha256": "cd6c7d9c415af1d75aff4c58188e0f50fe145d45fea1c019de61260ede57b43e"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "c182726b24f8a36d307841efe977671880e383dff4d69decb8f6f229e9a44b31",
+      "afterSha256": "0e349bf0c3331d0f9aa2bdba5a7f99fe1f2d1ee0bb18801fdea498d629e8fb2c"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "686a0b536e55f6cf7e75db7e6272d3bb2337514ac34da41a4dfb013523ef1f11",
+      "afterSha256": "385de0a60582566a0471805a2e6fb7eb7f0cfa194da20f9d78f7ecc933e0076e"
+    },
+    {
+      "path": "scripts/test-reviewed-mirrorless-parents.mjs",
+      "beforeSha256": "079c9357b5231e2c7c82243d99e1b48f3794659a2ec03c5daf6b70406e9510c0",
+      "afterSha256": "46f2b2cd7be282cfbe3925e419121289f680a85971a2cacca4b47d2106516075"
+    }
+  ]
+}

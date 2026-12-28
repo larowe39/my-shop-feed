@@ -1,0 +1,223 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index b67eb1b..44c5c55 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -1,5 +1,5 @@
+ import {REVIEWED_STARTER_CLOTHING_DETAILS,reviewedStarterClothingDetails,currentClothingDraft,clothingDetailsOfferLabel,createStarterClothingChoiceFence} from "../../lib/reviewedFashionStarterDetails";
+-import {OFFICIAL_PRODUCT_SOURCE,officialProductSource,reviewedCarharttDetroitParentSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedGamingParentSource,reviewedPrinterParentSource,reviewedPianoParentSource,reviewedGuitarParentSource,reviewedCyclingParentSource,reviewedTentParentSource,reviewedSourceWarningNeeded,nextAcceptedOfficialSource,createOfficialSourceChoiceFence} from "../../lib/officialProductSource";
++import {OFFICIAL_PRODUCT_SOURCE,officialProductSource,reviewedCarharttDetroitParentSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedGamingParentSource,reviewedPrinterParentSource,reviewedPianoParentSource,reviewedGuitarParentSource,reviewedMirrorlessParentSource,reviewedCyclingParentSource,reviewedTentParentSource,reviewedSourceWarningNeeded,nextAcceptedOfficialSource,createOfficialSourceChoiceFence} from "../../lib/officialProductSource";
+ import {LEDGER_UPLOAD_DIAGNOSTIC,formatStagingUploadDetails,type SafeStagingUploadDetails} from "../../lib/uploadDiagnosticLedger";
+ import { useAppearanceStyles } from "../../hooks/PenchantAppearance";
+ import {PRINTED_EXACT_CATALOG_REVIEW} from "../../lib/printedExactCatalogReview";
+@@ -2015,6 +2015,8 @@ function SignedInUpload() {
+                   <Text style={themedText(styles.captionHint)}>Official digital piano parent page only. Your photo does not establish a finish, stand, pedal, accessory or bundle.</Text>}
+                 {officialSource&&reviewedGuitarParentSource(officialSource)&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official electric guitar parent page only. Your photo does not establish finish, handedness, hardware, year or authenticity.</Text>}
++                {officialSource&&reviewedMirrorlessParentSource(officialSource)&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
++                  <Text style={themedText(styles.captionHint)}>Official camera parent page only. Confirm the named camera; a photo does not establish the lens, kit, finish or authenticity.</Text>}
+                 {officialSource&&reviewedCyclingParentSource(officialSource)&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official bicycle parent page only. Your photo does not establish frame size, color, configuration, model year or authenticity.</Text>}
+                 {officialSource&&reviewedTentParentSource(officialSource)&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index cdd5891..0545479 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -210,6 +210,16 @@ const reviewedGuitarParentPages:Readonly<Record<string,readonly [string,string,s
+ export function reviewedGuitarParentSource(url:string):boolean{
+  return Object.values(reviewedGuitarParentPages).some(row=>row[2]===url);
+ }
++// Reviewed US Fujifilm camera parent pages. Nikon product-specific routes
++// retain catalog provenance only until exact body-only destination is confirmed.
++const reviewedMirrorlessSourcePages:Readonly<Record<string,readonly [string,string|null,string]>>=Object.freeze({
++ "fujifilm-x-t5":["fujifilm",null,"https://www.fujifilm-x.com/en-us/products/cameras/x-t5/"],
++ "fujifilm-x-s20":["fujifilm","X-S20","https://www.fujifilm-x.com/en-us/products/cameras/x-s20/"],
++ "fujifilm-x-h2":["fujifilm","X-H2","https://www.fujifilm-x.com/en-us/products/cameras/x-h2/"],
++});
++export function reviewedMirrorlessParentSource(url:string):boolean{
++ return Object.values(reviewedMirrorlessSourcePages).some(row=>row[2]===url);
++}
+ // Exact US Canyon parent URLs; Trek article and filtered family links remain provenance only.
+ const reviewedCyclingParentPages:Readonly<Record<string,readonly [string,string,string]>>=Object.freeze({
+  "canyon-endurace-cf-7":["canyon","Endurace CF 7","https://www.canyon.com/en-us/road-bikes/endurance-bikes/endurace/cf/endurace-cf-7/4627.html"],
+@@ -692,6 +702,9 @@ function verifiedUrl(row:Row):string|null{
+   if(row.brand==="oxo"){const exact=reviewedOxoSkuPaths[row.key];return exact&&row.model===exact[0]&&host==="www.oxo.com"&&url.pathname===exact[1]?row.url:null;}
+   const ref=reviewedHomeKitchenPages[row.key];return ref&&host===ref[0]&&url.pathname===ref[1]&&(!["all-clad","lodge-cast-iron","keurig","baratza","cuisinart","hario","bialetti","hydro-flask","nalgene"].includes(row.brand)||row.model===null)?row.url:null;
+  }
++ if(row.category==="electronics"&&row.brand==="fujifilm"){
++  const exact=reviewedMirrorlessSourcePages[row.key];return exact&&exact[0]===row.brand&&exact[1]===row.model&&exact[2]===url.href?row.url:null;
++ }
+  if(row.category==="electronics"&&["fender","ibanez"].includes(row.brand)){
+   const exact=reviewedGuitarParentPages[row.key];return exact&&exact[0]===row.brand&&exact[1]===row.model&&exact[2]===url.href?row.url:null;
+  }
+@@ -729,6 +742,7 @@ function verifiedUrl(row:Row):string|null{
+ }
+ export function officialProductSource(brand:UploadBrand|null,product:UploadProduct|null){
+  if(!brand||!product||product.barcodeVariant)return null;
++ if(brand.slug==="fujifilm"&&product.id!==null)return null;
+  if(["red-wing","vans","timbuk2","peak-design","nomatic","tom-bihn","waterfield-designs","owala","steelcase","all-clad","lodge-cast-iron","baratza","cuisinart","hario","bialetti","hydro-flask","nalgene","keurig","shark","bissell","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","tekton","gearwrench","rep-fitness","rogue-fitness","powerblock","ironmaster","bowers-wilkins","klipsch","bang-olufsen","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","minn-kota","lowrance","citizen","tissot","the-ordinary","jo-malone","le-labo","ll-bean","rei-co-op","nintendo","microsoft","valve","creality","anycubic","elegoo","original-prusa","roland","korg","fender","ibanez","canyon","trek","coleman","msr"].includes(brand.slug)&&product.id!==null)return null;
+  const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  if(brand.id!==null&&!uuid.test(brand.id)||product.id!==null&&(!brand.id||!uuid.test(product.id)))return null;
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index 92f2e65..66e1ceb 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -3868,5 +3868,32 @@
+     "model": null,
+     "category": "beauty",
+     "url": "https://theordinary.com/en-us/multi-peptide-ha-serum-100613.html"
++  },
++  {
++    "brand": "fujifilm",
++    "brandName": "Fujifilm",
++    "key": "fujifilm-x-t5",
++    "name": "X-T5",
++    "model": null,
++    "category": "electronics",
++    "url": "https://www.fujifilm-x.com/en-us/products/cameras/x-t5/"
++  },
++  {
++    "brand": "fujifilm",
++    "brandName": "Fujifilm",
++    "key": "fujifilm-x-s20",
++    "name": "X-S20",
++    "model": "X-S20",
++    "category": "electronics",
++    "url": "https://www.fujifilm-x.com/en-us/products/cameras/x-s20/"
++  },
++  {
++    "brand": "fujifilm",
++    "brandName": "Fujifilm",
++    "key": "fujifilm-x-h2",
++    "name": "X-H2",
++    "model": "X-H2",
++    "category": "electronics",
++    "url": "https://www.fujifilm-x.com/en-us/products/cameras/x-h2/"
+   }
+ ]
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 873e8b0..e51aff4 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -387,6 +387,10 @@ const baseSuites = Object.freeze({
+   webkitTentColemanSourceCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_CAMPING_TENT_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"tent-coleman-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"tent-source",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   cyclingCanyonSourceCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_CYCLING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"cycling-canyon-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"cycling-source"},
+   webkitCyclingCanyonSourceCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_CYCLING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"cycling-canyon-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"cycling-source",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  mirrorlessFujiCreatorViewerOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"mirrorless-fuji-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"mirrorless-source"},
++  mirrorlessFujiCreatorViewerOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"mirrorless-fuji"},
++  webkitMirrorlessFujiCreatorViewerOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"mirrorless-fuji-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"mirrorless-source",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  webkitMirrorlessFujiCreatorViewerOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"mirrorless-fuji",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   guitarFenderCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"guitar-fender"},
+   webkitGuitarIbanezCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"guitar-ibanez",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   pianoRolandCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"piano-roland"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 0220f27..de15785 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -907,7 +907,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(stagePngCopyMode==="preflight"?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_SIZE_PREFLIGHT:"1"}:{}),
+       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+-      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","bissell-vacuum","ordinary-source","ironmaster-source","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","printer-source","piano-source","guitar-source","cycling-source","tent-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","bissell-vacuum","ordinary-source","ironmaster-source","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","printer-source","piano-source","guitar-source","mirrorless-source","cycling-source","tent-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(["on","conflict","oversize","status-conflict"].includes(stageStorageCaptureMode)?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+       ...((stageOptionalDiagnosticLedger||storageUnknownLedger)?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
+       ...(storageUnknownLedger?{EXPO_PUBLIC_ENABLE_LEDGER:"1"}:{}),
+@@ -19103,6 +19103,33 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,model,{id:null,category:"outdoors",creatorDepartment:"Cycling",creatorLeaf:"Road Bikes",cyclingPeers:{sameMaker:alternate,otherMaker:wrongMaker,otherProduct:wrongModel},...(sourceOn?{url:expectedSource,sourceAttempt:true}:{})});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
++        if(["mirrorless-fuji","mirrorless-fuji-source"].includes(knownBrandMode)){
++          const sourceOn=knownBrandMode.endsWith("-source"),maker="Fujifilm",model="X-S20",alternate="X-H2",wrongModel="Z8";
++          const expectedSource="https://www.fujifilm-x.com/en-us/products/cameras/x-s20/",alternateSource="https://www.fujifilm-x.com/en-us/products/cameras/x-h2/";
++          const button=name=>page.getByRole("button",{name,exact:true}),denied=visibleText("No supported product label was recognized. Your photo and caption are unchanged.");
++          const original=await labelBytes(["WEEKEND","PHOTO WALK"]);await pickPhoto(original,"fixture-typed-camera.png");await denied.waitFor();
++          assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);assert.equal(publishWrites,0);
++          await brand.fill(maker);await button("Brand suggestion: "+maker).press("Enter");
++          const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});
++          await search.fill(wrongModel);await visibleText("No matching products for "+maker+". You can still post.").waitFor();
++          const choose=async name=>{await search.fill(name);await button("Product suggestion: "+name+", "+name).press("Enter");await visibleText("Electronics · Filled from the product").waitFor();};
++          await choose(alternate);await button("Change selected product").press("Enter");await choose(model);
++          await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
++          const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}),add=button("Add official product page"),replace=button("Replace with current official product page");
++          assert.equal(await link.inputValue(),"");
++          if(sourceOn){
++            await visibleText("Official camera parent page only. Confirm the named camera; a photo does not establish the lens, kit, finish or authenticity.").waitFor();
++            const select=async name=>{await button("Change selected product").press("Enter");await choose(name);};
++            await add.press("Enter");assert.equal(await link.inputValue(),expectedSource);
++            await select(alternate);assert.equal(await link.inputValue(),expectedSource);
++            await visibleText("This official page may describe a different item. Review or remove it before posting.").waitFor();await replace.press("Enter");assert.equal(await link.inputValue(),alternateSource);
++            await link.fill("https://example.invalid/creator-camera-source");await select(model);assert.equal(await link.inputValue(),"https://example.invalid/creator-camera-source");assert.equal(await replace.count(),0);assert.equal(await add.count(),0);
++            await button("Remove source link").press("Enter");assert.equal(await link.inputValue(),"");await add.press("Enter");assert.equal(await link.inputValue(),expectedSource);
++          }else assert.equal(await add.count(),0);
++          assert.equal(await caption.inputValue(),postTitle);assert.equal(await brand.inputValue(),maker);assert.equal(publishWrites,0);
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,model,{id:null,category:"electronics",creatorDepartment:"Cameras",creatorLeaf:"Mirrorless",...(sourceOn?{url:expectedSource,sourceAttempt:true}:{})});
++          completeCreatorEndpoint(knownBrandMode);return;
++        }
+         if(["guitar-fender","guitar-ibanez","guitar-fender-source","guitar-ibanez-source"].includes(knownBrandMode)){
+           const sourceOn=knownBrandMode.endsWith("-source");
+           const [maker,model,alternate,wrongMaker,wrongModel]=knownBrandMode.startsWith("guitar-fender")?["Fender","Player II Stratocaster","Player II Telecaster","Ibanez","RG550"]:["Ibanez","RG550","RG421","Fender","Player II Stratocaster"];
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index b879c56..6117be7 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -7,8 +7,8 @@ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,430);
+- assert.equal(new Set(rows.map(r=>r.url)).size,430);
++ assert.equal(rows.length,433);
++ assert.equal(new Set(rows.map(r=>r.url)).size,433);
+  for(const r of rows){
+    const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="accessories"||r.category==="shoes"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"||r.brand==="valve"||r.brand==="steelcase"||r.brand==="coleman"||r.brand==="msr"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index e2b85de..cfd12a5 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1453,3 +1453,12 @@ test("mirrorless camera browse fixture stays independently gated in both engines
+   assert.equal(env.PENCHANT_SMOKE_CREATOR_TAGGED_ELECTRONICS,mode);assert.equal(env.PENCHANT_SMOKE_MIRRORLESS_FIXTURE,"1");assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,webkit);
+  }
+ });
++
++test("mirrorless camera creator journey tests separate source flags and engines",()=>{
++ for(const [name,isOn,w] of [["mirrorlessFujiCreatorViewerOn",true,undefined],["mirrorlessFujiCreatorViewerOff",false,undefined],["webkitMirrorlessFujiCreatorViewerOn",true,"1"],["webkitMirrorlessFujiCreatorViewerOff",false,"1"]]){
++  const env=environmentForCheck({SUPABASE_ACCESS_TOKEN:"forbidden",EXPO_PUBLIC_SUPABASE_URL:"not-for-tests"},name);
++  assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);
++  assert.equal(env.PENCHANT_SMOKE_KNOWN_PRINTED_BRAND,isOn?"mirrorless-fuji-source":"mirrorless-fuji");assert.equal(env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES,isOn?"mirrorless-source":undefined);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,w);
++  assert.equal(env.PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY,"1");
++ }
++});
+diff --git a/scripts/test-reviewed-mirrorless-parents.mjs b/scripts/test-reviewed-mirrorless-parents.mjs
+index b3ad9fe..55554dd 100644
+--- a/scripts/test-reviewed-mirrorless-parents.mjs
++++ b/scripts/test-reviewed-mirrorless-parents.mjs
+@@ -18,7 +18,7 @@ const rows=[
+  [fujifilm,"fujifilm-x-h2","X-H2","https://www.fujifilm-x.com/en-us/products/cameras/x-h2/"],
+ ];
+ const index=indexUploadStarterProducts(starter),fromStarter=p=>({id:null,key:p.slug,name:p.name,model:p.model,category:p.category});
+-test("six exact source-attested mirrorless parents do not establish a kit, code or automatic source",()=>{
++test("six exact source-attested mirrorless parents do not establish a kit, canonical code or automatic source",()=>{
+  for(const [doc,key,name,url] of rows){
+   const p=doc.products.find(x=>x.slug===key);
+   assert.equal(p.name,name);assert.deepEqual(p.subcategoryPath,["cameras","mirrorless"]);assert.deepEqual(p.variants,[]);
+@@ -26,8 +26,17 @@ test("six exact source-attested mirrorless parents do not establish a kit, code
+   for(const field of ["upc","gtin","serialNumber","price","availability","imageUrl"])assert.equal(p[field],undefined);
+   const choice=fromStarter(starter.find(x=>x.slug===key));assert.equal(choice.model,p.modelNumber??null);
+   assert.equal(rankUploadProductSuggestions({brand:doc.brand.slug,term:name,live:[],starter:index,fromStarter})[0]?.key,key);
+-  assert.equal(printed.some(x=>x.product===key),false);assert.equal(pages.some(x=>x.key===key),false);
+-  assert.equal(officialProductSource({...doc.brand,id:null},choice),null);
++  assert.equal(printed.some(x=>x.product===key),false);
++  if(doc===fujifilm){
++   assert.deepEqual(pages.filter(x=>x.key===key),[{brand:doc.brand.slug,brandName:doc.brand.name,key,name,model:p.modelNumber??null,category:"electronics",url}]);
++   assert.equal(officialProductSource({...doc.brand,id:null},choice),url);
++   assert.equal(officialProductSource({...doc.brand,id:null},{...choice,id:id(100),key:id(100)}),null);
++   assert.equal(officialProductSource({...doc.brand,id:null},{...choice,barcodeVariant:"fixture"}),null);
++   assert.equal(officialProductSource({...doc.brand,id:null},{...choice,name:name+" kit"}),null);
++   assert.equal(officialProductSource({...nikon.brand,id:null},choice),null);
++  }else{
++   assert.equal(pages.some(x=>x.key===key),false);assert.equal(officialProductSource({...doc.brand,id:null},choice),null);
++  }
+  }
+  for(const name of ["X100VI","X-H2S"])assert.equal(fujifilm.products.find(x=>x.name===name).source,undefined);
+  for(const name of ["Z5","Z9"])assert.equal(nikon.products.find(x=>x.name===name).source,undefined);
