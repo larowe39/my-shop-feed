@@ -22,17 +22,21 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Retired replacement receipt Chromium
+          - group: Retired replacement receipt and local draft Chromium
             engine: chromium
             mode: app
-            suites: "mockReplacementInflightCredential"
-          - group: Retired replacement receipt WebKit
+            suites: "mockReplacementInflightCredential mockReplacementCredentialDraft mockTaggedReplacementHeldReceipt"
+          - group: Retired replacement receipt and local draft WebKit
             engine: webkit
             mode: app
-            suites: "webkitMockReplacementInflightCredential"
-          - group: Photo replacement and owner receipt policies
+            suites: "webkitMockReplacementInflightCredential webkitMockReplacementCredentialDraft"
+          - group: Owner photo replacement readback and owner receipt policies
             engine: none
             mode: policy
+            suites: ""
+          - group: Native exact owner replacement receipt
+            engine: none
+            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -41,11 +45,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 303 exact pinned synthetic source verifications
+      - name: Replay 304 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 02285c1b503cf40a0f6e29fdb6549eea80a6f9914bee935a0a4905ac6096f5c5 --count 303
+          python3 bbt-ci/replay/replay.py --sha256 8524fd7bb282a23d0500fea60ebb5844377263cda3148bf8332935d3e5979c6a --count 304
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -66,7 +70,7 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-listing-edit-write.mjs scripts/test-owner-bound-photo-write.mjs scripts/test-owner-edit-continuity.mjs scripts/test-creator-post-context-review.mjs scripts/test-optional-catalog-choice-contact.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
+          node --test scripts/test-staging-photo-replacement-client.mjs scripts/test-owner-bound-photo-receipt.mjs scripts/test-listing-edit-write.mjs scripts/test-owner-bound-photo-write.mjs scripts/test-owner-edit-continuity.mjs scripts/test-creator-post-context-review.mjs scripts/test-optional-catalog-choice-contact.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
           npx --no-install tsc --noEmit
       - name: Verify actual owner edit revalidation and returning viewer
         if: matrix.mode == 'app'

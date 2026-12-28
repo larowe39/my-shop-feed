@@ -1,0 +1,68 @@
+diff --git a/app/edit/[id].tsx b/app/edit/[id].tsx
+index 346155c8..b3a5bccd 100644
+--- a/app/edit/[id].tsx
++++ b/app/edit/[id].tsx
+@@ -849,7 +849,7 @@ function EditListingRoute({listingId,viewerId,marker,authLoading,ownerIntent}:{
+   };
+ 
+   if (!authLoading && editable) {
+-    return <EditOwnedListing product={editable} onFinish={onFinish} onRefresh={refresh} listingCheck={listingCheck} credentialRechecking={continuity.credentialRechecking} />;
++    return <EditOwnedListing key={JSON.stringify([editable.user_id,editable.id])} product={editable} onFinish={onFinish} onRefresh={refresh} listingCheck={listingCheck} credentialRechecking={continuity.credentialRechecking} />;
+   }
+ 
+   if (authLoading || (!product && productsLoading)) {
+diff --git a/components/StagingListingPhotoReplacement.tsx b/components/StagingListingPhotoReplacement.tsx
+index 7c347d46..fa8f947e 100644
+--- a/components/StagingListingPhotoReplacement.tsx
++++ b/components/StagingListingPhotoReplacement.tsx
+@@ -30,10 +30,13 @@ export function StagingListingPhotoReplacement({
+   const viewerId = session?.user.id;
+   const token = session?.access_token;
+   const liveToken = useRef(token);
++  const liveViewerId=useRef(viewerId);
++  const liveListingId=useRef(product.id);
+   useLayoutEffect(() => {
+     liveToken.current = token;
+-    return () => { liveToken.current = undefined; };
+-  }, [token]);
++    liveViewerId.current=viewerId;liveListingId.current=product.id;
++    return () => { liveToken.current = undefined;liveViewerId.current=undefined;liveListingId.current=""; };
++  }, [token,viewerId,product.id]);
+   const eligible = photoReplacementEnabled(
+     process.env.EXPO_PUBLIC_SUPABASE_URL, process.env.EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT,
+     product.user_id, viewerId,
+@@ -188,6 +191,16 @@ export function StagingListingPhotoReplacement({
+     const current = () => mounted.current && liveToken.current === token;
+     let attemptedLocator: string | undefined;
+     let writeActive=true,replacementDispatched=false;
++    const keepRetiredReceiptForCurrentOwner=()=>{
++      // The previous credential may have successfully dispatched the RPC.
++      // Its response cannot confirm the current view. Retain the exact
++      // attempted locator only inside the same mounted owner/listing editor
++      // for a deliberate readback under renewed authorization; never resend.
++      if(!mounted.current||liveViewerId.current!==viewerId||liveListingId.current!==product.id||
++        !replacementDispatched||!attemptedLocator)return;
++      setReopen(true);setAwaitingPhoto(attemptedLocator);
++      setAlert("Couldn’t confirm the replacement. Check the current photo before trying again.");
++    };
+     try {
+       const writeClient=createOwnerBoundPhotoWriteClient(viewerId,token,"replacement",()=>writeActive&&current(),kind=>{if(kind==="replacement")replacementDispatched=true;});
+       let candidate = uploaded.current;
+@@ -207,7 +220,7 @@ export function StagingListingPhotoReplacement({
+           expected_image_url: draft.expectedPhoto,
+           new_object_path: candidate.path,
+         }).abortSignal(signal), REPLACEMENT_RECEIPT_DEADLINE_MS);
+-      if (!current()) return;
++      if (!current()) {keepRetiredReceiptForCurrentOwner();return;}
+       if (error || !photoReplacementConfirmed(data, product.id, candidate.locator)) {
+         if(!replacementDispatched){setAlert("The replacement wasn’t sent. The old photo is still in place. Check your sign-in and try again.");return;}
+         setReopen(true);
+@@ -227,7 +240,7 @@ export function StagingListingPhotoReplacement({
+       setMessage("Replacement photo saved.");
+       void refresh().catch(() => {});
+     } catch (error) {
+-      if (!current()) return;
++      if (!current()) {keepRetiredReceiptForCurrentOwner();return;}
+       if (attemptedLocator&&replacementDispatched) {
+         setReopen(true);
+         setAwaitingPhoto(attemptedLocator);
