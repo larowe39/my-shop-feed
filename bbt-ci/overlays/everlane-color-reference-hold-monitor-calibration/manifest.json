@@ -1,0 +1,93 @@
+{
+  "sourceCommit": "f2c6adff6d70e16c722b8acb3289e38546da816b",
+  "baseSource": "b60e174bf7350a314938224208fce57fc38ebe84",
+  "baseOverlaySha256": "456239e4688b08b5e02957980b4cf9963fadbfd802a2494cc8f1682cd004d029",
+  "patchSha256": "b95bbd394ee08d827091e2cb057133e1d27118151ccda1a975b7425fe9ac8480",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "e7cafc39b8ef04454b4551fc5df429dc810e2fbb87faf3ab15444b9b16a6d33b",
+      "afterSha256": "1367dee8cb1dfbb1405ef38b407edf33fb1667072ede84bd48a575c2b560ec87"
+    },
+    {
+      "path": "docs/private-everlane-reference-review.md",
+      "beforeSha256": null,
+      "afterSha256": "cd82cfe6b74ac31056b865d710c725490797a4bb07de1f23769cf9a8ae9b6dc5"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "0fcf05ea0504ea3e7d39c3e0c16946a1e6953e51e82819f403fa9af7edc10298",
+      "afterSha256": "7f2a9983afb269c53b521f1cb11ba7c816861c6d38105a54f333edbe81480cf2"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "98a0b4e5314f3d044fb678f3a04e4abd8a9db29c4102009afbb9f136cbc6a125",
+      "afterSha256": "750400b815b5a349b211f9c15f68aaab6a5ee57216764c4b0bcbd228694b0d3e"
+    },
+    {
+      "path": "lib/reviewedOfficialReferenceHolds.json",
+      "beforeSha256": null,
+      "afterSha256": "84f49c7edb35b4edac97ad0004582c98e80175b2505d7830808bd6b3919b2abd"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "d83db965025f99f6951bd5948e91224f53e6f5c738adb62112a2de8907aead1c",
+      "afterSha256": "32f8b108fddd4f7e3feec62e4f244e0b607cb7e71d7755e8f393492d73257061"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "76f7e054c1abd8e76403ae08fcfacab36cfa344674364aa4d034a44c519584fc",
+      "afterSha256": "dfa40a5ed2f4db38f93fa998b09f3c8fd8e74c245fe5b556763cb895527dd6ef"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "18b667d61114b294a6c726a762b7b5a295bf9ea2ee8968c0a88738a5df587054",
+      "afterSha256": "44607136a2c6286056d133ff63eeac2cbc3411d2307627cc606bc0539f7a46da"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "3b2d3eede5c775c6bf4824cbead4ff62add03f33cb10bf70601a0ca6baa16fa5",
+      "afterSha256": "e64ffe1587bbf0b5720aa098e8f4a744f4c008c47e1f996c98e73ed72d69511d"
+    },
+    {
+      "path": "scripts/report-official-reference-coverage.mjs",
+      "beforeSha256": "6a66f8121e77a14228a1513e379abd4b86306a79a27281a7aa968777491abb6c",
+      "afterSha256": "ce127320e0b29c4f8e1c264b34563d339e74fe1194c784a5cab48bb1164f3e2e"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "d7f4d669f6bc6809f9851e4fadcf9df9050022cb94cd7358ad395d53145de9ab",
+      "afterSha256": "eb4207f4a46e2fd652fe769c0f2e25b2fc68fbef54a009cbd91cf4d56764b76b"
+    },
+    {
+      "path": "scripts/test-browser-monitor-marked-calibration.mjs",
+      "beforeSha256": null,
+      "afterSha256": "d3e04af4e347e134e82d680f9d8cab707b1d747085bdb16641c54ea26c9b41bc"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "316d0468f59d62001534671e969b6ac8945da9a07dbd37143c8a84f8dc0fa99e",
+      "afterSha256": "fc94775464c93c7af6d45faa380f66232e2d34d17010c35ab48151c08f7b0dfc"
+    },
+    {
+      "path": "scripts/test-everlane-optional-source.mjs",
+      "beforeSha256": null,
+      "afterSha256": "d85239927b5a7ea5d785700003ab5339bc3a2e981888ddfd83bd01e9c23ebf14"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "0e481131bf22210a9e4c78779494594db10e27280f05fadf1cd02307632addd1",
+      "afterSha256": "bb1d0b2f4fb023cc57655edcd419bdc9ef2452a845224487a6c068a8920eba87"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "ef2e5c11701094b8152b50fea57255d221152273e8cef33ed4a81827bc647989",
+      "afterSha256": "78096b301d04033bbe3227c9d83d3a85e12ccf884b38e455e1ad1f3df5377928"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "2654982e10d0fae931816d210c6f8afc301a15065a952616b9f2145eaa15c7a6",
+      "afterSha256": "b9650d40cffc0d552e2b7c51da162b6d29c3cd0ae6d2ab2fe9264ef6f0ef63bb"
+    }
+  ]
+}

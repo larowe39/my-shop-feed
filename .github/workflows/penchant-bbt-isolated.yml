@@ -22,93 +22,37 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Dell exact monitor source on chromium
+          - group: Everlane exact garment and color Chromium
             engine: chromium
             mode: app
-            suites: "monitorDellSourceOn"
-          - group: Dell exact monitor source off chromium
+            suites: "reviewedEverlaneColorSourceOn"
+          - group: Everlane exact garment and color WebKit
+            engine: webkit
+            mode: app
+            suites: "webkitEverlaneColorSourceOn"
+          - group: Everlane optional source off Chromium
             engine: chromium
             mode: app
-            suites: "monitorDellSourceOff"
-          - group: Dell exact monitor source on webkit
+            suites: "reviewedEverlaneColorSourceOff"
+          - group: Everlane optional source off WebKit
             engine: webkit
             mode: app
-            suites: "webkitMonitorDellSourceOn"
-          - group: Dell exact monitor source off webkit
-            engine: webkit
-            mode: app
-            suites: "webkitMonitorDellSourceOff"
-          - group: Benq exact monitor source on chromium
-            engine: chromium
-            mode: app
-            suites: "monitorBenqSourceOn"
-          - group: Benq exact monitor source off chromium
-            engine: chromium
-            mode: app
-            suites: "monitorBenqSourceOff"
-          - group: Benq exact monitor source on webkit
-            engine: webkit
-            mode: app
-            suites: "webkitMonitorBenqSourceOn"
-          - group: Benq exact monitor source off webkit
-            engine: webkit
-            mode: app
-            suites: "webkitMonitorBenqSourceOff"
-          - group: BenqGaming exact monitor source on chromium
-            engine: chromium
-            mode: app
-            suites: "monitorBenqGamingSourceOn"
-          - group: BenqGaming exact monitor source off chromium
-            engine: chromium
-            mode: app
-            suites: "monitorBenqGamingSourceOff"
-          - group: BenqGaming exact monitor source on webkit
-            engine: webkit
-            mode: app
-            suites: "webkitMonitorBenqGamingSourceOn"
-          - group: BenqGaming exact monitor source off webkit
-            engine: webkit
-            mode: app
-            suites: "webkitMonitorBenqGamingSourceOff"
-          - group: Viewsonic exact monitor source on chromium
-            engine: chromium
-            mode: app
-            suites: "monitorViewsonicSourceOn"
-          - group: Viewsonic exact monitor source off chromium
-            engine: chromium
-            mode: app
-            suites: "monitorViewsonicSourceOff"
-          - group: Viewsonic exact monitor source on webkit
-            engine: webkit
-            mode: app
-            suites: "webkitMonitorViewsonicSourceOn"
-          - group: Viewsonic exact monitor source off webkit
-            engine: webkit
-            mode: app
-            suites: "webkitMonitorViewsonicSourceOff"
-          - group: ViewsonicOffice exact monitor source on chromium
-            engine: chromium
-            mode: app
-            suites: "monitorViewsonicOfficeSourceOn"
-          - group: ViewsonicOffice exact monitor source off chromium
-            engine: chromium
-            mode: app
-            suites: "monitorViewsonicOfficeSourceOff"
-          - group: ViewsonicOffice exact monitor source on webkit
-            engine: webkit
-            mode: app
-            suites: "webkitMonitorViewsonicOfficeSourceOn"
-          - group: ViewsonicOffice exact monitor source off webkit
-            engine: webkit
-            mode: app
-            suites: "webkitMonitorViewsonicOfficeSourceOff"
-          - group: Exact monitor source policies and reference coverage
+            suites: "webkitEverlaneColorSourceOff"
+          - group: Exact color reference and reviewed hold policies
             engine: none
             mode: policy
             suites: ""
-          - group: Paired native monitor source consuming paths
+          - group: Paired native optional source consumers
             engine: none
             mode: native
+            suites: ""
+          - group: Actual monitor maker and marked model calibration Chromium
+            engine: chromium
+            mode: worker
+            suites: ""
+          - group: Actual monitor maker and marked model calibration WebKit
+            engine: webkit
+            mode: worker
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -117,11 +61,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 346 exact pinned synthetic source verifications
+      - name: Replay 347 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 b8050878b271bc4224c9c20599226e27152bf19183bfe3e04da955c48ee8e87a --count 346
+          python3 bbt-ci/replay/replay.py --sha256 f750d153af379e85abf1e85ed87297a3996c3ae5ddd100febd1508c3dc6031db --count 347
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -138,12 +82,12 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact monitor model reference and prioritized coverage audit
+      - name: Verify exact Everlane named color reference and reviewed hold audit
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm run catalog:test
-          node --test scripts/test-official-product-source.mjs scripts/test-wiha-optional-source.mjs scripts/test-barbour-optional-source.mjs scripts/test-television-optional-source.mjs scripts/test-as-colour-optional-source.mjs scripts/test-monitor-optional-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
+          node --test scripts/test-official-product-source.mjs scripts/test-wiha-optional-source.mjs scripts/test-barbour-optional-source.mjs scripts/test-television-optional-source.mjs scripts/test-as-colour-optional-source.mjs scripts/test-monitor-optional-source.mjs scripts/test-everlane-optional-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
           npx --no-install tsc --noEmit
       - name: Verify printed and typed creator to viewer on actual app
         if: matrix.mode == 'app'
@@ -160,7 +104,7 @@ jobs:
           read -r -a suite_names <<< "$SUITES"
           args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
           timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs "${args[@]}"
-      - name: Actual pinned local Duralex maker-only OCR worker
+      - name: Actual pinned monitor model local OCR calibration
         if: matrix.mode == 'worker'
         timeout-minutes: 8
         run: |
@@ -170,7 +114,7 @@ jobs:
           if [ "${{ matrix.engine }}" = "webkit" ]; then
             export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
           fi
-          EXPO_PUBLIC_PENCHANT_LOCAL_DURALEX_PRINTED_MAKER_REVIEW=1 node --test scripts/test-browser-duralex-printed-maker.mjs
+          node --test scripts/test-browser-monitor-marked-calibration.mjs
       - name: Verify actual pinned browser Unicode compatibility
         if: matrix.mode == 'unicode'
         timeout-minutes: 5

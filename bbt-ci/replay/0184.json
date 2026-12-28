@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 347,
+    "name": "Verify five exact Everlane color references, inseam hold and monitor marked calibration",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/everlane-color-reference-hold-monitor-calibration\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"f2c6adff6d70e16c722b8acb3289e38546da816b\" and m[\"baseSource\"]==\"b60e174bf7350a314938224208fce57fc38ebe84\"\nassert m[\"baseOverlaySha256\"]==\"456239e4688b08b5e02957980b4cf9963fadbfd802a2494cc8f1682cd004d029\"\nassert len(m[\"files\"])==17 and sha(patch)==m[\"patchSha256\"]==\"b95bbd394ee08d827091e2cb057133e1d27118151ccda1a975b7425fe9ac8480\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact five exact Everlane color references, inseam hold and monitor marked calibration overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "c7e56ca96f14928784606f6cd22ebe6ccd4055f24ea3fd118e87fc49e614321b"
+  }
+]
