@@ -22,25 +22,29 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Cloud collection held applied renewal Chromium
+          - group: Cloud collection applied and unapplied renewal Chromium
             engine: chromium
             mode: app
-            suites: "cloudCollectionHeldAppliedRenewal"
-          - group: Cloud collection held applied renewal WebKit
+            suites: "cloudCollectionHeldAppliedRenewal cloudCollectionHeldUnappliedRenewal"
+          - group: Cloud collection applied and unapplied renewal WebKit
             engine: webkit
             mode: app
-            suites: "webkitCloudCollectionHeldAppliedRenewal"
-          - group: Cloud collection held unapplied renewal Chromium
+            suites: "webkitCloudCollectionHeldAppliedRenewal webkitCloudCollectionHeldUnappliedRenewal"
+          - group: Cloud collection full sign-out and account switch Chromium
             engine: chromium
             mode: app
-            suites: "cloudCollectionHeldUnappliedRenewal"
-          - group: Cloud collection held unapplied renewal WebKit
+            suites: "cloudCollectionHeldSignOut cloudCollectionHeldAccountSwitch"
+          - group: Cloud collection full sign-out and account switch WebKit
             engine: webkit
             mode: app
-            suites: "webkitCloudCollectionHeldUnappliedRenewal"
-          - group: Existing private collection protocol and confirmation policies
+            suites: "webkitCloudCollectionHeldSignOut webkitCloudCollectionHeldAccountSwitch"
+          - group: Private collection continuity, auth and exact readback policies
             engine: none
             mode: policy
+            suites: ""
+          - group: Paired native collection continuity source paths
+            engine: none
+            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -49,11 +53,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 321 exact pinned synthetic source verifications
+      - name: Replay 322 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 a011c7dcb4a504a749e432b048cef80ff61cb1498794cc423955f5b1907833f9 --count 321
+          python3 bbt-ci/replay/replay.py --sha256 7e21ff7f92307fda756c7c3b7c7c38684a20a59607b79d7a7d89036936c9cbe7 --count 322
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -75,9 +79,9 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm run catalog:test
-          node --test scripts/test-private-cloud-collection-client.mjs scripts/test-private-cloud-collection-db.mjs scripts/test-private-cloud-collection-transport.mjs scripts/test-collection-confirmation-policy.mjs scripts/test-private-cloud-collection-http-fixture.mjs scripts/test-pilot-regressions.mjs
+          node --test scripts/test-private-cloud-collection-client.mjs scripts/test-private-cloud-collection-db.mjs scripts/test-private-cloud-collection-transport.mjs scripts/test-collection-confirmation-policy.mjs scripts/test-private-cloud-collection-http-fixture.mjs scripts/test-auth-session-continuity.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs
           npx --no-install tsc --noEmit
-      - name: Reproduce held cloud collection receipt across renewed credentials
+      - name: Verify held collection receipt recovery and full sign-out retirement
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
@@ -125,4 +129,4 @@ jobs:
           EXPO_PUBLIC_PENCHANT_PHOTO_PRODUCT_LABEL: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --creator-tagged-home-fixture --tagged-composer-fixture lib/creatorTaggedFitnessBrowse.ts lib/localKnownPrintedBrand.ts lib/uploadProductSuggestionRank.ts "app/(tabs)/upload.tsx"
+          node scripts/check-native-pilot.mjs --cloud-private-collections-fixture hooks/AuthContext.tsx lib/authSessionContinuity.ts hooks/use-cloud-saved-photo-lists.ts components/SavedListControls.tsx lib/privateCloudCollectionSnapshot.ts

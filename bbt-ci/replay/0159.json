@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 322,
+    "name": "Verify Retain exact dispatched collection receipt during continuous same-viewer renewal",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/cloud-collection-held-renewal-fix-bounded\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"0efa568bfe5317378006537cf5cd8a550f1d2d2b\" and m[\"baseSource\"]==\"2e1766ddf1dddb7e10eaee37f05ab377739285c0\"\nassert m[\"baseOverlaySha256\"]==\"20b2cb2eef6c53157abc86b51be512db2d6153df9d55e5e649bf96afcc733ca9\"\nassert len(m[\"files\"])==12 and sha(patch)==m[\"patchSha256\"]==\"c56c65fdbfb4f7a3378b9e676745b199c34ba0c3fca4d44faa43faf3bb42dc98\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact Retain exact dispatched collection receipt during continuous same-viewer renewal overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "7c79e6b695bd6a029b4c0cfefed4a06de4977b3d29c0ce18b0896839640a6831"
+  }
+]

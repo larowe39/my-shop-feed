@@ -1,0 +1,68 @@
+{
+  "sourceCommit": "0efa568bfe5317378006537cf5cd8a550f1d2d2b",
+  "baseSource": "2e1766ddf1dddb7e10eaee37f05ab377739285c0",
+  "baseOverlaySha256": "20b2cb2eef6c53157abc86b51be512db2d6153df9d55e5e649bf96afcc733ca9",
+  "patchSha256": "c56c65fdbfb4f7a3378b9e676745b199c34ba0c3fca4d44faa43faf3bb42dc98",
+  "files": [
+    {
+      "path": "components/SavedListControls.tsx",
+      "beforeSha256": "60f4c591de7a5cf6b9b1b300aa972d2ee3aadf78ab012ec88c0fd6cfa89c4e80",
+      "afterSha256": "eaa006cdce8802e0ac9b2331132e93c2f1ff9fd53687e779ee6244c473cc1975"
+    },
+    {
+      "path": "hooks/AuthContext.tsx",
+      "beforeSha256": "33cf25740b8dff9f405c12443d1b01181680922cb3c38f9b12d0e435bf9c1374",
+      "afterSha256": "90c61966fe1e97bc4ec4c0612ca76c8f2f6c49ec8a00b442e37d954cea1cdd41"
+    },
+    {
+      "path": "hooks/use-cloud-saved-photo-lists.ts",
+      "beforeSha256": "bd44cb307a00b4fef68b4c3df94874ff817a2b6698ea28f33cda34e43d7b2fbb",
+      "afterSha256": "08582c9441a2818095ed9e6cc6e06f970ab24f9cc01f1e1fe00f472b36c3f11e"
+    },
+    {
+      "path": "lib/authSessionContinuity.ts",
+      "beforeSha256": null,
+      "afterSha256": "1600df930eb862f49228e465b99e75fc34097e15912fe20f0afd6ea64cc0cf47"
+    },
+    {
+      "path": "lib/privateCloudCollectionSnapshot.ts",
+      "beforeSha256": "0866525db0c1e198f65ce28c1de05fb76cd29294e49e33299b3dd8add518b979",
+      "afterSha256": "3eeb7cf26cbf1291f670de6a18d1ba774e22c12588615380974f6d0f02f5287d"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "c9fd9badeab2b3b537f185f79113a9380050dbe3ef2e97d6f45bde72cfdcf4b1",
+      "afterSha256": "47cc508a23684abc988996def21f0ff466f91287db0af55dc2c3e41607399cfb"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "ef20df24b19c74a3e3445c5b0c396f1083d3ce08afc31581022671ede5887622",
+      "afterSha256": "f046213b7145ebb4cdccab086fba2f0c4ca280e82c66f845a63db19b40034077"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "5fab045d872505ebd4b590f2d656a1da9978c51827c8c4fddda7b553741461d6",
+      "afterSha256": "528f0c02069b4558e1586d61030039bd24fcb0c95400fc27e7ec64771ed3fe10"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "72cbd75dc4757293efbdb9ad8eb5c8a7412a1af6af47db902e91caf58a52531a",
+      "afterSha256": "dfa8b98d5f3608b1bc684dbf80018b20ad9008abc5901c670699c69eb51103e1"
+    },
+    {
+      "path": "scripts/test-auth-session-continuity.mjs",
+      "beforeSha256": null,
+      "afterSha256": "e21724a43176fa2e17b655d131c632e68f1d3d9694b8002e5c5ad9bed251f5a2"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "27836cc6c0785fdea7a1e3db28cd39547a19756ae83870921beab6f516a8fa2b",
+      "afterSha256": "68937000d247a4611e7fabc362825579410055349ee9edf75ba79aeac203d34c"
+    },
+    {
+      "path": "scripts/test-private-cloud-collection-client.mjs",
+      "beforeSha256": "0c5c095f0fa149a4f8f5b4676d3f5293df54e239d04429e6bd157d1655cc4689",
+      "afterSha256": "a52bdd39d2f678207fe782b5687f93f061912c1a6a8603d9e872f947a93f7c7b"
+    }
+  ]
+}

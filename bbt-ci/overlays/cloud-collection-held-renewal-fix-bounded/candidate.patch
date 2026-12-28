@@ -1,0 +1,471 @@
+diff --git a/components/SavedListControls.tsx b/components/SavedListControls.tsx
+index 6e97426e..732a0cc7 100644
+--- a/components/SavedListControls.tsx
++++ b/components/SavedListControls.tsx
+@@ -34,7 +34,7 @@ export function SavedListControls({ state, onChoose, standalone = false, indepen
+   const [working,setWorking]=useState(false);
+   useLayoutEffect(()=>{stateRef.current=state;},[state]);
+   useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
+-  const getPolicy=(current:Lists,inFlight:boolean)=>collectionConfirmationPolicy({cloud:current.cloud,pending:current.pending,unconfirmed:current.hasUnconfirmed,inFlight,mediaReady:current.phase==="ready"});
++  const getPolicy=(current:Lists,inFlight:boolean)=>collectionConfirmationPolicy({cloud:current.cloud,pending:current.pending||current.phase==="loading",unconfirmed:current.hasUnconfirmed,inFlight,mediaReady:current.phase==="ready"});
+   const policy=getPolicy(state,working);
+   const run=async<T,>(kind:"mutate"|"check"|"load",work:(current:Lists)=>Promise<T>):Promise<T|undefined>=>{
+     const current=stateRef.current,p=getPolicy(current,workRef.current);
+@@ -257,10 +257,10 @@ export function SavedPhotoListPicker({ product, state, onClose, allowCreateList
+     try{return await work();}
+     finally{cloudWork.current=false;if(mounted.current)setCloudWorking(false);}
+   };
+-  const currentPolicy=()=>collectionConfirmationPolicy({cloud:actions.current.cloud,pending:actions.current.pending,unconfirmed:actions.current.hasUnconfirmed,inFlight:cloudWork.current,mediaReady:canMutateCurrent()});
++  const currentPolicy=()=>collectionConfirmationPolicy({cloud:actions.current.cloud,pending:actions.current.pending||actions.current.phase==="loading",unconfirmed:actions.current.hasUnconfirmed,inFlight:cloudWork.current,mediaReady:canMutateCurrent()});
+   const canStartMutation=()=>currentPolicy().mutate;
+   const changeFromPicker=(action:Parameters<Lists["change"]>[0])=>canStartMutation()?runCloudWork(()=>actions.current.change(action)):Promise.resolve(false);
+-  const policy=collectionConfirmationPolicy({cloud:state.cloud,pending:state.pending,unconfirmed:state.hasUnconfirmed,inFlight:cloudWorking,mediaReady});
++  const policy=collectionConfirmationPolicy({cloud:state.cloud,pending:state.pending||state.phase==="loading",unconfirmed:state.hasUnconfirmed,inFlight:cloudWorking,mediaReady});
+   const cloudBusy=policy.cloudBusy,unknownCloud=policy.unknown,mutationDisabled=!policy.mutate;
+ 
+   const nameScope=useMemo(()=>({}),[publicScope,nameFilterEnabled]);
+diff --git a/hooks/AuthContext.tsx b/hooks/AuthContext.tsx
+index ddcc27cd..e93eca0c 100644
+--- a/hooks/AuthContext.tsx
++++ b/hooks/AuthContext.tsx
+@@ -4,12 +4,14 @@ import { AppState, Platform } from "react-native";
+ import { supabase } from "../lib/supabase";
+ import {createProfilePreparationSession} from "../lib/profilePreparationSession";
+ import {analyticsSessionBoundary} from "../lib/analyticsSessionBoundary";
++import {createAuthSessionContinuity} from "../lib/authSessionContinuity";
+ import type { Session, User } from "@supabase/supabase-js";
+ 
+ type AuthContextType = {
+   session: Session | null;
+   user: User | null;
+   loading: boolean;
++  continuity: symbol;
+   signInWithEmail: (email: string, password: string) => Promise<void>;
+   signUpWithEmail: (email: string, password: string) => Promise<boolean>;
+   signOut: () => Promise<void>;
+@@ -20,6 +22,11 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
+ export function AuthProvider({ children }: { children: React.ReactNode }) {
+   const [session, setSession] = useState<Session | null>(null);
+   const [loading, setLoading] = useState(true);
++  const continuityRef=useRef<ReturnType<typeof createAuthSessionContinuity>|null>(null);
++  if(!continuityRef.current)continuityRef.current=createAuthSessionContinuity();
++  const sessionContinuity=continuityRef.current;
++  const [continuity,setContinuity]=useState(sessionContinuity.current);
++
+   const preparationRef=useRef<ReturnType<typeof createProfilePreparationSession>|null>(null);
+   if(!preparationRef.current)preparationRef.current=createProfilePreparationSession();
+   const preparation=preparationRef.current;
+@@ -31,12 +38,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
+     const { data: sub } = supabase.auth.onAuthStateChange((event, newSession) => {
+       analyticsSessionBoundary.observe(newSession?.user?.id);
+       preparation.observe(newSession?.user?.id);
++      setContinuity(sessionContinuity.observe(event,newSession??null));
+       setSession(newSession ?? null);
+       if (event === "INITIAL_SESSION") setLoading(false);
+     });
+ 
+-    return () => {sub.subscription.unsubscribe();analyticsSessionBoundary.retire();preparation.retire();};
+-  }, [preparation]);
++    return () => {sub.subscription.unsubscribe();analyticsSessionBoundary.retire();preparation.retire();sessionContinuity.retire();};
++  }, [preparation,sessionContinuity]);
+ 
+   useEffect(() => {
+     if (Platform.OS === "web") return;
+@@ -99,11 +107,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
+       session,
+       user: session?.user ?? null,
+       loading,
++      continuity,
+       signInWithEmail,
+       signUpWithEmail,
+       signOut,
+     };
+-  }, [session, loading]);
++  }, [session, loading,continuity]);
+ 
+   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+ }
+diff --git a/hooks/use-cloud-saved-photo-lists.ts b/hooks/use-cloud-saved-photo-lists.ts
+index adade792..59784958 100644
+--- a/hooks/use-cloud-saved-photo-lists.ts
++++ b/hooks/use-cloud-saved-photo-lists.ts
+@@ -2,41 +2,52 @@ import {useEffect,useLayoutEffect,useMemo,useRef,useState} from "react";
+ import {useAuth} from "./AuthContext";
+ import {savedPhotoLists} from "../lib/savedPhotoLists";
+ import {PRIVATE_CLOUD_COLLECTIONS,privateCloudCollectionTransport,privateCollectionMutationId} from "../lib/privateCloudCollectionsApp";
+-import {createCloudCollectionClient,type CloudCollectionSnapshot} from "../lib/privateCloudCollectionSnapshot";
++import {createCloudCollectionClient,prepareRenewedCollectionRetry,type CollectionDispatchEvidence,type CloudCollectionSnapshot} from "../lib/privateCloudCollectionSnapshot";
+ import type {SavedPhotoList} from "../lib/savedPhotoListStore";
+ import {collectionReadConfirmation} from "../lib/collectionConfirmationPolicy";
+ type Client=ReturnType<typeof createCloudCollectionClient>;
+ type Owner=Parameters<Client["read"]>[0];
+ type Result=Awaited<ReturnType<Client["read"]>>;
+ type Pending=Parameters<Client["retry"]>[0];
+-const matches=(a:Owner,b:Owner)=>!!a&&!!b&&a.accountId===b.accountId&&a.sessionMarker===b.sessionMarker;
+ const conflictCopy="Your collections changed on another device. Review the updated lists and try again.";
+ const uncertainCopy="Couldn’t confirm your last collection change. Check or retry it before making another.";
+ export function useCloudSavedPhotoLists(accountId:string){
+- const {user,session}=useAuth();
+- const owner=useMemo<Owner>(()=>PRIVATE_CLOUD_COLLECTIONS&&user?.id===accountId&&session?.access_token?{accountId,sessionMarker:session.access_token}:null,[accountId,user?.id,session?.access_token]);
++ const {user,session,continuity}=useAuth();
++ const owner=useMemo<Owner>(()=>PRIVATE_CLOUD_COLLECTIONS&&user?.id===accountId&&session?.access_token?{accountId,sessionMarker:session.access_token}:null,[accountId,user?.id,session?.access_token,continuity]);
+  const latestOwner=useRef<Owner>(owner);latestOwner.current=owner;
+- const client=useMemo(()=>createCloudCollectionClient({enabled:PRIVATE_CLOUD_COLLECTIONS,currentOwner:()=>latestOwner.current,transport:privateCloudCollectionTransport}),[]);
++ const previousAccount=useRef(owner?.accountId??null),previousContinuity=useRef(continuity),dispatched=useRef<CollectionDispatchEvidence|null>(null);
++ const client=useMemo(()=>createCloudCollectionClient({enabled:PRIVATE_CLOUD_COLLECTIONS,currentOwner:()=>latestOwner.current,transport:privateCloudCollectionTransport,
++  onDispatch:evidence=>{if(mounted.current&&latestOwner.current?.accountId===evidence.accountId)dispatched.current=evidence;}}),[]);
+  const snapshot=useRef<CloudCollectionSnapshot|null>(null),unconfirmed=useRef<Pending|null>(null),active=useRef<AbortController|null>(null),resumeRead=useRef(false);
+  const mounted=useRef(false);
+  const [expanded,setExpanded]=useState(false),[phase,setPhase]=useState<"idle"|"loading"|"ready"|"error">("idle"),[rows,setRows]=useState<SavedPhotoList[]>([]);
+  const [selected,setSelected]=useState<number|null>(null),[pending,setPending]=useState(false),[message,setMessage]=useState<string|null>(null),[hasUnconfirmed,setHasUnconfirmed]=useState(false);
+  const [stateOwner,setStateOwner]=useState<Owner>(owner);
+- const clearUnconfirmed=()=>{unconfirmed.current=null;setHasUnconfirmed(false);};
+- const alive=(controller:AbortController,actor:Owner)=>mounted.current&&active.current===controller&&!controller.signal.aborted&&matches(actor,latestOwner.current);
++ const clearUnconfirmed=()=>{unconfirmed.current=null;dispatched.current=null;setHasUnconfirmed(false);};
++ const alive=(controller:AbortController,actor:Owner)=>mounted.current&&active.current===controller&&!controller.signal.aborted&&actor===latestOwner.current;
+  const remember=(value:CloudCollectionSnapshot)=>{snapshot.current=value;setRows(value.document.lists);setPhase("ready");setSelected(prev=>value.document.lists.some(l=>l.id===prev)?prev:null);};
+- const retire=()=>{active.current?.abort();active.current=null;snapshot.current=null;unconfirmed.current=null;};
+- const start=()=>{if(active.current||!owner||!matches(owner,latestOwner.current))return null;const controller=new AbortController();active.current=controller;return controller;};
++ const retire=()=>{active.current?.abort();active.current=null;snapshot.current=null;unconfirmed.current=null;dispatched.current=null;};
++ const start=()=>{if(active.current||!owner||owner!==latestOwner.current)return null;const controller=new AbortController();active.current=controller;return controller;};
+  const finish=(controller:AbortController)=>{if(active.current===controller){active.current=null;setPending(false);}};
+  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;retire();};},[]);
+  useLayoutEffect(()=>{
+-  retire();setStateOwner(owner);setRows([]);setSelected(null);setPhase("idle");setHasUnconfirmed(false);setPending(false);setMessage(null);
+- },[owner]);
+- const load=async()=>{
++  // Only a continuous, same-account credential renewal may retain an
++  // earlier dispatched intent. Old credential and old rows still retire;
++  // sign-out/account replacement must not carry the receipt or draft.
++  const sameAccount=!!owner&&previousAccount.current===owner.accountId&&previousContinuity.current===continuity;
++  const evidence=sameAccount?dispatched.current:null;
++  const recovered=prepareRenewedCollectionRetry(evidence,owner);
++  previousAccount.current=owner?.accountId??null;previousContinuity.current=continuity;
++  retire();
++  if(recovered&&evidence){unconfirmed.current=recovered;dispatched.current=evidence;}
++  setStateOwner(owner);setRows([]);setSelected(null);setPhase("idle");
++  setHasUnconfirmed(!!recovered);setPending(false);setMessage(recovered?uncertainCopy:null);
++ },[owner,continuity]);
++ const load=async(reconcile=true)=>{
+   if(!PRIVATE_CLOUD_COLLECTIONS)return false;
+   resumeRead.current=true;const actor=owner,controller=start();
+   if(!actor||!controller){if(!actor){setPhase("error");setMessage("Sign in to open your private collections.");}return false;}
+-  setPhase("loading");setMessage(null);
++  setPhase("loading");setMessage(unconfirmed.current?uncertainCopy:null);
+   try{
+    const result=await client.read(actor,controller.signal);
+    if(!alive(controller,actor))return false;
+@@ -44,6 +55,7 @@ export function useCloudSavedPhotoLists(accountId:string){
+    remember(result.snapshot);
+    const p=unconfirmed.current;
+    if(p){
++    if(!reconcile){setMessage(uncertainCopy);return false;}
+     const outcome=collectionReadConfirmation(result.snapshot,p);
+     if(outcome==="confirmed"){clearUnconfirmed();setMessage("Collection change confirmed.");return true;}
+     else if(outcome==="conflict"){clearUnconfirmed();setMessage(conflictCopy);}
+@@ -53,7 +65,7 @@ export function useCloudSavedPhotoLists(accountId:string){
+    return false;
+   }finally{finish(controller);}
+  };
+- useEffect(()=>{if(PRIVATE_CLOUD_COLLECTIONS&&owner&&resumeRead.current)void load();},[owner]);
++ useEffect(()=>{if(PRIVATE_CLOUD_COLLECTIONS&&owner&&resumeRead.current)void load(false);},[owner]);
+  const toggle=()=>{setExpanded(!expanded);if(!expanded&&phase==="idle")void load();};
+  const applyResult=(result:Result)=>{
+   if(result.state==="applied"){remember(result.snapshot);clearUnconfirmed();setMessage(null);return true;}
+@@ -93,7 +105,7 @@ export function useCloudSavedPhotoLists(accountId:string){
+    if(alive(controller,actor))applyResult(result);
+   }catch{if(alive(controller,actor))setMessage("Couldn’t import collections from this device.");}finally{finish(controller);}
+  };
+- const valid=matches(stateOwner,owner);
++ const valid=!!owner&&stateOwner===owner;
+  const lists=valid?rows:[];
+  return {expanded,toggle,phase:valid?phase:"idle" as const,load,lists,selected:valid?selected:null,setSelected,
+   activeList:lists.find(l=>l.id===selected)??null,pending:valid?pending:false,message:valid?message:null,change,
+diff --git a/lib/authSessionContinuity.ts b/lib/authSessionContinuity.ts
+new file mode 100644
+index 00000000..85b7998a
+--- /dev/null
++++ b/lib/authSessionContinuity.ts
+@@ -0,0 +1,17 @@
++// Opaque in-memory continuity receipt. A normal same-account TOKEN_REFRESHED
++// retains the receipt, while a full sign-out, other account, or fresh sign-in
++// retires it even if React batches the intermediate auth events. It is never
++// serialized, sent, logged, or exposed as an access token.
++export function createAuthSessionContinuity(){
++ let account:string|null=null,credential:string|null=null,marker=Symbol("auth-session-continuity");
++ return {
++  get current(){return marker;},
++  observe(event:string,next:{user?:{id?:string}|null;access_token?:string}|null){
++   const id=next?.user?.id??null,token=next?.access_token??null;
++   if(event==="SIGNED_OUT"||!id||!token||account!==id||
++     (credential!==token&&event!=="TOKEN_REFRESHED"))marker=Symbol("auth-session-continuity");
++   account=id;credential=token;return marker;
++  },
++  retire(){account=null;credential=null;marker=Symbol("auth-session-continuity");return marker;},
++ };
++}
+diff --git a/lib/privateCloudCollectionSnapshot.ts b/lib/privateCloudCollectionSnapshot.ts
+index f0c738fd..245e93a2 100644
+--- a/lib/privateCloudCollectionSnapshot.ts
++++ b/lib/privateCloudCollectionSnapshot.ts
+@@ -73,6 +73,9 @@ export function prepareCloudCollectionImport({explicitlyRequested,remote,local}:
+  return readCloudCollectionDocument({nextId:local.length+1,lists:local.map((l,i)=>({id:i+1,name:l.name,photoIds:l.photoIds}))});
+ }
+ type PendingCollectionWrite=Readonly<{owner:Owner;expectedRevision:string;mutationId:string;document:CloudCollectionDocument}>;
++// In-flight receipt evidence contains no session credential. The mounted
++// same-account UI may keep it across a credential renewal, never sign-out.
++export type CollectionDispatchEvidence=Readonly<{accountId:string;expectedRevision:string;mutationId:string;document:CloudCollectionDocument}>;
+ export type CloudCollectionTransport={read:(signal:AbortSignal,owner:Owner)=>Promise<unknown>;write:(params:{p_expected_revision:string;p_mutation_id:string;p_document:CloudCollectionDocument},signal:AbortSignal,owner:Owner)=>Promise<unknown>;};
+ type Transport=CloudCollectionTransport;
+ type Result={state:"ready"|"applied"|"conflict";snapshot:CloudCollectionSnapshot}|{state:"invalid"|"duplicate"|"limit"|"unavailable"|"stale"|"not-authorized"|"cancelled"}|{state:"unconfirmed";pending:PendingCollectionWrite};
+@@ -83,6 +86,22 @@ function freezePending(owner:Owner,expectedRevision:string,mutationId:string,doc
+  Object.freeze(document.lists);Object.freeze(document);
+  return Object.freeze({owner:copyOwner(owner),expectedRevision,mutationId,document});
+ }
++function dispatchEvidence(actor:Owner,expectedRevision:string,mutationId:string,document:CloudCollectionDocument):CollectionDispatchEvidence{
++ const exact=readCloudCollectionDocument(document)!;
++ for(const row of exact.lists){Object.freeze(row.photoIds);Object.freeze(row);}
++ Object.freeze(exact.lists);Object.freeze(exact);
++ return Object.freeze({accountId:actor.accountId,expectedRevision,mutationId,document:exact});
++}
++// Only a caller which observed its own dispatch may carry this exact
++// evidence into a still-signed-in same-account renewal. This does not send
++// anything. Explicit retry still needs the current authenticated owner.
++export function prepareRenewedCollectionRetry(evidence:CollectionDispatchEvidence|null,current:Owner|null):PendingCollectionWrite|null{
++ if(!evidence||!current||evidence.accountId!==current.accountId||!uuid.test(current.accountId)||
++  typeof current.sessionMarker!=="string"||!current.sessionMarker||!validRevision(evidence.expectedRevision)||
++  BigInt(evidence.expectedRevision)===MAX_REVISION||!uuid.test(evidence.mutationId))return null;
++ const document=readCloudCollectionDocument(evidence.document);
++ return document?freezePending(current,evidence.expectedRevision,evidence.mutationId,document):null;
++}
+ function bounded<T>(call:(signal:AbortSignal)=>Promise<T>,owner:AbortSignal,ms:number):Promise<T|null>{
+  if(owner.aborted)return Promise.resolve(null);
+  const controller=new AbortController();let timer:ReturnType<typeof setTimeout>,ended=false;
+@@ -92,14 +111,18 @@ function bounded<T>(call:(signal:AbortSignal)=>Promise<T>,owner:AbortSignal,ms:n
+   void Promise.resolve().then(()=>controller.signal.aborted?null:call(controller.signal)).then(finish,()=>finish(null));
+  });
+ }
+-export function createCloudCollectionClient({enabled,currentOwner,transport,deadlineMs=6000}:{enabled:boolean;currentOwner:()=>Owner|null;transport:Transport;deadlineMs?:number}){
++export function createCloudCollectionClient({enabled,currentOwner,transport,deadlineMs=6000,onDispatch}:{enabled:boolean;currentOwner:()=>Owner|null;transport:Transport;deadlineMs?:number;onDispatch?:(evidence:CollectionDispatchEvidence)=>void}){
+  const authorized=(owner:Owner|null)=>enabled===true&&Number.isInteger(deadlineMs)&&deadlineMs>0&&deadlineMs<=15000&&sameOwner(owner,currentOwner());
+  async function writePending(pending:PendingCollectionWrite,signal:AbortSignal):Promise<Result>{
+   if(!authorized(pending.owner))return {state:"not-authorized"};
+   if(signal.aborted)return {state:"cancelled"};
+   const actor=copyOwner(pending.owner),doc=readCloudCollectionDocument(pending.document),expectedRevision=pending.expectedRevision,mutationId=pending.mutationId;
+   if(!doc||!validRevision(expectedRevision)||BigInt(expectedRevision)===MAX_REVISION||!uuid.test(mutationId))return {state:"invalid"};
+-  const receipt=await bounded(child=>{if(!sameOwner(actor,currentOwner()))throw Error("Retired owner");return transport.write({p_expected_revision:expectedRevision,p_mutation_id:mutationId,p_document:doc},child,actor);},signal,deadlineMs);
++  const receipt=await bounded(child=>{
++   if(!sameOwner(actor,currentOwner())||child.aborted)throw Error("Retired owner");
++   onDispatch?.(dispatchEvidence(actor,expectedRevision,mutationId,doc));
++   return transport.write({p_expected_revision:expectedRevision,p_mutation_id:mutationId,p_document:doc},child,actor);
++  },signal,deadlineMs);
+   if(!sameOwner(actor,currentOwner()))return {state:"stale"};
+   // Even an aborted write is an unknown commit outcome. Retain the exact
+   // same prepared mutation only within this still-current account scope.
+@@ -127,7 +150,9 @@ export function createCloudCollectionClient({enabled,currentOwner,transport,dead
+    return writePending({owner:copyOwner(owner),expectedRevision:"0",mutationId,document:doc},signal);
+   },
+   // Caller may explicitly retry the exact same request after a lost response.
+-  // Never retry a different operation or write it for a new session/account.
++  // A pending request remains scoped to its captured credential. A caller
++  // may prepare the exact token-free dispatched evidence separately for a
++  // same-account renewal, but must still explicitly call retry.
+   retry(pending:PendingCollectionWrite,signal:AbortSignal){return writePending(pending,signal);},
+  };
+ }
+diff --git a/scripts/assess-pilot-flag-plan.mjs b/scripts/assess-pilot-flag-plan.mjs
+index 319bc656..a7e8be6a 100644
+--- a/scripts/assess-pilot-flag-plan.mjs
++++ b/scripts/assess-pilot-flag-plan.mjs
+@@ -230,7 +230,7 @@ export const featurePlan=Object.freeze({
+     check:"Independently reviewed, digest-pinned approved Staging bytes only, signed-in disposable accounts, both block directions, session revoke and withdrawal; no raw Storage URL, no public bucket, no guest access."},
+   cloudPrivateCollections:{flags:[...gallery,...discover,...categories,f("PRIVATE_CLOUD_COLLECTIONS"),f("FEED_COLLECTION_HOLD"),f("DISCOVER_COLLECTION_HOLD"),f("CATEGORY_PHOTO_GESTURES"),f("CATEGORY_COLLECTION_HOLD")],
+     web:[f("DISCOVER_COLLECTION_WEB_DRAG"),f("FEED_COLLECTION_WEB_DRAG")],native:[f("NATIVE_GRID_DOUBLE_TAP_LIKE")],
+-    meta:["private_collection_metadata_ready"],check:"Account-private collection sync, explicit device import only, lost receipt and conflict recovery, no cross-account reads, no Save/Like changes; live authorization and device verification required."},
++    meta:["private_collection_metadata_ready"],check:"Account-private collection sync, explicit device import only, lost receipt and conflict recovery, exact same-viewer renewal check or deliberate exact retry, sign-out/account switch retires the old receipt; no cross-account reads or Save/Like changes. Live authorization and device verification required."},
+   ownerGallery:{flags:gallery,check:"Posts, Collections, Saved separate; private direct read, edit older row and account switch."},
+   // A whole public-photo gesture candidate needs the separate native second-contact
+   // drag switch and the detail, tagged gallery and history surface switches.
+diff --git a/scripts/assess-private-pilot-evidence.mjs b/scripts/assess-private-pilot-evidence.mjs
+index 3d9ce3fa..1be4d33f 100644
+--- a/scripts/assess-private-pilot-evidence.mjs
++++ b/scripts/assess-private-pilot-evidence.mjs
+@@ -352,9 +352,9 @@ export const reviewProfiles=Object.freeze({
+     device:["reviewedViewerPhotoBothDisposableAccounts","reviewedViewerPhotoWithdrawnAndBlocked","reviewedViewerPhotoSessionRevocation","reviewedViewerPhotoByteReplacement","reviewedViewerPhotoNoRawStorage"],
+   },
+   cloudPrivateCollections:{
+-    features:["cloudPrivateCollections"],groups:[],suites:["cloudPrivateCollectionsCrossDevice","cloudPrivateCollectionsImportConflict","cloudPrivateCollectionsDrag","gatedCategorySelectionPreservesPrivateCollection"],
+-    nativeSources:["app/(tabs)/profile.tsx","app/category/[category].tsx","components/ProfileCollections.tsx","components/SavedListControls.tsx","hooks/use-cloud-saved-photo-lists.ts","hooks/use-saved-photo-lists.ts","lib/privateCloudCollectionSnapshot.ts","lib/privateCloudCollectionTransport.ts","lib/privateCloudCollectionsApp.ts"],
+-    device:["privateCollectionOwnerOnlyLiveAuthorization","privateCollectionCrossDeviceLive","privateCollectionImportAndConflictLive","privateCollectionDeleteCascadeLive","privateCollectionOffKeepsLocal"],
++    features:["cloudPrivateCollections"],groups:[],suites:["cloudPrivateCollectionsCrossDevice","cloudPrivateCollectionsImportConflict","cloudPrivateCollectionsDrag","gatedCategorySelectionPreservesPrivateCollection","cloudCollectionHeldAppliedRenewal","webkitCloudCollectionHeldAppliedRenewal","cloudCollectionHeldUnappliedRenewal","webkitCloudCollectionHeldUnappliedRenewal","cloudCollectionHeldSignOut","webkitCloudCollectionHeldSignOut","cloudCollectionHeldAccountSwitch","webkitCloudCollectionHeldAccountSwitch"],
++    nativeSources:["app/(tabs)/profile.tsx","app/category/[category].tsx","components/ProfileCollections.tsx","components/SavedListControls.tsx","hooks/use-cloud-saved-photo-lists.ts","hooks/use-saved-photo-lists.ts","lib/privateCloudCollectionSnapshot.ts","lib/privateCloudCollectionTransport.ts","lib/privateCloudCollectionsApp.ts","hooks/AuthContext.tsx","lib/authSessionContinuity.ts"],
++    device:["privateCollectionOwnerOnlyLiveAuthorization","privateCollectionCrossDeviceLive","privateCollectionImportAndConflictLive","privateCollectionDeleteCascadeLive","privateCollectionOffKeepsLocal","physicalCollectionRenewedReceiptAndSignOut"],
+   },
+   reviewedFoodOfficialSources:{features:["officialProductReference","localReviewedFoodBarcode"],groups:[],suites:["officialFoodSourceChoices","officialFoodSourceDisabled","officialRedBullEditionSourcePublish","reviewedPackageOfficialSourceBuyerJourney"],nativeSources:[],device:["physicalFoodSourceChoiceOnly","physicalFoodSourceChangeAndOff","physicalFoodSourcePublishedByCreator"]},
+   officialBoschProductReference:{features:["accountGate","officialProductReference","creatorManufacturerModel"],groups:[],suites:["officialBoschSourceChoices","officialBoschSourceDisabled","manufacturerBoschSourcePublish"],nativeSources:["app/(tabs)/upload.tsx","lib/officialProductSource.ts","components/TaggedUploadFields.tsx","lib/reviewedManufacturerModelText.ts","lib/uploadCatalog.ts"],device:["physicalBoschExactModelReview","physicalBoschProductPageChoiceAndChange","physicalBoschSourcePublishedByCreator"],nativeDevice:["nativeVisionSwiftCompiledAndLinked","nativeVisionModuleInstalled"]},
+@@ -1069,6 +1069,7 @@ const deviceInstructions=Object.freeze({
+   physicalFoodStorageOriginalPhotoAndCaption:"Confirm the original photo and creator caption remain unchanged, and optional details stay manually controlled.",
+   physicalFoodStorageViewerAndOff:"With a separately authorized disposable viewer, find the exact published parent in Home Food Storage. Feature-off retains typed maker/product entry without a printed proposal.",
+   physicalFoodStorageSafariLocalRecognition:"Observe local label processing only in the exact physical Safari candidate; never equate synthetic worker readings or desktop browser checks with the actual phone result.",
++  physicalCollectionRenewedReceiptAndSignOut:"In a separately authorized disposable collection pilot, verify a held write is reconciled only after a fresh current-account check or deliberate exact retry; full sign-out and account switch retire the old receipt and editor. Do not fabricate a lost write against live data.",
+   signedInPrivateLedgerSubmission:"Use a disposable signed-in tester to submit a permitted nonsensitive feedback fixture.",
+   otherAccountCannotReadLedger:"Use a different authorized account to verify it cannot read another tester's feedback.",
+   authorizedOperatorLedgerReview:"Confirm only the separately authorized operator can review the disposable Ledger submission.",
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index afbd3447..1499bb59 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1344,6 +1344,10 @@ const baseSuites = Object.freeze({
+   webkitCloudCollectionHeldAppliedRenewal:{PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_CLOUD_COLLECTION_RENEWED_RECEIPT:"applied",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   cloudCollectionHeldUnappliedRenewal:{PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_CLOUD_COLLECTION_RENEWED_RECEIPT:"unapplied",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitCloudCollectionHeldUnappliedRenewal:{PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_CLOUD_COLLECTION_RENEWED_RECEIPT:"unapplied",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  cloudCollectionHeldSignOut:{PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_CLOUD_COLLECTION_RENEWED_RECEIPT:"signout",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitCloudCollectionHeldSignOut:{PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_CLOUD_COLLECTION_RENEWED_RECEIPT:"signout",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  cloudCollectionHeldAccountSwitch:{PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_CLOUD_COLLECTION_RENEWED_RECEIPT:"switch",PENCHANT_SMOKE_FEED_COLLECTION_OWNER_SWITCH:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitCloudCollectionHeldAccountSwitch:{PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_CLOUD_COLLECTION_RENEWED_RECEIPT:"switch",PENCHANT_SMOKE_FEED_COLLECTION_OWNER_SWITCH:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   cloudPrivateCollectionsCrossDevice:{PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD:"1",PENCHANT_SMOKE_INDEPENDENT_COLLECTIONS:"1",PENCHANT_SMOKE_PROFILE_COLLECTIONS:"1",PENCHANT_SMOKE_FEED_COLLECTION_OWNER_SWITCH:"1",PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   cloudPrivateCollectionProfileCheck:{PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD:"1",PENCHANT_SMOKE_INDEPENDENT_COLLECTIONS:"1",PENCHANT_SMOKE_PROFILE_COLLECTIONS:"1",PENCHANT_SMOKE_FEED_COLLECTION_OWNER_SWITCH:"1",PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_CLOUD_PROFILE_READ_ONLY:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   touchCollectionWithoutSave: { PENCHANT_SMOKE_INDEPENDENT_COLLECTIONS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+diff --git a/scripts/test-assess-private-pilot-evidence.mjs b/scripts/test-assess-private-pilot-evidence.mjs
+index ecd58a8a..15ce5e5c 100644
+--- a/scripts/test-assess-private-pilot-evidence.mjs
++++ b/scripts/test-assess-private-pilot-evidence.mjs
+@@ -326,6 +326,9 @@ test("cloud collections require exact fixture flag, local browser proofs, metada
+  assert.ok(pending.next.physicalDevice.includes("privateCollectionDeleteCascadeLive"));
+  assert.ok(pending.next.browserSuites.includes("cloudPrivateCollectionsCrossDevice"));
+  assert.ok(pending.next.browserSuites.includes("cloudPrivateCollectionsImportConflict"));
++ for(const name of ["cloudCollectionHeldAppliedRenewal","webkitCloudCollectionHeldAppliedRenewal","cloudCollectionHeldUnappliedRenewal","webkitCloudCollectionHeldUnappliedRenewal","cloudCollectionHeldSignOut","webkitCloudCollectionHeldSignOut","cloudCollectionHeldAccountSwitch","webkitCloudCollectionHeldAccountSwitch"])assert.ok(pending.next.browserSuites.includes(name),name);
++ assert.ok(pending.next.nativeSources.includes("lib/authSessionContinuity.ts"));
++ assert.ok(pending.next.physicalDevice.includes("physicalCollectionRenewedReceiptAndSignOut"));
+  assert.equal(pending.next.nativeFixture,"cloud-private-collections-fixture");
+  const b=[browser(pending.next.browserSuites)],m=receipt(pending.next.metadata,"metadata"),d=receipt(pending.next.physicalDevice,"device",{deviceSurface:"iphone-native"});
+  const without=assessPrivatePilotEvidence({...options,browserFiles:b,nativeReceipt:native(pending.next.nativeSources),metadataReceipt:m,deviceReceipt:d});
+diff --git a/scripts/test-auth-session-continuity.mjs b/scripts/test-auth-session-continuity.mjs
+new file mode 100644
+index 00000000..24d9a116
+--- /dev/null
++++ b/scripts/test-auth-session-continuity.mjs
+@@ -0,0 +1,20 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {createAuthSessionContinuity} from "../lib/authSessionContinuity.ts";
++const a={"user":{id:"fixture-a"},access_token:"secret-fixture-one"},renewed={...a,access_token:"secret-fixture-two"},other={user:{id:"fixture-b"},access_token:"other-fixture"};
++test("only a continuous same-account refresh retains opaque collection receipt continuity",()=>{
++ const state=createAuthSessionContinuity(),initial=state.current;
++ const signedIn=state.observe("SIGNED_IN",a);assert.equal(typeof signedIn,"symbol");assert.notEqual(signedIn,initial);
++ assert.equal(state.observe("SIGNED_IN",a),signedIn);
++ assert.equal(state.observe("TOKEN_REFRESHED",renewed),signedIn);
++ assert.equal(state.observe("USER_UPDATED",renewed),signedIn);
++ const fresh=state.observe("SIGNED_IN",{...renewed,access_token:"fresh-explicit"});assert.notEqual(fresh,signedIn);
++ const out=state.observe("SIGNED_OUT",null);assert.notEqual(out,fresh);
++ const back=state.observe("SIGNED_IN",a);assert.notEqual(back,signedIn);assert.notEqual(back,out);
++ // Intermediate sign-out or another account changes the marker even if no
++ // React render is performed before the original account returns.
++ const witness=state.current;state.observe("SIGNED_OUT",null);state.observe("SIGNED_IN",a);assert.notEqual(state.current,witness);
++ const beforeOther=state.current;state.observe("TOKEN_REFRESHED",other);state.observe("SIGNED_IN",a);assert.notEqual(state.current,beforeOther);
++ assert.equal(JSON.stringify(state.current),undefined);assert.doesNotMatch(String(state.current),/fixture/);
++ const beforeRetire=state.current;state.retire();assert.notEqual(state.current,beforeRetire);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index fd8b303b..a9c172e1 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -14740,23 +14740,25 @@ test(discoveryPhotoRecovery
+       } else {
+         await signInFromProfile();
+       }
+-      if(["applied","unapplied"].includes(process.env.PENCHANT_SMOKE_CLOUD_COLLECTION_RENEWED_RECEIPT)){
++      if(["applied","unapplied","signout","switch"].includes(process.env.PENCHANT_SMOKE_CLOUD_COLLECTION_RENEWED_RECEIPT)){
+         assert.ok(cloudCollectionFixture);
+-        const applied=process.env.PENCHANT_SMOKE_CLOUD_COLLECTION_RENEWED_RECEIPT==="applied";
++        const receiptMode=process.env.PENCHANT_SMOKE_CLOUD_COLLECTION_RENEWED_RECEIPT,applied=receiptMode==="applied"||receiptMode==="switch";
+         const name="Fixture collection receipt after renewal",button=n=>page.getByRole("button",{name:n,exact:true});
+         const list=button("Open private list: "+name),create=button("Create list"),check=button("Check collection change"),retry=button("Retry unconfirmed collection change");
+-        let heldStart,release,firstBody,firstHeader,wireCalls=0;
+-        const started=new Promise(resolve=>heldStart=resolve),held=new Promise(resolve=>release=resolve);
++        let heldStart,heldFailure,release,firstBody,firstHeader,wireCalls=0;
++        const started=new Promise((resolve,reject)=>{heldStart=resolve;heldFailure=reject;}),held=new Promise(resolve=>release=resolve);
+         const writeRoute=u=>u.origin===origin&&u.pathname==="/rest/v1/rpc/write_private_photo_collections_v1";
+         await page.route(writeRoute,async route=>{
+           const req=route.request();assert.equal(req.method(),"POST");wireCalls++;
+           if(wireCalls===1){
++            try{
+             firstBody=req.postDataJSON();firstHeader=req.headers().authorization;
+             assert.equal(firstBody.p_expected_revision,"0");
+             assert.deepEqual(firstBody.p_document,{nextId:2,lists:[{id:1,name,photoIds:[]}]});
+             const body=applied?await readCommittedCollectionFixtureResponse(await fetchRoute(route),"1"):JSON.stringify({message:"Synthetic held unapplied write"});
+             heldStart();await held;
+             return route.fulfill({status:applied?200:503,contentType:"application/json",body}).catch(()=>{});
++            }catch(error){heldFailure(error);return route.abort().catch(()=>{});}
+           }
+           assert.equal(wireCalls,2,"only one deliberate retry is permitted");
+           assert.deepEqual(req.postDataJSON(),firstBody);assert.notEqual(req.headers().authorization,firstHeader);
+@@ -14765,8 +14767,27 @@ test(discoveryPhotoRecovery
+         try{
+           await page.goto(origin+"/profile");await page.getByRole("tab",{name:"Collections",exact:true}).tap();
+           await button("New private list").press("Enter");await page.getByRole("textbox",{name:"Private list name",exact:true}).fill(name);
+-          await create.press("Enter");await started;
++          await create.press("Enter");let startTimer;
++          try{await Promise.race([started,new Promise((_,reject)=>{startTimer=setTimeout(()=>reject(Error("Synthetic cloud collection dispatch did not reach its held fixture")),20000);})]);}finally{clearTimeout(startTimer);}
+           assert.equal((await cloudCollectionFixture.readFor(commerceCreatorId)).revision,applied?"1":"0");
++          if(receiptMode==="signout"||receiptMode==="switch"){
++            const email=receiptMode==="switch"?commerceBuyerEmail:testerEmail;
++            await button("Sign Out").press("Enter");
++            await button("Sign Out").waitFor({state:"hidden"});
++            await page.getByPlaceholder("Email",{exact:true}).waitFor();
++            await page.getByPlaceholder("Email",{exact:true}).fill(email);
++            await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);
++            await page.getByRole("button",{name:"Sign in",exact:true}).press("Enter");
++            await page.getByRole("tab",{name:"Profile",exact:true}).waitFor();
++            await page.goto(origin+"/profile");await page.getByRole("tab",{name:"Collections",exact:true}).tap();
++            await button("New private list").waitFor();release();
++            assert.equal(await check.count(),0);assert.equal(await retry.count(),0);assert.equal(await list.count(),0);
++            assert.equal(await page.getByRole("textbox",{name:"Private list name",exact:true}).count(),0);
++            assert.equal(wireCalls,1,"sign-out does not replay the previous account request");
++            assert.equal((await cloudCollectionFixture.readFor(commerceCreatorId)).revision,applied?"1":"0");
++            assert.equal((await cloudCollectionFixture.readFor(commerceBuyerId)).revision,"0");
++            assert.equal(state.likeWrites+state.saveWrites,0);assert.deepEqual(failures,[]);return;
++          }
+           await page.evaluate(async({origin,email,password})=>{
+             const key=Object.keys(localStorage).find(k=>/auth-token$/.test(k));if(!key)throw Error("No isolated session");
+             const previous=JSON.parse(localStorage.getItem(key));
+@@ -14781,6 +14802,7 @@ test(discoveryPhotoRecovery
+           // Renewal must retire the old receipt without losing the already
+           // dispatched intent, even if an automatic current-scope read ran.
+           await check.waitFor({timeout:24000});
++          await page.getByText("Opening private lists…",{exact:true}).waitFor({state:"hidden"});
+           assert.equal(wireCalls,1,"no automatic replay under the new credential");
+           assert.equal(await check.isEnabled(),true);
+           if(await create.count())assert.equal(await create.isDisabled(),true);
+diff --git a/scripts/test-private-cloud-collection-client.mjs b/scripts/test-private-cloud-collection-client.mjs
+index 844a5d21..bec9016d 100644
+--- a/scripts/test-private-cloud-collection-client.mjs
++++ b/scripts/test-private-cloud-collection-client.mjs
+@@ -1,6 +1,6 @@
+ import {test} from "node:test";
+ import assert from "node:assert/strict";
+-import {readCloudCollectionDocument,readCloudCollectionEnvelope,applyCloudCollectionAction,prepareCloudCollectionImport,createCloudCollectionClient} from "../lib/privateCloudCollectionSnapshot.ts";
++import {readCloudCollectionDocument,readCloudCollectionEnvelope,applyCloudCollectionAction,prepareCloudCollectionImport,createCloudCollectionClient,prepareRenewedCollectionRetry} from "../lib/privateCloudCollectionSnapshot.ts";
+ const id=n=>"10000000-0000-4000-8000-"+String(n).padStart(12,"0");
+ const empty={revision:"0",document:{nextId:1,lists:[]}},owner={accountId:id(1),sessionMarker:"session-a"},other={accountId:id(2),sessionMarker:"session-b"};
+ const signal=()=>new AbortController().signal;
+@@ -41,3 +41,19 @@ test("response for retired owner discarded and incomplete or mismatched receipt
+  assert.equal((await client.importLocal({owner,remote:empty,local:[{id:8,name:"Tools",photoIds:[]}],explicitlyRequested:false,mutationId:id(13),signal:signal()})).state,"not-authorized");
+  assert.equal(called,1);
+ });
++
++test("same-account renewal retains token-free dispatched evidence; explicit retry alone uses current credential",async()=>{
++ const renewed={accountId:owner.accountId,sessionMarker:"session-renewed"};let current=owner,dispatches=[],writes=[],release;
++ let committed=null;const transport={read:async()=>committed?{status:"ready",revision:"1",document:committed.document}:readReady(empty.document),write:async (p,_,actor)=>{writes.push({params:structuredClone(p),actor:{...actor}});if(!committed){committed={status:"applied",revision:"1",document:p.p_document};await new Promise(resolve=>release=resolve);}return committed;}};
++ const client=createCloudCollectionClient({enabled:true,currentOwner:()=>current,transport,onDispatch:e=>dispatches.push(e)});
++ assert.equal((await client.change({owner:other,base:empty,action:{kind:"create",name:"Wrong"},mutationId:id(31),signal:signal()})).state,"not-authorized");assert.equal(dispatches.length,0);
++ const sending=client.change({owner,base:empty,action:{kind:"create",name:"Private fixture list"},mutationId:id(32),signal:signal()});
++ await new Promise(resolve=>setImmediate(resolve));assert.equal(writes.length,1);assert.equal(dispatches.length,1);
++ const evidence=dispatches[0];assert.deepEqual(Object.keys(evidence).sort(),["accountId","document","expectedRevision","mutationId"]);assert(Object.isFrozen(evidence.document.lists[0]));
++ assert.equal(prepareRenewedCollectionRetry(evidence,other),null);assert.equal(prepareRenewedCollectionRetry(evidence,null),null);
++ current=renewed;release();assert.equal((await sending).state,"stale");
++ const pending=prepareRenewedCollectionRetry(evidence,renewed);assert.equal(pending.owner.sessionMarker,"session-renewed");
++ assert.deepEqual(await client.read(renewed,signal()),{state:"ready",snapshot:{revision:"1",document:evidence.document}});assert.equal(writes.length,1);
++ assert.equal((await client.retry(pending,signal())).state,"applied");assert.equal(writes.length,2);assert.deepEqual(writes[0].params,writes[1].params);assert.equal(writes[1].actor.sessionMarker,"session-renewed");
++ assert.equal(prepareRenewedCollectionRetry({...evidence,expectedRevision:"01"},renewed),null);
++ });
