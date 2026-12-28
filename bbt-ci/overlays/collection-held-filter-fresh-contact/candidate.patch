@@ -1,0 +1,45 @@
+diff --git a/components/SavedListControls.tsx b/components/SavedListControls.tsx
+index 7b3c958..b784180 100644
+--- a/components/SavedListControls.tsx
++++ b/components/SavedListControls.tsx
+@@ -283,13 +283,15 @@ export function SavedPhotoListPicker({ product, state, onClose, allowCreateList
+       if (ok && canMutateCurrent()) setCreatedName(list.name);
+     });
+   };
+-  const dragScope=useMemo(()=>({}),[publicScope,nameActionScope]);
++  // A held contact may legitimately span initial list loading and preview
++  // decode. Only a new account/photo or actual name-query edit retires it.
++  const dragScope=useMemo(()=>({}),[publicScope,nameQueryState]);
+   const webDrag = useCollectionWebDrag(dragStart,panel,drop,nameFilterOptIn?dragScope:publicRequired?publicScope:undefined);
+   const drag=webDrag.display;
+   const nativeFeature=Platform.OS!=="web"&&process.env.EXPO_PUBLIC_PENCHANT_NATIVE_COLLECTION_DRAG==="1"&&independent;
+   const nativeEnabled=nativeFeature&&mediaReady&&(!nameFilterOptIn||publicActorReady)&&
+     (reviewedPrivate?!!privateSource:publicRequired?mediaReady:showPreview&&publicDecoded===publicPreviewKey&&!!publicPreviewKey)&&state.phase==="ready"&&!mutationDisabled&&!creating;
+-  const nativeScope=useMemo(()=>({}),[product.id,product.image_url,reviewedPrivate,privateSource,publicPreviewKey,publicRequired?publicScope:null,nameFilterOptIn?nameActionScope:null]);
++  const nativeScope=useMemo(()=>({}),[product.id,product.image_url,reviewedPrivate,privateSource,publicPreviewKey,publicRequired?publicScope:null,nameFilterOptIn?dragScope:null]);
+   const nativeDrag=useCollectionNativeDrag({enabled:nativeEnabled,scope:nativeScope,
+     eligibleIds:visibleLists.filter(list=>!collectionHasPhoto(list.photoIds,product.id)).map(list=>list.id),onDrop:drop});
+   const changeNameQuery=(value:string)=>{
+diff --git a/scripts/fixtures/collection-overview-browser.mjs b/scripts/fixtures/collection-overview-browser.mjs
+index 384fb08..5dd79fd 100644
+--- a/scripts/fixtures/collection-overview-browser.mjs
++++ b/scripts/fixtures/collection-overview-browser.mjs
+@@ -112,14 +112,14 @@ export async function exerciseCollectionOverview({page,origin,mode,state}){
+   if(mode==="name-filter"){
+    const cdp=await page.context().newCDPSession(page),point=async loc=>{await loc.scrollIntoViewIfNeeded();const box=await loc.boundingBox();assert.ok(box);return {x:Math.round(box.x+box.width/2),y:Math.round(box.y+box.height/2),id:9};};
+    await surface.and(page.locator('[aria-keyshortcuts="Shift+F10"]')).waitFor();await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[await point(surface)]});await dialog.getByText("Organize photo",{exact:true}).waitFor();
+-   const addCafe=dialog.getByRole("button",{name:"Add to list: Café ideas",exact:true});await addCafe.waitFor();
+-   await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[await point(addCafe)]});await dialog.getByTestId("collection-drag-ghost").waitFor();
++   await addOlder.waitFor();
++   await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[await point(addOlder)]});await dialog.getByTestId("collection-drag-ghost").waitFor();
+    // A different deliberate input reflows destinations. The old touch
+    // must not add to the old location or the newly visible destination.
+-   await pickerSearch.fill("blocked");await dialog.getByRole("button",{name:"Add to list: Blocked photos",exact:true}).waitFor();
++   await pickerSearch.fill("cafe");await dialog.getByRole("button",{name:"Add to list: Café ideas",exact:true}).waitFor();
+    await dialog.getByTestId("collection-drag-ghost").waitFor({state:"hidden"});
+    await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+-   assert.equal(await dialog.getByRole("button",{name:"Remove from list: Blocked photos",exact:true}).count(),0);
++   assert.equal(await dialog.getByRole("button",{name:"Remove from list: Café ideas",exact:true}).count(),0);
+    assert.deepEqual(await page.evaluate(k=>JSON.parse(sessionStorage.getItem(k)).lists,storage),lists);
+    await dialog.getByRole("button",{name:"Done organizing",exact:true}).press("Enter");await dialog.waitFor({state:"hidden"});
+   }

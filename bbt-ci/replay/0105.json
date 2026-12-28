@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 268,
+    "name": "Verify fresh held contact and changed filter cancellation",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/collection-held-filter-fresh-contact\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"04e6b3f8f213e7a45b99d24a755cce69dbc05462\" and m[\"baseSource\"]==\"749a2954a6c8ac0c43b5b9414980c6d239924334\"\nassert m[\"baseOverlaySha256\"]==\"5b816c0e23047cc822d2ff3b4805c44bb0e0254dadfbf7696974c797310b3d14\"\nassert len(m[\"files\"])==2 and sha(patch)==m[\"patchSha256\"]==\"393ea779fe6a58b21d1bb55dc4519bc57a42d225c10ecf3d7b08ea759e19ebc7\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact fresh held contact and changed filter cancellation overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "02079b76263102c6e07a3670fb7dc1cf8bab7daba4e49a92149a1242d410b56c"
+  }
+]

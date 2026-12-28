@@ -1,0 +1,18 @@
+{
+  "sourceCommit": "04e6b3f8f213e7a45b99d24a755cce69dbc05462",
+  "baseSource": "749a2954a6c8ac0c43b5b9414980c6d239924334",
+  "baseOverlaySha256": "5b816c0e23047cc822d2ff3b4805c44bb0e0254dadfbf7696974c797310b3d14",
+  "patchSha256": "393ea779fe6a58b21d1bb55dc4519bc57a42d225c10ecf3d7b08ea759e19ebc7",
+  "files": [
+    {
+      "path": "components/SavedListControls.tsx",
+      "beforeSha256": "29c996f83992944634179b7a630946ae7c418bedd062973b863e2f4812e9b1f8",
+      "afterSha256": "9dc92363b39dc44582042e0b3ee138ba90afbf4f92b4030a7c25bd5f5c13bdd6"
+    },
+    {
+      "path": "scripts/fixtures/collection-overview-browser.mjs",
+      "beforeSha256": "369da95887a99d25f6731104a635592eb2f905e99822de3cb77a45026c82288e",
+      "afterSha256": "9e5f5a6c44282d611adbaa874188d3b7c5907a3c1fc8c47249b00c423cd03037"
+    }
+  ]
+}
