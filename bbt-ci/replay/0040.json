@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 203,
+    "name": "Verify exact generated tent raster label coverage and isolated privacy overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/camping-tent-raster-coverage\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"68bce07774b4aa582b5500f4c2e9ad89f5e8cc00\" and m[\"baseSource\"]==\"5c7a8fbe961e9d681cd0de629242e6a2b5044b7e\"\nassert m[\"baseOverlaySha256\"]==\"a8a1b0503ca0814e81c10a90d0343304d1779c4fbced811e4b4e890440a40100\"\nassert len(m[\"files\"])==1 and sha(patch)==m[\"patchSha256\"]==\"03fa98bc06c478f52cc1d91163ce2530c193492fe2643276e52610f68aafef59\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact generated tent raster label coverage and isolated privacy overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "1bc09af98a531a4bf3681cd13c215f2ba6b7a9e7fa740395cf29fcc7fd694328"
+  }
+]

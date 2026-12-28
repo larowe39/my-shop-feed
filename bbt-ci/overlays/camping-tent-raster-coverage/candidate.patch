@@ -1,0 +1,66 @@
+diff --git a/scripts/test-local-tent-printed-raster.mjs b/scripts/test-local-tent-printed-raster.mjs
+new file mode 100644
+index 00000000..7fd48aa9
+--- /dev/null
++++ b/scripts/test-local-tent-printed-raster.mjs
+@@ -0,0 +1,60 @@
++import {createServer} from "node:http";
++import {readFile} from "node:fs/promises";
++import {once} from "node:events";
++import assert from "node:assert/strict";
++import {test} from "node:test";
++import ts from "typescript";
++import {chromium,webkit} from "playwright-core";
++import {reviewedTentPrintedParent} from "../lib/reviewedTentPrintedParent.ts";
++const root=new URL("../",import.meta.url);
++const cases=[
++ ["coleman-sundome-4-person-tent",["COLEMAN SUNDOME 4-PERSON TENT"]],
++ ["coleman-instant-cabin-6-person-tent",["COLEMAN INSTANT CABIN 6-PERSON TENT"]],
++ ["coleman-skydome-6-person-tent",["COLEMAN SKYDOME 6-PERSON TENT"]],
++ ["msr-elixir-2",["MSR ELIXIR 2 TENT"]],
++ ["msr-elixir-3",["MSR ELIXIR 3 TENT"]],
++ ["msr-hubba-hubba-hd-2",["MSR HUBBA HUBBA HD 2-PERSON BACKPACKING TENT"]],
++ ["msr-hubba-hubba-lt-2",["MSR HUBBA HUBBA LT 2-PERSON BACKPACKING TENT"]],
++ ["msr-hubba-hubba-bikepack-2",["MSR HUBBA HUBBA BIKEPACK 2-PERSON TENT"]],
++ [null,["MSR HUBBA HUBBA 2 TENT"]],
++ [null,["COLEMAN SUNDOME"]],
++ [null,["MSR ELIXIR 2 TENT","COLEMAN"]],
++ [null,["MSR ELIXIR 2 TENT BLUE"]],
++];
++const assets=new Set(["recognize-worker.js","tesseract.min.js","worker.min.js","tesseract-core-lstm.wasm.js","tesseract-core-simd-lstm.wasm.js","eng.traineddata.gz"]);
++test("actual same-origin local tent raster reads never invent a maker, capacity or generation",{timeout:120000},async()=>{
++ const script=ts.transpileModule(await readFile(new URL("lib/readLocalWebLabel.ts",root),"utf8"),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
++ const unexpected=[],requests=[];
++ const server=createServer(async(req,res)=>{
++  const url=new URL(req.url,"http://127.0.0.1");requests.push([req.method,url.pathname]);
++  res.setHeader("Content-Security-Policy","default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' blob:; object-src 'none'");
++  if(req.method!=="GET"||url.search){unexpected.push(url.pathname);res.writeHead(404).end();return;}
++  if(url.pathname==="/"||url.pathname==="/favicon.ico"){res.setHeader("Content-Type","text/html");res.end("<!doctype html><title>Generated tent text</title>");return;}
++  if(url.pathname==="/readLocalWebLabel.ts"){res.setHeader("Content-Type","text/javascript");res.end(script);return;}
++  const name=url.pathname.replace(/^\/penchant-local-label-v1\//,"");if(!url.pathname.startsWith("/penchant-local-label-v1/")||!assets.has(name)){unexpected.push(url.pathname);res.writeHead(404).end();return;}
++  try{res.setHeader("Content-Type",name.endsWith(".gz")?"application/octet-stream":"text/javascript");res.end(await readFile(new URL("public/penchant-local-label-v1/"+name,root)));}
++  catch{unexpected.push(url.pathname);res.writeHead(404).end();}
++ });
++ server.listen(0,"127.0.0.1");await once(server,"listening");const origin="http://127.0.0.1:"+server.address().port;let browser;
++ try{
++  const engine=process.env.PENCHANT_TENT_LABEL_ENGINE??"chromium";assert.ok(["chromium","webkit"].includes(engine));
++  browser=engine==="webkit"?await webkit.launch():await chromium.launch({args:["--no-sandbox","--disable-background-networking","--host-resolver-rules=MAP * ~NOTFOUND,EXCLUDE 127.0.0.1"]});
++  const ctx=await browser.newContext();await ctx.route("**/*",r=>{if(r.request().url().startsWith(origin+"/")&&r.request().method()==="GET")return r.continue();unexpected.push("external-or-non-get");return r.abort();});
++  const page=await ctx.newPage();await page.goto(origin);
++  const results=await page.evaluate(async cases=>{
++   const {readLocalWebLabel}=await import("/readLocalWebLabel.ts"),out=[];
++   for(const [key,words] of cases){
++    const c=document.createElement("canvas");c.width=2100;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,c.width,c.height);g.fillStyle="#111";g.textAlign="center";
++    words.forEach((text,i)=>{let size=118;g.font="bold "+size+"px Arial";while(g.measureText(text).width>2000){size-=3;g.font="bold "+size+"px Arial";}g.fillText(text,1050,300+i*150);});
++    const blob=await new Promise(resolve=>c.toBlob(resolve,"image/png"));const control=new AbortController();const result=await readLocalWebLabel(blob,control.signal,10000);control.abort();out.push({key,words,result});c.width=c.height=1;
++   }return out;
++  },cases);
++  const accepted=[];
++  for(const {key,words,result} of results){assert.equal(result.state,"read");const pick=reviewedTentPrintedParent(result.labels,"outdoors");
++   console.log(JSON.stringify({engine,syntheticWords:words,read:result.labels.map(l=>({text:l.text,confidence:l.confidence})),expected:key,reviewed:pick?.product.key??null}));
++   if(key===null)assert.equal(pick,null);else if(pick){assert.equal(pick.product.key,key);assert.equal(pick.product.id,null);assert.equal(pick.product.model,null);accepted.push(key);}
++  }
++  assert.ok(accepted.some(k=>k.startsWith("coleman-"))&&accepted.some(k=>k.startsWith("msr-")),"at least one complete branch of both makers must be read exactly; all other results must safely abstain");
++  assert.deepEqual(unexpected,[]);assert.ok(requests.some(([,p])=>p.endsWith("eng.traineddata.gz")));console.log(JSON.stringify({engine,generatedRasters:results.length,exactPositiveReceipts:accepted,externalOrWriteRequests:0}));
++ }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
++});

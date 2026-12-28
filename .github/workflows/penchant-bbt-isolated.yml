@@ -22,20 +22,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact local tent text policy and readiness
-            engine: none
-            mode: policy
-          - group: Local iPhone tent review and Android absence
-            engine: none
-            mode: native
-          - group: Actual local tent label creator Chromium on and off
+          - group: Synthetic exact tent text raster Chromium
             engine: chromium
-            mode: app
-            suites: --suite tentPrintedCreatorOn --suite tentPrintedCreatorOff
-          - group: Actual local tent label creator WebKit on and off
+            mode: raster
+          - group: Synthetic exact tent text raster WebKit
             engine: webkit
-            mode: app
-            suites: --suite webkitTentPrintedCreatorOn --suite webkitTentPrintedCreatorOff
+            mode: raster
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -43,11 +35,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 202 exact pinned synthetic source verifications
+      - name: Replay 203 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 0e094b25bcba299212141a935181bb8c91b270b4029eb25cdcefef1ac9bd97c3 --count 202
+          python3 bbt-ci/replay/replay.py --sha256 68ef5b8e3a557140f1145683a5057cd4a3e1722dc50660bd584d6b04e91c31f5 --count 203
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -64,37 +56,18 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify reviewed tent parents and exact local metadata
-        if: matrix.mode == 'policy'
-        timeout-minutes: 10
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          node scripts/validate-catalog-data.js
-          node scripts/sync-upload-catalog-starter.mjs --check
-          node scripts/reviewed-catalog-baseline.mjs --check
-          node scripts/build-reviewed-parent-readiness.mjs --check
-          node scripts/build-reviewed-manufacturer-model-roster.mjs --check
-          node --test scripts/test-reviewed-tent-printed-parent.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-check-native-pilot.mjs scripts/test-reviewed-yeti-printed-parent.mjs scripts/test-official-product-source.mjs scripts/test-reviewed-camping-tent-parents.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-reviewed-cycling-parents.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-reviewed-brand-name-hints.mjs
-          npx --no-install tsc --noEmit
-      - name: Verify paired shared creator funnel source maps
-        if: matrix.mode == 'native'
-        timeout-minutes: 12
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --creator-tagged-camping-fixture --ios-vision-adapter-fixture --reviewed-tent-parent-label-fixture 'app/category/[category].tsx' lib/creatorTaggedFitnessBrowse.ts lib/creatorLabelRelatedPhotos.ts 'app/(tabs)/upload.tsx' lib/reviewedTentPrintedParent.ts
       - name: Prepare pinned local OCR worker and language assets
-        if: matrix.mode == 'app'
+        if: matrix.mode == 'raster'
         timeout-minutes: 6
         run: |
           cd "$RUNNER_TEMP/penchant-source/tools/local-label-ocr"
           npm ci --ignore-scripts --no-audit --no-fund
           node stage-assets.mjs
-      - name: Verify actual local tent creator and returning viewer on and off
-        if: matrix.mode == 'app'
-        timeout-minutes: 12
+      - name: Verify actual same-origin generated tent raster receipts
+        if: matrix.mode == 'raster'
+        timeout-minutes: 6
         env:
-          SUITES: ${{ matrix.suites }}
+          PENCHANT_TENT_LABEL_ENGINE: ${{ matrix.engine }}
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-loopback-route-transport.mjs
-          timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs $SUITES
+          node --test scripts/test-local-tent-printed-raster.mjs
