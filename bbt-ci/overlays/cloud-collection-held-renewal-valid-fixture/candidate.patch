@@ -1,0 +1,23 @@
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index a9c172e1..de74a6a8 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -14743,7 +14743,8 @@ test(discoveryPhotoRecovery
+       if(["applied","unapplied","signout","switch"].includes(process.env.PENCHANT_SMOKE_CLOUD_COLLECTION_RENEWED_RECEIPT)){
+         assert.ok(cloudCollectionFixture);
+         const receiptMode=process.env.PENCHANT_SMOKE_CLOUD_COLLECTION_RENEWED_RECEIPT,applied=receiptMode==="applied"||receiptMode==="switch";
+-        const name="Fixture collection receipt after renewal",button=n=>page.getByRole("button",{name:n,exact:true});
++        const name="Fixture renewed receipt",button=n=>page.getByRole("button",{name:n,exact:true});
++        assert.ok(Array.from(name).length<=36,"fixture must satisfy the actual collection name limit");
+         const list=button("Open private list: "+name),create=button("Create list"),check=button("Check collection change"),retry=button("Retry unconfirmed collection change");
+         let heldStart,heldFailure,release,firstBody,firstHeader,wireCalls=0;
+         const started=new Promise((resolve,reject)=>{heldStart=resolve;heldFailure=reject;}),held=new Promise(resolve=>release=resolve);
+@@ -14767,7 +14768,7 @@ test(discoveryPhotoRecovery
+         try{
+           await page.goto(origin+"/profile");await page.getByRole("tab",{name:"Collections",exact:true}).tap();
+           await button("New private list").press("Enter");await page.getByRole("textbox",{name:"Private list name",exact:true}).fill(name);
+-          await create.press("Enter");let startTimer;
++          await create.tap();let startTimer;
+           try{await Promise.race([started,new Promise((_,reject)=>{startTimer=setTimeout(()=>reject(Error("Synthetic cloud collection dispatch did not reach its held fixture")),20000);})]);}finally{clearTimeout(startTimer);}
+           assert.equal((await cloudCollectionFixture.readFor(commerceCreatorId)).revision,applied?"1":"0");
+           if(receiptMode==="signout"||receiptMode==="switch"){
