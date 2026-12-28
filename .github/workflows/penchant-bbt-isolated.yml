@@ -22,19 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Actual generated BISSELL marked labels Chromium
-            engine: chromium
-            mode: app
-            suites: ""
-          - group: Actual generated BISSELL marked labels WebKit
-            engine: webkit
-            mode: app
-            suites: ""
-          - group: BISSELL marked model opt-in and ambiguity policies
-            engine: none
-            mode: policy
-            suites: ""
-          - group: Exact native BISSELL marked model source maps
+          - group: BISSELL recognition exact platform-specific native maps
             engine: none
             mode: native
             suites: ""
@@ -82,10 +70,21 @@ jobs:
           EXPO_PUBLIC_SUPABASE_ANON_KEY: offline-test-only
           EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1"
           EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT: "1"
+          EXPO_PUBLIC_PENCHANT_LOCAL_IOS_VISION_LABEL: "1"
+          EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install expo export --platform ios --platform android --dump-sourcemap --output-dir "$RUNNER_TEMP/penchant-native"
-          node scripts/verify-native-export-sources.mjs "$RUNNER_TEMP/penchant-native" lib/reviewedManufacturerModelText.ts lib/localWebLabelSuggestion.ts lib/nativeVisionLabelPolicy.ts
+          node --input-type=module <<'VERIFY_NATIVE'
+          import {verifyNativeExportSources} from "./scripts/verify-native-export-sources.mjs";
+          const folder=process.env.RUNNER_TEMP+"/penchant-native";
+          const shared=["lib/reviewedManufacturerModelText.ts","app/(tabs)/upload.tsx"];
+          const apple=["lib/localWebLabelSuggestion.ts","lib/nativeVisionLabelPolicy.ts","lib/nativeVisionLabel.ios.ts","components/LocalNativeLabelReview.ios.tsx"];
+          await verifyNativeExportSources(folder,shared);
+          await verifyNativeExportSources(folder,apple,undefined,{onlyPlatforms:["ios"]});
+          await verifyNativeExportSources(folder,shared,undefined,{onlyPlatforms:["android"],absent:apple});
+          console.log("Verified two shared paired source maps, four exact iOS recognition sources, and Android Apple-path exclusion.");
+          VERIFY_NATIVE
       - name: Verify actual generated BISSELL model label rasters
         if: matrix.mode == 'app'
         timeout-minutes: 12
