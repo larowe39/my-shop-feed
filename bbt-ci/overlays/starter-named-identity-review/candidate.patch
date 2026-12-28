@@ -1,0 +1,406 @@
+diff --git a/components/TaggedUploadFields.tsx b/components/TaggedUploadFields.tsx
+index 6044440..c3236f4 100644
+--- a/components/TaggedUploadFields.tsx
++++ b/components/TaggedUploadFields.tsx
+@@ -1,3 +1,4 @@
++import {starterProductIdentityConcern,explicitlyTypedConcern} from "../lib/starterProductIdentityConcern";
+ import {isNameHintSlug,isReviewedBrandNameHint} from "../lib/reviewedBrandNameHints";
+ import {uploadLocalBrandSpelling} from "../lib/localBrandSpellingReview";
+ import {uploadLocalProductSpelling} from "../lib/localProductSpellingReview";
+@@ -276,9 +277,14 @@ export function TaggedUploadFields({
+       manualName:manualProductName??""},selectedBrand,FOOD_DRINK_DISCOVERY_PILOT):null,
+     [barcodeAccountCurrent,focused,disabled,selectedBrand,selectedProduct,nameOnlyBrand,manualProductSearch,productRead.state,productRead.limited,
+       productRead.rows.length,productChoices.length,barcodeDecoded,barcodePending,currentBarcode,manualProductName]);
++  const selectedIdentityConcern=starterProductIdentityConcern(selectedProduct,selectedBrand);
++  const choiceIdentityConcerns=selectedBrand&&!barcodeDecoded&&!!productSearch.trim()&&productRead.state!=="loading"
++    ?[...new Map(productChoices.flatMap(entry=>{
++      const concern=starterProductIdentityConcern(entry,selectedBrand);return concern?[[concern.kind,concern] as const]:[];
++    })).values()]:[];
+   const nameHandoff=onUseManualProductName&&selectedBrand?productSearchNameHandoff({
+     search:manualProductSearch,existingName:manualProductName??"",barcodeDerived:barcodeDecoded||barcodePending,
+-    selectedProduct:!!selectedProduct,choices:productChoices.length,
++    selectedProduct:!!selectedProduct,choices:explicitlyTypedConcern(manualProductSearch,selectedBrand,productChoices)?0:productChoices.length,
+     settled:productRead.state==="ready"||productRead.state==="error"||productRead.state==="partial",
+   }):null;
+   const starterScope = useMemo(() => ({ disabled, focused, selectedBrand, selectedProduct, catalogAccountScope }),
+@@ -287,16 +293,22 @@ export function TaggedUploadFields({
+   const starterCheckControl = useRef<React.ComponentRef<typeof Pressable>>(null);
+   const starterFeedbackControl = useRef<React.ComponentRef<typeof Pressable>>(null);
+   const canCheckStarter = !!(offerStarterCatalogReview && barcodeAccountCurrent && focused && !disabled &&
+-    selectedBrand && selectedProduct && !selectedProduct.id);
++    selectedBrand && selectedProduct && !selectedProduct.id&&!selectedIdentityConcern?.blocksCatalogReview);
+   const starterCheckActive = canCheckStarter && requestedStarterScope === starterScope;
+   const checkStarter = useCallback((signal: AbortSignal) => selectedBrand && selectedProduct
+     ? findUploadProducts(selectedBrand, selectedProduct.name, signal, false, undefined, { requireUncapped: true })
+     : Promise.resolve({ rows: [], complete: false }), [selectedBrand, selectedProduct]);
+   const starterRead = useOptions(starterCheckActive && selectedBrand && selectedProduct
+     ? JSON.stringify([selectedBrand.slug, selectedProduct.key]) : "", checkStarter, catalogAccountScope);
+-  const starterReview = useMemo(() => selectedProduct && starterRead.state === "ready"
+-    ? reviewStarterCatalogRows(selectedProduct, starterRead.rows, true) : null,
+-  [selectedProduct, starterRead.rows, starterRead.state]);
++  const starterReview = useMemo(() => selectedProduct && starterRead.state === "ready"&&!starterRead.limited
++    ? reviewStarterCatalogRows(selectedProduct, starterRead.rows, true,selectedBrand) : null,
++  [selectedProduct,selectedBrand, starterRead.rows, starterRead.state,starterRead.limited]);
++  // An explicit result belongs to one exact completed lookup. A retry or
++  // credential/selection change retires the previous action even when the
++  // new query text or candidate identity is identical.
++  const starterReceiptScope=useMemo(()=>({}),[starterScope,starterRead.scope,starterReview,starterCheckActive]);
++  const currentStarterReceipt=useRef<object|null>(null);
++  useLayoutEffect(()=>{currentStarterReceipt.current=starterReceiptScope;return()=>{if(currentStarterReceipt.current===starterReceiptScope)currentStarterReceipt.current=null;};},[starterReceiptScope]);
+   const checkingStarter = starterCheckActive && starterRead.state === "loading";
+   const starterCheckNeedsRetry = starterCheckActive && (starterRead.state === "error" || starterRead.state === "partial");
+   const starterControlLabel = checkingStarter ? "Checking the catalog…"
+@@ -600,11 +612,12 @@ export function TaggedUploadFields({
+                 <Text style={themedText(styles.optionText)}>{selectedProduct.name}{selectedProduct.barcodeVariant?" · "+selectedProduct.barcodeVariant.name:""} · Change</Text>
+               </Pressable>
+               {!!selectedProduct.model&&!selectedProduct.name.toLocaleLowerCase("en-US").includes(selectedProduct.model.toLocaleLowerCase("en-US"))&&(
+-                <Text style={themedText(styles.hint)}>Selected model: {selectedProduct.model}</Text>
++                <Text style={themedText(styles.hint)}>{selectedIdentityConcern?.kind==="unverified-code"?"Unverified starter code: ":"Selected model: "}{selectedProduct.model}</Text>
+               )}
+               {!selectedProduct.id && (
+                 <Text style={themedText(styles.hint)}>This starter suggestion fills the category but doesn’t link a catalog product.</Text>
+               )}
++              {selectedIdentityConcern&&<Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>{selectedIdentityConcern.message}</Text>}
+               {canCheckStarter && (
+                 <Pressable ref={starterCheckControl} accessibilityRole="button" accessibilityLabel={starterControlLabel}
+                   accessibilityState={{ busy: checkingStarter, disabled: checkingStarter }}
+@@ -612,6 +625,7 @@ export function TaggedUploadFields({
+                     // Keep the initiating control mounted and focused while
+                     // a result settles. A second press cannot start a read.
+                     if (checkingStarter || !catalogActionCurrent()) return;
++                    currentStarterReceipt.current=null;
+                     if (starterCheckActive) starterRead.retry();
+                     else setRequestedStarterScope(starterScope);
+                   }}>
+@@ -635,6 +649,7 @@ export function TaggedUploadFields({
+                       )}
+                     </>
+                   )}
++                  {starterReview?.state === "incomplete" && <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>The exact product identity could not be confirmed. Keep the starter category.</Text>}
+                   {starterReview?.state === "missing" && (
+                     <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>No exact catalog match was found. You can keep the starter category.</Text>
+                   )}
+@@ -645,7 +660,8 @@ export function TaggedUploadFields({
+                     <Pressable accessibilityRole="button" style={styles.option}
+                       accessibilityLabel={`Use catalog match: ${starterReview.product.name}`}
+                       onPress={(event) => {
+-                        if (!catalogActionCurrent() || requestedStarterScope !== starterScope) return;
++                        if (!catalogActionCurrent() || requestedStarterScope !== starterScope||currentStarterReceipt.current!==starterReceiptScope||!starterCheckActive) return;
++                        currentStarterReceipt.current=null;
+                         if (ownsWebFocus(event)) focusAfterChoice.current = "change-product";
+                         setRequestedStarterScope(undefined);
+                         onProduct(starterReview.product, false, selectedProduct);
+@@ -655,6 +671,7 @@ export function TaggedUploadFields({
+                   )}
+                   <Pressable accessibilityRole="button" style={styles.option} onPress={(event) => {
+                     const trigger = starterCheckControl.current;
++                    currentStarterReceipt.current=null;
+                     if (ownsWebFocus(event) && trigger instanceof HTMLElement && trigger.isConnected) trigger.focus();
+                     setRequestedStarterScope(undefined);
+                   }}>
+@@ -738,6 +755,7 @@ export function TaggedUploadFields({
+                   </Pressable>
+                 </>
+               )}
++              {choiceIdentityConcerns.map(concern=><Text key={concern.kind} accessibilityLiveRegion="polite" style={themedText(styles.hint)}>{concern.message}</Text>)}
+               {!!nameHandoff && !disabled && (
+                 <Pressable accessibilityRole="button" accessibilityLabel="Use typed product name without catalog link"
+                   accessibilityHint="Copies your typed search to the optional unverified product name. Does not publish."
+@@ -774,6 +792,7 @@ export function TaggedUploadFields({
+                     style={[styles.option, productKeys.active === index && styles.activeOption,entry.id!==null&&productRead.state==="loading"&&styles.pendingOption]}
+                     disabled={disabled||entry.id!==null&&productRead.state==="loading"} onPress={(event) => chooseProduct(entry, ownsWebFocus(event))}>
+                     <Text style={themedText(styles.optionText)}>{entry.name}{entry.model ? ` · ${entry.model}` : ""}</Text>
++                    {starterProductIdentityConcern(entry,selectedBrand)&&<Text style={themedText(styles.hint)}>{starterProductIdentityConcern(entry,selectedBrand)?.label}</Text>}
+                   </Pressable>
+                 ))}
+               </View>}
+diff --git a/docs/starter-named-identity-review.md b/docs/starter-named-identity-review.md
+new file mode 100644
+index 0000000..06161c3
+--- /dev/null
++++ b/docs/starter-named-identity-review.md
+@@ -0,0 +1,26 @@
++# Exact named-parent review, not model-only identity
++
++An independently completed catalog receipt can still be wrong for the
++selected product when a shorthand model is shared by several named families.
++Starter promotion now requires the exact literal named parent and its
++explicit model, if any. It preserves accents and marketed plus signs;
++case and ordinary separators may vary. A contradictory same-ID receipt,
++package variant, partial/capped result or model-only match never becomes a
++canonical tag. An explicit retry or session/selection change retires the
++old confirmation action.
++
++The checked-in source review identified six older starter identities that
++must remain unlinked pending source/identity review (two reciprocal Logitech
++Superlight 2 labels, three Logitech unverified codes, and the conflicting
++legacy Ray-Ban Meta slug). They remain selectable manual names. The form
++shows specific uncertainty, permits copying an exact typed name as unverified,
++and withholds the starter-to-canonical promotion shortcut. It does not merge
++or remove records. A creator can still choose an independently verified
++canonical row directly through the regular picker.
++Six distinct Apple/Dell shared-model parents instead show a warning to
++confirm the exact named size/family; an exact coherent named receipt can be
++explicitly selected.
++
++These changes are local reviewed evidence, not an assertion about live
++catalog rows. No price, variant, source link, automatic tag or external
++request is inferred. No deployment or device verification.
+diff --git a/lib/starterCatalogReview.ts b/lib/starterCatalogReview.ts
+index bb3ac2d..34fec1b 100644
+--- a/lib/starterCatalogReview.ts
++++ b/lib/starterCatalogReview.ts
+@@ -1,29 +1,35 @@
+-import { normalizeCatalogText } from "./catalogMatching.ts";
+-import type { UploadProduct } from "./uploadCatalog.ts";
++import { exactStarterIdentityText as key, starterProductIdentityConcern } from "./starterProductIdentityConcern.ts";
++import type { UploadBrand, UploadProduct } from "./uploadCatalog.ts";
+ 
+ export type StarterCatalogReview =
+   | { state: "incomplete" | "missing" | "multiple" }
+   | { state: "match"; product: UploadProduct };
+ 
+-const key = (value: string | null) => normalizeCatalogText(value?.normalize("NFKD").replace(/\p{M}/gu, ""));
+-
+ export function reviewStarterCatalogRows(
+   starter: UploadProduct,
+   rows: readonly UploadProduct[],
+   complete: boolean,
++  brand?: UploadBrand|null,
+ ): StarterCatalogReview {
+   // A partial index cannot rule out a second matching product. Keep the
+   // category-only choice until the creator gets a complete, unique result.
+-  if (!complete) return { state: "incomplete" };
++  if (!complete||starterProductIdentityConcern(starter,brand)?.blocksCatalogReview) return { state: "incomplete" };
+   const expectedName = key(starter.name);
+   const expectedModel = key(starter.model);
+-  const specificModel = expectedModel && expectedModel !== expectedName;
++
+   if (!expectedName || starter.id) return { state: "missing" };
+   const matches = new Map<string, UploadProduct>();
++  const seen = new Map<string, UploadProduct>();
+   for (const row of rows) {
+     if (!row.id) continue;
+-    if (expectedName !== key(row.name) && (!expectedModel || expectedModel !== key(row.model))) continue;
+-    if (specificModel && key(row.model) !== expectedModel) continue;
++    const prior=seen.get(row.id);
++    if(row.key!==row.id||row.barcodeVariant||(prior&&(prior.name!==row.name||prior.model!==row.model||prior.category!==row.category||prior.key!==row.key)))
++      return {state:"incomplete"};
++    seen.set(row.id,row);
++    // A model-only receipt is not the named parent (e.g. M2 can describe
++    // both 13- and 15-inch computers). Plus and accents are meaningful.
++    if (expectedName !== key(row.name)) continue;
++    if (expectedModel && key(row.model) !== expectedModel) continue;
+     // Ambiguity is calculated before consulting category. A missing or
+     // contradictory department must not let one of two exact names win.
+     matches.set(row.id, row);
+diff --git a/lib/starterProductIdentityConcern.ts b/lib/starterProductIdentityConcern.ts
+new file mode 100644
+index 0000000..6bd3a6c
+--- /dev/null
++++ b/lib/starterProductIdentityConcern.ts
+@@ -0,0 +1,44 @@
++import type {UploadBrand,UploadProduct} from "./uploadCatalog.ts";
++
++// Exact local source annotations. The older catalog rows remain separate
++// manual parent labels; no canonical IDs, package or variant are merged.
++type Kind="alias-overlap"|"legacy-generation"|"unverified-code"|"shared-model";
++type Entry={maker:string;name:string;model:string|null;kind:Kind};
++const reviewed:Readonly<Record<string,Entry>>=Object.freeze({
++ "logitech-g-pro-x-superlight-2":{maker:"logitech",name:"G Pro X Superlight 2",model:null,kind:"alias-overlap"},
++ "logitech-pro-x-superlight-2":{maker:"logitech",name:"PRO X Superlight 2",model:"PRO X Superlight 2",kind:"alias-overlap"},
++ "logitech-mx-master-3s":{maker:"logitech",name:"MX Master 3S",model:"910-005694",kind:"unverified-code"},
++ "logitech-mx-keys-mini":{maker:"logitech",name:"MX Keys Mini",model:"920-010720",kind:"unverified-code"},
++ "logitech-pop-keys":{maker:"logitech",name:"POP Keys",model:"920-011241",kind:"unverified-code"},
++ "meta-ray-ban-stories":{maker:"meta",name:"Ray-Ban Meta",model:"Ray-Ban Meta",kind:"legacy-generation"},
++ "apple-macbook-air-13-m2":{maker:"apple",name:"MacBook Air 13-inch (M2)",model:"M2",kind:"shared-model"},
++ "apple-macbook-air-15-m2":{maker:"apple",name:"MacBook Air 15-inch (M2)",model:"M2",kind:"shared-model"},
++ "apple-macbook-pro-14-m4":{maker:"apple",name:"MacBook Pro 14-inch (M4)",model:"M4",kind:"shared-model"},
++ "apple-macbook-pro-16-m4":{maker:"apple",name:"MacBook Pro 16-inch (M4)",model:"M4",kind:"shared-model"},
++ "dell-xps-14-9440":{maker:"dell",name:"XPS 14 9440",model:"9440",kind:"shared-model"},
++ "dell-latitude-9440-2-in-1":{maker:"dell",name:"Latitude 9440 2-in-1",model:"9440",kind:"shared-model"},
++});
++const messages={
++ "alias-overlap":{label:"Overlapping starter names",message:"Two older starter names appear to describe the same marketed family. Keep this name unlinked until the catalog identities are reviewed."},
++ "legacy-generation":{label:"Generation not verified",message:"This older starter does not establish a generation. Choose an exact generation if you know it, or keep this name unlinked."},
++ "unverified-code":{label:"Starter code not verified",message:"This older starter code has not been verified against the maker. Keep the name unlinked; do not assume a hardware model or package."},
++ "shared-model":{label:"Shared model code",message:"This model code is used by more than one named product. Confirm the exact product name and size or family before linking."},
++};
++export function starterProductIdentityConcern(product:UploadProduct|null,brand?:UploadBrand|null){
++ if(!product||product.id!==null||product.barcodeVariant||!Object.hasOwn(reviewed,product.key))return null;
++ const entry=reviewed[product.key];
++ if(product.name!==entry.name||product.model!==entry.model||product.category!=="electronics"||brand&&brand.slug!==entry.maker)
++  return {kind:"unverified-code" as const,blocksCatalogReview:true,label:"Starter identity not verified",message:"This older starter record needs a fresh identity review. Keep it unlinked."};
++ return {...messages[entry.kind],kind:entry.kind,blocksCatalogReview:entry.kind!=="shared-model"};
++}
++// Name equality for canonical identity is stricter than search/ranking.
++// Preserve accents and marketed plus marks; ordinary hyphen/space and
++// case differences do not imply a new identity.
++export function exactStarterIdentityText(value:string|null|undefined){
++ return (value??"").normalize("NFKC").toLowerCase().split("+").map(part=>part.replace(/[-_/]+/gu," ").replace(/[^\p{L}\p{M}\p{N}]+/gu," ").replace(/\s+/g," ").trim()).join("+");
++}
++export function explicitlyTypedConcern(search:string,brand:UploadBrand,choices:readonly UploadProduct[]){
++ const typed=exactStarterIdentityText(search);
++ return !!typed&&choices.some(row=>starterProductIdentityConcern(row,brand)?.blocksCatalogReview&&
++  (typed===exactStarterIdentityText(row.name)||typed===exactStarterIdentityText(brand.name+" "+row.name)));
++}
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index bff8ea4..8ae062c 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -403,6 +403,8 @@ const baseSuites = Object.freeze({
+   keychronPeripheralCreatorViewerSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"peripheral-keychron-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"peripheral-source"},
+   webkitRazerPeripheralCreatorViewerSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"peripheral-razer-off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   logitechPeripheralCreatorViewerSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"peripheral-logitech-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"peripheral-source"},
++  starterIdentityGuardChromium:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"maker-veto-starter-identity"},
++  webkitStarterIdentityGuardLegacy:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"maker-veto-starter-identity"},
+   webkitLogitechPeripheralCreatorViewerSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"peripheral-logitech-off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   metaAudioWearableCreatorViewerNoSource:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"meta-wearable-audio",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"peripheral-source"},
+   webkitMetaGen3WearableCreatorViewerNoSource:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"meta-wearable-gen3",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 08f40f5..d1e9fac 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -18730,6 +18730,60 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Red Bull","Red Bull Energy Drink",{id:null,category:"food-drink",saveAfterDiscovery:true});completeCreatorEndpoint(knownBrandMode);
+           console.log("Actual synthetic Red Bull: split competing brand blocks stale auto-fill, clean photo restores correct product and returning viewer saves.");return;
+         }
++        if(knownBrandMode==="maker-veto-starter-identity"){
++          const button=name=>page.getByRole("button",{name,exact:true});
++          const original=await labelBytes(["WEEKEND","PHOTO WALK"]);await pickPhoto(original,"fixture-starter-identity.png");
++          await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
++          const id=n=>"7c800000-0000-4000-8000-"+String(n).padStart(12,"0");
++          const apple={id:id(1),slug:"apple",name:"Apple"},logitech={id:id(2),slug:"logitech",name:"Logitech"};
++          const named="MacBook Air 13-inch (M2)",other="MacBook Air 15-inch (M2)",alias="macbook air 13 inch m2";
++          const row=(n,name)=>({id:id(n),brand_id:apple.id,name,model_number:"M2",catalog_subcategories:{catalog_categories:{slug:"electronics",name:"Electronics"}}});
++          let phase="pick",wrongReads=0,correctReads=0,logitechReads=0;
++          await page.route(u=>u.origin===origin&&u.pathname.startsWith("/rest/v1/catalog_"),r=>{
++            const u=new URL(r.request().url()),q=u.searchParams;
++            if(u.pathname==="/rest/v1/catalog_brands"){
++              const answer=[apple,logitech].filter(m=>q.get("slug")==="eq."+m.slug||(q.get("name")??"").toLowerCase().includes(m.name.toLowerCase()));
++              return r.fulfill({json:answer});
++            }
++            if(u.pathname==="/rest/v1/catalog_aliases"&&q.get("entity_type")==="eq.product"&&q.get("normalized_alias")==="eq."+alias&&phase!=="pick"){
++              return r.fulfill({json:[{entity_id:id(phase==="wrong"?3:4),entity_type:"product",normalized_alias:alias}]});
++            }
++            if(u.pathname==="/rest/v1/catalog_products"){
++              if(q.get("brand_id")==="eq."+logitech.id)logitechReads++;
++              if(q.get("brand_id")==="eq."+apple.id&&q.get("id")==="in.("+id(3)+")"&&phase==="wrong"){wrongReads++;return r.fulfill({json:[row(3,other)]});}
++              if(q.get("brand_id")==="eq."+apple.id&&q.get("id")==="in.("+id(4)+")"&&phase==="correct"){correctReads++;return r.fulfill({json:[row(4,named)]});}
++            }
++            return r.fulfill({json:[]});
++          });
++          await brand.fill("Apple");await button("Brand suggestion: Apple").press("Enter");
++          const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});
++          await search.fill(named);await button("Product suggestion: "+named+", M2").press("Enter");
++          await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
++          await visibleText("This model code is used by more than one named product. Confirm the exact product name and size or family before linking.").waitFor();
++          phase="wrong";await button("Check for an exact catalog match").press("Enter");
++          await visibleText("No exact catalog match was found. You can keep the starter category.").waitFor();
++          assert.equal(wrongReads,1);assert.equal(await button("Use catalog match: "+other).count(),0);
++          phase="correct";await button("Check for an exact catalog match again").press("Enter");
++          const matched=button("Use catalog match: "+named);await matched.waitFor();assert.equal(correctReads,1);
++          await matched.press("Enter");await visibleText("Electronics · Filled from the product").waitFor();
++          assert.equal(await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").count(),0);
++          phase="pick";await brand.fill("Logitech");await button("Brand suggestion: Logitech").press("Enter");
++          await search.fill("PRO X Superlight 2");
++          const ambiguous=button("Product suggestion: PRO X Superlight 2, PRO X Superlight 2");
++          await ambiguous.waitFor();await button("Use typed product name without catalog link").waitFor();
++          await ambiguous.press("Enter");await visibleText("Two older starter names appear to describe the same marketed family. Keep this name unlinked until the catalog identities are reviewed.").waitFor();
++          const before=logitechReads;
++          assert.equal(await button("Check for an exact catalog match").count(),0);
++          assert.equal(await button("Use catalog match: PRO X Superlight 2").count(),0);
++          assert.equal(await button("Add official product page").count(),0);
++          assert.equal(logitechReads,before);
++          await button("Change selected product").press("Enter");await search.fill("PRO X SUPERLIGHT 2 DEX");
++          await button("Product suggestion: PRO X SUPERLIGHT 2 DEX, PRO X SUPERLIGHT 2 DEX").press("Enter");
++          await button("Check for an exact catalog match").waitFor();
++          assert.equal(await visibleText("Two older starter names appear to describe the same marketed family. Keep this name unlinked until the catalog identities are reviewed.").count(),0);
++          assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);assert.equal(state.shopClicks+state.likeWrites+state.saveWrites,0);
++          assert.deepEqual(failures,[]);console.log("Exact named parent review rejected a same-model wrong-size alias, accepted the correct explicit name, and withheld promotion for an ambiguous legacy starter.");return;
++        }
+         if(knownBrandMode==="maker-veto-on"||knownBrandMode==="maker-veto-off"){
+           await page.evaluate(()=>{
+             globalThis.__syntheticMakerReads=[];const NativeWorker=globalThis.Worker;
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index 3bfea55..ebb7212 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1671,3 +1671,12 @@ test("private collection name search uses independent same-account overview and
+   assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);assert.equal(env.PENCHANT_SMOKE_COLLECTION_OVERVIEW,mode);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,webkit);assert.equal(env.PENCHANT_SMOKE_ACCOUNT_GATE,"1");
+  }
+ });
++
++test("starter named-identity guard runs both ranked Chromium and legacy WebKit without creator publish or external provider",()=>{
++ for(const [suite,rank,webkit] of [["starterIdentityGuardChromium","1",undefined],["webkitStarterIdentityGuardLegacy",undefined,"1"]]){
++  const env=environmentForCheck({SUPABASE_ACCESS_TOKEN:"not-for-tests",EXPO_PUBLIC_SUPABASE_URL:"not-for-tests"},suite);
++  assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);assert.equal(env.PENCHANT_SMOKE_KNOWN_PRINTED_BRAND,"maker-veto-starter-identity");
++  assert.equal(env.PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK,rank);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,webkit);assert.equal(env.PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL,"1");
++  assert.equal(env.PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY,undefined);assert.equal(env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES,undefined);
++ }
++});
+diff --git a/scripts/test-starter-catalog-review.mjs b/scripts/test-starter-catalog-review.mjs
+index c9c7840..5fc7036 100644
+--- a/scripts/test-starter-catalog-review.mjs
++++ b/scripts/test-starter-catalog-review.mjs
+@@ -27,3 +27,25 @@ test("a different department or a specific model mismatch does not get guessed",
+   const exact = row("exact", { model: "AB 123" });
+   assert.deepEqual(review(specific, [exact], true), { state: "match", product: exact });
+ });
++
++test("shared processor or chassis code cannot establish another named parent even with complete single-row receipt",()=>{
++ const apple={id:null,key:"apple-macbook-air-13-m2",name:"MacBook Air 13-inch (M2)",model:"M2",category:"electronics"};
++ const other=row("wrong",{name:"MacBook Air 15-inch (M2)",model:"M2",category:"electronics"});
++ const exact=row("correct",{name:"MacBook Air 13-inch (M2)",model:"M2",category:"electronics"});
++ assert.deepEqual(review(apple,[other],true),{state:"missing"});
++ assert.deepEqual(review(apple,[exact,other],true),{state:"match",product:exact});
++ assert.deepEqual(review(apple,[exact,row("other-exact",{...exact,id:"other-exact",key:"other-exact"})],true),{state:"multiple"});
++ const dell={...apple,key:"dell-xps-14-9440",name:"XPS 14 9440",model:"9440"};
++ assert.deepEqual(review(dell,[row("different",{name:"Latitude 9440 2-in-1",model:"9440",category:"electronics"})],true),{state:"missing"});
++});
++test("exact starter identity preserves marketed plus and accents and rejects a mismatching explicit model",()=>{
++ const plus={...seed,name:"B2+",model:"B2+",category:"electronics"};
++ assert.deepEqual(review(plus,[row("base",{name:"B2",model:"B2",category:"electronics"})],true),{state:"missing"});
++ assert.deepEqual(review(plus,[row("wrong-model",{name:"B2+",model:"B2",category:"electronics"})],true),{state:"missing"});
++ const exact=row("plus",{name:"B2 ＋",model:"B2＋",category:"electronics"});
++ assert.deepEqual(review(plus,[exact],true),{state:"match",product:exact});
++ assert.deepEqual(review({...seed,name:"Café",model:null},[row("plain",{name:"Cafe"})],true),{state:"missing"});
++ const sameId=[row("a"),row("a",{category:"electronics"})];
++ assert.deepEqual(review(seed,sameId,true),{state:"incomplete"});
++ assert.deepEqual(review(seed,[row("a",{barcodeVariant:{id:"fixture",name:"package"}})],true),{state:"incomplete"});
++});
+diff --git a/scripts/test-starter-product-identity-concern.mjs b/scripts/test-starter-product-identity-concern.mjs
+new file mode 100644
+index 0000000..fc6c1d8
+--- /dev/null
++++ b/scripts/test-starter-product-identity-concern.mjs
+@@ -0,0 +1,29 @@
++import {test} from "node:test";import assert from "node:assert/strict";
++import {starterProductIdentityConcern,explicitlyTypedConcern,exactStarterIdentityText} from "../lib/starterProductIdentityConcern.ts";
++import {reviewStarterCatalogRows} from "../lib/starterCatalogReview.ts";
++import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
++import {officialProductSource} from "../lib/officialProductSource.ts";
++const starter=key=>{const r=products.find(p=>p.slug===key);assert.ok(r);return {id:null,key:r.slug,name:r.name,model:r.model,category:r.category};};
++const brand=slug=>{const b=brands.find(r=>r.slug===slug);assert.ok(b);return {...b,id:null};};
++test("six exact unverified legacy identities retain manual labels and cannot be promoted through starter lookup",()=>{
++ const cases=[["logitech-g-pro-x-superlight-2","logitech","alias-overlap"],["logitech-pro-x-superlight-2","logitech","alias-overlap"],["logitech-mx-master-3s","logitech","unverified-code"],["logitech-mx-keys-mini","logitech","unverified-code"],["logitech-pop-keys","logitech","unverified-code"],["meta-ray-ban-stories","meta","legacy-generation"]];
++ for(const [slug,maker,kind] of cases){
++  const p=starter(slug),b=brand(maker),c=starterProductIdentityConcern(p,b);
++  assert.equal(c.kind,kind);assert.equal(c.blocksCatalogReview,true);assert.equal(officialProductSource(b,p),null);
++  const row={...p,id:"fixture",key:"fixture"};
++  assert.deepEqual(reviewStarterCatalogRows(p,[row],true,b),{state:"incomplete"});
++  assert.equal(starterProductIdentityConcern(row,b),null);
++  assert.ok(explicitlyTypedConcern(p.name,b,[p]));assert.ok(explicitlyTypedConcern(b.name+" "+p.name,b,[p]));assert.equal(explicitlyTypedConcern("partial",b,[p]),false);
++ }
++ for(const [slug,maker] of [["logitech-pro-x-superlight-2-dex","logitech"],["logitech-g915-tkl","logitech"],["meta-ray-ban-meta-gen-2","meta"]])assert.equal(starterProductIdentityConcern(starter(slug),brand(maker)),null);
++});
++test("shared model warning distinguishes legitimate named products, not a duplicate or blocked exact match",()=>{
++ for(const [slug,maker] of [["apple-macbook-air-13-m2","apple"],["apple-macbook-air-15-m2","apple"],["apple-macbook-pro-14-m4","apple"],["apple-macbook-pro-16-m4","apple"],["dell-xps-14-9440","dell"],["dell-latitude-9440-2-in-1","dell"]]){
++  const p=starter(slug),b=brand(maker),c=starterProductIdentityConcern(p,b);
++  assert.equal(c.kind,"shared-model");assert.equal(c.blocksCatalogReview,false);assert.equal(explicitlyTypedConcern(p.name,b,[p]),false);
++  const row={...p,id:"fixture",key:"fixture"};assert.equal(reviewStarterCatalogRows(p,[row],true,b).state,"match");
++ }
++ assert.notEqual(exactStarterIdentityText("B2+"),exactStarterIdentityText("B2"));
++ assert.notEqual(exactStarterIdentityText("Café"),exactStarterIdentityText("Cafe"));
++});

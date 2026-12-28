@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 269,
+    "name": "Verify exact named starter identity confirmation",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/starter-named-identity-review\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"280e96fb85746b95b20317fc26f99f4ff569810f\" and m[\"baseSource\"]==\"04e6b3f8f213e7a45b99d24a755cce69dbc05462\"\nassert m[\"baseOverlaySha256\"]==\"393ea779fe6a58b21d1bb55dc4519bc57a42d225c10ecf3d7b08ea759e19ebc7\"\nassert len(m[\"files\"])==9 and sha(patch)==m[\"patchSha256\"]==\"cfbfd51304d4b3d770b09caaeb0ce145335d29b35568e376c2defcc44254cad6\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact exact named starter identity confirmation overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "c36149376b450268e4ab45b425b7c118e10bffc2a577755f851698e329957465"
+  }
+]

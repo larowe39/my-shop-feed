@@ -1,0 +1,53 @@
+{
+  "sourceCommit": "280e96fb85746b95b20317fc26f99f4ff569810f",
+  "baseSource": "04e6b3f8f213e7a45b99d24a755cce69dbc05462",
+  "baseOverlaySha256": "393ea779fe6a58b21d1bb55dc4519bc57a42d225c10ecf3d7b08ea759e19ebc7",
+  "patchSha256": "cfbfd51304d4b3d770b09caaeb0ce145335d29b35568e376c2defcc44254cad6",
+  "files": [
+    {
+      "path": "components/TaggedUploadFields.tsx",
+      "beforeSha256": "6b75e37ffb1ddd1eff6abb4dbaf564257bf875b135700b4cb49b9e6124cff278",
+      "afterSha256": "0d8b6f9d5b7612e5887a0a1c8c5300d0a63d85e0458882379193daea75b007f1"
+    },
+    {
+      "path": "docs/starter-named-identity-review.md",
+      "beforeSha256": null,
+      "afterSha256": "e5171a55e290a8bdc82c395a6b234161d7301ef865159b94f8637161ac50bf28"
+    },
+    {
+      "path": "lib/starterCatalogReview.ts",
+      "beforeSha256": "2383086eb9669e9a93344f4fbb3ec1eb24f168d27a087742f30eb88877f35a10",
+      "afterSha256": "c3472d22a06e88d4d27a5f5c9e9846a4ce8cfef5fbd6f93edf0df6ac596313e4"
+    },
+    {
+      "path": "lib/starterProductIdentityConcern.ts",
+      "beforeSha256": null,
+      "afterSha256": "0d36a3faaa9c128c2bf055d457494ac6473ed294bbb12e24c0d70b6987e7dd58"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "07dea8d2eacb05ce60195f6106abefb55451683699555bb0e8760fa774e6edf1",
+      "afterSha256": "931b73f7db3ec101bcd21543d6a4b79023c77c120f064a8050a286440db74ea9"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "37ba10be0538a25f8d0eed91eaffbc1a6592c1a0b2f6985c2ae1dd48c87a0c6e",
+      "afterSha256": "e1d4dbf456e4cc627aa08c61ae5ad1c16deaf9427e392f6e818b1ccad844e4b1"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "2bc87e2e3a242067a9cc29e914f78ffccbde269c6b5eeaf792cd2de790570588",
+      "afterSha256": "99144f4c2f3564e0c1fe78b83c8ac5af4222b71a8094861d6ead0676be371904"
+    },
+    {
+      "path": "scripts/test-starter-catalog-review.mjs",
+      "beforeSha256": "d4d176e1a015881e337a4e1c814ffed7ef28cacecdf9048a6ef7ddc1f9b9069c",
+      "afterSha256": "a4817ed8f55e5798dd105ea15a9be0ea97d71773f828ecc4f65df171fd8fdd86"
+    },
+    {
+      "path": "scripts/test-starter-product-identity-concern.mjs",
+      "beforeSha256": null,
+      "afterSha256": "d62d817a72daae570906d1ae4caff047604a60049ca6c8aeced8cacc3fa024ca"
+    }
+  ]
+}
