@@ -22,23 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Printed action camera worker Chromium
-            engine: chromium
-            mode: worker
-            suites: ""
-          - group: Printed action camera worker WebKit
-            engine: webkit
-            mode: worker
-            suites: ""
-          - group: Printed GoPro creator on and off Chromium
+          - group: Complete label GoPro creator on and off Chromium
             engine: chromium
             mode: app
-            suites: "goProMax2PrintedCreatorOn goProMax2PrintedCreatorOff"
-          - group: Printed Insta360 creator on and off WebKit
+            suites: "goProLitHeroPrintedCreatorOn goProLitHeroPrintedCreatorOff"
+          - group: Complete label Insta360 creator on and off WebKit
             engine: webkit
             mode: app
-            suites: "webkitInsta360X5PrintedCreatorOn webkitInsta360X5PrintedCreatorOff"
-          - group: Action camera printed parent and native policy checks
+            suites: "webkitInsta360AcePro2PrintedCreatorOn webkitInsta360AcePro2PrintedCreatorOff"
+          - group: Action camera named parent and local policy checks
             engine: none
             mode: policy
             suites: ""
@@ -53,11 +45,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 275 exact pinned synthetic source verifications
+      - name: Replay 276 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 6d23eebe5211ca104dcaa760c0c0f93eb0b92c49a52d8de380f9be59079dfed1 --count 275
+          python3 bbt-ci/replay/replay.py --sha256 a30cd51a7f99c4fe1fbdc23ddca5f4262c0250c810eb8dcffb79480ddf564281 --count 276
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"

@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "7a201961887eceef3292e5c2207a12e9bce5c2d8",
+  "baseSource": "bc5cdea21011d04a88b370f5730b02e4f803c169",
+  "baseOverlaySha256": "2f062bb856cedd22175921788e1e53b2a9ecd5f2d4a1bd9cb6ca0ed0794ec044",
+  "patchSha256": "055c0351fb81dc7cbc5a25f2e29b79a71105971408ab07683ac94cb08cc88baf",
+  "files": [
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "2d9bd669beb236982d31ab0875014468ed5bcda727e520d9a39f53f382a6cc63",
+      "afterSha256": "b6a1b7f404fa0ff17ec4ebbee6404aee702da76b7854b2c95949fa100903d280"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "0278d44d2d37b9bcee0a820c8370ecea49104b4378887af66374e2a6ab273c74",
+      "afterSha256": "08b0f5547233378daffd2447108564dcf15ef301148c4d0b04f637e32032a5d4"
+    },
+    {
+      "path": "scripts/test-reviewed-action-camera-printed-parent.mjs",
+      "beforeSha256": "3add62c85a1cafc494e5f59586b2ee6f53ad7f87a07c484d6a50e912b4892ea7",
+      "afterSha256": "5a48fe31a92134609691a60b4dccdd8f8107bc2becd68263d3d439723287e970"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 9caf4c2..dca2441 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -406,10 +406,10 @@ const baseSuites = Object.freeze({
+   starterIdentityGuardChromium:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"maker-veto-starter-identity"},
+   webkitStarterIdentityGuardLegacy:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"maker-veto-starter-identity"},
+   webkitLogitechPeripheralCreatorViewerSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"peripheral-logitech-off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+-  goProMax2PrintedCreatorOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"action-camera-printed-gopro-on"},
+-  goProMax2PrintedCreatorOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"action-camera-printed-gopro-off"},
+-  webkitInsta360X5PrintedCreatorOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"action-camera-printed-insta360-on",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+-  webkitInsta360X5PrintedCreatorOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"action-camera-printed-insta360-off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  goProLitHeroPrintedCreatorOn:{PENCHANT_SMOKE_WEAK_REVIEWED_LABEL_DIAGNOSTIC:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"action-camera-printed-gopro-on"},
++  goProLitHeroPrintedCreatorOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"action-camera-printed-gopro-off"},
++  webkitInsta360AcePro2PrintedCreatorOn:{PENCHANT_SMOKE_WEAK_REVIEWED_LABEL_DIAGNOSTIC:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"action-camera-printed-insta360-on",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  webkitInsta360AcePro2PrintedCreatorOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"action-camera-printed-insta360-off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   goProMax2CreatorViewerOfficialSource:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"action-camera-gopro-max2-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"peripheral-source"},
+   webkitInsta360X5CreatorViewerOfficialSource:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"action-camera-insta360-x5-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"peripheral-source",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   goProMax2CreatorViewerNoSource:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"action-camera-gopro-max2"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index e4209df..cf71315 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -19510,7 +19510,7 @@ test(discoveryPhotoRecovery
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
+         if(["action-camera-printed-gopro-on","action-camera-printed-gopro-off","action-camera-printed-insta360-on","action-camera-printed-insta360-off"].includes(knownBrandMode)){
+-          const on=knownBrandMode.endsWith("-on"),gp=knownBrandMode.includes("gopro"),maker=gp?"GoPro":"Insta360",model=gp?"MAX2":"X5";
++          const on=knownBrandMode.endsWith("-on"),gp=knownBrandMode.includes("gopro"),maker=gp?"GoPro":"Insta360",model=gp?"LIT HERO":"Ace Pro 2",shortModel=gp?"MAX2":"X5";
+           const button=name=>page.getByRole("button",{name,exact:true}),denied=visibleText("No supported product label was recognized. Your photo and caption are unchanged.");
+           const raster=async lines=>Buffer.from(await page.evaluate(lines=>{
+             const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";
+@@ -19518,8 +19518,22 @@ test(discoveryPhotoRecovery
+             return c.toDataURL("image/png").split(",")[1];
+           },lines),"base64");
+           await pickPhoto(await raster([maker.toUpperCase()+" "+(gp?"MAX":"X5 KIT")]),"fixture-ambiguous-action-camera.png");await denied.waitFor();assert.equal(await button("Use label suggestion").count(),0);
++          // Short exact product labels were observed at subthreshold OCR confidence in the real worker.
++          // A browser that reads them more clearly may offer a manual choice, but never autofill.
++          const weak=await raster([maker.toUpperCase()+" "+shortModel]);
++          await pickPhoto(weak,"fixture-short-action-camera.png");
++          await visibleText("Reading the selected label on this device…").waitFor();
++          const shortProposal=visibleText("Suggested from the label: "+shortModel+" · Electronics. Exact printed action camera name; confirm the camera. No kit, accessories, variant or link is inferred.");
++          if(on){
++            await denied.or(shortProposal).first().waitFor();
++            const visibleProposal=await shortProposal.isVisible();
++            assert.equal(await button("Use label suggestion").count(),visibleProposal?1:0);
++          }else{await denied.waitFor();assert.equal(await button("Use label suggestion").count(),0);}
++          assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
++          // The independently read one-line LIT HERO and ACE PRO 2 fixtures were each .94 in both engines.
+           const original=await raster([maker.toUpperCase()+" "+model.toUpperCase()]);
+           await pickPhoto(original,"fixture-complete-action-camera.png");
++          await visibleText("Reading the selected label on this device…").waitFor();
+           if(on){
+             await visibleText("Suggested from the label: "+model+" · Electronics. Exact printed action camera name; confirm the camera. No kit, accessories, variant or link is inferred.").waitFor();
+             assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
+diff --git a/scripts/test-reviewed-action-camera-printed-parent.mjs b/scripts/test-reviewed-action-camera-printed-parent.mjs
+index 093f44b..bfdceb1 100644
+--- a/scripts/test-reviewed-action-camera-printed-parent.mjs
++++ b/scripts/test-reviewed-action-camera-printed-parent.mjs
+@@ -35,9 +35,9 @@ test("independent feature gates manual Web and injected native proposal, no auto
+ 
+ test("actual creator fixtures independently select flag on/off and exact end-to-end path",async()=>{
+  const {requiredCreatorJourneyEndpoint}=await import("./fixtures/canonical-mode-routing.mjs"),{environmentForCheck}=await import("./pilot-regressions.mjs");
+- for(const [suite,mode,w] of [["goProMax2PrintedCreatorOn","action-camera-printed-gopro-on",undefined],["goProMax2PrintedCreatorOff","action-camera-printed-gopro-off",undefined],["webkitInsta360X5PrintedCreatorOn","action-camera-printed-insta360-on","1"],["webkitInsta360X5PrintedCreatorOff","action-camera-printed-insta360-off","1"]]){
++ for(const [suite,mode,w] of [["goProLitHeroPrintedCreatorOn","action-camera-printed-gopro-on",undefined],["goProLitHeroPrintedCreatorOff","action-camera-printed-gopro-off",undefined],["webkitInsta360AcePro2PrintedCreatorOn","action-camera-printed-insta360-on","1"],["webkitInsta360AcePro2PrintedCreatorOff","action-camera-printed-insta360-off","1"]]){
+   const env=environmentForCheck({SUPABASE_ACCESS_TOKEN:"fixture-forbidden"},suite);assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);
+-  assert.equal(env.PENCHANT_SMOKE_KNOWN_PRINTED_BRAND,mode);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,w);
++  assert.equal(env.PENCHANT_SMOKE_KNOWN_PRINTED_BRAND,mode);assert.equal(env.PENCHANT_SMOKE_WEAK_REVIEWED_LABEL_DIAGNOSTIC,mode.endsWith("-on")?"on":undefined);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,w);
+   assert.equal(env.PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY,"1");assert.equal(env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES,undefined);
+   assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode:mode}),mode);
+  }

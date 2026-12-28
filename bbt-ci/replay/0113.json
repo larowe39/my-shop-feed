@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 276,
+    "name": "Verify complete manual action camera creator evidence",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/action-camera-printed-review-evidence\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"7a201961887eceef3292e5c2207a12e9bce5c2d8\" and m[\"baseSource\"]==\"bc5cdea21011d04a88b370f5730b02e4f803c169\"\nassert m[\"baseOverlaySha256\"]==\"2f062bb856cedd22175921788e1e53b2a9ecd5f2d4a1bd9cb6ca0ed0794ec044\"\nassert len(m[\"files\"])==3 and sha(patch)==m[\"patchSha256\"]==\"055c0351fb81dc7cbc5a25f2e29b79a71105971408ab07683ac94cb08cc88baf\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact complete manual action camera creator evidence overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "5d9139db2df4e831196f6a50310d1568358f25b79ac935c58f487983e3bd8216"
+  }
+]
