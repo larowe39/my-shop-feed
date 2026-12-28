@@ -22,27 +22,91 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: AS Colour exact optional style Chromium
+          - group: Dell exact monitor source on chromium
             engine: chromium
             mode: app
-            suites: "reviewedASColourStyleSourceOn"
-          - group: AS Colour exact optional style WebKit
-            engine: webkit
-            mode: app
-            suites: "webkitASColourStyleSourceOn"
-          - group: AS Colour optional source off Chromium
+            suites: "monitorDellSourceOn"
+          - group: Dell exact monitor source off chromium
             engine: chromium
             mode: app
-            suites: "reviewedASColourStyleSourceOff"
-          - group: AS Colour optional source off WebKit
+            suites: "monitorDellSourceOff"
+          - group: Dell exact monitor source on webkit
             engine: webkit
             mode: app
-            suites: "webkitASColourStyleSourceOff"
-          - group: Exact AS Colour source and prioritized reference gap policies
+            suites: "webkitMonitorDellSourceOn"
+          - group: Dell exact monitor source off webkit
+            engine: webkit
+            mode: app
+            suites: "webkitMonitorDellSourceOff"
+          - group: Benq exact monitor source on chromium
+            engine: chromium
+            mode: app
+            suites: "monitorBenqSourceOn"
+          - group: Benq exact monitor source off chromium
+            engine: chromium
+            mode: app
+            suites: "monitorBenqSourceOff"
+          - group: Benq exact monitor source on webkit
+            engine: webkit
+            mode: app
+            suites: "webkitMonitorBenqSourceOn"
+          - group: Benq exact monitor source off webkit
+            engine: webkit
+            mode: app
+            suites: "webkitMonitorBenqSourceOff"
+          - group: BenqGaming exact monitor source on chromium
+            engine: chromium
+            mode: app
+            suites: "monitorBenqGamingSourceOn"
+          - group: BenqGaming exact monitor source off chromium
+            engine: chromium
+            mode: app
+            suites: "monitorBenqGamingSourceOff"
+          - group: BenqGaming exact monitor source on webkit
+            engine: webkit
+            mode: app
+            suites: "webkitMonitorBenqGamingSourceOn"
+          - group: BenqGaming exact monitor source off webkit
+            engine: webkit
+            mode: app
+            suites: "webkitMonitorBenqGamingSourceOff"
+          - group: Viewsonic exact monitor source on chromium
+            engine: chromium
+            mode: app
+            suites: "monitorViewsonicSourceOn"
+          - group: Viewsonic exact monitor source off chromium
+            engine: chromium
+            mode: app
+            suites: "monitorViewsonicSourceOff"
+          - group: Viewsonic exact monitor source on webkit
+            engine: webkit
+            mode: app
+            suites: "webkitMonitorViewsonicSourceOn"
+          - group: Viewsonic exact monitor source off webkit
+            engine: webkit
+            mode: app
+            suites: "webkitMonitorViewsonicSourceOff"
+          - group: ViewsonicOffice exact monitor source on chromium
+            engine: chromium
+            mode: app
+            suites: "monitorViewsonicOfficeSourceOn"
+          - group: ViewsonicOffice exact monitor source off chromium
+            engine: chromium
+            mode: app
+            suites: "monitorViewsonicOfficeSourceOff"
+          - group: ViewsonicOffice exact monitor source on webkit
+            engine: webkit
+            mode: app
+            suites: "webkitMonitorViewsonicOfficeSourceOn"
+          - group: ViewsonicOffice exact monitor source off webkit
+            engine: webkit
+            mode: app
+            suites: "webkitMonitorViewsonicOfficeSourceOff"
+          - group: Exact monitor source policies and reference coverage
             engine: none
             mode: policy
             suites: ""
-          - group: Paired native AS Colour source consuming paths
+          - group: Paired native monitor source consuming paths
             engine: none
             mode: native
             suites: ""
@@ -53,11 +117,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 345 exact pinned synthetic source verifications
+      - name: Replay 346 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 4b73aaf17857635438fd91ef8059624485a5574cdecb7d8e2934a25d52272d04 --count 345
+          python3 bbt-ci/replay/replay.py --sha256 b8050878b271bc4224c9c20599226e27152bf19183bfe3e04da955c48ee8e87a --count 346
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -74,12 +138,12 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact AS Colour style reference and prioritized coverage audit
+      - name: Verify exact monitor model reference and prioritized coverage audit
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm run catalog:test
-          node --test scripts/test-official-product-source.mjs scripts/test-wiha-optional-source.mjs scripts/test-barbour-optional-source.mjs scripts/test-television-optional-source.mjs scripts/test-as-colour-optional-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
+          node --test scripts/test-official-product-source.mjs scripts/test-wiha-optional-source.mjs scripts/test-barbour-optional-source.mjs scripts/test-television-optional-source.mjs scripts/test-as-colour-optional-source.mjs scripts/test-monitor-optional-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
           npx --no-install tsc --noEmit
       - name: Verify printed and typed creator to viewer on actual app
         if: matrix.mode == 'app'

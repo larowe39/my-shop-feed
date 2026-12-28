@@ -1,0 +1,88 @@
+{
+  "sourceCommit": "b60e174bf7350a314938224208fce57fc38ebe84",
+  "baseSource": "07c600b9f1c40dca561e872b49c993278b0c27ae",
+  "baseOverlaySha256": "5082ebe942e602a6902356dba8ad6637e71ff9dadc7f8f108c42e80b3305b231",
+  "patchSha256": "456239e4688b08b5e02957980b4cf9963fadbfd802a2494cc8f1682cd004d029",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "08913fb3abba40d36a76fae7a24568ee38ce00a8e54b5cc5ac845899a2cf0acc",
+      "afterSha256": "e7cafc39b8ef04454b4551fc5df429dc810e2fbb87faf3ab15444b9b16a6d33b"
+    },
+    {
+      "path": "docs/private-monitor-reference-review.md",
+      "beforeSha256": null,
+      "afterSha256": "e27106f43bd7a10fb93c5f37eae0b620df299ed52afb306144bb51aace53c79f"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "4d8e6ac99e5ee796a5bdfcc946fbe37825ad0e42ec33692bba9f5f16410301ec",
+      "afterSha256": "0fcf05ea0504ea3e7d39c3e0c16946a1e6953e51e82819f403fa9af7edc10298"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "06c10e3dc3660c00dc2a3795e58a8a9573cd56a0ae74ce9663419754458a9189",
+      "afterSha256": "98a0b4e5314f3d044fb678f3a04e4abd8a9db29c4102009afbb9f136cbc6a125"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "3143f1beb72440982fb706668b941bc192eadcf601d37e548a08e4efc44e0645",
+      "afterSha256": "d83db965025f99f6951bd5948e91224f53e6f5c738adb62112a2de8907aead1c"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "eb1af1340217371f8a2e80d8660736b1c9275559e25259fa4a60f02fbfaf23c2",
+      "afterSha256": "76f7e054c1abd8e76403ae08fcfacab36cfa344674364aa4d034a44c519584fc"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "9f5fbd456dcfc894b9615773ea7cbfa6f0c1f27e21ad0788875dbb472b8803bc",
+      "afterSha256": "18b667d61114b294a6c726a762b7b5a295bf9ea2ee8968c0a88738a5df587054"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "f187373ca160096e42708d16c04d8924046cd1d3814d40a67df83d3fecae1c51",
+      "afterSha256": "3b2d3eede5c775c6bf4824cbead4ff62add03f33cb10bf70601a0ca6baa16fa5"
+    },
+    {
+      "path": "scripts/report-official-reference-coverage.mjs",
+      "beforeSha256": "1d3513ff4ae9251798f9da8bbac07d661a2a210bfced124359fcd7b019bb71bc",
+      "afterSha256": "6a66f8121e77a14228a1513e379abd4b86306a79a27281a7aa968777491abb6c"
+    },
+    {
+      "path": "scripts/test-assess-pilot-flag-plan.mjs",
+      "beforeSha256": "7d52de1c89664b9abc528c2b46e76e6174924062540c9aa09d15c66c4f3f4c6a",
+      "afterSha256": "8052f417669682892310ad62bac263dd0cf62892703e284db4de9a68c2d1ec3d"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "b05e765c57340904952941d97f96f7be9df74ec8fe95f46de0191fc7ab77aa9e",
+      "afterSha256": "d7f4d669f6bc6809f9851e4fadcf9df9050022cb94cd7358ad395d53145de9ab"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "142e24b811319f2aef55cdddd48ca1529c35d0550fc2e1d6ef75dc0514a87d5a",
+      "afterSha256": "316d0468f59d62001534671e969b6ac8945da9a07dbd37143c8a84f8dc0fa99e"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "6d81d60ff37b7ee61da7384ba85a155b91d29f0ba77a7a8b8a40cef2b6f97007",
+      "afterSha256": "0e481131bf22210a9e4c78779494594db10e27280f05fadf1cd02307632addd1"
+    },
+    {
+      "path": "scripts/test-monitor-optional-source.mjs",
+      "beforeSha256": null,
+      "afterSha256": "e426402d17fd47e8e5b8d64d2010e916bcc6da303c2e7ec47866156666288916"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "9dfc6b00979c1c38f1bd6348281f97cff0607c555ea7c172f2fcc2e09b372287",
+      "afterSha256": "ef2e5c11701094b8152b50fea57255d221152273e8cef33ed4a81827bc647989"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "d766b3583d500f20de223a22b1f5d54954b524d20c19a98fe2f1e179987bcdf7",
+      "afterSha256": "2654982e10d0fae931816d210c6f8afc301a15065a952616b9f2145eaa15c7a6"
+    }
+  ]
+}

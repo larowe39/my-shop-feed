@@ -1,0 +1,512 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index 950f0686..0d24564c 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -1,5 +1,5 @@
+ import {REVIEWED_STARTER_CLOTHING_DETAILS,reviewedStarterClothingDetails,currentClothingDraft,clothingDetailsOfferLabel,createStarterClothingChoiceFence} from "../../lib/reviewedFashionStarterDetails";
+-import {OFFICIAL_PRODUCT_SOURCE,officialProductSource,reviewedCarharttDetroitParentSource,reviewedBarbourColorParentSource,reviewedASColourStyleSource,reviewedTelevisionModelSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedGamingParentSource,reviewedPrinterParentSource,reviewedPianoParentSource,reviewedGuitarParentSource,reviewedMirrorlessParentSource,reviewedActionCameraParentSource,reviewedWorkshopStorageParentSource,reviewedCyclingParentSource,reviewedTentParentSource,reviewedSourceWarningNeeded,nextAcceptedOfficialSource,createOfficialSourceChoiceFence} from "../../lib/officialProductSource";
++import {OFFICIAL_PRODUCT_SOURCE,officialProductSource,reviewedCarharttDetroitParentSource,reviewedBarbourColorParentSource,reviewedASColourStyleSource,reviewedTelevisionModelSource,reviewedMonitorModelSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedGamingParentSource,reviewedPrinterParentSource,reviewedPianoParentSource,reviewedGuitarParentSource,reviewedMirrorlessParentSource,reviewedActionCameraParentSource,reviewedWorkshopStorageParentSource,reviewedCyclingParentSource,reviewedTentParentSource,reviewedSourceWarningNeeded,nextAcceptedOfficialSource,createOfficialSourceChoiceFence} from "../../lib/officialProductSource";
+ import {LEDGER_UPLOAD_DIAGNOSTIC,formatStagingUploadDetails,type SafeStagingUploadDetails} from "../../lib/uploadDiagnosticLedger";
+ import { useAppearanceStyles } from "../../hooks/PenchantAppearance";
+ import {PRINTED_EXACT_CATALOG_REVIEW} from "../../lib/printedExactCatalogReview";
+@@ -2067,6 +2067,8 @@ function SignedInUpload() {
+                   <Text style={themedText(styles.captionHint)}>Official page for the selected garment and color. Choose the correct size and fit yourself.</Text>}
+                 {officialSource&&(reviewedLLBeanParentSource(officialSource)||reviewedREICoopParentSource(officialSource))&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official garment style page only. The maker may show a default color or size; your photo does not establish either.</Text>}
++                {officialSource&&reviewedMonitorModelSource(officialSource)&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
++                  <Text style={themedText(styles.captionHint)}>Official page for the selected monitor model. Confirm the model yourself; a photo does not establish device identity, condition or accessories.</Text>}
+                 {officialSource&&reviewedTelevisionModelSource(officialSource)&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official page for the selected television model. Confirm the model yourself; a photo does not establish device identity, condition or accessories.</Text>}
+                 {officialSource&&reviewedGamingParentSource(officialSource)&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+diff --git a/docs/private-monitor-reference-review.md b/docs/private-monitor-reference-review.md
+new file mode 100644
+index 00000000..50ae7806
+--- /dev/null
++++ b/docs/private-monitor-reference-review.md
+@@ -0,0 +1,3 @@
++# Private exact monitor model optional reference
++
++Fourteen existing exact catalog model parents have direct manufacturer US page evidence reviewed again: Dell U2723QE, U3223QE, U4025QW, U3423WE; BenQ EX3210U, EX2710U, EX270QM, PD3220U, PD2705U; ViewSonic XG270QG, XG321UG, VP3268a-4K, VP2756-4K, VX2776-4K-MHD. Separate default-off flag plus optional source gate. Only creator-chosen exact model may be offered; manual source stays until an explicit change. No device identity, pricing, inventory, bundle, checkout or purchase claim. Existing support or family metadata is not approved as a direct offer. Actual fixture uses synthetic unmarked display photo, explicit manually named model, wrong maker check, add and stale replacement, returning viewer Save/reload and deliberate intercepted reference attempt. Physical device and commercial outcomes not established.
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index 035bef81..d112e03a 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -13,6 +13,7 @@ export const WIHA_OFFICIAL_SOURCE_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_WIHA_O
+ export const BARBOUR_OFFICIAL_SOURCE_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_BARBOUR_OFFICIAL_SOURCE_REVIEW==="1";
+ export const TELEVISION_OFFICIAL_SOURCE_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_TELEVISION_OFFICIAL_SOURCE_REVIEW==="1";
+ export const AS_COLOUR_OFFICIAL_SOURCE_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_AS_COLOUR_OFFICIAL_SOURCE_REVIEW==="1";
++export const MONITOR_OFFICIAL_SOURCE_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_MONITOR_OFFICIAL_SOURCE_REVIEW==="1";
+ type Row=(typeof rows)[number];
+ // Independently reviewed parent-only manufacturer paths; not an inferred URL.
+ const foodPages:Readonly<Record<string,readonly [string,string]>>=Object.freeze({
+@@ -771,6 +772,23 @@ const asColourStylePages:Readonly<Record<string,readonly [string,string]>>=Objec
+  "as-colour-womens-relax-track-pants-4932":["4932","https://ascolour.com/wos-relax-track-pants-4932/"],
+ });
+ export function reviewedASColourStyleSource(url:string){return Object.values(asColourStylePages).some(row=>row[1]===url);}
++const monitorModelPages:Readonly<Record<string,readonly [string,string,string]>>=Object.freeze({
++ "benq-mobiuz-ex3210u":["benq","EX3210U","https://www.benq.com/en-us/monitor/gaming/ex3210u.html"],
++ "benq-mobiuz-ex2710u":["benq","EX2710U","https://www.benq.com/en-us/monitor/gaming/ex2710u.html"],
++ "benq-mobiuz-ex270qm":["benq","EX270QM","https://www.benq.com/en-us/monitor/gaming/ex270qm.html"],
++ "benq-pd3220u":["benq","PD3220U","https://www.benq.com/en-us/monitor/creative-pro/pd3220u.html"],
++ "benq-pd2705u":["benq","PD2705U","https://www.benq.com/en-us/monitor/creative-pro/pd2705u.html"],
++ "dell-ultrasharp-u2723qe":["dell","U2723QE","https://www.dell.com/en-us/shop/dell-ultrasharp-27-4k-usb-c-hub-monitor-u2723qe/apd/210-bdpf/monitors-monitor-accessories/"],
++ "dell-ultrasharp-u3223qe":["dell","U3223QE","https://www.dell.com/en-us/shop/dell-ultrasharp-32-4k-usb-c-hub-monitor-u3223qe/apd/210-bdph/monitors-monitor-accessories"],
++ "dell-ultrasharp-u4025qw":["dell","U4025QW","https://www.dell.com/en-us/shop/monitors/apd/dell-ultrasharp-40-curved-thunderbolt-hub-monitor-u4025qw/u4025qw_monitor/-"],
++ "dell-ultrasharp-u3423we":["dell","U3423WE","https://www.dell.com/en-us/shop/dell-ultrasharp-34-curved-usb-c-hub-monitor-u3423we/apd/210-bfou/monitors-monitor-accessories"],
++ "viewsonic-elite-xg270qg":["viewsonic","XG270QG","https://www.viewsonic.com/us/xg270qg-27-elite-1440p-1ms-165hz-ips-g-sync-gaming-monitor-with-ips-nano-color.html"],
++ "viewsonic-elite-xg321ug":["viewsonic","XG321UG","https://www.viewsonic.com/us/xg321ug-32-4k-uhd-144hz-ips-g-sync-gaming-monitor-with-mini-led-hdr1400-nvidia-reflex-and-99-adobergb.html"],
++ "viewsonic-vp3268a-4k":["viewsonic","VP3268a-4K","https://www.viewsonic.com/us/products/monitors/4kuhd-monitors/vp3268a-4k-32-colorprotm-4k-uhd-ips-monitor-with-90w-usb-c-rj45-srgb-and-hdr10.html"],
++ "viewsonic-vp2756-4k":["viewsonic","VP2756-4K","https://www.viewsonic.com/us/products/monitors/home-and-office/vp2756-4k-27-colorprotm-4k-uhd-ips-monitor-with-60w-usb-c-srgb-and-pantone-validated.html"],
++ "viewsonic-vx2776-4k-mhd":["viewsonic","VX2776-4K-MHD","https://www.viewsonic.com/us/products/monitors/vx2776-4k-mhd-27-4k-uhd-thin-bezel-ips-monitor-with-hdmi-and-displayport.html"],
++});
++export function reviewedMonitorModelSource(url:string){return Object.values(monitorModelPages).some(row=>row[2]===url);}
+ function verifiedUrl(row:Row):string|null{
+  const url=resolveStoreLink(row.url);
+  if(!url||url.protocol!=="https:"||url.search||url.hash||url.port||url.href!==row.url)return null;
+@@ -839,6 +857,7 @@ function verifiedUrl(row:Row):string|null{
+   if(row.brand==="oxo"){const exact=reviewedOxoSkuPaths[row.key];return exact&&row.model===exact[0]&&host==="www.oxo.com"&&url.pathname===exact[1]?row.url:null;}
+   const ref=reviewedHomeKitchenPages[row.key];return ref&&host===ref[0]&&url.pathname===ref[1]&&(!["all-clad","lodge-cast-iron","keurig","baratza","cuisinart","hario","bialetti","hydro-flask","nalgene"].includes(row.brand)||row.model===null)?row.url:null;
+  }
++ if(row.category==="electronics"&&Object.hasOwn(monitorModelPages,row.key)){const exact=monitorModelPages[row.key];return exact[0]===row.brand&&exact[1]===row.model&&exact[2]===url.href?row.url:null;}
+  if(row.category==="electronics"&&Object.hasOwn(tvModelPages,row.key)){const exact=tvModelPages[row.key];return exact[0]===row.brand&&exact[1]===row.model&&exact[2]===url.href?row.url:null;}
+  if(row.category==="electronics"&&["keychron","razer","logitech"].includes(row.brand)){
+   const exact=reviewedDesktopPeripheralPages[row.key];return exact&&exact[0]===row.brand&&exact[1]===row.model&&exact[2]===url.href?row.url:null;
+@@ -896,6 +915,7 @@ function verifiedUrl(row:Row):string|null{
+ export function officialProductSource(brand:UploadBrand|null,product:UploadProduct|null){
+  if(!brand||!product||product.barcodeVariant)return null;
+  if(brand.slug==="wiha"&&(!WIHA_OFFICIAL_SOURCE_REVIEW||brand.id!==null||product.id!==null))return null;
++ if(["dell","benq","viewsonic"].includes(brand.slug)&&(!MONITOR_OFFICIAL_SOURCE_REVIEW||brand.id!==null||product.id!==null))return null;
+  if(brand.slug==="as-colour"&&(!AS_COLOUR_OFFICIAL_SOURCE_REVIEW||brand.id!==null||product.id!==null))return null;
+  if(brand.slug==="barbour"&&(!BARBOUR_OFFICIAL_SOURCE_REVIEW||brand.id!==null||product.id!==null))return null;
+  if(["sony","samsung","lg","hisense"].includes(brand.slug)&&(!TELEVISION_OFFICIAL_SOURCE_REVIEW||brand.id!==null||product.id!==null))return null;
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index 439a8d5c..c473643b 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -4768,5 +4768,131 @@
+     "model": "4932",
+     "category": "fashion",
+     "url": "https://ascolour.com/wos-relax-track-pants-4932/"
++  },
++  {
++    "brand": "benq",
++    "brandName": "BenQ",
++    "key": "benq-mobiuz-ex3210u",
++    "name": "MOBIUZ EX3210U",
++    "model": "EX3210U",
++    "category": "electronics",
++    "url": "https://www.benq.com/en-us/monitor/gaming/ex3210u.html"
++  },
++  {
++    "brand": "benq",
++    "brandName": "BenQ",
++    "key": "benq-mobiuz-ex2710u",
++    "name": "MOBIUZ EX2710U",
++    "model": "EX2710U",
++    "category": "electronics",
++    "url": "https://www.benq.com/en-us/monitor/gaming/ex2710u.html"
++  },
++  {
++    "brand": "benq",
++    "brandName": "BenQ",
++    "key": "benq-mobiuz-ex270qm",
++    "name": "MOBIUZ EX270QM",
++    "model": "EX270QM",
++    "category": "electronics",
++    "url": "https://www.benq.com/en-us/monitor/gaming/ex270qm.html"
++  },
++  {
++    "brand": "benq",
++    "brandName": "BenQ",
++    "key": "benq-pd3220u",
++    "name": "PD3220U",
++    "model": "PD3220U",
++    "category": "electronics",
++    "url": "https://www.benq.com/en-us/monitor/creative-pro/pd3220u.html"
++  },
++  {
++    "brand": "benq",
++    "brandName": "BenQ",
++    "key": "benq-pd2705u",
++    "name": "PD2705U",
++    "model": "PD2705U",
++    "category": "electronics",
++    "url": "https://www.benq.com/en-us/monitor/creative-pro/pd2705u.html"
++  },
++  {
++    "brand": "dell",
++    "brandName": "Dell",
++    "key": "dell-ultrasharp-u2723qe",
++    "name": "UltraSharp U2723QE",
++    "model": "U2723QE",
++    "category": "electronics",
++    "url": "https://www.dell.com/en-us/shop/dell-ultrasharp-27-4k-usb-c-hub-monitor-u2723qe/apd/210-bdpf/monitors-monitor-accessories/"
++  },
++  {
++    "brand": "dell",
++    "brandName": "Dell",
++    "key": "dell-ultrasharp-u3223qe",
++    "name": "UltraSharp U3223QE",
++    "model": "U3223QE",
++    "category": "electronics",
++    "url": "https://www.dell.com/en-us/shop/dell-ultrasharp-32-4k-usb-c-hub-monitor-u3223qe/apd/210-bdph/monitors-monitor-accessories"
++  },
++  {
++    "brand": "dell",
++    "brandName": "Dell",
++    "key": "dell-ultrasharp-u4025qw",
++    "name": "UltraSharp U4025QW",
++    "model": "U4025QW",
++    "category": "electronics",
++    "url": "https://www.dell.com/en-us/shop/monitors/apd/dell-ultrasharp-40-curved-thunderbolt-hub-monitor-u4025qw/u4025qw_monitor/-"
++  },
++  {
++    "brand": "dell",
++    "brandName": "Dell",
++    "key": "dell-ultrasharp-u3423we",
++    "name": "UltraSharp U3423WE",
++    "model": "U3423WE",
++    "category": "electronics",
++    "url": "https://www.dell.com/en-us/shop/dell-ultrasharp-34-curved-usb-c-hub-monitor-u3423we/apd/210-bfou/monitors-monitor-accessories"
++  },
++  {
++    "brand": "viewsonic",
++    "brandName": "ViewSonic",
++    "key": "viewsonic-elite-xg270qg",
++    "name": "Elite XG270QG",
++    "model": "XG270QG",
++    "category": "electronics",
++    "url": "https://www.viewsonic.com/us/xg270qg-27-elite-1440p-1ms-165hz-ips-g-sync-gaming-monitor-with-ips-nano-color.html"
++  },
++  {
++    "brand": "viewsonic",
++    "brandName": "ViewSonic",
++    "key": "viewsonic-elite-xg321ug",
++    "name": "Elite XG321UG",
++    "model": "XG321UG",
++    "category": "electronics",
++    "url": "https://www.viewsonic.com/us/xg321ug-32-4k-uhd-144hz-ips-g-sync-gaming-monitor-with-mini-led-hdr1400-nvidia-reflex-and-99-adobergb.html"
++  },
++  {
++    "brand": "viewsonic",
++    "brandName": "ViewSonic",
++    "key": "viewsonic-vp3268a-4k",
++    "name": "VP3268a-4K",
++    "model": "VP3268a-4K",
++    "category": "electronics",
++    "url": "https://www.viewsonic.com/us/products/monitors/4kuhd-monitors/vp3268a-4k-32-colorprotm-4k-uhd-ips-monitor-with-90w-usb-c-rj45-srgb-and-hdr10.html"
++  },
++  {
++    "brand": "viewsonic",
++    "brandName": "ViewSonic",
++    "key": "viewsonic-vp2756-4k",
++    "name": "VP2756-4K",
++    "model": "VP2756-4K",
++    "category": "electronics",
++    "url": "https://www.viewsonic.com/us/products/monitors/home-and-office/vp2756-4k-27-colorprotm-4k-uhd-ips-monitor-with-60w-usb-c-srgb-and-pantone-validated.html"
++  },
++  {
++    "brand": "viewsonic",
++    "brandName": "ViewSonic",
++    "key": "viewsonic-vx2776-4k-mhd",
++    "name": "VX2776-4K-MHD",
++    "model": "VX2776-4K-MHD",
++    "category": "electronics",
++    "url": "https://www.viewsonic.com/us/products/monitors/vx2776-4k-mhd-27-4k-uhd-thin-bezel-ips-monitor-with-hdmi-and-displayport.html"
+   }
+ ]
+diff --git a/scripts/assess-pilot-flag-plan.mjs b/scripts/assess-pilot-flag-plan.mjs
+index e0260d17..ca00cff3 100644
+--- a/scripts/assess-pilot-flag-plan.mjs
++++ b/scripts/assess-pilot-flag-plan.mjs
+@@ -163,6 +163,7 @@ export const featurePlan=Object.freeze({
+   barbourColorReference:{flags:[...composer,f("OFFICIAL_PRODUCT_SOURCE"),f("BARBOUR_OFFICIAL_SOURCE_REVIEW")],platforms:["web","ios"],meta:["creator_product_label_metadata_ready"],check:"Creator explicitly selects a reviewed Barbour garment and color, opts into the exact page, and separately replaces stale source after changing the tag. No size, fit, stock, price or purchase claim."},
+   televisionModelReference:{flags:[...composer,f("OFFICIAL_PRODUCT_SOURCE"),f("TELEVISION_OFFICIAL_SOURCE_REVIEW")],platforms:["web","ios"],meta:["creator_product_label_metadata_ready"],check:"Explicit exact Sony, LG, Samsung or Hisense television model page; support and family pages withheld; no inferred device identity, variant, price or automatic links."},
+   asColourStyleReference:{flags:[...composer,f("OFFICIAL_PRODUCT_SOURCE"),f("AS_COLOUR_OFFICIAL_SOURCE_REVIEW")],platforms:["web","ios"],meta:["creator_product_label_metadata_ready"],check:"Explicit AS Colour reviewed style number parent page; no automatic reference, size or color inference."},
++  monitorModelReference:{flags:[...composer,f("OFFICIAL_PRODUCT_SOURCE"),f("MONITOR_OFFICIAL_SOURCE_REVIEW")],platforms:["web","ios"],meta:["creator_product_label_metadata_ready"],check:"Manually selected exact Dell, BenQ or ViewSonic monitor model page; no inferred device identity, condition, generic monitor link or automatic replacement."},
+   foodDrinkStarter:{flags:composer,check:"Opt-in Red Bull, Monster, CELSIUS maker-scoped suggestions, default off; do not link a starter product or imply an actual catalog import."},
+   storageReceiptCapture:{flags:[...composer,f("STAGING_STORAGE_RECEIPT_CAPTURE")],meta:["staging_photo_upload_metadata_ready"],check:"Exact selected Staging upload response only, preserve bounded modern documented code when SDK drops it; no raw body or unrelated request. No automatic action."},
+   ledgerTypedCatalogGap:{flags:[...composer,"EXPO_PUBLIC_ENABLE_LEDGER",f("LEDGER_RECOGNITION_DIAGNOSTIC")],meta:["private_ledger_owner_policy_verified"],check:"Signed-in Staging only: completed zero-suggestion typed brand/product check offers fixed optional private diagnostic, no raw terms, photo or caption. Incomplete/limited lookup remains retry, no automatic feedback."},
+diff --git a/scripts/assess-private-pilot-evidence.mjs b/scripts/assess-private-pilot-evidence.mjs
+index 3a7d7301..865aebd5 100644
+--- a/scripts/assess-private-pilot-evidence.mjs
++++ b/scripts/assess-private-pilot-evidence.mjs
+@@ -66,6 +66,7 @@ export const reviewProfiles=Object.freeze({
+   reviewedBarbourColorSource:{features:["reviewedStarterClothing","officialProductReference","barbourColorReference"],groups:[],suites:["reviewedBarbourColorSourceOn","reviewedBarbourColorSourceOff","webkitBarbourColorSourceOn","webkitBarbourColorSourceOff"],nativeSources:["app/(tabs)/upload.tsx","lib/officialProductSource.ts","lib/uploadCatalog.ts","app/[id].tsx","lib/storeLink.ts"],device:["physicalBarbourExactGarmentColorSource","physicalBarbourExplicitReplacement","physicalBarbourViewerSourceAndOff"]},
+   reviewedTelevisionModelSource:{features:["creatorTaggedElectronics","officialProductReference","televisionModelReference"],groups:[],suites:["televisionHisenseSourceOn","televisionHisenseSourceOff","webkitTelevisionHisenseSourceOn","webkitTelevisionHisenseSourceOff","televisionSonySourceOn","televisionSonySourceOff","webkitTelevisionSonySourceOn","webkitTelevisionSonySourceOff","televisionSamsungSourceOn","webkitTelevisionSamsungSourceOn","televisionLgSourceOn","webkitTelevisionLgSourceOn","televisionTclSourceOn","webkitTelevisionTclSourceOn"],nativeSources:["app/(tabs)/upload.tsx","lib/officialProductSource.ts","lib/uploadCatalog.ts","app/[id].tsx","lib/storeLink.ts"],device:["physicalExactTvModelReference","physicalTvFamilySupportWithheld","physicalTvReferenceReplacementAndViewer"]},
+   reviewedASColourStyleSource:{features:["reviewedStarterClothing","officialProductReference","asColourStyleReference"],groups:[],suites:["reviewedASColourStyleSourceOn","reviewedASColourStyleSourceOff","webkitASColourStyleSourceOn","webkitASColourStyleSourceOff"],nativeSources:["app/(tabs)/upload.tsx","lib/officialProductSource.ts","lib/uploadCatalog.ts","app/[id].tsx","lib/storeLink.ts"],device:["physicalASColourStyleReference","physicalASColourSourceReplacement","physicalASColourViewerAndOff"]},
++  reviewedMonitorModelSource:{features:["creatorTaggedElectronics","officialProductReference","monitorModelReference"],groups:[],suites:["monitorDellSourceOn","monitorDellSourceOff","webkitMonitorDellSourceOn","webkitMonitorDellSourceOff","monitorBenqSourceOn","monitorBenqSourceOff","webkitMonitorBenqSourceOn","webkitMonitorBenqSourceOff","monitorBenqGamingSourceOn","monitorBenqGamingSourceOff","webkitMonitorBenqGamingSourceOn","webkitMonitorBenqGamingSourceOff","monitorViewsonicSourceOn","monitorViewsonicSourceOff","webkitMonitorViewsonicSourceOn","webkitMonitorViewsonicSourceOff","monitorViewsonicOfficeSourceOn","monitorViewsonicOfficeSourceOff","webkitMonitorViewsonicOfficeSourceOn","webkitMonitorViewsonicOfficeSourceOff"],nativeSources:["app/(tabs)/upload.tsx","lib/officialProductSource.ts","lib/uploadCatalog.ts","app/[id].tsx","lib/storeLink.ts"],device:["physicalExactMonitorModelReference","physicalMonitorReferenceReplacement","physicalMonitorViewerAndOff"]},
+   authSignupResponse:{features:["accountGate"],groups:[],suites:["accountAuthFeedbackRecoversToSignIn","buyerSignupConfirmation","buyerSignupImmediateSession"],nativeSources:["app/sign-in.tsx","hooks/AuthContext.tsx","lib/authAttemptFeedback.ts","lib/supabase.ts","lib/browserAuthAttemptDeadline.ts"],device:["physicalAuthSignupConfirmation","physicalAuthSignupRetry"]},
+   coldAccountRedBullJourney:{features:["accountGate","coldStaticAccountReturn","creatorTaggedEnergy"],groups:[],suites:["coldAccountRedBullCreatorViewer"],nativeSources:[],device:["physicalColdStaticAccountReturn","physicalStalledAccountCheck","physicalCreatorTaggedEnergyBrowse"]},
+   accountCheckNotice:{features:["accountGate"],groups:[],suites:["accountCheckNoticeReload","accountCheckNoticeNatural"],nativeSources:["app/_layout.tsx","lib/accountCheckNotice.ts","hooks/AuthContext.tsx"],device:["physicalStalledAccountCheck","physicalAccountCheckAfterRestart"]},
+@@ -1082,6 +1083,9 @@ const deviceInstructions=Object.freeze({
+   physicalASColourStyleReference:"On an authorized phone choose exact AS Colour starter style number and explicitly add the official style page. Never infer size or color.",
+   physicalASColourSourceReplacement:"Change garment and check previous optional link remains until explicitly replaced, without affecting photo or caption.",
+   physicalASColourViewerAndOff:"Confirm signed-in viewer sees only creator-chosen link and may deliberately open it, disabled mode withheld. No commercial result claimed.",
++  physicalExactMonitorModelReference:"On an authorized phone choose the exact manually selected monitor maker/model, opt into the official page without inferring device identity, condition or bundle.",
++  physicalMonitorReferenceReplacement:"Change the monitor model and confirm the optional link remains until explicit replacement; mismatched maker model must not offer a page.",
++  physicalMonitorViewerAndOff:"Verify signed-in returning viewer sees the deliberate reference and disabled mode withholds it. No merchant visit or revenue claim.",
+   physicalRepFitnessStarterAndLink:"On an authorized phone select REP Fitness, narrow the eight manual parent products, confirm Fitness and no inferred variant or price, then explicitly add and change the optional source. Disabled mode and creator-entered link must stay independent.",
+   physicalRepFitnessCategoryWall:"In the authorized populated Fitness wall, select Training and equipment type, then maker and exact parent; Back restores selection and General Training, Recovery and unlinked approved photos remain distinct.",
+   physicalSnowmobileCategoryWall:"In an authorized populated Automotive wall, choose Vehicles, Snowmobiles, each maker and year-specific model; photos narrow at each step, Back restores the filter, and unlinked photos remain broad.",
+@@ -1368,7 +1372,7 @@ export function assessPrivatePilotEvidence({
+   const actionCameraLabelFixtureMatched=!actionCameraLabelFixtureRequired||nativeReceipt?.fixtures?.reviewedActionCameraLabel===true;
+   const reviewedWaterCoffeeLabelFixtureRequired=platform==="ios"&&profiles.some(p=>p==="reviewedWaterCoffeeLabels"||p==="reviewedWaterCoffeeOfficialSource");
+   const reviewedWaterCoffeeLabelFixtureMatched=!reviewedWaterCoffeeLabelFixtureRequired||nativeReceipt?.fixtures?.reviewedWaterCoffeeLabel===true;
+-  const officialSourceFixtureRequired=platform==="ios"&&profiles.some(p=>p==="reviewedStarrettManual"||p==="reviewedMitutoyoPrecision"||p==="reviewedCarharttDetroitSource"||p==="reviewedBarbourColorSource"||p==="reviewedTelevisionModelSource"||p==="reviewedASColourStyleSource"||p==="fragranceOptionalSource"||p==="watchOptionalSource"||p==="fishingOptionalSource"||p==="reviewedMinnKotaFamily"||p==="officialProductReference"||p==="reviewedWaterCoffeeOfficialSource"||p==="officialJblProductReference"||p==="officialArcticCatProductReference"||p==="officialBoschProductReference"||p==="reviewedRepFitness"||p==="reviewedRogueFitness"||p==="reviewedMakitaWorkshopJourney"||p==="reviewedHomeKitchen"||p==="creatorTaggedHome"||p==="manufacturerHomeModel"||p==="reviewedLLBeanCreatorSourceJourney"||p==="safeRecognitionCreatorLedgerJourney");
++  const officialSourceFixtureRequired=platform==="ios"&&profiles.some(p=>p==="reviewedStarrettManual"||p==="reviewedMitutoyoPrecision"||p==="reviewedCarharttDetroitSource"||p==="reviewedBarbourColorSource"||p==="reviewedTelevisionModelSource"||p==="reviewedASColourStyleSource"||p==="reviewedMonitorModelSource"||p==="fragranceOptionalSource"||p==="watchOptionalSource"||p==="fishingOptionalSource"||p==="reviewedMinnKotaFamily"||p==="officialProductReference"||p==="reviewedWaterCoffeeOfficialSource"||p==="officialJblProductReference"||p==="officialArcticCatProductReference"||p==="officialBoschProductReference"||p==="reviewedRepFitness"||p==="reviewedRogueFitness"||p==="reviewedMakitaWorkshopJourney"||p==="reviewedHomeKitchen"||p==="creatorTaggedHome"||p==="manufacturerHomeModel"||p==="reviewedLLBeanCreatorSourceJourney"||p==="safeRecognitionCreatorLedgerJourney");
+   const officialSourceFixtureMatched=!officialSourceFixtureRequired||nativeReceipt?.fixtures?.officialProductSource===true;
+   const typedBarcodeFixtureRequired=platform==="ios"&&(profiles.includes("typedBarcodeReview")||typedBarcodeLedgerFixtureRequired);
+   const typedBarcodeFixtureMatched=!typedBarcodeFixtureRequired||nativeReceipt?.fixtures?.typedBarcodeReview===true;
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index fa15d17f..1634d9c3 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -25,6 +25,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+  if(["llbean-manual","llbean-manual-off"].includes(knownBrandMode))return knownBrandMode;
+  if(knownBrandMode==="arai-helmet-manual"&&["on","off"].includes(weakMakerGuidanceMode))return (weakMakerLedgerMode?"weak-maker-ledger-":"weak-maker-guidance-")+weakMakerGuidanceMode;
++ if(["monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office"].includes(knownBrandMode)&&["monitor-source","monitor-source-off"].includes(officialPageMode))return knownBrandMode+":"+officialPageMode;
+  if(["television-hisense","television-tcl","television-samsung","television-lg","television-sony"].includes(knownBrandMode)&&["television-source","television-source-off"].includes(officialPageMode))return knownBrandMode+":"+officialPageMode;
+  if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed","gaming-nintendo-source","gaming-microsoft-source","gaming-valve-source","monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office","tent-printed-on","tent-printed-off","tent-coleman","tent-msr","tent-coleman-source","tent-msr-source","lens-tamron-source","lens-sigma-off","meta-wearable-audio","meta-wearable-gen3","action-camera-gopro-max2","action-camera-insta360-x5","action-camera-gopro-max2-source","action-camera-insta360-x5-source","action-camera-printed-gopro-on","action-camera-printed-gopro-off","action-camera-printed-insta360-on","action-camera-printed-insta360-off","workshop-storage-gladiator","workshop-storage-akro-mils","workshop-storage-gladiator-source","workshop-storage-akro-mils-source","peripheral-keychron-marked-on","peripheral-keychron-marked-off","peripheral-razer-marked-on","peripheral-razer-marked-off","peripheral-keychron-source","peripheral-razer-off","peripheral-logitech-source","peripheral-logitech-off","peripheral-logitech-prefix-legacy-off","cycling-trek","cycling-canyon","cycling-canyon-source","guitar-fender","guitar-ibanez","guitar-fender-source","guitar-ibanez-source","piano-roland","piano-korg","piano-roland-source","piano-korg-source","piano-roland-30x-marked-on","piano-roland-30x-marked-off","piano-roland-90x-marked-on","piano-roland-90x-marked-off","printer-creality","printer-anycubic","printer-elegoo","printer-prusa","printer-creality-source","printer-anycubic-source","printer-elegoo-source","printer-prusa-source","printer-creality-marked-on","printer-creality-marked-off","printer-anycubic-marked-on","printer-anycubic-marked-off","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-cycling-word-on","redbull-cycling-word-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"){
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 46bc8281..bd8d7eab 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -471,6 +471,26 @@ const baseSuites = Object.freeze({
+   webkitPrinterElegooSourceCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"printer-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"printer-elegoo-source" ,PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   webkitPrinterPrusaCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"printer-prusa" ,PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   webkitPrinterPrusaSourceCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"printer-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"printer-prusa-source" ,PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  monitorDellSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"monitor-source",PENCHANT_SMOKE_MONITOR_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"monitor-dell"},
++  monitorDellSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"monitor-source-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"monitor-dell"},
++  webkitMonitorDellSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"monitor-source",PENCHANT_SMOKE_MONITOR_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"monitor-dell",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  webkitMonitorDellSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"monitor-source-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"monitor-dell",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  monitorBenqSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"monitor-source",PENCHANT_SMOKE_MONITOR_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"monitor-benq"},
++  monitorBenqSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"monitor-source-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"monitor-benq"},
++  webkitMonitorBenqSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"monitor-source",PENCHANT_SMOKE_MONITOR_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"monitor-benq",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  webkitMonitorBenqSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"monitor-source-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"monitor-benq",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  monitorBenqGamingSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"monitor-source",PENCHANT_SMOKE_MONITOR_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"monitor-benq-gaming"},
++  monitorBenqGamingSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"monitor-source-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"monitor-benq-gaming"},
++  webkitMonitorBenqGamingSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"monitor-source",PENCHANT_SMOKE_MONITOR_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"monitor-benq-gaming",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  webkitMonitorBenqGamingSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"monitor-source-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"monitor-benq-gaming",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  monitorViewsonicSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"monitor-source",PENCHANT_SMOKE_MONITOR_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"monitor-viewsonic"},
++  monitorViewsonicSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"monitor-source-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"monitor-viewsonic"},
++  webkitMonitorViewsonicSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"monitor-source",PENCHANT_SMOKE_MONITOR_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"monitor-viewsonic",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  webkitMonitorViewsonicSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"monitor-source-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"monitor-viewsonic",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  monitorViewsonicOfficeSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"monitor-source",PENCHANT_SMOKE_MONITOR_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"monitor-viewsonic-office"},
++  monitorViewsonicOfficeSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"monitor-source-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"monitor-viewsonic-office"},
++  webkitMonitorViewsonicOfficeSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"monitor-source",PENCHANT_SMOKE_MONITOR_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"monitor-viewsonic-office",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  webkitMonitorViewsonicOfficeSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"monitor-source-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"monitor-viewsonic-office",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   monitorDellCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"monitor-dell"},
+   webkitMonitorDellCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"monitor-dell",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   monitorBenqCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"garage-seal-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"monitor-benq"},
+diff --git a/scripts/report-official-reference-coverage.mjs b/scripts/report-official-reference-coverage.mjs
+index ddb066d5..4029371c 100644
+--- a/scripts/report-official-reference-coverage.mjs
++++ b/scripts/report-official-reference-coverage.mjs
+@@ -61,7 +61,7 @@ export function buildOfficialReferenceCoverage(docs,refs,{reviewedUrl=url=>revie
+   }
+   // Wiha, Barbour and television reviewed references require their own flags; no report asserts any
+   // app feature is enabled on the user's phone or hosted project.
+-  const gated=hasReference&&["wiha","barbour","sony","samsung","lg","hisense","as-colour"].includes(brand.slug);
++  const gated=hasReference&&["wiha","barbour","sony","samsung","lg","hisense","as-colour","dell","benq","viewsonic"].includes(brand.slug);
+   if(!categoryTotals.has(category))categoryTotals.set(category,countRow());
+   const bk=category+"/"+brand.slug;
+   if(!brandTotals.has(bk))brandTotals.set(bk,{category,brand:brand.name,slug:brand.slug,...countRow()});
+diff --git a/scripts/test-assess-pilot-flag-plan.mjs b/scripts/test-assess-pilot-flag-plan.mjs
+index 9ef64f00..8dcb2a73 100644
+--- a/scripts/test-assess-pilot-flag-plan.mjs
++++ b/scripts/test-assess-pilot-flag-plan.mjs
+@@ -341,3 +341,12 @@ test("television reference review is optional and does not replace product ident
+  assert.deepEqual(plan.missingMetadata,["creator_product_label_metadata_ready"]);
+  assert.ok(!assessPilotFlagPlan({scope:"isolated",platform:"web",features:["officialProductReference"]}).proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_TELEVISION_OFFICIAL_SOURCE_REVIEW"));
+ });
++
++test("monitor optional reference is separate from general and television source proposal flag",()=>{
++ const base={scope:"staging-review",platform:"web"};
++ const plan=assessPilotFlagPlan({...base,features:["monitorModelReference"]});
++ assert.ok(plan.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_MONITOR_OFFICIAL_SOURCE_REVIEW"));
++ assert.ok(plan.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE"));
++ assert.deepEqual(plan.missingMetadata,["creator_product_label_metadata_ready"]);
++ assert.ok(!assessPilotFlagPlan({...base,features:["televisionModelReference"]}).proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_MONITOR_OFFICIAL_SOURCE_REVIEW"));
++});
+diff --git a/scripts/test-assess-private-pilot-evidence.mjs b/scripts/test-assess-private-pilot-evidence.mjs
+index 8f7e2d10..9c0f9915 100644
+--- a/scripts/test-assess-private-pilot-evidence.mjs
++++ b/scripts/test-assess-private-pilot-evidence.mjs
+@@ -1870,3 +1870,14 @@ test("AS Colour optional references are independent of physical and hosted readi
+  assert.equal(local.physicalDeviceIndependentlyVerified,false);assert.equal(local.deploymentAuthorized,false);
+  assert.ok(local.next.physicalDevice.includes("physicalASColourSourceReplacement"));
+ });
++
++test("monitor optional references independently gate exact creator and viewer checks",()=>{
++ const options={...opts,profiles:["reviewedMonitorModelSource"]},pending=assessPrivatePilotEvidence(options);
++ assert.equal(pending.next.browserSuites.length,20);
++ assert.ok(pending.next.browserSuites.includes("webkitMonitorViewsonicOfficeSourceOff"));
++ assert.ok(pending.plan.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_MONITOR_OFFICIAL_SOURCE_REVIEW"));
++ const local=assessPrivatePilotEvidence({...options,browserFiles:[browser(pending.next.browserSuites)]});
++ assert.equal(local.physicalDeviceIndependentlyVerified,false);assert.equal(local.deploymentAuthorized,false);
++ assert.ok(local.next.physicalDevice.includes("physicalMonitorReferenceReplacement"));
++ assert.ok(assessPrivatePilotEvidence({...options,platform:"ios"}).next.nativeFixtures.includes("official-product-source-fixture"));
++});
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index 12818aba..42841834 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -164,3 +164,9 @@ test("AS Colour style reference dispatch distinguishes on and off",()=>{
+  for(const officialPageMode of ["as-colour-style","as-colour-style-off"])
+  assert.equal(requiredCreatorJourneyEndpoint(null,{clothingMode:"starter-as-colour",officialPageMode}),officialPageMode);
+ });
++
++test("monitor source cases have their own actual creator endpoint",()=>{
++ for(const knownBrandMode of ["monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office"])
++ for(const officialPageMode of ["monitor-source","monitor-source-off"])
++ assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode,officialPageMode}),knownBrandMode+":"+officialPageMode);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index d707c06d..cf8bfa73 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -773,6 +773,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(process.env.PENCHANT_SMOKE_DRINKWARE_PRINTED_MAKER==="1"?{EXPO_PUBLIC_PENCHANT_LOCAL_DRINKWARE_PRINTED_MAKER_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_DURALEX_PRINTED_MAKER==="1"?{EXPO_PUBLIC_PENCHANT_LOCAL_DURALEX_PRINTED_MAKER_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_WIHA_OFFICIAL_SOURCE==="1"?{EXPO_PUBLIC_PENCHANT_WIHA_OFFICIAL_SOURCE_REVIEW:"1"}:{}),
++      ...(process.env.PENCHANT_SMOKE_MONITOR_OFFICIAL_SOURCE==="1"?{EXPO_PUBLIC_PENCHANT_MONITOR_OFFICIAL_SOURCE_REVIEW:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_TELEVISION_OFFICIAL_SOURCE==="1"?{EXPO_PUBLIC_PENCHANT_TELEVISION_OFFICIAL_SOURCE_REVIEW:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_AS_COLOUR_OFFICIAL_SOURCE==="1"?{EXPO_PUBLIC_PENCHANT_AS_COLOUR_OFFICIAL_SOURCE_REVIEW:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_BARBOUR_OFFICIAL_SOURCE==="1"?{EXPO_PUBLIC_PENCHANT_BARBOUR_OFFICIAL_SOURCE_REVIEW:"1"}:{}),
+@@ -919,7 +920,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(stagePngCopyMode==="preflight"?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_SIZE_PREFLIGHT:"1"}:{}),
+       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+-      ...((["on","fashion","barbour-color","barbour-color-off","as-colour-style","as-colour-style-off","television-source","television-source-off","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","bissell-vacuum","ordinary-source","ironmaster-source","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","anchor-hocking-no-source","rubbermaid-no-source","bormioli-rocco-no-source","duralex-no-source","wiha-no-source","wiha-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","printer-source","piano-source","guitar-source","mirrorless-source","lens-source","peripheral-source","workshop-storage-source","cycling-source","tent-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...((["on","fashion","barbour-color","barbour-color-off","as-colour-style","as-colour-style-off","television-source","television-source-off","monitor-source","monitor-source-off","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","bissell-vacuum","ordinary-source","ironmaster-source","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","anchor-hocking-no-source","rubbermaid-no-source","bormioli-rocco-no-source","duralex-no-source","wiha-no-source","wiha-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","printer-source","piano-source","guitar-source","mirrorless-source","lens-source","peripheral-source","workshop-storage-source","cycling-source","tent-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(["on","conflict","oversize","status-conflict"].includes(stageStorageCaptureMode)?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+       ...((stageOptionalDiagnosticLedger||storageUnknownLedger)?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
+       ...(storageUnknownLedger?{EXPO_PUBLIC_ENABLE_LEDGER:"1"}:{}),
+@@ -20610,6 +20611,8 @@ test(discoveryPhotoRecovery
+             "monitor-viewsonic":["ViewSonic","XG321UG","XG270QG","Elite XG321UG","Elite XG270QG","BenQ","EX3210U","MOBIUZ EX3210U"],
+             "monitor-viewsonic-office":["ViewSonic","VX2776-4K-MHD","VP2756-4K","VX2776-4K-MHD","VP2756-4K","BenQ","PD3220U","PD3220U"],
+           }[knownBrandMode];
++          const sourceOn=officialPageMode==="monitor-source",sourceMode=sourceOn||officialPageMode==="monitor-source-off";
++          const [expectedSource,alternateSource]={"monitor-dell":["https://www.dell.com/en-us/shop/dell-ultrasharp-27-4k-usb-c-hub-monitor-u2723qe/apd/210-bdpf/monitors-monitor-accessories/","https://www.dell.com/en-us/shop/dell-ultrasharp-32-4k-usb-c-hub-monitor-u3223qe/apd/210-bdph/monitors-monitor-accessories"],"monitor-benq":["https://www.benq.com/en-us/monitor/creative-pro/pd3220u.html","https://www.benq.com/en-us/monitor/creative-pro/pd2705u.html"],"monitor-benq-gaming":["https://www.benq.com/en-us/monitor/gaming/ex3210u.html","https://www.benq.com/en-us/monitor/gaming/ex2710u.html"],"monitor-viewsonic":["https://www.viewsonic.com/us/xg321ug-32-4k-uhd-144hz-ips-g-sync-gaming-monitor-with-mini-led-hdr1400-nvidia-reflex-and-99-adobergb.html","https://www.viewsonic.com/us/xg270qg-27-elite-1440p-1ms-165hz-ips-g-sync-gaming-monitor-with-ips-nano-color.html"],"monitor-viewsonic-office":["https://www.viewsonic.com/us/products/monitors/vx2776-4k-mhd-27-4k-uhd-thin-bezel-ips-monitor-with-hdmi-and-displayport.html","https://www.viewsonic.com/us/products/monitors/home-and-office/vp2756-4k-27-colorprotm-4k-uhd-ips-monitor-with-60w-usb-c-srgb-and-pantone-validated.html"]}[knownBrandMode];
+           const button=name=>page.getByRole("button",{name,exact:true}),original=await labelBytes(["FIXTURE DISPLAY"]);
+           await pickPhoto(original,"fixture-unmarked-monitor.png");await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
+           assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);assert.equal(publishWrites,0);
+@@ -20619,9 +20622,20 @@ test(discoveryPhotoRecovery
+           await visibleText("Electronics · Filled from the product").waitFor();await button("Change selected product").press("Enter");
+           await search.fill(model);await button("Product suggestion: "+product+", "+model).press("Enter");
+           await visibleText("Electronics · Filled from the product").waitFor();await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
+-          assert.equal(await button("Add official product page").count(),0);assert.equal(await page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}).inputValue(),"");
++          const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}),add=button("Add official product page"),replace=button("Replace with current official product page");
++          assert.equal(await link.inputValue(),"");
++          if(sourceOn){
++            await visibleText("Official page for the selected monitor model. Confirm the model yourself; a photo does not establish device identity, condition or accessories.").waitFor();
++            await add.press("Enter");assert.equal(await link.inputValue(),expectedSource);
++            await button("Change selected product").press("Enter");await search.fill(otherModel);await button("Product suggestion: "+otherProduct+", "+otherModel).press("Enter");
++            assert.equal(await link.inputValue(),expectedSource);
++            await visibleText("This official page may describe a different item. Review or remove it before posting.").waitFor();
++            await replace.press("Enter");assert.equal(await link.inputValue(),alternateSource);
++            await button("Change selected product").press("Enter");await search.fill(model);await button("Product suggestion: "+product+", "+model).press("Enter");
++            assert.equal(await link.inputValue(),alternateSource);await replace.press("Enter");assert.equal(await link.inputValue(),expectedSource);
++          }else assert.equal(await add.count(),0);
+           assert.equal(await caption.inputValue(),postTitle);assert.equal(await brand.inputValue(),maker);assert.equal(publishWrites,0);
+-          await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,product,{id:null,category:"electronics",creatorDepartment:"Computers",creatorLeaf:"Monitors",monitorPeers:{sameMaker:otherProduct,otherMaker:wrongMaker,otherProduct:wrongProduct}});completeCreatorEndpoint(knownBrandMode);return;
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,product,{id:null,category:"electronics",creatorDepartment:"Computers",creatorLeaf:"Monitors",monitorPeers:{sameMaker:otherProduct,otherMaker:wrongMaker,otherProduct:wrongProduct},...(sourceOn?{url:expectedSource,sourceAttempt:true}:{})});completeCreatorEndpoint(sourceMode?knownBrandMode+":"+officialPageMode:knownBrandMode);return;
+         }
+         if(["television-hisense","television-tcl","television-samsung","television-lg","television-sony"].includes(knownBrandMode)){
+           const [maker,model,alternative,other,product,otherProduct]={
+diff --git a/scripts/test-monitor-optional-source.mjs b/scripts/test-monitor-optional-source.mjs
+new file mode 100644
+index 00000000..f40143dc
+--- /dev/null
++++ b/scripts/test-monitor-optional-source.mjs
+@@ -0,0 +1,29 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {spawnSync} from "node:child_process";
++const check=String.raw`
++import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {officialProductSource,reviewedSourceForDifferentProduct,reviewedMonitorModelSource} from "./lib/officialProductSource.ts";
++const on=process.env.EXPO_PUBLIC_PENCHANT_MONITOR_OFFICIAL_SOURCE_REVIEW==="1";
++let count=0;
++for(const path of ["dell","benq","viewsonic"]){
++ const doc=JSON.parse(readFileSync("catalog-data/electronics/zz-batch-2/"+path+".json","utf8")),b={id:null,slug:doc.brand.slug,name:doc.brand.name};
++ for(const p of doc.products){
++  const input={id:null,key:p.slug,name:p.name,model:p.modelNumber??null,category:"electronics"},exact=p.source?.scope==="exact-product-page";
++  assert.equal(officialProductSource(b,input),exact&&on?p.source.url:null);
++  if(!exact)continue;
++  count++;
++  assert.equal(reviewedMonitorModelSource(p.source.url),true);
++  assert.equal(reviewedSourceForDifferentProduct(p.source.url,null),true);
++  for(const other of [{...input,model:p.modelNumber+"-EU"},{...input,name:p.name+" bundle"},{...input,category:"home"},{...input,barcodeVariant:{id:"fixture",name:"Bundle"}}])assert.equal(officialProductSource(b,other),null);
++  const id="95500000-0000-4000-8000-000000000002";
++  assert.equal(officialProductSource({...b,id},{...input,id,key:id}),null);
++ }
++}
++assert.equal(count,14);
++`;
++for(const flag of ["0","1"])test("exact fourteen monitor reference proposals independently gated "+flag,()=>{
++ const r=spawnSync(process.execPath,["--input-type=module","-e",check],{cwd:new URL("../",import.meta.url),encoding:"utf8",env:{...process.env,EXPO_PUBLIC_PENCHANT_MONITOR_OFFICIAL_SOURCE_REVIEW:flag}});
++ assert.equal(r.status,0,r.stderr||r.stdout);
++});
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index 961b1330..940289ef 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -1,22 +1,22 @@
+ import {test} from "node:test";
+ import assert from "node:assert/strict";
+ import {readFileSync} from "node:fs";
+-import {officialProductSource,reviewedCarharttDetroitParentSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedGamingParentSource,reviewedPrinterParentSource,reviewedPianoParentSource,reviewedGuitarParentSource,reviewedActionCameraParentSource,reviewedCyclingParentSource,reviewedTentParentSource,reviewedSourceForDifferentProduct,reviewedSourceWarningNeeded,nextAcceptedOfficialSource,OFFICIAL_PRODUCT_SOURCE,WIHA_OFFICIAL_SOURCE_REVIEW,BARBOUR_OFFICIAL_SOURCE_REVIEW,TELEVISION_OFFICIAL_SOURCE_REVIEW,AS_COLOUR_OFFICIAL_SOURCE_REVIEW,createOfficialSourceChoiceFence,officialProductSourceEnabled} from "../lib/officialProductSource.ts";
++import {officialProductSource,reviewedCarharttDetroitParentSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedGamingParentSource,reviewedPrinterParentSource,reviewedPianoParentSource,reviewedGuitarParentSource,reviewedActionCameraParentSource,reviewedCyclingParentSource,reviewedTentParentSource,reviewedSourceForDifferentProduct,reviewedSourceWarningNeeded,nextAcceptedOfficialSource,OFFICIAL_PRODUCT_SOURCE,WIHA_OFFICIAL_SOURCE_REVIEW,BARBOUR_OFFICIAL_SOURCE_REVIEW,TELEVISION_OFFICIAL_SOURCE_REVIEW,AS_COLOUR_OFFICIAL_SOURCE_REVIEW,MONITOR_OFFICIAL_SOURCE_REVIEW,createOfficialSourceChoiceFence,officialProductSourceEnabled} from "../lib/officialProductSource.ts";
+ const rows=JSON.parse(readFileSync(new URL("../lib/reviewedOfficialProductPages.json",import.meta.url),"utf8"));
+ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,530);
+- assert.equal(new Set(rows.map(r=>r.url)).size,530);
++ assert.equal(rows.length,544);
++ assert.equal(new Set(rows.map(r=>r.url)).size,544);
+  for(const r of rows){
+-   const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="accessories"||r.category==="shoes"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"||r.brand==="valve"||r.brand==="steelcase"||r.brand==="coleman"||r.brand==="msr"||r.brand==="hisense"||r.brand==="sigma"||r.brand==="tamron"||r.brand==="insta360"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
++   const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="accessories"||r.category==="shoes"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"||r.brand==="valve"||r.brand==="steelcase"||r.brand==="coleman"||r.brand==="msr"||["dell","benq","viewsonic"].includes(r.brand)||r.brand==="hisense"||r.brand==="sigma"||r.brand==="tamron"||r.brand==="insta360"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+    assert.equal(found.length,1);
+    assert.equal(found[0].source.type,"manufacturer");
+    assert.equal(found[0].source.market,r.brand==="wera"?"international English":"US");
+    assert.equal(found[0].source.url,r.url);
+-   assert.equal(officialProductSource(brand(r),product(r)),r.brand==="wiha"&&!WIHA_OFFICIAL_SOURCE_REVIEW||r.brand==="barbour"&&!BARBOUR_OFFICIAL_SOURCE_REVIEW||r.brand==="as-colour"&&!AS_COLOUR_OFFICIAL_SOURCE_REVIEW||["sony","samsung","lg","hisense"].includes(r.brand)&&!TELEVISION_OFFICIAL_SOURCE_REVIEW?null:r.url);
++   assert.equal(officialProductSource(brand(r),product(r)),r.brand==="wiha"&&!WIHA_OFFICIAL_SOURCE_REVIEW||r.brand==="barbour"&&!BARBOUR_OFFICIAL_SOURCE_REVIEW||r.brand==="as-colour"&&!AS_COLOUR_OFFICIAL_SOURCE_REVIEW||["sony","samsung","lg","hisense"].includes(r.brand)&&!TELEVISION_OFFICIAL_SOURCE_REVIEW||["dell","benq","viewsonic"].includes(r.brand)&&!MONITOR_OFFICIAL_SOURCE_REVIEW?null:r.url);
+    assert.equal(new URL(r.url).protocol,"https:");
+    assert.equal(new URL(r.url).search,"");
+    assert.equal(new URL(r.url).hash,"");
+@@ -58,7 +58,7 @@ test("reviewed Fashion references preserve exact garment and never claim variant
+  assert.equal(garmentRows.length,64);
+  assert.equal(new Set(garmentRows.map(r=>r.brand)).size,10);
+  for(const r of garmentRows){
+-  assert.equal(officialProductSource(brand(r),product(r)),r.brand==="barbour"&&!BARBOUR_OFFICIAL_SOURCE_REVIEW||r.brand==="as-colour"&&!AS_COLOUR_OFFICIAL_SOURCE_REVIEW||["sony","samsung","lg","hisense"].includes(r.brand)&&!TELEVISION_OFFICIAL_SOURCE_REVIEW?null:r.url);
++  assert.equal(officialProductSource(brand(r),product(r)),r.brand==="barbour"&&!BARBOUR_OFFICIAL_SOURCE_REVIEW||r.brand==="as-colour"&&!AS_COLOUR_OFFICIAL_SOURCE_REVIEW||["sony","samsung","lg","hisense"].includes(r.brand)&&!TELEVISION_OFFICIAL_SOURCE_REVIEW||["dell","benq","viewsonic"].includes(r.brand)&&!MONITOR_OFFICIAL_SOURCE_REVIEW?null:r.url);
+   assert.equal(officialProductSource(brand(r),{...product(r),barcodeVariant:{id:"fixture",name:"size 12"}}),null);
+  }
+  for(const k of ["patagonia-nano-puff-jacket","carhartt-b01-double-front-work-dungaree","carhartt-womens-ashland-double-front-pants-105999"])
+diff --git a/scripts/test-official-reference-coverage.mjs b/scripts/test-official-reference-coverage.mjs
+index 430a3511..66c14ad0 100644
+--- a/scripts/test-official-reference-coverage.mjs
++++ b/scripts/test-official-reference-coverage.mjs
+@@ -6,10 +6,10 @@ import refs from "../lib/reviewedOfficialProductPages.json" with {type:"json"};
+ test("real local source reference report reconciles exact parent identities, gated Wiha and Barbour links and distinct evidence gaps",()=>{
+  const r=buildOfficialReferenceCoverage(readRepositoryVisualCatalog(),refs);
+  assert.equal(r.totals.catalogParents,1791);assert.equal(r.uniqueCatalogBrands,281);
+- assert.equal(r.totals.reviewedReferences,530);assert.equal(r.totals.separatelyGatedReferences,32);
++ assert.equal(r.totals.reviewedReferences,544);assert.equal(r.totals.separatelyGatedReferences,46);
+  assert.equal(r.totals.manufacturerEvidence+r.totals.noManufacturerEvidence,r.totals.catalogParents);
+  assert.equal(r.totals.reviewedReferences+r.totals.manufacturerWithoutReviewedReference,r.totals.manufacturerEvidence);
+- assert.equal(r.categories.reduce((n,x)=>n+x.reviewedReferences,0),530);
++ assert.equal(r.categories.reduce((n,x)=>n+x.reviewedReferences,0),544);
+  assert.ok(r.prioritizedReferenceReviewBrands.every(x=>x.manufacturerWithoutReviewedReference>0));
+  for(const key of ["deploymentAuthorized","actualDeviceVerified","merchantTrafficVerified","billingVerified"])assert.equal(r[key],false);
+  assert.doesNotMatch(JSON.stringify(r),/https?:\/\/|user_id|session_token|billing_amount/);
