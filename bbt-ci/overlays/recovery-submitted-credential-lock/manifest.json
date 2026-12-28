@@ -1,0 +1,28 @@
+{
+  "sourceCommit": "e3ac46413b1c8231133009db7264d814c4e19615",
+  "baseSource": "ac3ea8fa93105df616cc019d2f92eaf6ac0b1079",
+  "baseOverlaySha256": "43f5ef24f6fd179e7c3c6acfa456cc240c6d7fb0b7341e79a9c085e79660f043",
+  "patchSha256": "194dd00b476a77644980cdaf7180c275c5c4ac356ce3b3b8cfd26b67bd65aa99",
+  "files": [
+    {
+      "path": "components/PasswordRecoveryRequest.tsx",
+      "beforeSha256": "7e86427e23f130bd392690b1f07c0728addd99440f126cf209c2ae4c31dad8b1",
+      "afterSha256": "6895eef2493563e84041651d1c5191556b5638daf62c8e66d29f79f07963c82d"
+    },
+    {
+      "path": "components/WebPasswordRecovery.tsx",
+      "beforeSha256": "fc669752b464214f638485d87f529807228a0a055110e3396627a152ccdb80a3",
+      "afterSha256": "027156b55438229fddddee9c4e4a360f4fefeeb02c30946855d1b019aa6a93de"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "d3df82f6e9523c0675fbbf38e065646391a63a5bc159e7932266343145e04680",
+      "afterSha256": "bed20550b389023a0ca646dd1493ec8376ccb3968ceb267833275d5159bd1a2a"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "4b409708b7e8f37abc79d3e25b56e1e3df1434d45373b1c03d25cf3ff997ff55",
+      "afterSha256": "dd009d1e41d0d6798646e464a2079b2e099f2360af6ae5b9a9da3470a6ed007e"
+    }
+  ]
+}

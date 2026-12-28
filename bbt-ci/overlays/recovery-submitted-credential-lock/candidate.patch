@@ -1,0 +1,131 @@
+diff --git a/components/PasswordRecoveryRequest.tsx b/components/PasswordRecoveryRequest.tsx
+index f4c2fbc5..568ce01a 100644
+--- a/components/PasswordRecoveryRequest.tsx
++++ b/components/PasswordRecoveryRequest.tsx
+@@ -39,14 +39,14 @@ export function PasswordRecoveryRequest({initialEmail,onBack}:{initialEmail:stri
+       <Text style={themedText(styles.copy)}>Enter your account email to request a password reset link.</Text>
+       <TextInput style={themedText(styles.input)} placeholderTextColor={placeholder} accessibilityLabel="Recovery email"
+         placeholder="Email" keyboardType="email-address" autoCapitalize="none" autoComplete="email"
+-        editable={phase!=="waiting"} value={email} onChangeText={value=>{setEmail(value);setInvalid(false);}}
++        editable={phase!=="waiting"} value={email} onChangeText={value=>{if(inFlight.current)return;setEmail(value);setInvalid(false);}}
+         returnKeyType="go" onSubmitEditing={()=>void submit()}/>
+       {invalid&&<Text accessibilityRole="alert" style={themedText(styles.error)}>Enter a valid email address.</Text>}
+       {phase==="waiting"&&<Text accessibilityRole="status" accessibilityLiveRegion="polite" style={themedText(styles.copy)}>Requesting the link. No need to submit again.</Text>}
+       <Pressable accessibilityRole="button" accessibilityState={{busy:phase==="waiting",disabled:phase==="waiting"}}
+         style={styles.primary} disabled={phase==="waiting"} onPress={()=>void submit()}><Text style={styles.primaryText}>Send recovery email</Text></Pressable>
+       <Pressable accessibilityRole="button" accessibilityState={{disabled:phase==="waiting"}} style={styles.secondary}
+-        disabled={phase==="waiting"} onPress={onBack}><Text style={themedText(styles.link)}>Back to sign in</Text></Pressable>
++        disabled={phase==="waiting"} onPress={()=>{if(!inFlight.current)onBack();}}><Text style={themedText(styles.link)}>Back to sign in</Text></Pressable>
+     </>}
+   </View>;
+ }
+diff --git a/components/WebPasswordRecovery.tsx b/components/WebPasswordRecovery.tsx
+index d9790a99..f651e393 100644
+--- a/components/WebPasswordRecovery.tsx
++++ b/components/WebPasswordRecovery.tsx
+@@ -86,10 +86,10 @@ export function WebPasswordRecovery(){
+           <Text style={themedText(styles.copy)}>Choose a new password for the verified account.</Text>
+           <TextInput accessibilityLabel="New password" placeholder="New password" placeholderTextColor={placeholder}
+             style={themedText(styles.input)} secureTextEntry autoComplete="new-password" autoCapitalize="none" autoCorrect={false}
+-            editable={!pending} value={password} onChangeText={value=>{setPassword(value);setReason(null);}}/>
++            editable={!pending} value={password} onChangeText={value=>{if(busy.current)return;setPassword(value);setReason(null);}}/>
+           <TextInput accessibilityLabel="Confirm new password" placeholder="Confirm new password" placeholderTextColor={placeholder}
+             style={themedText(styles.input)} secureTextEntry autoComplete="new-password" autoCapitalize="none" autoCorrect={false}
+-            editable={!pending} value={confirmation} onChangeText={value=>{setConfirmation(value);setReason(null);}}
++            editable={!pending} value={confirmation} onChangeText={value=>{if(busy.current)return;setConfirmation(value);setReason(null);}}
+             returnKeyType="go" onSubmitEditing={()=>void update()}/>
+           {reason&&<Text accessibilityRole="alert" style={themedText(styles.error)}>{reason}</Text>}
+           <Pressable accessibilityRole="button" accessibilityState={{busy:pending,disabled:pending}} disabled={pending} onPress={()=>void update()} style={styles.primary}>
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index be4e4e15..379d8c55 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -915,6 +915,8 @@ const baseSuites = Object.freeze({
+   automaticBarcodeRespectsManual:{PENCHANT_SMOKE_TAGGED_COMPOSER:"photo-barcode-brand",PENCHANT_SMOKE_AUTOMATIC_BARCODE:"manual",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   automaticBarcodeUnreadable:{PENCHANT_SMOKE_TAGGED_COMPOSER:"photo-barcode-brand",PENCHANT_SMOKE_AUTOMATIC_BARCODE:"unreadable",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+ 
++  webkitWebPasswordRecoverySuccess:{PENCHANT_SMOKE_WEB_PASSWORD_RECOVERY:"success",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  webkitWebPasswordRecoveryUnconfirmed:{PENCHANT_SMOKE_WEB_PASSWORD_RECOVERY:"uncertain",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   webPasswordRecoverySuccess:{PENCHANT_SMOKE_WEB_PASSWORD_RECOVERY:"success",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
+   webPasswordRecoveryExpired:{PENCHANT_SMOKE_WEB_PASSWORD_RECOVERY:"expired",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
+   webPasswordRecoveryUnconfirmed:{PENCHANT_SMOKE_WEB_PASSWORD_RECOVERY:"uncertain",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 62ff1857..f6501486 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -5027,14 +5027,18 @@ test(discoveryPhotoRecovery
+         "synthetic-recovery-not-a-signature"].join(".");
+       const recoveryRefreshToken="synthetic-recovery-refresh-only";
+       const apiDuringRecovery=[];let recovering=false,requests=0,verifies=0,updates=0,revokes=0;
++      let releaseRequest,releaseWeakUpdate,releaseFinalUpdate,enterRequest,enterWeakUpdate,enterFinalUpdate;
++      const requestHold=new Promise(r=>releaseRequest=r),weakUpdateHold=new Promise(r=>releaseWeakUpdate=r),finalUpdateHold=new Promise(r=>releaseFinalUpdate=r);
++      const requestSeen=new Promise(r=>enterRequest=r),weakUpdateSeen=new Promise(r=>enterWeakUpdate=r),finalUpdateSeen=new Promise(r=>enterFinalUpdate=r);
++      testContext.after(()=>{releaseRequest();releaseWeakUpdate();releaseFinalUpdate();});
+       page.on("request",r=>{if(recovering&&new URL(r.url()).origin===origin&&/^\/(?:auth|rest|storage|functions)\//.test(new URL(r.url()).pathname))
+         apiDuringRecovery.push([r.method(),new URL(r.url()).pathname]);});
+-      await page.route(u=>u.origin===origin&&u.pathname==="/auth/v1/recover",r=>{
++      await page.route(u=>u.origin===origin&&u.pathname==="/auth/v1/recover",async r=>{
+         assert.equal(r.request().method(),"POST");
+         const query=new URL(r.request().url()).searchParams;
+         assert.equal(query.get("redirect_to"),origin+"/recover-password");
+         const body=r.request().postDataJSON();assert.ok(body.email===testerEmail||body.email==="missing@example.invalid");assert.ok(!Object.hasOwn(body,"password"));
+-        requests++;
++        requests++;if(mode==="success"&&requests===1){enterRequest();await requestHold;}
+         return body.email===testerEmail?r.fulfill({json:{}}):r.fulfill({status:400,json:{error_code:"user_not_found",msg:"Private fixture account absence"}});
+       });
+       await page.route(u=>u.origin===origin&&u.pathname==="/auth/v1/verify",r=>{
+@@ -5045,14 +5049,14 @@ test(discoveryPhotoRecovery
+         if(mode==="expired")return r.fulfill({status:403,json:{error_code:"otp_expired",msg:"Private fixture expired"}});
+         return r.fulfill({json:{access_token:recoveryAccessToken,refresh_token:recoveryRefreshToken,expires_in:3600,token_type:"bearer",user:recoveryUser}});
+       });
+-      await page.route(u=>u.origin===origin&&u.pathname==="/auth/v1/user",r=>{
++      await page.route(u=>u.origin===origin&&u.pathname==="/auth/v1/user",async r=>{
+         assert.equal(r.request().method(),"PUT");assert.equal(r.request().headers().authorization,"Bearer "+recoveryAccessToken);
+         updates++;
+         const body=r.request().postDataJSON();
+         if(mode==="success"&&updates===1){
+-          assert.equal(body.password,weakPassword);return r.fulfill({status:422,json:{error_code:"weak_password",msg:"Private weak password details"}});
++          assert.equal(body.password,weakPassword);enterWeakUpdate();await weakUpdateHold;return r.fulfill({status:422,json:{error_code:"weak_password",msg:"Private weak password details"}});
+         }
+-        assert.equal(body.password,newPassword);
++        assert.equal(body.password,newPassword);if(mode==="success"||mode==="uncertain"){enterFinalUpdate();await finalUpdateHold;}
+         if(mode==="uncertain")return r.fulfill({status:503,json:{error_code:"unexpected_failure",msg:"Private uncertain receipt"}});
+         if(mode==="success")state.passwordAfterRecovery=newPassword;
+         return r.fulfill({json:recoveryUser});
+@@ -5114,7 +5118,10 @@ test(discoveryPhotoRecovery
+         assert.equal(requests,0);assert.equal(await page.getByPlaceholder("Password",{exact:true}).count(),0);
+         const email=page.getByLabel("Recovery email",{exact:true});
+         await email.fill(testerEmail);
+-        await btn("Send recovery email").press("Enter");await visibleText(neutral).waitFor();assert.equal(requests,1);
++        await btn("Send recovery email").press("Enter");await requestSeen;await visibleText("Requesting the link. No need to submit again.").waitFor();
++        assert.equal(await email.isEditable(),false);assert.equal(await btn("Back to sign in").isDisabled(),true);
++        await email.focus();await page.keyboard.type("ignored");assert.equal(await email.inputValue(),testerEmail);assert.equal(requests,1);
++        releaseRequest();await visibleText(neutral).waitFor();assert.equal(requests,1);
+         await btn("Back to sign in").press("Enter");await page.getByPlaceholder("Password",{exact:true}).waitFor();
+         assert.equal(await page.getByPlaceholder("Password",{exact:true}).inputValue(),"");
+         await btn("Forgot password?").press("Enter");await email.fill("missing@example.invalid");
+@@ -5169,11 +5176,24 @@ test(discoveryPhotoRecovery
+       await btn("Update password").press("Enter");await visibleText("The passwords don’t match.").waitFor();assert.equal(updates,0);
+       if(mode==="success"){
+         await password.fill(weakPassword);await confirm.fill(weakPassword);await btn("Update password").press("Enter");
++        await weakUpdateSeen;await visibleText("Updating your password. No need to submit again.").waitFor();
++        assert.equal(await password.isEditable(),false);assert.equal(await confirm.isEditable(),false);
++        await password.focus();await page.keyboard.type("ignored");await confirm.focus();await page.keyboard.type("ignored");
++        assert.equal(await password.inputValue(),weakPassword);assert.equal(await confirm.inputValue(),weakPassword);
++        assert.equal(await btn("Back to sign in").count(),0);releaseWeakUpdate();
+         await visibleText("Choose a stronger password and try again.").waitFor();assert.equal(updates,1);
++        assert.equal(await password.isEditable(),true);assert.equal(await confirm.isEditable(),true);
+       }
+       await password.fill(newPassword);await confirm.fill(newPassword);
+       const logout=mode==="uncertain"?null:page.waitForResponse(r=>new URL(r.url()).pathname==="/auth/v1/logout"&&r.request().headers().authorization==="Bearer "+recoveryAccessToken);
+       await btn("Update password").press("Enter");
++      if(mode==="success"||mode==="uncertain"){
++        await finalUpdateSeen;await visibleText("Updating your password. No need to submit again.").waitFor();
++        assert.equal(await password.isEditable(),false);assert.equal(await confirm.isEditable(),false);
++        await password.focus();await page.keyboard.type("ignored");await confirm.focus();await page.keyboard.type("ignored");
++        assert.equal(await password.inputValue(),newPassword);assert.equal(await confirm.inputValue(),newPassword);
++        assert.equal(await btn("Back to sign in").count(),0);releaseFinalUpdate();
++      }
+       if(mode==="uncertain"){
+         await visibleText("We couldn’t confirm the password update. Try the new password from sign in, or request a fresh recovery link. Don’t submit this link again.").waitFor();
+         assert.equal(updates,1);assert.equal(await btn("Update password").count(),0);
