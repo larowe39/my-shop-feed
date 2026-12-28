@@ -1,0 +1,315 @@
+diff --git a/lib/localKnownPrintedBrand.ts b/lib/localKnownPrintedBrand.ts
+index 290ab759..2de81c92 100644
+--- a/lib/localKnownPrintedBrand.ts
++++ b/lib/localKnownPrintedBrand.ts
+@@ -7,6 +7,7 @@ import type {WebLabelLine} from "./readLocalWebLabel";
+ // Independently reviewed full manufacturer names; never the bare common word Gladiator or a numeric bin code.
+ export const LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW==="1";
+ export const LOCAL_FOOD_STORAGE_PRINTED_MAKER_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_FOOD_STORAGE_PRINTED_MAKER_REVIEW==="1";
++export const LOCAL_DRINKWARE_PRINTED_MAKER_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_DRINKWARE_PRINTED_MAKER_REVIEW==="1";
+ export const LOCAL_KNOWN_BRAND_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW==="1";
+ export type LocalKnownPrintedBrand={id:null;slug:string;name:string};
+ const clean=(value:string)=>value.normalize("NFKD").replace(/\p{M}/gu,"").toLocaleLowerCase("en-US").replace(/[^\p{L}\p{N}]+/gu," ").trim();
+@@ -27,9 +28,15 @@ const foodStoragePrintedForms:Readonly<Record<string,readonly string[]>>=Object.
+  "rubbermaid":["rubbermaid"],
+  "anchor-hocking":["anchor hocking"],
+ });
++// A maker-only review is separate from typed parent or set-page evidence.
++// Never offer the Barshine, Rock Bar or Sorgente family as a maker.
++const drinkwarePrintedForms:Readonly<Record<string,readonly string[]>>=Object.freeze({
++ "bormioli-rocco":["bormioli rocco"],
++});
+ const printedFormsFor=(slug:string)=>{
+  if(LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW&&Object.hasOwn(workshopStoragePrintedForms,slug))return workshopStoragePrintedForms[slug];
+  if(LOCAL_FOOD_STORAGE_PRINTED_MAKER_REVIEW&&Object.hasOwn(foodStoragePrintedForms,slug))return foodStoragePrintedForms[slug];
++ if(LOCAL_DRINKWARE_PRINTED_MAKER_REVIEW&&Object.hasOwn(drinkwarePrintedForms,slug))return drinkwarePrintedForms[slug];
+  return null;
+ };
+ const choices=unique.filter(brand=>!typedOnlyCatalogNameSlugs.has(brand.slug)||printedFormsFor(brand.slug)!==null).map(brand=>({brand,forms:printedFormsFor(brand.slug)??[clean(brand.name),...(brand.slug==="red-bull"?["redbull"]:brand.slug==="ski-doo"?["skidoo"]:brand.slug==="ll-bean"?["ll bean","llbean"]:[])].filter(v=>v.replace(/ /g,"").length>=3)}));
+diff --git a/scripts/assess-pilot-flag-plan.mjs b/scripts/assess-pilot-flag-plan.mjs
+index 21d5b821..4c0473de 100644
+--- a/scripts/assess-pilot-flag-plan.mjs
++++ b/scripts/assess-pilot-flag-plan.mjs
+@@ -285,6 +285,9 @@ export const featurePlan=Object.freeze({
+   foodStoragePrintedMakerSafariReview:{flags:[...categoryContinuation,f("PHOTO_PRODUCT_LABEL"),f("CREATOR_TAGGED_HOME_BROWSE"),f("LOCAL_KNOWN_BRAND_REVIEW"),f("LOCAL_FOOD_STORAGE_PRINTED_MAKER_REVIEW"),f("LOCAL_WEAK_REVIEWED_MAKER_GUIDANCE"),f("PRODUCT_SUGGESTION_RANK"),f("OFFICIAL_PRODUCT_SOURCE")],platforms:["web"],
+     web:[f("LOCAL_WEB_LABEL"),f("LOCAL_WEB_LABEL_AUTO_PHOTO")],meta:["creator_product_label_metadata_ready"],
+     check:"Separately authorized disposable physical Safari review only. Exact complete Rubbermaid or Anchor Hocking name is a manual maker proposal; incomplete, competing or family-only reads never autofill. Explicitly distinguish the same capacity by material/shape, preserve original photo and caption, select individual parent manually, and do not offer the set page or infer a model, package, source URL or code. Confirm returning viewer through Food Storage and feature-off. No hosted change or rollout."},
++  drinkwarePrintedMakerSafariReview:{flags:[...categoryContinuation,f("PHOTO_PRODUCT_LABEL"),f("CREATOR_TAGGED_HOME_BROWSE"),f("LOCAL_KNOWN_BRAND_REVIEW"),f("LOCAL_DRINKWARE_PRINTED_MAKER_REVIEW"),f("LOCAL_WEAK_REVIEWED_MAKER_GUIDANCE"),f("PRODUCT_SUGGESTION_RANK"),f("OFFICIAL_PRODUCT_SOURCE")],platforms:["web"],
++    web:[f("LOCAL_WEB_LABEL"),f("LOCAL_WEB_LABEL_AUTO_PHOTO")],meta:["creator_product_label_metadata_ready","bormioli_rocco_parents_present"],
++    check:"Separately authorized disposable physical Safari review only. Exact full Bormioli Rocco may propose maker only for deliberate acceptance; family-only, weak and competing names never autofill. Manually select the individual correct glass and capacity, without inferring a package, source offer, model or code from its set page. Preserve original photo and caption; confirm returning viewer through Home Drinkware and flag-off typed entry. No hosted change or rollout."},
+   actionCameraCreatorReview:{flags:[...categoryContinuation,f("PHOTO_PRODUCT_LABEL"),f("CREATOR_TAGGED_ELECTRONICS_BROWSE"),f("LOCAL_ACTION_CAMERA_PRINTED_PARENT_REVIEW"),f("OFFICIAL_PRODUCT_SOURCE"),"EXPO_PUBLIC_ENABLE_LEDGER",f("LEDGER_RECOGNITION_DIAGNOSTIC")],platforms:["web","ios"],
+     web:[f("LOCAL_WEB_LABEL"),f("LOCAL_WEB_LABEL_AUTO_PHOTO"),f("LOCAL_WEAK_REVIEWED_LABEL_DIAGNOSTIC")],native:[f("LOCAL_IOS_VISION_LABEL"),f("LOCAL_IOS_VISION_AUTO_PHOTO"),f("LOCAL_IOS_ACTION_CAMERA_LABEL_GUIDANCE")],meta:["creator_product_label_metadata_ready","private_ledger_owner_policy_verified"],
+     check:"Separately authorized disposable build: read complete action camera maker and name only; weak, kit, conflict, stale and partial labels do not fill details. Focus closer or type; exact proposal manually confirmed, original photo/caption retained, optional manufacturer link only by deliberate choice, returning viewer finds exact public creator label. Private fixed diagnostic is opt-in and never records raw OCR, camera identity or confidence. No auto acceptance, no hosted change."},
+diff --git a/scripts/assess-private-pilot-evidence.mjs b/scripts/assess-private-pilot-evidence.mjs
+index 30d1576b..9265e321 100644
+--- a/scripts/assess-private-pilot-evidence.mjs
++++ b/scripts/assess-private-pilot-evidence.mjs
+@@ -138,6 +138,9 @@ export const reviewProfiles=Object.freeze({
+   foodStoragePrintedMakerSafariReview:{features:["foodStoragePrintedMakerSafariReview"],groups:[],
+     suites:["anchorHockingTrueLockPrintedCreatorViewer","webkitAnchorHockingTrueLockPrintedCreatorViewer","rubbermaidBrilliancePrintedCreatorViewer","webkitRubbermaidBrilliancePrintedCreatorViewer","anchorHockingTrueLockTypedCreatorViewer","webkitAnchorHockingTrueLockTypedCreatorViewer","rubbermaidBrillianceTypedCreatorViewer","webkitRubbermaidBrillianceTypedCreatorViewer"],
+     nativeSources:[],device:["physicalFoodStorageMakerManual","physicalFoodStorageFamilyOnlyAndCompeting","physicalFoodStorageExactMaterialCapacity","physicalFoodStorageOriginalPhotoAndCaption","physicalFoodStorageViewerAndOff"],webDevice:["physicalFoodStorageSafariLocalRecognition"]},
++  drinkwarePrintedMakerSafariReview:{features:["drinkwarePrintedMakerSafariReview"],groups:[],
++    suites:["bormioliRoccoPrintedCreatorViewer","webkitBormioliRoccoPrintedCreatorViewer","bormioliRoccoTypedCreatorViewer","webkitBormioliRoccoTypedCreatorViewer"],
++    nativeSources:[],device:["physicalDrinkwareMakerManual","physicalDrinkwareFamilyOnlyAndCompeting","physicalDrinkwareExactCapacity","physicalDrinkwareOriginalPhotoAndCaption","physicalDrinkwareViewerAndOff"],webDevice:["physicalDrinkwareSafariLocalRecognition"]},
+   actionCameraCreatorReview:{features:["actionCameraCreatorReview"],groups:[],
+     suites:["goProLitHeroPrintedCreatorOn","goProLitHeroPrintedCreatorOff","webkitInsta360AcePro2PrintedCreatorOn","webkitInsta360AcePro2PrintedCreatorOff","goProMax2CreatorViewerOfficialSource","goProMax2CreatorViewerNoSource","webkitInsta360X5CreatorViewerOfficialSource","webkitInsta360X5CreatorViewerNoSource"],
+     nativeSources:["app/(tabs)/upload.tsx","lib/nativeVisionMode.ts","lib/recognitionDiagnosticLedger.ts","lib/officialProductSource.ts","components/TaggedUploadFields.tsx","app/category/[category].tsx","lib/creatorTaggedFitnessBrowse.ts","app/[id].tsx"],
+@@ -1069,6 +1072,12 @@ const deviceInstructions=Object.freeze({
+   physicalFoodStorageOriginalPhotoAndCaption:"Confirm the original photo and creator caption remain unchanged, and optional details stay manually controlled.",
+   physicalFoodStorageViewerAndOff:"With a separately authorized disposable viewer, find the exact published parent in Home Food Storage. Feature-off retains typed maker/product entry without a printed proposal.",
+   physicalFoodStorageSafariLocalRecognition:"Observe local label processing only in the exact physical Safari candidate; never equate synthetic worker readings or desktop browser checks with the actual phone result.",
++  physicalDrinkwareMakerManual:"In a separately authorized disposable review, a readable full Bormioli Rocco name may be proposed for explicit brand confirmation, never pre-populated.",
++  physicalDrinkwareFamilyOnlyAndCompeting:"Present family-only, weak or competing labels; no automatic maker, product or source fill. Manual controls remain usable.",
++  physicalDrinkwareExactCapacity:"Choose the individual correct glass shape and exact capacity among nearby choices; no set, variant, model, code or retailer link is inferred.",
++  physicalDrinkwareOriginalPhotoAndCaption:"Confirm the original selected photo and creator caption stay separate and unchanged when the maker proposal is accepted or product is changed.",
++  physicalDrinkwareViewerAndOff:"Using a separately authorized disposable viewer, find the exact reviewed parent in Home Drinkware; verify flag-off typed entry with no printed maker proposal.",
++  physicalDrinkwareSafariLocalRecognition:"Observe the local-only label path in the exact authorized physical Safari candidate; synthetic worker and desktop browser proof do not establish actual phone performance.",
+   physicalCollectionRenewedReceiptAndSignOut:"In a separately authorized disposable collection pilot, verify a held write is reconciled only after a fresh current-account check or deliberate exact retry; full sign-out and account switch retire the old receipt and editor. Do not fabricate a lost write against live data.",
+   physicalCollectionSurfaceRemountReceipt:"In a separately authorized disposable pilot, verify navigating between collection surfaces never silently confirms or discards a pending mutation, and that another collection action is blocked until a deliberate check or exact retry. Do not fabricate a lost write against live data.",
+   physicalCollectionNameValidation:"In an authorized disposable pilot, verify Profile and photo organizer explain overlong or reserved names before saving; valid names normalize identically with cloud sync off or separately on. Confirm no extra mutation, Save or Like.",
+@@ -1109,6 +1118,7 @@ const metadataInstructions=Object.freeze({
+   photo_post_caption_metadata_ready:"Run only the separately authorized exact Staging staging-private-photo-story-readiness.sql. Verify optional text bound, column grants and RLS metadata; actual recipient-visible row and gateway permissions require separate tests.",
+   staging_replacement_owner_policy_verified:"Only after separate approval, review the exact designated Staging owner-only replacement RPC authorization and compare-and-set, private bucket and expected authenticated owner path. Verify any authorized disposable receiver readback, never change policies or deploy to satisfy this metadata gate. No real account or photo, wider viewer permission, or production change.",
+   creator_product_label_metadata_ready:"Verify the read-only product-label capability check and safe unverified label retirement.",
++  bormioli_rocco_parents_present:"Separately authorized read-only staging metadata check for all ten exact individual Bormioli Rocco glass parents; require the readiness worksheet, not package, code or link inference.",
+   local_sparse_label_static_assets_verified:"For the separately authorized exact private candidate, check the pinned static OCR coordinator and distinct same-origin sparse worker using verify-sparse-local-label-assets.mjs. Confirm all assets match, no external provider and no production change; local asset verification alone is not physical Safari evidence.",
+   canonical_tag_edit_shape_ready:"In separately authorized Staging only, use read-canonical-tag-edit-shape.sql. Check exact nullable product/variant references, guarded context column types, authenticated select/update privileges and products RLS. Missing or mismatched means not ready. This metadata is not owner authorization or functional write proof.",
+   private_ledger_owner_policy_verified:"Review the authorized metadata-only private feedback policies and operator-only read boundary.",
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 452e2057..c4ea4cba 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -31,7 +31,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  }
+  if(mode==="home-tagged"&&homeCreatorViewerJourney){
+   if(["libbey-source","libbey-source-off","ikea-source","ikea-source-off","riedel-source","riedel-source-off","oxo-source","oxo-source-off"].includes(officialPageMode))return officialPageMode;
+-  if(["libbey-manual","libbey-manual-off","bialetti-manual","bialetti-manual-off","glencairn-manual","glencairn-manual-off","anchor-hocking-typed","anchor-hocking-truelock-typed","anchor-hocking-truelock-printed","rubbermaid-brilliance-typed","rubbermaid-brilliance-printed","bormioli-rocco-typed","steelcase-manual","steelcase-manual-off","owala-manual-off","owala-manual"].includes(knownBrandMode))return knownBrandMode;
++  if(["libbey-manual","libbey-manual-off","bialetti-manual","bialetti-manual-off","glencairn-manual","glencairn-manual-off","anchor-hocking-typed","anchor-hocking-truelock-typed","anchor-hocking-truelock-printed","rubbermaid-brilliance-typed","rubbermaid-brilliance-printed","bormioli-rocco-typed","bormioli-rocco-printed","steelcase-manual","steelcase-manual-off","owala-manual-off","owala-manual"].includes(knownBrandMode))return knownBrandMode;
+   if(["home-ninja-air-on","home-ninja-collection-on","ikea-article-on","ikea-article-off","ikea-article-home-on","ikea-article-home-off","garage-opener-model-on","garage-opener-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+   if(["home-kitchen","bissell-vacuum"].includes(officialPageMode))return officialPageMode;
+  }
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 8d389d61..3afe73f2 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -553,6 +553,8 @@ const baseSuites = Object.freeze({
+   webkitRubbermaidBrillianceTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"rubbermaid-brilliance-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"rubbermaid-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   bormioliRoccoTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bormioli-rocco-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bormioli-rocco-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitBormioliRoccoTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bormioli-rocco-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bormioli-rocco-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  bormioliRoccoPrintedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_DRINKWARE_PRINTED_MAKER:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bormioli-rocco-printed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bormioli-rocco-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitBormioliRoccoPrintedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_DRINKWARE_PRINTED_MAKER:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bormioli-rocco-printed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bormioli-rocco-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   anchorHockingTrueLockPrintedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_FOOD_STORAGE_PRINTED_MAKER:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"anchor-hocking-truelock-printed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"anchor-hocking-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitAnchorHockingTrueLockPrintedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_FOOD_STORAGE_PRINTED_MAKER:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"anchor-hocking-truelock-printed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"anchor-hocking-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   rubbermaidBrilliancePrintedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_FOOD_STORAGE_PRINTED_MAKER:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"rubbermaid-brilliance-printed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"rubbermaid-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-assess-private-pilot-evidence.mjs b/scripts/test-assess-private-pilot-evidence.mjs
+index 6eeeec63..2b16648e 100644
+--- a/scripts/test-assess-private-pilot-evidence.mjs
++++ b/scripts/test-assess-private-pilot-evidence.mjs
+@@ -1777,3 +1777,16 @@ test("owner edit Safari recovery review requires all exact browser cases plus in
+  const only=assessPrivatePilotEvidence({...options,browserFiles:[browser(r.next.browserSuites)]});assert.equal(only.browserGate.passed,true);assert.equal(only.state,"review-blocked");
+  for(const platform of ["ios","android"])assert.equal(assessPrivatePilotEvidence({...options,platform}).state,"platform-incompatible");
+  });
++
++test("Drinkware Safari maker review is separately gated, exact typed-off and on proof plus ten-parent metadata",()=>{
++ const options={...opts,platform:"web",profiles:["drinkwarePrintedMakerSafariReview"]};
++ const r=assessPrivatePilotEvidence(options);
++ assert.equal(r.next.browserSuites.length,4);
++ assert.deepEqual(r.next.browserSuites.sort(),["bormioliRoccoPrintedCreatorViewer","bormioliRoccoTypedCreatorViewer","webkitBormioliRoccoPrintedCreatorViewer","webkitBormioliRoccoTypedCreatorViewer"]);
++ assert.deepEqual(new Set(r.next.metadata),new Set(["creator_product_label_metadata_ready","bormioli_rocco_parents_present"]));
++ for(const f of ["LOCAL_DRINKWARE_PRINTED_MAKER_REVIEW","LOCAL_KNOWN_BRAND_REVIEW","CREATOR_TAGGED_HOME_BROWSE","LOCAL_WEB_LABEL_AUTO_PHOTO"])assert.ok(r.plan.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_"+f));
++ for(const f of ["LOCAL_WEB_LABEL_AUTO_FILL","LOCAL_IOS_VISION_LABEL","LOCAL_IOS_VISION_AUTO_FILL","REVIEWED_VIEWER_PHOTOS","LOCAL_FOOD_STORAGE_PRINTED_MAKER_REVIEW"])assert.ok(!r.plan.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_"+f));
++ assert.ok(r.next.physicalDevice.includes("physicalDrinkwareExactCapacity"));assert.ok(r.next.physicalDevice.includes("physicalDrinkwareSafariLocalRecognition"));
++ const only=assessPrivatePilotEvidence({...options,browserFiles:[browser(r.next.browserSuites)]});assert.equal(only.browserGate.passed,true);assert.equal(only.state,"review-blocked");assert.equal(only.deploymentAuthorized,false);
++ for(const platform of ["ios","android"])assert.equal(assessPrivatePilotEvidence({...options,platform}).state,"platform-incompatible");
++});
+diff --git a/scripts/test-browser-drinkware-printed-maker.mjs b/scripts/test-browser-drinkware-printed-maker.mjs
+new file mode 100644
+index 00000000..498ef07c
+--- /dev/null
++++ b/scripts/test-browser-drinkware-printed-maker.mjs
+@@ -0,0 +1,71 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {createServer} from "node:http";
++import {once} from "node:events";
++import {readFileSync} from "node:fs";
++import {chromium,webkit} from "playwright-core";
++import ts from "typescript";
++import {reviewedManufacturerModelText} from "../lib/reviewedManufacturerModelText.ts";
++import {localKnownPrintedBrand,localCompetingPrintedBrands,observedCompleteReviewedMakerSlugs,hasWeakReviewedPrintedMaker} from "../lib/localKnownPrintedBrand.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {assertLocalLabelFixtureAssets} from "./fixtures/local-label-asset-preflight.mjs";
++import {fileURLToPath} from "node:url";
++const root=new URL("../",import.meta.url),assets=new URL("public/penchant-local-label-v1/",root);
++const allowed=new Set(["recognize-worker.js","tesseract.min.js","worker.min.js","tesseract-core-lstm.wasm.js","tesseract-core-simd-lstm.wasm.js","eng.traineddata.gz"]);
++test("actual isolated local OCR tests complete Drinkware maker only",{timeout:90000},async()=>{
++ assertLocalLabelFixtureAssets(fileURLToPath(root));
++ const adapter=ts.transpileModule(readFileSync(new URL("lib/readLocalWebLabel.ts",root),"utf8"),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
++ const unexpected=[],requests=[];
++ const server=createServer((req,res)=>{
++  const u=new URL(req.url,"http://127.0.0.1"),path=u.pathname;requests.push([req.method,path]);
++  res.setHeader("Content-Security-Policy","default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'");
++  if(req.method!=="GET"||u.search){unexpected.push("unexpected-method-or-query");return res.writeHead(404).end();}
++  if(path==="/"||path==="/favicon.ico"){res.setHeader("Content-Type","text/html");return res.end("<!doctype html><title>Fictional local maker fixture</title>");}
++  if(path==="/adapter.js"){res.setHeader("Content-Type","text/javascript");return res.end(adapter);}
++  const name=path.replace(/^\/penchant-local-label-v1\//,"");if(!path.startsWith("/penchant-local-label-v1/")||!allowed.has(name)){unexpected.push("unexpected-path");return res.writeHead(404).end();}
++  res.setHeader("Content-Type",name.endsWith(".gz")?"application/octet-stream":"text/javascript");res.end(readFileSync(new URL(name,assets)));
++ });
++ server.listen(0,"127.0.0.1");await once(server,"listening");const origin="http://127.0.0.1:"+server.address().port;let browser;
++ try{
++  const executablePath=process.env.PENCHANT_LOCAL_LABEL_WEBKIT_PATH;
++  browser=executablePath?await webkit.launch({executablePath,headless:true}):await chromium.launch({executablePath:process.env.PENCHANT_CHROMIUM_PATH||undefined,args:["--no-sandbox","--disable-background-networking","--host-resolver-rules=MAP * ~NOTFOUND,EXCLUDE 127.0.0.1"]});
++  const ctx=await browser.newContext();await ctx.route("**/*",r=>r.request().url().startsWith(origin+"/")&&r.request().method()==="GET"?r.continue():(unexpected.push("external-or-non-get"),r.abort()));
++  const page=await ctx.newPage();await page.goto(origin);
++  assert.ok(!requests.some(([,p])=>p.startsWith("/penchant-local-label-v1/")));
++  const confirmed=new Set();let positive=0,negative=0;const weak=new Set();
++  assert.equal(process.env.EXPO_PUBLIC_PENCHANT_LOCAL_DRINKWARE_PRINTED_MAKER_REVIEW,"1");
++  for(const entry of [
++   {lines:["BORMIOLI ROCCO"],font:145,key:"bormioli-rocco",name:"Bormioli Rocco"},
++   {lines:["BORMIOLI ROCCO","BARSHINE","13.35 OZ"],font:120,key:"bormioli-rocco",name:"Bormioli Rocco"},
++   {lines:["Bormioli Rocco"],font:148,family:"DejaVu Sans",weight:"normal",key:"bormioli-rocco",name:"Bormioli Rocco"},
++   {lines:["BORMIOLI ROCCO","ROCK BAR","13.25 OZ"],font:120,key:"bormioli-rocco",name:"Bormioli Rocco"},
++   {lines:["BARSHINE","13.35 OZ"],font:145,key:null},
++   {lines:["ROCK BAR","13.25 OZ"],font:145,key:null},
++   {lines:["BORMIOLI"],font:145,key:null},
++   {lines:["ROCCO"],font:145,key:null},
++   {lines:["BORMIOLI ROCCO","LIBBEY"],font:140,key:null,competing:true},
++  ]){
++   const result=await page.evaluate(async ({lines,font,family="Arial",weight="bold"})=>{
++    const {readLocalWebLabel}=await import("/adapter.js");
++    const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";
++    lines.forEach((label,i)=>{let size=font;g.font=weight+" "+size+"px "+family;while(g.measureText(label).width>1590){size-=4;g.font=weight+" "+size+"px "+family;}g.fillText(label,850,210+i*150);});
++    const photo=await new Promise(resolve=>c.toBlob(resolve,"image/png"));return readLocalWebLabel(photo,new AbortController().signal);
++   },entry);
++   assert.equal(result.state,"read");const pick=localKnownPrintedBrand(result.labels);const guidance=hasWeakReviewedPrintedMaker(result.labels,true);
++   console.log(JSON.stringify({synthetic:entry.lines,lines:result.labels,matched:pick?.slug??null,weakGuidance:guidance}));
++   if(entry.key===null){negative++;assert.equal(pick,null,JSON.stringify(result.labels));assert.equal(guidance,false);}
++   else {positive++;if(pick){assert.deepEqual(pick,{id:null,slug:entry.key,name:entry.name});confirmed.add(pick.slug);}else if(guidance){assert.deepEqual(observedCompleteReviewedMakerSlugs(result.labels),[entry.key]);weak.add(entry.key);}}
++   
++   if(entry.competing){
++    const names=observedCompleteReviewedMakerSlugs(result.labels);
++    assert.ok(names.includes("bormioli-rocco")&&names.includes("libbey"),"both distinctive complete names actually observed");
++    const choices=localCompetingPrintedBrands(result.labels);if(choices.length)assert.deepEqual(new Set(choices.map(x=>x.slug)),new Set(["bormioli-rocco","libbey"]));
++   }
++   assert.equal(reviewedManufacturerModelText(result.labels),null);
++   assert.equal(localAutomaticLabelPick(result.labels),null);
++  }
++  assert.ok(confirmed.has("bormioli-rocco"),"measured exact Bormioli Rocco proposal");
++  console.log(JSON.stringify({confirmedManualMakers:[...confirmed],weakGuidanceMakers:[...weak],positiveFixtures:positive,negativeFixtures:negative,physicalDeviceTested:false}));
++  assert.deepEqual(unexpected,[]);assert.ok(requests.every(([m])=>m==="GET"));
++ }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
++});
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index a5e58d14..b180b827 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -141,6 +141,6 @@ test("action camera routes require exact creator-viewer endpoint",()=>{for(const
+  for(const knownBrandMode of ["rubbermaid-brilliance-typed","rubbermaid-brilliance-printed"])assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{knownBrandMode,officialPageMode:"rubbermaid-no-source",homeCreatorViewerJourney:true}),knownBrandMode);
+  });
+ 
+-test("Bormioli typed single-glass journey requires exact creator and viewer endpoint",()=>{
+- assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{knownBrandMode:"bormioli-rocco-typed",officialPageMode:"bormioli-rocco-no-source",homeCreatorViewerJourney:true}),"bormioli-rocco-typed");
++test("Bormioli typed and printed single-glass journeys require exact creator and viewer endpoints",()=>{
++ for(const knownBrandMode of ["bormioli-rocco-typed","bormioli-rocco-printed"])assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{knownBrandMode,officialPageMode:"bormioli-rocco-no-source",homeCreatorViewerJourney:true}),knownBrandMode);
+ });
+diff --git a/scripts/test-drinkware-printed-maker-policy.mjs b/scripts/test-drinkware-printed-maker-policy.mjs
+new file mode 100644
+index 00000000..0a3a82c3
+--- /dev/null
++++ b/scripts/test-drinkware-printed-maker-policy.mjs
+@@ -0,0 +1,32 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {spawnSync} from "node:child_process";
++const check=String.raw`
++import assert from "node:assert/strict";
++import {localKnownPrintedBrand,localCompetingPrintedBrands,hasWeakReviewedPrintedMaker,observedCompleteReviewedMakerSlugs} from "./lib/localKnownPrintedBrand.ts";
++import {localAutomaticLabelPick} from "./lib/localWebLabelSuggestion.ts";
++import {reviewedManufacturerModelText} from "./lib/reviewedManufacturerModelText.ts";
++const on=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_DRINKWARE_PRINTED_MAKER_REVIEW==="1";
++const lines=(...words)=>words.map(text=>({text,confidence:.97}));
++const complete=lines("BORMIOLI ROCCO","BARSHINE","13.35 OZ"),brand={id:null,slug:"bormioli-rocco",name:"Bormioli Rocco"};
++assert.deepEqual(localKnownPrintedBrand(complete),on?brand:null);
++assert.equal(localAutomaticLabelPick(complete),null);assert.equal(reviewedManufacturerModelText(complete),null);
++assert.equal(localKnownPrintedBrand([{text:"BORMIOLI ROCCO",confidence:.93}]),null);
++assert.equal(hasWeakReviewedPrintedMaker([{text:"BORMIOLI ROCCO",confidence:.93}],true),on);
++assert.deepEqual(observedCompleteReviewedMakerSlugs(complete),on?["bormioli-rocco"]:[]);
++for(const phrase of ["BORMIOLI","ROCCO","BARSHINE","ROCK BAR","ROCK BAR LOUNGE","SORGENTE","13.35 OZ","BORMIOLI ROCC","BORMIOLI ROCCO GLASS"])assert.equal(localKnownPrintedBrand(lines(phrase)),null);
++for(const phrase of ["BORMIOLI","ROCCO"])assert.equal(hasWeakReviewedPrintedMaker([{text:phrase,confidence:.93}],true),false);
++assert.equal(localKnownPrintedBrand(lines("BORMIOLI","ROCCO")),null);
++assert.equal(localKnownPrintedBrand([{text:"BORMIOLI ROCCO",confidence:.98},{text:"LIBBEY",confidence:.80}]),null);
++assert.equal(localKnownPrintedBrand([{text:"BORMIOLI ROCCO",confidence:.97},{text:"RED BULL",confidence:.80}]),null);
++const both=lines("BORMIOLI ROCCO","LIBBEY");
++assert.deepEqual(localKnownPrintedBrand(both),on?null:{id:null,slug:"libbey",name:"Libbey"});
++assert.equal(localAutomaticLabelPick(both),null);
++assert.deepEqual(new Set(localCompetingPrintedBrands(both).map(r=>r.slug)),new Set(on?["bormioli-rocco","libbey"]:[]));
++assert.deepEqual(new Set(observedCompleteReviewedMakerSlugs(both)),new Set(on?["bormioli-rocco","libbey"]:["libbey"]));
++`;
++for(const flag of ["0","1"])test("Drinkware exact complete maker policy flag "+flag,()=>{
++ const r=spawnSync(process.execPath,["--input-type=module","-e",check],{cwd:new URL("../",import.meta.url),encoding:"utf8",env:{...process.env,
++ EXPO_PUBLIC_PENCHANT_LOCAL_DRINKWARE_PRINTED_MAKER_REVIEW:flag,EXPO_PUBLIC_PENCHANT_LOCAL_FOOD_STORAGE_PRINTED_MAKER_REVIEW:"0",EXPO_PUBLIC_PENCHANT_LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW:"0"}});
++ assert.equal(r.status,0,r.stderr);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index ed5497b1..cf1b6da0 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -770,6 +770,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...((sharkMode||keurigCreatorJourney||coffeeEquipmentCreator)?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_HOME_BROWSE:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_WORKSHOP_STORAGE_PRINTED_MAKER==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_WEAK_REVIEWED_MAKER_GUIDANCE:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_FOOD_STORAGE_PRINTED_MAKER==="1"?{EXPO_PUBLIC_PENCHANT_LOCAL_FOOD_STORAGE_PRINTED_MAKER_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
++      ...(process.env.PENCHANT_SMOKE_DRINKWARE_PRINTED_MAKER==="1"?{EXPO_PUBLIC_PENCHANT_LOCAL_DRINKWARE_PRINTED_MAKER_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
+       ...(["workshop-storage-gladiator","workshop-storage-akro-mils","workshop-storage-gladiator-source","workshop-storage-akro-mils-source"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_WORKSHOP_BROWSE:"1"}:{}),
+       ...(["action-camera-printed-gopro-on","action-camera-printed-insta360-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_ACTION_CAMERA_PRINTED_PARENT_REVIEW:"1"}:{}),
+       ...(knownBrandMode==="tent-printed-on"?{EXPO_PUBLIC_PENCHANT_LOCAL_TENT_PRINTED_PARENT_REVIEW:"1"}:{}),
+@@ -828,7 +829,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(["on","soda-on","sports-on","edition-on","water-coffee-on","water-coffee-source-on","water-coffee-source-off"].includes(reviewedDrinkLabelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_DRINK_LABEL_REVIEW:"1"}:{}),
+       ...(reviewedDrinkLabelMode==="snack-on"?{EXPO_PUBLIC_PENCHANT_LOCAL_SNACK_LABEL_REVIEW:"1"}:{}),
+       ...(reviewedPersonalCareLabelMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_PERSONAL_CARE_LABEL_REVIEW:"1"}:{}),
+-      ...(["on","harvey","snowmobile","bosch","mitutoyo-legacy","starrett-manual","libbey-manual","ikea-manual","riedel-manual","bialetti-manual","glencairn-manual","anchor-hocking-typed","anchor-hocking-truelock-typed","anchor-hocking-truelock-printed","rubbermaid-brilliance-typed","rubbermaid-brilliance-printed","bormioli-rocco-typed","owala-manual","bag-printed-maker","steelcase-manual","ducati-family-manual","honda-family-manual","shoei-helmet-manual","arai-helmet-manual","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","gaming-nintendo-printed","gaming-valve-printed","redbull-split-veto-on","redbull-cycling-word-on","oxo-weak-veto","llbean-manual","maker-veto-on","namehint","namehint-off"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
++      ...(["on","harvey","snowmobile","bosch","mitutoyo-legacy","starrett-manual","libbey-manual","ikea-manual","riedel-manual","bialetti-manual","glencairn-manual","anchor-hocking-typed","anchor-hocking-truelock-typed","anchor-hocking-truelock-printed","rubbermaid-brilliance-typed","rubbermaid-brilliance-printed","bormioli-rocco-typed","bormioli-rocco-printed","owala-manual","bag-printed-maker","steelcase-manual","ducati-family-manual","honda-family-manual","shoei-helmet-manual","arai-helmet-manual","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","gaming-nintendo-printed","gaming-valve-printed","redbull-split-veto-on","redbull-cycling-word-on","oxo-weak-veto","llbean-manual","maker-veto-on","namehint","namehint-off"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
+       ...(["namehint","namehint-off","llbean-manual","llbean-manual-off","maker-veto-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_BRAND_NAME_HINTS:"1"}:{}),
+       ...(["namehint","llbean-manual","maker-veto-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_PRINTED_NAME_HINT_REVIEW:"1"}:{}),
+       ...(["on","sparse"].includes(process.env.PENCHANT_SMOKE_FOREGROUND_LABEL)?{EXPO_PUBLIC_PENCHANT_FOREGROUND_PRINTED_PRODUCT_REVIEW:"1"}:{}),
+@@ -20779,13 +20780,34 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Anchor Hocking","TrueLock 3.75 Cup Rectangle Storage Container",{id:null,category:"home",creatorLeaf:"Food Storage"});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
+-        if(knownBrandMode==="bormioli-rocco-typed"){
+-          const original=await labelBytes(["BORMIOLI ROCCO","BARSHINE","13.35 OZ"]),button=name=>page.getByRole("button",{name,exact:true});
+-          await pickPhoto(original,"fixture-bormioli-rocco-typed.png");
+-          await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
+-          assert.equal(await brand.inputValue(),"");assert.equal(await button("Use printed brand: Bormioli Rocco").count(),0);
+-          assert.equal(await button("Use label suggestion").count(),0);
+-          await brand.fill("Bormioli Rocco");await button("Brand suggestion: Bormioli Rocco").press("Enter");
++        if(["bormioli-rocco-typed","bormioli-rocco-printed"].includes(knownBrandMode)){
++          const printed=knownBrandMode.endsWith("-printed"),button=name=>page.getByRole("button",{name,exact:true});
++          const wideExact=async name=>Buffer.from(await page.evaluate(name=>{
++            const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");
++            g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";let size=145;g.font="bold "+size+"px Arial";
++            while(g.measureText(name).width>1590){size-=4;g.font="bold "+size+"px Arial";}g.fillText(name,850,210);
++            return c.toDataURL("image/png").split(",")[1];
++          },name),"base64");
++          if(printed){
++            const partial=await labelBytes(["BARSHINE","13.35 OZ"]);await pickPhoto(partial,"fixture-bormioli-family-only.png");
++            await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
++            assert.equal(await brand.inputValue(),"");assert.equal(await button("Use printed brand: Bormioli Rocco").count(),0);
++            assert.equal(await button("Use label suggestion").count(),0);
++          }
++          const original=printed?await wideExact("BORMIOLI ROCCO"):await labelBytes(["BORMIOLI ROCCO","BARSHINE","13.35 OZ"]);
++          await pickPhoto(original,"fixture-bormioli-rocco-maker.png");
++          if(printed){
++            const use=button("Use printed brand: Bormioli Rocco");await use.waitFor({timeout:24000});
++            assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);
++            assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
++            await use.press("Enter");assert.equal(await brand.inputValue(),"Bormioli Rocco");
++            console.log("Actual isolated Drinkware printed maker proposal manually accepted: Bormioli Rocco");
++          }else{
++            await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
++            assert.equal(await brand.inputValue(),"");assert.equal(await button("Use printed brand: Bormioli Rocco").count(),0);
++            assert.equal(await button("Use label suggestion").count(),0);
++            await brand.fill("Bormioli Rocco");await button("Brand suggestion: Bormioli Rocco").press("Enter");
++          }
+           const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await search.waitFor();
+           await search.fill("DOF");
+           await button("Product suggestion: Rock Bar 13.25 oz DOF Glass").waitFor();

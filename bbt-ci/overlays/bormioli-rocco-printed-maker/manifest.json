@@ -1,0 +1,58 @@
+{
+  "sourceCommit": "ad42da966d9ec2525d5f7f648ae9646397e29fc8",
+  "baseSource": "686eb676425003b29bda6619b6561125c826c796",
+  "baseOverlaySha256": "b0bcb4b1c9058a18cf22a559cccba8fe19e16dd6f615b38ea892e33fed327455",
+  "patchSha256": "213f377fca1eca6f8d0b1f697bf6dc6c68b3741f5cfe33162a023a1211f1b7dc",
+  "files": [
+    {
+      "path": "lib/localKnownPrintedBrand.ts",
+      "beforeSha256": "aee6ef11c30338f58f50644067d6a28dadd353635a87c682b87803157ed713e4",
+      "afterSha256": "58691f61a9d827f696cc1c264d56e504b015f189e7acc2b9798f99dd0797e7a3"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "4f024e918364e415b7c424ec33639d1ef0cb2959094d81ce8d605aeecb8e4fb6",
+      "afterSha256": "7332a7983196bba9d6e132bb94dcf9654bc7910b27ae6b9141c41c720be5512b"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "a0174a0a8b4d784d01c80cc644d318e9e1ad3dda9b8211920022a1bf82ce46fb",
+      "afterSha256": "6700d9b641430ecf6a746a7a9dbf2dd3803aa4ea4f7c51567c8ee92edd5770bb"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "ac287916bf9bae61d2e56750900ecfa3b0cfe26473daf85bb756a3b28a21a5d0",
+      "afterSha256": "e1612360c3a02ea4535d59c13957b1adb8fdfad137a638569bb60b3b0d507f9d"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "e23ad856fceca70e9661b6db1fd5cfba3e34b61f050231f443a29974f8b82c16",
+      "afterSha256": "8f8c17e289549f1aa1b387c65ab16d4e2aaa6ca9f1900a4426871508b06f4043"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "4a76da96867873b9557fa6772ae425d928702fd5b0d4a4b0d6f5fb809134346d",
+      "afterSha256": "745140578525065ef35ca5b2490c938dc4bc91c5331bac4d66ad186d48ad7c35"
+    },
+    {
+      "path": "scripts/test-browser-drinkware-printed-maker.mjs",
+      "beforeSha256": null,
+      "afterSha256": "787821f501f4f14780d07ee4376853733f46c5c358c45fed275c3e50be6c6143"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "1e39fa89e0de234a2d3857a2985f77a38306dfe7f68dcf4227e9641e8f4d537d",
+      "afterSha256": "ee855dfdaa48d18182a8d1e663653907bb14cdcb7e0b3b4e382675a7b59522f4"
+    },
+    {
+      "path": "scripts/test-drinkware-printed-maker-policy.mjs",
+      "beforeSha256": null,
+      "afterSha256": "7539b953082c7b6ce1cc9a2199efb15fc5a579b0b430b7d2b75b469cddc4c30e"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "d708235cc4673c84b6c2371cdadd791281613a81212db3d1bd10f40bc81725ce",
+      "afterSha256": "5c6f9b8bb83ae59da94bc0499f67f04c06ada714886554f1a4adcce2a6e7d677"
+    }
+  ]
+}

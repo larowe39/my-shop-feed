@@ -22,21 +22,25 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Device-local collection name boundary Profile and organizer Chromium
+          - group: Exact Drinkware maker-only OCR worker Chromium
+            engine: chromium
+            mode: worker
+            suites: ""
+          - group: Exact Drinkware maker-only OCR worker WebKit
+            engine: webkit
+            mode: worker
+            suites: ""
+          - group: Drinkware printed and typed creator to returning viewer Chromium
             engine: chromium
             mode: app
-            suites: "localCollectionNameValidation"
-          - group: Device-local collection name boundary Profile and organizer WebKit
+            suites: "bormioliRoccoPrintedCreatorViewer bormioliRoccoTypedCreatorViewer"
+          - group: Drinkware printed and typed creator to returning viewer WebKit
             engine: webkit
             mode: app
-            suites: "webkitLocalCollectionNameValidation"
-          - group: Exact collection readiness profile and feature-off policy
+            suites: "webkitBormioliRoccoPrintedCreatorViewer webkitBormioliRoccoTypedCreatorViewer"
+          - group: Exact Drinkware maker and review profile policy
             engine: none
             mode: policy
-            suites: ""
-          - group: Paired native full collection receipt and name sources
-            engine: none
-            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -45,11 +49,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 331 exact pinned synthetic source verifications
+      - name: Replay 332 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 b184e03eb87a7f6ae717684ecc1211a389c413fa0229218b478de181afeae16a --count 331
+          python3 bbt-ci/replay/replay.py --sha256 3984a05f0cf0b1f6969cd7af4e5f472590cfc7b943defc5dbf9653cc97e7de06 --count 332
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -66,14 +70,14 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify collection name and exact receipt policy
+      - name: Verify exact Drinkware maker and review policy
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm run catalog:test
-          node --test scripts/test-private-collection-name.mjs scripts/test-private-cloud-collection-client.mjs scripts/test-private-collection-receipt-lane.mjs scripts/test-saved-photo-list-store.mjs scripts/test-collection-confirmation-policy.mjs scripts/test-private-cloud-collection-db.mjs scripts/test-pilot-regressions.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs
+          node --test scripts/test-drinkware-printed-maker-policy.mjs scripts/test-food-storage-printed-maker-policy.mjs scripts/test-reviewed-bormioli-rocco-catalog.mjs scripts/test-canonical-mode-routing.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs
           npx --no-install tsc --noEmit
-      - name: Verify held collection receipt recovery and full sign-out retirement
+      - name: Verify printed and typed creator to viewer on actual app
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
@@ -88,7 +92,7 @@ jobs:
           read -r -a suite_names <<< "$SUITES"
           args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
           timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs "${args[@]}"
-      - name: Actual pinned local Food Storage maker-only OCR worker
+      - name: Actual pinned local Drinkware maker-only OCR worker
         if: matrix.mode == 'worker'
         timeout-minutes: 8
         run: |
@@ -98,7 +102,7 @@ jobs:
           if [ "${{ matrix.engine }}" = "webkit" ]; then
             export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
           fi
-          EXPO_PUBLIC_PENCHANT_LOCAL_FOOD_STORAGE_PRINTED_MAKER_REVIEW=1 node --test scripts/test-browser-food-storage-printed-maker.mjs
+          EXPO_PUBLIC_PENCHANT_LOCAL_DRINKWARE_PRINTED_MAKER_REVIEW=1 node --test scripts/test-browser-drinkware-printed-maker.mjs
       - name: Verify paired native owner edit contact boundaries
         if: matrix.mode == 'native'
         timeout-minutes: 12
