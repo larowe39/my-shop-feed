@@ -213,13 +213,15 @@ index 036c2831..89858ad0 100644
      "slug": "specialized",
      "name": "Specialized",
 diff --git a/docs/reviewed-brand-name-hints.md b/docs/reviewed-brand-name-hints.md
-index 7c687b82..f2061cdb 100644
---- a/docs/reviewed-brand-name-hints.md
+new file mode 100644
+--- /dev/null
 +++ b/docs/reviewed-brand-name-hints.md
-@@ -3,3 +3,6 @@
- Exact/normalized matching known catalog names suppress the name-only hint; a visible catalog match always remains a separate identity. A name-only selection cannot make any product catalog query, even with a matching backend slug. It explicitly leaves the product name and category as optional creator-entered fields. The feature is default-off, scoped to designated Staging or isolated loopback with the product label flag. No provider/image data is used. All existing canonical/seed product suggestions remain separated from the name-only roster.
- 
- December 24 added 14 name-only choices (no inferred products or category): Abercrombie & Fitch, Banana Republic, Buck Mason, CamelBak, Eddie Bauer, Everlane, Gap, Hydro Flask, Nalgene, Old Navy, PUMA, REI Co-op, Taylor Stitch and Under Armour. Public US maker or own-brand site reviewed only for the brand name. The runtime carries no URL and may not treat a retailer's other brands as its own. Real catalog-backed names and verified aliases take precedence; unknown names can always be typed manually.
+@@ -0,0 +1,8 @@
++# Brand-name-only autocomplete pilot
++33 factual manufacturer brand names across apparel, powersports, training and outdoor gear were checked against official US maker pages on 2026-12-24 UTC. Source links are review metadata only; the runtime list carries only a reserved local slug and display name. These are explicitly name-only choices when the app does not have a catalog-backed brand suggestion. They do not represent a comprehensive global registry, canonical brand mapping, visual recognition, product records, affiliation, product-category inference, or official product source URL.
++Exact/normalized matching known catalog names suppress the name-only hint; a visible catalog match always remains a separate identity. A name-only selection cannot make any product catalog query, even with a matching backend slug. It explicitly leaves the product name and category as optional creator-entered fields. The feature is default-off, scoped to designated Staging or isolated loopback with the product label flag. No provider/image data is used. All existing canonical/seed product suggestions remain separated from the name-only roster.
++
++December 24 added 14 name-only choices (no inferred products or category): Abercrombie & Fitch, Banana Republic, Buck Mason, CamelBak, Eddie Bauer, Everlane, Gap, Hydro Flask, Nalgene, Old Navy, PUMA, REI Co-op, Taylor Stitch and Under Armour. Public US maker or own-brand site reviewed only for the brand name. The runtime carries no URL and may not treat a retailer's other brands as its own. Real catalog-backed names and verified aliases take precedence; unknown names can always be typed manually.
 +
 +
 +December 28: 16 additional official-maker name-only choices: Norrøna, DÆHLIE, Björn Borg, Søstrene Grene, Danner, Merrell, KÜHL, Helly Hansen, CRAFTSMAN, SKIL, BISSELL, Leatherman, Caraway, Made In, KEEN and Petzl. The roster has 137 text hints. For typed entry only, independently sourced manufacturer spellings and ASCII website spellings allow Norrona, Dahlie/Daehlie and Sostrene Grene/Soestrene Grene. They cannot establish a canonical ID, product, category, source link, OCR identity or competing OCR veto. The existing Rode product-backed starter additionally accepts the maker's own displayed RØDE spelling (official manufacturer: https://rode.com/en-us/about/about-rode) for suggestion matching/order only; canonical hydration still requires exact name and slug. No images or provider data imported.
