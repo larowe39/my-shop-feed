@@ -1,0 +1,122 @@
+diff --git a/lib/boundedPhotoJsonResponse.ts b/lib/boundedPhotoJsonResponse.ts
+index 96a037f..ac4c422 100644
+--- a/lib/boundedPhotoJsonResponse.ts
++++ b/lib/boundedPhotoJsonResponse.ts
+@@ -18,10 +18,11 @@ async function readBufferedBody<T>(read:()=>Promise<T>,signal:AbortSignal):Promi
+   return result;
+  }finally{signal.removeEventListener("abort",abort);}
+ }
+-export async function boundedPhotoJsonResponse(response:Response,max:number,signal:AbortSignal):Promise<unknown>{
++export async function boundedPhotoJsonResponse(response:Response,max:number,signal:AbortSignal,expectedUrl?:string):Promise<unknown>{
+  const length=response.headers.get("content-length");
+  const cancelBody=()=>{void response.body?.cancel?.().catch(()=>{});};
+  if(signal.aborted||!Number.isSafeInteger(max)||max<1||response.redirected||
++  (expectedUrl!==undefined&&!!response.url&&response.url!==expectedUrl)||
+   (length!==null&&(!/^\d+$/.test(length)||Number(length)>max))){
+   cancelBody();throw unavailable();
+  }
+diff --git a/lib/ownerBoundPhotoRead.ts b/lib/ownerBoundPhotoRead.ts
+index eb135ef..e122354 100644
+--- a/lib/ownerBoundPhotoRead.ts
++++ b/lib/ownerBoundPhotoRead.ts
+@@ -1,5 +1,5 @@
+ import {collectionPublicTermsQuery,type CollectionTermsTarget} from "./collectionPublicTerms.ts";
+-import {boundedPhotoJsonResponse,PHOTO_METADATA_MAX_BYTES} from "./boundedPhotoJsonResponse.ts";
++import {boundedPhotoJsonResponse,PHOTO_METADATA_MAX_BYTES,PHOTO_RECEIPT_MAX_BYTES} from "./boundedPhotoJsonResponse.ts";
+ // Exact owner-scoped photo requests. Unlike a mutable shared client, fetch
+ // uses the captured token verified immediately before dispatch, never a
+ // replacement account's token. Revalidate after every response and retry.
+@@ -42,7 +42,7 @@ export function makeOwnerBoundPhotoReader(options:Options){
+    // Never use a new session token even if auth changes during dispatch.
+    const response=await request(url,{method:"GET",credentials:"omit",redirect:"error",signal,
+      headers:{apikey:publicKey,authorization:"Bearer "+token,accept:"application/json"}});
+-   const data=await boundedPhotoJsonResponse(response,PHOTO_METADATA_MAX_BYTES,signal);
++   const data=await boundedPhotoJsonResponse(response,response.ok?PHOTO_METADATA_MAX_BYTES:PHOTO_RECEIPT_MAX_BYTES,signal,url.href);
+    await ensureOwner(signal);
+    if(!response.ok){
+      const error=data&&typeof data==="object"&&!Array.isArray(data)?data as Record<string,unknown>:null;
+@@ -52,6 +52,11 @@ export function makeOwnerBoundPhotoReader(options:Options){
+        message:typeof error?.message==="string"&&error.message.length<=512?error.message:"Photo read failed."}};
+    }
+    if(!Array.isArray(data)||data.length>ids.length)throw new Error("Unexpected photo response.");
++   const seen=new Set<string>();
++   for(const row of data){
++     if(!row||typeof row!=="object"||typeof row.id!=="string"||!ids.includes(row.id)||seen.has(row.id))throw new Error("Unexpected photo response.");
++     seen.add(row.id);
++   }
+    return {data,error:null};
+  };
+ }
+diff --git a/lib/ownerBoundPhotoReceipt.ts b/lib/ownerBoundPhotoReceipt.ts
+index 301041f..cdb1f78 100644
+--- a/lib/ownerBoundPhotoReceipt.ts
++++ b/lib/ownerBoundPhotoReceipt.ts
+@@ -41,7 +41,7 @@ export function makeOwnerBoundPhotoReceiptReader({endpoint,publicKey,actor,isCur
+   await ensureOwner(signal);
+   const response=await request(url.href,{method:"GET",credentials:"omit",redirect:"error",signal,
+     headers:{apikey:publicKey,authorization:"Bearer "+token,accept:"application/json"}});
+-  const result=await boundedPhotoJsonResponse(response,PHOTO_RECEIPT_MAX_BYTES,signal).catch(()=>refuse());
++  const result=await boundedPhotoJsonResponse(response,PHOTO_RECEIPT_MAX_BYTES,signal,url.href).catch(()=>refuse());
+   await ensureOwner(signal);
+   if(!response.ok||!Array.isArray(result)||result.length>2)refuse();
+   return (result as unknown[]).map((value)=>{
+diff --git a/scripts/test-owner-bound-photo-read.mjs b/scripts/test-owner-bound-photo-read.mjs
+index 354d785..ea8d3b7 100644
+--- a/scripts/test-owner-bound-photo-read.mjs
++++ b/scripts/test-owner-bound-photo-read.mjs
+@@ -150,3 +150,36 @@ test("native bytes cannot silently fall back to decoded text, and a pre-aborted
+  await assert.rejects(boundedPhotoJsonResponse(response,64,retired.signal),/Photo response/);
+  assert.equal(bytesCalls,1);assert.equal(textCalls,0);
+ });
++
++test("a wrong final destination cannot establish authenticated detail or thumbnail metadata, even if rows look valid",async()=>{
++ const cases=[thumbs,detail];
++ for(const target of cases){
++  const reader=makeOwnerBoundPhotoReader({...base,readSession:async()=>owner,request:async(url)=>{
++   const response=Response.json([{id:photo}]);Object.defineProperty(response,"url",{value:url.href+"&unrelated=1"});return response;
++  }});
++  await assert.rejects(reader(target,signal()),/Photo response/);
++ }
++});
++test("oversized error receipts must not trigger optional schema compatibility retry",async()=>{
++ const reader=makeOwnerBoundPhotoReader({...base,readSession:async()=>owner,request:async()=>Response.json({code:"42703",message:"column products.product_label does not exist",ignored:"x".repeat(40*1024)},{status:400})});
++ await assert.rejects(reader(detail,signal()),/Photo response/);
++});
++
++test("the scoped metadata reader refuses unrequested and duplicate row IDs before route presentation",async()=>{
++ let rows=[];
++ const reader=makeOwnerBoundPhotoReader({...base,readSession:async()=>owner,request:async()=>Response.json(rows)});
++ for(const bad of [[{id:other}],[{id:photo},{id:photo}],[null],[{id:123}]]){
++  rows=bad;await assert.rejects(reader(thumbs,signal()),/Unexpected/);
++ }
++ rows=[{id:photo},{id:photo2}];assert.deepEqual(await reader(thumbs,signal()),{data:rows,error:null});
++ rows=[{id:photo2}];await assert.rejects(reader(detail,signal()),/Unexpected/);
++});
++
++test("wrong destination is rejected without decoding or consuming an authenticated receipt stream",async()=>{
++ const {boundedPhotoJsonResponse}=await import("../lib/boundedPhotoJsonResponse.ts");
++ let canceled=false,reads=0;
++ const response={url:"https://wrong.invalid/",headers:new Headers(),redirected:false,
++  body:{cancel:async()=>{canceled=true;},getReader:()=>{reads++;throw Error("should not read");}}};
++ await assert.rejects(boundedPhotoJsonResponse(response,64,signal(),"https://exact.invalid/"),/Photo response/);
++ assert.equal(canceled,true);assert.equal(reads,0);
++});
+diff --git a/scripts/test-owner-bound-photo-receipt.mjs b/scripts/test-owner-bound-photo-receipt.mjs
+index 2f101c7..329ce8a 100644
+--- a/scripts/test-owner-bound-photo-receipt.mjs
++++ b/scripts/test-owner-bound-photo-receipt.mjs
+@@ -94,3 +94,14 @@ test("optional owner receipt checks only exact returned caption without transmit
+  assert.deepEqual(await read({kind:"replacement",listingId:id,expectedCaption},signal()),[row]);
+  assert.deepEqual(queries,Array(6).fill("id,user_id,image_url,title").concat(Array(3).fill("id,user_id,image_url")));
+ });
++
++test("a wrong final response destination cannot confirm a published or replaced photo",async()=>{
++ for(const lookup of [target,{kind:"replacement",listingId:id}]){
++  const read=make({request:async(value)=>{
++   const response=Response.json([row]);
++   Object.defineProperty(response,"url",{value:value+"&unrelated=1"});
++   return response;
++  }});
++  await assert.rejects(read(lookup,signal()),/receipt is unavailable/);
++ }
++});
