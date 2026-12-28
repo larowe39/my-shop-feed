@@ -1,0 +1,460 @@
+diff --git a/docs/catalog-wiha-typed-pliers-review.md b/docs/catalog-wiha-typed-pliers-review.md
+index e69a27ed..83b375b8 100644
+--- a/docs/catalog-wiha-typed-pliers-review.md
++++ b/docs/catalog-wiha-typed-pliers-review.md
+@@ -14,3 +14,9 @@ or customer identity is inferred. These eight products remain typed-only,
+ with a separate read-only disposable metadata worksheet in
+ `scripts/staging/read-wiha-pliers-readiness.sql`. Staging/physical review
+ requires separate authorization.
++
++A later, separate default-off optional-source candidate may offer the exact
++maker page for an explicitly selected article, only with the review flag and
++the separately enabled official-source controls. It never pre-fills a link,
++changes a creator's selected source automatically, or establishes a purchase,
++retailer visit, affiliate payment, image right or product authenticity.
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index c0b6b448..78265d94 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -7,6 +7,8 @@ import {webRetailBarcodeEnabled} from "./webRetailBarcodePolicy.ts";
+ // addition. Source pages are reviewed separately from catalog identity.
+ export function officialProductSourceEnabled(flag?:string,backend?:string,key?:string){return webRetailBarcodeEnabled(flag,backend,key);}
+ export const OFFICIAL_PRODUCT_SOURCE=officialProductSourceEnabled(process.env.EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE,process.env.EXPO_PUBLIC_SUPABASE_URL,process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY);
++// Separate default-off exact single-article Wiha source proposal. No link is prefilled.
++export const WIHA_OFFICIAL_SOURCE_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_WIHA_OFFICIAL_SOURCE_REVIEW==="1";
+ type Row=(typeof rows)[number];
+ // Independently reviewed parent-only manufacturer paths; not an inferred URL.
+ const foodPages:Readonly<Record<string,readonly [string,string]>>=Object.freeze({
+@@ -647,6 +649,16 @@ const reviewedSocketSetPaths:Readonly<Record<string,readonly [string,string,stri
+   "wera-05003755001":["05003755001","www.wera.de","/en/tools/8100-sa-all-in-zyklop-speed-ratchet-set-1-4-drive-with-holding-function-metric"],
+   "wera-05160785001":["05160785001","www.wera.de","/en/tools/8100-sa-sc-2-zyklop-speed-ratchet-set-1-4-drive-and-1-2-drive-metric"],
+ });
++const reviewedWihaArticlePaths:Readonly<Record<string,readonly [string,string]>>=Object.freeze({
++  "wiha-32618":["32618","/products/soft-grip-long-nose-pliers-6-3"],
++  "wiha-32621":["32621","/products/soft-grip-long-nose-pliers-8"],
++  "wiha-32623":["32623","/products/soft-grip-bent-long-nose-pliers-6-3"],
++  "wiha-32625":["32625","/products/soft-grip-bent-long-nose-pliers-8"],
++  "wiha-32926":["32926","/products/insulated-industrial-long-nose-pliers6-3"],
++  "wiha-32923":["32923","/products/insulated-industrial-long-nose-pliers-8"],
++  "wiha-32930":["32930","/products/insulated-industrial-high-leverage-combination-pliers-8-inch"],
++  "wiha-32956":["32956","/products/insulated-industrial-push-button-water-pump-pliers-10-inch"],
++});
+ const reviewedStanleyToolPaths:Readonly<Record<string,readonly [string,string]>>=Object.freeze({
+   "stanley-tools-fmht38316s":["FMHT38316S","/en-us/product/fmht38316s/16-ft-x-1-14-in-premium-tape-measure"],
+   "stanley-tools-33-740":["33-740","/en-us/product/33-740/fatmax-40-ft-classic-tape-measure"],
+@@ -827,6 +839,7 @@ function verifiedUrl(row:Row):string|null{
+  if(row.brand==="klein-tools"&&row.category==="automotive"){const exact=reviewedKleinMeterPages[row.key];return exact&&row.model===exact[0]&&url.href===exact[1]?row.url:null;}
+  if(row.brand==="fluke"&&row.category==="automotive"){const exact=reviewedFlukeMeterPages[row.key];return exact&&row.model===exact[0]&&url.href===exact[1]?row.url:null;}
+  if((row.brand==="tekton"||row.brand==="gearwrench"||row.brand==="wera")&&row.category==="automotive"){const exact=reviewedSocketSetPaths[row.key];return exact&&row.model===exact[0]&&host===exact[1]&&url.pathname===exact[2]?row.url:null;}
++ if(row.brand==="wiha"&&row.category==="automotive"){const exact=reviewedWihaArticlePaths[row.key];return exact&&row.model===exact[0]&&host==="www.wihatools.com"&&url.pathname===exact[1]?row.url:null;}
+  if(row.brand==="stanley-tools"&&row.category==="automotive"){const exact=reviewedStanleyToolPaths[row.key];return exact&&row.model===exact[0]&&host==="www.stanleytools.com"&&url.pathname===exact[1]?row.url:null;}
+  if(row.brand==="knipex"&&row.category==="automotive"&&host==="www.knipex-tools.com"&&reviewedKnipexPaths[row.key]===url.pathname)return row.url;
+  if(row.brand==="bosch"&&row.category==="automotive"&&host==="www.boschtools.com"&&reviewedBoschPaths[row.key]===url.pathname)return row.url;
+@@ -839,6 +852,7 @@ function verifiedUrl(row:Row):string|null{
+ }
+ export function officialProductSource(brand:UploadBrand|null,product:UploadProduct|null){
+  if(!brand||!product||product.barcodeVariant)return null;
++ if(brand.slug==="wiha"&&(!WIHA_OFFICIAL_SOURCE_REVIEW||brand.id!==null||product.id!==null))return null;
+  if(["fujifilm","sigma","tamron","keychron","razer","logitech","gopro","insta360","gladiator","akro-mils"].includes(brand.slug)&&product.id!==null)return null;
+  if(["red-wing","vans","timbuk2","peak-design","nomatic","tom-bihn","waterfield-designs","owala","steelcase","all-clad","lodge-cast-iron","baratza","cuisinart","hario","bialetti","hydro-flask","nalgene","keurig","shark","bissell","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","tekton","gearwrench","wera","fluke","klein-tools","rep-fitness","rogue-fitness","powerblock","ironmaster","bowers-wilkins","klipsch","bang-olufsen","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","minn-kota","lowrance","citizen","tissot","the-ordinary","jo-malone","le-labo","ll-bean","rei-co-op","nintendo","microsoft","valve","creality","anycubic","elegoo","original-prusa","roland","korg","fender","ibanez","canyon","trek","coleman","msr"].includes(brand.slug)&&product.id!==null)return null;
+  const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index 4ca400b2..cdc0d638 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -4480,5 +4480,77 @@
+     "model": null,
+     "category": "automotive",
+     "url": "https://akro-mils.com/product/esd-bin-30230/"
++  },
++  {
++    "brand": "wiha",
++    "brandName": "Wiha",
++    "key": "wiha-32618",
++    "name": "Classic Grip Long Nose Pliers with Cutters 6.3 in (32618)",
++    "model": "32618",
++    "category": "automotive",
++    "url": "https://www.wihatools.com/products/soft-grip-long-nose-pliers-6-3"
++  },
++  {
++    "brand": "wiha",
++    "brandName": "Wiha",
++    "key": "wiha-32621",
++    "name": "Classic Grip Long Nose Pliers with Cutters 8 in (32621)",
++    "model": "32621",
++    "category": "automotive",
++    "url": "https://www.wihatools.com/products/soft-grip-long-nose-pliers-8"
++  },
++  {
++    "brand": "wiha",
++    "brandName": "Wiha",
++    "key": "wiha-32623",
++    "name": "Classic Grip Bent Long Nose Pliers 6.3 in (32623)",
++    "model": "32623",
++    "category": "automotive",
++    "url": "https://www.wihatools.com/products/soft-grip-bent-long-nose-pliers-6-3"
++  },
++  {
++    "brand": "wiha",
++    "brandName": "Wiha",
++    "key": "wiha-32625",
++    "name": "Classic Grip Bent Long Nose Pliers 8 in (32625)",
++    "model": "32625",
++    "category": "automotive",
++    "url": "https://www.wihatools.com/products/soft-grip-bent-long-nose-pliers-8"
++  },
++  {
++    "brand": "wiha",
++    "brandName": "Wiha",
++    "key": "wiha-32926",
++    "name": "Insulated Industrial Long Nose Pliers 6.3 in (32926)",
++    "model": "32926",
++    "category": "automotive",
++    "url": "https://www.wihatools.com/products/insulated-industrial-long-nose-pliers6-3"
++  },
++  {
++    "brand": "wiha",
++    "brandName": "Wiha",
++    "key": "wiha-32923",
++    "name": "Insulated Industrial Long Nose Pliers with Cutters 8 in (32923)",
++    "model": "32923",
++    "category": "automotive",
++    "url": "https://www.wihatools.com/products/insulated-industrial-long-nose-pliers-8"
++  },
++  {
++    "brand": "wiha",
++    "brandName": "Wiha",
++    "key": "wiha-32930",
++    "name": "Insulated Industrial Combination Pliers 8 in (32930)",
++    "model": "32930",
++    "category": "automotive",
++    "url": "https://www.wihatools.com/products/insulated-industrial-high-leverage-combination-pliers-8-inch"
++  },
++  {
++    "brand": "wiha",
++    "brandName": "Wiha",
++    "key": "wiha-32956",
++    "name": "Insulated Industrial Push Button V-Jaw Tongue and Groove Pliers 10 in (32956)",
++    "model": "32956",
++    "category": "automotive",
++    "url": "https://www.wihatools.com/products/insulated-industrial-push-button-water-pump-pliers-10-inch"
+   }
+ ]
+diff --git a/scripts/assess-pilot-flag-plan.mjs b/scripts/assess-pilot-flag-plan.mjs
+index 986a1ef9..38447ac1 100644
+--- a/scripts/assess-pilot-flag-plan.mjs
++++ b/scripts/assess-pilot-flag-plan.mjs
+@@ -294,6 +294,9 @@ export const featurePlan=Object.freeze({
+   duralexPrintedSafariReview:{flags:[...categoryContinuation,f("PHOTO_PRODUCT_LABEL"),f("CREATOR_TAGGED_HOME_BROWSE"),f("LOCAL_KNOWN_BRAND_REVIEW"),f("LOCAL_DURALEX_PRINTED_MAKER_REVIEW"),f("LOCAL_WEAK_REVIEWED_MAKER_GUIDANCE"),f("PRODUCT_SUGGESTION_RANK"),f("OFFICIAL_PRODUCT_SOURCE")],platforms:["web"],
+     web:[f("LOCAL_WEB_LABEL"),f("LOCAL_WEB_LABEL_AUTO_PHOTO")],meta:["creator_product_label_metadata_ready","duralex_parents_present"],
+     check:"Separately approved physical Safari Duralex review: strong complete printed maker may be manually confirmed; weak, partial, family-only or competing text abstains; no automatic product/color/capacity, package, code or source link. Choose exact named glass, preserve original photo and caption, returning viewer exact Home Drinkware, and typed-only feature-off path."},
++  wihaOptionalSourceSafariReview:{flags:[...categoryContinuation,f("PHOTO_PRODUCT_LABEL"),f("CREATOR_TAGGED_WORKSHOP_BROWSE"),f("PRODUCT_SUGGESTION_RANK"),f("OFFICIAL_PRODUCT_SOURCE"),f("WIHA_OFFICIAL_SOURCE_REVIEW"),f("LOCAL_KNOWN_BRAND_REVIEW")],platforms:["web"],
++    web:[f("LOCAL_WEB_LABEL"),f("LOCAL_WEB_LABEL_AUTO_PHOTO")],meta:["creator_product_label_metadata_ready","wiha_parents_present"],
++    check:"Separately authorized physical Safari exact Wiha article review. Optional reviewed manufacturer page appears only for explicit typed article, never prefilled. Changing the product retains the prior link until deliberate replacement or removal; original photo/caption and viewer reference remain exact. No in-app purchase, tracking or payment. Feature off stays typed-only."},
+   wihaTypedSafariReview:{flags:[...categoryContinuation,f("PHOTO_PRODUCT_LABEL"),f("CREATOR_TAGGED_WORKSHOP_BROWSE"),f("PRODUCT_SUGGESTION_RANK"),f("OFFICIAL_PRODUCT_SOURCE"),f("LOCAL_KNOWN_BRAND_REVIEW")],platforms:["web"],
+     web:[f("LOCAL_WEB_LABEL"),f("LOCAL_WEB_LABEL_AUTO_PHOTO")],meta:["creator_product_label_metadata_ready","wiha_parents_present"],
+     check:"Separately authorized disposable Safari typed Wiha review: exact article choices manually selected, no inferred maker from printed label, barcode, product, package or official source. Preserve original creator photo/caption and return as exact reviewed Pliers viewer."},
+diff --git a/scripts/assess-private-pilot-evidence.mjs b/scripts/assess-private-pilot-evidence.mjs
+index 692bdce2..c1611b53 100644
+--- a/scripts/assess-private-pilot-evidence.mjs
++++ b/scripts/assess-private-pilot-evidence.mjs
+@@ -145,6 +145,9 @@ export const reviewProfiles=Object.freeze({
+   duralexPrintedSafariReview:{features:["duralexPrintedSafariReview"],groups:[],
+     suites:["duralexPrintedCreatorViewer","webkitDuralexPrintedCreatorViewer","duralexTypedCreatorViewer","webkitDuralexTypedCreatorViewer"],nativeSources:[],
+     device:["physicalDuralexMakerManualOnly","physicalDuralexMakerWeakFamilyCompeting","physicalDuralexTypedNoMakerProposal","physicalDuralexCapacityColorShape","physicalDuralexOriginalAndViewer"],webDevice:["physicalDuralexSafariLocalRecognition"]},
++  wihaOptionalSourceSafariReview:{features:["wihaOptionalSourceSafariReview"],groups:[],
++    suites:["wihaSourceCreatorViewer","webkitWihaSourceCreatorViewer","wihaTypedCreatorViewer","webkitWihaTypedCreatorViewer"],nativeSources:[],
++    device:["physicalWihaTypedArticle","physicalWihaExplicitOptionalReference","physicalWihaRetainedSourceChange","physicalWihaCreatorViewer","physicalWihaNoInferredLink"]},
+   wihaTypedSafariReview:{features:["wihaTypedSafariReview"],groups:[],suites:["wihaTypedCreatorViewer","webkitWihaTypedCreatorViewer"],nativeSources:[],
+     device:["physicalWihaTypedArticle","physicalWihaNoInferredLink","physicalWihaCreatorViewer"]},
+   duralexTypedSafariReview:{features:["duralexTypedSafariReview"],groups:[],
+@@ -1086,6 +1089,8 @@ const deviceInstructions=Object.freeze({
+   physicalDuralexMakerManualOnly:"Approved disposable Safari: a complete strong Duralex printed name may be proposed only for deliberate maker confirmation.",
+   physicalDuralexMakerWeakFamilyCompeting:"Weak, partial, family-only or competing text abstains without auto-populating maker, product or source.",
+   physicalDuralexSafariLocalRecognition:"Check the real authorized iPhone Safari local label path and actual creator photo; synthetic raster workers and desktop browsers are not device proof.",
++  physicalWihaExplicitOptionalReference:"Observe that the exact single Wiha article manufacturer page is optional and initially blank; deliberately accepting the reference is not a purchase.",
++  physicalWihaRetainedSourceChange:"Change to a different reviewed article; prior chosen URL stays until deliberate replacement or removal. Feature-off exposes no new offer; actual retailer traffic is not attested.",
+   physicalWihaTypedArticle:"Choose the reviewed Wiha individual pliers article using typed maker and exact model, not a guessed label or product family.",
+   physicalWihaNoInferredLink:"Verify the printed label does not auto-tag Wiha, infer a code or package, or place an official retailer/source link.",
+   physicalWihaCreatorViewer:"Verify original photo and caption survive explicit product selection; returning viewer finds the exact article in Pliers.",
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 41922b86..4c65312b 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -25,7 +25,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(knownBrandMode==="arai-helmet-manual"&&["on","off"].includes(weakMakerGuidanceMode))return (weakMakerLedgerMode?"weak-maker-ledger-":"weak-maker-guidance-")+weakMakerGuidanceMode;
+  if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed","gaming-nintendo-source","gaming-microsoft-source","gaming-valve-source","monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office","tent-printed-on","tent-printed-off","tent-coleman","tent-msr","tent-coleman-source","tent-msr-source","lens-tamron-source","lens-sigma-off","meta-wearable-audio","meta-wearable-gen3","action-camera-gopro-max2","action-camera-insta360-x5","action-camera-gopro-max2-source","action-camera-insta360-x5-source","action-camera-printed-gopro-on","action-camera-printed-gopro-off","action-camera-printed-insta360-on","action-camera-printed-insta360-off","workshop-storage-gladiator","workshop-storage-akro-mils","workshop-storage-gladiator-source","workshop-storage-akro-mils-source","peripheral-keychron-marked-on","peripheral-keychron-marked-off","peripheral-razer-marked-on","peripheral-razer-marked-off","peripheral-keychron-source","peripheral-razer-off","peripheral-logitech-source","peripheral-logitech-off","peripheral-logitech-prefix-legacy-off","cycling-trek","cycling-canyon","cycling-canyon-source","guitar-fender","guitar-ibanez","guitar-fender-source","guitar-ibanez-source","piano-roland","piano-korg","piano-roland-source","piano-korg-source","piano-roland-30x-marked-on","piano-roland-30x-marked-off","piano-roland-90x-marked-on","piano-roland-90x-marked-off","printer-creality","printer-anycubic","printer-elegoo","printer-prusa","printer-creality-source","printer-anycubic-source","printer-elegoo-source","printer-prusa-source","printer-creality-marked-on","printer-creality-marked-off","printer-anycubic-marked-on","printer-anycubic-marked-off","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-cycling-word-on","redbull-cycling-word-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"){
+-  if(["mitutoyo-legacy","mitutoyo-legacy-off","wiha-typed","starrett-manual","starrett-manual-off"].includes(knownBrandMode))return knownBrandMode;
++  if(["mitutoyo-legacy","mitutoyo-legacy-off","wiha-typed","wiha-source","starrett-manual","starrett-manual-off"].includes(knownBrandMode))return knownBrandMode;
+   if(["mitutoyo-model-on","mitutoyo-model-off","stanley-model-on","stanley-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+   if(["knipex-workshop","knipex-workshop-off","makita-workshop","makita-workshop-off","stanley-workshop","stanley-workshop-off"].includes(officialPageMode))return officialPageMode;
+  }
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index d1321f90..38af0f9e 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -606,6 +606,8 @@ const baseSuites = Object.freeze({
+   mitutoyoLegacyMakerRecoveryOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"mitutoyo-legacy-off",PENCHANT_SMOKE_MANUFACTURER_MODEL:"mitutoyo-fallback",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   wihaTypedCreatorViewer:{PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"wiha-no-source",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"wiha-typed",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitWihaTypedCreatorViewer:{PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"wiha-no-source",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"wiha-typed",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  wihaSourceCreatorViewer:{PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"wiha-source",PENCHANT_SMOKE_WIHA_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"wiha-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitWihaSourceCreatorViewer:{PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"wiha-source",PENCHANT_SMOKE_WIHA_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"wiha-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   boschPrintedMakerRecovery:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bosch",PENCHANT_SMOKE_MANUFACTURER_MODEL:"bosch-fallback",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   boschPrintedMakerRecoveryOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bosch-off",PENCHANT_SMOKE_MANUFACTURER_MODEL:"bosch-fallback",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   snowmobilePrintedMakerReviewOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"snowmobile-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/report-official-reference-coverage.mjs b/scripts/report-official-reference-coverage.mjs
+new file mode 100644
+index 00000000..158e65e2
+--- /dev/null
++++ b/scripts/report-official-reference-coverage.mjs
+@@ -0,0 +1,56 @@
++// Offline catalog coverage report for optional product references. Catalog
++// metadata and locally verified page rules only, never actual photo/user
++// data, visits, affiliate attribution, merchant traffic or deployment.
++import {readFileSync} from "node:fs";
++import {pathToFileURL} from "node:url";
++import {readRepositoryVisualCatalog} from "./plan-visual-reference-acquisition.mjs";
++import {reviewedSourceForDifferentProduct} from "../lib/officialProductSource.ts";
++const countRow=()=>({catalogParents:0,manufacturerEvidence:0,reviewedReferences:0,separatelyGatedReferences:0,manufacturerWithoutReviewedReference:0,noManufacturerEvidence:0});
++const code=(category,brand,key)=>[category,brand,key].join("/");
++const validText=x=>typeof x==="string"&&x.length>0;
++const add=(totals,manufacturer,hasReference,separatelyGated)=>{
++ totals.catalogParents++;
++ if(manufacturer)totals.manufacturerEvidence++;else totals.noManufacturerEvidence++;
++ if(hasReference){totals.reviewedReferences++;if(separatelyGated)totals.separatelyGatedReferences++;}
++ else if(manufacturer)totals.manufacturerWithoutReviewedReference++;
++};
++function invariant(row){return row.catalogParents===row.manufacturerEvidence+row.noManufacturerEvidence&&row.manufacturerEvidence===row.reviewedReferences+row.manufacturerWithoutReviewedReference&&row.separatelyGatedReferences<=row.reviewedReferences;}
++export function buildOfficialReferenceCoverage(docs,refs,{reviewedUrl=url=>reviewedSourceForDifferentProduct(url,null)}={}){
++ if(!Array.isArray(docs)||!Array.isArray(refs))throw Error("Expected reviewed local catalog data.");
++ const parents=new Map(),brandTotals=new Map(),categoryTotals=new Map();
++ for(const doc of docs){
++  const {category,brand,products}=doc;
++  if(!validText(category)||!validText(brand?.slug)||!validText(brand?.name)||!Array.isArray(products))throw Error("Invalid catalog shape.");
++  for(const p of products){
++   const k=code(category,brand.slug,p.slug);
++   if(!validText(p.slug)||!validText(p.name)||parents.has(k))throw Error("Duplicate or invalid catalog parent.");
++   parents.set(k,{category,brand,product:p});
++  }
++ }
++ const exact=new Map(),urls=new Set();
++ for(const row of refs){
++  const k=code(row.category,row.brand,row.key),entry=parents.get(k);
++  if(!entry||exact.has(k)||urls.has(row.url))throw Error("Missing or duplicate source parent.");
++  const {brand,product:p}=entry;
++  if(brand.name!==row.brandName||p.name!==row.name||(p.modelNumber??null)!==row.model||p.source?.type!=="manufacturer"||p.source.url!==row.url||!reviewedUrl(row.url))throw Error("Unverified source parent identity.");
++  exact.set(k,row);urls.add(row.url);
++ }
++ const totals=countRow();
++ for(const [k,{category,brand,product}] of parents){
++  const manufacturer=product.source?.type==="manufacturer",hasReference=exact.has(k);
++  // Wiha reviewed references require their own flag; no report asserts any
++  // app feature is enabled on the user's phone or hosted project.
++  const gated=hasReference&&brand.slug==="wiha";
++  if(!categoryTotals.has(category))categoryTotals.set(category,countRow());
++  const bk=category+"/"+brand.slug;
++  if(!brandTotals.has(bk))brandTotals.set(bk,{category,brand:brand.name,slug:brand.slug,...countRow()});
++  for(const target of [totals,categoryTotals.get(category),brandTotals.get(bk)])add(target,manufacturer,hasReference,gated);
++ }
++ if(![totals,...categoryTotals.values(),...brandTotals.values()].every(invariant))throw Error("Reference totals do not reconcile.");
++ const report={schema:"penchant-local-official-reference-coverage-v1",scope:"reviewed local catalog metadata only",deploymentAuthorized:false,actualDeviceVerified:false,merchantTrafficVerified:false,billingVerified:false,uniqueCatalogBrands:new Set([...parents.values()].map(r=>r.brand.slug)).size,prioritizedReferenceReviewBrands:[...brandTotals.values()].filter(r=>r.manufacturerWithoutReviewedReference>0).sort((a,b)=>b.manufacturerWithoutReviewedReference-a.manufacturerWithoutReviewedReference||a.slug.localeCompare(b.slug)||a.category.localeCompare(b.category)).slice(0,15),totals,categories:[...categoryTotals].sort(([a],[b])=>a.localeCompare(b)).map(([category,counters])=>({category,...counters})),caution:"Manufacturer evidence may be family, model or package documentation; an unreviewed reference is not an approved offer. Reviewed optional references are not proof of visits or revenue."};
++ return report;
++}
++if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
++ try{const refs=JSON.parse(readFileSync(new URL("../lib/reviewedOfficialProductPages.json",import.meta.url),"utf8"));console.log(JSON.stringify(buildOfficialReferenceCoverage(readRepositoryVisualCatalog(),refs),null,2));}
++ catch{console.error("Local catalog reference coverage did not reconcile. No input data printed.");process.exitCode=1;}
++}
+diff --git a/scripts/test-assess-private-pilot-evidence.mjs b/scripts/test-assess-private-pilot-evidence.mjs
+index fb9e8b5d..29475810 100644
+--- a/scripts/test-assess-private-pilot-evidence.mjs
++++ b/scripts/test-assess-private-pilot-evidence.mjs
+@@ -1827,3 +1827,13 @@ test("workshop and drinkware name-only hint review requires the new exact on/off
+  for(const gate of ["physicalWorkshopDrinkwareNameHintPublish","physicalWorkshopDrinkwareNameHintOff"])assert.ok(r.next.physicalDevice.includes(gate));
+  const only=assessPrivatePilotEvidence({...options,browserFiles:[browser(r.next.browserSuites)]});assert.equal(only.browserGate.passed,true);assert.equal(only.state,"review-blocked");assert.equal(only.deploymentAuthorized,false);
+ });
++
++test("Wiha optional source review remains separate from the typed-only rollout and requires manual link on/off app cases",()=>{
++ const options={...opts,platform:"web",profiles:["wihaOptionalSourceSafariReview"]},r=assessPrivatePilotEvidence(options);
++ assert.deepEqual(r.next.browserSuites.sort(),["webkitWihaSourceCreatorViewer","webkitWihaTypedCreatorViewer","wihaSourceCreatorViewer","wihaTypedCreatorViewer"]);
++ assert.deepEqual(new Set(r.next.metadata),new Set(["creator_product_label_metadata_ready","wiha_parents_present"]));
++ assert.ok(r.plan.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_WIHA_OFFICIAL_SOURCE_REVIEW"));
++ const typed=assessPrivatePilotEvidence({...options,profiles:["wihaTypedSafariReview"]});assert.ok(!typed.plan.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_WIHA_OFFICIAL_SOURCE_REVIEW"));
++ for(const gate of ["physicalWihaExplicitOptionalReference","physicalWihaRetainedSourceChange"])assert.ok(r.next.physicalDevice.includes(gate));
++ const only=assessPrivatePilotEvidence({...options,browserFiles:[browser(r.next.browserSuites)]});assert.equal(only.browserGate.passed,true);assert.equal(only.state,"review-blocked");assert.equal(only.deploymentAuthorized,false);
++});
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index 285aaa4f..432d4541 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -149,4 +149,4 @@ test("Duralex typed creator journey requires the exact viewer endpoint",()=>{
+  for(const knownBrandMode of ["duralex-typed","duralex-printed"])assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{knownBrandMode,officialPageMode:"duralex-no-source",homeCreatorViewerJourney:true}),knownBrandMode);
+ });
+ 
+-test("Wiha exact typed workshop journey requires returning viewer",()=>{assert.equal(requiredCreatorJourneyEndpoint("workshop-tagged",{knownBrandMode:"wiha-typed",officialPageMode:"wiha-no-source"}),"wiha-typed");});
++test("Wiha exact typed workshop journey requires returning viewer",()=>{for(const knownBrandMode of ["wiha-typed","wiha-source"])assert.equal(requiredCreatorJourneyEndpoint("workshop-tagged",{knownBrandMode,officialPageMode:knownBrandMode==="wiha-typed"?"wiha-no-source":"wiha-source"}),knownBrandMode);});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 414ce917..0fb60123 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -772,6 +772,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(process.env.PENCHANT_SMOKE_FOOD_STORAGE_PRINTED_MAKER==="1"?{EXPO_PUBLIC_PENCHANT_LOCAL_FOOD_STORAGE_PRINTED_MAKER_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_DRINKWARE_PRINTED_MAKER==="1"?{EXPO_PUBLIC_PENCHANT_LOCAL_DRINKWARE_PRINTED_MAKER_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_DURALEX_PRINTED_MAKER==="1"?{EXPO_PUBLIC_PENCHANT_LOCAL_DURALEX_PRINTED_MAKER_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
++      ...(process.env.PENCHANT_SMOKE_WIHA_OFFICIAL_SOURCE==="1"?{EXPO_PUBLIC_PENCHANT_WIHA_OFFICIAL_SOURCE_REVIEW:"1"}:{}),
+       ...(["workshop-storage-gladiator","workshop-storage-akro-mils","workshop-storage-gladiator-source","workshop-storage-akro-mils-source"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_WORKSHOP_BROWSE:"1"}:{}),
+       ...(["action-camera-printed-gopro-on","action-camera-printed-insta360-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_ACTION_CAMERA_PRINTED_PARENT_REVIEW:"1"}:{}),
+       ...(knownBrandMode==="tent-printed-on"?{EXPO_PUBLIC_PENCHANT_LOCAL_TENT_PRINTED_PARENT_REVIEW:"1"}:{}),
+@@ -830,7 +831,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(["on","soda-on","sports-on","edition-on","water-coffee-on","water-coffee-source-on","water-coffee-source-off"].includes(reviewedDrinkLabelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_DRINK_LABEL_REVIEW:"1"}:{}),
+       ...(reviewedDrinkLabelMode==="snack-on"?{EXPO_PUBLIC_PENCHANT_LOCAL_SNACK_LABEL_REVIEW:"1"}:{}),
+       ...(reviewedPersonalCareLabelMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_PERSONAL_CARE_LABEL_REVIEW:"1"}:{}),
+-      ...(["on","harvey","snowmobile","bosch","mitutoyo-legacy","wiha-typed","starrett-manual","libbey-manual","ikea-manual","riedel-manual","bialetti-manual","glencairn-manual","anchor-hocking-typed","anchor-hocking-truelock-typed","anchor-hocking-truelock-printed","rubbermaid-brilliance-typed","rubbermaid-brilliance-printed","bormioli-rocco-typed","bormioli-rocco-printed","duralex-typed","duralex-printed","owala-manual","bag-printed-maker","steelcase-manual","ducati-family-manual","honda-family-manual","shoei-helmet-manual","arai-helmet-manual","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","gaming-nintendo-printed","gaming-valve-printed","redbull-split-veto-on","redbull-cycling-word-on","oxo-weak-veto","llbean-manual","maker-veto-on","namehint","namehint-off"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
++      ...(["on","harvey","snowmobile","bosch","mitutoyo-legacy","wiha-typed","wiha-source","starrett-manual","libbey-manual","ikea-manual","riedel-manual","bialetti-manual","glencairn-manual","anchor-hocking-typed","anchor-hocking-truelock-typed","anchor-hocking-truelock-printed","rubbermaid-brilliance-typed","rubbermaid-brilliance-printed","bormioli-rocco-typed","bormioli-rocco-printed","duralex-typed","duralex-printed","owala-manual","bag-printed-maker","steelcase-manual","ducati-family-manual","honda-family-manual","shoei-helmet-manual","arai-helmet-manual","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","gaming-nintendo-printed","gaming-valve-printed","redbull-split-veto-on","redbull-cycling-word-on","oxo-weak-veto","llbean-manual","maker-veto-on","namehint","namehint-off"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
+       ...(["namehint","namehint-off","llbean-manual","llbean-manual-off","maker-veto-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_BRAND_NAME_HINTS:"1"}:{}),
+       ...(["namehint","llbean-manual","maker-veto-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_PRINTED_NAME_HINT_REVIEW:"1"}:{}),
+       ...(["on","sparse"].includes(process.env.PENCHANT_SMOKE_FOREGROUND_LABEL)?{EXPO_PUBLIC_PENCHANT_FOREGROUND_PRINTED_PRODUCT_REVIEW:"1"}:{}),
+@@ -915,7 +916,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(stagePngCopyMode==="preflight"?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_SIZE_PREFLIGHT:"1"}:{}),
+       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+-      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","bissell-vacuum","ordinary-source","ironmaster-source","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","anchor-hocking-no-source","rubbermaid-no-source","bormioli-rocco-no-source","duralex-no-source","wiha-no-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","printer-source","piano-source","guitar-source","mirrorless-source","lens-source","peripheral-source","workshop-storage-source","cycling-source","tent-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","bissell-vacuum","ordinary-source","ironmaster-source","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","anchor-hocking-no-source","rubbermaid-no-source","bormioli-rocco-no-source","duralex-no-source","wiha-no-source","wiha-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","printer-source","piano-source","guitar-source","mirrorless-source","lens-source","peripheral-source","workshop-storage-source","cycling-source","tent-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(["on","conflict","oversize","status-conflict"].includes(stageStorageCaptureMode)?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+       ...((stageOptionalDiagnosticLedger||storageUnknownLedger)?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
+       ...(storageUnknownLedger?{EXPO_PUBLIC_ENABLE_LEDGER:"1"}:{}),
+@@ -21358,7 +21359,8 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Starrett",name,{id:null,category:"automotive",creatorLeaf:"Calipers",precisionPeers:true});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
+-        if(knownBrandMode==="wiha-typed"){
++        if(["wiha-typed","wiha-source"].includes(knownBrandMode)){
++          const sourceOn=knownBrandMode==="wiha-source";
+           const original=await labelBytes(["WIHA","32618"]),button=name=>page.getByRole("button",{name,exact:true});
+           await pickPhoto(original,"fixture-wiha-typed-pliers.png");await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
+           assert.equal(await brand.inputValue(),"");assert.equal(await button("Use printed brand: Wiha").count(),0);assert.equal(await button("Use label suggestion").count(),0);
+@@ -21368,11 +21370,20 @@ test(discoveryPhotoRecovery
+           const small=button("Product suggestion: "+smaller+", 32618"),large=button("Product suggestion: "+larger+", 32621");
+           await search.fill("326");await small.waitFor();await large.waitFor();assert.equal(await button("Product suggestion: Pliers Wrench 86 01 250, 86 01 250").count(),0);
+           await search.fill("32621");await large.waitFor();await large.press("Enter");await visibleText("Automotive · Filled from the product").waitFor();
+-          const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});await link.waitFor();assert.equal(await link.inputValue(),"");assert.equal(await button("Add official product page").count(),0);
++          const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});await link.waitFor();assert.equal(await link.inputValue(),"");
++          const add=button("Add official product page"),replace=button("Replace with current official product page");
++          const firstSource="https://www.wihatools.com/products/soft-grip-long-nose-pliers-8",nextSource="https://www.wihatools.com/products/soft-grip-long-nose-pliers-6-3";
++          if(sourceOn){
++            await add.waitFor();await add.press("Enter");assert.equal(await link.inputValue(),firstSource);
++          }else assert.equal(await add.count(),0);
+           await button("Change selected product").press("Enter");await search.fill("32618");await small.waitFor();await small.press("Enter");
+-          await visibleText("Automotive · Filled from the product").waitFor();assert.equal(await link.inputValue(),"");assert.equal(await button("Add official product page").count(),0);
++          await visibleText("Automotive · Filled from the product").waitFor();
++          if(sourceOn){
++            assert.equal(await link.inputValue(),firstSource);await replace.waitFor();
++            await replace.press("Enter");assert.equal(await link.inputValue(),nextSource);
++          }else{assert.equal(await link.inputValue(),"");assert.equal(await add.count(),0);}
+           assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
+-          await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Wiha",smaller,{id:null,category:"automotive",creatorLeaf:"Pliers"});
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Wiha",smaller,{id:null,category:"automotive",creatorLeaf:"Pliers",...(sourceOn?{url:nextSource,sourceAttempt:true}:{})});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
+         if(knownBrandMode==="mitutoyo-legacy"||knownBrandMode==="mitutoyo-legacy-off"){
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index 8e4548f5..13d8f473 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -1,14 +1,14 @@
+ import {test} from "node:test";
+ import assert from "node:assert/strict";
+ import {readFileSync} from "node:fs";
+-import {officialProductSource,reviewedCarharttDetroitParentSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedGamingParentSource,reviewedPrinterParentSource,reviewedPianoParentSource,reviewedGuitarParentSource,reviewedActionCameraParentSource,reviewedCyclingParentSource,reviewedTentParentSource,reviewedSourceForDifferentProduct,reviewedSourceWarningNeeded,nextAcceptedOfficialSource,OFFICIAL_PRODUCT_SOURCE,createOfficialSourceChoiceFence,officialProductSourceEnabled} from "../lib/officialProductSource.ts";
++import {officialProductSource,reviewedCarharttDetroitParentSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedGamingParentSource,reviewedPrinterParentSource,reviewedPianoParentSource,reviewedGuitarParentSource,reviewedActionCameraParentSource,reviewedCyclingParentSource,reviewedTentParentSource,reviewedSourceForDifferentProduct,reviewedSourceWarningNeeded,nextAcceptedOfficialSource,OFFICIAL_PRODUCT_SOURCE,WIHA_OFFICIAL_SOURCE_REVIEW,createOfficialSourceChoiceFence,officialProductSourceEnabled} from "../lib/officialProductSource.ts";
+ const rows=JSON.parse(readFileSync(new URL("../lib/reviewedOfficialProductPages.json",import.meta.url),"utf8"));
+ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,498);
+- assert.equal(new Set(rows.map(r=>r.url)).size,498);
++ assert.equal(rows.length,506);
++ assert.equal(new Set(rows.map(r=>r.url)).size,506);
+  for(const r of rows){
+    const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="accessories"||r.category==="shoes"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"||r.brand==="valve"||r.brand==="steelcase"||r.brand==="coleman"||r.brand==="msr"||r.brand==="sigma"||r.brand==="tamron"||r.brand==="insta360"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+@@ -16,7 +16,7 @@ test("reviewed source pages map only exact manufacturer-backed starter identity"
+    assert.equal(found[0].source.type,"manufacturer");
+    assert.equal(found[0].source.market,r.brand==="wera"?"international English":"US");
+    assert.equal(found[0].source.url,r.url);
+-   assert.equal(officialProductSource(brand(r),product(r)),r.url);
++   assert.equal(officialProductSource(brand(r),product(r)),r.brand==="wiha"&&!WIHA_OFFICIAL_SOURCE_REVIEW?null:r.url);
+    assert.equal(new URL(r.url).protocol,"https:");
+    assert.equal(new URL(r.url).search,"");
+    assert.equal(new URL(r.url).hash,"");
+diff --git a/scripts/test-official-reference-coverage.mjs b/scripts/test-official-reference-coverage.mjs
+new file mode 100644
+index 00000000..f35a73e8
+--- /dev/null
++++ b/scripts/test-official-reference-coverage.mjs
+@@ -0,0 +1,24 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {buildOfficialReferenceCoverage} from "./report-official-reference-coverage.mjs";
++import {readRepositoryVisualCatalog} from "./plan-visual-reference-acquisition.mjs";
++import refs from "../lib/reviewedOfficialProductPages.json" with {type:"json"};
++test("real local source reference report reconciles exact parent identities, gated Wiha links and distinct evidence gaps",()=>{
++ const r=buildOfficialReferenceCoverage(readRepositoryVisualCatalog(),refs);
++ assert.equal(r.totals.catalogParents,1791);assert.equal(r.uniqueCatalogBrands,281);
++ assert.equal(r.totals.reviewedReferences,506);assert.equal(r.totals.separatelyGatedReferences,8);
++ assert.equal(r.totals.manufacturerEvidence+r.totals.noManufacturerEvidence,r.totals.catalogParents);
++ assert.equal(r.totals.reviewedReferences+r.totals.manufacturerWithoutReviewedReference,r.totals.manufacturerEvidence);
++ assert.equal(r.categories.reduce((n,x)=>n+x.reviewedReferences,0),506);
++ assert.ok(r.prioritizedReferenceReviewBrands.every(x=>x.manufacturerWithoutReviewedReference>0));
++ for(const key of ["deploymentAuthorized","actualDeviceVerified","merchantTrafficVerified","billingVerified"])assert.equal(r[key],false);
++ assert.doesNotMatch(JSON.stringify(r),/https?:\/\/|user_id|session_token|billing_amount/);
++});
++test("reference audit refuses duplicate identity, wrong source or unreviewed exact row",()=>{
++ const r={category:"home",brand:"fixture",brandName:"Fixture",key:"one",name:"One",model:null,url:"https://fixture.invalid/one"};
++ const docs=[{category:"home",brand:{slug:"fixture",name:"Fixture"},products:[{slug:"one",name:"One",source:{type:"manufacturer",url:r.url}},{slug:"two",name:"Two",source:{type:"manufacturer",url:"https://fixture.invalid/family"}},{slug:"three",name:"Three"}]}];
++ const options={reviewedUrl:u=>u===r.url};const result=buildOfficialReferenceCoverage(docs,[r],options);
++ assert.deepEqual(result.totals,{catalogParents:3,manufacturerEvidence:2,reviewedReferences:1,separatelyGatedReferences:0,manufacturerWithoutReviewedReference:1,noManufacturerEvidence:1});
++ for(const bad of [[r,r],[{...r,name:"Wrong"}],[{...r,key:"missing"}],[{...r,url:"https://fixture.invalid/family"}]])assert.throws(()=>buildOfficialReferenceCoverage(docs,bad,options));
++ assert.throws(()=>buildOfficialReferenceCoverage(docs,[r]),/Unverified source parent identity/);
++});
+diff --git a/scripts/test-wiha-optional-source.mjs b/scripts/test-wiha-optional-source.mjs
+new file mode 100644
+index 00000000..a3a71c80
+--- /dev/null
++++ b/scripts/test-wiha-optional-source.mjs
+@@ -0,0 +1,34 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {spawnSync} from "node:child_process";
++const check=String.raw`
++import assert from "node:assert/strict";
++import doc from "./catalog-data/automotive/wiha.json" with {type:"json"};
++import pages from "./lib/reviewedOfficialProductPages.json" with {type:"json"};
++import {officialProductSource,reviewedSourceForDifferentProduct,reviewedSourceWarningNeeded,nextAcceptedOfficialSource} from "./lib/officialProductSource.ts";
++const on=process.env.EXPO_PUBLIC_PENCHANT_WIHA_OFFICIAL_SOURCE_REVIEW==="1",brand={id:null,slug:"wiha",name:"Wiha"};
++const id="95500000-0000-4000-8000-000000000001";
++assert.equal(pages.filter(r=>r.brand==="wiha").length,8);
++for(const source of doc.products){
++ const product={id:null,key:source.slug,name:source.name,model:source.modelNumber,category:"automotive"};
++ assert.equal(officialProductSource(brand,product),on?source.source.url:null);
++ assert.equal(officialProductSource(brand,{...product,model:source.modelNumber+"-SET"}),null);
++ assert.equal(officialProductSource(brand,{...product,name:source.name+" set"}),null);
++ assert.equal(officialProductSource(brand,{...product,category:"home"}),null);
++ assert.equal(officialProductSource({...brand,id},{...product,key:id,id}),null);
++ assert.equal(officialProductSource({...brand,id},product),null);
++ assert.equal(officialProductSource(brand,{...product,barcodeVariant:{id:"fixture",name:"retail pack"}}),null);
++ assert.equal(officialProductSource({id:null,slug:"knipex",name:"Knipex"},product),null);
++}
++const a=doc.products[0].source.url,b=doc.products[1].source.url;
++assert.equal(reviewedSourceForDifferentProduct(a,b),true);
++assert.equal(reviewedSourceWarningNeeded({value:a,expected:null,hasTaggedProduct:false,acceptedOfferUrl:a}),true);
++assert.equal(reviewedSourceWarningNeeded({value:a,expected:b,hasTaggedProduct:true,acceptedOfferUrl:a}),true);
++assert.equal(nextAcceptedOfficialSource(a,"  "+a+"  ",false),a);
++assert.equal(nextAcceptedOfficialSource(a,b,true),b);
++assert.equal(nextAcceptedOfficialSource(a,"https://example.invalid/manual",false),null);
++`;
++for(const flag of ["0","1"])test("exact Wiha optional article links only after separate opt-in "+flag,()=>{
++ const r=spawnSync(process.execPath,["--input-type=module","-e",check],{cwd:new URL("../",import.meta.url),encoding:"utf8",env:{...process.env,EXPO_PUBLIC_PENCHANT_WIHA_OFFICIAL_SOURCE_REVIEW:flag}});
++ assert.equal(r.status,0,r.stderr||r.stdout);
++});

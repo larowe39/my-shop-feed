@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 342,
+    "name": "Verify deliberate Wiha article reference and coverage audit",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/wiha-optional-reference-coverage\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"ea6932298e858b0c4c3cd2cac4eec3188f4487ea\" and m[\"baseSource\"]==\"7a260fe40736fdda7752911b678b18af476786d0\"\nassert m[\"baseOverlaySha256\"]==\"3e8edb06685fcccec89c00d3145db990d43bd8a78770f5084fb69e3d42fc0e6c\"\nassert len(m[\"files\"])==14 and sha(patch)==m[\"patchSha256\"]==\"08a2f6847aca34e28c7e92bab95bcf1c3df7675d70c907fab5ae707e38b14547\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact deliberate Wiha article reference and coverage audit overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "61198d83513e5b7e1bd3ea3cf1be7fc7553ffe860d4097bb9546c70467a9c71f"
+  }
+]
