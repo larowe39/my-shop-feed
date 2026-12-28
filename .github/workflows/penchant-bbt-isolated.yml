@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Integrated public photo review and creator profile Chromium
+          - group: Captured account catalog head switch Chromium
             engine: chromium
             mode: app
             suites: ""
-          - group: Canonical older Discover moderation WebKit
+          - group: Bounded head response recovery WebKit
             engine: webkit
             mode: app
             suites: ""
-          - group: Paged and creator approval privacy policies
+          - group: Bounded head and captured session policies
             engine: none
             mode: policy
             suites: ""
@@ -45,11 +45,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 242 exact pinned synthetic source verifications
+      - name: Replay 243 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 ee3ad5bd50f31452ceb331171b5716d7cccbc8940209d2e0184fc770ca30c985 --count 242
+          python3 bbt-ci/replay/replay.py --sha256 f6e3e99a7b7ec2ba6d883dd0c790b9a4d75d9df0aef010801f53d8e17c02cf6e --count 243
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -70,11 +70,11 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-pilot-regressions.mjs scripts/test-public-listing-photo-uri.mjs scripts/test-creator-photo-wall.mjs scripts/test-discovery-catalog-page*.mjs scripts/test-related-photo-wall.mjs scripts/test-feed-page-presentation.mjs
+          node --test scripts/test-pilot-regressions.mjs scripts/test-owner-bound-catalog-head.mjs scripts/test-bounded-photo-json-response.mjs scripts/test-owner-bound-search-terms.mjs scripts/test-catalog-read-deadline.mjs scripts/test-public-listing-photo-uri.mjs
           node scripts/validate-catalog-data.js
           node scripts/reviewed-catalog-baseline.mjs --check
           npx --no-install tsc --noEmit
-      - name: Verify older Discover and creator profile ambiguous approvals
+      - name: Verify signed-in head switch and bounded recovery
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
@@ -83,9 +83,9 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-loopback-route-transport.mjs
           if [ "${{ matrix.engine }}" = "webkit" ]; then
-            timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --suite webkitDiscoverCanonicalWithheldIdentity
+            timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --suite webkitSignedInHeadCatalogBoundedRecovery
           else
-            timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --suite integratedPublicPhotoReview
+            timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --suite signedInHeadCatalogOwnerSwitch
           fi
       - name: Verify paired exact native share and detail source maps
         if: matrix.mode == 'native'
@@ -103,4 +103,4 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install expo export --platform ios --platform android --dump-sourcemap --output-dir "$RUNNER_TEMP/penchant-native"
-          node --input-type=module -e 'import {verifyNativeExportSources as verify} from "./scripts/verify-native-export-sources.mjs"; await verify(process.argv[1],["app/(tabs)/search.tsx","app/seller/[userId].tsx","lib/relatedPhotoIdentity.ts"],process.cwd(),{onlyPlatforms:["ios","android"]});console.log("Three exact paired Discover and creator moderation sources verified.");' "$RUNNER_TEMP/penchant-native"
+          node --input-type=module -e 'import {verifyNativeExportSources as verify} from "./scripts/verify-native-export-sources.mjs"; await verify(process.argv[1],["hooks/ProductsContext.tsx","lib/ownerBoundCatalogHead.ts","lib/boundedPhotoJsonResponse.ts"],process.cwd(),{onlyPlatforms:["ios","android"]});console.log("Three paired exact bounded head sources verified.");' "$RUNNER_TEMP/penchant-native"
