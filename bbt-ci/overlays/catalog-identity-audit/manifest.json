@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "8b17486157ea98e77f122ba0efb21532887e492d",
+  "baseSource": "ce86dc0c025cb489dc9d5da3a51982c8392c9a7c",
+  "baseOverlaySha256": "28dc994d4d3eceb3d9b2d7b15e0fddd922ab06d49342f1cb22b0785076e537ee",
+  "patchSha256": "2dfaf2a9c55d387dc4058b4ee3932c8a39ab55415e843398dee54c4a869f9589",
+  "files": [
+    {
+      "path": "docs/catalog-identity-overlap-review.md",
+      "beforeSha256": null,
+      "afterSha256": "2a122453c69034e637ffe783732264fc2887ab3074f439747ed3fc449a171cbf"
+    },
+    {
+      "path": "scripts/catalog-identity-review.mjs",
+      "beforeSha256": null,
+      "afterSha256": "9b5e4fdb4a1cc6d1ba16d117b821b00bbddfeadc29d2d1ef91b090689e4be8d6"
+    },
+    {
+      "path": "scripts/test-catalog-identity-review.mjs",
+      "beforeSha256": null,
+      "afterSha256": "31578b6c6291333e943f840bff79beb54c0bf14fb63afb7d97332ece207f2bbc"
+    }
+  ]
+}

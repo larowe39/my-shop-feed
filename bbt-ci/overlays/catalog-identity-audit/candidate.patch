@@ -1,0 +1,100 @@
+diff --git a/docs/catalog-identity-overlap-review.md b/docs/catalog-identity-overlap-review.md
+new file mode 100644
+index 0000000..f7cc7d6
+--- /dev/null
++++ b/docs/catalog-identity-overlap-review.md
+@@ -0,0 +1,16 @@
++# Local catalog identity overlap review
++
++Run `node scripts/catalog-identity-review.mjs` against the committed
++source inventory only. It flags an alias that exactly matches another
++same-maker title, and literal model tokens listed on multiple distinct
++same-maker parents. It deliberately preserves the plus sign and maker
++boundary; labels and IDs are not merged and no hosted catalog is read.
++The report is a review queue, not canonical deduplication evidence.
++
++In the 1,717-product source snapshot, two reciprocal Logitech
++PRO X Superlight 2 aliases reference the other starter parent (one pair
++to review); Apple M2/M4 are shared across different laptop dimensions,
++and Dell 9440 occurs in two distinct marketed laptop families. Those
++shared tokens are not proof of duplicate product identities. The review
++keeps both explicit parent choices; do not delete or rewrite canonical
++IDs without separate source and reference audit.
+diff --git a/scripts/catalog-identity-review.mjs b/scripts/catalog-identity-review.mjs
+new file mode 100644
+index 0000000..1a31f86
+--- /dev/null
++++ b/scripts/catalog-identity-review.mjs
+@@ -0,0 +1,42 @@
++// Source-only catalog audit. Same-maker alias and model overlaps are review
++// candidates, not identity equivalence. No database, image or provider calls.
++import {fileURLToPath,pathToFileURL} from "node:url";
++import {readRepositoryVisualCatalog} from "./plan-visual-reference-acquisition.mjs";
++import {uploadProductIdentityNorm as normalize} from "../lib/uploadProductSuggestionRank.ts";
++export function auditCatalogIdentityOverlaps(docs){
++ if(!Array.isArray(docs))throw Error("Catalog documents required.");
++ const names=new Map(),models=new Map(),rows=[],seen=new Set();
++ for(const doc of docs){
++  if(typeof doc?.brand?.slug!=="string"||!doc.brand.slug||!Array.isArray(doc.products))throw Error("Invalid catalog document.");
++  for(const p of doc.products){
++   const brand=doc.brand.slug,id=brand+"\0"+p?.slug,name=normalize(p?.name);
++   if(!p?.slug||!name||seen.has(id))throw Error("Missing or duplicate source product identity.");
++   seen.add(id);const row={brand,slug:p.slug,name:p.name,model:p.modelNumber??null,aliases:p.aliases??[],sourceVerified:!!p.source?.url&&p.source.type==="manufacturer",subcategoryPath:p.subcategoryPath??[]};
++   if(!Array.isArray(row.aliases)||row.aliases.some(a=>typeof a!=="string"))throw Error("Invalid product aliases.");
++   rows.push(row);
++   const key=brand+"\0"+name;names.set(key,[...(names.get(key)??[]),row]);
++   const model=normalize(row.model);
++   if(model){const k=brand+"\0"+model;models.set(k,[...(models.get(k)??[]),row]);}
++  }
++ }
++ const describe=row=>({slug:row.slug,name:row.name,model:row.model,subcategoryPath:row.subcategoryPath,sourceVerified:row.sourceVerified});
++ const alias=new Map(),sameModel=[];
++ for(const row of rows)for(const label of row.aliases){
++  for(const target of names.get(row.brand+"\0"+normalize(label))??[]){
++   if(target.slug===row.slug)continue;
++   const sorted=[row,target].sort((a,b)=>a.slug.localeCompare(b.slug,"en-US")),key=row.brand+"\0"+sorted.map(x=>x.slug).join("\0");
++   const group=alias.get(key)??{brand:row.brand,products:sorted.map(describe),crossReferences:[]};
++   if(!group.crossReferences.some(x=>x.from===row.slug&&x.label===label&&x.to===target.slug))group.crossReferences.push({from:row.slug,label,to:target.slug});
++   alias.set(key,group);
++  }
++ }
++ for(const list of models.values())if(list.length>1){const sorted=[...list].sort((a,b)=>a.slug.localeCompare(b.slug,"en-US"));sameModel.push({brand:sorted[0].brand,model:sorted[0].model,products:sorted.map(describe)});}
++ const sort=(a,b)=>(a.brand+"\0"+a.products[0].slug).localeCompare(b.brand+"\0"+b.products[0].slug,"en-US");
++ const aliasToTitle=[...alias.values()].sort(sort).map(g=>({...g,crossReferences:g.crossReferences.sort((a,b)=>(a.from+"\0"+a.label+"\0"+a.to).localeCompare(b.from+"\0"+b.label+"\0"+b.to,"en-US"))}));
++ return {scope:"committed source only; overlaps require manual review; no identity merge",applied:false,
++  productCount:rows.length,aliasToTitle,sameModel:sameModel.sort(sort)};
++}
++if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
++ if(process.argv.length!==2)throw Error("Read-only source audit; no apply or network mode.");
++ console.log(JSON.stringify(auditCatalogIdentityOverlaps(readRepositoryVisualCatalog()),null,2));
++}
+diff --git a/scripts/test-catalog-identity-review.mjs b/scripts/test-catalog-identity-review.mjs
+new file mode 100644
+index 0000000..ddfd447
+--- /dev/null
++++ b/scripts/test-catalog-identity-review.mjs
+@@ -0,0 +1,24 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {auditCatalogIdentityOverlaps} from "./catalog-identity-review.mjs";
++import {readRepositoryVisualCatalog} from "./plan-visual-reference-acquisition.mjs";
++test("local identity review reports exact same maker aliases and shared model names, never merges",()=>{
++ const docs=[{brand:{slug:"fixture"},products:[
++  {slug:"a",name:"Desk Audio",modelNumber:"X1",aliases:["Bench Audio"]},
++  {slug:"b",name:"Bench Audio",modelNumber:"X1",aliases:["Desk Audio"]},
++  {slug:"c",name:"Desk Audio+",modelNumber:"X1+",aliases:["Desk Audio＋"]},
++ ]},{brand:{slug:"another"},products:[{slug:"d",name:"Bench Audio",modelNumber:"X1"}]}];
++ const before=structuredClone(docs),r=auditCatalogIdentityOverlaps(docs);
++ assert.deepEqual(docs,before);assert.equal(r.applied,false);assert.equal(r.productCount,4);
++ assert.equal(r.aliasToTitle.length,1);assert.deepEqual(r.aliasToTitle[0].products.map(p=>p.slug),["a","b"]);assert.equal(r.aliasToTitle[0].crossReferences.length,2);
++ assert.equal(r.sameModel.length,1);assert.deepEqual(r.sameModel[0].products.map(p=>p.slug),["a","b"]);
++ assert.throws(()=>auditCatalogIdentityOverlaps([{brand:{slug:"fixture"},products:[docs[0].products[0],docs[0].products[0]]}]));
++ assert.throws(()=>auditCatalogIdentityOverlaps([{brand:{slug:"fixture"},products:[{slug:"bad",name:"Bad",aliases:[null]}]}]));
++});
++test("current local overlaps leave known CPU size and laptop family distinctions available",()=>{
++ const r=auditCatalogIdentityOverlaps(readRepositoryVisualCatalog());
++ assert.equal(r.applied,false);assert.equal(r.productCount,1717);
++ assert.equal(r.aliasToTitle.length,1);assert.equal(r.aliasToTitle[0].brand,"logitech");
++ assert.deepEqual(r.aliasToTitle[0].products.map(p=>p.slug),["logitech-g-pro-x-superlight-2","logitech-pro-x-superlight-2"]);
++ assert.deepEqual(r.sameModel.map(g=>[g.brand,g.model]),[["apple","M2"],["apple","M4"],["dell","9440"]]);
++});

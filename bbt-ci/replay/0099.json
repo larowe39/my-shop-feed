@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 262,
+    "name": "Verify source-only product identity overlap audit",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/catalog-identity-audit\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"8b17486157ea98e77f122ba0efb21532887e492d\" and m[\"baseSource\"]==\"ce86dc0c025cb489dc9d5da3a51982c8392c9a7c\"\nassert m[\"baseOverlaySha256\"]==\"28dc994d4d3eceb3d9b2d7b15e0fddd922ab06d49342f1cb22b0785076e537ee\"\nassert len(m[\"files\"])==3 and sha(patch)==m[\"patchSha256\"]==\"2dfaf2a9c55d387dc4058b4ee3932c8a39ab55415e843398dee54c4a869f9589\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact source-only product identity overlap audit overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "f766efff7d6e69771e73ae9754a39ddc278ccd0c3f2fd327f3ae17b14d85b6af"
+  }
+]

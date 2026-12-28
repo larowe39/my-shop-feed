@@ -22,29 +22,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Actual local marked peripheral worker Chromium
-            engine: chromium
-            mode: worker
-            suites: ""
-          - group: Actual local marked peripheral worker WebKit
-            engine: webkit
-            mode: worker
-            suites: ""
-          - group: Keychron marked creator and fallback Chromium
-            engine: chromium
-            mode: app
-            suites: "keychronMarkedPeripheralCreatorOn keychronMarkedPeripheralCreatorOff"
-          - group: Razer marked creator and fallback WebKit
-            engine: webkit
-            mode: app
-            suites: "webkitRazerMarkedPeripheralCreatorOn webkitRazerMarkedPeripheralCreatorOff"
-          - group: Marked peripheral policies
+          - group: Catalog identity and taxonomy source audits
             engine: none
             mode: policy
-            suites: ""
-          - group: Paired native marked peripheral sources
-            engine: none
-            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -53,11 +33,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 261 exact pinned synthetic source verifications
+      - name: Replay 262 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 03111b354790f849510bfcb312b3423928c331f76bc84dbcea921fa492aa8d11 --count 261
+          python3 bbt-ci/replay/replay.py --sha256 765b526fe3d68db964bfd73d4e8398d323f07d8150686eb2b1a4782a20ec2ef6 --count 262
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -74,12 +54,12 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify marked peripheral and maker model policies
+      - name: Verify catalog identity and taxonomy source audits
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/build-reviewed-manufacturer-model-roster.mjs --check && node scripts/reviewed-catalog-baseline.mjs --check
-          node --test scripts/test-reviewed-peripheral-marked-model.mjs scripts/test-reviewed-manufacturer-model-text.mjs scripts/test-reviewed-printer-marked-model.mjs scripts/test-reviewed-piano-marked-model.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
+          node --test scripts/test-catalog-identity-review.mjs scripts/test-catalog-family-audit.mjs scripts/test-upload-product-suggestion-rank.mjs scripts/test-reviewed-catalog-baseline.mjs && node scripts/catalog-identity-review.mjs
           npx --no-install tsc --noEmit
       - name: Verify actual marked peripheral and starter receipt paths
         if: matrix.mode == 'app'
