@@ -1,0 +1,73 @@
+{
+  "sourceCommit": "929b5be70904379421d153766a36a771e5dd7cc0",
+  "baseSource": "0f1a4b56b6a8c0e61913393b8f2280e4c596b2b0",
+  "baseOverlaySha256": "02b8f6a5f38e842485e43f80379798afdf113e08135e9273d19bcdc53e6ce2ca",
+  "patchSha256": "1b9eb717c5eb3c6d4661b4e637be6ecf4d302362fd0ebb08f41eea9faa470d60",
+  "files": [
+    {
+      "path": "catalog-data/automotive/akro-mils.json",
+      "beforeSha256": null,
+      "afterSha256": "7bce70427b2dd6b30b7b0a99dfab6b9515502fe8c5356662f44a74893dc70292"
+    },
+    {
+      "path": "catalog-data/automotive/gladiator.json",
+      "beforeSha256": null,
+      "afterSha256": "b2c272e3ba0000192b677b8833a7d33788eb387ce1c3f8d923664d07780eb471"
+    },
+    {
+      "path": "catalog-data/taxonomy.json",
+      "beforeSha256": "63f0f1f21c6e2ebd36fba4e3df91655a351da4f64777a50980da2cd0f527db51",
+      "afterSha256": "3a0518d57a6f13edc866dcbe9643a8dae771192275c78ef0dcfa3af7fd39f6b8"
+    },
+    {
+      "path": "docs/reviewed-workshop-storage-parents.md",
+      "beforeSha256": null,
+      "afterSha256": "7f1bbe84f1d6faed7ca68200d6548b943fb63f9f1179815aa8e1b173aecd8481"
+    },
+    {
+      "path": "lib/creatorTaggedWorkshopRoster.json",
+      "beforeSha256": "b7bfe0ea22fd085c7b78941bd98342c475f86f377d1d0c2ef74c7ff119875900",
+      "afterSha256": "7133f55dd0baeea158d3e9c1e668af5a5f02387037f55724f2a7ae2cff127682"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "03a4ee931c6c42bdea4da9fd47423a01deab3f90ce9b11f06d8038c3ec3803fb",
+      "afterSha256": "e3356fee97fda0941c48a70ea4e2bdf4692989d1cd1fbbb7fcfdab434ccd15cb"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "3711bbf1c61431a5554074a027126d7e51b1662481681d919abc39820ffdd5ee",
+      "afterSha256": "ae8ae9b7b24f4380c17edd447a8ca9dd8ed5c64f1bf7fc8dbc3e34bfd6bf61dd"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "bbf8e8dd72e6a58ff8c5130678d9422cd3fc3efa0020e00048ee85b066b4581f",
+      "afterSha256": "19c1cfaa5c17ea03eb1fba73bbed7b2c0121677f96d3d04729ee5694dad693c3"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "b6a1b7f404fa0ff17ec4ebbee6404aee702da76b7854b2c95949fa100903d280",
+      "afterSha256": "00bf144231397d08f1233cbc8851346af4fdf1a5126ca80ef8a281a72820ea9b"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "6b3512fe175bfd4d6cb943c5d90b4fada09ae97233128de02310ee2c380f7982",
+      "afterSha256": "2ca50e77de4df89e9e994e1f93aadf10d7b6169034c96e33ff8595e1af57ec52"
+    },
+    {
+      "path": "scripts/sync-creator-tagged-workshop-roster.mjs",
+      "beforeSha256": "cac4b3f4ca380488090fe741dc58d3ab1684aed916fc2dfcfe6db2f5cd81b4e6",
+      "afterSha256": "50850fed7d2c0aebe8f025cc8d51165dc8cc12d4b6c76d6f7a09f7efdb15cb6f"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "08b0f5547233378daffd2447108564dcf15ef301148c4d0b04f637e32032a5d4",
+      "afterSha256": "f648cbcba033abd7691b7f3c954745dc1a84be397dbfa01b77b344149c049a2f"
+    },
+    {
+      "path": "scripts/test-reviewed-workshop-storage-parents.mjs",
+      "beforeSha256": null,
+      "afterSha256": "a0c1af2993f12cbe6a372110dd4bc3d5cb1ea47b936a7e98d1af5c1e9769eda6"
+    }
+  ]
+}

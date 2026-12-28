@@ -1,0 +1,605 @@
+diff --git a/catalog-data/automotive/akro-mils.json b/catalog-data/automotive/akro-mils.json
+new file mode 100644
+index 00000000..68d325b0
+--- /dev/null
++++ b/catalog-data/automotive/akro-mils.json
+@@ -0,0 +1,138 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "automotive",
++  "brand": {
++    "slug": "akro-mils",
++    "name": "Akro-Mils",
++    "websiteUrl": "https://akro-mils.com"
++  },
++  "families": [
++    {
++      "slug": "akrobins",
++      "name": "AkroBins",
++      "subcategoryPath": [
++        "tools",
++        "storage-bins"
++      ]
++    },
++    {
++      "slug": "esd-bins",
++      "name": "ESD Bins",
++      "subcategoryPath": [
++        "tools",
++        "storage-bins"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "akro-mils-akrobin-30210",
++      "name": "AkroBins Plastic Storage Bin 30210",
++      "family": "akrobins",
++      "subcategoryPath": [
++        "tools",
++        "storage-bins"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://akro-mils.com/product/akrobins-plastic-storage-bin-30210/",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "akro-mils-esd-bin-30210",
++      "name": "ESD Bin 30210",
++      "family": "esd-bins",
++      "subcategoryPath": [
++        "tools",
++        "storage-bins"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://akro-mils.com/product/esd-bin-30210/",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "akro-mils-akrobin-30220",
++      "name": "AkroBins Plastic Storage Bin 30220",
++      "family": "akrobins",
++      "subcategoryPath": [
++        "tools",
++        "storage-bins"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://akro-mils.com/product/akrobins-plastic-storage-bin-30220/",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "akro-mils-esd-bin-30220",
++      "name": "ESD Bin 30220",
++      "family": "esd-bins",
++      "subcategoryPath": [
++        "tools",
++        "storage-bins"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://akro-mils.com/product/esd-bin-30220/",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "akro-mils-akrobin-30230",
++      "name": "AkroBins Plastic Storage Bin 30230",
++      "family": "akrobins",
++      "subcategoryPath": [
++        "tools",
++        "storage-bins"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://akro-mils.com/product/akrobins-plastic-storage-bin-30230/",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "akro-mils-esd-bin-30230",
++      "name": "ESD Bin 30230",
++      "family": "esd-bins",
++      "subcategoryPath": [
++        "tools",
++        "storage-bins"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://akro-mils.com/product/esd-bin-30230/",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/catalog-data/automotive/gladiator.json b/catalog-data/automotive/gladiator.json
+new file mode 100644
+index 00000000..ecad6ed5
+--- /dev/null
++++ b/catalog-data/automotive/gladiator.json
+@@ -0,0 +1,76 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "automotive",
++  "brand": {
++    "slug": "gladiator",
++    "name": "Gladiator",
++    "websiteUrl": "https://www.gladiatorgarageworks.com"
++  },
++  "families": [
++    {
++      "slug": "adjustable-hardwood-workbenches",
++      "name": "Adjustable Height Hardwood Workbenches",
++      "subcategoryPath": [
++        "tools",
++        "workbenches"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "gladiator-4-ft-adjustable-hardwood-workbench",
++      "name": "4' Adjustable Height Hardwood Workbench",
++      "family": "adjustable-hardwood-workbenches",
++      "subcategoryPath": [
++        "tools",
++        "workbenches"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.gladiatorgarageworks.com/products/4-adjustable-height-hardwood-workbench",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "gladiator-6-ft-adjustable-hardwood-workbench",
++      "name": "6' Adjustable Height Hardwood Workbench",
++      "family": "adjustable-hardwood-workbenches",
++      "subcategoryPath": [
++        "tools",
++        "workbenches"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.gladiatorgarageworks.com/products/6-adjustable-height-hardwood-workbench",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    },
++    {
++      "slug": "gladiator-8-ft-adjustable-hardwood-workbench",
++      "name": "8' Adjustable Height Hardwood Workbench",
++      "family": "adjustable-hardwood-workbenches",
++      "subcategoryPath": [
++        "tools",
++        "workbenches"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.gladiatorgarageworks.com/products/8-adjustable-height-hardwood-workbench",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/catalog-data/taxonomy.json b/catalog-data/taxonomy.json
+index 032f8c32..caac08c4 100644
+--- a/catalog-data/taxonomy.json
++++ b/catalog-data/taxonomy.json
+@@ -186,7 +186,9 @@
+             { "slug": "levels", "name": "Levels", "sortOrder": 120 },
+             { "slug": "squares", "name": "Squares", "sortOrder": 130 },
+             { "slug": "socket-sets", "name": "Socket Sets", "sortOrder": 140 },
+-            { "slug": "multimeters", "name": "Multimeters", "sortOrder": 150 }
++            { "slug": "multimeters", "name": "Multimeters", "sortOrder": 150 },
++            { "slug": "workbenches", "name": "Workbenches", "sortOrder": 160 },
++            { "slug": "storage-bins", "name": "Storage Bins", "sortOrder": 170 }
+           ]
+         },
+         { "slug": "car-care", "name": "Car Care", "sortOrder": 50 },
+diff --git a/docs/reviewed-workshop-storage-parents.md b/docs/reviewed-workshop-storage-parents.md
+new file mode 100644
+index 00000000..9b81d12d
+--- /dev/null
++++ b/docs/reviewed-workshop-storage-parents.md
+@@ -0,0 +1,5 @@
++# Reviewed workshop storage and bench parents
++
++Dec 28, 2026. Nine manual source-reviewed names, exact maker and stated parent only. The 4/6/8-foot Gladiator adjustable hardwood workbench pages are separate parent choices; no finish, model, accessory, weight rating, availability or product image is inferred. Akro-Mils standard AkroBins and ESD bins share bare number identifiers 30210, 30220, and 30230. The respective complete named families must stay distinct. A bare number can offer both typed choices; do not assign it automatically, invent a globally unique model field, barcode, package, or ESD property from the image.
++
++Manufacturer reference records are stored in the two catalog manifests. These URLs are not automatically attached to posts and no catalog ID or price is assigned. Workbench and Storage Bins are independently selectable Workshop Tools leaves; approved public photos with matching creator-entered parent only. No live catalog data, provider, actual photo, device, or deployment.
+diff --git a/lib/creatorTaggedWorkshopRoster.json b/lib/creatorTaggedWorkshopRoster.json
+index a04a3296..17c0be42 100644
+--- a/lib/creatorTaggedWorkshopRoster.json
++++ b/lib/creatorTaggedWorkshopRoster.json
+@@ -1,4 +1,52 @@
+ [
++  {
++    "equipment": "storage-bins",
++    "equipmentName": "Storage Bins",
++    "brand": "akro-mils",
++    "brandName": "Akro-Mils",
++    "product": "akro-mils-akrobin-30210",
++    "productName": "AkroBins Plastic Storage Bin 30210"
++  },
++  {
++    "equipment": "storage-bins",
++    "equipmentName": "Storage Bins",
++    "brand": "akro-mils",
++    "brandName": "Akro-Mils",
++    "product": "akro-mils-akrobin-30220",
++    "productName": "AkroBins Plastic Storage Bin 30220"
++  },
++  {
++    "equipment": "storage-bins",
++    "equipmentName": "Storage Bins",
++    "brand": "akro-mils",
++    "brandName": "Akro-Mils",
++    "product": "akro-mils-akrobin-30230",
++    "productName": "AkroBins Plastic Storage Bin 30230"
++  },
++  {
++    "equipment": "storage-bins",
++    "equipmentName": "Storage Bins",
++    "brand": "akro-mils",
++    "brandName": "Akro-Mils",
++    "product": "akro-mils-esd-bin-30210",
++    "productName": "ESD Bin 30210"
++  },
++  {
++    "equipment": "storage-bins",
++    "equipmentName": "Storage Bins",
++    "brand": "akro-mils",
++    "brandName": "Akro-Mils",
++    "product": "akro-mils-esd-bin-30220",
++    "productName": "ESD Bin 30220"
++  },
++  {
++    "equipment": "storage-bins",
++    "equipmentName": "Storage Bins",
++    "brand": "akro-mils",
++    "brandName": "Akro-Mils",
++    "product": "akro-mils-esd-bin-30230",
++    "productName": "ESD Bin 30230"
++  },
+   {
+     "equipment": "impact-drivers",
+     "equipmentName": "Impact Drivers",
+@@ -167,6 +215,30 @@
+     "product": "gearwrench-80565",
+     "productName": "10 Piece 3/8 in Drive 6-Point Flex Metric Socket Set"
+   },
++  {
++    "equipment": "workbenches",
++    "equipmentName": "Workbenches",
++    "brand": "gladiator",
++    "brandName": "Gladiator",
++    "product": "gladiator-4-ft-adjustable-hardwood-workbench",
++    "productName": "4' Adjustable Height Hardwood Workbench"
++  },
++  {
++    "equipment": "workbenches",
++    "equipmentName": "Workbenches",
++    "brand": "gladiator",
++    "brandName": "Gladiator",
++    "product": "gladiator-6-ft-adjustable-hardwood-workbench",
++    "productName": "6' Adjustable Height Hardwood Workbench"
++  },
++  {
++    "equipment": "workbenches",
++    "equipmentName": "Workbenches",
++    "brand": "gladiator",
++    "brandName": "Gladiator",
++    "product": "gladiator-8-ft-adjustable-hardwood-workbench",
++    "productName": "8' Adjustable Height Hardwood Workbench"
++  },
+   {
+     "equipment": "machining-cutters",
+     "equipmentName": "Machining Cutters",
+diff --git a/lib/uploadCatalogBrands.json b/lib/uploadCatalogBrands.json
+index 2ae9bb3d..d28ba4fc 100644
+--- a/lib/uploadCatalogBrands.json
++++ b/lib/uploadCatalogBrands.json
+@@ -19,6 +19,10 @@
+     "slug": "aesop",
+     "name": "Aesop"
+   },
++  {
++    "slug": "akro-mils",
++    "name": "Akro-Mils"
++  },
+   {
+     "slug": "alienware",
+     "name": "Alienware"
+@@ -335,6 +339,10 @@
+     "slug": "genie",
+     "name": "Genie"
+   },
++  {
++    "slug": "gladiator",
++    "name": "Gladiator"
++  },
+   {
+     "slug": "glencairn",
+     "name": "Glencairn"
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index 9c7186c0..c9b72a2e 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -25,6 +25,12 @@
+   {"brand":"adidas","slug":"adidas-ultraboost-1-0","name":"Ultraboost 1.0","model":null,"category":"shoes"},
+   {"brand":"aesop","slug":"aesop-resurrection-aromatic-hand-balm","name":"Resurrection Aromatique Hand Balm","model":"Resurrection Aromatique Hand Balm","category":"beauty"},
+   {"brand":"aesop","slug":"aesop-reverence-aroma","name":"Reverence Aromatique Hand Wash","model":"Reverence Aromatique Hand Wash","category":"beauty"},
++  {"brand":"akro-mils","slug":"akro-mils-akrobin-30210","name":"AkroBins Plastic Storage Bin 30210","model":null,"category":"automotive"},
++  {"brand":"akro-mils","slug":"akro-mils-akrobin-30220","name":"AkroBins Plastic Storage Bin 30220","model":null,"category":"automotive"},
++  {"brand":"akro-mils","slug":"akro-mils-akrobin-30230","name":"AkroBins Plastic Storage Bin 30230","model":null,"category":"automotive"},
++  {"brand":"akro-mils","slug":"akro-mils-esd-bin-30210","name":"ESD Bin 30210","model":null,"category":"automotive"},
++  {"brand":"akro-mils","slug":"akro-mils-esd-bin-30220","name":"ESD Bin 30220","model":null,"category":"automotive"},
++  {"brand":"akro-mils","slug":"akro-mils-esd-bin-30230","name":"ESD Bin 30230","model":null,"category":"automotive"},
+   {"brand":"alienware","slug":"alienware-aurora-r15","name":"Aurora R15","model":null,"category":"electronics"},
+   {"brand":"alienware","slug":"alienware-aurora-r16","name":"Aurora R16","model":null,"category":"electronics"},
+   {"brand":"alienware","slug":"alienware-aw2725df","name":"AW2725DF","model":"AW2725DF","category":"electronics"},
+@@ -562,6 +568,9 @@
+   {"brand":"genie","slug":"genie-2055","name":"Garage Door Opener 2055","model":"2055","category":"home"},
+   {"brand":"genie","slug":"genie-6172","name":"Garage Door Opener 6172","model":"6172","category":"home"},
+   {"brand":"genie","slug":"genie-7155","name":"Garage Door Opener 7155","model":"7155","category":"home"},
++  {"brand":"gladiator","slug":"gladiator-4-ft-adjustable-hardwood-workbench","name":"4' Adjustable Height Hardwood Workbench","model":null,"category":"automotive"},
++  {"brand":"gladiator","slug":"gladiator-6-ft-adjustable-hardwood-workbench","name":"6' Adjustable Height Hardwood Workbench","model":null,"category":"automotive"},
++  {"brand":"gladiator","slug":"gladiator-8-ft-adjustable-hardwood-workbench","name":"8' Adjustable Height Hardwood Workbench","model":null,"category":"automotive"},
+   {"brand":"glencairn","slug":"glencairn-copita","name":"Glencairn Copita","model":null,"category":"home"},
+   {"brand":"glencairn","slug":"glencairn-glass","name":"Glencairn Glass","model":null,"category":"home"},
+   {"brand":"glencairn","slug":"glencairn-mixer","name":"Glencairn Mixer","model":null,"category":"home"},
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index 4e6346ce..bfa07184 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "a2e03d984c5a75d3c5343d5fd1d69a0162cbd47308d263249ea45264bf8fef5a",
+-  "starterSha256": "34cb1aac5f97228c35b67bb08bf1228a254ce76dc781c765173458bce72133fd",
++  "manifestSha256": "443c8dfb95153ca121831822c91d44ccb54be7854e7057319d2c5cc3fee7c37e",
++  "starterSha256": "8462e0aa537b485d84a89cc8ecbefe9f4f7106d6efc498ff2b682b451ae3272c",
+   "manifest": {
+-    "files": 280,
+-    "brands": 274,
+-    "products": 1728,
+-    "sourceBackedProducts": 739,
++    "files": 282,
++    "brands": 276,
++    "products": 1737,
++    "sourceBackedProducts": 748,
+     "directCodeProducts": 30,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+-    "brands": 274,
+-    "products": 1728,
++    "brands": 276,
++    "products": 1737,
+     "directCodeProducts": 30,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1599,
++    "noSupportedCodes": 1608,
+     "globallySuggestible": 30,
+     "globallySuggestibleWithVariantIndexes": 129,
+     "suggestibleWithinBrand": 129,
+@@ -41,10 +41,10 @@
+       },
+       {
+         "category": "automotive",
+-        "products": 239,
++        "products": 248,
+         "directCodeProducts": 30,
+         "variantOnlyProducts": 0,
+-        "noSupportedCodes": 209,
++        "noSupportedCodes": 218,
+         "globallySuggestible": 30,
+         "globallySuggestibleWithVariantIndexes": 30,
+         "suggestibleWithinBrand": 30
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index dca2441d..d73cecc3 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -924,6 +924,8 @@ const baseSuites = Object.freeze({
+   creatorTaggedVehicleBoth:{PENCHANT_SMOKE_CREATOR_TAGGED_VEHICLE:"both",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorTaggedVehicleOff:{PENCHANT_SMOKE_CREATOR_TAGGED_VEHICLE:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedPrivateCreatorVehicleTagsOn:{PENCHANT_SMOKE_REVIEWED_PRIVATE_CREATOR_TAGS:"vehicle",PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_REVIEWED_VIEWER_PHOTOS:"on",PENCHANT_SMOKE_REVIEWED_VIEWER_WALL:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1"},
++  workshopStoragePhotoWall:{PENCHANT_SMOKE_WORKSHOP_STORAGE_TAGS:"1",PENCHANT_SMOKE_CREATOR_TAGGED_WORKSHOP:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitWorkshopStoragePhotoWallOff:{PENCHANT_SMOKE_WORKSHOP_STORAGE_TAGS:"1",PENCHANT_SMOKE_CREATOR_TAGGED_WORKSHOP:"off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   creatorTaggedWorkshopHead:{PENCHANT_SMOKE_CREATOR_TAGGED_WORKSHOP:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   m12CreatorTaggedWorkshop:{PENCHANT_SMOKE_M12_CREATOR_TAGS:"1",PENCHANT_SMOKE_CREATOR_TAGGED_WORKSHOP:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorTaggedWorkshopOff:{PENCHANT_SMOKE_CREATOR_TAGGED_WORKSHOP:"off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/staging/read-all-reviewed-parent-metadata.sql b/scripts/staging/read-all-reviewed-parent-metadata.sql
+index 91a38af5..25a6dcca 100644
+--- a/scripts/staging/read-all-reviewed-parent-metadata.sql
++++ b/scripts/staging/read-all-reviewed-parent-metadata.sql
+@@ -1,5 +1,5 @@
+ -- Generated from exact checked-in manufacturer-backed parent metadata.
+--- Reviewed parent projection SHA-256: 85d6f541a882382833cf79a179a80bf3bafd80a385b5c7637ddbc50872d7bd8f
++-- Reviewed parent projection SHA-256: b7347fa316ee06f44c15a53bb3078554218452ac79a0095d57548ebe9a358533
+ -- Designated Staging SQL editor only after separate explicit approval.
+ -- One bounded, read-only receipt across all reviewed parents, not a rollout.
+ -- No photo, account, feedback, variant, barcode, source URL or retailer traffic checks.
+@@ -12,6 +12,12 @@ with recursive expected(product_slug,product_name,brand_slug,brand_name,category
+  ('acne-studios-fleece-trousers-with-stamp-logo-fa-ux-trou000134'::text,'Fleece Trousers with Stamp Logo (Unisex)'::text,'acne-studios'::text,'Acne Studios'::text,'fashion'::text,'Fashion'::text,array['apparel'::text,'pants'::text]::text[],array['Apparel'::text,'Pants'::text]::text[],'trousers'::text,'Trousers'::text,array['apparel'::text,'pants'::text]::text[],array['Apparel'::text,'Pants'::text]::text[],'FA-UX-TROU000134'::text,'active'::text),
+  ('acne-studios-logo-t-shirt-fa-ux-tshi000338'::text,'Logo T-Shirt (Unisex)'::text,'acne-studios'::text,'Acne Studios'::text,'fashion'::text,'Fashion'::text,array['apparel'::text,'shirts'::text]::text[],array['Apparel'::text,'Shirts'::text]::text[],'t-shirts'::text,'T-Shirts'::text,array['apparel'::text,'shirts'::text]::text[],array['Apparel'::text,'Shirts'::text]::text[],'FA-UX-TSHI000338'::text,'active'::text),
+  ('acne-studios-relaxed-fit-denim-jacket-fn-ux-outw000062'::text,'Relaxed Fit Denim Jacket (Unisex)'::text,'acne-studios'::text,'Acne Studios'::text,'fashion'::text,'Fashion'::text,array['outerwear'::text]::text[],array['Outerwear'::text]::text[],'outerwear'::text,'Outerwear'::text,array['outerwear'::text]::text[],array['Outerwear'::text]::text[],'FN-UX-OUTW000062'::text,'active'::text),
++ ('akro-mils-akrobin-30210'::text,'AkroBins Plastic Storage Bin 30210'::text,'akro-mils'::text,'Akro-Mils'::text,'automotive'::text,'Automotive'::text,array['tools'::text,'storage-bins'::text]::text[],array['Tools'::text,'Storage Bins'::text]::text[],'akrobins'::text,'AkroBins'::text,array['tools'::text,'storage-bins'::text]::text[],array['Tools'::text,'Storage Bins'::text]::text[],null::text,'active'::text),
++ ('akro-mils-akrobin-30220'::text,'AkroBins Plastic Storage Bin 30220'::text,'akro-mils'::text,'Akro-Mils'::text,'automotive'::text,'Automotive'::text,array['tools'::text,'storage-bins'::text]::text[],array['Tools'::text,'Storage Bins'::text]::text[],'akrobins'::text,'AkroBins'::text,array['tools'::text,'storage-bins'::text]::text[],array['Tools'::text,'Storage Bins'::text]::text[],null::text,'active'::text),
++ ('akro-mils-akrobin-30230'::text,'AkroBins Plastic Storage Bin 30230'::text,'akro-mils'::text,'Akro-Mils'::text,'automotive'::text,'Automotive'::text,array['tools'::text,'storage-bins'::text]::text[],array['Tools'::text,'Storage Bins'::text]::text[],'akrobins'::text,'AkroBins'::text,array['tools'::text,'storage-bins'::text]::text[],array['Tools'::text,'Storage Bins'::text]::text[],null::text,'active'::text),
++ ('akro-mils-esd-bin-30210'::text,'ESD Bin 30210'::text,'akro-mils'::text,'Akro-Mils'::text,'automotive'::text,'Automotive'::text,array['tools'::text,'storage-bins'::text]::text[],array['Tools'::text,'Storage Bins'::text]::text[],'esd-bins'::text,'ESD Bins'::text,array['tools'::text,'storage-bins'::text]::text[],array['Tools'::text,'Storage Bins'::text]::text[],null::text,'active'::text),
++ ('akro-mils-esd-bin-30220'::text,'ESD Bin 30220'::text,'akro-mils'::text,'Akro-Mils'::text,'automotive'::text,'Automotive'::text,array['tools'::text,'storage-bins'::text]::text[],array['Tools'::text,'Storage Bins'::text]::text[],'esd-bins'::text,'ESD Bins'::text,array['tools'::text,'storage-bins'::text]::text[],array['Tools'::text,'Storage Bins'::text]::text[],null::text,'active'::text),
++ ('akro-mils-esd-bin-30230'::text,'ESD Bin 30230'::text,'akro-mils'::text,'Akro-Mils'::text,'automotive'::text,'Automotive'::text,array['tools'::text,'storage-bins'::text]::text[],array['Tools'::text,'Storage Bins'::text]::text[],'esd-bins'::text,'ESD Bins'::text,array['tools'::text,'storage-bins'::text]::text[],array['Tools'::text,'Storage Bins'::text]::text[],null::text,'active'::text),
+  ('all-clad-d3-stainless-12-inch-fry-pan-with-lid'::text,'D3 Stainless 12 Inch Fry Pan with Lid'::text,'all-clad'::text,'All-Clad'::text,'home'::text,'Home'::text,array['kitchen'::text,'cookware'::text]::text[],array['Kitchen'::text,'Cookware'::text]::text[],'d3-stainless'::text,'D3 Stainless'::text,array['kitchen'::text,'cookware'::text]::text[],array['Kitchen'::text,'Cookware'::text]::text[],null::text,'active'::text),
+  ('all-clad-d3-stainless-3-quart-sauce-pan-with-lid'::text,'D3 Stainless 3 Quart Sauce Pan with Lid'::text,'all-clad'::text,'All-Clad'::text,'home'::text,'Home'::text,array['kitchen'::text,'cookware'::text]::text[],array['Kitchen'::text,'Cookware'::text]::text[],'d3-stainless'::text,'D3 Stainless'::text,array['kitchen'::text,'cookware'::text]::text[],array['Kitchen'::text,'Cookware'::text]::text[],null::text,'active'::text),
+  ('all-clad-d3-stainless-4-quart-saute-pan-with-lid'::text,'D3 Stainless 4 Quart Saute Pan with Lid'::text,'all-clad'::text,'All-Clad'::text,'home'::text,'Home'::text,array['kitchen'::text,'cookware'::text]::text[],array['Kitchen'::text,'Cookware'::text]::text[],'d3-stainless'::text,'D3 Stainless'::text,array['kitchen'::text,'cookware'::text]::text[],array['Kitchen'::text,'Cookware'::text]::text[],null::text,'active'::text),
+@@ -242,6 +248,9 @@ with recursive expected(product_slug,product_name,brand_slug,brand_name,category
+  ('genie-2055'::text,'Garage Door Opener 2055'::text,'genie'::text,'Genie'::text,'home'::text,'Home'::text,array['home-improvement'::text,'garage-door-openers'::text]::text[],array['Home Improvement'::text,'Garage Door Openers'::text]::text[],'garage-door-openers'::text,'Garage Door Openers'::text,array['home-improvement'::text,'garage-door-openers'::text]::text[],array['Home Improvement'::text,'Garage Door Openers'::text]::text[],'2055'::text,'active'::text),
+  ('genie-6172'::text,'Garage Door Opener 6172'::text,'genie'::text,'Genie'::text,'home'::text,'Home'::text,array['home-improvement'::text,'garage-door-openers'::text]::text[],array['Home Improvement'::text,'Garage Door Openers'::text]::text[],'garage-door-openers'::text,'Garage Door Openers'::text,array['home-improvement'::text,'garage-door-openers'::text]::text[],array['Home Improvement'::text,'Garage Door Openers'::text]::text[],'6172'::text,'active'::text),
+  ('genie-7155'::text,'Garage Door Opener 7155'::text,'genie'::text,'Genie'::text,'home'::text,'Home'::text,array['home-improvement'::text,'garage-door-openers'::text]::text[],array['Home Improvement'::text,'Garage Door Openers'::text]::text[],'garage-door-openers'::text,'Garage Door Openers'::text,array['home-improvement'::text,'garage-door-openers'::text]::text[],array['Home Improvement'::text,'Garage Door Openers'::text]::text[],'7155'::text,'active'::text),
++ ('gladiator-4-ft-adjustable-hardwood-workbench'::text,'4'' Adjustable Height Hardwood Workbench'::text,'gladiator'::text,'Gladiator'::text,'automotive'::text,'Automotive'::text,array['tools'::text,'workbenches'::text]::text[],array['Tools'::text,'Workbenches'::text]::text[],'adjustable-hardwood-workbenches'::text,'Adjustable Height Hardwood Workbenches'::text,array['tools'::text,'workbenches'::text]::text[],array['Tools'::text,'Workbenches'::text]::text[],null::text,'active'::text),
++ ('gladiator-6-ft-adjustable-hardwood-workbench'::text,'6'' Adjustable Height Hardwood Workbench'::text,'gladiator'::text,'Gladiator'::text,'automotive'::text,'Automotive'::text,array['tools'::text,'workbenches'::text]::text[],array['Tools'::text,'Workbenches'::text]::text[],'adjustable-hardwood-workbenches'::text,'Adjustable Height Hardwood Workbenches'::text,array['tools'::text,'workbenches'::text]::text[],array['Tools'::text,'Workbenches'::text]::text[],null::text,'active'::text),
++ ('gladiator-8-ft-adjustable-hardwood-workbench'::text,'8'' Adjustable Height Hardwood Workbench'::text,'gladiator'::text,'Gladiator'::text,'automotive'::text,'Automotive'::text,array['tools'::text,'workbenches'::text]::text[],array['Tools'::text,'Workbenches'::text]::text[],'adjustable-hardwood-workbenches'::text,'Adjustable Height Hardwood Workbenches'::text,array['tools'::text,'workbenches'::text]::text[],array['Tools'::text,'Workbenches'::text]::text[],null::text,'active'::text),
+  ('glencairn-copita'::text,'Glencairn Copita'::text,'glencairn'::text,'Glencairn'::text,'home'::text,'Home'::text,array['kitchen'::text,'drinkware'::text]::text[],array['Kitchen'::text,'Drinkware'::text]::text[],'glencairn-glassware'::text,'Glencairn Glassware'::text,array['kitchen'::text,'drinkware'::text]::text[],array['Kitchen'::text,'Drinkware'::text]::text[],null::text,'active'::text),
+  ('glencairn-glass'::text,'Glencairn Glass'::text,'glencairn'::text,'Glencairn'::text,'home'::text,'Home'::text,array['kitchen'::text,'drinkware'::text]::text[],array['Kitchen'::text,'Drinkware'::text]::text[],'glencairn-glassware'::text,'Glencairn Glassware'::text,array['kitchen'::text,'drinkware'::text]::text[],array['Kitchen'::text,'Drinkware'::text]::text[],null::text,'active'::text),
+  ('glencairn-mixer'::text,'Glencairn Mixer'::text,'glencairn'::text,'Glencairn'::text,'home'::text,'Home'::text,array['kitchen'::text,'drinkware'::text]::text[],array['Kitchen'::text,'Drinkware'::text]::text[],'glencairn-glassware'::text,'Glencairn Glassware'::text,array['kitchen'::text,'drinkware'::text]::text[],array['Kitchen'::text,'Drinkware'::text]::text[],null::text,'active'::text),
+@@ -784,9 +793,9 @@ with recursive expected(product_slug,product_name,brand_slug,brand_name,category
+  select outcome,count(*) as count from outcomes group by outcome
+ )
+ select jsonb_build_object('scope','manufacturer-reviewed parent metadata only; source, code, variant, photo and device proof separate',
+- 'expected_parent_projection_sha256','85d6f541a882382833cf79a179a80bf3bafd80a385b5c7637ddbc50872d7bd8f',
++ 'expected_parent_projection_sha256','b7347fa316ee06f44c15a53bb3078554218452ac79a0095d57548ebe9a358533',
+  'expected_count',count(*),'exact_count',count(*) filter(where outcome='exact-reviewed-parent'),
+- 'all_expected_parent_metadata_present',count(*)=739 and bool_and(outcome='exact-reviewed-parent'),
++ 'all_expected_parent_metadata_present',count(*)=748 and bool_and(outcome='exact-reviewed-parent'),
+  'outcome_counts',(select jsonb_object_agg(outcome,count) from tally),
+  'apply_approved',false,'physical_device_tested',false,'source_url_checked',false,'variant_or_code_checked',false,
+  'rows',jsonb_agg(to_jsonb(outcomes) order by product_slug)) as all_reviewed_parent_metadata
+diff --git a/scripts/sync-creator-tagged-workshop-roster.mjs b/scripts/sync-creator-tagged-workshop-roster.mjs
+index 0a671067..0627ec74 100644
+--- a/scripts/sync-creator-tagged-workshop-roster.mjs
++++ b/scripts/sync-creator-tagged-workshop-roster.mjs
+@@ -17,8 +17,12 @@ export function buildCreatorTaggedWorkshopRoster(){
+  const manualFluke=read("catalog-data/automotive/fluke.json").products.filter(p=>p.source?.type==="manufacturer"&&p.source.market==="US"&&p.source.scope==="manufacturer-parent-product"&&p.family==="digital-multimeters"&&p.modelNumber).map(p=>({brand:"fluke",product:p.slug,model:p.modelNumber}));
+  const manualKlein=read("catalog-data/automotive/klein-tools.json").products.filter(p=>p.source?.type==="manufacturer"&&p.source.market==="US"&&p.source.scope==="manufacturer-parent-product"&&p.family==="digital-multimeters"&&p.modelNumber).map(p=>({brand:"klein-tools",product:p.slug,model:p.modelNumber}));
+  if(manualWera.length!==6||manualFluke.length!==8||manualKlein.length!==5)throw Error("Expected exact Wera sets and Fluke/Klein multimeter parents.");
++ // Complete named parent only: bare bin numbers are shared by standard and ESD
++ // manufacturer pages; none of these rows becomes a model-code or OCR identity.
++ const manualWorkshopStorage=["gladiator","akro-mils"].flatMap(brand=>read("catalog-data/automotive/"+brand+".json").products.filter(p=>p.status==="active"&&p.source?.type==="manufacturer"&&p.source.market==="US"&&p.source.scope==="manufacturer-family-page"&&!p.modelNumber&&p.variants?.length===0&&["workbenches","storage-bins"].includes(p.subcategoryPath[1])).map(p=>({brand,product:p.slug,model:undefined})));
++ if(manualWorkshopStorage.length!==9)throw Error("Expected nine distinct manufacturer-reviewed manual storage/workbench parent choices.");
+  const seen=new Set(),result=[];
+- for(const row of [...workshop,...additional,...manualKnipex,...manualMitutoyo,...manualStarrett,...manualStanley,...manualM12,...manualSocketSets,...manualWera,...manualFluke,...manualKlein]){
++ for(const row of [...workshop,...additional,...manualKnipex,...manualMitutoyo,...manualStarrett,...manualStanley,...manualM12,...manualSocketSets,...manualWera,...manualFluke,...manualKlein,...manualWorkshopStorage]){
+   const doc=read("catalog-data/automotive/"+row.brand+".json"),p=doc.products.find(p=>p.slug===row.product&&p.modelNumber===row.model);
+   const key=row.brand+"/"+row.product;
+   if(seen.has(key)||!p||p.source?.type!=="manufacturer"||p.subcategoryPath.length!==2||p.subcategoryPath[0]!=="tools"||!names.has(p.subcategoryPath[1]))throw Error("Invalid reviewed workshop tag roster.");
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index cf71315c..c7e21df0 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -6342,7 +6342,9 @@ test(discoveryPhotoRecovery
+       const m12Combo=row(886,"M12 combo photo","Milwaukee","M12 FUEL 2-Tool Combo Kit 3497-22");
+       const m12Wrong=row(885,"Wrong M12 maker photo","DeWalt",m12Kit.product_label);
+       const m12Pending=row(884,"Pending M12 photo","Milwaukee",m12Kit.product_label,{image_url:withheld,product_moderation:{product_id:id(884),status:"pending",is_hidden:false,is_blurred:false}});
+-      const posts=[bare,kit,dewalt,cutter,vehicle,wrong,pending,tape,level,square,wrongStanley,wrongStanleyProduct,...(m12Mode?[m12Bare,m12Kit,m12Combo,m12Wrong,m12Pending]:[])];let forbidden=0,extraReads=0;
++      const storageMode=process.env.PENCHANT_SMOKE_WORKSHOP_STORAGE_TAGS==="1";
++      const standardBin=row(883,"Standard AkroBin photo","Akro-Mils","AkroBins Plastic Storage Bin 30210"),esdBin=row(882,"ESD AkroBin photo","Akro-Mils","ESD Bin 30210"),bench=row(881,"Gladiator workbench photo","Gladiator","4' Adjustable Height Hardwood Workbench"),bareBin=row(880,"Bare bin number photo","Akro-Mils","30210"),pendingBin=row(879,"Pending storage photo","Akro-Mils","ESD Bin 30210",{image_url:withheld,product_moderation:{product_id:id(879),status:"pending",is_hidden:false,is_blurred:false}});
++      const posts=[bare,kit,dewalt,cutter,vehicle,wrong,pending,tape,level,square,wrongStanley,wrongStanleyProduct,...(m12Mode?[m12Bare,m12Kit,m12Combo,m12Wrong,m12Pending]:[]),...(storageMode?[standardBin,esdBin,bench,bareBin,pendingBin]:[])];let forbidden=0,extraReads=0;
+       await page.route(image,r=>r.fulfill({contentType:"image/png",body:fixtureAvatarPng}));
+       await page.route(withheld,r=>{forbidden++;return r.fulfill({contentType:"image/png",body:fixtureAvatarPng});});
+       await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products",r=>{
+@@ -6359,6 +6361,7 @@ test(discoveryPhotoRecovery
+       const entry=page.getByRole("button",{name:"Browse Automotive: Creator-tagged workshop tools",exact:true});
+       const funnel=page.getByTestId("creator-tagged-workshop-funnel"),heading=funnel.getByRole("heading");
+       await tile(bare.title).waitFor();await tile(kit.title).waitFor();await tile(vehicle.title).waitFor();assert.equal(await tile(pending.title).count(),0);
++      if(storageMode){await tile(standardBin.title).waitFor();await tile(esdBin.title).waitFor();await tile(bench.title).waitFor();assert.equal(await tile(pendingBin.title).count(),0);}
+       if(!on){assert.equal(await entry.count(),0);assert.equal(forbidden,0);assert.equal(extraReads,0);assert.deepEqual(failures,[]);return;}
+       await entry.press("Enter");await heading.filter({hasText:"Creator-tagged workshop tools"}).waitFor();await visibleText("Creator labels, not verified product identities.").waitFor();
+       assert.equal(await tile(vehicle.title).count(),0);assert.equal(await tile(wrong.title).count(),0);
+@@ -6388,6 +6391,15 @@ test(discoveryPhotoRecovery
+         await tile(m12Combo.title).waitFor();assert.equal(await tile(m12Kit.title).count(),0);
+         await choose(m12Combo.product_label).press("Enter");await tile(m12Combo.title).waitFor();
+       }
++      if(storageMode){
++        await page.getByRole("button",{name:"All Automotive",exact:true}).press("Enter");await entry.press("Enter");
++        await choose("Storage Bins").press("Enter");await choose("Akro-Mils").press("Enter");
++        await tile(standardBin.title).waitFor();await tile(esdBin.title).waitFor();assert.equal(await tile(bareBin.title).count(),0);assert.equal(await tile(pendingBin.title).count(),0);
++        await choose(esdBin.product_label).press("Enter");await tile(esdBin.title).waitFor();assert.equal(await tile(standardBin.title).count(),0);
++        await page.getByRole("button",{name:"All Automotive",exact:true}).press("Enter");await entry.press("Enter");
++        await choose("Workbenches").press("Enter");await choose("Gladiator").press("Enter");await choose(bench.product_label).press("Enter");
++        await tile(bench.title).waitFor();assert.equal(await tile(esdBin.title).count(),0);
++      }
+       await page.getByRole("button",{name:"All Automotive",exact:true}).press("Enter");await tile(vehicle.title).waitFor();await tile(wrongStanley.title).waitFor();assert.equal(forbidden,0);assert.equal(extraReads,0);
+       assert.equal(state.saveWrites+state.likeWrites+state.shopClicks,0);assert.deepEqual(failures,[]);return;
+     }
+diff --git a/scripts/test-reviewed-workshop-storage-parents.mjs b/scripts/test-reviewed-workshop-storage-parents.mjs
+new file mode 100644
+index 00000000..5510b867
+--- /dev/null
++++ b/scripts/test-reviewed-workshop-storage-parents.mjs
+@@ -0,0 +1,40 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import gladiator from "../catalog-data/automotive/gladiator.json" with {type:"json"};
++import akro from "../catalog-data/automotive/akro-mils.json" with {type:"json"};
++import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
++import {rankUploadProductSuggestions,indexUploadStarterProducts} from "../lib/uploadProductSuggestionRank.ts";
++import {creatorTaggedFitnessRows,creatorTaggedFitnessPhotos,chooseCreatorTaggedFitnessStep} from "../lib/creatorTaggedFitnessBrowse.ts";
++import {localAutomaticLabelPick,localWebLabelSuggestion} from "../lib/localWebLabelSuggestion.ts";
++import {officialProductSource} from "../lib/officialProductSource.ts";
++const docs=[gladiator,akro],index=indexUploadStarterProducts(products),fromStarter=r=>({id:null,key:r.slug,name:r.name,model:r.model,category:r.category});
++test("nine manufacturer named workshop parents are unlinked manual choices, no model, variant or source offer",()=>{
++ assert.equal(docs.flatMap(d=>d.products).length,9);
++ for(const d of docs){assert.deepEqual(brands.filter(b=>b.slug===d.brand.slug),[{slug:d.brand.slug,name:d.brand.name}]);for(const p of d.products){
++  const actual=products.find(x=>x.brand===d.brand.slug&&x.slug===p.slug);assert.ok(actual);assert.equal(actual.model,null);
++  assert.equal(p.source.scope,"manufacturer-family-page");assert.equal(p.source.market,"US");assert.equal(new URL(p.source.url).search,"");assert.deepEqual(p.variants,[]);
++  for(const k of ["modelNumber","upc","gtin","mpn","price","imageUrl"])assert.equal(p[k],undefined);
++  const results=rankUploadProductSuggestions({brand:d.brand.slug,term:p.name,live:[],starter:index,fromStarter});assert.equal(results[0]?.key,p.slug);assert.ok(results.every(r=>r.id===null&&r.model===null));
++  assert.equal(officialProductSource({id:null,slug:d.brand.slug,name:d.brand.name},fromStarter(actual)),null);
++  const label=[{text:d.brand.name+" "+p.name,confidence:.99}];assert.equal(localAutomaticLabelPick(label),null);assert.equal(localWebLabelSuggestion(label),null);
++ }}
++ for(const n of [30210,30220,30230]){
++  const result=rankUploadProductSuggestions({brand:"akro-mils",term:String(n),live:[],starter:index,fromStarter});
++  assert.deepEqual(new Set(result.map(r=>r.key)),new Set(["akro-mils-akrobin-"+n,"akro-mils-esd-bin-"+n]));
++  assert.equal(localAutomaticLabelPick([{text:"AKRO-MILS",confidence:.99},{text:String(n),confidence:.99}]),null);
++ }
++ assert.deepEqual(rankUploadProductSuggestions({brand:"gladiator",term:"30210",live:[],starter:index,fromStarter}),[]);
++});
++test("workshop visual funnel separates benches and bins, including same-number ESD and ordinary parents",()=>{
++ const id=n=>"98200000-0000-4000-8000-"+String(n).padStart(12,"0");
++ const photo=(n,brand,product_label,extra={})=>({id:id(n),title:"Synthetic workshop photo",brand,product_label,category:"automotive",user_id:id(900),price:null,url:null,image_url:"https://fixture.invalid/image.jpg",catalog_product_id:null,catalog_variant_id:null,created_at:"2026-12-28T00:00:00Z",moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++ const good=docs.flatMap((d,i)=>d.products.map((p,j)=>photo(i*10+j+1,d.brand.name,p.name)));
++ const bad=[photo(30,"Akro-Mils","30210"),photo(31,"Akro-Mils","AkroBins 30210"),photo(32,"Akro-Mils","AkroBins Plastic Storage Bin 30210 kit"),photo(33,"Gladiator","ESD Bin 30210"),photo(34,"Akro-Mils","ESD Bin 30210",{catalog_product_id:id(800)}),photo(35,"Akro-Mils","ESD Bin 30210",{moderation:{product_id:id(35),status:"hidden",is_hidden:true}})];
++ const all=[...good,...bad],rows=creatorTaggedFitnessRows(all,new Set(all.map(p=>p.id)),new Map(),true,"automotive");
++ assert.deepEqual(rows.map(r=>r.photo.id),good.map(p=>p.id));
++ let step=chooseCreatorTaggedFitnessStep(rows,{},"storage-bins");assert.equal(creatorTaggedFitnessPhotos(rows,step).length,6);
++ step=chooseCreatorTaggedFitnessStep(rows,step,"akro-mils");step=chooseCreatorTaggedFitnessStep(rows,step,"akro-mils-esd-bin-30210");
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,step).map(p=>p.product_label),["ESD Bin 30210"]);
++ let bench=chooseCreatorTaggedFitnessStep(rows,{},"workbenches");bench=chooseCreatorTaggedFitnessStep(rows,bench,"gladiator");assert.equal(creatorTaggedFitnessPhotos(rows,bench).length,3);
++});
