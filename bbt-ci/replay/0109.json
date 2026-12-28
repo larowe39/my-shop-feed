@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 272,
+    "name": "Verify private collection navigation operator review",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/collection-navigation-operator-review\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"b6c43e4e58925a16cddbc9363d7120c5bd8fe37f\" and m[\"baseSource\"]==\"ab7a760c98a87267aec5b36ca40c1d50c748813f\"\nassert m[\"baseOverlaySha256\"]==\"f3ee6de530b892ccb256cfedad5ef0f71437246fd4edab0e0c743fb3ac20da02\"\nassert len(m[\"files\"])==5 and sha(patch)==m[\"patchSha256\"]==\"3e0d8a1d14261216b7aee80cf372c58f3779a5eed33e1ab427f7c6f8a605bb18\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact private collection navigation operator review overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "f214999aa1b11194cf09f75e181874153db23a3e6862ef0b9cb3b787f76ba7fb"
+  }
+]

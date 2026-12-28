@@ -1,0 +1,179 @@
+diff --git a/docs/private-collection-navigation-review.md b/docs/private-collection-navigation-review.md
+new file mode 100644
+index 0000000..9c62f0a
+--- /dev/null
++++ b/docs/private-collection-navigation-review.md
+@@ -0,0 +1,22 @@
++# Private collection navigation and owner gallery review
++
++This is a separate offline review profile, not a rollout plan. Do not change
++Staging or production settings or use a real account, photo, or collection based
++on this document. The existing phone preview remains unchanged.
++
++The `privateCollectionNavigation` evidence profile lists the exact browser
++journeys, source paths, proposed flags and blank physical observations. The
++reader distinguishes local title search, checked public caption/product search,
++return to the exact photo after a fresh read, and an unavailable photo's safe
++return control. Focus is only a navigation aid; no membership is mutated by
++filtering or returning from a detail. Use a separate disposable account for any
++future approved test, and only approved synthetic photos.
++
++Review the existing generated plan and its unfilled physical observations with
++the exact source revision. Browser receipts establish only their own synthetic
++journeys; a Linux WebKit check is not an iPhone Safari result. Native source
++maps and a native-drag fixture are not a physical touch test. Collect no names,
++photo bytes, feedback, or credentials in the receipt. Do not infer cloud sync,
++community-private photo access, a hosted permission change, or a rollout from
++this review. If a safe withdrawal or failure cannot be observed without
++manipulating live data, keep that gate unknown.
+diff --git a/scripts/assess-pilot-flag-plan.mjs b/scripts/assess-pilot-flag-plan.mjs
+index b7a9242..79be665 100644
+--- a/scripts/assess-pilot-flag-plan.mjs
++++ b/scripts/assess-pilot-flag-plan.mjs
+@@ -40,6 +40,10 @@ export const featurePlan=Object.freeze({
+     check:"Physical exact creator-written parent related public photos, distinct from broad related and canonical tag identity. Private anchor only after current authorized original decode; no private candidate label, and foreground/account retirement, Back and off unchanged."},
+   collectionOverview:{flags:[...gallery,...composer,f("PAGED_FOR_YOU_FEED"),f("COLLECTION_OVERVIEW")],
+     check:"Physical private visual collection cards use available approved public member covers, show collected membership counts without promising visibility, limit older cover metadata, handle missing image and account switch, preserve ordinary active-list navigation and flag-off."},
++  privateCollectionNavigation:{flags:[...gallery,...composer,f("PAGED_FOR_YOU_FEED"),f("COLLECTION_OVERVIEW"),f("COLLECTION_NAME_FILTER"),f("COLLECTION_PHOTO_SEARCH"),f("COLLECTION_POINT_READ"),f("HISTORY_COLLECTION_GESTURES"),f("PUBLIC_COLLECTION_RECEIPT"),f("PHOTO_PRODUCT_LABEL"),"EXPO_PUBLIC_PHOTO_POST_CAPTIONS"],
++    web:[f("DISCOVER_COLLECTION_WEB_DRAG")],native:[f("NATIVE_COLLECTION_DRAG")],
++    meta:["creator_product_label_metadata_ready","photo_post_caption_metadata_ready"],
++    check:"Separately authorized disposable device: private collection titles and checked-photo filters, unchanged membership on canceled/reflowed contact, detail return to exact available photo, withdrawn photo unavailable, owner Posts return after refresh, and retired organizer on background or credential change. No cloud collection, private community photo, production or Saved write implied."},
+   publicCollectionReceipt:{flags:[...gallery,...composer,f("PHOTO_PRODUCT_LABEL"),f("PHOTO_FIRST_RELATED_WALL"),f("CREATOR_LABEL_RELATED_WALL"),f("RELATED_WALL_GESTURES"),f("PUBLIC_COLLECTION_RECEIPT")],
+     web:[f("DISCOVER_COLLECTION_WEB_DRAG")],native:[f("NATIVE_COLLECTION_DRAG")],meta:["creator_product_label_metadata_ready"],
+     check:"Physical independent public organizer: confirm focused image loads before add/create/drop; retry unavailable photo, cancel or re-enter on account/scope change. Public picker does not grant private photo access, touch Saved, or count outbound events. Flag-off unchanged."},
+diff --git a/scripts/assess-private-pilot-evidence.mjs b/scripts/assess-private-pilot-evidence.mjs
+index 71f5576..6474550 100644
+--- a/scripts/assess-private-pilot-evidence.mjs
++++ b/scripts/assess-private-pilot-evidence.mjs
+@@ -120,6 +120,11 @@ export const reviewProfiles=Object.freeze({
+   ninjaHomeCreatorJourney:{features:["creatorTaggedHome","creatorManufacturerModel","creatorHomeCollection"],groups:[],suites:["manufacturerNinjaAirFryerCreatorJourney","manufacturerNinjaFrozenTreatCollectionJourney"],
+     nativeSources:["app/(tabs)/upload.tsx","components/TaggedUploadFields.tsx","lib/reviewedManufacturerModelText.ts","lib/uploadCatalog.ts","app/category/[category].tsx","lib/creatorTaggedFitnessBrowse.ts","hooks/useDiscoveryCatalogPages.ts","lib/olderPublicPhotoLabelHydration.ts","lib/photoProductLabel.ts","app/[id].tsx","components/ProductGrid.tsx","components/FeedSavedPhotoOrganizer.tsx","components/ProfileCollections.tsx","lib/privateCollectionDrop.ts"],device:["physicalNinjaLocalModelConfirmation","physicalNinjaCreatorCategoryViewer","physicalCreatorHomeCollectionHoldDragAndLike","physicalCreatorHomeCollectionAccountIsolation"],nativeDevice:["nativeVisionSwiftCompiledAndLinked","nativeVisionModuleInstalled"]},
+   collectionOverview:{features:["collectionOverview"],groups:[],suites:["collectionOverviewOn","collectionOverviewOff","collectionOverviewGestureJourney"],nativeSources:["components/ProfileCollections.tsx","components/CollectionOverview.tsx","components/SavedListControls.tsx","hooks/useOlderCollectionPhotos.ts","lib/collectionOverview.ts","lib/ownerBoundPhotoRead.ts","lib/feedPagePresentation.ts","app/(tabs)/profile.tsx"],device:["physicalCollectionOverviewCovers","physicalCollectionOverviewOlderAndAccount","physicalCollectionOverviewOff"]},
++  privateCollectionNavigation:{features:["privateCollectionNavigation"],groups:[],
++    suites:["collectionNameFilterOn","webkitCollectionNameFilterOn","collectionNameFilterOff","privateCollectionFilteredDetailReturnFocus","webkitPrivateCollectionFilteredDetailReturnFocus","privateCollectionOlderPhotoReturnAcrossAccounts","privateCollectionOlderPhotoWithdrawalOnReturn","recoveredOwnerGalleryInteraction","webkitRecoveredOwnerGalleryInteraction","recoveredOwnerGalleryRotation","recoveredOwnerGalleryOff"],
++    nativeSources:["app/(tabs)/profile.tsx","components/ProfileCollections.tsx","components/CollectionOverview.tsx","components/CollectionNameFilter.tsx","components/CategorySearchBar.tsx","components/SavedListControls.tsx","components/OwnerPostsPanel.tsx","components/ProductGrid.tsx","components/CollectionNativeDrag.tsx","hooks/use-listing-return-focus.ts","hooks/useOlderCollectionPhotos.ts","hooks/use-public-wall-gestures.ts","lib/collectionNameFilter.ts","lib/collectionPhotoSearch.ts","lib/collectionPublicTerms.ts","lib/nativeCollectionDrag.ts"],
++    device:["physicalCollectionNameSearchAndScope","physicalCollectionCheckedPhotoReturn","physicalCollectionFilteredDropRetirement","physicalOwnerGalleryReturnAndRetirement","physicalCollectionNavigationOffAndAccount"],
++    webDevice:["physicalCollectionNavigationSafariKeyboard"],nativeDevice:["physicalCollectionNavigationNativeDrag"]},
+   publicCollectionReceipt:{features:["publicCollectionReceipt"],groups:[],suites:["publicCollectionDecodeRecovery","publicCollectionDecodeRetire","publicCollectionDecodeOff"],nativeSources:["components/SavedListControls.tsx","components/CollectionNativeDrag.tsx","components/CollectionWebDrag.tsx","components/ModeratedProductImage.tsx","components/FeedSavedPhotoOrganizer.tsx","hooks/use-public-wall-gestures.ts","lib/publicCollectionReceipt.ts","lib/publicPhotoAttempt.ts","lib/privateCollectionDrop.ts"],device:["physicalPublicCollectionDecodeRetry","physicalPublicCollectionDecodeRetirement","physicalPublicCollectionDecodeOff"]},
+   creatorPostContextEdit:{features:["creatorPostContextEdit"],groups:[],suites:["creatorPostContextEditReview","creatorPostContextEditOff","creatorPostContextEditRace","creatorPostContextEditRetained","creatorPostContextEditWrongEcho","creatorPostContextLinkedDetach","creatorPostContextLinkedDetachOff","webkitCreatorPostContextLinkedDetach","creatorPostContextAttachReview","creatorPostContextAttachReviewOff","webkitCreatorPostContextAttachReview","creatorPostContextAttachViewer","webkitCreatorPostContextAttachViewer","studioPublishDetailsExact","studioPublishDetailsMismatch","studioPublishDetailsMissing","studioPublishDetailsOff","creatorDraftContextBrand","creatorDraftContextPhoto","creatorDraftContextFirst","creatorDraftContextOff","creatorDraftContextCopy","creatorDraftContextLocalScope","webkitParityCreatorDraftContextLocalScope"],nativeSources:["app/(tabs)/upload.tsx","components/TaggedUploadFields.tsx","lib/creatorDraftContextReview.ts","lib/photoPublishReceipt.ts","app/edit/[id].tsx","hooks/ProductsContext.tsx","lib/creatorPostContextReview.ts","lib/listingEditWrite.ts","lib/listingDraft.ts","lib/photoProductLabel.ts","lib/storeLink.ts","app/category/[category].tsx","components/RelatedPhotoWall.tsx","app/[id].tsx","app/(tabs)/search.tsx","app/(tabs)/profile.tsx","components/TaggedProductDetails.tsx","components/SavedCollection.tsx","lib/listingCatalogTag.ts"],device:["physicalCreatorPostContextEdit","physicalCreatorPostContextConcurrentChange","physicalCreatorPostContextViewerRelated","physicalCreatorPublishDetailsReceipt","physicalCreatorDraftContextReview","physicalLocalMakerDraftScope","physicalCreatorCanonicalTagAttach","physicalCreatorCanonicalTagDetach","physicalCreatorCanonicalTagSavedViewer"]},
+   creatorLabelRelatedElectronics:{features:["creatorLabelRelated","creatorTaggedElectronics"],groups:[],suites:["creatorLabelElectronicsRelated","creatorLabelElectronicsRelatedDisabled","creatorLabelElectronicsRelatedPrivate","creatorLabelVehicleRelated"],nativeSources:["app/[id].tsx","components/RelatedPhotoWall.tsx","lib/creatorLabelRelatedPhotos.ts","lib/creatorTaggedFitnessBrowse.ts","lib/relatedPhotoWall.ts","lib/photoProductLabel.ts","components/StagingListingPhoto.tsx","app/category/[category].tsx","hooks/useDiscoveryCatalogPages.ts","lib/olderPublicPhotoLabelHydration.ts"],device:["physicalCreatorElectronicsRelatedPublic","physicalCreatorElectronicsRelatedPrivateAnchor","physicalCreatorElectronicsRelatedDisabled"]},
+@@ -967,6 +972,13 @@ const deviceInstructions=Object.freeze({
+   physicalRichmondNativeMaskAndSplash:"On the explicitly authorized native build inspect the Home Screen clock icon mask and splash screen, without assuming a browser icon proves native installation.",
+   physicalRichmondDarkLightAppearance:"Switch between dark, light and system modes on the actual phone; reload, navigate tabs, verify contrast and unchanged photo color.",
+   physicalRichmondLegacyOff:"In a separately authorized test of the appearance flag disabled, confirm account gating and ordinary sign-in controls remain intact. Do not switch the running hosted preview solely for this check.",
++  physicalCollectionNameSearchAndScope:"In a separately authorized disposable account, make four private collections with distinguishable, non-sensitive names. Search titles with a case or accent difference, clear, open one, and return to the same title filter. No collection title is sent to the catalog or shared with another account.",
++  physicalCollectionCheckedPhotoReturn:"With two approved public synthetic photos in one independent collection, search the verified caption or product name. Open the exact result and Back; preserve the selected list and query after the fresh checked-photo read. If an authorized disposable photo becomes unavailable naturally or through separately approved review, it must not reappear. Record unknown if this case cannot be observed without modifying live data.",
++  physicalCollectionFilteredDropRetirement:"Hold an eligible decoded public photo, begin a drag, then deliberately change the destination search and release the old contact. Verify neither old nor newly visible target is changed. A fresh deliberate drag or tap adds only the exact chosen list, with no Save or Like.",
++  physicalOwnerGalleryReturnAndRetirement:"Open an older owned disposable post, return after refreshed owner-only gallery read, then open an eligible held-photo organizer. Background the app or change the disposable session; the old organizer must close without a write. Restore the app and make a deliberate fresh hold. Pending or covered own posts remain accessible only as owner posts, not gesture eligible.",
++  physicalCollectionNavigationOffAndAccount:"Use separately authorized feature-off and two disposable account sessions, never the existing hosted preview solely for this check. Confirm legacy lists remain available, title search is absent when off, and neither name query, membership nor held photo crosses accounts.",
++  physicalCollectionNavigationSafariKeyboard:"In actual iPhone Safari with an available external keyboard, open a filtered collection photo by keyboard and return to the same exact control after the authorized read. For an unavailable member, return focus to All collections, not another photo. Do not claim Linux WebKit or touch-only observation proves keyboard focus on iPhone.",
++  physicalCollectionNavigationNativeDrag:"In the separately installed exact custom phone build, release the old physical contact after a destination filter change and use a fresh deliberate focused-photo drag. Confirm exact membership and cancellation; browser drag and native source maps do not prove native touch behavior.",
+   physicalCorePublicGestureSurfaces:"On each available eligible public photo surface (Feed, Discover, category, Detail and available gallery/history), double tap only Likes. Hold focuses the photo; on native release the old contact and deliberately drag the focused preview into a private list. On Safari use the actual browser touch. Cancel or switch disposable accounts and confirm no accidental collection or Save. Never assume protected photos are eligible.",
+   physicalCorePhotoLedComposer:"Verify a photo and caption alone can publish, with no price, checkout or purchase pressure. Product details stay optional and maker-scoped beneath the divider. Explicit source link is a convenience only; its absence is never an error. Recognition is local if separately enabled; a failed match must not block a post.",
+   physicalSourceProblemRecovery:"Confirm correcting the optional source retires the unavailable notice and restores the exact valid destination without automatically opening it or recording a click.",
+@@ -1283,7 +1295,7 @@ export function assessPrivatePilotEvidence({
+   const manufacturerModelFixtureMatched=!manufacturerModelFixtureRequired||nativeReceipt?.fixtures?.manufacturerModel===true;
+   const foregroundPrintedFixtureRequired=platform==="ios"&&profiles.includes("foregroundPrintedProductReview");
+   const foregroundPrintedFixtureMatched=!foregroundPrintedFixtureRequired||nativeReceipt?.fixtures?.foregroundPrintedProduct===true;
+-  const nativeCollectionDragFixtureRequired=platform!=="web"&&profiles.includes("ninjaHomeCreatorJourney");
++  const nativeCollectionDragFixtureRequired=platform!=="web"&&profiles.some(p=>p==="ninjaHomeCreatorJourney"||p==="privateCollectionNavigation");
+   const corePhotoPilotRequired=platform!=="web"&&profiles.includes("photoLedCore");
+   const corePhotoPilotFixtureMap={catalogNavigation:"catalog-navigation-fixture",photoFirstFeedCard:"photo-first-feed-card-fixture",rootCategoryContinuation:"root-category-continuation-fixture",fashionContinuation:"fashion-continuation-fixture",nativeCollectionDrag:"native-collection-drag-fixture",publicPhotoGestures:"public-photo-gestures-fixture",reviewedBrandNameHint:"reviewed-brand-name-hint-fixture",productSuggestionRank:"product-suggestion-rank-fixture"};
+   const corePhotoPilotMissingFixtures=corePhotoPilotRequired?Object.entries(corePhotoPilotFixtureMap).filter(([key])=>nativeReceipt?.fixtures?.[key]!==true).map(([,flag])=>flag):[];
+diff --git a/scripts/test-assess-private-pilot-evidence.mjs b/scripts/test-assess-private-pilot-evidence.mjs
+index 5e5d3d4..da752f7 100644
+--- a/scripts/test-assess-private-pilot-evidence.mjs
++++ b/scripts/test-assess-private-pilot-evidence.mjs
+@@ -1645,3 +1645,31 @@ test("owner post removal remains a separate authorized disposable review, never
+  assert.equal(verifiedOffline.state,"review-blocked");assert.equal(verifiedOffline.deploymentAuthorized,false);assert.equal(verifiedOffline.physicalDeviceIndependentlyVerified,false);
+  assert.throws(()=>assessPrivatePilotEvidence({...options,nativeReceipt:{...exact,fixtures:{...exact.fixtures,ownerPostRemoval:false}}}));
+ });
++
++test("private collection navigation has distinct physical and exact browser gates without widening photo permissions",()=>{
++  const options={...opts,platform:"web",profiles:["privateCollectionNavigation"]};
++  const pending=assessPrivatePilotEvidence(options);
++  assert.deepEqual(pending.next.browserSuites,["collectionNameFilterOn","webkitCollectionNameFilterOn","collectionNameFilterOff","privateCollectionFilteredDetailReturnFocus","webkitPrivateCollectionFilteredDetailReturnFocus","privateCollectionOlderPhotoReturnAcrossAccounts","privateCollectionOlderPhotoWithdrawalOnReturn","recoveredOwnerGalleryInteraction","webkitRecoveredOwnerGalleryInteraction","recoveredOwnerGalleryRotation","recoveredOwnerGalleryOff"]);
++  assert.deepEqual(pending.next.metadata,["creator_product_label_metadata_ready","photo_post_caption_metadata_ready"]);
++  for(const key of ["physicalCollectionNameSearchAndScope","physicalCollectionCheckedPhotoReturn","physicalCollectionFilteredDropRetirement","physicalOwnerGalleryReturnAndRetirement","physicalCollectionNavigationOffAndAccount","physicalCollectionNavigationSafariKeyboard"]){
++    assert.equal(pending.blankAttestationTemplates.device.checks[key],null);assert.ok(pending.next.physicalDevice.includes(key));
++  }
++  assert.ok(!pending.next.physicalDevice.includes("physicalCollectionNavigationNativeDrag"));
++  for(const name of ["COLLECTION_OVERVIEW","COLLECTION_NAME_FILTER","COLLECTION_PHOTO_SEARCH","COLLECTION_POINT_READ","PUBLIC_COLLECTION_RECEIPT","HISTORY_COLLECTION_GESTURES","DISCOVER_COLLECTION_WEB_DRAG"])
++    assert.ok(pending.plan.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_"+name),name);
++  for(const name of ["PRIVATE_CLOUD_COLLECTIONS","REVIEWED_VIEWER_PHOTOS","REVIEWED_VIEWER_PHOTO_WALL","OWNER_POST_REMOVAL","NATIVE_COLLECTION_DRAG"])
++    assert.ok(!pending.plan.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_"+name),name);
++  const browserOnly=assessPrivatePilotEvidence({...options,browserFiles:[browser(pending.next.browserSuites)]});
++  assert.equal(browserOnly.browserGate.passed,true);assert.equal(browserOnly.state,"review-blocked");assert.equal(browserOnly.physicalDeviceIndependentlyVerified,false);
++  assert.equal(browserOnly.deploymentAuthorized,false);
++  const fake=assessPrivatePilotEvidence({...options,browserFiles:[browser(pending.next.browserSuites)],metadataReceipt:{...receipt(pending.next.metadata,"metadata"),basis:"synthetic-fixture"},deviceReceipt:{...receipt(pending.next.physicalDevice,"device"),basis:"synthetic-fixture"}});
++  assert.equal(fake.state,"review-blocked");assert.equal(fake.metadata.acceptedForReview,false);assert.equal(fake.physicalDevice.acceptedForReview,false);
++  const iOS=assessPrivatePilotEvidence({...options,platform:"ios"});
++  assert.ok(iOS.next.physicalDevice.includes("physicalCollectionNavigationNativeDrag"));assert.ok(!iOS.next.physicalDevice.includes("physicalCollectionNavigationSafariKeyboard"));
++  assert.ok(iOS.plan.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_NATIVE_COLLECTION_DRAG"));assert.ok(!iOS.plan.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_DISCOVER_COLLECTION_WEB_DRAG"));
++  assert.equal(iOS.nativeSources.nativeCollectionDragFixtureRequired,true);assert.equal(iOS.nativeSources.nativeCollectionDragFixtureMatched,false);
++  assert.ok(iOS.next.nativeSources.includes("components/OwnerPostsPanel.tsx"));assert.ok(iOS.next.nativeSources.includes("hooks/use-listing-return-focus.ts"));
++  assert.equal(iOS.deploymentAuthorized,false);
++  const core=assessPrivatePilotEvidence({...options,profiles:["photoLedCore"]});
++  assert.ok(!core.plan.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_COLLECTION_NAME_FILTER"));
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 5595616..14bda02 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -7992,13 +7992,34 @@ test(discoveryPhotoRecovery
+         await page.waitForURL(u=>u.origin===origin&&["/","/profile"].includes(u.pathname));
+       };
+       const btn=name=>page.getByRole("button",{name,exact:true});
+-      await page.goto(origin+"/profile");
++      // A cold URL navigation while WebKit's previous lazy module is still
++      // fetching may cancel that module and fail the fixture. Keep the actual
++      // account and route checks, but settle real module loads before leaving.
++      const ownerModuleFailures=[];
++      if(appWebKit)page.on("requestfailed",r=>{
++        const u=new URL(r.url());if(u.origin===origin&&u.pathname.startsWith("/_expo/static/js/web/"))
++          ownerModuleFailures.push({asset:u.pathname,route:new URL(page.url()).pathname,reason:r.failure()?.errorText??"unknown"});
++      });
++      const ownerGoto=async path=>{
++        if(appWebKit)await page.waitForLoadState("networkidle");
++        return page.goto(origin+path,appWebKit?{waitUntil:"networkidle"}:undefined);
++      };
++      const ownerProfileAfterLogin=async()=>{
++        if(!appWebKit)return ownerGoto("/profile");
++        await page.waitForLoadState("networkidle");
++        if(new URL(page.url()).pathname!=="/profile"){
++          await page.getByRole("tab",{name:/Profile$/}).press("Enter");
++          await page.waitForURL(origin+"/profile");
++          await page.waitForLoadState("networkidle");
++        }
++      };
++      await ownerGoto("/profile");
+       if(appearanceSmoke)await page.getByRole("radio",{name:"Dark",exact:true}).click();
+-      await login(testerEmail);await page.goto(origin+"/profile");
++      await login(testerEmail);await ownerProfileAfterLogin();
+       const posts=page.getByRole("tab",{name:"Posts",exact:true}),collections=page.getByRole("tab",{name:"Collections",exact:true}),savedTab=page.getByRole("tab",{name:"Saved",exact:true});
+       if(!on){
+         await savedTab.waitFor();assert.equal(await posts.count(),0);assert.equal(firstReads,0);
+-        await page.goto(origin+"/"+oldId+"?fromOwner=1");await visibleText("This private post is unavailable.").waitFor();
++        await ownerGoto("/"+oldId+"?fromOwner=1");await visibleText("This private post is unavailable.").waitFor();
+         assert.equal(detailReads+wrongOwnerReads+foreignPublicReads,0);assert.deepEqual(failures,[]);return;
+       }
+       await posts.waitFor();assert.equal(await posts.getAttribute("aria-selected"),"true");
+@@ -8113,13 +8134,15 @@ test(discoveryPhotoRecovery
+       hold=true;await load.press("Enter");await held;
+       await btn("Sign Out").press("Enter");await page.getByPlaceholder("Email",{exact:true}).waitFor();
+       assert.ok(state.logoutAttempts>=1);
+-      await login(commerceBuyerEmail);await page.goto(origin+"/profile");await posts.waitFor();
++      await login(commerceBuyerEmail);await ownerProfileAfterLogin();await posts.waitFor();
+       await open("Second account only photo").waitFor();releaseHold();assert.equal(await open("Creator photo 120").count(),0);
+       assert.ok(buyerReads>0);
+       await collections.press("Enter");await visibleText("Hold a photo to add it to a private collection.").waitFor();
+       assert.equal(await btn("Open private list: First account only").count(),0);
+-      await page.goto(origin+"/"+oldId+"?fromOwner=1");await visibleText("This private post is unavailable.").waitFor();assert.ok(wrongOwnerReads>0);
+-      assert.equal(foreignPublicReads,0);assert.equal(state.saveWrites+state.likeWrites,0);assert.equal(editWrites,1);assert.deepEqual(failures,[]);return;
++      await ownerGoto("/"+oldId+"?fromOwner=1");await visibleText("This private post is unavailable.").waitFor();assert.ok(wrongOwnerReads>0);
++      assert.equal(foreignPublicReads,0);assert.equal(state.saveWrites+state.likeWrites,0);assert.equal(editWrites,1);
++      if(appWebKit){await page.waitForLoadState("networkidle");console.log("Owner gallery WebKit module completion",JSON.stringify(ownerModuleFailures));assert.deepEqual(ownerModuleFailures,[]);}
++      assert.deepEqual(failures,[]);return;
+     }
+     if(process.env.PENCHANT_SMOKE_RECOVERED_SOCIAL){
+       const on=process.env.PENCHANT_SMOKE_RECOVERED_SOCIAL==="1";let reads=0,mode="missing",release,started;
