@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 398,
+    "name": "Exact local ice maker code and explicit source transition",
+    "shell": "default",
+    "scriptSha256": "b6802f714d06f12b10d8686c9ec78e432625d06a847e6bca08f9c6ee77f0e69c",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/ice-maker-code-source-transition\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"9254c713e2b3db77aee50c59d27a6422169976c5b25a86e3d5e27e2fb38c2128\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"5b5356b7749b80478ec0382d546a19496061e3a6\" and m[\"baseSource\"]==\"9bc0bfa0885e5e0ebef316bf77e412ee21a50a46\"\nassert m[\"baseOverlaySha256\"]==\"15dca4fef488b7312c33e82f5bd5c7c5cfa87b9f5e030ed086aedf15a19315cb\"\nassert len(m[\"files\"])==10 and sha(patch)==m[\"patchSha256\"]==\"c44317185b2dfb7e35db0823255f4e5edb5334afbba56161e859fbd745d22459\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Exact local ice maker code and explicit source transition.\")\nPYOVERLAY\n"
+  }
+]

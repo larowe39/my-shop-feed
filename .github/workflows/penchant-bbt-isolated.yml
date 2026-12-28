@@ -22,29 +22,25 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact calibrated Whynter ice model Chromium
+          - group: Direct code and deliberate source replacement Chromium
             engine: chromium
             mode: app
-            suites: "whynterIceMakerPrintedCreatorViewerOn whynterIceMakerPrintedCreatorViewerOff"
-          - group: Exact calibrated Whynter ice model WebKit
+            suites: "whynterIceDirectBarcodePhotoCreatorViewerSource"
+          - group: Direct code and deliberate source replacement WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitWhynterIceMakerPrintedCreatorViewerOn webkitWhynterIceMakerPrintedCreatorViewerOff"
-          - group: Strict Newair typed fallback and independent product review Chromium
+            suites: "webkitWhynterIceDirectBarcodePhotoCreatorViewerSource"
+          - group: Exact code disabled and no inferred outbound link
             engine: chromium
             mode: app
-            suites: "newairIceMakerPrintedCreatorViewerOn newairIceMakerPrintedCreatorViewerOff"
-          - group: Strict Newair typed fallback and independent product review WebKit
+            suites: "whynterIceDirectBarcodeOff"
+          - group: Existing independently disabled source and typed viewer WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitNewairIceMakerPrintedCreatorViewerOn webkitNewairIceMakerPrintedCreatorViewerOff"
-          - group: Exact private scope and separate model cohort policies
+            suites: "webkitWhynterIceMakerTypedCreatorViewerSourceOff"
+          - group: Combined code and source evidence policies, both gates and locked TypeScript
             engine: none
             mode: policy
-            suites: ""
-          - group: Paired native Vision isolation
-            engine: none
-            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -54,11 +50,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 397 exact pinned synthetic source verifications
+      - name: Replay 398 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 b765e1a427cf9d44145284fbb3a8006c4be4067c77dd4601cbd86ebf890fd192 --count 397
+          python3 bbt-ci/replay/replay.py --sha256 e537cf9bb076883e23c9e8ef653e317606ccf78c2dc33ce63e9877ef3920e744 --count 398
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -79,9 +75,8 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-reviewed-ice-maker-printed-model.mjs scripts/test-reviewed-beverage-printed-model.mjs scripts/test-native-vision-label-policy.mjs scripts/test-local-web-label-suggestion.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-ice-maker-catalog.mjs scripts/test-reviewed-beverage-refrigerator-catalog.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-report-local-recognition-scope.mjs
-          EXPO_PUBLIC_PENCHANT_LOCAL_ICE_MAKER_PRINTED_MODEL_REVIEW=1 node --test scripts/test-reviewed-ice-maker-printed-model.mjs scripts/test-reviewed-beverage-printed-model.mjs scripts/test-native-vision-label-policy.mjs scripts/test-local-web-label-suggestion.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-ice-maker-catalog.mjs scripts/test-reviewed-beverage-refrigerator-catalog.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-report-local-recognition-scope.mjs
-          EXPO_PUBLIC_PENCHANT_LOCAL_ICE_MAKER_PRINTED_MODEL_REVIEW=1 EXPO_PUBLIC_PENCHANT_LOCAL_BEVERAGE_REFRIGERATOR_PRINTED_MODEL_REVIEW=1 node --test scripts/test-reviewed-ice-maker-printed-model.mjs scripts/test-reviewed-beverage-printed-model.mjs scripts/test-native-vision-label-policy.mjs scripts/test-local-web-label-suggestion.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-ice-maker-catalog.mjs scripts/test-reviewed-beverage-refrigerator-catalog.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-report-local-recognition-scope.mjs
+          node --test scripts/test-reviewed-local-ice-maker-barcode.mjs scripts/test-official-product-source.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
+          EXPO_PUBLIC_PENCHANT_ICE_MAKER_OFFICIAL_SOURCE_REVIEW=1 EXPO_PUBLIC_PENCHANT_LOCAL_REVIEWED_ICE_MAKER_BARCODE=1 EXPO_PUBLIC_PENCHANT_INDEXED_VARIANT_BARCODE=1 EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:9199 EXPO_PUBLIC_SUPABASE_ANON_KEY=offline-test-only node --test scripts/test-reviewed-local-ice-maker-barcode.mjs scripts/test-official-product-source.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
