@@ -1,0 +1,403 @@
+diff --git a/app/category/[category].tsx b/app/category/[category].tsx
+index 8eb5c79c..3ca5e8db 100644
+--- a/app/category/[category].tsx
++++ b/app/category/[category].tsx
+@@ -14,7 +14,7 @@ import {PAGED_CATEGORY_PHOTOS,PAGED_FASHION_PHOTOS,categoryPageProduct,categoryR
+ import {useDiscoveryCatalogPages} from "../../hooks/useDiscoveryCatalogPages";
+ import {useProgressiveCanonicalCategoryFacets} from "../../hooks/useProgressiveCanonicalCategoryFacets";
+ import {CANONICAL_CATEGORY_FUNNEL,supportsCanonicalCategory,canonicalPhotosAt,canonicalCategoryChoices,canonicalCategoryHeading,chooseCanonicalCategoryStep,retreatCanonicalCategoryStep,type CanonicalCategorySelection} from "../../lib/canonicalCategoryFunnel";
+-import {creatorTaggedFitnessBrowseEnabled,creatorTaggedWorkshopBrowseEnabled,creatorTaggedVehicleBrowseEnabled,creatorTaggedPartsBrowseEnabled,creatorTaggedRidingGearBrowseEnabled,creatorAutomotiveMode,creatorAutomotiveRoot,creatorTaggedElectronicsBrowseEnabled,creatorTaggedFishingBrowseEnabled,creatorTaggedCampingBrowseEnabled,creatorTaggedCyclingBrowseEnabled,creatorOutdoorsMode,creatorOutdoorsRoot,creatorTaggedWatchBrowseEnabled,creatorTaggedFragranceBrowseEnabled,creatorTaggedAccessoriesBrowseEnabled,creatorTaggedShoesBrowseEnabled,creatorTaggedHomeBrowseEnabled,creatorTaggedEnergyBrowseEnabled,creatorTaggedFoodBrowseEnabled,creatorTaggedClothingBrowseEnabled,creatorTaggedFitnessRows,creatorTaggedFitnessChoices,creatorTaggedFitnessPhotos,creatorTaggedFitnessHeading,chooseCreatorTaggedFitnessStep,retreatCreatorTaggedFitnessStep,type CreatorTaggedFitnessSelection} from "../../lib/creatorTaggedFitnessBrowse";
++import {creatorTaggedFitnessBrowseEnabled,creatorTaggedWorkshopBrowseEnabled,creatorTaggedVehicleBrowseEnabled,creatorTaggedPartsBrowseEnabled,creatorTaggedRidingGearBrowseEnabled,creatorAutomotiveMode,creatorAutomotiveRoot,creatorTaggedElectronicsBrowseEnabled,creatorTaggedFishingBrowseEnabled,creatorTaggedCampingBrowseEnabled,creatorTaggedCyclingBrowseEnabled,creatorOutdoorsMode,creatorOutdoorsRoot,creatorTaggedWatchBrowseEnabled,creatorTaggedFragranceBrowseEnabled,creatorTaggedSkincareBrowseEnabled,creatorBeautyMode,creatorBeautyRoot,creatorTaggedAccessoriesBrowseEnabled,creatorTaggedShoesBrowseEnabled,creatorTaggedHomeBrowseEnabled,creatorTaggedEnergyBrowseEnabled,creatorTaggedFoodBrowseEnabled,creatorTaggedClothingBrowseEnabled,creatorTaggedFitnessRows,creatorTaggedFitnessChoices,creatorTaggedFitnessPhotos,creatorTaggedFitnessHeading,chooseCreatorTaggedFitnessStep,retreatCreatorTaggedFitnessStep,type CreatorTaggedFitnessSelection} from "../../lib/creatorTaggedFitnessBrowse";
+ import {useCanonicalCategoryFacets} from "../../hooks/useCanonicalCategoryFacets";
+ import { useAppearanceStyles } from "../../hooks/PenchantAppearance";
+ import {PHOTO_PRODUCT_LABEL_ENABLED,publicPhotoProductLabel} from "../../lib/photoProductLabel";
+@@ -190,6 +190,12 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId,onFashi
+     backend:process.env.EXPO_PUBLIC_SUPABASE_URL,key:process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,labelEnabled:PHOTO_PRODUCT_LABEL_ENABLED,
+     canonicalEnabled:realCanonical,category:categoryParam,
+   });
++  const skincareCreatorTag=!!viewerId&&!!sessionMarker&&creatorTaggedSkincareBrowseEnabled({
++    flag:process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_SKINCARE_BROWSE,accountRequired:process.env.EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT,
++    backend:process.env.EXPO_PUBLIC_SUPABASE_URL,key:process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,labelEnabled:PHOTO_PRODUCT_LABEL_ENABLED,
++    canonicalEnabled:realCanonical,category:categoryParam,
++  });
++  const beautyMode=creatorBeautyMode(fragranceCreatorTag,skincareCreatorTag);
+   const watchCreatorTag=!!viewerId&&!!sessionMarker&&creatorTaggedWatchBrowseEnabled({
+     flag:process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_WATCH_BROWSE,accountRequired:process.env.EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT,
+     backend:process.env.EXPO_PUBLIC_SUPABASE_URL,key:process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,labelEnabled:PHOTO_PRODUCT_LABEL_ENABLED,
+@@ -232,9 +238,9 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId,onFashi
+     canonicalEnabled:realCanonical,category:categoryParam,
+   });
+   const automotiveMode=creatorAutomotiveMode(workshopEnabled,vehicleCreatorTag,partsCreatorTag,ridingGearCreatorTag);
+-  const creatorTaggedRoot=shoesCreatorTag?"Creator-tagged footwear":accessoriesCreatorTag?"Creator-tagged bags":fragranceCreatorTag?"Creator-tagged fragrances":watchCreatorTag?"Creator-tagged watches":(campingCreatorTag||fishingCreatorTag||cyclingCreatorTag)?creatorOutdoorsRoot(outdoorsMode):electronicsCreatorTag?"Creator-tagged electronics":clothingCreatorTag?"Creator-tagged clothing":fullFoodCreatorTag?"Creator-tagged food & drinks":energyCreatorTag?"Creator-tagged energy drinks":homeCreatorTag?"Creator-tagged home items":workshopCreatorTag?creatorAutomotiveRoot(automotiveMode):"Creator-tagged equipment";
+-  const creatorTaggedCategory=shoesCreatorTag?"shoes":accessoriesCreatorTag?"accessories":fragranceCreatorTag?"beauty":watchCreatorTag?"watches":(fishingCreatorTag||campingCreatorTag||cyclingCreatorTag)?"outdoors":electronicsCreatorTag?"electronics":clothingCreatorTag?"fashion":energyCreatorTag?"food-drink":homeCreatorTag?"home":workshopCreatorTag?"automotive":"fitness";
+-  const creatorTaggedEnabled=shoesCreatorTag||accessoriesCreatorTag||fragranceCreatorTag||watchCreatorTag||fishingCreatorTag||campingCreatorTag||cyclingCreatorTag||electronicsCreatorTag||vehicleCreatorTag||partsCreatorTag||ridingGearCreatorTag||clothingCreatorTag||fullFoodCreatorTag||!!viewerId&&!!sessionMarker&&(energyCreatorTag?creatorTaggedEnergyBrowseEnabled:homeCreatorTag?creatorTaggedHomeBrowseEnabled:workshopCreatorTag?creatorTaggedWorkshopBrowseEnabled:creatorTaggedFitnessBrowseEnabled)({
++  const creatorTaggedRoot=shoesCreatorTag?"Creator-tagged footwear":accessoriesCreatorTag?"Creator-tagged bags":(fragranceCreatorTag||skincareCreatorTag)?creatorBeautyRoot(beautyMode):watchCreatorTag?"Creator-tagged watches":(campingCreatorTag||fishingCreatorTag||cyclingCreatorTag)?creatorOutdoorsRoot(outdoorsMode):electronicsCreatorTag?"Creator-tagged electronics":clothingCreatorTag?"Creator-tagged clothing":fullFoodCreatorTag?"Creator-tagged food & drinks":energyCreatorTag?"Creator-tagged energy drinks":homeCreatorTag?"Creator-tagged home items":workshopCreatorTag?creatorAutomotiveRoot(automotiveMode):"Creator-tagged equipment";
++  const creatorTaggedCategory=shoesCreatorTag?"shoes":accessoriesCreatorTag?"accessories":(fragranceCreatorTag||skincareCreatorTag)?"beauty":watchCreatorTag?"watches":(fishingCreatorTag||campingCreatorTag||cyclingCreatorTag)?"outdoors":electronicsCreatorTag?"electronics":clothingCreatorTag?"fashion":energyCreatorTag?"food-drink":homeCreatorTag?"home":workshopCreatorTag?"automotive":"fitness";
++  const creatorTaggedEnabled=shoesCreatorTag||accessoriesCreatorTag||fragranceCreatorTag||skincareCreatorTag||watchCreatorTag||fishingCreatorTag||campingCreatorTag||cyclingCreatorTag||electronicsCreatorTag||vehicleCreatorTag||partsCreatorTag||ridingGearCreatorTag||clothingCreatorTag||fullFoodCreatorTag||!!viewerId&&!!sessionMarker&&(energyCreatorTag?creatorTaggedEnergyBrowseEnabled:homeCreatorTag?creatorTaggedHomeBrowseEnabled:workshopCreatorTag?creatorTaggedWorkshopBrowseEnabled:creatorTaggedFitnessBrowseEnabled)({
+     flag:energyCreatorTag?process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_ENERGY_BROWSE:homeCreatorTag?process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_HOME_BROWSE:workshopCreatorTag?process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_WORKSHOP_BROWSE:process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FITNESS_BROWSE,
+     accountRequired:process.env.EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT,
+     backend:process.env.EXPO_PUBLIC_SUPABASE_URL,key:process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,
+@@ -278,11 +284,11 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId,onFashi
+   const privateCreatorTags=useReviewedPrivateCreatorTagLabels({
+     rows:categoryHead,eligible:row=>reviewedHead.isEligible(row)&&canShowSeller(row.user_id)&&!withheldCatalogProductIds.has(row.id),
+     viewerId,sessionMarker,revision:feedCatalogWindow?.revision,category:categoryParam,
+-    active:categoryReady&&focused,creatorTagEnabled:creatorTaggedEnabled&&!shoesCreatorTag&&!accessoriesCreatorTag&&!fishingCreatorTag&&!campingCreatorTag&&!cyclingCreatorTag&&!watchCreatorTag&&!fragranceCreatorTag&&(!ridingGearCreatorTag||workshopEnabled||vehicleCreatorTag||partsCreatorTag),isFocused:()=>navigation.isFocused(),
++    active:categoryReady&&focused,creatorTagEnabled:creatorTaggedEnabled&&!shoesCreatorTag&&!accessoriesCreatorTag&&!fishingCreatorTag&&!campingCreatorTag&&!cyclingCreatorTag&&!watchCreatorTag&&!fragranceCreatorTag&&!skincareCreatorTag&&(!ridingGearCreatorTag||workshopEnabled||vehicleCreatorTag||partsCreatorTag),isFocused:()=>navigation.isFocused(),
+     fullImageMode:!(Platform.OS==="web"&&windowedCategory&&reviewedThumbnailWallConfigured),
+   });
+-  const creatorTaggedRows=useMemo(()=>creatorTaggedFitnessRows(categoryProducts,knownCatalogIds,pager.labelsById,creatorTaggedEnabled,creatorTaggedCategory,privateCreatorTags.readLabel,fullFoodCreatorTag,pager.clothingDetailsById,automotiveMode,outdoorsMode),
+-    [categoryProducts,knownCatalogIds,pager.labelsById,creatorTaggedEnabled,creatorTaggedCategory,privateCreatorTags.readLabel,fullFoodCreatorTag,pager.clothingDetailsById,automotiveMode,outdoorsMode]);
++  const creatorTaggedRows=useMemo(()=>creatorTaggedFitnessRows(categoryProducts,knownCatalogIds,pager.labelsById,creatorTaggedEnabled,creatorTaggedCategory,privateCreatorTags.readLabel,fullFoodCreatorTag,pager.clothingDetailsById,automotiveMode,outdoorsMode,beautyMode),
++    [categoryProducts,knownCatalogIds,pager.labelsById,creatorTaggedEnabled,creatorTaggedCategory,privateCreatorTags.readLabel,fullFoodCreatorTag,pager.clothingDetailsById,automotiveMode,outdoorsMode,beautyMode]);
+   const creatorTaggedChoices=useMemo(()=>creatorTaggedActive?creatorTaggedFitnessChoices(creatorTaggedRows,creatorTaggedSelection!):[],
+     [creatorTaggedActive,creatorTaggedRows,creatorTaggedSelection]);
+ 
+@@ -537,7 +543,7 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId,onFashi
+               style={{minHeight:44,justifyContent:"center",paddingHorizontal:14,backgroundColor:color("#e7ede5","background"),borderRadius:8}}>
+               <Text style={textStyle}>{creatorTaggedRoot} · {creatorTaggedRows.length}</Text>
+             </Pressable></View>}
+-          {creatorTaggedActive&&<View testID={shoesCreatorTag?"creator-tagged-shoes-funnel":accessoriesCreatorTag?"creator-tagged-accessories-funnel":fragranceCreatorTag?"creator-tagged-fragrance-funnel":watchCreatorTag?"creator-tagged-watch-funnel":cyclingCreatorTag?"creator-tagged-cycling-funnel":campingCreatorTag?"creator-tagged-camping-funnel":fishingCreatorTag?"creator-tagged-fishing-funnel":electronicsCreatorTag?"creator-tagged-electronics-funnel":clothingCreatorTag?"creator-tagged-clothing-funnel":fullFoodCreatorTag?"creator-tagged-food-funnel":energyCreatorTag?"creator-tagged-energy-funnel":homeCreatorTag?"creator-tagged-home-funnel":ridingGearCreatorTag?"creator-tagged-riding-gear-funnel":partsCreatorTag?"creator-tagged-parts-funnel":vehicleCreatorTag?"creator-tagged-vehicle-funnel":workshopCreatorTag?"creator-tagged-workshop-funnel":"creator-tagged-fitness-funnel"} style={{padding:16,gap:8}}>
++          {creatorTaggedActive&&<View testID={shoesCreatorTag?"creator-tagged-shoes-funnel":accessoriesCreatorTag?"creator-tagged-accessories-funnel":skincareCreatorTag?"creator-tagged-skincare-funnel":fragranceCreatorTag?"creator-tagged-fragrance-funnel":watchCreatorTag?"creator-tagged-watch-funnel":cyclingCreatorTag?"creator-tagged-cycling-funnel":campingCreatorTag?"creator-tagged-camping-funnel":fishingCreatorTag?"creator-tagged-fishing-funnel":electronicsCreatorTag?"creator-tagged-electronics-funnel":clothingCreatorTag?"creator-tagged-clothing-funnel":fullFoodCreatorTag?"creator-tagged-food-funnel":energyCreatorTag?"creator-tagged-energy-funnel":homeCreatorTag?"creator-tagged-home-funnel":ridingGearCreatorTag?"creator-tagged-riding-gear-funnel":partsCreatorTag?"creator-tagged-parts-funnel":vehicleCreatorTag?"creator-tagged-vehicle-funnel":workshopCreatorTag?"creator-tagged-workshop-funnel":"creator-tagged-fitness-funnel"} style={{padding:16,gap:8}}>
+             <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={styles.currentSelection}>
+               {creatorTaggedFitnessHeading(creatorTaggedRows,creatorTaggedSelection!,creatorTaggedRoot)}</Text>
+             <Text style={textStyle}>Creator labels, not verified product identities.</Text>
+diff --git a/components/RelatedPhotoWall.tsx b/components/RelatedPhotoWall.tsx
+index f2a5a38f..9e72d443 100644
+--- a/components/RelatedPhotoWall.tsx
++++ b/components/RelatedPhotoWall.tsx
+@@ -34,10 +34,11 @@ export function RelatedPhotoWall({anchor,creatorLabelEnabled=false,decodedPrivat
+  const cyclingRelated=creatorLabelEnabled&&process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CYCLING_BROWSE==="1"&&!!session?.access_token&&session.user.id===user?.id;
+  const watchRelated=creatorLabelEnabled&&process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_WATCH_BROWSE==="1"&&!!session?.access_token&&session.user.id===user?.id;
+  const fragranceRelated=creatorLabelEnabled&&process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FRAGRANCE_BROWSE==="1"&&!!session?.access_token&&session.user.id===user?.id;
++ const skincareRelated=creatorLabelEnabled&&process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_SKINCARE_BROWSE==="1"&&!!session?.access_token&&session.user.id===user?.id;
+  const accessoriesRelated=creatorLabelEnabled&&process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_ACCESSORIES_BROWSE==="1"&&!!session?.access_token&&session.user.id===user?.id;
+  const shoesRelated=creatorLabelEnabled&&process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_SHOES_BROWSE==="1"&&!!session?.access_token&&session.user.id===user?.id;
+- const exactNamedPhotos=useMemo(()=>ready?creatorLabelRelatedPhotos(anchor,products,withheldCatalogProductIds,canShowSeller,decodedPrivateAnchorLabel,creatorLabelEnabled,vehicleRelated,electronicsRelated,fishingRelated,watchRelated,fragranceRelated,partsRelated,campingRelated,ridingGearRelated,accessoriesRelated,shoesRelated,cyclingRelated):[],
+-  [ready,anchor,products,withheldCatalogProductIds,canShowSeller,decodedPrivateAnchorLabel,creatorLabelEnabled,vehicleRelated,electronicsRelated,fishingRelated,watchRelated,fragranceRelated,partsRelated,campingRelated,ridingGearRelated,accessoriesRelated,shoesRelated,cyclingRelated]);
++ const exactNamedPhotos=useMemo(()=>ready?creatorLabelRelatedPhotos(anchor,products,withheldCatalogProductIds,canShowSeller,decodedPrivateAnchorLabel,creatorLabelEnabled,vehicleRelated,electronicsRelated,fishingRelated,watchRelated,fragranceRelated,partsRelated,campingRelated,ridingGearRelated,accessoriesRelated,shoesRelated,cyclingRelated,skincareRelated):[],
++  [ready,anchor,products,withheldCatalogProductIds,canShowSeller,decodedPrivateAnchorLabel,creatorLabelEnabled,vehicleRelated,electronicsRelated,fishingRelated,watchRelated,fragranceRelated,partsRelated,campingRelated,ridingGearRelated,accessoriesRelated,shoesRelated,cyclingRelated,skincareRelated]);
+  const exactIds=useMemo(()=>relatedPhotoIdentitySet(exactNamedPhotos.map(row=>row.id)),[exactNamedPhotos]);
+  const exactUris=useMemo(()=>new Set(exactNamedPhotos.map(row=>row.image_url?.trim()).filter(Boolean)),[exactNamedPhotos]);
+  const candidates=useMemo(()=>ready?relatedPhotoCandidates(anchor,products,withheldCatalogProductIds,canShowSeller).filter(row=>!exactIds.has(relatedPhotoIdentity(row.id))&&!exactUris.has(row.image_url?.trim())):[],[ready,anchor,products,withheldCatalogProductIds,canShowSeller,exactIds,exactUris]);
+diff --git a/lib/creatorLabelRelatedPhotos.ts b/lib/creatorLabelRelatedPhotos.ts
+index ee55d543..3a48b073 100644
+--- a/lib/creatorLabelRelatedPhotos.ts
++++ b/lib/creatorLabelRelatedPhotos.ts
+@@ -1,5 +1,5 @@
+ import type {Product} from "../hooks/ProductsContext";
+-import {creatorTaggedFitnessRows,creatorAutomotiveMode,creatorOutdoorsMode} from "./creatorTaggedFitnessBrowse.ts";
++import {creatorTaggedFitnessRows,creatorAutomotiveMode,creatorOutdoorsMode,creatorBeautyMode} from "./creatorTaggedFitnessBrowse.ts";
+ import {olderPublicPhotoLabelPilotEnabled} from "./olderPublicPhotoLabelHydration.ts";
+ import {isPrivateStagingListingPhoto} from "./stagingListingPhotos.ts";
+ import {relatedPhotoPreview} from "./relatedListings.ts";
+@@ -15,15 +15,15 @@ export function creatorLabelRelatedEnabled(o:{flag?:string;accountRequired?:stri
+ // its current original decoded label passed by the existing detail surface.
+ // Sibling candidates are public approved head photos only: no new reads,
+ // private labels, owner trials, older pages or authorization expansion.
+-export function creatorLabelRelatedPhotos(anchor:Product,rows:readonly Product[],withheld:ReadonlySet<string>,canShow:(seller?:string|null)=>boolean,decodedPrivateAnchorLabel:string|null,enabled:boolean,vehiclesEnabled=false,electronicsEnabled=false,fishingEnabled=false,watchEnabled=false,fragranceEnabled=false,partsEnabled=false,campingEnabled=false,ridingGearEnabled=false,accessoriesEnabled=false,shoesEnabled=false,cyclingEnabled=false):Product[]{
++export function creatorLabelRelatedPhotos(anchor:Product,rows:readonly Product[],withheld:ReadonlySet<string>,canShow:(seller?:string|null)=>boolean,decodedPrivateAnchorLabel:string|null,enabled:boolean,vehiclesEnabled=false,electronicsEnabled=false,fishingEnabled=false,watchEnabled=false,fragranceEnabled=false,partsEnabled=false,campingEnabled=false,ridingGearEnabled=false,accessoriesEnabled=false,shoesEnabled=false,cyclingEnabled=false,skincareEnabled=false):Product[]{
+  const withheldKeys=relatedPhotoIdentitySet(withheld),anchorIdentity=relatedPhotoIdentity(anchor.id);
+- if(!enabled||!categories.includes(anchor.category as Category)||anchor.category==="electronics"&&!electronicsEnabled||anchor.category==="outdoors"&&!fishingEnabled&&!campingEnabled&&!cyclingEnabled||anchor.category==="watches"&&!watchEnabled||anchor.category==="beauty"&&!fragranceEnabled||anchor.category==="accessories"&&!accessoriesEnabled||anchor.category==="shoes"&&!shoesEnabled||!canShow(anchor.user_id)||withheldKeys.has(anchorIdentity))return [];
++ if(!enabled||!categories.includes(anchor.category as Category)||anchor.category==="electronics"&&!electronicsEnabled||anchor.category==="outdoors"&&!fishingEnabled&&!campingEnabled&&!cyclingEnabled||anchor.category==="watches"&&!watchEnabled||anchor.category==="beauty"&&!fragranceEnabled&&!skincareEnabled||anchor.category==="accessories"&&!accessoriesEnabled||anchor.category==="shoes"&&!shoesEnabled||!canShow(anchor.user_id)||withheldKeys.has(anchorIdentity))return [];
+  const category=anchor.category as Category,privateAnchor=isPrivateStagingListingPhoto(anchor.image_url);
+  if(privateAnchor&&(category==="shoes"||category==="accessories"||category==="outdoors"||category==="watches"||category==="beauty"||!decodedPrivateAnchorLabel))return [];
+- const exactAnchor=creatorTaggedFitnessRows([anchor],new Set([anchor.id]),new Map(),true,category,privateAnchor?()=>decodedPrivateAnchorLabel:undefined,true,undefined,creatorAutomotiveMode(true,vehiclesEnabled,partsEnabled,ridingGearEnabled),creatorOutdoorsMode(fishingEnabled,campingEnabled,cyclingEnabled))[0]?.facet;
++ const exactAnchor=creatorTaggedFitnessRows([anchor],new Set([anchor.id]),new Map(),true,category,privateAnchor?()=>decodedPrivateAnchorLabel:undefined,true,undefined,creatorAutomotiveMode(true,vehiclesEnabled,partsEnabled,ridingGearEnabled),creatorOutdoorsMode(fishingEnabled,campingEnabled,cyclingEnabled),creatorBeautyMode(fragranceEnabled,skincareEnabled))[0]?.facet;
+  if(!exactAnchor)return [];
+  const allIds=new Set(rows.map(p=>p.id));
+- const current=creatorTaggedFitnessRows(rows,allIds,new Map(),true,category,undefined,true,undefined,creatorAutomotiveMode(true,vehiclesEnabled,partsEnabled,ridingGearEnabled),creatorOutdoorsMode(fishingEnabled,campingEnabled,cyclingEnabled));
++ const current=creatorTaggedFitnessRows(rows,allIds,new Map(),true,category,undefined,true,undefined,creatorAutomotiveMode(true,vehiclesEnabled,partsEnabled,ridingGearEnabled),creatorOutdoorsMode(fishingEnabled,campingEnabled,cyclingEnabled),creatorBeautyMode(fragranceEnabled,skincareEnabled));
+  const match=current.filter(({photo,facet})=>relatedPhotoIdentity(photo.id)!==anchorIdentity&&!withheldKeys.has(relatedPhotoIdentity(photo.id))&&canShow(photo.user_id)&&!!relatedPhotoPreview(photo)&&
+    facet.brand===exactAnchor.brand&&facet.product===exactAnchor.product&&facet.equipment===exactAnchor.equipment&&facet.department===exactAnchor.department).map(x=>x.photo);
+  return selectRelatedPhotos(anchor,match,()=>false,9);
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index b1b45571..7856a9f2 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -1,5 +1,6 @@
+ import samsung from "../catalog-data/electronics/samsung.json" with {type:"json"};
+ import lg from "../catalog-data/electronics/lg.json" with {type:"json"};
++import cerave from "../catalog-data/beauty/cerave.json" with {type:"json"};
+ import joMalone from "../catalog-data/beauty/zz-batch-2/jo-malone.json" with {type:"json"};
+ import leLabo from "../catalog-data/beauty/le-labo.json" with {type:"json"};
+ import rolex from "../catalog-data/watches/rolex.json" with {type:"json"};
+@@ -217,6 +218,15 @@ export function creatorTaggedFragranceBrowseEnabled(options:{flag?:string;accoun
+  return options.flag==="1"&&options.labelEnabled&&options.canonicalEnabled&&options.category==="beauty"&&
+   olderPublicPhotoLabelPilotEnabled({enabled:options.flag,accountRequired:options.accountRequired,backend:options.backend,key:options.key});
+ }
++// Separate public creator-supplied skincare labels; no formula, regimen,
++// medical efficacy, package size or ingredient inference.
++export function creatorTaggedSkincareBrowseEnabled(options:{flag?:string;accountRequired?:string;backend?:string;key?:string;labelEnabled:boolean;canonicalEnabled:boolean;category:string}){
++ return options.flag==="1"&&options.labelEnabled&&options.canonicalEnabled&&options.category==="beauty"&&
++  olderPublicPhotoLabelPilotEnabled({enabled:options.flag,accountRequired:options.accountRequired,backend:options.backend,key:options.key});
++}
++export type CreatorBeautyMode="fragrance"|"skincare"|"both";
++export function creatorBeautyMode(fragrance:boolean,skincare:boolean):CreatorBeautyMode{return fragrance&&skincare?"both":skincare?"skincare":"fragrance";}
++export function creatorBeautyRoot(mode:CreatorBeautyMode):string{return mode==="both"?"Creator-tagged beauty items":mode==="skincare"?"Creator-tagged skincare":"Creator-tagged fragrances";}
+ // Separate public-photo-only Accessories lane. Exact creator-written
+ // bag parent choices, no physical capacity, finish, fit or SKU claims.
+ export function creatorTaggedAccessoriesBrowseEnabled(options:{flag?:string;accountRequired?:string;backend?:string;key?:string;labelEnabled:boolean;canonicalEnabled:boolean;category:string}){
+@@ -265,6 +275,7 @@ const fishingRows=new Map<string,Facet|null>();
+ const campingRows=new Map<string,Facet|null>();
+ const watchRows=new Map<string,Facet|null>();
+ const fragranceRows=new Map<string,Facet|null>();
++const skincareRows=new Map<string,Facet|null>();
+ const homeRows=new Map<string,Facet|null>();
+ const accessoriesRows=new Map<string,Facet|null>();
+ const shoesRows=new Map<string,Facet|null>();
+@@ -432,6 +443,25 @@ for(const maker of reviewedFragranceMakers)for(const p of maker.products){
+  const identity=key(maker.brand.name)+"\u0000"+key(p.name);
+  fragranceRows.set(identity,fragranceRows.has(identity)?null:{equipment:fragranceLeaf.slug,equipmentName:fragranceLeaf.name,brand:maker.brand.slug,brandName:maker.brand.name,product:p.slug,productName:p.name});
+ }
++// Exact US manufacturer parent pages from the existing reviewed catalog;
++// preserve the public creator label and do not infer a size, formula or
++// barcode variant from a photo. No third-party page or raw caption match.
++const skincareLeaf=taxonomy.categories.find(c=>c.slug==="beauty")?.subcategories?.find(d=>d.slug==="skincare");
++const reviewedSkincarePaths:Readonly<Record<string,string>>=Object.freeze({
++ "cerave-hydrating-facial-cleanser":"/skincare/cleansers/hydrating-facial-cleanser",
++ "cerave-foaming-facial-cleanser":"/skincare/cleansers/foaming-facial-cleanser/",
++ "cerave-hydrating-cream-to-foam-cleanser":"/skincare/cleansers/hydrating-cream-to-foam-cleanser",
++ "cerave-daily-moisturizing-lotion":"/skincare/moisturizers/daily-moisturizing-lotion",
++ "cerave-moisturizing-cream":"/skincare/moisturizers/moisturizing-cream",
++});
++for(const p of cerave.products){
++ if(!skincareLeaf||p.subcategoryPath.length!==1||p.subcategoryPath[0]!==skincareLeaf.slug||p.source.type!=="manufacturer"||p.source.market!=="US"||!reviewedSkincarePaths[p.slug]||p.source.url!=="https://www.cerave.com"+reviewedSkincarePaths[p.slug])continue;
++ const identity=key(cerave.brand.name)+"\u0000"+key(p.name);
++ skincareRows.set(identity,skincareRows.has(identity)?null:{equipment:skincareLeaf.slug,equipmentName:skincareLeaf.name,brand:cerave.brand.slug,brandName:cerave.brand.name,product:p.slug,productName:p.name});
++}
++function beautyFacet(identity:string,mode:CreatorBeautyMode){
++ return mode==="skincare"?skincareRows.get(identity):mode==="fragrance"?fragranceRows.get(identity):skincareRows.has(identity)&&fragranceRows.has(identity)?null:skincareRows.get(identity)??fragranceRows.get(identity);
++}
+ // Each neutral manufacturer family page was reviewed for just its
+ // named parent. Attach no source URL, model or size to the photo.
+ const reviewedBagPages:Readonly<Record<string,{brand:string;name:string;url:string}>>=Object.freeze({
+@@ -648,7 +678,7 @@ function publicUri(value:string|null|undefined){
+  * exact visible public-photo hydration receipt (which requires both IDs null).
+  * Private head labels require the separate current full-image decode receipt.
+  * No unknown/replaced/hidden or older private label is used. */
+-export function creatorTaggedFitnessRows<T extends Product>(photos:readonly T[],headIds:ReadonlySet<string>,olderLabels:ReadonlyMap<string,string>,enabled:boolean,category:"fitness"|"automotive"|"home"|"food-drink"|"fashion"|"electronics"|"outdoors"|"watches"|"beauty"|"accessories"|"shoes"="fitness",privateLabel?:(photo:T)=>string|null,fullFood=false,olderClothing?:ReadonlyMap<string,OlderPublicClothingDetails>,automotiveMode:CreatorAutomotiveMode="workshop",outdoorsMode:CreatorOutdoorsMode="fishing"):Row<T>[]{
++export function creatorTaggedFitnessRows<T extends Product>(photos:readonly T[],headIds:ReadonlySet<string>,olderLabels:ReadonlyMap<string,string>,enabled:boolean,category:"fitness"|"automotive"|"home"|"food-drink"|"fashion"|"electronics"|"outdoors"|"watches"|"beauty"|"accessories"|"shoes"="fitness",privateLabel?:(photo:T)=>string|null,fullFood=false,olderClothing?:ReadonlyMap<string,OlderPublicClothingDetails>,automotiveMode:CreatorAutomotiveMode="workshop",outdoorsMode:CreatorOutdoorsMode="fishing",beautyMode:CreatorBeautyMode="fragrance"):Row<T>[]{
+  if(!enabled)return [];
+  const rows:Row<T>[]=[],seen=new Set<string>(),duplicates=conflictingRelatedPhotoIdentities(photos);
+  for(const photo of photos){
+@@ -669,7 +699,7 @@ export function creatorTaggedFitnessRows<T extends Product>(photos:readonly T[],
+     olderLabels.has(photo.id)?publicPhotoProductLabel({...photo,catalog_variant_id:null,product_label:olderLabels.get(photo.id)}):null;
+   if(!label||seen.has(identityKey))continue;
+   const identity=key(photo.brand)+"\u0000"+key(label);
+-  const facet=category==="automotive"?automotiveFacet(identity,automotiveMode):category==="outdoors"?outdoorsFacet(identity,outdoorsMode):(category==="electronics"?electronicsRows:category==="watches"?watchRows:category==="beauty"?fragranceRows:category==="accessories"?accessoriesRows:category==="shoes"?shoesRows:category==="home"?homeRows:category==="food-drink"?(fullFood?foodRows:energyRows):category==="fashion"?clothingRows:localRows).get(identity);
++  const facet=category==="automotive"?automotiveFacet(identity,automotiveMode):category==="outdoors"?outdoorsFacet(identity,outdoorsMode):category==="beauty"?beautyFacet(identity,beautyMode):(category==="electronics"?electronicsRows:category==="watches"?watchRows:category==="accessories"?accessoriesRows:category==="shoes"?shoesRows:category==="home"?homeRows:category==="food-drink"?(fullFood?foodRows:energyRows):category==="fashion"?clothingRows:localRows).get(identity);
+   if(facet&&isPrivate&&(facet.equipment==="motorcycle-helmets"||(category==="home"&&homeImprovementLeaves.has(facet.equipment))))continue;
+   if(facet&&category==="fashion"){const declared=head?readCreatorFashionDetails(photo):olderPair;if(!declared||declared.audience!==facet.department||declared.garment!==facet.equipment)continue;}
+   if(facet){rows.push({photo,facet});seen.add(identityKey);}
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 43d7c839..ef4d74df 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -754,6 +754,12 @@ const baseSuites = Object.freeze({
+   creatorFragrancePrintedFormatViewer:{PENCHANT_SMOKE_FRAGRANCE_PRINTED_FORMAT:"on",PENCHANT_SMOKE_FRAGRANCE_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorFragrancePrintedFormatOff:{PENCHANT_SMOKE_FRAGRANCE_PRINTED_FORMAT:"off",PENCHANT_SMOKE_FRAGRANCE_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorFragrancePublishViewer:{PENCHANT_SMOKE_FRAGRANCE_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  creatorTaggedSkincareOn:{PENCHANT_SMOKE_CREATOR_TAGGED_SKINCARE:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitCreatorTaggedSkincareOn:{PENCHANT_SMOKE_CREATOR_TAGGED_SKINCARE:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  creatorTaggedSkincareOff:{PENCHANT_SMOKE_CREATOR_TAGGED_SKINCARE:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitCreatorTaggedSkincareOff:{PENCHANT_SMOKE_CREATOR_TAGGED_SKINCARE:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  creatorTaggedSkincareBoth:{PENCHANT_SMOKE_CREATOR_TAGGED_SKINCARE:"both",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitCreatorTaggedSkincareBoth:{PENCHANT_SMOKE_CREATOR_TAGGED_SKINCARE:"both",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   creatorTaggedFragranceOlder:{PENCHANT_SMOKE_CREATOR_TAGGED_FRAGRANCE:"older",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorTaggedFragranceOff:{PENCHANT_SMOKE_CREATOR_TAGGED_FRAGRANCE:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorWatchPublishViewer:{PENCHANT_SMOKE_WATCH_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+@@ -788,14 +794,18 @@ const baseSuites = Object.freeze({
+   sharkExactRelatedPhotos:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"shark-related",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   bissellExactRelatedPhotos:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"bissell-related",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   ironmasterExactRelatedPhotos:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"ironmaster-related",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  skincareExactRelatedPhotos:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"skincare-related",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   sharkExactRelatedPhotosOff:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"shark-related-disabled",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   bissellExactRelatedPhotosOff:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"bissell-related-disabled",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   ironmasterExactRelatedPhotosOff:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"ironmaster-related-disabled",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  skincareExactRelatedPhotosOff:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"skincare-related-disabled",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitSharkExactRelatedPhotos:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"shark-related",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitBissellExactRelatedPhotos:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"bissell-related",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitIronmasterExactRelatedPhotos:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"ironmaster-related",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitSkincareExactRelatedPhotos:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"skincare-related",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitBissellExactRelatedPhotosOff:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"bissell-related-disabled",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitIronmasterExactRelatedPhotosOff:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"ironmaster-related-disabled",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitSkincareExactRelatedPhotosOff:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"skincare-related-disabled",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   bagExactRelatedPhotos:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"bags-related",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   shoeExactRelatedPhotos:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"shoes-related",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   bagExactRelatedPhotosNoCategory:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"bags-related-no-category",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-creator-label-related-photos.mjs b/scripts/test-creator-label-related-photos.mjs
+index e88a4cda..00e0d77b 100644
+--- a/scripts/test-creator-label-related-photos.mjs
++++ b/scripts/test-creator-label-related-photos.mjs
+@@ -257,3 +257,14 @@ test("Ironmaster exact manually named weight-set siblings never infer alternate
+  const privateAnchor={...a,image_url:stage+"/storage/v1/object/public/product-images/"+id(101)+"/1797850000000-a1.png"};
+  assert.deepEqual(read(privateAnchor,null,true),[]);assert.deepEqual(read(privateAnchor,"Quick-Lock",true),[]);assert.deepEqual(read(privateAnchor,label,true),[b]);
+ });
++
++test("skincare related lane is separately opt-in and exact public creator label only, digesting no variant or private label",()=>{
++ const label="Hydrating Facial Cleanser",a=row(1,{category:"beauty",brand:"CeraVe",product_label:label}),b=row(2,{category:"beauty",brand:"CeraVe",product_label:label});
++ const make=(n,extra)=>row(n,{category:"beauty",brand:"CeraVe",product_label:label,...extra});
++ const bad=[make(3,{product_label:"Foaming Facial Cleanser"}),make(4,{product_label:label+" 12 fl oz"}),make(5,{brand:"Aesop"}),make(6,{catalog_product_id:id(99)}),make(7,{catalog_variant_id:id(98)}),make(8,{image_url:stage+"/storage/v1/object/public/product-images/"+id(111)+"/1797850000000-a1.png"}),make(9,{moderation:{product_id:id(9),status:"approved",is_hidden:true,is_blurred:false}}),make(10,{brand:"Le Labo",product_label:"Santal 33 Eau de Parfum"})];
++ const data=[a,b,...bad],read=(anchor,fragrance,skincare,withheld=new Set())=>creatorLabelRelatedPhotos(anchor,data,withheld,()=>true,label,true,false,false,false,false,fragrance,false,false,false,false,false,false,skincare);
++ assert.deepEqual(read(a,true,false),[]);assert.deepEqual(read(a,false,false),[]);
++ assert.deepEqual(read(a,false,true),[b]);assert.deepEqual(read(a,true,true),[b]);assert.deepEqual(read(a,true,true,new Set([b.id])),[]);
++ const privateAnchor={...a,image_url:stage+"/storage/v1/object/public/product-images/"+id(101)+"/1797850000000-a1.png"};
++ assert.deepEqual(read(privateAnchor,false,true),[]);
++});
+diff --git a/scripts/test-creator-tagged-fitness-browse.mjs b/scripts/test-creator-tagged-fitness-browse.mjs
+index b576359d..fe8c2393 100644
+--- a/scripts/test-creator-tagged-fitness-browse.mjs
++++ b/scripts/test-creator-tagged-fitness-browse.mjs
+@@ -569,3 +569,24 @@ test("Ironmaster bench and exact manually named weight-set or handle choices kee
+  const maker=chooseCreatorTaggedFitnessStep(rows,weights,"ironmaster");assert.equal(creatorTaggedFitnessChoices(rows,maker).length,4);
+  assert.deepEqual(creatorTaggedFitnessPhotos(rows,chooseCreatorTaggedFitnessStep(rows,maker,"ironmaster-quick-lock-dumbbells-75")),[data[3]]);
+ });
++
++test("skincare creator-label scope independently gates public exact parents and can coexist with fragrances",async()=>{
++ const {creatorTaggedSkincareBrowseEnabled,creatorBeautyMode,creatorBeautyRoot}=await import("../lib/creatorTaggedFitnessBrowse.ts");
++ assert.equal(creatorTaggedSkincareBrowseEnabled({...flags,category:"beauty"}),true);
++ for(const diff of [{flag:"0"},{accountRequired:"0"},{labelEnabled:false},{canonicalEnabled:false},{backend:"https://other.supabase.co"},{category:"fitness"}])assert.equal(creatorTaggedSkincareBrowseEnabled({...flags,category:"beauty",...diff}),false);
++ const labels=["Hydrating Facial Cleanser","Foaming Facial Cleanser","Hydrating Cream-to-Foam Cleanser","Daily Moisturizing Lotion","Moisturizing Cream"];
++ const exact=labels.map((product_label,i)=>photo(i+1,{category:"beauty",brand:"CeraVe",product_label}));
++ const fragrance=photo(6,{category:"beauty",brand:"Le Labo",product_label:"Santal 33 Eau de Parfum"});
++ const bad=[photo(7,{category:"beauty",brand:"CeraVe",product_label:"Hydrating Facial Cleanser 12 fl oz"}),photo(8,{category:"beauty",brand:"CeraVe",product_label:"Hydrating"}),photo(9,{category:"beauty",brand:"CeraVe",product_label:null,title:labels[0]}),photo(10,{category:"beauty",brand:"Aesop",product_label:labels[0]}),photo(11,{category:"beauty",brand:"CeraVe",product_label:labels[0],catalog_variant_id:id(98)}),photo(12,{category:"beauty",brand:"CeraVe",product_label:labels[0],image_url:"https://fixture.invalid/storage/v1/object/sign/product-images/p.jpg?token=fixture"}),photo(13,{category:"beauty",brand:"CeraVe",product_label:labels[0],moderation:{product_id:id(13),status:"approved",is_hidden:true,is_blurred:false}})];
++ const all=[...exact,fragrance,...bad],heads=new Set(all.map(r=>r.id));
++ const read=(mode,enabled=true)=>creatorTaggedFitnessRows(all,heads,new Map(),enabled,"beauty",undefined,false,undefined,"workshop","fishing",mode);
++ assert.deepEqual(read("skincare").map(r=>r.photo),exact);assert.deepEqual(read("fragrance").map(r=>r.photo),[fragrance]);
++ const rows=read(creatorBeautyMode(true,true));assert.deepEqual(rows.map(r=>r.photo),[...exact,fragrance]);
++ assert.equal(creatorBeautyRoot(creatorBeautyMode(true,true)),"Creator-tagged beauty items");
++ assert.equal(creatorBeautyRoot(creatorBeautyMode(false,true)),"Creator-tagged skincare");
++ assert.equal(creatorBeautyRoot(creatorBeautyMode(true,false)),"Creator-tagged fragrances");
++ assert.deepEqual(creatorTaggedFitnessChoices(rows,{}),[{id:"fragrance",label:"Fragrance",count:1},{id:"skincare",label:"Skincare",count:5}]);
++ const leaf=chooseCreatorTaggedFitnessStep(rows,{},"skincare"),maker=chooseCreatorTaggedFitnessStep(rows,leaf,"cerave");
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,chooseCreatorTaggedFitnessStep(rows,maker,"cerave-hydrating-facial-cleanser")),[exact[0]]);
++ assert.deepEqual(read("skincare",false),[]);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 7b96be43..ee839144 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -282,6 +282,7 @@ const expandedNameHints=process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS?.startsWith(
+ const watchPrintedMode=process.env.PENCHANT_SMOKE_WATCH_PRINTED_REFERENCE;
+ const fragrancePrintedMode=process.env.PENCHANT_SMOKE_FRAGRANCE_PRINTED_FORMAT;
+ const creatorFragranceMode=process.env.PENCHANT_SMOKE_CREATOR_TAGGED_FRAGRANCE;
++const creatorSkincareMode=process.env.PENCHANT_SMOKE_CREATOR_TAGGED_SKINCARE;
+ const fragranceCreatorJourney=process.env.PENCHANT_SMOKE_FRAGRANCE_CREATOR_JOURNEY==="1";
+ const creatorWatchMode=process.env.PENCHANT_SMOKE_CREATOR_TAGGED_WATCH;
+ const newWatchCreatorMode=process.env.PENCHANT_SMOKE_NEW_WATCH_CREATOR;
+@@ -600,7 +601,8 @@ if(creatorTaggedWorkshopMode)routes.add("/94000000-0000-4000-8000-000000000899")
+ if(["older","switch"].includes(creatorTaggedWorkshopMode))routes.add("/93000000-0000-4000-8000-000000000800");
+ if(process.env.PENCHANT_SMOKE_OUTDOOR_PACKAGE_VIEWER==="1"||yetiCreatorJourney||fishingCreatorJourney||creatorFishingMode||creatorCampingMode||campingTentCreatorJourney)routes.add("/category/outdoors");
+ if(watchCreatorJourney||creatorWatchMode||newWatchCreatorMode)routes.add("/category/watches");
+-if(fragranceCreatorJourney||creatorFragranceMode)routes.add("/category/beauty");
++if(fragranceCreatorJourney||creatorFragranceMode||creatorSkincareMode)routes.add("/category/beauty");
++if(creatorSkincareMode)routes.add("/93520000-0000-4000-8000-000000000900");
+ if(creatorFragranceMode){routes.add("/93510000-0000-4000-8000-000000000900");routes.add("/93510000-0000-4000-8000-000000000800");}
+ if(creatorWatchMode){routes.add("/93900000-0000-4000-8000-000000000900");routes.add("/93900000-0000-4000-8000-000000000800");}
+ if(creatorCampingMode){routes.add("/93800000-0000-4000-8000-000000000900");routes.add("/93800000-0000-4000-8000-000000000891");if(creatorCampingMode.startsWith("tents")){routes.add("/93800000-0000-4000-8000-000000000885");routes.add("/93800000-0000-4000-8000-000000000883");}}
+@@ -734,6 +736,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(watchPrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_WATCH_PRINTED_REFERENCE_REVIEW:"1"}:{}),
+       ...(fragrancePrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_FRAGRANCE_PRINTED_FORMAT_REVIEW:"1"}:{}),
+       ...(expandedNameHints?{EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1"}:{}),
++      ...(creatorSkincareMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorSkincareMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_SKINCARE_BROWSE:"1"}:{}),...(creatorSkincareMode==="both"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FRAGRANCE_BROWSE:"1"}:{})}:{}),
+       ...(creatorFragranceMode||fragranceCreatorJourney?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorFragranceMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FRAGRANCE_BROWSE:"1"}:{}),...(creatorFragranceMode==="older"?{EXPO_PUBLIC_PENCHANT_PAGED_FOR_YOU_FEED:"1",EXPO_PUBLIC_PENCHANT_PAGED_CATEGORY_PHOTOS:"1"}:{})}:{}),
+       ...(creatorWatchMode||watchCreatorJourney?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorWatchMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_WATCH_BROWSE:"1"}:{}),...(creatorWatchMode==="older"?{EXPO_PUBLIC_PENCHANT_PAGED_FOR_YOU_FEED:"1",EXPO_PUBLIC_PENCHANT_PAGED_CATEGORY_PHOTOS:"1"}:{})}:{}),
+       ...(creatorCampingMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(!["off","tents-off"].includes(creatorCampingMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CAMPING_BROWSE:"1"}:{}),...(creatorCampingMode==="both"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FISHING_BROWSE:"1"}:{})}:{}),
+@@ -924,6 +927,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(publicCollectionDecodeMode&&publicCollectionDecodeMode!=="off"?{EXPO_PUBLIC_PENCHANT_PUBLIC_COLLECTION_RECEIPT:"1",...(publicCollectionDecodeMode==="album"?{EXPO_PUBLIC_PENCHANT_COLLECTION_OVERVIEW:"1"}:{})}:{}),
+       ...(["electronics-gestures","electronics-gesture-switch"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_RELATED_WALL_GESTURES:"1",EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_DISCOVER_COLLECTION_WEB_DRAG:"1",EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_OWNER_PROFILE_POST_TABS:"1"}:{}),
+       ...(creatorLabelRelatedMode==="fragrance"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FRAGRANCE_BROWSE:"1"}:{}),
++      ...(creatorLabelRelatedMode==="skincare-related"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_SKINCARE_BROWSE:"1"}:{}),
+       ...(creatorLabelRelatedMode==="watch"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_WATCH_BROWSE:"1"}:{}),
+       ...(["camping","camping-fishing","camping-cooler","camping-cooler-fishing"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CAMPING_BROWSE:"1"}:{}),
+       ...(["fishing","camping-fishing","camping-cooler-fishing"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FISHING_BROWSE:"1"}:{}),
+@@ -2669,10 +2673,10 @@ test(discoveryPhotoRecovery
+       return;
+     }
+     if(creatorLabelRelatedMode){
+-      const shoesRelated=creatorLabelRelatedMode.startsWith("shoes-related"),bagsRelated=creatorLabelRelatedMode.startsWith("bags-related"),hueRelated=creatorLabelRelatedMode.startsWith("hue-related"),goveeRelated=creatorLabelRelatedMode.startsWith("govee-related"),lightingRelated=hueRelated||goveeRelated,sharkRelated=creatorLabelRelatedMode.startsWith("shark-related"),bissellRelated=creatorLabelRelatedMode.startsWith("bissell-related"),ironmasterRelated=creatorLabelRelatedMode.startsWith("ironmaster-related"),caseMode=creatorLabelRelatedMode.includes("electronics-case"),cooler=creatorLabelRelatedMode.includes("cooler"),camping=creatorLabelRelatedMode.includes("camping"),fragrance=creatorLabelRelatedMode.includes("fragrance"),watch=creatorLabelRelatedMode.includes("watch"),fishing=creatorLabelRelatedMode.includes("fishing"),electronics=creatorLabelRelatedMode.includes("electronics"),vehicle=creatorLabelRelatedMode.includes("vehicle"),parts=creatorLabelRelatedMode.includes("parts"),on=creatorLabelRelatedMode!=="off"&&creatorLabelRelatedMode!=="parts-off"&&creatorLabelRelatedMode!=="camping-off"&&creatorLabelRelatedMode!=="camping-cooler-off"&&creatorLabelRelatedMode!=="bags-related-no-category"&&creatorLabelRelatedMode!=="shoes-related-no-category"&&!creatorLabelRelatedMode.endsWith("-disabled"),privateAnchor=creatorLabelRelatedMode.startsWith("private"),refreshCase=creatorLabelRelatedMode==="private-refresh",id=n=>"93400000-0000-4000-8000-"+String(n).padStart(12,"0");
++      const shoesRelated=creatorLabelRelatedMode.startsWith("shoes-related"),bagsRelated=creatorLabelRelatedMode.startsWith("bags-related"),hueRelated=creatorLabelRelatedMode.startsWith("hue-related"),goveeRelated=creatorLabelRelatedMode.startsWith("govee-related"),lightingRelated=hueRelated||goveeRelated,sharkRelated=creatorLabelRelatedMode.startsWith("shark-related"),bissellRelated=creatorLabelRelatedMode.startsWith("bissell-related"),ironmasterRelated=creatorLabelRelatedMode.startsWith("ironmaster-related"),skincareRelated=creatorLabelRelatedMode.startsWith("skincare-related"),caseMode=creatorLabelRelatedMode.includes("electronics-case"),cooler=creatorLabelRelatedMode.includes("cooler"),camping=creatorLabelRelatedMode.includes("camping"),fragrance=creatorLabelRelatedMode.includes("fragrance"),watch=creatorLabelRelatedMode.includes("watch"),fishing=creatorLabelRelatedMode.includes("fishing"),electronics=creatorLabelRelatedMode.includes("electronics"),vehicle=creatorLabelRelatedMode.includes("vehicle"),parts=creatorLabelRelatedMode.includes("parts"),on=creatorLabelRelatedMode!=="off"&&creatorLabelRelatedMode!=="parts-off"&&creatorLabelRelatedMode!=="camping-off"&&creatorLabelRelatedMode!=="camping-cooler-off"&&creatorLabelRelatedMode!=="bags-related-no-category"&&creatorLabelRelatedMode!=="shoes-related-no-category"&&!creatorLabelRelatedMode.endsWith("-disabled"),privateAnchor=creatorLabelRelatedMode.startsWith("private"),refreshCase=creatorLabelRelatedMode==="private-refresh",id=n=>"93400000-0000-4000-8000-"+String(n).padStart(12,"0");
+       let gatewayReads=0,entered,release,refreshGate=null,changed=false;const enteredPromise=new Promise(r=>entered=r),hold=new Promise(r=>release=r);
+-      const row=(n,title,extra={})=>({id:id(n),title,category:shoesRelated?"shoes":bagsRelated?"accessories":lightingRelated||sharkRelated||bissellRelated?"home":ironmasterRelated?"fitness":fragrance?"beauty":watch?"watches":camping||fishing?"outdoors":electronics?"electronics":vehicle||parts?"automotive":"food-drink",brand:shoesRelated?"Red Wing":bagsRelated?"Peak Design":hueRelated?"Philips Hue":goveeRelated?"Govee":sharkRelated?"Shark":bissellRelated?"BISSELL":ironmasterRelated?"Ironmaster":fragrance?"Le Labo":watch?"Citizen":camping?"YETI":fishing?"Shimano":caseMode?"OtterBox":electronics?"Sony":vehicle?"Harley-Davidson":parts?"Michelin":"Red Bull",product_label:shoesRelated?"Iron Ranger 8111":bagsRelated?"Travel Backpack":hueRelated?"Play Gradient Lightstrip 55 inch":goveeRelated?"RGBIC LED Strip Light 100 ft H617F":sharkRelated?"Navigator Deluxe Upright Vacuum NV360":bissellRelated?"CleanView Compact Turbo Upright Vacuum 3437F":ironmasterRelated?"Quick-Lock Adjustable Dumbbell System 75 lb Set":fragrance?"Santal 33 Eau de Parfum":watch?"Promaster Tough BN0211-50E":cooler?"Tundra 45 Hard Cooler":camping?"Rambler 20 oz Stackable Cup":fishing?"Stradic FM":caseMode?"iPhone 17 Commuter Series Case":electronics?"WH-1000XM6":vehicle?"Street Glide":parts?"Road 6":"Red Bull Energy Drink",price:null,url:null,image_url:origin+"/creator-related-photo-"+n+".png",user_id:sellerId,created_at:"2026-12-24T00:00:00Z",catalog_product_id:null,catalog_variant_id:null,product_moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
+-      const anchor=row(1,"Fixture anchor photo",privateAnchor?{image_url:stagingPath(otherOwner),user_id:otherOwner}:{}),same=row(2,"Exact public sibling",{user_id:otherOwner}),same2=row(3,"Another exact public sibling"),wrong=row(4,"Different parent public photo",{product_label:shoesRelated?"Iron Ranger 8085":bagsRelated?"Everyday Backpack":hueRelated?"Play Gradient Lightstrip 65 inch":goveeRelated?"RGBIC LED Strip Light 131.2 ft H617G":sharkRelated?"Detect Upright Vacuum LA492":bissellRelated?"CleanView Compact Upright Vacuum 3508":ironmasterRelated?"Quick-Lock Adjustable Dumbbell System 45 lb Set":fragrance?"Bergamote 22 Eau de Parfum":watch?"Tsuyosa NJ0150-56E":cooler?"Tundra 65 Hard Cooler":camping?"Rambler 20 oz Tumbler":fishing?"Vanford FA":caseMode?"iPhone 17 Symmetry Series Case":electronics?"WH-1000XM5":vehicle?"Road Glide":parts?"Road 6 GT":"Red Bull Sugarfree"}),wrongMaker=row(5,"Wrong maker photo",{brand:shoesRelated?"Vans":bagsRelated?"Timbuk2":hueRelated?"Philips Norelco":goveeRelated?"Philips Hue":sharkRelated?"Dyson":bissellRelated?"Shark":ironmasterRelated?"PowerBlock":fragrance?"Jo Malone London":watch?"Rolex":camping?"STANLEY":fishing?"Daiwa":caseMode?"Apple":electronics?"JBL":vehicle?"Indian Motorcycle":parts?"Other tire maker":"Monster Energy"}),linked=row(6,"Linked public photo",{catalog_product_id:id(19)}),unknown=row(7,"Unconfirmed public label",{product_label:null});
++      const row=(n,title,extra={})=>({id:id(n),title,category:shoesRelated?"shoes":bagsRelated?"accessories":lightingRelated||sharkRelated||bissellRelated?"home":ironmasterRelated?"fitness":skincareRelated?"beauty":fragrance?"beauty":watch?"watches":camping||fishing?"outdoors":electronics?"electronics":vehicle||parts?"automotive":"food-drink",brand:shoesRelated?"Red Wing":bagsRelated?"Peak Design":hueRelated?"Philips Hue":goveeRelated?"Govee":sharkRelated?"Shark":bissellRelated?"BISSELL":ironmasterRelated?"Ironmaster":skincareRelated?"CeraVe":fragrance?"Le Labo":watch?"Citizen":camping?"YETI":fishing?"Shimano":caseMode?"OtterBox":electronics?"Sony":vehicle?"Harley-Davidson":parts?"Michelin":"Red Bull",product_label:shoesRelated?"Iron Ranger 8111":bagsRelated?"Travel Backpack":hueRelated?"Play Gradient Lightstrip 55 inch":goveeRelated?"RGBIC LED Strip Light 100 ft H617F":sharkRelated?"Navigator Deluxe Upright Vacuum NV360":bissellRelated?"CleanView Compact Turbo Upright Vacuum 3437F":ironmasterRelated?"Quick-Lock Adjustable Dumbbell System 75 lb Set":skincareRelated?"Hydrating Facial Cleanser":fragrance?"Santal 33 Eau de Parfum":watch?"Promaster Tough BN0211-50E":cooler?"Tundra 45 Hard Cooler":camping?"Rambler 20 oz Stackable Cup":fishing?"Stradic FM":caseMode?"iPhone 17 Commuter Series Case":electronics?"WH-1000XM6":vehicle?"Street Glide":parts?"Road 6":"Red Bull Energy Drink",price:null,url:null,image_url:origin+"/creator-related-photo-"+n+".png",user_id:sellerId,created_at:"2026-12-24T00:00:00Z",catalog_product_id:null,catalog_variant_id:null,product_moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++      const anchor=row(1,"Fixture anchor photo",privateAnchor?{image_url:stagingPath(otherOwner),user_id:otherOwner}:{}),same=row(2,"Exact public sibling",{user_id:otherOwner}),same2=row(3,"Another exact public sibling"),wrong=row(4,"Different parent public photo",{product_label:shoesRelated?"Iron Ranger 8085":bagsRelated?"Everyday Backpack":hueRelated?"Play Gradient Lightstrip 65 inch":goveeRelated?"RGBIC LED Strip Light 131.2 ft H617G":sharkRelated?"Detect Upright Vacuum LA492":bissellRelated?"CleanView Compact Upright Vacuum 3508":ironmasterRelated?"Quick-Lock Adjustable Dumbbell System 45 lb Set":skincareRelated?"Foaming Facial Cleanser":fragrance?"Bergamote 22 Eau de Parfum":watch?"Tsuyosa NJ0150-56E":cooler?"Tundra 65 Hard Cooler":camping?"Rambler 20 oz Tumbler":fishing?"Vanford FA":caseMode?"iPhone 17 Symmetry Series Case":electronics?"WH-1000XM5":vehicle?"Road Glide":parts?"Road 6 GT":"Red Bull Sugarfree"}),wrongMaker=row(5,"Wrong maker photo",{brand:shoesRelated?"Vans":bagsRelated?"Timbuk2":hueRelated?"Philips Norelco":goveeRelated?"Philips Hue":sharkRelated?"Dyson":bissellRelated?"Shark":ironmasterRelated?"PowerBlock":skincareRelated?"Aesop":fragrance?"Jo Malone London":watch?"Rolex":camping?"STANLEY":fishing?"Daiwa":caseMode?"Apple":electronics?"JBL":vehicle?"Indian Motorcycle":parts?"Other tire maker":"Monster Energy"}),linked=row(6,"Linked public photo",{catalog_product_id:id(19)}),unknown=row(7,"Unconfirmed public label",{product_label:null});
+       const sameUri=row(8,"Duplicated sibling image",{image_url:same.image_url}),privateOther=row(9,"Private sibling",{user_id:otherOwner,image_url:stagingPath(otherOwner).replace("-a1.png","-a2.png")});
+       const hidden=row(10,"Hidden sibling",{product_moderation:{product_id:id(10),status:"hidden",is_hidden:true,is_blurred:false}});
+       const identityCase=creatorLabelRelatedMode.startsWith("identity");
+@@ -2683,7 +2687,7 @@ test(discoveryPhotoRecovery
+       const signed=row(24,"Signed sibling must not be loaded",{image_url:origin+"/storage/v1/object/sign/product-images/private.png?token=synthetic-fixture"});
+       const coolerNegatives=cooler?[row(25,"Legacy partial cooler",{product_label:"Tundra 45"}),row(26,"Unreviewed cooler color",{product_label:"Tundra 45 Hard Cooler White"}),row(27,"Different equipment drinkware",{product_label:"Rambler 20 oz Tumbler"}),row(28,"Different department fishing",{brand:"Shimano",product_label:"Stradic FM"})]:[];
+       const caseNegatives=caseMode?[row(25,"Unconfirmed phone model",{product_label:"iPhone 17 Pro Commuter Series Case"}),row(26,"Unreviewed case color",{product_label:"iPhone 17 Commuter Series Case Black"}),row(27,"Direct phone photo",{brand:"Apple",product_label:"iPhone 17"}),row(28,"Bare case line",{product_label:"Commuter Series"})]:[];
+-      const sharkNegatives=ironmasterRelated?[row(25,"Generic adjustable weights",{product_label:"Quick-Lock Adjustable Dumbbell System"}),row(26,"Unreviewed attached stand",{product_label:"Quick-Lock Adjustable Dumbbell System 75 lb Set with stand"}),row(27,"Other free weight parent",{product_label:"Quick-Lock Adjustable Kettlebell Handle 22.5 lb"}),row(28,"Conflicting maker label",{brand:"PowerBlock"})]:bissellRelated?[row(25,"Bare vacuum model",{product_label:"3437F"}),row(26,"Unreviewed vacuum color",{product_label:"CleanView Compact Turbo Upright Vacuum 3437F Black"}),row(27,"Wrong vacuum parent",{product_label:"CleanView Rewind Upright Vacuum Cleaner 3534"}),row(28,"Conflicting maker label",{brand:"Shark"})]:sharkRelated?[row(25,"Bare vacuum model",{product_label:"NV360"}),row(26,"Unreviewed vacuum color",{product_label:"Navigator Deluxe Upright Vacuum NV360 Black"}),row(27,"Robot vacuum sibling",{product_label:"Navigator Self-Emptying Robot Vacuum RV2120AE"}),row(28,"Conflicting maker label",{brand:"Dyson"})]:[];
++      const sharkNegatives=skincareRelated?[row(25,"Partial skincare label",{product_label:"Hydrating"}),row(26,"Unreviewed size",{product_label:"Hydrating Facial Cleanser 12 fl oz"}),row(27,"Fragrance in different lane",{brand:"Le Labo",product_label:"Santal 33 Eau de Parfum"}),row(28,"Conflicting maker label",{brand:"Aesop"})]:ironmasterRelated?[row(25,"Generic adjustable weights",{product_label:"Quick-Lock Adjustable Dumbbell System"}),row(26,"Unreviewed attached stand",{product_label:"Quick-Lock Adjustable Dumbbell System 75 lb Set with stand"}),row(27,"Other free weight parent",{product_label:"Quick-Lock Adjustable Kettlebell Handle 22.5 lb"}),row(28,"Conflicting maker label",{brand:"PowerBlock"})]:bissellRelated?[row(25,"Bare vacuum model",{product_label:"3437F"}),row(26,"Unreviewed vacuum color",{product_label:"CleanView Compact Turbo Upright Vacuum 3437F Black"}),row(27,"Wrong vacuum parent",{product_label:"CleanView Rewind Upright Vacuum Cleaner 3534"}),row(28,"Conflicting maker label",{brand:"Shark"})]:sharkRelated?[row(25,"Bare vacuum model",{product_label:"NV360"}),row(26,"Unreviewed vacuum color",{product_label:"Navigator Deluxe Upright Vacuum NV360 Black"}),row(27,"Robot vacuum sibling",{product_label:"Navigator Self-Emptying Robot Vacuum RV2120AE"}),row(28,"Conflicting maker label",{brand:"Dyson"})]:[];
+       const lightingNegatives=lightingRelated?[row(25,"Partial lighting parent",{product_label:hueRelated?"Play Gradient Lightstrip":"RGBIC LED Strip Light"}),row(26,"Unreviewed lighting finish",{product_label:hueRelated?"Play Gradient Lightstrip 55 inch White":"RGBIC LED Strip Light 100 ft H617F White"}),row(27,"Different lighting leaf",{product_label:hueRelated?"Signe Gradient Table Lamp":"Table Lamp 2 H6022"}),row(28,"Different lighting maker",{brand:hueRelated?"Govee":"Philips Hue"})]:[];
+       const shoeNegatives=shoesRelated?[row(29,"Unreviewed shoe size",{product_label:"Iron Ranger 8111 10D"}),row(30,"Unreviewed shoe width",{product_label:"Iron Ranger 8111 Wide"}),row(31,"Reviewed other footwear leaf",{brand:"Vans",product_label:"Old Skool"}),privateOther]:[];
+       // These are approved public synthetic photos, including labels that
+@@ -2691,6 +2695,8 @@ test(discoveryPhotoRecovery
+       // fetch them near teardown after route interception is removed. Serve
+       // the same fixture bytes locally; never materialize withheld media.
+       if(shoesRelated)for(const n of [29,30,31])await writeFile(join(dist,"creator-related-photo-"+n+".png"),fixtureAvatarPng);
++      // Approved public alternate labels may load in the ordinary related wall during teardown; only fixture bytes, never hidden/private media.
++      if(ironmasterRelated||skincareRelated)for(const n of [25,26,27,28])await writeFile(join(dist,"creator-related-photo-"+n+".png"),fixtureAvatarPng);
+       const bagNegatives=bagsRelated?[row(25,"Unreviewed bag capacity",{product_label:"Travel Backpack 53L"}),row(26,"Wrong bag finish",{product_label:"Travel Backpack Black"}),row(27,"Generic backpack",{product_label:"Backpack"}),privateOther]:[];
+       const additions=identityCase?[collision,collision2,mismatch,signed]:[];
+       let detailBadReads=0,checkingDetail=identityCase;
+@@ -5853,6 +5859,37 @@ test(discoveryPhotoRecovery
+     if(creatorContextEditMode){
+       await exerciseCreatorPostContextEdit({page,origin,photoBytes:fixtureAvatarPng,mode:creatorContextEditMode,state});assert.deepEqual(failures,[]);return;
+     }
++    if(creatorSkincareMode){
++      const on=creatorSkincareMode!=="off",both=creatorSkincareMode==="both",id=n=>"93520000-0000-4000-8000-"+String(n).padStart(12,"0"),when="2026-12-24T07:00:00.123456Z",photo=origin+"/creator-skincare-fixture.png",withheld=origin+"/creator-skincare-hidden.png";
++      const row=(n,title,brand,product_label,extra={})=>({id:id(n),title,brand,product_label,category:"beauty",price:null,url:null,image_url:photo,user_id:sellerId,created_at:when,catalog_product_id:null,catalog_variant_id:null,product_moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++      const exact=row(900,"Creator hydrating cleanser","CeraVe","Hydrating Facial Cleanser"),foam=row(899,"Creator foaming cleanser","CeraVe","Foaming Facial Cleanser"),cream=row(898,"Creator moisturizer","CeraVe","Moisturizing Cream"),lotion=row(897,"Creator lotion","CeraVe","Daily Moisturizing Lotion"),fragrance=row(896,"Creator Le Labo fragrance","Le Labo","Santal 33 Eau de Parfum");
++      const wrong=row(895,"Wrong skincare maker","Aesop","Hydrating Facial Cleanser"),generic=row(894,"Generic skincare label","CeraVe","Hydrating"),packageText=row(893,"Unreviewed size label","CeraVe","Hydrating Facial Cleanser 12 fl oz"),captionOnly=row(892,"Hydrating Facial Cleanser","CeraVe",null),linked=row(891,"Canonical skincare photo","CeraVe","Hydrating Facial Cleanser",{catalog_product_id:id(99)});
++      const hidden=row(890,"Hidden skincare photo","CeraVe","Hydrating Facial Cleanser",{image_url:withheld,product_moderation:{product_id:id(890),status:"hidden",is_hidden:true,is_blurred:false}});
++      const head=[exact,foam,cream,lotion,fragrance,wrong,generic,packageText,captionOnly,linked,hidden];
++      let forbidden=0;await page.setViewportSize({width:360,height:590});await page.route(photo,r=>r.fulfill({contentType:"image/png",body:fixtureAvatarPng}));await page.route(withheld,r=>{forbidden++;return r.fulfill({contentType:"image/png",body:fixtureAvatarPng});});
++      await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products",r=>{
++        if(r.request().method()!=="GET")return r.fallback();const q=new URL(r.request().url()).searchParams,idParam=q.get("id")??"",select=q.get("select")??"";
++        if(idParam.startsWith("eq."))return r.fulfill({json:head.filter(p=>p.id===idParam.slice(3))});
++        if(select.includes("price"))return r.fulfill({json:head});return r.fulfill({json:[]});
++      });
++      await page.route(u=>u.origin===origin&&u.pathname.startsWith("/rest/v1/catalog_"),r=>r.fulfill({json:[]}));
++      await page.goto(origin+"/sign-in");await page.getByPlaceholder("Email",{exact:true}).fill(testerEmail);await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);await page.getByRole("button",{name:"Sign in",exact:true}).press("Enter");
++      await page.getByRole("tab",{name:/Categories$/}).click();await page.getByRole("button",{name:"Browse Beauty category",exact:true}).click();
++      const tile=title=>page.getByRole("button",{name:"Open "+title,exact:true}),choose=label=>page.getByRole("button",{name:"Browse creator-tagged Beauty: "+label,exact:true});
++      const entry=page.getByRole("button",{name:"Browse Beauty: "+(both?"Creator-tagged beauty items":"Creator-tagged skincare"),exact:true});
++      await tile(exact.title).waitFor();await tile(fragrance.title).waitFor();await tile(linked.title).waitFor();assert.equal(await tile(hidden.title).count(),0);
++      if(!on){assert.equal(await entry.count(),0);assert.equal(forbidden,0);assert.deepEqual(failures,[]);return;}
++      const heading=page.getByTestId("creator-tagged-skincare-funnel").getByRole("heading");
++      await entry.press("Enter");for(const p of [wrong,generic,packageText,captionOnly,linked,hidden])assert.equal(await tile(p.title).count(),0,p.title);
++      if(both)await tile(fragrance.title).waitFor();else assert.equal(await tile(fragrance.title).count(),0);
++      await choose("Skincare").press("Enter");assert.equal(await tile(fragrance.title).count(),0);await choose("CeraVe").press("Enter");await tile(foam.title).waitFor();
++      await choose("Hydrating Facial Cleanser").press("Enter");assert.equal(await tile(foam.title).count(),0);await tile(exact.title).press("Enter");await page.waitForURL(u=>u.pathname==="/"+exact.id);
++      await visibleText("Product named by creator: Hydrating Facial Cleanser").waitFor();await page.getByRole("button",{name:"Back from listing",exact:true}).press("Enter");await heading.filter({hasText:"Hydrating Facial Cleanser"}).waitFor();
++      const back=page.getByRole("button",{name:"Back one creator label level",exact:true});for(let k=0;k<3;k++)await back.press("Enter");
++      if(both){await choose("Fragrance").press("Enter");assert.equal(await tile(exact.title).count(),0);await choose("Le Labo").press("Enter");await choose("Santal 33 Eau de Parfum").press("Enter");await tile(fragrance.title).waitFor();}else assert.equal(await choose("Fragrance").count(),0);
++      await page.getByRole("button",{name:"All Beauty",exact:true}).press("Enter");await tile(generic.title).waitFor();await tile(linked.title).waitFor();assert.equal(await tile(hidden.title).count(),0);
++      assert.equal(forbidden+state.likeWrites+state.saveWrites+state.shopClicks,0);assert.deepEqual(failures,[]);return;
++    }
+     if(creatorFragranceMode){
+       const on=creatorFragranceMode!=="off",paged=creatorFragranceMode==="older",id=n=>"93510000-0000-4000-8000-"+String(n).padStart(12,"0"),when="2026-12-24T07:00:00.123456Z",photo=origin+"/creator-fragrance-fixture.png",withheld=origin+"/creator-fragrance-hidden.png";
+       const row=(n,title,brand,product_label,extra={})=>({id:id(n),title,brand,product_label,category:"beauty",price:null,url:null,image_url:photo,user_id:sellerId,created_at:when,catalog_product_id:null,catalog_variant_id:null,product_moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index 07b0d4c1..f3dc0008 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1408,3 +1408,15 @@ test("Ironmaster related creator labels cannot inherit hosted credentials or the
+   assert.equal(env.PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL,mode);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,webkit);assert.equal(env.PENCHANT_SMOKE_ACCOUNT_GATE,"1");
+  }
+ });
++
++test("skincare category and related photo cases isolate opt-in, mixed category and browser engine",()=>{
++ for(const name of ["creatorTaggedSkincareOn","creatorTaggedSkincareOff","creatorTaggedSkincareBoth","webkitCreatorTaggedSkincareOn","webkitCreatorTaggedSkincareOff","webkitCreatorTaggedSkincareBoth"]){
++  const mode=name.endsWith("Both")?"both":name.endsWith("Off")?"off":"on",env=environmentForCheck({SUPABASE_ACCESS_TOKEN:"forbidden",EXPO_PUBLIC_SUPABASE_URL:"not-for-tests",PENCHANT_SMOKE_CREATOR_TAGGED_SKINCARE:"unexpected"},name);
++  assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);assert.equal(env.PENCHANT_SMOKE_CREATOR_TAGGED_SKINCARE,mode);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,name.startsWith("webkit")?"1":undefined);
++ }
++ for(const name of ["skincareExactRelatedPhotos","skincareExactRelatedPhotosOff","webkitSkincareExactRelatedPhotos","webkitSkincareExactRelatedPhotosOff"]){
++  const env=environmentForCheck({SUPABASE_ACCESS_TOKEN:"forbidden",EXPO_PUBLIC_SUPABASE_URL:"not-for-tests"},name);
++  assert.equal(env.PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL,name.endsWith("Off")?"skincare-related-disabled":"skincare-related");
++  assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,name.startsWith("webkit")?"1":undefined);
++ }
++});

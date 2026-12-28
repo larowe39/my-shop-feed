@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 221,
+    "name": "Verify exact independent source-reviewed skincare creator beauty lane overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/skincare-independent-creator-beauty-lane\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"98e77efe86d2b30497c1ee39a6ddac21b21ef0da\" and m[\"baseSource\"]==\"f80298423be1f14c27ee6390e15fa47c0d7ae284\"\nassert m[\"baseOverlaySha256\"]==\"7c7424a16ce76fa794b1b6a766a897c2eb9baa2e14024d8be4d1859af4b812f3\"\nassert len(m[\"files\"])==9 and sha(patch)==m[\"patchSha256\"]==\"c58b9194e940e64e70317a95d9b338121d525b21aa1ece4623354cea170d5fe7\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact independent source-reviewed skincare creator beauty lane overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "1a5c906fc22f44af6932c534dbd24b1409fde12caddf6c2c738b2a4179c7ad66"
+  }
+]

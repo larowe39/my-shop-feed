@@ -22,17 +22,29 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Ironmaster exact related photos Chromium
+          - group: Skincare category on off and mixed Chromium
             engine: chromium
             mode: app
-            suites: --suite ironmasterExactRelatedPhotos --suite ironmasterExactRelatedPhotosOff
-          - group: Ironmaster exact related photos WebKit
+            suites: --suite creatorTaggedSkincareOn --suite creatorTaggedSkincareOff --suite creatorTaggedSkincareBoth
+          - group: Skincare category on off and mixed WebKit
             engine: webkit
             mode: app
-            suites: --suite webkitIronmasterExactRelatedPhotos --suite webkitIronmasterExactRelatedPhotosOff
-          - group: Ironmaster disposable metadata and related photo policies
+            suites: --suite webkitCreatorTaggedSkincareOn --suite webkitCreatorTaggedSkincareOff --suite webkitCreatorTaggedSkincareBoth
+          - group: Skincare related photos and corrected public fixture Chromium
+            engine: chromium
+            mode: app
+            suites: --suite skincareExactRelatedPhotos --suite skincareExactRelatedPhotosOff --suite ironmasterExactRelatedPhotos --suite ironmasterExactRelatedPhotosOff
+          - group: Skincare related photos WebKit
+            engine: webkit
+            mode: app
+            suites: --suite webkitSkincareExactRelatedPhotos --suite webkitSkincareExactRelatedPhotosOff
+          - group: Exact public skincare label policies
             engine: none
             mode: policy
+            suites: ""
+          - group: Exact paired skincare category and related photo maps
+            engine: none
+            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -41,11 +53,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 220 exact pinned synthetic source verifications
+      - name: Replay 221 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 7ff5b541ae8814900e135922c0daa4e0d9313ad3080e28381e3ebeda1c77a7aa --count 220
+          python3 bbt-ci/replay/replay.py --sha256 50df0e9a8a74675ddeb622e95c594836bd39a66fde41219a198743ab376dbbed --count 221
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -62,13 +74,29 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify disposable metadata and exact related label policies
+      - name: Verify exact public skincare label and routing policies
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-staging-ironmaster-fitness-readiness.mjs scripts/test-creator-label-related-photos.mjs scripts/test-pilot-regressions.mjs
+          node --test scripts/test-creator-tagged-fitness-browse.mjs scripts/test-creator-label-related-photos.mjs scripts/test-pilot-regressions.mjs
           npx --no-install tsc --noEmit
-      - name: Verify exact related photo wall and disabled lane
+      - name: Verify exact paired skincare source maps
+        if: matrix.mode == 'native'
+        timeout-minutes: 12
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: http://127.0.0.1:9199
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: offline-test-only
+          EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT: "1"
+          EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL: "1"
+          EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL: "1"
+          EXPO_PUBLIC_PENCHANT_PHOTO_PRODUCT_LABEL: "1"
+          EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_SKINCARE_BROWSE: "1"
+          EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_RELATED_WALL: "1"
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          npx --no-install expo export --platform ios --platform android --dump-sourcemap --output-dir "$RUNNER_TEMP/penchant-native"
+          node scripts/verify-native-export-sources.mjs "$RUNNER_TEMP/penchant-native" lib/creatorTaggedFitnessBrowse.ts lib/creatorLabelRelatedPhotos.ts 'app/category/[category].tsx' components/RelatedPhotoWall.tsx
+      - name: Verify exact skincare category or related photo wall
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
