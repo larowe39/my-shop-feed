@@ -1,0 +1,43 @@
+{
+  "sourceCommit": "063fa8fdd8f2f78207929cfdce0da21b7a822b1e",
+  "baseSource": "96ed8eb94d2db65e90ca10c96e2ef5eaf78ff2cc",
+  "baseOverlaySha256": "145a2e206920c5c6bf1e62dfdb1bd7ba77d7a3a7ca61948d10afc46fc864e651",
+  "patchSha256": "431886838546075b8a456b8971b8531c54ce5182f5dfa4aed6bb4b1fa4197b05",
+  "files": [
+    {
+      "path": "scripts/photo-led-core-review.mjs",
+      "beforeSha256": "ddc567dc82d43c509f6a64363db838c9cc455b082b0d50e3ab90935a237df9b2",
+      "afterSha256": "b3a45b0ee2084fca58414ec7f4abbabac593ad27aa06b2ea56df64dff3978d05"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "8f8c17e289549f1aa1b387c65ab16d4e2aaa6ca9f1900a4426871508b06f4043",
+      "afterSha256": "ab11462a2791cac0a3a65e16d4d284c528e5e19d4f5bf136a36e80e45aed88dc"
+    },
+    {
+      "path": "scripts/prepare-staging-metadata-review.mjs",
+      "beforeSha256": "5975d2f12241c76b6dc3ed1078c9fd761bf790ba36cf781f06e26909621dc168",
+      "afterSha256": "1dcff1d4d61d0044291305f8a9a96a5aa45d4269843920da5dbce67020e914a9"
+    },
+    {
+      "path": "scripts/staging/read-photo-led-core-schema.sql",
+      "beforeSha256": "51733e1bb2fa5f8a7d2d841dcc113a8641f5dc9555152f0580c69f9ac09427dd",
+      "afterSha256": "b5e58a4e149d5cd8177bb0dfbc69db533d2515b405492851a659a8b350227eb0"
+    },
+    {
+      "path": "scripts/staging/read-private-collection-capabilities.sql",
+      "beforeSha256": "25b3169478e9a4d173b181e55d60a2d77cf3d119b4750218c3717d30bc15dcd8",
+      "afterSha256": "b2daf381548ca1f1e4810ee7687bdbf0dfe830e5c55f5be872ecb3bda90be714"
+    },
+    {
+      "path": "scripts/test-private-cloud-collection-db.mjs",
+      "beforeSha256": "3739636810b4e3111e8bf235ee484d5c686a08d40111e32c9152de2a0b037fa4",
+      "afterSha256": "44264205aa80a54d1b5635f43a2172c3e89c1f28b0e50e55807ba83d781bdae4"
+    },
+    {
+      "path": "supabase/candidates/private_photo_collection_snapshot_v1.sql",
+      "beforeSha256": "66b715609bb4c3578043e9b7e61a3e3393d233c23069947be075a7dfbde02730",
+      "afterSha256": "a799a46bac3611a8279bca90374ac4bd4fb2453077f1c6e8e81d2bf20d623e61"
+    }
+  ]
+}

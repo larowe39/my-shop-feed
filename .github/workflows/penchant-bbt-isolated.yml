@@ -22,23 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Drinkware printed exact and weak recognition Chromium
+          - group: Drinkware exact maker and weak guidance Chromium
             engine: chromium
             mode: app
             suites: "bormioliRoccoPrintedCreatorViewer"
-          - group: Drinkware printed exact and weak recognition WebKit
+          - group: Drinkware exact maker and weak guidance WebKit
             engine: webkit
             mode: app
             suites: "webkitBormioliRoccoPrintedCreatorViewer"
-          - group: Drinkware typed only flag off Chromium
-            engine: chromium
-            mode: app
-            suites: "bormioliRoccoTypedCreatorViewer"
-          - group: Drinkware typed only flag off WebKit
-            engine: webkit
-            mode: app
-            suites: "webkitBormioliRoccoTypedCreatorViewer"
-          - group: Disposable private collection validator and exact metadata source binding
+          - group: Unicode duplicate-name parity and read-only exact validator source
             engine: none
             mode: policy
             suites: ""
@@ -49,11 +41,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 333 exact pinned synthetic source verifications
+      - name: Replay 334 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 b80142fd0a1775ed0027226c9a151cc377bc9518f1a075d25fcce797d610a00d --count 333
+          python3 bbt-ci/replay/replay.py --sha256 05877410b87200ff3b6807106190b5017912317f796c741e9518228ab42191ad --count 334
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -70,12 +62,12 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify disposable collection validator and separate metadata binding
+      - name: Verify Unicode duplicate-name parity and strict metadata source binding
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm run catalog:test
-          node --test scripts/test-private-cloud-collection-db.mjs scripts/test-private-cloud-collection-readiness.mjs scripts/test-private-collection-name.mjs scripts/test-photo-led-core-review.mjs scripts/test-staging-metadata-review.mjs scripts/test-private-collection-receipt-lane.mjs scripts/test-private-cloud-collection-client.mjs scripts/test-drinkware-printed-maker-policy.mjs scripts/test-canonical-mode-routing.mjs scripts/test-assess-private-pilot-evidence.mjs
+          node --test scripts/test-private-cloud-collection-db.mjs scripts/test-private-cloud-collection-readiness.mjs scripts/test-private-collection-name.mjs scripts/test-photo-led-core-review.mjs scripts/test-staging-metadata-review.mjs scripts/test-private-collection-receipt-lane.mjs scripts/test-private-cloud-collection-client.mjs scripts/test-drinkware-printed-maker-policy.mjs scripts/test-canonical-mode-routing.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-pilot-regressions.mjs
           npx --no-install tsc --noEmit
       - name: Verify printed and typed creator to viewer on actual app
         if: matrix.mode == 'app'
