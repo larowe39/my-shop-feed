@@ -1,0 +1,269 @@
+diff --git a/components/WebLocalLabelCrop.tsx b/components/WebLocalLabelCrop.tsx
+index 67a63324240bf8cdf587a2dbaea7a34310541abe..0e1ef0e8cd9118c671175fa8a3b481e8dc78fed4 100644
+--- a/components/WebLocalLabelCrop.tsx
++++ b/components/WebLocalLabelCrop.tsx
+@@ -2,7 +2,8 @@ import {labelControlColors,labelControlTouch} from "../lib/localLabelControlAppe
+ import {LOCAL_LABEL_FRAME_HINTS,labelFramePresets,paddedLabelFrameHint} from "../lib/localLabelFrameHints";
+ import {useAppearance} from "../hooks/PenchantAppearance";
+ import {darkPalette} from "../lib/penchantAppearance";
+-import React, { useEffect, useRef, useState } from "react";
++import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
++import {createWebCropButtonContact} from "../lib/webCropButtonContact";
+ import { canPreviewLabelCrop, cropLocalWebLabel, suggestLocalProductCrop, DEFAULT_WEB_LABEL_CROP, normalizeWebLabelCrop, LOCAL_WEB_LABEL_ORIENTATION_REVIEW, LOCAL_PADDED_CURVED_LABEL_REVIEW, rotateLabelQuarterTurns, type LabelQuarterTurns, type WebLabelCrop } from "../lib/cropLocalWebLabel";
+ 
+ import {suggestLocalPrintedInkFrame} from "../lib/localPrintedInkFrame";
+@@ -35,6 +36,49 @@ export function WebLocalLabelCrop({ photo, purpose="label", disabled, onInvalida
+   const [suggested,setSuggested]=useState(false);
+   const [inkFraming,setInkFraming]=useState<"idle"|"finding"|"found"|"none">("idle");
+   const from = useRef<{ x: number; y: number } | null>(null);
++  const readContact=useRef(createWebCropButtonContact());
++  const readScope=useMemo(()=>({}),[photo,area,turns,purpose,tightLine]);
++  const canRead=!disabled&&stage==="ready";
++  useLayoutEffect(()=>{
++    const contact=readContact.current;contact.show(readScope,canRead);
++    return()=>contact.retire(readScope);
++  },[readScope,canRead]);
++  useEffect(()=>{
++    // A second contact, page transition or lost focus retires the first.
++    // Do not prevent scrolling or consume events outside these controls.
++    const contact=readContact.current,cancel=()=>contact.cancel();
++    const hidden=()=>{if(document.hidden)cancel();};
++    document.addEventListener("pointerdown",cancel,true);
++    document.addEventListener("pointercancel",cancel,true);
++    document.addEventListener("visibilitychange",hidden);
++    window.addEventListener("blur",cancel);window.addEventListener("pagehide",cancel);
++    return()=>{document.removeEventListener("pointerdown",cancel,true);document.removeEventListener("pointercancel",cancel,true);document.removeEventListener("visibilitychange",hidden);window.removeEventListener("blur",cancel);window.removeEventListener("pagehide",cancel);cancel();};
++  },[]);
++  const bindReadButton=(key:string,activate:()=>void)=>{
++    const contact=readContact.current;
++    const p=(event:React.PointerEvent<HTMLButtonElement>)=>({id:event.pointerId,kind:event.pointerType,primary:event.isPrimary,button:event.button,point:{x:event.clientX,y:event.clientY}});
++    return {
++      onPointerDown:(event:React.PointerEvent<HTMLButtonElement>)=>{if(canRead&&!document.hidden)contact.begin(readScope,key,p(event));},
++      onPointerMove:(event:React.PointerEvent<HTMLButtonElement>)=>contact.move(readScope,key,event.pointerId,{x:event.clientX,y:event.clientY}),
++      onPointerCancel:()=>contact.cancel(),
++      onPointerLeave:()=>contact.cancel(),
++      onBlur:()=>contact.cancel(),
++      onPointerUp:(event:React.PointerEvent<HTMLButtonElement>)=>{
++        if(event.pointerType!=="touch")return;
++        const box=event.currentTarget.getBoundingClientRect();
++        const inside=event.clientX>=box.left&&event.clientX<=box.right&&event.clientY>=box.top&&event.clientY<=box.bottom;
++        if(canRead&&!document.hidden&&contact.touchRelease(readScope,key,p(event),inside)){
++          event.preventDefault();activate();
++        }
++      },
++      onClick:(event:React.MouseEvent<HTMLButtonElement>)=>{
++        const native=event.nativeEvent as MouseEvent&{pointerType?:string;sourceCapabilities?:{firesTouchEvents?:boolean}};
++        const keyboard=event.detail===0&&native.pointerType!=="touch"&&!native.sourceCapabilities?.firesTouchEvents;
++        if(canRead&&!document.hidden&&contact.click(readScope,key,keyboard))activate();
++      }
++    };
++  };
++
+ 
+   useEffect(() => {
+     let current = true;
+@@ -180,7 +224,7 @@ export function WebLocalLabelCrop({ photo, purpose="label", disabled, onInvalida
+           style={controlStyle}>Rotate left</button>
+       </div>}
+       <button type="button" disabled={disabled || stage !== "ready"}
+-        onClick={() => void readCrop()} style={controlStyle}>
++        {...bindReadButton("read",()=>void readCrop())} style={{...controlStyle,touchAction:"manipulation"}}>
+         {stage === "cropping" ? "Preparing your crop…" : product?"Match this product crop privately":"Read this label crop privately"}
+       </button>
+       {!product&&onReadInk&&stage==="ready"&&<fieldset style={{margin:"8px 0",padding:8,border:"1px solid "+(dark?darkPalette.border:"#bec9b9")}} disabled={disabled}>
+@@ -194,7 +238,7 @@ export function WebLocalLabelCrop({ photo, purpose="label", disabled, onInvalida
+         {tightLine&&inkFraming==="none"&&<p role="status">No clear colored line found. Frame the printed name manually.</p>}
+         <p style={{margin:"4px 0 8px",fontSize:14}}>{tightLine?"Frame one printed name tightly, including its entire visible line, then choose the ink color. A brand may be suggested for confirmation, never a product.":"Frame the printed name, then choose the ink color. This may suggest a brand for you to confirm, not a product."}</p>
+         {(["red","green","blue"] as const).map(ink=><button key={ink} type="button" style={controlStyle}
+-          aria-label={"Check curved label with "+ink+" ink"} onClick={()=>void readCrop(ink)}>Check {ink} ink</button>)}
++          aria-label={"Check curved label with "+ink+" ink"} {...bindReadButton("read-ink-"+ink,()=>void readCrop(ink))}>Check {ink} ink</button>)}
+       </fieldset>}
+     </section>
+   );
+diff --git a/lib/webCropButtonContact.ts b/lib/webCropButtonContact.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..2f962d0a91121ae9dfe19d8815444c06ea088f6b
+--- /dev/null
++++ b/lib/webCropButtonContact.ts
+@@ -0,0 +1,38 @@
++// A mobile browser can deliver a trusted touch pointer-up without synthesizing
++// a click (for example inside a nested scroll view). A deliberate touch tap is
++// an activation in its own right; a later compatibility click must not run it
++// again or adopt a new photo/region. Mouse/pen clicks and keyboard activation
++// are still supported. Nothing acts on pointer-down or on a drag.
++type Point={x:number;y:number};
++type Physical={id:number;kind:string;primary:boolean;button:number;point:Point};
++type Held={scope:object;key:string;id:number;kind:string;point:Point};
++const finite=(p:Point)=>Number.isFinite(p.x)&&Number.isFinite(p.y);
++const near=(a:Point,b:Point)=>finite(a)&&finite(b)&&Math.hypot(a.x-b.x,a.y-b.y)<=10;
++export function createWebCropButtonContact(){
++ let shown:object|null=null,held:Held|null=null;
++ const cancel=()=>{held=null;};
++ const current=(scope:object,key:string,id?:number)=>shown===scope&&held?.scope===scope&&held.key===key&&(id===undefined||held.id===id);
++ return {
++  show(scope:object,eligible:boolean){const next=eligible?scope:null;if(next!==shown)cancel();shown=next;},
++  retire(scope:object){if(shown===scope){shown=null;cancel();}},
++  cancel,
++  begin(scope:object,key:string,p:Physical){
++   cancel();
++   if(shown!==scope||!p.primary||p.button!==0||!["touch","mouse","pen"].includes(p.kind)||!Number.isInteger(p.id)||!finite(p.point))return false;
++   held={scope,key,id:p.id,kind:p.kind,point:p.point};return true;
++  },
++  move(scope:object,key:string,id:number,point:Point){if(current(scope,key,id)&&held?.kind==="touch"&&!near(held.point,point))cancel();},
++  touchRelease(scope:object,key:string,p:Physical,inside:boolean){
++   const valid=current(scope,key,p.id)&&p.kind==="touch"&&p.primary&&held?.kind==="touch"&&inside&&near(held.point,p.point);
++   if(p.kind==="touch")cancel();
++   return valid;
++  },
++  click(scope:object,key:string,keyboard:boolean){
++   if(shown!==scope)return false;
++   // Physical contacts have already been consumed by touchRelease; a
++   // compatibility click without a fresh mouse/pen pointer-down is stale.
++   const valid=keyboard||current(scope,key)&&held?.kind!=="touch";
++   cancel();return valid;
++  }
++ };
++}
+diff --git a/scripts/fixtures/bounded-signal.mjs b/scripts/fixtures/bounded-signal.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..26636134e392eb73d029f43e1c482d311fe02347
+--- /dev/null
++++ b/scripts/fixtures/bounded-signal.mjs
+@@ -0,0 +1,8 @@
++// Synthetic fixture timing only: never wait indefinitely for a held request.
++export async function waitForFixtureSignal(signal,label,timeoutMs=10_000){
++ if(!signal||typeof signal.then!=="function"||typeof label!=="string"||label.length<1||label.length>100||
++    !Number.isSafeInteger(timeoutMs)||timeoutMs<1||timeoutMs>30_000)throw Error("Invalid bounded synthetic fixture signal");
++ let timer;
++ try{return await Promise.race([signal,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Expected synthetic fixture signal: "+label)),timeoutMs);})]);}
++ finally{clearTimeout(timer);}
++}
+diff --git a/scripts/test-bounded-fixture-signal.mjs b/scripts/test-bounded-fixture-signal.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..5304bc6e91d29d4c64d560b73877e434422e4dea
+--- /dev/null
++++ b/scripts/test-bounded-fixture-signal.mjs
+@@ -0,0 +1,10 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {waitForFixtureSignal} from "./fixtures/bounded-signal.mjs";
++test("held synthetic request must actually arrive, and a missing request fails quickly",async()=>{
++ const result=await waitForFixtureSignal(Promise.resolve("seen"),"held crop worker",50);
++ assert.equal(result,"seen");
++ await assert.rejects(waitForFixtureSignal(new Promise(()=>{}),"held crop worker",8),/Expected synthetic fixture signal: held crop worker/);
++ await assert.rejects(waitForFixtureSignal(Promise.reject(Error("fixture failure")),"held crop worker",50),/fixture failure/);
++ for(const timeout of [0,30001,-1,NaN])await assert.rejects(waitForFixtureSignal(Promise.resolve(),"held crop worker",timeout),/Invalid bounded/);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 88e591fcaec218b26086be27d812f03799bbf61a..f994dacd678cfbc35a89aebff00ea352c161d693 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -1,3 +1,4 @@
++import {waitForFixtureSignal} from "./fixtures/bounded-signal.mjs";
+ import {openOwnerRemovalFixture,callOwnerRemovalFixture,ownerRemovalCounts} from "./fixtures/owner-post-removal-db.mjs";
+ import {canonicalCategoryScenario,requiredCreatorJourneyEndpoint} from "./fixtures/canonical-mode-routing.mjs";
+ import {loopbackRouteTransport,assertGuardedFixtureRouteSources,fixtureRequestNeedsInterception} from "./fixtures/loopback-route-transport.mjs";
+@@ -8480,7 +8481,7 @@ test(discoveryPhotoRecovery
+       mode="foreign";await btn("Retry activity").click();await visibleText("Couldn’t load your activity. Try again.").waitFor();
+       mode="oversized";await btn("Retry activity").click();await visibleText("Couldn’t load your activity. Try again.").waitFor();assert.equal(await visibleText("No recent likes or follows yet.").count(),0);
+       mode="normal";await btn("Retry activity").click();await visibleText("3 recent likes on your photo").waitFor();await visibleText("2 recent followers").waitFor();
+-      mode="held";await btn("Refresh activity").click();await seen;
++      mode="held";await btn("Refresh activity").click();await waitForFixtureSignal(seen,"held activity request");
+       await page.goto(origin+"/profile");await btn("Sign Out").click();
+       // Do not interrupt the asynchronous sign-out by starting a new navigation.
+       await page.getByPlaceholder("Email",{exact:true}).waitFor();
+@@ -18292,7 +18293,7 @@ test(discoveryPhotoRecovery
+         phase="correct";await retry.click();await page.getByRole("button",{name:"Product suggestion: Fixture receiver, Zephyr-X",exact:true}).waitFor();
+         if(legacy){
+           await search.fill("Crowded");await visibleText("Showing up to 20 product suggestions. Narrow your search.").waitFor();
+-          phase="hold";await search.fill("Zephyr");await seen;
++          phase="hold";await search.fill("Zephyr");await waitForFixtureSignal(seen,"held catalog request");
+           const candidate=page.getByRole("button",{name:"Product suggestion: Zephyr radio",exact:true});
+           await candidate.waitFor();assert.equal(await candidate.isEnabled(),false);await search.press("ArrowDown");await search.press("Enter");
+           assert.equal(await page.getByRole("button",{name:"Change selected product",exact:true}).count(),0);
+@@ -22407,12 +22408,22 @@ test(discoveryPhotoRecovery
+             assert.ok(Number(await dimension("width").inputValue()) >= 56 && Number(await dimension("width").inputValue()) <= 60);
+             assert.equal(state.syntheticLocalLabelRequests?.length ?? 0, 0, "touch framing must not start OCR");
+             let started, release;
++            const readButton=crop.getByRole("button",{name:"Read this label crop privately",exact:true});
++            await readButton.scrollIntoViewIfNeeded();
++            const cancelledBox=await readButton.boundingBox();assert.ok(cancelledBox);
++            await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:Math.round(cancelledBox.x+cancelledBox.width/2),y:Math.round(cancelledBox.y+cancelledBox.height/2),id:3}]});
++            await cdp.send("Input.dispatchTouchEvent",{type:"touchCancel",touchPoints:[]});
++            assert.equal(state.syntheticLocalLabelRequests?.length??0,0,"cancelled activation cannot read a label");
+             const seen = new Promise((resolve) => { started = resolve; });
+             const resume = new Promise((resolve) => { release = resolve; });
+             testContext.after(() => release());
+             state.syntheticLocalLabelHold = { started, release:resume };
+-            await crop.getByRole("button", {name:"Read this label crop privately", exact:true}).tap();
+-            await seen;
++            await readButton.tap();
++            await waitForFixtureSignal(seen,"held crop OCR worker",15_000);
++            // A late physical compatibility click (or a second synthetic
++            // dispatch) must not acquire the old or a replacement crop.
++            await readButton.evaluate(node=>node.dispatchEvent(new MouseEvent("click",{bubbles:true,detail:1})));
++            assert.equal((state.syntheticLocalLabelRequests??[]).filter(x=>x.endsWith("/recognize-worker.js")).length,1,"one deliberate touch starts at most one worker");
+             const [replace] = await Promise.all([page.waitForEvent("filechooser"),
+               page.getByRole("button", {name:"Change photo", exact:true}).click()]);
+             const nextPhoto = Buffer.from(await page.evaluate(() => {
+@@ -23189,7 +23200,7 @@ test(discoveryPhotoRecovery
+             await labelFile.setInputFiles({name:"fixture-slow-label.png",mimeType:"image/png",buffer:readyLabel});
+             const begin = performance.now();
+             await page.getByRole("button",{name:"Read label privately",exact:true}).click();
+-            await seen;
++            await waitForFixtureSignal(seen,"held label OCR worker",15_000);
+             await visibleText("Reading the selected label on this device…").waitFor();
+             assert.equal(await caption.inputValue(),"An unchanged fixture caption.");
+             assert.equal(await brand.inputValue(),"");
+@@ -23230,7 +23241,7 @@ test(discoveryPhotoRecovery
+             state.syntheticLocalLabelHold = { started, release };
+             await labelFile.setInputFiles({ name: "fixture-retired-label.png", mimeType: "image/png", buffer: readyLabel });
+             await page.getByRole("button", { name: "Read label privately", exact: true }).click();
+-            await seen;
++            await waitForFixtureSignal(seen,"retired label OCR worker",15_000);
+             await page.getByRole("button", { name: "Clear label close-up", exact: true }).click();
+             resolveHeld();
+             assert.equal(await brand.inputValue(), "");
+diff --git a/scripts/test-web-crop-button-contact.mjs b/scripts/test-web-crop-button-contact.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..3715ba45c1417a675cf0c56543bf8a931cc4a24e
+--- /dev/null
++++ b/scripts/test-web-crop-button-contact.mjs
+@@ -0,0 +1,37 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {createWebCropButtonContact} from "../lib/webCropButtonContact.ts";
++const p=(kind="touch",id=1,x=40,y=40,primary=true,button=0)=>({kind,id,primary,button,point:{x,y}});
++test("trusted touch activation needs same opaque ready crop and an inside release; compatibility click cannot duplicate",()=>{
++ const l=createWebCropButtonContact(),a={},b={};l.show(a,true);
++ assert.equal(l.touchRelease(a,"read",p(),true),false);
++ assert.equal(l.begin(a,"read",p()),true);
++ assert.equal(l.touchRelease(a,"read",p("touch",1,42,44),true),true);
++ assert.equal(l.click(a,"read",false),false);
++ l.show(b,true);assert.equal(l.click(b,"read",false),false);
++ assert.equal(l.begin(b,"read",p("touch",2)),true);
++ assert.equal(l.touchRelease(b,"read",p("touch",2),true),true);
++ assert.equal(l.click(b,"read",false),false);
++});
++test("drag, pointer cancellation, different control and replacement cannot start a scan",()=>{
++ const l=createWebCropButtonContact(),a={},b={};l.show(a,true);
++ for(const attempt of [
++  ()=>{l.move(a,"read",1,{x:52,y:40});return l.touchRelease(a,"read",p(),true);},
++  ()=>{l.cancel();return l.touchRelease(a,"read",p(),true);},
++  ()=>l.touchRelease(a,"read-ink-red",p(),true),
++  ()=>l.touchRelease(a,"read",p(),false),
++  ()=>l.touchRelease(a,"read",p("touch",1,40,55),true),
++  ()=>l.touchRelease(a,"read",p("touch",2),true),
++  ()=>{l.show(b,true);return l.touchRelease(b,"read",p(),true);},
++ ]){l.show(a,true);assert.equal(l.begin(a,"read",p()),true);assert.equal(attempt(),false);assert.equal(l.click(a,"read",false),false);}
++ l.show(a,false);assert.equal(l.begin(a,"read",p()),false);
++ l.show(a,true);assert.equal(l.begin(a,"read",p("touch",1,40,40,false)),false);
++ assert.equal(l.begin(a,"read",p("touch",1,40,40,true,2)),false);
++ l.retire(a);assert.equal(l.click(a,"read",true),false);
++});
++test("mouse and pen keep actual click activation; keyboard and focus use current scope independently",()=>{
++ const l=createWebCropButtonContact(),a={};l.show(a,true);
++ for(const kind of ["mouse","pen"]){assert.equal(l.begin(a,"read",p(kind)),true);assert.equal(l.touchRelease(a,"read",p(kind),true),false);assert.equal(l.click(a,"read",false),true);assert.equal(l.click(a,"read",false),false);}
++ assert.equal(l.begin(a,"read",p("mouse")),true);assert.equal(l.click(a,"read",true),true);assert.equal(l.click(a,"read",false),false);
++ assert.equal(l.click(a,"read",true),true);
++});

@@ -22,26 +22,26 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Portable heater exact typed creator and viewer Chromium
+          - group: Exact touch crop activation cancellation replacement and compatibility click Chromium
             engine: chromium
             mode: app
-            suites: "mrHeaterPortableCreatorViewer"
-          - group: Garage unit heater exact typed creator and viewer WebKit
+            suites: "studioLocalWebLabelTouchCropReplacement"
+          - group: Mouse full crop and keyboard orientation Chromium
+            engine: chromium
+            mode: app
+            suites: "studioLocalWebLabelCropKeepsOriginalPhoto localLabelOrientationCrop"
+          - group: Direct crop creator viewer WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitMrHeaterGarageCreatorViewer"
-          - group: Nine heater parents and both new taxonomy leaves exact metadata and policy
+            suites: "webkitDirectCropCreatorViewer"
+          - group: Explicit label timeout and retirement bounded Chromium
+            engine: chromium
+            mode: app
+            suites: "studioLocalWebLabelTimeoutAndManualRecovery studioLocalWebLabelRetiresOnEdit"
+          - group: Touch contact and safe recognition policies
             engine: none
             mode: policy
             suites: ""
-          - group: Paired native Home discovery and typed catalog consuming sources
-            engine: none
-            mode: native
-            suites: ""
-          - group: Exact held crop touch activation diagnostic Chromium
-            engine: chromium
-            mode: touch-diagnostic
-            suites: "studioLocalWebLabelTouchCropReplacement"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -50,11 +50,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 380 exact pinned synthetic source verifications
+      - name: Replay 381 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 322d95ab20cb5a06a40ce67664b65e420e5071e924b628aadfbf21b399f4a10e --count 380
+          python3 bbt-ci/replay/replay.py --sha256 a888cff831cadca7c46d67409aab206cc9f25f7357126ed3cf42f0ed80063e9e --count 381
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -75,7 +75,7 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-reviewed-mr-heater-catalog.mjs scripts/test-staging-mr-heater-catalog-readiness.mjs scripts/test-photo-led-core-review.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-local-web-label-input.mjs scripts/test-pilot-regressions.mjs
+          node --test scripts/test-web-crop-button-contact.mjs scripts/test-bounded-fixture-signal.mjs scripts/test-local-web-label-crop.mjs scripts/test-pilot-regressions.mjs scripts/test-local-recognition-choice-contact.mjs scripts/test-assess-private-pilot-evidence.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
@@ -204,24 +204,4 @@ jobs:
           EXPO_PUBLIC_PENCHANT_BUCK_MASON_OFFICIAL_SOURCE_REVIEW: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --creator-tagged-home-fixture --product-suggestion-rank-fixture "app/(tabs)/upload.tsx" components/TaggedUploadFields.tsx lib/uploadCatalog.ts lib/creatorTaggedFitnessBrowse.ts
-      - name: Diagnose held crop using measured direct touch activation without changing runtime
-        if: matrix.mode == 'touch-diagnostic'
-        timeout-minutes: 8
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
-          node tools/local-label-ocr/stage-assets.mjs
-          python3 - <<'PY'
-          import pathlib
-          p=pathlib.Path("scripts/test-iphone-beta-web.mjs")
-          s=p.read_text()
-          anchor='            await crop.getByRole("button", {name:"Read this label crop privately", exact:true}).tap();\n            await seen;'
-          replacement='            const cropRead=crop.getByRole("button",{name:"Read this label crop privately",exact:true});\n            await cropRead.scrollIntoViewIfNeeded();\n            await cropRead.evaluate(node=>{\n              window.fixtureCropReadEvents=[];\n              for(const type of ["pointerdown","pointerup","touchstart","touchend","click"]){\n                node.addEventListener(type,event=>window.fixtureCropReadEvents.push({type,trusted:event.isTrusted}),{capture:true});\n              }\n            });\n            const tapBox=await cropRead.boundingBox();\n            assert.ok(tapBox&&tapBox.width>0&&tapBox.height>0);\n            await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:Math.round(tapBox.x+tapBox.width/2),y:Math.round(tapBox.y+tapBox.height/2),id:2}]});\n            await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});\n            let signalTimer;\n            try{await Promise.race([seen,new Promise((_,reject)=>{signalTimer=setTimeout(()=>reject(Error("Synthetic independent touch OCR worker not observed")),15_000);})]);}\n            finally{clearTimeout(signalTimer);console.log("Synthetic crop activation events",JSON.stringify(await page.evaluate(()=>window.fixtureCropReadEvents)));}'
-          assert s.count(anchor)==1 and s.count("body.slice(0, 450)")==1
-          t=s.replace(anchor,replacement).replace("body.slice(0, 450)","body.slice(0, 8000)")
-          assert t.replace(replacement,anchor).replace("body.slice(0, 8000)","body.slice(0, 450)")==s
-          p.write_text(t)
-          PY
-          node --check scripts/test-iphone-beta-web.mjs
-          timeout --kill-after=10s 240s node scripts/pilot-regressions.mjs --suite studioLocalWebLabelTouchCropReplacement
+          node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture --ios-vision-catalog-fixture --weak-reviewed-maker-guidance-fixture "app/(tabs)/upload.tsx" components/TaggedUploadFields.tsx lib/localKnownPrintedBrand.ts lib/uploadCatalog.ts lib/optionalCatalogChoiceContact.ts lib/barcodeReferenceCapture.ts

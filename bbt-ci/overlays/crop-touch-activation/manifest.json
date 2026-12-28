@@ -1,0 +1,38 @@
+{
+  "sourceCommit": "f120bb13c3aaa27f3da7abd3989289945909c80a",
+  "baseSource": "b97959b8437510d30a3e64b9e0b231230f01ef89",
+  "baseOverlaySha256": "011ba1c377d10252e939fc20527b52470c0e853b55e5ad4a3122c5fbfcc24230",
+  "patchSha256": "bb0d4328b22feeac4c90a2cc2cd149f2da2bc686c30f9b364cac67e8aedd31e9",
+  "files": [
+    {
+      "path": "components/WebLocalLabelCrop.tsx",
+      "beforeSha256": "dd86efeca5f3dc39d922acf8358c5a0ee199c2fd4514b1e10cf1204763119bdc",
+      "afterSha256": "679e9795b4e631a7f82123c045b26bee8afe907f30c4ba858f3ab3b8717eb80d"
+    },
+    {
+      "path": "lib/webCropButtonContact.ts",
+      "beforeSha256": null,
+      "afterSha256": "bf77a51056d71568513e8a33c4882fec4f47f21b0cb18b638fea124d9aade180"
+    },
+    {
+      "path": "scripts/fixtures/bounded-signal.mjs",
+      "beforeSha256": null,
+      "afterSha256": "fadbc96fe05a1354bb91ad132b11d417e5e9e79bd47d4c642b1200c645d22478"
+    },
+    {
+      "path": "scripts/test-bounded-fixture-signal.mjs",
+      "beforeSha256": null,
+      "afterSha256": "245ab3caace73d22249d57d6d3bc28b817433099a5857661ca2ff82519391d3a"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "65162a0ee06e75f86444064e6fdd4bcf3c742e9685c87721a46b8f0d16de9b32",
+      "afterSha256": "f9a7543266879e57da1ba44bcd1a0808ed7bea853e482871b14d17b504ceb0e5"
+    },
+    {
+      "path": "scripts/test-web-crop-button-contact.mjs",
+      "beforeSha256": null,
+      "afterSha256": "55a153c06fee9feb1b676fdb798fc46863898b0611db8fb30a75ca348826ca76"
+    }
+  ]
+}

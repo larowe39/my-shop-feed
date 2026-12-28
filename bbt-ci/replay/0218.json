@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 381,
+    "name": "Deliberate touch crop activation and bounded synthetic receipts",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/crop-touch-activation\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"f120bb13c3aaa27f3da7abd3989289945909c80a\" and m[\"baseSource\"]==\"b97959b8437510d30a3e64b9e0b231230f01ef89\"\nassert m[\"baseOverlaySha256\"]==\"011ba1c377d10252e939fc20527b52470c0e853b55e5ad4a3122c5fbfcc24230\"\nassert len(m[\"files\"])==6 and sha(patch)==m[\"patchSha256\"]==\"bb0d4328b22feeac4c90a2cc2cd149f2da2bc686c30f9b364cac67e8aedd31e9\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact Deliberate touch crop activation and bounded synthetic receipts overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "bdbd4ecd930dd2d28742d23317e272a24f62577ebb1c9c824e2f73d5634ff428"
+  }
+]
