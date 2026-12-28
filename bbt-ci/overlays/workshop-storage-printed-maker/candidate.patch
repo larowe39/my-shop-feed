@@ -1,0 +1,181 @@
+diff --git a/docs/reviewed-workshop-storage-parents.md b/docs/reviewed-workshop-storage-parents.md
+index 250f3139..14d81e58 100644
+--- a/docs/reviewed-workshop-storage-parents.md
++++ b/docs/reviewed-workshop-storage-parents.md
+@@ -5,3 +5,5 @@ Dec 28, 2026. Nine manual source-reviewed names, exact maker and stated parent o
+ Manufacturer reference records are stored in the two catalog manifests. These URLs are not automatically attached to posts and no catalog ID or price is assigned. Workbench and Storage Bins are independently selectable Workshop Tools leaves; approved public photos with matching creator-entered parent only. No live catalog data, provider, actual photo, device, or deployment.
+ 
+ Optional official links are separately reviewed, exact, unlinked parent references. A creator must deliberately add one; changing either the bench size or standard/ESD family warns that the old link may describe a different item. Explicit replace or remove is required; separately typed manual links stay unchanged. No real retailer contact or paid traffic is inferred.
++
++Separate local printed-maker trial: only the complete distinctive manufacturer names AKRO-MILS (official [manufacturer description](https://akro-mils.com/about/)) or GLADIATOR GARAGEWORKS (official [manufacturer contact page](https://www.gladiatorgarageworks.com/pages/contact-us)) qualify for a manually confirmed brand suggestion under the explicit flag. Bare Gladiator, GarageWorks, bin numbers or family words never identify a maker or a product. Mixed competing labels abstain; no automatic fill or new external recognition service. Synthetic text test evidence does not establish phone recognition.
+diff --git a/lib/localKnownPrintedBrand.ts b/lib/localKnownPrintedBrand.ts
+index 076478a7..111e1139 100644
+--- a/lib/localKnownPrintedBrand.ts
++++ b/lib/localKnownPrintedBrand.ts
+@@ -4,6 +4,8 @@ import roster from "./reviewedBrandNameHints.json" with {type:"json"};
+ import {LOCAL_BRAND_NAME_HINTS} from "./reviewedBrandNameHints.ts";
+ import {observedExplicitCyclingMakerSlugs,isOrdinaryCyclingMakerWord} from "./typedCyclingMakerEvidence.ts";
+ import type {WebLabelLine} from "./readLocalWebLabel";
++// Independently reviewed full manufacturer names; never the bare common word Gladiator or a numeric bin code.
++export const LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW==="1";
+ export const LOCAL_KNOWN_BRAND_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW==="1";
+ export type LocalKnownPrintedBrand={id:null;slug:string;name:string};
+ const clean=(value:string)=>value.normalize("NFKD").replace(/\p{M}/gu,"").toLocaleLowerCase("en-US").replace(/[^\p{L}\p{N}]+/gu," ").trim();
+@@ -14,7 +16,11 @@ const unique=[...new Map([...brands,...food.brands].map(b=>[b.slug,b])).values()
+ // A reviewed typed parent is not printed-label calibration. Keep these
+ // promoted hobby makers out of printed proposals until separate proof.
+ const typedOnlyCatalogNameSlugs=new Set(["the-ordinary","ironmaster","bissell","creality","anycubic","elegoo","original-prusa","roland","korg","fender","ibanez","trek","canyon","fluke","gladiator","akro-mils"]);
+-const choices=unique.filter(brand=>!typedOnlyCatalogNameSlugs.has(brand.slug)).map(brand=>({brand,forms:[clean(brand.name),...(brand.slug==="red-bull"?["redbull"]:brand.slug==="ski-doo"?["skidoo"]:brand.slug==="ll-bean"?["ll bean","llbean"]:[])].filter(v=>v.replace(/ /g,"").length>=3)}));
++const workshopStoragePrintedForms:Readonly<Record<string,readonly string[]>>=Object.freeze({
++ "gladiator":["gladiator garageworks","gladiator garage works"],
++ "akro-mils":["akro mils","akromils"],
++});
++const choices=unique.filter(brand=>!typedOnlyCatalogNameSlugs.has(brand.slug)||(LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW&&Object.hasOwn(workshopStoragePrintedForms,brand.slug))).map(brand=>({brand,forms:LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW&&Object.hasOwn(workshopStoragePrintedForms,brand.slug)?workshopStoragePrintedForms[brand.slug]:[clean(brand.name),...(brand.slug==="red-bull"?["redbull"]:brand.slug==="ski-doo"?["skidoo"]:brand.slug==="ll-bean"?["ll bean","llbean"]:[])].filter(v=>v.replace(/ /g,"").length>=3)}));
+ const contains=(line:string,phrase:string)=>(" "+line+" ").includes(" "+phrase+" ");
+ // Stanley drinkware and STANLEY Tools are separate catalog scopes. A bare
+ // printed name cannot identify which maker; only a complete explicit
+diff --git a/lib/localWebLabelSuggestion.ts b/lib/localWebLabelSuggestion.ts
+index 8421486a..9691e693 100644
+--- a/lib/localWebLabelSuggestion.ts
++++ b/lib/localWebLabelSuggestion.ts
+@@ -58,7 +58,7 @@ export const normalizePrintedLabel = (value: string) => value.normalize("NFKD").
+   .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+ const normalized=normalizePrintedLabel;
+ const allowedNames = new Set(["red bull", "redbull", "sony", "canon"]);
+-const allReviewedBrandNames=[...starterBrands,...foodDrinkCatalog.brands].filter(row=>!isOrdinaryCyclingMakerWord(row.slug)&&row.slug!=="the-ordinary");
++const allReviewedBrandNames=[...starterBrands,...foodDrinkCatalog.brands].filter(row=>!isOrdinaryCyclingMakerWord(row.slug)&&!["the-ordinary","gladiator","akro-mils"].includes(row.slug));
+ const competing = new Set(allReviewedBrandNames.flatMap((row) => [normalized(row.name),...(row.slug==="ski-doo"?["skidoo"]:[])])
+   .filter((name) => name && !allowedNames.has(name)));
+ 
+diff --git a/scripts/test-browser-workshop-storage-printed-maker.mjs b/scripts/test-browser-workshop-storage-printed-maker.mjs
+new file mode 100644
+index 00000000..60a793e5
+--- /dev/null
++++ b/scripts/test-browser-workshop-storage-printed-maker.mjs
+@@ -0,0 +1,72 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {createServer} from "node:http";
++import {once} from "node:events";
++import {readFileSync} from "node:fs";
++import {chromium,webkit} from "playwright-core";
++import ts from "typescript";
++import {reviewedManufacturerModelText} from "../lib/reviewedManufacturerModelText.ts";
++import {localKnownPrintedBrand,localCompetingPrintedBrands,observedCompleteReviewedMakerSlugs} from "../lib/localKnownPrintedBrand.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {assertLocalLabelFixtureAssets} from "./fixtures/local-label-asset-preflight.mjs";
++import {fileURLToPath} from "node:url";
++const root=new URL("../",import.meta.url),assets=new URL("public/penchant-local-label-v1/",root);
++const allowed=new Set(["recognize-worker.js","tesseract.min.js","worker.min.js","tesseract-core-lstm.wasm.js","tesseract-core-simd-lstm.wasm.js","eng.traineddata.gz"]);
++test("actual isolated local OCR tests explicit complete workshop manufacturer names only",{timeout:90000},async()=>{
++ assertLocalLabelFixtureAssets(fileURLToPath(root));
++ const adapter=ts.transpileModule(readFileSync(new URL("lib/readLocalWebLabel.ts",root),"utf8"),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
++ const unexpected=[],requests=[];
++ const server=createServer((req,res)=>{
++  const u=new URL(req.url,"http://127.0.0.1"),path=u.pathname;requests.push([req.method,path]);
++  res.setHeader("Content-Security-Policy","default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'");
++  if(req.method!=="GET"||u.search){unexpected.push("unexpected-method-or-query");return res.writeHead(404).end();}
++  if(path==="/"||path==="/favicon.ico"){res.setHeader("Content-Type","text/html");return res.end("<!doctype html><title>Fictional local maker fixture</title>");}
++  if(path==="/adapter.js"){res.setHeader("Content-Type","text/javascript");return res.end(adapter);}
++  const name=path.replace(/^\/penchant-local-label-v1\//,"");if(!path.startsWith("/penchant-local-label-v1/")||!allowed.has(name)){unexpected.push("unexpected-path");return res.writeHead(404).end();}
++  res.setHeader("Content-Type",name.endsWith(".gz")?"application/octet-stream":"text/javascript");res.end(readFileSync(new URL(name,assets)));
++ });
++ server.listen(0,"127.0.0.1");await once(server,"listening");const origin="http://127.0.0.1:"+server.address().port;let browser;
++ try{
++  const executablePath=process.env.PENCHANT_LOCAL_LABEL_WEBKIT_PATH;
++  browser=executablePath?await webkit.launch({executablePath,headless:true}):await chromium.launch({executablePath:process.env.PENCHANT_CHROMIUM_PATH||undefined,args:["--no-sandbox","--disable-background-networking","--host-resolver-rules=MAP * ~NOTFOUND,EXCLUDE 127.0.0.1"]});
++  const ctx=await browser.newContext();await ctx.route("**/*",r=>r.request().url().startsWith(origin+"/")&&r.request().method()==="GET"?r.continue():(unexpected.push("external-or-non-get"),r.abort()));
++  const page=await ctx.newPage();await page.goto(origin);
++  assert.ok(!requests.some(([,p])=>p.startsWith("/penchant-local-label-v1/")));
++  const confirmed=new Set();let positive=0,negative=0;
++  assert.equal(process.env.EXPO_PUBLIC_PENCHANT_LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW,"1");
++  for(const entry of [
++   {lines:["AKRO-MILS"],font:146,key:"akro-mils",name:"Akro-Mils"},
++   {lines:["AKRO MILS","30210"],font:136,key:"akro-mils",name:"Akro-Mils"},
++   {lines:["GLADIATOR GARAGEWORKS"],font:132,key:"gladiator",name:"Gladiator"},
++   {lines:["GLADIATOR GARAGE WORKS","WORKBENCH"],font:126,key:"gladiator",name:"Gladiator"},
++   {lines:["GLADIATOR"],font:146,key:null,nonVeto:true},
++   {lines:["GLADIATOR","WORKBENCH"],font:146,key:null,nonVeto:true},
++   {lines:["AKRO"],font:146,key:null},
++   {lines:["30210"],font:146,key:null},
++   {lines:["ESD BIN 30210"],font:136,key:null},
++   {lines:["AKROBINS","30210"],font:136,key:null},
++   {lines:["AKRO MILS","GLADIATOR GARAGEWORKS"],font:126,key:null,competing:true},
++  ]){
++   const result=await page.evaluate(async ({lines,font})=>{
++    const {readLocalWebLabel}=await import("/adapter.js");
++    const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";
++    lines.forEach((label,i)=>{let size=font;g.font="bold "+size+"px Arial";while(g.measureText(label).width>1590){size-=4;g.font="bold "+size+"px Arial";}g.fillText(label,850,210+i*150);});
++    const photo=await new Promise(resolve=>c.toBlob(resolve,"image/png"));return readLocalWebLabel(photo,new AbortController().signal);
++   },entry);
++   assert.equal(result.state,"read");const pick=localKnownPrintedBrand(result.labels);
++   console.log(JSON.stringify({synthetic:entry.lines,lines:result.labels,matched:pick?.slug??null}));
++   if(entry.key===null){negative++;assert.equal(pick,null,JSON.stringify(result.labels));}
++   else {positive++;if(pick){assert.deepEqual(pick,{id:null,slug:entry.key,name:entry.name});confirmed.add(pick.slug);}}
++   if(entry.nonVeto)assert.ok(!observedCompleteReviewedMakerSlugs(result.labels).includes("gladiator"));
++   if(entry.competing){
++    const names=observedCompleteReviewedMakerSlugs(result.labels);
++    assert.ok(names.includes("akro-mils")&&names.includes("gladiator"),"both distinctive complete names actually observed");
++    const choices=localCompetingPrintedBrands(result.labels);if(choices.length)assert.deepEqual(new Set(choices.map(x=>x.slug)),new Set(["akro-mils","gladiator"]));
++   }
++   assert.equal(reviewedManufacturerModelText(result.labels),null);
++   assert.equal(localAutomaticLabelPick(result.labels),null);
++  }
++  assert.deepEqual(confirmed,new Set(["akro-mils","gladiator"]),"at least one complete synthetic label per manufacturer must be recognized; no relaxed threshold");console.log(JSON.stringify({confirmedManualMakers:[...confirmed],positiveFixtures:positive,negativeFixtures:negative,physicalDeviceTested:false}));
++  assert.deepEqual(unexpected,[]);assert.ok(requests.every(([m])=>m==="GET"));
++ }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
++});
+diff --git a/scripts/test-reviewed-workshop-storage-parents.mjs b/scripts/test-reviewed-workshop-storage-parents.mjs
+index 4d55ae5e..eec8b5ec 100644
+--- a/scripts/test-reviewed-workshop-storage-parents.mjs
++++ b/scripts/test-reviewed-workshop-storage-parents.mjs
+@@ -1,5 +1,6 @@
+ import {test} from "node:test";
+ import assert from "node:assert/strict";
++import {spawnSync} from "node:child_process";
+ import gladiator from "../catalog-data/automotive/gladiator.json" with {type:"json"};
+ import akro from "../catalog-data/automotive/akro-mils.json" with {type:"json"};
+ import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
+@@ -73,3 +74,42 @@ test("unvalidated new maker text stays typed only, generic Gladiator does not ve
+  assert.equal(localKnownPrintedBrand([line("RED BULL"),line("GLADIATOR")])?.slug,"red-bull");
+  assert.deepEqual(observedCompleteReviewedMakerSlugs([line("RED BULL"),line("GLADIATOR")]),["red-bull"]);
+ });
++
++
++test("explicit storage maker recognition flag supports complete names only; no bin or workbench identity",()=>{
++ const code=`import assert from "node:assert/strict";
++import {spawnSync} from "node:child_process";
++ import {localKnownPrintedBrand,observedCompleteReviewedMakerSlugs,localCompetingPrintedBrands,hasWeakReviewedPrintedMaker,LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW} from "./lib/localKnownPrintedBrand.ts";
++ import {localAutomaticLabelPick,localWebLabelSuggestion} from "./lib/localWebLabelSuggestion.ts";
++ import {reviewNativeVisionPhoto} from "./lib/nativeVisionLabelPolicy.ts";
++ const enabled=LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW;
++ const l=(text,confidence=.99)=>({text,confidence});
++ const good=[["AKRO-MILS","akro-mils","Akro-Mils"],["AKRO MILS","akro-mils","Akro-Mils"],["AKROMILS","akro-mils","Akro-Mils"],["GLADIATOR GARAGEWORKS","gladiator","Gladiator"],["GLADIATOR GARAGE WORKS","gladiator","Gladiator"]];
++ for(const [print,slug,name] of good){
++  const lines=[l(print)];
++  assert.deepEqual(localKnownPrintedBrand(lines),enabled?{id:null,slug,name}:null);
++  assert.equal(localKnownPrintedBrand([l(print,.939)]),null);
++  assert.equal(localAutomaticLabelPick([...lines,l("30210")]),null);
++  assert.equal(localWebLabelSuggestion([...lines,l("30210")]),null);
++  assert.deepEqual(localKnownPrintedBrand([...lines,l("RED BULL")]),enabled?null:{id:null,slug:"red-bull",name:"Red Bull"});
++  if(enabled){
++   assert.deepEqual(observedCompleteReviewedMakerSlugs(lines),[slug]);
++   assert.equal(hasWeakReviewedPrintedMaker([l(print,.90)],true),true);
++   const photo={uri:"file:///cache/synthetic.png",width:1200,height:900,fileSize:1024};
++   const receipt=await reviewNativeVisionPhoto({photo,signal:new AbortController().signal,stillCurrent:()=>true,read:async()=>({labels:[...lines,l("30210")]}),automatic:true,autoFill:true,allowKnownBrandReview:true});
++   assert.deepEqual(receipt,{state:"empty",knownBrand:{id:null,slug,name}});
++  }else assert.deepEqual(observedCompleteReviewedMakerSlugs(lines),[]);
++ }
++ for(const text of ["GLADIATOR","GARAGEWORKS","AKRO","MILS","30210","AKROBINS","ESD BIN 30210","GLADIATOR WORKBENCH","AKRO MILS 30210"]){
++  assert.equal(localKnownPrintedBrand([l(text)]),null);assert.equal(localAutomaticLabelPick([l(text)]),null);
++ }
++ assert.equal(localKnownPrintedBrand([l("RED BULL"),l("GLADIATOR")])?.slug,"red-bull");
++ assert.equal(localAutomaticLabelPick([l("RED BULL ENERGY DRINK"),l("GLADIATOR")])?.product.key,"red-bull-energy-drink");
++ if(enabled){const mixed=[l("AKRO-MILS"),l("GLADIATOR GARAGEWORKS")];assert.equal(localKnownPrintedBrand(mixed),null);assert.deepEqual(new Set(localCompetingPrintedBrands(mixed).map(x=>x.slug)),new Set(["akro-mils","gladiator"]));}
++ console.log(JSON.stringify({enabled,physicalDeviceTested:false}));
++ `;
++ for(const flag of ["0","1"]){
++  const result=spawnSync(process.execPath,["--experimental-strip-types","--input-type=module","-e",code],{encoding:"utf8",env:{PATH:process.env.PATH??"",EXPO_PUBLIC_PENCHANT_LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW:flag,EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}});
++  assert.equal(result.status,0,result.stderr);assert.deepEqual(JSON.parse(result.stdout),{enabled:flag==="1",physicalDeviceTested:false});
++ }
++});

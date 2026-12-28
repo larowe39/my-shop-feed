@@ -1,0 +1,33 @@
+{
+  "sourceCommit": "4b846d8dd82bc6b57c9de00de7f5ce2a963958d9",
+  "baseSource": "65708a912ba930994812eed1d23210c68fdbe5f6",
+  "baseOverlaySha256": "d8a1a6e6c5cd10d6c4bf6ac8dc7c1a5c9d0d2aea9c7546fa1ec78835d88a2e81",
+  "patchSha256": "9461458a6e591b0ea10accc623b9e52a10ea668e64974a3d97ab3943153d84dd",
+  "files": [
+    {
+      "path": "docs/reviewed-workshop-storage-parents.md",
+      "beforeSha256": "0920827dddc84e37d8dd0008d8fa9c095706ed5bf3379a55750326f5efa62f7c",
+      "afterSha256": "74857571859de282901bcf9dd95c7840d48a41dcd9a86409104fea3da9c5ff13"
+    },
+    {
+      "path": "lib/localKnownPrintedBrand.ts",
+      "beforeSha256": "76a9195615ca33d2181c5170ee7740e1ad7c2b05c224349915e2c35afa9fa2e8",
+      "afterSha256": "c2c487e9dc0d69632b091c7762c96421161a400a1672c37793c028d031b06bb1"
+    },
+    {
+      "path": "lib/localWebLabelSuggestion.ts",
+      "beforeSha256": "7c8e370711cd27f83a2bf48a7dbf407ab0f15db3e0b6f6fe776eec8616fc2ceb",
+      "afterSha256": "db68b7825dc14cb37fa2be3457492570f03385c41818da8d67f6aa56ef8f8778"
+    },
+    {
+      "path": "scripts/test-browser-workshop-storage-printed-maker.mjs",
+      "beforeSha256": null,
+      "afterSha256": "ae642bc92aeef786d3113343232c0677e45352018ed24006ae37a1c8becc8b4d"
+    },
+    {
+      "path": "scripts/test-reviewed-workshop-storage-parents.mjs",
+      "beforeSha256": "c329876ce073a6754e7228dd4a4f474bc40936f3a12a3cb90696c50e763d6afd",
+      "afterSha256": "0f2ef2f61cb8a769bbad3708a3b0f992f177e6d9d232b75708f22107bc9f8669"
+    }
+  ]
+}
