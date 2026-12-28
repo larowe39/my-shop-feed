@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 343,
+    "name": "Verify eleven named Barbour color-specific optional references",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/barbour-optional-color-reference\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"049e4f0b901ddd6f151bf86e50610422e53d2130\" and m[\"baseSource\"]==\"ea6932298e858b0c4c3cd2cac4eec3188f4487ea\"\nassert m[\"baseOverlaySha256\"]==\"08a2f6847aca34e28c7e92bab95bcf1c3df7675d70c907fab5ae707e38b14547\"\nassert len(m[\"files\"])==16 and sha(patch)==m[\"patchSha256\"]==\"b2ff95df8488f52244400d60c8e5a87040b5311b1fe4d5f9b3916d870535c955\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact eleven named Barbour color-specific optional references overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "46b1e7ef32a14207547252a584c86dbb2e692028c5022e3d5d60e743e1b058f1"
+  }
+]

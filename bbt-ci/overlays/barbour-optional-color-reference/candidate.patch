@@ -1,0 +1,519 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index ad55fe9c..661bf3de 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -1,5 +1,5 @@
+ import {REVIEWED_STARTER_CLOTHING_DETAILS,reviewedStarterClothingDetails,currentClothingDraft,clothingDetailsOfferLabel,createStarterClothingChoiceFence} from "../../lib/reviewedFashionStarterDetails";
+-import {OFFICIAL_PRODUCT_SOURCE,officialProductSource,reviewedCarharttDetroitParentSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedGamingParentSource,reviewedPrinterParentSource,reviewedPianoParentSource,reviewedGuitarParentSource,reviewedMirrorlessParentSource,reviewedActionCameraParentSource,reviewedWorkshopStorageParentSource,reviewedCyclingParentSource,reviewedTentParentSource,reviewedSourceWarningNeeded,nextAcceptedOfficialSource,createOfficialSourceChoiceFence} from "../../lib/officialProductSource";
++import {OFFICIAL_PRODUCT_SOURCE,officialProductSource,reviewedCarharttDetroitParentSource,reviewedBarbourColorParentSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedGamingParentSource,reviewedPrinterParentSource,reviewedPianoParentSource,reviewedGuitarParentSource,reviewedMirrorlessParentSource,reviewedActionCameraParentSource,reviewedWorkshopStorageParentSource,reviewedCyclingParentSource,reviewedTentParentSource,reviewedSourceWarningNeeded,nextAcceptedOfficialSource,createOfficialSourceChoiceFence} from "../../lib/officialProductSource";
+ import {LEDGER_UPLOAD_DIAGNOSTIC,formatStagingUploadDetails,type SafeStagingUploadDetails} from "../../lib/uploadDiagnosticLedger";
+ import { useAppearanceStyles } from "../../hooks/PenchantAppearance";
+ import {PRINTED_EXACT_CATALOG_REVIEW} from "../../lib/printedExactCatalogReview";
+@@ -2061,6 +2061,8 @@ function SignedInUpload() {
+                 </Text>}
+                 {officialSource&&reviewedCarharttDetroitParentSource(officialSource)&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official jacket style page only. The maker may show a default color or size; your photo does not establish either.</Text>}
++                {officialSource&&reviewedBarbourColorParentSource(officialSource)&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
++                  <Text style={themedText(styles.captionHint)}>Official page for the selected garment and color. Choose the correct size and fit yourself.</Text>}
+                 {officialSource&&(reviewedLLBeanParentSource(officialSource)||reviewedREICoopParentSource(officialSource))&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official garment style page only. The maker may show a default color or size; your photo does not establish either.</Text>}
+                 {officialSource&&reviewedGamingParentSource(officialSource)&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+diff --git a/docs/private-barbour-color-reference-review.md b/docs/private-barbour-color-reference-review.md
+new file mode 100644
+index 00000000..ee1f1ed0
+--- /dev/null
++++ b/docs/private-barbour-color-reference-review.md
+@@ -0,0 +1,5 @@
++# Private candidate: optional Barbour garment and color reference
++
++Eleven existing exact catalog garment/color parents have a reviewed official US maker page. The separate default-off review requires the existing creator-chosen optional source flag. Only the exact selected parent is offered, never the generic style, inferred size, fit, stock, price, purchase intent or canonical catalog ID. The creator must choose a source and may choose to replace a previous source after selecting a different parent. Viewer presentation is an optional reference; an intercepted test open or internal event attempt does not establish a retailer visit, transaction, or billable referral.
++
++Verification is isolated from hosted accounts and storage. Browser suites use synthetic photos and accounts, including both enabled and disabled modes. Native mapped source evidence is not physical-device validation; separately authorized device trials remain outstanding.
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index 78265d94..89481f7f 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -9,6 +9,8 @@ export function officialProductSourceEnabled(flag?:string,backend?:string,key?:s
+ export const OFFICIAL_PRODUCT_SOURCE=officialProductSourceEnabled(process.env.EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE,process.env.EXPO_PUBLIC_SUPABASE_URL,process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY);
+ // Separate default-off exact single-article Wiha source proposal. No link is prefilled.
+ export const WIHA_OFFICIAL_SOURCE_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_WIHA_OFFICIAL_SOURCE_REVIEW==="1";
++// Exact named garment/color page; no size or variant inference.
++export const BARBOUR_OFFICIAL_SOURCE_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_BARBOUR_OFFICIAL_SOURCE_REVIEW==="1";
+ type Row=(typeof rows)[number];
+ // Independently reviewed parent-only manufacturer paths; not an inferred URL.
+ const foodPages:Readonly<Record<string,readonly [string,string]>>=Object.freeze({
+@@ -649,6 +651,23 @@ const reviewedSocketSetPaths:Readonly<Record<string,readonly [string,string,stri
+   "wera-05003755001":["05003755001","www.wera.de","/en/tools/8100-sa-all-in-zyklop-speed-ratchet-set-1-4-drive-with-holding-function-metric"],
+   "wera-05160785001":["05160785001","www.wera.de","/en/tools/8100-sa-sc-2-zyklop-speed-ratchet-set-1-4-drive-and-1-2-drive-metric"],
+ });
++const reviewedBarbourColorParentPaths:Readonly<Record<string,string>>=Object.freeze({
++  "barbour-mens-eastdale-waxed-mac-mwx2578ny92":"/us/eastdale-waxed-mac-MWX2578NY92.html",
++  "barbour-mens-hogside-tartan-shirt-msh5048tn63":"/us/hogside-tartan-regular-long-sleeved-shirt-MSH5048TN63.html",
++  "barbour-mens-moleskin-tailored-trousers-mtr0738gn13":"/us/moleskin-tailored-trousers-MTR0738GN13.html",
++  "barbour-womens-beadnell-waxed-jacket-lwx0667sg91":"/us/beadnell%C2%AE-waxed-jacket-LWX0667SG91.html",
++  "barbour-womens-suzie-denim-shirt-lsh1799in53":"/us/suzie-denim-shirt-LSH1799IN53.html",
++  "barbour-womens-darwen-tartan-trousers-ltr0434tn91":"/us/darwen-tartan-straight-leg-trousers-LTR0434TN91.html",
++  "barbour-mens-classic-bedale-waxed-jacket-mwx0010ol71":"/us/classic-bedale%C2%AE-waxed-jacket-MWX0010OL71.html",
++  "barbour-mens-classic-beaufort-waxed-jacket-mwx0002ol71":"/us/classic-beaufort%C2%AE-waxed-jacket-MWX0002OL71.html",
++  "barbour-mens-ashby-waxed-jacket-mwx0339ol71":"/us/ashby-waxed-jacket-MWX0339OL71.html",
++  "barbour-womens-classic-beadnell-waxed-jacket-lwx0668ol71":"/us/classic-beadnell%C2%AE-waxed-jacket-LWX0668OL71.html",
++  "barbour-womens-icons-modern-liddesdale-quilted-jacket-lqu1852bk91":"/us/icons-modern-liddesdale-quilted-jacket-LQU1852BK91.html",
++});
++export function reviewedBarbourColorParentSource(url:string):boolean{
++ return Object.values(reviewedBarbourColorParentPaths).some(path=>url==="https://www.barbour.com"+path);
++}
++
+ const reviewedWihaArticlePaths:Readonly<Record<string,readonly [string,string]>>=Object.freeze({
+   "wiha-32618":["32618","/products/soft-grip-long-nose-pliers-6-3"],
+   "wiha-32621":["32621","/products/soft-grip-long-nose-pliers-8"],
+@@ -745,6 +764,7 @@ function verifiedUrl(row:Row):string|null{
+  // Existing reviewed garment sources are direct pages, not color/size
+  // variants, resale listings, search results or generic category pages.
+  if(row.category==="fashion"){
++   if(row.brand==="barbour")return row.model===null&&host==="www.barbour.com"&&reviewedBarbourColorParentPaths[row.key]===url.pathname?row.url:null;
+    if(row.model===null&&row.brand==="rei-co-op"&&host==="www.rei.com"&&reiCoopParentPages[row.key]===url.href)return row.url;
+    if(row.model===null&&row.brand==="ll-bean"&&host==="www.llbean.com"&&llbeanParentPaths[row.key]===url.pathname)return row.url;
+    if(row.brand==="arcteryx"&&host==="arcteryx.com"&&/^\/us\/en\/shop\/(mens|womens)\/[a-z0-9-]+-\d{4}$/.test(path))return row.url;
+@@ -853,6 +873,7 @@ function verifiedUrl(row:Row):string|null{
+ export function officialProductSource(brand:UploadBrand|null,product:UploadProduct|null){
+  if(!brand||!product||product.barcodeVariant)return null;
+  if(brand.slug==="wiha"&&(!WIHA_OFFICIAL_SOURCE_REVIEW||brand.id!==null||product.id!==null))return null;
++ if(brand.slug==="barbour"&&(!BARBOUR_OFFICIAL_SOURCE_REVIEW||brand.id!==null||product.id!==null))return null;
+  if(["fujifilm","sigma","tamron","keychron","razer","logitech","gopro","insta360","gladiator","akro-mils"].includes(brand.slug)&&product.id!==null)return null;
+  if(["red-wing","vans","timbuk2","peak-design","nomatic","tom-bihn","waterfield-designs","owala","steelcase","all-clad","lodge-cast-iron","baratza","cuisinart","hario","bialetti","hydro-flask","nalgene","keurig","shark","bissell","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","tekton","gearwrench","wera","fluke","klein-tools","rep-fitness","rogue-fitness","powerblock","ironmaster","bowers-wilkins","klipsch","bang-olufsen","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","minn-kota","lowrance","citizen","tissot","the-ordinary","jo-malone","le-labo","ll-bean","rei-co-op","nintendo","microsoft","valve","creality","anycubic","elegoo","original-prusa","roland","korg","fender","ibanez","canyon","trek","coleman","msr"].includes(brand.slug)&&product.id!==null)return null;
+  const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index cdc0d638..86ee4179 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -4552,5 +4552,104 @@
+     "model": "32956",
+     "category": "automotive",
+     "url": "https://www.wihatools.com/products/insulated-industrial-push-button-water-pump-pliers-10-inch"
++  },
++  {
++    "brand": "barbour",
++    "brandName": "Barbour",
++    "key": "barbour-mens-eastdale-waxed-mac-mwx2578ny92",
++    "name": "Men’s Eastdale Waxed Mac (Navy)",
++    "model": null,
++    "category": "fashion",
++    "url": "https://www.barbour.com/us/eastdale-waxed-mac-MWX2578NY92.html"
++  },
++  {
++    "brand": "barbour",
++    "brandName": "Barbour",
++    "key": "barbour-mens-hogside-tartan-shirt-msh5048tn63",
++    "name": "Men’s Hogside Tartan Regular Long-Sleeved Shirt (Autumn Dress)",
++    "model": null,
++    "category": "fashion",
++    "url": "https://www.barbour.com/us/hogside-tartan-regular-long-sleeved-shirt-MSH5048TN63.html"
++  },
++  {
++    "brand": "barbour",
++    "brandName": "Barbour",
++    "key": "barbour-mens-moleskin-tailored-trousers-mtr0738gn13",
++    "name": "Men’s Moleskin Tailored Trousers (Sage)",
++    "model": null,
++    "category": "fashion",
++    "url": "https://www.barbour.com/us/moleskin-tailored-trousers-MTR0738GN13.html"
++  },
++  {
++    "brand": "barbour",
++    "brandName": "Barbour",
++    "key": "barbour-womens-beadnell-waxed-jacket-lwx0667sg91",
++    "name": "Women’s Beadnell Waxed Jacket (Sage)",
++    "model": null,
++    "category": "fashion",
++    "url": "https://www.barbour.com/us/beadnell%C2%AE-waxed-jacket-LWX0667SG91.html"
++  },
++  {
++    "brand": "barbour",
++    "brandName": "Barbour",
++    "key": "barbour-womens-suzie-denim-shirt-lsh1799in53",
++    "name": "Women’s Suzie Denim Shirt (Mid Blue)",
++    "model": null,
++    "category": "fashion",
++    "url": "https://www.barbour.com/us/suzie-denim-shirt-LSH1799IN53.html"
++  },
++  {
++    "brand": "barbour",
++    "brandName": "Barbour",
++    "key": "barbour-womens-darwen-tartan-trousers-ltr0434tn91",
++    "name": "Women’s Darwen Tartan Straight-Leg Trousers (Muted Tartan)",
++    "model": null,
++    "category": "fashion",
++    "url": "https://www.barbour.com/us/darwen-tartan-straight-leg-trousers-LTR0434TN91.html"
++  },
++  {
++    "brand": "barbour",
++    "brandName": "Barbour",
++    "key": "barbour-mens-classic-bedale-waxed-jacket-mwx0010ol71",
++    "name": "Men’s Classic Bedale Waxed Jacket (Olive)",
++    "model": null,
++    "category": "fashion",
++    "url": "https://www.barbour.com/us/classic-bedale%C2%AE-waxed-jacket-MWX0010OL71.html"
++  },
++  {
++    "brand": "barbour",
++    "brandName": "Barbour",
++    "key": "barbour-mens-classic-beaufort-waxed-jacket-mwx0002ol71",
++    "name": "Men’s Classic Beaufort Waxed Jacket (Olive)",
++    "model": null,
++    "category": "fashion",
++    "url": "https://www.barbour.com/us/classic-beaufort%C2%AE-waxed-jacket-MWX0002OL71.html"
++  },
++  {
++    "brand": "barbour",
++    "brandName": "Barbour",
++    "key": "barbour-mens-ashby-waxed-jacket-mwx0339ol71",
++    "name": "Men’s Ashby Waxed Jacket (Olive)",
++    "model": null,
++    "category": "fashion",
++    "url": "https://www.barbour.com/us/ashby-waxed-jacket-MWX0339OL71.html"
++  },
++  {
++    "brand": "barbour",
++    "brandName": "Barbour",
++    "key": "barbour-womens-classic-beadnell-waxed-jacket-lwx0668ol71",
++    "name": "Women’s Classic Beadnell Waxed Jacket (Olive)",
++    "model": null,
++    "category": "fashion",
++    "url": "https://www.barbour.com/us/classic-beadnell%C2%AE-waxed-jacket-LWX0668OL71.html"
++  },
++  {
++    "brand": "barbour",
++    "brandName": "Barbour",
++    "key": "barbour-womens-icons-modern-liddesdale-quilted-jacket-lqu1852bk91",
++    "name": "Women’s Icons Modern Liddesdale Quilted Jacket (Black/Classic)",
++    "model": null,
++    "category": "fashion",
++    "url": "https://www.barbour.com/us/icons-modern-liddesdale-quilted-jacket-LQU1852BK91.html"
+   }
+ ]
+diff --git a/scripts/assess-pilot-flag-plan.mjs b/scripts/assess-pilot-flag-plan.mjs
+index 38447ac1..88f94918 100644
+--- a/scripts/assess-pilot-flag-plan.mjs
++++ b/scripts/assess-pilot-flag-plan.mjs
+@@ -160,6 +160,7 @@ export const featurePlan=Object.freeze({
+   iphoneSizeCopy:{flags:[...composer,f("NATIVE_SMALLER_POST_JPEG")],platforms:["ios"],meta:["staging_photo_upload_metadata_ready"],
+     check:"Real iPhone known size refusal, safe smaller JPEG and restore, original/caption/tag safe; no automatic retry or generic 400 cause claim."},
+   officialProductReference:{flags:[...composer,f("OFFICIAL_PRODUCT_SOURCE")],platforms:["web","ios"],check:"Exact reviewed direct manufacturer page only by creator choice; no inferred link, replacement of manual source, navigation, tracking, price or canonical ID."},
++  barbourColorReference:{flags:[...composer,f("OFFICIAL_PRODUCT_SOURCE"),f("BARBOUR_OFFICIAL_SOURCE_REVIEW")],platforms:["web","ios"],meta:["creator_product_label_metadata_ready"],check:"Creator explicitly selects a reviewed Barbour garment and color, opts into the exact page, and separately replaces stale source after changing the tag. No size, fit, stock, price or purchase claim."},
+   foodDrinkStarter:{flags:composer,check:"Opt-in Red Bull, Monster, CELSIUS maker-scoped suggestions, default off; do not link a starter product or imply an actual catalog import."},
+   storageReceiptCapture:{flags:[...composer,f("STAGING_STORAGE_RECEIPT_CAPTURE")],meta:["staging_photo_upload_metadata_ready"],check:"Exact selected Staging upload response only, preserve bounded modern documented code when SDK drops it; no raw body or unrelated request. No automatic action."},
+   ledgerTypedCatalogGap:{flags:[...composer,"EXPO_PUBLIC_ENABLE_LEDGER",f("LEDGER_RECOGNITION_DIAGNOSTIC")],meta:["private_ledger_owner_policy_verified"],check:"Signed-in Staging only: completed zero-suggestion typed brand/product check offers fixed optional private diagnostic, no raw terms, photo or caption. Incomplete/limited lookup remains retry, no automatic feedback."},
+diff --git a/scripts/assess-private-pilot-evidence.mjs b/scripts/assess-private-pilot-evidence.mjs
+index c1611b53..6b0f2904 100644
+--- a/scripts/assess-private-pilot-evidence.mjs
++++ b/scripts/assess-private-pilot-evidence.mjs
+@@ -63,6 +63,7 @@ export const reviewProfiles=Object.freeze({
+   reviewedMitutoyoPrecision:{features:["creatorManufacturerModel","creatorTaggedWorkshop","officialProductReference"],groups:[],suites:["manufacturerMitutoyoModelCreatorViewerOn","manufacturerMitutoyoModelCreatorViewerOff"],nativeSources:["app/(tabs)/upload.tsx","components/TaggedUploadFields.tsx","lib/uploadCatalog.ts","lib/officialProductSource.ts","app/category/[category].tsx","lib/creatorTaggedFitnessBrowse.ts","app/[id].tsx","lib/storeLink.ts"],device:["physicalMitutoyoExactManualModel","physicalMitutoyoIncompleteSetAbstains","physicalMitutoyoCreatorWallAndSave","physicalMitutoyoSeriesLinkNotInferred"],nativeDevice:["nativeVisionSwiftCompiledAndLinked","nativeVisionModuleInstalled"]},
+   reviewedKnipexPliers:{features:["creatorTaggedWorkshop","officialProductReference"],groups:[],suites:["reviewedKnipexPliersCreatorViewerJourney","reviewedKnipexPliersSourceOff"],nativeSources:["app/(tabs)/upload.tsx","components/TaggedUploadFields.tsx","lib/uploadCatalog.ts","lib/officialProductSource.ts","app/category/[category].tsx","lib/creatorTaggedFitnessBrowse.ts","app/[id].tsx","lib/storeLink.ts"],device:["physicalKnipexMakerSourceExplicit","physicalKnipexCreatorPliersWall"]},
+   reviewedCarharttDetroitSource:{features:["reviewedStarterClothing","officialProductReference"],groups:[],suites:["reviewedCarharttDetroitSourceOn","reviewedCarharttDetroitSourceOff"],nativeSources:["app/(tabs)/upload.tsx","components/CreatorFashionDetailsFields.tsx","lib/reviewedFashionStarterDetails.ts","lib/creatorFashionDetails.ts","app/category/[category].tsx","lib/uploadCatalog.ts","lib/officialProductSource.ts","app/[id].tsx","lib/storeLink.ts"],device:["physicalCarharttParentSourceExplicit","physicalCarharttParentSourceStaleReplacement","physicalCarharttViewerExactOpen","physicalCarharttSourceOff"]},
++  reviewedBarbourColorSource:{features:["reviewedStarterClothing","officialProductReference","barbourColorReference"],groups:[],suites:["reviewedBarbourColorSourceOn","reviewedBarbourColorSourceOff","webkitBarbourColorSourceOn","webkitBarbourColorSourceOff"],nativeSources:["app/(tabs)/upload.tsx","lib/officialProductSource.ts","lib/uploadCatalog.ts","app/[id].tsx","lib/storeLink.ts"],device:["physicalBarbourExactGarmentColorSource","physicalBarbourExplicitReplacement","physicalBarbourViewerSourceAndOff"]},
+   authSignupResponse:{features:["accountGate"],groups:[],suites:["accountAuthFeedbackRecoversToSignIn","buyerSignupConfirmation","buyerSignupImmediateSession"],nativeSources:["app/sign-in.tsx","hooks/AuthContext.tsx","lib/authAttemptFeedback.ts","lib/supabase.ts","lib/browserAuthAttemptDeadline.ts"],device:["physicalAuthSignupConfirmation","physicalAuthSignupRetry"]},
+   coldAccountRedBullJourney:{features:["accountGate","coldStaticAccountReturn","creatorTaggedEnergy"],groups:[],suites:["coldAccountRedBullCreatorViewer"],nativeSources:[],device:["physicalColdStaticAccountReturn","physicalStalledAccountCheck","physicalCreatorTaggedEnergyBrowse"]},
+   accountCheckNotice:{features:["accountGate"],groups:[],suites:["accountCheckNoticeReload","accountCheckNoticeNatural"],nativeSources:["app/_layout.tsx","lib/accountCheckNotice.ts","hooks/AuthContext.tsx"],device:["physicalStalledAccountCheck","physicalAccountCheckAfterRestart"]},
+@@ -1070,6 +1071,9 @@ const deviceInstructions=Object.freeze({
+   ownerEditedAndReopened:"Edit the owner's confirmed photo caption and reopen without creating a duplicate post.",
+   separateViewerSawExactEditedPhoto:"Use a separate authorized Staging viewer to discover that exact approved updated photo.",
+   publishFailureRecoveryObserved:"Use an approved disposable failure/recovery scenario; verify the draft remains and a lost receipt does not trigger an automatic repost.",
++  physicalBarbourExactGarmentColorSource:"On an authorized phone select only an exact reviewed Barbour garment and color; confirm no generic garment, size, fit, availability or price is inferred.",
++  physicalBarbourExplicitReplacement:"Change the selected garment and color and verify a previously chosen source remains until an explicit replacement; confirm caption and photo remain unchanged.",
++  physicalBarbourViewerSourceAndOff:"Confirm a signed-in viewer sees the creator-chosen exact optional reference and may deliberately open it; disabled mode offers no reference. No commercial outcome is claimed.",
+   physicalRepFitnessStarterAndLink:"On an authorized phone select REP Fitness, narrow the eight manual parent products, confirm Fitness and no inferred variant or price, then explicitly add and change the optional source. Disabled mode and creator-entered link must stay independent.",
+   physicalRepFitnessCategoryWall:"In the authorized populated Fitness wall, select Training and equipment type, then maker and exact parent; Back restores selection and General Training, Recovery and unlinked approved photos remain distinct.",
+   physicalSnowmobileCategoryWall:"In an authorized populated Automotive wall, choose Vehicles, Snowmobiles, each maker and year-specific model; photos narrow at each step, Back restores the filter, and unlinked photos remain broad.",
+@@ -1356,7 +1360,7 @@ export function assessPrivatePilotEvidence({
+   const actionCameraLabelFixtureMatched=!actionCameraLabelFixtureRequired||nativeReceipt?.fixtures?.reviewedActionCameraLabel===true;
+   const reviewedWaterCoffeeLabelFixtureRequired=platform==="ios"&&profiles.some(p=>p==="reviewedWaterCoffeeLabels"||p==="reviewedWaterCoffeeOfficialSource");
+   const reviewedWaterCoffeeLabelFixtureMatched=!reviewedWaterCoffeeLabelFixtureRequired||nativeReceipt?.fixtures?.reviewedWaterCoffeeLabel===true;
+-  const officialSourceFixtureRequired=platform==="ios"&&profiles.some(p=>p==="reviewedStarrettManual"||p==="reviewedMitutoyoPrecision"||p==="reviewedCarharttDetroitSource"||p==="fragranceOptionalSource"||p==="watchOptionalSource"||p==="fishingOptionalSource"||p==="reviewedMinnKotaFamily"||p==="officialProductReference"||p==="reviewedWaterCoffeeOfficialSource"||p==="officialJblProductReference"||p==="officialArcticCatProductReference"||p==="officialBoschProductReference"||p==="reviewedRepFitness"||p==="reviewedRogueFitness"||p==="reviewedMakitaWorkshopJourney"||p==="reviewedHomeKitchen"||p==="creatorTaggedHome"||p==="manufacturerHomeModel"||p==="reviewedLLBeanCreatorSourceJourney"||p==="safeRecognitionCreatorLedgerJourney");
++  const officialSourceFixtureRequired=platform==="ios"&&profiles.some(p=>p==="reviewedStarrettManual"||p==="reviewedMitutoyoPrecision"||p==="reviewedCarharttDetroitSource"||p==="reviewedBarbourColorSource"||p==="fragranceOptionalSource"||p==="watchOptionalSource"||p==="fishingOptionalSource"||p==="reviewedMinnKotaFamily"||p==="officialProductReference"||p==="reviewedWaterCoffeeOfficialSource"||p==="officialJblProductReference"||p==="officialArcticCatProductReference"||p==="officialBoschProductReference"||p==="reviewedRepFitness"||p==="reviewedRogueFitness"||p==="reviewedMakitaWorkshopJourney"||p==="reviewedHomeKitchen"||p==="creatorTaggedHome"||p==="manufacturerHomeModel"||p==="reviewedLLBeanCreatorSourceJourney"||p==="safeRecognitionCreatorLedgerJourney");
+   const officialSourceFixtureMatched=!officialSourceFixtureRequired||nativeReceipt?.fixtures?.officialProductSource===true;
+   const typedBarcodeFixtureRequired=platform==="ios"&&(profiles.includes("typedBarcodeReview")||typedBarcodeLedgerFixtureRequired);
+   const typedBarcodeFixtureMatched=!typedBarcodeFixtureRequired||nativeReceipt?.fixtures?.typedBarcodeReview===true;
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 4c65312b..9ae10e04 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -18,6 +18,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(mode==="workshop-tagged"&&["on","off","mixed"].includes(ridingGearMode))return "riding-gear-"+ridingGearMode;
+  if(mode==="workshop-tagged"&&["gearwrench-package-source","gearwrench-package-source-off","klein-package-source","klein-package-source-off"].includes(workshopPackageSourceMode))return workshopPackageSourceMode;
+  if(mode==="workshop-tagged"&&["tekton","gearwrench","gearwrench-off","wera","wera-scan-on","wera-scan-off","fluke","fluke-scan-on","fluke-scan-off"].includes(socketSetMode))return socketSetMode;
++ if(clothingMode==="starter-barbour"&&["barbour-color","barbour-color-off"].includes(officialPageMode))return officialPageMode;
+  if(clothingMode==="starter-rei"&&["rei-style","rei-style-off"].includes(officialPageMode))return officialPageMode;
+  if(["starter-barbour","starter-barbour-off","starter-llbean","starter-llbean-off","starter-rei","starter-rei-off","starter-buck","starter-buck-off","starter-fjallraven","starter-fjallraven-off","starter-arc-atom","starter-arc-atom-off","starter-as-colour","starter-as-colour-off","starter-everlane","starter-everlane-off"].includes(clothingMode))return clothingMode;
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 38af0f9e..5869b8f9 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -297,6 +297,10 @@ const baseSuites = Object.freeze({
+   reviewedCarharttDetroitSourceOn:{PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING:"starter-carhartt",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"carhartt-detroit",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedCarharttDetroitSourceOff:{PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING:"starter-carhartt",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"carhartt-detroit-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedBarbourIconsCreatorJourneyOn:{PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING:"starter-barbour",PENCHANT_SMOKE_CLOTHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  reviewedBarbourColorSourceOn:{PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING:"starter-barbour",PENCHANT_SMOKE_CLOTHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"barbour-color",PENCHANT_SMOKE_BARBOUR_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  reviewedBarbourColorSourceOff:{PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING:"starter-barbour",PENCHANT_SMOKE_CLOTHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"barbour-color-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitBarbourColorSourceOn:{PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING:"starter-barbour",PENCHANT_SMOKE_CLOTHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"barbour-color",PENCHANT_SMOKE_BARBOUR_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitBarbourColorSourceOff:{PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING:"starter-barbour",PENCHANT_SMOKE_CLOTHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"barbour-color-off",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedBarbourIconsCreatorJourneyOff:{PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING:"starter-barbour-off",PENCHANT_SMOKE_CLOTHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedLLBeanCreatorJourneyOn:{PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING:"starter-llbean",PENCHANT_SMOKE_CLOTHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedLLBeanCreatorJourneyOff:{PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING:"starter-llbean-off",PENCHANT_SMOKE_CLOTHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/report-official-reference-coverage.mjs b/scripts/report-official-reference-coverage.mjs
+index 158e65e2..44f03306 100644
+--- a/scripts/report-official-reference-coverage.mjs
++++ b/scripts/report-official-reference-coverage.mjs
+@@ -38,9 +38,9 @@ export function buildOfficialReferenceCoverage(docs,refs,{reviewedUrl=url=>revie
+  const totals=countRow();
+  for(const [k,{category,brand,product}] of parents){
+   const manufacturer=product.source?.type==="manufacturer",hasReference=exact.has(k);
+-  // Wiha reviewed references require their own flag; no report asserts any
++  // Wiha and Barbour reviewed references require their own flags; no report asserts any
+   // app feature is enabled on the user's phone or hosted project.
+-  const gated=hasReference&&brand.slug==="wiha";
++  const gated=hasReference&&["wiha","barbour"].includes(brand.slug);
+   if(!categoryTotals.has(category))categoryTotals.set(category,countRow());
+   const bk=category+"/"+brand.slug;
+   if(!brandTotals.has(bk))brandTotals.set(bk,{category,brand:brand.name,slug:brand.slug,...countRow()});
+diff --git a/scripts/test-assess-pilot-flag-plan.mjs b/scripts/test-assess-pilot-flag-plan.mjs
+index a053a69f..1645e0a6 100644
+--- a/scripts/test-assess-pilot-flag-plan.mjs
++++ b/scripts/test-assess-pilot-flag-plan.mjs
+@@ -323,3 +323,13 @@ test("owner removal plan is independent, requires signed-in owner posts and neve
+  assert.equal(p.status,"metadata-prerequisites-unverified");
+  assert.ok(!p.proposedFlagNames.includes("EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS"));
+ });
++
++test("Barbour garment and color optional source is a separate explicit flag",()=>{
++ const input={scope:"staging-review",platform:"web",features:["barbourColorReference"]};
++ const plan=assessPilotFlagPlan(input);
++ assert.ok(plan.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_BARBOUR_OFFICIAL_SOURCE_REVIEW"));
++ assert.ok(plan.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE"));
++ assert.deepEqual(plan.missingMetadata,["creator_product_label_metadata_ready"]);
++ assert.equal(assessPilotFlagPlan({...input,metadata:{creator_product_label_metadata_ready:true}}).status,"plan-only");
++ assert.ok(!assessPilotFlagPlan({...input,features:["officialProductReference"]}).proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_BARBOUR_OFFICIAL_SOURCE_REVIEW"));
++});
+diff --git a/scripts/test-assess-private-pilot-evidence.mjs b/scripts/test-assess-private-pilot-evidence.mjs
+index 29475810..86e5ad69 100644
+--- a/scripts/test-assess-private-pilot-evidence.mjs
++++ b/scripts/test-assess-private-pilot-evidence.mjs
+@@ -1837,3 +1837,15 @@ test("Wiha optional source review remains separate from the typed-only rollout a
+  for(const gate of ["physicalWihaExplicitOptionalReference","physicalWihaRetainedSourceChange"])assert.ok(r.next.physicalDevice.includes(gate));
+  const only=assessPrivatePilotEvidence({...options,browserFiles:[browser(r.next.browserSuites)]});assert.equal(only.browserGate.passed,true);assert.equal(only.state,"review-blocked");assert.equal(only.deploymentAuthorized,false);
+ });
++
++test("Barbour source review requires both browser engines and independent device evidence",()=>{
++ const input={...opts,profiles:["reviewedBarbourColorSource"]};
++ const pending=assessPrivatePilotEvidence(input);
++ assert.deepEqual(pending.next.browserSuites,["reviewedBarbourColorSourceOn","reviewedBarbourColorSourceOff","webkitBarbourColorSourceOn","webkitBarbourColorSourceOff"]);
++ assert.ok(pending.plan.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_BARBOUR_OFFICIAL_SOURCE_REVIEW"));
++ const local=assessPrivatePilotEvidence({...input,browserFiles:[browser(pending.next.browserSuites)]});
++ assert.equal(local.deploymentAuthorized,false);
++ assert.equal(local.physicalDeviceIndependentlyVerified,false);
++ assert.ok(local.next.physicalDevice.includes("physicalBarbourExplicitReplacement"));
++ assert.ok(assessPrivatePilotEvidence({...input,platform:"ios"}).next.nativeFixtures.includes("official-product-source-fixture"));
++});
+diff --git a/scripts/test-barbour-optional-source.mjs b/scripts/test-barbour-optional-source.mjs
+new file mode 100644
+index 00000000..21650877
+--- /dev/null
++++ b/scripts/test-barbour-optional-source.mjs
+@@ -0,0 +1,31 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {spawnSync} from "node:child_process";
++const check=String.raw`
++import assert from "node:assert/strict";
++import doc from "./catalog-data/fashion/zz-batch-2/barbour.json" with {type:"json"};
++import pages from "./lib/reviewedOfficialProductPages.json" with {type:"json"};
++import {officialProductSource,reviewedSourceForDifferentProduct,reviewedSourceWarningNeeded} from "./lib/officialProductSource.ts";
++const on=process.env.EXPO_PUBLIC_PENCHANT_BARBOUR_OFFICIAL_SOURCE_REVIEW==="1",brand={id:null,slug:"barbour",name:"Barbour"};
++const id="95500000-0000-4000-8000-000000000002",refs=doc.products.filter(p=>p.source?.type==="manufacturer");
++assert.equal(refs.length,11);assert.equal(pages.filter(r=>r.brand==="barbour").length,11);
++for(const source of refs){
++ const p={id:null,key:source.slug,name:source.name,model:null,category:"fashion"};
++ assert.equal(officialProductSource(brand,p),on?source.source.url:null);
++ assert.equal(officialProductSource(brand,{...p,name:source.name.replace(/\([^)]*\)$/,"")}),null);
++ assert.equal(officialProductSource(brand,{...p,model:"XXL"}),null);
++ assert.equal(officialProductSource(brand,{...p,barcodeVariant:{id:"fixture",name:"Size M"}}),null);
++ assert.equal(officialProductSource({...brand,id},{...p,key:id,id}),null);
++ assert.equal(officialProductSource({...brand,id},p),null);
++ assert.equal(officialProductSource({id:null,slug:"carhartt",name:"Carhartt"},p),null);
++}
++const bare=doc.products.find(p=>p.name==="Bedale Waxed Jacket");
++assert.ok(bare);assert.equal(officialProductSource(brand,{id:null,key:bare.slug,name:bare.name,model:null,category:"fashion"}),null);
++const [a,b]=refs.map(x=>x.source.url);
++assert.equal(reviewedSourceForDifferentProduct(a,b),true);
++assert.equal(reviewedSourceWarningNeeded({value:a,expected:null,hasTaggedProduct:false,acceptedOfferUrl:a}),true);
++`;
++for(const flag of ["0","1"])test("Barbour exact named color parent optional links only after separate opt-in "+flag,()=>{
++ const r=spawnSync(process.execPath,["--input-type=module","-e",check],{cwd:new URL("../",import.meta.url),encoding:"utf8",env:{...process.env,EXPO_PUBLIC_PENCHANT_BARBOUR_OFFICIAL_SOURCE_REVIEW:flag}});
++ assert.equal(r.status,0,r.stderr||r.stdout);
++});
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index 432d4541..99ee1fc2 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -150,3 +150,5 @@ test("Duralex typed creator journey requires the exact viewer endpoint",()=>{
+ });
+ 
+ test("Wiha exact typed workshop journey requires returning viewer",()=>{for(const knownBrandMode of ["wiha-typed","wiha-source"])assert.equal(requiredCreatorJourneyEndpoint("workshop-tagged",{knownBrandMode,officialPageMode:knownBrandMode==="wiha-typed"?"wiha-no-source":"wiha-source"}),knownBrandMode);});
++
++test("Barbour source mode requires its own actual viewer endpoint",()=>{for(const officialPageMode of ["barbour-color","barbour-color-off"])assert.equal(requiredCreatorJourneyEndpoint(null,{clothingMode:"starter-barbour",officialPageMode}),officialPageMode);});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 0fb60123..97c9fd7b 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -773,6 +773,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(process.env.PENCHANT_SMOKE_DRINKWARE_PRINTED_MAKER==="1"?{EXPO_PUBLIC_PENCHANT_LOCAL_DRINKWARE_PRINTED_MAKER_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_DURALEX_PRINTED_MAKER==="1"?{EXPO_PUBLIC_PENCHANT_LOCAL_DURALEX_PRINTED_MAKER_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_WIHA_OFFICIAL_SOURCE==="1"?{EXPO_PUBLIC_PENCHANT_WIHA_OFFICIAL_SOURCE_REVIEW:"1"}:{}),
++      ...(process.env.PENCHANT_SMOKE_BARBOUR_OFFICIAL_SOURCE==="1"?{EXPO_PUBLIC_PENCHANT_BARBOUR_OFFICIAL_SOURCE_REVIEW:"1"}:{}),
+       ...(["workshop-storage-gladiator","workshop-storage-akro-mils","workshop-storage-gladiator-source","workshop-storage-akro-mils-source"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_WORKSHOP_BROWSE:"1"}:{}),
+       ...(["action-camera-printed-gopro-on","action-camera-printed-insta360-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_ACTION_CAMERA_PRINTED_PARENT_REVIEW:"1"}:{}),
+       ...(knownBrandMode==="tent-printed-on"?{EXPO_PUBLIC_PENCHANT_LOCAL_TENT_PRINTED_PARENT_REVIEW:"1"}:{}),
+@@ -916,7 +917,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(stagePngCopyMode==="preflight"?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_SIZE_PREFLIGHT:"1"}:{}),
+       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+-      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","bissell-vacuum","ordinary-source","ironmaster-source","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","anchor-hocking-no-source","rubbermaid-no-source","bormioli-rocco-no-source","duralex-no-source","wiha-no-source","wiha-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","printer-source","piano-source","guitar-source","mirrorless-source","lens-source","peripheral-source","workshop-storage-source","cycling-source","tent-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...((["on","fashion","barbour-color","barbour-color-off","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","bissell-vacuum","ordinary-source","ironmaster-source","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","anchor-hocking-no-source","rubbermaid-no-source","bormioli-rocco-no-source","duralex-no-source","wiha-no-source","wiha-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","printer-source","piano-source","guitar-source","mirrorless-source","lens-source","peripheral-source","workshop-storage-source","cycling-source","tent-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(["on","conflict","oversize","status-conflict"].includes(stageStorageCaptureMode)?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+       ...((stageOptionalDiagnosticLedger||storageUnknownLedger)?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
+       ...(storageUnknownLedger?{EXPO_PUBLIC_ENABLE_LEDGER:"1"}:{}),
+@@ -7594,6 +7595,9 @@ test(discoveryPhotoRecovery
+       const everlaneStarter=clothingMode==="starter-everlane"||clothingMode==="starter-everlane-off";
+       const buckStarter=clothingMode==="starter-buck"||clothingMode==="starter-buck-off"||fjallravenStarter||arcAtomStarter||asColourStarter||everlaneStarter,buckOff=clothingMode==="starter-buck-off"||clothingMode==="starter-fjallraven-off"||clothingMode==="starter-arc-atom-off"||clothingMode==="starter-as-colour-off"||clothingMode==="starter-everlane-off";
+       const carharttSourceOn=carharttStarter&&officialPageMode==="carhartt-detroit",carharttSourceOff=carharttStarter&&officialPageMode==="carhartt-detroit-off";
++      const barbourSourceOn=barbourStarter&&officialPageMode==="barbour-color",barbourSourceMode=barbourSourceOn||barbourStarter&&officialPageMode==="barbour-color-off";
++      const barbourMenSource="https://www.barbour.com/us/classic-bedale%C2%AE-waxed-jacket-MWX0010OL71.html",barbourWomenSource="https://www.barbour.com/us/classic-beadnell%C2%AE-waxed-jacket-LWX0668OL71.html";
++
+       const reiSourceOn=reiStarter&&officialPageMode==="rei-style",reiSourceMode=reiSourceOn||reiStarter&&officialPageMode==="rei-style-off";
+       const reiMenSource="https://www.rei.com/product/227570/rei-co-op-rainier-rain-jacket-mens",reiWomenSource="https://www.rei.com/product/C01826/rei-co-op-sahara-shade-t-shirt-womens";
+       const carharttMenSource="https://www.carhartt.com/product/103828/mens-firm-duck-blanket-lined-detroit-jac",carharttWomenSource="https://www.carhartt.com/product/106208/womens-rugged-flex-loose-fit-canvas-detroit-jacket";
+@@ -7628,7 +7632,7 @@ test(discoveryPhotoRecovery
+         if(req.method()==="POST"){
+           attempts++;const body=req.postDataJSON();
+           assert.equal(body.title,caption);assert.equal(body.category,"fashion");assert.equal(body.user_id,commerceCreatorId);
+-          assert.equal(body.image_url,photoUrl);assert.equal(body.catalog_product_id,null);assert.equal(body.url,reiSourceOn?reiWomenSource:carharttSourceOn?carharttWomenSource:null);
++          assert.equal(body.image_url,photoUrl);assert.equal(body.catalog_product_id,null);assert.equal(body.url,reiSourceOn?reiWomenSource:carharttSourceOn?carharttWomenSource:barbourSourceOn?barbourWomenSource:null);
+           if(starter){assert.equal(body.brand,everlaneStarter?"Everlane":asColourStarter?"AS Colour":arcAtomStarter?"Arc'teryx":fjallravenStarter?"Fjällräven":buckStarter?"Buck Mason":reiStarter?"REI Co-op":llbeanStarter?"L.L.Bean":barbourStarter?"Barbour":carharttStarter?"Carhartt":ralphStarter?"Ralph Lauren":stussyStarter?"Stussy":"Acne Studios");assert.equal(body.product_label,productLabel);assert.equal(body.catalog_variant_id,null);assert.equal(body.price,null);}
+           if(!missing||attempts===1){assert.equal(body.creator_fashion_audience,audience);assert.equal(body.creator_fashion_garment,garment);}
+           else assert.equal(Object.hasOwn(body,"creator_fashion_audience"),false);
+@@ -7746,13 +7750,21 @@ test(discoveryPhotoRecovery
+           await btn("Change selected product").press("Enter");await chooseProduct("Men’s Classic Bedale Waxed Jacket (Olive)","Classic Bedale");
+           if(barbourOff){assert.equal(await men.count(),0);}
+           else{await men.waitFor();assert.equal(await btn("Clothing audience: Men’s").count(),0);await men.press("Enter");assert.equal(await btn("Clothing audience: Men’s").getAttribute("aria-pressed"),"true");}
++          if(barbourSourceOn){
++            assert.equal(await link.inputValue(),"");
++            await visibleText("Official page for the selected garment and color. Choose the correct size and fit yourself.").waitFor();
++            await btn("Add official product page").press("Enter");assert.equal(await link.inputValue(),barbourMenSource);
++          }else assert.equal(await btn("Add official product page").count(),0);
+           await btn("Change selected product").press("Enter");await chooseProduct(productLabel,"Classic Beadnell");
+           assert.equal(await btn("Clothing audience: Men’s").count(),0);
+           if(barbourOff){
+             assert.equal(await women.count(),0);await btn("Add clothing details (optional)").press("Enter");await btn("Clothing audience: Women’s").press("Enter");await btn("Garment type: Outerwear").press("Enter");
+           }else{await women.waitFor();await women.press("Enter");}
+           assert.equal(await btn("Clothing audience: Women’s").getAttribute("aria-pressed"),"true");assert.equal(await btn("Garment type: Outerwear").getAttribute("aria-pressed"),"true");
+-          assert.equal(await link.inputValue(),"");assert.equal(await btn("Add official product page").count(),0);
++          if(barbourSourceOn){
++            assert.equal(await link.inputValue(),barbourMenSource);
++            await btn("Replace with current official product page").waitFor();await btn("Replace with current official product page").press("Enter");assert.equal(await link.inputValue(),barbourWomenSource);
++          }else {assert.equal(await link.inputValue(),"");assert.equal(await btn("Add official product page").count(),0);}
+         }else if(carharttStarter){
+           const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
+           const add=btn("Add official product page"),replace=btn("Replace with current official product page");
+@@ -7945,11 +7957,23 @@ test(discoveryPhotoRecovery
+         assert.equal(await tile("Other reviewed women’s coat").count(),0);await tile(caption).locator("img").evaluate(i=>i.decode());await tile(caption).press("Enter");
+         await page.waitForURL(origin+"/"+publishedSellerListingId);
+         await visibleText("Clothing described by creator: Women’s · Outerwear").waitFor();await visibleText("Product named by creator: "+productLabel).waitFor();
+-        for(const label of ["Show tagged product","Edit Post","Open Link"])assert.equal(await btn(label).count(),0);
++        for(const label of ["Show tagged product","Edit Post"])assert.equal(await btn(label).count(),0);
++        if(barbourSourceOn){await visibleText("Optional product source").waitFor();await visibleText("External site: www.barbour.com").waitFor();}
++        else assert.equal(await btn("Open Link").count(),0);
+         await btn("Save product").press("Enter");await visibleText("Couldn’t update your save. Try again.").waitFor();assert.equal(state.commerceBuyerSaved,false);
+         await btn("Save product").press("Enter");await btn("Remove saved product").waitFor();await page.reload();await btn("Remove saved product").waitFor();
+         await visibleText("Product named by creator: "+productLabel).waitFor();assert.equal(state.commerceBuyerSignIns,1);assert.equal(state.commerceBuyerSaves,1);assert.equal(state.commerceBuyerSaveAttempts,2);
+-        assert.deepEqual([uploads,attempts,saved,edited],[1,1,1,0]);assert.deepEqual(failures,[]);completeCreatorEndpoint(clothingMode);return;
++        if(barbourSourceOn){
++          let clickAttempts=0;
++          await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/user_events",r=>{
++            const req=r.request(),v=req.method()==="POST"?req.postDataJSON():null;
++            if(v?.event_type==="shop_click"){assert.equal(v.user_id,commerceBuyerId);assert.equal(v.product_id,publishedSellerListingId);clickAttempts++;return r.fulfill({status:201,body:""});}return r.fallback();
++          });
++          await page.evaluate(()=>{globalThis.__barbourSourceOpens=[];window.open=url=>{globalThis.__barbourSourceOpens.push(String(url));return null;};});
++          const response=page.waitForResponse(r=>r.url()===origin+"/rest/v1/user_events"&&r.request().method()==="POST"&&r.request().postDataJSON().event_type==="shop_click");
++          await btn("Open Link").press("Enter");await response;assert.deepEqual(await page.evaluate(()=>globalThis.__barbourSourceOpens),[barbourWomenSource]);assert.equal(clickAttempts,1);
++        }
++        assert.deepEqual([uploads,attempts,saved,edited],[1,1,1,0]);assert.deepEqual(failures,[]);completeCreatorEndpoint(barbourSourceMode?officialPageMode:clothingMode);return;
+       }
+       if(clothingCreatorJourney){
+         assert.ok(starter&&!missing&&created&&created.product_label===productLabel);
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index 13d8f473..99486f98 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -1,14 +1,14 @@
+ import {test} from "node:test";
+ import assert from "node:assert/strict";
+ import {readFileSync} from "node:fs";
+-import {officialProductSource,reviewedCarharttDetroitParentSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedGamingParentSource,reviewedPrinterParentSource,reviewedPianoParentSource,reviewedGuitarParentSource,reviewedActionCameraParentSource,reviewedCyclingParentSource,reviewedTentParentSource,reviewedSourceForDifferentProduct,reviewedSourceWarningNeeded,nextAcceptedOfficialSource,OFFICIAL_PRODUCT_SOURCE,WIHA_OFFICIAL_SOURCE_REVIEW,createOfficialSourceChoiceFence,officialProductSourceEnabled} from "../lib/officialProductSource.ts";
++import {officialProductSource,reviewedCarharttDetroitParentSource,reviewedLLBeanParentSource,reviewedREICoopParentSource,reviewedGamingParentSource,reviewedPrinterParentSource,reviewedPianoParentSource,reviewedGuitarParentSource,reviewedActionCameraParentSource,reviewedCyclingParentSource,reviewedTentParentSource,reviewedSourceForDifferentProduct,reviewedSourceWarningNeeded,nextAcceptedOfficialSource,OFFICIAL_PRODUCT_SOURCE,WIHA_OFFICIAL_SOURCE_REVIEW,BARBOUR_OFFICIAL_SOURCE_REVIEW,createOfficialSourceChoiceFence,officialProductSourceEnabled} from "../lib/officialProductSource.ts";
+ const rows=JSON.parse(readFileSync(new URL("../lib/reviewedOfficialProductPages.json",import.meta.url),"utf8"));
+ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,506);
+- assert.equal(new Set(rows.map(r=>r.url)).size,506);
++ assert.equal(rows.length,517);
++ assert.equal(new Set(rows.map(r=>r.url)).size,517);
+  for(const r of rows){
+    const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="accessories"||r.category==="shoes"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"||r.brand==="valve"||r.brand==="steelcase"||r.brand==="coleman"||r.brand==="msr"||r.brand==="sigma"||r.brand==="tamron"||r.brand==="insta360"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+@@ -16,7 +16,7 @@ test("reviewed source pages map only exact manufacturer-backed starter identity"
+    assert.equal(found[0].source.type,"manufacturer");
+    assert.equal(found[0].source.market,r.brand==="wera"?"international English":"US");
+    assert.equal(found[0].source.url,r.url);
+-   assert.equal(officialProductSource(brand(r),product(r)),r.brand==="wiha"&&!WIHA_OFFICIAL_SOURCE_REVIEW?null:r.url);
++   assert.equal(officialProductSource(brand(r),product(r)),r.brand==="wiha"&&!WIHA_OFFICIAL_SOURCE_REVIEW||r.brand==="barbour"&&!BARBOUR_OFFICIAL_SOURCE_REVIEW?null:r.url);
+    assert.equal(new URL(r.url).protocol,"https:");
+    assert.equal(new URL(r.url).search,"");
+    assert.equal(new URL(r.url).hash,"");
+@@ -55,10 +55,10 @@ test("source feature opt-in is local and defaults to off",()=>{
+ 
+ test("reviewed Fashion references preserve exact garment and never claim variant or secondhand identity",()=>{
+  const garmentRows=rows.filter(r=>r.category==="fashion");
+- assert.equal(garmentRows.length,47);
+- assert.equal(new Set(garmentRows.map(r=>r.brand)).size,8);
++ assert.equal(garmentRows.length,58);
++ assert.equal(new Set(garmentRows.map(r=>r.brand)).size,9);
+  for(const r of garmentRows){
+-  assert.equal(officialProductSource(brand(r),product(r)),r.url);
++  assert.equal(officialProductSource(brand(r),product(r)),r.brand==="barbour"&&!BARBOUR_OFFICIAL_SOURCE_REVIEW?null:r.url);
+   assert.equal(officialProductSource(brand(r),{...product(r),barcodeVariant:{id:"fixture",name:"size 12"}}),null);
+  }
+  for(const k of ["patagonia-nano-puff-jacket","carhartt-b01-double-front-work-dungaree","carhartt-womens-ashland-double-front-pants-105999"])
+diff --git a/scripts/test-official-reference-coverage.mjs b/scripts/test-official-reference-coverage.mjs
+index f35a73e8..75633395 100644
+--- a/scripts/test-official-reference-coverage.mjs
++++ b/scripts/test-official-reference-coverage.mjs
+@@ -3,13 +3,13 @@ import assert from "node:assert/strict";
+ import {buildOfficialReferenceCoverage} from "./report-official-reference-coverage.mjs";
+ import {readRepositoryVisualCatalog} from "./plan-visual-reference-acquisition.mjs";
+ import refs from "../lib/reviewedOfficialProductPages.json" with {type:"json"};
+-test("real local source reference report reconciles exact parent identities, gated Wiha links and distinct evidence gaps",()=>{
++test("real local source reference report reconciles exact parent identities, gated Wiha and Barbour links and distinct evidence gaps",()=>{
+  const r=buildOfficialReferenceCoverage(readRepositoryVisualCatalog(),refs);
+  assert.equal(r.totals.catalogParents,1791);assert.equal(r.uniqueCatalogBrands,281);
+- assert.equal(r.totals.reviewedReferences,506);assert.equal(r.totals.separatelyGatedReferences,8);
++ assert.equal(r.totals.reviewedReferences,517);assert.equal(r.totals.separatelyGatedReferences,19);
+  assert.equal(r.totals.manufacturerEvidence+r.totals.noManufacturerEvidence,r.totals.catalogParents);
+  assert.equal(r.totals.reviewedReferences+r.totals.manufacturerWithoutReviewedReference,r.totals.manufacturerEvidence);
+- assert.equal(r.categories.reduce((n,x)=>n+x.reviewedReferences,0),506);
++ assert.equal(r.categories.reduce((n,x)=>n+x.reviewedReferences,0),517);
+  assert.ok(r.prioritizedReferenceReviewBrands.every(x=>x.manufacturerWithoutReviewedReference>0));
+  for(const key of ["deploymentAuthorized","actualDeviceVerified","merchantTrafficVerified","billingVerified"])assert.equal(r[key],false);
+  assert.doesNotMatch(JSON.stringify(r),/https?:\/\/|user_id|session_token|billing_amount/);

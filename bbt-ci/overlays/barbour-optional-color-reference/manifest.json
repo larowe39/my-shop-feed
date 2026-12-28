@@ -1,0 +1,88 @@
+{
+  "sourceCommit": "049e4f0b901ddd6f151bf86e50610422e53d2130",
+  "baseSource": "ea6932298e858b0c4c3cd2cac4eec3188f4487ea",
+  "baseOverlaySha256": "08a2f6847aca34e28c7e92bab95bcf1c3df7675d70c907fab5ae707e38b14547",
+  "patchSha256": "b2ff95df8488f52244400d60c8e5a87040b5311b1fe4d5f9b3916d870535c955",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "477330492986c84582607e6f4e6b258dc0e286baed8da46fc567c517aab0025e",
+      "afterSha256": "7d3cea52191dead92535db596399af60d46f1ec811d975929957f83c45f3c3f3"
+    },
+    {
+      "path": "docs/private-barbour-color-reference-review.md",
+      "beforeSha256": null,
+      "afterSha256": "49768cd12db629e867cd2da73569c413d0a6150a031760acd267bf051532cb67"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "a3b7684213d48e645a38435c4ef480be1577c394acb8b17724d315bcb0a86fe8",
+      "afterSha256": "7900e780bfdff0d91587c9c640cb98e57e33a01da09a98450927d65dc30a9d9f"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "d09e6ddc2fa5fa4d355e1b564c67afd2ec865eb0a7af29102f45bac671f89f87",
+      "afterSha256": "b4a14357fab89fa190a34a3c6cff76ee754bc71777a99b226452214a861d17c3"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "23d74e62ad3fccbe9f52f2fef0f47fea8bd02545db13297b7470b5bec78d29c1",
+      "afterSha256": "02e99089904d0d92d315e4562e1076d2b8204093392b02eef0d72dc5e1d32c52"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "0b12e4a5d7fd6a36860edd3ccd419844f875531f10d0bc3a3837c0387fcb80e9",
+      "afterSha256": "d5a061b8316a12be0198560c9ef614412da74d50e7f79c80285fe4f50fee9067"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "34e3b938cca09f4833f9000fb6984d391f4fb346281fc6d31b352cddeaba1107",
+      "afterSha256": "15e330485c182bee181172ea380a294331194016374e378302a937bbee84dbda"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "27fa1888547f413354ab34f4578180fc658f1a8c266ff17a52fbef417b45be42",
+      "afterSha256": "eede00d800fa2952bd6d0d23c8244af02a8d3a6ca586edd80c46701e13dc30be"
+    },
+    {
+      "path": "scripts/report-official-reference-coverage.mjs",
+      "beforeSha256": "9174d82127880b5229f02160eeef332012ff1f3a8eb3fe4bfaa07d95e44da7c0",
+      "afterSha256": "d3c918d70433d9aec7673376f0608dad4b48d3fc5195b1c2b480624b3ba44ebd"
+    },
+    {
+      "path": "scripts/test-assess-pilot-flag-plan.mjs",
+      "beforeSha256": "c134e462f20bb6b84eeed80c0daee0da3372ff60dc54e7a7d070210c8609bfbf",
+      "afterSha256": "3815d11478d98ea7f625347d80fa4de60414c3bb34766c68b3340590934ea163"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "1b7b0132a1ad63a3eab3c091012d776f57c6247ccac7da247ce2853bc86ce55d",
+      "afterSha256": "87e1d392ee8dd6cf7f7b5a3c79a556bac8551d94273d14dfd7640f94d360b2bb"
+    },
+    {
+      "path": "scripts/test-barbour-optional-source.mjs",
+      "beforeSha256": null,
+      "afterSha256": "4eb41167be66da1f0b96e2624146a79756b1208aaf1739aa37782393747de3e8"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "4a630b0adaf99133fe248d5d4a33e640a8a039ab62eced8e730c077565c26ab0",
+      "afterSha256": "7305e4aa2b8bafc50da6a38001767f3f1f7c9a84a9ff03842fdedb255d50605a"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "fb3e437d3fe530d4df2bab7d81e38e9435df49f871da6a5e7c19e1bc12c1890d",
+      "afterSha256": "e8dc2c05899b4c7e3f1347452df753709b7282fa611d7b2f5db1a16b1370a245"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "d246adc41b69f56db28ad18d190cf0b6e60643dbe539ca8c662b83ea4548079a",
+      "afterSha256": "05ecec2d53f906897521406575893f2b2340699ecfbfdf4302afa2dc893761c5"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "e1e66521793fefe64ad3b6acea45f90a52b30d402ff885aec056eb5fb5cc20cd",
+      "afterSha256": "1c5c786128bcc36fb30e7513f0fc4d1e1aed346eb6b0dc02d2ab6e006db9b602"
+    }
+  ]
+}
