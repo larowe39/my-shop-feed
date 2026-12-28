@@ -1,0 +1,144 @@
+diff --git a/components/StagingListingPhoto.tsx b/components/StagingListingPhoto.tsx
+index ceb6928b..71936bf7 100644
+--- a/components/StagingListingPhoto.tsx
++++ b/components/StagingListingPhoto.tsx
+@@ -8,7 +8,7 @@ import {reviewedViewerPhotoRequest} from "../lib/stagingReviewedViewerPhotos";
+ import type {ProductModeration} from "../lib/moderation";
+ import { useAuth } from "../hooks/AuthContext";
+ import {
+-  boundedStagingPhotoAttempt, canRetryStagingListingPhotoStatus, MAX_STAGING_LISTING_PHOTO_RETRIES,
++  boundedStagingPhotoAttempt, canRetryStagingListingPhotoStatus, canRetryStagingPhotoDisplay,
+   readStagingListingPhoto, stagingListingPhotoRequest,
+ } from "../lib/stagingListingPhotos";
+ 
+@@ -129,9 +129,10 @@ function BoundListingPhoto({ requestUrl, token, apikey, style, resizeMode, allow
+     return () => { presented.current = null; };
+   }, [current]);
+   useEffect(()=>{if(current&&!current.source&&failedFor.current!==current){failedFor.current=current;onError?.();}},[current,onError]);
+-  const canRetry = Boolean(allowRetry && current?.retryable && attempt < MAX_STAGING_LISTING_PHOTO_RETRIES);
++  const canRetry = !!current&&canRetryStagingPhotoDisplay({allowed:allowRetry,attempt,source:current.source,
++    transportRetryable:current.retryable,decodeFailed:decodeFailed===current});
+   const retry = () => {
+-    if (!canRetry || !current || retryLockedFor.current === current) return;
++    if (!canRetry || !current || presented.current!==current || retryLockedFor.current === current) return;
+     retryLockedFor.current = current;
+     setAttempt(attempt + 1);
+   };
+diff --git a/lib/stagingListingPhotos.ts b/lib/stagingListingPhotos.ts
+index db06a423..061e172e 100644
+--- a/lib/stagingListingPhotos.ts
++++ b/lib/stagingListingPhotos.ts
+@@ -14,6 +14,16 @@ export function canRetryStagingListingPhotoStatus(status: number): boolean {
+   return [408, 500, 502, 503, 504].includes(status);
+ }
+ 
++// A valid, owner-bound no-store response may fail the local image decoder.
++// An explicit retry can re-request only that same authorized photo. Invalid
++// headers, denials, missing bytes and throttling still cannot be retried.
++export function canRetryStagingPhotoDisplay({allowed,attempt,source,transportRetryable,decodeFailed}:{
++  allowed:boolean;attempt:number;source:string|null;transportRetryable:boolean;decodeFailed:boolean;
++}):boolean {
++  return allowed&&Number.isInteger(attempt)&&attempt>=0&&attempt<MAX_STAGING_LISTING_PHOTO_RETRIES&&
++    (transportRetryable&&!source||!!source&&decodeFailed);
++}
++
+ export function isPrivateStagingListingPhoto(uri?: string | null): boolean {
+   try {
+     const url = new URL(uri ?? "");
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 765fb16e..a077d402 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -2076,6 +2076,8 @@ const baseSuites = Object.freeze({
+   privatePhotoAppearanceContrast:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_PRIVATE_PHOTO_CONTRAST:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitPrivatePhotoAppearanceContrast:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_PRIVATE_PHOTO_CONTRAST:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   privatePhotoIgnoredAbortDeadline:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_PRIVATE_PHOTO_DEADLINE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  privatePhotoDecodeRetry:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_PRIVATE_PHOTO_DECODE_RETRY:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitPrivatePhotoDecodeRetry:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_PRIVATE_PHOTO_DECODE_RETRY:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   mockReplacementStorageReceipt:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT:"1",PENCHANT_SMOKE_STAGING_REPLACEMENT_STORAGE_RECEIPT:"1",PENCHANT_SMOKE_TAGGED_REPLACEMENT:"1"},
+   webkitMockReplacementStorageReceipt:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT:"1",PENCHANT_SMOKE_STAGING_REPLACEMENT_STORAGE_RECEIPT:"1",PENCHANT_SMOKE_TAGGED_REPLACEMENT:"1"},
+   mockPrivatePhoto: { PENCHANT_SMOKE_STAGING_LISTING_PHOTOS: "1", PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT: "1" },
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 20f22fd2..a767a273 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -119,6 +119,7 @@ const scopedPrivateDeniedId="00000000-0000-4000-8000-000000008322";
+ const reviewedViewerPhotoMode=process.env.PENCHANT_SMOKE_REVIEWED_VIEWER_PHOTOS;
+ const privatePhotoSmoke = process.env.PENCHANT_SMOKE_STAGING_LISTING_PHOTOS === "1";
+ const privatePhotoContrast=privatePhotoSmoke&&process.env.PENCHANT_SMOKE_PRIVATE_PHOTO_CONTRAST==="1";
++const privatePhotoDecodeRetrySmoke=privatePhotoSmoke&&process.env.PENCHANT_SMOKE_PRIVATE_PHOTO_DECODE_RETRY==="1";
+ const privatePhotoDeadlineSmoke = process.env.PENCHANT_SMOKE_PRIVATE_PHOTO_DEADLINE === "1";
+ const sellerIndexTrialSmoke = process.env.PENCHANT_SMOKE_SELLER_INDEX_TRIAL === "1";
+ const sellerAccentSmoke = sellerIndexTrialSmoke || process.env.PENCHANT_SMOKE_ACCENT_SELLERS === "1";
+@@ -1552,7 +1553,7 @@ test(discoveryPhotoRecovery
+   let scopedPrivateReads=0,scopedPrivateReviewReads=0,scopedPrivateBytes=0;
+   let reviewedFollowingPageReads=0,reviewedFollowingForeign=true,reviewedOlderWallHold=null,reviewedOlderWallUnavailable=false;
+   const replacementPreviewPaths = [];
+-  let previewStatus = 200;
++  let previewStatus = 200, previewDecodeInvalid=false;
+   let photoCacheControl = "private, no-store";
+   const failures = [];
+   let browser;
+@@ -1812,7 +1813,7 @@ test(discoveryPhotoRecovery
+         assert.equal(request.headers.apikey, "offline-test-only");
+         privateReads++;
+         response.writeHead(previewStatus, { "Content-Type": combinedPhotoSmoke ? "image/jpeg" : "image/png", "Cache-Control": photoCacheControl });
+-        response.end(previewStatus === 200 ? (combinedPhotoSmoke ? replacementJpeg : png) : undefined);
++        response.end(previewStatus === 200 ? (previewDecodeInvalid?Buffer.from([137,80,78,71,13,10,26,10]):combinedPhotoSmoke ? replacementJpeg : png) : undefined);
+         return;
+       }
+       if (request.method === "GET" && stagingSparePhotoHeld && url.pathname === "/fixture-slow-spare-photo.png") {
+@@ -31457,6 +31458,25 @@ test(discoveryPhotoRecovery
+         assert.equal(privateReads,3);assert.equal(await retryPhoto.count(),0);
+         assert.deepEqual(failures,[]);return;
+       }
++      if(privatePhotoDecodeRetrySmoke){
++        previewDecodeInvalid=true;
++        await page.goto(productPage);await placeholder.waitFor();await retryPhoto.waitFor();
++        assert.equal(privateReads,2,"invalid decoder input does not trigger automatic network retries");
++        assert.equal(await page.locator('img[src^="blob:"]').count(),0);
++        previewDecodeInvalid=false;await retryPhoto.press("Enter");
++        await page.waitForFunction(()=>[...document.images].some(i=>i.src.startsWith("blob:")&&i.naturalWidth===1));
++        assert.equal(privateReads,3);assert.equal(await retryPhoto.count(),0);
++        previewDecodeInvalid=true;await page.reload();await placeholder.waitFor();await retryPhoto.waitFor();
++        for(let expected=5;expected<=6;expected++){
++          await Promise.all([page.waitForResponse(response=>new URL(response.url()).pathname==="/functions/v1/private-listing-photo"&&response.status()===200),retryPhoto.press("Enter")]);
++          await placeholder.waitFor();assert.equal(privateReads,expected);
++          if(expected===5)await retryPhoto.waitFor();
++        }
++        await retryPhoto.waitFor({state:"hidden"});assert.equal(await page.locator('img[src^="blob:"]').count(),0);
++        previewStatus=403;await page.reload();await placeholder.waitFor();
++        assert.equal(privateReads,7);assert.equal(await retryPhoto.count(),0);
++        assert.deepEqual(failures,[]);return;
++      }
+       if(privatePhotoDeadlineSmoke){
+         await page.addInitScript(()=>{
+           const original=window.fetch.bind(window);
+diff --git a/scripts/test-staging-listing-photo-retry.mjs b/scripts/test-staging-listing-photo-retry.mjs
+index 9049d474..8d5cb94a 100644
+--- a/scripts/test-staging-listing-photo-retry.mjs
++++ b/scripts/test-staging-listing-photo-retry.mjs
+@@ -1,7 +1,7 @@
+ import assert from "node:assert/strict";
+ import { test } from "node:test";
+ import {
+-  canRetryStagingListingPhotoStatus, MAX_STAGING_LISTING_PHOTO_RETRIES,
++  canRetryStagingListingPhotoStatus, canRetryStagingPhotoDisplay, MAX_STAGING_LISTING_PHOTO_RETRIES,
+   readStagingListingPhoto, boundedStagingPhotoAttempt,
+ } from "../lib/stagingListingPhotos.ts";
+ 
+@@ -68,3 +68,14 @@ test("invalid privacy headers reject and cancel a still-open body", async () =>
+   assert.equal(await readStagingListingPhoto(response),null);
+   assert.equal(cancelled,true);
+ });
++
++test("valid private response decode failure offers only the same bounded deliberate retry",()=>{
++ const base={allowed:true,attempt:0,source:"blob:loopback-fixture",transportRetryable:false,decodeFailed:true};
++ assert.equal(canRetryStagingPhotoDisplay(base),true);
++ assert.equal(canRetryStagingPhotoDisplay({...base,attempt:1}),true);
++ for(const change of [{allowed:false},{attempt:2},{attempt:-1},{decodeFailed:false},{source:null}]){
++   assert.equal(canRetryStagingPhotoDisplay({...base,...change}),false);
++ }
++ assert.equal(canRetryStagingPhotoDisplay({...base,source:null,decodeFailed:false,transportRetryable:true}),true);
++ assert.equal(canRetryStagingPhotoDisplay({...base,source:null,decodeFailed:false,transportRetryable:false}),false);
++});

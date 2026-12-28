@@ -22,23 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Unviewable composer recovery and full frame Chromium
+          - group: Authorized private photo decode and deadline Chromium
             engine: chromium
             mode: app
-            suites: --suite composerPreviewUnavailableRecovery --suite composerFullFramePhotoOn --suite composerFullFramePhotoOff
-          - group: Unviewable composer recovery WebKit
+            suites: --suite privatePhotoDecodeRetry --suite privatePhotoIgnoredAbortDeadline --suite privatePhotoAppearanceContrast
+          - group: Authorized private photo decode and appearance WebKit
             engine: webkit
             mode: app
-            suites: --suite webkitComposerPreviewUnavailableRecovery
-          - group: Existing explicit photo preparation recovery Chromium
-            engine: chromium
-            mode: app
-            suites: --suite webPickedFileUploadOff --suite webPickedFileCopyRecovery
-          - group: Composer display guard and typecheck
+            suites: --suite webkitPrivatePhotoDecodeRetry --suite webkitPrivatePhotoAppearanceContrast
+          - group: Private photo read and gateway policy
             engine: none
             mode: policy
             suites: ""
-          - group: Exact native photo composer source maps
+          - group: Exact native private photo viewer source maps
             engine: none
             mode: native
             suites: ""
@@ -49,11 +45,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 212 exact pinned synthetic source verifications
+      - name: Replay 213 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 28832eb53d6e165c66e93c7baffd382ed14626cdb67d5233e3e6a620590ca80b --count 212
+          python3 bbt-ci/replay/replay.py --sha256 16ea8b3d63980c54b0b240e38932e0c47b05b84d285471bc7a28cd2d2194a03f --count 213
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -70,13 +66,13 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact composer display guard and caption policies
+      - name: Verify exact private photo decode and gateway policies
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-composer-photo-frame.mjs scripts/test-listing-draft.mjs
+          node --test scripts/test-staging-listing-photo-retry.mjs scripts/test-staging-private-photo-gateway-policy.mjs scripts/test-staging-reviewed-viewer-photo-client.mjs
           npx --no-install tsc --noEmit
-      - name: Verify exact paired native composer source maps
+      - name: Verify exact paired private viewer source maps
         if: matrix.mode == 'native'
         timeout-minutes: 12
         env:
@@ -87,8 +83,8 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install expo export --platform ios --platform android --dump-sourcemap --output-dir "$RUNNER_TEMP/penchant-native"
-          node scripts/verify-native-export-sources.mjs "$RUNNER_TEMP/penchant-native" 'app/(tabs)/upload.tsx' lib/composerPhotoFrame.ts
-      - name: Verify known display failure and explicit photo preparation recovery
+          node scripts/verify-native-export-sources.mjs "$RUNNER_TEMP/penchant-native" components/StagingListingPhoto.tsx lib/stagingListingPhotos.ts
+      - name: Verify bounded authorized private photo decoder recovery
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
