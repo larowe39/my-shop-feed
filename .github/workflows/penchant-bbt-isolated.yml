@@ -22,29 +22,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Calibrated exact BISSELL creator viewer Chromium
+          - group: BISSELL exact related photos Chromium
             engine: chromium
             mode: app
-            suites: --suite bissellPrintedCreatorViewer --suite bissellPrintedManualFallback
-          - group: Calibrated exact BISSELL creator viewer WebKit
+            suites: --suite bissellExactRelatedPhotos --suite bissellExactRelatedPhotosOff
+          - group: BISSELL exact related photos WebKit
             engine: webkit
             mode: app
-            suites: --suite webkitBissellPrintedCreatorViewer --suite webkitBissellPrintedManualFallback
-          - group: All six exact generated BISSELL fields Chromium
-            engine: chromium
-            mode: raster
-            suites: ""
-          - group: All six exact generated BISSELL fields WebKit
-            engine: webkit
-            mode: raster
-            suites: ""
-          - group: Exact model calibration and creator routing policies
+            suites: --suite webkitBissellExactRelatedPhotos --suite webkitBissellExactRelatedPhotosOff
+          - group: BISSELL read-only metadata and related label policies
             engine: none
             mode: policy
-            suites: ""
-          - group: BISSELL recognition exact platform-specific native maps
-            engine: none
-            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -53,11 +41,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 217 exact pinned synthetic source verifications
+      - name: Replay 218 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 937a105d2c65f971b469f06e467ee286cbd0202c42a851c4dacf0b0486bce968 --count 217
+          python3 bbt-ci/replay/replay.py --sha256 95cd01ab73ee26ffb13660ff20c29cf5af1b2b9cadec023f0b5ddc312568a132 --count 218
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -74,53 +62,18 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact BISSELL model review on and off
+      - name: Verify disposable metadata and exact related photo policies
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/build-reviewed-manufacturer-model-roster.mjs --check
-          node --test scripts/test-reviewed-manufacturer-model-text.mjs scripts/test-reviewed-bissell-marked-model.mjs scripts/test-reviewed-shark-marked-model.mjs
-          EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=1 node --test scripts/test-reviewed-manufacturer-model-text.mjs scripts/test-reviewed-bissell-marked-model.mjs scripts/test-reviewed-shark-marked-model.mjs
-          node --test scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
+          node --test scripts/test-staging-bissell-cleaning-readiness.mjs scripts/test-creator-label-related-photos.mjs scripts/test-pilot-regressions.mjs
           npx --no-install tsc --noEmit
-      - name: Verify exact paired native BISSELL recognition source maps
-        if: matrix.mode == 'native'
-        timeout-minutes: 12
-        env:
-          EXPO_PUBLIC_SUPABASE_URL: http://127.0.0.1:9199
-          EXPO_PUBLIC_SUPABASE_ANON_KEY: offline-test-only
-          EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1"
-          EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT: "1"
-          EXPO_PUBLIC_PENCHANT_LOCAL_IOS_VISION_LABEL: "1"
-          EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW: "1"
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          npx --no-install expo export --platform ios --platform android --dump-sourcemap --output-dir "$RUNNER_TEMP/penchant-native"
-          node --input-type=module <<'VERIFY_NATIVE'
-          import {verifyNativeExportSources} from "./scripts/verify-native-export-sources.mjs";
-          const folder=process.env.RUNNER_TEMP+"/penchant-native";
-          const shared=["lib/reviewedManufacturerModelText.ts","app/(tabs)/upload.tsx"];
-          const apple=["lib/localWebLabelSuggestion.ts","lib/nativeVisionLabelPolicy.ts","lib/nativeVisionLabel.ios.ts","components/LocalNativeLabelReview.ios.tsx"];
-          await verifyNativeExportSources(folder,shared);
-          await verifyNativeExportSources(folder,apple,undefined,{onlyPlatforms:["ios"]});
-          await verifyNativeExportSources(folder,shared,undefined,{onlyPlatforms:["android"],absent:apple});
-          console.log("Verified two shared paired source maps, four exact iOS recognition sources, and Android Apple-path exclusion.");
-          VERIFY_NATIVE
-      - name: Verify isolated generated rasters or complete creator-viewer app
-        if: matrix.mode == 'app' || matrix.mode == 'raster'
+      - name: Verify exact related photo wall and disabled lane
+        if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
           SUITES: ${{ matrix.suites }}
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-loopback-route-transport.mjs
-          npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
-          node tools/local-label-ocr/stage-assets.mjs
-          if [ "${{ matrix.engine }}" = "webkit" ]; then
-            export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
-          fi
-          if [ "${{ matrix.mode }}" = "raster" ]; then
-            timeout --kill-after=10s 180s node --test scripts/test-browser-bissell-marked-model.mjs
-          else
-            timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs $SUITES
-          fi
+          timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs $SUITES

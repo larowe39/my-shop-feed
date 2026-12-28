@@ -1,0 +1,176 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 7e030647..4f259bc3 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -786,8 +786,12 @@ const baseSuites = Object.freeze({
+   webkitHueExactRelatedPhotos:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"hue-related",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   goveeExactRelatedPhotos:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"govee-related",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   sharkExactRelatedPhotos:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"shark-related",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  bissellExactRelatedPhotos:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"bissell-related",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   sharkExactRelatedPhotosOff:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"shark-related-disabled",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  bissellExactRelatedPhotosOff:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"bissell-related-disabled",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitSharkExactRelatedPhotos:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"shark-related",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitBissellExactRelatedPhotos:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"bissell-related",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitBissellExactRelatedPhotosOff:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"bissell-related-disabled",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   bagExactRelatedPhotos:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"bags-related",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   shoeExactRelatedPhotos:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"shoes-related",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   bagExactRelatedPhotosNoCategory:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"bags-related-no-category",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/staging/read-bissell-cleaning-readiness.sql b/scripts/staging/read-bissell-cleaning-readiness.sql
+new file mode 100644
+index 00000000..b935a0fd
+--- /dev/null
++++ b/scripts/staging/read-bissell-cleaning-readiness.sql
+@@ -0,0 +1,51 @@
++-- Reviewed public cleaning appliance parent metadata only. Execute against designated
++-- Staging only with separate authorization. No account, image or event data.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected(product_slug,product_name,model_number,family_slug,family_name,leaf_slug,leaf_name) as (
++ values ('bissell-3508','CleanView Compact Upright Vacuum 3508','3508','cleanview','CleanView Upright Vacuums','upright-vacuums','Upright Vacuums'),
++ ('bissell-3437f','CleanView Compact Turbo Upright Vacuum 3437F','3437F','cleanview','CleanView Upright Vacuums','upright-vacuums','Upright Vacuums'),
++ ('bissell-3313','PowerForce Helix Upright Vacuum 3313','3313','powerforce','PowerForce Upright Vacuums','upright-vacuums','Upright Vacuums'),
++ ('bissell-2998','MultiClean Allergen Lift-Off Pet Vacuum Cleaner 2998','2998','multiclean','MultiClean Lift-Off Vacuums','upright-vacuums','Upright Vacuums'),
++ ('bissell-3534','CleanView Rewind Upright Vacuum Cleaner 3534','3534','cleanview','CleanView Upright Vacuums','upright-vacuums','Upright Vacuums'),
++ ('bissell-3836','CleanView Swivel Pet Vacuum Cleaner 3836','3836','cleanview','CleanView Upright Vacuums','upright-vacuums','Upright Vacuums')
++), counts as (
++ select e.*,
++ (select p.id from public.catalog_products p where p.slug=e.product_slug limit 1) as parent_id,
++ (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++ (select count(*) from public.catalog_brands b where lower(trim(b.slug))='bissell' or lower(trim(b.name))='bissell') as maker_count,
++ (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++  where b.slug='bissell' and regexp_replace(lower(p.name),'[^a-z0-9]','','g')=regexp_replace(lower(e.product_name),'[^a-z0-9]','','g')) as label_count,
++ (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id where b.slug='bissell' and lower(trim(p.model_number))=lower(e.model_number)) as model_count,
++ (select count(*) from public.catalog_product_families f join public.catalog_brands b on b.id=f.brand_id where b.slug='bissell' and f.slug=e.family_slug) as family_count,
++ (select count(*) from public.catalog_subcategories s join public.catalog_categories c on c.id=s.category_id
++  join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++  where c.slug='home' and c.name='Home' and s.slug=e.leaf_slug and s.name=e.leaf_name and root.slug='cleaning' and root.name='Cleaning' and root.category_id=c.id and root.parent_subcategory_id is null) as path_count,
++ (select count(*) from public.catalog_subcategories root join public.catalog_categories c on c.id=root.category_id where c.slug='home' and root.slug='cleaning' and root.parent_subcategory_id is null) as root_count
++ from expected e
++), observed as (
++ select e.product_slug,e.product_name,e.family_slug,
++ case when e.slug_count=0 then 'missing-parent'
++ when e.slug_count<>1 or e.maker_count<>1 then 'ambiguous-identity'
++ when (b.slug='bissell' and b.name='BISSELL' and p.name=e.product_name and p.model_number=e.model_number and p.release_year is null) is not true then 'identity-mismatch'
++ when e.label_count<>1 or e.model_count<>1 then 'label-or-model-collision'
++ when e.path_count<>1 or e.root_count<>1 or e.family_count<>1 or
++ (c.slug='home' and c.name='Home' and s.slug=e.leaf_slug and s.name=e.leaf_name and root.slug='cleaning' and root.name='Cleaning' and root.category_id=c.id and root.parent_subcategory_id is null
++  and f.brand_id=p.brand_id and f.slug=e.family_slug and f.name=e.family_name and f.subcategory_id=s.id) is not true then 'path-family-mismatch'
++ when (p.status='active' and p.upc is null and p.gtin is null and p.mpn is null) is not true then 'parent-code-or-status'
++ when exists(select 1 from public.catalog_product_variants v where v.product_id=e.parent_id) then 'unexpected-variant'
++ else 'exact-parent' end as outcome
++ from counts e left join public.catalog_products p on p.id=e.parent_id
++ left join public.catalog_brands b on b.id=p.brand_id
++ left join public.catalog_subcategories s on s.id=p.subcategory_id
++ left join public.catalog_categories c on c.id=s.category_id
++ left join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++ left join public.catalog_product_families f on f.id=p.family_id
++)
++select jsonb_build_object('scope','reviewed public cleaning appliance parent metadata only; no color, package, photo or device identity',
++ 'expected_parents',6,'exact_parents',count(*) filter(where outcome='exact-parent'),
++ 'ready',count(*)=6 and bool_and(outcome='exact-parent'),'apply_approved',false,'physical_device_tested',false,
++ 'parents',jsonb_agg(to_jsonb(observed) order by product_slug)) as bissell_cleaning_readiness
++from observed;
++rollback;
+diff --git a/scripts/test-creator-label-related-photos.mjs b/scripts/test-creator-label-related-photos.mjs
+index 13d5cc4a..af85b61d 100644
+--- a/scripts/test-creator-label-related-photos.mjs
++++ b/scripts/test-creator-label-related-photos.mjs
+@@ -237,3 +237,13 @@ test("Shoes related requires its own public creator style gate and rejects size,
+  assert.deepEqual(related(privatePhoto,true,true,withheld,show,privatePhoto.product_label),[]);
+  assert.deepEqual(related({...a,product_label:"Iron Ranger 8111 10D"},true,true),[]);
+ });
++
++test("BISSELL exact creator sibling group excludes alternative models, partial labels, wrong maker, private and unapproved photos",()=>{
++ const label="CleanView Compact Turbo Upright Vacuum 3437F",a=row(1,{category:"home",brand:"BISSELL",product_label:label}),b=row(2,{category:a.category,brand:a.brand,product_label:label});
++ const make=(n,extra)=>row(n,{category:a.category,brand:a.brand,product_label:label,...extra});
++ const bad=[make(3,{product_label:"CleanView Compact Upright Vacuum 3508"}),make(4,{product_label:"3437F"}),make(5,{product_label:"CleanView Compact Turbo Upright Vacuum"}),make(6,{product_label:label+" Black"}),make(7,{brand:"Shark"}),make(8,{catalog_product_id:id(99)}),make(9,{catalog_variant_id:id(98)}),make(10,{moderation:{product_id:id(10),status:"approved",is_hidden:true,is_blurred:false}}),make(11,{image_url:stage+"/storage/v1/object/public/product-images/"+id(111)+"/1797850000000-a1.png"})];
++ const data=[a,b,...bad],read=(anchor,decoded,enabled,withheld=new Set(),canShow=()=>true)=>creatorLabelRelatedPhotos(anchor,data,withheld,canShow,decoded,enabled);
++ assert.deepEqual(read(a,null,false),[]);assert.deepEqual(read(a,null,true),[b]);assert.deepEqual(read(a,null,true,new Set([b.id])),[]);
++ const privateAnchor={...a,image_url:stage+"/storage/v1/object/public/product-images/"+id(101)+"/1797850000000-a1.png"};
++ assert.deepEqual(read(privateAnchor,null,true),[]);assert.deepEqual(read(privateAnchor,"3437F",true),[]);assert.deepEqual(read(privateAnchor,label,true),[b]);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 10ccc232..ae3cba93 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -2669,10 +2669,10 @@ test(discoveryPhotoRecovery
+       return;
+     }
+     if(creatorLabelRelatedMode){
+-      const shoesRelated=creatorLabelRelatedMode.startsWith("shoes-related"),bagsRelated=creatorLabelRelatedMode.startsWith("bags-related"),hueRelated=creatorLabelRelatedMode.startsWith("hue-related"),goveeRelated=creatorLabelRelatedMode.startsWith("govee-related"),lightingRelated=hueRelated||goveeRelated,sharkRelated=creatorLabelRelatedMode.startsWith("shark-related"),caseMode=creatorLabelRelatedMode.includes("electronics-case"),cooler=creatorLabelRelatedMode.includes("cooler"),camping=creatorLabelRelatedMode.includes("camping"),fragrance=creatorLabelRelatedMode.includes("fragrance"),watch=creatorLabelRelatedMode.includes("watch"),fishing=creatorLabelRelatedMode.includes("fishing"),electronics=creatorLabelRelatedMode.includes("electronics"),vehicle=creatorLabelRelatedMode.includes("vehicle"),parts=creatorLabelRelatedMode.includes("parts"),on=creatorLabelRelatedMode!=="off"&&creatorLabelRelatedMode!=="parts-off"&&creatorLabelRelatedMode!=="camping-off"&&creatorLabelRelatedMode!=="camping-cooler-off"&&creatorLabelRelatedMode!=="bags-related-no-category"&&creatorLabelRelatedMode!=="shoes-related-no-category"&&!creatorLabelRelatedMode.endsWith("-disabled"),privateAnchor=creatorLabelRelatedMode.startsWith("private"),refreshCase=creatorLabelRelatedMode==="private-refresh",id=n=>"93400000-0000-4000-8000-"+String(n).padStart(12,"0");
++      const shoesRelated=creatorLabelRelatedMode.startsWith("shoes-related"),bagsRelated=creatorLabelRelatedMode.startsWith("bags-related"),hueRelated=creatorLabelRelatedMode.startsWith("hue-related"),goveeRelated=creatorLabelRelatedMode.startsWith("govee-related"),lightingRelated=hueRelated||goveeRelated,sharkRelated=creatorLabelRelatedMode.startsWith("shark-related"),bissellRelated=creatorLabelRelatedMode.startsWith("bissell-related"),caseMode=creatorLabelRelatedMode.includes("electronics-case"),cooler=creatorLabelRelatedMode.includes("cooler"),camping=creatorLabelRelatedMode.includes("camping"),fragrance=creatorLabelRelatedMode.includes("fragrance"),watch=creatorLabelRelatedMode.includes("watch"),fishing=creatorLabelRelatedMode.includes("fishing"),electronics=creatorLabelRelatedMode.includes("electronics"),vehicle=creatorLabelRelatedMode.includes("vehicle"),parts=creatorLabelRelatedMode.includes("parts"),on=creatorLabelRelatedMode!=="off"&&creatorLabelRelatedMode!=="parts-off"&&creatorLabelRelatedMode!=="camping-off"&&creatorLabelRelatedMode!=="camping-cooler-off"&&creatorLabelRelatedMode!=="bags-related-no-category"&&creatorLabelRelatedMode!=="shoes-related-no-category"&&!creatorLabelRelatedMode.endsWith("-disabled"),privateAnchor=creatorLabelRelatedMode.startsWith("private"),refreshCase=creatorLabelRelatedMode==="private-refresh",id=n=>"93400000-0000-4000-8000-"+String(n).padStart(12,"0");
+       let gatewayReads=0,entered,release,refreshGate=null,changed=false;const enteredPromise=new Promise(r=>entered=r),hold=new Promise(r=>release=r);
+-      const row=(n,title,extra={})=>({id:id(n),title,category:shoesRelated?"shoes":bagsRelated?"accessories":lightingRelated||sharkRelated?"home":fragrance?"beauty":watch?"watches":camping||fishing?"outdoors":electronics?"electronics":vehicle||parts?"automotive":"food-drink",brand:shoesRelated?"Red Wing":bagsRelated?"Peak Design":hueRelated?"Philips Hue":goveeRelated?"Govee":sharkRelated?"Shark":fragrance?"Le Labo":watch?"Citizen":camping?"YETI":fishing?"Shimano":caseMode?"OtterBox":electronics?"Sony":vehicle?"Harley-Davidson":parts?"Michelin":"Red Bull",product_label:shoesRelated?"Iron Ranger 8111":bagsRelated?"Travel Backpack":hueRelated?"Play Gradient Lightstrip 55 inch":goveeRelated?"RGBIC LED Strip Light 100 ft H617F":sharkRelated?"Navigator Deluxe Upright Vacuum NV360":fragrance?"Santal 33 Eau de Parfum":watch?"Promaster Tough BN0211-50E":cooler?"Tundra 45 Hard Cooler":camping?"Rambler 20 oz Stackable Cup":fishing?"Stradic FM":caseMode?"iPhone 17 Commuter Series Case":electronics?"WH-1000XM6":vehicle?"Street Glide":parts?"Road 6":"Red Bull Energy Drink",price:null,url:null,image_url:origin+"/creator-related-photo-"+n+".png",user_id:sellerId,created_at:"2026-12-24T00:00:00Z",catalog_product_id:null,catalog_variant_id:null,product_moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
+-      const anchor=row(1,"Fixture anchor photo",privateAnchor?{image_url:stagingPath(otherOwner),user_id:otherOwner}:{}),same=row(2,"Exact public sibling",{user_id:otherOwner}),same2=row(3,"Another exact public sibling"),wrong=row(4,"Different parent public photo",{product_label:shoesRelated?"Iron Ranger 8085":bagsRelated?"Everyday Backpack":hueRelated?"Play Gradient Lightstrip 65 inch":goveeRelated?"RGBIC LED Strip Light 131.2 ft H617G":sharkRelated?"Detect Upright Vacuum LA492":fragrance?"Bergamote 22 Eau de Parfum":watch?"Tsuyosa NJ0150-56E":cooler?"Tundra 65 Hard Cooler":camping?"Rambler 20 oz Tumbler":fishing?"Vanford FA":caseMode?"iPhone 17 Symmetry Series Case":electronics?"WH-1000XM5":vehicle?"Road Glide":parts?"Road 6 GT":"Red Bull Sugarfree"}),wrongMaker=row(5,"Wrong maker photo",{brand:shoesRelated?"Vans":bagsRelated?"Timbuk2":hueRelated?"Philips Norelco":goveeRelated?"Philips Hue":sharkRelated?"Dyson":fragrance?"Jo Malone London":watch?"Rolex":camping?"STANLEY":fishing?"Daiwa":caseMode?"Apple":electronics?"JBL":vehicle?"Indian Motorcycle":parts?"Other tire maker":"Monster Energy"}),linked=row(6,"Linked public photo",{catalog_product_id:id(19)}),unknown=row(7,"Unconfirmed public label",{product_label:null});
++      const row=(n,title,extra={})=>({id:id(n),title,category:shoesRelated?"shoes":bagsRelated?"accessories":lightingRelated||sharkRelated||bissellRelated?"home":fragrance?"beauty":watch?"watches":camping||fishing?"outdoors":electronics?"electronics":vehicle||parts?"automotive":"food-drink",brand:shoesRelated?"Red Wing":bagsRelated?"Peak Design":hueRelated?"Philips Hue":goveeRelated?"Govee":sharkRelated?"Shark":bissellRelated?"BISSELL":fragrance?"Le Labo":watch?"Citizen":camping?"YETI":fishing?"Shimano":caseMode?"OtterBox":electronics?"Sony":vehicle?"Harley-Davidson":parts?"Michelin":"Red Bull",product_label:shoesRelated?"Iron Ranger 8111":bagsRelated?"Travel Backpack":hueRelated?"Play Gradient Lightstrip 55 inch":goveeRelated?"RGBIC LED Strip Light 100 ft H617F":sharkRelated?"Navigator Deluxe Upright Vacuum NV360":bissellRelated?"CleanView Compact Turbo Upright Vacuum 3437F":fragrance?"Santal 33 Eau de Parfum":watch?"Promaster Tough BN0211-50E":cooler?"Tundra 45 Hard Cooler":camping?"Rambler 20 oz Stackable Cup":fishing?"Stradic FM":caseMode?"iPhone 17 Commuter Series Case":electronics?"WH-1000XM6":vehicle?"Street Glide":parts?"Road 6":"Red Bull Energy Drink",price:null,url:null,image_url:origin+"/creator-related-photo-"+n+".png",user_id:sellerId,created_at:"2026-12-24T00:00:00Z",catalog_product_id:null,catalog_variant_id:null,product_moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++      const anchor=row(1,"Fixture anchor photo",privateAnchor?{image_url:stagingPath(otherOwner),user_id:otherOwner}:{}),same=row(2,"Exact public sibling",{user_id:otherOwner}),same2=row(3,"Another exact public sibling"),wrong=row(4,"Different parent public photo",{product_label:shoesRelated?"Iron Ranger 8085":bagsRelated?"Everyday Backpack":hueRelated?"Play Gradient Lightstrip 65 inch":goveeRelated?"RGBIC LED Strip Light 131.2 ft H617G":sharkRelated?"Detect Upright Vacuum LA492":bissellRelated?"CleanView Compact Upright Vacuum 3508":fragrance?"Bergamote 22 Eau de Parfum":watch?"Tsuyosa NJ0150-56E":cooler?"Tundra 65 Hard Cooler":camping?"Rambler 20 oz Tumbler":fishing?"Vanford FA":caseMode?"iPhone 17 Symmetry Series Case":electronics?"WH-1000XM5":vehicle?"Road Glide":parts?"Road 6 GT":"Red Bull Sugarfree"}),wrongMaker=row(5,"Wrong maker photo",{brand:shoesRelated?"Vans":bagsRelated?"Timbuk2":hueRelated?"Philips Norelco":goveeRelated?"Philips Hue":sharkRelated?"Dyson":bissellRelated?"Shark":fragrance?"Jo Malone London":watch?"Rolex":camping?"STANLEY":fishing?"Daiwa":caseMode?"Apple":electronics?"JBL":vehicle?"Indian Motorcycle":parts?"Other tire maker":"Monster Energy"}),linked=row(6,"Linked public photo",{catalog_product_id:id(19)}),unknown=row(7,"Unconfirmed public label",{product_label:null});
+       const sameUri=row(8,"Duplicated sibling image",{image_url:same.image_url}),privateOther=row(9,"Private sibling",{user_id:otherOwner,image_url:stagingPath(otherOwner).replace("-a1.png","-a2.png")});
+       const hidden=row(10,"Hidden sibling",{product_moderation:{product_id:id(10),status:"hidden",is_hidden:true,is_blurred:false}});
+       const identityCase=creatorLabelRelatedMode.startsWith("identity");
+@@ -2683,7 +2683,7 @@ test(discoveryPhotoRecovery
+       const signed=row(24,"Signed sibling must not be loaded",{image_url:origin+"/storage/v1/object/sign/product-images/private.png?token=synthetic-fixture"});
+       const coolerNegatives=cooler?[row(25,"Legacy partial cooler",{product_label:"Tundra 45"}),row(26,"Unreviewed cooler color",{product_label:"Tundra 45 Hard Cooler White"}),row(27,"Different equipment drinkware",{product_label:"Rambler 20 oz Tumbler"}),row(28,"Different department fishing",{brand:"Shimano",product_label:"Stradic FM"})]:[];
+       const caseNegatives=caseMode?[row(25,"Unconfirmed phone model",{product_label:"iPhone 17 Pro Commuter Series Case"}),row(26,"Unreviewed case color",{product_label:"iPhone 17 Commuter Series Case Black"}),row(27,"Direct phone photo",{brand:"Apple",product_label:"iPhone 17"}),row(28,"Bare case line",{product_label:"Commuter Series"})]:[];
+-      const sharkNegatives=sharkRelated?[row(25,"Bare vacuum model",{product_label:"NV360"}),row(26,"Unreviewed vacuum color",{product_label:"Navigator Deluxe Upright Vacuum NV360 Black"}),row(27,"Robot vacuum sibling",{product_label:"Navigator Self-Emptying Robot Vacuum RV2120AE"}),row(28,"Conflicting maker label",{brand:"Dyson"})]:[];
++      const sharkNegatives=bissellRelated?[row(25,"Bare vacuum model",{product_label:"3437F"}),row(26,"Unreviewed vacuum color",{product_label:"CleanView Compact Turbo Upright Vacuum 3437F Black"}),row(27,"Wrong vacuum parent",{product_label:"CleanView Rewind Upright Vacuum Cleaner 3534"}),row(28,"Conflicting maker label",{brand:"Shark"})]:sharkRelated?[row(25,"Bare vacuum model",{product_label:"NV360"}),row(26,"Unreviewed vacuum color",{product_label:"Navigator Deluxe Upright Vacuum NV360 Black"}),row(27,"Robot vacuum sibling",{product_label:"Navigator Self-Emptying Robot Vacuum RV2120AE"}),row(28,"Conflicting maker label",{brand:"Dyson"})]:[];
+       const lightingNegatives=lightingRelated?[row(25,"Partial lighting parent",{product_label:hueRelated?"Play Gradient Lightstrip":"RGBIC LED Strip Light"}),row(26,"Unreviewed lighting finish",{product_label:hueRelated?"Play Gradient Lightstrip 55 inch White":"RGBIC LED Strip Light 100 ft H617F White"}),row(27,"Different lighting leaf",{product_label:hueRelated?"Signe Gradient Table Lamp":"Table Lamp 2 H6022"}),row(28,"Different lighting maker",{brand:hueRelated?"Govee":"Philips Hue"})]:[];
+       const shoeNegatives=shoesRelated?[row(29,"Unreviewed shoe size",{product_label:"Iron Ranger 8111 10D"}),row(30,"Unreviewed shoe width",{product_label:"Iron Ranger 8111 Wide"}),row(31,"Reviewed other footwear leaf",{brand:"Vans",product_label:"Old Skool"}),privateOther]:[];
+       // These are approved public synthetic photos, including labels that
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index 1f0ad6ca..ce049678 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1383,3 +1383,11 @@ test("BISSELL actual marked-model creator cases isolate browser, source offer an
+   assert.equal(env.PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER,mode==="on"?"1":undefined);
+  }
+ });
++
++test("BISSELL related creator labels are isolated across both browser engines and disabled state",()=>{
++ for(const [suite,mode,webkit] of [["bissellExactRelatedPhotos","bissell-related",undefined],["bissellExactRelatedPhotosOff","bissell-related-disabled",undefined],["webkitBissellExactRelatedPhotos","bissell-related","1"],["webkitBissellExactRelatedPhotosOff","bissell-related-disabled","1"]]){
++  const env=environmentForCheck({EXPO_PUBLIC_SUPABASE_URL:"not-for-test",SUPABASE_ACCESS_TOKEN:"not-for-test",PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"unexpected"},suite);
++  assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);
++  assert.equal(env.PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL,mode);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,webkit);assert.equal(env.PENCHANT_SMOKE_ACCOUNT_GATE,"1");
++ }
++});
+diff --git a/scripts/test-staging-bissell-cleaning-readiness.mjs b/scripts/test-staging-bissell-cleaning-readiness.mjs
+new file mode 100644
+index 00000000..3e83ae85
+--- /dev/null
++++ b/scripts/test-staging-bissell-cleaning-readiness.mjs
+@@ -0,0 +1,35 @@
++import {test} from "node:test";import assert from "node:assert/strict";import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++import doc from "../catalog-data/home/bissell.json" with {type:"json"};
++const sql=readFileSync(new URL("./staging/read-bissell-cleaning-readiness.sql",import.meta.url),"utf8");
++test("BISSELL exact reviewed parents require maker identity, model, shared family, leaf and no unreviewed codes or variants",async t=>{
++ const db=new PGlite();t.after(()=>db.close());
++ assert.match(sql,/begin transaction read only;/i);assert.match(sql,/rollback;\s*$/i);
++ assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);assert.doesNotMatch(sql,/public\.(?:products|profiles|user_events|feedback_ledger|listing_photos)\b/);
++ await db.exec("create table catalog_categories(id int primary key,slug text,name text);create table catalog_subcategories(id int primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id int primary key,slug text,name text);create table catalog_product_families(id int primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id int primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id int primary key,product_id int,slug text,name text,upc text,gtin text);insert into catalog_categories values(1,'home','Home'),(2,'electronics','Electronics');insert into catalog_subcategories values(1,1,null,'cleaning','Cleaning'),(2,1,1,'upright-vacuums','Upright Vacuums'),(3,1,1,'robot-vacuums','Robot Vacuums'),(4,2,null,'cleaning','Cleaning');insert into catalog_brands values(1,'bissell','BISSELL'),(2,'shark','Shark');");
++ const read=async()=>{const rows=(await db.exec(sql)).flatMap(r=>r.rows??[]);assert.equal(rows.length,1);return rows[0].bissell_cleaning_readiness;};
++ let r=await read();assert.equal(r.expected_parents,6);assert.equal(r.exact_parents,0);assert.equal(r.ready,false);
++ for(const [i,f] of doc.families.entries())await db.query("insert into catalog_product_families values($1,1,2,$2,$3)",[i+1,f.slug,f.name]);
++ for(const [i,p] of doc.products.entries()){
++   for(const v of [p.slug,p.name,p.modelNumber])assert.ok(sql.includes("'"+v+"'"));
++   await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,model_number,status) values($1,$2,$3,1,2,$4,$5,'active')",[i+1,p.slug,p.name,doc.families.findIndex(f=>f.slug===p.family)+1,p.modelNumber]);
++ }
++ r=await read();assert.deepEqual([r.expected_parents,r.exact_parents,r.ready,r.apply_approved,r.physical_device_tested],[6,6,true,false,false]);
++ const outcome=i=>r.parents.find(x=>x.product_slug===doc.products[i].slug).outcome;
++ // Independent mismatch categories, including unreviewed model and generic family.
++ await db.exec("update catalog_products set model_number='fixture-other' where id=1;update catalog_products set subcategory_id=3 where id=2;insert into catalog_product_variants values(1,3,'fixture-color','Unreviewed fixture color','000000000000',null);update catalog_products set status='inactive' where id=4;update catalog_products set mpn='private-fixture' where id=5;update catalog_products set brand_id=2 where id=6");
++ r=await read();assert.deepEqual([0,1,2,3,4,5].map(outcome),["identity-mismatch","path-family-mismatch","unexpected-variant","parent-code-or-status","parent-code-or-status","identity-mismatch"]);
++ assert.equal(r.ready,false);assert.equal(r.exact_parents,0);assert.doesNotMatch(JSON.stringify(r),/fixture-other|Unreviewed fixture color|000000000000|private-fixture/);
++ await db.query("update catalog_products set model_number=$1 where id=1",[doc.products[0].modelNumber]);
++ await db.exec("update catalog_products set subcategory_id=2 where id=2;delete from catalog_product_variants;update catalog_products set status='active' where id=4;update catalog_products set mpn=null where id=5;update catalog_products set brand_id=1 where id=6");
++ r=await read();assert.equal(r.ready,true);
++ await db.exec("insert into catalog_brands values(7,'other-bissell-slug','bissell')");
++ r=await read();assert.equal(r.exact_parents,0);assert.ok(r.parents.every(p=>p.outcome==="ambiguous-identity"));
++ await db.exec("delete from catalog_brands where id=7;insert into catalog_subcategories values(99,1,1,'upright-vacuums','Upright Vacuums')");
++ r=await read();assert.equal(r.exact_parents,0);assert.ok(r.parents.every(p=>p.outcome==="path-family-mismatch"));
++ await db.exec("delete from catalog_subcategories where id=99");
++ await db.query("insert into catalog_products(id,slug,name,brand_id,model_number,status) values(77,'fixture-model','Unreviewed model',1,$1,'active')",[doc.products[0].modelNumber.toLowerCase()]);
++ r=await read();assert.equal(outcome(0),"label-or-model-collision");assert.equal(r.exact_parents,5);assert.equal(r.ready,false);assert.doesNotMatch(JSON.stringify(r),/fixture-model|Unreviewed model/);
++ await db.exec("delete from catalog_products where id=77;update catalog_product_families set name='Wrong shared family' where id=1");
++ r=await read();assert.equal(r.exact_parents,2);assert.equal(r.ready,false);assert.doesNotMatch(JSON.stringify(r),/Wrong shared family/);
++});

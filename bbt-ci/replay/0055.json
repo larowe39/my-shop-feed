@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 218,
+    "name": "Verify exact BISSELL read-only metadata readiness and exact related photo overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/bissell-readonly-readiness-and-related\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"49cfb603c2b598b5b65ac26b6e9656626929ec3d\" and m[\"baseSource\"]==\"b9fe7c22e7389bca1ec9d5b625f0efce60ce6314\"\nassert m[\"baseOverlaySha256\"]==\"43f0880df3e1c6d5e86fa524ddcbf40d145c9ed18221b7004ddf34e46cfc02c1\"\nassert len(m[\"files\"])==6 and sha(patch)==m[\"patchSha256\"]==\"c30d72f720fea61ea71828888a19e7f5d5745f54f32ff69a92139a6a73085582\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact BISSELL read-only metadata readiness and exact related photos overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "b2b8101b12aa054182b9400db9d7e049f7340292514c1ce6d78876dbfd8e3ad6"
+  }
+]
