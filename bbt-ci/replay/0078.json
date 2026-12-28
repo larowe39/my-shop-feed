@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 241,
+    "name": "Verify exact raw catalog head ambiguous moderation overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/raw-head-moderation\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"50669e01021f285a211f67af65ca60b8502d1f1f\" and m[\"baseSource\"]==\"8d4c6a72d4b7eb8816a79b6756e01fb3d1114e15\"\nassert m[\"baseOverlaySha256\"]==\"96e9659299e28a1d5b242e863f604719404458c1e7f5fa86eca488414adaa435\"\nassert len(m[\"files\"])==6 and sha(patch)==m[\"patchSha256\"]==\"e8b17605255dee81f46c4ed185e6b29b8acbd6fcf26ffa3f3d018eb65ed84788\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact Raw catalog head ambiguous moderation privacy overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "d0e55a93c7fcde12d15d442c33771d8fea47d3742426eca3887de433deb94e8c"
+  }
+]

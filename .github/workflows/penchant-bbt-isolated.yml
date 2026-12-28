@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Calibrated Wera OCR and actual selected-photo creator viewer Chromium
+          - group: Raw head and exact related wall Chromium
             engine: chromium
             mode: app
             suites: ""
-          - group: Calibrated Wera OCR and actual manual recovery creator viewer WebKit
+          - group: Raw head and ordinary related wall WebKit
             engine: webkit
             mode: app
             suites: ""
-          - group: Calibrated Wera manual proposal and explicit selected-photo route policies
+          - group: Raw head privacy and continuation policies
             engine: none
             mode: policy
             suites: ""
@@ -45,11 +45,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 240 exact pinned synthetic source verifications
+      - name: Replay 241 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 3b09d3d89408b7ce64eeaf8958b0aa67af138c614002794f4957135a998f026d --count 240
+          python3 bbt-ci/replay/replay.py --sha256 cdab350800f706b9483f49a80ead315b61f296889971df4ab5a368276a13325c --count 241
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -70,12 +70,11 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-wera-ratchet-sets.mjs scripts/test-unconfirmed-marked-model-guidance.mjs
-          EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=1 EXPO_PUBLIC_PENCHANT_LOCAL_MARKED_MODEL_GUIDANCE=1 node --test scripts/test-reviewed-wera-ratchet-sets.mjs scripts/test-unconfirmed-marked-model-guidance.mjs
+          node --test scripts/test-pilot-regressions.mjs scripts/test-public-listing-photo-uri.mjs scripts/test-related-photo-wall.mjs scripts/test-feed-page-presentation.mjs scripts/test-related-listings.mjs scripts/test-root-category-continuation.mjs scripts/test-fallback-discovery-niches.mjs
           node scripts/validate-catalog-data.js
           node scripts/reviewed-catalog-baseline.mjs --check
           npx --no-install tsc --noEmit
-      - name: Verify actual synthetic OCR and selected-photo creator viewer
+      - name: Verify initial Feed and related wall with ambiguous approvals
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
@@ -83,16 +82,10 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-loopback-route-transport.mjs
-          npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
-          node tools/local-label-ocr/stage-assets.mjs
           if [ "${{ matrix.engine }}" = "webkit" ]; then
-            export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
-          fi
-          timeout --kill-after=10s 180s node --test scripts/test-browser-wera-part-label.mjs
-          if [ "${{ matrix.engine }}" = "webkit" ]; then
-            timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --suite webkitCreatorWeraPickedPhotoScanOff
+            timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --suite webkitCreatorLabelRelatedIdentityOff
           else
-            timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --suite creatorWeraPickedPhotoScanOn
+            timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --suite creatorLabelRelatedIdentityOn
           fi
       - name: Verify paired exact native share and detail source maps
         if: matrix.mode == 'native'
@@ -110,4 +103,4 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install expo export --platform ios --platform android --dump-sourcemap --output-dir "$RUNNER_TEMP/penchant-native"
-          node --input-type=module -e 'import {verifyNativeExportSources as verify} from "./scripts/verify-native-export-sources.mjs"; const out=process.argv[1];const ios=["lib/reviewedManufacturerModelText.ts","lib/localWebLabelSuggestion.ts","components/LocalNativeLabelReview.ios.tsx","lib/localMarkedModelGuidance.ts"];await verify(out,ios,process.cwd(),{onlyPlatforms:["ios"]});await verify(out,["app/(tabs)/upload.tsx"],process.cwd(),{onlyPlatforms:["ios","android"]});await verify(out,["app/(tabs)/upload.tsx"],process.cwd(),{onlyPlatforms:["android"],absent:["components/LocalNativeLabelReview.ios.tsx"]});console.log("iOS exact four review sources; paired one upload source; Android iOS panel absent.");' "$RUNNER_TEMP/penchant-native"
+          node --input-type=module -e 'import {verifyNativeExportSources as verify} from "./scripts/verify-native-export-sources.mjs"; await verify(process.argv[1],["hooks/ProductsContext.tsx","lib/relatedPhotoIdentity.ts"],process.cwd(),{onlyPlatforms:["ios","android"]});console.log("Two exact paired raw moderation sources verified.");' "$RUNNER_TEMP/penchant-native"
