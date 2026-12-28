@@ -1,0 +1,83 @@
+{
+  "sourceCommit": "07c600b9f1c40dca561e872b49c993278b0c27ae",
+  "baseSource": "9539aa2df7863944181463ef1eb43a3dd21f250d",
+  "baseOverlaySha256": "70e3d8b50f1ec6aa9f3665864da35ab093df56cae50f16d32f3eee308e7d7f61",
+  "patchSha256": "5082ebe942e602a6902356dba8ad6637e71ff9dadc7f8f108c42e80b3305b231",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "5c1eb8a802db1395f15d200ae7a9a88409055bf8f84e1e5b6e825fdf9be219ae",
+      "afterSha256": "08913fb3abba40d36a76fae7a24568ee38ce00a8e54b5cc5ac845899a2cf0acc"
+    },
+    {
+      "path": "docs/private-as-colour-style-reference-review.md",
+      "beforeSha256": null,
+      "afterSha256": "ce190be2150c22abec253650f4abd134cc6aefb7b5ddf71231e11c573ef4b3f6"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "c8e15c8c44862ceb3df83838e993f65dbc0faf2af5c842a47df56a99d92acbed",
+      "afterSha256": "4d8e6ac99e5ee796a5bdfcc946fbe37825ad0e42ec33692bba9f5f16410301ec"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "b0140c9bfd7f24fb3344e4e17506a0d09007c484075298a5e8d682468955cb3b",
+      "afterSha256": "06c10e3dc3660c00dc2a3795e58a8a9573cd56a0ae74ce9663419754458a9189"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "8cf7ff6f76b6b2a44180aa0faf2d6a28ed358a7e361236b75db63bc89addf713",
+      "afterSha256": "3143f1beb72440982fb706668b941bc192eadcf601d37e548a08e4efc44e0645"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "73f3836005a0e848a66286f3d7bfb662c5cda4248118bf4b5c10b689979bc3d8",
+      "afterSha256": "eb1af1340217371f8a2e80d8660736b1c9275559e25259fa4a60f02fbfaf23c2"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "011e24b02568efe460183163544a1346642e9c2bc5908e31ee52b28c9ad6c4bb",
+      "afterSha256": "9f5fbd456dcfc894b9615773ea7cbfa6f0c1f27e21ad0788875dbb472b8803bc"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "415b35cc7a258b8b85a11b8001c224f0d26819b12a002e76b9b07b57efc1d2ee",
+      "afterSha256": "f187373ca160096e42708d16c04d8924046cd1d3814d40a67df83d3fecae1c51"
+    },
+    {
+      "path": "scripts/report-official-reference-coverage.mjs",
+      "beforeSha256": "639c09ff6aeb5e8d3f5cea848d3f7cdf5944cba52b75ffaa8227ac71dc95a2a6",
+      "afterSha256": "1d3513ff4ae9251798f9da8bbac07d661a2a210bfced124359fcd7b019bb71bc"
+    },
+    {
+      "path": "scripts/test-as-colour-optional-source.mjs",
+      "beforeSha256": null,
+      "afterSha256": "78fda5e7eeedabb69ee2e4cfe87293d980e4e1eec80f7bd3602dc1967a0575ad"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "a0be1d666fc8c47b315bf70360625d6e0ca2879b213fb3fea69209c3c157ab5e",
+      "afterSha256": "b05e765c57340904952941d97f96f7be9df74ec8fe95f46de0191fc7ab77aa9e"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "239a171195e5282683d0557497e45a6cd5b415fc20bb90a9d4f4583834d12275",
+      "afterSha256": "142e24b811319f2aef55cdddd48ca1529c35d0550fc2e1d6ef75dc0514a87d5a"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "007ff25a3d6f1584180dbd592cb72c61a2810de2972afb978b2d71e374919140",
+      "afterSha256": "6d81d60ff37b7ee61da7384ba85a155b91d29f0ba77a7a8b8a40cef2b6f97007"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "cd033b1cc3ff7732aac3721123ca8755ce78ebc8de6f4e01e5ed3133e231365c",
+      "afterSha256": "9dfc6b00979c1c38f1bd6348281f97cff0607c555ea7c172f2fcc2e09b372287"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "85fb34884cc81cf00619326257ade4103a48c6787fb4624276666709deed1b66",
+      "afterSha256": "d766b3583d500f20de223a22b1f5d54954b524d20c19a98fe2f1e179987bcdf7"
+    }
+  ]
+}

@@ -22,67 +22,27 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Hisense exact television source on chromium
+          - group: AS Colour exact optional style Chromium
             engine: chromium
             mode: app
-            suites: "televisionHisenseSourceOn"
-          - group: Hisense exact television source off chromium
+            suites: "reviewedASColourStyleSourceOn"
+          - group: AS Colour exact optional style WebKit
+            engine: webkit
+            mode: app
+            suites: "webkitASColourStyleSourceOn"
+          - group: AS Colour optional source off Chromium
             engine: chromium
             mode: app
-            suites: "televisionHisenseSourceOff"
-          - group: Hisense exact television source on webkit
+            suites: "reviewedASColourStyleSourceOff"
+          - group: AS Colour optional source off WebKit
             engine: webkit
             mode: app
-            suites: "webkitTelevisionHisenseSourceOn"
-          - group: Hisense exact television source off webkit
-            engine: webkit
-            mode: app
-            suites: "webkitTelevisionHisenseSourceOff"
-          - group: Sony exact television source on chromium
-            engine: chromium
-            mode: app
-            suites: "televisionSonySourceOn"
-          - group: Sony exact television source off chromium
-            engine: chromium
-            mode: app
-            suites: "televisionSonySourceOff"
-          - group: Sony exact television source on webkit
-            engine: webkit
-            mode: app
-            suites: "webkitTelevisionSonySourceOn"
-          - group: Sony exact television source off webkit
-            engine: webkit
-            mode: app
-            suites: "webkitTelevisionSonySourceOff"
-          - group: Samsung exact television source on chromium
-            engine: chromium
-            mode: app
-            suites: "televisionSamsungSourceOn"
-          - group: Samsung exact television source on webkit
-            engine: webkit
-            mode: app
-            suites: "webkitTelevisionSamsungSourceOn"
-          - group: Lg exact television source on chromium
-            engine: chromium
-            mode: app
-            suites: "televisionLgSourceOn"
-          - group: Lg exact television source on webkit
-            engine: webkit
-            mode: app
-            suites: "webkitTelevisionLgSourceOn"
-          - group: Tcl exact television source on chromium
-            engine: chromium
-            mode: app
-            suites: "televisionTclSourceOn"
-          - group: Tcl exact television source on webkit
-            engine: webkit
-            mode: app
-            suites: "webkitTelevisionTclSourceOn"
-          - group: Exact television source policies and reference coverage
+            suites: "webkitASColourStyleSourceOff"
+          - group: Exact AS Colour source and prioritized reference gap policies
             engine: none
             mode: policy
             suites: ""
-          - group: Paired native television source consuming paths
+          - group: Paired native AS Colour source consuming paths
             engine: none
             mode: native
             suites: ""
@@ -93,11 +53,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 344 exact pinned synthetic source verifications
+      - name: Replay 345 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 d845f422eed7c5a64f0777a241cddc6942850497841aed1c5a86180e0e203831 --count 344
+          python3 bbt-ci/replay/replay.py --sha256 4b73aaf17857635438fd91ef8059624485a5574cdecb7d8e2934a25d52272d04 --count 345
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -114,12 +74,12 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact television model reference and coverage audit
+      - name: Verify exact AS Colour style reference and prioritized coverage audit
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm run catalog:test
-          node --test scripts/test-official-product-source.mjs scripts/test-wiha-optional-source.mjs scripts/test-barbour-optional-source.mjs scripts/test-television-optional-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
+          node --test scripts/test-official-product-source.mjs scripts/test-wiha-optional-source.mjs scripts/test-barbour-optional-source.mjs scripts/test-television-optional-source.mjs scripts/test-as-colour-optional-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
           npx --no-install tsc --noEmit
       - name: Verify printed and typed creator to viewer on actual app
         if: matrix.mode == 'app'
