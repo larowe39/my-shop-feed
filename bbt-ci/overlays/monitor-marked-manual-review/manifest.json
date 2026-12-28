@@ -1,0 +1,88 @@
+{
+  "sourceCommit": "44bb62bc49f8e1fb1d97e9f17ee24c00ed534b46",
+  "baseSource": "f2c6adff6d70e16c722b8acb3289e38546da816b",
+  "baseOverlaySha256": "b95bbd394ee08d827091e2cb057133e1d27118151ccda1a975b7425fe9ac8480",
+  "patchSha256": "28280eb65430135c714f971c229a69449ee22f1e1f21a4106bd7a56ed176db23",
+  "files": [
+    {
+      "path": "docs/private-monitor-marked-model-review.md",
+      "beforeSha256": null,
+      "afterSha256": "07a61f03eba08169592249edc2acbb11a8e26bdfeabe093f093937349aeb5280"
+    },
+    {
+      "path": "lib/localMarkedModelGuidance.ts",
+      "beforeSha256": "c9fdef1e4486cec7fb17ae818b13fe0d0ed46d48c7ca92666bea0097e4c88e71",
+      "afterSha256": "85de5ef9467a4e51779f0900b259953df0ff27b6f90dd79d2c383c071602ca83"
+    },
+    {
+      "path": "lib/localWebLabelSuggestion.ts",
+      "beforeSha256": "db68b7825dc14cb37fa2be3457492570f03385c41818da8d67f6aa56ef8f8778",
+      "afterSha256": "e8700c5e2b1609baa61e167cb0f02de6771e384cb82285209881c96c9df68025"
+    },
+    {
+      "path": "lib/reviewedMonitorMarkedModel.ts",
+      "beforeSha256": null,
+      "afterSha256": "5d0235515ef42609f9f5705c72a8fe810cd89e45f461974111301b1647711071"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "32f8b108fddd4f7e3feec62e4f244e0b607cb7e71d7755e8f393492d73257061",
+      "afterSha256": "6f95e4bb08fe8df1686dc69b659bd7c9dbecf1b8aa7804e947c1ce9cbf7cac6d"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "dfa40a5ed2f4db38f93fa998b09f3c8fd8e74c245fe5b556763cb895527dd6ef",
+      "afterSha256": "54a3a3562e0a684eb9a793695287bf0711bd1332a49b90d47bf12a01c6c0b5e3"
+    },
+    {
+      "path": "scripts/check-native-pilot.mjs",
+      "beforeSha256": "ff70fd869e22b095bc84173db8e7838401291649383679b9651790368ae6385f",
+      "afterSha256": "e1fd66931aa464cdc2a843d4ee6f4982a5cf08fb0f1b06b64f1fd46c8df4d400"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "44607136a2c6286056d133ff63eeac2cbc3411d2307627cc606bc0539f7a46da",
+      "afterSha256": "405a661cac5ef3cbcac8bb757c22dedb08e0b4cb91edbd9382e78b2723751390"
+    },
+    {
+      "path": "scripts/native-pilot-receipt.mjs",
+      "beforeSha256": "e3e36b68a0f318368af81befa3097afb397588c59f54a9fb2f7d522a52ff5af8",
+      "afterSha256": "98eabf009be27734e74f5fe0b2d0b71975ef773957afdb1f2834c13fa1d50824"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "e64ffe1587bbf0b5720aa098e8f4a744f4c008c47e1f996c98e73ed72d69511d",
+      "afterSha256": "35bb97fa3aa4481f2b837747c3a5609c687708400a1c234aaae739d669729a24"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "eb4207f4a46e2fd652fe769c0f2e25b2fc68fbef54a009cbd91cf4d56764b76b",
+      "afterSha256": "c1927f3550b2f8487f405375e83b222cd876ed09900f8a47777c3dfcd65b464a"
+    },
+    {
+      "path": "scripts/test-browser-monitor-marked-review.mjs",
+      "beforeSha256": null,
+      "afterSha256": "c6dfd5f1e7b833ee31631f2a2bc51cd75e01440aaa8163bd0f21a40cfd717eff"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "fc94775464c93c7af6d45faa380f66232e2d34d17010c35ab48151c08f7b0dfc",
+      "afterSha256": "8f221491d23ecd2eb94844ec0be389f4b782eccf6acda3d1fd3a67cbe1a5749d"
+    },
+    {
+      "path": "scripts/test-check-native-pilot.mjs",
+      "beforeSha256": "efa8496131c553f7819e804149ecc8ed6fad8352ca6952b54185bfcde995d78c",
+      "afterSha256": "587bfb8868a77c1e88056c0e0e19d32f5549408809d17ba93a83e6574a4a80d2"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "bb1d0b2f4fb023cc57655edcd419bdc9ef2452a845224487a6c068a8920eba87",
+      "afterSha256": "46d1dbf2d15564f0e2e1ab28e38521584cbe09ab23e0c4d5024dd5cb312e15c3"
+    },
+    {
+      "path": "scripts/test-monitor-marked-model-review.mjs",
+      "beforeSha256": null,
+      "afterSha256": "6162b556412bc5d262de833069283103dd8320a547f2470698cc154cac3ed3f6"
+    }
+  ]
+}

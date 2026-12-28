@@ -22,35 +22,91 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Everlane exact garment and color Chromium
+          - group: DellU2723qe marked monitor manual on chromium
             engine: chromium
             mode: app
-            suites: "reviewedEverlaneColorSourceOn"
-          - group: Everlane exact garment and color WebKit
-            engine: webkit
-            mode: app
-            suites: "webkitEverlaneColorSourceOn"
-          - group: Everlane optional source off Chromium
+            suites: "monitorMarkedDellU2723qeOn"
+          - group: DellU2723qe marked monitor manual off chromium
             engine: chromium
             mode: app
-            suites: "reviewedEverlaneColorSourceOff"
-          - group: Everlane optional source off WebKit
+            suites: "monitorMarkedDellU2723qeOff"
+          - group: DellU2723qe marked monitor manual on webkit
             engine: webkit
             mode: app
-            suites: "webkitEverlaneColorSourceOff"
-          - group: Exact color reference and reviewed hold policies
+            suites: "webkitMonitorMarkedDellU2723qeOn"
+          - group: DellU2723qe marked monitor manual off webkit
+            engine: webkit
+            mode: app
+            suites: "webkitMonitorMarkedDellU2723qeOff"
+          - group: DellU3223qe marked monitor manual on chromium
+            engine: chromium
+            mode: app
+            suites: "monitorMarkedDellU3223qeOn"
+          - group: DellU3223qe marked monitor manual on webkit
+            engine: webkit
+            mode: app
+            suites: "webkitMonitorMarkedDellU3223qeOn"
+          - group: BenqPd3220u marked monitor manual on chromium
+            engine: chromium
+            mode: app
+            suites: "monitorMarkedBenqPd3220uOn"
+          - group: BenqPd3220u marked monitor manual off chromium
+            engine: chromium
+            mode: app
+            suites: "monitorMarkedBenqPd3220uOff"
+          - group: BenqPd3220u marked monitor manual on webkit
+            engine: webkit
+            mode: app
+            suites: "webkitMonitorMarkedBenqPd3220uOn"
+          - group: BenqPd3220u marked monitor manual off webkit
+            engine: webkit
+            mode: app
+            suites: "webkitMonitorMarkedBenqPd3220uOff"
+          - group: BenqEx3210u marked monitor manual on chromium
+            engine: chromium
+            mode: app
+            suites: "monitorMarkedBenqEx3210uOn"
+          - group: BenqEx3210u marked monitor manual on webkit
+            engine: webkit
+            mode: app
+            suites: "webkitMonitorMarkedBenqEx3210uOn"
+          - group: ViewsonicXg321ug marked monitor manual on chromium
+            engine: chromium
+            mode: app
+            suites: "monitorMarkedViewsonicXg321ugOn"
+          - group: ViewsonicXg321ug marked monitor manual off chromium
+            engine: chromium
+            mode: app
+            suites: "monitorMarkedViewsonicXg321ugOff"
+          - group: ViewsonicXg321ug marked monitor manual on webkit
+            engine: webkit
+            mode: app
+            suites: "webkitMonitorMarkedViewsonicXg321ugOn"
+          - group: ViewsonicXg321ug marked monitor manual off webkit
+            engine: webkit
+            mode: app
+            suites: "webkitMonitorMarkedViewsonicXg321ugOff"
+          - group: ViewsonicVx2776 marked monitor manual on chromium
+            engine: chromium
+            mode: app
+            suites: "monitorMarkedViewsonicVx2776On"
+          - group: ViewsonicVx2776 marked monitor manual on webkit
+            engine: webkit
+            mode: app
+            suites: "webkitMonitorMarkedViewsonicVx2776On"
+          - group: Calibrated monitor manual proposal and native receipt policies
             engine: none
             mode: policy
             suites: ""
-          - group: Paired native optional source consumers
+          - group: Paired native monitor marked consuming paths
             engine: none
             mode: native
             suites: ""
-          - group: Actual monitor maker and marked model calibration Chromium
+          - group: Actual six reviewed local monitor model fields Chromium
             engine: chromium
             mode: worker
             suites: ""
-          - group: Actual monitor maker and marked model calibration WebKit
+          - group: Actual six reviewed local monitor model fields WebKit
             engine: webkit
             mode: worker
             suites: ""
@@ -61,11 +117,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 347 exact pinned synthetic source verifications
+      - name: Replay 348 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 f750d153af379e85abf1e85ed87297a3996c3ae5ddd100febd1508c3dc6031db --count 347
+          python3 bbt-ci/replay/replay.py --sha256 ce5fe872396c1e3ee7d76310050e5d472024ff56a96525b95b5fb5953e47fed6 --count 348
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -82,12 +138,15 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact Everlane named color reference and reviewed hold audit
+      - name: Verify calibrated monitor manual proposal and native receipt policies
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm run catalog:test
           node --test scripts/test-official-product-source.mjs scripts/test-wiha-optional-source.mjs scripts/test-barbour-optional-source.mjs scripts/test-television-optional-source.mjs scripts/test-as-colour-optional-source.mjs scripts/test-monitor-optional-source.mjs scripts/test-everlane-optional-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
+          node --test scripts/test-monitor-marked-model-review.mjs scripts/test-reviewed-manufacturer-model-text.mjs scripts/test-unconfirmed-marked-model-guidance.mjs scripts/test-check-native-pilot.mjs
+          EXPO_PUBLIC_PENCHANT_LOCAL_MONITOR_MARKED_MODEL_REVIEW=1 EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=1 EXPO_PUBLIC_PENCHANT_LOCAL_MARKED_MODEL_GUIDANCE=1 node --test scripts/test-monitor-marked-model-review.mjs scripts/test-unconfirmed-marked-model-guidance.mjs
+          EXPO_PUBLIC_PENCHANT_LOCAL_MONITOR_MARKED_MODEL_REVIEW=0 EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=1 EXPO_PUBLIC_PENCHANT_LOCAL_MARKED_MODEL_GUIDANCE=1 node --test scripts/test-monitor-marked-model-review.mjs scripts/test-unconfirmed-marked-model-guidance.mjs
           npx --no-install tsc --noEmit
       - name: Verify printed and typed creator to viewer on actual app
         if: matrix.mode == 'app'
@@ -104,7 +163,7 @@ jobs:
           read -r -a suite_names <<< "$SUITES"
           args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
           timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs "${args[@]}"
-      - name: Actual pinned monitor model local OCR calibration
+      - name: Actual pinned monitor model local OCR manual proposal
         if: matrix.mode == 'worker'
         timeout-minutes: 8
         run: |
@@ -114,7 +173,7 @@ jobs:
           if [ "${{ matrix.engine }}" = "webkit" ]; then
             export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
           fi
-          node --test scripts/test-browser-monitor-marked-calibration.mjs
+          EXPO_PUBLIC_PENCHANT_LOCAL_MONITOR_MARKED_MODEL_REVIEW=1 EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=1 node --test scripts/test-browser-monitor-marked-review.mjs
       - name: Verify actual pinned browser Unicode compatibility
         if: matrix.mode == 'unicode'
         timeout-minutes: 5
@@ -146,4 +205,4 @@ jobs:
           EXPO_PUBLIC_PENCHANT_PHOTO_PRODUCT_LABEL: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --official-product-source-fixture "app/(tabs)/upload.tsx" components/TaggedUploadFields.tsx lib/officialProductSource.ts lib/storeLink.ts "app/[id].tsx" lib/uploadCatalog.ts
+          node scripts/check-native-pilot.mjs --manufacturer-model-fixture --monitor-marked-model-fixture --official-product-source-fixture "app/(tabs)/upload.tsx" components/TaggedUploadFields.tsx lib/officialProductSource.ts lib/storeLink.ts "app/[id].tsx" lib/uploadCatalog.ts

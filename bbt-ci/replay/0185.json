@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 348,
+    "name": "Verify six calibrated monitor marked-model manual proposals and independent native fixture",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/monitor-marked-manual-review\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"44bb62bc49f8e1fb1d97e9f17ee24c00ed534b46\" and m[\"baseSource\"]==\"f2c6adff6d70e16c722b8acb3289e38546da816b\"\nassert m[\"baseOverlaySha256\"]==\"b95bbd394ee08d827091e2cb057133e1d27118151ccda1a975b7425fe9ac8480\"\nassert len(m[\"files\"])==16 and sha(patch)==m[\"patchSha256\"]==\"28280eb65430135c714f971c229a69449ee22f1e1f21a4106bd7a56ed176db23\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact six calibrated monitor marked-model manual proposals and independent native fixture overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "600b3be2725637c5d2b8cd4363069ff35caee25f666a319c71a955d14286d879"
+  }
+]
