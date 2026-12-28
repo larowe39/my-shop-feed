@@ -1,0 +1,216 @@
+diff --git a/components/ProfileCollections.tsx b/components/ProfileCollections.tsx
+index eaa8bba..cad2fcb 100644
+--- a/components/ProfileCollections.tsx
++++ b/components/ProfileCollections.tsx
+@@ -9,11 +9,12 @@ import {collectionCoverTargets,collectionOverviewRows,collectionOverviewEnabled}
+ import {collectionMissingMembers,collectionMemberCandidates,collectionPointTargets,verifiedCollectionPointMembers} from "../lib/collectionMemberIdentity";
+ import {isAppForeground,subscribeAppForeground} from "../hooks/foregroundVisibility";
+ import {useGestureEpoch} from "../hooks/use-gesture-epoch";
++import {useListingReturnFocus} from "../hooks/use-listing-return-focus";
+ import {useReviewedViewerPhotoWallEligibility} from "../hooks/useReviewedViewerPhotoWallEligibility";
+ import {isPrivateStagingListingPhoto} from "../lib/stagingListingPhotos";
+ import { useAppearanceStyles } from "../hooks/PenchantAppearance";
+ import { useFocusEffect } from "expo-router";
+-import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
++import React, { useCallback, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+ import { Pressable, StyleSheet, Text, View } from "react-native";
+ import {useOlderCollectionPhotos} from "../hooks/useOlderCollectionPhotos";
+ import { useOlderSavedPublicPhotos } from "../hooks/useOlderPublicPhoto";
+@@ -124,6 +125,19 @@ export function ProfileCollections({ accountId, products, photosReady, photosFai
+   const searchWithinCollection=useMemo(()=>prepareCollectionPhotoSearch(photos,()=>true,PHOTO_POST_CAPTION_ENABLED),[photos]);
+   const visibleCollectionPhotos=useMemo(()=>normalizedCollectionQuery?searchWithinCollection(collectionQuery):photos,
+     [normalizedCollectionQuery,searchWithinCollection,collectionQuery,photos]);
++  // Focus is a navigation receipt, not membership. Keep the filter and
++  // exact photo control on a same-scope detail return, but wait for the
++  // independently refreshed photo wall. A deleted/withdrawn photo returns
++  // focus to All collections, never another photo by its former position.
++  const photoFocusPrefix=useId(),backToCollectionsId=photoFocusPrefix+"-all-collections";
++  const returnReadyRef=useRef(false);
++  useLayoutEffect(()=>{
++    returnReadyRef.current=focused&&foreground&&lists.phase==="ready"&&!!lists.activeList&&
++      (photosFailed||photosReady&&older.status!=="loading"&&(!strictCollectionPointRead||older.status==="ready"||older.status==="error"||missing.length===0));
++    return()=>{returnReadyRef.current=false;};
++  },[focused,foreground,lists.phase,lists.activeList?.id,photosReady,photosFailed,older.status,strictCollectionPointRead,missing.length]);
++  const returnReady=useCallback(()=>returnReadyRef.current,[]);
++  const rememberCollectionPhoto=useListingReturnFocus(JSON.stringify([accountId,lists.activeList?.id??null,normalizedCollectionQuery]),9000,backToCollectionsId,returnReady);
+   const reviewedGestures = process.env.EXPO_PUBLIC_PENCHANT_REVIEWED_COLLECTION_GESTURES === "1";
+   const canReviewed = (row:Product) => reviewedCollectionGestureEligible(row, {
+     viewerId:accountId,projectUrl:process.env.EXPO_PUBLIC_SUPABASE_URL,
+@@ -143,7 +157,7 @@ export function ProfileCollections({ accountId, products, photosReady, photosFai
+   return (
+     <View style={styles.section}>
+       <Text accessibilityRole="header" style={themedText(styles.title)}>Collections</Text>
+-      <SavedListControls state={lists} onChoose={lists.setSelected} standalone independent={independent} visualOverview={visualOverview} />
++      <SavedListControls state={lists} onChoose={lists.setSelected} standalone independent={independent} visualOverview={visualOverview} backToCollectionsId={independent?backToCollectionsId:undefined} />
+       {lists.phase === "ready" && !lists.activeList && (
+         visualOverview&&lists.lists.length?<>
+           {nameFilterEnabled&&(lists.lists.length>=MIN_COLLECTION_NAME_FILTER_LISTS||!!nameQuery)&&<CollectionNameFilter value={nameQuery} onChange={changeNameQuery} empty={namedCoverRows.length===0&&!!nameQuery}/>}
+@@ -182,7 +196,8 @@ export function ProfileCollections({ accountId, products, photosReady, photosFai
+             </View>
+           )}
+           {(photos.length > 0 || (older.status !== "loading" && older.status !== "error")) && (
+-            <ProductGrid key={gestures.gridKey} products={visibleCollectionPhotos} onPressProduct={onOpen} photoFirst photoWall {...gestures.gridProps}
++            <ProductGrid key={gestures.gridKey} products={visibleCollectionPhotos} onPressProduct={onOpen} photoFirst photoWall
++              focusIdPrefix={photoFocusPrefix} onOpenFocus={independent&&!!marker?rememberCollectionPhoto:undefined} {...gestures.gridProps}
+               emptyTitle={normalizedCollectionQuery?(older.status==="loading"||older.status==="error"||strictCollectionPointRead&&signedIn.publicTermsIncomplete?"No matching photos in the collection checked so far":"No photos match this collection search"):"No available photos in this collection"}
+               emptyDescription={normalizedCollectionQuery?"Clear search to see the photos in this collection.":independent ? "Hold a photo in Discover or Categories to add it without saving." :
+                 "Hold a saved photo on Feed or Discover, or organize it from its details."} />
+diff --git a/components/SavedListControls.tsx b/components/SavedListControls.tsx
+index b784180..6e97426 100644
+--- a/components/SavedListControls.tsx
++++ b/components/SavedListControls.tsx
+@@ -20,8 +20,8 @@ import {canonicalCollectionPhotoId,collectionHasPhoto} from "../lib/collectionMe
+ 
+ type Lists = ReturnType<typeof useSavedPhotoLists>;
+ 
+-export function SavedListControls({ state, onChoose, standalone = false, independent = false, visualOverview = false }: {
+-  state: Lists; onChoose: (id: number | null) => void; standalone?: boolean; independent?: boolean; visualOverview?:boolean;
++export function SavedListControls({ state, onChoose, standalone = false, independent = false, visualOverview = false, backToCollectionsId }: {
++  state: Lists; onChoose: (id: number | null) => void; standalone?: boolean; independent?: boolean; visualOverview?:boolean; backToCollectionsId?:string;
+ }) {
+   const { styles, color, textStyle, themedText, placeholder } = useAppearanceStyles(baseStyles);
+   const [name, setName] = useState("");
+@@ -80,7 +80,7 @@ export function SavedListControls({ state, onChoose, standalone = false, indepen
+         {state.phase === "ready" && <>
+           {!!state.lists.length && (!visualOverview||!!active) && (
+             <View style={styles.choices}>
+-              <Pressable accessibilityRole="button" accessibilityState={{ selected: !active }} aria-pressed={!active}
++              <Pressable nativeID={backToCollectionsId} accessibilityRole="button" accessibilityState={{ selected: !active }} aria-pressed={!active}
+                 style={[styles.pill, !active && styles.selected]} onPress={() => changeList(null)}>
+                 <Text style={themedText(styles.actionText)}>{standalone ? "All collections" : "All saved photos"}</Text>
+               </Pressable>
+diff --git a/hooks/use-listing-return-focus.ts b/hooks/use-listing-return-focus.ts
+index ee4a612..d6bc10f 100644
+--- a/hooks/use-listing-return-focus.ts
++++ b/hooks/use-listing-return-focus.ts
+@@ -5,7 +5,7 @@ import { useAuth } from "./AuthContext";
+ 
+ type ReturnFocus = { targetId: string; source: HTMLElement; scope: string | symbol };
+ 
+-export function useListingReturnFocus(scope: string | symbol, waitForTargetMs = 0, fallbackTargetId?: string) {
++export function useListingReturnFocus(scope: string | symbol, waitForTargetMs = 0, fallbackTargetId?: string, returnReady?: () => boolean) {
+   const { user, session } = useAuth();
+   // Exact same viewer with a refreshed credential is a new return scope.
+   // The token stays only in React dependency comparison, never in a key,
+@@ -29,16 +29,20 @@ export function useListingReturnFocus(scope: string | symbol, waitForTargetMs =
+     const deadline = performance.now() + waitForTargetMs;
+     const cancel = () => cancelAnimationFrame(frame);
+     const restore = () => {
+-      if (saved.scope !== currentScope.current) return;
++      if (saved.scope !== currentScope.current || document.visibilityState === "hidden") return;
+       const active = document.activeElement;
+       if (active && active !== document.body && active !== saved.source &&
+           active.isConnected && !active.closest('[aria-hidden="true"], [inert]') &&
+           active.getClientRects().length > 0) return;
++      // Some account-scoped walls deliberately clear their rows during a
++      // fresh authorization read on return. Do not focus a stale row or
++      // abandon its exact destination before that read settles.
++      const ready = !returnReady || returnReady();
+       const target = document.getElementById(saved.targetId);
+-      if (target?.getClientRects().length && !target.closest('[aria-hidden="true"], [inert]')) {
++      if (ready && target?.getClientRects().length && !target.closest('[aria-hidden="true"], [inert]')) {
+         // The list owns its scroll position; keyboard focus must not move it.
+         target.focus({ preventScroll: true });
+-      } else if (++attempts < 8 || performance.now() < deadline) {
++      } else if (++attempts < 8 || ((!returnReady || !ready) && performance.now() < deadline)) {
+         frame = requestAnimationFrame(restore);
+       } else if (fallbackTargetId) {
+         const fallback = document.getElementById(fallbackTargetId);
+@@ -53,12 +57,15 @@ export function useListingReturnFocus(scope: string | symbol, waitForTargetMs =
+     // Do not move focus after the user starts navigating a slow return.
+     document.addEventListener("keydown", cancel, true);
+     document.addEventListener("pointerdown", cancel, true);
++    const cancelWhenHidden = () => { if (document.visibilityState === "hidden") cancel(); };
++    document.addEventListener("visibilitychange", cancelWhenHidden);
+     return () => {
+       cancel();
+       document.removeEventListener("keydown", cancel, true);
+       document.removeEventListener("pointerdown", cancel, true);
++      document.removeEventListener("visibilitychange", cancelWhenHidden);
+     };
+-  }, [fallbackTargetId, waitForTargetMs]));
++  }, [fallbackTargetId, waitForTargetMs, returnReady]));
+ 
+   return useCallback((activator: unknown, targetId?: string) => {
+     if (Platform.OS !== "web") return;
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 8ae062c..20ff545 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1374,6 +1374,17 @@ const baseSuites = Object.freeze({
+     PENCHANT_SMOKE_PAGED_DISCOVER_WALL: "1", PENCHANT_SMOKE_SEARCH_TAB_WITH_QUERY: "1",
+     PENCHANT_SMOKE_TYPED_PHOTO_WALL: "1", PENCHANT_SMOKE_TYPED_WALL_GESTURES: "1",
+     PENCHANT_SMOKE_TYPED_WALL_KEYBOARD_ORGANIZE: "1", PENCHANT_SMOKE_PRIVATE_COLLECTION_SEARCH:"1",PENCHANT_SMOKE_STRICT_COLLECTION_TERMS:"1",PENCHANT_SMOKE_WEBKIT_APP:"1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  privateCollectionFilteredDetailReturnFocus: { PENCHANT_SMOKE_ACCOUNT_GATE:"1", PENCHANT_SMOKE_PAGED_DISCOVER:"1",
++    PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1", PENCHANT_SMOKE_SEARCH_TAB_WITH_QUERY:"1",
++    PENCHANT_SMOKE_TYPED_PHOTO_WALL:"1", PENCHANT_SMOKE_TYPED_WALL_GESTURES:"1",
++    PENCHANT_SMOKE_TYPED_WALL_KEYBOARD_ORGANIZE:"1", PENCHANT_SMOKE_PRIVATE_COLLECTION_SEARCH:"1",
++    PENCHANT_SMOKE_STRICT_COLLECTION_TERMS:"1", PENCHANT_SMOKE_COLLECTION_FILTER_RETURN_FOCUS:"1", PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
++  webkitPrivateCollectionFilteredDetailReturnFocus: { PENCHANT_SMOKE_ACCOUNT_GATE:"1", PENCHANT_SMOKE_PAGED_DISCOVER:"1",
++    PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1", PENCHANT_SMOKE_SEARCH_TAB_WITH_QUERY:"1",
++    PENCHANT_SMOKE_TYPED_PHOTO_WALL:"1", PENCHANT_SMOKE_TYPED_WALL_GESTURES:"1",
++    PENCHANT_SMOKE_TYPED_WALL_KEYBOARD_ORGANIZE:"1", PENCHANT_SMOKE_PRIVATE_COLLECTION_SEARCH:"1",
++    PENCHANT_SMOKE_STRICT_COLLECTION_TERMS:"1", PENCHANT_SMOKE_COLLECTION_FILTER_RETURN_FOCUS:"1",
++    PENCHANT_SMOKE_WEBKIT_APP:"1", PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+   strictPrivateCollectionMalformedTerms: { PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_PAGED_DISCOVER: "1",
+     PENCHANT_SMOKE_PAGED_DISCOVER_WALL: "1", PENCHANT_SMOKE_SEARCH_TAB_WITH_QUERY: "1",
+     PENCHANT_SMOKE_TYPED_PHOTO_WALL: "1", PENCHANT_SMOKE_TYPED_WALL_GESTURES: "1",
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index d1e9fac..067a567 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -9613,7 +9613,11 @@ test(discoveryPhotoRecovery
+                 await visibleText("Checking older collection photos…").waitFor({ state: "hidden" });
+                 assert.equal(await newCard.count(), 0, "the withdrawn older member cannot reappear in the collection");
+                 await button(`Open ${seedTitle}`).waitFor();
+-              } else await newCard.waitFor();
++                await button("All collections").and(page.locator(":focus")).waitFor();
++              } else {
++                await newCard.waitFor();
++                await newCard.and(page.locator(":focus")).waitFor();
++              }
+               await button("Sign Out").waitFor();
+               await signOut();
+               const afterOwnerReads = olderReads;
+@@ -14054,6 +14058,20 @@ test(discoveryPhotoRecovery
+           await localSearch.fill("fixtureworkshop");await storedPhoto.waitFor();await secondPhoto.waitFor({state:"hidden"});
+           await localSearch.fill("Toolcase fixture 1");await secondPhoto.waitFor();await storedPhoto.waitFor({state:"hidden"});
+           await localSearch.fill("quiet cabinet shade");await storedPhoto.waitFor();await secondPhoto.waitFor({state:"hidden"});
++          // Return to the exact photo in a filtered private collection. The
++          // strict point reader must refresh membership visibility first.
++          if(process.env.PENCHANT_SMOKE_COLLECTION_FILTER_RETURN_FOCUS==="1"){
++            const beforePoint=pointReads;
++            await storedPhoto.press("Enter");
++            await page.waitForURL(url=>url.pathname==="/62000000-0000-4000-8000-000000000001");
++            await page.getByRole("heading",{name:"Toolcase fixture 0",exact:true}).waitFor();
++            await page.getByRole("button",{name:"Back from listing",exact:true}).press("Enter");
++            await page.waitForURL(origin+"/profile");
++            await storedPhoto.and(page.locator(":focus")).waitFor();
++            await secondPhoto.waitFor({state:"hidden"});
++            assert.equal(await localSearch.inputValue(),"quiet cabinet shade");
++            if(strictTerms)assert.ok(pointReads>beforePoint,"detail return must recheck exact collection photos");
++          }
+           await localSearch.fill("polished brass cabinet");await secondPhoto.waitFor();await storedPhoto.waitFor({state:"hidden"});
+           if(strictTerms){await localSearch.fill("synthetic workshop organizer");await storedPhoto.waitFor();await secondPhoto.waitFor({state:"hidden"});}
+           await localSearch.fill("uncollected workshop drawer");await visibleText("No photos match this collection search").waitFor();
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index ebb7212..6d2f2a4 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1680,3 +1680,16 @@ test("starter named-identity guard runs both ranked Chromium and legacy WebKit w
+   assert.equal(env.PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY,undefined);assert.equal(env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES,undefined);
+  }
+ });
++
++
++test("filtered collection detail return exercises strict checked-photo reads on both browser engines",()=>{
++ for(const name of ["privateCollectionFilteredDetailReturnFocus","webkitPrivateCollectionFilteredDetailReturnFocus"]){
++  const e=environmentForCheck({},name);
++  assert.equal(e.PENCHANT_SMOKE_ACCOUNT_GATE,"1");
++  assert.equal(e.PENCHANT_SMOKE_PRIVATE_COLLECTION_SEARCH,"1");
++  assert.equal(e.PENCHANT_SMOKE_STRICT_COLLECTION_TERMS,"1");
++  assert.equal(e.PENCHANT_SMOKE_COLLECTION_FILTER_RETURN_FOCUS,"1");
++  assert.equal(e.PENCHANT_SMOKE_ACCOUNT_DELETION,"off");
++  assert.equal(e.PENCHANT_SMOKE_WEBKIT_APP,name.startsWith("webkit")?"1":undefined);
++ }
++});
