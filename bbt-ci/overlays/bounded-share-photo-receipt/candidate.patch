@@ -1,0 +1,168 @@
+diff --git a/lib/sharePublicPost.ts b/lib/sharePublicPost.ts
+index 3346875..0ea0233 100644
+--- a/lib/sharePublicPost.ts
++++ b/lib/sharePublicPost.ts
+@@ -1,3 +1,4 @@
++import {boundedPhotoJsonResponse,PHOTO_RECEIPT_MAX_BYTES} from "./boundedPhotoJsonResponse.ts";
+ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+ const IMAGE_NAME = /^[A-Za-z0-9][A-Za-z0-9_-]{0,100}\.(?:png|jpe?g|webp|heic|heif)$/i;
+ const PUBLIC_IMAGE_PREFIX = "/storage/v1/object/public/product-images/";
+@@ -72,6 +73,7 @@ export async function verifyGuestPostShare(
+   if (!UUID.test(id) || !publicKey) return false;
+   const expectedPhoto = expectedPost ? guestPhotoUrl(expectedPost, backend) : null;
+   if (expectedPost && (expectedPost.id !== id || !expectedPhoto)) return false;
++  const readSignal=signal??new AbortController().signal;
+   try {
+     const url = new URL("/rest/v1/products", backend);
+     url.searchParams.set("id", "eq." + id);
+@@ -79,10 +81,11 @@ export async function verifyGuestPostShare(
+     url.searchParams.set("limit", "1");
+     const response = await fetcher(url.href, {
+       headers: { apikey: publicKey, Authorization: "Bearer " + publicKey }, credentials: "omit", redirect: "error", cache: "no-store",
+-      signal,
++      signal: readSignal,
+     });
+-    if (!response.ok) return false;
+-    const rows = await response.json();
++    if (!response.ok || response.redirected || (response.url && response.url !== url.href)) return false;
++    // One compact public receipt only; reject malformed UTF-8 and oversized bodies before the object probe.
++    const rows = await boundedPhotoJsonResponse(response,PHOTO_RECEIPT_MAX_BYTES,readSignal);
+     if (!Array.isArray(rows) || rows.length !== 1 || rows[0]?.id !== id) return false;
+     const row = rows[0];
+     const relation = row.product_moderation;
+@@ -93,11 +96,11 @@ export async function verifyGuestPostShare(
+     const photo = guestPhotoUrl({ ...row, moderation }, backend);
+     // The displayed photo may be stale after a creator replaces the object.
+     // Do not probe a different owner or object's URL, even if it is public.
+-    if (!photo || signal?.aborted || (expectedPost && (row.user_id !== expectedPost.user_id || photo !== expectedPhoto))) return false;
++    if (!photo || readSignal.aborted || (expectedPost && (row.user_id !== expectedPost.user_id || photo !== expectedPhoto))) return false;
+     // Verify the exact public object without reading its bytes or sending a session or API key.
+     // An eligible row can still point to a deleted, restricted, or non-image object.
+-    const object = await fetcher(photo, { method: "HEAD", credentials: "omit", redirect: "error", cache: "no-store", signal });
+-    return !signal?.aborted && object.ok && !object.redirected && PHOTO_MEDIA_TYPE.test(object.headers.get("content-type") ?? "");
++    const object = await fetcher(photo, { method: "HEAD", credentials: "omit", redirect: "error", cache: "no-store", signal: readSignal });
++    return !readSignal.aborted && object.ok && !object.redirected && (!object.url || object.url===photo) && PHOTO_MEDIA_TYPE.test(object.headers.get("content-type") ?? "");
+   } catch {
+     return false;
+   }
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 36c44a5..9374f82 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1837,6 +1837,8 @@ const baseSuites = Object.freeze({
+   feedPhotoCaption: { PENCHANT_SMOKE_FEED_PHOTO_CAPTION: "1" },
+   photoCaptionPilot: { PENCHANT_SMOKE_PHOTO_CAPTION_PILOT: "1" },
+   photoLedPilot: { PENCHANT_SMOKE_PHOTO_LED_PILOT: "1" },
++  boundedAccountShareReceipt:{PENCHANT_SMOKE_ACCOUNT_SHARED_POST:"1",PENCHANT_SMOKE_SHARE_BOUNDED_RECEIPT:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitBoundedAccountShareReceipt:{PENCHANT_SMOKE_ACCOUNT_SHARED_POST:"1",PENCHANT_SMOKE_SHARE_BOUNDED_RECEIPT:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   exactAccountSharePhoto:{PENCHANT_SMOKE_ACCOUNT_SHARED_POST:"1",PENCHANT_SMOKE_SHARE_EXACT_PHOTO:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitExactAccountSharePhoto:{PENCHANT_SMOKE_ACCOUNT_SHARED_POST:"1",PENCHANT_SMOKE_SHARE_EXACT_PHOTO:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   sharePublicPost: { PENCHANT_SMOKE_SHARE_PUBLIC_POST: "1" },
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 331d9e4..f270b8b 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -145,6 +145,7 @@ const shareAccountPostSmoke = accountSharedPost === "1" || accountSharedPost ===
+ const sharePublicPostSmoke = shareAccountPostSmoke || process.env.PENCHANT_SMOKE_SHARE_PUBLIC_POST === "1";
+ const olderDirectPhoto = process.env.PENCHANT_SMOKE_OLDER_DIRECT_PHOTO;
+ const shareExactPhotoSmoke=sharePublicPostSmoke&&process.env.PENCHANT_SMOKE_SHARE_EXACT_PHOTO==="1";
++const shareBoundedReceiptSmoke=sharePublicPostSmoke&&process.env.PENCHANT_SMOKE_SHARE_BOUNDED_RECEIPT==="1";
+ const sharePublicPostImageProbe = sharePublicPostSmoke && process.env.PENCHANT_SMOKE_SHARE_PUBLIC_POST_IMAGE_PROBE === "1";
+ const sharePublicPostDeadline = sharePublicPostSmoke && process.env.PENCHANT_SMOKE_SHARE_PUBLIC_POST_DEADLINE === "1";
+ const sharePublicCaptionSmoke = sharePublicPostSmoke && process.env.PENCHANT_SMOKE_SHARE_PUBLIC_CAPTION === "1";
+@@ -10990,7 +10991,7 @@ test(discoveryPhotoRecovery
+           if (held) await held;
+           return route.fulfill({ status: 200, json: allowGuest ? [{ id: productId,
+             image_url: proofMismatch==="image"?publicImage.replace("guest-pilot.png","guest-mismatch.png"):proofMismatch==="owner"?publicImage.replace(sellerId,otherOwner).replace("guest-pilot.png","guest-mismatch.png"):publicImage,
+-            user_id:proofMismatch==="owner"?otherOwner:sellerId,product_moderation:[proofMismatch==="moderation"?{...moderation,product_id:otherProductId}:moderation] }] : [] });
++            user_id:proofMismatch==="owner"?otherOwner:sellerId,product_moderation:[proofMismatch==="moderation"?{...moderation,product_id:otherProductId}:moderation],...(proofMismatch==="oversize"?{extra:"x".repeat(40*1024)}:{}) }] : [] });
+         }
+         const original = await fetchRoute(route);
+         const catalog = await original.json();
+@@ -11026,8 +11027,8 @@ test(discoveryPhotoRecovery
+       assert.equal(await copyPost.count(), 0);
+       if(actionPanelDark)await actionPanelContrast(page.getByRole("alert").filter({hasText:shareAccountPostSmoke?"can be shared right now":"without an account"}),"Share unavailable","dark");
+       allowGuest = true;
+-      if(shareExactPhotoSmoke){
+-        for(const mismatch of ["image","owner","moderation"]){
++      if(shareExactPhotoSmoke||shareBoundedReceiptSmoke){
++        for(const mismatch of shareBoundedReceiptSmoke?["oversize"]:["image","owner","moderation"]){
+           proofMismatch=mismatch;await postShare.click();
+           await page.getByRole("alert").filter({hasText:shareAccountPostSmoke?"can be shared right now":"without an account"}).waitFor();
+           assert.equal(await copyPost.count(),0);assert.equal(guestImageChecks,0);assert.equal(mismatchedHeads,0);
+@@ -11090,7 +11091,7 @@ test(discoveryPhotoRecovery
+       const copied = await page.evaluate(() => window.fixtureCopiedPublicPost);
+       if (shareAccountPostSmoke) {
+         assert.equal(copied, "https://penchant-share-test.example.invalid/sign-in?listing=" + productId);
+-        assert.equal(guestChecks, shareExactPhotoSmoke?5:2);
++        assert.equal(guestChecks, shareExactPhotoSmoke?5:shareBoundedReceiptSmoke?3:2);
+         assert.equal(guestImageChecks, 1);
+         const invite = new URL(copied);
+         await page.goto(origin + invite.pathname + invite.search);
+@@ -11234,7 +11235,7 @@ test(discoveryPhotoRecovery
+         return;
+       }
+       assert.equal(copied, "https://penchant-share-test.example.invalid" + listingPath);
+-      assert.equal(guestChecks, shareExactPhotoSmoke?5:sharePublicPostDeadline ? 5 : sharePublicPostImageProbe ? 3 : 2);
++      assert.equal(guestChecks, shareExactPhotoSmoke?5:shareBoundedReceiptSmoke?3:sharePublicPostDeadline ? 5 : sharePublicPostImageProbe ? 3 : 2);
+       assert.equal(guestImageChecks, sharePublicPostDeadline || sharePublicPostImageProbe ? 2 : 1);
+       assert.equal(state.shopClicks, 0);
+       assert.equal(await page.getByRole("button", { name: "Share store link", exact: true }).count(), 1);
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index 69d124b..e6195be 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1476,3 +1476,10 @@ test("exact account post share proof runs only isolated account and matching bro
+   assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);assert.equal(env.PENCHANT_SMOKE_ACCOUNT_SHARED_POST,"1");assert.equal(env.PENCHANT_SMOKE_SHARE_EXACT_PHOTO,"1");assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,w);
+  }
+ });
++
++test("bounded account post share receipt runs in isolated browser variants",()=>{
++ for(const [name,w] of [["boundedAccountShareReceipt",undefined],["webkitBoundedAccountShareReceipt","1"]]){
++  const env=environmentForCheck({SUPABASE_ACCESS_TOKEN:"fixture-forbidden",EXPO_PUBLIC_SUPABASE_URL:"not-for-tests"},name);
++  assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);assert.equal(env.PENCHANT_SMOKE_ACCOUNT_SHARED_POST,"1");assert.equal(env.PENCHANT_SMOKE_SHARE_BOUNDED_RECEIPT,"1");assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,w);
++ }
++});
+diff --git a/scripts/test-share-public-post.mjs b/scripts/test-share-public-post.mjs
+index 4f17dda..b94c1fb 100644
+--- a/scripts/test-share-public-post.mjs
++++ b/scripts/test-share-public-post.mjs
+@@ -102,13 +102,13 @@ test("a response with a stalled body cannot override a different successful rech
+   let finishBody;
+   const guestRow = { id, user_id: owner, image_url: publicImage, product_moderation: [approved] };
+   const stalled = startGuestPostShareCheck(backend, "public-fixture-key", id, {
+-    timeoutMs: 5, fetcher: async () => ({ ok: true, json: () => new Promise((resolve) => { finishBody = resolve; }) }),
++    timeoutMs: 5, fetcher: async () => ({ ok: true, headers: new Headers(), arrayBuffer: () => new Promise((resolve) => { finishBody = resolve; }) }),
+   });
+   assert.equal(await stalled.result, "timed_out");
+   const fresh = startGuestPostShareCheck(backend, "public-fixture-key", id,
+     { fetcher: async (_url, options) => options.method === "HEAD" ? imageMetadata() : Response.json([guestRow]) });
+   assert.equal(await fresh.result, "ready");
+-  finishBody([guestRow]);
++  finishBody(new TextEncoder().encode(JSON.stringify([guestRow])).buffer);
+   assert.equal(await stalled.result, "timed_out");
+ });
+ 
+@@ -180,3 +180,22 @@ test("share proof belongs to the currently displayed owner and exact photo, not
+  assert.equal(exact,"ready");assert.equal(heads,1);
+  assert.equal(photoCanBeShared({...post,moderation:{...approved,product_id:owner}},backend),false);
+ });
++
++test("bounded public share receipt rejects excessive or malformed bodies before any HEAD",async()=>{
++ const row={id,user_id:owner,image_url:publicImage,product_moderation:[approved]};
++ let cancelled=false;const encoder=new TextEncoder();
++ const stream=new ReadableStream({start(c){c.enqueue(encoder.encode(" ".repeat(32769)));},cancel(){cancelled=true;}});
++ const oversized=[Response.json([{...row,extra:"x".repeat(32768)}]),new Response(stream,{headers:{"content-length":"100"}}),new Response(JSON.stringify([row]),{headers:{"content-length":"999999"}}),
++  new Response(new Uint8Array([0xff,0xfe,0x7b]))];
++ const wrongUrl=Response.json([row]);Object.defineProperty(wrongUrl,"url",{value:"https://foreign.invalid/rest/v1/products"});oversized.push(wrongUrl);
++ const redirect=Response.json([row]);Object.defineProperty(redirect,"redirected",{value:true});oversized.push(redirect);
++ for(const response of oversized){
++  let heads=0;const actual=await verifyGuestPostShare(backend,"public-fixture-key",id,async(_url,opts)=>{if(opts.method==="HEAD"){heads++;return imageMetadata();}return response;},undefined,post);
++  assert.equal(actual,false);assert.equal(heads,0);
++ }
++ assert.equal(cancelled,true);
++ const wrongHead=imageMetadata();Object.defineProperty(wrongHead,"url",{value:publicImage.replace("image.png","different.png")});
++ assert.equal(await verifyGuestPostShare(backend,"public-fixture-key",id,async(_url,opts)=>opts.method==="HEAD"?wrongHead:Response.json([row]),undefined,post),false);
++ const rightHead=imageMetadata();Object.defineProperty(rightHead,"url",{value:publicImage});
++ assert.equal(await verifyGuestPostShare(backend,"public-fixture-key",id,async(_url,opts)=>opts.method==="HEAD"?rightHead:Response.json([row]),undefined,post),true);
++});

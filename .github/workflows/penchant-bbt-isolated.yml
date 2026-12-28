@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact account share photo and deadline Chromium
+          - group: Bounded account share receipt and deadline Chromium
             engine: chromium
             mode: app
-            suites: --suite exactAccountSharePhoto --suite sharePublicPostDeadline
-          - group: Exact account share photo and image proof WebKit
+            suites: --suite boundedAccountShareReceipt --suite sharePublicPostDeadline
+          - group: Bounded account share receipt and image proof WebKit
             engine: webkit
             mode: app
-            suites: --suite webkitExactAccountSharePhoto --suite webkitSharePublicPostImageProbe
-          - group: Exact share and native source policy checks
+            suites: --suite webkitBoundedAccountShareReceipt --suite webkitSharePublicPostImageProbe
+          - group: Bounded share receipt and route policies
             engine: none
             mode: policy
             suites: ""
@@ -45,11 +45,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 229 exact pinned synthetic source verifications
+      - name: Replay 230 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 735843dffe1ebcd68516042b00d0208492c1964ea53f7dc5c6037347d2a42d44 --count 229
+          python3 bbt-ci/replay/replay.py --sha256 5ee1e6bb8c04f47be06360f33eecf6ab5ce6034086231f3322fc29ecd3f28e4c --count 230
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -74,7 +74,7 @@ jobs:
           node scripts/validate-catalog-data.js
           node scripts/reviewed-catalog-baseline.mjs --check
           npx --no-install tsc --noEmit
-      - name: Verify actual share identity mismatch and retained availability checks
+      - name: Verify actual bounded account share and retained availability checks
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
@@ -98,4 +98,4 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install expo export --platform ios --platform android --dump-sourcemap --output-dir "$RUNNER_TEMP/penchant-native"
-          node scripts/verify-native-export-sources.mjs "$RUNNER_TEMP/penchant-native" 'app/[id].tsx' components/SharePublicPost.tsx lib/sharePublicPost.ts
+          node scripts/verify-native-export-sources.mjs "$RUNNER_TEMP/penchant-native" 'app/[id].tsx' components/SharePublicPost.tsx lib/sharePublicPost.ts lib/boundedPhotoJsonResponse.ts
