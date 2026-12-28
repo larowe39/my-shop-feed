@@ -1,0 +1,53 @@
+{
+  "sourceCommit": "43aa0ae3ac7c92633fbd2b0b0e68094bd06bec65",
+  "baseSource": "576b8a7192f6224a627ce33f193b440b4ca896b4",
+  "baseOverlaySha256": "645fdbc4d227b63b7362346b63ac676e726af917a244cdbbe17399a860b29361",
+  "patchSha256": "6446591158de84286914753ee9b39dc109658c3678d4589e26234c37c4149b31",
+  "files": [
+    {
+      "path": "components/TaggedUploadFields.tsx",
+      "beforeSha256": "a646881580c8b1cea5c3e00676b951d205a61270e5cfc249fb4b310cbef68bb4",
+      "afterSha256": "c293d9e3d54ddd306c98fa518e40f59e6d95cd5421897776ecd44a1d2d99295d"
+    },
+    {
+      "path": "docs/manual-code-without-decodable-photo.md",
+      "beforeSha256": null,
+      "afterSha256": "0861fa3f188f17220ec9e044d6fdaf7ce262947ee65ab872d415fbc00c16090a"
+    },
+    {
+      "path": "lib/barcodePhotoSourceSize.ts",
+      "beforeSha256": "04aec94fe5dd2a18152b6138d3101f5dac08cdde68c7d9471fa5c02a64dbd7c2",
+      "afterSha256": "7d9e2442e58095d075d6841e47c8467c4a179cc14f9199e6315a080c90ef550d"
+    },
+    {
+      "path": "lib/pickedPhotoBarcode.ts",
+      "beforeSha256": "d3acca9080e1f6ea3e1e2ce937d4313517f40b874d38980c32840ff7749f1e4e",
+      "afterSha256": "09b82facfd696cdaaa904fa1e9eba780a02d628b8047bdedd461058ed2936437"
+    },
+    {
+      "path": "lib/typedBarcodeReview.ts",
+      "beforeSha256": "5cc49fc52e27331f1ebf5b79e193b339166f7939895aa39a2a1bf0e7f257060d",
+      "afterSha256": "99fc415e377685cc7ba1af1287765dd28f60bd687a116cd2dfdaf7908b78806b"
+    },
+    {
+      "path": "scripts/fixtures/web-real-retail-barcode.mjs",
+      "beforeSha256": "00aef0fd332e1dbc487a041148763e362f109c46e9a5d95dacbacf86ceacd902",
+      "afterSha256": "0e639e33ead6f6ba8e801ea66b25a7ec2677aa2a6617e553352cc9301730d0ca"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "91f3bbc47656df74c8335b5c0f92b4c98f6eab721c60809691a3fbd2c9648570",
+      "afterSha256": "dbce6659b2a35e87347fc84b15544294692ff335985fb115e60739a74241abd0"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "2fc3c9f21adc1a30cdd4bb4a7927fc20d935dcad9a6a8a24076b27ea26c633f9",
+      "afterSha256": "741d955b7a568faf467fe22e29caef9d2fb192b1f46fcd710b391a778ca4bc7e"
+    },
+    {
+      "path": "scripts/test-typed-barcode-review.mjs",
+      "beforeSha256": "b0563656cc5586a37454b08767804f2b87e117ff62aef4b41245efae54ec35e8",
+      "afterSha256": "1e3698ca4306cfd8e921a1e27fb3e993bcc70d66b54fa40bfed6f85ff582a70d"
+    }
+  ]
+}

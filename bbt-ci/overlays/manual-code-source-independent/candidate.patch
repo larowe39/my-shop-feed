@@ -1,0 +1,275 @@
+diff --git a/components/TaggedUploadFields.tsx b/components/TaggedUploadFields.tsx
+index fd08ac89179ea93119a105df3188cb1144d09108..a38fcd11c9cfcc6cfc5d0f3f02c4cf1069781c19 100644
+--- a/components/TaggedUploadFields.tsx
++++ b/components/TaggedUploadFields.tsx
+@@ -17,10 +17,10 @@ import { BARCODE_SIZE_GUIDANCE, BARCODE_UNAVAILABLE_GUIDANCE, BARCODE_UNSUPPORTE
+ import { reviewStarterCatalogRows } from "../lib/starterCatalogReview";
+ import {createBarcodeReviewReceiptFence} from "../lib/barcodeReviewReceipt";
+ import {createOptionalCatalogChoiceContact,type OptionalCatalogActivation} from "../lib/optionalCatalogChoiceContact";
+-import {explicitTypedTradeItemCode,typedBarcodeReviewEnabled} from "../lib/typedBarcodeReview";
++import {explicitTypedTradeItemCode,typedBarcodeReviewEnabled,typedBarcodeEntryAvailable} from "../lib/typedBarcodeReview";
+ import {photoRecognitionClaims} from "../lib/photoRecognitionClaims";
+ import {barcodeLabelSettlement,barcodeSettlementForScope,nativeAutoRecognitionForeground,nativeBarcodeForegroundStore,type ScopedBarcodeSettlement,type AutomaticBarcodeSettlement} from "../lib/orderedWebPhotoRecognition";
+-import { readPickedPhotoBarcode, supportsPickedPhotoBarcode, supportsAutomaticPickedPhotoBarcode, type PickedBarcodePhoto } from "../lib/pickedPhotoBarcode";
++import { canChooseBarcodeLabelPhoto, readPickedPhotoBarcode, supportsPickedPhotoBarcode, supportsAutomaticPickedPhotoBarcode, type PickedBarcodePhoto } from "../lib/pickedPhotoBarcode";
+ import { combineUploadBrands, combineUploadProducts, findIndexedPhotoProduct, findUploadBrands, findUploadProducts, starterCatalogPickFromCaption, type PhotoCatalogPick, type UploadBrand, type UploadCatalogOptions, type UploadProduct } from "../lib/uploadCatalog";
+ 
+ type Result<T> = { scope: object; rows: readonly T[]; limited?:boolean; state: "ready" | "partial" | "error" | "loading" };
+@@ -167,8 +167,11 @@ export function TaggedUploadFields({
+     [barcodePhoto,postBarcodePhoto,allowAutomaticBarcode,brand,selectedBrand,selectedProduct,manualProductName,disabled,focused,nativeForeground,user?.id,session?.user?.id,session?.access_token]);
+   const [typedCodeDraft,setTypedCodeDraft]=useState<{scope:typeof barcodeScope;value:string}>();
+   const typedCode=typedCodeDraft?.scope===barcodeScope?typedCodeDraft.value:"";
+-  const typedCodeEnabled=typedBarcodeReviewEnabled(process.env.EXPO_PUBLIC_PENCHANT_LOCAL_TYPED_BARCODE_REVIEW,process.env.EXPO_PUBLIC_SUPABASE_URL,process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY)&&
+-    barcodeAccountCurrent&&focused&&nativeForeground&&!!postBarcodePhoto&&supportsPickedPhotoBarcode(barcodePhoto);
++  const scanCodeAvailable=supportsPickedPhotoBarcode(barcodePhoto);
++  const typedCodeEnabled=typedBarcodeEntryAvailable({
++    enabled:typedBarcodeReviewEnabled(process.env.EXPO_PUBLIC_PENCHANT_LOCAL_TYPED_BARCODE_REVIEW,process.env.EXPO_PUBLIC_SUPABASE_URL,process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY),
++    readerPilot:canChooseBarcodeLabelPhoto(),hasPost:!!postBarcodePhoto,accountCurrent:barcodeAccountCurrent,focused,foreground:nativeForeground,
++  });
+   const [barcodeState, setBarcodeState] = useState<{ scope: typeof barcodeScope;origin?:"typed" } & (
+     { outcome: "pending" | "unreadable" | "ambiguous" | "too-large" | "unsupported" | "unavailable" } | { outcome: "decoded"; code: string } |
+     { outcome: "index-read" } | { outcome: "index-result"; result: PhotoCatalogPick }
+@@ -568,8 +571,9 @@ export function TaggedUploadFields({
+           <Text style={themedText(styles.hint)}>Uses your text, not the photo. Adds a category, not a catalog link.</Text>
+         </>
+       )}
+-      {!selectedBrand && !brandTerm && supportsPickedPhotoBarcode(barcodePhoto) && (
++      {!selectedBrand && !brandTerm && (scanCodeAvailable||typedCodeEnabled) && (
+         <>
++          {scanCodeAvailable&&<>
+           <Pressable accessibilityRole="button" accessibilityLabel="Look up a product by barcode"
+             accessibilityState={{ busy: barcodePending, disabled: disabled || barcodePending }}
+             disabled={disabled || barcodePending} onPress={() => void lookForBarcode()} style={styles.option}>
+@@ -577,9 +581,10 @@ export function TaggedUploadFields({
+               : barcodePending ? "Checking barcode…" : "Look up a product by barcode"}</Text>
+           </Pressable>
+           <Text style={themedText(styles.hint)}>Reads a visible barcode on your device, not the brand logo. This check doesn’t upload the photo.</Text>
++          </>}
+           {typedCodeEnabled&&(
+             <>
+-              <Text style={themedText(styles.label)}>Or enter the printed barcode number</Text>
++              <Text style={themedText(styles.label)}>{scanCodeAvailable?"Or enter the printed barcode number":"Enter the printed barcode number"}</Text>
+               <TextInput accessibilityLabel="Printed barcode number" value={typedCode} editable={!disabled}
+                 keyboardType="number-pad" maxLength={40} autoCorrect={false} placeholder="UPC or EAN digits"
+                 placeholderTextColor={color("#666")} style={themedText(styles.input)}
+diff --git a/docs/manual-code-without-decodable-photo.md b/docs/manual-code-without-decodable-photo.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..97bde3e3e18cfd6dc6865a4607b2eb8db0e58ad3
+--- /dev/null
++++ b/docs/manual-code-without-decodable-photo.md
+@@ -0,0 +1,25 @@
++# Manual barcode review when the selected image cannot be scanned
++
++Expo's installed ImagePickerAsset type explicitly allows width and height
++to be zero when the system does not supply them. A JPEG selection with
++zero dimensions can still be valid for posting; the native barcode
++decoder requires a local file and positive integral dimensions. The old
++composer also hid manual number entry when that decoder was unavailable.
++
++The manually entered exact number does not depend on decoding pixels.
++Keep it behind the existing separate default-off typed-barcode flag,
++designated Staging/isolated backend, reader platform pilot (iOS or web,
++not Android), current signed-in account, active foreground, and selected
++post. A pending selection has no current post scope. Keep scan controls
++separately gated by source readiness, and do not automatically scan or
++infer an identity from missing dimensions. Existing scope and confirmation
++receipts, checksum validation, bounded GET-only catalog lookups, and
++manual explicit acceptance are unchanged.
++
++The synthetic browser exercise checks an oversized separate barcode
++reference, refusal before catalog access, exact typed recovery, invalid
++checksum rejection, outage/retry, retirement when the reference changes,
++and the original post bytes/caption on explicit publication. With manual
++entry off, the scan-only recovery still works. This is offline evidence;
++the documented zero-dimension native case is a policy/source test, not
++observed iPhone execution.
+diff --git a/lib/barcodePhotoSourceSize.ts b/lib/barcodePhotoSourceSize.ts
+index 44911696838184870eb005207911334a242fec0d..dc55f28ad2c290557cf9487f085e1f79ab98840f 100644
+--- a/lib/barcodePhotoSourceSize.ts
++++ b/lib/barcodePhotoSourceSize.ts
+@@ -11,3 +11,10 @@ export function isBarcodeSourceTooLarge({ width, height, fileSize }: BarcodeSour
+     Number.isSafeInteger(width) && Number.isSafeInteger(height) && width > 0 && height > 0 &&
+     width * height > MAX_BARCODE_SOURCE_PIXELS;
+ }
++
++/** Native photo selection can succeed with zero dimensions. Such an asset
++ * may be a valid post but cannot enter the local image decoder. */
++export function nativeBarcodeSourceReadable(photo:BarcodeSourceSize&{uri:string}) {
++ return photo.uri.startsWith("file:///")&&Number.isSafeInteger(photo.width)&&Number.isSafeInteger(photo.height)&&
++  (photo.width??0)>0&&(photo.height??0)>0;
++}
+diff --git a/lib/pickedPhotoBarcode.ts b/lib/pickedPhotoBarcode.ts
+index fe25b91a98eb01fd6487482eddd2b0f84c28f2ce..1ab07b1e17789d4dca75475e2a9bdfa56790f583 100644
+--- a/lib/pickedPhotoBarcode.ts
++++ b/lib/pickedPhotoBarcode.ts
+@@ -1,5 +1,5 @@
+ import { Platform } from "react-native";
+-import { isBarcodeSourceTooLarge, MAX_BARCODE_SOURCE_BYTES, type BarcodeSourceSize } from "./barcodePhotoSourceSize";
++import { isBarcodeSourceTooLarge, nativeBarcodeSourceReadable, MAX_BARCODE_SOURCE_BYTES, type BarcodeSourceSize } from "./barcodePhotoSourceSize";
+ import {localWebBarcodeSource,webRetailBarcodeEnabled,type WebRetailBarcodePhoto} from "./webRetailBarcodePolicy";
+ import { runBoundedBarcodeAttempt, type BarcodeAttemptResult } from "./boundedBarcodeAttempt";
+ import { catalogTradeItemForms } from "./catalogTradeItemCode";
+@@ -17,8 +17,7 @@ export function canChooseBarcodeLabelPhoto() {
+ }
+ 
+ export function supportsPickedPhotoBarcode(photo?: PickedBarcodePhoto | null) {
+-  return !!photo && (browserFixture || (webReady()&&localWebBarcodeSource(photo,location.origin)) || (iphonePilot && photo.uri.startsWith("file:///") &&
+-    !!photo.width && !!photo.height));
++  return !!photo && (browserFixture || (webReady()&&localWebBarcodeSource(photo,location.origin)) || (iphonePilot && nativeBarcodeSourceReadable(photo)));
+ }
+ 
+ /** Browser automatic recognition is independently opted in, not implied by
+diff --git a/lib/typedBarcodeReview.ts b/lib/typedBarcodeReview.ts
+index fb49c3cc348a9ac57d3e849b6e84b8c7955c6d5b..b897ea6997b245ce3cfe6026bbde227861769bb8 100644
+--- a/lib/typedBarcodeReview.ts
++++ b/lib/typedBarcodeReview.ts
+@@ -8,3 +8,12 @@ export function explicitTypedTradeItemCode(value:string):string|null {
+ 
+ /** Separate default-off, designated Staging/isolated loopback gate. */
+ export function typedBarcodeReviewEnabled(flag?:string,backend?:string,key?:string){return webRetailBarcodeEnabled(flag,backend,key);}
++
++/** Manual code review needs a current post and an enabled reader pilot, not
++ * a decodable image. Expo may return a valid selected photo with dimensions
++ * of zero when the system cannot supply them. No camera read is attempted. */
++export function typedBarcodeEntryAvailable({enabled,readerPilot,hasPost,accountCurrent,focused,foreground}:{
++ enabled:boolean;readerPilot:boolean;hasPost:boolean;accountCurrent:boolean;focused:boolean;foreground:boolean;
++}) {
++ return enabled&&readerPilot&&hasPost&&accountCurrent&&focused&&foreground;
++}
+diff --git a/scripts/fixtures/web-real-retail-barcode.mjs b/scripts/fixtures/web-real-retail-barcode.mjs
+index 4e0621206213ca247fd93d3307cfb8029fa3af47..2cd900d1b5ccdf62a21b84fb5c3214295b3bed8b 100644
+--- a/scripts/fixtures/web-real-retail-barcode.mjs
++++ b/scripts/fixtures/web-real-retail-barcode.mjs
+@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
+ import {readFile} from "node:fs/promises";
+ import {Buffer} from "node:buffer";
+ import {strip,synthetic,twoLabels,placedAngledLabels} from "./retail-barcode-jpeg.mjs";
++import {MAX_BARCODE_SOURCE_BYTES} from "../../lib/barcodePhotoSourceSize.ts";
+ import {catalogTradeItemForms} from "../../lib/catalogTradeItemCode.ts";
+ 
+ export async function exerciseRealWebBarcode({page,origin,testerEmail,testerPassword,mode,creatorId,publishedId,avatar}){
+@@ -59,11 +60,55 @@ export async function exerciseRealWebBarcode({page,origin,testerEmail,testerPass
+   const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button(label).press("Enter")]);
+   await chooser.setFiles({name,mimeType:mime,buffer:Buffer.from(bytes)});
+   await text("Photo Ready").waitFor();
++  if(label==="Choose a separate barcode photo"||label==="Change barcode photo"){
++   await text("Barcode photo selected. Your post photo was kept.").waitFor();
++   await button("Change barcode photo").waitFor();
++  }
+  };
+  const noCode=synthetic("0".repeat(119));
+  const angular=process.env.PENCHANT_SMOKE_ANGLED_BARCODE==="1";
+  const valid=angular?placedAngledLabels([{code:"0"+model.upc,cx:400,cy:400,angle:-30}]):synthetic(strip("0"+model.upc),true);
+  const multiple=angular?placedAngledLabels([{code:"0"+model.upc,cx:400,cy:160,angle:0},{code:"0"+kit.upc,cx:400,cy:530,angle:30}]):twoLabels("0"+model.upc,"0"+kit.upc,"side");
++ const manualFallback=process.env.PENCHANT_SMOKE_BARCODE_MANUAL_FALLBACK;
++ if(manualFallback){
++  const typed=page.getByRole("textbox",{name:"Printed barcode number",exact:true}),check=button("Check entered barcode number");
++  assert.equal(await typed.count(),0);assert.equal(await check.count(),0);
++  await pick("original.png",avatar,"image/png");
++  // Valid synthetic JPEG with trailing padding exceeds the scanner's strict
++  // read budget. The separate reference is never a post or Storage write.
++  const oversized=Buffer.concat([Buffer.from(valid),Buffer.alloc(MAX_BARCODE_SOURCE_BYTES)]);
++  await pick("large-reference.jpg",oversized,"image/jpeg","Choose a separate barcode photo");
++  await scan.press("Enter");
++  await text("This photo is too large to check for a barcode. Choose a smaller close-up or enter the details yourself.").waitFor();
++  assert.deepEqual([reads,storage,posts,moderation],[0,0,0,0]);
++  assert.equal(await caption.inputValue(),captionText);assert.equal(await brandInput.inputValue(),"");
++  if(manualFallback==="off"){
++   assert.equal(await typed.count(),0);assert.equal(await check.count(),0);
++   // The scanner remains independently enabled when manual entry is off.
++   await pick("barcode-reference.jpg",valid,"image/jpeg","Change barcode photo");
++   unavailable=false;await scan.press("Enter");await use.waitFor();
++   assert.equal(reads,2);
++  }else{
++   await typed.waitFor();await typed.fill("012345678906");assert.equal(await check.isDisabled(),true);
++   assert.equal(reads,0);await typed.fill("0"+model.upc);assert.equal(await check.isEnabled(),true);
++   assert.equal(reads,0);await check.press("Enter");
++   await text("The product catalog couldn’t be checked. Retry or enter the brand yourself.").waitFor();
++   assert.equal(reads,2);assert.equal(await use.count(),0);assert.equal(await brandInput.inputValue(),"");
++   unavailable=false;await check.press("Enter");await use.waitFor();assert.equal(reads,4);
++   // Replacing the reference retires the exact old suggestion and number.
++   await pick("new-reference.jpg",noCode,"image/jpeg","Change barcode photo");
++   assert.equal(await use.count(),0);assert.equal(await typed.inputValue(),"");
++   await typed.fill("0"+model.upc);await check.press("Enter");await use.waitFor();assert.equal(reads,6);
++  }
++  assert.deepEqual([storage,posts,moderation],[0,0,0]);
++  assert.equal(await caption.inputValue(),captionText);assert.equal(await brandInput.inputValue(),"");
++  await use.press("Enter");await text("Automotive · Filled from the product").waitFor();
++  assert.equal(await brandInput.inputValue(),brand.name);assert.equal(await caption.inputValue(),captionText);
++  assert.deepEqual([storage,posts,moderation],[0,0,0]);
++  await button("Publish to Feed").press("Enter");await text("Photo posted with the product tag.").waitFor();
++  await page.waitForFunction(()=>!document.body.innerText.includes("Publishing…"));
++  assert.deepEqual([storage,posts,moderation],[1,1,1]);return;
++ }
+  await pick("label.jpg",noCode,"image/jpeg");
+  assert.deepEqual([reads,storage,posts],[0,0,0]);
+  if(mode==="off"){assert.equal(await scan.count(),0);assert.equal(await button("Choose a separate barcode photo").count(),0);return;}
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 1812284722bafe4eaaccbee9abeb9e75fb0d2e68..cf71b6cbc8e2252925a49e652b18c62199c5f612 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -204,6 +204,10 @@ const baseSuites = Object.freeze({
+   realWebVariantBarcodeOff:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebAngledBarcodePhotoPublish:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"on",PENCHANT_SMOKE_ANGLED_BARCODE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitAngledBarcodePhotoPublish:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"on",PENCHANT_SMOKE_ANGLED_BARCODE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  realWebBarcodeManualFallback:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"on",PENCHANT_SMOKE_BARCODE_MANUAL_FALLBACK:"on",PENCHANT_SMOKE_TYPED_BARCODE:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitBarcodeManualFallback:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"on",PENCHANT_SMOKE_BARCODE_MANUAL_FALLBACK:"on",PENCHANT_SMOKE_TYPED_BARCODE:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  realWebBarcodeManualFallbackOff:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"on",PENCHANT_SMOKE_BARCODE_MANUAL_FALLBACK:"off",PENCHANT_SMOKE_TYPED_BARCODE:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitBarcodeManualFallbackOff:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"on",PENCHANT_SMOKE_BARCODE_MANUAL_FALLBACK:"off",PENCHANT_SMOKE_TYPED_BARCODE:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebBarcodePhotoPublish:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebBarcodeFallback:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"fallback",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebBarcodeOff:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index 854d24de9e5519721caaa927c14b7858c8ba219c..73cb7aa69f85fdf88c012ac96f4eb28b4c33ea24 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1714,3 +1714,16 @@ test("angled barcode photo journeys use the bounded local reader in both actual
+  }
+  assert.equal(environmentForCheck({PENCHANT_SMOKE_ANGLED_BARCODE:"1"},"realWebBarcodePhotoPublish").PENCHANT_SMOKE_ANGLED_BARCODE,undefined);
+ });
++
++test("manual barcode fallback covers bounded reference scan refusal and independently disabled entry",()=>{
++ for(const name of ["realWebBarcodeManualFallback","webkitBarcodeManualFallback","realWebBarcodeManualFallbackOff","webkitBarcodeManualFallbackOff"]){
++  const env=environmentForCheck({PENCHANT_SMOKE_BARCODE_MANUAL_FALLBACK:"hostile",EXPO_PUBLIC_SUPABASE_URL:"hosted"},name);
++  assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);
++  assert.equal(env.PENCHANT_SMOKE_BARCODE_MANUAL_FALLBACK,name.endsWith("Off")?"off":"on");
++  assert.equal(env.PENCHANT_SMOKE_TYPED_BARCODE,name.endsWith("Off")?"off":"on");
++  assert.equal(env.PENCHANT_SMOKE_WEB_RETAIL_BARCODE,"on");
++  assert.equal(env.PENCHANT_SMOKE_ACCOUNT_GATE,"1");
++  assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,name.startsWith("webkit")?"1":undefined);
++ }
++ assert.equal(environmentForCheck({PENCHANT_SMOKE_BARCODE_MANUAL_FALLBACK:"on"},"realWebBarcodePhotoPublish").PENCHANT_SMOKE_BARCODE_MANUAL_FALLBACK,undefined);
++});
+diff --git a/scripts/test-typed-barcode-review.mjs b/scripts/test-typed-barcode-review.mjs
+index bfd98583cba9f66531566a2c6f7139ae91ba14d3..013120e8526e717338e3c2bec3a73c74a593d247 100644
+--- a/scripts/test-typed-barcode-review.mjs
++++ b/scripts/test-typed-barcode-review.mjs
+@@ -1,6 +1,6 @@
+ import {test} from "node:test";
+ import assert from "node:assert/strict";
+-import {explicitTypedTradeItemCode,typedBarcodeReviewEnabled} from "../lib/typedBarcodeReview.ts";
++import {explicitTypedTradeItemCode,typedBarcodeReviewEnabled,typedBarcodeEntryAvailable} from "../lib/typedBarcodeReview.ts";
+ test("typed retail code preserves original digits and never guesses a check digit",()=>{
+  assert.equal(explicitTypedTradeItemCode("012345678905"),"012345678905");
+  assert.equal(explicitTypedTradeItemCode("0 12345-67890 5"),"012345678905");
+@@ -13,3 +13,20 @@ test("typed barcode gate refuses non-Staging and non-fixture endpoints",()=>{
+  assert.equal(typedBarcodeReviewEnabled("1","http://127.0.0.1:54321","offline-test-only"),true);
+  for(const [flag,url,key] of [["0",staging,"publishable"],["1","https://example.supabase.co","publishable"],["1","http://127.0.0.1:54321","publishable"],["1","https://vmyxehlsuxkgfebbbzmv.supabase.co.example.invalid","offline-test-only"]])assert.equal(typedBarcodeReviewEnabled(flag,url,key),false);
+ });
++
++
++import {nativeBarcodeSourceReadable} from "../lib/barcodePhotoSourceSize.ts";
++import {getListingPhotoFormat} from "../lib/listingDraft.ts";
++test("a valid selected native photo with unavailable dimensions can still have manual exact-code review",()=>{
++ const photo={uri:"file:///private/synthetic-photo.jpg",mimeType:"image/jpeg",width:0,height:0};
++ assert.equal(getListingPhotoFormat(photo).extension,"jpg");
++ assert.equal(nativeBarcodeSourceReadable(photo),false);
++ const scope={enabled:true,readerPilot:true,hasPost:true,accountCurrent:true,focused:true,foreground:true};
++ assert.equal(typedBarcodeEntryAvailable(scope),true);
++ for(const key of Object.keys(scope))assert.equal(typedBarcodeEntryAvailable({...scope,[key]:false}),false,key);
++ for(const size of [{width:0,height:100},{width:100,height:0},{width:undefined,height:100},{width:-1,height:100},{width:NaN,height:100},{width:1.2,height:100}])
++  assert.equal(nativeBarcodeSourceReadable({...photo,...size}),false);
++ assert.equal(nativeBarcodeSourceReadable({...photo,width:800,height:600}),true);
++ assert.equal(nativeBarcodeSourceReadable({...photo,uri:"https://invalid.example/photo.jpg",width:800,height:600}),false);
++ assert.equal(explicitTypedTradeItemCode("012345678905"),"012345678905");
++});
