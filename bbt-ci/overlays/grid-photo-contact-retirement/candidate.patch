@@ -1,0 +1,337 @@
+diff --git a/components/ProductGrid.tsx b/components/ProductGrid.tsx
+index 4c5cffc7..88d0e9a8 100644
+--- a/components/ProductGrid.tsx
++++ b/components/ProductGrid.tsx
+@@ -1,7 +1,7 @@
+ import {useAuth} from "../hooks/AuthContext";
+ import { useAppearanceStyles } from "../hooks/PenchantAppearance";
+ import { photoOrganizerAccessibility } from "../lib/photoOrganizerAccessibility";
+-import { currentGridMediaContact, photoGridTouchIntent, nativePhotoGridContact, GRID_DOUBLE_TAP_MS, type PhotoGridContact } from "../lib/photoGridTap";
++import { currentGridMediaContact, photoGridTouchIntent, nativePhotoGridContact, GRID_DOUBLE_TAP_MS, rememberRetiredGridContact,gridPressShouldRetire,type PhotoGridContact } from "../lib/photoGridTap";
+ import type { CollectionTouch } from "../lib/privateCollectionDrop";
+ import { relatedPhotoPreview } from "../lib/relatedListings";
+ import { listingMediaPolicy } from "../lib/listingMediaPolicy";
+@@ -258,8 +258,9 @@ export function ProductGrid({
+   const physicalPress=useRef<{controlId:string;scope:object}|null>(null);
+   const consumedHold = useRef<string | null>(null);
+   const recentTouch = useRef<PhotoGridContact | null>(null);
+-  const retiredTouch=useRef<{controlId:string}|null>(null);
+-  const usesQuickTouch = Boolean(onDoubleTapPhoto);
++  const retiredTouch=useRef(new Set<string>());
++  const gridId=useId();
++  const usesQuickTouch = Boolean(onDoubleTapPhoto||onHoldPhoto);
+   const listensForQuickTouch = Platform.OS === "web" && usesQuickTouch;
+   const pendingTap = useRef<{ id:string;controlId:string;releasedAt:number;token:object;timer:ReturnType<typeof setTimeout> }|null>(null);
+   const receiptTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+@@ -272,12 +273,15 @@ export function ProductGrid({
+     pendingTap.current = null;
+   }, []);
+   const clearTouch = useCallback(() => {
+-    const contact=recentTouch.current?.controlId??physicalPress.current?.controlId;
+-    if(contact)retiredTouch.current={controlId:contact};
+-    recentTouch.current = null;
+-    physicalPress.current=null;
+-    cancelTap();
++    for(const value of [recentTouch.current,physicalPress.current,pendingTap.current])if(value)rememberRetiredGridContact(retiredTouch.current,value.controlId);
++    recentTouch.current=null;physicalPress.current=null;cancelTap();
+   }, [cancelTap]);
++  const clearTileTouch=useCallback((controlId:string)=>{
++    rememberRetiredGridContact(retiredTouch.current,controlId);
++    if(recentTouch.current?.controlId===controlId)recentTouch.current=null;
++    if(physicalPress.current?.controlId===controlId)physicalPress.current=null;
++    if(pendingTap.current?.controlId===controlId)cancelTap();
++  },[cancelTap]);
+   useLayoutEffect(()=>{
+     activeContactScope.current=contactScope;
+     interactionEpoch.current+=1;
+@@ -296,41 +300,48 @@ export function ProductGrid({
+     const next=nativePhotoGridContact(controlId,contacts,Date.now(),pendingTap.current);
+     if(!next){clearTouch();return;}
+     // Retire the first opener before the second physical contact is held.
+-    cancelTap();retiredTouch.current=null;recentTouch.current=next;
++    for(const value of [recentTouch.current,physicalPress.current,pendingTap.current])if(value&&value.controlId!==controlId)rememberRetiredGridContact(retiredTouch.current,value.controlId);
++    cancelTap();retiredTouch.current.delete(controlId);physicalPress.current=null;recentTouch.current=next;
+   },[cancelTap,clearTouch]);
+   useEffect(() => {
+     if (!listensForQuickTouch) return;
++    const ownedTile=(event:Event)=>{
++      const node=event.target instanceof Element?event.target.closest<HTMLElement>('[data-photo-grid-gesture][id]'):null;
++      return node?.dataset.photoGridGesture===gridId?node:null;
++    };
+     const begin = (event: TouchEvent) => {
+-      const node = event.target instanceof Element ? event.target.closest('[role="button"][id]') : null;
+-      if (!node) { clearTouch(); return; }
++      const node=ownedTile(event);
++      if(!node){clearTouch();return;}
+       beginTouch(node.id,event.touches.length);
+     };
++    const cancelOwned=(event:TouchEvent)=>{const node=ownedTile(event);if(node)clearTileTouch(node.id);};
+     // Only an actual new pointer/contact clears a retired release. RN Web's
+     // compatibility click can call onPressIn again after the credential change.
+     const mouseBegin = (event: PointerEvent) => {
+       if(event.pointerType!=="mouse")return;
+-      const node=event.target instanceof Element?event.target.closest('[role="button"][id]'):null;
+-      if(node&&retiredTouch.current?.controlId===node.id)retiredTouch.current=null;
++      const node=ownedTile(event);
++      if(node){clearTouch();retiredTouch.current.delete(node.id);}
+     };
+     const retireClick = (event: MouseEvent) => {
+-      const node=event.target instanceof Element?event.target.closest('[role="button"][id]'):null;
+-      if(event.detail===0||!node||retiredTouch.current?.controlId!==node.id)return;
+-      retiredTouch.current=null;cancelTap();event.preventDefault();event.stopImmediatePropagation();
++      const node=ownedTile(event);
++      if(event.detail===0||!node||!gridPressShouldRetire({controlId:node.id,keyboard:false,retired:retiredTouch.current,contact:recentTouch.current,physical:physicalPress.current,pending:pendingTap.current}))return;
++      if(pendingTap.current?.controlId!==node.id)rememberRetiredGridContact(retiredTouch.current,node.id);
++      event.preventDefault();event.stopImmediatePropagation();
+     };
+     document.addEventListener("pointerdown",mouseBegin,true);
+     document.addEventListener("click",retireClick,true);
+     document.addEventListener("touchstart", begin, true);
+-    document.addEventListener("touchcancel", clearTouch, true);
++    document.addEventListener("touchcancel", cancelOwned, true);
+     window.addEventListener("blur", clearTouch);
+     return () => {
+       document.removeEventListener("pointerdown",mouseBegin,true);
+       document.removeEventListener("click",retireClick,true);
+       document.removeEventListener("touchstart", begin, true);
+-      document.removeEventListener("touchcancel", clearTouch, true);
++      document.removeEventListener("touchcancel", cancelOwned, true);
+       window.removeEventListener("blur", clearTouch);
+       clearTouch();
+     };
+-  }, [beginTouch,cancelTap,clearTouch,listensForQuickTouch]);
++  }, [beginTouch,clearTouch,clearTileTouch,gridId,listensForQuickTouch]);
+   useEffect(() => {
+     if (!usesQuickTouch) return;
+     return subscribeAppForeground((active) => {
+@@ -339,15 +350,13 @@ export function ProductGrid({
+   }, [clearTouch, usesQuickTouch]);
+   useFocusEffect(useCallback(() => () => {
+     interactionEpoch.current += 1;
+-    recentTouch.current = null;
+-    cancelTap();
++    clearTouch();
+     if (receiptTimer.current) clearTimeout(receiptTimer.current);
+     setLikeReceipt(null);
+-  }, [cancelTap]));
++  }, [clearTouch]));
+   // Dedupes impressions per mounted grid so scroll/re-render cycles don't spam analytics.
+   const localImpressionsRef = useRef<Set<string>>(new Set());
+   const impressedIdsRef = seenImpressionsRef ?? localImpressionsRef;
+-  const gridId = useId();
+   const focusRef = useRef(false);
+   const [routeFocused, setRouteFocused] = useState(false);
+   const [foreground, setForeground] = useState(isAppForeground);
+@@ -518,8 +527,7 @@ export function ProductGrid({
+                   if (!organizerAction || !focusRef.current || !currentVisibleMedia() || !currentGestureMedia() ||
+                       !currentRows.current.some((row) => row.id === item.id)) return;
+                   consumedHold.current = null;
+-                  recentTouch.current = null;
+-                  cancelTap();
++                  clearTouch();
+                   onHoldPhoto?.(item);
+                 };
+                 return <>
+@@ -531,21 +539,19 @@ export function ProductGrid({
+                     testID={doubleTapEnabled ? "discover-double-tap-photo" : undefined}
+                     {...describedDetails}
+                     {...photoOrganizerAccessibility(organizerAction ? openOrganizerWithoutTouch : undefined)}
+-                    nativeID={onOpenFocus || onDoubleTapPhoto ? listingControlId : undefined}
++                    nativeID={onOpenFocus || onDoubleTapPhoto || onHoldPhoto ? listingControlId : undefined}
++                    {...(listensForQuickTouch?{dataSet:{photoGridGesture:gridId}}:{})}
+                     onPressIn={holdEnabled || doubleTapEnabled ? (event) => {
+-                      consumedHold.current = null;
+                       if(!currentScope())return;
+                       if(Platform.OS!=="web")beginTouch(listingControlId,event.nativeEvent.touches?.length);
+-                      if(retiredTouch.current?.controlId===listingControlId)return;
+-                      physicalPress.current={controlId:listingControlId,scope:contactScope};
++                      if(gridPressShouldRetire({controlId:listingControlId,keyboard:false,retired:retiredTouch.current,contact:recentTouch.current,physical:physicalPress.current,pending:pendingTap.current}))return;
++                      consumedHold.current=null;physicalPress.current={controlId:listingControlId,scope:contactScope};
+                     } : undefined}
+-                    onTouchCancel={doubleTapEnabled && Platform.OS !== "web" ? clearTouch : undefined}
++                    onTouchCancel={(holdEnabled||doubleTapEnabled) && Platform.OS !== "web" ? ()=>clearTileTouch(listingControlId) : undefined}
+                     onLongPress={holdEnabled ? (event) => {
+                       if(!currentScope())return;
+-                      if(physicalPress.current?.scope!==contactScope||physicalPress.current?.controlId!==listingControlId||!currentVisibleMedia()||!currentGestureMedia()){clearTouch();return;}
+-                      consumedHold.current = item.id;
+-                      recentTouch.current = null;
+-                      cancelTap();
++                      if(physicalPress.current?.scope!==contactScope||physicalPress.current?.controlId!==listingControlId||!currentVisibleMedia()||!currentGestureMedia()){clearTileTouch(listingControlId);return;}
++                      consumedHold.current=item.id;clearTileTouch(listingControlId);
+                       const originalType = (event.nativeEvent as { type?: string }).type;
+                       const source = Platform.OS === "web" && originalType === "touchstart" && event.nativeEvent.touches?.length === 1
+                         ? event.nativeEvent.touches[0] : undefined;
+@@ -563,10 +569,16 @@ export function ProductGrid({
+                     ].filter(Boolean).join(" ") || undefined}
+                     onPress={(event) => {
+                       if(!currentScope())return;
+-                      if(!currentVisibleMedia()){clearTouch();return;}
++                      const clicks=(event.nativeEvent as {detail?:number}).detail,keyboard=Platform.OS==="web"&&clicks===0;
++                      if(gridPressShouldRetire({controlId:listingControlId,keyboard,retired:retiredTouch.current,contact:recentTouch.current,physical:physicalPress.current,pending:pendingTap.current})){
++                        if(pendingTap.current?.controlId!==listingControlId)rememberRetiredGridContact(retiredTouch.current,listingControlId);
++                        return;
++                      }
++                      if(!currentVisibleMedia()){clearTileTouch(listingControlId);return;}
++                      if(keyboard)clearTouch();
+                       physicalPress.current=null;
+-                      if (consumedHold.current === item.id) { consumedHold.current = null; return; }
+-                      const activator = event.target;
++                      if(!keyboard&&consumedHold.current===item.id){consumedHold.current=null;return;}
++                      const activator=event.target;
+                       const open = () => {
+                         if (!focusRef.current || !currentVisibleMedia() || !currentRows.current.some((row) => row.id === item.id)) return;
+                         if (rootScroll && Platform.OS === "web" && activator instanceof HTMLElement && !activator.isConnected) return;
+@@ -575,17 +587,13 @@ export function ProductGrid({
+                       };
+                       const touch = recentTouch.current;
+                       recentTouch.current = null;
+-                      const clicks = (event.nativeEvent as { detail?: number }).detail;
+-                      const now=Date.now(),keyboard=Platform.OS==="web"&&clicks===0;
+-                      if(!keyboard&&retiredTouch.current?.controlId===listingControlId){
+-                        retiredTouch.current=null;cancelTap();return;
+-                      }
++                      const now=Date.now();
+                       const intent=photoGridTouchIntent(touch,listingControlId,now,Platform.OS==="web"?clicks:undefined,doubleTapEnabled);
+-                      if(intent==="retire"){cancelTap();return;}
+-                      if(intent==="open"){cancelTap();open();return;}
+-                      if(!currentGestureMedia()){clearTouch();return;}
++                      if(intent==="retire"){clearTileTouch(listingControlId);return;}
++                      if(intent==="open"){cancelTap();if(touch)rememberRetiredGridContact(retiredTouch.current,listingControlId);open();return;}
++                      if(!currentGestureMedia()){clearTileTouch(listingControlId);return;}
+                       if(intent==="like"){
+-                        cancelTap();
++                        clearTileTouch(listingControlId);
+                         const epoch = interactionEpoch.current;
+                         void onDoubleTapPhoto?.(item).then((accepted) => {
+                           if (interactionEpoch.current !== epoch || !currentGestureMedia() || !currentRows.current.some((row) => row.id === item.id)) return;
+@@ -598,7 +606,7 @@ export function ProductGrid({
+                       cancelTap();
+                       const token={};
+                       pendingTap.current={id:item.id,controlId:listingControlId,releasedAt:Date.now(),token,
+-                        timer:setTimeout(()=>{if(pendingTap.current?.token!==token)return;pendingTap.current=null;if(currentGestureMedia())open();},GRID_DOUBLE_TAP_MS)};
++                        timer:setTimeout(()=>{if(pendingTap.current?.token!==token)return;pendingTap.current=null;rememberRetiredGridContact(retiredTouch.current,listingControlId);if(currentGestureMedia())open();},GRID_DOUBLE_TAP_MS)};
+                     }}
+                   >
+                     {!coveredPhoto && photo}
+diff --git a/lib/photoGridTap.ts b/lib/photoGridTap.ts
+index f76006f9..cc6aa7d4 100644
+--- a/lib/photoGridTap.ts
++++ b/lib/photoGridTap.ts
+@@ -21,6 +21,7 @@ export function isQuickPhotoGridTouch(
+ export function photoGridTouchIntent(contact:PhotoGridContact|null,controlId:string,now:number,
+  webClickDetail:number|undefined,doubleTapEnabled:boolean):"open"|"wait"|"like"|"retire"{
+   if(webClickDetail===0)return "open";
++  if(contact&&contact.controlId!==controlId)return "retire";
+   const reserved=contact?.controlId===controlId&&contact.reserved===true;
+   if(!doubleTapEnabled||!isQuickPhotoGridTouch(contact,controlId,now,webClickDetail))return reserved?"retire":"open";
+   return reserved?"like":"wait";
+@@ -35,3 +36,19 @@ export function currentGridMediaContact(expected:GridMediaIdentity,rows:readonly
+   const matching=rows.filter(row=>row.id===expected.id);
+   return matching.length===1&&matching[0].mediaVisible===true&&matching[0].image_url===expected.image_url&&matching[0].user_id===expected.user_id;
+ }
++
++
++// The grid may retain multiple virtualized cards. Retiring a stale click
++// must not consume a different currently active or pending control.
++export function rememberRetiredGridContact(retired:Set<string>,controlId:string){
++ retired.delete(controlId);retired.add(controlId);
++ if(retired.size>128)retired.delete(retired.values().next().value!);
++}
++export function gridPressShouldRetire({controlId,keyboard,retired,contact,physical,pending}:{
++ controlId:string;keyboard:boolean;retired:ReadonlySet<string>;contact?:{controlId:string}|null;
++ physical?:{controlId:string}|null;pending?:{controlId:string}|null;
++}):boolean{
++ if(keyboard)return false;
++ return retired.has(controlId)||[contact,physical,pending].some(value=>!!value&&value.controlId!==controlId)||
++  (!contact&&pending?.controlId===controlId);
++}
+diff --git a/scripts/photo-grid-tap.test.mjs b/scripts/photo-grid-tap.test.mjs
+index 7a576071..60f35f02 100644
+--- a/scripts/photo-grid-tap.test.mjs
++++ b/scripts/photo-grid-tap.test.mjs
+@@ -1,6 +1,6 @@
+ import test from "node:test";
+ import assert from "node:assert/strict";
+-import { isQuickPhotoGridTouch, nativePhotoGridContact, photoGridTouchIntent, GRID_DOUBLE_TAP_MS } from "../lib/photoGridTap.ts";
++import { isQuickPhotoGridTouch, nativePhotoGridContact, photoGridTouchIntent, GRID_DOUBLE_TAP_MS,gridPressShouldRetire,rememberRetiredGridContact } from "../lib/photoGridTap.ts";
+ 
+ test("only a single original native contact can become a quick photo touch", () => {
+   for (const contacts of [undefined, 0, 2, 3]) assert.equal(nativePhotoGridContact("photo", contacts, 200), null);
+@@ -37,3 +37,18 @@ test("the second physical contact reserves the first tap before a long hold can
+  }
+  assert.equal(nativePhotoGridContact("photo",2,130,pending),null);
+ });
++
++test("mismatched and duplicate photo releases retire without treating them as an opener",()=>{
++ const a=nativePhotoGridContact("A",1,100),b=nativePhotoGridContact("B",1,200),retired=new Set();
++ const check=(controlId,contact,physical,pending,keyboard=false)=>gridPressShouldRetire({controlId,keyboard,retired,contact,physical,pending});
++ rememberRetiredGridContact(retired,"A");
++ assert.equal(photoGridTouchIntent(b,"A",250,1,true),"retire");
++ assert.equal(check("A",b,{controlId:"B"},null),true);
++ assert.equal(check("B",b,{controlId:"B"},null),false);
++ assert.equal(check("A",null,null,{controlId:"B",releasedAt:250}),true);
++ assert.equal(check("B",null,null,{controlId:"B",releasedAt:250}),true);
++ assert.equal(check("A",null,null,null,true),false);
++ retired.delete("A");assert.equal(check("A",a,{controlId:"A"},null),false);
++ for(let i=0;i<150;i++)rememberRetiredGridContact(retired,"fixture-"+i);
++ assert.equal(retired.size,128);assert.equal(retired.has("fixture-149"),true);
++});
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index acc98034..0005d7bc 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1202,6 +1202,7 @@ const baseSuites = Object.freeze({
+   feedPhotoContactCredentialRotation:{PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_FEED_COLLECTION_HOLD:"1",PENCHANT_SMOKE_FEED_DOUBLE_TAP_LIKE:"1",PENCHANT_SMOKE_GRID_CONTACT_CREDENTIAL_ROTATION:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   windowedDiscoverHeldSecondContact:{PENCHANT_SMOKE_WINDOWED_DISCOVER:"1",PENCHANT_SMOKE_DISCOVER_WEB_DOUBLE_TAP_LIKE:"1",PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG:"1",PENCHANT_SMOKE_GRID_HELD_SECOND:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   windowedDiscoverCancelledTap:{PENCHANT_SMOKE_WINDOWED_DISCOVER:"1",PENCHANT_SMOKE_DISCOVER_WEB_DOUBLE_TAP_LIKE:"1",PENCHANT_SMOKE_DISCOVER_INTERRUPTED_TAP:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  windowedDiscoverCrossTileRetirement:{PENCHANT_SMOKE_WINDOWED_DISCOVER:"1",PENCHANT_SMOKE_DISCOVER_WEB_DOUBLE_TAP_LIKE:"1",PENCHANT_SMOKE_GRID_CROSS_TILE_RETIREMENT:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   touchDiscoverCollectionDrop: { PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   touchDiscoverCollectionRawContact:{PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG:"1",PENCHANT_SMOKE_COLLECTION_RAW_CONTACT:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   cloudPrivateCollectionRawContact:{PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG:"1",PENCHANT_SMOKE_COLLECTION_RAW_CONTACT:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 8da7917d..92e5df21 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -14122,6 +14122,7 @@ test(discoveryPhotoRecovery
+       if (feedCollectionOwnerSwitch) state.commerceBuyerSaved = true;
+       let withdrawFromDiscovery = false;
+       let withdrawnPhotoRechecks = 0;
++      const crossTileRetirement=process.env.PENCHANT_SMOKE_GRID_CROSS_TILE_RETIREMENT==="1";
+       const image = origin + "/feed-hold-fixture.png";
+       await page.route(image, (route) => route.fulfill({ contentType: "image/png", body: png }));
+       await page.route((u) => u.origin === origin && u.pathname === "/rest/v1/products", async (route) => {
+@@ -14134,7 +14135,7 @@ test(discoveryPhotoRecovery
+         return route.fulfill({ response, json: rows.map((row) => row.id === productId
+           ? { ...row, image_url: image, ...(withdrawFromDiscovery && !itemFilter ? {
+             product_moderation: { product_id: productId, status: "removed", is_hidden: true, is_blurred: false },
+-          } : {}) } : row) });
++          } : {}) } : crossTileRetirement&&row.id===otherProductId?{...row,image_url:image}:row) });
+       });
+       await page.setViewportSize({ width: 367, height: 720 });
+       if ((categoryPhotoGestures || feedDoubleTap || feedCollectionWebDrag) && appAccountGateSmoke) {
+@@ -14348,6 +14349,25 @@ test(discoveryPhotoRecovery
+           await cdp.send("Input.dispatchTouchEvent", {type: "touchStart", touchPoints: [{x, y}]});
+           await cdp.send("Input.dispatchTouchEvent", {type: "touchEnd", touchPoints: []});
+         };
++        if(crossTileRetirement){
++          assert.ok(cdp,"actual first and second touch contacts require Chromium CDP");
++          const other=page.getByRole("button",{name:"Open "+otherFixtureTitle,exact:true});
++          await other.and(page.getByTestId("discover-double-tap-photo")).waitFor();
++          const originalId=await photo.getAttribute("id"),otherId=await other.getAttribute("id");
++          assert.ok(originalId&&otherId&&originalId!==otherId);
++          const otherPoint=await other.boundingBox();assert.ok(otherPoint?.width&&otherPoint?.height);
++          await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y}]});
++          await cdp.send("Input.dispatchTouchEvent",{type:"touchCancel",touchPoints:[]});
++          await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:Math.round(otherPoint.x+otherPoint.width/2),y:Math.round(otherPoint.y+otherPoint.height/2)}]});
++          // Deliberately inject the old compatibility click, not a physical
++          // click claim, after a real newer CDP contact begins.
++          const prevented=await page.evaluate(id=>!document.getElementById(id).dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,detail:1})),originalId);
++          assert.equal(prevented,true,"retired old tile click must be canceled at the grid");
++          assert.equal(page.url(),origin+holdRoute);assert.equal(state.likeAttempts+state.saveWrites,0);
++          await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
++          await page.waitForURL(origin+"/"+otherProductId);
++          assert.equal(state.likeAttempts+state.saveWrites,0);assert.deepEqual(failures,[]);return;
++        }
+         if(["1","hold"].includes(process.env.PENCHANT_SMOKE_GRID_CONTACT_CREDENTIAL_ROTATION)){
+           const holdMode=process.env.PENCHANT_SMOKE_GRID_CONTACT_CREDENTIAL_ROTATION==="hold";
+           // Reserve the first physical touch, then change the actual

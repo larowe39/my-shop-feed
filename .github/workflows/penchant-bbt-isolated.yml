@@ -22,16 +22,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Feed photo retirement and touch regressions Chromium
+          - group: Discover cross-tile retirement and actual holds Chromium
             engine: chromium
             mode: app
-          - group: Feed retirement and trusted touch regressions WebKit
+          - group: Discover trusted touch and retained wall gestures WebKit
             engine: webkit
             mode: app
-          - group: Photo gesture retirement policy
+          - group: Photo grid retirement policy
             engine: none
             mode: policy
-          - group: Paired native photo gesture source
+          - group: Paired native grid photo gesture source
             engine: none
             mode: native
     steps:
@@ -41,11 +41,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 198 exact pinned synthetic source verifications
+      - name: Replay 199 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 a5f0f7d4b10fdc081b265bb37f7c24072d8762da16e004682badd41949f3a421 --count 198
+          python3 bbt-ci/replay/replay.py --sha256 4d862ea64e8282bbcad884f350a8444f14cf209cc9bf366892ffb9318845f215 --count 199
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -67,15 +67,15 @@ jobs:
         timeout-minutes: 10
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-feed-photo-tap-coordinator.mjs scripts/test-root-grid-contact.mjs scripts/test-native-collection-drag.mjs scripts/test-reviewed-collection-gesture.mjs
+          node --test scripts/photo-grid-tap.test.mjs scripts/test-feed-photo-tap-coordinator.mjs scripts/test-root-grid-contact.mjs scripts/test-native-collection-drag.mjs scripts/test-reviewed-collection-gesture.mjs
           npx --no-install tsc --noEmit
       - name: Verify exact paired native gestures
         if: matrix.mode == 'native'
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --public-photo-gestures-fixture 'app/(tabs)/index.tsx' components/ProductFeedCard.tsx hooks/use-feed-photo-tap.ts lib/feedPhotoTapCoordinator.ts
-      - name: Verify browser reordered compatibility and actual Feed touch journeys
+          node scripts/check-native-pilot.mjs --public-photo-gestures-fixture components/ProductGrid.tsx lib/photoGridTap.ts
+      - name: Verify actual Discover cross-tile and trusted touch journeys
         if: matrix.mode == 'app'
         timeout-minutes: 15
         env:
@@ -84,9 +84,7 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-loopback-route-transport.mjs
           if [ "$ENGINE" = webkit ]; then
-            PENCHANT_REFERENCE_WEBKIT=1 node --test scripts/test-browser-feed-photo-retirement.mjs
-            timeout --kill-after=10s 780s node scripts/pilot-regressions.mjs --suite webkitFeedTrustedDoubleTap
+            timeout --kill-after=10s 780s node scripts/pilot-regressions.mjs --suite webkitDiscoverTrustedDoubleTap
           else
-            node --test scripts/test-browser-feed-photo-retirement.mjs
-            timeout --kill-after=10s 780s node scripts/pilot-regressions.mjs --suite touchMainFeedDoubleLike --suite touchMainFeedBackgroundCancelsTap --suite feedPhotoContactCredentialRotation --suite touchMainFeedHeldSecondContact
+            timeout --kill-after=10s 780s node scripts/pilot-regressions.mjs --suite windowedDiscoverCrossTileRetirement --suite windowedDiscoverContactCredentialRotation --suite windowedDiscoverHeldSecondContact --suite windowedDiscoverCancelledTap
           fi

@@ -1,0 +1,33 @@
+{
+  "sourceCommit": "dfe46f1434710db5834fe187b32d2f1af873ee68",
+  "baseSource": "d8fd66dc660352eaf972a5c5cee56d935fc3d189",
+  "baseOverlaySha256": "f738441143ea0caa669ea581c4ecf62db374c79fbb503ba475f1bb5e72e51cd1",
+  "patchSha256": "db9d158a4e33f5fd7ba3d99ca7e8f73f94c86a645a3fa21bada067d7038cb1eb",
+  "files": [
+    {
+      "path": "components/ProductGrid.tsx",
+      "beforeSha256": "36b29575af84edc7728f37a2f13c6432e882de9c7cc23024a2af711f8824ebda",
+      "afterSha256": "446ab580f3a1cc6703b6e4dad5a15686529508d1551fa3dbcd5cdbf78d0dad0e"
+    },
+    {
+      "path": "lib/photoGridTap.ts",
+      "beforeSha256": "97ca9ba2f4d92dab6bcc7e4c185dc88dd47b0f27f1f22800e496add4bac147f9",
+      "afterSha256": "36c995bd3befceb8316841b43a95a9e9b9892c5beaeea35f5f3358bed641a2c2"
+    },
+    {
+      "path": "scripts/photo-grid-tap.test.mjs",
+      "beforeSha256": "41a014beae9cabe7b101f7d5b20a3ec083a4a2b2f8feb400abdfa70d48316420",
+      "afterSha256": "633e3be860e1cefa8933b13b420ab2086a9b4436b512b0385f27a1c2317dd721"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "29f211c4e0f5d56ab3c71a02fc2618f941b51bf35b84c091e35bb0e6783f6715",
+      "afterSha256": "5d1b3c2ff15d9a2b6b131bc1f9843fdcd5e1917050667f92e95753ce5386400f"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "63075c9096af880b6a28e9e5856adafd8b01c67994a261c048759ff87763450d",
+      "afterSha256": "f301aab12322febcaa5e5d3941681b7e54aea639ff8087f2e402ad9bf76acba0"
+    }
+  ]
+}
