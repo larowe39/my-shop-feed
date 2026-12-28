@@ -1,0 +1,28 @@
+{
+  "sourceCommit": "cc895b7944ddba3f2eaf4700c39d5f0f7fb3f1c6",
+  "baseSource": "2a29ca838a6da663d7f6e4dd7693d7d09f119746",
+  "baseOverlaySha256": "dcf7c9b5c25af3873fb195925b491e8e226379eb6840f910207c6b3f37766ca2",
+  "patchSha256": "65a4f0416fb418b2234b038b83d0d7295cbf033c44a56e717a1718f30212a4c1",
+  "files": [
+    {
+      "path": "docs/reviewed-fluke-multimeter-parents.md",
+      "beforeSha256": "6d01d1ea4539148f63e6031df7fbee56671b03f7770a1be22c2a01a39071265b",
+      "afterSha256": "8c7899cf3c66a16036f2c5751948a4baaa62c88f0e2efdb57ccb56fc0888eccf"
+    },
+    {
+      "path": "lib/localKnownPrintedBrand.ts",
+      "beforeSha256": "6e525f01721baa63624a14d7361268ea41d69ba18b321c57cf04b3b5c8a0b342",
+      "afterSha256": "f5f268a09e9824c00c729580f049c0f76292965cc10e186e23c646ce3d3b49e3"
+    },
+    {
+      "path": "scripts/test-browser-fluke-meter-maker.mjs",
+      "beforeSha256": "19b477e7920f2904fca562d46d651ad8a2b33eb92b8effa06e6df35ec2eb917d",
+      "afterSha256": "a0b8e43b4a4b70ea1f8738ffebc702f138c0e1b940947cae5438cee4096b0a94"
+    },
+    {
+      "path": "scripts/test-reviewed-fluke-multimeter-parents.mjs",
+      "beforeSha256": "b5640ed11b7fa555c9d25d6866feb135c100ba3a37f2fa216d83794152225955",
+      "afterSha256": "19285032fc7b2cd246d2fb797c9c4a6a1b0a5910f012afaf7b0090ebfa28ae02"
+    }
+  ]
+}

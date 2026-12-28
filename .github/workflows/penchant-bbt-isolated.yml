@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Fluke contextual maker actual OCR and viewer Chromium
+          - group: Calibrated Fluke context maker and actual viewer Chromium
             engine: chromium
             mode: app
             suites: ""
-          - group: Fluke contextual OCR and manual recovery WebKit
+          - group: Calibrated Fluke context OCR and manual recovery WebKit
             engine: webkit
             mode: app
             suites: ""
-          - group: Fluke explicit context maker and manual-route policies
+          - group: Calibrated exact Fluke context maker policies
             engine: none
             mode: policy
             suites: ""
@@ -45,11 +45,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 246 exact pinned synthetic source verifications
+      - name: Replay 247 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 f428983f96c1d238de43b00b2588178ac64454e536b0cf495e5285851eee99b4 --count 246
+          python3 bbt-ci/replay/replay.py --sha256 e23bbcba466f6ac0a13e99556b698b6a8b192a2c9f964ee17ec76808d6e6f22e --count 247
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -112,4 +112,4 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install expo export --platform ios --platform android --dump-sourcemap --output-dir "$RUNNER_TEMP/penchant-native"
-          node --input-type=module -e 'import {verifyNativeExportSources as verify} from "./scripts/verify-native-export-sources.mjs"; await verify(process.argv[1],["app/(tabs)/upload.tsx","lib/localKnownPrintedBrand.ts","lib/nativeVisionLabelPolicy.ts"],process.cwd(),{onlyPlatforms:["ios","android"]});console.log("Three exact paired Fluke contextual maker sources verified.");' "$RUNNER_TEMP/penchant-native"
+          node --input-type=module -e 'import {verifyNativeExportSources as verify} from "./scripts/verify-native-export-sources.mjs"; await verify(process.argv[1],["app/(tabs)/upload.tsx","lib/localKnownPrintedBrand.ts"],process.cwd(),{onlyPlatforms:["ios","android"]});await verify(process.argv[1],["lib/nativeVisionLabelPolicy.ts"],process.cwd(),{onlyPlatforms:["ios"]});await verify(process.argv[1],["app/(tabs)/upload.tsx"],process.cwd(),{onlyPlatforms:["android"],absent:["lib/nativeVisionLabelPolicy.ts"]});console.log("Two exact paired Fluke sources, iOS-only native vision policy and Android absence verified.");' "$RUNNER_TEMP/penchant-native"

@@ -1,0 +1,84 @@
+diff --git a/docs/reviewed-fluke-multimeter-parents.md b/docs/reviewed-fluke-multimeter-parents.md
+index 9708857..6f23374 100644
+--- a/docs/reviewed-fluke-multimeter-parents.md
++++ b/docs/reviewed-fluke-multimeter-parents.md
+@@ -14,3 +14,5 @@ Eight exact US manufacturer model identities. These are manual product-picker ch
+ No source images or technical instructions reproduced. Source links are optional and must be explicitly added by the creator. Product posts remain independent of source links.
+ 
+ Local label review candidate: an exact strong FLUKE line plus an adjacent exact DIGITAL MULTIMETER or TRUE RMS MULTIMETER line can propose the maker for manual confirmation. It does not choose a model, set a category, add a link, infer a configuration or claim physical instrument identification. Bare numbers, serial or model fields without context, and competing makers remain unconfirmed. Synthetic browser OCR checks are separate from real instrument or device testing.
++
++The strict initial synthetic OCR check abstained on all four positive engine observations: FLUKE read .95–.96 while the full descriptor read .90–.93. The candidate calibration permits only that exact centered two-line shape with the substantially wider complete descriptor, never additional lines or a model number. The strict general threshold is unchanged; this is a manual-maker proposal, subject to independent browser validation.
+diff --git a/lib/localKnownPrintedBrand.ts b/lib/localKnownPrintedBrand.ts
+index 6360264..1e94ec2 100644
+--- a/lib/localKnownPrintedBrand.ts
++++ b/lib/localKnownPrintedBrand.ts
+@@ -118,6 +118,19 @@ function corroboratedFlukeMaker(lines:readonly WebLabelLine[],minimum=.94):boole
+  }
+  return false;
+ }
++// The pinned local reader measured exact FLUKE .95-.96 and the complete
++// descriptor .90-.93. Permit only the literal centered two-line context,
++// with a substantially wider descriptor, for a manual maker proposal.
++function calibratedFlukeMaker(lines:readonly WebLabelLine[]):boolean{
++ if(lines.length!==2||!corroboratedFlukeMaker(lines,.85))return false;
++ const [maker,context]=lines;
++ if(maker.confidence<.95||!/^FLUKE$/i.test(maker.text)||
++   !( /^DIGITAL MULTIMETER$/i.test(context.text)&&context.confidence>=.90||
++      /^TRUE RMS MULTIMETER$/i.test(context.text)&&context.confidence>=.93))return false;
++ const a=maker.bounds!,b=context.bounds!;
++ return b.right-b.left>=2*(a.right-a.left)&&Math.abs((a.left+a.right-b.left-b.right)/2)<=.08;
++}
++const reviewedFlukeMaker=(lines:readonly WebLabelLine[])=>corroboratedFlukeMaker(lines)||calibratedFlukeMaker(lines);
+ const flukeChoice=unique.find(brand=>brand.slug==="fluke"&&brand.name==="Fluke");
+ /** Only reviewed local brand names, never an ID or a product inference.
+  * Exact complete high-confidence label line and no competing visible brand.
+@@ -127,7 +140,7 @@ export function localKnownPrintedBrand(lines:readonly WebLabelLine[]):LocalKnown
+  const observed=lines.filter(valid).map(line=>({text:clean(line.text),confidence:line.confidence,calibratedSkiDoo:calibratedSkiDooLine(line)})).filter(line=>line.text);
+  const bialettiCorroborated=corroboratedBialettiMaker(lines);
+  const exact=choices.filter(({brand,forms})=>observed.some(line=>forms.includes(line.text)&&(line.confidence>=.94||(brand.slug==="ski-doo"&&line.calibratedSkiDoo)||(brand.slug==="bialetti"&&bialettiCorroborated))));
+- if(flukeChoice&&corroboratedFlukeMaker(lines))exact.push({brand:flukeChoice,forms:["fluke"]});
++ if(flukeChoice&&reviewedFlukeMaker(lines))exact.push({brand:flukeChoice,forms:["fluke"]});
+  if(exact.length!==1)return null;
+  const current=exact[0];
+  if(current.brand.slug==="valve"&&!corroboratedValveMaker(lines))return null;
+@@ -184,7 +197,7 @@ export function localCompetingPrintedBrands(lines:readonly WebLabelLine[]):reado
+   if(brand.slug==="valve"&&!corroboratedValveMaker(lines))continue;
+   found.set(brand.slug,{id:null,slug:brand.slug,name:brand.name});
+  }
+- if(flukeChoice&&corroboratedFlukeMaker(lines))found.set("fluke",{id:null,slug:flukeChoice.slug,name:flukeChoice.name});
++ if(flukeChoice&&reviewedFlukeMaker(lines))found.set("fluke",{id:null,slug:flukeChoice.slug,name:flukeChoice.name});
+  if(found.size<2||found.size>4)return [];
+  return [...found.values()];
+ }
+diff --git a/scripts/test-browser-fluke-meter-maker.mjs b/scripts/test-browser-fluke-meter-maker.mjs
+index 9dff1ab..90e0756 100644
+--- a/scripts/test-browser-fluke-meter-maker.mjs
++++ b/scripts/test-browser-fluke-meter-maker.mjs
+@@ -57,7 +57,7 @@ test("actual isolated local OCR tests explicit Fluke instrument-family maker con
+    assert.equal(reviewedManufacturerModelText(result.labels),null);
+    assert.equal(localAutomaticLabelPick(result.labels),null);
+   }
+-  assert.ok(confirmed>=1&&confirmed<=2,"at least one synthetic context must yield an exact manual maker proposal");console.log(JSON.stringify({confirmedManualMakers:confirmed,positiveFixtures:2,negativeFixtures:6,physicalDeviceTested:false}));
++  assert.equal(confirmed,2,"both measured exact synthetic contexts must yield manual maker proposals");console.log(JSON.stringify({confirmedManualMakers:confirmed,positiveFixtures:2,negativeFixtures:6,physicalDeviceTested:false}));
+   assert.deepEqual(unexpected,[]);assert.ok(requests.every(([m])=>m==="GET"));
+  }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
+ });
+diff --git a/scripts/test-reviewed-fluke-multimeter-parents.mjs b/scripts/test-reviewed-fluke-multimeter-parents.mjs
+index 8eabcdd..2067188 100644
+--- a/scripts/test-reviewed-fluke-multimeter-parents.mjs
++++ b/scripts/test-reviewed-fluke-multimeter-parents.mjs
+@@ -76,3 +76,14 @@ test("only a complete adjacent instrument family permits a manual Fluke maker pr
+  assert.equal(localKnownPrintedBrand([line("FLUKE",.14,.86),b,line("RED BULL",.5)]),null);
+  assert.equal(localAutomaticLabelPick([line("FLUKE",.14,.86),b,line("RED BULL ENERGY DRINK",.5)]),null);
+ });
++
++test("measured Fluke exact centered two-line context is manual only, not a numeric model",()=>{
++ const a={text:"FLUKE",confidence:.95,bounds:{left:.363,right:.64,top:.155,bottom:.301}};
++ const b={text:"DIGITAL MULTIMETER",confidence:.90,bounds:{left:.047,right:.956,top:.367,bottom:.516}};
++ const c={...b,text:"TRUE RMS MULTIMETER",confidence:.93};
++ for(const pair of [[a,b],[a,c]]){assert.deepEqual(localKnownPrintedBrand(pair),{id:null,slug:"fluke",name:"Fluke"});assert.equal(reviewedManufacturerModelText(pair),null);assert.equal(localAutomaticLabelPick(pair),null);}
++ for(const pair of [[{...a,confidence:.94},b],[a,{...b,confidence:.89}],[a,{...c,confidence:.92}],[a,{...b,text:"DIGITAL MULTIMETER 115"}],[a,{...b,text:"MULTIMETER"}],
++  [a,{...b,bounds:{...b.bounds,left:.3,right:.7}}],[a,{...b,bounds:{...b.bounds,top:.7,bottom:.8}}],[a,b,{text:"TEKTON",confidence:.91}],[a,b,{text:"115",confidence:.96}]]){
++   assert.equal(localKnownPrintedBrand(pair),null,JSON.stringify(pair));assert.equal(localAutomaticLabelPick(pair),null);
++ }
++});
