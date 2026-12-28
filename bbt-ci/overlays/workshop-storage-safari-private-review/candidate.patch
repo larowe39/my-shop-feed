@@ -1,0 +1,64 @@
+diff --git a/docs/reviewed-workshop-storage-parents.md b/docs/reviewed-workshop-storage-parents.md
+index d9014e20..72001982 100644
+--- a/docs/reviewed-workshop-storage-parents.md
++++ b/docs/reviewed-workshop-storage-parents.md
+@@ -11,3 +11,5 @@ Separate local printed-maker trial: only the complete distinctive manufacturer n
+ Measured synthetic OCR at .90–.92 for some Akro-Mils and Gladiator names remains below the .94 maker proposal gate. When the separately enabled weak-maker guidance is on, a single complete weak label can offer only generic crop/manual-entry guidance. It never exposes a guessed brand, code, or property. The worker verifies both measured strong Gladiator and measured weak Akro-Mils separately; any strong alternate formatting is reported as actually measured, not assumed.
+ 
+ The separate read-only workshop storage catalog worksheet checks nine named public parent rows, exact maker, complete name and family, Tools leaf, status and absence of inferred package/variants. It deliberately flags a database model or identifier claim on either shared printed number, rather than treating two distinct named rows as duplicates. No hosted query is part of this rehearsal; the app's manual unlinked choices do not require applying the worksheet or enabling canonical review. Operator review remains separately authorized.
++
++The isolated workshopStorageSafariCreatorReview plan requires physical Safari and current metadata evidence before review, even after successful local desktop browser tests. It proposes no native Vision, auto-fill, canonical identity or deployment; iOS/Android builds require their own separately validated profile.
+diff --git a/scripts/assess-pilot-flag-plan.mjs b/scripts/assess-pilot-flag-plan.mjs
+index fe307480..25aede87 100644
+--- a/scripts/assess-pilot-flag-plan.mjs
++++ b/scripts/assess-pilot-flag-plan.mjs
+@@ -273,6 +273,9 @@ export const featurePlan=Object.freeze({
+   localReviewedFoodBarcode:{flags:[...composer,f("LOCAL_WEB_RETAIL_BARCODE"),f("INDEXED_VARIANT_BARCODE"),f("LOCAL_REVIEWED_FOOD_BARCODE")],platforms:["web"],meta:["retail_barcode_catalog_index_verified","retail_barcode_variant_indexes_verified"],check:"Physical Safari: all four exact indexes return no match for a known local package; explicit unlinked starter review only. A live match wins; outage, ambiguity, invalid or unknown codes never offer a local suggestion. Off unchanged."},
+   indexedVariantBarcode:{flags:[...composer,f("INDEXED_VARIANT_BARCODE")],meta:["retail_barcode_catalog_index_verified","retail_barcode_variant_indexes_verified"],check:"Exact code lookup checks both product and variant indexes; conflicting parents or pack sizes are not a match. Verify the selected variant receipt, with no retailer link inferred."},
+   reviewedSnackLabels:{flags:[...label,f("LOCAL_SNACK_LABEL_REVIEW")],platforms:["web"],check:"Physical Safari: exact visible snack maker and distinctive label proposed for explicit review only; more than one product, incomplete flavor, conflicting variant and low confidence abstain. No inferred package size, canonical ID or URL."},
++  workshopStorageSafariCreatorReview:{flags:[...categoryContinuation,f("PHOTO_PRODUCT_LABEL"),f("CREATOR_TAGGED_WORKSHOP_BROWSE"),f("LOCAL_KNOWN_BRAND_REVIEW"),f("LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW"),f("LOCAL_WEAK_REVIEWED_MAKER_GUIDANCE"),f("OFFICIAL_PRODUCT_SOURCE"),f("PRODUCT_SUGGESTION_RANK")],platforms:["web"],
++    web:[f("LOCAL_WEB_LABEL"),f("LOCAL_WEB_LABEL_AUTO_PHOTO")],meta:["creator_product_label_metadata_ready"],
++    check:"Separately authorized disposable physical Safari build: complete manufacturer name proposes maker only; weak, generic or competing labels never automatically fill. Confirm each maker and complete parent manually, preserve original photo and caption, distinguish shared standard and ESD numbers, do not infer ESD properties or model, explicitly add or replace optional source only, confirm returning viewer and feature-off. No live change or automatic acceptance."},
+   actionCameraCreatorReview:{flags:[...categoryContinuation,f("PHOTO_PRODUCT_LABEL"),f("CREATOR_TAGGED_ELECTRONICS_BROWSE"),f("LOCAL_ACTION_CAMERA_PRINTED_PARENT_REVIEW"),f("OFFICIAL_PRODUCT_SOURCE"),"EXPO_PUBLIC_ENABLE_LEDGER",f("LEDGER_RECOGNITION_DIAGNOSTIC")],platforms:["web","ios"],
+     web:[f("LOCAL_WEB_LABEL"),f("LOCAL_WEB_LABEL_AUTO_PHOTO"),f("LOCAL_WEAK_REVIEWED_LABEL_DIAGNOSTIC")],native:[f("LOCAL_IOS_VISION_LABEL"),f("LOCAL_IOS_VISION_AUTO_PHOTO"),f("LOCAL_IOS_ACTION_CAMERA_LABEL_GUIDANCE")],meta:["creator_product_label_metadata_ready","private_ledger_owner_policy_verified"],
+     check:"Separately authorized disposable build: read complete action camera maker and name only; weak, kit, conflict, stale and partial labels do not fill details. Focus closer or type; exact proposal manually confirmed, original photo/caption retained, optional manufacturer link only by deliberate choice, returning viewer finds exact public creator label. Private fixed diagnostic is opt-in and never records raw OCR, camera identity or confidence. No auto acceptance, no hosted change."},
+diff --git a/scripts/assess-private-pilot-evidence.mjs b/scripts/assess-private-pilot-evidence.mjs
+index ed0471bb..45da545c 100644
+--- a/scripts/assess-private-pilot-evidence.mjs
++++ b/scripts/assess-private-pilot-evidence.mjs
+@@ -120,6 +120,11 @@ export const reviewProfiles=Object.freeze({
+   ninjaHomeCreatorJourney:{features:["creatorTaggedHome","creatorManufacturerModel","creatorHomeCollection"],groups:[],suites:["manufacturerNinjaAirFryerCreatorJourney","manufacturerNinjaFrozenTreatCollectionJourney"],
+     nativeSources:["app/(tabs)/upload.tsx","components/TaggedUploadFields.tsx","lib/reviewedManufacturerModelText.ts","lib/uploadCatalog.ts","app/category/[category].tsx","lib/creatorTaggedFitnessBrowse.ts","hooks/useDiscoveryCatalogPages.ts","lib/olderPublicPhotoLabelHydration.ts","lib/photoProductLabel.ts","app/[id].tsx","components/ProductGrid.tsx","components/FeedSavedPhotoOrganizer.tsx","components/ProfileCollections.tsx","lib/privateCollectionDrop.ts"],device:["physicalNinjaLocalModelConfirmation","physicalNinjaCreatorCategoryViewer","physicalCreatorHomeCollectionHoldDragAndLike","physicalCreatorHomeCollectionAccountIsolation"],nativeDevice:["nativeVisionSwiftCompiledAndLinked","nativeVisionModuleInstalled"]},
+   collectionOverview:{features:["collectionOverview"],groups:[],suites:["collectionOverviewOn","collectionOverviewOff","collectionOverviewGestureJourney"],nativeSources:["components/ProfileCollections.tsx","components/CollectionOverview.tsx","components/SavedListControls.tsx","hooks/useOlderCollectionPhotos.ts","lib/collectionOverview.ts","lib/ownerBoundPhotoRead.ts","lib/feedPagePresentation.ts","app/(tabs)/profile.tsx"],device:["physicalCollectionOverviewCovers","physicalCollectionOverviewOlderAndAccount","physicalCollectionOverviewOff"]},
++  workshopStorageSafariCreatorReview:{features:["workshopStorageSafariCreatorReview"],groups:[],
++    suites:["gladiatorPrintedMakerCreatorOn","gladiatorPrintedMakerCreatorOff","webkitAkroMilsWeakMakerCreatorOn","webkitAkroMilsWeakMakerCreatorOff","gladiatorWorkbenchCreatorOfficialSource","gladiatorWorkbenchCreatorViewer","webkitAkroMilsBinCreatorOfficialSource","webkitAkroMilsBinCreatorViewer"],
++    nativeSources:[],
++    device:["physicalWorkshopStrongMakerManual","physicalWorkshopWeakMakerManual","physicalWorkshopSharedNumberChoice","physicalWorkshopOriginalPhotoCaption","physicalWorkshopOptionalSourceReview","physicalWorkshopReturningViewerAndOff"],
++    webDevice:["physicalWorkshopSafariLocalRecognition"]},
+   actionCameraCreatorReview:{features:["actionCameraCreatorReview"],groups:[],
+     suites:["goProLitHeroPrintedCreatorOn","goProLitHeroPrintedCreatorOff","webkitInsta360AcePro2PrintedCreatorOn","webkitInsta360AcePro2PrintedCreatorOff","goProMax2CreatorViewerOfficialSource","goProMax2CreatorViewerNoSource","webkitInsta360X5CreatorViewerOfficialSource","webkitInsta360X5CreatorViewerNoSource"],
+     nativeSources:["app/(tabs)/upload.tsx","lib/nativeVisionMode.ts","lib/recognitionDiagnosticLedger.ts","lib/officialProductSource.ts","components/TaggedUploadFields.tsx","app/category/[category].tsx","lib/creatorTaggedFitnessBrowse.ts","app/[id].tsx"],
+diff --git a/scripts/test-assess-private-pilot-evidence.mjs b/scripts/test-assess-private-pilot-evidence.mjs
+index 599d87f0..7852f346 100644
+--- a/scripts/test-assess-private-pilot-evidence.mjs
++++ b/scripts/test-assess-private-pilot-evidence.mjs
+@@ -1696,3 +1696,19 @@ test("camera creator profile pairs exact cross-browser checks with blank local n
+  assert.throws(()=>assessPrivatePilotEvidence({...options,platform:"ios",nativeReceipt:{...nativeReceipt,fixtures:{...nativeReceipt.fixtures,iosVisionAdapter:false,reviewedActionCameraLabel:true}}}));
+  const android=assessPrivatePilotEvidence({...options,platform:"android"});assert.ok(android.plan.unavailable.length);assert.equal(android.deploymentAuthorized,false);
+ });
++
++
++test("workshop storage Safari profile requires exact manual recognition, source and viewer journeys without canonical or native overclaim",()=>{
++ const options={...opts,platform:"web",profiles:["workshopStorageSafariCreatorReview"]};
++ const web=assessPrivatePilotEvidence(options);
++ assert.equal(web.state,"review-blocked");assert.equal(web.deploymentAuthorized,false);assert.equal(web.physicalDeviceIndependentlyVerified,false);
++ assert.equal(web.next.browserSuites.length,8);
++ assert.deepEqual(web.next.metadata,["creator_product_label_metadata_ready"]);
++ for(const k of ["LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW","LOCAL_KNOWN_BRAND_REVIEW","LOCAL_WEAK_REVIEWED_MAKER_GUIDANCE","OFFICIAL_PRODUCT_SOURCE","CREATOR_TAGGED_WORKSHOP_BROWSE","LOCAL_WEB_LABEL_AUTO_PHOTO"])assert.ok(web.plan.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_"+k));
++ for(const k of ["LOCAL_WEB_LABEL_AUTO_FILL","LOCAL_IOS_VISION_AUTO_FILL","LOCAL_IOS_VISION_LABEL","REVIEWED_VIEWER_PHOTOS","PRIVATE_CLOUD_COLLECTIONS","CANONICAL_TAG_EDIT_REVIEW"])assert.ok(!web.plan.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_"+k));
++ assert.ok(web.next.physicalDevice.includes("physicalWorkshopSharedNumberChoice"));assert.ok(web.next.physicalDevice.includes("physicalWorkshopSafariLocalRecognition"));
++ for(const v of Object.values(web.blankAttestationTemplates.device.checks))assert.equal(v,null);
++ const browserOnly=assessPrivatePilotEvidence({...options,browserFiles:[browser(web.next.browserSuites)]});
++ assert.equal(browserOnly.browserGate.passed,true);assert.equal(browserOnly.state,"review-blocked");assert.equal(browserOnly.deploymentAuthorized,false);
++ for(const platform of ["ios","android"]){const r=assessPrivatePilotEvidence({...options,platform});assert.equal(r.state,"platform-incompatible");assert.equal(r.deploymentAuthorized,false);}
++});
