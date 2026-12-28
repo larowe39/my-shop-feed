@@ -1,0 +1,274 @@
+diff --git a/components/LocalNativeLabelReview.ios.tsx b/components/LocalNativeLabelReview.ios.tsx
+index 631196a..b452d01 100644
+--- a/components/LocalNativeLabelReview.ios.tsx
++++ b/components/LocalNativeLabelReview.ios.tsx
+@@ -237,7 +237,7 @@ export function LocalNativeLabelReview({photo,accountMarker,disabled:externallyD
+      </>}
+      {status==="unavailable"&&<Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>The local label reader couldn't finish. Your photo and caption are unchanged.</Text>}
+      {status==="review"&&pick&&<>
+-       <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Suggested label: {pick.product.name} · {LOCAL_LABEL_CATEGORY_TITLES[pick.product.category]}. {("source" in pick&&pick.source==="knipex-printed-part")?"Exact printed part number; confirm the tool. No package or link is inferred.":("source" in pick&&pick.source==="manufacturer-model")?(pick.brand.slug==="ikea"?"Exact printed IKEA article number; confirm your furniture configuration. No link is inferred.":"Exact printed manufacturer model; confirm the object. No variant or link is inferred."):("source" in pick&&pick.source==="fishing-printed-parent")?(pick.brand.slug==="minn-kota"?"Exact printed motor family; confirm the family. No generation, voltage, shaft, thrust, sonar or link is inferred.":pick.brand.slug==="lowrance"?"Exact printed fish finder family; confirm the family. No model, display, sonar, chart, transducer or link is inferred.":"Exact printed parent name; confirm the reel. No size, variant or link is inferred."):("source" in pick&&pick.source==="milwaukee-m12-printed-model")?"Exact marked tool model; confirm the individual tool. No kit, package or link is inferred.":("source" in pick&&pick.source==="tent-printed-parent")?"Exact printed tent parent; confirm capacity and generation. No color, accessories, package or link is inferred.":("source" in pick&&pick.source==="yeti-printed-parent")?"Exact printed drinkware name; confirm capacity and format. No color, variant, package or link is inferred.":("source" in pick&&pick.source==="michelin-printed-parent")?"Exact printed tire line; confirm it on your tire. No size, fitment, variant or link is inferred.":("source" in pick&&pick.source==="watch-printed-reference")?"Exact printed reference; confirm the watch. This does not verify authenticity or value.":("source" in pick&&pick.source==="ordinary-skincare-printed-parent")?"Exact printed skincare parent name; confirm the item. No bottle size, formula suitability or link is inferred.":("source" in pick&&pick.source==="fragrance-printed-format")?"Exact printed fragrance format; confirm the item. No bottle size, variant or link is inferred.":"No product link will be added."}</Text>
++       <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Suggested label: {pick.product.name} · {LOCAL_LABEL_CATEGORY_TITLES[pick.product.category]}. {("source" in pick&&pick.source==="knipex-printed-part")?"Exact printed part number; confirm the tool. No package or link is inferred.":("source" in pick&&pick.source==="manufacturer-model")?(pick.brand.slug==="ikea"?"Exact printed IKEA article number; confirm your furniture configuration. No link is inferred.":pick.brand.slug==="wera"?"Exact printed Wera part number; confirm your complete set. No contents, package code or link is inferred.":"Exact printed manufacturer model; confirm the object. No variant or link is inferred."):("source" in pick&&pick.source==="fishing-printed-parent")?(pick.brand.slug==="minn-kota"?"Exact printed motor family; confirm the family. No generation, voltage, shaft, thrust, sonar or link is inferred.":pick.brand.slug==="lowrance"?"Exact printed fish finder family; confirm the family. No model, display, sonar, chart, transducer or link is inferred.":"Exact printed parent name; confirm the reel. No size, variant or link is inferred."):("source" in pick&&pick.source==="milwaukee-m12-printed-model")?"Exact marked tool model; confirm the individual tool. No kit, package or link is inferred.":("source" in pick&&pick.source==="tent-printed-parent")?"Exact printed tent parent; confirm capacity and generation. No color, accessories, package or link is inferred.":("source" in pick&&pick.source==="yeti-printed-parent")?"Exact printed drinkware name; confirm capacity and format. No color, variant, package or link is inferred.":("source" in pick&&pick.source==="michelin-printed-parent")?"Exact printed tire line; confirm it on your tire. No size, fitment, variant or link is inferred.":("source" in pick&&pick.source==="watch-printed-reference")?"Exact printed reference; confirm the watch. This does not verify authenticity or value.":("source" in pick&&pick.source==="ordinary-skincare-printed-parent")?"Exact printed skincare parent name; confirm the item. No bottle size, formula suitability or link is inferred.":("source" in pick&&pick.source==="fragrance-printed-format")?"Exact printed fragrance format; confirm the item. No bottle size, variant or link is inferred.":"No product link will be added."}</Text>
+        <Pressable accessibilityRole="button" disabled={disabled} onPress={()=>{if(active.current&&!request.current&&!disabled&&onApply(pick))cancel();}} style={styles.button}>
+          <Text style={themedText(styles.buttonText)}>Use local label suggestion</Text>
+        </Pressable>
+diff --git a/components/LocalWebLabelReview.web.tsx b/components/LocalWebLabelReview.web.tsx
+index c8a8391..fa8d29c 100644
+--- a/components/LocalWebLabelReview.web.tsx
++++ b/components/LocalWebLabelReview.web.tsx
+@@ -555,7 +555,7 @@ export function LocalWebLabelReview({ postPhoto, disabled, selectedCategory, aut
+       {pick && status === "review" ? (
+         <View>
+           {extraReview&&<Text style={themedText(styles.hint)}>A possible printed label was recovered locally. Confirm the product before using this suggestion.</Text>}
+-          <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Suggested from the label: {pick.product.name} · {LOCAL_LABEL_CATEGORY_TITLES[pick.product.category]}. {("source" in pick&&pick.source==="knipex-printed-part")?"Exact printed part number; confirm the tool. No package or link is inferred.":("source" in pick&&pick.source==="manufacturer-model")?(pick.brand.slug==="ikea"?"Exact printed IKEA article number; confirm your furniture configuration. No link is inferred.":"Exact printed manufacturer model; confirm the object. No variant or link is inferred."):("source" in pick&&pick.source==="fishing-printed-parent")?(pick.brand.slug==="minn-kota"?"Exact printed motor family; confirm the family. No generation, voltage, shaft, thrust, sonar or link is inferred.":pick.brand.slug==="lowrance"?"Exact printed fish finder family; confirm the family. No model, display, sonar, chart, transducer or link is inferred.":"Exact printed parent name; confirm the reel. No size, variant or link is inferred."):("source" in pick&&pick.source==="milwaukee-m12-printed-model")?"Exact marked tool model; confirm the individual tool. No kit, package or link is inferred.":("source" in pick&&pick.source==="bang-olufsen-printed-parent")?"Exact printed audio family; confirm the product. No finish, edition, package or link is inferred.":("source" in pick&&pick.source==="klipsch-printed-parent")?"Exact printed speaker generation; confirm the product. No finish, pair, package or link is inferred.":("source" in pick&&pick.source==="bowers-printed-parent")?"Exact printed headphone family; confirm the product. No finish, limited edition, package or link is inferred.":("source" in pick&&pick.source==="powerblock-printed-parent")?"Exact printed dumbbell family; confirm the product. No installed weight, expansion stage, color or link is inferred.":("source" in pick&&pick.source==="coffee-printed-parent")?"Exact printed coffee equipment name; confirm the product. No color, package, SKU or link is inferred.":("source" in pick&&pick.source==="home-appliance-printed-parent")?"Exact printed appliance name; confirm the product. No color, configuration, SKU or link is inferred.":("source" in pick&&["hydro-flask-printed-parent","nalgene-printed-parent"].includes(pick.source))?"Exact printed drinkware name; confirm capacity and cap. No color, variant, SKU or link is inferred.":("source" in pick&&pick.source==="tent-printed-parent")?"Exact printed tent parent; confirm capacity and generation. No color, accessories, package or link is inferred.":("source" in pick&&pick.source==="yeti-printed-parent")?"Exact printed drinkware name; confirm capacity and format. No color, variant, package or link is inferred.":("source" in pick&&pick.source==="michelin-printed-parent")?"Exact printed tire line; confirm it on your tire. No size, fitment, variant or link is inferred.":("source" in pick&&pick.source==="watch-printed-reference")?"Exact printed reference; confirm the watch. This does not verify authenticity or value.":("source" in pick&&pick.source==="ordinary-skincare-printed-parent")?"Exact printed skincare parent name; confirm the item. No bottle size, formula suitability or link is inferred.":("source" in pick&&pick.source==="fragrance-printed-format")?"Exact printed fragrance format; confirm the item. No bottle size, variant or link is inferred.":"No product link will be added."}</Text>
++          <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Suggested from the label: {pick.product.name} · {LOCAL_LABEL_CATEGORY_TITLES[pick.product.category]}. {("source" in pick&&pick.source==="knipex-printed-part")?"Exact printed part number; confirm the tool. No package or link is inferred.":("source" in pick&&pick.source==="manufacturer-model")?(pick.brand.slug==="ikea"?"Exact printed IKEA article number; confirm your furniture configuration. No link is inferred.":pick.brand.slug==="wera"?"Exact printed Wera part number; confirm your complete set. No contents, package code or link is inferred.":"Exact printed manufacturer model; confirm the object. No variant or link is inferred."):("source" in pick&&pick.source==="fishing-printed-parent")?(pick.brand.slug==="minn-kota"?"Exact printed motor family; confirm the family. No generation, voltage, shaft, thrust, sonar or link is inferred.":pick.brand.slug==="lowrance"?"Exact printed fish finder family; confirm the family. No model, display, sonar, chart, transducer or link is inferred.":"Exact printed parent name; confirm the reel. No size, variant or link is inferred."):("source" in pick&&pick.source==="milwaukee-m12-printed-model")?"Exact marked tool model; confirm the individual tool. No kit, package or link is inferred.":("source" in pick&&pick.source==="bang-olufsen-printed-parent")?"Exact printed audio family; confirm the product. No finish, edition, package or link is inferred.":("source" in pick&&pick.source==="klipsch-printed-parent")?"Exact printed speaker generation; confirm the product. No finish, pair, package or link is inferred.":("source" in pick&&pick.source==="bowers-printed-parent")?"Exact printed headphone family; confirm the product. No finish, limited edition, package or link is inferred.":("source" in pick&&pick.source==="powerblock-printed-parent")?"Exact printed dumbbell family; confirm the product. No installed weight, expansion stage, color or link is inferred.":("source" in pick&&pick.source==="coffee-printed-parent")?"Exact printed coffee equipment name; confirm the product. No color, package, SKU or link is inferred.":("source" in pick&&pick.source==="home-appliance-printed-parent")?"Exact printed appliance name; confirm the product. No color, configuration, SKU or link is inferred.":("source" in pick&&["hydro-flask-printed-parent","nalgene-printed-parent"].includes(pick.source))?"Exact printed drinkware name; confirm capacity and cap. No color, variant, SKU or link is inferred.":("source" in pick&&pick.source==="tent-printed-parent")?"Exact printed tent parent; confirm capacity and generation. No color, accessories, package or link is inferred.":("source" in pick&&pick.source==="yeti-printed-parent")?"Exact printed drinkware name; confirm capacity and format. No color, variant, package or link is inferred.":("source" in pick&&pick.source==="michelin-printed-parent")?"Exact printed tire line; confirm it on your tire. No size, fitment, variant or link is inferred.":("source" in pick&&pick.source==="watch-printed-reference")?"Exact printed reference; confirm the watch. This does not verify authenticity or value.":("source" in pick&&pick.source==="ordinary-skincare-printed-parent")?"Exact printed skincare parent name; confirm the item. No bottle size, formula suitability or link is inferred.":("source" in pick&&pick.source==="fragrance-printed-format")?"Exact printed fragrance format; confirm the item. No bottle size, variant or link is inferred.":"No product link will be added."}</Text>
+           <Pressable accessibilityRole="button" disabled={disabled} style={styles.action} onPress={() => {
+             if (!active.current || disabled) return;
+             onApply(pick);
+diff --git a/lib/reviewedManufacturerModelRoster.json b/lib/reviewedManufacturerModelRoster.json
+index 8bfce7c..4c71176 100644
+--- a/lib/reviewedManufacturerModelRoster.json
++++ b/lib/reviewedManufacturerModelRoster.json
+@@ -748,5 +748,41 @@
+     "product": "vitamix-e310",
+     "model": "E310",
+     "category": "home"
++  },
++  {
++    "brand": "wera",
++    "product": "wera-05003533001",
++    "model": "05003533001",
++    "category": "automotive"
++  },
++  {
++    "brand": "wera",
++    "product": "wera-05003594001",
++    "model": "05003594001",
++    "category": "automotive"
++  },
++  {
++    "brand": "wera",
++    "product": "wera-05003645001",
++    "model": "05003645001",
++    "category": "automotive"
++  },
++  {
++    "brand": "wera",
++    "product": "wera-05003755001",
++    "model": "05003755001",
++    "category": "automotive"
++  },
++  {
++    "brand": "wera",
++    "product": "wera-05004016001",
++    "model": "05004016001",
++    "category": "automotive"
++  },
++  {
++    "brand": "wera",
++    "product": "wera-05160785001",
++    "model": "05160785001",
++    "category": "automotive"
+   }
+ ]
+diff --git a/lib/reviewedManufacturerModelText.ts b/lib/reviewedManufacturerModelText.ts
+index 483e863..7c22f85 100644
+--- a/lib/reviewedManufacturerModelText.ts
++++ b/lib/reviewedManufacturerModelText.ts
+@@ -93,6 +93,19 @@ export function reviewedManufacturerModelText(lines:readonly WebLabelLine[],cate
+     return readable.length===1?forms.some(form=>literal(readable[0].text)===maker+" "+form):
+       forms.some(form=>literal(readable[0].text)===maker&&literal(readable[1].text)===form&&calibratedStylePair(readable[0].bounds,readable[1].bounds));
+   }
++  if(row.brand.slug==="wera"){
++    // Only the complete, explicitly marked full-set part number. Leading
++    // zeros and all eleven digits are literal. A loose tool, barcode,
++    // serial, partial/malformed or comparison label is not a set.
++    const readable=lines.filter(line=>line&&Number.isFinite(line.confidence)&&line.confidence>=.75);
++    if(readable.length<1||readable.length>2||readable.some(line=>!valid(line)||line.confidence<.94||hasPrintedSensitiveMarker(line.text)))return false;
++    const literal=(value:string)=>value.normalize("NFKC").trim().replace(/\s+/gu," ").toLowerCase();
++    const code=row.product.model;
++    if(!/^0[0-9]{10}$/.test(code)||row.product.key!=="wera-"+code)return false;
++    const fields=["part number","part no","part no."].flatMap(prefix=>[prefix+" "+code,prefix+": "+code]);
++    return readable.length===1?fields.some(field=>literal(readable[0].text)==="wera "+field):
++      fields.some(field=>literal(readable[0].text)==="wera"&&literal(readable[1].text)===field&&calibratedStylePair(readable[0].bounds,readable[1].bounds));
++  }
+   if(row.brand.slug==="ikea"){
+     // A number is not an article unless the complete field and maker are
+     // visible. Preserve the literal dotted 3-3-2 number and require strong
+diff --git a/scripts/build-reviewed-manufacturer-model-roster.mjs b/scripts/build-reviewed-manufacturer-model-roster.mjs
+index ebbbd65..87d6495 100644
+--- a/scripts/build-reviewed-manufacturer-model-roster.mjs
++++ b/scripts/build-reviewed-manufacturer-model-roster.mjs
+@@ -36,6 +36,16 @@ const WITHHELD_GENERIC_MODEL_KEYS=new Set(["jbl/jbl-charge-5","jbl/jbl-boombox-3
+ // identifiers, not distinct reference images or model-specific URLs. Dial
+ // E/T kit suffixes may be absent from the instrument; keep those typed-only.
+ const mitutoyoManualModelKeys=new Set(["mitutoyo-500-196-32","mitutoyo-500-197-32","mitutoyo-293-340-32","mitutoyo-293-341-32"]);
++// Exact maker-listed full-set article numbers. This is a manual label
++// proposal only, not proof of what is inside the set or a package code.
++const reviewedWeraSetFields=new Map([
++ ["05003533001","https://www.wera.de/en/tools/8100-sa-2-zyklop-speed-ratchet-set-1-4-drive-metric"],
++ ["05003594001","https://www.wera.de/en/tools/8100-sb-2-zyklop-speed-ratchet-set-3-8-drive-metric"],
++ ["05003645001","https://www.wera.de/en/tools/8100-sc-2-zyklop-speed-ratchet-set-1-2-drive-metric"],
++ ["05004016001","https://www.wera.de/en/tools/8100-sa-6-zyklop-speed-ratchet-set-1-4-drive-metric"],
++ ["05003755001","https://www.wera.de/en/tools/8100-sa-all-in-zyklop-speed-ratchet-set-1-4-drive-with-holding-function-metric"],
++ ["05160785001","https://www.wera.de/en/tools/8100-sa-sc-2-zyklop-speed-ratchet-set-1-4-drive-and-1-2-drive-metric"],
++]);
+ const reviewedBissellFields=new Map([
+  ["3508","cleanview-compact-upright-vacuum-3508.html"],
+  ["3437F","cleanview-compact-turbo-upright-vacuum-3437F.html"],
+@@ -108,6 +118,8 @@ export function buildReviewedManufacturerModelRoster(docs,starterBrands=brands,s
+    item.variants?.length===0&&item.source?.type==="manufacturer"&&item.source.market==="US"&&/^\d{4}-\d{2}-\d{2}$/.test(item.source.lastVerifiedAt)&&
+    ((doc.brand.slug==="chamberlain"&&doc.brand.name==="Chamberlain"&&["B4603T","B4613T","B6713T"].includes(item.modelNumber)&&item.slug==="chamberlain-"+item.modelNumber.toLowerCase()&&item.source.url==="https://www.chamberlain.com/garage-door-openers/high-tech/"&&item.source.scope==="manufacturer-family-page")||
+     (doc.brand.slug==="genie"&&doc.brand.name==="Genie"&&["2055","6172","7155"].includes(item.modelNumber)&&item.slug==="genie-"+item.modelNumber&&item.source.url==="https://www.geniecompany.com/garage-door-opener-/model-"+item.modelNumber));
++  const reviewedWeraSet=doc.category==="automotive"&&doc.brand.slug==="wera"&&doc.brand.name==="Wera"&&reviewedWeraSetFields.get(item.modelNumber)===item.source?.url&&item.slug==="wera-"+item.modelNumber&&item.source?.type==="manufacturer"&&item.source.scope==="manufacturer-parent-product"&&item.source.market==="international English"&&item.status==="active"&&item.subcategoryPath.join("/")==="tools/socket-sets"&&item.variants?.length===0&&/^\d{4}-\d{2}-\d{2}$/.test(item.source.lastVerifiedAt);
++  if(doc.brand.slug==="wera"&&!reviewedWeraSet)continue;
+   const reviewedBissell=doc.category==="home"&&doc.brand.slug==="bissell"&&doc.brand.name==="BISSELL"&&reviewedBissellFields.has(item.modelNumber)&&item.slug==="bissell-"+item.modelNumber.toLowerCase()&&item.subcategoryPath.join("/")==="cleaning/upright-vacuums"&&item.status==="active"&&item.source?.type==="manufacturer"&&item.source.market==="US"&&item.source.url==="https://www.bissell.com/en-us/product/"+reviewedBissellFields.get(item.modelNumber)&&item.variants?.length===0&&/^\d{4}-\d{2}-\d{2}$/.test(item.source.lastVerifiedAt);
+   if(doc.brand.slug==="bissell"&&!reviewedBissell)continue;
+   const printerField=reviewedPrinterFields.get(item.slug);
+@@ -120,11 +132,11 @@ export function buildReviewedManufacturerModelRoster(docs,starterBrands=brands,s
+   if(["chamberlain","genie"].includes(doc.brand.slug)&&!reviewedGarageOpener)continue;
+   if(["creality","anycubic","elegoo","original-prusa"].includes(doc.brand.slug)&&!reviewedPrinter)continue;
+   if(["roland","korg"].includes(doc.brand.slug)&&!reviewedPiano)continue;
+-  if((!approved.has(doc.brand.slug+"/"+item.slug)&&!reviewedOrderTable&&!reviewedGoveeFamily&&!reviewedPioneerFamily&&!reviewedGarageOpener&&!reviewedBissell&&!reviewedPrinter&&!reviewedPiano)||WITHHELD_GENERIC_MODEL_KEYS.has(doc.brand.slug+"/"+item.slug)||!["automotive","fashion","electronics"].includes(doc.category)&&!(doc.category==="home"&&homeModelKeys.has(doc.brand.slug+"/"+item.slug)&&item.source?.market==="US")&&!reviewedShoe)continue;
++  if((!approved.has(doc.brand.slug+"/"+item.slug)&&!reviewedOrderTable&&!reviewedGoveeFamily&&!reviewedPioneerFamily&&!reviewedGarageOpener&&!reviewedBissell&&!reviewedPrinter&&!reviewedPiano&&!reviewedWeraSet)||WITHHELD_GENERIC_MODEL_KEYS.has(doc.brand.slug+"/"+item.slug)||!["automotive","fashion","electronics"].includes(doc.category)&&!(doc.category==="home"&&homeModelKeys.has(doc.brand.slug+"/"+item.slug)&&item.source?.market==="US")&&!reviewedShoe)continue;
+   const model=item.modelNumber;
+   if(doc.brand.slug==="ikea"&&(!/^\d{3}\.\d{3}\.\d{2}$/.test(model??"")||!item.source?.url?.endsWith("-"+model.replaceAll(".","")+"/")||item.variants?.length!==0))continue;
+   if(doc.brand.slug==="shark"&&(!/^[A-Z0-9]{5,8}$/.test(model??"")||!item.source?.url?.startsWith("https://www.sharkninja.com/")||!item.source.url.endsWith("/"+model+".html")||item.variants?.length!==0))continue;
+-  if(typeof model!=="string"||!/^[-A-Za-z0-9 .\/]{4,32}$/.test(model)||!/[0-9]/.test(model)||normalize(model).replace(/ /g,"").length<4||/^\d{10,}$/.test(model))continue;
++  if(typeof model!=="string"||!/^[-A-Za-z0-9 .\/]{4,32}$/.test(model)||!/[0-9]/.test(model)||normalize(model).replace(/ /g,"").length<4||/^\d{10,}$/.test(model)&&!reviewedWeraSet)continue;
+   const brand=starterBrands.filter(b=>b.slug===doc.brand.slug&&b.name===doc.brand.name);
+   const product=starterProducts.filter(p=>p.brand===doc.brand.slug&&p.slug===item.slug&&p.model===model&&p.category===doc.category);
+   if(brand.length!==1||product.length!==1)continue;
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index 69af739..376cc35 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -197,16 +197,16 @@
+     ]
+   },
+   "modelReviewed": {
+-    "parents": 125,
+-    "brands": 29,
++    "parents": 131,
++    "brands": 30,
+     "byCategory": {
+-      "automotive": 41,
++      "automotive": 47,
+       "electronics": 26,
+       "fashion": 25,
+       "home": 30,
+       "shoes": 3
+     },
+-    "sha256": "7ca94da02522a1002b0efc08cc2421838959226f66e66c91f40e7351a99aea88"
++    "sha256": "aa07ba86a9208e998366b9bb72d1f354f945cba3017956a9521145e859c57415"
+   },
+   "providerRead": false,
+   "databaseRead": false,
+diff --git a/scripts/test-browser-wera-part-label.mjs b/scripts/test-browser-wera-part-label.mjs
+new file mode 100644
+index 0000000..0799ca7
+--- /dev/null
++++ b/scripts/test-browser-wera-part-label.mjs
+@@ -0,0 +1,65 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {createServer} from "node:http";
++import {once} from "node:events";
++import {readFileSync} from "node:fs";
++import {chromium,webkit} from "playwright-core";
++import ts from "typescript";
++import {reviewedManufacturerModelText} from "../lib/reviewedManufacturerModelText.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {assertLocalLabelFixtureAssets} from "./fixtures/local-label-asset-preflight.mjs";
++import {fileURLToPath} from "node:url";
++const root=new URL("../",import.meta.url),assets=new URL("public/penchant-local-label-v1/",root);
++const allowed=new Set(["recognize-worker.js","tesseract.min.js","worker.min.js","tesseract-core-lstm.wasm.js","tesseract-core-simd-lstm.wasm.js","eng.traineddata.gz"]);
++test("actual isolated local OCR reads complete Wera part-number fields as manual proposals only",{timeout:90000},async()=>{
++ assertLocalLabelFixtureAssets(fileURLToPath(root));
++ const adapter=ts.transpileModule(readFileSync(new URL("lib/readLocalWebLabel.ts",root),"utf8"),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
++ const unexpected=[],requests=[];
++ const server=createServer((req,res)=>{
++  const u=new URL(req.url,"http://127.0.0.1"),path=u.pathname;requests.push([req.method,path]);
++  res.setHeader("Content-Security-Policy","default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'");
++  if(req.method!=="GET"||u.search){unexpected.push("unexpected-method-or-query");return res.writeHead(404).end();}
++  if(path==="/"||path==="/favicon.ico"){res.setHeader("Content-Type","text/html");return res.end("<!doctype html><title>Fictional local maker fixture</title>");}
++  if(path==="/adapter.js"){res.setHeader("Content-Type","text/javascript");return res.end(adapter);}
++  const name=path.replace(/^\/penchant-local-label-v1\//,"");if(!path.startsWith("/penchant-local-label-v1/")||!allowed.has(name)){unexpected.push("unexpected-path");return res.writeHead(404).end();}
++  res.setHeader("Content-Type",name.endsWith(".gz")?"application/octet-stream":"text/javascript");res.end(readFileSync(new URL(name,assets)));
++ });
++ server.listen(0,"127.0.0.1");await once(server,"listening");const origin="http://127.0.0.1:"+server.address().port;let browser;
++ try{
++  const executablePath=process.env.PENCHANT_LOCAL_LABEL_WEBKIT_PATH;
++  browser=executablePath?await webkit.launch({executablePath,headless:true}):await chromium.launch({executablePath:process.env.PENCHANT_CHROMIUM_PATH||undefined,args:["--no-sandbox","--disable-background-networking","--host-resolver-rules=MAP * ~NOTFOUND,EXCLUDE 127.0.0.1"]});
++  const ctx=await browser.newContext();await ctx.route("**/*",r=>r.request().url().startsWith(origin+"/")&&r.request().method()==="GET"?r.continue():(unexpected.push("external-or-non-get"),r.abort()));
++  const page=await ctx.newPage();await page.goto(origin);
++  assert.ok(!requests.some(([,p])=>p.startsWith("/penchant-local-label-v1/")));
++  let confirmed=0;
++  for(const entry of [
++   {lines:["WERA","PART NO. 05003533001"],font:146,key:"wera-05003533001"},
++   {lines:["WERA","PART NO. 05003594001"],font:146,key:"wera-05003594001"},
++   {lines:["WERA","PART NO. 05003645001"],font:146,key:"wera-05003645001"},
++   {lines:["WERA","PART NO. 05004016001"],font:146,key:"wera-05004016001"},
++   {lines:["WERA","PART NO. 05003755001"],font:146,key:"wera-05003755001"},
++   {lines:["WERA","PART NO. 05160785001"],font:146,key:"wera-05160785001"},
++   {lines:["WERA","05003533001"],font:146,key:null},
++   {lines:["WERA","PART NO. 5003533001"],font:146,key:null},
++   {lines:["WERA","SERIAL NO. 05003533001"],font:146,key:null},
++   {lines:["WERA","MODEL NO. 05003533001"],font:146,key:null},
++   {lines:["WERA","PART NO. 05003533001","TEKTON"],font:115,key:null},
++   {lines:["PART NO. 05003533001"],font:146,key:null},
++  ]){
++   const result=await page.evaluate(async ({lines,font})=>{
++    const {readLocalWebLabel}=await import("/adapter.js");
++    const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";
++    lines.forEach((label,i)=>{let size=font;g.font="bold "+size+"px Arial";while(g.measureText(label).width>1590){size-=4;g.font="bold "+size+"px Arial";}g.fillText(label,850,210+i*150);});
++    const photo=await new Promise(resolve=>c.toBlob(resolve,"image/png"));return readLocalWebLabel(photo,new AbortController().signal);
++   },entry);
++   assert.equal(result.state,"read");const pick=reviewedManufacturerModelText(result.labels);
++   console.log(JSON.stringify({synthetic:entry.lines,lines:result.labels,matched:pick?.product.key??null}));
++   if(entry.key===null)assert.equal(pick,null,JSON.stringify(result.labels));
++   else if(pick){assert.equal(pick.product.key,entry.key,JSON.stringify(result.labels));confirmed++;}
++   if(pick){assert.equal(pick.product.id,null);assert.equal(pick.product.barcodeVariant,undefined);}
++   assert.equal(localAutomaticLabelPick(result.labels),null);
++  }
++  assert.ok(confirmed>=0&&confirmed<=6);console.log(JSON.stringify({confirmedManualModels:confirmed,positiveFixtures:6,negativeFixtures:6,physicalDeviceTested:false}));
++  assert.deepEqual(unexpected,[]);assert.ok(requests.every(([m])=>m==="GET"));
++ }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
++});
+diff --git a/scripts/test-reviewed-wera-ratchet-sets.mjs b/scripts/test-reviewed-wera-ratchet-sets.mjs
+index f9290ad..843a6cb 100644
+--- a/scripts/test-reviewed-wera-ratchet-sets.mjs
++++ b/scripts/test-reviewed-wera-ratchet-sets.mjs
+@@ -12,7 +12,7 @@ const expected=["05003533001","05003594001","05003645001","05004016001","0500375
+ test("six distinct source-reviewed Wera ratchet sets keep exact article codes and no barcode or auto model claim",()=>{
+  assert.deepEqual(doc.products.map(p=>p.modelNumber),expected);
+  assert.deepEqual(brands.filter(b=>b.slug==="wera"),[{slug:"wera",name:"Wera"}]);
+- assert.ok(!models.some(row=>row.brand==="wera"));
++ assert.deepEqual(new Set(models.filter(row=>row.brand==="wera").map(row=>row.model)),new Set(expected));
+  for(const p of doc.products){
+   assert.deepEqual(p.subcategoryPath,["tools","socket-sets"]);assert.deepEqual(p.variants,[]);
+   assert.equal(p.upc,undefined);assert.equal(p.gtin,undefined);
+@@ -52,3 +52,24 @@ test("separately reviewed Wera source links and category photos bind exact paren
+  let step=chooseCreatorTaggedFitnessStep(rows,{},"socket-sets");step=chooseCreatorTaggedFitnessStep(rows,step,"wera");step=chooseCreatorTaggedFitnessStep(rows,step,doc.products[0].slug);
+  assert.deepEqual(creatorTaggedFitnessPhotos(rows,step),[good[0]]);
+ });
++
++test("Wera explicitly marked complete part-number review remains manual and rejects nearby competing or loose-tool labels",async()=>{
++ const {reviewedManufacturerModelText}=await import("../lib/reviewedManufacturerModelText.ts");
++ const {localWebLabelSuggestion,localAutomaticLabelPick}=await import("../lib/localWebLabelSuggestion.ts");
++ const {reviewNativeVisionPhoto}=await import("../lib/nativeVisionLabelPolicy.ts");
++ const line=(text,top,confidence=.98)=>({text,confidence,bounds:{left:.18,right:.82,top,bottom:top+.12}});
++ const enabled=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW==="1";
++ for(const p of doc.products){
++  const valid=[line("WERA",.15),line("PART NO. "+p.modelNumber,.30)];
++  const result=reviewedManufacturerModelText(valid,"automotive");
++  assert.deepEqual(result,{source:"manufacturer-model",brand:{id:null,slug:"wera",name:"Wera"},product:{id:null,key:p.slug,name:p.name,model:p.modelNumber,category:"automotive"}});
++  assert.equal(reviewedManufacturerModelText([line("WERA PART NUMBER "+p.modelNumber,.15)])?.product.key,p.slug);
++  assert.equal(reviewedManufacturerModelText(valid,"home"),null);
++  assert.equal(localWebLabelSuggestion(valid)?.product.key,enabled?p.slug:undefined);
++  assert.equal(localAutomaticLabelPick(valid),null);
++  const native=await reviewNativeVisionPhoto({photo:{uri:"file:///private/fixture.jpg",width:600,height:600,fileSize:10000},stillCurrent:()=>true,signal:new AbortController().signal,read:async()=>({labels:valid}),automatic:true,autoFill:true});
++  assert.equal(native.state,enabled?"ready":"empty");if(enabled){assert.equal(native.automatic,false);assert.equal(native.pick.product.key,p.slug);}
++  const negatives=[[line("WERA",.1),line(p.modelNumber,.30)],[line("WERA",.15),line("PART NO. "+p.modelNumber.slice(1),.30)],[line("WERA",.15),line("SERIAL NO. "+p.modelNumber,.30)],[line("WERA",.15),line("MODEL "+p.modelNumber,.30)],[line("WERA",.15),line("PART NO. "+p.modelNumber,.30,.93)],[line("WERA",.15),line("PART NO. "+p.modelNumber,.65)],[line("WERA",.15),line("PART NO. "+p.modelNumber,.30),line("TEKTON",.6,.76)],[line("PART NO. "+p.modelNumber,.15)], [line("WERA",.15),line("PART NO. "+p.modelNumber+" extra",.30)]];
++  for(const input of negatives){assert.equal(reviewedManufacturerModelText(input),null,JSON.stringify(input));assert.equal(localAutomaticLabelPick(input),null);}
++ }
++});

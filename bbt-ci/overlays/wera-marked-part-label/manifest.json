@@ -1,0 +1,48 @@
+{
+  "sourceCommit": "9930bd6a575e2c5398a53227327a9d0c89947d02",
+  "baseSource": "bb88f6bb58b47e16616e3b5dec7f57548937f0b3",
+  "baseOverlaySha256": "97757ec798555f2d279ca2f6cf0f56fda12b651744c9b2c9a4295fa602d2c174",
+  "patchSha256": "0b6b1a2d97475c1d70cdbf8f24767368294ee0bffca6cc75dd8e75dfa83aa04e",
+  "files": [
+    {
+      "path": "components/LocalNativeLabelReview.ios.tsx",
+      "beforeSha256": "1c513bca01db67c04696c63e9e3fb2002bfb178c61157b9a36c8924c1d215423",
+      "afterSha256": "d28fffa7f89331ad1121df849eb1abe553492af100671f3e741d1685d992bbae"
+    },
+    {
+      "path": "components/LocalWebLabelReview.web.tsx",
+      "beforeSha256": "3da8647733e442b2f8dc74e8f922b91513ebb3b4f7395c1fcb2b0edcd86a7181",
+      "afterSha256": "8940486633e2d5768fa1c7f3afe8caeef21f2525619a7b24c4c63e8e9a5415e1"
+    },
+    {
+      "path": "lib/reviewedManufacturerModelRoster.json",
+      "beforeSha256": "4720c02f2bb72205375a3c93bea56db516161f87fd2e6b62b9bca0a1b68bd844",
+      "afterSha256": "8ad6a1e6a64f9343ac1bcc7adcb8074af75dd22173c4a63b47ca44fd71f7ac7e"
+    },
+    {
+      "path": "lib/reviewedManufacturerModelText.ts",
+      "beforeSha256": "732304a9731e657dbf9d8ac893a7c50a7547143c29a0f590c581ea25b6928f11",
+      "afterSha256": "f661040d16d0373acd892755aefe67274d055bc30da1166c02fd6a77ad282fd5"
+    },
+    {
+      "path": "scripts/build-reviewed-manufacturer-model-roster.mjs",
+      "beforeSha256": "d1cf4fed5f772c44208c09be3039f618ffbe72106f3d896ef0ae43e7aefe638d",
+      "afterSha256": "a5a77d2eb1a1d239c8e3106fe2d88db5e9534a5e90a3ad7e82c6386ca093a435"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "233a3ffc8c9bae320e223da3fcb0c3e9b3e8cbc9af70915ab45ef38d646dddbe",
+      "afterSha256": "e6f1973da95d57d568f442484dd8fb5c574be883b0687e8f50a21f3555fa10aa"
+    },
+    {
+      "path": "scripts/test-browser-wera-part-label.mjs",
+      "beforeSha256": null,
+      "afterSha256": "3966f97ea47d7bdf38f07fde669e27c3656f26077fdbc25ebb47bf6ad90693f9"
+    },
+    {
+      "path": "scripts/test-reviewed-wera-ratchet-sets.mjs",
+      "beforeSha256": "c28ca742476efe3726013f781bff961b99c20692920d1d99bedc5c9bd8a97870",
+      "afterSha256": "17a3f41b132e8ab37b17a1542455d97eef4a7178b5e0a1b0953ed6df6df42aca"
+    }
+  ]
+}
