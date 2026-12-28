@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 307,
+    "name": "Verify Verify late old picker and retired readback contact with distinct valid JPEG",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/owner-photo-picker-check-recovery\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"68f8c84cf4bf0199592cd119c58be250f048bd2c\" and m[\"baseSource\"]==\"a380159eeaa367fea536cc8d8eaeba1e941f2e5f\"\nassert m[\"baseOverlaySha256\"]==\"70e2cfb909f04c6b535cba4e602add4c7f8e20a8094be8852c2510646b050b23\"\nassert len(m[\"files\"])==3 and sha(patch)==m[\"patchSha256\"]==\"56eef66a33814e9c80ff79faf2d2f2f064a277feefad8285f60cd539c9d098d1\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact Verify late old picker and retired readback contact with distinct valid JPEG overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "6762c6dbf3b82f8e8977199dee145c9439d30a39cfc36c19157630bc668df321"
+  }
+]

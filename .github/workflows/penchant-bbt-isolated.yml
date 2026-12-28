@@ -22,33 +22,25 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Replacement Save and held receipt Chromium
+          - group: Owner late chooser and new local selection Chromium
             engine: chromium
             mode: app
-            suites: "mockReplacementRetiredSave mockReplacementInflightCredential"
-          - group: Replacement Save and held receipt WebKit
+            suites: "mockReplacementPendingPicker mockReplacementRetiredChoose"
+          - group: Owner late chooser and new local selection WebKit
             engine: webkit
             mode: app
-            suites: "webkitMockReplacementRetiredSave webkitMockReplacementInflightCredential"
-          - group: Replacement clearance and chooser Chromium
+            suites: "webkitMockReplacementPendingPicker webkitMockReplacementRetiredChoose"
+          - group: Retired replacement readback contact Chromium
             engine: chromium
             mode: app
-            suites: "mockReplacementRetiredClear mockReplacementRetiredChoose"
-          - group: Replacement clearance and chooser WebKit
+            suites: "mockReplacementCheckContact"
+          - group: Retired replacement readback contact WebKit
             engine: webkit
             mode: app
-            suites: "webkitMockReplacementRetiredClear webkitMockReplacementRetiredChoose"
-          - group: Existing tagged replacement and local draft Chromium
-            engine: chromium
-            mode: app
-            suites: "mockTaggedReplacementHeldReceipt mockReplacementCredentialDraft"
-          - group: Photo and owner contact policies
+            suites: "webkitMockReplacementCheckContact"
+          - group: Owner picker and receipt routing policies
             engine: none
             mode: policy
-            suites: ""
-          - group: Native exact replacement contact source
-            engine: none
-            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -57,11 +49,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 306 exact pinned synthetic source verifications
+      - name: Replay 307 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 22c3c7fc82ef189cf7e271538868b47f50bca2ecfb0af9f102c7d9b8e4da02e1 --count 306
+          python3 bbt-ci/replay/replay.py --sha256 e0af8ffcc8621eb95da94b4a78b39a604937b37406365d26a4fec84221d46dd7 --count 307
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
