@@ -1,0 +1,68 @@
+{
+  "sourceCommit": "136ef471daf6f2cb1f0140101406d26c4cb28fd2",
+  "baseSource": "64756dbc2a3b3f01c9edcf0d99a255a101af4b1c",
+  "baseOverlaySha256": "d07d07e06ae39af87d9a3ed1de68f0f6321267e9745bdb26715ebaf46e3d5781",
+  "patchSha256": "5faf9d276e066fc771a975a1fe7256afb831055fa30391f432bceebbf2c8f9c9",
+  "files": [
+    {
+      "path": "catalog-data/food-drink/diet-coke.json",
+      "beforeSha256": "b9b6777919b9ddcc295f123d659349f9142dd37dcbe83c252c778fd3855ce7ef",
+      "afterSha256": "3463337dd5672ac63b2d27d4592a3ccd916ce9b983a52962b4531372f2182e21"
+    },
+    {
+      "path": "catalog-data/food-drink/monster-energy.json",
+      "beforeSha256": "0f14b221404e635f5516695f411b8ca4f109993e2a49d71b048673a33c38506b",
+      "afterSha256": "cbc3db4952e8bf9b1bdb7384598f1b26a85784c5bb3a3d3f47ed257f407f9093"
+    },
+    {
+      "path": "docs/reviewed-original-monster-diet-coke-sources.md",
+      "beforeSha256": null,
+      "afterSha256": "8c11882740eedacdc763b8707f0677ed794be7c65e4813fc2b90163a3a74ce1b"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "735e92dfce7377df933a33ca46517c0c42b5a09255aac2913e2015f01af43579",
+      "afterSha256": "e7f1c61cb12ad96ae253a8c8089d4c83a58d4628494187ea3c6ad0a3a0a632e0"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "b470aa2108d1216933d09011b601c5af6892fa005c1356a74453770abe9eae46",
+      "afterSha256": "cef3d85162b269cebf60335b09f4bfd1c5df0b5bddf72ee36488e1a9a656a48b"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "33925a6843dc03d988bcdf676786b2492bcc4fa3aacc7892eb1c5472c4fff7b2",
+      "afterSha256": "903e84e1fbd99625ec07c5b18df7f000be9e8bf5948ad78c2f45421303c3a77c"
+    },
+    {
+      "path": "scripts/fixtures/web-variant-barcode.mjs",
+      "beforeSha256": "ef6e24173a2fe026368a6b2aed14eaba6a307e36c4d69df6628732e4f85dc4cb",
+      "afterSha256": "ba4546f4562c37d14d0d26b4c99dd36c64fe9c15a05cedad7b053b517ea795ec"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "7cc47b55d6f69a88a66f226dfb2c1b65503cd5ee1f82f1c727c7c5c62967fdd8",
+      "afterSha256": "c905ca6758be6d36daec382ecd91ff078f632473e571933628aa69081f40b4c1"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "4f9bed0689a1eba023572d199553ca6a0fdf83779c4c49b7ee1f225d23e2e9a2",
+      "afterSha256": "e6e3e971ffb9c706795cf28599cd108e46baed4a4db866e0d6990f32bbcd19ef"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "1868c1c7004d07b6719ba1afff4ba1744bb13d9b9db6472b672c8d9716b62ea4",
+      "afterSha256": "762808d467cbc9c18ce903f4bb1c854b8d3471abcfe4d77b46b5b404d2d00958"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "6a8d0fc46e43e8b634aca1cae72a1910db27f0a7b3fef9afe0a9da7f48c52e5a",
+      "afterSha256": "1064e1bc027be20ca1eaded805a923d936007a2f44556975f3c707ab20c0ee23"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "b2a3f72b773690c24acf44db838956ae521066e4fa9ada4b8637d6250d2f4014",
+      "afterSha256": "7b3b37c6ec65c195820ba7216651fd61df644a7b62768b4a6dbb55d2077886d3"
+    }
+  ]
+}

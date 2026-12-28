@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 361,
+    "name": "Verify three distinct optional beverage parent sources",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/original-monster-diet-coke-refs\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"136ef471daf6f2cb1f0140101406d26c4cb28fd2\" and m[\"baseSource\"]==\"64756dbc2a3b3f01c9edcf0d99a255a101af4b1c\"\nassert m[\"baseOverlaySha256\"]==\"d07d07e06ae39af87d9a3ed1de68f0f6321267e9745bdb26715ebaf46e3d5781\"\nassert len(m[\"files\"])==12 and sha(patch)==m[\"patchSha256\"]==\"5faf9d276e066fc771a975a1fe7256afb831055fa30391f432bceebbf2c8f9c9\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact three distinct optional beverage parent sources overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "e40d06b754f93407590e81cffa7cc59365bb1f822aaa76a0ded9f926f25454d1"
+  }
+]

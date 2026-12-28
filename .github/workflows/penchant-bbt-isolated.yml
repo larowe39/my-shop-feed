@@ -22,22 +22,26 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Full catalog reviewed code and four-index parity
+          - group: monsterOriginalPackageSourceViewer
+            engine: chromium
+            mode: app
+            suites: "monsterOriginalPackageSourceViewer"
+          - group: webkitDietCherryPackageSourceViewer
+            engine: webkit
+            mode: app
+            suites: "webkitDietCherryPackageSourceViewer"
+          - group: dietOriginalPackageSourceOn
+            engine: chromium
+            mode: app
+            suites: "dietOriginalPackageSourceOn"
+          - group: webkitDietOriginalPackageSourceOff
+            engine: webkit
+            mode: app
+            suites: "webkitDietOriginalPackageSourceOff"
+          - group: Exact optional beverage source and scope checks
             engine: none
             mode: policy
             suites: ""
-          - group: Paired native reviewed barcode consuming sources
-            engine: none
-            mode: native
-            suites: ""
-          - group: webkitFinalCherryTypedBarcode
-            engine: webkit
-            mode: app
-            suites: "webkitFinalCherryTypedBarcode"
-          - group: realWebFinalPinkTypedBarcodeOff
-            engine: chromium
-            mode: app
-            suites: "realWebFinalPinkTypedBarcodeOff"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -45,11 +49,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 360 exact pinned synthetic source verifications
+      - name: Replay 361 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 4a787018e8b828d15be5b31083e78d40337553abff2abecfd3017f13aebcf422 --count 360
+          python3 bbt-ci/replay/replay.py --sha256 76ee99cc16962bf71c1c4ccc6ae6c68291407ee9ada970be253f660fc284355a --count 361
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -66,12 +70,12 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify all reviewed code and exact index parity
+      - name: Verify exact optional beverage parent reference scope
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          npm run catalog:review-baseline:check
-          node --test scripts/test-reviewed-code-full-catalog-parity.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-native-reviewed-food-barcode-policy.mjs scripts/test-native-reviewed-nonfood-barcode-policy.mjs scripts/test-web-retail-barcode-policy.mjs scripts/test-typed-barcode-review.mjs scripts/test-pilot-regressions.mjs scripts/test-native-pilot-receipt.mjs scripts/test-report-local-recognition-scope.mjs
+          npm run catalog:test
+          node --test scripts/test-official-product-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-food-drink-canonical-data.mjs scripts/test-pilot-regressions.mjs scripts/test-reviewed-local-food-barcode.mjs scripts/test-optional-catalog-choice-contact.mjs scripts/test-native-reviewed-food-barcode-policy.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-native-pilot-receipt.mjs
           npx --no-install tsc --noEmit
       - name: Verify printed and typed creator to viewer on actual app
         if: matrix.mode == 'app'
