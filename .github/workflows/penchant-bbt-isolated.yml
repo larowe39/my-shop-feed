@@ -22,22 +22,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Camera private review profile and source receipt policy
+          - group: Seven exact action camera metadata rows and disposable collision proof
             engine: none
             mode: policy
             suites: ""
-          - group: Camera native review fixture and paired source boundary
-            engine: none
-            mode: native
-            suites: ""
-          - group: Camera name and exact optional source Chromium
-            engine: chromium
-            mode: app
-            suites: "goProLitHeroPrintedCreatorOn goProLitHeroPrintedCreatorOff goProMax2CreatorViewerOfficialSource goProMax2CreatorViewerNoSource"
-          - group: Camera name and exact optional source WebKit
-            engine: webkit
-            mode: app
-            suites: "webkitInsta360AcePro2PrintedCreatorOn webkitInsta360AcePro2PrintedCreatorOff webkitInsta360X5CreatorViewerOfficialSource webkitInsta360X5CreatorViewerNoSource"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -45,11 +33,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 278 exact pinned synthetic source verifications
+      - name: Replay 279 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 890c31a09b8da90f69b4dc37537c42f3ee61f3ffb75151c04f5afa91851343b1 --count 278
+          python3 bbt-ci/replay/replay.py --sha256 3399358a71393c57b1090abf600a2ac98f13ec9ebb1dbad20a67606ef1ab7c45 --count 279
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -70,7 +58,7 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-check-native-pilot.mjs scripts/test-native-pilot-receipt.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-reviewed-action-camera-printed-parent.mjs scripts/test-recognition-diagnostic-ledger.mjs
+          node --test scripts/test-staging-action-camera-readiness.mjs scripts/test-reviewed-action-camera-parents.mjs scripts/test-reviewed-action-camera-printed-parent.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-recognition-diagnostic-ledger.mjs
           npx --no-install tsc --noEmit
       - name: Verify actual printed action camera creator paths
         if: matrix.mode == 'app'

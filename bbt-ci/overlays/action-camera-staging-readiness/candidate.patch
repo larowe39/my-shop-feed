@@ -1,0 +1,122 @@
+diff --git a/docs/action-camera-private-review.md b/docs/action-camera-private-review.md
+index e468e848..60665e7b 100644
+--- a/docs/action-camera-private-review.md
++++ b/docs/action-camera-private-review.md
+@@ -17,3 +17,5 @@ node scripts/assess-private-pilot-evidence.mjs --expect-revision "$(git rev-pars
+ ```
+ 
+ These are preflight review plans, not rollout approvals. Actual developer authorization, separate disposable test account, operator metadata observations, signed-in access and physical-device evidence are required before rollout; all blank fields stay unknown until genuinely observed. The iOS plan requires the separate `reviewed-action-camera-label-fixture` and `ios-vision-adapter-fixture`, with exact paired public app source plus iOS-only reader boundary. Do not enable a hosted flag, use existing real user photos, publish a real post, or broaden private photos or Ledger permissions merely to satisfy these checks.
++
++The optional `scripts/staging/read-action-camera-catalog-readiness.sql` worksheet checks seven exact reviewed public catalog parent names and maker/family/taxonomy, including the existing HERO 13 model and six deliberately unlinked printed-name parents. It checks missing, duplicate, inactive, package/code or path drift without reading users, posts, photos or events. It is a separate operator-only, read-only check if exact catalog rows are later considered; a missing canonical row is not a failure of the deliberate unlinked creator path. The worksheet does not authorize Staging access, writes, mapping a local suggestion to a live ID, or rollout.
+diff --git a/scripts/staging/read-action-camera-catalog-readiness.sql b/scripts/staging/read-action-camera-catalog-readiness.sql
+new file mode 100644
+index 00000000..4592d555
+--- /dev/null
++++ b/scripts/staging/read-action-camera-catalog-readiness.sql
+@@ -0,0 +1,58 @@
++-- Reviewed public manufacturer parent metadata only. Separate Staging
++-- authorization is required. No user, image, event or private photo data.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected(brand_slug,brand_name,product_slug,product_name,family_slug,family_name,model_number,release_year) as (
++ values
++ ('gopro','GoPro','gopro-hero-13-black','Hero 13 Black','hero','HERO','CHDHX-131',2024),
++ ('gopro','GoPro','gopro-max2','MAX2','max','MAX',null,null),
++ ('gopro','GoPro','gopro-lit-hero','LIT HERO','hero','HERO',null,null),
++ ('insta360','Insta360','insta360-x4','X4','x','X Series',null,null),
++ ('insta360','Insta360','insta360-x5','X5','x','X Series',null,null),
++ ('insta360','Insta360','insta360-ace-pro-2','Ace Pro 2','ace','Ace',null,null),
++ ('insta360','Insta360','insta360-go-ultra','GO Ultra','go','GO',null,null)
++), inspection as (
++ select e.*,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++  (select count(*) from public.catalog_brands b where lower(trim(b.slug))=e.brand_slug or lower(trim(b.name))=lower(e.brand_name)) as maker_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++   where b.slug=e.brand_slug and regexp_replace(lower(p.name),'[^a-z0-9]','','g')=regexp_replace(lower(e.product_name),'[^a-z0-9]','','g')) as name_claims,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++   where b.slug=e.brand_slug and e.model_number is not null and upper(trim(p.model_number))=upper(e.model_number)) as model_claims,
++  (select count(*) from public.catalog_subcategories s join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++   join public.catalog_categories c on c.id=s.category_id where c.slug='electronics' and c.name='Electronics'
++   and s.slug='action-cameras' and s.name='Action Cameras' and root.slug='cameras' and root.name='Cameras'
++   and root.category_id=s.category_id and root.parent_subcategory_id is null) as path_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++   where p.slug=e.product_slug and b.slug=e.brand_slug and b.name=e.brand_name and p.name=e.product_name and p.model_number is not distinct from e.model_number and p.release_year is not distinct from e.release_year) as exact_identity,
++  (select count(*) from public.catalog_product_families f join public.catalog_brands b on b.id=f.brand_id where b.slug=e.brand_slug and f.slug=e.family_slug) as family_count,
++  (select count(*) from public.catalog_products p join public.catalog_subcategories s on s.id=p.subcategory_id
++   join public.catalog_subcategories root on root.id=s.parent_subcategory_id join public.catalog_categories c on c.id=s.category_id
++   join public.catalog_product_families f on f.id=p.family_id where p.slug=e.product_slug and c.slug='electronics'
++   and c.name='Electronics' and s.slug='action-cameras' and s.name='Action Cameras'
++   and root.slug='cameras' and root.name='Cameras' and root.category_id=s.category_id and root.parent_subcategory_id is null
++   and f.brand_id=p.brand_id and f.slug=e.family_slug and f.name=e.family_name and f.subcategory_id=s.id) as exact_path_family,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug and p.status='active'
++   and p.upc is null and p.gtin is null and p.mpn is null
++   and not exists(select 1 from public.catalog_product_variants v where v.product_id=p.id)) as exact_parent
++ from expected e
++), outcomes as (
++ select product_slug,product_name,brand_slug,
++ case when slug_count=0 then 'missing-parent'
++      when slug_count<>1 or maker_count<>1 then 'ambiguous-identity'
++      when exact_identity<>1 then 'identity-mismatch'
++      when name_claims<>1 then 'name-collision'
++      when model_number is not null and model_claims<>1 then 'model-collision'
++      when path_count<>1 or family_count<>1 or exact_path_family<>1 then 'path-family-mismatch'
++      when exact_parent<>1 then 'unexpected-package-or-status'
++      else 'exact-parent' end as outcome
++ from inspection
++)
++select jsonb_build_object('scope','public action camera parent metadata only; not depicted identity, kit, mount, accessories, authenticity, finish or actual source visit',
++ 'expected_count',count(*),'exact_count',count(*) filter(where outcome='exact-parent'),
++ 'action_camera_parents_present',count(*)=7 and bool_and(outcome='exact-parent'),
++ 'apply_approved',false,'physical_device_tested',false,
++ 'rows',jsonb_agg(to_jsonb(outcomes) order by product_slug)) as action_camera_parent_readiness
++from outcomes;
++rollback;
+diff --git a/scripts/test-staging-action-camera-readiness.mjs b/scripts/test-staging-action-camera-readiness.mjs
+new file mode 100644
+index 00000000..ac74a17a
+--- /dev/null
++++ b/scripts/test-staging-action-camera-readiness.mjs
+@@ -0,0 +1,42 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++import gopro from "../catalog-data/electronics/gopro.json" with {type:"json"};
++import insta360 from "../catalog-data/electronics/zz-batch-2/insta360.json" with {type:"json"};
++const names=new Set(["gopro-hero-13-black","gopro-max2","gopro-lit-hero","insta360-x4","insta360-x5","insta360-ace-pro-2","insta360-go-ultra"]);
++const docs=[gopro,insta360],rows=docs.flatMap((d,index)=>d.products.filter(p=>names.has(p.slug)).map(p=>({d,p,brandId:index+1,f:d.families.find(f=>f.slug===p.family)})));
++const sql=readFileSync(new URL("./staging/read-action-camera-catalog-readiness.sql",import.meta.url),"utf8");
++test("seven action camera parents require exact active maker/name/family with no invented kit or variant",async t=>{
++ const db=new PGlite();t.after(()=>db.close());
++ assert.match(sql,/begin transaction read only;/i);assert.match(sql,/rollback;\s*$/i);
++ assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);
++ assert.doesNotMatch(sql,/public\.(?:products|profiles|user_events|feedback_ledger|listing_photos)\b/);
++ assert.equal(rows.length,7);assert.equal(rows.find(x=>x.p.slug==="gopro-hero-13-black").p.modelNumber,"CHDHX-131");
++ for(const {d,p,f} of rows){
++  for(const v of [d.brand.slug,d.brand.name,p.slug,p.name,f.slug,f.name])assert.ok(sql.includes("'"+v+"'"),v);
++  assert.equal(p.status,"active");assert.deepEqual(p.variants,[]);assert.deepEqual(p.subcategoryPath,["cameras","action-cameras"]);
++ }
++ await db.exec("create table catalog_categories(id int primary key,slug text,name text);create table catalog_subcategories(id int primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id int primary key,slug text,name text);create table catalog_product_families(id int primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id int primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id int primary key,product_id int,slug text,upc text,gtin text);insert into catalog_categories values(1,'electronics','Electronics');insert into catalog_subcategories values(1,1,null,'cameras','Cameras'),(2,1,1,'action-cameras','Action Cameras'),(3,1,1,'mirrorless','Mirrorless');insert into catalog_brands values(1,'gopro','GoPro'),(2,'insta360','Insta360');");
++ const familyIds=new Map();let n=0;
++ for(const {brandId,f} of rows){const k=brandId+":"+f.slug;if(!familyIds.has(k)){familyIds.set(k,++n);await db.query("insert into catalog_product_families values($1,$2,2,$3,$4)",[n,brandId,f.slug,f.name]);}}
++ const read=async()=>{const q=(await db.exec(sql)).flatMap(x=>x.rows??[]);assert.equal(q.length,1);return q[0].action_camera_parent_readiness;};
++ let r=await read();assert.deepEqual([r.expected_count,r.exact_count,r.action_camera_parents_present],[7,0,false]);
++ for(const [i,{p,brandId,f}] of rows.entries())await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,model_number,status,release_year) values($1,$2,$3,$4,2,$5,$6,'active',$7)",[i+1,p.slug,p.name,brandId,familyIds.get(brandId+":"+f.slug),p.modelNumber??null,p.releaseYear??null]);
++ r=await read();assert.deepEqual([r.expected_count,r.exact_count,r.action_camera_parents_present,r.apply_approved,r.physical_device_tested],[7,7,true,false,false]);
++ assert.ok(r.rows.every(x=>Object.keys(x).sort().join(",")==="brand_slug,outcome,product_name,product_slug"));
++ const outcome=k=>r.rows.find(x=>x.product_slug===k).outcome;
++ // Old literal MAX and X3 remain distinct: no false collision or promotion.
++ await db.exec("insert into catalog_products(id,slug,name,brand_id,status) values(20,'gopro-max','MAX',1,'active'),(21,'insta360-x3','X3',2,'active')");
++ assert.equal((await read()).exact_count,7);
++ await db.exec("update catalog_products set model_number='fixture-guessed' where slug='gopro-max2';update catalog_products set name='Ace Pro' where slug='insta360-ace-pro-2';update catalog_products set subcategory_id=3 where slug='insta360-x4';insert into catalog_product_variants values(1,(select id from catalog_products where slug='gopro-lit-hero'),'fixture-kit',null,null);update catalog_products set status='inactive' where slug='insta360-go-ultra';update catalog_products set release_year=2025 where slug='insta360-x5';update catalog_products set model_number=null where slug='gopro-hero-13-black';");
++ r=await read();assert.equal(r.exact_count,0);
++ assert.equal(outcome("gopro-max2"),"identity-mismatch");assert.equal(outcome("insta360-ace-pro-2"),"identity-mismatch");assert.equal(outcome("insta360-x4"),"path-family-mismatch");assert.equal(outcome("gopro-lit-hero"),"unexpected-package-or-status");assert.equal(outcome("insta360-go-ultra"),"unexpected-package-or-status");assert.equal(outcome("insta360-x5"),"identity-mismatch");assert.equal(outcome("gopro-hero-13-black"),"identity-mismatch");
++ assert.doesNotMatch(JSON.stringify(r),/fixture-guessed|fixture-kit/);
++ await db.exec("update catalog_products set model_number=null where slug='gopro-max2';update catalog_products set name='Ace Pro 2' where slug='insta360-ace-pro-2';update catalog_products set subcategory_id=2 where slug='insta360-x4';delete from catalog_product_variants;update catalog_products set status='active' where slug='insta360-go-ultra';update catalog_products set release_year=null where slug='insta360-x5';update catalog_products set model_number='CHDHX-131' where slug='gopro-hero-13-black';");
++ assert.equal((await read()).exact_count,7);
++ await db.exec("insert into catalog_brands values(3,'gopro-alt','GOPRO')");r=await read();assert.equal(r.exact_count,4);assert.equal(outcome("gopro-max2"),"ambiguous-identity");
++ await db.exec("delete from catalog_brands where id=3;insert into catalog_products(id,slug,name,brand_id,status) values(22,'fixture-name','MAX 2',1,'active');insert into catalog_products(id,slug,name,brand_id,model_number,status) values(23,'fixture-model','Fixture name',1,' chdhx-131 ','active');");
++ r=await read();assert.equal(outcome("gopro-max2"),"name-collision");assert.equal(outcome("gopro-hero-13-black"),"model-collision");assert.equal(r.exact_count,5);
++ await db.exec("delete from catalog_products where id in (22,23);insert into catalog_subcategories values(4,1,1,'action-cameras','Action Cameras')");assert.equal((await read()).exact_count,0);
++});

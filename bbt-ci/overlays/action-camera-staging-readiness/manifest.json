@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "0f1a4b56b6a8c0e61913393b8f2280e4c596b2b0",
+  "baseSource": "d3c859401fd086cb3f3e895acf8730e8111aa0de",
+  "baseOverlaySha256": "e26cc1d9ef2a8920e3dca16bc6cfff579b92177a01981f5202688dcbd4a4e48e",
+  "patchSha256": "02b8f6a5f38e842485e43f80379798afdf113e08135e9273d19bcdc53e6ce2ca",
+  "files": [
+    {
+      "path": "docs/action-camera-private-review.md",
+      "beforeSha256": "26dc1d1316c7fc4a51487b57f018375824304409558fef030957faf114a24de9",
+      "afterSha256": "5946f827f130c5fc5f6ab390ad4e81883c429491c0c3f536250785900b2d55ec"
+    },
+    {
+      "path": "scripts/staging/read-action-camera-catalog-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "bb4486384b719403a62b6c2f6db2280a0d71ac32eb03db0cb8f1da23ab89f575"
+    },
+    {
+      "path": "scripts/test-staging-action-camera-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "011a57a8dbb08928d34f81837de222eb3d53ebcf457188261a337e85d55c1c49"
+    }
+  ]
+}
