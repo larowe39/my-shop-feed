@@ -22,23 +22,23 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Newair calibrated exact model Chromium
+          - group: Newair calibrated actual Home leaf Chromium
             engine: chromium
             mode: app
             suites: "newairBeveragePrintedCreatorViewerOn newairBeveragePrintedCreatorViewerOff"
-          - group: Newair calibrated exact model WebKit
+          - group: Newair calibrated actual Home leaf WebKit
             engine: webkit-container
             mode: app
             suites: "webkitNewairBeveragePrintedCreatorViewerOn webkitNewairBeveragePrintedCreatorViewerOff"
-          - group: Whynter strict exact model Chromium
+          - group: Whynter calibrated actual Home leaf Chromium
             engine: chromium
             mode: app
             suites: "whynterBeveragePrintedCreatorViewerOn whynterBeveragePrintedCreatorViewerOff"
-          - group: Whynter strict exact model WebKit
+          - group: Whynter calibrated actual Home leaf WebKit
             engine: webkit-container
             mode: app
             suites: "webkitWhynterBeveragePrintedCreatorViewerOn webkitWhynterBeveragePrintedCreatorViewerOff"
-          - group: Calibrated model and private review evidence on and off
+          - group: Two narrow calibrated model and private review policies
             engine: none
             mode: policy
             suites: ""
@@ -54,11 +54,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 391 exact pinned synthetic source verifications
+      - name: Replay 392 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 1a954c719debe4f1ef9df062272f7649d0cee5205144104bb07397965b7c6641 --count 391
+          python3 bbt-ci/replay/replay.py --sha256 f5dd8b7c8c0f79ddbee56fbb0bb0b0e8d6ecf9b6fd19f23a89e6d0a7ecf4e90b --count 392
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"

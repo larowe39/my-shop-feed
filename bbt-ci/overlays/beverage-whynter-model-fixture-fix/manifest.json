@@ -1,0 +1,28 @@
+{
+  "sourceCommit": "a26a8ad60a00230a60370e14c8d6559133414d63",
+  "baseSource": "429cc3f7c3a91cb4a72adb4d5fe23b946c24374d",
+  "baseOverlaySha256": "046bb6c1db2b2d9af8a9b8fa4ab59d429245fe9454d8719a8997209f480ad6fd",
+  "patchSha256": "7fdb1f72a94af53121a5e65a67fff7c0cd0852d6e178279d7e7a960d2e089ca3",
+  "files": [
+    {
+      "path": "docs/reviewed-beverage-refrigerator-models.md",
+      "beforeSha256": "d38c93728b544b119c47bd6725702c812459acba8c67ed8d61a2268d31ea0ed0",
+      "afterSha256": "8203b1b069a2dbb143ce23c2c8bbd5bdc93784c9463dea811f851c13e701d957"
+    },
+    {
+      "path": "lib/reviewedBeverageRefrigeratorPrintedModel.ts",
+      "beforeSha256": "3369ca70ce4a19031c2a39c6a93c29cbf334ddfed3ba25c9f298377658c57299",
+      "afterSha256": "4bed1e692e2e59e36916c96a804b305a7ea004abd00f1bdaa9679ea2445f4bed"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "e311bb945fdb06b7cf652f094dd8d5ddccd61d6eb22dce0870fe279f2a77660e",
+      "afterSha256": "95364a6a058f46ffad2d3d06db49ddf59a00ee687ae86e79cca9f802cd0f142b"
+    },
+    {
+      "path": "scripts/test-reviewed-beverage-printed-model.mjs",
+      "beforeSha256": "8d80a7d07e48eca32f8b13c0c1086c8de4c29fc50289198798d3796320145764",
+      "afterSha256": "5fb29ec5e83fffb227cbb4e8641648a6cf0ac0c78f40518eacdb78e9979b28c3"
+    }
+  ]
+}

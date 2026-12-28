@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 392,
+    "name": "Exact observed Whynter pair calibration and Home leaf viewer correction",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/beverage-whynter-model-fixture-fix\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"8e9797eb04be6377923d933c97c7ff3b39720008633cd3acb9c1f5686110695e\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"a26a8ad60a00230a60370e14c8d6559133414d63\" and m[\"baseSource\"]==\"429cc3f7c3a91cb4a72adb4d5fe23b946c24374d\"\nassert m[\"baseOverlaySha256\"]==\"046bb6c1db2b2d9af8a9b8fa4ab59d429245fe9454d8719a8997209f480ad6fd\"\nassert len(m[\"files\"])==4 and sha(patch)==m[\"patchSha256\"]==\"7fdb1f72a94af53121a5e65a67fff7c0cd0852d6e178279d7e7a960d2e089ca3\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Exact observed Whynter pair calibration and Home leaf viewer correction.\")\nPYOVERLAY\n",
+    "scriptSha256": "4ee5895033fe705686bb232bd69f1107a2431af3af3fe5a6e327ebaccc380373"
+  }
+]
