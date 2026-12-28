@@ -1,0 +1,43 @@
+{
+  "sourceCommit": "6a88cb7de6cdfc34c97d153b60b3ee5027f91d8f",
+  "baseSource": "501c003c1292b3ba88a9e7d4c72744e8484f30fe",
+  "baseOverlaySha256": "3079888b3ef1e2393f8d61e2bb0ca77432d02f23488cbc511f7a7f76d9813f51",
+  "patchSha256": "02851ee74516a5ef675888b6d92b759c42a79dd0c76d399f0a99d0b3d6c92f4c",
+  "files": [
+    {
+      "path": "components/TaggedUploadFields.tsx",
+      "beforeSha256": "dbf711263e0425d1c0bad9cbc1402e4d3cbca0a8408aa5f0908908cc5de228aa",
+      "afterSha256": "7c19a92be28052ff6f15b8141583b9ecfac958b253f887570f23e2dc08b7acc2"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "a689e5d2be844343af22a4c141138b1f464534372075c2fff69b07429eda098a",
+      "afterSha256": "4cf5dbbc13459dc60dbc40b70d727d394f641c8d9bdde9cae1fed3bd0652b879"
+    },
+    {
+      "path": "scripts/fixtures/web-local-reviewed-home-drinkware-barcode.mjs",
+      "beforeSha256": "3d8701b7b1946d6cd83e24afc89f20a28de94dcebc3a798e49b7b83b0266548d",
+      "afterSha256": "f9de4ea0c759ff521f2cb7c77ea3b2bfa36800fdc1154f610fc268458fa93dfb"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "296ab72d5295b95027fe425a0dd495c876a62bc92ce1bea2d572f83c17117f12",
+      "afterSha256": "9945a374add94032a3488a7fd25bfa6343784388a75bf7f4cefbf572fbd3202a"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "03d163b89758c5c8459d0d80168ad31eddd603bdb6c9fe529863459966a970d3",
+      "afterSha256": "08b3a49063699eddc6d305c9f186801086a35d05becff3a5a0d410bb9c5bfa17"
+    },
+    {
+      "path": "scripts/test-barcode-review-receipt.mjs",
+      "beforeSha256": "cbdf61116ca02d9579d94f0f46a738a3bbc2975d8f29fb69e10132bad614d2f5",
+      "afterSha256": "1b72ec2898f73b10862ee4073714d4a64fa886dd826adfb9c1978a2b7a0d4bf0"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "7d6548d376ef89b132a34463f01c96fcbec172ffc5f78ff0dd46d514d4f29621",
+      "afterSha256": "c4476344c5b1f4be0bfbec6853d74c4276abecd81813022a9d85dc0a3797a57f"
+    }
+  ]
+}

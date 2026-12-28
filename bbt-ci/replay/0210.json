@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 373,
+    "name": "Retire held exact barcode choice contacts across replacement receipts",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/barcode-review-contact-retirement\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"6a88cb7de6cdfc34c97d153b60b3ee5027f91d8f\" and m[\"baseSource\"]==\"501c003c1292b3ba88a9e7d4c72744e8484f30fe\"\nassert m[\"baseOverlaySha256\"]==\"3079888b3ef1e2393f8d61e2bb0ca77432d02f23488cbc511f7a7f76d9813f51\"\nassert len(m[\"files\"])==7 and sha(patch)==m[\"patchSha256\"]==\"02851ee74516a5ef675888b6d92b759c42a79dd0c76d399f0a99d0b3d6c92f4c\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact Retire held exact barcode choice contacts across replacement receipts overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "602b8253718f3332cc6f6291c3ab0ada2ce1410d398996f6fdd86223d612dd0f"
+  }
+]

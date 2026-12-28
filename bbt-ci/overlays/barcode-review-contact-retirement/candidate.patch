@@ -1,0 +1,238 @@
+diff --git a/components/TaggedUploadFields.tsx b/components/TaggedUploadFields.tsx
+index 4d2ecf4bf2975ee288eb1c013290353db9ad7384..a3b82849fe12e2e049bfc85ea1d3d9392fb0bfaa 100644
+--- a/components/TaggedUploadFields.tsx
++++ b/components/TaggedUploadFields.tsx
+@@ -181,14 +181,18 @@ export function TaggedUploadFields({
+   const currentBarcode = barcodeState?.scope === barcodeScope ? barcodeState : undefined;
+   const indexedPhotoPick = currentBarcode?.outcome === "index-result" ? currentBarcode.result : null;
+   const barcodeReviewFence=useRef(createBarcodeReviewReceiptFence());
++  const barcodeContact=useRef(createOptionalCatalogChoiceContact());
++  const barcodeChoiceScope=useMemo(()=>({}),[barcodeScope,currentBarcode]);
++  const barcodeChoiceRef=useRef<React.ComponentRef<typeof Pressable>>(null);
+   const typedDiagnosticCurrent=useRef<typeof currentBarcode>(undefined);
+   useLayoutEffect(()=>{typedDiagnosticCurrent.current=currentBarcode?.origin==="typed"?currentBarcode:undefined;return()=>{typedDiagnosticCurrent.current=undefined;};},[currentBarcode]);
+   useLayoutEffect(()=>{
+-    const fence=barcodeReviewFence.current;
+-    fence.show(barcodeScope,currentBarcode,barcodeAccountCurrent&&focused&&!disabled&&nativeForeground&&!!indexedPhotoPick&&
+-      (indexedPhotoPick.state==="match"||indexedPhotoPick.state==="local-review"));
+-    return()=>fence.retire();
+-  },[barcodeScope,currentBarcode,indexedPhotoPick,barcodeAccountCurrent,focused,disabled,nativeForeground]);
++    const fence=barcodeReviewFence.current,contact=barcodeContact.current;
++    const eligible=barcodeAccountCurrent&&focused&&!disabled&&nativeForeground&&!!indexedPhotoPick&&
++      (indexedPhotoPick.state==="match"||indexedPhotoPick.state==="local-review");
++    fence.show(barcodeScope,currentBarcode,eligible);contact.show(barcodeChoiceScope,eligible);
++    return()=>{fence.retire();contact.retire(barcodeChoiceScope);};
++  },[barcodeScope,barcodeChoiceScope,currentBarcode,indexedPhotoPick,barcodeAccountCurrent,focused,disabled,nativeForeground]);
+   const barcodePending = currentBarcode?.outcome === "pending" || currentBarcode?.outcome === "index-read";
+   const barcodeDecoded = currentBarcode?.outcome === "decoded";
+   const exactReviewActive=!!selectedBrand&&INDEXED_VARIANT_BARCODE&&(barcodePending||currentBarcode?.outcome==="index-result"||currentBarcode?.outcome==="brand-mismatch");
+@@ -203,6 +207,7 @@ export function TaggedUploadFields({
+   },[automaticScope,onAutomaticBarcodeSettled]);
+   const cancelBarcode = useCallback(() => {
+     barcodeReviewFence.current.retire();
++    barcodeContact.current.cancelContact();
+     typedDiagnosticCurrent.current=undefined;
+     activeBarcode.current?.abort();
+     activeBarcode.current = null;
+@@ -408,6 +413,7 @@ export function TaggedUploadFields({
+     if(Platform.OS!=="web")return;
+     const action=(target:EventTarget|null)=>{
+       const owns=(node:unknown)=>node instanceof HTMLElement&&target instanceof Node&&node.contains(target);
++      if(owns(barcodeChoiceRef.current))return {f:barcodeContact.current,scope:barcodeChoiceScope,key:""};
+       if(owns(captionChoiceRef.current))return {f:captionContact.current,scope:captionChoiceScope,key:""};
+       if(owns(nameChoiceRef.current))return {f:nameContact.current,scope:nameChoiceScope,key:""};
+       const node=target instanceof Element?target.closest<HTMLElement>("[data-catalog-choice-group][data-catalog-choice-kind][data-catalog-choice-key]"):null;
+@@ -426,7 +432,7 @@ export function TaggedUploadFields({
+       for(const f of contacts())if(f!==picked.f)f.cancelContact();
+       picked.f.begin(picked.scope,picked.key);
+     };
+-    const contacts=()=>[captionContact.current,nameContact.current,brandContact.current,productContact.current];
++    const contacts=()=>[captionContact.current,nameContact.current,brandContact.current,productContact.current,barcodeContact.current];
+     const cancel=()=>{for(const f of contacts())f.cancelContact();};
+     const keyCancel=(event:KeyboardEvent)=>{if(event.key==="Tab"||event.key==="Escape")cancel();};
+     const hidden=()=>{if(document.hidden)cancel();};
+@@ -447,7 +453,7 @@ export function TaggedUploadFields({
+       document.removeEventListener("visibilitychange",hidden);document.removeEventListener("click",beforeClick,true);document.removeEventListener("keydown",keyCancel,true);
+       window.removeEventListener("blur",cancel);window.removeEventListener("pagehide",cancel);
+     };
+-  },[captionChoiceScope,nameChoiceScope,brandChoiceScope,productChoiceScope,catalogChoiceGroup]);
++  },[captionChoiceScope,nameChoiceScope,brandChoiceScope,productChoiceScope,barcodeChoiceScope,catalogChoiceGroup]);
+   const optionalActivation=(event:GestureResponderEvent):OptionalCatalogActivation=>Platform.OS!=="web"?"native":
+     (event.nativeEvent as {detail?:number}).detail===0?"keyboard":"web-physical";
+   const canUseOptional=()=>catalogActionCurrent()&&(Platform.OS==="web"?!document.hidden:AppState.currentState==="active");
+@@ -567,9 +573,12 @@ export function TaggedUploadFields({
+               <Text accessibilityLiveRegion="polite" aria-live="polite" style={themedText(styles.hint)}>
+                 {indexedPhotoPick.state === "local-review" ? (indexedPhotoPick.brand.slug==="thermos"?"Reviewed local color or design code found. Check it before adding the parent product; no catalog or source link will be added.":"Reviewed local package found. No catalog link will be added. Review it before adding it.") : "One catalog match found. Review it before adding it."}
+               </Text>
+-              <Pressable accessibilityRole="button" accessibilityLabel={`Use suggested product: ${indexedPhotoPick.brand.name}, ${indexedPhotoPick.product.name}${indexedPhotoPick.state === "local-review"?" · "+indexedPhotoPick.packageName:indexedPhotoPick.product.barcodeVariant?" · "+indexedPhotoPick.product.barcodeVariant.name:""}`}
+-                disabled={disabled} style={styles.option} onPress={(event) => {
++              <Pressable ref={barcodeChoiceRef} accessibilityRole="button" accessibilityLabel={`Use suggested product: ${indexedPhotoPick.brand.name}, ${indexedPhotoPick.product.name}${indexedPhotoPick.state === "local-review"?" · "+indexedPhotoPick.packageName:indexedPhotoPick.product.barcodeVariant?" · "+indexedPhotoPick.product.barcodeVariant.name:""}`}
++                disabled={disabled} style={styles.option}
++                onPressIn={Platform.OS==="web"?undefined:()=>{barcodeContact.current.begin(barcodeChoiceScope);}}
++                onPress={(event) => {
+                   if (!canUseOptional()||!barcodeReviewMatchesSelectedBrand(selectedBrand,indexedPhotoPick.brand)||
++                    !barcodeContact.current.claim(barcodeChoiceScope,optionalActivation(event))||
+                     !barcodeReviewFence.current.claim(barcodeScope,currentBarcode))return;
+                   cancelBarcode();
+                   setTypedCodeDraft(undefined);
+diff --git a/scripts/assess-private-pilot-evidence.mjs b/scripts/assess-private-pilot-evidence.mjs
+index 3f81ed394efb8ee67645a842acc0e2236e4192f1..6449d0768dc45fbd46e0794e674feffbbf72d208 100644
+--- a/scripts/assess-private-pilot-evidence.mjs
++++ b/scripts/assess-private-pilot-evidence.mjs
+@@ -475,13 +475,13 @@ export const reviewProfiles=Object.freeze({
+   },
+   thermosFoodStorageBarcodeCreatorViewer:{
+     features:["accountGate","localReviewedHomeFoodStorageBarcode","typedBarcodeReview","officialProductReference","thermosParentReference","creatorTaggedHome"],groups:[],
+-    suites:["thermosFoodStorageCodePhotoCreatorViewer","webkitThermosFoodStorageCodeTypedCreatorViewer","realWebThermosFoodStorageCodeOff","webkitThermosFoodStorageCodeOff"],nativeSources:[],
+-    device:["physicalThermosFoodStorageCodeSeparation","physicalThermosColorSourceWithheld","localHomeDrinkwareBarcodeCompleteMissOnly","physicalThermosFoodStorageOff"],
++    suites:["thermosFoodStorageCodePhotoCreatorViewer","webkitThermosFoodStorageCodeTypedCreatorViewer","realWebThermosFoodStorageCodeOff","webkitThermosFoodStorageCodeOff","thermosFoodStorageCodeContactPhotoCreatorViewer"],nativeSources:[],
++    device:["physicalThermosFoodStorageCodeSeparation","physicalThermosColorSourceWithheld","localHomeDrinkwareBarcodeCompleteMissOnly","physicalThermosFoodStorageOff","physicalBarcodeChoiceContactRetirement"],
+   },
+   thermosColorBarcodeCreatorViewer:{
+     features:["accountGate","localReviewedHomeDrinkwareBarcode","typedBarcodeReview","officialProductReference","thermosParentReference","creatorTaggedHome"],groups:[],
+-    suites:["thermosColorCodePhotoCreatorViewer","webkitThermosColorCodeTypedCreatorViewer","realWebThermosColorCodeOff","webkitThermosColorCodeOff","thermosBrandBoundCodePhotoCreatorViewer","webkitThermosBrandBoundCodeTypedCreatorViewer","thermosBottleCodePhotoCreatorViewer","webkitThermosBottleCodeTypedCreatorViewer","realWebThermosBottleCodeOff","webkitThermosBottleCodeOff"],nativeSources:[],
+-    device:["physicalThermosExactColorBarcode","physicalThermosColorSourceWithheld","localHomeDrinkwareBarcodeCompleteMissOnly","localHomeDrinkwareBarcodeUnlinkedPublishAndOff"],
++    suites:["thermosColorCodePhotoCreatorViewer","webkitThermosColorCodeTypedCreatorViewer","realWebThermosColorCodeOff","webkitThermosColorCodeOff","thermosBrandBoundCodePhotoCreatorViewer","webkitThermosBrandBoundCodeTypedCreatorViewer","thermosBottleCodePhotoCreatorViewer","webkitThermosBottleCodeTypedCreatorViewer","realWebThermosBottleCodeOff","webkitThermosBottleCodeOff","webkitThermosBrandBoundCodeContactTypedCreatorViewer"],nativeSources:[],
++    device:["physicalThermosExactColorBarcode","physicalThermosColorSourceWithheld","localHomeDrinkwareBarcodeCompleteMissOnly","localHomeDrinkwareBarcodeUnlinkedPublishAndOff","physicalBarcodeChoiceContactRetirement"],
+   },
+   homeDrinkwarePackageSourceJourney:{
+     features:["accountGate","localReviewedHomeDrinkwareBarcode","officialProductReference","creatorTaggedHome"],groups:[],suites:["libbeyPackageSourceCreatorViewerOn","libbeyPackageSourceCreatorViewerOff"],nativeSources:[],
+@@ -972,6 +972,7 @@ const deviceInstructions=Object.freeze({
+   localHomeDrinkwarePackageSourceChoice:"After manually accepting a complete exact reviewed retail package from an approved Safari code check, the optional manufacturer set URL must remain blank until deliberately added. Verify source-off independently; do not infer set from loose glass.",
+   localHomeDrinkwarePackageViewerAttempt:"On authorized disposable accounts, publish the original photo, caption and confirmed package name without canonical ID, then a different viewer browses Home Drinkware, saves and reloads. Only an explicit source button activation may produce the signed-in click attempt; do not claim a confirmed retailer visit.",
+   localHomeDrinkwareTypedPackageSeparation:"On authorized Safari type the complete printed eight- and sixteen-glass set codes instead of scanning. Invalid check digits do not query; changing valid digits retires the old proposal. Preserve the original post photo.",
++  physicalBarcodeChoiceContactRetirement:"On separately authorized disposable Safari and native pilot, hold a review choice, replace the typed code or separate reference photo before release, then verify delayed physical activation cannot accept the replacement. Fresh deliberate keyboard/accessibility or press-in acceptance remains available; no device proof is inferred from browser or source review.",
+   physicalThermosFoodStorageCodeSeparation:"On separately authorized physical Safari disposable account, distinguish same-color 10 oz standard and snack-top jars, preserve original photo and caption, publish only the named parent, return as viewer through Home Food Storage and verify Save and reload.",
+   physicalThermosFoodStorageOff:"Food Storage off with Drinkware enabled must not offer a jar from an exact code; canonical lookup remains independently available. No link, price, or canonical ID inferred from local review.",
+   physicalThermosExactColorBarcode:"Separate disposable Safari review: distinguish two exact reviewed Thermos color codes from the same parent; weak printed label or image does not establish the color.",
+diff --git a/scripts/fixtures/web-local-reviewed-home-drinkware-barcode.mjs b/scripts/fixtures/web-local-reviewed-home-drinkware-barcode.mjs
+index 20e8727e0a05a2681b02b16a5bc38bc6d028c640..632eac97ee8635bba1472d1006e7c64641990e9e 100644
+--- a/scripts/fixtures/web-local-reviewed-home-drinkware-barcode.mjs
++++ b/scripts/fixtures/web-local-reviewed-home-drinkware-barcode.mjs
+@@ -63,7 +63,7 @@ export async function exerciseLocalReviewedHomeDrinkwareBarcode({page,origin,tes
+   await brandInput.fill("Libbey");await button("Brand suggestion: Libbey").press("Enter");
+   await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).waitFor();
+  }
+- const typedMode=process.env.PENCHANT_SMOKE_TYPED_BARCODE==="on";
++ const typedMode=process.env.PENCHANT_SMOKE_TYPED_BARCODE==="on",contactTrial=process.env.PENCHANT_SMOKE_BARCODE_CHOICE_CONTACT==="1";
+  const typed=page.getByRole("textbox",{name:"Printed barcode number",exact:true}),check=button("Check entered barcode number");
+  if(typedMode){
+   await typed.waitFor();await typed.fill(thermos?"041205779699":"078917250208");assert.equal(await check.isDisabled(),true);
+@@ -97,18 +97,40 @@ export async function exerciseLocalReviewedHomeDrinkwareBarcode({page,origin,tes
+  await scan.press("Enter");await text("The product catalog couldn’t be checked. Retry or enter the brand yourself.").waitFor();assert.equal(await use(pump).count(),0);await noWrites();
+  phase="ambiguous";await scan.press("Enter");await text(brandBound?"More than one product matches this barcode. No exact choice can be made.":"More than one product matches. Choose a brand to narrow the search.").waitFor();assert.equal(await use(pump).count(),0);
+  phase="valid";await scan.press("Enter");await text("One catalog match found. Review it before adding it.").waitFor();await use(pump).waitFor();await noWrites();
++ if(contactTrial){
++  // A canonical and a local proposal can share the exact same visible label.
++  // Keep the old physical contact held through a new index receipt.
++  await use(pump).scrollIntoViewIfNeeded();const bounds=await use(pump).boundingBox();assert.ok(bounds);
++  await page.mouse.move(bounds.x+bounds.width/2,bounds.y+bounds.height/2);await page.mouse.down();
++ }
+  phase="missing";await scan.press("Enter");
+  if(["variant-home-drinkware-off","variant-home-food-storage-off"].includes(mode)){
+   await text("No exact product match came back. Choose a brand to check more product codes, or skip product details.").waitFor();assert.equal(await use(pump).count(),0);await noWrites();assert.deepEqual([direct,variants],[8+extraReads,8+extraReads]);return;
+  }
+  await use(pump).waitFor();await text(thermos?"Reviewed local color or design code found. Check it before adding the parent product; no catalog or source link will be added.":"Reviewed local package found. No catalog link will be added. Review it before adding it.").waitFor();await noWrites();
++ if(contactTrial){
++  await page.mouse.move(1,1);await page.mouse.up();
++  assert.equal(await use(pump).evaluate(node=>!node.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,detail:1}))),true,"old linked receipt contact cannot accept new local receipt with identical label");
++  await noWrites();assert.equal(await button("Change selected product").count(),0);
++  await use(pump).scrollIntoViewIfNeeded();const bounds=await use(pump).boundingBox();assert.ok(bounds);
++  await page.mouse.move(bounds.x+bounds.width/2,bounds.y+bounds.height/2);await page.mouse.down();
++ }
+  current=refill;
+  if(typedMode){
+   await typed.fill("0"+refill.upc);assert.equal(await use(pump).count(),0);assert.deepEqual([direct,variants],[8+extraReads,8+extraReads]);
+  }else await pick("mixed-sixteen-glass-set-code.jpg",synthetic(strip("0"+refill.upc)),"image/jpeg","Change barcode photo");
+  await scan.press("Enter");await use(refill).waitFor();
+  assert.equal(await use(pump).count(),0);await noWrites();assert.deepEqual([direct,variants],[10+extraReads,10+extraReads]);
+- await use(refill).press("Enter");await text("Home · Filled from the product").waitFor();await text(stackable.name+(thermos?" · "+refill.name+" (barcode)":"")+" · Change").waitFor();
++ if(contactTrial){
++  // The first receipt's physically held contact must not accept the second
++  // exact barcode after replacement, even if the browser dispatches a delayed
++  // compatibility click at the newly rendered control.
++  await page.mouse.move(1,1);await page.mouse.up();
++  const cancelled=await use(refill).evaluate(node=>!node.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,detail:1})));
++  assert.equal(cancelled,true,"retired barcode choice contact must not acquire replacement receipt");
++  await noWrites();assert.equal(await button("Change selected product").count(),0);
++ }
++ if(contactTrial&&!typedMode)await use(refill).click();else await use(refill).press("Enter");await text("Home · Filled from the product").waitFor();await text(stackable.name+(thermos?" · "+refill.name+" (barcode)":"")+" · Change").waitFor();
+  await text("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();assert.equal(await caption.inputValue(),captionText);assert.equal(await brandInput.inputValue(),brand.name);assert.equal(await page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}).inputValue(),"");assert.deepEqual([storage,posts,moderation],[0,0,0]);
+  if(sourceJourney){
+   assert.equal(await link.inputValue(),"");
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 9df6efb172163f75623aaad8e7107e1d27e13f7d..bb0cfcf45d69f3cfac9d8be23c31b9a7c9d378a5 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -148,6 +148,8 @@ const baseSuites = Object.freeze({
+   realWebLocalReviewedElectronicsBarcodeOff:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-electronics-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebLocalReviewedPersonalCareBarcode:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-personal-care",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebLocalReviewedPersonalCareBarcodeOff:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-personal-care-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  thermosFoodStorageCodeContactPhotoCreatorViewer:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-home-food-storage",PENCHANT_SMOKE_BARCODE_CHOICE_CONTACT:"1",PENCHANT_SMOKE_THERMOS_COLOR_BARCODE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_PACKAGE_SOURCE_JOURNEY:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-food-storage-code-source",PENCHANT_SMOKE_THERMOS_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitThermosBrandBoundCodeContactTypedCreatorViewer:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TYPED_BARCODE:"on",PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-home-drinkware",PENCHANT_SMOKE_BARCODE_CHOICE_CONTACT:"1",PENCHANT_SMOKE_THERMOS_COLOR_BARCODE:"1",PENCHANT_SMOKE_BRAND_BOUND_BARCODE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_PACKAGE_SOURCE_JOURNEY:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-brand-bound-code-source",PENCHANT_SMOKE_THERMOS_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   thermosFoodStorageCodePhotoCreatorViewer:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-home-food-storage",PENCHANT_SMOKE_THERMOS_COLOR_BARCODE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_PACKAGE_SOURCE_JOURNEY:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-food-storage-code-source",PENCHANT_SMOKE_THERMOS_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitThermosFoodStorageCodeTypedCreatorViewer:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TYPED_BARCODE:"on",PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-home-food-storage",PENCHANT_SMOKE_THERMOS_COLOR_BARCODE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_PACKAGE_SOURCE_JOURNEY:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"thermos-food-storage-code-source",PENCHANT_SMOKE_THERMOS_OFFICIAL_SOURCE:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebThermosFoodStorageCodeOff:{PENCHANT_SMOKE_TYPED_BARCODE:"on",PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-home-food-storage-off",PENCHANT_SMOKE_THERMOS_COLOR_BARCODE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-assess-private-pilot-evidence.mjs b/scripts/test-assess-private-pilot-evidence.mjs
+index c72a24592e00c2bdf1dd507abf524ed7c682040a..70e1aab6373b56dac775f5e6d5f1c128fd578816 100644
+--- a/scripts/test-assess-private-pilot-evidence.mjs
++++ b/scripts/test-assess-private-pilot-evidence.mjs
+@@ -1942,9 +1942,9 @@ test("Thermos optional references require all eight exact source journeys plus s
+  const only=assessPrivatePilotEvidence({...options,browserFiles:[browser(suites)]});assert.equal(only.browserGate.passed,true);assert.equal(only.state,"review-blocked");assert.equal(only.deploymentAuthorized,false);
+ });
+ 
+-test("Thermos exact color-code private review has ten browser cases and separate metadata/device evidence",()=>{
++test("Thermos exact color-code private review has eleven browser cases and separate metadata/device evidence",()=>{
+  const options={...opts,platform:"web",profiles:["thermosColorBarcodeCreatorViewer"]};const r=assessPrivatePilotEvidence(options);
+- const names=["thermosColorCodePhotoCreatorViewer","webkitThermosColorCodeTypedCreatorViewer","realWebThermosColorCodeOff","webkitThermosColorCodeOff","thermosBrandBoundCodePhotoCreatorViewer","webkitThermosBrandBoundCodeTypedCreatorViewer","thermosBottleCodePhotoCreatorViewer","webkitThermosBottleCodeTypedCreatorViewer","realWebThermosBottleCodeOff","webkitThermosBottleCodeOff"];
++ const names=["thermosColorCodePhotoCreatorViewer","webkitThermosColorCodeTypedCreatorViewer","realWebThermosColorCodeOff","webkitThermosColorCodeOff","thermosBrandBoundCodePhotoCreatorViewer","webkitThermosBrandBoundCodeTypedCreatorViewer","thermosBottleCodePhotoCreatorViewer","webkitThermosBottleCodeTypedCreatorViewer","realWebThermosBottleCodeOff","webkitThermosBottleCodeOff","webkitThermosBrandBoundCodeContactTypedCreatorViewer"];
+  assert.deepEqual(new Set(r.next.browserSuites),new Set(names));
+  for(const meta of ["retail_barcode_catalog_index_verified","retail_barcode_variant_indexes_verified","thermos_parents_present","creator_product_label_metadata_ready"])assert.ok(r.next.metadata.includes(meta),meta);
+  for(const flag of ["LOCAL_REVIEWED_HOME_DRINKWARE_BARCODE","THERMOS_OFFICIAL_SOURCE_REVIEW","LOCAL_TYPED_BARCODE_REVIEW","INDEXED_VARIANT_BARCODE"])assert.ok(r.plan.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_"+flag),flag);
+@@ -1955,6 +1955,6 @@ test("Thermos exact color-code private review has ten browser cases and separate
+ 
+ test("Thermos Food Storage is an independent web-only evidence profile",()=>{
+  const options={...opts,platform:"web",profiles:["thermosFoodStorageBarcodeCreatorViewer"]};
+- const pending=assessPrivatePilotEvidence(options);assert.deepEqual(pending.next.browserSuites,["thermosFoodStorageCodePhotoCreatorViewer","webkitThermosFoodStorageCodeTypedCreatorViewer","realWebThermosFoodStorageCodeOff","webkitThermosFoodStorageCodeOff"]);
++ const pending=assessPrivatePilotEvidence(options);assert.deepEqual(pending.next.browserSuites,["thermosFoodStorageCodePhotoCreatorViewer","webkitThermosFoodStorageCodeTypedCreatorViewer","realWebThermosFoodStorageCodeOff","webkitThermosFoodStorageCodeOff","thermosFoodStorageCodeContactPhotoCreatorViewer"]);
+  const local=assessPrivatePilotEvidence({...options,browserFiles:[browser(pending.next.browserSuites)]});assert.equal(local.state,"review-blocked");assert.equal(local.deploymentAuthorized,false);assert.ok(local.next.physicalDevice.includes("physicalThermosFoodStorageOff"));
+ });
+diff --git a/scripts/test-barcode-review-receipt.mjs b/scripts/test-barcode-review-receipt.mjs
+index d1828311bc4da507ad7f60bee8920ee9602d52c3..d9d20c66cdb25c65425976eada95fa7aed6b095e 100644
+--- a/scripts/test-barcode-review-receipt.mjs
++++ b/scripts/test-barcode-review-receipt.mjs
+@@ -25,3 +25,18 @@ test("cancellation, invalid authentication and background retire queued presses"
+  fence.show(scope,receipt,false);assert.equal(fence.claim(scope,receipt),false);
+  fence.show(scope,undefined,true);assert.equal(fence.claim(scope,receipt),false);
+ });
++
++// The final receipt alone is insufficient: a physical contact on an old
++// option must not acquire a new receipt by delayed compatibility activation.
++test("barcode receipt and choice contact both have to be current",async()=>{
++ const {createOptionalCatalogChoiceContact}=await import("../lib/optionalCatalogChoiceContact.ts");
++ const fence=createBarcodeReviewReceiptFence(),contact=createOptionalCatalogChoiceContact();
++ const scope={},old={},replacement={},oldChoice={},newChoice={};
++ fence.show(scope,old,true);contact.show(oldChoice,true);assert.equal(contact.begin(oldChoice),true);
++ fence.retire();contact.retire(oldChoice);fence.show(scope,replacement,true);contact.show(newChoice,true);
++ const accept=(r,c,kind)=>contact.claim(c,kind)&&fence.claim(scope,r);
++ assert.equal(accept(replacement,newChoice,"web-physical"),false);
++ assert.equal(accept(replacement,newChoice,"native"),false);
++ assert.equal(accept(replacement,newChoice,"keyboard"),true);assert.equal(accept(replacement,newChoice,"keyboard"),false);
++ const third={},thirdChoice={};fence.show(scope,third,true);contact.show(thirdChoice,true);assert.equal(contact.begin(thirdChoice),true);assert.equal(accept(third,thirdChoice,"web-physical"),true);
++});
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index 7f5cf2bbbbe949614394d3ec9141ad1a7665f8b6..140cfcb9e40dc052b09ab02f028ff0f851be42fe 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1799,3 +1799,11 @@ test("independent Food Storage exact code suites preserve explicit local gate an
+   assert.equal(e.PENCHANT_SMOKE_HOME_PACKAGE_SOURCE_JOURNEY,name.endsWith("Off")?undefined:"1");
+  }
+ });
++
++test("current exact barcode receipt contact fixtures isolate actual scan and typed same-maker paths",()=>{
++ for(const name of ["thermosFoodStorageCodeContactPhotoCreatorViewer","webkitThermosBrandBoundCodeContactTypedCreatorViewer"]){
++  const e=environmentForCheck({EXPO_PUBLIC_SUPABASE_URL:"hosted",PENCHANT_SMOKE_BARCODE_CHOICE_CONTACT:"hostile"},name);assert.equal(e.EXPO_PUBLIC_SUPABASE_URL,undefined);assert.equal(e.PENCHANT_SMOKE_BARCODE_CHOICE_CONTACT,"1");
++  assert.equal(e.PENCHANT_SMOKE_WEB_RETAIL_BARCODE,name.startsWith("webkit")?"variant-home-drinkware":"variant-home-food-storage");
++  assert.equal(e.PENCHANT_SMOKE_TYPED_BARCODE,name.startsWith("webkit")?"on":undefined);
++ }
++});
