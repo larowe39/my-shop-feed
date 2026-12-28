@@ -22,23 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Integrated camera model crop and original photo Chromium
+          - group: PENN typed parent creator and returning viewer Chromium
             engine: chromium
             mode: app
-            suites: "studioLocalWebLabelCropModelReview"
-          - group: Automatic cold returning Red Bull creator and viewer Chromium
-            engine: chromium
-            mode: app
-            suites: "coldAccountRedBullCreatorViewer"
-          - group: Retired printed maker decisions after credential refresh WebKit
+            suites: "pennSpinningReelCreatorViewer"
+          - group: Okuma typed parent creator and returning viewer WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitThermosFoodStoragePrintedChoiceRetiredCredential"
-          - group: Retired maker and product decisions after photo replacement Chromium
-            engine: chromium
-            mode: app
-            suites: "thermosDrinkwarePrintedChoiceRetiredPhoto studioLocalWebLabelProductChoiceRetirement"
-          - group: Integrated paired native current upload consumption
+            suites: "webkitOkumaSpinningReelCreatorViewer"
+          - group: Exact typed spinning reel recognition discovery and disposable metadata policies
+            engine: none
+            mode: policy
+            suites: ""
+          - group: Paired native current creator discovery and catalog sources
             engine: none
             mode: native
             suites: ""
@@ -50,11 +46,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 382 exact pinned synthetic source verifications
+      - name: Replay 383 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 d0ae805663f672b32c09f5bd2e0f198cd0426f92f6d1421b883949704087a08c --count 382
+          python3 bbt-ci/replay/replay.py --sha256 9901586fcfeb81b45d7449d8d7aaad8dc65d1b8ae645c9de61f0f15e2b695667 --count 383
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -75,7 +71,7 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-web-crop-frame-contact.mjs scripts/test-web-crop-button-contact.mjs scripts/test-bounded-fixture-signal.mjs scripts/test-local-web-label-crop.mjs scripts/test-pilot-regressions.mjs scripts/test-local-recognition-choice-contact.mjs scripts/test-assess-private-pilot-evidence.mjs
+          node --test scripts/test-reviewed-penn-okuma-spinning-reel-catalog.mjs scripts/test-staging-penn-okuma-spinning-reel-readiness.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-reviewed-catalog-baseline.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
@@ -199,9 +195,12 @@ jobs:
           EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW: "1"
           EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY: "1"
           EXPO_PUBLIC_PENCHANT_PHOTO_PRODUCT_LABEL: "1"
+          EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FISHING_BROWSE: "1"
+          EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL: "1"
+          EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL: "1"
           EXPO_PUBLIC_PENCHANT_THERMOS_OFFICIAL_SOURCE_REVIEW: "1"
           EXPO_PUBLIC_PENCHANT_DURALEX_OFFICIAL_SOURCE_REVIEW: "1"
           EXPO_PUBLIC_PENCHANT_BUCK_MASON_OFFICIAL_SOURCE_REVIEW: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture --ios-vision-catalog-fixture --weak-reviewed-maker-guidance-fixture "app/(tabs)/upload.tsx" components/TaggedUploadFields.tsx lib/localKnownPrintedBrand.ts lib/uploadCatalog.ts lib/optionalCatalogChoiceContact.ts lib/barcodeReferenceCapture.ts
+          node scripts/check-native-pilot.mjs "app/(tabs)/upload.tsx" components/TaggedUploadFields.tsx lib/uploadCatalog.ts lib/creatorTaggedFitnessBrowse.ts

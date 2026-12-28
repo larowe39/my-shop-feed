@@ -1,0 +1,98 @@
+{
+  "sourceCommit": "5e7ebf5323d607d350d253e027363f97a6f24567",
+  "baseSource": "03f1575dc479b3c1b7d711733fe2cb15f8bf4d90",
+  "baseOverlaySha256": "7c3bbe6608829e755ae08d2af819700202443e8b6b125860e14d5e5e54d21058",
+  "patchSha256": "0d30444cdd33e0103cb4ae3e79045080181856c49149c4d79099b743c410406a",
+  "files": [
+    {
+      "path": "catalog-data/outdoors/okuma.json",
+      "beforeSha256": null,
+      "afterSha256": "284fd54cf28dad86a513c1443f5771fad424814ef5638d99450595d3129ce1ee"
+    },
+    {
+      "path": "catalog-data/outdoors/penn.json",
+      "beforeSha256": null,
+      "afterSha256": "dba67e9b0305b0d2ef817b79fd271de5aa045519424f1c1e887e791650d4067b"
+    },
+    {
+      "path": "docs/reviewed-penn-okuma-spinning-reel-parents.md",
+      "beforeSha256": null,
+      "afterSha256": "32e3923738b04fee4af40419ae2a6dfe2068e8e66cf0a11c4fc9164671aa668c"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "e713a9b41e16373afc8ab84b5d83af8b3fac16cbc471ff2221c041a340e427fe",
+      "afterSha256": "a804465bc311c83be8fd2808781913e3ae5aae1ba1b04a0b3a5977fcb24418cb"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "4588f20e26c67eab801a5c59f5bba756bfafd7edaf63b96f103a8b8c69decd8f",
+      "afterSha256": "28a55a97d45ec88e6e7d118880a7dce5379994837dc9e8e6c82ae9942a40bf3d"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "c0feba638e27c04e5fa9df4d0cc47b6e2d1b7661c3dfd2f36f73c6b2eec634a0",
+      "afterSha256": "2b22cc2437fa97d5d9c513c28ee9d64af72ede04338f0dcbdee36d8b10a47e7c"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "b49aee262b32f441f2479704f76e43a0f57f95b3c2e281c25e264f3e766fb4a5",
+      "afterSha256": "8ccf927e0ae0f5f41808fb44a9155ba8e9cdccc109345c2baf70251041dfb902"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "437cf46b8fa499e516a85e5cb1456a7d9fb0c861c73d7f3cdd968d70b3b1ba0a",
+      "afterSha256": "71654f3e2db3e427f278ae39b8b2350941f380be4adb1699557950507edee8c4"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "1d910f1e1f203097f0bf425fdc6b1172c403e948d1b06cce2ea6da3e5c59f9f1",
+      "afterSha256": "a60d82b41398813b171dc6bc2245dc97a7d1b903f0addcfd01b0984866fd2a41"
+    },
+    {
+      "path": "scripts/staging-penn-okuma-spinning-reel-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "5a2a4f9cd95c08e23eff54e3f394b868e4ff4c11143b683683fd6ca8a48ae804"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "aa698629bab70f91b0920a47177eec3b13ee7b6b4beb105c0822787efe2826e2",
+      "afterSha256": "8b50585f83157f55149bbd9d5ffb820376325c59d9ff40c0edbd4648e016e8a3"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "64ccfb9eee6af9c55f34f8e854f18ee2e7a89625f0edb106e814685d9c2ce393",
+      "afterSha256": "6dcd75f3fb17fcce19d04d12008a418165f94363c731cc1d94516a37c8b88d15"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "3a3f60b64dc144a43476fe078b1fc1a5aa6161552eb48febf05f30a1dc377dbc",
+      "afterSha256": "3d9f16c2669fe99a98d79e71c663aab1c3cef5dcf7ec33826081d40f8bce18be"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "87b43337683f1c23a0e38f7bdf437483b50551a282ade98ff9e072abe067db25",
+      "afterSha256": "5c3250defc2a3b83a320f5ead0c04d809c399c53016786ea85a3aff8d7b9fb59"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "9b2f30bc8417a7847c78841052bc99587da9b42c94f09823ddb5e9544cf9718d",
+      "afterSha256": "ec21d2b767dac6fe1ce5725b871cbbd1246f5e0d38d2bcc58a2bea3ef6ebe493"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "ccc455899bfa8f92dfa55c1f6a182ffe66716d862de1ec4d1a8447b2e32ba799",
+      "afterSha256": "9fb79536a8e64dcb7689bf99e40121dc4566f1d85f04a59422f46dbcebf63f60"
+    },
+    {
+      "path": "scripts/test-reviewed-penn-okuma-spinning-reel-catalog.mjs",
+      "beforeSha256": null,
+      "afterSha256": "15c616ff38f230cb0cca14cf0cb618931fae08fb8a54ffeb67cfff3d3bd0cd2a"
+    },
+    {
+      "path": "scripts/test-staging-penn-okuma-spinning-reel-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "97969f800980a3ea72bd33c0b3d626343ace1c91c4e3df1d2a56eedab28b6c35"
+    }
+  ]
+}

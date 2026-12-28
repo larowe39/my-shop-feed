@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 383,
+    "name": "Exact PENN and Okuma typed spinning reel parents",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/penn-okuma-spinning-reel-typed\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"6b070df9913b1a6d06dfe7eba012945837b601cdce10339ca6072206f2013f83\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"5e7ebf5323d607d350d253e027363f97a6f24567\" and m[\"baseSource\"]==\"03f1575dc479b3c1b7d711733fe2cb15f8bf4d90\"\nassert m[\"baseOverlaySha256\"]==\"7c3bbe6608829e755ae08d2af819700202443e8b6b125860e14d5e5e54d21058\"\nassert len(m[\"files\"])==18 and sha(patch)==m[\"patchSha256\"]==\"0d30444cdd33e0103cb4ae3e79045080181856c49149c4d79099b743c410406a\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact Exact PENN and Okuma typed spinning reel parents overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "a3253b1eb8c81fedfc09d17662aa97be71c5adbc3c80cba0b8d4fd4f921d9dbb"
+  }
+]
