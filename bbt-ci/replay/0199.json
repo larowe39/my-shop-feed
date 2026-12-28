@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 362,
+    "name": "Verify aggregate exact reviewed code metadata worksheet",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/full-code-readiness\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"87f20a919db26c9fdd0838668358251fa7291574\" and m[\"baseSource\"]==\"136ef471daf6f2cb1f0140101406d26c4cb28fd2\"\nassert m[\"baseOverlaySha256\"]==\"5faf9d276e066fc771a975a1fe7256afb831055fa30391f432bceebbf2c8f9c9\"\nassert len(m[\"files\"])==5 and sha(patch)==m[\"patchSha256\"]==\"727f35ddfb6bf74be02fcda8df4b7a0e53b50093c326fd01f60b0c8f0803fbfb\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact aggregate exact reviewed code metadata worksheet overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "5987f97cbf9402685914a319a64a44d65d450f22502bc4aee1d0593b858f099e"
+  }
+]

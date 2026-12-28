@@ -1,0 +1,33 @@
+{
+  "sourceCommit": "87f20a919db26c9fdd0838668358251fa7291574",
+  "baseSource": "136ef471daf6f2cb1f0140101406d26c4cb28fd2",
+  "baseOverlaySha256": "5faf9d276e066fc771a975a1fe7256afb831055fa30391f432bceebbf2c8f9c9",
+  "patchSha256": "727f35ddfb6bf74be02fcda8df4b7a0e53b50093c326fd01f60b0c8f0803fbfb",
+  "files": [
+    {
+      "path": "docs/reviewed-full-code-readiness.md",
+      "beforeSha256": null,
+      "afterSha256": "88733bbe04693685f5caa306e76e6a4d3ffc6c2949da7352db614246b53bc19c"
+    },
+    {
+      "path": "scripts/build-reviewed-full-code-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "a8d27504a5231b78c28f5da8b5793c2f6d01d408f901e4f3321f0c80415989e9"
+    },
+    {
+      "path": "scripts/staging/read-reviewed-full-code-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "04682547162162cb04ac60827a397cd034c2adca9aa56eb6ed33119282c78375"
+    },
+    {
+      "path": "scripts/summarize-reviewed-full-code-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "17974f7a42481a6669fb5d53bfe8d52edb39f409f0fffaa7f6605d91769c32f3"
+    },
+    {
+      "path": "scripts/test-reviewed-full-code-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "938387705cdb1c154e36890a148808fcdf45f85e7291c7fbce7d96efb06150b6"
+    }
+  ]
+}

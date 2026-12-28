@@ -1,0 +1,567 @@
+diff --git a/docs/reviewed-full-code-readiness.md b/docs/reviewed-full-code-readiness.md
+new file mode 100644
+index 00000000..968f4ed0
+--- /dev/null
++++ b/docs/reviewed-full-code-readiness.md
+@@ -0,0 +1,41 @@
++# Optional exact-code metadata phase for the private operator
++
++This source-only worksheet addresses the difference between
++**checked-in reviewed barcode metadata** and exact matches available in
++a separately authorized Staging catalog. It is not a migration, import,
++permission change, publish, physical scan or approval to run a live check.
++
++1. Reproduce the worksheet locally:
++   `node scripts/build-reviewed-full-code-readiness.mjs --check`.
++   It contains 217 reviewed public code identities across six cohorts
++   (136 parents). Its projection digest binds the exact maker, name,
++   category, model, status and package/variant identity.
++2. Only after the operator has separately approved designated Staging
++   metadata access and verified the core schema and indexed-code readiness
++   (including the parent and variant code indexes), run the generated
++   `scripts/staging/read-reviewed-full-code-readiness.sql` in that
++   Staging SQL editor. Never run it in production. This query is read-only,
++   capped at four rows per expected code per index lane, with a statement
++   timeout. It reads only public canonical product metadata; no posts,
++   profiles, images, storage objects, credentials or private feedback.
++3. Retain the single aggregate JSON result privately. Interpret it with
++   `cmd /d /c "node scripts/summarize-reviewed-full-code-readiness.mjs < exact-code-receipt.json"`.
++   The interpreter accepts only the exact projection and six coherent
++   outcome-count groups; it rejects mismatched or partial receipts and
++   any assertion of device verification or deployment approval.
++4. Investigate missing or mismatched public catalog metadata separately.
++   Exact direct codes must identify the reviewed parent; exact variant
++   codes must identify the reviewed package, not a direct parent claim
++   or a neighboring variant. Ambiguity, absent schema, invalid receipt
++   and query timeout are not a reason to widen permissions or assume a
++   product is absent. The aggregate output contains only cohort names and
++   counts, no raw code, product slug, database ID, user record or photo.
++5. Even an all-exact report does not establish authorized app requests,
++   upload, image recognition, Creator acceptance or phone functionality.
++   Those are explicit independent tests using a disposable account and
++   a permitted synthetic test image.
++
++The checked-in test runs exclusively against a disposable in-memory schema
++and fabricated metadata mutations. It proves coherent aggregate outcomes for
++all 217 expected identities and separation of missing/mismatched/ambiguous/
++wrong-unit claims. No hosted query has been executed.
+diff --git a/scripts/build-reviewed-full-code-readiness.mjs b/scripts/build-reviewed-full-code-readiness.mjs
+new file mode 100644
+index 00000000..3e9a6cc2
+--- /dev/null
++++ b/scripts/build-reviewed-full-code-readiness.mjs
+@@ -0,0 +1,125 @@
++// Source-only aggregate read-only worksheet generator. All expected public
++// product/code metadata comes from the reviewed checked-in roster, never a
++// provider, database or private user data.
++import {readFileSync,writeFileSync} from "node:fs";
++import {fileURLToPath,pathToFileURL} from "node:url";
++import {resolve} from "node:path";
++import {createHash} from "node:crypto";
++import loader from "./lib/catalogDataLoader.js";
++import {catalogTradeItemForms} from "../lib/catalogTradeItemCode.ts";
++import {normalizeCatalogText} from "../lib/catalogMatching.ts";
++import {auditPhotoBarcodeCoverage} from "./audit-photo-barcode-coverage.mjs";
++import {generateReviewedFoodBarcodeStarter} from "./sync-reviewed-food-barcode-starter.mjs";
++import {generateReviewedWorkshopBarcodeStarter} from "./sync-reviewed-workshop-barcode-starter.mjs";
++import {generateReviewedElectronicsBarcodeStarter} from "./sync-reviewed-electronics-barcode-starter.mjs";
++import {generateReviewedPersonalCareBarcodeStarter} from "./sync-reviewed-personal-care-barcode-starter.mjs";
++import {generateReviewedOutdoorDrinkwareBarcodeStarter} from "./sync-reviewed-outdoor-drinkware-barcode-starter.mjs";
++import {generateReviewedHomeDrinkwareBarcodeStarter} from "./sync-reviewed-home-drinkware-barcode-starter.mjs";
++const target=new URL("./staging/read-reviewed-full-code-readiness.sql",import.meta.url);
++const cohorts=["Food","Workshop","Electronics","PersonalCare","OutdoorDrinkware","HomeDrinkware"];
++const generators={Food:generateReviewedFoodBarcodeStarter,Workshop:generateReviewedWorkshopBarcodeStarter,Electronics:generateReviewedElectronicsBarcodeStarter,PersonalCare:generateReviewedPersonalCareBarcodeStarter,OutdoorDrinkware:generateReviewedOutdoorDrinkwareBarcodeStarter,HomeDrinkware:generateReviewedHomeDrinkwareBarcodeStarter};
++const quote=v=>v===null?"null::text":"'"+v.replaceAll("'","''")+"'::text";
++const canonical=v=>typeof v==="string"?catalogTradeItemForms(v).find(x=>x.length===14):null;
++export function fullReviewedCodeRows(){
++ const baseline=JSON.parse(readFileSync(new URL("./fixtures/reviewed-catalog-baseline.json",import.meta.url),"utf8"));
++ const source=loader.loadAndValidateCatalogData(fileURLToPath(new URL("../catalog-data",import.meta.url)),normalizeCatalogText);
++ if(source.errors.length)throw Error("Unreviewed catalog source");
++ const audit=auditPhotoBarcodeCoverage(source.products),{scope,...counts}=audit;
++ if(JSON.stringify(counts)!==JSON.stringify(baseline.barcodeCoverage)||source.fileCount!==baseline.manifest.files)throw Error("Reviewed code coverage mismatch");
++ const indexed=new Map();
++ for(const p of source.products)for(const x of [p,...p.variants??[]])for(const v of [x.upc,x.gtin]){
++  const code=canonical(v);if(!code)continue;
++  const keys=indexed.get(code)??new Set();keys.add(p.slug);indexed.set(code,keys);
++ }
++ const rows=[],seen=new Set();
++ for(const cohort of cohorts){
++  const roster=JSON.parse(readFileSync(new URL("../lib/uploadReviewed"+cohort+"BarcodeCatalog.json",import.meta.url),"utf8"));
++  const reviewed=baseline.localReviewed.byCohort.find(x=>x.cohort===cohort);
++  if(!reviewed||JSON.stringify(roster)!==JSON.stringify(generators[cohort]())||roster.length!==reviewed.codes||
++   new Set(roster.map(r=>r.brand+"/"+r.product)).size!==reviewed.parents||
++   createHash("sha256").update(JSON.stringify(roster)).digest("hex")!==reviewed.sha256)throw Error("Reviewed code cohort differs");
++  for(const row of roster){
++   const p=source.products.find(p=>p.slug===row.product&&p.brandSlug===row.brand),b=source.brands.find(b=>b.slug===row.brand);
++   if(!p||!b||seen.has(row.code)||canonical(row.code)!==row.code||indexed.get(row.code)?.size!==1||!indexed.get(row.code)?.has(p.slug))throw Error("Unreviewed code identity");
++   const matches=[...[p].filter(x=>[x.gtin,x.upc].some(v=>canonical(v)===row.code)).map(()=>null),
++    ...(p.variants??[]).filter(x=>[x.gtin,x.upc].some(v=>canonical(v)===row.code))];
++   if(matches.length!==1)throw Error("Unreviewed code unit");
++   const variant=matches[0];seen.add(row.code);
++   rows.push({cohort,brand:b.slug,brandName:b.name,product:p.slug,name:p.name,model:p.modelNumber??null,category:p.category,status:p.status??"active",variant:variant?.slug??null,variantName:variant?.name??null,forms:catalogTradeItemForms(row.code)});
++  }
++ }
++ if(rows.length!==baseline.localReviewed.codes||rows.length<1||rows.length>1000)throw Error("Reviewed code count differs");
++ return rows;
++}
++export function buildFullReviewedCodeReadiness(rows){
++ if(!Array.isArray(rows)||!rows.length||rows.length>1000)throw Error("Invalid reviewed code projection");
++ const sha=createHash("sha256").update(JSON.stringify(rows)).digest("hex");
++ const values=rows.map((r,i)=>" ("+[(i+1)+"::integer",...["cohort","brand","brandName","product","name","model","category","status","variant","variantName"].map(k=>quote(r[k])),"array["+r.forms.map(quote).join(",")+"]::text[]"].join(",")+")").join(",\n");
++ return `-- Exact reviewed public catalog code projection SHA-256: ${sha}
++-- Read-only designated Staging SQL editor only after separate approval.
++-- Returns aggregate counts by fixed cohort and outcome; no raw code, ID,
++-- account, photo, listing, user records or private feedback are returned.
++begin transaction read only;
++set local statement_timeout='12s';
++set local search_path=pg_catalog,public;
++with expected(n,cohort,brand_slug,brand_name,product_slug,product_name,model_number,category,status,variant_slug,variant_name,forms) as (
++ values
++${values}
++), resolved as (
++ select e.*,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug) as parent_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++   join public.catalog_subcategories s on s.id=p.subcategory_id join public.catalog_categories c on c.id=s.category_id
++   where p.slug=e.product_slug and p.name=e.product_name and p.model_number is not distinct from e.model_number
++    and p.status=e.status and b.slug=e.brand_slug and b.name=e.brand_name and c.slug=e.category) as exact_parent_count,
++  (select count(*) from public.catalog_product_variants v join public.catalog_products p on p.id=v.product_id
++   where p.slug=e.product_slug and v.slug=e.variant_slug and v.name=e.variant_name) as exact_variant_count
++ from expected e
++), hits as (
++ select e.n,'parent-upc'::text lane,p.id parent_id,null::uuid variant_id from expected e cross join lateral(select id from public.catalog_products where upc=any(e.forms) order by id limit 4) p
++ union all select e.n,'parent-gtin',p.id,null::uuid from expected e cross join lateral(select id from public.catalog_products where gtin=any(e.forms) order by id limit 4) p
++ union all select e.n,'variant-upc',v.product_id,v.id from expected e cross join lateral(select id,product_id from public.catalog_product_variants where upc=any(e.forms) order by id limit 4) v
++ union all select e.n,'variant-gtin',v.product_id,v.id from expected e cross join lateral(select id,product_id from public.catalog_product_variants where gtin=any(e.forms) order by id limit 4) v
++), audit as (
++ select e.cohort,case
++  when e.parent_count=0 then 'missing-parent'
++  when e.parent_count<>1 then 'ambiguous-parent'
++  when e.exact_parent_count<>1 then 'parent-metadata-mismatch'
++  when exists(select 1 from hits h where h.n=e.n group by lane having count(*)>=4)
++   or (select count(distinct parent_id) from hits h where h.n=e.n)>1
++   or (select count(distinct variant_id) from hits h where h.n=e.n)>1 then 'ambiguous-indexed-code'
++  when not exists(select 1 from hits h where h.n=e.n) then 'no-indexed-code'
++  when exists(select 1 from hits h left join public.catalog_products p on p.id=h.parent_id
++    where h.n=e.n and p.slug is distinct from e.product_slug) then 'code-linked-elsewhere'
++  when e.variant_slug is null and exists(select 1 from hits h where h.n=e.n and h.variant_id is not null) then 'variant-specific-claim'
++  when e.variant_slug is null then 'exact-direct-parent'
++  when e.exact_variant_count<>1 then 'variant-metadata-mismatch'
++  when exists(select 1 from hits h where h.n=e.n and h.variant_id is null) then 'unexpected-direct-claim'
++  when exists(select 1 from hits h left join public.catalog_product_variants v on v.id=h.variant_id
++    where h.n=e.n and (v.slug is distinct from e.variant_slug or v.name is distinct from e.variant_name)) then 'different-variant-claim'
++  else 'exact-variant'
++ end outcome from resolved e
++), grouped as (
++ select cohort,outcome,count(*) n from audit group by cohort,outcome
++), by_cohort as (
++ select cohort,sum(n) expected_count,sum(n) filter(where outcome in ('exact-direct-parent','exact-variant')) exact_count,
++  jsonb_object_agg(outcome,n) outcome_counts from grouped group by cohort
++)
++select jsonb_build_object('schema','penchant-reviewed-full-code-metadata-v1','projection_sha256','${sha}',
++ 'expected_count',count(*),'exact_count',count(*) filter(where outcome in ('exact-direct-parent','exact-variant')),
++ 'all_exact',count(*)=${rows.length} and bool_and(outcome in ('exact-direct-parent','exact-variant')),
++ 'cohorts',(select jsonb_agg(jsonb_build_object('cohort',cohort,'expected_count',expected_count,'exact_count',coalesce(exact_count,0),'outcome_counts',outcome_counts) order by cohort) from by_cohort),
++ 'project_verified',false,'functional_match_verified',false,'account_authorization_verified',false,
++ 'physical_device_tested',false,'apply_approved',false) as reviewed_full_code_metadata from audit;
++rollback;
++`;
++}
++if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
++ try{
++  if(process.argv.length!==3||!["--check","--write"].includes(process.argv[2]))throw Error("Choose --check or --write");
++  const rows=fullReviewedCodeRows(),sql=buildFullReviewedCodeReadiness(rows);
++  if(process.argv[2]==="--write")writeFileSync(target,sql);
++  else if(readFileSync(target,"utf8")!==sql)throw Error("Reviewed worksheet changed");
++  console.log("Verified "+rows.length+" public reviewed code identities; aggregate read-only worksheet, no SQL executed.");
++ }catch{console.error("Reviewed full code worksheet refused. No SQL executed.");process.exitCode=1;}
++}
+diff --git a/scripts/staging/read-reviewed-full-code-readiness.sql b/scripts/staging/read-reviewed-full-code-readiness.sql
+new file mode 100644
+index 00000000..cd04235a
+--- /dev/null
++++ b/scripts/staging/read-reviewed-full-code-readiness.sql
+@@ -0,0 +1,273 @@
++-- Exact reviewed public catalog code projection SHA-256: a207ea82636f9afbf08e471fc28fd5707441adf8482f6690159e6c8dc4a3e5ff
++-- Read-only designated Staging SQL editor only after separate approval.
++-- Returns aggregate counts by fixed cohort and outcome; no raw code, ID,
++-- account, photo, listing, user records or private feedback are returned.
++begin transaction read only;
++set local statement_timeout='12s';
++set local search_path=pg_catalog,public;
++with expected(n,cohort,brand_slug,brand_name,product_slug,product_name,model_number,category,status,variant_slug,variant_name,forms) as (
++ values
++ (1::integer,'Food'::text,'pepsi'::text,'Pepsi'::text,'pepsi-original'::text,'Pepsi'::text,null::text,'food-drink'::text,'active'::text,'20-fl-oz-bottle'::text,'20 fl oz · single bottle'::text,array['00012000001291'::text,'012000001291'::text,'0012000001291'::text]::text[]),
++ (2::integer,'Food'::text,'starbucks'::text,'Starbucks'::text,'starbucks-frappuccino-coffee'::text,'Starbucks Frappuccino Coffee'::text,null::text,'food-drink'::text,'active'::text,'13-7-fl-oz-bottle'::text,'13.7 fl oz · single bottle'::text,array['00012000001802'::text,'012000001802'::text,'0012000001802'::text]::text[]),
++ (3::integer,'Food'::text,'starbucks'::text,'Starbucks'::text,'starbucks-frappuccino-mocha'::text,'Starbucks Frappuccino Mocha'::text,null::text,'food-drink'::text,'active'::text,'13-7-fl-oz-bottle'::text,'13.7 fl oz · single bottle'::text,array['00012000004520'::text,'012000004520'::text,'0012000004520'::text]::text[]),
++ (4::integer,'Food'::text,'pepsi'::text,'Pepsi'::text,'pepsi-wild-cherry'::text,'Pepsi Wild Cherry'::text,null::text,'food-drink'::text,'active'::text,'20-fl-oz-bottle'::text,'20 fl oz · single bottle'::text,array['00012000005596'::text,'012000005596'::text,'0012000005596'::text]::text[]),
++ (5::integer,'Food'::text,'starbucks'::text,'Starbucks'::text,'starbucks-frappuccino-caramel'::text,'Starbucks Frappuccino Caramel'::text,null::text,'food-drink'::text,'active'::text,'13-7-fl-oz-bottle'::text,'13.7 fl oz · single bottle'::text,array['00012000016721'::text,'012000016721'::text,'0012000016721'::text]::text[]),
++ (6::integer,'Food'::text,'pepsi'::text,'Pepsi'::text,'pepsi-zero-sugar'::text,'Pepsi Zero Sugar'::text,null::text,'food-drink'::text,'active'::text,'12-pack-12-fl-oz'::text,'12-pack · 12 fl oz per can'::text,array['00012000018794'::text,'012000018794'::text,'0012000018794'::text]::text[]),
++ (7::integer,'Food'::text,'pepsi'::text,'Pepsi'::text,'pepsi-zero-sugar'::text,'Pepsi Zero Sugar'::text,null::text,'food-drink'::text,'active'::text,'20-fl-oz-bottle'::text,'20 fl oz · single bottle'::text,array['00012000018800'::text,'012000018800'::text,'0012000018800'::text]::text[]),
++ (8::integer,'Food'::text,'starbucks'::text,'Starbucks'::text,'starbucks-frappuccino-mocha'::text,'Starbucks Frappuccino Mocha'::text,null::text,'food-drink'::text,'active'::text,'4-pack-9-5-fl-oz'::text,'4-pack · 9.5 fl oz per bottle'::text,array['00012000100925'::text,'012000100925'::text,'0012000100925'::text]::text[]),
++ (9::integer,'Food'::text,'starbucks'::text,'Starbucks'::text,'starbucks-frappuccino-vanilla'::text,'Starbucks Frappuccino Vanilla'::text,null::text,'food-drink'::text,'active'::text,'4-pack-9-5-fl-oz'::text,'4-pack · 9.5 fl oz per bottle'::text,array['00012000101144'::text,'012000101144'::text,'0012000101144'::text]::text[]),
++ (10::integer,'Food'::text,'starbucks'::text,'Starbucks'::text,'starbucks-frappuccino-coffee'::text,'Starbucks Frappuccino Coffee'::text,null::text,'food-drink'::text,'active'::text,'4-pack-9-5-fl-oz'::text,'4-pack · 9.5 fl oz per bottle'::text,array['00012000101519'::text,'012000101519'::text,'0012000101519'::text]::text[]),
++ (11::integer,'Food'::text,'starbucks'::text,'Starbucks'::text,'starbucks-frappuccino-caramel'::text,'Starbucks Frappuccino Caramel'::text,null::text,'food-drink'::text,'active'::text,'4-pack-9-5-fl-oz'::text,'4-pack · 9.5 fl oz per bottle'::text,array['00012000103681'::text,'012000103681'::text,'0012000103681'::text]::text[]),
++ (12::integer,'Food'::text,'pepsi'::text,'Pepsi'::text,'pepsi-zero-sugar-wild-cherry'::text,'Pepsi Zero Sugar Wild Cherry'::text,null::text,'food-drink'::text,'active'::text,'20-fl-oz-bottle'::text,'20 fl oz · single bottle'::text,array['00012000170751'::text,'012000170751'::text,'0012000170751'::text]::text[]),
++ (13::integer,'Food'::text,'pepsi'::text,'Pepsi'::text,'pepsi-zero-sugar-wild-cherry'::text,'Pepsi Zero Sugar Wild Cherry'::text,null::text,'food-drink'::text,'active'::text,'12-pack-12-fl-oz'::text,'12-pack · 12 fl oz per can'::text,array['00012000170775'::text,'012000170775'::text,'0012000170775'::text]::text[]),
++ (14::integer,'Food'::text,'pepsi'::text,'Pepsi'::text,'diet-pepsi'::text,'Diet Pepsi'::text,null::text,'food-drink'::text,'active'::text,'20-fl-oz-bottle'::text,'20 fl oz · single bottle'::text,array['00012000171741'::text,'012000171741'::text,'0012000171741'::text]::text[]),
++ (15::integer,'Food'::text,'pepsi'::text,'Pepsi'::text,'diet-pepsi'::text,'Diet Pepsi'::text,null::text,'food-drink'::text,'active'::text,'12-pack-12-fl-oz'::text,'12-pack · 12 fl oz per can'::text,array['00012000171864'::text,'012000171864'::text,'0012000171864'::text]::text[]),
++ (16::integer,'Food'::text,'pepsi'::text,'Pepsi'::text,'pepsi-original'::text,'Pepsi'::text,null::text,'food-drink'::text,'active'::text,'12-pack-12-fl-oz'::text,'12-pack · 12 fl oz per can'::text,array['00012000809941'::text,'012000809941'::text,'0012000809941'::text]::text[]),
++ (17::integer,'Food'::text,'pepsi'::text,'Pepsi'::text,'pepsi-wild-cherry'::text,'Pepsi Wild Cherry'::text,null::text,'food-drink'::text,'active'::text,'12-pack-12-fl-oz'::text,'12-pack · 12 fl oz per can'::text,array['00012000809996'::text,'012000809996'::text,'0012000809996'::text]::text[]),
++ (18::integer,'Food'::text,'starbucks'::text,'Starbucks'::text,'starbucks-frappuccino-vanilla'::text,'Starbucks Frappuccino Vanilla'::text,null::text,'food-drink'::text,'active'::text,'13-7-fl-oz-bottle'::text,'13.7 fl oz · single bottle'::text,array['00012000813313'::text,'012000813313'::text,'0012000813313'::text]::text[]),
++ (19::integer,'Food'::text,'lacroix'::text,'LaCroix'::text,'lacroix-tangerine'::text,'LaCroix Tangerine Sparkling Water'::text,null::text,'food-drink'::text,'active'::text,'8-pack-12-fl-oz'::text,'8-pack · 12 fl oz per can'::text,array['00012993221058'::text,'012993221058'::text,'0012993221058'::text]::text[]),
++ (20::integer,'Food'::text,'lacroix'::text,'LaCroix'::text,'lacroix-key-lime'::text,'LaCroix Key Lime Sparkling Water'::text,null::text,'food-drink'::text,'active'::text,'8-pack-12-fl-oz'::text,'8-pack · 12 fl oz per can'::text,array['00012993221089'::text,'012993221089'::text,'0012993221089'::text]::text[]),
++ (21::integer,'Food'::text,'lacroix'::text,'LaCroix'::text,'lacroix-sunshine'::text,'LaCroix Sunshine Sparkling Water'::text,null::text,'food-drink'::text,'active'::text,'8-pack-12-fl-oz'::text,'8-pack · 12 fl oz per can'::text,array['00012993221164'::text,'012993221164'::text,'0012993221164'::text]::text[]),
++ (22::integer,'Food'::text,'lacroix'::text,'LaCroix'::text,'lacroix-pamplemousse'::text,'LaCroix Pamplemousse (Grapefruit) Sparkling Water'::text,null::text,'food-drink'::text,'active'::text,'8-pack-12-fl-oz'::text,'8-pack · 12 fl oz per can'::text,array['00012993221201'::text,'012993221201'::text,'0012993221201'::text]::text[]),
++ (23::integer,'Food'::text,'lacroix'::text,'LaCroix'::text,'lacroix-lime'::text,'LaCroix Lime Sparkling Water'::text,null::text,'food-drink'::text,'active'::text,'8-pack-12-fl-oz'::text,'8-pack · 12 fl oz per can'::text,array['00012993221256'::text,'012993221256'::text,'0012993221256'::text]::text[]),
++ (24::integer,'Food'::text,'lacroix'::text,'LaCroix'::text,'lacroix-orange'::text,'LaCroix Orange Sparkling Water'::text,null::text,'food-drink'::text,'active'::text,'8-pack-12-fl-oz'::text,'8-pack · 12 fl oz per can'::text,array['00012993221294'::text,'012993221294'::text,'0012993221294'::text]::text[]),
++ (25::integer,'Food'::text,'lacroix'::text,'LaCroix'::text,'lacroix-lemon'::text,'LaCroix Lemon Sparkling Water'::text,null::text,'food-drink'::text,'active'::text,'8-pack-12-fl-oz'::text,'8-pack · 12 fl oz per can'::text,array['00012993221300'::text,'012993221300'::text,'0012993221300'::text]::text[]),
++ (26::integer,'Food'::text,'lacroix'::text,'LaCroix'::text,'lacroix-pure'::text,'LaCroix Pure Sparkling Water'::text,null::text,'food-drink'::text,'active'::text,'8-pack-12-fl-oz'::text,'8-pack · 12 fl oz per can'::text,array['00012993221331'::text,'012993221331'::text,'0012993221331'::text]::text[]),
++ (27::integer,'Food'::text,'lays'::text,'Lay''s'::text,'lays-classic'::text,'Lay''s Classic Potato Chips'::text,null::text,'food-drink'::text,'active'::text,'8-oz'::text,'8 oz · single bag'::text,array['00028400199148'::text,'028400199148'::text,'0028400199148'::text]::text[]),
++ (28::integer,'Food'::text,'lays'::text,'Lay''s'::text,'lays-sour-cream-onion'::text,'Lay''s Sour Cream & Onion Potato Chips'::text,null::text,'food-drink'::text,'active'::text,'7-75-oz'::text,'7.75 oz · single bag'::text,array['00028400199636'::text,'028400199636'::text,'0028400199636'::text]::text[]),
++ (29::integer,'Food'::text,'doritos'::text,'Doritos'::text,'doritos-cool-ranch'::text,'Doritos Cool Ranch Tortilla Chips'::text,null::text,'food-drink'::text,'active'::text,'9-25-oz'::text,'9.25 oz · single bag'::text,array['00028400516310'::text,'028400516310'::text,'0028400516310'::text]::text[]),
++ (30::integer,'Food'::text,'doritos'::text,'Doritos'::text,'doritos-nacho-cheese'::text,'Doritos Nacho Cheese Tortilla Chips'::text,null::text,'food-drink'::text,'active'::text,'9-25-oz'::text,'9.25 oz · single bag'::text,array['00028400516464'::text,'028400516464'::text,'0028400516464'::text]::text[]),
++ (31::integer,'Food'::text,'doritos'::text,'Doritos'::text,'doritos-spicy-sweet-chili'::text,'Doritos Spicy Sweet Chili Tortilla Chips'::text,null::text,'food-drink'::text,'active'::text,'9-25-oz'::text,'9.25 oz · single bag'::text,array['00028400516679'::text,'028400516679'::text,'0028400516679'::text]::text[]),
++ (32::integer,'Food'::text,'cheetos'::text,'Cheetos'::text,'cheetos-crunchy-cheese'::text,'Cheetos Crunchy Cheese Flavored Snacks'::text,null::text,'food-drink'::text,'active'::text,'8-5-oz'::text,'8.5 oz · single bag'::text,array['00028400589864'::text,'028400589864'::text,'0028400589864'::text]::text[]),
++ (33::integer,'Food'::text,'cheetos'::text,'Cheetos'::text,'cheetos-crunchy-flamin-hot'::text,'Cheetos Crunchy Flamin'' Hot Cheese Flavored Snacks'::text,null::text,'food-drink'::text,'active'::text,'8-5-oz'::text,'8.5 oz · single bag'::text,array['00028400589895'::text,'028400589895'::text,'0028400589895'::text]::text[]),
++ (34::integer,'Food'::text,'cheetos'::text,'Cheetos'::text,'cheetos-puffs-cheese'::text,'Cheetos Puffs Cheese Flavored Snacks'::text,null::text,'food-drink'::text,'active'::text,'8-oz'::text,'8 oz · single bag'::text,array['00028400596688'::text,'028400596688'::text,'0028400596688'::text]::text[]),
++ (35::integer,'Food'::text,'lays'::text,'Lay''s'::text,'lays-all-dressed'::text,'Lay''s All Dressed Potato Chips'::text,null::text,'food-drink'::text,'active'::text,'7-75-oz'::text,'7.75 oz · single bag'::text,array['00028400759014'::text,'028400759014'::text,'0028400759014'::text]::text[]),
++ (36::integer,'Food'::text,'stok'::text,'STōK'::text,'stok-extra-bold'::text,'STōK Extra Bold Black Cold Brew Coffee'::text,null::text,'food-drink'::text,'active'::text,'48-fl-oz-bottle'::text,'48 fl oz · single bottle'::text,array['00036632072627'::text,'036632072627'::text,'0036632072627'::text]::text[]),
++ (37::integer,'Food'::text,'stok'::text,'STōK'::text,'stok-bright-mellow'::text,'STōK Bright & Mellow Black Cold Brew Coffee'::text,null::text,'food-drink'::text,'active'::text,'48-fl-oz-bottle'::text,'48 fl oz · single bottle'::text,array['00036632076182'::text,'036632076182'::text,'0036632076182'::text]::text[]),
++ (38::integer,'Food'::text,'stok'::text,'STōK'::text,'stok-espresso-blend'::text,'STōK Espresso Blend Black Cold Brew Coffee'::text,null::text,'food-drink'::text,'active'::text,'48-fl-oz-bottle'::text,'48 fl oz · single bottle'::text,array['00036632078070'::text,'036632078070'::text,'0036632078070'::text]::text[]),
++ (39::integer,'Food'::text,'pringles'::text,'Pringles'::text,'pringles-original'::text,'Pringles Original Potato Crisps'::text,null::text,'food-drink'::text,'active'::text,'5-2-oz'::text,'5.2 oz · single can'::text,array['00038000138416'::text,'038000138416'::text,'0038000138416'::text]::text[]),
++ (40::integer,'Food'::text,'pringles'::text,'Pringles'::text,'pringles-sour-cream-onion'::text,'Pringles Sour Cream & Onion Potato Crisps'::text,null::text,'food-drink'::text,'active'::text,'5-5-oz'::text,'5.5 oz · single can'::text,array['00038000138430'::text,'038000138430'::text,'0038000138430'::text]::text[]),
++ (41::integer,'Food'::text,'pringles'::text,'Pringles'::text,'pringles-cheddar-cheese'::text,'Pringles Cheddar Cheese Potato Crisps'::text,null::text,'food-drink'::text,'active'::text,'5-5-oz'::text,'5.5 oz · single can'::text,array['00038000138577'::text,'038000138577'::text,'0038000138577'::text]::text[]),
++ (42::integer,'Food'::text,'stok'::text,'STōK'::text,'stok-unsweet'::text,'STōK Un-Sweet Black Cold Brew Coffee'::text,null::text,'food-drink'::text,'active'::text,'48-fl-oz-bottle'::text,'48 fl oz · single bottle'::text,array['00041271027730'::text,'041271027730'::text,'0041271027730'::text]::text[]),
++ (43::integer,'Food'::text,'stok'::text,'STōK'::text,'stok-not-too-sweet'::text,'STōK Not Too Sweet Black Cold Brew Coffee'::text,null::text,'food-drink'::text,'active'::text,'48-fl-oz-bottle'::text,'48 fl oz · single bottle'::text,array['00041271027747'::text,'041271027747'::text,'0041271027747'::text]::text[]),
++ (44::integer,'Food'::text,'coca-cola'::text,'Coca-Cola'::text,'coca-cola-original'::text,'Coca-Cola Original'::text,null::text,'food-drink'::text,'active'::text,'20-fl-oz-bottle'::text,'20 fl oz · single bottle'::text,array['00049000000443'::text,'049000000443'::text,'0049000000443'::text]::text[]),
++ (45::integer,'Food'::text,'diet-coke'::text,'Diet Coke'::text,'diet-coke-original'::text,'Diet Coke'::text,null::text,'food-drink'::text,'active'::text,'20-fl-oz-bottle'::text,'20 fl oz · single bottle'::text,array['00049000000450'::text,'049000000450'::text,'0049000000450'::text]::text[]),
++ (46::integer,'Food'::text,'sprite'::text,'Sprite'::text,'sprite-original'::text,'Sprite Original'::text,null::text,'food-drink'::text,'active'::text,'20-fl-oz-bottle'::text,'20 fl oz · single bottle'::text,array['00049000007640'::text,'049000007640'::text,'0049000007640'::text]::text[]),
++ (47::integer,'Food'::text,'powerade'::text,'POWERADE'::text,'powerade-mountain-berry-blast'::text,'POWERADE Mountain Berry Blast'::text,null::text,'food-drink'::text,'active'::text,'20-fl-oz-bottle'::text,'20 fl oz · single bottle'::text,array['00049000007909'::text,'049000007909'::text,'0049000007909'::text]::text[]),
++ (48::integer,'Food'::text,'coca-cola'::text,'Coca-Cola'::text,'coca-cola-cherry'::text,'Coca-Cola Cherry'::text,null::text,'food-drink'::text,'active'::text,'20-fl-oz-bottle'::text,'20 fl oz · single bottle'::text,array['00049000018011'::text,'049000018011'::text,'0049000018011'::text]::text[]),
++ (49::integer,'Food'::text,'coca-cola'::text,'Coca-Cola'::text,'coca-cola-original'::text,'Coca-Cola Original'::text,null::text,'food-drink'::text,'active'::text,'12-pack-12-fl-oz'::text,'12-pack · 12 fl oz per can'::text,array['00049000028904'::text,'049000028904'::text,'0049000028904'::text]::text[]),
++ (50::integer,'Food'::text,'diet-coke'::text,'Diet Coke'::text,'diet-coke-original'::text,'Diet Coke'::text,null::text,'food-drink'::text,'active'::text,'12-pack-12-fl-oz'::text,'12-pack · 12 fl oz per can'::text,array['00049000028911'::text,'049000028911'::text,'0049000028911'::text]::text[]),
++ (51::integer,'Food'::text,'sprite'::text,'Sprite'::text,'sprite-original'::text,'Sprite Original'::text,null::text,'food-drink'::text,'active'::text,'12-pack-12-fl-oz'::text,'12-pack · 12 fl oz per can'::text,array['00049000028928'::text,'049000028928'::text,'0049000028928'::text]::text[]),
++ (52::integer,'Food'::text,'coca-cola'::text,'Coca-Cola'::text,'coca-cola-cherry'::text,'Coca-Cola Cherry'::text,null::text,'food-drink'::text,'active'::text,'12-pack-12-fl-oz'::text,'12-pack · 12 fl oz per can'::text,array['00049000031034'::text,'049000031034'::text,'0049000031034'::text]::text[]),
++ (53::integer,'Food'::text,'sprite'::text,'Sprite'::text,'sprite-zero-sugar'::text,'Sprite Zero Sugar'::text,null::text,'food-drink'::text,'active'::text,'12-pack-12-fl-oz'::text,'12-pack · 12 fl oz per can'::text,array['00049000037111'::text,'049000037111'::text,'0049000037111'::text]::text[]),
++ (54::integer,'Food'::text,'sprite'::text,'Sprite'::text,'sprite-zero-sugar'::text,'Sprite Zero Sugar'::text,null::text,'food-drink'::text,'active'::text,'20-fl-oz-bottle'::text,'20 fl oz · single bottle'::text,array['00049000037197'::text,'049000037197'::text,'0049000037197'::text]::text[]),
++ (55::integer,'Food'::text,'sprite'::text,'Sprite'::text,'sprite-zero-sugar'::text,'Sprite Zero Sugar'::text,null::text,'food-drink'::text,'active'::text,'2-l-bottle'::text,'2 L · single bottle'::text,array['00049000037241'::text,'049000037241'::text,'0049000037241'::text]::text[]),
++ (56::integer,'Food'::text,'coca-cola'::text,'Coca-Cola'::text,'coca-cola-zero-sugar'::text,'Coca-Cola Zero Sugar'::text,null::text,'food-drink'::text,'active'::text,'20-fl-oz-bottle'::text,'20 fl oz · single bottle'::text,array['00049000040869'::text,'049000040869'::text,'0049000040869'::text]::text[]),
++ (57::integer,'Food'::text,'coca-cola'::text,'Coca-Cola'::text,'coca-cola-zero-sugar'::text,'Coca-Cola Zero Sugar'::text,null::text,'food-drink'::text,'active'::text,'12-pack-12-fl-oz'::text,'12-pack · 12 fl oz per can'::text,array['00049000042559'::text,'049000042559'::text,'0049000042559'::text]::text[]),
++ (58::integer,'Food'::text,'coca-cola'::text,'Coca-Cola'::text,'coca-cola-cherry-zero-sugar'::text,'Coca-Cola Cherry Zero Sugar'::text,null::text,'food-drink'::text,'active'::text,'12-pack-12-fl-oz'::text,'12-pack · 12 fl oz per can'::text,array['00049000047516'::text,'049000047516'::text,'0049000047516'::text]::text[]),
++ (59::integer,'Food'::text,'coca-cola'::text,'Coca-Cola'::text,'coca-cola-cherry-zero-sugar'::text,'Coca-Cola Cherry Zero Sugar'::text,null::text,'food-drink'::text,'active'::text,'20-fl-oz-bottle'::text,'20 fl oz · single bottle'::text,array['00049000047547'::text,'049000047547'::text,'0049000047547'::text]::text[]),
++ (60::integer,'Food'::text,'powerade'::text,'POWERADE'::text,'powerade-zero-mixed-berry'::text,'POWERADE Zero Mixed Berry'::text,null::text,'food-drink'::text,'active'::text,'8-pack-20-fl-oz'::text,'8-pack · 20 fl oz per bottle'::text,array['00049000050752'::text,'049000050752'::text,'0049000050752'::text]::text[]),
++ (61::integer,'Food'::text,'powerade'::text,'POWERADE'::text,'powerade-fruit-punch'::text,'POWERADE Fruit Punch'::text,null::text,'food-drink'::text,'active'::text,'20-fl-oz-bottle'::text,'20 fl oz · single bottle'::text,array['00049000069198'::text,'049000069198'::text,'0049000069198'::text]::text[]),
++ (62::integer,'Food'::text,'diet-coke'::text,'Diet Coke'::text,'diet-cherry-coke'::text,'Diet Cherry Coke'::text,null::text,'food-drink'::text,'active'::text,'12-pack-12-fl-oz'::text,'12-pack · 12 fl oz per can'::text,array['00049000075458'::text,'049000075458'::text,'0049000075458'::text]::text[]),
++ (63::integer,'Food'::text,'gatorade'::text,'Gatorade'::text,'gatorade-zero-glacier-freeze'::text,'Gatorade Zero Glacier Freeze'::text,null::text,'food-drink'::text,'active'::text,'20-fl-oz-bottle'::text,'20 fl oz · single bottle'::text,array['00052000043549'::text,'052000043549'::text,'0052000043549'::text]::text[]),
++ (64::integer,'Food'::text,'gatorade'::text,'Gatorade'::text,'gatorade-thirst-quencher-lemon-lime'::text,'Gatorade Thirst Quencher Lemon-Lime'::text,null::text,'food-drink'::text,'active'::text,'12-pack-12-fl-oz'::text,'12-pack · 12 fl oz per bottle'::text,array['00052000121780'::text,'052000121780'::text,'0052000121780'::text]::text[]),
++ (65::integer,'Food'::text,'gatorade'::text,'Gatorade'::text,'gatorade-thirst-quencher-fruit-punch'::text,'Gatorade Thirst Quencher Fruit Punch'::text,null::text,'food-drink'::text,'active'::text,'12-pack-12-fl-oz'::text,'12-pack · 12 fl oz per bottle'::text,array['00052000121964'::text,'052000121964'::text,'0052000121964'::text]::text[]),
++ (66::integer,'Food'::text,'gatorade'::text,'Gatorade'::text,'gatorade-thirst-quencher-fruit-punch'::text,'Gatorade Thirst Quencher Fruit Punch'::text,null::text,'food-drink'::text,'active'::text,'28-fl-oz-bottle'::text,'28 fl oz · single bottle'::text,array['00052000135138'::text,'052000135138'::text,'0052000135138'::text]::text[]),
++ (67::integer,'Food'::text,'gatorade'::text,'Gatorade'::text,'gatorade-thirst-quencher-orange'::text,'Gatorade Thirst Quencher Orange'::text,null::text,'food-drink'::text,'active'::text,'28-fl-oz-bottle'::text,'28 fl oz · single bottle'::text,array['00052000135145'::text,'052000135145'::text,'0052000135145'::text]::text[]),
++ (68::integer,'Food'::text,'gatorade'::text,'Gatorade'::text,'gatorade-thirst-quencher-lemon-lime'::text,'Gatorade Thirst Quencher Lemon-Lime'::text,null::text,'food-drink'::text,'active'::text,'28-fl-oz-bottle'::text,'28 fl oz · single bottle'::text,array['00052000135152'::text,'052000135152'::text,'0052000135152'::text]::text[]),
++ (69::integer,'Food'::text,'gatorade'::text,'Gatorade'::text,'gatorade-thirst-quencher-cool-blue'::text,'Gatorade Thirst Quencher Cool Blue'::text,null::text,'food-drink'::text,'active'::text,'28-fl-oz-bottle'::text,'28 fl oz · single bottle'::text,array['00052000135176'::text,'052000135176'::text,'0052000135176'::text]::text[]),
++ (70::integer,'Food'::text,'gatorade'::text,'Gatorade'::text,'gatorade-thirst-quencher-glacier-freeze'::text,'Gatorade Thirst Quencher Glacier Freeze'::text,null::text,'food-drink'::text,'active'::text,'28-fl-oz-bottle'::text,'28 fl oz · single bottle'::text,array['00052000135190'::text,'052000135190'::text,'0052000135190'::text]::text[]),
++ (71::integer,'Food'::text,'gatorade'::text,'Gatorade'::text,'gatorade-thirst-quencher-lemon-lime'::text,'Gatorade Thirst Quencher Lemon-Lime'::text,null::text,'food-drink'::text,'active'::text,'8-pack-20-fl-oz'::text,'8-pack · 20 fl oz per bottle'::text,array['00052000208054'::text,'052000208054'::text,'0052000208054'::text]::text[]),
++ (72::integer,'Food'::text,'gatorade'::text,'Gatorade'::text,'gatorade-thirst-quencher-fruit-punch'::text,'Gatorade Thirst Quencher Fruit Punch'::text,null::text,'food-drink'::text,'active'::text,'8-pack-20-fl-oz'::text,'8-pack · 20 fl oz per bottle'::text,array['00052000208061'::text,'052000208061'::text,'0052000208061'::text]::text[]),
++ (73::integer,'Food'::text,'gatorade'::text,'Gatorade'::text,'gatorade-thirst-quencher-glacier-freeze'::text,'Gatorade Thirst Quencher Glacier Freeze'::text,null::text,'food-drink'::text,'active'::text,'8-pack-20-fl-oz'::text,'8-pack · 20 fl oz per bottle'::text,array['00052000208085'::text,'052000208085'::text,'0052000208085'::text]::text[]),
++ (74::integer,'Food'::text,'gatorade'::text,'Gatorade'::text,'gatorade-thirst-quencher-cool-blue'::text,'Gatorade Thirst Quencher Cool Blue'::text,null::text,'food-drink'::text,'active'::text,'8-pack-20-fl-oz'::text,'8-pack · 20 fl oz per bottle'::text,array['00052000208443'::text,'052000208443'::text,'0052000208443'::text]::text[]),
++ (75::integer,'Food'::text,'gatorade'::text,'Gatorade'::text,'gatorade-thirst-quencher-cool-blue'::text,'Gatorade Thirst Quencher Cool Blue'::text,null::text,'food-drink'::text,'active'::text,'20-fl-oz-bottle'::text,'20 fl oz · single bottle'::text,array['00052000324815'::text,'052000324815'::text,'0052000324815'::text]::text[]),
++ (76::integer,'Food'::text,'gatorade'::text,'Gatorade'::text,'gatorade-thirst-quencher-glacier-freeze'::text,'Gatorade Thirst Quencher Glacier Freeze'::text,null::text,'food-drink'::text,'active'::text,'20-fl-oz-bottle'::text,'20 fl oz · single bottle'::text,array['00052000324860'::text,'052000324860'::text,'0052000324860'::text]::text[]),
++ (77::integer,'Food'::text,'gatorade'::text,'Gatorade'::text,'gatorade-thirst-quencher-fruit-punch'::text,'Gatorade Thirst Quencher Fruit Punch'::text,null::text,'food-drink'::text,'active'::text,'20-fl-oz-bottle'::text,'20 fl oz · single bottle'::text,array['00052000328660'::text,'052000328660'::text,'0052000328660'::text]::text[]),
++ (78::integer,'Food'::text,'gatorade'::text,'Gatorade'::text,'gatorade-thirst-quencher-orange'::text,'Gatorade Thirst Quencher Orange'::text,null::text,'food-drink'::text,'active'::text,'20-fl-oz-bottle'::text,'20 fl oz · single bottle'::text,array['00052000328677'::text,'052000328677'::text,'0052000328677'::text]::text[]),
++ (79::integer,'Food'::text,'gatorade'::text,'Gatorade'::text,'gatorade-thirst-quencher-lemon-lime'::text,'Gatorade Thirst Quencher Lemon-Lime'::text,null::text,'food-drink'::text,'active'::text,'20-fl-oz-bottle'::text,'20 fl oz · single bottle'::text,array['00052000328684'::text,'052000328684'::text,'0052000328684'::text]::text[]),
++ (80::integer,'Food'::text,'monster-energy'::text,'Monster Energy'::text,'monster-energy-zero-sugar'::text,'Monster Energy Zero Sugar'::text,null::text,'food-drink'::text,'active'::text,'16-fl-oz'::text,'16 fl oz · single can'::text,array['00070847000037'::text,'070847000037'::text,'0070847000037'::text]::text[]),
++ (81::integer,'Food'::text,'monster-energy'::text,'Monster Energy'::text,'monster-energy-zero-sugar'::text,'Monster Energy Zero Sugar'::text,null::text,'food-drink'::text,'active'::text,'4-pack-16-fl-oz'::text,'4-pack · 16 fl oz per can'::text,array['00070847000051'::text,'070847000051'::text,'0070847000051'::text]::text[]),
++ (82::integer,'Food'::text,'monster-energy'::text,'Monster Energy'::text,'monster-ultra-zero-ultra'::text,'Monster Ultra Zero Ultra'::text,null::text,'food-drink'::text,'active'::text,'16-fl-oz'::text,'16 fl oz · single can'::text,array['00070847012474'::text,'070847012474'::text,'0070847012474'::text]::text[]),
++ (83::integer,'Food'::text,'monster-energy'::text,'Monster Energy'::text,'monster-ultra-zero-ultra'::text,'Monster Ultra Zero Ultra'::text,null::text,'food-drink'::text,'active'::text,'4-pack-16-fl-oz'::text,'4-pack · 16 fl oz per can'::text,array['00070847013242'::text,'070847013242'::text,'0070847013242'::text]::text[]),
++ (84::integer,'Food'::text,'monster-energy'::text,'Monster Energy'::text,'monster-energy-original-green'::text,'Monster Energy Original Green'::text,null::text,'food-drink'::text,'active'::text,'16-fl-oz'::text,'16 fl oz · single can'::text,array['00070847811169'::text,'070847811169'::text,'0070847811169'::text]::text[]),
++ (85::integer,'Food'::text,'monster-energy'::text,'Monster Energy'::text,'monster-energy-original-green'::text,'Monster Energy Original Green'::text,null::text,'food-drink'::text,'active'::text,'4-pack-16-fl-oz'::text,'4-pack · 16 fl oz per can'::text,array['00070847811176'::text,'070847811176'::text,'0070847811176'::text]::text[]),
++ (86::integer,'Food'::text,'dr-pepper'::text,'Dr Pepper'::text,'dr-pepper-zero-sugar'::text,'Dr Pepper Zero Sugar'::text,null::text,'food-drink'::text,'active'::text,'12-pack-12-fl-oz'::text,'12-pack · 12 fl oz per can'::text,array['00078000035261'::text,'078000035261'::text,'0078000035261'::text]::text[]),
++ (87::integer,'Food'::text,'dr-pepper'::text,'Dr Pepper'::text,'dr-pepper-zero-sugar'::text,'Dr Pepper Zero Sugar'::text,null::text,'food-drink'::text,'active'::text,'20-fl-oz-bottle'::text,'20 fl oz · single bottle'::text,array['00078000035308'::text,'078000035308'::text,'0078000035308'::text]::text[]),
++ (88::integer,'Food'::text,'dr-pepper'::text,'Dr Pepper'::text,'dr-pepper-original'::text,'Dr Pepper'::text,null::text,'food-drink'::text,'active'::text,'12-pack-12-fl-oz'::text,'12-pack · 12 fl oz per can'::text,array['00078000082166'::text,'078000082166'::text,'0078000082166'::text]::text[]),
++ (89::integer,'Food'::text,'dr-pepper'::text,'Dr Pepper'::text,'dr-pepper-original'::text,'Dr Pepper'::text,null::text,'food-drink'::text,'active'::text,'20-fl-oz-bottle'::text,'20 fl oz · single bottle'::text,array['00078000082401'::text,'078000082401'::text,'0078000082401'::text]::text[]),
++ (90::integer,'Food'::text,'dr-pepper'::text,'Dr Pepper'::text,'diet-dr-pepper'::text,'Diet Dr Pepper'::text,null::text,'food-drink'::text,'active'::text,'12-pack-12-fl-oz'::text,'12-pack · 12 fl oz per can'::text,array['00078000083163'::text,'078000083163'::text,'0078000083163'::text]::text[]),
++ (91::integer,'Food'::text,'dr-pepper'::text,'Dr Pepper'::text,'diet-dr-pepper'::text,'Diet Dr Pepper'::text,null::text,'food-drink'::text,'active'::text,'20-fl-oz-bottle'::text,'20 fl oz · single bottle'::text,array['00078000083408'::text,'078000083408'::text,'0078000083408'::text]::text[]),
++ (92::integer,'Food'::text,'dr-pepper'::text,'Dr Pepper'::text,'dr-pepper-cherry'::text,'Dr Pepper Cherry'::text,null::text,'food-drink'::text,'active'::text,'12-pack-12-fl-oz'::text,'12-pack · 12 fl oz per can'::text,array['00078000098167'::text,'078000098167'::text,'0078000098167'::text]::text[]),
++ (93::integer,'Food'::text,'red-bull'::text,'Red Bull'::text,'red-bull-amber-edition'::text,'Red Bull Amber Edition Strawberry Apricot'::text,null::text,'food-drink'::text,'active'::text,'8-4-fl-oz'::text,'8.4 fl oz · single can'::text,array['00611269001280'::text,'611269001280'::text,'0611269001280'::text]::text[]),
++ (94::integer,'Food'::text,'red-bull'::text,'Red Bull'::text,'red-bull-amber-edition'::text,'Red Bull Amber Edition Strawberry Apricot'::text,null::text,'food-drink'::text,'active'::text,'12-fl-oz'::text,'12 fl oz · single can'::text,array['00611269001303'::text,'611269001303'::text,'0611269001303'::text]::text[]),
++ (95::integer,'Food'::text,'red-bull'::text,'Red Bull'::text,'red-bull-amber-edition'::text,'Red Bull Amber Edition Strawberry Apricot'::text,null::text,'food-drink'::text,'active'::text,'12-fl-oz-4-pack'::text,'12 fl oz · 4-pack'::text,array['00611269001563'::text,'611269001563'::text,'0611269001563'::text]::text[]),
++ (96::integer,'Food'::text,'red-bull'::text,'Red Bull'::text,'red-bull-sea-blue-edition'::text,'Red Bull Sea Blue Edition Juneberry'::text,null::text,'food-drink'::text,'active'::text,'8-4-fl-oz'::text,'8.4 fl oz · single can'::text,array['00611269001624'::text,'611269001624'::text,'0611269001624'::text]::text[]),
++ (97::integer,'Food'::text,'red-bull'::text,'Red Bull'::text,'red-bull-sea-blue-edition'::text,'Red Bull Sea Blue Edition Juneberry'::text,null::text,'food-drink'::text,'active'::text,'12-fl-oz'::text,'12 fl oz · single can'::text,array['00611269001648'::text,'611269001648'::text,'0611269001648'::text]::text[]),
++ (98::integer,'Food'::text,'red-bull'::text,'Red Bull'::text,'red-bull-sea-blue-edition'::text,'Red Bull Sea Blue Edition Juneberry'::text,null::text,'food-drink'::text,'active'::text,'8-4-fl-oz-4-pack'::text,'8.4 fl oz · 4-pack'::text,array['00611269001662'::text,'611269001662'::text,'0611269001662'::text]::text[]),
++ (99::integer,'Food'::text,'red-bull'::text,'Red Bull'::text,'red-bull-sea-blue-edition-sugarfree'::text,'Red Bull Sea Blue Edition Sugarfree Juneberry'::text,null::text,'food-drink'::text,'active'::text,'8-4-fl-oz'::text,'8.4 fl oz · single can'::text,array['00611269002249'::text,'611269002249'::text,'0611269002249'::text]::text[]),
++ (100::integer,'Food'::text,'red-bull'::text,'Red Bull'::text,'red-bull-sea-blue-edition-sugarfree'::text,'Red Bull Sea Blue Edition Sugarfree Juneberry'::text,null::text,'food-drink'::text,'active'::text,'12-fl-oz'::text,'12 fl oz · single can'::text,array['00611269002263'::text,'611269002263'::text,'0611269002263'::text]::text[]),
++ (101::integer,'Food'::text,'red-bull'::text,'Red Bull'::text,'red-bull-sea-blue-edition-sugarfree'::text,'Red Bull Sea Blue Edition Sugarfree Juneberry'::text,null::text,'food-drink'::text,'active'::text,'8-4-fl-oz-4-pack'::text,'8.4 fl oz · 4-pack'::text,array['00611269002287'::text,'611269002287'::text,'0611269002287'::text]::text[]),
++ (102::integer,'Food'::text,'red-bull'::text,'Red Bull'::text,'red-bull-sea-blue-edition-sugarfree'::text,'Red Bull Sea Blue Edition Sugarfree Juneberry'::text,null::text,'food-drink'::text,'active'::text,'12-fl-oz-4-pack'::text,'12 fl oz · 4-pack'::text,array['00611269002300'::text,'611269002300'::text,'0611269002300'::text]::text[]),
++ (103::integer,'Food'::text,'red-bull'::text,'Red Bull'::text,'red-bull-zero'::text,'Red Bull Zero'::text,null::text,'food-drink'::text,'active'::text,'4-pack-12-fl-oz'::text,'4-pack · 12 fl oz per can'::text,array['00611269002423'::text,'611269002423'::text,'0611269002423'::text]::text[]),
++ (104::integer,'Food'::text,'red-bull'::text,'Red Bull'::text,'red-bull-yellow-edition'::text,'Red Bull Yellow Edition Tropical'::text,null::text,'food-drink'::text,'active'::text,'12-fl-oz-4-pack'::text,'12 fl oz · 4-pack'::text,array['00611269042450'::text,'611269042450'::text,'0611269042450'::text]::text[]),
++ (105::integer,'Food'::text,'red-bull'::text,'Red Bull'::text,'red-bull-sugarfree'::text,'Red Bull Sugarfree'::text,null::text,'food-drink'::text,'active'::text,'8-4-fl-oz'::text,'8.4 fl oz · single can'::text,array['00611269101713'::text,'611269101713'::text,'0611269101713'::text]::text[]),
++ (106::integer,'Food'::text,'red-bull'::text,'Red Bull'::text,'red-bull-yellow-edition'::text,'Red Bull Yellow Edition Tropical'::text,null::text,'food-drink'::text,'active'::text,'12-fl-oz'::text,'12 fl oz · single can'::text,array['00611269113570'::text,'611269113570'::text,'0611269113570'::text]::text[]),
++ (107::integer,'Food'::text,'red-bull'::text,'Red Bull'::text,'red-bull-sugarfree'::text,'Red Bull Sugarfree'::text,null::text,'food-drink'::text,'active'::text,'20-fl-oz'::text,'20 fl oz · single can'::text,array['00611269133455'::text,'611269133455'::text,'0611269133455'::text]::text[]),
++ (108::integer,'Food'::text,'red-bull'::text,'Red Bull'::text,'red-bull-yellow-edition'::text,'Red Bull Yellow Edition Tropical'::text,null::text,'food-drink'::text,'active'::text,'8-4-fl-oz'::text,'8.4 fl oz · single can'::text,array['00611269163452'::text,'611269163452'::text,'0611269163452'::text]::text[]),
++ (109::integer,'Food'::text,'red-bull'::text,'Red Bull'::text,'red-bull-red-edition'::text,'Red Bull Red Edition Watermelon'::text,null::text,'food-drink'::text,'active'::text,'8-4-fl-oz'::text,'8.4 fl oz · single can'::text,array['00611269331240'::text,'611269331240'::text,'0611269331240'::text]::text[]),
++ (110::integer,'Food'::text,'red-bull'::text,'Red Bull'::text,'red-bull-red-edition'::text,'Red Bull Red Edition Watermelon'::text,null::text,'food-drink'::text,'active'::text,'12-fl-oz'::text,'12 fl oz · single can'::text,array['00611269332827'::text,'611269332827'::text,'0611269332827'::text]::text[]),
++ (111::integer,'Food'::text,'red-bull'::text,'Red Bull'::text,'red-bull-red-edition'::text,'Red Bull Red Edition Watermelon'::text,null::text,'food-drink'::text,'active'::text,'8-4-fl-oz-4-pack'::text,'8.4 fl oz · 4-pack'::text,array['00611269333213'::text,'611269333213'::text,'0611269333213'::text]::text[]),
++ (112::integer,'Food'::text,'red-bull'::text,'Red Bull'::text,'red-bull-energy-drink'::text,'Red Bull Energy Drink'::text,null::text,'food-drink'::text,'active'::text,'12-pack-8-4-fl-oz'::text,'12-pack · 8.4 fl oz per can'::text,array['00611269426724'::text,'611269426724'::text,'0611269426724'::text]::text[]),
++ (113::integer,'Food'::text,'red-bull'::text,'Red Bull'::text,'red-bull-energy-drink'::text,'Red Bull Energy Drink'::text,null::text,'food-drink'::text,'active'::text,'16-fl-oz'::text,'16 fl oz · single can'::text,array['00611269546019'::text,'611269546019'::text,'0611269546019'::text]::text[]),
++ (114::integer,'Food'::text,'red-bull'::text,'Red Bull'::text,'red-bull-sugarfree'::text,'Red Bull Sugarfree'::text,null::text,'food-drink'::text,'active'::text,'16-fl-oz'::text,'16 fl oz · single can'::text,array['00611269546026'::text,'611269546026'::text,'0611269546026'::text]::text[]),
++ (115::integer,'Food'::text,'red-bull'::text,'Red Bull'::text,'red-bull-zero'::text,'Red Bull Zero'::text,null::text,'food-drink'::text,'active'::text,'8-4-fl-oz'::text,'8.4 fl oz · single can'::text,array['00611269623727'::text,'611269623727'::text,'0611269623727'::text]::text[]),
++ (116::integer,'Food'::text,'red-bull'::text,'Red Bull'::text,'red-bull-zero'::text,'Red Bull Zero'::text,null::text,'food-drink'::text,'active'::text,'12-fl-oz'::text,'12 fl oz · single can'::text,array['00611269623734'::text,'611269623734'::text,'0611269623734'::text]::text[]),
++ (117::integer,'Food'::text,'red-bull'::text,'Red Bull'::text,'red-bull-sugarfree'::text,'Red Bull Sugarfree'::text,null::text,'food-drink'::text,'active'::text,'12-fl-oz'::text,'12 fl oz · single can'::text,array['00611269716467'::text,'611269716467'::text,'0611269716467'::text]::text[]),
++ (118::integer,'Food'::text,'red-bull'::text,'Red Bull'::text,'red-bull-sugarfree'::text,'Red Bull Sugarfree'::text,null::text,'food-drink'::text,'active'::text,'12-pack-8-4-fl-oz'::text,'12-pack · 8.4 fl oz per can'::text,array['00611269733730'::text,'611269733730'::text,'0611269733730'::text]::text[]),
++ (119::integer,'Food'::text,'red-bull'::text,'Red Bull'::text,'red-bull-energy-drink'::text,'Red Bull Energy Drink'::text,null::text,'food-drink'::text,'active'::text,'12-fl-oz'::text,'12 fl oz · single can'::text,array['00611269818994'::text,'611269818994'::text,'0611269818994'::text]::text[]),
++ (120::integer,'Food'::text,'red-bull'::text,'Red Bull'::text,'red-bull-energy-drink'::text,'Red Bull Energy Drink'::text,null::text,'food-drink'::text,'active'::text,'8-4-fl-oz'::text,'8.4 fl oz · single can'::text,array['00611269991000'::text,'611269991000'::text,'0611269991000'::text]::text[]),
++ (121::integer,'Food'::text,'fever-tree'::text,'Fever-Tree'::text,'fever-tree-premium-club-soda'::text,'Fever-Tree Premium Club Soda'::text,null::text,'food-drink'::text,'active'::text,'8-pack-150-ml-cans'::text,'8-pack · 150 mL per can'::text,array['00812136030215'::text,'812136030215'::text,'0812136030215'::text]::text[]),
++ (122::integer,'Food'::text,'fever-tree'::text,'Fever-Tree'::text,'fever-tree-sparkling-pink-grapefruit'::text,'Fever-Tree Sparkling Pink Grapefruit'::text,null::text,'food-drink'::text,'active'::text,'4-pack-200-ml-bottles'::text,'4-pack · 200 mL per bottle'::text,array['00812136030277'::text,'812136030277'::text,'0812136030277'::text]::text[]),
++ (123::integer,'Food'::text,'liquid-death'::text,'Liquid Death'::text,'liquid-death-severed-lime'::text,'Liquid Death Severed Lime'::text,null::text,'food-drink'::text,'active'::text,'6-pack-12-fl-oz'::text,'6-pack · 12 fl oz per can'::text,array['00840442200411'::text,'840442200411'::text,'0840442200411'::text]::text[]),
++ (124::integer,'Food'::text,'liquid-death'::text,'Liquid Death'::text,'liquid-death-mountain-water-sparkling'::text,'Liquid Death Mountain Water (Sparkling)'::text,null::text,'food-drink'::text,'active'::text,'6-pack-12-fl-oz'::text,'6-pack · 12 fl oz per can'::text,array['00840442200503'::text,'840442200503'::text,'0840442200503'::text]::text[]),
++ (125::integer,'Food'::text,'liquid-death'::text,'Liquid Death'::text,'liquid-death-cherry-obituary'::text,'Liquid Death Cherry Obituary'::text,null::text,'food-drink'::text,'active'::text,'6-pack-12-fl-oz'::text,'6-pack · 12 fl oz per can'::text,array['00840442200534'::text,'840442200534'::text,'0840442200534'::text]::text[]),
++ (126::integer,'Food'::text,'liquid-death'::text,'Liquid Death'::text,'liquid-death-killer-cola'::text,'Liquid Death Killer Cola'::text,null::text,'food-drink'::text,'active'::text,'6-pack-12-fl-oz'::text,'6-pack · 12 fl oz per can'::text,array['00840442200558'::text,'840442200558'::text,'0840442200558'::text]::text[]),
++ (127::integer,'Food'::text,'liquid-death'::text,'Liquid Death'::text,'liquid-death-doctor-death'::text,'Liquid Death Doctor Death'::text,null::text,'food-drink'::text,'active'::text,'6-pack-12-fl-oz'::text,'6-pack · 12 fl oz per can'::text,array['00840442200565'::text,'840442200565'::text,'0840442200565'::text]::text[]),
++ (128::integer,'Food'::text,'liquid-death'::text,'Liquid Death'::text,'liquid-death-rootbeer-wrath'::text,'Liquid Death Rootbeer Wrath'::text,null::text,'food-drink'::text,'active'::text,'6-pack-12-fl-oz'::text,'6-pack · 12 fl oz per can'::text,array['00840442200572'::text,'840442200572'::text,'0840442200572'::text]::text[]),
++ (129::integer,'Food'::text,'liquid-death'::text,'Liquid Death'::text,'liquid-death-pina-killada'::text,'Liquid Death Piña Killada'::text,null::text,'food-drink'::text,'active'::text,'6-pack-12-fl-oz'::text,'6-pack · 12 fl oz per can'::text,array['00840442200640'::text,'840442200640'::text,'0840442200640'::text]::text[]),
++ (130::integer,'Food'::text,'liquid-death'::text,'Liquid Death'::text,'liquid-death-mountain-water-sparkling'::text,'Liquid Death Mountain Water (Sparkling)'::text,null::text,'food-drink'::text,'active'::text,'19-2-fl-oz-can'::text,'19.2 fl oz · single can'::text,array['00850031700185'::text,'850031700185'::text,'0850031700185'::text]::text[]),
++ (131::integer,'Food'::text,'celsius'::text,'CELSIUS'::text,'celsius-sparkling-orange'::text,'CELSIUS Sparkling Orange'::text,null::text,'food-drink'::text,'active'::text,'12-fl-oz'::text,'12 fl oz · single can'::text,array['00889392000313'::text,'889392000313'::text,'0889392000313'::text]::text[]),
++ (132::integer,'Food'::text,'celsius'::text,'CELSIUS'::text,'celsius-sparkling-orange'::text,'CELSIUS Sparkling Orange'::text,null::text,'food-drink'::text,'active'::text,'4-pack-12-fl-oz'::text,'4-pack · 12 fl oz per can'::text,array['00889392000412'::text,'889392000412'::text,'0889392000412'::text]::text[]),
++ (133::integer,'Food'::text,'fever-tree'::text,'Fever-Tree'::text,'fever-tree-premium-tonic-water'::text,'Fever-Tree Premium Tonic Water'::text,null::text,'food-drink'::text,'active'::text,'4-pack-200-ml-bottles'::text,'4-pack · 200 mL per bottle'::text,array['00898195001014'::text,'898195001014'::text,'0898195001014'::text]::text[]),
++ (134::integer,'Food'::text,'fever-tree'::text,'Fever-Tree'::text,'fever-tree-premium-ginger-ale'::text,'Fever-Tree Premium Ginger Ale'::text,null::text,'food-drink'::text,'active'::text,'4-pack-200-ml-bottles'::text,'4-pack · 200 mL per bottle'::text,array['00898195001090'::text,'898195001090'::text,'0898195001090'::text]::text[]),
++ (135::integer,'Food'::text,'fever-tree'::text,'Fever-Tree'::text,'fever-tree-premium-club-soda'::text,'Fever-Tree Premium Club Soda'::text,null::text,'food-drink'::text,'active'::text,'4-pack-200-ml-bottles'::text,'4-pack · 200 mL per bottle'::text,array['00898195001137'::text,'898195001137'::text,'0898195001137'::text]::text[]),
++ (136::integer,'Food'::text,'fever-tree'::text,'Fever-Tree'::text,'fever-tree-light-premium-tonic-water'::text,'Fever-Tree Light Premium Tonic Water'::text,null::text,'food-drink'::text,'active'::text,'4-pack-200-ml-bottles'::text,'4-pack · 200 mL per bottle'::text,array['00898195001175'::text,'898195001175'::text,'0898195001175'::text]::text[]),
++ (137::integer,'Food'::text,'fever-tree'::text,'Fever-Tree'::text,'fever-tree-premium-ginger-beer'::text,'Fever-Tree Premium Ginger Beer'::text,null::text,'food-drink'::text,'active'::text,'4-pack-200-ml-bottles'::text,'4-pack · 200 mL per bottle'::text,array['00898195001274'::text,'898195001274'::text,'0898195001274'::text]::text[]),
++ (138::integer,'Food'::text,'fever-tree'::text,'Fever-Tree'::text,'fever-tree-mediterranean-tonic-water'::text,'Fever-Tree Mediterranean Tonic Water'::text,null::text,'food-drink'::text,'active'::text,'4-pack-200-ml-bottles'::text,'4-pack · 200 mL per bottle'::text,array['00898195001519'::text,'898195001519'::text,'0898195001519'::text]::text[]),
++ (139::integer,'Workshop'::text,'milwaukee'::text,'Milwaukee'::text,'milwaukee-2880-20'::text,'M18 FUEL Braking Grinder 2880-20'::text,'2880-20'::text,'automotive'::text,'active'::text,null::text,null::text,array['00045242566280'::text,'045242566280'::text,'0045242566280'::text]::text[]),
++ (140::integer,'Workshop'::text,'milwaukee'::text,'Milwaukee'::text,'milwaukee-2880-22'::text,'M18 FUEL Braking Grinder Kit 2880-22'::text,'2880-22'::text,'automotive'::text,'active'::text,null::text,null::text,array['00045242566402'::text,'045242566402'::text,'0045242566402'::text]::text[]),
++ (141::integer,'Workshop'::text,'milwaukee'::text,'Milwaukee'::text,'milwaukee-2904-20'::text,'M18 FUEL Hammer Drill/Driver 2904-20'::text,'2904-20'::text,'automotive'::text,'active'::text,null::text,null::text,array['00045242637720'::text,'045242637720'::text,'0045242637720'::text]::text[]),
++ (142::integer,'Workshop'::text,'milwaukee'::text,'Milwaukee'::text,'milwaukee-3697-22'::text,'M18 FUEL 2-Tool Combo Kit 3697-22'::text,'3697-22'::text,'automotive'::text,'active'::text,null::text,null::text,array['00045242637744'::text,'045242637744'::text,'0045242637744'::text]::text[]),
++ (143::integer,'Workshop'::text,'milwaukee'::text,'Milwaukee'::text,'milwaukee-2953-20'::text,'M18 FUEL Impact Driver 2953-20'::text,'2953-20'::text,'automotive'::text,'active'::text,null::text,null::text,array['00045242637867'::text,'045242637867'::text,'0045242637867'::text]::text[]),
++ (144::integer,'Workshop'::text,'milwaukee'::text,'Milwaukee'::text,'milwaukee-2833-20'::text,'M18 FUEL Circular Saw 2833-20'::text,'2833-20'::text,'automotive'::text,'active'::text,null::text,null::text,array['00045242852208'::text,'045242852208'::text,'0045242852208'::text]::text[]),
++ (145::integer,'Workshop'::text,'makita'::text,'Makita'::text,'makita-xag04z'::text,'LXT Angle Grinder XAG04Z'::text,'XAG04Z'::text,'automotive'::text,'active'::text,null::text,null::text,array['00088381684613'::text,'088381684613'::text,'0088381684613'::text]::text[]),
++ (146::integer,'Workshop'::text,'makita'::text,'Makita'::text,'makita-xph14z'::text,'LXT Hammer Driver-Drill XPH14Z'::text,'XPH14Z'::text,'automotive'::text,'active'::text,null::text,null::text,array['00088381729307'::text,'088381729307'::text,'0088381729307'::text]::text[]),
++ (147::integer,'Workshop'::text,'makita'::text,'Makita'::text,'makita-xph14t'::text,'LXT Hammer Driver-Drill Kit XPH14T'::text,'XPH14T'::text,'automotive'::text,'active'::text,null::text,null::text,array['00088381729314'::text,'088381729314'::text,'0088381729314'::text]::text[]),
++ (148::integer,'Workshop'::text,'makita'::text,'Makita'::text,'makita-xag04t'::text,'LXT Angle Grinder Kit XAG04T'::text,'XAG04T'::text,'automotive'::text,'active'::text,null::text,null::text,array['00088381848220'::text,'088381848220'::text,'0088381848220'::text]::text[]),
++ (149::integer,'Workshop'::text,'makita'::text,'Makita'::text,'makita-xsh06z'::text,'LXT Circular Saw XSH06Z'::text,'XSH06Z'::text,'automotive'::text,'active'::text,null::text,null::text,array['00088381869119'::text,'088381869119'::text,'0088381869119'::text]::text[]),
++ (150::integer,'Workshop'::text,'makita'::text,'Makita'::text,'makita-xsh06pt'::text,'LXT Circular Saw Kit XSH06PT'::text,'XSH06PT'::text,'automotive'::text,'active'::text,null::text,null::text,array['00088381869133'::text,'088381869133'::text,'0088381869133'::text]::text[]),
++ (151::integer,'Workshop'::text,'klein-tools'::text,'Klein Tools'::text,'klein-tools-mm325'::text,'MM325 Manual-Ranging Digital Multimeter'::text,'MM325'::text,'automotive'::text,'active'::text,null::text,null::text,array['00092644693731'::text,'092644693731'::text,'0092644693731'::text]::text[]),
++ (152::integer,'Workshop'::text,'klein-tools'::text,'Klein Tools'::text,'klein-tools-mm420'::text,'MM420 Auto-Ranging Digital Multimeter'::text,'MM420'::text,'automotive'::text,'active'::text,null::text,null::text,array['00092644693748'::text,'092644693748'::text,'0092644693748'::text]::text[]),
++ (153::integer,'Workshop'::text,'klein-tools'::text,'Klein Tools'::text,'klein-tools-mm450'::text,'MM450 Slim True-RMS Digital Multimeter'::text,'MM450'::text,'automotive'::text,'active'::text,null::text,null::text,array['00092644693755'::text,'092644693755'::text,'0092644693755'::text]::text[]),
++ (154::integer,'Workshop'::text,'klein-tools'::text,'Klein Tools'::text,'klein-tools-mm720'::text,'MM720 True-RMS Low-Impedance Digital Multimeter'::text,'MM720'::text,'automotive'::text,'active'::text,null::text,null::text,array['00092644693762'::text,'092644693762'::text,'0092644693762'::text]::text[]),
++ (155::integer,'Workshop'::text,'klein-tools'::text,'Klein Tools'::text,'klein-tools-mm460s'::text,'MM460S Smart Auto-Ranging Digital Multimeter'::text,'MM460S'::text,'automotive'::text,'active'::text,null::text,null::text,array['00092644694899'::text,'092644694899'::text,'0092644694899'::text]::text[]),
++ (156::integer,'Workshop'::text,'gearwrench'::text,'GEARWRENCH'::text,'gearwrench-80552'::text,'14 Piece 3/8 in Drive 6-Point Standard Metric Socket Set'::text,'80552'::text,'automotive'::text,'active'::text,null::text,null::text,array['00099575805523'::text,'099575805523'::text,'0099575805523'::text]::text[]),
++ (157::integer,'Workshop'::text,'gearwrench'::text,'GEARWRENCH'::text,'gearwrench-80553'::text,'13 Piece 3/8 in Drive 6-Point Standard SAE Socket Set'::text,'80553'::text,'automotive'::text,'active'::text,null::text,null::text,array['00099575805530'::text,'099575805530'::text,'0099575805530'::text]::text[]),
++ (158::integer,'Workshop'::text,'gearwrench'::text,'GEARWRENCH'::text,'gearwrench-80565'::text,'10 Piece 3/8 in Drive 6-Point Flex Metric Socket Set'::text,'80565'::text,'automotive'::text,'active'::text,null::text,null::text,array['00099575805653'::text,'099575805653'::text,'0099575805653'::text]::text[]),
++ (159::integer,'Workshop'::text,'makita'::text,'Makita'::text,'makita-xdt20z'::text,'LXT Impact Driver XDT20Z'::text,'XDT20Z'::text,'automotive'::text,'active'::text,null::text,null::text,array['00197050001313'::text,'197050001313'::text,'0197050001313'::text]::text[]),
++ (160::integer,'Workshop'::text,'makita'::text,'Makita'::text,'makita-xdt20t'::text,'LXT Impact Driver Kit XDT20T'::text,'XDT20T'::text,'automotive'::text,'active'::text,null::text,null::text,array['00197050001399'::text,'197050001399'::text,'0197050001399'::text]::text[]),
++ (161::integer,'Workshop'::text,'makita'::text,'Makita'::text,'makita-xt297t'::text,'LXT Drill and Impact Driver Combo Kit XT297T'::text,'XT297T'::text,'automotive'::text,'active'::text,null::text,null::text,array['00197050006929'::text,'197050006929'::text,'0197050006929'::text]::text[]),
++ (162::integer,'Workshop'::text,'knipex'::text,'Knipex'::text,'knipex-86-03-250'::text,'Chrome Pliers Wrench 86 03 250'::text,'86 03 250'::text,'automotive'::text,'active'::text,null::text,null::text,array['00843221003036'::text,'843221003036'::text,'0843221003036'::text]::text[]),
++ (163::integer,'Workshop'::text,'knipex'::text,'Knipex'::text,'knipex-87-01-250'::text,'Cobra Water Pump Pliers 87 01 250'::text,'87 01 250'::text,'automotive'::text,'active'::text,null::text,null::text,array['00843221003128'::text,'843221003128'::text,'0843221003128'::text]::text[]),
++ (164::integer,'Workshop'::text,'knipex'::text,'Knipex'::text,'knipex-74-01-250'::text,'High Leverage Diagonal Cutters 74 01 250'::text,'74 01 250'::text,'automotive'::text,'active'::text,null::text,null::text,array['00843221005023'::text,'843221005023'::text,'0843221005023'::text]::text[]),
++ (165::integer,'Workshop'::text,'knipex'::text,'Knipex'::text,'knipex-86-01-250'::text,'Pliers Wrench 86 01 250'::text,'86 01 250'::text,'automotive'::text,'active'::text,null::text,null::text,array['00843221023423'::text,'843221023423'::text,'0843221023423'::text]::text[]),
++ (166::integer,'Workshop'::text,'dewalt'::text,'DeWalt'::text,'dewalt-dcs565b'::text,'20V MAX XR Circular Saw DCS565B'::text,'DCS565B'::text,'automotive'::text,'active'::text,null::text,null::text,array['00885911671590'::text,'885911671590'::text,'0885911671590'::text]::text[]),
++ (167::integer,'Workshop'::text,'dewalt'::text,'DeWalt'::text,'dewalt-dcs565p1'::text,'20V MAX XR Circular Saw Kit DCS565P1'::text,'DCS565P1'::text,'automotive'::text,'active'::text,null::text,null::text,array['00885911671606'::text,'885911671606'::text,'0885911671606'::text]::text[]),
++ (168::integer,'Workshop'::text,'dewalt'::text,'DeWalt'::text,'dewalt-dcg416b'::text,'20V MAX Angle Grinder DCG416B'::text,'DCG416B'::text,'automotive'::text,'active'::text,null::text,null::text,array['00885911682404'::text,'885911682404'::text,'0885911682404'::text]::text[]),
++ (169::integer,'Electronics'::text,'sony'::text,'Sony'::text,'sony-wh-1000xm5'::text,'WH-1000XM5'::text,'WH-1000XM5'::text,'electronics'::text,'active'::text,'black'::text,'Black'::text,array['00027242923232'::text,'027242923232'::text,'0027242923232'::text]::text[]),
++ (170::integer,'Electronics'::text,'sony'::text,'Sony'::text,'sony-wh-1000xm5'::text,'WH-1000XM5'::text,'WH-1000XM5'::text,'electronics'::text,'active'::text,'silver'::text,'Silver'::text,array['00027242923249'::text,'027242923249'::text,'0027242923249'::text]::text[]),
++ (171::integer,'Electronics'::text,'sony'::text,'Sony'::text,'sony-wf-1000xm5'::text,'WF-1000XM5'::text,'WF-1000XM5'::text,'electronics'::text,'active'::text,'black'::text,'Black'::text,array['00027242925601'::text,'027242925601'::text,'0027242925601'::text]::text[]),
++ (172::integer,'Electronics'::text,'sony'::text,'Sony'::text,'sony-wf-1000xm5'::text,'WF-1000XM5'::text,'WF-1000XM5'::text,'electronics'::text,'active'::text,'silver'::text,'Silver'::text,array['00027242925618'::text,'027242925618'::text,'0027242925618'::text]::text[]),
++ (173::integer,'Electronics'::text,'sony'::text,'Sony'::text,'sony-wf-c510'::text,'WF-C510'::text,'WF-C510'::text,'electronics'::text,'active'::text,'black'::text,'Black'::text,array['00027242930339'::text,'027242930339'::text,'0027242930339'::text]::text[]),
++ (174::integer,'Electronics'::text,'sony'::text,'Sony'::text,'sony-wf-c510'::text,'WF-C510'::text,'WF-C510'::text,'electronics'::text,'active'::text,'white'::text,'White'::text,array['00027242930346'::text,'027242930346'::text,'0027242930346'::text]::text[]),
++ (175::integer,'Electronics'::text,'sony'::text,'Sony'::text,'sony-wh-1000xm6'::text,'WH-1000XM6'::text,'WH-1000XM6'::text,'electronics'::text,'active'::text,'black'::text,'Black'::text,array['00027242930698'::text,'027242930698'::text,'0027242930698'::text]::text[]),
++ (176::integer,'Electronics'::text,'sony'::text,'Sony'::text,'sony-wh-1000xm6'::text,'WH-1000XM6'::text,'WH-1000XM6'::text,'electronics'::text,'active'::text,'platinum-silver'::text,'Platinum Silver'::text,array['00027242930704'::text,'027242930704'::text,'0027242930704'::text]::text[]),
++ (177::integer,'Electronics'::text,'sony'::text,'Sony'::text,'sony-wf-1000xm6'::text,'WF-1000XM6'::text,'WF-1000XM6'::text,'electronics'::text,'active'::text,'black'::text,'Black'::text,array['00027242933460'::text,'027242933460'::text,'0027242933460'::text]::text[]),
++ (178::integer,'Electronics'::text,'sony'::text,'Sony'::text,'sony-wf-1000xm6'::text,'WF-1000XM6'::text,'WF-1000XM6'::text,'electronics'::text,'active'::text,'platinum-silver'::text,'Platinum Silver'::text,array['00027242933477'::text,'027242933477'::text,'0027242933477'::text]::text[]),
++ (179::integer,'Electronics'::text,'jbl'::text,'JBL'::text,'jbl-charge-5'::text,'Charge 5'::text,'Charge 5'::text,'electronics'::text,'active'::text,'black'::text,'Black'::text,array['00050036380218'::text,'050036380218'::text,'0050036380218'::text]::text[]),
++ (180::integer,'Electronics'::text,'jbl'::text,'JBL'::text,'jbl-charge-5'::text,'Charge 5'::text,'Charge 5'::text,'electronics'::text,'active'::text,'blue'::text,'Blue'::text,array['00050036380225'::text,'050036380225'::text,'0050036380225'::text]::text[]),
++ (181::integer,'Electronics'::text,'jbl'::text,'JBL'::text,'jbl-charge-5'::text,'Charge 5'::text,'Charge 5'::text,'electronics'::text,'active'::text,'red'::text,'Red'::text,array['00050036380232'::text,'050036380232'::text,'0050036380232'::text]::text[]),
++ (182::integer,'Electronics'::text,'jbl'::text,'JBL'::text,'jbl-flip-6'::text,'Flip 6'::text,'Flip 6'::text,'electronics'::text,'active'::text,'black'::text,'Black'::text,array['00050036384407'::text,'050036384407'::text,'0050036384407'::text]::text[]),
++ (183::integer,'Electronics'::text,'jbl'::text,'JBL'::text,'jbl-boombox-3'::text,'Boombox 3'::text,'Boombox 3'::text,'electronics'::text,'active'::text,'black'::text,'Black'::text,array['00050036389075'::text,'050036389075'::text,'0050036389075'::text]::text[]),
++ (184::integer,'Electronics'::text,'jbl'::text,'JBL'::text,'jbl-clip-5'::text,'Clip 5'::text,'Clip 5'::text,'electronics'::text,'active'::text,'black'::text,'Black'::text,array['00050036400077'::text,'050036400077'::text,'0050036400077'::text]::text[]),
++ (185::integer,'Electronics'::text,'jbl'::text,'JBL'::text,'jbl-clip-5'::text,'Clip 5'::text,'Clip 5'::text,'electronics'::text,'active'::text,'blue'::text,'Blue'::text,array['00050036400084'::text,'050036400084'::text,'0050036400084'::text]::text[]),
++ (186::integer,'Electronics'::text,'jbl'::text,'JBL'::text,'jbl-clip-5'::text,'Clip 5'::text,'Clip 5'::text,'electronics'::text,'active'::text,'red'::text,'Red'::text,array['00050036400091'::text,'050036400091'::text,'0050036400091'::text]::text[]),
++ (187::integer,'Electronics'::text,'jbl'::text,'JBL'::text,'jbl-clip-5'::text,'Clip 5'::text,'Clip 5'::text,'electronics'::text,'active'::text,'purple'::text,'Purple'::text,array['00050036400107'::text,'050036400107'::text,'0050036400107'::text]::text[]),
++ (188::integer,'Electronics'::text,'jbl'::text,'JBL'::text,'jbl-clip-5'::text,'Clip 5'::text,'Clip 5'::text,'electronics'::text,'active'::text,'white'::text,'White'::text,array['00050036400114'::text,'050036400114'::text,'0050036400114'::text]::text[]),
++ (189::integer,'Electronics'::text,'jbl'::text,'JBL'::text,'jbl-clip-5'::text,'Clip 5'::text,'Clip 5'::text,'electronics'::text,'active'::text,'camo'::text,'Camo'::text,array['00050036400121'::text,'050036400121'::text,'0050036400121'::text]::text[]),
++ (190::integer,'Electronics'::text,'jbl'::text,'JBL'::text,'jbl-flip-7'::text,'Flip 7'::text,'Flip 7'::text,'electronics'::text,'active'::text,'black'::text,'Black'::text,array['00050036407342'::text,'050036407342'::text,'0050036407342'::text]::text[]),
++ (191::integer,'Electronics'::text,'jbl'::text,'JBL'::text,'jbl-flip-7'::text,'Flip 7'::text,'Flip 7'::text,'electronics'::text,'active'::text,'blue'::text,'Blue'::text,array['00050036407359'::text,'050036407359'::text,'0050036407359'::text]::text[]),
++ (192::integer,'Electronics'::text,'jbl'::text,'JBL'::text,'jbl-charge-6'::text,'Charge 6'::text,'Charge 6'::text,'electronics'::text,'active'::text,'black'::text,'Black'::text,array['00050036407441'::text,'050036407441'::text,'0050036407441'::text]::text[]),
++ (193::integer,'Electronics'::text,'jbl'::text,'JBL'::text,'jbl-charge-6'::text,'Charge 6'::text,'Charge 6'::text,'electronics'::text,'active'::text,'blue'::text,'Blue'::text,array['00050036407465'::text,'050036407465'::text,'0050036407465'::text]::text[]),
++ (194::integer,'Electronics'::text,'jbl'::text,'JBL'::text,'jbl-boombox-4'::text,'Boombox 4'::text,'Boombox 4'::text,'electronics'::text,'active'::text,'black'::text,'Black'::text,array['00050036413220'::text,'050036413220'::text,'0050036413220'::text]::text[]),
++ (195::integer,'PersonalCare'::text,'cerave'::text,'CeraVe'::text,'cerave-daily-moisturizing-lotion'::text,'Daily Moisturizing Lotion'::text,null::text,'beauty'::text,'active'::text,'16-fl-oz'::text,'16 fl oz'::text,array['03606000534797'::text,'3606000534797'::text]::text[]),
++ (196::integer,'PersonalCare'::text,'cerave'::text,'CeraVe'::text,'cerave-moisturizing-cream'::text,'Moisturizing Cream'::text,null::text,'beauty'::text,'active'::text,'16-oz-pump'::text,'16 oz · pump'::text,array['03606000537439'::text,'3606000537439'::text]::text[]),
++ (197::integer,'PersonalCare'::text,'cerave'::text,'CeraVe'::text,'cerave-daily-moisturizing-lotion'::text,'Daily Moisturizing Lotion'::text,null::text,'beauty'::text,'active'::text,'3-fl-oz'::text,'3 fl oz'::text,array['03606000537514'::text,'3606000537514'::text]::text[]),
++ (198::integer,'PersonalCare'::text,'cerave'::text,'CeraVe'::text,'cerave-moisturizing-cream'::text,'Moisturizing Cream'::text,null::text,'beauty'::text,'active'::text,'16-oz-jar'::text,'16 oz · jar'::text,array['03606000537668'::text,'3606000537668'::text]::text[]),
++ (199::integer,'PersonalCare'::text,'cerave'::text,'CeraVe'::text,'cerave-hydrating-facial-cleanser'::text,'Hydrating Facial Cleanser'::text,null::text,'beauty'::text,'active'::text,'16-fl-oz-pump'::text,'16 fl oz · pump'::text,array['03606000537675'::text,'3606000537675'::text]::text[]),
++ (200::integer,'PersonalCare'::text,'cerave'::text,'CeraVe'::text,'cerave-hydrating-facial-cleanser'::text,'Hydrating Facial Cleanser'::text,null::text,'beauty'::text,'active'::text,'12-fl-oz-pump'::text,'12 fl oz · pump'::text,array['03606000537699'::text,'3606000537699'::text]::text[]),
++ (201::integer,'PersonalCare'::text,'cerave'::text,'CeraVe'::text,'cerave-foaming-facial-cleanser'::text,'Foaming Facial Cleanser'::text,null::text,'beauty'::text,'active'::text,'16-fl-oz-pump'::text,'16 fl oz · pump'::text,array['03606000537705'::text,'3606000537705'::text]::text[]),
++ (202::integer,'PersonalCare'::text,'cerave'::text,'CeraVe'::text,'cerave-daily-moisturizing-lotion'::text,'Daily Moisturizing Lotion'::text,null::text,'beauty'::text,'active'::text,'12-fl-oz'::text,'12 fl oz'::text,array['03606000537743'::text,'3606000537743'::text]::text[]),
++ (203::integer,'PersonalCare'::text,'cerave'::text,'CeraVe'::text,'cerave-foaming-facial-cleanser'::text,'Foaming Facial Cleanser'::text,null::text,'beauty'::text,'active'::text,'12-fl-oz-pump'::text,'12 fl oz · pump'::text,array['03606000537750'::text,'3606000537750'::text]::text[]),
++ (204::integer,'PersonalCare'::text,'cerave'::text,'CeraVe'::text,'cerave-hydrating-cream-to-foam-cleanser'::text,'Hydrating Cream-to-Foam Cleanser'::text,null::text,'beauty'::text,'active'::text,'16-fl-oz-pump'::text,'16 fl oz · pump'::text,array['03606000559912'::text,'3606000559912'::text]::text[]),
++ (205::integer,'PersonalCare'::text,'cerave'::text,'CeraVe'::text,'cerave-hydrating-facial-cleanser'::text,'Hydrating Facial Cleanser'::text,null::text,'beauty'::text,'active'::text,'16-fl-oz-refill'::text,'16 fl oz · refill'::text,array['03606000637085'::text,'3606000637085'::text]::text[]),
++ (206::integer,'OutdoorDrinkware'::text,'yeti'::text,'YETI'::text,'yeti-rambler-20-oz-tumbler'::text,'Rambler 20 oz Tumbler'::text,null::text,'outdoors'::text,'active'::text,'black'::text,'20 oz · Black'::text,array['00888830306062'::text,'888830306062'::text,'0888830306062'::text]::text[]),
++ (207::integer,'OutdoorDrinkware'::text,'yeti'::text,'YETI'::text,'yeti-rambler-20-oz-tumbler'::text,'Rambler 20 oz Tumbler'::text,null::text,'outdoors'::text,'active'::text,'navy'::text,'20 oz · Navy'::text,array['00888830306086'::text,'888830306086'::text,'0888830306086'::text]::text[]),
++ (208::integer,'OutdoorDrinkware'::text,'yeti'::text,'YETI'::text,'yeti-rambler-20-oz-tumbler'::text,'Rambler 20 oz Tumbler'::text,null::text,'outdoors'::text,'active'::text,'white'::text,'20 oz · White'::text,array['00888830306093'::text,'888830306093'::text,'0888830306093'::text]::text[]),
++ (209::integer,'OutdoorDrinkware'::text,'yeti'::text,'YETI'::text,'yeti-rambler-20-oz-stackable-cup'::text,'Rambler 20 oz Stackable Cup'::text,null::text,'outdoors'::text,'active'::text,'white'::text,'20 oz · White'::text,array['00888830369821'::text,'888830369821'::text,'0888830369821'::text]::text[]),
++ (210::integer,'OutdoorDrinkware'::text,'yeti'::text,'YETI'::text,'yeti-rambler-20-oz-stackable-cup'::text,'Rambler 20 oz Stackable Cup'::text,null::text,'outdoors'::text,'active'::text,'black'::text,'20 oz · Black'::text,array['00888830369852'::text,'888830369852'::text,'0888830369852'::text]::text[]),
++ (211::integer,'OutdoorDrinkware'::text,'yeti'::text,'YETI'::text,'yeti-rambler-30-oz-tumbler'::text,'Rambler 30 oz Tumbler'::text,null::text,'outdoors'::text,'active'::text,'black'::text,'30 oz · Black'::text,array['00888830371008'::text,'888830371008'::text,'0888830371008'::text]::text[]),
++ (212::integer,'OutdoorDrinkware'::text,'yeti'::text,'YETI'::text,'yeti-rambler-30-oz-tumbler'::text,'Rambler 30 oz Tumbler'::text,null::text,'outdoors'::text,'active'::text,'white'::text,'30 oz · White'::text,array['00888830371046'::text,'888830371046'::text,'0888830371046'::text]::text[]),
++ (213::integer,'HomeDrinkware'::text,'libbey'::text,'Libbey'::text,'libbey-classic-can-4'::text,'Classic Can Tumbler Glasses, 16 oz, Set of 4'::text,null::text,'home'::text,'active'::text,'libbey-classic-can-4-maker-package'::text,'4 glass set · 16 oz each'::text,array['00031009667352'::text,'031009667352'::text,'0031009667352'::text]::text[]),
++ (214::integer,'HomeDrinkware'::text,'libbey'::text,'Libbey'::text,'libbey-reno-patterned-8'::text,'Reno Patterned Tumbler Glasses, 16 oz, Set of 8'::text,null::text,'home'::text,'active'::text,'libbey-reno-patterned-8-maker-package'::text,'8 glass set · 16 oz each'::text,array['00031009683864'::text,'031009683864'::text,'0031009683864'::text]::text[]),
++ (215::integer,'HomeDrinkware'::text,'libbey'::text,'Libbey'::text,'libbey-gibraltar-duratuff-12'::text,'Gibraltar DuraTuff Cooler Glasses, 16 oz, Set of 12'::text,null::text,'home'::text,'active'::text,'libbey-gibraltar-duratuff-12-maker-package'::text,'12 glass set · 16 oz each'::text,array['00031009747771'::text,'031009747771'::text,'0031009747771'::text]::text[]),
++ (216::integer,'HomeDrinkware'::text,'libbey'::text,'Libbey'::text,'libbey-ascent-black-ribbon-8'::text,'Ascent Black Ribbon Cooler Glasses, 16 oz, Set of 8'::text,null::text,'home'::text,'active'::text,'libbey-ascent-black-ribbon-8-maker-package'::text,'8 cooler glass set · 16 oz each'::text,array['00078917250207'::text,'078917250207'::text,'0078917250207'::text]::text[]),
++ (217::integer,'HomeDrinkware'::text,'libbey'::text,'Libbey'::text,'libbey-ascent-black-ribbon-16'::text,'Ascent Black Ribbon 16-Piece Tumbler and Rocks Glass Set'::text,null::text,'home'::text,'active'::text,'libbey-ascent-black-ribbon-16-maker-package'::text,'16 glass set · 8 coolers and 8 rocks glasses'::text,array['00078917250221'::text,'078917250221'::text,'0078917250221'::text]::text[])
++), resolved as (
++ select e.*,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug) as parent_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++   join public.catalog_subcategories s on s.id=p.subcategory_id join public.catalog_categories c on c.id=s.category_id
++   where p.slug=e.product_slug and p.name=e.product_name and p.model_number is not distinct from e.model_number
++    and p.status=e.status and b.slug=e.brand_slug and b.name=e.brand_name and c.slug=e.category) as exact_parent_count,
++  (select count(*) from public.catalog_product_variants v join public.catalog_products p on p.id=v.product_id
++   where p.slug=e.product_slug and v.slug=e.variant_slug and v.name=e.variant_name) as exact_variant_count
++ from expected e
++), hits as (
++ select e.n,'parent-upc'::text lane,p.id parent_id,null::uuid variant_id from expected e cross join lateral(select id from public.catalog_products where upc=any(e.forms) order by id limit 4) p
++ union all select e.n,'parent-gtin',p.id,null::uuid from expected e cross join lateral(select id from public.catalog_products where gtin=any(e.forms) order by id limit 4) p
++ union all select e.n,'variant-upc',v.product_id,v.id from expected e cross join lateral(select id,product_id from public.catalog_product_variants where upc=any(e.forms) order by id limit 4) v
++ union all select e.n,'variant-gtin',v.product_id,v.id from expected e cross join lateral(select id,product_id from public.catalog_product_variants where gtin=any(e.forms) order by id limit 4) v
++), audit as (
++ select e.cohort,case
++  when e.parent_count=0 then 'missing-parent'
++  when e.parent_count<>1 then 'ambiguous-parent'
++  when e.exact_parent_count<>1 then 'parent-metadata-mismatch'
++  when exists(select 1 from hits h where h.n=e.n group by lane having count(*)>=4)
++   or (select count(distinct parent_id) from hits h where h.n=e.n)>1
++   or (select count(distinct variant_id) from hits h where h.n=e.n)>1 then 'ambiguous-indexed-code'
++  when not exists(select 1 from hits h where h.n=e.n) then 'no-indexed-code'
++  when exists(select 1 from hits h left join public.catalog_products p on p.id=h.parent_id
++    where h.n=e.n and p.slug is distinct from e.product_slug) then 'code-linked-elsewhere'
++  when e.variant_slug is null and exists(select 1 from hits h where h.n=e.n and h.variant_id is not null) then 'variant-specific-claim'
++  when e.variant_slug is null then 'exact-direct-parent'
++  when e.exact_variant_count<>1 then 'variant-metadata-mismatch'
++  when exists(select 1 from hits h where h.n=e.n and h.variant_id is null) then 'unexpected-direct-claim'
++  when exists(select 1 from hits h left join public.catalog_product_variants v on v.id=h.variant_id
++    where h.n=e.n and (v.slug is distinct from e.variant_slug or v.name is distinct from e.variant_name)) then 'different-variant-claim'
++  else 'exact-variant'
++ end outcome from resolved e
++), grouped as (
++ select cohort,outcome,count(*) n from audit group by cohort,outcome
++), by_cohort as (
++ select cohort,sum(n) expected_count,sum(n) filter(where outcome in ('exact-direct-parent','exact-variant')) exact_count,
++  jsonb_object_agg(outcome,n) outcome_counts from grouped group by cohort
++)
++select jsonb_build_object('schema','penchant-reviewed-full-code-metadata-v1','projection_sha256','a207ea82636f9afbf08e471fc28fd5707441adf8482f6690159e6c8dc4a3e5ff',
++ 'expected_count',count(*),'exact_count',count(*) filter(where outcome in ('exact-direct-parent','exact-variant')),
++ 'all_exact',count(*)=217 and bool_and(outcome in ('exact-direct-parent','exact-variant')),
++ 'cohorts',(select jsonb_agg(jsonb_build_object('cohort',cohort,'expected_count',expected_count,'exact_count',coalesce(exact_count,0),'outcome_counts',outcome_counts) order by cohort) from by_cohort),
++ 'project_verified',false,'functional_match_verified',false,'account_authorization_verified',false,
++ 'physical_device_tested',false,'apply_approved',false) as reviewed_full_code_metadata from audit;
++rollback;
+diff --git a/scripts/summarize-reviewed-full-code-readiness.mjs b/scripts/summarize-reviewed-full-code-readiness.mjs
+new file mode 100644
+index 00000000..7aa8638c
+--- /dev/null
++++ b/scripts/summarize-reviewed-full-code-readiness.mjs
+@@ -0,0 +1,38 @@
++import {createHash} from "node:crypto";
++import {pathToFileURL} from "node:url";
++import {resolve} from "node:path";
++import {fullReviewedCodeRows} from "./build-reviewed-full-code-readiness.mjs";
++const flags=["project_verified","functional_match_verified","account_authorization_verified","physical_device_tested","apply_approved"];
++const known=new Set(["missing-parent","ambiguous-parent","parent-metadata-mismatch","ambiguous-indexed-code","no-indexed-code","code-linked-elsewhere","variant-specific-claim","exact-direct-parent","variant-metadata-mismatch","unexpected-direct-claim","different-variant-claim","exact-variant"]);
++const shape=(o,keys)=>!!o&&typeof o==="object"&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));
++const count=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<=max;
++export function summarizeReviewedFullCodeReadiness(input){
++ const rows=fullReviewedCodeRows(),total=rows.length,sha=createHash("sha256").update(JSON.stringify(rows)).digest("hex");
++ const expected=new Map();for(const r of rows){const n=expected.get(r.cohort)??{count:0,direct:0,variant:0};n.count++;n[r.variant===null?"direct":"variant"]++;expected.set(r.cohort,n);}
++ let v=input;if(Array.isArray(v)){if(v.length!==1)throw Error("Expected one aggregate receipt");v=v[0];}
++ if(shape(v,["reviewed_full_code_metadata"]))v=v.reviewed_full_code_metadata;
++ if(!shape(v,["schema","projection_sha256","expected_count","exact_count","all_exact","cohorts",...flags])||v.schema!=="penchant-reviewed-full-code-metadata-v1"||v.projection_sha256!==sha||v.expected_count!==total||
++  !count(v.exact_count,total)||v.all_exact!==(v.exact_count===total)||!flags.every(k=>v[k]===false)||!Array.isArray(v.cohorts)||v.cohorts.length!==expected.size)throw Error("Projection receipt mismatch");
++ const seen=new Set(),result=[];let exact=0;
++ for(const c of v.cohorts){
++  const e=expected.get(c?.cohort);
++  if(!e||seen.has(c.cohort)||!shape(c,["cohort","expected_count","exact_count","outcome_counts"])||c.expected_count!==e.count||
++   !count(c.exact_count,e.count)||!c.outcome_counts||typeof c.outcome_counts!=="object"||Array.isArray(c.outcome_counts))throw Error("Cohort receipt mismatch");
++  const counts=Object.entries(c.outcome_counts);
++  if(!counts.length||counts.some(([k,n])=>!known.has(k)||!count(n,e.count)||n===0)||counts.reduce((a,[,n])=>a+n,0)!==e.count||
++   (c.outcome_counts["exact-direct-parent"]??0)>e.direct||(c.outcome_counts["exact-variant"]??0)>e.variant||
++   (c.outcome_counts["exact-direct-parent"]??0)+(c.outcome_counts["exact-variant"]??0)!==c.exact_count)throw Error("Cohort outcome mismatch");
++  seen.add(c.cohort);exact+=c.exact_count;
++  result.push({cohort:c.cohort,expected:e.count,exact:c.exact_count,gap:e.count-c.exact_count,outcomes:Object.fromEntries(counts.sort(([a],[b])=>a.localeCompare(b)))});
++ }
++ if(exact!==v.exact_count)throw Error("Total mismatch");
++ return {schema:"penchant-reviewed-full-code-summary-v1",expected:total,exact,gap:total-exact,cohorts:result.sort((a,b)=>a.cohort.localeCompare(b.cohort)),
++  projectVerified:false,functionalMatchVerified:false,accountAuthorizationVerified:false,physicalDeviceVerified:false,deploymentAuthorized:false,
++  caution:"Aggregate exact public catalog metadata only; no current device recognition, app authorization, provider, user data or rollout is verified."};
++}
++if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
++ try{if(process.argv.length!==2)throw Error("No arguments");const parts=[];let size=0;for await(const p of process.stdin){size+=p.length;if(size>65536)throw Error("Receipt too large");parts.push(p);}
++ const input=new TextDecoder("utf-8",{fatal:true}).decode(Buffer.concat(parts)).replace(/^\uFEFF/,"");
++ process.stdout.write(JSON.stringify(summarizeReviewedFullCodeReadiness(JSON.parse(input)),null,2)+"\n");
++ }catch{process.stderr.write("Exact reviewed code metadata refused. No raw or partial receipt printed.\n");process.exitCode=1;}
++}
+diff --git a/scripts/test-reviewed-full-code-readiness.mjs b/scripts/test-reviewed-full-code-readiness.mjs
+new file mode 100644
+index 00000000..3ae9b659
+--- /dev/null
++++ b/scripts/test-reviewed-full-code-readiness.mjs
+@@ -0,0 +1,60 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++import {fullReviewedCodeRows,buildFullReviewedCodeReadiness} from "./build-reviewed-full-code-readiness.mjs";
++import {summarizeReviewedFullCodeReadiness} from "./summarize-reviewed-full-code-readiness.mjs";
++const rows=fullReviewedCodeRows(),sql=readFileSync(new URL("./staging/read-reviewed-full-code-readiness.sql",import.meta.url),"utf8");
++const id=n=>"88810000-0000-4000-8000-"+String(n).padStart(12,"0");
++test("exact generated worksheet is aggregate-only, read-only and matches every reviewed code",()=>{
++ assert.equal(rows.length,217);assert.equal(sql,buildFullReviewedCodeReadiness(rows));
++ assert.match(sql,/begin transaction read only;/);assert.match(sql,/rollback;\s*$/);
++ assert.equal((sql.match(/order by id limit 4/g)??[]).length,4);
++ assert.equal(rows.filter(r=>r.cohort==="Food").length,138);
++ assert.equal(rows.filter(r=>r.variant===null).length,30);
++ assert.doesNotMatch(sql,/\b(?:insert into|update public|delete from|service_role|auth\.users|feedback_ledger|storage\.objects)\b/i);
++});
++test("disposable aggregate probe distinguishes all 217 exact code units from wrong metadata, missing and conflicting claims",async t=>{
++ const db=new PGlite();t.after(()=>db.close());
++ await db.exec(`create table public.catalog_brands(id uuid primary key,slug text,name text);
++ create table public.catalog_categories(id uuid primary key,slug text);
++ create table public.catalog_subcategories(id uuid primary key,category_id uuid);
++ create table public.catalog_products(id uuid primary key,slug text,name text,brand_id uuid,subcategory_id uuid,model_number text,status text,upc text,gtin text);
++ create table public.catalog_product_variants(id uuid primary key,product_id uuid,slug text,name text,upc text,gtin text);
++ create index on public.catalog_products(upc);create index on public.catalog_products(gtin);
++ create index on public.catalog_product_variants(upc);create index on public.catalog_product_variants(gtin);`);
++ const probe=async()=>{const result=(await db.exec(sql)).flatMap(r=>r.rows??[]);assert.equal(result.length,1);return result[0].reviewed_full_code_metadata;};
++ let receipt=await probe();assert.equal(receipt.expected_count,217);assert.equal(receipt.exact_count,0);
++ assert.ok(receipt.cohorts.every(c=>c.outcome_counts["missing-parent"]===c.expected_count));
++ assert.equal(summarizeReviewedFullCodeReadiness([{"reviewed_full_code_metadata":receipt}]).gap,217);
++ const cats=new Map(),brands=new Map(),parents=new Map(),variants=new Map();
++ for(const [i,r] of rows.entries()){
++  if(!cats.has(r.category)){const n=cats.size,cat=id(10+n),sub=id(30+n);cats.set(r.category,sub);await db.query("insert into catalog_categories values($1,$2)",[cat,r.category]);await db.query("insert into catalog_subcategories values($1,$2)",[sub,cat]);}
++  if(!brands.has(r.brand)){const b=id(100+brands.size);brands.set(r.brand,b);await db.query("insert into catalog_brands values($1,$2,$3)",[b,r.brand,r.brandName]);}
++  if(!parents.has(r.product)){const p=id(200+parents.size);parents.set(r.product,p);await db.query("insert into catalog_products values($1,$2,$3,$4,$5,$6,$7,$8,$9)",[p,r.product,r.name,brands.get(r.brand),cats.get(r.category),r.model,r.status,r.variant===null?r.forms.find(f=>f.length===12)??null:null,r.variant===null?r.forms[0]:null]);}
++  if(r.variant!==null){const v=id(600+i);variants.set(r.product+"/"+r.variant,v);await db.query("insert into catalog_product_variants values($1,$2,$3,$4,$5,$6)",[v,parents.get(r.product),r.variant,r.variantName,r.forms.find(f=>f.length===12)??null,r.forms[0]]);}
++ }
++ receipt=await probe();assert.equal(receipt.exact_count,217);assert.equal(receipt.all_exact,true);
++ assert.equal(summarizeReviewedFullCodeReadiness(receipt).gap,0);
++ for(const corrupt of [{...receipt,projection_sha256:"0".repeat(64)},{...receipt,physical_device_tested:true},{...receipt,exact_count:216},{...receipt,cohorts:[receipt.cohorts[0],...receipt.cohorts.slice(0,-1)]},{...receipt,cohorts:receipt.cohorts.map((c,i)=>i===0?{...c,outcome_counts:{...c.outcome_counts,privateCode:"bad"}}:c)}])
++  assert.throws(()=>summarizeReviewedFullCodeReadiness(corrupt));
++ const work=rows.find(r=>r.cohort==="Workshop"),food=rows.filter(r=>r.cohort==="Food"&&r.variant!==null);
++ const [a,b,c,d,e]=[...new Map(food.map(r=>[r.product,r])).values()].slice(0,5);
++ // Remove a direct code; erase one variant's code; rename a different
++ // expected variant; add a competing parent claim; attach an unexpected
++ // direct claim on another variant's parent; shift one code to its wrong unit.
++ await db.query("update catalog_products set upc=null,gtin=null where id=$1",[parents.get(work.product)]);
++ await db.query("update catalog_product_variants set upc=null,gtin=null where id=$1",[variants.get(a.product+"/"+a.variant)]);
++ await db.query("update catalog_product_variants set name='mismatch-fixture' where id=$1",[variants.get(b.product+"/"+b.variant)]);
++ await db.query("insert into catalog_products values($1,'other-fixture','Other fixture',$2,$3,null,'active',$4,null)",[id(999),brands.get(c.brand),cats.get(c.category),c.forms[0]]);
++ await db.query("update catalog_products set upc=$1 where id=$2",[d.forms[0],parents.get(d.product)]);
++ await db.query("update catalog_product_variants set upc=null,gtin=null where id=$1",[variants.get(e.product+"/"+e.variant)]);
++ await db.query("insert into catalog_product_variants values($1,$2,'other-unit','Other unit',$3,null)",[id(998),parents.get(e.product),e.forms[0]]);
++ receipt=await probe();const summary=summarizeReviewedFullCodeReadiness(receipt);
++ assert.equal(summary.exact,211);assert.equal(summary.gap,6);
++ const result=Object.fromEntries(summary.cohorts.map(c=>[c.cohort,c.outcomes]));
++ assert.equal(result.Workshop["no-indexed-code"],1);
++ for(const outcome of ["no-indexed-code","variant-metadata-mismatch","ambiguous-indexed-code","unexpected-direct-claim","different-variant-claim"])assert.equal(result.Food[outcome],1,outcome);
++ assert.doesNotMatch(JSON.stringify(receipt),/88810000|Other fixture|Other unit|mismatch-fixture|070847811169/);
++ for(const k of ["projectVerified","functionalMatchVerified","accountAuthorizationVerified","physicalDeviceVerified","deploymentAuthorized"])assert.equal(summary[k],false);
++});

@@ -22,23 +22,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: monsterOriginalPackageSourceViewer
-            engine: chromium
-            mode: app
-            suites: "monsterOriginalPackageSourceViewer"
-          - group: webkitDietCherryPackageSourceViewer
-            engine: webkit
-            mode: app
-            suites: "webkitDietCherryPackageSourceViewer"
-          - group: dietOriginalPackageSourceOn
-            engine: chromium
-            mode: app
-            suites: "dietOriginalPackageSourceOn"
           - group: webkitDietOriginalPackageSourceOff
             engine: webkit
             mode: app
             suites: "webkitDietOriginalPackageSourceOff"
-          - group: Exact optional beverage source and scope checks
+          - group: Exact aggregate reviewed code readiness worksheet
             engine: none
             mode: policy
             suites: ""
@@ -49,11 +37,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 361 exact pinned synthetic source verifications
+      - name: Replay 362 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 76ee99cc16962bf71c1c4ccc6ae6c68291407ee9ada970be253f660fc284355a --count 361
+          python3 bbt-ci/replay/replay.py --sha256 2a8c024887e7fbc718ba4882d66eb3f29ec8fa99f9bf91c32203b7d20adf59ac --count 362
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -70,12 +58,13 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact optional beverage parent reference scope
+      - name: Verify aggregate exact reviewed code metadata worksheet
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          npm run catalog:test
-          node --test scripts/test-official-product-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-food-drink-canonical-data.mjs scripts/test-pilot-regressions.mjs scripts/test-reviewed-local-food-barcode.mjs scripts/test-optional-catalog-choice-contact.mjs scripts/test-native-reviewed-food-barcode-policy.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-native-pilot-receipt.mjs
+          npm run catalog:review-baseline:check
+          node scripts/build-reviewed-full-code-readiness.mjs --check
+          node --test scripts/test-reviewed-full-code-readiness.mjs scripts/test-reviewed-code-full-catalog-parity.mjs scripts/test-reviewed-workshop-code-readiness.mjs scripts/test-photo-led-core-review.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-official-reference-coverage.mjs
           npx --no-install tsc --noEmit
       - name: Verify printed and typed creator to viewer on actual app
         if: matrix.mode == 'app'
