@@ -1,0 +1,117 @@
+diff --git a/app/sign-in.tsx b/app/sign-in.tsx
+index ca12e324..5460d4ac 100644
+--- a/app/sign-in.tsx
++++ b/app/sign-in.tsx
+@@ -197,9 +197,14 @@ export default function SignInScreen() {
+               keyboardType="email-address"
+               returnKeyType="next"
+               submitBehavior="submit"
+-              onSubmitEditing={() => passwordInput.current?.focus()}
++              onSubmitEditing={() => { if (!submitInFlight.current) passwordInput.current?.focus(); }}
++              editable={!busy}
+               value={email}
+-              onChangeText={setEmail}
++              onChangeText={(value) => {
++                if (submitInFlight.current) return;
++                setEmail(value);
++                setShowEmailConfirmation(false);
++              }}
+             />
+             <View style={styles.passwordRow}>
+               <TextInput placeholderTextColor={placeholder}
+@@ -213,8 +218,11 @@ export default function SignInScreen() {
+                 secureTextEntry={!showPassword}
+                 returnKeyType="go"
+                 onSubmitEditing={onSubmit}
++                editable={!busy}
+                 value={password}
+-                onChangeText={setPassword}
++                onChangeText={(value) => {
++                  if (!submitInFlight.current) setPassword(value);
++                }}
+               />
+               <Pressable
+                 accessibilityRole="button"
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 1672b347..be4e4e15 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1357,6 +1357,8 @@ const baseSuites = Object.freeze({
+   coldStaticAccountReturnOff:{PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_COLD_STATIC_ACCOUNT_RETURN:"off",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   buyerSignupImmediateSession:{PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_IMMEDIATE_SIGNUP_RECEIPT:"on",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   browserAuthAttemptDeadlineOn:{PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_AUTH_ATTEMPT_DEADLINE:"on",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitBrowserAuthAttemptDeadlineOn:{PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_AUTH_ATTEMPT_DEADLINE:"on",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  webkitBrowserAuthAttemptDeadlineOff:{PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_AUTH_ATTEMPT_DEADLINE:"off",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   browserAuthAttemptDeadlineOff:{PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_AUTH_ATTEMPT_DEADLINE:"off",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   accountAuthFeedbackRecoversToSignIn: { PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_AUTH_ATTEMPT_FEEDBACK: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   accountOnlySlowSignInStaysSingle: { PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_ACCOUNT_SLOW_SIGNIN: "1", PENCHANT_SMOKE_SIGN_IN_REQUIRED: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index e9839e65..62ff1857 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -8352,6 +8352,12 @@ test(discoveryPhotoRecovery
+         await password.fill("offline-wrong-password");
+         await submitting.tap();
+         await ready;
++        // A held request must remain bound to the exact credentials the person
++        // saw and submitted; another email/password cannot be typed while busy.
++        await page.waitForFunction(()=>[...document.querySelectorAll('input')].filter(i=>["Email","Password"].includes(i.placeholder)).every(i=>i.readOnly||i.disabled));
++        assert.equal(await email.isEditable(),false);assert.equal(await password.isEditable(),false);
++        await email.focus();await page.keyboard.type("ignored");await password.focus();await page.keyboard.type("ignored");
++        assert.equal(await email.inputValue(),testerEmail);assert.equal(await password.inputValue(),"offline-wrong-password");
+         await page.getByRole("button", { name: "Back from sign-in", exact: true }).waitFor();
+         assert.equal(await button("Back from sign-in").isDisabled(), true);
+         if (pendingAuthProbe === "baseline") {
+@@ -8369,6 +8375,7 @@ test(discoveryPhotoRecovery
+         assert.equal(await password.getAttribute("type"), "password");
+         release();
+         await alert.waitFor();
++        assert.equal(await email.isEditable(),true);assert.equal(await password.isEditable(),true);
+         assert.equal(await waiting.count(), 0);
+         assert.equal(await email.inputValue(), testerEmail);
+         assert.equal(await returning.isVisible(), true);
+@@ -23639,6 +23646,11 @@ test(discoveryPhotoRecovery
+       assert.equal(new URL(page.url()).searchParams.get("listing"), productId);
+       assert.equal(signupRequests, 2);
+       assert.equal(state.signIns, 0, "a confirmation-required signup is not authenticated");
++      await email.fill("alternate-fixture@example.invalid");
++      await notice.waitFor({state:"hidden"});
++      await email.fill(testerEmail);
++      assert.equal(await notice.count(),0,"the previous address confirmation must not label a later edit");
++      assert.equal(signupRequests,2);
+       await password.fill(testerPassword);
+       await page.getByRole("button", { name: "Sign in", exact: true }).click();
+       const firstSetup = (url) =>
+@@ -24478,23 +24490,32 @@ test(discoveryPhotoRecovery
+       const email=page.getByPlaceholder("Email",{exact:true}),password=page.getByPlaceholder("Password",{exact:true});
+       await email.fill(testerEmail);await password.fill(testerPassword);await btn("Sign up").press("Enter");await signupSeen;
+       await visibleText("Still waiting to create your account. No need to submit again.").waitFor();
++      assert.equal(await email.isEditable(),false);assert.equal(await password.isEditable(),false);
++      await email.focus();await page.keyboard.type("ignored");await password.focus();await page.keyboard.type("ignored");
++      assert.equal(await email.inputValue(),testerEmail);assert.equal(await password.inputValue(),testerPassword);
+       assert.ok(await btn("Sign up").isDisabled());assert.equal(signupRequests,1);
+       if(!on){
+         // Beyond the opt-in deadline, the original feature-off behavior
+         // remains busy until the one real response settles.
+         await page.waitForTimeout(10500);assert.equal(await alert.count(),0);assert.equal(signupRequests,1);releaseSignup();
+         await alert.filter({hasText:"Sign in with an existing account"}).waitFor();
++        assert.equal(await email.isEditable(),true);assert.equal(await password.isEditable(),true);
+         await btn("Have an account? Sign in").press("Enter");await password.fill(testerPassword);
+         await btn("Sign in").press("Enter");await page.getByRole("tab",{name:/Upload$/}).waitFor();
+         assert.equal(tokenRequests,1);assert.equal(state.signIns,1);assert.deepEqual(failures,[]);return;
+       }
+       await alert.filter({hasText:"Couldn’t confirm account creation. Check your email before trying again."}).waitFor({timeout:20000});
++      assert.equal(await email.isEditable(),true);assert.equal(await password.isEditable(),true);
+       assert.equal(await email.inputValue(),testerEmail);assert.equal(await password.inputValue(),"");assert.equal(signupRequests,1);assert.equal(await page.getByRole("tab").count(),0);
+       releaseSignup();await page.waitForTimeout(200);assert.equal(await page.getByRole("tab").count(),0);assert.equal(state.signIns,0);
+       await password.fill(testerPassword);await btn("Sign in").press("Enter");await tokenSeen;
+       await visibleText("Still waiting to sign in. No need to submit again.").waitFor();
++      assert.equal(await email.isEditable(),false);assert.equal(await password.isEditable(),false);
++      await email.focus();await page.keyboard.type("ignored");await password.focus();await page.keyboard.type("ignored");
++      assert.equal(await email.inputValue(),testerEmail);assert.equal(await password.inputValue(),testerPassword);
+       assert.equal(tokenRequests,1);assert.equal(await page.getByRole("tab").count(),0);
+       await alert.filter({hasText:"Couldn’t confirm sign-in. Check your connection and try again."}).waitFor({timeout:20000});
++      assert.equal(await email.isEditable(),true);assert.equal(await password.isEditable(),true);
+       assert.equal(await email.inputValue(),testerEmail);assert.equal(tokenRequests,1);releaseToken();await page.waitForTimeout(200);
+       assert.equal(await page.getByRole("tab").count(),0);assert.equal(state.signIns,0);
+       assert.equal(await page.getByText(/PRIVATE_SYNTHETIC_SERVER_DETAIL|PENCHANT_AUTH_CONFIRMATION_TIMEOUT/).count(),0);

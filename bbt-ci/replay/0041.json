@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 204,
+    "name": "Verify exact held submitted credential lock and confirmation retirement overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/auth-submitted-credential-lock\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"ac3ea8fa93105df616cc019d2f92eaf6ac0b1079\" and m[\"baseSource\"]==\"68bce07774b4aa582b5500f4c2e9ad89f5e8cc00\"\nassert m[\"baseOverlaySha256\"]==\"03fa98bc06c478f52cc1d91163ce2530c193492fe2643276e52610f68aafef59\"\nassert len(m[\"files\"])==3 and sha(patch)==m[\"patchSha256\"]==\"43f5ef24f6fd179e7c3c6acfa456cc240c6d7fb0b7341e79a9c085e79660f043\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact held submitted credential lock and confirmation retirement overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "6d1018c796709c46cab255133779eb008782c5325dff3ba5910d83b8f11d64ea"
+  }
+]

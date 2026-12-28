@@ -22,12 +22,21 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Synthetic exact tent text raster Chromium
+          - group: Credential lock native source and auth policy
+            engine: none
+            mode: policy
+          - group: Held sign in and confirmation retirement
             engine: chromium
-            mode: raster
-          - group: Synthetic exact tent text raster WebKit
+            mode: app
+            suites: --suite buyerPendingSignIn --suite buyerSignupConfirmation --suite accountOnlySlowSignInStaysSingle
+          - group: Held signup and sign-in deadline Chromium
+            engine: chromium
+            mode: app
+            suites: --suite browserAuthAttemptDeadlineOn --suite browserAuthAttemptDeadlineOff
+          - group: Held signup and sign-in deadline WebKit
             engine: webkit
-            mode: raster
+            mode: app
+            suites: --suite webkitBrowserAuthAttemptDeadlineOn --suite webkitBrowserAuthAttemptDeadlineOff
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -35,11 +44,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 203 exact pinned synthetic source verifications
+      - name: Replay 204 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 68ef5b8e3a557140f1145683a5057cd4a3e1722dc50660bd584d6b04e91c31f5 --count 203
+          python3 bbt-ci/replay/replay.py --sha256 280ea72dc968cf94eaef521df82ef1ef9217e14384188f040b8b63089aa9872c --count 204
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -56,18 +65,20 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Prepare pinned local OCR worker and language assets
-        if: matrix.mode == 'raster'
-        timeout-minutes: 6
-        run: |
-          cd "$RUNNER_TEMP/penchant-source/tools/local-label-ocr"
-          npm ci --ignore-scripts --no-audit --no-fund
-          node stage-assets.mjs
-      - name: Verify actual same-origin generated tent raster receipts
-        if: matrix.mode == 'raster'
-        timeout-minutes: 6
-        env:
-          PENCHANT_TENT_LABEL_ENGINE: ${{ matrix.engine }}
+      - name: Verify bounded auth policies and exact native input source
+        if: matrix.mode == 'policy'
+        timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-local-tent-printed-raster.mjs
+          node --test scripts/test-auth-attempt-feedback.mjs scripts/test-browser-auth-attempt-deadline.mjs scripts/test-app-account-route-coverage.mjs
+          npx --no-install tsc --noEmit
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture app/sign-in.tsx
+      - name: Verify held credential inputs and recovery
+        if: matrix.mode == 'app'
+        timeout-minutes: 12
+        env:
+          SUITES: ${{ matrix.suites }}
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-loopback-route-transport.mjs
+          timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs $SUITES
