@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 325,
+    "name": "Verify held collection receipt Profile tab remount reproduction",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/cloud-collection-held-remount-baseline\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"15e3d9c6cf483ce3c0c8e17c121af6cf87609f04\" and m[\"baseSource\"]==\"a5228dac2ccde65db479c1a58ee31e461f2c3b1e\"\nassert m[\"baseOverlaySha256\"]==\"a4a0b9f38c263a2fc5a81c5d8e13f80e2a73d281b52a77bb65626871140215e2\"\nassert len(m[\"files\"])==2 and sha(patch)==m[\"patchSha256\"]==\"91262325f83f27958610c7102a87efc94028c9b445f25249071efbf8276010e5\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact held collection receipt Profile tab remount reproduction overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "e7598803b75ca5498191f2f26bd5c0c790015f9382cc8b1a4487c23d8b06c1a7"
+  }
+]

@@ -1,0 +1,87 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 1499bb59..e862b6f8 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1344,6 +1344,10 @@ const baseSuites = Object.freeze({
+   webkitCloudCollectionHeldAppliedRenewal:{PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_CLOUD_COLLECTION_RENEWED_RECEIPT:"applied",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   cloudCollectionHeldUnappliedRenewal:{PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_CLOUD_COLLECTION_RENEWED_RECEIPT:"unapplied",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitCloudCollectionHeldUnappliedRenewal:{PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_CLOUD_COLLECTION_RENEWED_RECEIPT:"unapplied",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  cloudCollectionHeldAppliedRemount:{PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_CLOUD_COLLECTION_RENEWED_RECEIPT:"remount-applied",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitCloudCollectionHeldAppliedRemount:{PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_CLOUD_COLLECTION_RENEWED_RECEIPT:"remount-applied",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  cloudCollectionHeldUnappliedRemount:{PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_CLOUD_COLLECTION_RENEWED_RECEIPT:"remount-unapplied",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitCloudCollectionHeldUnappliedRemount:{PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_CLOUD_COLLECTION_RENEWED_RECEIPT:"remount-unapplied",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   cloudCollectionHeldSignOut:{PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_CLOUD_COLLECTION_RENEWED_RECEIPT:"signout",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitCloudCollectionHeldSignOut:{PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_CLOUD_COLLECTION_RENEWED_RECEIPT:"signout",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   cloudCollectionHeldAccountSwitch:{PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_CLOUD_COLLECTION_RENEWED_RECEIPT:"switch",PENCHANT_SMOKE_FEED_COLLECTION_OWNER_SWITCH:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 6d489242..5112fcb9 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -2106,7 +2106,7 @@ test(discoveryPhotoRecovery
+     page = await context.newPage();
+     page.setDefaultTimeout(12_000);
+     if(privatePhotoContrast||actionPanelDark)await page.emulateMedia({colorScheme:"dark"});
+-    const collectionReceiptWebKit=appWebKit&&["applied","unapplied","signout","switch"].includes(process.env.PENCHANT_SMOKE_CLOUD_COLLECTION_RENEWED_RECEIPT);
++    const collectionReceiptWebKit=appWebKit&&["applied","unapplied","signout","switch","remount-applied","remount-unapplied"].includes(process.env.PENCHANT_SMOKE_CLOUD_COLLECTION_RENEWED_RECEIPT);
+     const rotationWebKit=appWebKit&&process.env.PENCHANT_SMOKE_ORGANIZER_SCOPE_ROTATION==="1";
+     const traceFixtureModules=rotationWebKit||collectionReceiptWebKit;
+     const rotationTrace={failed:[],badResponses:[],pageErrors:[]};
+@@ -14742,9 +14742,9 @@ test(discoveryPhotoRecovery
+       } else {
+         await signInFromProfile();
+       }
+-      if(["applied","unapplied","signout","switch"].includes(process.env.PENCHANT_SMOKE_CLOUD_COLLECTION_RENEWED_RECEIPT)){
++      if(["applied","unapplied","signout","switch","remount-applied","remount-unapplied"].includes(process.env.PENCHANT_SMOKE_CLOUD_COLLECTION_RENEWED_RECEIPT)){
+         assert.ok(cloudCollectionFixture);
+-        const receiptMode=process.env.PENCHANT_SMOKE_CLOUD_COLLECTION_RENEWED_RECEIPT,applied=receiptMode==="applied"||receiptMode==="switch";
++        const receiptMode=process.env.PENCHANT_SMOKE_CLOUD_COLLECTION_RENEWED_RECEIPT,remount=receiptMode.startsWith("remount-"),applied=["applied","switch","remount-applied"].includes(receiptMode);
+         const name="Fixture renewed receipt",button=n=>page.getByRole("button",{name:n,exact:true});
+         assert.ok(Array.from(name).length<=36,"fixture must satisfy the actual collection name limit");
+         const list=button("Open private list: "+name),create=button("Create list"),check=button("Check collection change"),retry=button("Retry unconfirmed collection change");
+@@ -14791,7 +14791,7 @@ test(discoveryPhotoRecovery
+             }catch(error){heldFailure(error);return route.abort().catch(()=>{});}
+           }
+           assert.equal(wireCalls,2,"only one deliberate retry is permitted");
+-          assert.deepEqual(req.postDataJSON(),firstBody);assert.notEqual(req.headers().authorization,firstHeader);
++          assert.deepEqual(req.postDataJSON(),firstBody);if(remount)assert.equal(req.headers().authorization,firstHeader);else assert.notEqual(req.headers().authorization,firstHeader);
+           return route.fallback();
+         });
+         try{
+@@ -14822,6 +14822,20 @@ test(discoveryPhotoRecovery
+             assert.equal((await cloudCollectionFixture.readFor(commerceBuyerId)).revision,"0");
+             assert.equal(state.likeWrites+state.saveWrites,0);await finishReceiptBrowser();return;
+           }
++          if(remount){
++            rotationPhase="leave and remount private collection while its exact write is held";
++            const savedTab=page.getByRole("tab",{name:"Saved",exact:true}),collectionTab=page.getByRole("tab",{name:"Collections",exact:true});
++            await savedTab.tap();await savedTab.and(page.locator('[aria-selected="true"]')).waitFor();
++            await create.waitFor({state:"hidden"});
++            await collectionTab.tap();await collectionTab.and(page.locator('[aria-selected="true"]')).waitFor();
++            await page.getByText("Opening private lists…",{exact:true}).waitFor({state:"hidden"});
++            // The old component is gone. A newly mounted collection surface
++            // must not automatically confirm or silently discard that intent.
++            await button("New private list").waitFor();
++            assert.equal(wireCalls,1,"remount does not replay the held mutation");
++            assert.equal((await cloudCollectionFixture.readFor(commerceCreatorId)).revision,applied?"1":"0");
++            console.log("Held collection remount observation",JSON.stringify({mode:receiptMode,wireCalls,check:await check.count(),newListEnabled:await button("New private list").isEnabled()}));
++          }else{
+           rotationPhase="renew same-viewer credential with held receipt";
+           await page.evaluate(async({origin,email,password})=>{
+             const key=Object.keys(localStorage).find(k=>/auth-token$/.test(k));if(!key)throw Error("No isolated session");
+@@ -14833,12 +14847,14 @@ test(discoveryPhotoRecovery
+             localStorage.setItem(key,JSON.stringify(next));const channel=new BroadcastChannel(key);channel.postMessage({event:"TOKEN_REFRESHED",session:next});
+             await new Promise(resolve=>setTimeout(resolve,80));channel.close();
+           },{origin,email:testerEmail,password:testerPassword});
++          }
+           release();
+-          // Renewal must retire the old receipt without losing the already
++          // Renewal or surface remount must retire the old receipt without losing the already
+           // dispatched intent, even if an automatic current-scope read ran.
+           await check.waitFor({timeout:24000});
+           await page.getByText("Opening private lists…",{exact:true}).waitFor({state:"hidden"});
+-          assert.equal(wireCalls,1,"no automatic replay under the new credential");
++          assert.equal(wireCalls,1,"no automatic replay during credential renewal or remount");
++          if(remount)assert.equal(await button("New private list").isDisabled(),true,"remounted surface cannot admit a different mutation before confirmation");
+           assert.equal(await check.isEnabled(),true);
+           if(await create.count())assert.equal(await create.isDisabled(),true);
+           if(applied){

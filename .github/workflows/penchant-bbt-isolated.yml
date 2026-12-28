@@ -22,30 +22,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Collection receipt applied and unapplied WebKit with settled routes
-            engine: webkit
-            mode: app
-            suites: "webkitCloudCollectionHeldAppliedRenewal webkitCloudCollectionHeldUnappliedRenewal"
-          - group: Collection full sign-out and account switch WebKit with settled routes
-            engine: webkit
-            mode: app
-            suites: "webkitCloudCollectionHeldSignOut webkitCloudCollectionHeldAccountSwitch"
-          - group: Existing cloud collection cross-device and import conflict Chromium
+          - group: Reproduce held applied collection receipt across Profile tab remount
             engine: chromium
             mode: app
-            suites: "cloudPrivateCollectionsCrossDevice cloudPrivateCollectionsImportConflict"
-          - group: Existing cloud drag and gated category collection Chromium
+            suites: "cloudCollectionHeldAppliedRemount"
+          - group: Reproduce held unapplied collection receipt across Profile tab remount
             engine: chromium
             mode: app
-            suites: "cloudPrivateCollectionsDrag gatedCategorySelectionPreservesPrivateCollection"
-          - group: Ordinary auth retry and slow sign-in Chromium
-            engine: chromium
-            mode: app
-            suites: "accountAuthFeedbackRecoversToSignIn accountOnlySlowSignInStaysSingle"
-          - group: Ordinary web account sign-in and Feed WebKit
-            engine: webkit
-            mode: app
-            suites: "webkitParitySharedPhotoAfterRequiredSignIn webkitParitySignedInFeedPinnedWordmark"
+            suites: "cloudCollectionHeldUnappliedRemount"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -53,11 +37,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 324 exact pinned synthetic source verifications
+      - name: Replay 325 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 ca3607e27c7618938e79fc76cac93910af7b0ffd9590e29f484417cd8783d65b --count 324
+          python3 bbt-ci/replay/replay.py --sha256 d9ef85c1f1428d15030ad6e33c6b664dd70caca0025eec786daeafdab98ea54d --count 325
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
