@@ -1,0 +1,326 @@
+diff --git a/components/LocalNativeLabelReview.ios.tsx b/components/LocalNativeLabelReview.ios.tsx
+index b452d01..dcfdabc 100644
+--- a/components/LocalNativeLabelReview.ios.tsx
++++ b/components/LocalNativeLabelReview.ios.tsx
+@@ -237,7 +237,7 @@ export function LocalNativeLabelReview({photo,accountMarker,disabled:externallyD
+      </>}
+      {status==="unavailable"&&<Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>The local label reader couldn't finish. Your photo and caption are unchanged.</Text>}
+      {status==="review"&&pick&&<>
+-       <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Suggested label: {pick.product.name} · {LOCAL_LABEL_CATEGORY_TITLES[pick.product.category]}. {("source" in pick&&pick.source==="knipex-printed-part")?"Exact printed part number; confirm the tool. No package or link is inferred.":("source" in pick&&pick.source==="manufacturer-model")?(pick.brand.slug==="ikea"?"Exact printed IKEA article number; confirm your furniture configuration. No link is inferred.":pick.brand.slug==="wera"?"Exact printed Wera part number; confirm your complete set. No contents, package code or link is inferred.":"Exact printed manufacturer model; confirm the object. No variant or link is inferred."):("source" in pick&&pick.source==="fishing-printed-parent")?(pick.brand.slug==="minn-kota"?"Exact printed motor family; confirm the family. No generation, voltage, shaft, thrust, sonar or link is inferred.":pick.brand.slug==="lowrance"?"Exact printed fish finder family; confirm the family. No model, display, sonar, chart, transducer or link is inferred.":"Exact printed parent name; confirm the reel. No size, variant or link is inferred."):("source" in pick&&pick.source==="milwaukee-m12-printed-model")?"Exact marked tool model; confirm the individual tool. No kit, package or link is inferred.":("source" in pick&&pick.source==="tent-printed-parent")?"Exact printed tent parent; confirm capacity and generation. No color, accessories, package or link is inferred.":("source" in pick&&pick.source==="yeti-printed-parent")?"Exact printed drinkware name; confirm capacity and format. No color, variant, package or link is inferred.":("source" in pick&&pick.source==="michelin-printed-parent")?"Exact printed tire line; confirm it on your tire. No size, fitment, variant or link is inferred.":("source" in pick&&pick.source==="watch-printed-reference")?"Exact printed reference; confirm the watch. This does not verify authenticity or value.":("source" in pick&&pick.source==="ordinary-skincare-printed-parent")?"Exact printed skincare parent name; confirm the item. No bottle size, formula suitability or link is inferred.":("source" in pick&&pick.source==="fragrance-printed-format")?"Exact printed fragrance format; confirm the item. No bottle size, variant or link is inferred.":"No product link will be added."}</Text>
++       <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Suggested label: {pick.product.name} · {LOCAL_LABEL_CATEGORY_TITLES[pick.product.category]}. {("source" in pick&&pick.source==="knipex-printed-part")?"Exact printed part number; confirm the tool. No package or link is inferred.":("source" in pick&&pick.source==="manufacturer-model")?(pick.brand.slug==="ikea"?"Exact printed IKEA article number; confirm your furniture configuration. No link is inferred.":pick.brand.slug==="wera"?"Exact printed Wera part number; confirm your complete set. No contents, package code or link is inferred.":"Exact printed manufacturer model; confirm the object. No variant or link is inferred."):("source" in pick&&pick.source==="fishing-printed-parent")?(pick.brand.slug==="minn-kota"?"Exact printed motor family; confirm the family. No generation, voltage, shaft, thrust, sonar or link is inferred.":pick.brand.slug==="lowrance"?"Exact printed fish finder family; confirm the family. No model, display, sonar, chart, transducer or link is inferred.":"Exact printed parent name; confirm the reel. No size, variant or link is inferred."):("source" in pick&&pick.source==="milwaukee-m12-printed-model")?"Exact marked tool model; confirm the individual tool. No kit, package or link is inferred.":("source" in pick&&pick.source==="tent-printed-parent")?"Exact printed tent parent; confirm capacity and generation. No color, accessories, package or link is inferred.":("source" in pick&&pick.source==="action-camera-printed-parent")?"Exact printed action camera name; confirm the camera. No kit, accessories, variant or link is inferred.":("source" in pick&&pick.source==="yeti-printed-parent")?"Exact printed drinkware name; confirm capacity and format. No color, variant, package or link is inferred.":("source" in pick&&pick.source==="michelin-printed-parent")?"Exact printed tire line; confirm it on your tire. No size, fitment, variant or link is inferred.":("source" in pick&&pick.source==="watch-printed-reference")?"Exact printed reference; confirm the watch. This does not verify authenticity or value.":("source" in pick&&pick.source==="ordinary-skincare-printed-parent")?"Exact printed skincare parent name; confirm the item. No bottle size, formula suitability or link is inferred.":("source" in pick&&pick.source==="fragrance-printed-format")?"Exact printed fragrance format; confirm the item. No bottle size, variant or link is inferred.":"No product link will be added."}</Text>
+        <Pressable accessibilityRole="button" disabled={disabled} onPress={()=>{if(active.current&&!request.current&&!disabled&&onApply(pick))cancel();}} style={styles.button}>
+          <Text style={themedText(styles.buttonText)}>Use local label suggestion</Text>
+        </Pressable>
+diff --git a/components/LocalWebLabelReview.web.tsx b/components/LocalWebLabelReview.web.tsx
+index fa8d29c..da0f146 100644
+--- a/components/LocalWebLabelReview.web.tsx
++++ b/components/LocalWebLabelReview.web.tsx
+@@ -555,7 +555,7 @@ export function LocalWebLabelReview({ postPhoto, disabled, selectedCategory, aut
+       {pick && status === "review" ? (
+         <View>
+           {extraReview&&<Text style={themedText(styles.hint)}>A possible printed label was recovered locally. Confirm the product before using this suggestion.</Text>}
+-          <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Suggested from the label: {pick.product.name} · {LOCAL_LABEL_CATEGORY_TITLES[pick.product.category]}. {("source" in pick&&pick.source==="knipex-printed-part")?"Exact printed part number; confirm the tool. No package or link is inferred.":("source" in pick&&pick.source==="manufacturer-model")?(pick.brand.slug==="ikea"?"Exact printed IKEA article number; confirm your furniture configuration. No link is inferred.":pick.brand.slug==="wera"?"Exact printed Wera part number; confirm your complete set. No contents, package code or link is inferred.":"Exact printed manufacturer model; confirm the object. No variant or link is inferred."):("source" in pick&&pick.source==="fishing-printed-parent")?(pick.brand.slug==="minn-kota"?"Exact printed motor family; confirm the family. No generation, voltage, shaft, thrust, sonar or link is inferred.":pick.brand.slug==="lowrance"?"Exact printed fish finder family; confirm the family. No model, display, sonar, chart, transducer or link is inferred.":"Exact printed parent name; confirm the reel. No size, variant or link is inferred."):("source" in pick&&pick.source==="milwaukee-m12-printed-model")?"Exact marked tool model; confirm the individual tool. No kit, package or link is inferred.":("source" in pick&&pick.source==="bang-olufsen-printed-parent")?"Exact printed audio family; confirm the product. No finish, edition, package or link is inferred.":("source" in pick&&pick.source==="klipsch-printed-parent")?"Exact printed speaker generation; confirm the product. No finish, pair, package or link is inferred.":("source" in pick&&pick.source==="bowers-printed-parent")?"Exact printed headphone family; confirm the product. No finish, limited edition, package or link is inferred.":("source" in pick&&pick.source==="powerblock-printed-parent")?"Exact printed dumbbell family; confirm the product. No installed weight, expansion stage, color or link is inferred.":("source" in pick&&pick.source==="coffee-printed-parent")?"Exact printed coffee equipment name; confirm the product. No color, package, SKU or link is inferred.":("source" in pick&&pick.source==="home-appliance-printed-parent")?"Exact printed appliance name; confirm the product. No color, configuration, SKU or link is inferred.":("source" in pick&&["hydro-flask-printed-parent","nalgene-printed-parent"].includes(pick.source))?"Exact printed drinkware name; confirm capacity and cap. No color, variant, SKU or link is inferred.":("source" in pick&&pick.source==="tent-printed-parent")?"Exact printed tent parent; confirm capacity and generation. No color, accessories, package or link is inferred.":("source" in pick&&pick.source==="yeti-printed-parent")?"Exact printed drinkware name; confirm capacity and format. No color, variant, package or link is inferred.":("source" in pick&&pick.source==="michelin-printed-parent")?"Exact printed tire line; confirm it on your tire. No size, fitment, variant or link is inferred.":("source" in pick&&pick.source==="watch-printed-reference")?"Exact printed reference; confirm the watch. This does not verify authenticity or value.":("source" in pick&&pick.source==="ordinary-skincare-printed-parent")?"Exact printed skincare parent name; confirm the item. No bottle size, formula suitability or link is inferred.":("source" in pick&&pick.source==="fragrance-printed-format")?"Exact printed fragrance format; confirm the item. No bottle size, variant or link is inferred.":"No product link will be added."}</Text>
++          <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Suggested from the label: {pick.product.name} · {LOCAL_LABEL_CATEGORY_TITLES[pick.product.category]}. {("source" in pick&&pick.source==="knipex-printed-part")?"Exact printed part number; confirm the tool. No package or link is inferred.":("source" in pick&&pick.source==="manufacturer-model")?(pick.brand.slug==="ikea"?"Exact printed IKEA article number; confirm your furniture configuration. No link is inferred.":pick.brand.slug==="wera"?"Exact printed Wera part number; confirm your complete set. No contents, package code or link is inferred.":"Exact printed manufacturer model; confirm the object. No variant or link is inferred."):("source" in pick&&pick.source==="fishing-printed-parent")?(pick.brand.slug==="minn-kota"?"Exact printed motor family; confirm the family. No generation, voltage, shaft, thrust, sonar or link is inferred.":pick.brand.slug==="lowrance"?"Exact printed fish finder family; confirm the family. No model, display, sonar, chart, transducer or link is inferred.":"Exact printed parent name; confirm the reel. No size, variant or link is inferred."):("source" in pick&&pick.source==="milwaukee-m12-printed-model")?"Exact marked tool model; confirm the individual tool. No kit, package or link is inferred.":("source" in pick&&pick.source==="bang-olufsen-printed-parent")?"Exact printed audio family; confirm the product. No finish, edition, package or link is inferred.":("source" in pick&&pick.source==="klipsch-printed-parent")?"Exact printed speaker generation; confirm the product. No finish, pair, package or link is inferred.":("source" in pick&&pick.source==="bowers-printed-parent")?"Exact printed headphone family; confirm the product. No finish, limited edition, package or link is inferred.":("source" in pick&&pick.source==="powerblock-printed-parent")?"Exact printed dumbbell family; confirm the product. No installed weight, expansion stage, color or link is inferred.":("source" in pick&&pick.source==="coffee-printed-parent")?"Exact printed coffee equipment name; confirm the product. No color, package, SKU or link is inferred.":("source" in pick&&pick.source==="home-appliance-printed-parent")?"Exact printed appliance name; confirm the product. No color, configuration, SKU or link is inferred.":("source" in pick&&["hydro-flask-printed-parent","nalgene-printed-parent"].includes(pick.source))?"Exact printed drinkware name; confirm capacity and cap. No color, variant, SKU or link is inferred.":("source" in pick&&pick.source==="tent-printed-parent")?"Exact printed tent parent; confirm capacity and generation. No color, accessories, package or link is inferred.":("source" in pick&&pick.source==="action-camera-printed-parent")?"Exact printed action camera name; confirm the camera. No kit, accessories, variant or link is inferred.":("source" in pick&&pick.source==="yeti-printed-parent")?"Exact printed drinkware name; confirm capacity and format. No color, variant, package or link is inferred.":("source" in pick&&pick.source==="michelin-printed-parent")?"Exact printed tire line; confirm it on your tire. No size, fitment, variant or link is inferred.":("source" in pick&&pick.source==="watch-printed-reference")?"Exact printed reference; confirm the watch. This does not verify authenticity or value.":("source" in pick&&pick.source==="ordinary-skincare-printed-parent")?"Exact printed skincare parent name; confirm the item. No bottle size, formula suitability or link is inferred.":("source" in pick&&pick.source==="fragrance-printed-format")?"Exact printed fragrance format; confirm the item. No bottle size, variant or link is inferred.":"No product link will be added."}</Text>
+           <Pressable accessibilityRole="button" disabled={disabled} style={styles.action} onPress={() => {
+             if (!active.current || disabled) return;
+             onApply(pick);
+diff --git a/docs/reviewed-action-camera-parents.md b/docs/reviewed-action-camera-parents.md
+index 6172e8a..5a6c893 100644
+--- a/docs/reviewed-action-camera-parents.md
++++ b/docs/reviewed-action-camera-parents.md
+@@ -18,3 +18,11 @@ manufacturer URLs after deliberate parent and link selection, never a
+ canonical ID, variant, bundle, automatic recognition or automatic link.
+ Source replacement is explicit and creator-entered manual URLs are preserved.
+ No hosted import or private visibility is enabled.
++
++The optional printed-name reader is separately default-off. Only a complete
++literal maker plus reviewed name for the six unnumbered starter parents is
++eligible for a manual suggestion. The old MAX, old Ace Pro and bare X5
++remain unconfirmed. A split observation requires measured adjacency; competing,
++partial, weak or extra text never identifies the parent. The label read does
++not automatically choose a product or add a source link. Synthetic printed
++text and injected iOS decisions are not evidence of reading a real camera.
+diff --git a/lib/localWebLabelSuggestion.ts b/lib/localWebLabelSuggestion.ts
+index a813af7..8421486 100644
+--- a/lib/localWebLabelSuggestion.ts
++++ b/lib/localWebLabelSuggestion.ts
+@@ -1,3 +1,4 @@
++import {LOCAL_ACTION_CAMERA_PRINTED_PARENT_REVIEW,reviewedActionCameraPrintedParent,hasWeakActionCameraPrintedParent,type ActionCameraPrintedParentPick} from "./reviewedActionCameraPrintedParent.ts";
+ import {LOCAL_ORDINARY_PRINTED_PARENT_REVIEW,reviewedOrdinaryPrintedParent,hasCompleteOrdinaryFormulaEvidence,type OrdinaryPrintedParentPick} from "./reviewedOrdinaryPrintedParent.ts";
+ import {LOCAL_TENT_PRINTED_PARENT_REVIEW,reviewedTentPrintedParent,hasWeakTentPrintedParent,type TentPrintedParentPick} from "./reviewedTentPrintedParent.ts";
+ import {LOCAL_MARKED_MODEL_GUIDANCE,hasUnconfirmedMarkedModelField,unconfirmedMarkedModelHelp} from "./localMarkedModelGuidance.ts";
+@@ -72,7 +73,7 @@ export function hasOtherKnownPrintedBrand(lines:readonly WebLabelLine[], except:
+     names.some(name=>normalized(line.text)===name||(name.length>=4&&(" "+normalized(line.text)+" ").includes(" "+name+" "))));
+ }
+ export const LOCAL_LABEL_CATEGORY_TITLES = { "food-drink": "Food & Drink", electronics: "Electronics", automotive: "Automotive", fashion: "Fashion", beauty: "Beauty", home: "Home", fitness:"Fitness", outdoors:"Outdoors", watches:"Watches", shoes:"Shoes" } as const;
+-export type LocalWebLabelPick = OrdinaryPrintedParentPick | TentPrintedParentPick | KnipexPrintedPartPick | FragrancePrintedFormatPick | WatchPrintedReferencePick | FishingPrintedParentPick | MichelinPrintedParentPick | YetiPrintedParentPick | CoffeePrintedParentPick | HydroFlaskPrintedParentPick | NalgenePrintedParentPick | HomeAppliancePrintedParentPick | PowerBlockPrintedParentPick | BowersPrintedParentPick | KlipschPrintedParentPick | BangOlufsenPrintedParentPick | MilwaukeeM12PrintedModelPick | ReviewedWaterCoffeeLabelPick | ReviewedSnackLabelPick | PersonalCareLabelPick | WorkshopLabelPick | ReviewedDrinkLabelPick | ManufacturerModelPick | {
++export type LocalWebLabelPick = ActionCameraPrintedParentPick | OrdinaryPrintedParentPick | TentPrintedParentPick | KnipexPrintedPartPick | FragrancePrintedFormatPick | WatchPrintedReferencePick | FishingPrintedParentPick | MichelinPrintedParentPick | YetiPrintedParentPick | CoffeePrintedParentPick | HydroFlaskPrintedParentPick | NalgenePrintedParentPick | HomeAppliancePrintedParentPick | PowerBlockPrintedParentPick | BowersPrintedParentPick | KlipschPrintedParentPick | BangOlufsenPrintedParentPick | MilwaukeeM12PrintedModelPick | ReviewedWaterCoffeeLabelPick | ReviewedSnackLabelPick | PersonalCareLabelPick | WorkshopLabelPick | ReviewedDrinkLabelPick | ManufacturerModelPick | {
+   brand: { id: null; slug: (typeof approvedBrands)[number]["key"]; name: (typeof approvedBrands)[number]["name"] };
+   product: { id: null; key: string; name: string; category: keyof typeof LOCAL_LABEL_CATEGORY_TITLES; model: string | null };
+ };
+@@ -94,6 +95,7 @@ function localWebLabelSuggestionCandidate(
+   if(LOCAL_NALGENE_PRINTED_PARENT_REVIEW){const parent=reviewedNalgenePrintedParent(lines,selectedCategory);if(parent)return parent;}
+   if(LOCAL_HOME_APPLIANCE_PRINTED_PARENT_REVIEW){const parent=reviewedHomeAppliancePrintedParent(lines,selectedCategory);if(parent)return parent;}
+   if(LOCAL_TENT_PRINTED_PARENT_REVIEW){const parent=reviewedTentPrintedParent(lines,selectedCategory);if(parent)return parent;}
++  if(LOCAL_ACTION_CAMERA_PRINTED_PARENT_REVIEW){const parent=reviewedActionCameraPrintedParent(lines,selectedCategory);if(parent)return parent;}
+   if(LOCAL_YETI_PRINTED_PARENT_REVIEW){const parent=reviewedYetiPrintedParent(lines,selectedCategory);if(parent)return parent;}
+   if(LOCAL_MICHELIN_PRINTED_PARENT_REVIEW){const parent=reviewedMichelinPrintedParent(lines,selectedCategory);if(parent)return parent;}
+   if(LOCAL_MILWAUKEE_M12_PRINTED_MODEL_REVIEW){const model=reviewedMilwaukeeM12PrintedModel(lines,selectedCategory);if(model)return model;}
+@@ -177,6 +179,7 @@ export function localLabelNoMatchReason(lines:readonly WebLabelLine[],selectedCa
+     LOCAL_HYDRO_FLASK_PRINTED_PARENT_REVIEW&&hasWeakHydroFlaskPrintedParent(lines,selectedCategory)||
+     LOCAL_NALGENE_PRINTED_PARENT_REVIEW&&hasWeakNalgenePrintedParent(lines,selectedCategory)||
+     LOCAL_TENT_PRINTED_PARENT_REVIEW&&hasWeakTentPrintedParent(lines,selectedCategory)||
++    LOCAL_ACTION_CAMERA_PRINTED_PARENT_REVIEW&&hasWeakActionCameraPrintedParent(lines,selectedCategory)||
+     LOCAL_HOME_APPLIANCE_PRINTED_PARENT_REVIEW&&hasWeakHomeAppliancePrintedParent(lines,selectedCategory)))return "weak-reviewed-label";
+   if(LOCAL_MARKED_MODEL_GUIDANCE&&hasUnconfirmedMarkedModelField(lines,selectedCategory)&&!localWebLabelSuggestion(lines,selectedCategory))return "unconfirmed-marked-model";
+   if(hasWeakReviewedPrintedMaker(lines)&&!localWebLabelSuggestion(lines,selectedCategory))return "weak-reviewed-maker";
+diff --git a/lib/reviewedActionCameraPrintedParent.ts b/lib/reviewedActionCameraPrintedParent.ts
+new file mode 100644
+index 0000000..badb87e
+--- /dev/null
++++ b/lib/reviewedActionCameraPrintedParent.ts
+@@ -0,0 +1,36 @@
++import gopro from "../catalog-data/electronics/gopro.json" with {type:"json"};
++import insta360 from "../catalog-data/electronics/zz-batch-2/insta360.json" with {type:"json"};
++import brands from "./uploadCatalogBrands.json" with {type:"json"};
++import products from "./uploadCatalogProducts.json" with {type:"json"};
++import type {WebLabelLine} from "./readLocalWebLabel.ts";
++import {matchReviewedExactNamedParent} from "./reviewedExactNamedParent.ts";
++
++export const LOCAL_ACTION_CAMERA_PRINTED_PARENT_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_ACTION_CAMERA_PRINTED_PARENT_REVIEW==="1";
++export type ActionCameraPrintedParentPick={source:"action-camera-printed-parent";brand:{id:null;slug:string;name:string};product:{id:null;key:string;name:string;category:"electronics";model:null}};
++// Complete literal manufacturer + reviewed marketed name only. The previous
++// MAX, Ace Pro, GO 3/3S and bare X-series strings are not this exact cohort.
++// No model code, bundle, sensor, mount, generation inference or source URL.
++const reviewed=Object.freeze({
++ "gopro-max2":["gopro","https://gopro.com/en/us/shop/cameras/learn/max2/CHDHZ-311-master.html"],
++ "gopro-lit-hero":["gopro","https://gopro.com/en/us/shop/cameras/learn/lit-hero/CHDHF-132-master.html"],
++ "insta360-x4":["insta360","https://www.insta360.com/product/insta360-x4"],
++ "insta360-x5":["insta360","https://www.insta360.com/product/insta360-x5"],
++ "insta360-ace-pro-2":["insta360","https://www.insta360.com/product/insta360-ace-pro2"],
++ "insta360-go-ultra":["insta360","https://www.insta360.com/product/insta360-go-ultra"],
++} as const);
++const roster=[gopro,insta360].flatMap(doc=>doc.products.flatMap(p=>{
++ const expected=Object.hasOwn(reviewed,p.slug)?reviewed[p.slug as keyof typeof reviewed]:null;
++ if(!expected||expected[0]!==doc.brand.slug||p.status!=="active"||p.source?.type!=="manufacturer"||
++    p.source.url!==expected[1]||p.source.scope!=="manufacturer-family-page"||p.source.market!=="US"||
++    p.subcategoryPath.join("/")!=="cameras/action-cameras"||p.variants?.length!==0)return [];
++ const brand=brands.find(b=>b.slug===doc.brand.slug&&b.name===doc.brand.name);
++ const product=products.find(r=>r.brand===doc.brand.slug&&r.slug===p.slug&&r.name===p.name&&r.category==="electronics"&&r.model===null);
++ return brand&&product?[{brand:{id:null as null,slug:brand.slug,name:brand.name},product:{id:null as null,key:product.slug,name:product.name,category:"electronics" as const,model:null}}]:[];
++}));
++function match(lines:readonly WebLabelLine[],category:string|undefined,minConfidence:number):ActionCameraPrintedParentPick|null{
++ if(category&&category!=="electronics")return null;
++ const row=matchReviewedExactNamedParent(lines,roster,{minConfidence});
++ return row?{source:"action-camera-printed-parent",...row}:null;
++}
++export function reviewedActionCameraPrintedParent(lines:readonly WebLabelLine[],category?:string){return match(lines,category,.94);}
++export function hasWeakActionCameraPrintedParent(lines:readonly WebLabelLine[],category?:string){return !match(lines,category,.94)&&!!match(lines,category,.85);}
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 59263b1..3ee6ed2 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -23,7 +23,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+  if(["llbean-manual","llbean-manual-off"].includes(knownBrandMode))return knownBrandMode;
+  if(knownBrandMode==="arai-helmet-manual"&&["on","off"].includes(weakMakerGuidanceMode))return (weakMakerLedgerMode?"weak-maker-ledger-":"weak-maker-guidance-")+weakMakerGuidanceMode;
+- if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed","gaming-nintendo-source","gaming-microsoft-source","gaming-valve-source","monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office","tent-printed-on","tent-printed-off","tent-coleman","tent-msr","tent-coleman-source","tent-msr-source","lens-tamron-source","lens-sigma-off","meta-wearable-audio","meta-wearable-gen3","action-camera-gopro-max2","action-camera-insta360-x5","action-camera-gopro-max2-source","action-camera-insta360-x5-source","peripheral-keychron-marked-on","peripheral-keychron-marked-off","peripheral-razer-marked-on","peripheral-razer-marked-off","peripheral-keychron-source","peripheral-razer-off","peripheral-logitech-source","peripheral-logitech-off","peripheral-logitech-prefix-legacy-off","cycling-trek","cycling-canyon","cycling-canyon-source","guitar-fender","guitar-ibanez","guitar-fender-source","guitar-ibanez-source","piano-roland","piano-korg","piano-roland-source","piano-korg-source","piano-roland-30x-marked-on","piano-roland-30x-marked-off","piano-roland-90x-marked-on","piano-roland-90x-marked-off","printer-creality","printer-anycubic","printer-elegoo","printer-prusa","printer-creality-source","printer-anycubic-source","printer-elegoo-source","printer-prusa-source","printer-creality-marked-on","printer-creality-marked-off","printer-anycubic-marked-on","printer-anycubic-marked-off","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-cycling-word-on","redbull-cycling-word-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
++ if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed","gaming-nintendo-source","gaming-microsoft-source","gaming-valve-source","monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office","tent-printed-on","tent-printed-off","tent-coleman","tent-msr","tent-coleman-source","tent-msr-source","lens-tamron-source","lens-sigma-off","meta-wearable-audio","meta-wearable-gen3","action-camera-gopro-max2","action-camera-insta360-x5","action-camera-gopro-max2-source","action-camera-insta360-x5-source","action-camera-printed-gopro-on","action-camera-printed-gopro-off","action-camera-printed-insta360-on","action-camera-printed-insta360-off","peripheral-keychron-marked-on","peripheral-keychron-marked-off","peripheral-razer-marked-on","peripheral-razer-marked-off","peripheral-keychron-source","peripheral-razer-off","peripheral-logitech-source","peripheral-logitech-off","peripheral-logitech-prefix-legacy-off","cycling-trek","cycling-canyon","cycling-canyon-source","guitar-fender","guitar-ibanez","guitar-fender-source","guitar-ibanez-source","piano-roland","piano-korg","piano-roland-source","piano-korg-source","piano-roland-30x-marked-on","piano-roland-30x-marked-off","piano-roland-90x-marked-on","piano-roland-90x-marked-off","printer-creality","printer-anycubic","printer-elegoo","printer-prusa","printer-creality-source","printer-anycubic-source","printer-elegoo-source","printer-prusa-source","printer-creality-marked-on","printer-creality-marked-off","printer-anycubic-marked-on","printer-anycubic-marked-off","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-cycling-word-on","redbull-cycling-word-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"){
+   if(["mitutoyo-legacy","mitutoyo-legacy-off","starrett-manual","starrett-manual-off"].includes(knownBrandMode))return knownBrandMode;
+   if(["mitutoyo-model-on","mitutoyo-model-off","stanley-model-on","stanley-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 678808e..9caf4c2 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -406,6 +406,10 @@ const baseSuites = Object.freeze({
+   starterIdentityGuardChromium:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"maker-veto-starter-identity"},
+   webkitStarterIdentityGuardLegacy:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"maker-veto-starter-identity"},
+   webkitLogitechPeripheralCreatorViewerSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"peripheral-logitech-off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  goProMax2PrintedCreatorOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"action-camera-printed-gopro-on"},
++  goProMax2PrintedCreatorOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"action-camera-printed-gopro-off"},
++  webkitInsta360X5PrintedCreatorOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"action-camera-printed-insta360-on",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  webkitInsta360X5PrintedCreatorOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"action-camera-printed-insta360-off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   goProMax2CreatorViewerOfficialSource:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"action-camera-gopro-max2-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"peripheral-source"},
+   webkitInsta360X5CreatorViewerOfficialSource:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"action-camera-insta360-x5-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"peripheral-source",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   goProMax2CreatorViewerNoSource:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"action-camera-gopro-max2"},
+diff --git a/scripts/test-browser-action-camera-printed-parent.mjs b/scripts/test-browser-action-camera-printed-parent.mjs
+new file mode 100644
+index 0000000..caefb5c
+--- /dev/null
++++ b/scripts/test-browser-action-camera-printed-parent.mjs
+@@ -0,0 +1,70 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {createServer} from "node:http";
++import {once} from "node:events";
++import {readFileSync} from "node:fs";
++import {chromium,webkit} from "playwright-core";
++import ts from "typescript";
++import {reviewedActionCameraPrintedParent} from "../lib/reviewedActionCameraPrintedParent.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {assertLocalLabelFixtureAssets} from "./fixtures/local-label-asset-preflight.mjs";
++import {fileURLToPath} from "node:url";
++const root=new URL("../",import.meta.url),assets=new URL("public/penchant-local-label-v1/",root);
++const allowed=new Set(["recognize-worker.js","tesseract.min.js","worker.min.js","tesseract-core-lstm.wasm.js","tesseract-core-simd-lstm.wasm.js","eng.traineddata.gz"]);
++test("actual isolated local OCR reviews literal action camera named parents only",{timeout:90000},async()=>{
++ assertLocalLabelFixtureAssets(fileURLToPath(root));
++ const adapter=ts.transpileModule(readFileSync(new URL("lib/readLocalWebLabel.ts",root),"utf8"),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
++ const unexpected=[],requests=[];
++ const server=createServer((req,res)=>{
++  const u=new URL(req.url,"http://127.0.0.1"),path=u.pathname;requests.push([req.method,path]);
++  res.setHeader("Content-Security-Policy","default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'");
++  if(req.method!=="GET"||u.search){unexpected.push("unexpected-method-or-query");return res.writeHead(404).end();}
++  if(path==="/"||path==="/favicon.ico"){res.setHeader("Content-Type","text/html");return res.end("<!doctype html><title>Fictional local maker fixture</title>");}
++  if(path==="/adapter.js"){res.setHeader("Content-Type","text/javascript");return res.end(adapter);}
++  const name=path.replace(/^\/penchant-local-label-v1\//,"");if(!path.startsWith("/penchant-local-label-v1/")||!allowed.has(name)){unexpected.push("unexpected-path");return res.writeHead(404).end();}
++  res.setHeader("Content-Type",name.endsWith(".gz")?"application/octet-stream":"text/javascript");res.end(readFileSync(new URL(name,assets)));
++ });
++ server.listen(0,"127.0.0.1");await once(server,"listening");const origin="http://127.0.0.1:"+server.address().port;let browser;
++ try{
++  const executablePath=process.env.PENCHANT_LOCAL_LABEL_WEBKIT_PATH;
++  browser=executablePath?await webkit.launch({executablePath,headless:true}):await chromium.launch({executablePath:process.env.PENCHANT_CHROMIUM_PATH||undefined,args:["--no-sandbox","--disable-background-networking","--host-resolver-rules=MAP * ~NOTFOUND,EXCLUDE 127.0.0.1"]});
++  const ctx=await browser.newContext();await ctx.route("**/*",r=>r.request().url().startsWith(origin+"/")&&r.request().method()==="GET"?r.continue():(unexpected.push("external-or-non-get"),r.abort()));
++  const page=await ctx.newPage();await page.goto(origin);
++  assert.ok(!requests.some(([,p])=>p.startsWith("/penchant-local-label-v1/")));
++  let confirmed=0;
++  const confirmedKeys=new Set();
++  for(const entry of [
++   {lines:["GOPRO MAX2"],font:136,key:"gopro-max2"},
++   {lines:["GOPRO","MAX2"],font:120,key:"gopro-max2"},
++   {lines:["GOPRO LIT HERO"],font:136,key:"gopro-lit-hero"},
++   {lines:["INSTA360 X5"],font:136,key:"insta360-x5"},
++   {lines:["INSTA360","X5"],font:120,key:"insta360-x5"},
++   {lines:["INSTA360 X4"],font:136,key:"insta360-x4"},
++   {lines:["INSTA360 ACE PRO 2"],font:136,key:"insta360-ace-pro-2"},
++   {lines:["INSTA360 GO ULTRA"],font:136,key:"insta360-go-ultra"},
++   {lines:["GOPRO","MAX"],font:120,key:null},
++   {lines:["INSTA360 ACE PRO"],font:136,key:null},
++   {lines:["GOPRO MAX2 KIT"],font:136,key:null},
++   {lines:["INSTA360 X5","GOPRO"],font:120,key:null},
++   {lines:["X5"],font:136,key:null},
++   {lines:["GOPRO X5"],font:136,key:null},
++  ]){
++   const result=await page.evaluate(async ({lines,font})=>{
++    const {readLocalWebLabel}=await import("/adapter.js");
++    const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";
++    lines.forEach((label,i)=>{let size=font;g.font="bold "+size+"px Arial";while(g.measureText(label).width>1590){size-=4;g.font="bold "+size+"px Arial";}g.fillText(label,850,210+i*150);});
++    const photo=await new Promise(resolve=>c.toBlob(resolve,"image/png"));return readLocalWebLabel(photo,new AbortController().signal);
++   },entry);
++   assert.equal(result.state,"read");const pick=reviewedActionCameraPrintedParent(result.labels);
++   console.log(JSON.stringify({synthetic:entry.lines,lines:result.labels,matched:pick?.product.key??null}));
++   if(entry.key===null)assert.equal(pick,null,JSON.stringify(result.labels));
++   else if(pick){assert.equal(pick.product.key,entry.key,JSON.stringify(result.labels));confirmed++;confirmedKeys.add(pick.product.key);}
++
++   if(pick){assert.equal(pick.product.id,null);assert.equal(pick.product.barcodeVariant,undefined);}
++   assert.equal(localAutomaticLabelPick(result.labels),null);
++  }
++  console.log(JSON.stringify({confirmedSyntheticModelFixtures:confirmed,expectedPositiveFixtures:8,knownNegatives:6,physicalDeviceTested:false}));
++  assert.ok([...confirmedKeys].some(k=>k.startsWith("gopro-"))&&[...confirmedKeys].some(k=>k.startsWith("insta360-")),"At least one exact complete synthetic label for each manufacturer must be recognized; uncertain reads safely abstain.");
++  assert.deepEqual(unexpected,[]);assert.ok(requests.every(([m])=>m==="GET"));
++ }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
++});
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index 35f1be4..5841993 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -131,4 +131,4 @@ test("marked peripheral OCR fixtures require exact on/off creator endpoints",()=
+ 
+ test("smart eyewear routes require exact independent creator-viewer endpoints",()=>{for(const knownBrandMode of ["meta-wearable-audio","meta-wearable-gen3"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
+ 
+-test("action camera routes require exact creator-viewer endpoint",()=>{for(const knownBrandMode of ["action-camera-gopro-max2","action-camera-insta360-x5","action-camera-gopro-max2-source","action-camera-insta360-x5-source"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
++test("action camera routes require exact creator-viewer endpoint",()=>{for(const knownBrandMode of ["action-camera-gopro-max2","action-camera-insta360-x5","action-camera-gopro-max2-source","action-camera-insta360-x5-source","action-camera-printed-gopro-on","action-camera-printed-gopro-off","action-camera-printed-insta360-on","action-camera-printed-insta360-off"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 3264f19..e4209df 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -768,6 +768,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(partsCreatorJourney?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(partsCreatorJourney==="on"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_PARTS_BROWSE:"1"}:{})}:{}),
+       ...(vehicleCreatorJourney?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_VEHICLE_BROWSE:"1"}:{}),
+       ...((sharkMode||keurigCreatorJourney||coffeeEquipmentCreator)?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_HOME_BROWSE:"1"}:{}),
++      ...(["action-camera-printed-gopro-on","action-camera-printed-insta360-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_ACTION_CAMERA_PRINTED_PARENT_REVIEW:"1"}:{}),
+       ...(knownBrandMode==="tent-printed-on"?{EXPO_PUBLIC_PENCHANT_LOCAL_TENT_PRINTED_PARENT_REVIEW:"1"}:{}),
+       ...(campingTentCreatorJourney?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CAMPING_BROWSE:"1"}:{}),
+       ...(cyclingCreatorJourney?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CYCLING_BROWSE:"1"}:{}),
+@@ -19508,6 +19509,31 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,model,{id:null,category:"outdoors",creatorDepartment:"Cycling",creatorLeaf:"Road Bikes",cyclingPeers:{sameMaker:alternate,otherMaker:wrongMaker,otherProduct:wrongModel},...(sourceOn?{url:expectedSource,sourceAttempt:true}:{})});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
++        if(["action-camera-printed-gopro-on","action-camera-printed-gopro-off","action-camera-printed-insta360-on","action-camera-printed-insta360-off"].includes(knownBrandMode)){
++          const on=knownBrandMode.endsWith("-on"),gp=knownBrandMode.includes("gopro"),maker=gp?"GoPro":"Insta360",model=gp?"MAX2":"X5";
++          const button=name=>page.getByRole("button",{name,exact:true}),denied=visibleText("No supported product label was recognized. Your photo and caption are unchanged.");
++          const raster=async lines=>Buffer.from(await page.evaluate(lines=>{
++            const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";
++            lines.forEach((label,i)=>{let size=136;g.font="bold "+size+"px Arial";while(g.measureText(label).width>1590){size-=4;g.font="bold "+size+"px Arial";}g.fillText(label,850,210+i*150);});
++            return c.toDataURL("image/png").split(",")[1];
++          },lines),"base64");
++          await pickPhoto(await raster([maker.toUpperCase()+" "+(gp?"MAX":"X5 KIT")]),"fixture-ambiguous-action-camera.png");await denied.waitFor();assert.equal(await button("Use label suggestion").count(),0);
++          const original=await raster([maker.toUpperCase()+" "+model.toUpperCase()]);
++          await pickPhoto(original,"fixture-complete-action-camera.png");
++          if(on){
++            await visibleText("Suggested from the label: "+model+" · Electronics. Exact printed action camera name; confirm the camera. No kit, accessories, variant or link is inferred.").waitFor();
++            assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
++            await button("Use label suggestion").press("Enter");assert.equal(await brand.inputValue(),maker);
++          }else{
++            await denied.waitFor();assert.equal(await button("Use label suggestion").count(),0);assert.equal(await brand.inputValue(),"");
++            await brand.fill(maker);await button("Brand suggestion: "+maker).press("Enter");
++            const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await search.fill(model);await button("Product suggestion: "+model).press("Enter");
++          }
++          await visibleText("Electronics · Filled from the product").waitFor();await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
++          assert.equal(await page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}).inputValue(),"");assert.equal(await button("Add official product page").count(),0);
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,model,{id:null,category:"electronics",creatorDepartment:"Cameras",creatorLeaf:"Action Cameras"});
++          completeCreatorEndpoint(knownBrandMode);return;
++        }
+         if(["action-camera-gopro-max2","action-camera-insta360-x5","action-camera-gopro-max2-source","action-camera-insta360-x5-source"].includes(knownBrandMode)){
+           const sourceOn=knownBrandMode.endsWith("-source"),gp=knownBrandMode.startsWith("action-camera-gopro"),maker=gp?"GoPro":"Insta360",model=gp?"MAX2":"X5",alternate=gp?"LIT HERO":"Ace Pro 2",wrong=gp?"Ace Pro 2":"LIT HERO";
+           const button=name=>page.getByRole("button",{name,exact:true}),denied=visibleText("No supported product label was recognized. Your photo and caption are unchanged.");
+diff --git a/scripts/test-reviewed-action-camera-printed-parent.mjs b/scripts/test-reviewed-action-camera-printed-parent.mjs
+new file mode 100644
+index 0000000..093f44b
+--- /dev/null
++++ b/scripts/test-reviewed-action-camera-printed-parent.mjs
+@@ -0,0 +1,44 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {spawnSync} from "node:child_process";
++import {reviewedActionCameraPrintedParent,hasWeakActionCameraPrintedParent} from "../lib/reviewedActionCameraPrintedParent.ts";
++const L=(text,confidence=.99,bounds)=>({text,confidence,...(bounds?{bounds}:{})});
++const reviewed=[
++ ["GoPro","MAX2","gopro-max2"],["GoPro","LIT HERO","gopro-lit-hero"],
++ ["Insta360","X4","insta360-x4"],["Insta360","X5","insta360-x5"],["Insta360","Ace Pro 2","insta360-ace-pro-2"],["Insta360","GO Ultra","insta360-go-ultra"],
++];
++test("only six complete literal source-reviewed named action camera parents; all manual and unlinked",()=>{
++ for(const [maker,parent,key] of reviewed){
++  const p=reviewedActionCameraPrintedParent([L(maker+" "+parent)],"electronics");assert.equal(p?.product.key,key);assert.equal(p.product.model,null);assert.equal(p.product.id,null);assert.equal(p.source,"action-camera-printed-parent");
++  assert.equal(reviewedActionCameraPrintedParent([L(maker+" "+parent)],"home"),null);
++  assert.equal(reviewedActionCameraPrintedParent([L(maker),L(parent)]),null,"split requires measured geometry");
++  const a={left:.22,right:.78,top:.2,bottom:.3},b={left:.24,right:.76,top:.32,bottom:.42};
++  assert.equal(reviewedActionCameraPrintedParent([L(maker,.99,a),L(parent,.99,b)])?.product.key,key);
++  assert.equal(reviewedActionCameraPrintedParent([L(maker,.99,a),L(parent,.99,{...b,top:.6,bottom:.7})]),null);
++ }
++});
++test("bare or old parent, wrong maker, disjoint pair, extra text and weak read never choose a product",()=>{
++ for(const text of ["GoPro","MAX2","GoPro MAX","GoPro MAX 2","GoPro HERO13 Black","GoPro MAX2 BUNDLE","GoPro MAX2 BLUE","Insta360 X","Insta360 ACE PRO","Insta360 ACE 2","Insta360 GO 3S","Insta360 GO ULTRA KIT","Insta360 MAX2","GoPro X5","GoPro MAX2 128GB","Insta360 X5 SERIAL 1234"])assert.equal(reviewedActionCameraPrintedParent([L(text)]),null,text);
++ for(const lines of [[L("GoPro MAX2",.939)],[L("GoPro MAX2",NaN)],[L("GoPro MAX2"),L("Insta360",.8)],[L("GoPro MAX2"),L("KIT",.5)],[L("Insta360 X5"),L("GoPro")],[L("Insta360 X5"),L("https://example.invalid")]])assert.equal(reviewedActionCameraPrintedParent(lines),null);
++ assert.equal(hasWeakActionCameraPrintedParent([L("Insta360 X5",.91)]),true);
++ assert.equal(hasWeakActionCameraPrintedParent([L("Insta360 X",.91)]),false);
++ assert.equal(hasWeakActionCameraPrintedParent([L("GoPro MAX2",.91),L("Insta360",.89)]),false);
++});
++test("independent feature gates manual Web and injected native proposal, no auto fill or photo transmission",()=>{
++ const code=`import {localWebLabelSuggestion,localAutomaticLabelPick,localLabelNoMatchReason} from './lib/localWebLabelSuggestion.ts';import {reviewNativeVisionPhoto} from './lib/nativeVisionLabelPolicy.ts';const full='Insta360 X5',lines=[{text:full,confidence:.99}],base={photo:{uri:'file:///cache/fixture.jpg',width:1200,height:900,fileSize:1024},signal:new AbortController().signal,stillCurrent:()=>true};const native=(labels)=>reviewNativeVisionPhoto({...base,read:async()=>({labels}),automatic:true,autoFill:true,allowKnownBrandReview:true});console.log(JSON.stringify({manual:localWebLabelSuggestion(lines,'electronics'),auto:localAutomaticLabelPick(lines,'electronics'),weak:localLabelNoMatchReason([{text:full,confidence:.91}],'electronics'),native:await native(lines),conflict:await native([...lines,{text:'GOPRO',confidence:.99}])}));`;
++ for(const flag of ["0","1"]){
++  const r=spawnSync(process.execPath,["--experimental-strip-types","--input-type=module","-e",code],{encoding:"utf8",env:{PATH:process.env.PATH??"",EXPO_PUBLIC_PENCHANT_LOCAL_ACTION_CAMERA_PRINTED_PARENT_REVIEW:flag,EXPO_PUBLIC_PENCHANT_LOCAL_WEAK_REVIEWED_LABEL_DIAGNOSTIC:"1",EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}});
++  assert.equal(r.status,0,r.stderr);const v=JSON.parse(r.stdout);assert.equal(v.auto,null);assert.equal(v.conflict.state,"empty");
++  if(flag==="1"){assert.equal(v.manual?.product.key,"insta360-x5");assert.equal(v.native.state,"ready");assert.equal(v.native.automatic,false);assert.equal(v.weak,"weak-reviewed-label");}else{assert.equal(v.manual,null);assert.equal(v.native.state,"empty");}
++ }
++});
++
++test("actual creator fixtures independently select flag on/off and exact end-to-end path",async()=>{
++ const {requiredCreatorJourneyEndpoint}=await import("./fixtures/canonical-mode-routing.mjs"),{environmentForCheck}=await import("./pilot-regressions.mjs");
++ for(const [suite,mode,w] of [["goProMax2PrintedCreatorOn","action-camera-printed-gopro-on",undefined],["goProMax2PrintedCreatorOff","action-camera-printed-gopro-off",undefined],["webkitInsta360X5PrintedCreatorOn","action-camera-printed-insta360-on","1"],["webkitInsta360X5PrintedCreatorOff","action-camera-printed-insta360-off","1"]]){
++  const env=environmentForCheck({SUPABASE_ACCESS_TOKEN:"fixture-forbidden"},suite);assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);
++  assert.equal(env.PENCHANT_SMOKE_KNOWN_PRINTED_BRAND,mode);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,w);
++  assert.equal(env.PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY,"1");assert.equal(env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES,undefined);
++  assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode:mode}),mode);
++ }
++});
