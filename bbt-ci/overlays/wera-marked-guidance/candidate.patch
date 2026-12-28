@@ -1,0 +1,41 @@
+diff --git a/lib/localMarkedModelGuidance.ts b/lib/localMarkedModelGuidance.ts
+index c5474d3..6a5db69 100644
+--- a/lib/localMarkedModelGuidance.ts
++++ b/lib/localMarkedModelGuidance.ts
+@@ -15,10 +15,11 @@ const literal=(x:string)=>x.normalize("NFKC").trim().replace(/\s+/gu," ").toLowe
+ const reviewedKeys=new Set(roster.map(r=>r.product));
+ const candidates=products.flatMap(p=>{
+  if(!reviewedKeys.has(p.slug)&&!manualTvKeys.has(p.slug))return [];
+- if(!["electronics","home"].includes(p.category)||!p.model||!/^[-A-Za-z0-9 .\/]{4,32}$/.test(p.model)||!/\d/.test(p.model))return [];
++ const wera=p.category==="automotive"&&p.brand==="wera"&&p.model!==null&&/^0[0-9]{10}$/.test(p.model)&&p.slug==="wera-"+p.model;
++ if(!wera&&!["electronics","home"].includes(p.category)||!p.model||!/^[-A-Za-z0-9 .\/]{4,32}$/.test(p.model)||!/\d/.test(p.model))return [];
+  const maker=brands.find(b=>b.slug===p.brand);if(!maker)return [];
+  const code=literal(p.model),name=literal(maker.name);
+- const fields=["model","model no","model no.","model number"].flatMap(marker=>[marker+" "+code,marker+": "+code,marker+":"+code]);
++ const fields=(wera?["part number","part no","part no."]:["model","model no","model no.","model number"]).flatMap(marker=>wera?[marker+" "+code,marker+": "+code]:[marker+" "+code,marker+": "+code,marker+":"+code]);
+  return [{name,category:p.category,fields}];
+ });
+ const bounds=(b:WebLabelLine["bounds"])=>b&&[b.left,b.right,b.top,b.bottom].every(Number.isFinite)&&b.left>=0&&b.right<=1&&b.top>=0&&b.bottom<=1&&b.left<b.right&&b.top<b.bottom?b:null;
+diff --git a/scripts/test-unconfirmed-marked-model-guidance.mjs b/scripts/test-unconfirmed-marked-model-guidance.mjs
+index 2c7165b..1e6e76b 100644
+--- a/scripts/test-unconfirmed-marked-model-guidance.mjs
++++ b/scripts/test-unconfirmed-marked-model-guidance.mjs
+@@ -60,3 +60,18 @@ test("new exact typed manufacturer television models retain generic guidance wit
+   assert.equal(hasUnconfirmedMarkedModelField([...labels,line("SERIAL NUMBER FABLE")],"electronics"),false);
+  }
+ });
++
++test("uncertain exact Wera part-number field provides only generic private guidance and manual recovery",async()=>{
++ const {default:doc}=await import("../catalog-data/automotive/wera.json",{with:{type:"json"}});
++ for(const p of doc.products){
++  const labels=[line("WERA",.92,upper),line("PART NO. "+p.modelNumber,.93,lower)];
++  assert.equal(hasUnconfirmedMarkedModelField(labels,"automotive"),true);
++  assert.equal(localWebLabelSuggestion(labels,"automotive"),null);
++  assert.equal(localAutomaticLabelPick(labels,"automotive"),null);
++  assert.equal(localLabelNoMatchReason(labels,"automotive"),enabled?"unconfirmed-marked-model":"unreviewed-match");
++  const result=await check(labels,"automotive");assert.deepEqual(result,{state:"empty",...(enabled?{markedModelGuidance:true}:{})});
++  assert.doesNotMatch(JSON.stringify(result),new RegExp(p.modelNumber+"|Wera","i"));
++  for(const input of [[line("WERA",.92,upper),line("PART NO. "+p.modelNumber.slice(1),.93,lower)],[line("WERA",.92,upper),line("MODEL NO. "+p.modelNumber,.93,lower)],[line("WERA",.92,upper),line(p.modelNumber,.93,lower)],[line("WERA",.92,upper),line("PART NO. "+p.modelNumber,.93,lower),line("SERIAL NO. PRIVATE",.91)],[line("WERA",.92,upper),line("PART NO. "+p.modelNumber,.93,{...lower,top:.85,bottom:.95})]])assert.equal(hasUnconfirmedMarkedModelField(input,"automotive"),false);
++  assert.equal(hasUnconfirmedMarkedModelField(labels,"home"),false);
++ }
++});

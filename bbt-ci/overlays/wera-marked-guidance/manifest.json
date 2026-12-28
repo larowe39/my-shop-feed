@@ -1,0 +1,18 @@
+{
+  "sourceCommit": "addfb958d47a6defb0e061cb1e36231c2e126e95",
+  "baseSource": "9930bd6a575e2c5398a53227327a9d0c89947d02",
+  "baseOverlaySha256": "0b6b1a2d97475c1d70cdbf8f24767368294ee0bffca6cc75dd8e75dfa83aa04e",
+  "patchSha256": "18705967001593bcaee0afcf285876db421a769ff632b2b74c9d1fb2b1d2926f",
+  "files": [
+    {
+      "path": "lib/localMarkedModelGuidance.ts",
+      "beforeSha256": "cbb8f2bdd75997a22fc9a64272d0a169c293e603c7e2e0de77de16dda7ee9f57",
+      "afterSha256": "c9fdef1e4486cec7fb17ae818b13fe0d0ed46d48c7ca92666bea0097e4c88e71"
+    },
+    {
+      "path": "scripts/test-unconfirmed-marked-model-guidance.mjs",
+      "beforeSha256": "7002101b551793903913b0bacb7beb883e3602e7cca4d357b998cf56ef8f1789",
+      "afterSha256": "0e859cb2965a55a902f5ac2644144e8fc696fefd98dfbcb542f6b78c4ea22b0a"
+    }
+  ]
+}
