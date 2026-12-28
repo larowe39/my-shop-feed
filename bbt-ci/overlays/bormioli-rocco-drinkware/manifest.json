@@ -1,0 +1,63 @@
+{
+  "sourceCommit": "7b5d4a2d60524f587dd197ad28e1b81953980c33",
+  "baseSource": "c83e674013750a6197eff8cd6ff2a09bd85ec9b4",
+  "baseOverlaySha256": "75847765de905a7c3b9a02beb71b7005c41bee2921b1b683aeccdcc487efddfa",
+  "patchSha256": "82d8ebb09118e03f609c59d07d66b9b7a4ffce4edb43dd20397e76b9901c3a30",
+  "files": [
+    {
+      "path": "catalog-data/home/bormioli-rocco.json",
+      "beforeSha256": null,
+      "afterSha256": "b00e51f6d9d9e1233155489187e4a084783a5cca3acfc2bae6b973dadf736f29"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "8120b5ac0d756ca7a5e22600c2b9bb9e62248763a889d4175c401e1b3f6701a6",
+      "afterSha256": "9c96933df3e706b90815a0ee58da2cf7f9f22ec79ba8dfe5f381fd29c370fb1d"
+    },
+    {
+      "path": "lib/localKnownPrintedBrand.ts",
+      "beforeSha256": "2d2e9a7e425f6b4fb9541bbadd2b6d3a9159bac5f2e727f9344bdb24d79f283e",
+      "afterSha256": "aee6ef11c30338f58f50644067d6a28dadd353635a87c682b87803157ed713e4"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "38abf87986c96ed533324535fa5ce2bc055f0c8990f95ad17bfe46494f877032",
+      "afterSha256": "33a8f11c70acd75bfe245218574e83f1b15112301159a6c9fe296823f4da5e46"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "f7793536990f6fb33345fddb471c2d7b7e58bc2a9636537fb9f18bf1727f0cd4",
+      "afterSha256": "51a6b301d135837f8efe2931a86874542a603d77a9d18aa79f189d27983da2f9"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "fc5e9d338f8f0996c53746def5f116af9d575c7e617f39d583a4e5661fd5a26c",
+      "afterSha256": "ac287916bf9bae61d2e56750900ecfa3b0cfe26473daf85bb756a3b28a21a5d0"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "7b7b7be3c66ce3cba71da750e81eadd270a081589df3b67d4417b9f4f4e86499",
+      "afterSha256": "82f651c415c56c8b0500f2ec9a6e121b8fcca3a5afb2d17958cf9db82dfb976b"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "d6a519e3364dfb95ce2c6d68197dfd654476dc729b89a2e7b8d28f8f66e4f9f8",
+      "afterSha256": "5abfabf683dd99e2e54407f8cfab259087c96267dab85a2a6f40c5ff2cfa18aa"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "fa86db70fbb37aa5b4f47ee20e7324a9cfddaa2d1219bf49e007d4e82288310b",
+      "afterSha256": "1e39fa89e0de234a2d3857a2985f77a38306dfe7f68dcf4227e9641e8f4d537d"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "c46f0b1009b08982df7bce7a2eddb1d98aadc1af16871ab4a90256f3d652c70a",
+      "afterSha256": "c1543db361e87e959bf1f78730e960032c3a3af1060d8d8d263b0d8eb6080a8a"
+    },
+    {
+      "path": "scripts/test-reviewed-bormioli-rocco-catalog.mjs",
+      "beforeSha256": null,
+      "afterSha256": "2526ffb733adc3517d7e783db28c725d9d40794861eb6fe5f9107487a770b6d0"
+    }
+  ]
+}

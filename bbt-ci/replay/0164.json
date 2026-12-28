@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 327,
+    "name": "Verify same-document category Back before Profile receipt verification",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/cloud-collection-picker-back-route\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"c83e674013750a6197eff8cd6ff2a09bd85ec9b4\" and m[\"baseSource\"]==\"4d786e18276b51dfa22a505fcd3ceebef5e7127e\"\nassert m[\"baseOverlaySha256\"]==\"a4735ef46fee4fb49ca56f5252b3078deff400ee8473d3b82126edf22eb9ace0\"\nassert len(m[\"files\"])==1 and sha(patch)==m[\"patchSha256\"]==\"75847765de905a7c3b9a02beb71b7005c41bee2921b1b683aeccdcc487efddfa\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact same-document category Back before Profile receipt verification overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "0b6e9b10022b85f4507f3088d25d57d186b0f5f212eff147e61915f7590aaf70"
+  }
+]

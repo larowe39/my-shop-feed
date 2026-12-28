@@ -1,0 +1,501 @@
+diff --git a/catalog-data/home/bormioli-rocco.json b/catalog-data/home/bormioli-rocco.json
+new file mode 100644
+index 00000000..883e6201
+--- /dev/null
++++ b/catalog-data/home/bormioli-rocco.json
+@@ -0,0 +1,207 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "home",
++  "brand": {
++    "slug": "bormioli-rocco",
++    "name": "Bormioli Rocco",
++    "websiteUrl": "https://bormioliroccous.com/",
++    "description": "Glassware"
++  },
++  "families": [
++    {
++      "slug": "bormioli-rocco-rock-bar",
++      "name": "Rock Bar",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ]
++    },
++    {
++      "slug": "bormioli-rocco-rock-bar-lounge",
++      "name": "Rock Bar Lounge",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ]
++    },
++    {
++      "slug": "bormioli-rocco-barshine",
++      "name": "Barshine",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ]
++    },
++    {
++      "slug": "bormioli-rocco-sorgente",
++      "name": "Sorgente",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "bormioli-rocco-rock-bar-7-25-oz-juice-glass",
++      "name": "Rock Bar 7.25 oz Juice Glass",
++      "family": "bormioli-rocco-rock-bar",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://bormioliroccous.com/products/bormioli-rocco-rock-bar-7-25-oz-juice-stackable-drinking-glasses-set-of-6",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "bormioli-rocco-rock-bar-13-25-oz-dof-glass",
++      "name": "Rock Bar 13.25 oz DOF Glass",
++      "family": "bormioli-rocco-rock-bar",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://bormioliroccous.com/products/bormioli-rocco-rock-bar-13-25-oz-dof-stackable-drinking-glasses-set-of-6",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "bormioli-rocco-rock-bar-16-25-oz-cooler-glass",
++      "name": "Rock Bar 16.25 oz Cooler Glass",
++      "family": "bormioli-rocco-rock-bar",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://bormioliroccous.com/products/bormioli-rocco-rock-bar-16-25-oz-cooler-stackable-drinking-glasses-set-of-6",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "bormioli-rocco-rock-bar-21-75-oz-super-cooler-glass",
++      "name": "Rock Bar 21.75 oz Super Cooler Glass",
++      "family": "bormioli-rocco-rock-bar",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://bormioliroccous.com/products/bormioli-rocco-rock-bar-21-75-oz-super-cooler-stackable-drinking-glasses-set-of-6",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "bormioli-rocco-rock-bar-lounge-9-25-oz-rocks-glass",
++      "name": "Rock Bar Lounge 9.25 oz Rocks Glass",
++      "family": "bormioli-rocco-rock-bar-lounge",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://bormioliroccous.com/products/bormioli-rocco-rock-bar-lounge-9-25-oz-rocks-stackable-drinking-glasses-set-of-6",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "bormioli-rocco-barshine-10-3-oz-rocks-glass",
++      "name": "Barshine 10.3 oz Rocks Glass",
++      "family": "bormioli-rocco-barshine",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://bormioliroccous.com/products/barshine-rocks-drinking-glasses",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "bormioli-rocco-barshine-12-75-oz-long-drink-glass",
++      "name": "Barshine 12.75 oz Long Drink Glass",
++      "family": "bormioli-rocco-barshine",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://bormioliroccous.com/products/barshine-long-drink-glasses",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "bormioli-rocco-barshine-13-35-oz-dof-glass",
++      "name": "Barshine 13.35 oz DOF Glass",
++      "family": "bormioli-rocco-barshine",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://bormioliroccous.com/products/barshine-13-35-oz-dof-drinking-glasses-set-of-6",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "bormioli-rocco-barshine-17-oz-cooler-glass",
++      "name": "Barshine 17 oz Cooler Glass",
++      "family": "bormioli-rocco-barshine",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://bormioliroccous.com/products/barshine-cooler-stackable-glasses",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "bormioli-rocco-sorgente-15-5-oz-cooler-glass",
++      "name": "Sorgente 15.5 oz Cooler Glass",
++      "family": "bormioli-rocco-sorgente",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://bormioliroccous.com/products/bormioli-rocco-sorgente-15-5-oz-cooler-drinking-glasses-set-of-4",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index bc727969..9471a316 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -72,6 +72,7 @@ import libbey from "../catalog-data/home/libbey.json" with {type:"json"};
+ import riedel from "../catalog-data/home/riedel.json" with {type:"json"};
+ import glencairn from "../catalog-data/home/glencairn.json" with {type:"json"};
+ import anchorHocking from "../catalog-data/home/anchor-hocking.json" with {type:"json"};
++import bormioliRocco from "../catalog-data/home/bormioli-rocco.json" with {type:"json"};
+ import rubbermaid from "../catalog-data/home/rubbermaid.json" with {type:"json"};
+ import steelcase from "../catalog-data/home/zz-batch-2/steelcase.json" with {type:"json"};
+ import owensCorning from "../catalog-data/home/owens-corning.json" with {type:"json"};
+@@ -672,6 +673,29 @@ for(const p of anchorHocking.products){
+  const facet={equipment:"drinkware",equipmentName,brand:anchorHocking.brand.slug,brandName:anchorHocking.brand.name,product:p.slug,productName:p.name};
+  homeRows.set(identity,homeRows.has(identity)?null:facet);
+ }
++// Individual glass capacities documented on the maker's US set pages.
++// An individual photo does not establish a retail package, color, SKU or
++// barcode. Exact reviewed family, capacity and source only.
++const bormioliRoccoReviewed:Readonly<Record<string,readonly [string,string,string]>>=Object.freeze({
++ "bormioli-rocco-rock-bar-7-25-oz-juice-glass":["Rock Bar 7.25 oz Juice Glass","bormioli-rocco-rock-bar","https://bormioliroccous.com/products/bormioli-rocco-rock-bar-7-25-oz-juice-stackable-drinking-glasses-set-of-6"],
++ "bormioli-rocco-rock-bar-13-25-oz-dof-glass":["Rock Bar 13.25 oz DOF Glass","bormioli-rocco-rock-bar","https://bormioliroccous.com/products/bormioli-rocco-rock-bar-13-25-oz-dof-stackable-drinking-glasses-set-of-6"],
++ "bormioli-rocco-rock-bar-16-25-oz-cooler-glass":["Rock Bar 16.25 oz Cooler Glass","bormioli-rocco-rock-bar","https://bormioliroccous.com/products/bormioli-rocco-rock-bar-16-25-oz-cooler-stackable-drinking-glasses-set-of-6"],
++ "bormioli-rocco-rock-bar-21-75-oz-super-cooler-glass":["Rock Bar 21.75 oz Super Cooler Glass","bormioli-rocco-rock-bar","https://bormioliroccous.com/products/bormioli-rocco-rock-bar-21-75-oz-super-cooler-stackable-drinking-glasses-set-of-6"],
++ "bormioli-rocco-rock-bar-lounge-9-25-oz-rocks-glass":["Rock Bar Lounge 9.25 oz Rocks Glass","bormioli-rocco-rock-bar-lounge","https://bormioliroccous.com/products/bormioli-rocco-rock-bar-lounge-9-25-oz-rocks-stackable-drinking-glasses-set-of-6"],
++ "bormioli-rocco-barshine-10-3-oz-rocks-glass":["Barshine 10.3 oz Rocks Glass","bormioli-rocco-barshine","https://bormioliroccous.com/products/barshine-rocks-drinking-glasses"],
++ "bormioli-rocco-barshine-12-75-oz-long-drink-glass":["Barshine 12.75 oz Long Drink Glass","bormioli-rocco-barshine","https://bormioliroccous.com/products/barshine-long-drink-glasses"],
++ "bormioli-rocco-barshine-13-35-oz-dof-glass":["Barshine 13.35 oz DOF Glass","bormioli-rocco-barshine","https://bormioliroccous.com/products/barshine-13-35-oz-dof-drinking-glasses-set-of-6"],
++ "bormioli-rocco-barshine-17-oz-cooler-glass":["Barshine 17 oz Cooler Glass","bormioli-rocco-barshine","https://bormioliroccous.com/products/barshine-cooler-stackable-glasses"],
++ "bormioli-rocco-sorgente-15-5-oz-cooler-glass":["Sorgente 15.5 oz Cooler Glass","bormioli-rocco-sorgente","https://bormioliroccous.com/products/bormioli-rocco-sorgente-15-5-oz-cooler-drinking-glasses-set-of-4"],
++});
++for(const p of bormioliRocco.products){
++ const review=bormioliRoccoReviewed[p.slug],equipmentName=kitchenLeaves.get("drinkware");
++ if(!review||review[0]!==p.name||review[1]!==p.family||review[2]!==p.source.url||!equipmentName||
++    p.subcategoryPath.join("/")!=="kitchen/drinkware"||p.source.type!=="manufacturer"||p.source.market!=="US"||p.variants.length!==0)continue;
++ const identity=key(bormioliRocco.brand.name)+"\u0000"+key(p.name);
++ const facet={equipment:"drinkware",equipmentName,brand:bormioliRocco.brand.slug,brandName:bormioliRocco.brand.name,product:p.slug,productName:p.name};
++ homeRows.set(identity,homeRows.has(identity)?null:facet);
++}
+ // Explicit manufacturer-reviewed TrueLock shape/capacity parent labels.
+ // Not an inferred package, variant, SKU, or an exact official source offer.
+ const anchorHockingTrueLockReviewed=Object.freeze({
+diff --git a/lib/localKnownPrintedBrand.ts b/lib/localKnownPrintedBrand.ts
+index 2a14346c..290ab759 100644
+--- a/lib/localKnownPrintedBrand.ts
++++ b/lib/localKnownPrintedBrand.ts
+@@ -16,7 +16,7 @@ const valid=(line:WebLabelLine)=>validText(line)&&line.confidence>=.85;
+ const unique=[...new Map([...brands,...food.brands].map(b=>[b.slug,b])).values()];
+ // A reviewed typed parent is not printed-label calibration. Keep these
+ // promoted hobby makers out of printed proposals until separate proof.
+-const typedOnlyCatalogNameSlugs=new Set(["the-ordinary","ironmaster","bissell","creality","anycubic","elegoo","original-prusa","roland","korg","fender","ibanez","trek","canyon","fluke","gladiator","akro-mils","anchor-hocking","rubbermaid"]);
++const typedOnlyCatalogNameSlugs=new Set(["the-ordinary","ironmaster","bissell","creality","anycubic","elegoo","original-prusa","roland","korg","fender","ibanez","trek","canyon","fluke","gladiator","akro-mils","anchor-hocking","rubbermaid","bormioli-rocco"]);
+ const workshopStoragePrintedForms:Readonly<Record<string,readonly string[]>>=Object.freeze({
+  "gladiator":["gladiator garageworks","gladiator garage works"],
+  "akro-mils":["akro mils","akromils"],
+diff --git a/lib/uploadCatalogBrands.json b/lib/uploadCatalogBrands.json
+index fca7775e..6de204bf 100644
+--- a/lib/uploadCatalogBrands.json
++++ b/lib/uploadCatalogBrands.json
+@@ -131,6 +131,10 @@
+     "slug": "blackmagic-design",
+     "name": "Blackmagic Design"
+   },
++  {
++    "slug": "bormioli-rocco",
++    "name": "Bormioli Rocco"
++  },
+   {
+     "slug": "bosch",
+     "name": "Bosch"
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index 4606ca9c..731174ac 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -300,6 +300,16 @@
+   {"brand":"blackmagic-design","slug":"blackmagic-pocket-cinema-camera-6k-pro","name":"Pocket Cinema Camera 6K Pro","model":null,"category":"electronics"},
+   {"brand":"blackmagic-design","slug":"blackmagic-pyxis-6k","name":"PYXIS 6K","model":null,"category":"electronics"},
+   {"brand":"blackmagic-design","slug":"blackmagic-ursa-mini-pro-12k","name":"URSA Mini Pro 12K","model":null,"category":"electronics"},
++  {"brand":"bormioli-rocco","slug":"bormioli-rocco-barshine-10-3-oz-rocks-glass","name":"Barshine 10.3 oz Rocks Glass","model":null,"category":"home"},
++  {"brand":"bormioli-rocco","slug":"bormioli-rocco-barshine-12-75-oz-long-drink-glass","name":"Barshine 12.75 oz Long Drink Glass","model":null,"category":"home"},
++  {"brand":"bormioli-rocco","slug":"bormioli-rocco-barshine-13-35-oz-dof-glass","name":"Barshine 13.35 oz DOF Glass","model":null,"category":"home"},
++  {"brand":"bormioli-rocco","slug":"bormioli-rocco-barshine-17-oz-cooler-glass","name":"Barshine 17 oz Cooler Glass","model":null,"category":"home"},
++  {"brand":"bormioli-rocco","slug":"bormioli-rocco-rock-bar-13-25-oz-dof-glass","name":"Rock Bar 13.25 oz DOF Glass","model":null,"category":"home"},
++  {"brand":"bormioli-rocco","slug":"bormioli-rocco-rock-bar-16-25-oz-cooler-glass","name":"Rock Bar 16.25 oz Cooler Glass","model":null,"category":"home"},
++  {"brand":"bormioli-rocco","slug":"bormioli-rocco-rock-bar-21-75-oz-super-cooler-glass","name":"Rock Bar 21.75 oz Super Cooler Glass","model":null,"category":"home"},
++  {"brand":"bormioli-rocco","slug":"bormioli-rocco-rock-bar-7-25-oz-juice-glass","name":"Rock Bar 7.25 oz Juice Glass","model":null,"category":"home"},
++  {"brand":"bormioli-rocco","slug":"bormioli-rocco-rock-bar-lounge-9-25-oz-rocks-glass","name":"Rock Bar Lounge 9.25 oz Rocks Glass","model":null,"category":"home"},
++  {"brand":"bormioli-rocco","slug":"bormioli-rocco-sorgente-15-5-oz-cooler-glass","name":"Sorgente 15.5 oz Cooler Glass","model":null,"category":"home"},
+   {"brand":"bosch","slug":"bosch-gdr18v-140c","name":"GDR18V-140C","model":"GDR18V-140C","category":"automotive"},
+   {"brand":"bosch","slug":"bosch-gdr18v-215n","name":"18V Impact Driver GDR18V-215N (Bare Tool)","model":"GDR18V-215N","category":"automotive"},
+   {"brand":"bosch","slug":"bosch-gsr18v-800cn","name":"18V Drill/Driver GSR18V-800CN (Bare Tool)","model":"GSR18V-800CN","category":"automotive"},
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 565f6009..452e2057 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -31,7 +31,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  }
+  if(mode==="home-tagged"&&homeCreatorViewerJourney){
+   if(["libbey-source","libbey-source-off","ikea-source","ikea-source-off","riedel-source","riedel-source-off","oxo-source","oxo-source-off"].includes(officialPageMode))return officialPageMode;
+-  if(["libbey-manual","libbey-manual-off","bialetti-manual","bialetti-manual-off","glencairn-manual","glencairn-manual-off","anchor-hocking-typed","anchor-hocking-truelock-typed","anchor-hocking-truelock-printed","rubbermaid-brilliance-typed","rubbermaid-brilliance-printed","steelcase-manual","steelcase-manual-off","owala-manual-off","owala-manual"].includes(knownBrandMode))return knownBrandMode;
++  if(["libbey-manual","libbey-manual-off","bialetti-manual","bialetti-manual-off","glencairn-manual","glencairn-manual-off","anchor-hocking-typed","anchor-hocking-truelock-typed","anchor-hocking-truelock-printed","rubbermaid-brilliance-typed","rubbermaid-brilliance-printed","bormioli-rocco-typed","steelcase-manual","steelcase-manual-off","owala-manual-off","owala-manual"].includes(knownBrandMode))return knownBrandMode;
+   if(["home-ninja-air-on","home-ninja-collection-on","ikea-article-on","ikea-article-off","ikea-article-home-on","ikea-article-home-off","garage-opener-model-on","garage-opener-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+   if(["home-kitchen","bissell-vacuum"].includes(officialPageMode))return officialPageMode;
+  }
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index 0c6d3621..868e1af3 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "2f6f073a311c48761be82069a439f9a71f05601e3b70399508f63e03c83672b4",
+-  "starterSha256": "ab8089e1163337d41b30de45d94025f1d3e2fbfca6029a239bd8407065364208",
++  "manifestSha256": "820c4ca0f9e4199501e46946615cfdbbaa5578da8724a3ece046c440d85ed9d4",
++  "starterSha256": "7fec521377040ddbec8be4bd62b047f6138383118dae93dbdf718289e772e4bc",
+   "manifest": {
+-    "files": 284,
+-    "brands": 278,
+-    "products": 1761,
+-    "sourceBackedProducts": 772,
++    "files": 285,
++    "brands": 279,
++    "products": 1771,
++    "sourceBackedProducts": 782,
+     "directCodeProducts": 30,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+-    "brands": 278,
+-    "products": 1761,
++    "brands": 279,
++    "products": 1771,
+     "directCodeProducts": 30,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1632,
++    "noSupportedCodes": 1642,
+     "globallySuggestible": 30,
+     "globallySuggestibleWithVariantIndexes": 129,
+     "suggestibleWithinBrand": 129,
+@@ -101,10 +101,10 @@
+       },
+       {
+         "category": "home",
+-        "products": 209,
++        "products": 219,
+         "directCodeProducts": 0,
+         "variantOnlyProducts": 5,
+-        "noSupportedCodes": 204,
++        "noSupportedCodes": 214,
+         "globallySuggestible": 0,
+         "globallySuggestibleWithVariantIndexes": 5,
+         "suggestibleWithinBrand": 5
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 838ce5a3..3f79b779 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -551,6 +551,8 @@ const baseSuites = Object.freeze({
+   webkitAnchorHockingTrueLockTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"anchor-hocking-truelock-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"anchor-hocking-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   rubbermaidBrillianceTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"rubbermaid-brilliance-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"rubbermaid-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitRubbermaidBrillianceTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"rubbermaid-brilliance-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"rubbermaid-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  bormioliRoccoTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bormioli-rocco-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bormioli-rocco-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitBormioliRoccoTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bormioli-rocco-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bormioli-rocco-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   anchorHockingTrueLockPrintedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_FOOD_STORAGE_PRINTED_MAKER:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"anchor-hocking-truelock-printed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"anchor-hocking-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitAnchorHockingTrueLockPrintedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_FOOD_STORAGE_PRINTED_MAKER:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"anchor-hocking-truelock-printed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"anchor-hocking-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   rubbermaidBrilliancePrintedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_FOOD_STORAGE_PRINTED_MAKER:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"rubbermaid-brilliance-printed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"rubbermaid-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index 37578eb8..a5e58d14 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -140,3 +140,7 @@ test("action camera routes require exact creator-viewer endpoint",()=>{for(const
+  test("Rubbermaid component-only parent journey must reach its exact creator and viewer endpoint",()=>{
+  for(const knownBrandMode of ["rubbermaid-brilliance-typed","rubbermaid-brilliance-printed"])assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{knownBrandMode,officialPageMode:"rubbermaid-no-source",homeCreatorViewerJourney:true}),knownBrandMode);
+  });
++
++test("Bormioli typed single-glass journey requires exact creator and viewer endpoint",()=>{
++ assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{knownBrandMode:"bormioli-rocco-typed",officialPageMode:"bormioli-rocco-no-source",homeCreatorViewerJourney:true}),"bormioli-rocco-typed");
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 34a50f2c..a7bd7d56 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -828,7 +828,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(["on","soda-on","sports-on","edition-on","water-coffee-on","water-coffee-source-on","water-coffee-source-off"].includes(reviewedDrinkLabelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_DRINK_LABEL_REVIEW:"1"}:{}),
+       ...(reviewedDrinkLabelMode==="snack-on"?{EXPO_PUBLIC_PENCHANT_LOCAL_SNACK_LABEL_REVIEW:"1"}:{}),
+       ...(reviewedPersonalCareLabelMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_PERSONAL_CARE_LABEL_REVIEW:"1"}:{}),
+-      ...(["on","harvey","snowmobile","bosch","mitutoyo-legacy","starrett-manual","libbey-manual","ikea-manual","riedel-manual","bialetti-manual","glencairn-manual","anchor-hocking-typed","anchor-hocking-truelock-typed","anchor-hocking-truelock-printed","rubbermaid-brilliance-typed","rubbermaid-brilliance-printed","owala-manual","bag-printed-maker","steelcase-manual","ducati-family-manual","honda-family-manual","shoei-helmet-manual","arai-helmet-manual","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","gaming-nintendo-printed","gaming-valve-printed","redbull-split-veto-on","redbull-cycling-word-on","oxo-weak-veto","llbean-manual","maker-veto-on","namehint","namehint-off"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
++      ...(["on","harvey","snowmobile","bosch","mitutoyo-legacy","starrett-manual","libbey-manual","ikea-manual","riedel-manual","bialetti-manual","glencairn-manual","anchor-hocking-typed","anchor-hocking-truelock-typed","anchor-hocking-truelock-printed","rubbermaid-brilliance-typed","rubbermaid-brilliance-printed","bormioli-rocco-typed","owala-manual","bag-printed-maker","steelcase-manual","ducati-family-manual","honda-family-manual","shoei-helmet-manual","arai-helmet-manual","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","gaming-nintendo-printed","gaming-valve-printed","redbull-split-veto-on","redbull-cycling-word-on","oxo-weak-veto","llbean-manual","maker-veto-on","namehint","namehint-off"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
+       ...(["namehint","namehint-off","llbean-manual","llbean-manual-off","maker-veto-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_BRAND_NAME_HINTS:"1"}:{}),
+       ...(["namehint","llbean-manual","maker-veto-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_PRINTED_NAME_HINT_REVIEW:"1"}:{}),
+       ...(["on","sparse"].includes(process.env.PENCHANT_SMOKE_FOREGROUND_LABEL)?{EXPO_PUBLIC_PENCHANT_FOREGROUND_PRINTED_PRODUCT_REVIEW:"1"}:{}),
+@@ -913,7 +913,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(stagePngCopyMode==="preflight"?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_SIZE_PREFLIGHT:"1"}:{}),
+       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+-      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","bissell-vacuum","ordinary-source","ironmaster-source","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","anchor-hocking-no-source","rubbermaid-no-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","printer-source","piano-source","guitar-source","mirrorless-source","lens-source","peripheral-source","workshop-storage-source","cycling-source","tent-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","bissell-vacuum","ordinary-source","ironmaster-source","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","anchor-hocking-no-source","rubbermaid-no-source","bormioli-rocco-no-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","printer-source","piano-source","guitar-source","mirrorless-source","lens-source","peripheral-source","workshop-storage-source","cycling-source","tent-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(["on","conflict","oversize","status-conflict"].includes(stageStorageCaptureMode)?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+       ...((stageOptionalDiagnosticLedger||storageUnknownLedger)?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
+       ...(storageUnknownLedger?{EXPO_PUBLIC_ENABLE_LEDGER:"1"}:{}),
+@@ -20703,6 +20703,29 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Anchor Hocking","TrueLock 3.75 Cup Rectangle Storage Container",{id:null,category:"home",creatorLeaf:"Food Storage"});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
++        if(knownBrandMode==="bormioli-rocco-typed"){
++          const original=await labelBytes(["BORMIOLI ROCCO","BARSHINE","13.35 OZ"]),button=name=>page.getByRole("button",{name,exact:true});
++          await pickPhoto(original,"fixture-bormioli-rocco-typed.png");
++          await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
++          assert.equal(await brand.inputValue(),"");assert.equal(await button("Use printed brand: Bormioli Rocco").count(),0);
++          assert.equal(await button("Use label suggestion").count(),0);
++          await brand.fill("Bormioli Rocco");await button("Brand suggestion: Bormioli Rocco").press("Enter");
++          const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await search.waitFor();
++          await search.fill("DOF");
++          await button("Product suggestion: Rock Bar 13.25 oz DOF Glass").waitFor();
++          await button("Product suggestion: Barshine 13.35 oz DOF Glass").waitFor();
++          assert.equal(await button("Product suggestion: Manchester 16 oz Drinking Glass").count(),0);
++          await button("Product suggestion: Rock Bar 13.25 oz DOF Glass").press("Enter");
++          await visibleText("Home · Filled from the product").waitFor();
++          const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});await link.waitFor();
++          assert.equal(await link.inputValue(),"");assert.equal(await button("Add official product page").count(),0);
++          await button("Change selected product").press("Enter");await search.fill("Barshine 13.35 oz");
++          await button("Product suggestion: Barshine 13.35 oz DOF Glass").press("Enter");
++          await visibleText("Home · Filled from the product").waitFor();assert.equal(await link.inputValue(),"");
++          assert.equal(await button("Add official product page").count(),0);assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Bormioli Rocco","Barshine 13.35 oz DOF Glass",{id:null,category:"home",creatorLeaf:"Drinkware"});
++          completeCreatorEndpoint(knownBrandMode);return;
++        }
+         if(["rubbermaid-brilliance-typed","rubbermaid-brilliance-printed"].includes(knownBrandMode)){
+           const printed=knownBrandMode.endsWith("-printed"),button=name=>page.getByRole("button",{name,exact:true});
+           const wideExact=async name=>Buffer.from(await page.evaluate(name=>{
+diff --git a/scripts/test-reviewed-bormioli-rocco-catalog.mjs b/scripts/test-reviewed-bormioli-rocco-catalog.mjs
+new file mode 100644
+index 00000000..bda535b1
+--- /dev/null
++++ b/scripts/test-reviewed-bormioli-rocco-catalog.mjs
+@@ -0,0 +1,51 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import doc from "../catalog-data/home/bormioli-rocco.json" with {type:"json"};
++import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
++import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import barcode from "../lib/uploadReviewedHomeDrinkwareBarcodeCatalog.json" with {type:"json"};
++import models from "../lib/reviewedManufacturerModelRoster.json" with {type:"json"};
++import {indexUploadStarterProducts,rankUploadProductSuggestions} from "../lib/uploadProductSuggestionRank.ts";
++import {officialProductSource} from "../lib/officialProductSource.ts";
++import {localKnownPrintedBrand} from "../lib/localKnownPrintedBrand.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {creatorTaggedFitnessRows,creatorTaggedFitnessChoices,creatorTaggedFitnessPhotos,chooseCreatorTaggedFitnessStep} from "../lib/creatorTaggedFitnessBrowse.ts";
++const maker={id:null,slug:"bormioli-rocco",name:"Bormioli Rocco"};
++const index=indexUploadStarterProducts(products);
++const search=(slug,term)=>rankUploadProductSuggestions({brand:slug,term,live:[],starter:index,fromStarter:r=>({id:null,key:r.slug,name:r.name,model:r.model,category:r.category})});
++const expected=["Rock Bar 7.25 oz Juice Glass","Rock Bar 13.25 oz DOF Glass","Rock Bar 16.25 oz Cooler Glass","Rock Bar 21.75 oz Super Cooler Glass","Rock Bar Lounge 9.25 oz Rocks Glass","Barshine 10.3 oz Rocks Glass","Barshine 12.75 oz Long Drink Glass","Barshine 13.35 oz DOF Glass","Barshine 17 oz Cooler Glass","Sorgente 15.5 oz Cooler Glass"];
++test("ten named maker-documented individual glass capacities belong only to typed Home Drinkware",()=>{
++ assert.deepEqual(doc.products.map(p=>p.name),expected);
++ assert.equal(brands.filter(b=>b.slug===maker.slug&&b.name===maker.name).length,1);
++ assert.equal(search(maker.slug,"").length,10);
++ for(const p of doc.products){
++  assert.deepEqual(p.subcategoryPath,["kitchen","drinkware"]);assert.deepEqual(p.variants,[]);
++  assert.equal(p.source.type,"manufacturer");assert.equal(p.source.market,"US");assert.equal(p.source.lastVerifiedAt,"2026-12-28");
++  assert.equal(new URL(p.source.url).origin,"https://bormioliroccous.com");
++  for(const field of ["price","modelNumber","upc","gtin","mpn"])assert.equal(p[field],undefined,field);
++  const match=search(maker.slug,p.name)[0];assert.equal(match.key,p.slug);assert.equal(match.id,null);assert.equal(match.category,"home");assert.equal(match.model,null);
++  assert.equal(officialProductSource(maker,match),null);assert.ok(!search("anchor-hocking",p.name).some(x=>x.key===p.slug));
++ }
++ assert.ok(!models.some(x=>x.brand===maker.slug));assert.ok(!barcode.some(x=>x.brand===maker.slug));
++ assert.deepEqual(new Set(search(maker.slug,"DOF").map(x=>x.name)),new Set([expected[1],expected[7]]));
++ assert.equal(search(maker.slug,"Barshine 13.35 oz")[0].name,expected[7]);
++ assert.equal(doc.products[4].family,"bormioli-rocco-rock-bar-lounge");
++});
++test("printed Bormioli Rocco and near-identical capacity labels abstain without explicit typed choice",()=>{
++ const lines=(...text)=>text.map(text=>({text,confidence:.99}));
++ assert.equal(localKnownPrintedBrand(lines("BORMIOLI ROCCO")),null);
++ for(const terms of [["BORMIOLI ROCCO","BARSHINE","13.35 OZ"],["ROCK BAR","13.25 OZ"],["BORMIOLI ROCCO"]])assert.equal(localAutomaticLabelPick(lines(...terms)),null);
++});
++test("creator exact published photo identity preserves near-capacity, wrong maker, family and moderation boundaries",()=>{
++ const id=n=>"95300000-0000-4000-8000-"+String(n).padStart(12,"0");
++ const photo=(n,label,extra={})=>({id:id(n),title:"Synthetic glassware photo",category:"home",brand:maker.name,user_id:id(99),url:null,price:null,created_at:"2026-12-28T14:50:00Z",image_url:"https://fixture.invalid/post.png",catalog_product_id:null,catalog_variant_id:null,product_label:label,moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++ const exact=doc.products.map((p,i)=>photo(i+1,p.name));
++ const other=photo(15,"Manchester 16 oz Drinking Glass",{brand:"Anchor Hocking"});
++ const data=[...exact,other,photo(20,"Rock Bar"),photo(21,"Barshine 13.25 oz DOF Glass"),photo(22,expected[7],{brand:"Libbey"}),photo(23,expected[7],{catalog_product_id:id(89)}),photo(24,expected[7],{moderation:{product_id:id(99),status:"approved",is_hidden:false,is_blurred:false}}),photo(25,expected[1],{moderation:{product_id:id(25),status:"approved",is_hidden:true,is_blurred:false}})];
++ const rows=creatorTaggedFitnessRows(data,new Set(data.map(p=>p.id)),new Map(),true,"home");
++ assert.deepEqual(rows.map(r=>r.photo.id),[...exact,other].map(p=>p.id));
++ const leaf=chooseCreatorTaggedFitnessStep(rows,{},"drinkware"),step=chooseCreatorTaggedFitnessStep(rows,leaf,maker.slug);
++ assert.equal(creatorTaggedFitnessChoices(rows,step).length,10);
++ for(const n of [1,7])assert.deepEqual(creatorTaggedFitnessPhotos(rows,chooseCreatorTaggedFitnessStep(rows,step,doc.products[n].slug)),[exact[n]]);
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,chooseCreatorTaggedFitnessStep(rows,leaf,"anchor-hocking")),[other]);
++});

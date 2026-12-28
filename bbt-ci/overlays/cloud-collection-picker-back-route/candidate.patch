@@ -1,0 +1,17 @@
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 538792bc..34a50f2c 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -15345,7 +15345,11 @@ test(discoveryPhotoRecovery
+           // Closing without confirmation is a UI choice, not confirmation
+           // or cancellation of the exact held write. Enter Profile without
+           // reloading the document, so this is the same authenticated lane.
+-          await page.getByRole("tab",{name:/Profile$/}).tap();
++          if(holdRoute.startsWith("/category/")){
++            await page.getByRole("button",{name:"Back from category",exact:true}).press("Enter");
++            await page.waitForURL(u=>u.origin===origin&&["/categories","/profile"].includes(u.pathname));
++          }
++          if(new URL(page.url()).pathname!=="/profile")await page.getByRole("tab",{name:/Profile$/}).tap();
+           await page.waitForURL(origin+"/profile");
+           await page.getByRole("tab",{name:"Collections",exact:true}).tap();
+           const check=page.getByRole("button",{name:"Check collection change",exact:true});

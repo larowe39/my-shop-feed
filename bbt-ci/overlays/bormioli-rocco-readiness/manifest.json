@@ -1,0 +1,18 @@
+{
+  "sourceCommit": "69d1e635636f70b34417de280b55090b25b41370",
+  "baseSource": "7b5d4a2d60524f587dd197ad28e1b81953980c33",
+  "baseOverlaySha256": "82d8ebb09118e03f609c59d07d66b9b7a4ffce4edb43dd20397e76b9901c3a30",
+  "patchSha256": "920de34a03e67ebd33434056b84fef00b65773c8c4c26c4807e95c5f6007f02f",
+  "files": [
+    {
+      "path": "scripts/staging/read-bormioli-rocco-drinkware-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "ba85ce9c81bbda9cef9438ef221a9fa9c343671ac1f451ad3713df1948beb4b3"
+    },
+    {
+      "path": "scripts/test-staging-bormioli-rocco-drinkware-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "f0105c899337627f9f09ee92525fd8890d80e6a3ca8b339bc9d669b770b75359"
+    }
+  ]
+}

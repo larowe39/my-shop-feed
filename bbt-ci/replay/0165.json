@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 328,
+    "name": "Verify ten reviewed Bormioli Rocco drinkware capacity parents",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/bormioli-rocco-drinkware\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"7b5d4a2d60524f587dd197ad28e1b81953980c33\" and m[\"baseSource\"]==\"c83e674013750a6197eff8cd6ff2a09bd85ec9b4\"\nassert m[\"baseOverlaySha256\"]==\"75847765de905a7c3b9a02beb71b7005c41bee2921b1b683aeccdcc487efddfa\"\nassert len(m[\"files\"])==11 and sha(patch)==m[\"patchSha256\"]==\"82d8ebb09118e03f609c59d07d66b9b7a4ffce4edb43dd20397e76b9901c3a30\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact ten reviewed Bormioli Rocco drinkware capacity parents overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "ad50bdd745aa694b48bf3903dbf1c01e8b5feeb990fedc85569d80395c947316"
+  }
+]

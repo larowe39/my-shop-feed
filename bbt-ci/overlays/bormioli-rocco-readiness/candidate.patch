@@ -1,0 +1,112 @@
+diff --git a/scripts/staging/read-bormioli-rocco-drinkware-readiness.sql b/scripts/staging/read-bormioli-rocco-drinkware-readiness.sql
+new file mode 100644
+index 00000000..1fc80284
+--- /dev/null
++++ b/scripts/staging/read-bormioli-rocco-drinkware-readiness.sql
+@@ -0,0 +1,73 @@
++-- Ten named individual Bormioli Rocco glass capacities; set pages are provenance only.
++-- Designated Staging only after separate approval. No photo, account or actual source URL offer.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected(product_slug,product_name,family_slug,family_name) as (
++ values
++ ('bormioli-rocco-rock-bar-7-25-oz-juice-glass','Rock Bar 7.25 oz Juice Glass','bormioli-rocco-rock-bar','Rock Bar'),
++ ('bormioli-rocco-rock-bar-13-25-oz-dof-glass','Rock Bar 13.25 oz DOF Glass','bormioli-rocco-rock-bar','Rock Bar'),
++ ('bormioli-rocco-rock-bar-16-25-oz-cooler-glass','Rock Bar 16.25 oz Cooler Glass','bormioli-rocco-rock-bar','Rock Bar'),
++ ('bormioli-rocco-rock-bar-21-75-oz-super-cooler-glass','Rock Bar 21.75 oz Super Cooler Glass','bormioli-rocco-rock-bar','Rock Bar'),
++ ('bormioli-rocco-rock-bar-lounge-9-25-oz-rocks-glass','Rock Bar Lounge 9.25 oz Rocks Glass','bormioli-rocco-rock-bar-lounge','Rock Bar Lounge'),
++ ('bormioli-rocco-barshine-10-3-oz-rocks-glass','Barshine 10.3 oz Rocks Glass','bormioli-rocco-barshine','Barshine'),
++ ('bormioli-rocco-barshine-12-75-oz-long-drink-glass','Barshine 12.75 oz Long Drink Glass','bormioli-rocco-barshine','Barshine'),
++ ('bormioli-rocco-barshine-13-35-oz-dof-glass','Barshine 13.35 oz DOF Glass','bormioli-rocco-barshine','Barshine'),
++ ('bormioli-rocco-barshine-17-oz-cooler-glass','Barshine 17 oz Cooler Glass','bormioli-rocco-barshine','Barshine'),
++ ('bormioli-rocco-sorgente-15-5-oz-cooler-glass','Sorgente 15.5 oz Cooler Glass','bormioli-rocco-sorgente','Sorgente')
++), lane as (
++ select count(*) as lane_count from public.catalog_subcategories s
++ join public.catalog_subcategories r on r.id=s.parent_subcategory_id
++ join public.catalog_categories c on c.id=s.category_id
++ where c.slug='home' and c.name='Home' and r.slug='kitchen' and r.name='Kitchen'
++ and r.category_id=s.category_id and r.parent_subcategory_id is null
++ and s.slug='drinkware' and s.name='Drinkware'
++), family as (
++ select f.slug,f.name,count(*) as family_count from public.catalog_product_families f
++ join public.catalog_brands b on b.id=f.brand_id
++ join public.catalog_subcategories s on s.id=f.subcategory_id
++ join public.catalog_subcategories r on r.id=s.parent_subcategory_id
++ join public.catalog_categories c on c.id=s.category_id
++ where b.slug='bormioli-rocco' and b.name='Bormioli Rocco'
++ and c.slug='home' and c.name='Home' and r.slug='kitchen' and r.name='Kitchen'
++ and r.category_id=s.category_id and r.parent_subcategory_id is null
++ and s.slug='drinkware' and s.name='Drinkware'
++ and (f.slug,f.name) in (('bormioli-rocco-rock-bar','Rock Bar'),('bormioli-rocco-rock-bar-lounge','Rock Bar Lounge'),('bormioli-rocco-barshine','Barshine'),('bormioli-rocco-sorgente','Sorgente'))
++ group by f.slug,f.name
++), inspection as (
++ select e.*,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++  (select count(*) from public.catalog_brands b where b.slug='bormioli-rocco' and b.name='Bormioli Rocco') as maker_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++    where b.slug='bormioli-rocco' and lower(regexp_replace(trim(p.name),'[[:space:]]+',' ','g'))=lower(e.product_name)) as normalized_name_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++    where p.slug=e.product_slug and b.slug='bormioli-rocco' and b.name='Bormioli Rocco' and p.name=e.product_name) as exact_identity,
++  (select count(*) from public.catalog_products p join public.catalog_subcategories s on s.id=p.subcategory_id
++    join public.catalog_subcategories root on root.id=s.parent_subcategory_id join public.catalog_categories c on c.id=s.category_id
++    join public.catalog_product_families f on f.id=p.family_id where p.slug=e.product_slug and c.slug='home' and c.name='Home'
++    and s.slug='drinkware' and s.name='Drinkware' and root.slug='kitchen' and root.name='Kitchen'
++    and root.category_id=s.category_id and root.parent_subcategory_id is null
++    and f.brand_id=p.brand_id and f.slug=e.family_slug and f.name=e.family_name and f.subcategory_id=s.id) as exact_path_family,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug and p.status='active'
++    and p.model_number is null and p.release_year is null and p.upc is null and p.gtin is null and p.mpn is null
++    and not exists(select 1 from public.catalog_product_variants v where v.product_id=p.id)) as exact_parent
++ from expected e
++), outcomes as (
++ select product_slug,
++ case when slug_count=0 then 'missing-parent'
++      when slug_count<>1 or maker_count<>1 or normalized_name_count>1 then 'ambiguous-identity'
++      when exact_identity<>1 or normalized_name_count<>1 then 'identity-mismatch'
++      when (select lane_count from lane)<>1 or coalesce((select family_count from family where slug=family_slug and name=family_name),0)<>1 or exact_path_family<>1 then 'path-family-mismatch'
++      when exact_parent<>1 then 'unexpected-package-or-status'
++      else 'exact-reviewed-parent' end as outcome
++ from inspection
++)
++select jsonb_build_object('scope','public named individual glass and capacity parent metadata only, no retail offer or photo identity',
++ 'drinkware_lane_count',(select lane_count from lane),
++ 'family_counts',(select coalesce(jsonb_object_agg(slug,family_count),'{}'::jsonb) from family),
++ 'expected_count',count(*),'exact_count',count(*) filter(where outcome='exact-reviewed-parent'),
++ 'bormioli_rocco_parents_present',count(*)=10 and bool_and(outcome='exact-reviewed-parent'),
++ 'apply_approved',false,'physical_device_tested',false,
++ 'rows',jsonb_agg(to_jsonb(outcomes) order by product_slug)) as bormioli_rocco_readiness
++from outcomes;
++rollback;
+diff --git a/scripts/test-staging-bormioli-rocco-drinkware-readiness.mjs b/scripts/test-staging-bormioli-rocco-drinkware-readiness.mjs
+new file mode 100644
+index 00000000..3f262bc9
+--- /dev/null
++++ b/scripts/test-staging-bormioli-rocco-drinkware-readiness.mjs
+@@ -0,0 +1,27 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++import doc from "../catalog-data/home/bormioli-rocco.json" with {type:"json"};
++test("Bormioli individual parent metadata is exact by family and capacity, not set, barcode or package",async t=>{
++ const db=new PGlite();t.after(()=>db.close());
++ const sql=readFileSync(new URL("./staging/read-bormioli-rocco-drinkware-readiness.sql",import.meta.url),"utf8");
++ assert.match(sql,/begin transaction read only;/i);assert.match(sql,/rollback;\s*$/i);assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);
++ await db.exec("create table catalog_categories(id serial primary key,slug text,name text);create table catalog_subcategories(id serial primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id serial primary key,slug text,name text);create table catalog_product_families(id serial primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id serial primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id serial primary key,product_id int,slug text);insert into catalog_categories values(1,'home','Home');insert into catalog_subcategories values(1,1,null,'kitchen','Kitchen'),(2,1,1,'drinkware','Drinkware'),(3,1,1,'food-storage','Food Storage');insert into catalog_brands values(1,'bormioli-rocco','Bormioli Rocco'),(2,'anchor-hocking','Anchor Hocking');");
++ const read=async()=>{const out=(await db.exec(sql)).flatMap(r=>r.rows??[]);assert.equal(out.length,1);return out[0].bormioli_rocco_readiness;};
++ let r=await read();assert.deepEqual([r.expected_count,r.exact_count,r.drinkware_lane_count],[10,0,1]);assert.deepEqual(r.family_counts,{});
++ for(const [i,f] of doc.families.entries())await db.query("insert into catalog_product_families(id,brand_id,subcategory_id,slug,name) values($1,1,2,$2,$3)",[i+1,f.slug,f.name]);
++ for(const [i,p] of doc.products.entries())await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,status) values($1,$2,$3,1,2,$4,'active')",[i+1,p.slug,p.name,doc.families.findIndex(f=>f.slug===p.family)+1]);
++ r=await read();assert.equal(r.exact_count,10);assert.equal(r.bormioli_rocco_parents_present,true);assert.equal(r.apply_approved,false);assert.equal(r.physical_device_tested,false);
++ assert.deepEqual(r.family_counts,Object.fromEntries(doc.families.map(f=>[f.slug,1])));
++ assert.ok(r.rows.every(x=>Object.keys(x).sort().join(",")==="outcome,product_slug"));
++ await db.exec("insert into catalog_product_families values(99,1,2,'bormioli-rocco-rock-bar','Rock Bar')");
++ r=await read();assert.equal(r.family_counts["bormioli-rocco-rock-bar"],2);assert.equal(r.exact_count,6,"duplicate does not contaminate Lounge or Barshine");
++ await db.exec("delete from catalog_product_families where id=99;insert into catalog_subcategories values(4,1,1,'drinkware','Drinkware')");
++ r=await read();assert.equal(r.drinkware_lane_count,2);assert.equal(r.exact_count,0);
++ await db.exec("delete from catalog_subcategories where id=4;update catalog_products set family_id=2 where id=1;update catalog_products set brand_id=2 where id=2;update catalog_products set model_number='synthetic-set' where id=3;delete from catalog_products where id=4;insert into catalog_product_variants values(1,5,'fixture-set');update catalog_products set status='inactive' where id=6;");
++ await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,status) values(99,'fixture-other-name',$1,1,2,3,'active')",[doc.products[6].name.toUpperCase().replaceAll(" ","  ")]);
++ r=await read();assert.equal(r.bormioli_rocco_parents_present,false);assert.equal(r.exact_count,3);
++ const outcome=i=>r.rows.find(row=>row.product_slug===doc.products[i].slug)?.outcome;
++ assert.deepEqual([0,1,2,3,4,5,6,7,8,9].map(outcome),["path-family-mismatch","identity-mismatch","unexpected-package-or-status","missing-parent","unexpected-package-or-status","unexpected-package-or-status","ambiguous-identity","exact-reviewed-parent","exact-reviewed-parent","exact-reviewed-parent"]);
++});
