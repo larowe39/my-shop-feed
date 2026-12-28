@@ -1,0 +1,28 @@
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 4c52cd29..d4652bb0 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -37,6 +37,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+   if(["knipex-workshop","knipex-workshop-off","makita-workshop","makita-workshop-off","stanley-workshop","stanley-workshop-off"].includes(officialPageMode))return officialPageMode;
+  }
+  if(mode==="home-tagged"&&["bormioli-rocco-typed","bormioli-rocco-printed"].includes(knownBrandMode)&&["bormioli-rocco-source","bormioli-rocco-source-off"].includes(officialPageMode))return knownBrandMode+":"+officialPageMode;
++ if(mode==="home-tagged"&&["duralex-typed","duralex-printed"].includes(knownBrandMode)&&["duralex-source","duralex-source-off"].includes(officialPageMode))return knownBrandMode+":"+officialPageMode;
+  if(mode==="home-tagged"&&homeCreatorViewerJourney){
+   if(["libbey-source","libbey-source-off","ikea-source","ikea-source-off","riedel-source","riedel-source-off","oxo-source","oxo-source-off"].includes(officialPageMode))return officialPageMode;
+   if(["libbey-manual","libbey-manual-off","bialetti-manual","bialetti-manual-off","glencairn-manual","glencairn-manual-off","anchor-hocking-typed","anchor-hocking-truelock-typed","anchor-hocking-truelock-printed","rubbermaid-brilliance-typed","rubbermaid-brilliance-printed","bormioli-rocco-typed","bormioli-rocco-printed","duralex-typed","duralex-printed","steelcase-manual","steelcase-manual-off","owala-manual-off","owala-manual"].includes(knownBrandMode))return knownBrandMode;
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index c58d7378..2a977595 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -192,6 +192,11 @@ test("Bormioli glass reference typed and printed maker routes are distinct from
+  for(const officialPageMode of ["bormioli-rocco-source","bormioli-rocco-source-off"])
+  assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{knownBrandMode,officialPageMode}),knownBrandMode+":"+officialPageMode);
+ });
++test("Duralex glass reference typed and printed maker routes are distinct from previous no-source cases",()=>{
++ for(const knownBrandMode of ["duralex-typed","duralex-printed"])
++ for(const officialPageMode of ["duralex-source","duralex-source-off"])
++ assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{knownBrandMode,officialPageMode}),knownBrandMode+":"+officialPageMode);
++});
+ 
+ test("distinct television marker actual app endpoints cannot fall through to typed-only guide fixtures",()=>{
+  for(const knownBrandMode of ["television-marked-hisense-100qd6qf-on","television-marked-sony-k65xr80-on","television-marked-sony-k65xr80m2-off","television-marked-samsung-qn77-on","television-marked-lg-oled77-off"])

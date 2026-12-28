@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 353,
+    "name": "Verify Require exact Duralex source variant terminal proof",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/duralex-source-terminal-routing\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"faac82e6a9465a284bb3d9b4a99e128ce7d0a50e\" and m[\"baseSource\"]==\"5b50711175b8924c2a80ea15a6ad8bd5e3bfb9f9\"\nassert m[\"baseOverlaySha256\"]==\"99fbd79c9ecda3db54ac4fc98f832d6c5082806d305eb0279536ed6fb46e164b\"\nassert len(m[\"files\"])==2 and sha(patch)==m[\"patchSha256\"]==\"4748add4527dbda2eca29a57c365abcf58b0f7cc5996994fd2e4e00a19601b71\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact Require exact Duralex source variant terminal proof overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "a63ed7146f77db1be6d842cddfbfb84388b7982af7158cfb52452b15e847287e"
+  }
+]

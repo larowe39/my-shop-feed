@@ -1,0 +1,18 @@
+{
+  "sourceCommit": "faac82e6a9465a284bb3d9b4a99e128ce7d0a50e",
+  "baseSource": "5b50711175b8924c2a80ea15a6ad8bd5e3bfb9f9",
+  "baseOverlaySha256": "99fbd79c9ecda3db54ac4fc98f832d6c5082806d305eb0279536ed6fb46e164b",
+  "patchSha256": "4748add4527dbda2eca29a57c365abcf58b0f7cc5996994fd2e4e00a19601b71",
+  "files": [
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "d8ff78cda9f36a585a01b81342722dbd141f1ab40d96db04007721fab1276526",
+      "afterSha256": "aa548ef43bbe49238bbcd127ff18410a474f69809596dc67a82f195c140499ce"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "0a6948ebf9f490bcb99e58c472ab328f5596d8b1d90989f5d2d7a48601df131f",
+      "afterSha256": "664b62319d9af145350347c94209f96647d19115052eed445f201fa7836f94e1"
+    }
+  ]
+}
