@@ -22,38 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Newair strict actual ice model Chromium
+          - group: Current core Red Bull creator returning viewer after Home model sharing
             engine: chromium
             mode: app
-            suites: "newairIceMakerPrintedCreatorViewerOn newairIceMakerPrintedCreatorViewerOff"
-          - group: Newair strict actual ice model WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitNewairIceMakerPrintedCreatorViewerOn webkitNewairIceMakerPrintedCreatorViewerOff"
-          - group: Whynter strict actual ice model Chromium
+            suites: "coldAccountRedBullCreatorViewer studioLocalWebLabelCropModelReview"
+          - group: Current crop and maker product choice retirement
             engine: chromium
             mode: app
-            suites: "whynterIceMakerPrintedCreatorViewerOn whynterIceMakerPrintedCreatorViewerOff"
-          - group: Whynter strict actual ice model WebKit
+            suites: "thermosDrinkwarePrintedChoiceRetiredPhoto studioLocalWebLabelProductChoiceRetirement"
+          - group: Current retired printed maker receipt across credential revision
             engine: webkit-container
             mode: app
-            suites: "webkitWhynterIceMakerPrintedCreatorViewerOn webkitWhynterIceMakerPrintedCreatorViewerOff"
-          - group: Existing calibrated beverage model after shared policy Chromium
-            engine: chromium
-            mode: app
-            suites: "newairBeveragePrintedCreatorViewerOn"
-          - group: Existing calibrated beverage model after shared policy WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitWhynterBeveragePrintedCreatorViewerOn"
-          - group: Strict local marked Home model and independent gate policies
-            engine: none
-            mode: policy
-            suites: ""
-          - group: Paired native Vision isolation
-            engine: none
-            mode: native
-            suites: ""
+            suites: "webkitThermosFoodStoragePrintedChoiceRetiredCredential"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
