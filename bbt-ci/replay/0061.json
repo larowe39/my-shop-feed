@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 224,
+    "name": "Verify exact The Ordinary local printed parent review overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/ordinary-exact-local-printed-parent\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"7a967a09f811cd136262e0bc0802215fe95621e2\" and m[\"baseSource\"]==\"5df46011b19388b5a566bf83ffa99ab7e804b8a4\"\nassert m[\"baseOverlaySha256\"]==\"d74c7a5cfb420245d918f86279ec53ac22a88b2f27d2e68167aa75b9fe6cbb9e\"\nassert len(m[\"files\"])==8 and sha(patch)==m[\"patchSha256\"]==\"f35b0b7af008a774ba9c5cf2c82324f24b9a543cec598b04e7009d0c982b5145\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact The Ordinary exact local printed parent review overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "99539ee4f25b3defe69370e5d2a081441c806fe77fbfba740f00f7dba343944f"
+  }
+]

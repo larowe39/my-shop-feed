@@ -1,0 +1,48 @@
+{
+  "sourceCommit": "7a967a09f811cd136262e0bc0802215fe95621e2",
+  "baseSource": "5df46011b19388b5a566bf83ffa99ab7e804b8a4",
+  "baseOverlaySha256": "d74c7a5cfb420245d918f86279ec53ac22a88b2f27d2e68167aa75b9fe6cbb9e",
+  "patchSha256": "f35b0b7af008a774ba9c5cf2c82324f24b9a543cec598b04e7009d0c982b5145",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "3f132fca8edaa2812a328aab29befa2192e465012c8bdab2125304ca8b065801",
+      "afterSha256": "694016c2f17bbfd8a7bec6ba8334e5cf28d88bd3b6b4aca6c863a2a90d848aab"
+    },
+    {
+      "path": "components/LocalNativeLabelReview.ios.tsx",
+      "beforeSha256": "f63565c19478a403d009afb414cc0a3455449ffb1a33e2bf459baedd9d2d3cf9",
+      "afterSha256": "1c513bca01db67c04696c63e9e3fb2002bfb178c61157b9a36c8924c1d215423"
+    },
+    {
+      "path": "components/LocalWebLabelReview.web.tsx",
+      "beforeSha256": "bef6f76d259be9a5ec91dd052a122eae444510b97146f58cbf86519a8bd11ee9",
+      "afterSha256": "3da8647733e442b2f8dc74e8f922b91513ebb3b4f7395c1fcb2b0edcd86a7181"
+    },
+    {
+      "path": "docs/ordinary-printed-parent-review.md",
+      "beforeSha256": null,
+      "afterSha256": "5baee14ac97e3d90ab46ad360d6bcf623d41fc13642a0ed7ca179178a9def518"
+    },
+    {
+      "path": "lib/localWebLabelSuggestion.ts",
+      "beforeSha256": "681dd47e94de082f6d89b5bd9965665b3d1f01a0a40230d76435bb4f0707f75c",
+      "afterSha256": "b0968c3378961b38d1f2992578fb0e3e4f91bc7a688e26a1a94b2b0e92d101cc"
+    },
+    {
+      "path": "lib/reviewedOrdinaryPrintedParent.ts",
+      "beforeSha256": null,
+      "afterSha256": "aeeb184dd34d2bb87c6df7dc80171ad69aa7a73531e1f61023b5f356e5248ee6"
+    },
+    {
+      "path": "scripts/test-browser-ordinary-printed-parent.mjs",
+      "beforeSha256": null,
+      "afterSha256": "9cb0dce21cd3d78c2d858d2a4551de72e8f94586d3c64b3e7b1944c4d4bc5614"
+    },
+    {
+      "path": "scripts/test-reviewed-ordinary-printed-parent.mjs",
+      "beforeSha256": null,
+      "afterSha256": "137069473761d5c0c088bbc38cb1d0106c0c7ffa144ce8d509d80e925b6b22ad"
+    }
+  ]
+}
