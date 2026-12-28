@@ -1,0 +1,309 @@
+diff --git a/catalog-data/electronics/fujifilm.json b/catalog-data/electronics/fujifilm.json
+index e8db0c0..6c7bff8 100644
+--- a/catalog-data/electronics/fujifilm.json
++++ b/catalog-data/electronics/fujifilm.json
+@@ -31,7 +31,15 @@
+       "aliases": [
+         "Fuji X-T5",
+         "Fujifilm XT5"
+-      ]
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.fujifilm-x.com/en-us/products/cameras/x-t5/",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
+     },
+     {
+       "slug": "fujifilm-x100vi",
+@@ -61,7 +69,14 @@
+       "aliases": [
+         "Fuji X-S20"
+       ],
+-      "variants": []
++      "variants": [],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.fujifilm-x.com/en-us/products/cameras/x-s20/",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      }
+     },
+     {
+       "slug": "fujifilm-x-h2",
+@@ -77,7 +92,14 @@
+       "aliases": [
+         "Fuji X-H2"
+       ],
+-      "variants": []
++      "variants": [],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.fujifilm-x.com/en-us/products/cameras/x-h2/",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      }
+     },
+     {
+       "slug": "fujifilm-x-h2s",
+diff --git a/catalog-data/electronics/nikon.json b/catalog-data/electronics/nikon.json
+index c39135d..fdb0188 100644
+--- a/catalog-data/electronics/nikon.json
++++ b/catalog-data/electronics/nikon.json
+@@ -39,7 +39,15 @@
+       "aliases": [
+         "Nikon Z6III",
+         "Nikon Z 6III"
+-      ]
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.nikonusa.com/p/z6iii/1890",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
+     },
+     {
+       "slug": "nikon-z8",
+@@ -52,7 +60,15 @@
+       "releaseYear": 2023,
+       "aliases": [
+         "Nikon Z 8"
+-      ]
++      ],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.nikonusa.com/p/z-8/1695",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      },
++      "variants": []
+     },
+     {
+       "slug": "nikon-z9",
+@@ -97,7 +113,14 @@
+       "aliases": [
+         "Nikon Zf"
+       ],
+-      "variants": []
++      "variants": [],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.nikonusa.com/p/z-f/1761",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US",
++        "scope": "manufacturer-family-page"
++      }
+     },
+     {
+       "slug": "nikon-d850",
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index 37eb91a..65eefe3 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -24,6 +24,7 @@ import pioneerDj from "../catalog-data/electronics/pioneer-dj.json" with {type:"
+ import sony from "../catalog-data/electronics/sony.json" with {type:"json"};
+ import canon from "../catalog-data/electronics/canon.json" with {type:"json"};
+ import nikon from "../catalog-data/electronics/nikon.json" with {type:"json"};
++import fujifilm from "../catalog-data/electronics/fujifilm.json" with {type:"json"};
+ import otterbox from "../catalog-data/electronics/otterbox.json" with {type:"json"};
+ import hisense from "../catalog-data/electronics/zz-batch-2/hisense.json" with {type:"json"};
+ import tcl from "../catalog-data/electronics/zz-batch-2/tcl.json" with {type:"json"};
+@@ -357,8 +358,22 @@ const pianoParents=new Set(["roland-fp-10","roland-fp-30x","roland-fp-60x","rola
+ const reviewedGuitarMakers=[fender,ibanez];
+ const guitarMakerNames=new Set(reviewedGuitarMakers.map(maker=>key(maker.brand.name)));
+ const guitarParents=new Set(["fender-player-ii-stratocaster","fender-player-ii-telecaster","fender-player-ii-jazzmaster","fender-player-ii-jaguar","ibanez-rg550","ibanez-rg421","ibanez-rga42fm","ibanez-az2204n"]);
+-const reviewedElectronicsMakers:typeof reviewedMakers=[jbl,sony,canon,nikon,otterbox,bowers,klipsch,bangOlufsen,pioneerDj,hisense,tcl,samsung,lg,...reviewedGamingMakers,dell,benq,viewsonic,...reviewedPrinterMakers,...reviewedPianoMakers,...reviewedGuitarMakers];
++// Source-attested camera bodies are creator-entered names only; the exact
++// maker/family reference does not establish a lens, kit, finish or SKU.
++const reviewedMirrorlessParents:Readonly<Record<string,readonly [string,string]>>={
++ "nikon-z6-iii":["nikon","https://www.nikonusa.com/p/z6iii/1890"],
++ "nikon-z8":["nikon","https://www.nikonusa.com/p/z-8/1695"],
++ "nikon-zf":["nikon","https://www.nikonusa.com/p/z-f/1761"],
++ "fujifilm-x-t5":["fujifilm","https://www.fujifilm-x.com/en-us/products/cameras/x-t5/"],
++ "fujifilm-x-s20":["fujifilm","https://www.fujifilm-x.com/en-us/products/cameras/x-s20/"],
++ "fujifilm-x-h2":["fujifilm","https://www.fujifilm-x.com/en-us/products/cameras/x-h2/"],
++};
++const reviewedElectronicsMakers:typeof reviewedMakers=[jbl,sony,canon,nikon,fujifilm,otterbox,bowers,klipsch,bangOlufsen,pioneerDj,hisense,tcl,samsung,lg,...reviewedGamingMakers,dell,benq,viewsonic,...reviewedPrinterMakers,...reviewedPianoMakers,...reviewedGuitarMakers];
+ for(const maker of reviewedElectronicsMakers)for(const p of maker.products){
++ if(maker===fujifilm||maker===nikon&&p.subcategoryPath.join("/")==="cameras/mirrorless"){
++  const exact=reviewedMirrorlessParents[p.slug], attested=(maker===fujifilm?fujifilm:nikon).products.find(item=>item.slug===p.slug);
++  if(!exact||maker.brand.slug!==exact[0]||!attested||attested.source?.url!==exact[1]||attested.source.scope!=="manufacturer-family-page"||attested.variants?.length!==0||p.subcategoryPath.join("/")!=="cameras/mirrorless")continue;
++ }
+  // Newly added Samsung and LG makers enter only the reviewed exact TV lane.
+  if((maker===samsung||maker===lg)&&p.subcategoryPath.join("/")!=="televisions/television-models")continue;
+  if(p.subcategoryPath[0]==="computers"||monitorMakerNames.has(key(maker.brand.name))){
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index 091706b..d9a49ef 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,13 +1,13 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "4afec7753ccdef9ed80a5cb69674f5fba428f68f47bce0811f6426bbe778eae7",
++  "manifestSha256": "071e4896124484aeaf6dffff7f6366eb853b80ad0aa18790f2cb472f0df9c0f2",
+   "starterSha256": "de08dcfe55e1e944dbf064774299104ac1d1b3b44aa60f8b7721971129ed8e23",
+   "manifest": {
+     "files": 278,
+     "brands": 272,
+     "products": 1692,
+-    "sourceBackedProducts": 674,
++    "sourceBackedProducts": 680,
+     "directCodeProducts": 25,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index b336cc0..873e8b0 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -854,6 +854,10 @@ const baseSuites = Object.freeze({
+   creatorSnowmobilePublishViewer:{PENCHANT_SMOKE_VEHICLE_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_SNOWMOBILE_STARTER:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   manufacturerSonyCreatorViewerJourney:{PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_MANUFACTURER_MODEL:"electronics-sony-on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   manufacturerJblCreatorViewerJourney:{PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_MANUFACTURER_MODEL:"electronics-on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  mirrorlessCreatorBrowseOn:{PENCHANT_SMOKE_CREATOR_TAGGED_ELECTRONICS:"on",PENCHANT_SMOKE_MIRRORLESS_FIXTURE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  mirrorlessCreatorBrowseOff:{PENCHANT_SMOKE_CREATOR_TAGGED_ELECTRONICS:"off",PENCHANT_SMOKE_MIRRORLESS_FIXTURE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitMirrorlessCreatorBrowseOn:{PENCHANT_SMOKE_CREATOR_TAGGED_ELECTRONICS:"on",PENCHANT_SMOKE_MIRRORLESS_FIXTURE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  webkitMirrorlessCreatorBrowseOff:{PENCHANT_SMOKE_CREATOR_TAGGED_ELECTRONICS:"off",PENCHANT_SMOKE_MIRRORLESS_FIXTURE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   creatorTaggedElectronicsHead:{PENCHANT_SMOKE_CREATOR_TAGGED_ELECTRONICS:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorTaggedElectronicsOff:{PENCHANT_SMOKE_CREATOR_TAGGED_ELECTRONICS:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorTaggedElectronicsOlder:{PENCHANT_SMOKE_CREATOR_TAGGED_ELECTRONICS:"older",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index c987218..0220f27 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -609,7 +609,7 @@ if(creatorFragranceMode){routes.add("/93510000-0000-4000-8000-000000000900");rou
+ if(creatorWatchMode){routes.add("/93900000-0000-4000-8000-000000000900");routes.add("/93900000-0000-4000-8000-000000000800");}
+ if(creatorCampingMode){routes.add("/93800000-0000-4000-8000-000000000900");routes.add("/93800000-0000-4000-8000-000000000891");if(creatorCampingMode.startsWith("tents")){routes.add("/93800000-0000-4000-8000-000000000885");routes.add("/93800000-0000-4000-8000-000000000883");}}
+ if(creatorFishingMode){routes.add("/93800000-0000-4000-8000-000000000900");routes.add("/93800000-0000-4000-8000-000000000800");}
+-if(creatorElectronicsMode){routes.add("/category/electronics");routes.add("/93700000-0000-4000-8000-000000000900");routes.add("/93700000-0000-4000-8000-000000000800");routes.add("/93700000-0000-4000-8000-000000000889");if(creatorElectronicsMode==="audio")routes.add("/93700000-0000-4000-8000-000000000882");if(process.env.PENCHANT_SMOKE_DJ_EQUIPMENT_FIXTURE==="1")routes.add("/93700000-0000-4000-8000-000000000875");}
++if(creatorElectronicsMode){routes.add("/category/electronics");routes.add("/93700000-0000-4000-8000-000000000900");routes.add("/93700000-0000-4000-8000-000000000800");routes.add("/93700000-0000-4000-8000-000000000889");if(creatorElectronicsMode==="audio")routes.add("/93700000-0000-4000-8000-000000000882");if(process.env.PENCHANT_SMOKE_DJ_EQUIPMENT_FIXTURE==="1")routes.add("/93700000-0000-4000-8000-000000000875");if(process.env.PENCHANT_SMOKE_MIRRORLESS_FIXTURE==="1")routes.add("/93700000-0000-4000-8000-000000000860");}
+ if(creatorVehicleMode){routes.add("/category/automotive");routes.add("/93600000-0000-4000-8000-000000000900");}
+ if(privateCreatorTagMode)routes.add(privateCreatorTagMode==="electronics"?"/category/electronics":privateCreatorTagMode==="vehicle"?"/category/automotive":privateCreatorTagMode==="clothing"?"/category/fashion":["energy","food"].includes(privateCreatorTagMode)?"/category/food-drink":"/category/home");
+ if(categoryDiagnosticMode)routes.add(categoryDiagnosticMode==="selection"?"/category/food-drink":"/category/home");
+@@ -6073,7 +6073,7 @@ test(discoveryPhotoRecovery
+       assert.equal(forbidden+state.likeWrites+state.saveWrites+state.shopClicks,0);assert.deepEqual(failures,[]);return;
+     }
+     if(creatorElectronicsMode){
+-      const djFixture=process.env.PENCHANT_SMOKE_DJ_EQUIPMENT_FIXTURE==="1",on=creatorElectronicsMode!=="off",paged=creatorElectronicsMode==="older",id=n=>"93700000-0000-4000-8000-"+String(n).padStart(12,"0"),when="2026-12-24T07:00:00.123456Z",photo=origin+"/creator-electronics-fixture.png",withheld=origin+"/creator-electronics-hidden.png";
++      const djFixture=process.env.PENCHANT_SMOKE_DJ_EQUIPMENT_FIXTURE==="1",cameraFixture=process.env.PENCHANT_SMOKE_MIRRORLESS_FIXTURE==="1",on=creatorElectronicsMode!=="off",paged=creatorElectronicsMode==="older",id=n=>"93700000-0000-4000-8000-"+String(n).padStart(12,"0"),when="2026-12-24T07:00:00.123456Z",photo=origin+"/creator-electronics-fixture.png",withheld=origin+"/creator-electronics-hidden.png";
+       const row=(n,title,brand,product_label,extra={})=>({id:id(n),title,brand,product_label,category:"electronics",price:null,url:null,image_url:photo,user_id:sellerId,created_at:when,catalog_product_id:null,catalog_variant_id:null,product_moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
+       const sony=row(900,"Creator Sony headphones","Sony","WH-1000XM6"),jbl=row(899,"Creator JBL speaker","JBL","Boombox 4"),canon=row(898,"Creator Canon camera","Canon","EOS R6 Mark II"),nikon=row(897,"Creator Nikon camera","Nikon","D850"),otherSony=row(896,"Creator Sony earbuds","Sony","WF-1000XM6");
+       const wrong=row(895,"Wrong electronics maker","JBL","WH-1000XM6"),unreviewed=row(894,"Unreviewed Sony parent","Sony","WH-1000XM4"),packageText=row(893,"Package not parent","Sony","WH-1000XM6 Black"),captionOnly=row(892,"WH-1000XM6","Sony",null),linked=row(891,"Canonical electronics photo","Sony","WH-1000XM6",{catalog_product_id:id(99)});
+@@ -6085,7 +6085,9 @@ test(discoveryPhotoRecovery
+       const audioInvalid=[row(878,"Creator ambiguous Cove","JBL","Cove"),row(877,"Creator color guess","JBL","Cove M1 Black"),row(876,"Creator foreign maker","Sony","Cove M1")];
+       const dj=[row(875,"Creator compact DJ controller","Pioneer DJ","DDJ-FLX4"),row(874,"Creator four-channel DJ controller","Pioneer DJ","DDJ-FLX10"),row(873,"Creator scratch DJ controller","Pioneer DJ","DDJ-REV1"),row(872,"Creator all-in-one DJ system","Pioneer DJ","XDJ-RX3")];
+       const djInvalid=[row(871,"Generic Pioneer brand","Pioneer","DDJ-FLX4"),row(870,"Incomplete DJ model","Pioneer DJ","DDJ-FLX"),row(869,"Wrong DJ maker","JBL","DDJ-FLX4"),row(868,"DJ color guess","Pioneer DJ","DDJ-FLX4 Black")];
+-      const head=[sony,jbl,canon,nikon,otherSony,wrong,unreviewed,packageText,captionOnly,linked,hidden,...(paged?[]:[caseA,caseB,caseC,...invalidCases]),...(creatorElectronicsMode==="audio"||djFixture?[...audio,...audioInvalid]:[]),...(djFixture?[...dj,...djInvalid]:[])];
++      const cameras=[row(860,"Creator Nikon Z6 III","Nikon","Z6 III"),row(859,"Creator Nikon Z8","Nikon","Z8"),row(858,"Creator Nikon Zf","Nikon","Zf"),row(857,"Creator Fujifilm X-T5","Fujifilm","X-T5"),row(856,"Creator Fujifilm X-S20","Fujifilm","X-S20"),row(855,"Creator Fujifilm X-H2","Fujifilm","X-H2")];
++      const cameraInvalid=[row(854,"Wrong camera maker","Fujifilm","Z6 III"),row(853,"Unreviewed camera label","Nikon","Z9"),row(852,"Camera kit not parent","Nikon","Z6 III Lens Kit"),row(851,"Unreviewed fixed lens camera","Fujifilm","X100VI"),row(850,"Camera linked catalog","Nikon","Z6 III",{catalog_product_id:id(88)}),row(849,"Camera hidden","Nikon","Z6 III",{image_url:withheld,product_moderation:{product_id:id(849),status:"hidden",is_hidden:true,is_blurred:false}})];
++      const head=[sony,jbl,canon,nikon,otherSony,wrong,unreviewed,packageText,captionOnly,linked,hidden,...(paged||cameraFixture?[]:[caseA,caseB,caseC,...invalidCases]),...(cameraFixture?[...cameras,...cameraInvalid]:[]),...(creatorElectronicsMode==="audio"||djFixture?[...audio,...audioInvalid]:[]),...(djFixture?[...dj,...djInvalid]:[])];
+       let forbidden=0,pageReads=0,labelReads=0;await page.setViewportSize({width:360,height:590});await page.route(photo,r=>r.fulfill({contentType:"image/png",body:fixtureAvatarPng}));await page.route(withheld,r=>{forbidden++;return r.fulfill({contentType:"image/png",body:fixtureAvatarPng});});
+       await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products",r=>{
+         if(r.request().method()!=="GET")return r.fallback();const q=new URL(r.request().url()).searchParams,exact=q.get("id")??"",select=q.get("select")??"";
+@@ -6104,11 +6106,24 @@ test(discoveryPhotoRecovery
+       await page.goto(origin+"/sign-in");await page.getByPlaceholder("Email",{exact:true}).fill(testerEmail);await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);await page.getByRole("button",{name:"Sign in",exact:true}).press("Enter");
+       await page.getByRole("tab",{name:/Categories$/}).click();await page.getByRole("button",{name:"Browse Electronics category",exact:true}).click();
+       const tile=title=>page.getByRole("button",{name:"Open "+title,exact:true}),choose=label=>page.getByRole("button",{name:"Browse creator-tagged Electronics: "+label,exact:true}),entry=page.getByRole("button",{name:"Browse Electronics: Creator-tagged electronics",exact:true});
+-      await tile(sony.title).waitFor();await tile(jbl.title).waitFor();await tile(linked.title).waitFor();assert.equal(await tile(hidden.title).count(),0);if(!paged)await tile(caseA.title).waitFor();
++      await tile(sony.title).waitFor();await tile(jbl.title).waitFor();await tile(linked.title).waitFor();assert.equal(await tile(hidden.title).count(),0);if(!paged&&!cameraFixture)await tile(caseA.title).waitFor();
++      if(cameraFixture)await tile(cameras[0].title).waitFor();
+       if(djFixture)await tile(dj[0].title).waitFor();
+       if(!on){assert.equal(await entry.count(),0);assert.equal(pageReads+labelReads+forbidden,0);assert.deepEqual(failures,[]);return;}
+       const heading=page.getByTestId("creator-tagged-electronics-funnel").getByRole("heading");
+       await entry.press("Enter");for(const p of [wrong,unreviewed,packageText,captionOnly,linked,hidden])assert.equal(await tile(p.title).count(),0,p.title);
++      if(cameraFixture){
++        for(const p of cameraInvalid)assert.equal(await tile(p.title).count(),0,p.title);
++        await choose("Cameras").press("Enter");await choose("Mirrorless").press("Enter");
++        for(const p of cameras)await tile(p.title).waitFor();assert.equal(await tile(nikon.title).count(),0);assert.equal(await tile(jbl.title).count(),0);
++        await choose("Nikon").press("Enter");for(const p of cameras.slice(0,3))await tile(p.title).waitFor();assert.equal(await tile(cameras[3].title).count(),0);
++        await choose("Z6 III").press("Enter");await tile(cameras[0].title).waitFor();assert.equal(await tile(cameras[1].title).count(),0);
++        await tile(cameras[0].title).press("Enter");await page.waitForURL(u=>u.pathname==="/"+cameras[0].id);await visibleText("Product named by creator: Z6 III").waitFor();assert.equal(await page.getByRole("button",{name:"Open Link",exact:true}).count(),0);assert.equal(await page.getByRole("button",{name:"Show tagged product",exact:true}).count(),0);
++        await page.getByRole("button",{name:"Back from listing",exact:true}).press("Enter");await heading.filter({hasText:"Z6 III"}).waitFor();
++        const retreat=page.getByRole("button",{name:"Back one creator label level",exact:true});for(let i=0;i<2;i++)await retreat.press("Enter");
++        await choose("Fujifilm").press("Enter");await choose("X-T5").press("Enter");await tile(cameras[3].title).waitFor();assert.equal(await tile(cameras[4].title).count(),0);
++        assert.equal(forbidden+state.likeWrites+state.saveWrites+state.shopClicks,0);assert.deepEqual(failures,[]);return;
++      }
+       if(djFixture){
+         for(const p of djInvalid)assert.equal(await tile(p.title).count(),0);
+         await choose("Audio").press("Enter");await tile(audio[0].title).waitFor();await choose("DJ Equipment").press("Enter");for(const p of dj)await tile(p.title).waitFor();
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index f1b77a7..e2b85de 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1445,3 +1445,11 @@ test("The Ordinary actual label creator scenarios isolate manual review, browser
+   assert.equal(env.PENCHANT_SMOKE_ORDINARY_CREATOR_TO_VIEWER,"1");assert.equal(env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES,mode==="on"?"ordinary-source":"ordinary-source-off");
+  }
+ });
++
++test("mirrorless camera browse fixture stays independently gated in both engines",()=>{
++ for(const [name,mode,webkit] of [["mirrorlessCreatorBrowseOn","on",undefined],["mirrorlessCreatorBrowseOff","off",undefined],["webkitMirrorlessCreatorBrowseOn","on","1"],["webkitMirrorlessCreatorBrowseOff","off","1"]]){
++  const env=environmentForCheck({SUPABASE_ACCESS_TOKEN:"forbidden",EXPO_PUBLIC_SUPABASE_URL:"not-for-tests"},name);
++  assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);
++  assert.equal(env.PENCHANT_SMOKE_CREATOR_TAGGED_ELECTRONICS,mode);assert.equal(env.PENCHANT_SMOKE_MIRRORLESS_FIXTURE,"1");assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,webkit);
++ }
++});
+diff --git a/scripts/test-reviewed-mirrorless-parents.mjs b/scripts/test-reviewed-mirrorless-parents.mjs
+new file mode 100644
+index 0000000..b3ad9fe
+--- /dev/null
++++ b/scripts/test-reviewed-mirrorless-parents.mjs
+@@ -0,0 +1,50 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import nikon from "../catalog-data/electronics/nikon.json" with {type:"json"};
++import fujifilm from "../catalog-data/electronics/fujifilm.json" with {type:"json"};
++import starter from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import printed from "../lib/reviewedManufacturerModelRoster.json" with {type:"json"};
++import pages from "../lib/reviewedOfficialProductPages.json" with {type:"json"};
++import {officialProductSource} from "../lib/officialProductSource.ts";
++import {creatorTaggedFitnessRows,creatorTaggedFitnessPhotos} from "../lib/creatorTaggedFitnessBrowse.ts";
++import {creatorLabelRelatedPhotos} from "../lib/creatorLabelRelatedPhotos.ts";
++import {indexUploadStarterProducts,rankUploadProductSuggestions} from "../lib/uploadProductSuggestionRank.ts";
++const rows=[
++ [nikon,"nikon-z6-iii","Z6 III","https://www.nikonusa.com/p/z6iii/1890"],
++ [nikon,"nikon-z8","Z8","https://www.nikonusa.com/p/z-8/1695"],
++ [nikon,"nikon-zf","Zf","https://www.nikonusa.com/p/z-f/1761"],
++ [fujifilm,"fujifilm-x-t5","X-T5","https://www.fujifilm-x.com/en-us/products/cameras/x-t5/"],
++ [fujifilm,"fujifilm-x-s20","X-S20","https://www.fujifilm-x.com/en-us/products/cameras/x-s20/"],
++ [fujifilm,"fujifilm-x-h2","X-H2","https://www.fujifilm-x.com/en-us/products/cameras/x-h2/"],
++];
++const index=indexUploadStarterProducts(starter),fromStarter=p=>({id:null,key:p.slug,name:p.name,model:p.model,category:p.category});
++test("six exact source-attested mirrorless parents do not establish a kit, code or automatic source",()=>{
++ for(const [doc,key,name,url] of rows){
++  const p=doc.products.find(x=>x.slug===key);
++  assert.equal(p.name,name);assert.deepEqual(p.subcategoryPath,["cameras","mirrorless"]);assert.deepEqual(p.variants,[]);
++  assert.deepEqual(p.source,{type:"manufacturer",url,lastVerifiedAt:"2026-12-28",market:"US",scope:"manufacturer-family-page"});
++  for(const field of ["upc","gtin","serialNumber","price","availability","imageUrl"])assert.equal(p[field],undefined);
++  const choice=fromStarter(starter.find(x=>x.slug===key));assert.equal(choice.model,p.modelNumber??null);
++  assert.equal(rankUploadProductSuggestions({brand:doc.brand.slug,term:name,live:[],starter:index,fromStarter})[0]?.key,key);
++  assert.equal(printed.some(x=>x.product===key),false);assert.equal(pages.some(x=>x.key===key),false);
++  assert.equal(officialProductSource({...doc.brand,id:null},choice),null);
++ }
++ for(const name of ["X100VI","X-H2S"])assert.equal(fujifilm.products.find(x=>x.name===name).source,undefined);
++ for(const name of ["Z5","Z9"])assert.equal(nikon.products.find(x=>x.name===name).source,undefined);
++});
++const id=n=>"93700000-0000-4000-8000-"+String(n).padStart(12,"0");
++const photo=(n,brand,product_label,extra={})=>({id:id(n),title:"Fixture caption",category:"electronics",brand,user_id:id(999),price:null,url:null,created_at:"2026-12-28T00:00:00Z",image_url:"https://fixture.invalid/post-"+n+".png",catalog_product_id:null,catalog_variant_id:null,product_label,moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++test("exact public camera creator label filter retains old DSLR, rejects variants, wrong makers and private or hidden",()=>{
++ const actual=rows.map(([doc,k,name],i)=>photo(i+1,doc.brand.name,name));
++ const dslr=photo(20,"Nikon","D850");
++ const bad=[photo(21,"Fujifilm","Z8"),photo(22,"Nikon","Z9"),photo(23,"Nikon","Z8 Lens Kit"),photo(24,"Fujifilm","X100VI"),photo(25,"Nikon","Z8",{catalog_product_id:id(99)}),photo(26,"Nikon","Z8",{image_url:"https://fixture.invalid/storage/v1/object/sign/product-images/p.jpg?token=fixture"}),photo(27,"Nikon","Z8",{moderation:{product_id:id(27),status:"approved",is_hidden:true,is_blurred:false}})];
++ const data=[...actual,dslr,...bad],head=new Set(data.map(x=>x.id));
++ const found=creatorTaggedFitnessRows(data,head,new Map(),true,"electronics");
++ assert.deepEqual(found.map(r=>r.photo),[...actual,dslr]);
++ assert.deepEqual(creatorTaggedFitnessRows(data,head,new Map(),false,"electronics"),[]);
++ assert.deepEqual(creatorTaggedFitnessPhotos(found,{department:"cameras",equipment:"mirrorless",brand:"fujifilm"}),actual.slice(3));
++ assert.deepEqual(creatorTaggedFitnessPhotos(found,{department:"cameras",equipment:"dslr"}),[dslr]);
++ const sibling=photo(28,"Nikon","Z8");const wrong=photo(29,"Fujifilm","Z8");
++ assert.deepEqual(creatorLabelRelatedPhotos(actual[1],[sibling,wrong,...bad],new Set(),()=>true,null,true,false,true),[sibling]);
++ assert.deepEqual(creatorLabelRelatedPhotos(actual[1],[sibling],new Set(),()=>true,null,true,false,false),[]);
++});
