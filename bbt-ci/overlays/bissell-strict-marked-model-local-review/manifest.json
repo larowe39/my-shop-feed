@@ -1,0 +1,38 @@
+{
+  "sourceCommit": "791b893d469773f14f877688aa791b363fecec3d",
+  "baseSource": "53ef67103143595b4b7b11c552d47963df6e7a26",
+  "baseOverlaySha256": "adb246a9033c20c8f8dc29bd78c343b41541c6dfd14d833cd8ccae8d774577dc",
+  "patchSha256": "80e045f1b05f7288606d3bfeb7c3e8eea21a3f92fdc6a8fbac96a582bf6bbb28",
+  "files": [
+    {
+      "path": "lib/reviewedManufacturerModelRoster.json",
+      "beforeSha256": "83cc61199844165125873d3bf3c887a4dd17bf4737a6ae6addf7a6a8af99e8e3",
+      "afterSha256": "4720c02f2bb72205375a3c93bea56db516161f87fd2e6b62b9bca0a1b68bd844"
+    },
+    {
+      "path": "lib/reviewedManufacturerModelText.ts",
+      "beforeSha256": "0847dd1fa884ca7f92dbc710f403773440ec47bc8cc0f66dbebe1c8f88dbc6d5",
+      "afterSha256": "ce35cbdc081158da97f235c667bbef44ccf75ed33e8724615a4d0dcaf60dd543"
+    },
+    {
+      "path": "scripts/build-reviewed-manufacturer-model-roster.mjs",
+      "beforeSha256": "5d7a95684607fb8bb9aa0c3170f94fbb85873d25e21e291d73457075e9e5f5fa",
+      "afterSha256": "d1cf4fed5f772c44208c09be3039f618ffbe72106f3d896ef0ae43e7aefe638d"
+    },
+    {
+      "path": "scripts/test-browser-bissell-marked-model.mjs",
+      "beforeSha256": null,
+      "afterSha256": "374ce03076af6561f34c253c4d4933f66ec1a73b5f092615ace27707c5dd6466"
+    },
+    {
+      "path": "scripts/test-reviewed-bissell-marked-model.mjs",
+      "beforeSha256": null,
+      "afterSha256": "fede3be10abe64dcd0fc2f6e289940553a1e0c50eb602947b6cd6ad9417e500e"
+    },
+    {
+      "path": "scripts/test-reviewed-manufacturer-model-text.mjs",
+      "beforeSha256": "8d0e1d68dd1afee9df1894ba91fa8f4cd3a82878d7e5c50c697a343cbc808d00",
+      "afterSha256": "2b90c7cf094a4802297e55b95c2f88dae9f874068189ee884967f6a8c5384e6a"
+    }
+  ]
+}

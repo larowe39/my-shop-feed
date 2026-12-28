@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 216,
+    "name": "Verify exact strict BISSELL marked model local review overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/bissell-strict-marked-model-local-review\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"791b893d469773f14f877688aa791b363fecec3d\" and m[\"baseSource\"]==\"53ef67103143595b4b7b11c552d47963df6e7a26\"\nassert m[\"baseOverlaySha256\"]==\"adb246a9033c20c8f8dc29bd78c343b41541c6dfd14d833cd8ccae8d774577dc\"\nassert len(m[\"files\"])==6 and sha(patch)==m[\"patchSha256\"]==\"80e045f1b05f7288606d3bfeb7c3e8eea21a3f92fdc6a8fbac96a582bf6bbb28\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact strict BISSELL marked model manual local recognition overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "02fb6a5867ddaa711b90115ea30da060e61c15dc6b943bef45b60dddec8c316a"
+  }
+]

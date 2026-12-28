@@ -22,19 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact BISSELL creator viewer Chromium
+          - group: Actual generated BISSELL marked labels Chromium
             engine: chromium
             mode: app
-            suites: --suite reviewedBissellCreatorViewerJourney --suite reviewedBissellSourceOff
-          - group: Exact BISSELL creator viewer WebKit
+            suites: ""
+          - group: Actual generated BISSELL marked labels WebKit
             engine: webkit
             mode: app
-            suites: --suite webkitReviewedBissellCreatorViewerJourney --suite webkitReviewedBissellSourceOff
-          - group: BISSELL exact catalog source, browse and identity policies
+            suites: ""
+          - group: BISSELL marked model opt-in and ambiguity policies
             engine: none
             mode: policy
             suites: ""
-          - group: Exact native BISSELL creator source maps
+          - group: Exact native BISSELL marked model source maps
             engine: none
             mode: native
             suites: ""
@@ -45,11 +45,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 215 exact pinned synthetic source verifications
+      - name: Replay 216 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 db71d01751f735379f576b1c15ec81a3e13ad05f9f2fb6a5a9ed99595355f881 --count 215
+          python3 bbt-ci/replay/replay.py --sha256 f727e9469546f97031b6b1252d90acf37f77aa90f79f99e6ded3cc96142f5f2b --count 216
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -66,13 +66,15 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact BISSELL source, creator browse and identity policies
+      - name: Verify exact BISSELL model review on and off
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-official-product-source.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-local-known-printed-brand.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-catalog-brand-hint-candidate.mjs scripts/test-upload-brand-suggestion-rank.mjs
+          node scripts/build-reviewed-manufacturer-model-roster.mjs --check
+          node --test scripts/test-reviewed-manufacturer-model-text.mjs scripts/test-reviewed-bissell-marked-model.mjs scripts/test-reviewed-shark-marked-model.mjs
+          EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=1 node --test scripts/test-reviewed-manufacturer-model-text.mjs scripts/test-reviewed-bissell-marked-model.mjs scripts/test-reviewed-shark-marked-model.mjs
           npx --no-install tsc --noEmit
-      - name: Verify exact paired native BISSELL creator source maps
+      - name: Verify exact paired native BISSELL recognition source maps
         if: matrix.mode == 'native'
         timeout-minutes: 12
         env:
@@ -83,8 +85,8 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install expo export --platform ios --platform android --dump-sourcemap --output-dir "$RUNNER_TEMP/penchant-native"
-          node scripts/verify-native-export-sources.mjs "$RUNNER_TEMP/penchant-native" lib/creatorTaggedFitnessBrowse.ts lib/officialProductSource.ts lib/localKnownPrintedBrand.ts
-      - name: Verify exact BISSELL creator publish and viewer
+          node scripts/verify-native-export-sources.mjs "$RUNNER_TEMP/penchant-native" lib/reviewedManufacturerModelText.ts lib/localWebLabelSuggestion.ts lib/nativeVisionLabelPolicy.ts
+      - name: Verify actual generated BISSELL model label rasters
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
@@ -92,4 +94,9 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-loopback-route-transport.mjs
-          timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs $SUITES
+          npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
+          node tools/local-label-ocr/stage-assets.mjs
+          if [ "${{ matrix.engine }}" = "webkit" ]; then
+            export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
+          fi
+          timeout --kill-after=10s 180s node --test scripts/test-browser-bissell-marked-model.mjs

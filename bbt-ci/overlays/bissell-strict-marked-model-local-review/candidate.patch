@@ -1,0 +1,236 @@
+diff --git a/lib/reviewedManufacturerModelRoster.json b/lib/reviewedManufacturerModelRoster.json
+index 75318e26..8bfce7c4 100644
+--- a/lib/reviewedManufacturerModelRoster.json
++++ b/lib/reviewedManufacturerModelRoster.json
+@@ -23,6 +23,42 @@
+     "model": "Photon Mono M7 Pro",
+     "category": "electronics"
+   },
++  {
++    "brand": "bissell",
++    "product": "bissell-2998",
++    "model": "2998",
++    "category": "home"
++  },
++  {
++    "brand": "bissell",
++    "product": "bissell-3313",
++    "model": "3313",
++    "category": "home"
++  },
++  {
++    "brand": "bissell",
++    "product": "bissell-3437f",
++    "model": "3437F",
++    "category": "home"
++  },
++  {
++    "brand": "bissell",
++    "product": "bissell-3508",
++    "model": "3508",
++    "category": "home"
++  },
++  {
++    "brand": "bissell",
++    "product": "bissell-3534",
++    "model": "3534",
++    "category": "home"
++  },
++  {
++    "brand": "bissell",
++    "product": "bissell-3836",
++    "model": "3836",
++    "category": "home"
++  },
+   {
+     "brand": "bosch",
+     "product": "bosch-gdr18v-215n",
+diff --git a/lib/reviewedManufacturerModelText.ts b/lib/reviewedManufacturerModelText.ts
+index 1927566c..7b09b935 100644
+--- a/lib/reviewedManufacturerModelText.ts
++++ b/lib/reviewedManufacturerModelText.ts
+@@ -177,6 +177,20 @@ export function reviewedManufacturerModelText(lines:readonly WebLabelLine[],cate
+     return readable.length===1?fields.some(field=>literal(readable[0].text)===maker+" "+field):
+      fields.some(field=>literal(readable[0].text)===maker&&literal(readable[1].text)===field&&calibratedStylePair(readable[0].bounds,readable[1].bounds));
+   }
++  if(row.brand.slug==="bissell"){
++    // Short numeric vacuum codes can be serial, accessory or package numbers.
++    // Only the exact independently reviewed maker and marked MODEL field,
++    // one strongly read literal line or two strong spatially aligned lines.
++    // No extra readable line, sensitive marker, near-number or printed maker-only.
++    const readable=lines.filter(line=>line&&Number.isFinite(line.confidence)&&line.confidence>=.75);
++    if(readable.length<1||readable.length>2||readable.some(line=>!valid(line)||line.confidence<.94||hasPrintedSensitiveMarker(line.text)))return false;
++    const literal=(value:string)=>value.normalize("NFKC").trim().replace(/\s+/gu," ").toLowerCase();
++    const code=literal(row.product.model);
++    if(!/^\d{4}f?$/.test(code))return false;
++    const fields=["model","model no","model no.","model number"].flatMap(prefix=>[prefix+" "+code,prefix+": "+code,prefix+":"+code]);
++    return readable.length===1?fields.some(field=>literal(readable[0].text)===maker+" "+field):
++      fields.some(field=>literal(readable[0].text)===maker&&literal(readable[1].text)===field&&calibratedStylePair(readable[0].bounds,readable[1].bounds));
++  }
+   if(row.brand.slug==="shark"||row.brand.slug==="govee"){
+     // A short maker word or bare five-character code is not proof
+     // of a vacuum or lighting model. Require a complete explicit MODEL field and exact maker,
+diff --git a/scripts/build-reviewed-manufacturer-model-roster.mjs b/scripts/build-reviewed-manufacturer-model-roster.mjs
+index fdfa515e..ebbbd65c 100644
+--- a/scripts/build-reviewed-manufacturer-model-roster.mjs
++++ b/scripts/build-reviewed-manufacturer-model-roster.mjs
+@@ -36,9 +36,18 @@ const WITHHELD_GENERIC_MODEL_KEYS=new Set(["jbl/jbl-charge-5","jbl/jbl-boombox-3
+ // identifiers, not distinct reference images or model-specific URLs. Dial
+ // E/T kit suffixes may be absent from the instrument; keep those typed-only.
+ const mitutoyoManualModelKeys=new Set(["mitutoyo-500-196-32","mitutoyo-500-197-32","mitutoyo-293-340-32","mitutoyo-293-341-32"]);
++const reviewedBissellFields=new Map([
++ ["3508","cleanview-compact-upright-vacuum-3508.html"],
++ ["3437F","cleanview-compact-turbo-upright-vacuum-3437F.html"],
++ ["3313","powerforce-helix-upright-vacuum-3313.html"],
++ ["2998","multiclean-allergen-liftoff-pet-vacuum-2998.html"],
++ ["3534","cleanview-rewind-upright-vacuum-cleaner-3534.html"],
++ ["3836","cleanview-swivel-pet-vacuum-cleaner-3836.html"],
++]);
+ const homeModelKeys=new Set(["vitamix/vitamix-e310","ninja/ninja-creami-nc301","ninja/ninja-foodi-dz550",
+  "ikea/ikea-billy-20522046","ikea/ikea-kallax-20631663","ikea/ikea-lack-80104268",
+  "ikea/ikea-strandmon-90359829","ikea/ikea-alex-00473546","ikea/ikea-hemnes-70576193",
++ "bissell/bissell-3508","bissell/bissell-3437f","bissell/bissell-3313","bissell/bissell-2998","bissell/bissell-3534","bissell/bissell-3836",
+  "shark/shark-nv360","shark/shark-la492","shark/shark-rv2120ae",
+  "govee/govee-h6076","govee/govee-h6022","govee/govee-h617f","govee/govee-h617g","govee/govee-h61b3","govee/govee-h61b6",
+  "chamberlain/chamberlain-b4603t","chamberlain/chamberlain-b4613t","chamberlain/chamberlain-b6713t","genie/genie-2055","genie/genie-6172","genie/genie-7155"]);
+@@ -99,6 +108,8 @@ export function buildReviewedManufacturerModelRoster(docs,starterBrands=brands,s
+    item.variants?.length===0&&item.source?.type==="manufacturer"&&item.source.market==="US"&&/^\d{4}-\d{2}-\d{2}$/.test(item.source.lastVerifiedAt)&&
+    ((doc.brand.slug==="chamberlain"&&doc.brand.name==="Chamberlain"&&["B4603T","B4613T","B6713T"].includes(item.modelNumber)&&item.slug==="chamberlain-"+item.modelNumber.toLowerCase()&&item.source.url==="https://www.chamberlain.com/garage-door-openers/high-tech/"&&item.source.scope==="manufacturer-family-page")||
+     (doc.brand.slug==="genie"&&doc.brand.name==="Genie"&&["2055","6172","7155"].includes(item.modelNumber)&&item.slug==="genie-"+item.modelNumber&&item.source.url==="https://www.geniecompany.com/garage-door-opener-/model-"+item.modelNumber));
++  const reviewedBissell=doc.category==="home"&&doc.brand.slug==="bissell"&&doc.brand.name==="BISSELL"&&reviewedBissellFields.has(item.modelNumber)&&item.slug==="bissell-"+item.modelNumber.toLowerCase()&&item.subcategoryPath.join("/")==="cleaning/upright-vacuums"&&item.status==="active"&&item.source?.type==="manufacturer"&&item.source.market==="US"&&item.source.url==="https://www.bissell.com/en-us/product/"+reviewedBissellFields.get(item.modelNumber)&&item.variants?.length===0&&/^\d{4}-\d{2}-\d{2}$/.test(item.source.lastVerifiedAt);
++  if(doc.brand.slug==="bissell"&&!reviewedBissell)continue;
+   const printerField=reviewedPrinterFields.get(item.slug);
+   const reviewedPrinter=printerField&&doc.category==="electronics"&&doc.brand.slug===printerField[0]&&doc.brand.name===printerField[1]&&item.modelNumber===printerField[2]&&item.name===printerField[2]&&item.source?.url===printerField[3]&&item.source?.type==="manufacturer"&&item.source.scope==="manufacturer-family-page"&&item.source.market==="US"&&item.variants?.length===0&&item.status==="active"&&item.subcategoryPath.join("/")==="printers-and-scanners/3d-printers"&&/^\d{4}-\d{2}-\d{2}$/.test(item.source.lastVerifiedAt);
+   const pianoField=reviewedPianoFields.get(item.slug);
+@@ -109,7 +120,7 @@ export function buildReviewedManufacturerModelRoster(docs,starterBrands=brands,s
+   if(["chamberlain","genie"].includes(doc.brand.slug)&&!reviewedGarageOpener)continue;
+   if(["creality","anycubic","elegoo","original-prusa"].includes(doc.brand.slug)&&!reviewedPrinter)continue;
+   if(["roland","korg"].includes(doc.brand.slug)&&!reviewedPiano)continue;
+-  if((!approved.has(doc.brand.slug+"/"+item.slug)&&!reviewedOrderTable&&!reviewedGoveeFamily&&!reviewedPioneerFamily&&!reviewedGarageOpener&&!reviewedPrinter&&!reviewedPiano)||WITHHELD_GENERIC_MODEL_KEYS.has(doc.brand.slug+"/"+item.slug)||!["automotive","fashion","electronics"].includes(doc.category)&&!(doc.category==="home"&&homeModelKeys.has(doc.brand.slug+"/"+item.slug)&&item.source?.market==="US")&&!reviewedShoe)continue;
++  if((!approved.has(doc.brand.slug+"/"+item.slug)&&!reviewedOrderTable&&!reviewedGoveeFamily&&!reviewedPioneerFamily&&!reviewedGarageOpener&&!reviewedBissell&&!reviewedPrinter&&!reviewedPiano)||WITHHELD_GENERIC_MODEL_KEYS.has(doc.brand.slug+"/"+item.slug)||!["automotive","fashion","electronics"].includes(doc.category)&&!(doc.category==="home"&&homeModelKeys.has(doc.brand.slug+"/"+item.slug)&&item.source?.market==="US")&&!reviewedShoe)continue;
+   const model=item.modelNumber;
+   if(doc.brand.slug==="ikea"&&(!/^\d{3}\.\d{3}\.\d{2}$/.test(model??"")||!item.source?.url?.endsWith("-"+model.replaceAll(".","")+"/")||item.variants?.length!==0))continue;
+   if(doc.brand.slug==="shark"&&(!/^[A-Z0-9]{5,8}$/.test(model??"")||!item.source?.url?.startsWith("https://www.sharkninja.com/")||!item.source.url.endsWith("/"+model+".html")||item.variants?.length!==0))continue;
+diff --git a/scripts/test-browser-bissell-marked-model.mjs b/scripts/test-browser-bissell-marked-model.mjs
+new file mode 100644
+index 00000000..10f004a0
+--- /dev/null
++++ b/scripts/test-browser-bissell-marked-model.mjs
+@@ -0,0 +1,67 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {createServer} from "node:http";
++import {once} from "node:events";
++import {readFileSync} from "node:fs";
++import {chromium,webkit} from "playwright-core";
++import ts from "typescript";
++import {reviewedManufacturerModelText} from "../lib/reviewedManufacturerModelText.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {assertLocalLabelFixtureAssets} from "./fixtures/local-label-asset-preflight.mjs";
++import {fileURLToPath} from "node:url";
++const root=new URL("../",import.meta.url),assets=new URL("public/penchant-local-label-v1/",root);
++const allowed=new Set(["recognize-worker.js","tesseract.min.js","worker.min.js","tesseract-core-lstm.wasm.js","tesseract-core-simd-lstm.wasm.js","eng.traineddata.gz"]);
++test("actual isolated local OCR reviews exact BISSELL marked vacuum model fields only",{timeout:90000},async()=>{
++ assertLocalLabelFixtureAssets(fileURLToPath(root));
++ const adapter=ts.transpileModule(readFileSync(new URL("lib/readLocalWebLabel.ts",root),"utf8"),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
++ const unexpected=[],requests=[];
++ const server=createServer((req,res)=>{
++  const u=new URL(req.url,"http://127.0.0.1"),path=u.pathname;requests.push([req.method,path]);
++  res.setHeader("Content-Security-Policy","default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'");
++  if(req.method!=="GET"||u.search){unexpected.push("unexpected-method-or-query");return res.writeHead(404).end();}
++  if(path==="/"||path==="/favicon.ico"){res.setHeader("Content-Type","text/html");return res.end("<!doctype html><title>Fictional local maker fixture</title>");}
++  if(path==="/adapter.js"){res.setHeader("Content-Type","text/javascript");return res.end(adapter);}
++  const name=path.replace(/^\/penchant-local-label-v1\//,"");if(!path.startsWith("/penchant-local-label-v1/")||!allowed.has(name)){unexpected.push("unexpected-path");return res.writeHead(404).end();}
++  res.setHeader("Content-Type",name.endsWith(".gz")?"application/octet-stream":"text/javascript");res.end(readFileSync(new URL(name,assets)));
++ });
++ server.listen(0,"127.0.0.1");await once(server,"listening");const origin="http://127.0.0.1:"+server.address().port;let browser;
++ try{
++  const executablePath=process.env.PENCHANT_LOCAL_LABEL_WEBKIT_PATH;
++  browser=executablePath?await webkit.launch({executablePath,headless:true}):await chromium.launch({executablePath:process.env.PENCHANT_CHROMIUM_PATH||undefined,args:["--no-sandbox","--disable-background-networking","--host-resolver-rules=MAP * ~NOTFOUND,EXCLUDE 127.0.0.1"]});
++  const ctx=await browser.newContext();await ctx.route("**/*",r=>r.request().url().startsWith(origin+"/")&&r.request().method()==="GET"?r.continue():(unexpected.push("external-or-non-get"),r.abort()));
++  const page=await ctx.newPage();await page.goto(origin);
++  assert.ok(!requests.some(([,p])=>p.startsWith("/penchant-local-label-v1/")));
++  let confirmed=0;
++  for(const entry of [
++   {lines:["BISSELL MODEL NO. 3508"],font:120,key:"bissell-3508"},
++   {lines:["BISSELL","MODEL NO. 3437F"],font:120,key:"bissell-3437f"},
++   {lines:["BISSELL MODEL NO. 3313"],font:120,key:"bissell-3313"},
++   {lines:["BISSELL","MODEL NO. 2998"],font:120,key:"bissell-2998"},
++   {lines:["BISSELL MODEL NO. 3534"],font:120,key:"bissell-3534"},
++   {lines:["BISSELL","MODEL NO. 3836"],font:120,key:"bissell-3836"},
++   {lines:["BISSELL","3508"],font:120,key:null},
++   {lines:["BISSELL SERIAL NO. 3508"],font:120,key:null},
++   {lines:["BISSELL MODEL NO. 3437"],font:120,key:null},
++   {lines:["BISSELL MODEL NO. 3437FX"],font:120,key:null},
++   {lines:["BISSELL","MODEL NO. 2998","SHARK"],font:120,key:null},
++   {lines:["BISSELL MODEL NO. 3836 BLUE"],font:120,key:null},
++  ]){
++   const result=await page.evaluate(async ({lines,font})=>{
++    const {readLocalWebLabel}=await import("/adapter.js");
++    const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";
++    lines.forEach((label,i)=>{let size=font;g.font="bold "+size+"px Arial";while(g.measureText(label).width>1590){size-=4;g.font="bold "+size+"px Arial";}g.fillText(label,850,210+i*150);});
++    const photo=await new Promise(resolve=>c.toBlob(resolve,"image/png"));return readLocalWebLabel(photo,new AbortController().signal);
++   },entry);
++   assert.equal(result.state,"read");const pick=reviewedManufacturerModelText(result.labels);
++   console.log(JSON.stringify({synthetic:entry.lines,lines:result.labels,matched:pick?.product.key??null}));
++   if(entry.key===null)assert.equal(pick,null,JSON.stringify(result.labels));
++   else if(pick){assert.equal(pick.product.key,entry.key,JSON.stringify(result.labels));confirmed++;}
++
++   if(pick){assert.equal(pick.product.id,null);assert.equal(pick.product.barcodeVariant,undefined);}
++   assert.equal(localAutomaticLabelPick(result.labels),null);
++  }
++  console.log(JSON.stringify({confirmedSyntheticModelFixtures:confirmed,expectedPositiveFixtures:6,knownNegatives:6,physicalDeviceTested:false}));
++  assert.ok(confirmed>=1,"No exact positively recognized marked model; keep this candidate unverified.");
++  assert.deepEqual(unexpected,[]);assert.ok(requests.every(([m])=>m==="GET"));
++ }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
++});
+diff --git a/scripts/test-reviewed-bissell-marked-model.mjs b/scripts/test-reviewed-bissell-marked-model.mjs
+new file mode 100644
+index 00000000..80485b75
+--- /dev/null
++++ b/scripts/test-reviewed-bissell-marked-model.mjs
+@@ -0,0 +1,31 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {reviewedManufacturerModelText} from "../lib/reviewedManufacturerModelText.ts";
++import {localAutomaticLabelPick,localWebLabelSuggestion} from "../lib/localWebLabelSuggestion.ts";
++import {reviewNativeVisionPhoto} from "../lib/nativeVisionLabelPolicy.ts";
++import doc from "../catalog-data/home/bissell.json" with {type:"json"};
++const single=text=>[{text,confidence:.98}];
++const maker={text:"BISSELL",confidence:.98,bounds:{left:.34,right:.66,top:.17,bottom:.29}};
++const code=model=>({text:"MODEL NO. "+model,confidence:.98,bounds:{left:.22,right:.78,top:.33,bottom:.45}});
++test("six exact BISSELL marked model fields are deliberate manual local reviews only",()=>{
++ for(const p of doc.products){
++  for(const lines of [single("BISSELL MODEL NO. "+p.modelNumber),[maker,code(p.modelNumber)]]){
++   assert.deepEqual(reviewedManufacturerModelText(lines,"home"),{source:"manufacturer-model",brand:{id:null,slug:"bissell",name:"BISSELL"},product:{id:null,key:p.slug,name:p.name,model:p.modelNumber,category:"home"}});
++   assert.equal(localAutomaticLabelPick(lines),null);
++   assert.equal(reviewedManufacturerModelText(lines,"electronics"),null);
++   assert.equal(localWebLabelSuggestion(lines)?.product.key,process.env.EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW==="1"?p.slug:undefined);
++  }
++ }
++});
++test("numbers, serials, mixed makers, low confidence, suffix changes, distant/reversed lines and extra fields abstain",()=>{
++ const n=code("3437F");
++ for(const lines of [single("BISSELL"),single("BISSELL 3437F"),single("BISSELL SERIAL NO. 3437F"),single("BISSELL MODEL NO. 3437"),single("BISSELL MODEL NO. 3437FX"),single("BISSELL MODEL NO. 3437 F"),single("BISSELL MODEL NO. 3437F BLUE"),single("MODEL NO. 3437F"),single("BISSELL MODEL NO. 3437F SERIAL 12345"),[maker,{...n,text:"3437F"}],[maker,{...n,confidence:.93}],[{...maker,confidence:.93},n],[maker,{...n,bounds:undefined}],[n,maker],[maker,{...n,bounds:{...n.bounds,top:.7,bottom:.8}}],[maker,n,{text:"MODEL NO. 3508",confidence:.78}],[maker,n,{text:"SHARK",confidence:.78}],[maker,n,{text:"ACCESSORY 3437F",confidence:.90}]]){
++  assert.equal(reviewedManufacturerModelText(lines),null,JSON.stringify(lines));assert.equal(localAutomaticLabelPick(lines),null);
++ }
++});
++test("native recognition stays optional and never auto-fills a numeric model",async()=>{
++ const enabled=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW==="1",photo={uri:"file:///private/fixture-bissell.jpg",width:600,height:600,fileSize:10000};
++ const r=await reviewNativeVisionPhoto({photo,stillCurrent:()=>true,signal:new AbortController().signal,read:async()=>({labels:[maker,code("3508")]}),automatic:true,autoFill:true});
++ assert.equal(r.state,enabled?"ready":"empty");
++ if(enabled){assert.equal(r.automatic,false);assert.equal(r.pick.product.key,"bissell-3508");assert.equal(r.pick.product.id,null);}
++});
+diff --git a/scripts/test-reviewed-manufacturer-model-text.mjs b/scripts/test-reviewed-manufacturer-model-text.mjs
+index bc030559..d596aae3 100644
+--- a/scripts/test-reviewed-manufacturer-model-text.mjs
++++ b/scripts/test-reviewed-manufacturer-model-text.mjs
+@@ -252,7 +252,7 @@ test("Polo parent numeric style fields require the complete maker and exact expl
+ 
+ test("Home exact manufacturer model fields require explicit code, strong aligned maker or complete line; no generic model or variant inference",()=>{
+  const entries=buildReviewedManufacturerModelRoster(readRepositoryVisualCatalog()).filter(r=>r.category==="home"&&r.brand!=="ikea");
+- assert.deepEqual(entries.map(r=>[r.brand,r.model]),[["chamberlain","B4603T"],["chamberlain","B4613T"],["chamberlain","B6713T"],["genie","2055"],["genie","6172"],["genie","7155"],["govee","H6022"],["govee","H6076"],["govee","H617F"],["govee","H617G"],["govee","H61B3"],["govee","H61B6"],["ninja","NC301"],["ninja","DZ550"],["shark","LA492"],["shark","NV360"],["shark","RV2120AE"],["vitamix","E310"]]);
++ assert.deepEqual(entries.map(r=>[r.brand,r.model]),[["bissell","2998"],["bissell","3313"],["bissell","3437F"],["bissell","3508"],["bissell","3534"],["bissell","3836"],["chamberlain","B4603T"],["chamberlain","B4613T"],["chamberlain","B6713T"],["genie","2055"],["genie","6172"],["genie","7155"],["govee","H6022"],["govee","H6076"],["govee","H617F"],["govee","H617G"],["govee","H61B3"],["govee","H61B6"],["ninja","NC301"],["ninja","DZ550"],["shark","LA492"],["shark","NV360"],["shark","RV2120AE"],["vitamix","E310"]]);
+  for(const r of entries){
+   const maker=r.brand.toUpperCase(),field="MODEL NO. "+r.model;
+   const a={text:maker,confidence:.98,bounds:{left:.25,top:.20,right:.75,bottom:.30}},b={text:field,confidence:.97,bounds:{left:.15,top:.34,right:.85,bottom:.44}};
