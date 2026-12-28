@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 208,
+    "name": "Verify exact bounded private Ledger retry cap without silent ID eviction overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/ledger-bounded-draft-retry-cap\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"703c5c6ace19f8ec439da4f927655777b156c569\" and m[\"baseSource\"]==\"d6157cd279e637da50f46c87a3f2a6f0e84ca0ec\"\nassert m[\"baseOverlaySha256\"]==\"7927f006c2da9739e627be5c25c71c3cd30e74058a5b47a8dc90c9e581353454\"\nassert len(m[\"files\"])==2 and sha(patch)==m[\"patchSha256\"]==\"0cc37a45842ab994e6fa3bc3ff63c1f24dd72ab1fa497e2a8b0c699a2b6f6733\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact bounded private Ledger retry cap without silent ID eviction overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "56625f947aec4d208c1716260203ae54d77e52d33340d9420cae3445390f6fdf"
+  }
+]

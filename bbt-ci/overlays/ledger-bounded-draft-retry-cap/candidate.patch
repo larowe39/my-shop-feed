@@ -1,0 +1,56 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 57bf71ec..527f7a3c 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1799,6 +1799,8 @@ const baseSuites = Object.freeze({
+   ledgerGuestSearchReturn: { PENCHANT_SMOKE_LEDGER: "1", PENCHANT_SMOKE_LEDGER_GUEST_SEARCH_RETURN: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   ledgerGuestPhotoDefaultReturn: { PENCHANT_SMOKE_LEDGER: "1", PENCHANT_SMOKE_LEDGER_GUEST_SEARCH_RETURN: "1", PENCHANT_SMOKE_LEDGER_GUEST_PHOTO_DEFAULT: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   ledgerGuestProfileReturn: { PENCHANT_SMOKE_LEDGER: "1", PENCHANT_SMOKE_LEDGER_GUEST_SEARCH_RETURN: "1", PENCHANT_SMOKE_LEDGER_GUEST_PROFILE_RETURN: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  ledgerEditedRetryCap:{PENCHANT_SMOKE_LEDGER:"1",PENCHANT_SMOKE_LEDGER_EDITED_RETRY:"cap",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitLedgerEditedRetryCap:{PENCHANT_SMOKE_LEDGER:"1",PENCHANT_SMOKE_LEDGER_EDITED_RETRY:"cap",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   ledgerEditedRetryIdentity:{PENCHANT_SMOKE_LEDGER:"1",PENCHANT_SMOKE_LEDGER_EDITED_RETRY:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitLedgerEditedRetryIdentity:{PENCHANT_SMOKE_LEDGER:"1",PENCHANT_SMOKE_LEDGER_EDITED_RETRY:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   ledgerNetworkDeadline: { PENCHANT_SMOKE_LEDGER: "1", PENCHANT_SMOKE_LEDGER_DRAFT_CHOICE: "1", PENCHANT_SMOKE_LEDGER_NETWORK_DEADLINE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 97c7af1d..9f935695 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -11830,7 +11830,7 @@ test(discoveryPhotoRecovery
+       testContext.after(() => db.close());
+       const minted = [];
+       const temporarilyBusy = "Profile settings were hard to read at first.";
+-      const editedRetryMode=process.env.PENCHANT_SMOKE_LEDGER_EDITED_RETRY==="1";
++      const editedRetryMode=["1","cap"].includes(process.env.PENCHANT_SMOKE_LEDGER_EDITED_RETRY),editedRetryCap=process.env.PENCHANT_SMOKE_LEDGER_EDITED_RETRY==="cap";
+       let failBeforeWrite = ledgerDraftChoice;
+       let releaseMint;
+       let releaseReceipt;
+@@ -11875,7 +11875,7 @@ test(discoveryPhotoRecovery
+             lateReceiptDone();
+           }
+         }
+-        return route.fulfill(requests.length === 1 || editedRetryMode&&requests.length===2
++        return route.fulfill(requests.length === 1 || editedRetryMode&&requests.length<=(editedRetryCap?8:2)
+           ? { status: 503, json: { message: "Fixture write committed; response lost" } }
+           : { status: 200, json: true });
+       });
+@@ -11954,6 +11954,20 @@ test(discoveryPhotoRecovery
+         const original="Synthetic original feedback about the photo wall.",edited="Synthetic separate feedback about a category.";
+         const choose=name=>page.getByRole("button",{name,exact:true});
+         const uncertain=page.getByRole("alert").filter({hasText:"Couldn’t confirm that your feedback was sent."});
++        if(editedRetryCap){
++          const drafts=Array.from({length:8},(_,i)=>"Synthetic unresolved feedback "+i);
++          await choose("I got stuck").press("Enter");
++          for(const body of drafts){await feedback.fill(body);await send.press("Enter");await uncertain.waitFor();assert.equal(await feedback.inputValue(),body);}
++          assert.equal(minted.length,8);assert.equal(requests.length,8);assert.equal(new Set(minted).size,8);
++          await feedback.fill("Synthetic ninth feedback must stay local.");await send.press("Enter");
++          await visibleText("Several feedback requests are awaiting confirmation. Retry an earlier draft or close this form to start again.").waitFor();
++          assert.equal(minted.length,8);assert.equal(requests.length,8);assert.equal(await feedback.inputValue(),"Synthetic ninth feedback must stay local.");
++          await feedback.fill(drafts[0]);await send.press("Enter");await visibleText("Feedback sent privately. Thanks for helping improve PENCHANT.").waitFor();
++          assert.equal(minted.length,8);assert.equal(requests.length,9);assert.deepEqual(requests[8],requests[0]);
++          const rows=await readOperatorLedger(db);assert.equal(rows.length,8);assert.deepEqual(rows.map(r=>r.body).sort(),drafts.sort());
++          await assert.rejects(asLedgerViewer(db,commerceCreatorId,"select count(*) from public.feedback_ledger"),{code:"42501"});
++          assert.equal(state.saveWrites+state.likeWrites+state.shopClicks,0);assert.deepEqual(failures,[]);return;
++        }
+         await choose("I got stuck").press("Enter");await feedback.fill(original);await send.press("Enter");await uncertain.waitFor();
+         assert.equal(await feedback.inputValue(),original);assert.equal(minted.length,1);
+         await feedback.fill(edited);await choose("I didn’t like something").press("Enter");
