@@ -1,0 +1,175 @@
+diff --git a/scripts/README-photo-led-core-review.md b/scripts/README-photo-led-core-review.md
+index cd8512e5..006f9cd0 100644
+--- a/scripts/README-photo-led-core-review.md
++++ b/scripts/README-photo-led-core-review.md
+@@ -19,8 +19,9 @@ Do not paste credentials, request URLs, user IDs, photos, feedback or server log
+    shapes (the first summary must report catalogPhaseShapeReportedReady true), use `scripts/staging/read-photo-led-core-catalog.sql`.
+    It reads public catalog metadata and aggregate code counts only. One JSON
+    result counts direct/variant barcode coverage and collisions, exact
+-   reviewed Fashion identities, and 133 exact taxonomy paths (including Wearables / Smart Glasses, Computers / Monitors, Television Models, six Home Improvement
+-   leaves and depth-three paths). No public post, user, storage object or feedback row
++   reviewed Fashion identities, and 136 exact taxonomy paths (including Wearables / Smart Glasses, Computers / Monitors, Television Models, six Home Improvement
++   leaves, workshop Workbenches and Storage Bins, Home Kitchen Food Storage,
++   and depth-three paths). No public post, user, storage object or feedback row
+    is read. Interpret the result locally with:
+    `cmd /d /c "node scripts/photo-led-core-review.mjs summarize catalog < core-catalog-receipt.json"`.
+    If this query fails because a table is missing, run `rollback;` in the
+diff --git a/scripts/photo-led-core-review.mjs b/scripts/photo-led-core-review.mjs
+index bba655b4..aee2754d 100644
+--- a/scripts/photo-led-core-review.mjs
++++ b/scripts/photo-led-core-review.mjs
+@@ -21,7 +21,7 @@ const catalogProbes=Object.freeze([
+  ["variantBarcode","scripts/staging-variant-barcode-readiness.sql","8a9ee3dc3e5d74ffcd9fcaaf13435fd0de6f43bd71c5d7c3cae29c0201c0e275"],
+  ["fashion","scripts/staging/read-reviewed-fashion-catalog-readiness.sql","44bc19154a3b78de59009b64e344df2b2c8eda9257bbfcb49a6819293ad47eab"],
+ ].map(Object.freeze));
+-const taxonomyPath="catalog-data/taxonomy.json",taxonomySha="63f0f1f21c6e2ebd36fba4e3df91655a351da4f64777a50980da2cd0f527db51";
++const taxonomyPath="catalog-data/taxonomy.json",taxonomySha="8f3667671d0c4c01036e5a112fb153c9b297cfcfb10e68fe1b5ae28e389b54b9";
+ const sourceRead=path=>readFileSync(new URL("../"+path,import.meta.url));
+ const flags=["projectVerified","functionalAuthorizationVerified","physicalDeviceVerified","deploymentAuthorized"];
+ const noAttestations=()=>Object.fromEntries(flags.map(k=>[k,false]));
+@@ -101,7 +101,7 @@ function catalogShapeQuery(){
+  Object.keys(publicCatalogColumns).map(name=>"(select bool_and(ok) from checked where table_name="+quote(name)+") as "+name+"_ready").join(", ");
+ }
+ function parts(phase){if(phase==="schema")return schemaProbes;if(phase==="catalog")return catalogProbes;throw Error("Choose schema or catalog");}
+-const phaseVersion=phase=>phase==="schema"?"v2":"v1";
++const phaseVersion=()=>"v2";
+ export function preparePhotoLedCoreReview(phase,read=sourceRead){
+  const selected=parts(phase),fields=selected.map(([key,path,digest])=>{
+   // Only the creator label readiness boolean, not unrelated taste/index detail.
+diff --git a/scripts/staging/read-photo-led-core-catalog.sql b/scripts/staging/read-photo-led-core-catalog.sql
+index a7a7323a..150a4055 100644
+--- a/scripts/staging/read-photo-led-core-catalog.sql
++++ b/scripts/staging/read-photo-led-core-catalog.sql
+@@ -5,7 +5,7 @@ begin transaction read only;
+ set local statement_timeout='20s';
+ set local lock_timeout='2s';
+ set local search_path=pg_catalog,public;
+-select jsonb_build_object('schema','penchant-private-photo-led-core-catalog-review-v1','projectVerified',false,'functionalAuthorizationVerified',false,'physicalDeviceVerified',false,'deploymentAuthorized',false,
++select jsonb_build_object('schema','penchant-private-photo-led-core-catalog-review-v2','projectVerified',false,'functionalAuthorizationVerified',false,'physicalDeviceVerified',false,'deploymentAuthorized',false,
+ 'probes',jsonb_build_object(
+ 'directBarcode', (select to_jsonb(probe) from (
+ with source_fields as (
+@@ -336,6 +336,8 @@ with recursive expected(category_slug,category_name,slugs,names) as (
+  ('automotive','Automotive',array['tools','squares']::text[],array['Tools','Squares']::text[]),
+  ('automotive','Automotive',array['tools','socket-sets']::text[],array['Tools','Socket Sets']::text[]),
+  ('automotive','Automotive',array['tools','multimeters']::text[],array['Tools','Multimeters']::text[]),
++ ('automotive','Automotive',array['tools','workbenches']::text[],array['Tools','Workbenches']::text[]),
++ ('automotive','Automotive',array['tools','storage-bins']::text[],array['Tools','Storage Bins']::text[]),
+  ('automotive','Automotive',array['car-care']::text[],array['Car Care']::text[]),
+  ('automotive','Automotive',array['riding-gear']::text[],array['Riding Gear']::text[]),
+  ('automotive','Automotive',array['riding-gear','motorcycle-helmets']::text[],array['Riding Gear','Motorcycle helmets']::text[]),
+@@ -349,6 +351,7 @@ with recursive expected(category_slug,category_name,slugs,names) as (
+  ('home','Home',array['kitchen','air-fryers']::text[],array['Kitchen','Air Fryers']::text[]),
+  ('home','Home',array['kitchen','drinkware']::text[],array['Kitchen','Drinkware']::text[]),
+  ('home','Home',array['kitchen','cookware']::text[],array['Kitchen','Cookware']::text[]),
++ ('home','Home',array['kitchen','food-storage']::text[],array['Kitchen','Food Storage']::text[]),
+  ('home','Home',array['cleaning']::text[],array['Cleaning']::text[]),
+  ('home','Home',array['cleaning','upright-vacuums']::text[],array['Cleaning','Upright Vacuums']::text[]),
+  ('home','Home',array['cleaning','robot-vacuums']::text[],array['Cleaning','Robot Vacuums']::text[]),
+diff --git a/scripts/test-photo-led-core-review.mjs b/scripts/test-photo-led-core-review.mjs
+index 816ff66e..5da801c7 100644
+--- a/scripts/test-photo-led-core-review.mjs
++++ b/scripts/test-photo-led-core-review.mjs
+@@ -21,9 +21,14 @@ test("two fixed offline phases are exact, byte-pinned and refuse tampered probe
+  for(const [phase,paths] of [["schema",["scripts/staging/read-optional-candidate-capabilities.sql","scripts/staging/read-private-ledger-owner-metadata.sql","scripts/staging/read-photo-upload-barcode-schema.sql","scripts/staging/read-photo-session-proof-readiness.sql","scripts/staging-photo-upload-readiness.sql","scripts/staging/read-private-collection-capabilities.sql","scripts/staging/read-owner-post-removal-shape.sql"]],["catalog",["scripts/staging-photo-barcode-readiness.sql","scripts/staging-variant-barcode-readiness.sql","scripts/staging/read-reviewed-fashion-catalog-readiness.sql","catalog-data/taxonomy.json"]]]){
+   for(const path of paths)assert.throws(()=>preparePhotoLedCoreReview(phase,p=>p===path?Buffer.concat([read(p),Buffer.from("\n")]):read(p)),/source changed/);
+  }
+- assert.throws(()=>preparePhotoLedCoreReview("apply"));assert.equal(coreTaxonomyPaths().length,133);assert.ok(coreTaxonomyPaths().some(r=>r.path.length===3));
++ assert.throws(()=>preparePhotoLedCoreReview("apply"));assert.equal(coreTaxonomyPaths().length,136);assert.ok(coreTaxonomyPaths().some(r=>r.path.length===3));
+  const home=coreTaxonomyPaths().filter(r=>r.category==="home"&&r.path[0]==="home-improvement").map(r=>r.path.join("/"));
+  assert.deepEqual(home,["home-improvement","home-improvement/garage-door-insulation","home-improvement/rigid-foam-insulation","home-improvement/garage-door-bottom-seals","home-improvement/garage-door-perimeter-seals","home-improvement/garage-door-thresholds","home-improvement/garage-door-openers"]);
++ for(const [category,path,title] of [["automotive","tools/workbenches","Workbenches"],["automotive","tools/storage-bins","Storage Bins"],["home","kitchen/food-storage","Food Storage"]]){
++  const entry=coreTaxonomyPaths().find(r=>r.category===category&&r.path.join("/")===path);
++  assert.equal(entry?.titles.at(-1),title);
++ }
++
+ });
+ test("schema phase works before catalog tables exist, flags bucket and grant drift without reading any private records",async t=>{
+  const db=await openFeedbackLedgerFixture();t.after(()=>db.close());
+@@ -105,7 +110,7 @@ test("catalog phase checks every depth-three taxonomy path, reviewed fashion ros
+  create index catalog_product_variants_gtin_idx on catalog_product_variants(gtin);`);
+  let receipt=await parse(db,"catalog");let summary=summarizePhotoLedCoreReview("catalog",receipt);
+  assert.equal(summary.groups.length,4);assert.ok(summary.groups.every(g=>g.status==="reported-mismatch"));
+- assert.ok(flags.every(k=>summary[k]===false));assert.equal(groups(summary)["Canonical taxonomy path coverage"].counts.expected_paths,133);
++ assert.ok(flags.every(k=>summary[k]===false));assert.equal(groups(summary)["Canonical taxonomy path coverage"].counts.expected_paths,136);
+  const categoryIds=new Map(),paths=new Map();
+  for(const p of coreTaxonomyPaths()){
+   if(!categoryIds.has(p.category)){const r=await db.query("insert into catalog_categories(slug,name) values($1,$2) returning id",[p.category,p.categoryName]);categoryIds.set(p.category,r.rows[0].id);}
+@@ -121,7 +126,7 @@ test("catalog phase checks every depth-three taxonomy path, reviewed fashion ros
+  const prod=(await db.query("insert into catalog_products(slug,name,brand_id,subcategory_id,status,upc) values('fixture-coded','Synthetic coded parent',$1,$2,'active',$3) returning id",[brand,paths.get("electronics/printers-and-scanners/printing-supplies/ink-cartridges"),c1])).rows[0].id;
+  await db.query("insert into catalog_product_variants(product_id,upc) values($1,$2)",[prod,c2]);
+  receipt=await parse(db,"catalog");summary=summarizePhotoLedCoreReview("catalog",[{private_photo_led_core_review:receipt}]);
+- assert.equal(summary.matching,4);assert.equal(groups(summary)["Canonical taxonomy path coverage"].counts.exact_paths,133);
++ assert.equal(summary.matching,4);assert.equal(groups(summary)["Canonical taxonomy path coverage"].counts.exact_paths,136);
+  assert.equal(groups(summary)["Reviewed Fashion catalog"].exactCount,fashionReadinessRoster(readRepositoryVisualCatalog()).length);
+  assert.equal(groups(summary)["Direct barcode catalog coverage"].counts.distinct_products_with_an_unambiguous_direct_code,1);
+  assert.equal(groups(summary)["Variant barcode catalog coverage"].counts.variant_rows_with_codes,1);
+@@ -133,7 +138,7 @@ test("catalog phase checks every depth-three taxonomy path, reviewed fashion ros
+  assert.ok(tvPath);
+  await db.query("update catalog_subcategories set name='Drift' where id=$1",[tvPath]);
+  let televisionDrift=await parse(db,"catalog"),tvSummary=summarizePhotoLedCoreReview("catalog",televisionDrift);
+- assert.equal(groups(tvSummary)["Canonical taxonomy path coverage"].counts.exact_paths,132);
++ assert.equal(groups(tvSummary)["Canonical taxonomy path coverage"].counts.exact_paths,135);
+  assert.equal(groups(tvSummary)["Canonical taxonomy path coverage"].status,"reported-mismatch");
+  assert.throws(()=>summarizePhotoLedCoreReview("catalog",{...televisionDrift,probes:{...televisionDrift.probes,taxonomyPaths:{...televisionDrift.probes.taxonomyPaths,expected_paths:116,exact_paths:116}}}));
+  await db.query("update catalog_subcategories set name='Television Models' where id=$1",[tvPath]);
+@@ -142,7 +147,7 @@ test("catalog phase checks every depth-three taxonomy path, reviewed fashion ros
+  await db.query("insert into catalog_products(slug,name,brand_id,subcategory_id,status) values('fixture-glasses','Synthetic glasses parent',$1,$2,'active')",[brand,glasses]);
+  await db.query("update catalog_subcategories set name='Drift' where id=$1",[glasses]);
+  const glassesDrift=await parse(db,"catalog"),glassesSummary=summarizePhotoLedCoreReview("catalog",glassesDrift);
+- assert.equal(groups(glassesSummary)["Canonical taxonomy path coverage"].counts.exact_paths,132);
++ assert.equal(groups(glassesSummary)["Canonical taxonomy path coverage"].counts.exact_paths,135);
+  assert.equal(groups(glassesSummary)["Canonical taxonomy path coverage"].counts.active_products_outside_exact_paths,1);
+  assert.throws(()=>summarizePhotoLedCoreReview("catalog",{...glassesDrift,probes:{...glassesDrift.probes,taxonomyPaths:{...glassesDrift.probes.taxonomyPaths,expected_paths:131,exact_paths:131}}}));
+  await db.query("update catalog_subcategories set name='Smart Glasses' where id=$1",[glasses]);
+@@ -151,7 +156,7 @@ test("catalog phase checks every depth-three taxonomy path, reviewed fashion ros
+  await db.query("insert into catalog_products(slug,name,brand_id,subcategory_id,status) values('fixture-monitor','Synthetic monitor parent',$1,$2,'active')",[brand,monitorPath]);
+  await db.query("update catalog_subcategories set name='Drift' where id=$1",[monitorPath]);
+  const monitorDrift=await parse(db,"catalog"),monitorSummary=summarizePhotoLedCoreReview("catalog",monitorDrift);
+- assert.equal(groups(monitorSummary)["Canonical taxonomy path coverage"].counts.exact_paths,132);
++ assert.equal(groups(monitorSummary)["Canonical taxonomy path coverage"].counts.exact_paths,135);
+  assert.equal(groups(monitorSummary)["Canonical taxonomy path coverage"].counts.active_products_outside_exact_paths,1);
+  assert.throws(()=>summarizePhotoLedCoreReview("catalog",{...monitorDrift,probes:{...monitorDrift.probes,taxonomyPaths:{...monitorDrift.probes.taxonomyPaths,expected_paths:117,exact_paths:117}}}));
+  await db.query("update catalog_subcategories set name='Monitors' where id=$1",[monitorPath]);
+@@ -161,10 +166,31 @@ test("catalog phase checks every depth-three taxonomy path, reviewed fashion ros
+  await db.query("insert into catalog_products(slug,name,brand_id,subcategory_id,status) values('fixture-new-home','Synthetic Home parent',$1,$2,'active')",[brand,openerPath]);
+  await db.query("update catalog_subcategories set name='Drift' where id=$1",[openerPath]);
+  let recent=await parse(db,"catalog"),recentSummary=summarizePhotoLedCoreReview("catalog",recent);
+- assert.equal(groups(recentSummary)["Canonical taxonomy path coverage"].counts.exact_paths,132);
++ assert.equal(groups(recentSummary)["Canonical taxonomy path coverage"].counts.exact_paths,135);
+  assert.equal(groups(recentSummary)["Canonical taxonomy path coverage"].counts.active_products_outside_exact_paths,1);
+  assert.throws(()=>summarizePhotoLedCoreReview("catalog",{...recent,probes:{...recent.probes,taxonomyPaths:{...recent.probes.taxonomyPaths,expected_paths:109,exact_paths:109}}}));
+  await db.query("update catalog_subcategories set name='Garage Door Openers' where id=$1",[openerPath]);
++ // The three latest reviewed leaves are independently required. A product
++ // on a misplaced/renamed leaf cannot count as exact-path coverage, and an
++ // earlier 133-path receipt remains invalid even if all 133 once matched.
++ for(const [path,title,wrongParent] of [["automotive/tools/workbenches","Workbenches",paths.get("automotive/vehicles")],["automotive/tools/storage-bins","Storage Bins",paths.get("automotive/parts")],["home/kitchen/food-storage","Food Storage",paths.get("home/home-improvement")]]){
++  const leaf=paths.get(path),parent=paths.get(path.slice(0,path.lastIndexOf("/")));assert.ok(leaf&&parent&&wrongParent);
++  await db.query("insert into catalog_products(slug,name,brand_id,subcategory_id,status) values($1,'Synthetic reviewed leaf parent',$2,$3,'active')",[path.replaceAll("/","-"),brand,leaf]);
++  await db.query("update catalog_subcategories set parent_subcategory_id=$2 where id=$1",[leaf,wrongParent]);
++  const moved=await parse(db,"catalog"),movedSummary=summarizePhotoLedCoreReview("catalog",moved);
++  assert.equal(groups(movedSummary)["Canonical taxonomy path coverage"].counts.exact_paths,135);
++  assert.equal(groups(movedSummary)["Canonical taxonomy path coverage"].counts.active_products_outside_exact_paths,1);
++  assert.equal(groups(movedSummary)["Canonical taxonomy path coverage"].status,"reported-mismatch");
++  await db.query("update catalog_subcategories set parent_subcategory_id=$2 where id=$1",[leaf,parent]);
++  await db.query("update catalog_subcategories set name='Drift' where id=$1",[leaf]);
++  const renamed=summarizePhotoLedCoreReview("catalog",await parse(db,"catalog"));
++  assert.equal(groups(renamed)["Canonical taxonomy path coverage"].counts.exact_paths,135);
++  await db.query("update catalog_subcategories set name=$2 where id=$1",[leaf,title]);
++ }
++ const latest=await parse(db,"catalog");assert.equal(groups(summarizePhotoLedCoreReview("catalog",latest))["Canonical taxonomy path coverage"].counts.exact_paths,136);
++ assert.throws(()=>summarizePhotoLedCoreReview("catalog",{...latest,schema:"penchant-private-photo-led-core-catalog-review-v1"}));
++ assert.throws(()=>summarizePhotoLedCoreReview("catalog",{...latest,probes:{...latest.probes,taxonomyPaths:{...latest.probes.taxonomyPaths,expected_paths:133,exact_paths:133}}}));
++
+  await db.query("insert into catalog_subcategories(category_id,parent_subcategory_id,slug,name) values($1,$2,'garage-door-openers','Garage Door Openers')",[categoryIds.get("home"),paths.get("home/home-improvement")]);
+  recent=await parse(db,"catalog");recentSummary=summarizePhotoLedCoreReview("catalog",recent);
+  assert.equal(groups(recentSummary)["Canonical taxonomy path coverage"].counts.ambiguous_paths,1);
+@@ -173,7 +199,7 @@ test("catalog phase checks every depth-three taxonomy path, reviewed fashion ros
+  await db.query("update catalog_subcategories set name='Drift' where id=$1",[paths.get("electronics/printers-and-scanners/printing-supplies")]);
+  await db.query("insert into catalog_products(slug,name,brand_id,subcategory_id,status,upc) values('fixture-other','Other',$1,null,'active',$2)",[brand,c1]);
+  receipt=await parse(db,"catalog");summary=summarizePhotoLedCoreReview("catalog",receipt);
+- assert.ok(groups(summary)["Canonical taxonomy path coverage"].counts.exact_paths<133);
++ assert.ok(groups(summary)["Canonical taxonomy path coverage"].counts.exact_paths<136);
+  assert.ok(groups(summary)["Canonical taxonomy path coverage"].counts.active_products_outside_exact_paths>=2);
+  assert.equal(groups(summary)["Direct barcode catalog coverage"].status,"reported-mismatch");
+  assert.equal(groups(summary)["Variant barcode catalog coverage"].status,"reported-mismatch");
