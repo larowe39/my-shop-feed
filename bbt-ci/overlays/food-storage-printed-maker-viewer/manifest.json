@@ -1,0 +1,43 @@
+{
+  "sourceCommit": "92d2ff6485147152128ddecd88ae3680d99caebf",
+  "baseSource": "81101b11f492722f9560d3eab0ca7f8cb73cfda9",
+  "baseOverlaySha256": "26a7c93cf191b4e729fb0ac60bbf72783f5a2b2e1e0cfb468cb49178622b3098",
+  "patchSha256": "b964f63659f63de30239ee1e9466bd77e6bb07c6a2805c0af4b23f5eb44c0df8",
+  "files": [
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "8435ed8de9da59506979ee5d8084d14ff2a1546b774a2c871206b63ab2f50fe0",
+      "afterSha256": "c9fd9badeab2b3b537f185f79113a9380050dbe3ef2e97d6f45bde72cfdcf4b1"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "4a250c452309d51c22e9f1c006b30804224d7ac8a4fa3c9f8c7bf550671103e4",
+      "afterSha256": "ef20df24b19c74a3e3445c5b0c396f1083d3ce08afc31581022671ede5887622"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "f8e8b05417aeb5773a95db2fa7ea0bc78459b7f5f6f300fe196324b26cd9f9e2",
+      "afterSha256": "fc5e9d338f8f0996c53746def5f116af9d575c7e617f39d583a4e5661fd5a26c"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "d9d7d053493ed42ce515c8335bf793366652e7692206128592a7fc5b2a024f4c",
+      "afterSha256": "bd947937058bfc471f957a258b512ed29d791b624f3f34382bea666b0233477f"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "ac15572e95753afd2f729d53b78265ad54c25fd30a014ba34388ca2319eca0d3",
+      "afterSha256": "72cbd75dc4757293efbdb9ad8eb5c8a7412a1af6af47db902e91caf58a52531a"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "c74f9bdcf4d11778fdf42f84f1533c317e95daaab108d14052ca011575cc42b3",
+      "afterSha256": "fa86db70fbb37aa5b4f47ee20e7324a9cfddaa2d1219bf49e007d4e82288310b"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "eafcff7a543c533e824c01e6a322ce278a606b4a0fdb5cfaff91e1fa602e1e32",
+      "afterSha256": "89dabc651dcc3be81efa26ab176aa817be5f67ce29f0e04c0b6613dfad961ddb"
+    }
+  ]
+}

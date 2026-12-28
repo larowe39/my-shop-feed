@@ -1,0 +1,209 @@
+diff --git a/scripts/assess-pilot-flag-plan.mjs b/scripts/assess-pilot-flag-plan.mjs
+index 65cdb60e..319bc656 100644
+--- a/scripts/assess-pilot-flag-plan.mjs
++++ b/scripts/assess-pilot-flag-plan.mjs
+@@ -282,6 +282,9 @@ export const featurePlan=Object.freeze({
+   workshopStorageSafariCreatorReview:{flags:[...categoryContinuation,f("PHOTO_PRODUCT_LABEL"),f("CREATOR_TAGGED_WORKSHOP_BROWSE"),f("LOCAL_KNOWN_BRAND_REVIEW"),f("LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW"),f("LOCAL_WEAK_REVIEWED_MAKER_GUIDANCE"),f("OFFICIAL_PRODUCT_SOURCE"),f("PRODUCT_SUGGESTION_RANK")],platforms:["web"],
+     web:[f("LOCAL_WEB_LABEL"),f("LOCAL_WEB_LABEL_AUTO_PHOTO")],meta:["creator_product_label_metadata_ready"],
+     check:"Separately authorized disposable physical Safari build: complete manufacturer name proposes maker only; weak, generic or competing labels never automatically fill. Confirm each maker and complete parent manually, preserve original photo and caption, distinguish shared standard and ESD numbers, do not infer ESD properties or model, explicitly add or replace optional source only, confirm returning viewer and feature-off. No live change or automatic acceptance."},
++  foodStoragePrintedMakerSafariReview:{flags:[...categoryContinuation,f("PHOTO_PRODUCT_LABEL"),f("CREATOR_TAGGED_HOME_BROWSE"),f("LOCAL_KNOWN_BRAND_REVIEW"),f("LOCAL_FOOD_STORAGE_PRINTED_MAKER_REVIEW"),f("LOCAL_WEAK_REVIEWED_MAKER_GUIDANCE"),f("PRODUCT_SUGGESTION_RANK"),f("OFFICIAL_PRODUCT_SOURCE")],platforms:["web"],
++    web:[f("LOCAL_WEB_LABEL"),f("LOCAL_WEB_LABEL_AUTO_PHOTO")],meta:["creator_product_label_metadata_ready"],
++    check:"Separately authorized disposable physical Safari review only. Exact complete Rubbermaid or Anchor Hocking name is a manual maker proposal; incomplete, competing or family-only reads never autofill. Explicitly distinguish the same capacity by material/shape, preserve original photo and caption, select individual parent manually, and do not offer the set page or infer a model, package, source URL or code. Confirm returning viewer through Food Storage and feature-off. No hosted change or rollout."},
+   actionCameraCreatorReview:{flags:[...categoryContinuation,f("PHOTO_PRODUCT_LABEL"),f("CREATOR_TAGGED_ELECTRONICS_BROWSE"),f("LOCAL_ACTION_CAMERA_PRINTED_PARENT_REVIEW"),f("OFFICIAL_PRODUCT_SOURCE"),"EXPO_PUBLIC_ENABLE_LEDGER",f("LEDGER_RECOGNITION_DIAGNOSTIC")],platforms:["web","ios"],
+     web:[f("LOCAL_WEB_LABEL"),f("LOCAL_WEB_LABEL_AUTO_PHOTO"),f("LOCAL_WEAK_REVIEWED_LABEL_DIAGNOSTIC")],native:[f("LOCAL_IOS_VISION_LABEL"),f("LOCAL_IOS_VISION_AUTO_PHOTO"),f("LOCAL_IOS_ACTION_CAMERA_LABEL_GUIDANCE")],meta:["creator_product_label_metadata_ready","private_ledger_owner_policy_verified"],
+     check:"Separately authorized disposable build: read complete action camera maker and name only; weak, kit, conflict, stale and partial labels do not fill details. Focus closer or type; exact proposal manually confirmed, original photo/caption retained, optional manufacturer link only by deliberate choice, returning viewer finds exact public creator label. Private fixed diagnostic is opt-in and never records raw OCR, camera identity or confidence. No auto acceptance, no hosted change."},
+diff --git a/scripts/assess-private-pilot-evidence.mjs b/scripts/assess-private-pilot-evidence.mjs
+index 1e662a7a..3d9ce3fa 100644
+--- a/scripts/assess-private-pilot-evidence.mjs
++++ b/scripts/assess-private-pilot-evidence.mjs
+@@ -135,6 +135,9 @@ export const reviewProfiles=Object.freeze({
+     nativeSources:[],
+     device:["physicalWorkshopStrongMakerManual","physicalWorkshopWeakMakerManual","physicalWorkshopSharedNumberChoice","physicalWorkshopOriginalPhotoCaption","physicalWorkshopOptionalSourceReview","physicalWorkshopReturningViewerAndOff"],
+     webDevice:["physicalWorkshopSafariLocalRecognition"]},
++  foodStoragePrintedMakerSafariReview:{features:["foodStoragePrintedMakerSafariReview"],groups:[],
++    suites:["anchorHockingTrueLockPrintedCreatorViewer","webkitAnchorHockingTrueLockPrintedCreatorViewer","rubbermaidBrilliancePrintedCreatorViewer","webkitRubbermaidBrilliancePrintedCreatorViewer","anchorHockingTrueLockTypedCreatorViewer","webkitAnchorHockingTrueLockTypedCreatorViewer","rubbermaidBrillianceTypedCreatorViewer","webkitRubbermaidBrillianceTypedCreatorViewer"],
++    nativeSources:[],device:["physicalFoodStorageMakerManual","physicalFoodStorageFamilyOnlyAndCompeting","physicalFoodStorageExactMaterialCapacity","physicalFoodStorageOriginalPhotoAndCaption","physicalFoodStorageViewerAndOff"],webDevice:["physicalFoodStorageSafariLocalRecognition"]},
+   actionCameraCreatorReview:{features:["actionCameraCreatorReview"],groups:[],
+     suites:["goProLitHeroPrintedCreatorOn","goProLitHeroPrintedCreatorOff","webkitInsta360AcePro2PrintedCreatorOn","webkitInsta360AcePro2PrintedCreatorOff","goProMax2CreatorViewerOfficialSource","goProMax2CreatorViewerNoSource","webkitInsta360X5CreatorViewerOfficialSource","webkitInsta360X5CreatorViewerNoSource"],
+     nativeSources:["app/(tabs)/upload.tsx","lib/nativeVisionMode.ts","lib/recognitionDiagnosticLedger.ts","lib/officialProductSource.ts","components/TaggedUploadFields.tsx","app/category/[category].tsx","lib/creatorTaggedFitnessBrowse.ts","app/[id].tsx"],
+@@ -1060,6 +1063,12 @@ const deviceInstructions=Object.freeze({
+   olderCollectionAccountSwitchAndWithdrawal:"Using separately authorized disposable accounts, verify an older collected photo disappears after sign-out and is not shown to a different account, then is rechecked after the owner returns. Recheck a withdrawn photo on returning from detail.",
+   olderCategoryCollectionReopened:"Collect an older eligible grid photo and reopen the private collection after restart.",
+   currentPopularitySnapshotAndFallbackObserved:"Verify the authorized daily coarse snapshot through the actual private ranking; absence or outage must leave general photos visible.",
++  physicalFoodStorageMakerManual:"On a separately authorized disposable phone review, present an exact visible Rubbermaid or Anchor Hocking maker name. It may be proposed only for explicit brand confirmation, never pre-populated.",
++  physicalFoodStorageFamilyOnlyAndCompeting:"Show a family-only, incomplete or competing maker photo. The candidate must not automatically fill a brand or product; manual entry remains possible.",
++  physicalFoodStorageExactMaterialCapacity:"Select the correct material or shape at the same stated capacity. No package/model/retailer link is inferred from a set or family page.",
++  physicalFoodStorageOriginalPhotoAndCaption:"Confirm the original photo and creator caption remain unchanged, and optional details stay manually controlled.",
++  physicalFoodStorageViewerAndOff:"With a separately authorized disposable viewer, find the exact published parent in Home Food Storage. Feature-off retains typed maker/product entry without a printed proposal.",
++  physicalFoodStorageSafariLocalRecognition:"Observe local label processing only in the exact physical Safari candidate; never equate synthetic worker readings or desktop browser checks with the actual phone result.",
+   signedInPrivateLedgerSubmission:"Use a disposable signed-in tester to submit a permitted nonsensitive feedback fixture.",
+   otherAccountCannotReadLedger:"Use a different authorized account to verify it cannot read another tester's feedback.",
+   authorizedOperatorLedgerReview:"Confirm only the separately authorized operator can review the disposable Ledger submission.",
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 57af65a3..565f6009 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -31,7 +31,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  }
+  if(mode==="home-tagged"&&homeCreatorViewerJourney){
+   if(["libbey-source","libbey-source-off","ikea-source","ikea-source-off","riedel-source","riedel-source-off","oxo-source","oxo-source-off"].includes(officialPageMode))return officialPageMode;
+-  if(["libbey-manual","libbey-manual-off","bialetti-manual","bialetti-manual-off","glencairn-manual","glencairn-manual-off","anchor-hocking-typed","anchor-hocking-truelock-typed","rubbermaid-brilliance-typed","steelcase-manual","steelcase-manual-off","owala-manual-off","owala-manual"].includes(knownBrandMode))return knownBrandMode;
++  if(["libbey-manual","libbey-manual-off","bialetti-manual","bialetti-manual-off","glencairn-manual","glencairn-manual-off","anchor-hocking-typed","anchor-hocking-truelock-typed","anchor-hocking-truelock-printed","rubbermaid-brilliance-typed","rubbermaid-brilliance-printed","steelcase-manual","steelcase-manual-off","owala-manual-off","owala-manual"].includes(knownBrandMode))return knownBrandMode;
+   if(["home-ninja-air-on","home-ninja-collection-on","ikea-article-on","ikea-article-off","ikea-article-home-on","ikea-article-home-off","garage-opener-model-on","garage-opener-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+   if(["home-kitchen","bissell-vacuum"].includes(officialPageMode))return officialPageMode;
+  }
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index c89e503f..9e96963b 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -551,6 +551,10 @@ const baseSuites = Object.freeze({
+   webkitAnchorHockingTrueLockTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"anchor-hocking-truelock-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"anchor-hocking-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   rubbermaidBrillianceTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"rubbermaid-brilliance-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"rubbermaid-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitRubbermaidBrillianceTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"rubbermaid-brilliance-typed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"rubbermaid-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  anchorHockingTrueLockPrintedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_FOOD_STORAGE_PRINTED_MAKER:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"anchor-hocking-truelock-printed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"anchor-hocking-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitAnchorHockingTrueLockPrintedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_FOOD_STORAGE_PRINTED_MAKER:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"anchor-hocking-truelock-printed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"anchor-hocking-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  rubbermaidBrilliancePrintedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_FOOD_STORAGE_PRINTED_MAKER:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"rubbermaid-brilliance-printed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"rubbermaid-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitRubbermaidBrilliancePrintedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_FOOD_STORAGE_PRINTED_MAKER:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"rubbermaid-brilliance-printed",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"rubbermaid-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   glencairnTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"glencairn-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"glencairn-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   steelcaseTypedCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"steelcase-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"steelcase-no-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   steelcaseOptionalSourceCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"steelcase-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"steelcase-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-assess-private-pilot-evidence.mjs b/scripts/test-assess-private-pilot-evidence.mjs
+index ed0bfd66..ecd58a8a 100644
+--- a/scripts/test-assess-private-pilot-evidence.mjs
++++ b/scripts/test-assess-private-pilot-evidence.mjs
+@@ -1757,3 +1757,14 @@ test("owner edit Safari recovery review requires all exact browser cases plus in
+  for(const suite of ["ledgerCredentialRotation","webkitLedgerCredentialRotation","ledgerHeldAcceptCredentialRotation","webkitLedgerHeldAcceptCredentialRotation"])assert.ok(r.next.browserSuites.includes(suite),suite);
+  for(const name of ["signedInPrivateLedgerSubmission","otherAccountCannotReadLedger","authorizedOperatorLedgerReview"])assert.ok(r.next.physicalDevice.includes(name));
+  });
++
++ test("Food Storage Safari profile requires exact maker-only on and typed off journeys in both engines",()=>{
++ const options={...opts,platform:"web",profiles:["foodStoragePrintedMakerSafariReview"]};
++ const r=assessPrivatePilotEvidence(options);
++ assert.equal(r.next.browserSuites.length,8);assert.deepEqual(r.next.metadata,["creator_product_label_metadata_ready"]);assert.equal(r.deploymentAuthorized,false);
++ for(const f of ["LOCAL_FOOD_STORAGE_PRINTED_MAKER_REVIEW","LOCAL_KNOWN_BRAND_REVIEW","CREATOR_TAGGED_HOME_BROWSE","LOCAL_WEB_LABEL_AUTO_PHOTO"])assert.ok(r.plan.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_"+f));
++ for(const f of ["LOCAL_WEB_LABEL_AUTO_FILL","LOCAL_IOS_VISION_LABEL","LOCAL_IOS_VISION_AUTO_FILL","REVIEWED_VIEWER_PHOTOS"])assert.ok(!r.plan.proposedFlagNames.includes("EXPO_PUBLIC_PENCHANT_"+f));
++ assert.ok(r.next.physicalDevice.includes("physicalFoodStorageExactMaterialCapacity"));assert.ok(r.next.physicalDevice.includes("physicalFoodStorageSafariLocalRecognition"));
++ const only=assessPrivatePilotEvidence({...options,browserFiles:[browser(r.next.browserSuites)]});assert.equal(only.browserGate.passed,true);assert.equal(only.state,"review-blocked");
++ for(const platform of ["ios","android"])assert.equal(assessPrivatePilotEvidence({...options,platform}).state,"platform-incompatible");
++ });
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index d5b4886f..37578eb8 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -49,7 +49,7 @@ test("the GB parent-only glassware workflow must reach its own exact creator end
+ });
+ 
+ test("manufacturer family-page drinkware typed journey must reach its exact creator and returning viewer endpoint",()=>{
+- for(const knownBrandMode of ["anchor-hocking-typed","anchor-hocking-truelock-typed"])assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{knownBrandMode,officialPageMode:"anchor-hocking-no-source",homeCreatorViewerJourney:true}),knownBrandMode);
++ for(const knownBrandMode of ["anchor-hocking-typed","anchor-hocking-truelock-typed","anchor-hocking-truelock-printed"])assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{knownBrandMode,officialPageMode:"anchor-hocking-no-source",homeCreatorViewerJourney:true}),knownBrandMode);
+ });
+ 
+ test("socket-set creator journeys require their own terminal marker, including lane-off",()=>{
+@@ -138,5 +138,5 @@ test("smart eyewear routes require exact independent creator-viewer endpoints",(
+ test("action camera routes require exact creator-viewer endpoint",()=>{for(const knownBrandMode of ["action-camera-gopro-max2","action-camera-insta360-x5","action-camera-gopro-max2-source","action-camera-insta360-x5-source","action-camera-printed-gopro-on","action-camera-printed-gopro-off","action-camera-printed-insta360-on","action-camera-printed-insta360-off"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
+ 
+  test("Rubbermaid component-only parent journey must reach its exact creator and viewer endpoint",()=>{
+- assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{knownBrandMode:"rubbermaid-brilliance-typed",officialPageMode:"rubbermaid-no-source",homeCreatorViewerJourney:true}),"rubbermaid-brilliance-typed");
++ for(const knownBrandMode of ["rubbermaid-brilliance-typed","rubbermaid-brilliance-printed"])assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{knownBrandMode,officialPageMode:"rubbermaid-no-source",homeCreatorViewerJourney:true}),knownBrandMode);
+  });
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index dd54e066..18dff1b6 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -769,6 +769,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(vehicleCreatorJourney?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_VEHICLE_BROWSE:"1"}:{}),
+       ...((sharkMode||keurigCreatorJourney||coffeeEquipmentCreator)?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_HOME_BROWSE:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_WORKSHOP_STORAGE_PRINTED_MAKER==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_WEAK_REVIEWED_MAKER_GUIDANCE:"1"}:{}),
++      ...(process.env.PENCHANT_SMOKE_FOOD_STORAGE_PRINTED_MAKER==="1"?{EXPO_PUBLIC_PENCHANT_LOCAL_FOOD_STORAGE_PRINTED_MAKER_REVIEW:"1",EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
+       ...(["workshop-storage-gladiator","workshop-storage-akro-mils","workshop-storage-gladiator-source","workshop-storage-akro-mils-source"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_WORKSHOP_BROWSE:"1"}:{}),
+       ...(["action-camera-printed-gopro-on","action-camera-printed-insta360-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_ACTION_CAMERA_PRINTED_PARENT_REVIEW:"1"}:{}),
+       ...(knownBrandMode==="tent-printed-on"?{EXPO_PUBLIC_PENCHANT_LOCAL_TENT_PRINTED_PARENT_REVIEW:"1"}:{}),
+@@ -827,7 +828,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(["on","soda-on","sports-on","edition-on","water-coffee-on","water-coffee-source-on","water-coffee-source-off"].includes(reviewedDrinkLabelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_DRINK_LABEL_REVIEW:"1"}:{}),
+       ...(reviewedDrinkLabelMode==="snack-on"?{EXPO_PUBLIC_PENCHANT_LOCAL_SNACK_LABEL_REVIEW:"1"}:{}),
+       ...(reviewedPersonalCareLabelMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_PERSONAL_CARE_LABEL_REVIEW:"1"}:{}),
+-      ...(["on","harvey","snowmobile","bosch","mitutoyo-legacy","starrett-manual","libbey-manual","ikea-manual","riedel-manual","bialetti-manual","glencairn-manual","anchor-hocking-typed","anchor-hocking-truelock-typed","rubbermaid-brilliance-typed","owala-manual","bag-printed-maker","steelcase-manual","ducati-family-manual","honda-family-manual","shoei-helmet-manual","arai-helmet-manual","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","gaming-nintendo-printed","gaming-valve-printed","redbull-split-veto-on","redbull-cycling-word-on","oxo-weak-veto","llbean-manual","maker-veto-on","namehint","namehint-off"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
++      ...(["on","harvey","snowmobile","bosch","mitutoyo-legacy","starrett-manual","libbey-manual","ikea-manual","riedel-manual","bialetti-manual","glencairn-manual","anchor-hocking-typed","anchor-hocking-truelock-typed","anchor-hocking-truelock-printed","rubbermaid-brilliance-typed","rubbermaid-brilliance-printed","owala-manual","bag-printed-maker","steelcase-manual","ducati-family-manual","honda-family-manual","shoei-helmet-manual","arai-helmet-manual","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","gaming-nintendo-printed","gaming-valve-printed","redbull-split-veto-on","redbull-cycling-word-on","oxo-weak-veto","llbean-manual","maker-veto-on","namehint","namehint-off"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
+       ...(["namehint","namehint-off","llbean-manual","llbean-manual-off","maker-veto-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_BRAND_NAME_HINTS:"1"}:{}),
+       ...(["namehint","llbean-manual","maker-veto-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_PRINTED_NAME_HINT_REVIEW:"1"}:{}),
+       ...(["on","sparse"].includes(process.env.PENCHANT_SMOKE_FOREGROUND_LABEL)?{EXPO_PUBLIC_PENCHANT_FOREGROUND_PRINTED_PRODUCT_REVIEW:"1"}:{}),
+@@ -20504,13 +20505,32 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Anchor Hocking","Manchester 16 oz Drinking Glass",{id:null,category:"home",creatorLeaf:"Drinkware"});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
+-        if(knownBrandMode==="anchor-hocking-truelock-typed"){
+-          const original=await labelBytes(["ANCHOR HOCKING","TRUELOCK","3.75 CUP"]),button=name=>page.getByRole("button",{name,exact:true});
+-          await pickPhoto(original,"fixture-anchor-hocking-truelock-typed.png");
+-          await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
+-          assert.equal(await brand.inputValue(),"");assert.equal(await button("Use printed brand: Anchor Hocking").count(),0);
+-          assert.equal(await button("Use label suggestion").count(),0);
+-          await brand.fill("Anchor Hocking");await button("Brand suggestion: Anchor Hocking").press("Enter");
++        if(["anchor-hocking-truelock-typed","anchor-hocking-truelock-printed"].includes(knownBrandMode)){
++          const printed=knownBrandMode.endsWith("-printed"),button=name=>page.getByRole("button",{name,exact:true});
++          const wideExact=async name=>Buffer.from(await page.evaluate(name=>{
++            const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");
++            g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";let size=145;g.font="bold "+size+"px Arial";
++            while(g.measureText(name).width>1590){size-=4;g.font="bold "+size+"px Arial";}g.fillText(name,850,210);
++            return c.toDataURL("image/png").split(",")[1];
++          },name),"base64");
++          if(printed){
++            const partial=await labelBytes(["TRUELOCK","3.75 CUP"]);await pickPhoto(partial,"fixture-anchor-hocking-truelock-family-only.png");
++            await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
++            assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);
++          }
++          const original=printed?await wideExact("ANCHOR HOCKING"):await labelBytes(["ANCHOR HOCKING","TRUELOCK","3.75 CUP"]);
++          await pickPhoto(original,"fixture-anchor-hocking-truelock-maker.png");
++          if(printed){
++            const use=button("Use printed brand: Anchor Hocking");await use.waitFor({timeout:24000});
++            assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
++            await use.press("Enter");assert.equal(await brand.inputValue(),"Anchor Hocking");
++            console.log("Actual isolated Food Storage printed maker proposal manually accepted: Anchor Hocking");
++          }else{
++            await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
++            assert.equal(await brand.inputValue(),"");assert.equal(await button("Use printed brand: Anchor Hocking").count(),0);
++            assert.equal(await button("Use label suggestion").count(),0);
++            await brand.fill("Anchor Hocking");await button("Brand suggestion: Anchor Hocking").press("Enter");
++          }
+           const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await search.waitFor();
+           await search.fill("TrueLock");
+           await button("Product suggestion: TrueLock 2 Cup Rectangle Storage Container").waitFor();
+@@ -20527,13 +20547,32 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(original,true,"Anchor Hocking","TrueLock 3.75 Cup Rectangle Storage Container",{id:null,category:"home",creatorLeaf:"Food Storage"});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
+-        if(knownBrandMode==="rubbermaid-brilliance-typed"){
+-          const original=await labelBytes(["RUBBERMAID","BRILLIANCE","3.2 CUP"]),button=name=>page.getByRole("button",{name,exact:true});
+-          await pickPhoto(original,"fixture-rubbermaid-brilliance-typed.png");
+-          await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
+-          assert.equal(await brand.inputValue(),"");assert.equal(await button("Use printed brand: Rubbermaid").count(),0);
+-          assert.equal(await button("Use label suggestion").count(),0);
+-          await brand.fill("Rubbermaid");await button("Brand suggestion: Rubbermaid").press("Enter");
++        if(["rubbermaid-brilliance-typed","rubbermaid-brilliance-printed"].includes(knownBrandMode)){
++          const printed=knownBrandMode.endsWith("-printed"),button=name=>page.getByRole("button",{name,exact:true});
++          const wideExact=async name=>Buffer.from(await page.evaluate(name=>{
++            const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");
++            g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";let size=145;g.font="bold "+size+"px Arial";
++            while(g.measureText(name).width>1590){size-=4;g.font="bold "+size+"px Arial";}g.fillText(name,850,210);
++            return c.toDataURL("image/png").split(",")[1];
++          },name),"base64");
++          if(printed){
++            const partial=await labelBytes(["BRILLIANCE","3.2 CUP"]);await pickPhoto(partial,"fixture-rubbermaid-brilliance-family-only.png");
++            await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
++            assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);
++          }
++          const original=printed?await wideExact("RUBBERMAID"):await labelBytes(["RUBBERMAID","BRILLIANCE","3.2 CUP"]);
++          await pickPhoto(original,"fixture-rubbermaid-brilliance-maker.png");
++          if(printed){
++            const use=button("Use printed brand: Rubbermaid");await use.waitFor({timeout:24000});
++            assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
++            await use.press("Enter");assert.equal(await brand.inputValue(),"Rubbermaid");
++            console.log("Actual isolated Food Storage printed maker proposal manually accepted: Rubbermaid");
++          }else{
++            await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
++            assert.equal(await brand.inputValue(),"");assert.equal(await button("Use printed brand: Rubbermaid").count(),0);
++            assert.equal(await button("Use label suggestion").count(),0);
++            await brand.fill("Rubbermaid");await button("Brand suggestion: Rubbermaid").press("Enter");
++          }
+           const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await search.waitFor();
+           await search.fill("3.2 Cup");
+           await button("Product suggestion: Brilliance Glass 3.2 Cup Food Storage Container").waitFor();
