@@ -1,0 +1,177 @@
+diff --git a/scripts/fixtures/creator-post-context-edit.mjs b/scripts/fixtures/creator-post-context-edit.mjs
+index 401dc41b..d1f9c63b 100644
+--- a/scripts/fixtures/creator-post-context-edit.mjs
++++ b/scripts/fixtures/creator-post-context-edit.mjs
+@@ -18,7 +18,7 @@ export async function exerciseCreatorPostContextEdit({page,origin,photoBytes,mod
+   user_id:sibling.user_id,product_moderation:{...current.product_moderation,product_id:oldId}};
+  const patches=[],writes=[];
+  let expectedPatch,competing=false;
+- let holdCredentialRead=false,revalidationReads=0,releaseCredentialRead;
++ let holdCredentialRead=false,revalidationReads=0,releaseCredentialRead,renewedReadFailed=false,renewedMissing=false;
+  const credentialReadGate=new Promise(resolve=>{releaseCredentialRead=resolve;});
+  await page.route(u=>u.origin===origin&&u.pathname.startsWith("/creator-context-"),r=>r.fulfill({contentType:"image/png",body:photoBytes}));
+  const attachBrand={id:"93800000-0000-4000-8000-000000000090",slug:"fixture-attach-maker",name:"Fixture Attach Maker"};
+@@ -37,7 +37,9 @@ export async function exerciseCreatorPostContextEdit({page,origin,photoBytes,mod
+    if(holdCredentialRead&&/-reauth-2$/.test(req.headers().authorization??"")){
+     revalidationReads++;await credentialReadGate;
+    }
+-   const all=[current,sibling,old];
++   const renewed=/-reauth-2$/.test(req.headers().authorization??"");
++   if(renewed&&renewedReadFailed)return r.fulfill({status:503,json:{message:"Synthetic owner access temporarily unavailable"}});
++   const all=renewed&&renewedMissing?[sibling,old]:[current,sibling,old];
+    return r.fulfill({json:exact.startsWith("eq.")?all.filter(p=>p.id===exact.slice(3)):all});
+   }
+   assert.equal(req.method(),"PATCH");assert.equal(exact,"eq."+id);assert.equal(query.get("user_id"),"eq."+commerceCreatorId);
+@@ -91,10 +93,11 @@ export async function exerciseCreatorPostContextEdit({page,origin,photoBytes,mod
+  const review=page.getByTestId("creator-post-context-review"),keepName=b("Keep existing product name"),keepLink=b("Keep existing source link"),removeLink=b("Remove retained source link"),save=b("Save changes");
+  const waitDetail=async()=>{await page.waitForURL(detail);await page.getByRole("heading",{name:current.title,exact:true}).waitFor();};
+  if(mode.startsWith("contact-")){
+-  assert.ok(["contact-keep-name","contact-keep-source","contact-save"].includes(mode));
++  assert.ok(["contact-keep-name","contact-keep-source","contact-save","contact-revalidation-error","contact-revalidation-conflict","contact-revalidation-missing"].includes(mode));
++  const saveDraft=mode==="contact-save"||mode.startsWith("contact-revalidation-");
+   let choice;
+   const revised="Owner deliberate revised caption";
+-  if(mode==="contact-save"){await caption.fill(revised);expectedPatch={title:revised};choice=save;}
++  if(saveDraft){await caption.fill(revised);expectedPatch={title:revised};choice=save;}
+   else{await brand.fill("JBL");await keepName.waitFor();await keepLink.waitFor();choice=mode==="contact-keep-name"?keepName:keepLink;}
+   await choice.waitFor();await choice.scrollIntoViewIfNeeded();
+   const bounds=await choice.boundingBox();assert.ok(bounds);await page.mouse.move(bounds.x+bounds.width/2,bounds.y+bounds.height/2);await page.mouse.down();
+@@ -115,11 +118,30 @@ export async function exerciseCreatorPostContextEdit({page,origin,photoBytes,mod
+    assert.equal(await source.count(),0,"unverified previous source stays hidden");
+    assert.equal(await save.count(),0,"no edit write control while credential is being reverified");
+    assert.equal(patches.length,0);
++   if(mode==="contact-revalidation-error")renewedReadFailed=true;
++   if(mode==="contact-revalidation-conflict")current={...current,title:"Different editor's latest caption"};
++   if(mode==="contact-revalidation-missing")renewedMissing=true;
+   }finally{holdCredentialRead=false;releaseCredentialRead();}
+-  await choice.waitFor();await page.mouse.up();await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
++  if(mode==="contact-revalidation-missing"){
++   await page.getByRole("heading",{name:"Product not found",exact:true}).waitFor();await page.mouse.up();
++   assert.equal(await caption.count(),0);assert.equal(await source.count(),0);assert.equal(await save.count(),0);assert.equal(patches.length,0);
++   console.log("Owner edit: missing renewed owner listing retires draft and all private controls");return;
++  }
++  if(mode==="contact-revalidation-error"){
++   await visible("Couldn’t check access to this post.").waitFor();await page.mouse.up();
++   assert.equal(await caption.count(),0);assert.equal(await source.count(),0);assert.equal(await save.count(),0);assert.equal(patches.length,0);
++   renewedReadFailed=false;await b("Retry post refresh").press("Enter");await caption.waitFor();
++  }
++  if(mode==="contact-revalidation-conflict"){
++   await visible("This post changed before your save. Your edits are still here.").waitFor();
++   await visible("Latest Caption: Different editor's latest caption").waitFor();await visible("Your Caption: "+revised).waitFor();
++   assert.equal(await save.isDisabled(),true);await page.mouse.up();assert.equal(patches.length,0);
++   await b("Keep my edits").press("Enter");await choice.waitFor();assert.equal(await save.isDisabled(),false);
++  }
++  await choice.waitFor();if(!["contact-revalidation-error","contact-revalidation-conflict"].includes(mode))await page.mouse.up();await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+   const unchanged=async()=>{
+    assert.equal(patches.length,0,"retired edit contact must not send a save");
+-   if(mode==="contact-save")assert.equal(await caption.inputValue(),revised,"same-owner credential refresh keeps unsaved edit");
++   if(saveDraft)assert.equal(await caption.inputValue(),revised,"same-owner credential refresh keeps unsaved edit");
+    else{
+     assert.equal(await choice.count(),1,"retired retained-detail contact must not confirm the current review");
+     assert.equal(await brand.inputValue(),"JBL");assert.equal(await label.inputValue(),"WH-1000XM6");assert.equal(await source.inputValue(),originalSource);
+@@ -138,7 +160,7 @@ export async function exerciseCreatorPostContextEdit({page,origin,photoBytes,mod
+    expectedPatch={brand:"JBL",product_label:null};await save.press("Enter");
+   }
+   await waitDetail();assert.equal(writes.length,1);assert.equal(patches.length,1);assert.equal(current.image_url,image);
+-  if(mode==="contact-save"){assert.equal(current.title,revised);assert.equal(current.url,originalSource);}
++  if(saveDraft){assert.equal(current.title,revised);assert.equal(current.url,originalSource);}
+   else if(mode==="contact-keep-name"){assert.equal(current.product_label,"WH-1000XM6");assert.equal(current.url,null);}
+   else{assert.equal(current.product_label,null);assert.equal(current.url,originalSource);}
+   assert.equal(state.shopClicks+state.commerceBuyerShopClicks,0);
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 684b444d..eb9f110b 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -2072,6 +2072,12 @@ const baseSuites = Object.freeze({
+   webkitEditKeepSourceRetiredContact:{PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"contact-keep-source",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   editSaveRetiredContact:{PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"contact-save",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitEditSaveRetiredContact:{PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"contact-save",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  editCredentialReadRetry:{PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"contact-revalidation-error",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitEditCredentialReadRetry:{PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"contact-revalidation-error",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  editCredentialConcurrentConflict:{PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"contact-revalidation-conflict",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitEditCredentialConcurrentConflict:{PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"contact-revalidation-conflict",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  editCredentialOwnerMissing:{PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"contact-revalidation-missing",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitEditCredentialOwnerMissing:{PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"contact-revalidation-missing",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   creatorPostContextEditReview:{PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorDraftContextBrand:{PENCHANT_SMOKE_CREATOR_DRAFT_CONTEXT:"brand",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorDraftContextLocalScope:{PENCHANT_SMOKE_CREATOR_DRAFT_CONTEXT:"local-scope",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+@@ -2241,6 +2247,8 @@ const baseSuites = Object.freeze({
+   privatePhotoIgnoredAbortDeadline:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_PRIVATE_PHOTO_DEADLINE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   privatePhotoDecodeRetry:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_PRIVATE_PHOTO_DECODE_RETRY:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitPrivatePhotoDecodeRetry:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_PRIVATE_PHOTO_DECODE_RETRY:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  mockReplacementCredentialDraft:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT:"1",PENCHANT_SMOKE_TAGGED_REPLACEMENT:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_REPLACEMENT_CREDENTIAL_DRAFT:"1"},
++  webkitMockReplacementCredentialDraft:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT:"1",PENCHANT_SMOKE_TAGGED_REPLACEMENT:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_REPLACEMENT_CREDENTIAL_DRAFT:"1"},
+   mockReplacementStorageReceipt:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT:"1",PENCHANT_SMOKE_STAGING_REPLACEMENT_STORAGE_RECEIPT:"1",PENCHANT_SMOKE_TAGGED_REPLACEMENT:"1"},
+   webkitMockReplacementStorageReceipt:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT:"1",PENCHANT_SMOKE_STAGING_REPLACEMENT_STORAGE_RECEIPT:"1",PENCHANT_SMOKE_TAGGED_REPLACEMENT:"1"},
+   mockPrivatePhoto: { PENCHANT_SMOKE_STAGING_LISTING_PHOTOS: "1", PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT: "1" },
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 0d971b8c..5a005aa9 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -5972,6 +5972,66 @@ test(discoveryPhotoRecovery
+     if(creatorDraftContextMode){
+       await exerciseCreatorDraftContextReview({page,origin,photoBytes:fixtureAvatarPng,mode:creatorDraftContextMode,state});assert.deepEqual(failures,[]);return;
+     }
++    if(process.env.PENCHANT_SMOKE_REPLACEMENT_CREDENTIAL_DRAFT==="1"){
++        await page.goto(origin+"/sign-in");
++        await page.getByPlaceholder("Email",{exact:true}).fill(testerEmail);
++        await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);
++        await page.getByRole("button",{name:"Sign in",exact:true}).press("Enter");
++        await page.getByRole("tab",{name:/Feed$/}).waitFor();
++        await page.goto(origin+"/edit/"+productId);
++        await visibleText("Replace listing photo").waitFor();
++        const titleField=page.getByRole("textbox",{name:"Caption",exact:true});
++        const [picker]=await Promise.all([page.waitForEvent("filechooser"),page.getByRole("button",{name:"Choose replacement photo",exact:true}).click()]);
++        await picker.setFiles({name:"replacement.jpg",mimeType:"image/jpeg",buffer:replacementJpeg});
++        await visibleText("Replacement selected, not yet saved.").waitFor();
++        // No storage/RPC writes are allowed while changing owner credentials,
++        // and the exact original local replacement stays separate from text.
++        const title="Owner unsaved caption alongside local replacement";
++        await titleField.fill(title);
++        let hold=true,renewedReads=0,release;
++        const gate=new Promise(r=>{release=r;});
++        const frame=page.getByTestId("selected-replacement-photo-frame");
++        const previewBytes=async()=>frame.evaluate(async node=>{
++          const img=node.querySelector("img");if(!img)throw Error("No local replacement preview");
++          await img.decode();const uri=img.currentSrc||img.src;if(!uri.startsWith("blob:")&&!uri.startsWith("data:"))throw Error("Expected local photo");
++          return Array.from(new Uint8Array(await(await fetch(uri)).arrayBuffer()));
++        });
++        await frame.waitFor();await frame.locator("img").waitFor({state:"attached"});
++        const initial=await previewBytes();assert.deepEqual(initial,Array.from(replacementJpeg));
++        await page.route(url=>url.origin===origin&&url.pathname==="/rest/v1/products",async route=>{
++          if(hold&&route.request().method()==="GET"&&/-reauth-2$/.test(route.request().headers().authorization??"")){
++            renewedReads++;await gate;
++          }
++          return route.fallback();
++        });
++        await page.evaluate(async({origin,email,password})=>{
++          const key=Object.keys(localStorage).find(k=>/auth-token$/.test(k));
++          if(!key)throw Error("Missing synthetic owner session");
++          const old=JSON.parse(localStorage.getItem(key)),r=await fetch(origin+"/auth/v1/token?grant_type=password",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password})});
++          if(!r.ok)throw Error("Synthetic replacement credential refresh failed");const issued=await r.json();
++          if(issued.user.id!==old.user.id||issued.access_token===old.access_token)throw Error("Expected renewed same-owner session");
++          const next={...issued,expires_at:Math.floor(Date.now()/1000)+issued.expires_in};localStorage.setItem(key,JSON.stringify(next));
++          const channel=new BroadcastChannel(key);channel.postMessage({event:"TOKEN_REFRESHED",session:next});
++          await new Promise(r=>setTimeout(r,150));await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));channel.close();
++        },{origin,email:testerEmail,password:testerPassword});
++        try{
++          await page.getByRole("heading",{name:"Checking post access",exact:true}).waitFor();
++          assert.ok(renewedReads>0);
++          assert.equal(await titleField.count(),0);assert.equal(await frame.count(),0);
++          assert.equal(await page.getByRole("button",{name:"Save replacement photo",exact:true}).count(),0);
++          assert.deepEqual(replacementCounts,{uploads:0,requests:0,commits:0});
++        }finally{hold=false;release();}
++        await titleField.waitFor();await frame.waitFor();
++        assert.equal(await titleField.inputValue(),title);assert.deepEqual(await previewBytes(),initial);
++        assert.deepEqual(replacementCounts,{uploads:0,requests:0,commits:0});
++        await page.getByRole("button",{name:"Clear replacement selection",exact:true}).press("Enter");
++        await visibleText("Replacement selection cleared. The current photo is unchanged.").waitFor();
++        assert.equal(await frame.count(),0);assert.equal(await titleField.inputValue(),title);
++        assert.deepEqual(replacementCounts,{uploads:0,requests:0,commits:0});
++        assert.equal(photoFixture.ownerUrl,oldPhoto);assert.deepEqual(failures,[]);
++        console.log("Owner edit: pending access hides local replacement and text; exact local bytes and draft restored without Storage or RPC writes.");
++        return;
++      }
+     if(creatorContextEditMode){
+       await exerciseCreatorPostContextEdit({page,origin,photoBytes:fixtureAvatarPng,mode:creatorContextEditMode,state});assert.deepEqual(failures,[]);return;
+     }

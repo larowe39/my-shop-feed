@@ -22,29 +22,25 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Owner name confirmation and viewer Chromium
+          - group: Owner access error and missing Chromium
             engine: chromium
             mode: app
-            suites: "editKeepNameRetiredContact creatorPostContextEditReview"
-          - group: Owner name confirmation and tag viewer WebKit
+            suites: "editCredentialReadRetry editCredentialOwnerMissing"
+          - group: Owner access error and missing WebKit
             engine: webkit
             mode: app
-            suites: "webkitEditKeepNameRetiredContact webkitCreatorPostContextAttachViewer"
-          - group: Owner source save and detach Chromium
+            suites: "webkitEditCredentialReadRetry webkitEditCredentialOwnerMissing"
+          - group: Owner conflict and replacement Chromium
             engine: chromium
             mode: app
-            suites: "editKeepSourceRetiredContact editSaveRetiredContact creatorPostContextDetachViewer"
-          - group: Owner source save and detach WebKit
+            suites: "editCredentialConcurrentConflict mockReplacementCredentialDraft"
+          - group: Owner conflict and replacement WebKit
             engine: webkit
             mode: app
-            suites: "webkitEditKeepSourceRetiredContact webkitEditSaveRetiredContact webkitCreatorPostContextDetachViewer"
-          - group: Owner continuity and contact policies
+            suites: "webkitEditCredentialConcurrentConflict webkitMockReplacementCredentialDraft"
+          - group: Owner access recovery fixture policies
             engine: none
             mode: policy
-            suites: ""
-          - group: Paired native owner-edit receipt source maps
-            engine: none
-            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -53,11 +49,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 299 exact pinned synthetic source verifications
+      - name: Replay 300 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 36b6f294220f4e667bd2aa2b0e3b906f21b97184661f0a13c5d0c22ad3a55b01 --count 299
+          python3 bbt-ci/replay/replay.py --sha256 fb1ed51cd40dd8a6387cbd869139685d210d0d9ade95ff25e9449daf7658a555 --count 300
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"

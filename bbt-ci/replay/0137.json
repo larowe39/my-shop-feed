@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 300,
+    "name": "Verify Verify owner refresh retry conflict missing and replacement draft recovery",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/owner-edit-access-recovery\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"f821ee8d29089118ed6329dd8a865f6ad94da218\" and m[\"baseSource\"]==\"92499ba6259f9b5adb589c5e5385f198b0cd5a86\"\nassert m[\"baseOverlaySha256\"]==\"c7922a8ee6cafcada098f5f654fbce6fa5a0d19691e3fbd731e56cccbc379ec2\"\nassert len(m[\"files\"])==3 and sha(patch)==m[\"patchSha256\"]==\"d298d570c3881bb4114d239f0c18e538d66a0c689f9d47e6313cc2095cce1a4a\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact Verify owner refresh retry conflict missing and replacement draft recovery overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "da0e10c7bb2f132bfac079c344587f96dafa0b566a1978b3fed5d6ed04950a02"
+  }
+]
