@@ -22,18 +22,21 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Discover cross-tile retirement and actual holds Chromium
+          - group: Reviewed related and brand photo walls
             engine: chromium
-            mode: app
-          - group: Discover trusted touch and retained wall gestures WebKit
-            engine: webkit
-            mode: app
-          - group: Photo grid retirement policy
-            engine: none
-            mode: policy
-          - group: Paired native grid photo gesture source
-            engine: none
-            mode: native
+            suites: --suite reviewedRelatedPhotoWallGestures --suite reviewedBrandPhotoWallGestures
+          - group: Reviewed creator wall and category directory
+            engine: chromium
+            suites: --suite reviewedCreatorPhotoWallGestures --suite rootCategoryDirectoryGestures
+          - group: Reviewed category gesture gate on and off
+            engine: chromium
+            suites: --suite windowedReviewedCategoryGesturesOn --suite windowedReviewedCategoryGesturesOff
+          - group: Private history and detail credential continuity
+            engine: chromium
+            suites: --suite historyCollectionGesturesOn --suite detailPhotoGestureCredentialRotation
+          - group: Raw held contact in Discover and private collections
+            engine: chromium
+            suites: --suite touchDiscoverCollectionRawContact --suite cloudPrivateCollectionRawContact
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -50,41 +53,17 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --ignore-scripts --no-audit --no-fund
-      - name: Install pinned Playwright WebKit
-        timeout-minutes: 6
-        if: matrix.engine == 'webkit'
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          npx --no-install playwright-core install --with-deps webkit
       - name: Install pinned Playwright Chromium
         timeout-minutes: 6
         if: matrix.engine == 'chromium'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify retirement policy and TypeScript
-        if: matrix.mode == 'policy'
-        timeout-minutes: 10
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/photo-grid-tap.test.mjs scripts/test-feed-photo-tap-coordinator.mjs scripts/test-root-grid-contact.mjs scripts/test-native-collection-drag.mjs scripts/test-reviewed-collection-gesture.mjs
-          npx --no-install tsc --noEmit
-      - name: Verify exact paired native gestures
-        if: matrix.mode == 'native'
-        timeout-minutes: 12
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --public-photo-gestures-fixture components/ProductGrid.tsx lib/photoGridTap.ts
-      - name: Verify actual Discover cross-tile and trusted touch journeys
-        if: matrix.mode == 'app'
+      - name: Verify cross-surface creator photo gestures and exact private membership
         timeout-minutes: 15
         env:
-          ENGINE: ${{ matrix.engine }}
+          SUITES: ${{ matrix.suites }}
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-loopback-route-transport.mjs
-          if [ "$ENGINE" = webkit ]; then
-            timeout --kill-after=10s 780s node scripts/pilot-regressions.mjs --suite webkitDiscoverTrustedDoubleTap
-          else
-            timeout --kill-after=10s 780s node scripts/pilot-regressions.mjs --suite windowedDiscoverCrossTileRetirement --suite windowedDiscoverContactCredentialRotation --suite windowedDiscoverHeldSecondContact --suite windowedDiscoverCancelledTap
-          fi
+          timeout --kill-after=10s 780s node scripts/pilot-regressions.mjs $SUITES
