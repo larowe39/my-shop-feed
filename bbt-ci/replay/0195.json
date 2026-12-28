@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 358,
+    "name": "Verify Four exact manufacturer SmartLabel snack package codes and real unreadable raster",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/smartlabel-snack-barcodes\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"3b760543ccbcdbef6e2705f21c7b0189fee1f35b\" and m[\"baseSource\"]==\"7492faef7ae8a892bf016e82eb460be34490bd84\"\nassert m[\"baseOverlaySha256\"]==\"2e04c51155d9413aa36e75e2a75b8f76d600b0fb0c5190114feeb6b921c982a0\"\nassert len(m[\"files\"])==11 and sha(patch)==m[\"patchSha256\"]==\"059d48f7ae9da08af27f39904aed6644bfe6f8b0ebab2a7a8497870d2d027df9\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact Four exact manufacturer SmartLabel snack package codes and real unreadable raster overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "0dd42e62d789e5b595008769a73b97041a0585dc65180f3b97a7d79457920e99"
+  }
+]

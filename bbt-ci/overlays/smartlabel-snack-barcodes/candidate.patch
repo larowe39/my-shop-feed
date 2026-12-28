@@ -1,0 +1,339 @@
+diff --git a/catalog-data/food-drink/cheetos.json b/catalog-data/food-drink/cheetos.json
+index e1e09769..4d297a45 100644
+--- a/catalog-data/food-drink/cheetos.json
++++ b/catalog-data/food-drink/cheetos.json
+@@ -101,7 +101,24 @@
+         "lastVerifiedAt": "2026-12-23",
+         "market": "US"
+       },
+-      "variants": []
++      "variants": [
++        {
++          "slug": "8-oz",
++          "name": "8 oz · single bag",
++          "size": "8 oz",
++          "upc": "028400596688",
++          "attributes": {
++            "pack_count": 1,
++            "container": "bag",
++            "code_source": {
++              "type": "manufacturer_smartlabel",
++              "url": "https://smartlabel.pepsico.info/028400596688-0023-en-US/index.html",
++              "market": "US",
++              "lastVerifiedAt": "2026-12-28"
++            }
++          }
++        }
++      ]
+     }
+   ]
+ }
+diff --git a/catalog-data/food-drink/doritos.json b/catalog-data/food-drink/doritos.json
+index 5d8371c7..eebc5461 100644
+--- a/catalog-data/food-drink/doritos.json
++++ b/catalog-data/food-drink/doritos.json
+@@ -67,7 +67,24 @@
+         "lastVerifiedAt": "2026-12-23",
+         "market": "US"
+       },
+-      "variants": []
++      "variants": [
++        {
++          "slug": "9-25-oz",
++          "name": "9.25 oz · single bag",
++          "size": "9.25 oz",
++          "upc": "028400516310",
++          "attributes": {
++            "pack_count": 1,
++            "container": "bag",
++            "code_source": {
++              "type": "manufacturer_smartlabel",
++              "url": "https://smartlabel.pepsico.info/028400516310-0014-en-US/index.html",
++              "market": "US",
++              "lastVerifiedAt": "2026-12-28"
++            }
++          }
++        }
++      ]
+     },
+     {
+       "slug": "doritos-spicy-sweet-chili",
+@@ -84,7 +101,24 @@
+         "lastVerifiedAt": "2026-12-23",
+         "market": "US"
+       },
+-      "variants": []
++      "variants": [
++        {
++          "slug": "9-25-oz",
++          "name": "9.25 oz · single bag",
++          "size": "9.25 oz",
++          "upc": "028400516679",
++          "attributes": {
++            "pack_count": 1,
++            "container": "bag",
++            "code_source": {
++              "type": "manufacturer_smartlabel",
++              "url": "https://smartlabel.pepsico.info/028400516679-0010-en-US/index.html",
++              "market": "US",
++              "lastVerifiedAt": "2026-12-28"
++            }
++          }
++        }
++      ]
+     }
+   ]
+ }
+diff --git a/catalog-data/food-drink/lays.json b/catalog-data/food-drink/lays.json
+index 04afdca2..ef8ad278 100644
+--- a/catalog-data/food-drink/lays.json
++++ b/catalog-data/food-drink/lays.json
+@@ -101,7 +101,24 @@
+         "lastVerifiedAt": "2026-12-23",
+         "market": "US"
+       },
+-      "variants": []
++      "variants": [
++        {
++          "slug": "7-75-oz",
++          "name": "7.75 oz · single bag",
++          "size": "7.75 oz",
++          "upc": "028400759014",
++          "attributes": {
++            "pack_count": 1,
++            "container": "bag",
++            "code_source": {
++              "type": "manufacturer_smartlabel",
++              "url": "https://smartlabel.pepsico.info/028400759014-0001-en-US/index.html",
++              "market": "US",
++              "lastVerifiedAt": "2026-12-28"
++            }
++          }
++        }
++      ]
+     }
+   ]
+ }
+diff --git a/lib/uploadReviewedFoodBarcodeCatalog.json b/lib/uploadReviewedFoodBarcodeCatalog.json
+index 9c0a6b31..995207f9 100644
+--- a/lib/uploadReviewedFoodBarcodeCatalog.json
++++ b/lib/uploadReviewedFoodBarcodeCatalog.json
+@@ -167,12 +167,24 @@
+     "product": "lays-sour-cream-onion",
+     "packageName": "7.75 oz · single bag"
+   },
++  {
++    "code": "00028400516310",
++    "brand": "doritos",
++    "product": "doritos-cool-ranch",
++    "packageName": "9.25 oz · single bag"
++  },
+   {
+     "code": "00028400516464",
+     "brand": "doritos",
+     "product": "doritos-nacho-cheese",
+     "packageName": "9.25 oz · single bag"
+   },
++  {
++    "code": "00028400516679",
++    "brand": "doritos",
++    "product": "doritos-spicy-sweet-chili",
++    "packageName": "9.25 oz · single bag"
++  },
+   {
+     "code": "00028400589864",
+     "brand": "cheetos",
+@@ -185,6 +197,18 @@
+     "product": "cheetos-crunchy-flamin-hot",
+     "packageName": "8.5 oz · single bag"
+   },
++  {
++    "code": "00028400596688",
++    "brand": "cheetos",
++    "product": "cheetos-puffs-cheese",
++    "packageName": "8 oz · single bag"
++  },
++  {
++    "code": "00028400759014",
++    "brand": "lays",
++    "product": "lays-all-dressed",
++    "packageName": "7.75 oz · single bag"
++  },
+   {
+     "code": "00036632072627",
+     "brand": "stok",
+diff --git a/scripts/fixtures/web-variant-barcode.mjs b/scripts/fixtures/web-variant-barcode.mjs
+index 485ebdc6..4a4b8f8a 100644
+--- a/scripts/fixtures/web-variant-barcode.mjs
++++ b/scripts/fixtures/web-variant-barcode.mjs
+@@ -9,7 +9,7 @@ import {catalogTradeItemForms} from "../../lib/catalogTradeItemCode.ts";
+ export async function exerciseVariantWebBarcode({page,origin,testerEmail,testerPassword,mode,creatorId,publishedId,avatar,state}){
+  const localMode=mode.startsWith("variant-local"),expanded=mode==="variant-local-expanded",sports=mode.startsWith("variant-local-sports"),water=mode.startsWith("variant-local-water"),coffee=mode.startsWith("variant-local-coffee"),stok=mode==="variant-local-stok",snack=mode.startsWith("variant-local-snack"),edition=mode.startsWith("variant-local-edition"),fever=mode.startsWith("variant-local-fever-tree");
+  const manifest=JSON.parse(await readFile(new URL("../../catalog-data/food-drink/"+(fever?"fever-tree":edition?"red-bull":snack?"doritos":coffee?"starbucks":stok?"stok":water?"liquid-death":sports?"gatorade":expanded?"pepsi":localMode?"coca-cola":"red-bull")+".json",import.meta.url),"utf8"));
+- const item=manifest.products.find(p=>p.slug===(fever?"fever-tree-premium-club-soda":edition?"red-bull-sea-blue-edition-sugarfree":snack?"doritos-nacho-cheese":coffee?"starbucks-frappuccino-mocha":stok?"stok-unsweet":water?"liquid-death-mountain-water-sparkling":sports?"gatorade-zero-glacier-freeze":expanded?"pepsi-zero-sugar-wild-cherry":localMode?"coca-cola-original":"red-bull-energy-drink")),sku=item.variants.find(v=>v.slug===(fever?(mode.endsWith("-off")?"8-pack-150-ml-cans":"4-pack-200-ml-bottles"):edition?"12-fl-oz":snack?"9-25-oz":coffee?"13-7-fl-oz-bottle":stok?"48-fl-oz-bottle":water?"19-2-fl-oz-can":localMode?"20-fl-oz-bottle":"12-fl-oz"));
++ const item=manifest.products.find(p=>p.slug===(fever?"fever-tree-premium-club-soda":edition?"red-bull-sea-blue-edition-sugarfree":snack?(mode.includes("smartlabel")?"doritos-cool-ranch":"doritos-nacho-cheese"):coffee?"starbucks-frappuccino-mocha":stok?"stok-unsweet":water?"liquid-death-mountain-water-sparkling":sports?"gatorade-zero-glacier-freeze":expanded?"pepsi-zero-sugar-wild-cherry":localMode?"coca-cola-original":"red-bull-energy-drink")),sku=item.variants.find(v=>v.slug===(fever?(mode.endsWith("-off")?"8-pack-150-ml-cans":"4-pack-200-ml-bottles"):edition?"12-fl-oz":snack?"9-25-oz":coffee?"13-7-fl-oz-bottle":stok?"48-fl-oz-bottle":water?"19-2-fl-oz-can":localMode?"20-fl-oz-bottle":"12-fl-oz"));
+  assert.equal(sku.attributes.pack_count,fever?(mode.endsWith("-off")?8:4):1);assert.ok(sku.upc);
+  const id=n=>"9f000000-0000-4000-8000-"+String(n).padStart(12,"0");
+  const brand={id:id(1),slug:manifest.brand.slug,name:manifest.brand.name};
+@@ -85,7 +85,7 @@ export async function exerciseVariantWebBarcode({page,origin,testerEmail,testerP
+  if(localMode){
+   await text("One catalog match found. Review it before adding it.").waitFor();
+   phase="missing";await scan.press("Enter");
+-  if(["variant-local-off","variant-local-sports-off","variant-local-water-off","variant-local-coffee-off","variant-local-snack-off","variant-local-edition-off","variant-local-fever-tree-off"].includes(mode)){await text("No exact product match came back. Choose a brand to check more product codes, or skip product details.").waitFor();assert.equal(await use.count(),0);await noWrites();return;}
++  if(["variant-local-off","variant-local-sports-off","variant-local-water-off","variant-local-coffee-off","variant-local-snack-off","variant-local-snack-smartlabel-off","variant-local-edition-off","variant-local-fever-tree-off"].includes(mode)){await text("No exact product match came back. Choose a brand to check more product codes, or skip product details.").waitFor();assert.equal(await use.count(),0);await noWrites();return;}
+   await text("Reviewed local package found. No catalog link will be added. Review it before adding it.").waitFor();
+   assert.deepEqual([directReads,variantReads],[10,10]);await noWrites();await use.press("Enter");
+   await text("Food & Drink · Filled from the product").waitFor();
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index a8206ea5..50c8e59a 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -166,6 +166,8 @@ const baseSuites = Object.freeze({
+   reviewedWaterCoffeeSourcePublish:{PENCHANT_SMOKE_REVIEWED_DRINK_LABELS:"water-coffee-source-on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"food",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedWaterCoffeeSourceDisabled:{PENCHANT_SMOKE_REVIEWED_DRINK_LABELS:"water-coffee-source-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"food-off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedWaterCoffeeLabelsOff:{PENCHANT_SMOKE_REVIEWED_DRINK_LABELS:"water-coffee-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  realWebSmartLabelSnackBarcode:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-local-snack-smartlabel",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  realWebSmartLabelSnackBarcodeOff:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-local-snack-smartlabel-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebReviewedSnackBarcode:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-local-snack",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebReviewedSnackBarcodeOff:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-local-snack-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebReviewedCoffeeBarcode:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-local-coffee",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/report-local-recognition-scope.mjs b/scripts/report-local-recognition-scope.mjs
+index 87712812..dab9e72e 100644
+--- a/scripts/report-local-recognition-scope.mjs
++++ b/scripts/report-local-recognition-scope.mjs
+@@ -79,7 +79,7 @@ export function localRecognitionScope({catalog,ordinaryBrands,ordinaryProducts,f
+   totals:{checkedInBrands:fullBrands.size,checkedInParents:fullProducts.size,ordinaryTypedBrands:ordinaryBrandMap.size,ordinaryTypedParents:ordinary.size,optInFoodDrinkBrands:foodBrandMap.size,optInFoodDrinkParents:foodRows.size,reviewedNameHintRows:hintMap.size,nameHintsMatchingExistingBrandName:coinciding,additionalNameOnlyHints:hintMap.size-coinciding,reviewedManufacturerModelRoster:rosterMap.size,markedDisplayManualPolicy:marked.size,monitorPolicyParents:markedCounts[0],televisionPolicyParents:markedCounts[1],distinctModelRosterOrMarkedDisplayParents:new Set([...rosterMap.keys(),...marked]).size,directCodeParents:barcode.directCodeProducts,variantOnlyCodeParents:barcode.variantOnlyProducts,noSupportedCodeParents:barcode.noSupportedCodes,uniqueDirectCodeParentCandidates:barcode.globallySuggestible,uniqueCodeParentCandidatesWithVariants:barcode.globallySuggestibleWithVariantIndexes,optionalReferenceRows:referenceMap.size},
+   byCategory:[...categories.values()].sort((a,b)=>a.category.localeCompare(b.category)),
+   physicalDeviceVerified:false,liveCatalogVerified:false,automaticIdentityVerified:false,providerRecognitionVerified:false,merchantTrafficVerified:false,deploymentAuthorized:false,
+-  scope:"Checked-in local metadata and exact synthetic marked-display policy only. Barcode candidates require a matching supported code and correct scope; model rosters are manual-review eligibility, not measured OCR. Name hints are maker-only. Optional pages are independent. Counts overlap and must not be added into an accuracy rate. Food & Drink is separately opt-in. No live catalog, physical phone, actual photos, trained model, automatic recognition or provider cost claim."
++  scope:"Checked-in local metadata and exact synthetic marked-display policy only. Barcode candidates require a matching supported code and correct scope; model rosters are manual-review eligibility, not measured OCR. Name hints are maker-only. Other independently reviewed printed name, packaging, specialized model and visual reference paths are not enumerated. Optional pages are independent. Counts overlap and must not be added into an accuracy rate. Food & Drink is separately opt-in. No live catalog, physical phone, actual photos, trained model, automatic recognition or provider cost claim."
+  };
+ }
+ export function repositoryLocalRecognitionScope(){
+diff --git a/scripts/sync-reviewed-food-barcode-starter.mjs b/scripts/sync-reviewed-food-barcode-starter.mjs
+index a2f4a84c..4d95da97 100644
+--- a/scripts/sync-reviewed-food-barcode-starter.mjs
++++ b/scripts/sync-reviewed-food-barcode-starter.mjs
+@@ -6,6 +6,34 @@ import {catalogTradeItemForms} from "../lib/catalogTradeItemCode.ts";
+ const brands=["celsius","cheetos","coca-cola","diet-coke","doritos","dr-pepper","fever-tree","gatorade","lacroix","lays","liquid-death","monster-energy","pepsi","powerade","pringles","red-bull","sprite","starbucks","stok"];
+ const source=name=>new URL("../catalog-data/food-drink/"+name+".json",import.meta.url);
+ const target=new URL("../lib/uploadReviewedFoodBarcodeCatalog.json",import.meta.url);
++// Reviewed primary maker SmartLabel rows: displayed UPC, exact single-bag
++// net weight and product title; never infer a package from a URL alone.
++const reviewedSmartLabelPackages=Object.freeze({
++ "cheetos-puffs-cheese": [
++  "cheetos",
++  "8 oz",
++  "028400596688",
++  "https://smartlabel.pepsico.info/028400596688-0023-en-US/index.html"
++ ],
++ "doritos-cool-ranch": [
++  "doritos",
++  "9.25 oz",
++  "028400516310",
++  "https://smartlabel.pepsico.info/028400516310-0014-en-US/index.html"
++ ],
++ "doritos-spicy-sweet-chili": [
++  "doritos",
++  "9.25 oz",
++  "028400516679",
++  "https://smartlabel.pepsico.info/028400516679-0010-en-US/index.html"
++ ],
++ "lays-all-dressed": [
++  "lays",
++  "7.75 oz",
++  "028400759014",
++  "https://smartlabel.pepsico.info/028400759014-0001-en-US/index.html"
++ ]
++});
+ export function generateReviewedFoodBarcodeStarter(){
+  const rows=[],seen=new Set();
+  for(const name of brands){
+@@ -14,8 +42,10 @@ export function generateReviewedFoodBarcodeStarter(){
+   for(const p of manifest.products)for(const v of p.variants??[]){
+    if(!v.upc&&!v.gtin)continue;
+    const evidence=v.attributes?.code_source;
+-   if(p.upc||p.gtin||v.gtin||typeof v.upc!=="string"||evidence?.type!=="retailer_product_specification"||evidence.market!=="US"||
+-      !/^https:\/\/www\.target\.com\/p\/-\/A-\d+$/.test(evidence.url)||!/^\d{4}-\d{2}-\d{2}$/.test(evidence.lastVerifiedAt)||
++   const smart=reviewedSmartLabelPackages[p.slug];
++   const reviewedSource=evidence?.type==="retailer_product_specification"&&/^https:\/\/www\.target\.com\/p\/-\/A-\d+$/.test(evidence.url)||
++    evidence?.type==="manufacturer_smartlabel"&&smart&&smart[0]===name&&smart[1]===v.size&&smart[2]===v.upc&&smart[3]===evidence.url&&v.name===v.size+" · single bag"&&v.attributes.pack_count===1&&v.attributes.container==="bag";
++   if(p.upc||p.gtin||v.gtin||typeof v.upc!=="string"||!reviewedSource||evidence.market!=="US"||!/^\d{4}-\d{2}-\d{2}$/.test(evidence.lastVerifiedAt)||
+       typeof v.name!=="string"||!v.name.trim()||v.name.length>160||!Number.isInteger(v.attributes.pack_count)||v.attributes.pack_count<1||
+       !/^[a-z0-9-]+$/.test(p.slug))throw Error("Unreviewed or malformed package");
+    const code=catalogTradeItemForms(v.upc).find(x=>x.length===14);
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index c41bea11..1d9016fd 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -903,10 +903,10 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(["local-page-static-offline-match","local-page-static-crop-offline-match"].includes(process.env.PENCHANT_SMOKE_VISUAL_REVIEW)?{EXPO_PUBLIC_PENCHANT_SYNTHETIC_OFFLINE_REFERENCE_SNAPSHOT:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_VISUAL_REVIEW?.startsWith("local-web-")?{EXPO_PUBLIC_PENCHANT_SYNTHETIC_WEB_FALLBACK:"1"}:{}),
+       ...(["local-classical-ambiguous","local-ambiguous","local-web-ambiguous","local-detail-ambiguous","local-shard-ambiguous","local-page-ambiguous"].includes(process.env.PENCHANT_SMOKE_VISUAL_REVIEW)?{EXPO_PUBLIC_PENCHANT_LOCAL_VISUAL_REFERENCE_AMBIGUOUS:"1"}:{}),
+-      ...(["on","fallback","variant","variant-off","variant-file","variant-local","variant-local-off","variant-local-auto","variant-local-expanded","variant-local-expanded-auto","variant-local-sports","variant-local-sports-off","variant-local-sports-auto","variant-local-water","variant-local-water-off","variant-local-water-auto","variant-local-coffee","variant-local-coffee-off","variant-local-coffee-auto","variant-local-stok","variant-local-snack","variant-local-snack-off","variant-local-fever-tree","variant-local-fever-tree-off","variant-local-edition","variant-local-edition-off","variant-local-edge-auto","variant-workshop","variant-workshop-off","variant-electronics","variant-electronics-off","variant-personal-care","variant-personal-care-off","variant-outdoor-drinkware","variant-outdoor-drinkware-off","variant-home-drinkware","variant-home-drinkware-off","ordered","ordered-off"].includes(webRetailBarcodeMode)||process.env.PENCHANT_SMOKE_REAL_SCAN_MANUAL_NAME==="1"||process.env.PENCHANT_SMOKE_REVIEWED_STARTER_LABEL==="1"?{EXPO_PUBLIC_PENCHANT_LOCAL_WEB_RETAIL_BARCODE:"1"}:{}),
+-      ...(["variant","variant-file","variant-local","variant-local-off","variant-local-auto","variant-local-expanded","variant-local-expanded-auto","variant-local-sports","variant-local-sports-off","variant-local-sports-auto","variant-local-water","variant-local-water-off","variant-local-water-auto","variant-local-coffee","variant-local-coffee-off","variant-local-coffee-auto","variant-local-stok","variant-local-snack","variant-local-snack-off","variant-local-fever-tree","variant-local-fever-tree-off","variant-local-edition","variant-local-edition-off","variant-local-edge-auto","variant-workshop","variant-workshop-off","variant-electronics","variant-electronics-off","variant-personal-care","variant-personal-care-off","variant-outdoor-drinkware","variant-outdoor-drinkware-off","variant-home-drinkware","variant-home-drinkware-off","ordered","ordered-off"].includes(webRetailBarcodeMode)?{EXPO_PUBLIC_PENCHANT_INDEXED_VARIANT_BARCODE:"1",EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY:"1"}:webRetailBarcodeMode==="variant-off"?{EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY:"1"}:{}),
++      ...(["on","fallback","variant","variant-off","variant-file","variant-local","variant-local-off","variant-local-auto","variant-local-expanded","variant-local-expanded-auto","variant-local-sports","variant-local-sports-off","variant-local-sports-auto","variant-local-water","variant-local-water-off","variant-local-water-auto","variant-local-coffee","variant-local-coffee-off","variant-local-coffee-auto","variant-local-stok","variant-local-snack","variant-local-snack-off","variant-local-snack-smartlabel","variant-local-snack-smartlabel-off","variant-local-fever-tree","variant-local-fever-tree-off","variant-local-edition","variant-local-edition-off","variant-local-edge-auto","variant-workshop","variant-workshop-off","variant-electronics","variant-electronics-off","variant-personal-care","variant-personal-care-off","variant-outdoor-drinkware","variant-outdoor-drinkware-off","variant-home-drinkware","variant-home-drinkware-off","ordered","ordered-off"].includes(webRetailBarcodeMode)||process.env.PENCHANT_SMOKE_REAL_SCAN_MANUAL_NAME==="1"||process.env.PENCHANT_SMOKE_REVIEWED_STARTER_LABEL==="1"?{EXPO_PUBLIC_PENCHANT_LOCAL_WEB_RETAIL_BARCODE:"1"}:{}),
++      ...(["variant","variant-file","variant-local","variant-local-off","variant-local-auto","variant-local-expanded","variant-local-expanded-auto","variant-local-sports","variant-local-sports-off","variant-local-sports-auto","variant-local-water","variant-local-water-off","variant-local-water-auto","variant-local-coffee","variant-local-coffee-off","variant-local-coffee-auto","variant-local-stok","variant-local-snack","variant-local-snack-off","variant-local-snack-smartlabel","variant-local-snack-smartlabel-off","variant-local-fever-tree","variant-local-fever-tree-off","variant-local-edition","variant-local-edition-off","variant-local-edge-auto","variant-workshop","variant-workshop-off","variant-electronics","variant-electronics-off","variant-personal-care","variant-personal-care-off","variant-outdoor-drinkware","variant-outdoor-drinkware-off","variant-home-drinkware","variant-home-drinkware-off","ordered","ordered-off"].includes(webRetailBarcodeMode)?{EXPO_PUBLIC_PENCHANT_INDEXED_VARIANT_BARCODE:"1",EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY:"1"}:webRetailBarcodeMode==="variant-off"?{EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY:"1"}:{}),
+       ...((["on","copy","stalled"].includes(webPickedFileMode)||webRetailBarcodeMode==="variant-file"||process.env.PENCHANT_SMOKE_STAGE_FILE_FIRST==="1")?{EXPO_PUBLIC_PENCHANT_WEB_PICKED_FILE_UPLOAD:"1"}:{}),
+-      ...(["variant-local","variant-local-auto","variant-local-expanded","variant-local-expanded-auto","variant-local-sports","variant-local-sports-auto","variant-local-water","variant-local-water-auto","variant-local-coffee","variant-local-coffee-auto","variant-local-stok","variant-local-snack","variant-local-fever-tree","variant-local-edition","variant-local-edge-auto"].includes(webRetailBarcodeMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_REVIEWED_FOOD_BARCODE:"1"}:{}),
++      ...(["variant-local","variant-local-auto","variant-local-expanded","variant-local-expanded-auto","variant-local-sports","variant-local-sports-auto","variant-local-water","variant-local-water-auto","variant-local-coffee","variant-local-coffee-auto","variant-local-stok","variant-local-snack","variant-local-snack-smartlabel","variant-local-fever-tree","variant-local-edition","variant-local-edge-auto"].includes(webRetailBarcodeMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_REVIEWED_FOOD_BARCODE:"1"}:{}),
+       ...(webRetailBarcodeMode==="variant-workshop"?{EXPO_PUBLIC_PENCHANT_LOCAL_REVIEWED_WORKSHOP_BARCODE:"1"}:{}),
+       ...(webRetailBarcodeMode==="variant-electronics"?{EXPO_PUBLIC_PENCHANT_LOCAL_REVIEWED_ELECTRONICS_BARCODE:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_TYPED_BARCODE==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_TYPED_BARCODE_REVIEW:"1"}:{}),
+@@ -4025,7 +4025,7 @@ test(discoveryPhotoRecovery
+       completeCreatorEndpoint("riding-gear-"+ridingGearMode);assert.deepEqual(failures,[]);return;
+     }
+     if(webRetailBarcodeMode){
+-      assert.ok(["on","off","fallback","variant","variant-off","variant-file","variant-local","variant-local-off","variant-local-auto","variant-local-expanded","variant-local-expanded-auto","variant-local-sports","variant-local-sports-off","variant-local-sports-auto","variant-local-water","variant-local-water-off","variant-local-water-auto","variant-local-coffee","variant-local-coffee-off","variant-local-coffee-auto","variant-local-stok","variant-local-snack","variant-local-snack-off","variant-local-fever-tree","variant-local-fever-tree-off","variant-local-edition","variant-local-edition-off","variant-local-edge-auto","variant-workshop","variant-workshop-off","variant-electronics","variant-electronics-off","variant-personal-care","variant-personal-care-off","variant-outdoor-drinkware","variant-outdoor-drinkware-off","variant-home-drinkware","variant-home-drinkware-off","ordered","ordered-off"].includes(webRetailBarcodeMode));
++      assert.ok(["on","off","fallback","variant","variant-off","variant-file","variant-local","variant-local-off","variant-local-auto","variant-local-expanded","variant-local-expanded-auto","variant-local-sports","variant-local-sports-off","variant-local-sports-auto","variant-local-water","variant-local-water-off","variant-local-water-auto","variant-local-coffee","variant-local-coffee-off","variant-local-coffee-auto","variant-local-stok","variant-local-snack","variant-local-snack-off","variant-local-snack-smartlabel","variant-local-snack-smartlabel-off","variant-local-fever-tree","variant-local-fever-tree-off","variant-local-edition","variant-local-edition-off","variant-local-edge-auto","variant-workshop","variant-workshop-off","variant-electronics","variant-electronics-off","variant-personal-care","variant-personal-care-off","variant-outdoor-drinkware","variant-outdoor-drinkware-off","variant-home-drinkware","variant-home-drinkware-off","ordered","ordered-off"].includes(webRetailBarcodeMode));
+       const args={page,origin,testerEmail,testerPassword,mode:webRetailBarcodeMode,creatorId:commerceCreatorId,publishedId:publishedSellerListingId,avatar:fixtureAvatarPng,state,buyerEmail:commerceBuyerEmail,buyerId:commerceBuyerId};
+       if(webRetailBarcodeMode.startsWith("ordered")){const {exerciseOrderedWebRecognition}=await import("./fixtures/web-ordered-recognition.mjs");await exerciseOrderedWebRecognition(args);}
+       else if(webRetailBarcodeMode==="variant-local-edge-auto"){const {exerciseEdgeBarcodeAmbiguity}=await import("./fixtures/web-edge-barcode-ambiguity.mjs");await exerciseEdgeBarcodeAmbiguity(args);}
+@@ -23146,7 +23146,8 @@ test(discoveryPhotoRecovery
+         if (captionAfterUnreadableBarcode) {
+           const [chooser] = await Promise.all([page.waitForEvent("filechooser"),
+             page.getByRole("button", {name:"Photo Library", exact:true}).click()]);
+-          await chooser.setFiles({ name:"fixture-no-code.png", mimeType:"image/png", buffer:fixtureAvatarPng });
++          const noCodeImage=barcodeRecognitionDiagnosticMode?Buffer.from(await page.evaluate(()=>{const c=document.createElement("canvas");c.width=800;c.height=480;const x=c.getContext("2d");x.fillStyle="white";x.fillRect(0,0,800,480);x.fillStyle="#607080";x.beginPath();x.arc(400,240,120,0,Math.PI*2);x.fill();return c.toDataURL("image/png").split(",")[1];}),"base64"):fixtureAvatarPng;
++          await chooser.setFiles({ name:"fixture-no-code.png", mimeType:"image/png", buffer:noCodeImage });
+           await visibleText("Photo Ready").waitFor();
+           const report = page.getByRole("button", {name:"Report a barcode problem privately",exact:true});
+           assert.equal(await report.count(), 0);
+diff --git a/scripts/test-report-local-recognition-scope.mjs b/scripts/test-report-local-recognition-scope.mjs
+index 4a5bf1ee..548035f7 100644
+--- a/scripts/test-report-local-recognition-scope.mjs
++++ b/scripts/test-report-local-recognition-scope.mjs
+@@ -4,7 +4,7 @@ import {localRecognitionScope,repositoryLocalRecognitionScope} from "./report-lo
+ 
+ test("catalog coverage distinguishes ordinary and food opt-in, name hints and independent exact model/code/reference evidence",()=>{
+  const r=repositoryLocalRecognitionScope(),t=r.totals;
+- assert.deepEqual(t,{checkedInBrands:281,checkedInParents:1791,ordinaryTypedBrands:262,ordinaryTypedParents:1710,optInFoodDrinkBrands:19,optInFoodDrinkParents:81,reviewedNameHintRows:145,nameHintsMatchingExistingBrandName:43,additionalNameOnlyHints:102,reviewedManufacturerModelRoster:135,markedDisplayManualPolicy:11,monitorPolicyParents:6,televisionPolicyParents:5,distinctModelRosterOrMarkedDisplayParents:146,directCodeParents:30,variantOnlyCodeParents:99,noSupportedCodeParents:1662,uniqueDirectCodeParentCandidates:30,uniqueCodeParentCandidatesWithVariants:129,optionalReferenceRows:567});
++ assert.deepEqual(t,{checkedInBrands:281,checkedInParents:1791,ordinaryTypedBrands:262,ordinaryTypedParents:1710,optInFoodDrinkBrands:19,optInFoodDrinkParents:81,reviewedNameHintRows:145,nameHintsMatchingExistingBrandName:43,additionalNameOnlyHints:102,reviewedManufacturerModelRoster:135,markedDisplayManualPolicy:11,monitorPolicyParents:6,televisionPolicyParents:5,distinctModelRosterOrMarkedDisplayParents:146,directCodeParents:30,variantOnlyCodeParents:103,noSupportedCodeParents:1658,uniqueDirectCodeParentCandidates:30,uniqueCodeParentCandidatesWithVariants:133,optionalReferenceRows:567});
+  const food=r.byCategory.find(c=>c.category==="food-drink");
+  assert.equal(food.ordinaryTypedParents,0);assert.equal(food.optInFoodDrinkParents,81);
+  for(const f of ["checkedInParents","ordinaryTypedParents","optInFoodDrinkParents","reviewedManufacturerModelRoster","markedDisplayManualPolicy","directCodeParents","variantOnlyCodeParents","noSupportedCodeParents","optionalReferenceRows"])assert.equal(r.byCategory.reduce((n,c)=>n+c[f],0),t[f],f);
+diff --git a/scripts/test-reviewed-local-food-barcode.mjs b/scripts/test-reviewed-local-food-barcode.mjs
+index 01c429c8..ddef0949 100644
+--- a/scripts/test-reviewed-local-food-barcode.mjs
++++ b/scripts/test-reviewed-local-food-barcode.mjs
+@@ -8,7 +8,7 @@ import {photoSuggestionAnnouncement} from "../lib/photoSuggestionAnnouncement.ts
+ const rows=JSON.parse(readFileSync(new URL("../lib/uploadReviewedFoodBarcodeCatalog.json",import.meta.url),"utf8"));
+ const ready={enabled:true,allFourRead:true,liveState:"missing"};
+ test("all generated exact package identifiers produce only reviewed unlinked starter fields",()=>{
+- assert.deepEqual(rows,generateReviewedFoodBarcodeStarter());assert.equal(rows.length,131);
++ assert.deepEqual(rows,generateReviewedFoodBarcodeStarter());assert.equal(rows.length,135);
+  for(const row of rows){
+   const match=reviewedFoodBarcodeFallback({...ready,code:row.code});
+   assert.equal(match.state,"local-review");assert.equal(match.brand.id,null);assert.equal(match.product.id,null);
+@@ -57,3 +57,11 @@ test("Fever-Tree package codes distinguish exact reviewed multipacks without gue
+   assert.equal(reviewedFoodBarcodeFallback({...ready,code:code.slice(0,-1)}),null);
+  }
+ });
++
++test("four exact maker SmartLabel snack packages are unlinked manual-only; UPC and net weight preserved",()=>{
++ const expected={"028400596688": ["cheetos-puffs-cheese", "8 oz \u00b7 single bag"], "028400516310": ["doritos-cool-ranch", "9.25 oz \u00b7 single bag"], "028400516679": ["doritos-spicy-sweet-chili", "9.25 oz \u00b7 single bag"], "028400759014": ["lays-all-dressed", "7.75 oz \u00b7 single bag"]};
++ for(const [code,[product,packageName]] of Object.entries(expected)){
++  const pick=reviewedFoodBarcodeFallback({...ready,code});assert.equal(pick?.product.key,product);assert.equal(pick?.packageName,packageName);assert.equal(pick?.product.id,null);assert.equal(pick?.product.barcodeVariant,undefined);
++  for(const liveState of ["match","ambiguous","partial","unavailable"])assert.equal(reviewedFoodBarcodeFallback({...ready,code,liveState}),null);
++ }
++});

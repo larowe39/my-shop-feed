@@ -22,45 +22,21 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: markedModelLedgerContact
-            engine: chromium
-            mode: app
-            suites: "markedModelLedgerContact"
-          - group: webkitMarkedModelLedgerContact
-            engine: webkit
-            mode: app
-            suites: "webkitMarkedModelLedgerContact"
-          - group: studioLocalRecognitionDiagnosticLedgerOn
-            engine: chromium
-            mode: app
-            suites: "studioLocalRecognitionDiagnosticLedgerOn"
           - group: studioBarcodeRecognitionDiagnosticLedger
             engine: chromium
             mode: app
             suites: "studioBarcodeRecognitionDiagnosticLedger"
-          - group: typedBarcodeLedgerOn
+          - group: realWebSmartLabelSnackBarcode
             engine: chromium
             mode: app
-            suites: "typedBarcodeLedgerOn"
-          - group: levisCareLabelLedgerOn
+            suites: "realWebSmartLabelSnackBarcode"
+          - group: realWebSmartLabelSnackBarcodeOff
             engine: chromium
             mode: app
-            suites: "levisCareLabelLedgerOn"
-          - group: weakMakerLedgerOn
-            engine: chromium
-            mode: app
-            suites: "weakMakerLedgerOn"
-          - group: webkitParityWeakMakerLedgerOn
-            engine: webkit
-            mode: app
-            suites: "webkitParityWeakMakerLedgerOn"
-          - group: Reader receipt contact and privacy boundary policies
+            suites: "realWebSmartLabelSnackBarcodeOff"
+          - group: Exact SmartLabel package and barcode privacy policies
             engine: none
             mode: policy
-            suites: ""
-          - group: Paired native recognition contact and Ledger source scope
-            engine: none
-            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -69,11 +45,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 357 exact pinned synthetic source verifications
+      - name: Replay 358 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 282e3c61b95349bc09fe36197103c45bfe63f4d6db499a11a8636a1f88c422ea --count 357
+          python3 bbt-ci/replay/replay.py --sha256 de959b909ba6ae25dc55024d4d06cd0645df78ef27c143c865088c36bad4295d --count 358
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -90,12 +66,13 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify reader receipt contact and privacy boundary policies
+      - name: Verify exact SmartLabel package and barcode privacy policies
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm run catalog:test
-          node --test scripts/test-report-local-recognition-scope.mjs scripts/test-audit-photo-barcode-coverage.mjs scripts/test-official-reference-coverage.mjs scripts/test-optional-catalog-choice-contact.mjs scripts/test-recognition-diagnostic-ledger.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-recognition-ledger-metadata-review.mjs scripts/test-unconfirmed-marked-model-guidance.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs scripts/test-native-pilot-receipt.mjs
+          node scripts/sync-reviewed-food-barcode-starter.mjs --check
+          node --test scripts/test-reviewed-local-food-barcode.mjs scripts/test-native-reviewed-food-barcode-policy.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-audit-photo-barcode-coverage.mjs scripts/test-official-reference-coverage.mjs scripts/test-optional-catalog-choice-contact.mjs scripts/test-recognition-diagnostic-ledger.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-recognition-ledger-metadata-review.mjs scripts/test-unconfirmed-marked-model-guidance.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs scripts/test-native-pilot-receipt.mjs
           EXPO_PUBLIC_PENCHANT_LOCAL_MARKED_MODEL_GUIDANCE=1 EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=1 node --test scripts/test-unconfirmed-marked-model-guidance.mjs scripts/test-recognition-diagnostic-ledger.mjs
           npx --no-install tsc --noEmit
       - name: Verify printed and typed creator to viewer on actual app
