@@ -1,0 +1,48 @@
+{
+  "sourceCommit": "3149bab845ae385f0d830b9a72221f398abdc926",
+  "baseSource": "b8811648283fc3f240867d70953cc912f38ce675",
+  "baseOverlaySha256": "791c70e9df30f7bd3133644d81a75d82d12357db9a31a94e166110ad9998d998",
+  "patchSha256": "92c26031663e28718cf6e0f49494374e7a670d5fdcd51f2001d2c206cdcbaf98",
+  "files": [
+    {
+      "path": "catalog-data/automotive/wera.json",
+      "beforeSha256": null,
+      "afterSha256": "308efc5bd75303ce7fcae88ec5d1537436091549176229dca92da5fdb57a0313"
+    },
+    {
+      "path": "docs/reviewed-wera-ratchet-sets.md",
+      "beforeSha256": null,
+      "afterSha256": "e43ad836ec8c6932779d993e616490a7818d38ab1a54c2cf05e59631729067af"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "d6f0d746697c34cea6e35fd38990ee182e201506ca854427507b94f003d95b76",
+      "afterSha256": "6e240c0bd89ab78be4286ff90451b478f71dc9e844682933feebc6b3f85f680f"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "2101d53a6d2c381019c8ba51e3c8cffe8c27901e7d204df00f6decad69bd95f2",
+      "afterSha256": "0723e1cf56110a6b89a59deb8fc7a2e3a791856e5f20eb29410460b34878ec0f"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "7afea84e81f344bfe516f9dd8457067301d485fde975b1c6f62775f2b55deab7",
+      "afterSha256": "233a3ffc8c9bae320e223da3fcb0c3e9b3e8cbc9af70915ab45ef38d646dddbe"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "fc3d2ea6c434ea4c8498708bd5fdf57acdecae96635ee60a9b816ba509ca9425",
+      "afterSha256": "a65ebe58ceffde9add65760a657430ad747e5670f769a76d0ce656be204cfd82"
+    },
+    {
+      "path": "scripts/test-reviewed-fashion-source-facets.mjs",
+      "beforeSha256": "38bcf3597b46b3c33b6880fac699dc1e4160f3c3107d9d8cb33dd1efd0ce9589",
+      "afterSha256": "53ae1522190f7288c636a0b3cebc341122105a59f7b911b79b08a9cb1eb69c7f"
+    },
+    {
+      "path": "scripts/test-reviewed-wera-ratchet-sets.mjs",
+      "beforeSha256": null,
+      "afterSha256": "2952a37a38a25d668a922e03231d7cef04261df49f9ed7a8b07e952b46da4781"
+    }
+  ]
+}

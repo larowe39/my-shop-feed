@@ -1,0 +1,314 @@
+diff --git a/catalog-data/automotive/wera.json b/catalog-data/automotive/wera.json
+new file mode 100644
+index 0000000..3ec8d51
+--- /dev/null
++++ b/catalog-data/automotive/wera.json
+@@ -0,0 +1,137 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "automotive",
++  "brand": {
++    "slug": "wera",
++    "name": "Wera",
++    "websiteUrl": "https://www.wera.de/en/",
++    "description": "Workshop hand tools"
++  },
++  "families": [
++    {
++      "slug": "zyklop-ratchet-sets",
++      "name": "Zyklop Ratchet Sets",
++      "subcategoryPath": [
++        "tools",
++        "socket-sets"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "wera-05003533001",
++      "name": "8100 SA 2 Zyklop Speed Ratchet Set (1/4 in, metric, 42 pc)",
++      "family": "zyklop-ratchet-sets",
++      "subcategoryPath": [
++        "tools",
++        "socket-sets"
++      ],
++      "modelNumber": "05003533001",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.wera.de/en/tools/8100-sa-2-zyklop-speed-ratchet-set-1-4-drive-metric",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "international English",
++        "scope": "manufacturer-parent-product"
++      },
++      "variants": []
++    },
++    {
++      "slug": "wera-05003594001",
++      "name": "8100 SB 2 Zyklop Speed Ratchet Set (3/8 in, metric, 43 pc)",
++      "family": "zyklop-ratchet-sets",
++      "subcategoryPath": [
++        "tools",
++        "socket-sets"
++      ],
++      "modelNumber": "05003594001",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.wera.de/en/tools/8100-sb-2-zyklop-speed-ratchet-set-3-8-drive-metric",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "international English",
++        "scope": "manufacturer-parent-product"
++      },
++      "variants": []
++    },
++    {
++      "slug": "wera-05003645001",
++      "name": "8100 SC 2 Zyklop Speed Ratchet Set (1/2 in, metric, 37 pc)",
++      "family": "zyklop-ratchet-sets",
++      "subcategoryPath": [
++        "tools",
++        "socket-sets"
++      ],
++      "modelNumber": "05003645001",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.wera.de/en/tools/8100-sc-2-zyklop-speed-ratchet-set-1-2-drive-metric",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "international English",
++        "scope": "manufacturer-parent-product"
++      },
++      "variants": []
++    },
++    {
++      "slug": "wera-05004016001",
++      "name": "8100 SA 6 Zyklop Speed Ratchet Set (1/4 in, metric, 28 pc)",
++      "family": "zyklop-ratchet-sets",
++      "subcategoryPath": [
++        "tools",
++        "socket-sets"
++      ],
++      "modelNumber": "05004016001",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.wera.de/en/tools/8100-sa-6-zyklop-speed-ratchet-set-1-4-drive-metric",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "international English",
++        "scope": "manufacturer-parent-product"
++      },
++      "variants": []
++    },
++    {
++      "slug": "wera-05003755001",
++      "name": "8100 SA All-in Zyklop Speed Ratchet Set (1/4 in, metric, 42 pc)",
++      "family": "zyklop-ratchet-sets",
++      "subcategoryPath": [
++        "tools",
++        "socket-sets"
++      ],
++      "modelNumber": "05003755001",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.wera.de/en/tools/8100-sa-all-in-zyklop-speed-ratchet-set-1-4-drive-with-holding-function-metric",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "international English",
++        "scope": "manufacturer-parent-product"
++      },
++      "variants": []
++    },
++    {
++      "slug": "wera-05160785001",
++      "name": "8100 SA/SC 2 Zyklop Speed Ratchet Set (1/4 and 1/2 in, metric, 43 pc)",
++      "family": "zyklop-ratchet-sets",
++      "subcategoryPath": [
++        "tools",
++        "socket-sets"
++      ],
++      "modelNumber": "05160785001",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.wera.de/en/tools/8100-sa-sc-2-zyklop-speed-ratchet-set-1-4-drive-and-1-2-drive-metric",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "international English",
++        "scope": "manufacturer-parent-product"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/docs/reviewed-wera-ratchet-sets.md b/docs/reviewed-wera-ratchet-sets.md
+new file mode 100644
+index 0000000..c732d95
+--- /dev/null
++++ b/docs/reviewed-wera-ratchet-sets.md
+@@ -0,0 +1,12 @@
++# Wera Zyklop exact parent review — Dec 28, 2026
++
++Six distinct English-language manufacturer product identities, not prices or retailer inventory. Part numbers are manufacturer article numbers, not UPCs or evidence of physical image recognition. Keep leading zeros. No source images were copied, no automatic purchase link, variant, barcode, or inferred US availability. Each row is a complete ratchet/socket set under Tools → Socket Sets.
++
++- 8100 SA 2 Zyklop Speed Ratchet Set (1/4 in, metric, 42 pc); manufacturer part number `05003533001`: [Wera parent](https://www.wera.de/en/tools/8100-sa-2-zyklop-speed-ratchet-set-1-4-drive-metric).
++- 8100 SB 2 Zyklop Speed Ratchet Set (3/8 in, metric, 43 pc); manufacturer part number `05003594001`: [Wera parent](https://www.wera.de/en/tools/8100-sb-2-zyklop-speed-ratchet-set-3-8-drive-metric).
++- 8100 SC 2 Zyklop Speed Ratchet Set (1/2 in, metric, 37 pc); manufacturer part number `05003645001`: [Wera parent](https://www.wera.de/en/tools/8100-sc-2-zyklop-speed-ratchet-set-1-2-drive-metric).
++- 8100 SA 6 Zyklop Speed Ratchet Set (1/4 in, metric, 28 pc); manufacturer part number `05004016001`: [Wera parent](https://www.wera.de/en/tools/8100-sa-6-zyklop-speed-ratchet-set-1-4-drive-metric).
++- 8100 SA All-in Zyklop Speed Ratchet Set (1/4 in, metric, 42 pc); manufacturer part number `05003755001`: [Wera parent](https://www.wera.de/en/tools/8100-sa-all-in-zyklop-speed-ratchet-set-1-4-drive-with-holding-function-metric).
++- 8100 SA/SC 2 Zyklop Speed Ratchet Set (1/4 and 1/2 in, metric, 43 pc); manufacturer part number `05160785001`: [Wera parent](https://www.wera.de/en/tools/8100-sa-sc-2-zyklop-speed-ratchet-set-1-4-drive-and-1-2-drive-metric).
++
++The combined 8100 SA/SC 2 article number was cross-checked against the [Zyklop Speed family page](https://www.wera.de/en/tools/tool-types/ratchets/zyklop-speed-ratchet). The 8100 SA 6 part number was also listed on its official individual page. Do not confuse SA 2 with SA All-in despite equal piece count.
+diff --git a/lib/uploadCatalogBrands.json b/lib/uploadCatalogBrands.json
+index bc28a0c..214e1e6 100644
+--- a/lib/uploadCatalogBrands.json
++++ b/lib/uploadCatalogBrands.json
+@@ -999,6 +999,10 @@
+     "slug": "weber",
+     "name": "Weber"
+   },
++  {
++    "slug": "wera",
++    "name": "Wera"
++  },
+   {
+     "slug": "wolfbox",
+     "name": "Wolfbox"
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index 994c54b..907160a 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -1597,6 +1597,12 @@
+   {"brand":"weathertech","slug":"weathertech-mat","name":"Cargo Mat","model":"Cargo Mat","category":"automotive"},
+   {"brand":"weber","slug":"weber-genesis-e-325s","name":"Genesis E-325S","model":"Genesis E-325S","category":"outdoors"},
+   {"brand":"weber","slug":"weber-summit-ere315","name":"Summit E-315","model":"Summit E-315","category":"outdoors"},
++  {"brand":"wera","slug":"wera-05003533001","name":"8100 SA 2 Zyklop Speed Ratchet Set (1/4 in, metric, 42 pc)","model":"05003533001","category":"automotive"},
++  {"brand":"wera","slug":"wera-05003594001","name":"8100 SB 2 Zyklop Speed Ratchet Set (3/8 in, metric, 43 pc)","model":"05003594001","category":"automotive"},
++  {"brand":"wera","slug":"wera-05003645001","name":"8100 SC 2 Zyklop Speed Ratchet Set (1/2 in, metric, 37 pc)","model":"05003645001","category":"automotive"},
++  {"brand":"wera","slug":"wera-05003755001","name":"8100 SA All-in Zyklop Speed Ratchet Set (1/4 in, metric, 42 pc)","model":"05003755001","category":"automotive"},
++  {"brand":"wera","slug":"wera-05004016001","name":"8100 SA 6 Zyklop Speed Ratchet Set (1/4 in, metric, 28 pc)","model":"05004016001","category":"automotive"},
++  {"brand":"wera","slug":"wera-05160785001","name":"8100 SA/SC 2 Zyklop Speed Ratchet Set (1/4 and 1/2 in, metric, 43 pc)","model":"05160785001","category":"automotive"},
+   {"brand":"wolfbox","slug":"wolfbox-g840s","name":"G840S Mirror Dash Cam","model":"G840S","category":"automotive"},
+   {"brand":"wolfbox","slug":"wolfbox-g850","name":"G850 Mirror Dash Cam","model":"G850","category":"automotive"},
+   {"brand":"wolfbox","slug":"wolfbox-g900","name":"G900 Mirror Dash Cam","model":"G900","category":"automotive"},
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index cd16464..69af739 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "a7b99869dee70f613cae438fb5b0301723e50706d9bb10d4159c0c8f0d37d13e",
+-  "starterSha256": "de08dcfe55e1e944dbf064774299104ac1d1b3b44aa60f8b7721971129ed8e23",
++  "manifestSha256": "eda76cf2359b1396f230158274d5d8d3efdb9537a082abb94a0f109031eeffc2",
++  "starterSha256": "3a0571065acef448a3e984bc1b494ae2b9b9d70f8059dd96017b17d7ffd39436",
+   "manifest": {
+-    "files": 278,
+-    "brands": 272,
+-    "products": 1692,
+-    "sourceBackedProducts": 680,
++    "files": 279,
++    "brands": 273,
++    "products": 1698,
++    "sourceBackedProducts": 686,
+     "directCodeProducts": 25,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+-    "brands": 272,
+-    "products": 1692,
++    "brands": 273,
++    "products": 1698,
+     "directCodeProducts": 25,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1568,
++    "noSupportedCodes": 1574,
+     "globallySuggestible": 25,
+     "globallySuggestibleWithVariantIndexes": 124,
+     "suggestibleWithinBrand": 124,
+@@ -41,10 +41,10 @@
+       },
+       {
+         "category": "automotive",
+-        "products": 220,
++        "products": 226,
+         "directCodeProducts": 25,
+         "variantOnlyProducts": 0,
+-        "noSupportedCodes": 195,
++        "noSupportedCodes": 201,
+         "globallySuggestible": 25,
+         "globallySuggestibleWithVariantIndexes": 25,
+         "suggestibleWithinBrand": 25
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 0e7947d..7beb4d5 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -7054,7 +7054,7 @@ test(discoveryPhotoRecovery
+       return;
+     }
+     if(fashionCatalogFunnel&&["1","barbour","dickies","acne","ami","stussy"].includes(process.env.PENCHANT_SMOKE_REVIEWED_FASHION_FACETS)){
+-      const mode=process.env.PENCHANT_SMOKE_REVIEWED_FASHION_FACETS,barbour=mode==="barbour",dickies=mode==="dickies",stussy=mode==="stussy",ami=mode==="ami"||stussy,acne=mode==="acne"||ami,expectedCount=stussy?64:ami?61:acne?58:dickies?55:barbour?49:38;
++      const mode=process.env.PENCHANT_SMOKE_REVIEWED_FASHION_FACETS,barbour=mode==="barbour",dickies=mode==="dickies",stussy=mode==="stussy",ami=mode==="ami"||stussy,acne=mode==="acne"||ami,expectedCount=stussy?68:ami?65:acne?62:dickies?59:barbour?53:42;
+       await page.setViewportSize({width:360,height:590});
+       const id=n=>"9b000000-0000-4000-8000-"+String(n).padStart(12,"0");
+       const sources=await Promise.all(["patagonia","carhartt","levis","lululemon","arcteryx","the-north-face",...((barbour||dickies||acne)?["barbour"]:[]),...((dickies||acne)?["dickies"]:[]),...(acne?["acne-studios"]:[]),...(ami?["ami-paris"]:[]),...(stussy?["stussy"]:[])].map(b=>readFile(join(repo,"catalog-data/fashion/zz-batch-2/"+b+".json"),"utf8").then(JSON.parse)));
+diff --git a/scripts/test-reviewed-fashion-source-facets.mjs b/scripts/test-reviewed-fashion-source-facets.mjs
+index 25f1600..3ac1b3c 100644
+--- a/scripts/test-reviewed-fashion-source-facets.mjs
++++ b/scripts/test-reviewed-fashion-source-facets.mjs
+@@ -223,3 +223,12 @@ test("six REI Co-op manufacturer apparel pages cover explicit audiences without
+  }
+  assert.equal(exact.size,0);
+ });
++
++test("the reviewed Fashion browser fixture remains pinned to explicit cohorts",async()=>{
++ const {readFileSync}=await import("node:fs");
++ const counts={patagonia:6,carhartt:8,levis:6,lululemon:6,arcteryx:10,"the-north-face":6,barbour:11,dickies:6,"acne-studios":3,"ami-paris":3,stussy:3};
++ for(const [maker,count] of Object.entries(counts)){
++  const manifest=JSON.parse(readFileSync(new URL("../catalog-data/fashion/zz-batch-2/"+maker+".json",import.meta.url),"utf8"));
++  assert.equal(manifest.products.filter(p=>p.attributes?.penchant_fashion_v1&&p.source?.type==="manufacturer").length,count,maker);
++ }
++});
+diff --git a/scripts/test-reviewed-wera-ratchet-sets.mjs b/scripts/test-reviewed-wera-ratchet-sets.mjs
+new file mode 100644
+index 0000000..54870bc
+--- /dev/null
++++ b/scripts/test-reviewed-wera-ratchet-sets.mjs
+@@ -0,0 +1,35 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import doc from "../catalog-data/automotive/wera.json" with {type:"json"};
++import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
++import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import models from "../lib/reviewedManufacturerModelRoster.json" with {type:"json"};
++import {rankUploadProductSuggestions,indexUploadStarterProducts,mergeLegacyUploadProductSuggestions} from "../lib/uploadProductSuggestionRank.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++const index=indexUploadStarterProducts(products);
++const fromStarter=row=>({id:null,key:row.slug,name:row.name,model:row.model,category:row.category});
++const expected=["05003533001","05003594001","05003645001","05004016001","05003755001","05160785001"];
++test("six distinct source-reviewed Wera ratchet sets keep exact article codes and no barcode or auto model claim",()=>{
++ assert.deepEqual(doc.products.map(p=>p.modelNumber),expected);
++ assert.deepEqual(brands.filter(b=>b.slug==="wera"),[{slug:"wera",name:"Wera"}]);
++ assert.ok(!models.some(row=>row.brand==="wera"));
++ for(const p of doc.products){
++  assert.deepEqual(p.subcategoryPath,["tools","socket-sets"]);assert.deepEqual(p.variants,[]);
++  assert.equal(p.upc,undefined);assert.equal(p.gtin,undefined);
++  assert.equal(new URL(p.source.url).origin,"https://www.wera.de");
++  const row=products.find(x=>x.brand==="wera"&&x.slug===p.slug);
++  assert.deepEqual(row,{brand:"wera",slug:p.slug,name:p.name,model:p.modelNumber,category:"automotive"});
++  assert.equal(localAutomaticLabelPick([{text:"WERA",confidence:.99},{text:p.modelNumber,confidence:.99}]),null);
++ }
++});
++test("after explicitly selecting Wera, both creator product picker paths rank exact article number and retain six different choices",()=>{
++ for(const p of doc.products){
++  const options={brand:"wera",term:p.modelNumber,live:[],fromStarter};
++  const rank=rankUploadProductSuggestions({...options,starter:index});
++  const legacy=mergeLegacyUploadProductSuggestions({...options,starter:products});
++  assert.deepEqual(rank,[fromStarter(products.find(r=>r.slug===p.slug))]);assert.deepEqual(legacy,rank);
++  assert.deepEqual(rankUploadProductSuggestions({...options,brand:"gearwrench",starter:index}),[]);
++ }
++ const all=rankUploadProductSuggestions({brand:"wera",term:"Zyklop",live:[],starter:index,fromStarter});
++ assert.equal(all.length,6);assert.equal(new Set(all.map(p=>p.key)).size,6);assert.ok(all.every(p=>p.id===null&&p.category==="automotive"));
++});

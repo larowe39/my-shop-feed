@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Oversized older name recovery and Fashion funnel Chromium
+          - group: Corrected Fashion funnel and retained oversized older label Chromium
             engine: chromium
             mode: app
             suites: --suite olderProductLabelOversizedRecovery --suite sourceReviewedDickiesFashionFunnel
-          - group: Invalid UTF-8 older name recovery and canonical Home WebKit
+          - group: Invalid UTF-8 older labels and canonical Home WebKit
             engine: webkit
             mode: app
             suites: --suite webkitOlderProductLabelInvalidUtf8Recovery --suite webkitKeurigHomeCreatorOn
-          - group: Bounded older product labels and exact category facet policies
+          - group: Wera reviewed parents and corrected Fashion cohort policies
             engine: none
             mode: policy
             suites: ""
@@ -45,11 +45,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 234 exact pinned synthetic source verifications
+      - name: Replay 235 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 0e43b49d87602e7fdcf3a766d6e5318e42ed56ede4ab5e3680980eb1b9909ff5 --count 234
+          python3 bbt-ci/replay/replay.py --sha256 4e70f275a030f2349c55e631eda32cb3a45c926879b65314313937b29d1d621e --count 235
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -70,11 +70,11 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-owner-bound-category-facets.mjs scripts/test-older-public-photo-label-hydration.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
+          node --test scripts/test-reviewed-wera-ratchet-sets.mjs scripts/test-reviewed-fashion-source-facets.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-pilot-regressions.mjs scripts/test-owner-bound-category-facets.mjs scripts/test-older-public-photo-label-hydration.mjs scripts/test-canonical-mode-routing.mjs
           node scripts/validate-catalog-data.js
           node scripts/reviewed-catalog-baseline.mjs --check
           npx --no-install tsc --noEmit
-      - name: Verify actual older name recovery and category funnel
+      - name: Verify actual older label recovery and corrected category funnel
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
@@ -98,4 +98,4 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install expo export --platform ios --platform android --dump-sourcemap --output-dir "$RUNNER_TEMP/penchant-native"
-          node scripts/verify-native-export-sources.mjs "$RUNNER_TEMP/penchant-native" lib/olderPublicPhotoLabelHydration.ts lib/ownerBoundCategoryFacets.ts lib/boundedPhotoJsonResponse.ts
+          node scripts/verify-native-export-sources.mjs "$RUNNER_TEMP/penchant-native" lib/olderPublicPhotoLabelHydration.ts lib/ownerBoundCategoryFacets.ts lib/uploadProductSuggestionRank.ts
