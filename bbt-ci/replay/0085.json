@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 248,
+    "name": "Verify complete bounded parallel visual coarse pages overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/bounded-visual-coarse-pages\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"7b64370b8d7574b3d41898b388ecbbd63fc106c2\" and m[\"baseSource\"]==\"cc895b7944ddba3f2eaf4700c39d5f0f7fb3f1c6\"\nassert m[\"baseOverlaySha256\"]==\"65a4f0416fb418b2234b038b83d0d7295cbf033c44a56e717a1718f30212a4c1\"\nassert len(m[\"files\"])==4 and sha(patch)==m[\"patchSha256\"]==\"a54a594572097c61c550bb6efa1c1a7abeae5abbc799681f522860d6123562bd\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact complete bounded parallel visual coarse pages overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "e981c945b8dabf772f2668a0dce11b5f2ae5739622f212e16af9c8b26b066baa"
+  }
+]

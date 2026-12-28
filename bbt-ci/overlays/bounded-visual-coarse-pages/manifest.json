@@ -1,0 +1,28 @@
+{
+  "sourceCommit": "7b64370b8d7574b3d41898b388ecbbd63fc106c2",
+  "baseSource": "cc895b7944ddba3f2eaf4700c39d5f0f7fb3f1c6",
+  "baseOverlaySha256": "65a4f0416fb418b2234b038b83d0d7295cbf033c44a56e717a1718f30212a4c1",
+  "patchSha256": "a54a594572097c61c550bb6efa1c1a7abeae5abbc799681f522860d6123562bd",
+  "files": [
+    {
+      "path": "docs/local-visual-coarse-batches.md",
+      "beforeSha256": null,
+      "afterSha256": "bdac6ec3466c65ba57056dfde85957cb025be34f431eaa37b91286338d760197"
+    },
+    {
+      "path": "lib/pagedVisualReference.ts",
+      "beforeSha256": "8e527b29e190ddd49d46d4b6fdfe9a590a8842a2a2bd3e80a647f48f39550c69",
+      "afterSha256": "3085f2c811a0401d92b23c5d1173bc23d968c3e4ceb35a18d2e62d66e1a7e767"
+    },
+    {
+      "path": "scripts/test-browser-static-visual-package.mjs",
+      "beforeSha256": "6067635bec73dafd89698b1438d1aff04379addd3526f09a89e804c6744c4e40",
+      "afterSha256": "ec220f9f43ac4ff6aebca1af5d66b8245deba808870c253d069c21279fd2401c"
+    },
+    {
+      "path": "scripts/test-paged-visual-reference.mjs",
+      "beforeSha256": "a220fa0942676765e716b3f1a8c30a9a4dffbf423138f298f759ef4cf9bf2632",
+      "afterSha256": "f8697d314cd0788a79dbd41e18f87e27ccdb5aa66a8de7ee844d0ad14aef08e4"
+    }
+  ]
+}

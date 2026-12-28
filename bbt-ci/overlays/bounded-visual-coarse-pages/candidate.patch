@@ -1,0 +1,206 @@
+diff --git a/docs/local-visual-coarse-batches.md b/docs/local-visual-coarse-batches.md
+new file mode 100644
+index 0000000..e422344
+--- /dev/null
++++ b/docs/local-visual-coarse-batches.md
+@@ -0,0 +1,11 @@
++
++## Bounded complete-cohort batches
++Coarse matching now loads up to three independently digest-verified pages
++at once, in manifest-order batches, rather than serially waiting on every
++page. No detail request starts until the whole declared cohort is validated;
++a missing late competitor, cross-page near tie, cancellation or timeout
++cannot produce an early winner. At most three coarse pages are retained at
++once; the winning page remains independently re-read and checked. This
++improves reference-package latency without widening the match threshold or
++introducing token, photo-transfer or provider calls. These are synthetic
++reference-package tests, not real-product recognition or runtime activation.
+diff --git a/lib/pagedVisualReference.ts b/lib/pagedVisualReference.ts
+index 0c9096e..17f25d4 100644
+--- a/lib/pagedVisualReference.ts
++++ b/lib/pagedVisualReference.ts
+@@ -6,7 +6,7 @@ import {buildShardedVisualReference,verifyLocalCoarseDirectory,matchShardedVisua
+ import type {PackedReferenceIndex} from "./packedVisualReference.ts";
+ import {isCurrentPhotoReview,type ReviewScope} from "./photoSuggestionReview.ts";
+ export const PAGED_VISUAL_VERSION="paged-packed-visual-v1";
+-const MAX_PAGES=20,MAX_REFERENCES=5000,MAX_PAGE_ROWS=500;
++const MAX_PAGES=20,MAX_REFERENCES=5000,MAX_PAGE_ROWS=500,COARSE_PAGE_CONCURRENCY=3;
+ type PageDescriptor={id:string;sha256:string;references:number;products:number};
+ export type PagedVisualDirectory=Readonly<{version:typeof PAGED_VISUAL_VERSION;complete:true;references:number;products:number;pages:readonly PageDescriptor[]}>;
+ const ID=/^page-[0-9]{3}$/,SHA=/^[a-f0-9]{64}$/;
+@@ -59,10 +59,9 @@ export async function matchPagedVisualReference({
+  if(!isCurrentPhotoReview(requested,current()))return {state:"stale"};
+  if(!validDirectory(directory)||!SHA.test(expectedSha256)||!Number.isInteger(timeoutMs)||timeoutMs<1||timeoutMs>30000)return {state:"unavailable"};
+  const snapshot:PagedVisualDirectory={version:PAGED_VISUAL_VERSION,complete:true,references:directory.references,products:directory.products,pages:directory.pages.map(p=>({...p}))};
+- if(await hash(snapshot)!==expectedSha256)return {state:"unavailable"};
+- const sig=visualReferenceSignature(query);if(!sig)return {state:"none"};
+- const querySnapshot={width:query.width,height:query.height,rgba:new Uint8ClampedArray(query.rgba)};
+- const accumulator=createCoarseReferenceAccumulator(sig,snapshot.references),owners=new Map<string,string>(),controller=new AbortController();
++ const sig=visualReferenceSignature(query);
++ const querySnapshot=sig?{width:query.width,height:query.height,rgba:new Uint8ClampedArray(query.rgba)}:null;
++ const owners=new Map<string,string>(),controller=new AbortController();
+  let cancel!:()=>void,timer:ReturnType<typeof setTimeout>|undefined;
+  const cancelled=new Promise<null>(resolve=>{cancel=()=>{controller.abort();resolve(null);};});
+  const timeout=new Promise<null>(resolve=>{timer=setTimeout(()=>{controller.abort();resolve(null);},timeoutMs);});
+@@ -71,15 +70,32 @@ export async function matchPagedVisualReference({
+  const bound=async<T>(run:()=>Promise<T>):Promise<T|null>=>Promise.race([Promise.resolve().then(()=>live()?run():null).catch(()=>null),cancelled,timeout]);
+  signal.addEventListener("abort",cancel,{once:true});
+  try{
+-  for(const p of snapshot.pages){
++  // The digest is part of the same bounded request, not an unbounded
++  // prerequisite. Snapshot pixels before any asynchronous page work.
++  if(await bound(()=>hash(snapshot))!==expectedSha256||!live())return retired();
++  if(!sig||!querySnapshot)return {state:"none"};
++  const accumulator=createCoarseReferenceAccumulator(sig,snapshot.references);
++  // At most three complete coarse pages in flight. Process them in manifest
++  // order, discard each batch, and never request detail until ALL pages pass.
++  // A missing competitor must not become a seemingly unique product.
++  for(let offset=0;offset<snapshot.pages.length;offset+=COARSE_PAGE_CONCURRENCY){
+    if(!live())return retired();
+-   const page=await bound(()=>readLocalDirectory(p.id,controller.signal));if(!page||!live())return retired();
+-   const coarse=await bound(()=>verifyLocalCoarseDirectory(page,p.sha256));
+-   if(!coarse||coarse.length!==p.references||!live())return retired();
+-   const pageProducts=new Set(coarse.map(r=>r.productKey));
+-   if(pageProducts.size!==p.products||[...pageProducts].some(k=>owners.has(k)))return {state:"unavailable"};
+-   for(const k of pageProducts)owners.set(k,p.id);
+-   for(const row of coarse)if(!accumulator.add(row))return {state:"unavailable"};
++   const batch=snapshot.pages.slice(offset,offset+COARSE_PAGE_CONCURRENCY);
++   const loaded=await Promise.all(batch.map(async p=>{
++    const page=await bound(()=>readLocalDirectory(p.id,controller.signal));
++    if(!page||!live())return null;
++    const coarse=await bound(()=>verifyLocalCoarseDirectory(page,p.sha256));
++    return coarse&&coarse.length===p.references&&live()?coarse:null;
++   }));
++   if(!live())return retired();
++   for(let i=0;i<batch.length;i++){
++    const p=batch[i],coarse=loaded[i];
++    if(!coarse)return retired();
++    const pageProducts=new Set(coarse.map(r=>r.productKey));
++    if(pageProducts.size!==p.products||[...pageProducts].some(k=>owners.has(k)))return {state:"unavailable"};
++    for(const k of pageProducts)owners.set(k,p.id);
++    for(const row of coarse)if(!accumulator.add(row))return {state:"unavailable"};
++   }
+   }
+   if(!live()||owners.size!==snapshot.products)return retired();
+   const match=accumulator.finish();if(match.state!=="review")return match;
+diff --git a/scripts/test-browser-static-visual-package.mjs b/scripts/test-browser-static-visual-package.mjs
+index c4c9016..efca9c7 100644
+--- a/scripts/test-browser-static-visual-package.mjs
++++ b/scripts/test-browser-static-visual-package.mjs
+@@ -8,19 +8,20 @@ import {fixtureDetailedVisualReferenceIndex} from "../lib/syntheticVisualReferen
+ import {VISUAL_DETAIL_VERSION} from "../lib/localVisualDetailGate.ts";
+ import {VISUAL_REFERENCE_VERSION} from "../lib/localVisualReference.ts";
+ import {buildReviewedPagedVisualPackage,staticAssetsFromReviewedPagedPackage} from "./build-reviewed-paged-visual-package.mjs";
+-const require=createRequire(import.meta.url),ts=require("typescript"),{chromium}=require("playwright-core");
++const require=createRequire(import.meta.url),ts=require("typescript"),{chromium,webkit}=require("playwright-core");
+ const modules=["browserReferenceSnapshot","browserStaticVisualPackage","browserVisualReference","browserLabelBitmap","readLocalWebLabel","localVisualReference","localVisualDetailGate","packedVisualReference","shardedVisualReference","pagedVisualReference","photoSuggestionReview","photoPostCaption","listingMediaPolicy","stagingListingPhotos","catalogReadDeadline","syntheticVisualReferenceFixture"];
+ function review(cohort,rows){return {reviewOnly:true,runtimeEnabled:false,version:VISUAL_REFERENCE_VERSION,detailVersion:VISUAL_DETAIL_VERSION,cohort,reviewDate:"2026-12-22",rows,receipt:{productCount:new Set(rows.map(r=>r.productKey)).size,referenceCount:rows.length,baseProductOnly:true,variantAutofill:false,indexSha256:createHash("sha256").update(JSON.stringify(rows)).digest("hex")}}}
+ test("static reviewed package matches real local Blob with anonymous bounded GETs, no photo upload",async()=>{
+  const first=fixtureDetailedVisualReferenceIndex().rows;
+- // Two distinct product pages; the second contains losing competing rows.
+- const other=[1,2].map(i=>({...first[1],referenceKey:"second-ref-"+i,productKey:"second-key-"+i,model:"Second Model "+i}));
+- const a=review("first",first),b=review("second",other),manifest={schema:1,mode:"operator-review-only",cohort:"static-fixture",reviewDate:"2026-12-22",expectedProductKeys:[...first,...other].map(r=>r.productKey)};
+- const bundle=await buildReviewedPagedVisualPackage({manifest,reviews:[a,b]});
++ // Five complete pages; the last two are deliberately held until the
++ // first bounded group completes. All competing rows are fictional.
++ const others=[2,3,4,5].map(n=>[1,2].map(i=>({...first[1],referenceKey:"page-"+n+"-ref-"+i,productKey:"page-"+n+"-key-"+i,model:"Page "+n+" Model "+i})));
++ const reviews=[review("first",first),...others.map((rows,i)=>review("page"+(i+2),rows))],manifest={schema:1,mode:"operator-review-only",cohort:"static-fixture",reviewDate:"2026-12-22",expectedProductKeys:[...first,...others.flat()].map(r=>r.productKey)};
++ const bundle=await buildReviewedPagedVisualPackage({manifest,reviews});
+  const payload=staticAssetsFromReviewedPagedPackage(bundle);assert(payload);
+  const files=new Map(payload.files.map(f=>["/"+f.path,f.text]));
+  const sources=new Map(modules.map(name=>[name,ts.transpileModule(readFileSync(new URL("../lib/"+name+".ts",import.meta.url),"utf8"),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText]));
+- let mode="healthy",assetRequests=[],external=0,writes=0;
++ let mode="healthy",assetRequests=[],external=0,writes=0,held=[],peak=0,detailReads=0;
+  const server=createServer((req,res)=>{
+   if(req.method!=="GET"){res.writeHead(405);res.end();return;}
+   if(req.url==="/"){res.setHeader("content-type","text/html");res.end("<!doctype html><script>window.process={env:{}}</script>");return;}
+@@ -34,14 +35,21 @@ test("static reviewed package matches real local Blob with anonymous bounded GET
+    const body=files.get(req.url);if(typeof body!=="string"){res.writeHead(404);res.end();return;}
+    res.setHeader("content-type","application/json");
+    if(mode==="held"){setTimeout(()=>res.end(body),120);return;}
++   if(mode==="batch"&&req.url.endsWith("/directory.json")){
++    if(held.some(x=>x.url===req.url)||held.length>=5){res.end(body);return;}
++    const entry={url:req.url,res,body,released:false};held.push(entry);
++    peak=Math.max(peak,held.filter(x=>!x.released).length);return;
++   }
++   if(mode==="batch"&&/shard-\d+\.json$/.test(req.url))detailReads++;
+    res.end(mode==="tamper"&&req.url.endsWith("page-002/directory.json")?body.replace("Fixture Audio","Changed Brand"):body);return;
+   }
+   const name=req.url?.match(/^\/([A-Za-z]+)\.ts$/)?.[1],script=name&&sources.get(name);
+   if(!script){res.writeHead(404);res.end();return;}res.setHeader("content-type","text/javascript");res.end(script);
+  });
+  await new Promise(r=>server.listen(0,"127.0.0.1",r));const origin="http://127.0.0.1:"+server.address().port;
+- const browser=await chromium.launch({executablePath:process.env.PENCHANT_CHROMIUM_PATH||undefined});
++ let browser;
+  try{
++  browser=process.env.PENCHANT_LOCAL_LABEL_WEBKIT_PATH?await webkit.launch({executablePath:process.env.PENCHANT_LOCAL_LABEL_WEBKIT_PATH,headless:true}):await chromium.launch({executablePath:process.env.PENCHANT_CHROMIUM_PATH||undefined,args:["--no-sandbox","--disable-background-networking","--host-resolver-rules=MAP * ~NOTFOUND,EXCLUDE 127.0.0.1"]});
+   const page=await browser.newPage();
+   await page.context().addCookies([{name:"fixture_cookie",value:"do-not-send",url:origin}]);
+   await page.route("**/*",route=>{const req=route.request();if(!req.url().startsWith(origin+"/")){external++;return route.abort();}if(req.method()!=="GET"){writes++;return route.abort();}return route.continue();});
+@@ -57,9 +65,17 @@ test("static reviewed package matches real local Blob with anonymous bounded GET
+   },{expectedSha256:bundle.directorySha256,variant,kind});
+   const positive=await scan();assert.equal(positive.state,"review");assert.equal(positive.brand,"Fixture Audio");
+   assert.equal(assetRequests.filter(r=>r.url.endsWith("root.json")).length,1);
+-  assert.equal(assetRequests.filter(r=>r.url.endsWith("directory.json")).length,3);
++  assert.equal(assetRequests.filter(r=>r.url.endsWith("directory.json")).length,6);
+   assert.equal(assetRequests.filter(r=>/shard-\d+\.json$/.test(r.url)).length,1);
+   assert.equal((await scan("lookalike")).state,"none");
++  const waitCount=async n=>{for(let i=0;i<200&&held.length<n;i++)await new Promise(r=>setTimeout(r,10));assert.equal(held.length,n);};
++  const release=n=>{const entry=held[n];entry.released=true;entry.res.end(entry.body);};
++  mode="batch";const batched=scan();
++  await waitCount(3);assert.equal(detailReads,0);release(2);release(0);
++  await new Promise(r=>setTimeout(r,40));assert.equal(held.length,3);assert.equal(detailReads,0);release(1);
++  await waitCount(5);assert.equal(detailReads,0);release(4);release(3);
++  assert.equal((await batched).state,"review");assert.equal(peak,3);assert.equal(detailReads,1);mode="healthy";
++
+   const before=assetRequests.length;
+   for(const [kind,state] of [["off","not-requested"],["cancelled","cancelled"],["stale","stale"]])assert.equal((await scan("speaker",kind)).state,state);
+   assert.equal(assetRequests.length,before);
+@@ -106,5 +122,5 @@ test("static reviewed package matches real local Blob with anonymous bounded GET
+   },bundle.directorySha256);
+   assert.equal(cancelledInstall.state,"cancelled");await page.waitForFunction(async()=>!(await caches.keys()).some(k=>k.startsWith("penchant-reference-snapshot-v1-")));
+   assert.equal(external,0);assert.equal(writes,0);assert(assetRequests.every(r=>!r.cookie&&!r.referer&&!r.length));
+- }finally{await browser.close();await new Promise(r=>server.close(r));}
++ }finally{for(const entry of held)if(!entry.released)entry.res.end();await browser?.close();server.closeAllConnections();await new Promise(r=>server.close(r));}
+ });
+diff --git a/scripts/test-paged-visual-reference.mjs b/scripts/test-paged-visual-reference.mjs
+index 66011ac..151d11a 100644
+--- a/scripts/test-paged-visual-reference.mjs
++++ b/scripts/test-paged-visual-reference.mjs
+@@ -45,3 +45,36 @@ test("partial, corrupted, duplicate, stale and stalled page loads fail without a
+   readLocalDirectory:async id=>{changed=true;return opts.readLocalDirectory(id);}});
+  assert.equal(result.state,"stale");assert.equal(counts()[1],0);
+ });
++
++const deferred=()=>{let resolve;const promise=new Promise(r=>{resolve=r});return {promise,resolve};};
++const settle=async(predicate)=>{for(let i=0;i<100&&!predicate();i++)await new Promise(r=>setTimeout(r,5));assert(predicate(),"expected bounded batch to start");};
++const multiPages=(lastAmbiguous=false)=>[
++ packDetailedReferenceIndex(base),
++ ...[2,3,4,5].map(i=>packDetailedReferenceIndex({...base,rows:[i===5&&lastAmbiguous?ambiguous.rows[2]:other("other-"+i+"a"),other("other-"+i+"b")]})),
++];
++test("bounded three-page batches exhaust a complete five-page cohort before detail",async()=>{
++ const bundle=await buildPagedVisualReference(multiPages());
++ const {opts}=setup(bundle,fixtureDetailedVisualReferenceRaster("speaker"));
++ const gates=new Map(),seen=[];let active=0,peak=0,detail=0;
++ const fresh=opts.readLocalDirectory;
++ const pending=matchPagedVisualReference({...opts,readLocalDirectory:async id=>{
++  seen.push(id);if(seen.filter(x=>x===id).length>1)return fresh(id);
++  const d=deferred();gates.set(id,d);active++;peak=Math.max(peak,active);
++  await d.promise;active--;return fresh(id);
++ },readLocalShard:async(...a)=>{detail++;return opts.readLocalShard(...a)}});
++ await settle(()=>gates.size===3);assert.deepEqual(seen,["page-001","page-002","page-003"]);assert.equal(detail,0);
++ gates.get("page-003").resolve();gates.get("page-001").resolve();await new Promise(r=>setTimeout(r,15));
++ assert.equal(gates.size,3);assert.equal(detail,0);gates.get("page-002").resolve();
++ await settle(()=>gates.size===5);gates.get("page-005").resolve();assert.equal(detail,0);gates.get("page-004").resolve();
++ const result=await pending;assert.equal(result.state,"review");assert.equal(result.productKey,base.rows[0].productKey);assert.equal(peak,3);assert.equal(detail,1);assert.equal(seen.length,6);
++});
++test("a last-batch near match vetoes the first-page winner, and cancellation never starts later batches",async()=>{
++ const bundle=await buildPagedVisualReference(multiPages(true));
++ const {opts,counts}=setup(bundle,fixtureDetailedVisualReferenceRaster("speaker"));
++ assert.equal((await matchPagedVisualReference(opts)).state,"ambiguous");assert.deepEqual(counts(),[5,0]);
++ const ctrl=new AbortController(),started=[],signals=[];const gate=deferred();
++ const result=matchPagedVisualReference({...opts,signal:ctrl.signal,readLocalDirectory:async(id,signal)=>{started.push(id);signals.push(signal);await gate.promise;return opts.readLocalDirectory(id);}});
++ await settle(()=>started.length===3);ctrl.abort();assert.equal((await result).state,"cancelled");
++ assert(signals.every(s=>s.aborted));gate.resolve();await new Promise(r=>setTimeout(r,20));
++ assert.equal(started.length,3);assert.equal(counts()[1],0);
++});
