@@ -1,0 +1,313 @@
+diff --git a/hooks/ProductsContext.tsx b/hooks/ProductsContext.tsx
+index 3b98265..37b3a68 100644
+--- a/hooks/ProductsContext.tsx
++++ b/hooks/ProductsContext.tsx
+@@ -18,6 +18,7 @@ import {reconcileSavedPointChunk} from "../lib/savedReceiptPointRead";
+ import { optionalCatalogRead } from "../lib/optionalCatalogRead";
+ import {readOwnerBoundSearchTerms,type CatalogTermsScope} from "../lib/ownerBoundSearchTerms";
+ import {catalogHeadColumns,readOwnerBoundCatalogHead} from "../lib/ownerBoundCatalogHead";
++import {readOwnerBoundSellerProfiles} from "../lib/ownerBoundSellerProfiles";
+ import {readOwnerBoundFashionFacets} from "../lib/ownerBoundCategoryFacets";
+ import React, {
+   createContext,
+@@ -584,7 +585,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
+     }finally{if(affinityControllerRef.current===controller)affinityControllerRef.current=null;}
+   },[affinityScope]);
+ 
+-  const loadSellerProfiles = useCallback(async (rows: Product[]): Promise<Record<string, SellerProfile>> => {
++  const loadSellerProfiles = useCallback(async (rows: Product[],scope?:CatalogTermsScope): Promise<Record<string, SellerProfile>> => {
+     const userIds = Array.from(
+       new Set(
+         rows
+@@ -594,6 +595,8 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
+     );
+ 
+     if (!userIds.length) return {};
++    if(scope)return readOwnerBoundSellerProfiles(userIds,scope);
++    if(REQUIRE_APP_ACCOUNT)return {};
+ 
+     const { data, error: profilesError } = await supabase
+       .from("user_profiles")
+@@ -668,7 +671,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
+       setModerationHiddenProductIds(hiddenIds);
+       // The cards can already display their listing brand. Seller name and
+       // avatar arrive independently and must not hold the Feed in loading.
+-      void loadSellerProfiles(rows).then((profiles) => {
++      void loadSellerProfiles(rows,metadataScope).then((profiles) => {
+         if (isCurrent()) setSellerProfiles(profiles);
+       }).catch((profilesError: unknown) => {
+         if (!isCurrent()) return;
+diff --git a/lib/ownerBoundSellerProfiles.ts b/lib/ownerBoundSellerProfiles.ts
+new file mode 100644
+index 0000000..f995fbf
+--- /dev/null
++++ b/lib/ownerBoundSellerProfiles.ts
+@@ -0,0 +1,80 @@
++import {boundedPhotoJsonResponse,PHOTO_METADATA_MAX_BYTES} from "./boundedPhotoJsonResponse.ts";
++import {catalogReadWithDeadline} from "./catalogReadDeadline.ts";
++import type {CatalogTermsScope} from "./ownerBoundSearchTerms.ts";
++import {avatarImageUrl} from "./avatarImageUrl.ts";
++
++type CreatorProfile={user_id:string;display_name:string;avatar_url:string|null;bio:string|null};
++const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
++const BATCH=100,MAX_IDS=1000,CONCURRENCY=3;
++const object=(value:unknown)=>value&&typeof value==="object"&&!Array.isArray(value)?value as Record<string,unknown>:null;
++const text=(value:unknown,max:number)=>typeof value==="string"&&value.length<=max&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value)?value.trim():null;
++class ScopeExpired extends Error {}
++
++// The head's creator hints are optional, not an authorization. Keep the
++// independent photo feed usable despite delayed or unavailable profile batches.
++export async function readOwnerBoundSellerProfiles(ids:readonly string[],scope:CatalogTermsScope,timeout=3500):Promise<Record<string,CreatorProfile>>{
++ const {endpoint,publicKey,viewerId,token,readSession,current,request=fetch}=scope;
++ let base:URL;
++ try{
++  base=new URL(endpoint);
++  if((base.protocol!=="https:"&&!(base.protocol==="http:"&&base.hostname==="127.0.0.1"))||
++    base.username||base.password||base.search||base.hash||base.pathname!=="/"||
++    !uuid.test(viewerId)||!publicKey||!token||/[\r\n]/.test(publicKey+token))throw Error("invalid");
++ }catch{return {};}
++ const unique=[...new Set(ids)].filter(id=>uuid.test(id)).slice(0,MAX_IDS);
++ const chunks=Array.from({length:Math.ceil(unique.length/BATCH)},(_,i)=>unique.slice(i*BATCH,(i+1)*BATCH));
++ let index=0,retired=false;
++ const profiles=new Map<string,CreatorProfile>();
++ const check=async(signal:AbortSignal)=>{
++  if(signal.aborted)throw Error("Creator read expired");
++  if(!current())throw new ScopeExpired("Creator session changed");
++  const actual=await readSession();
++  if(signal.aborted)throw Error("Creator read expired");
++  if(!current()||actual?.viewerId!==viewerId||actual.token!==token)throw new ScopeExpired("Creator session changed");
++ };
++ try{
++  await catalogReadWithDeadline(async signal=>{
++   const worker=async()=>{
++    while(index<chunks.length&&!retired&&!signal.aborted){
++     const batch=chunks[index++],allowed=new Set(batch);
++     const url=new URL("/rest/v1/user_profiles",base);
++     url.searchParams.set("select","user_id,display_name,avatar_url,bio");
++     url.searchParams.set("user_id","in.("+batch.join(",")+")");url.searchParams.set("limit",String(batch.length));
++     try{
++      await check(signal);
++      const response=await request(url,{method:"GET",credentials:"omit",redirect:"error",signal,
++       headers:{apikey:publicKey,authorization:"Bearer "+token,accept:"application/json"}});
++      if(!response.ok){void response.body?.cancel?.().catch(()=>{});await check(signal);continue;}
++      const raw=await boundedPhotoJsonResponse(response,PHOTO_METADATA_MAX_BYTES,signal,url.href);
++      await check(signal);
++      if(signal.aborted||retired)return;
++      if(!Array.isArray(raw)||raw.length>batch.length)continue;
++      // A duplicate creator row is as ambiguous as a mismatched photo.
++      const seen=new Set<string>(),conflicted=new Set<string>(),accepted=new Map<string,CreatorProfile>();
++      for(const value of raw){
++       const r=object(value),id=r?.user_id;
++       if(typeof id!=="string"||!allowed.has(id))continue;
++       if(seen.has(id)){accepted.delete(id);conflicted.add(id);continue;}
++       seen.add(id);if(conflicted.has(id))continue;
++       const name=r?.display_name==null?"":text(r.display_name,200);
++       if(name===null)continue;
++       const avatar=typeof r?.avatar_url==="string"&&r.avatar_url.length<=2048?avatarImageUrl(r.avatar_url):null;
++       const bio=r?.bio==null?null:text(r.bio,1000);
++       accepted.set(id,{user_id:id,display_name:name,avatar_url:avatar,bio});
++      }
++      for(const [id,p] of accepted)profiles.set(id,p);
++     }catch(error){
++      if(error instanceof ScopeExpired){retired=true;return;}
++      // Revalidate after failed/invalid transport before asking for another batch,
++      // but do not convert a simple time limit into a stale-account receipt.
++      if(signal.aborted)return;
++      try{await check(signal);}catch(e){if(e instanceof ScopeExpired)retired=true;return;}
++     }
++    }
++   };
++   await Promise.all(Array.from({length:Math.min(CONCURRENCY,chunks.length)},()=>worker()));
++  },timeout);
++ }catch{/* exact batches completed before timeout may still provide optional hints */}
++ if(retired||!current())return {};
++ return Object.fromEntries(profiles);
++}
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index d6e0742..2a13395 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1031,6 +1031,7 @@ const baseSuites = Object.freeze({
+   signedInHeadSearchOversizedMetadata:{PENCHANT_SMOKE_HEAD_SEARCH_METADATA_BATCHES:"1",PENCHANT_SMOKE_HEAD_SEARCH_OVERSIZED_METADATA:"1",PENCHANT_SMOKE_PAGED_FOR_YOU_FEED:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   signedInHeadCatalogOwnerSwitch:{PENCHANT_SMOKE_CATALOG_HEAD_OWNER_SCOPE:"1",PENCHANT_SMOKE_PAGED_FOR_YOU_FEED:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitSignedInHeadCatalogBoundedRecovery:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_CATALOG_HEAD_BOUNDED:"1",PENCHANT_SMOKE_PAGED_FOR_YOU_FEED:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitSignedInHeadSellerProfileBatches:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_HEAD_SELLER_PROFILE_BATCHES:"1",PENCHANT_SMOKE_PAGED_FOR_YOU_FEED:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   categoryPagedWallCollections: { PENCHANT_SMOKE_CATEGORY_PAGED_WALL:"collections",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG:"1" },
+   categoryPagedWallBounded: { PENCHANT_SMOKE_CATEGORY_PAGED_WALL:"bound",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1" },
+   categoryPagedWallAuth: { PENCHANT_SMOKE_CATEGORY_PAGED_WALL:"auth",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1" },
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 817c17e..a0b1c89 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -5338,6 +5338,43 @@ test(discoveryPhotoRecovery
+       assert.equal(new Set(attempts.map(x=>x[2])).size,1,"all head retries used the captured account token");
+       assert.equal(state.likeWrites+state.saveWrites+state.shopClicks,0);assert.deepEqual(failures,[]);return;
+     }
++    if(process.env.PENCHANT_SMOKE_HEAD_SELLER_PROFILE_BATCHES==="1"){
++      const id=n=>"ac000000-0000-4000-8000-"+String(n).padStart(12,"0"),photo=origin+"/head-creator-batch-photo.png";
++      const rows=Array.from({length:205},(_,i)=>({id:id(900-i),title:"Creator batch photo "+i,brand:"Fixture",category:"home",price:null,url:null,
++        image_url:photo,user_id:id(1000+i),created_at:"2026-12-21T01:00:00Z",catalog_product_id:null,catalog_variant_id:null,
++        product_moderation:{product_id:id(900-i),status:"approved",is_hidden:false,is_blurred:false}}));
++      const creatorIds=rows.map(r=>r.user_id),batches=[];let release,entered;
++      const hold=new Promise(r=>release=r),seen=new Promise(r=>entered=r);
++      await page.route(photo,r=>r.fulfill({contentType:"image/png",body:fixtureAvatarPng}));
++      await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products"&&!u.searchParams.has("id"),r=>{
++        const select=new URL(r.request().url()).searchParams.get("select")??"";
++        return r.fulfill({json:select.includes("price")?rows:[]});
++      });
++      await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/user_profiles"&&u.searchParams.get("user_id")?.startsWith("in.("),async r=>{
++        const q=new URL(r.request().url()).searchParams,keys=q.get("user_id").slice(4,-1).split(",");
++        assert.equal(q.get("select"),"user_id,display_name,avatar_url,bio");assert.equal(q.get("limit"),String(keys.length));
++        assert.ok(keys.length<=100&&keys.every(key=>creatorIds.includes(key)));assert.equal(r.request().method(),"GET");
++        assert.match(r.request().headers().authorization??"",/^Bearer .*local-fixture-not-a-signature/);
++        batches.push(keys);
++        if(keys.includes(creatorIds[0])){entered();await hold;}
++        if(keys.includes(creatorIds[150]))return r.fulfill({status:503,json:{message:"Synthetic profile batch outage"}});
++        return r.fulfill({json:keys.map(key=>({user_id:key,display_name:"Fixture Creator Batch "+creatorIds.indexOf(key),avatar_url:null,bio:null}))});
++      });
++      try{
++        await page.goto(origin+"/sign-in");await page.getByPlaceholder("Email",{exact:true}).fill(testerEmail);
++        await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);await page.getByRole("button",{name:"Sign in",exact:true}).press("Enter");
++        await Promise.race([seen,new Promise((_,reject)=>setTimeout(()=>reject(Error("Optional profile batch did not begin")),12000))]);
++        await page.getByRole("button",{name:"View details for Creator batch photo 0",exact:true}).waitFor();
++        assert.equal(await page.getByText("Fixture Creator Batch 0",{exact:true}).count(),0,"profile response may not hold the photo feed");
++        for(let i=0;i<80&&batches.length<3;i++)await page.waitForTimeout(25);
++        assert.deepEqual(batches.map(keys=>keys.length).sort((a,b)=>a-b),[5,100,100]);
++        assert.equal(new Set(batches.flat()).size,205);
++        release();await page.getByText("Fixture Creator Batch 0",{exact:true}).waitFor();
++        assert.equal(await page.getByRole("button",{name:"View details for Creator batch photo 0",exact:true}).count(),1);
++        assert.equal(await page.getByText("Unable to load feed",{exact:true}).count(),0);
++        assert.equal(state.saveWrites+state.likeWrites+state.shopClicks,0);assert.deepEqual(failures,[]);return;
++      }finally{release();}
++    }
+     if(process.env.PENCHANT_SMOKE_CATALOG_HEAD_OWNER_SCOPE==="1"){
+       const oldId="a9000000-0000-4000-8000-000000000001",nextId="a9000000-0000-4000-8000-000000000002";
+       const oldPhoto=origin+"/head-owner-old.png",nextPhoto=origin+"/head-owner-new.png";
+@@ -5347,6 +5384,19 @@ test(discoveryPhotoRecovery
+         product_moderation:{product_id:id,status:"approved",is_hidden:false,is_blurred:false}});
+       const first=make(oldId,oldTitle,oldPhoto),second=make(nextId,nextTitle,nextPhoto);
+       let releaseSecond,secondStarted,heldFirst,releaseFirst,oldReads=0,newReads=0,oldImageSecond=0,switched=false,holdRefresh=false;
++      let releaseSecondProfile,secondProfileStarted,profileReads=0;
++      const secondProfileHold=new Promise(resolve=>{releaseSecondProfile=resolve;});
++      const secondProfileSeen=new Promise(resolve=>{secondProfileStarted=resolve;});
++      const firstProfileName="Fixture first-viewer creator",secondProfileName="Fixture second-viewer creator";
++      await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/user_profiles"&&u.searchParams.get("user_id")?.startsWith("in.("),async r=>{
++        const q=new URL(r.request().url()).searchParams;
++        assert.equal(q.get("user_id"),"in.("+sellerId+")");assert.equal(q.get("limit"),"1");
++        const token=r.request().headers().authorization?.replace(/^Bearer /,"")??"";
++        const actor=JSON.parse(Buffer.from(token.split(".")[1],"base64url").toString("utf8")).sub;profileReads++;
++        if(actor===commerceBuyerId){secondProfileStarted();await secondProfileHold;}
++        else assert.equal(actor,commerceCreatorId);
++        return r.fulfill({json:[{user_id:sellerId,display_name:actor===commerceBuyerId?secondProfileName:firstProfileName,avatar_url:null,bio:null}]}).catch(error=>{if(!/abort|closed|not found|destroyed|invalid interception/i.test(String(error)))throw error;});
++      });
+       const secondHold=new Promise(resolve=>{releaseSecond=resolve;});
+       const secondSeen=new Promise(resolve=>{secondStarted=resolve;});
+       const firstHold=new Promise(resolve=>{releaseFirst=resolve;});
+@@ -5371,6 +5421,7 @@ test(discoveryPhotoRecovery
+         await page.goto(origin+"/sign-in");await page.getByPlaceholder("Email",{exact:true}).fill(testerEmail);
+         await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);
+         await page.getByRole("button",{name:"Sign in",exact:true}).press("Enter");
++        await page.getByText(firstProfileName,{exact:true}).waitFor();
+         await page.getByRole("tab",{name:/Search$/}).click();
+         const oldCard=page.getByRole("button",{name:"Open "+oldTitle,exact:true}),nextCard=page.getByRole("button",{name:"Open "+nextTitle,exact:true});
+         await oldCard.waitFor();assert.ok(oldReads>=1);
+@@ -5396,8 +5447,13 @@ test(discoveryPhotoRecovery
+         releaseSecond();
+         await nextCard.waitFor();assert.equal(await oldCard.count(),0);
+         assert.equal(oldImageSecond,0,"no previous photo requested after switching");
+-        assert.ok(newReads>=1);assert.equal(state.commerceBuyerSignIns,1);assert.deepEqual(failures,[]);
+-      }finally{releaseFirst();releaseSecond();}
++        await Promise.race([secondProfileSeen,new Promise((_,reject)=>setTimeout(()=>reject(Error("Second creator profile did not start")),12000))]);
++        await page.getByRole("tab",{name:/Feed$/}).click();
++        await page.getByRole("button",{name:"View details for "+nextTitle,exact:true}).waitFor();
++        assert.equal(await page.getByText(firstProfileName,{exact:true}).count(),0);
++        releaseSecondProfile();await page.getByText(secondProfileName,{exact:true}).waitFor();
++        assert.ok(profileReads>=2&&newReads>=1);assert.equal(state.commerceBuyerSignIns,1);assert.deepEqual(failures,[]);
++      }finally{releaseFirst();releaseSecond();releaseSecondProfile();}
+       return;
+     }
+     if(categoryPagedMode==="auth"){
+diff --git a/scripts/test-owner-bound-seller-profiles.mjs b/scripts/test-owner-bound-seller-profiles.mjs
+new file mode 100644
+index 0000000..70ee722
+--- /dev/null
++++ b/scripts/test-owner-bound-seller-profiles.mjs
+@@ -0,0 +1,64 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import {readOwnerBoundSellerProfiles} from "../lib/ownerBoundSellerProfiles.ts";
++const id=n=>"ca000000-0000-4000-8000-"+String(n).padStart(12,"0");
++const account={viewerId:id(1),token:"fixture-account-one"};
++const other={viewerId:id(2),token:"fixture-account-two"};
++const ids=Array.from({length:205},(_,i)=>id(i+100));
++const scope={...account,endpoint:"http://127.0.0.1:8123",publicKey:"fixture-key",readSession:async()=>account,current:()=>true};
++const p=(key,patch={})=>({user_id:key,display_name:"Creator "+key.slice(-3),avatar_url:null,bio:null,...patch});
++function batch(url,init){
++ assert.equal(url.origin,scope.endpoint);assert.equal(url.pathname,"/rest/v1/user_profiles");
++ assert.equal(url.searchParams.get("select"),"user_id,display_name,avatar_url,bio");
++ const result=url.searchParams.get("user_id").slice(4,-1).split(",");
++ assert.equal(url.searchParams.get("limit"),String(result.length));assert.ok(result.length>0&&result.length<=100);
++ assert.equal(init.method,"GET");assert.equal(init.credentials,"omit");assert.equal(init.redirect,"error");assert.equal(init.headers.authorization,"Bearer "+account.token);
++ return result;
++}
++test("205 creators are bounded exact batches, with at most three requests in flight",async()=>{
++ let batches=[],active=0,max=0;
++ const result=await readOwnerBoundSellerProfiles(ids,{...scope,request:async(url,init)=>{
++  const keys=batch(url,init);batches.push(keys);active++;max=Math.max(active,max);
++  await new Promise(r=>setTimeout(r,5));active--;
++  return Response.json(keys.map(key=>p(key)));
++ }});
++ assert.deepEqual(batches.map(keys=>keys.length).sort((a,b)=>a-b),[5,100,100]);assert.ok(max<=3);
++ assert.deepEqual(Object.keys(result).sort(),[...ids].sort());assert.ok(Object.values(result).every(row=>row.user_id in result));
++});
++test("unavailable middle batch does not hide good profiles; duplicates, wrong IDs and unsafe avatars cannot be trusted",async()=>{
++ const result=await readOwnerBoundSellerProfiles(ids,{...scope,request:async(url,init)=>{
++  const keys=batch(url,init);
++  if(keys.includes(ids[100]))return new Response(null,{status:503});
++  if(keys.includes(ids[200]))return Response.json([p(ids[200]),p(ids[200]),p(id(9999)),p(ids[201],{avatar_url:"file:///private.png"}),p(ids[202],{display_name:"\u0000Bad"})]);
++  return Response.json(keys.map(key=>p(key,{bio:"Public creator bio",avatar_url:"https://fixture.invalid/avatar.png"})));
++ }});
++ assert.equal(Object.keys(result).length,101);assert.ok(result[ids[0]]);assert.equal(result[ids[0]].bio,"Public creator bio");
++ assert.equal(result[ids[200]],undefined);assert.equal(result[ids[201]].avatar_url,null);assert.equal(result[ids[202]],undefined);assert.equal(result[id(9999)],undefined);
++});
++test("expired viewer before dispatch or during held response cannot send old creator IDs with a new token",async()=>{
++ let active=other,requests=0;
++ const opts={...scope,readSession:async()=>active,request:async(url,init)=>{const keys=batch(url,init);requests++;active=other;return Response.json(keys.map(key=>p(key)));}};
++ assert.deepEqual(await readOwnerBoundSellerProfiles(ids,opts),{});assert.equal(requests,0);
++ active=account;assert.deepEqual(await readOwnerBoundSellerProfiles(ids,opts),{});assert.ok(requests>0&&requests<=3);
++});
++test("oversized profile response discards only the affected batch and cancels streaming",async()=>{
++ let canceled=false;
++ const result=await readOwnerBoundSellerProfiles(ids,{...scope,request:async(url,init)=>{
++  const keys=batch(url,init);if(keys.includes(ids[100]))return new Response(new ReadableStream({pull(c){c.enqueue(new Uint8Array(128*1024));},cancel(){canceled=true;}}));
++  return Response.json(keys.map(key=>p(key)));
++ }});
++ assert.equal(Object.keys(result).length,105);assert.equal(canceled,true);assert.ok(result[ids[204]]);
++});
++test("bounded optional deadline keeps finished profiles and cannot mutate the result after return",async()=>{
++ let release;const hold=new Promise(r=>release=r);
++ const result=await readOwnerBoundSellerProfiles(ids,{...scope,request:async(url,init)=>{
++  const keys=batch(url,init);if(keys.includes(ids[100]))await hold;return Response.json(keys.map(key=>p(key)));
++ }},40);
++ assert.equal(Object.keys(result).length,105);const receipt=JSON.stringify(result);release();await new Promise(r=>setTimeout(r,20));assert.equal(JSON.stringify(result),receipt);
++});
++test("wrong response destination cannot inject creator metadata",async()=>{
++ const result=await readOwnerBoundSellerProfiles(ids.slice(0,1),{...scope,request:async(url,init)=>{
++  const keys=batch(url,init),response=Response.json(keys.map(key=>p(key)));Object.defineProperty(response,"url",{value:url.href+"&unexpected=1"});return response;
++ }});
++ assert.deepEqual(result,{});
++});
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index 67ee82a..4c9cd12 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1550,3 +1550,9 @@ test("bounded signed-in catalog and owner switch use isolated real app fixture m
+   assert.equal(env.PENCHANT_SMOKE_ACCOUNT_GATE,"1");assert.equal(env.PENCHANT_SMOKE_PAGED_FOR_YOU_FEED,"1");assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,w);
+  }
+ });
++
++test("bounded creator-profile batch fixture is an isolated signed-in WebKit app",()=>{
++ const env=environmentForCheck({SUPABASE_ACCESS_TOKEN:"fixture-forbidden",EXPO_PUBLIC_SUPABASE_URL:"not-for-tests"},"webkitSignedInHeadSellerProfileBatches");
++ assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);
++ assert.equal(env.PENCHANT_SMOKE_HEAD_SELLER_PROFILE_BATCHES,"1");assert.equal(env.PENCHANT_SMOKE_ACCOUNT_GATE,"1");assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,"1");
++});
