@@ -1,0 +1,153 @@
+{
+  "sourceCommit": "3275041614da15a702fea21427a1f25781450b35",
+  "baseSource": "95c9907e51d59e76a3166200267de724f944bae2",
+  "baseOverlaySha256": "a8cd9aa3b4817d957a39ade462dd90c2ff163a79b291642b2ee51ce45ec3b78c",
+  "patchSha256": "d2c93913b1af07e6a7ce8d67c014f9e158691d3f6e20aa1d7718d2bc1db8359a",
+  "files": [
+    {
+      "path": "catalog-data/home/whynter.json",
+      "beforeSha256": "256f516f4c1ecb05b3e749618fd5b337180f676fbf40009b25ed278a89944d7a",
+      "afterSha256": "695d6b97ee6f315b9b54f50dd52171efcdcbdbf63b03121d228b4fa3cdd13189"
+    },
+    {
+      "path": "docs/reviewed-beverage-refrigerator-models.md",
+      "beforeSha256": "4ef1fb29bb8999cddd93c299403f61e425b57d186a2bfad408cfc34fbcc0af63",
+      "afterSha256": "d0c4a0da6b00a8b7d6240e1a9f900dd382a03ec786fe8bb8c04f68fe1e054193"
+    },
+    {
+      "path": "lib/reviewedLocalBarcodeFallback.ts",
+      "beforeSha256": "ca8f5e6b07635aff187cc140230f8814f1b8633de6d3dd73cc23cdcf6a8efad3",
+      "afterSha256": "7a6fb7baeeb46f0f193e747d983dcd80aee1b086a3999a39bd1a27f30f3ba689"
+    },
+    {
+      "path": "lib/reviewedLocalBeverageRefrigeratorBarcode.ts",
+      "beforeSha256": null,
+      "afterSha256": "9aaad98d15aa2001dbef02529ad9fee5cc63dff1a100c3eb014036d2cf4dc671"
+    },
+    {
+      "path": "lib/uploadReviewedBeverageRefrigeratorBarcodeCatalog.json",
+      "beforeSha256": null,
+      "afterSha256": "f0f9d2bd8de0ed323aad066511d711aa1dae2ce445391b937b729a3f8c147c37"
+    },
+    {
+      "path": "scripts/README-photo-led-core-review.md",
+      "beforeSha256": "e88778196579bc704c1bc225ed61824f1fd1af56b866b7703c966371a45ca11d",
+      "afterSha256": "d9085b741a3b8eedad68248959da94652559c4f18270401a81c187ce5d96aa67"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "45a28fbadec61f93d8fbd4274c0cd74b865daca7b2f22c5bd17be97a20b0383b",
+      "afterSha256": "22be5b73b78a65aea9495f008d85fc174d447b15f787d737db67056c91d5a1e9"
+    },
+    {
+      "path": "scripts/build-reviewed-full-code-readiness.mjs",
+      "beforeSha256": "d77be215f7c0ae48a539cbf4bb84b6e8f231dc3dfc7e875885e18fb9b167a508",
+      "afterSha256": "595d76a8981c165eced9c9f465c5dd966f26471e34fc7e28ca5caa53bbc8bb47"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "d883cd76fac3cb12200f56fadc7c787766f71f55bc283097675421a13d65177c",
+      "afterSha256": "48c791513f4a0fb6ec3bf23849becddceccc9366286dd91b8562055e42a9e7d4"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "9377dbceed7676deee8be347f570851b6da7b7f701ec5b1f803f82fe1294a560",
+      "afterSha256": "865629de7e0a21652b8114df53d730c30d1bef97ff81197f66e37023d44e33b7"
+    },
+    {
+      "path": "scripts/fixtures/web-local-reviewed-beverage-refrigerator-barcode.mjs",
+      "beforeSha256": null,
+      "afterSha256": "785a15269cada1980ad029d4528b76d87f96548efe1e1d498f30de7f24d3a6a3"
+    },
+    {
+      "path": "scripts/photo-led-core-review.mjs",
+      "beforeSha256": "abaa5b08edf35ae0aa33eb3a37de3e42871ffba95dc3b1a91cebae8d7f4b9664",
+      "afterSha256": "0cb72988cc778b0caab674ff49090850677f216d9c447150d49d8c0562343a19"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "cc11fd62c332ec67cae510210fa4c8f0936d503ec2aa94b385941e214a9259fa",
+      "afterSha256": "6651cb7a2d87f181953c54299efa466f255d75732ddec9e85a997eef94041663"
+    },
+    {
+      "path": "scripts/reviewed-catalog-baseline.mjs",
+      "beforeSha256": "20a6f9f145c9fe8b1a20549997152bfda3e077e895a73c430e46e48d691390cb",
+      "afterSha256": "d1852d51358255c538a2dbdc5bb7e551b03b89a982c45d5017c8ddd89795982e"
+    },
+    {
+      "path": "scripts/staging/read-beverage-refrigerator-catalog-readiness.sql",
+      "beforeSha256": "ff070482652a7c5bae814e5cd39962e3dba998a819a46befeef9d7eb484684ae",
+      "afterSha256": "e0e1cdf550ed34840ffc5501750dd1a4d94da23f3d20475183749c62292c78b2"
+    },
+    {
+      "path": "scripts/staging/read-photo-led-core-catalog.sql",
+      "beforeSha256": "cbfac1842c8ade38bc687af899e919f1c79aa9068f83de066c30b25d02a38d32",
+      "afterSha256": "ac8d4558e9e45cf9d932135c6677a9157acad8b0adc66e0f643cc0388d8f215e"
+    },
+    {
+      "path": "scripts/staging/read-reviewed-full-code-readiness.sql",
+      "beforeSha256": "5996172fb3de031926cc74298fcd7019b860ff40af01998e5123b096a609accc",
+      "afterSha256": "869a2e8b2992f1ea884dc5b606101e144c41ccd3284b8069212d5f2ed50969d2"
+    },
+    {
+      "path": "scripts/sync-reviewed-beverage-refrigerator-barcode-starter.mjs",
+      "beforeSha256": null,
+      "afterSha256": "6f10335b0fb4f78ea4573006528800dc573d9a9f36fe7f70a88312854f58b428"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "e5062bc28d4adf204eb4bcc2213bd72fe49015990fddb6df8d26e1f3f4a038c7",
+      "afterSha256": "68e4ab041e1ca738bc72c61603b218e7c7d34ad6004b19b94e2fc6b30db56b02"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "da34e1cb3256ede3894db2f3dde19d1e4e5257217df7c250d67e36b39896adc9",
+      "afterSha256": "7c38ce21a39bd6a6de144b19ce90e5cd03a31d9526578737a97c1d707793f8c6"
+    },
+    {
+      "path": "scripts/test-photo-led-core-review.mjs",
+      "beforeSha256": "4687e3dffe7c2c3bb930d0733c731e3750f9688f200945621a2b5175a59e672f",
+      "afterSha256": "eab105bfd2123687f2b86b3ed809f4ec9e22d6b354522d770054ccaac567b6a6"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "a8ad8e326bcc59e74dc05bac61a212bf3dbf36f6a7c84b5bfe727a2d73d131cb",
+      "afterSha256": "d001eb97e1b9b87031c794e5ff948e51b2de5318cf8aa64e4a9423a4d5f38e1b"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "8a39d5b567b8fe797f961b576280d99781898419bddbf6c17e99845b3f098e7e",
+      "afterSha256": "88c44097884adb4897e5e44995221b2ff12497251142f43a4ecf2dca8401086a"
+    },
+    {
+      "path": "scripts/test-reviewed-beverage-refrigerator-catalog.mjs",
+      "beforeSha256": "b6d4da9a4cec676b9087077d3919fc41bc66d6f4bf65c48feedc38f3bee38553",
+      "afterSha256": "fdc349000f11d225b10de4dede2acf8f409536e379a718fa8925c4b2401ff8dc"
+    },
+    {
+      "path": "scripts/test-reviewed-code-full-catalog-parity.mjs",
+      "beforeSha256": "99933abdeed4d398a16c2264f4ac1895b9939fa460f61bc022d387477e5046e4",
+      "afterSha256": "73b64ca411ab993c4f6f1aa9d65cb9636a48ed043532380ec3f7a50f37e17917"
+    },
+    {
+      "path": "scripts/test-reviewed-full-code-readiness.mjs",
+      "beforeSha256": "cfc8e25db6e0558f4749f5796be0515ea8c83644badc383264599877f45ebc74",
+      "afterSha256": "4d66782b6426ebb8eadf1d68704d04b3c9b8ec7985d3bcf655d291f07ae22a08"
+    },
+    {
+      "path": "scripts/test-reviewed-local-beverage-refrigerator-barcode.mjs",
+      "beforeSha256": null,
+      "afterSha256": "d606588c718ecf10aee435cc1b39e792598c8b79c84f40dae0056bfe69488a51"
+    },
+    {
+      "path": "scripts/test-reviewed-local-code-fence.mjs",
+      "beforeSha256": "b228f5f80172e5c872b4d179d8494107cf90ed52edc5100facf9892582e8c69d",
+      "afterSha256": "c8f2e7437530bd0648433aa016862689d297c1f00f1653510bd270c89022cefd"
+    },
+    {
+      "path": "scripts/test-staging-beverage-refrigerator-catalog-readiness.mjs",
+      "beforeSha256": "c8cd22673b58d92011bf177bb8883f6ee9e516fb90518dd841312d96078e0461",
+      "afterSha256": "e9fafefd7edd03ede7c7a51f501c9dcd88f303c8ad01dd142d4b703a5900d540"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 389,
+    "name": "Three exact Whynter direct UPCs and private code review",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/whynter-reviewed-direct-code\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"ca0dd84605bc6bb9c44af93acf1c35fd14d9d483862bf762cdfbe3b200212e5b\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"3275041614da15a702fea21427a1f25781450b35\" and m[\"baseSource\"]==\"95c9907e51d59e76a3166200267de724f944bae2\"\nassert m[\"baseOverlaySha256\"]==\"a8cd9aa3b4817d957a39ade462dd90c2ff163a79b291642b2ee51ce45ec3b78c\"\nassert len(m[\"files\"])==29 and sha(patch)==m[\"patchSha256\"]==\"d2c93913b1af07e6a7ce8d67c014f9e158691d3f6e20aa1d7718d2bc1db8359a\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Three exact Whynter direct UPCs and private code review.\")\nPYOVERLAY\n",
+    "scriptSha256": "3b82042f3acaa012b3636084c54a671c9d95677a4768a35b6065c46c95ea2d93"
+  }
+]

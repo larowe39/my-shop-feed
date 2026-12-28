@@ -22,19 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Newair explicit source on and off Chromium
+          - group: Whynter barcode original photo creator-viewer Chromium
             engine: chromium
             mode: app
-            suites: "newairBeverageTypedCreatorViewerSourceOn newairBeverageTypedCreatorViewerSourceOff"
-          - group: Whynter explicit source on and off WebKit
+            suites: "whynterDirectBarcodePhotoCreatorViewer whynterDirectBarcodeOff"
+          - group: Whynter barcode original photo creator-viewer WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitWhynterBeverageTypedCreatorViewerSourceOn webkitWhynterBeverageTypedCreatorViewerSourceOff"
-          - group: Exact reviewed model source policies on and off
+            suites: "webkitWhynterDirectBarcodePhotoCreatorViewer webkitWhynterDirectBarcodeOff"
+          - group: Exact code fence and consolidated metadata policies
             engine: none
             mode: policy
             suites: ""
-          - group: Paired native model source consumption
+          - group: Paired native shared barcode source gate
             engine: none
             mode: native
             suites: ""
@@ -46,11 +46,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 388 exact pinned synthetic source verifications
+      - name: Replay 389 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 59e099536349cceb61a2642a142a33e430836e3dd797f8c128d4818db190f0fd --count 388
+          python3 bbt-ci/replay/replay.py --sha256 3f3849354bd7ffcc699ec5879086e098e73556fda9bfbba52e403df54e42a33a --count 389
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -71,8 +71,7 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-official-product-source.mjs scripts/test-reviewed-home-kitchen-catalog.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-reviewed-beverage-refrigerator-catalog.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
-          EXPO_PUBLIC_PENCHANT_BEVERAGE_REFRIGERATOR_OFFICIAL_SOURCE_REVIEW=1 node --test scripts/test-official-product-source.mjs scripts/test-reviewed-home-kitchen-catalog.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-reviewed-beverage-refrigerator-catalog.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
+          node --test scripts/test-report-local-recognition-scope.mjs scripts/test-photo-led-core-review.mjs scripts/test-reviewed-local-beverage-refrigerator-barcode.mjs scripts/test-reviewed-local-code-fence.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-official-reference-coverage.mjs scripts/test-reviewed-full-code-readiness.mjs scripts/test-staging-beverage-refrigerator-catalog-readiness.mjs scripts/test-reviewed-beverage-refrigerator-catalog.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-native-reviewed-nonfood-barcode-policy.mjs scripts/test-brand-bound-barcode-review.mjs scripts/test-barcode-review-receipt.mjs scripts/test-web-retail-barcode-policy.mjs scripts/test-reviewed-code-full-catalog-parity.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
@@ -207,4 +206,4 @@ jobs:
           EXPO_PUBLIC_PENCHANT_BUCK_MASON_OFFICIAL_SOURCE_REVIEW: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --official-product-source-fixture "app/(tabs)/upload.tsx" lib/officialProductSource.ts lib/uploadCatalog.ts components/TaggedUploadFields.tsx
+          node scripts/check-native-pilot.mjs --reviewed-native-nonfood-fixture "app/(tabs)/upload.tsx" lib/uploadCatalog.ts lib/reviewedLocalBarcodeFallback.ts lib/reviewedLocalBeverageRefrigeratorBarcode.ts lib/reviewedLocalCodeFence.ts components/TaggedUploadFields.tsx
